@@ -1,0 +1,165 @@
+## A playable map: builds its collision space and visuals from converted data and ticks everything on it.
+##
+## Draw order: backgrounds, then layers 0-7 (each: objects, tiles, then the characters/mobs/NPCs standing
+## in that layer), then foreground backgrounds.
+class_name Field
+extends Node2D
+
+const LAYER_COUNT: int = 8
+
+## Map to load on ready (0 to load manually with [method load_map]).
+@export var map_id: int = 0
+## Name of the portal the player appears at.
+@export var spawn_portal: String = "sp"
+@export var show_debug: bool = true
+
+var data: MapData
+var space: PhysicalSpace
+var player: Player
+var mobs: Array[Mob] = []
+var npcs: Array[Npc] = []
+var camera: FieldCamera
+
+var _layer_life: Array[Node2D] = []
+
+
+func _ready() -> void:
+	if map_id != 0:
+		load_map(map_id)
+	GameClock.ticked.connect(_on_tick)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_debug"):
+		show_debug = not show_debug
+		var overlay: Node = get_node_or_null(^"PhysicsDebugOverlay")
+		if overlay != null:
+			overlay.visible = show_debug
+
+
+## Loads map [param id] and spawns the player at [member spawn_portal].
+func load_map(id: int) -> void:
+	data = Assets.map(id)
+	if data == null:
+		push_error("Map %d has not been converted." % id)
+		return
+	space = PhysicalSpace.new(data, Assets.physics_constants())
+	_build_backgrounds(false)
+	for index: int in LAYER_COUNT:
+		_build_layer(index)
+	_build_backgrounds(true)
+	_spawn_life()
+	_spawn_player()
+	camera = FieldCamera.new()
+	camera.setup(self)
+	add_child(camera)
+	if show_debug:
+		var overlay := PhysicsDebugOverlay.new()
+		overlay.name = &"PhysicsDebugOverlay"
+		overlay.space = space
+		overlay.player = player
+		add_child(overlay)
+
+
+## Returns the node that holds objects standing in [param layer].
+func get_life_container(layer: int) -> Node2D:
+	return _layer_life[clampi(layer, 0, LAYER_COUNT - 1)]
+
+
+func _on_tick() -> void:
+	var elapsed_ms: int = GameClock.TICK_MS
+	if player != null:
+		player.tick(elapsed_ms)
+	for mob: Mob in mobs:
+		mob.tick(elapsed_ms)
+	for npc: Npc in npcs:
+		npc.tick(elapsed_ms)
+
+
+func _build_backgrounds(front: bool) -> void:
+	var container := Node2D.new()
+	container.name = &"Foregrounds" if front else &"Backgrounds"
+	add_child(container)
+	for background: BackgroundData in data.backgrounds:
+		if background.front != front or background.background_set_name.is_empty():
+			continue
+		var background_set: MapBackgroundSetData = Assets.background_set(background.background_set_name)
+		if background_set == null:
+			continue
+		var node := MapBackground.new()
+		if background.animated:
+			node.setup(background, null, background_set.get_animation(background.number))
+		else:
+			node.setup(background, background_set.get_sprite(background.number), null)
+		container.add_child(node)
+
+
+func _build_layer(index: int) -> void:
+	var layer_data: MapLayerData = data.layers[index] if index < data.layers.size() else MapLayerData.new()
+	var layer := Node2D.new()
+	layer.name = &"Layer%d" % index
+	add_child(layer)
+	var objects: Array[MapObjectData] = layer_data.objects.duplicate()
+	objects.sort_custom(func(a: MapObjectData, b: MapObjectData) -> bool: return a.z < b.z)
+	for object: MapObjectData in objects:
+		var object_set: MapObjectSetData = Assets.object_set(object.object_set_name)
+		var animation: SpriteAnimationData = object_set.get_animation(object.animation_path) if object_set != null else null
+		if animation == null:
+			continue
+		var node := SpriteAnimationPlayer.new()
+		node.animation = animation
+		node.position = Vector2(object.x, object.y)
+		if object.flipped:
+			node.scale.x = -1.0
+		layer.add_child(node)
+	if not layer_data.tiles.is_empty():
+		var tiles := MapTileLayer.new()
+		tiles.setup(layer_data, Assets.tile_set(layer_data.tile_set_name))
+		layer.add_child(tiles)
+	var life := Node2D.new()
+	life.name = &"Life"
+	layer.add_child(life)
+	_layer_life.append(life)
+
+
+func _spawn_life() -> void:
+	for spawn: LifeData in data.life:
+		if spawn.hidden:
+			continue
+		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
+		var layer: int = foothold.layer if foothold != null else 0
+		if spawn.type == LifeData.Type.MOB:
+			var mob_data: MobData = Assets.mob(spawn.template_id)
+			if mob_data == null:
+				continue
+			var mob := Mob.new()
+			get_life_container(layer).add_child(mob)
+			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
+			_follow_layer(mob, mob.controller)
+			mobs.append(mob)
+		else:
+			var npc_data: NpcData = Assets.npc(spawn.template_id)
+			if npc_data == null:
+				continue
+			var npc := Npc.new()
+			get_life_container(layer).add_child(npc)
+			npc.spawn(npc_data, space, spawn)
+			_follow_layer(npc, npc.controller)
+			npcs.append(npc)
+
+
+func _spawn_player() -> void:
+	var portal: PortalData = data.find_portal(spawn_portal)
+	var spawn_position := Vector2i(portal.x, portal.y) if portal != null else Vector2i.ZERO
+	player = Player.new()
+	player.name = &"Player"
+	get_life_container(0).add_child(player)
+	player.spawn(space, spawn_position.x, spawn_position.y)
+	_follow_layer(player, player.controller)
+	player.reparent(get_life_container(player.controller.layer), false)
+
+
+## Moves [param node] to the life container of its controller's layer whenever that layer changes.
+func _follow_layer(node: Node2D, controller: MovementController) -> void:
+	controller.layer_changed.connect(func() -> void:
+			node.reparent.call_deferred(get_life_container(controller.layer), false))

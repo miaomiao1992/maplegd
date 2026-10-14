@@ -1,0 +1,149 @@
+## Moves the local player from directional input (the client's CVecCtrlUser).
+##
+## Adds climbing and grabbing ladders/ropes, down-jumping and the user's move-action rules to
+## [MovementController].
+class_name PlayerMovementController
+extends MovementController
+
+## Pixels climbed per tick while holding up/down on a ladder or rope.
+const CLIMB_STEP: float = 3.0
+## How far above the feet a ladder can be grabbed by pressing up while standing.
+const GRAB_REACH_UP: int = 20
+## How far below the feet a ladder top can be grabbed by pressing down while standing.
+const GRAB_REACH_DOWN: int = 10
+## Distance above a ladder's top the player is placed when climbing off onto the foothold above.
+const CLIMB_OFF_HEIGHT: int = 5
+## Furthest drop a down-jump looks for a foothold to land on.
+const DOWN_JUMP_RANGE: int = 600
+## Minimum time between two upward paddles while swimming (v83).
+const PADDLE_INTERVAL_MS: int = 300
+
+## True while in the alert stance (after attacking or being hit).
+var alert: bool = false
+## True while dead; the player cannot move.
+var dead: bool = false
+## True while controls are mirrored by a confusion effect (v83).
+var reversed_controls: bool = false
+
+var _time_ms: int = 0
+var _last_paddle_ms: int = -PADDLE_INTERVAL_MS
+
+
+## Sets the held directions (-1, 0 or 1 per axis) for the next tick.
+func set_input(horizontal: int, vertical: int) -> void:
+	if reversed_controls:
+		horizontal = -horizontal
+		vertical = -vertical
+	input_x = horizontal
+	input_y = vertical
+
+
+## Handles the jump key: a down-jump when holding down on a foothold, otherwise a jump (or a paddle while
+## swimming).
+func press_jump() -> void:
+	if dead:
+		return
+	if foothold != null and input_y > 0:
+		if _can_down_jump():
+			request_down_jump(foothold)
+		return
+	if _is_in_water() or _is_flying():
+		if _time_ms - _last_paddle_ms < PADDLE_INTERVAL_MS:
+			return
+		_last_paddle_ms = _time_ms
+	request_jump()
+
+
+func update(elapsed_ms: int) -> void:
+	_time_ms += elapsed_ms
+	if dead:
+		input_x = 0
+		input_y = 0
+		vx = 0.0
+		vy = 0.0
+		move_action = _resolve_move_action(0, 0, move_action)
+		return
+	move_action = _resolve_move_action(input_x, input_y, move_action)
+	if ladder_rope != null:
+		_climb()
+		return
+	super.update(elapsed_ms)
+	if foothold == null:
+		if vy > 0.0 and ladder_rope == null and input_y < 0:
+			var ladder: LadderRopeData = space.find_ladder_rope(round_half_up(previous_x),
+					round_half_up(previous_y), round_half_up(x), round_half_up(y))
+			if ladder != null:
+				_grab(ladder, y)
+		return
+	if ladder_rope != null:
+		return
+	if input_y < 0:
+		var standing_x: int = round_half_up(x)
+		var standing_y: int = round_half_up(y)
+		var ladder: LadderRopeData = space.find_ladder_rope(standing_x, standing_y - GRAB_REACH_UP,
+				standing_x, standing_y)
+		if ladder != null:
+			_grab(ladder, mini(ladder.y2, int(y)))
+	elif input_y > 0:
+		var standing_x: int = round_half_up(x)
+		var standing_y: int = round_half_up(y)
+		var ladder: LadderRopeData = space.find_ladder_rope(standing_x, standing_y, standing_x,
+				standing_y + GRAB_REACH_DOWN)
+		if ladder != null and standing_y <= ladder.y1 and ladder.y1 <= standing_y + GRAB_REACH_DOWN:
+			_grab(ladder, ladder.y1)
+
+
+func _resolve_move_action(horizontal: int, vertical: int, current: int) -> int:
+	var facing_left: bool = MoveAction.is_facing_left(current)
+	if dead:
+		return MoveAction.make(MoveAction.DEAD, facing_left)
+	if foothold != null:
+		if horizontal != 0:
+			return MoveAction.make(MoveAction.WALK, horizontal < 0)
+		if vertical > 0:
+			return MoveAction.make(MoveAction.PRONE, facing_left)
+		return MoveAction.make(MoveAction.ALERT if alert else MoveAction.STAND, facing_left)
+	if ladder_rope != null:
+		return MoveAction.make(MoveAction.LADDER if ladder_rope.is_ladder else MoveAction.ROPE, facing_left)
+	if horizontal != 0:
+		return MoveAction.make(MoveAction.JUMP, horizontal < 0)
+	return MoveAction.make(MoveAction.JUMP, facing_left)
+
+
+func _grab(ladder: LadderRopeData, grab_y: float) -> void:
+	vy = 0.0
+	vx = 0.0
+	x = ladder.x
+	y = grab_y
+	_set_foothold(null, ladder, 0)
+
+
+func _climb() -> void:
+	if jump_requested:
+		_jump()
+	if impact_requested:
+		_apply_impact()
+	if down_jump_requested:
+		_down_jump()
+	var ladder: LadderRopeData = ladder_rope
+	if ladder == null:
+		return
+	y = input_y * CLIMB_STEP + y
+	if input_y < 0 and y < ladder.y1:
+		if ladder.has_upper_foothold:
+			y = ladder.y1 - CLIMB_OFF_HEIGHT
+			_set_foothold(null, null, 0)
+		else:
+			y = ladder.y1
+	elif input_y > 0 and y > ladder.y2:
+		y = ladder.y2 + 1
+		_set_foothold(null, null, 0)
+
+
+func _can_down_jump() -> bool:
+	if foothold.cant_through:
+		return false
+	var feet_x: int = round_half_up(x)
+	var feet_y: int = round_half_up(y)
+	var below: Array = space.find_foothold_below(feet_x, feet_y + 1, feet_y + DOWN_JUMP_RANGE)
+	return below[0] != null

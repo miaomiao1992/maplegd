@@ -1,0 +1,25 @@
+## A whole map converted from "Map/Map/MapN/<id>.img".
+##
+## Sprites are not embedded: tiles, objects and backgrounds reference their sets by name, which
+## [MapAssets] resolves to the converted Map/Tile, Map/Obj and Map/Back resources.
+class_name MapData
+extends Resource
+
+@export var id: int
+@export var info: MapInfoData
+@export var footholds: Array[FootholdData] = []
+@export var ladder_ropes: Array[LadderRopeData] = []
+@export var portals: Array[PortalData] = []
+@export var life: Array[LifeData] = []
+## Backgrounds in draw order.
+@export var backgrounds: Array[BackgroundData] = []
+## The eight rendering layers, index 0 drawn first.
+@export var layers: Array[MapLayerData] = []
+
+
+## Returns the first portal named [param portal_name], or null.
+func find_portal(portal_name: String) -> PortalData:
+	for portal: PortalData in portals:
+		if portal.portal_name == portal_name:
+			return portal
+	return null

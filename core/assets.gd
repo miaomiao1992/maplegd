@@ -1,0 +1,55 @@
+## Loads converted client data from [code]res://assets[/code] by its client identifiers, caching results.
+class_name Assets
+extends RefCounted
+
+const ROOT: String = "res://assets"
+
+static var _cache: Dictionary = {}
+
+
+## Returns the physics constants, or the built-in client defaults when none were converted.
+static func physics_constants() -> PhysicsConstants:
+	var constants: PhysicsConstants = _load("%s/physics/physics_constants.tres" % ROOT) as PhysicsConstants
+	return constants if constants != null else PhysicsConstants.new()
+
+
+static func map(map_id: int) -> MapData:
+	return _load("%s/map/map/%09d.tres" % [ROOT, map_id]) as MapData
+
+
+static func tile_set(set_name: String) -> MapTileSetData:
+	return _load("%s/map/tile/%s.tres" % [ROOT, set_name]) as MapTileSetData
+
+
+static func object_set(set_name: String) -> MapObjectSetData:
+	return _load("%s/map/obj/%s.tres" % [ROOT, set_name]) as MapObjectSetData
+
+
+static func background_set(set_name: String) -> MapBackgroundSetData:
+	return _load("%s/map/back/%s.tres" % [ROOT, set_name]) as MapBackgroundSetData
+
+
+static func mob(mob_id: int) -> MobData:
+	return _load("%s/mob/%07d.tres" % [ROOT, mob_id]) as MobData
+
+
+static func npc(npc_id: int) -> NpcData:
+	return _load("%s/npc/%07d.tres" % [ROOT, npc_id]) as NpcData
+
+
+## Returns the avatar part for [param item_id] in [param category] ("" for body/head, else e.g. "Hair").
+static func avatar_part(category: String, item_id: int) -> AvatarPartData:
+	var folder: String = category.to_lower() if not category.is_empty() else "base"
+	return _load("%s/character/%s/%08d.tres" % [ROOT, folder, item_id]) as AvatarPartData
+
+
+static func avatar_layers() -> AvatarLayerData:
+	return _load("%s/character/avatar_layers.tres" % ROOT) as AvatarLayerData
+
+
+static func _load(path: String) -> Resource:
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+		if _cache[path] == null:
+			push_warning("Missing converted asset: %s" % path)
+	return _cache[path]

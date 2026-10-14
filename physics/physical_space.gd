@@ -1,0 +1,167 @@
+## The collision world of a map: its footholds, ladders/ropes and bounds (the client's CWvsPhysicalSpace2D).
+class_name PhysicalSpace
+extends RefCounted
+
+## Size of the spatial-hash cells used to find footholds near a segment.
+const CELL_SIZE: int = 256
+
+## Global physics constants every [MovementController] in this space uses.
+var constants: PhysicsConstants
+## Field attributes used everywhere no water area overrides them.
+var default_field_attributes: FieldAttributes = FieldAttributes.new()
+## Footholds by id.
+var footholds: Dictionary = {}
+## Ladders and ropes in id order (the order the client searches them).
+var ladder_ropes: Array[LadderRopeData] = []
+## Movement bounds ("MBR"); objects are clamped to left/right/top. Bottom marks falling out of the map.
+var left: int = 0x7FFFFFFF
+var top: int = 0x7FFFFFFF
+var right: int = -0x80000000
+var bottom: int = -0x80000000
+## Lowest foothold group that holds footholds; its walls block every object.
+var base_group: int = 0
+
+## Horizontal extent [min x, max x] of each foothold group, by group.
+var _group_ranges: Dictionary = {}
+## Foothold arrays by cell key.
+var _cells: Dictionary = {}
+## Range of cells that hold any foothold; queries never look outside it.
+var _min_cell := Vector2i(0x7FFFFFFF, 0x7FFFFFFF)
+var _max_cell := Vector2i(-0x80000000, -0x80000000)
+
+
+func _init(map: MapData, physics_constants: PhysicsConstants) -> void:
+	constants = physics_constants
+	for data: FootholdData in map.footholds:
+		var foothold := Foothold.new(data)
+		footholds[foothold.id] = foothold
+		_include_in_bounds(foothold)
+		_insert(foothold)
+	for data: FootholdData in map.footholds:
+		var foothold: Foothold = footholds[data.id]
+		foothold.prev = footholds.get(data.prev_id)
+		foothold.next = footholds.get(data.next_id)
+	if map.info != null and map.info.has_view_range:
+		_apply_view_range(map.info)
+	base_group = _group_ranges.keys().min() if not _group_ranges.is_empty() else 0
+	ladder_ropes.assign(map.ladder_ropes)
+	ladder_ropes.sort_custom(func(a: LadderRopeData, b: LadderRopeData) -> bool: return a.id < b.id)
+	if map.info != null:
+		_apply_field_info(map.info)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		# Footholds reference each other in cycles; break them so they can be freed.
+		for foothold: Foothold in footholds.values():
+			foothold.prev = null
+			foothold.next = null
+
+
+## Returns the foothold with [param id], or null.
+func get_foothold(id: int) -> Foothold:
+	return footholds.get(id)
+
+
+## Returns [min x, max x] of foothold group [param group].
+func get_group_range(group: int) -> Vector2i:
+	return _group_ranges.get(group, Vector2i(0x7FFFFFFF, -0x80000000))
+
+
+## Returns the field attributes in effect at ([param x], [param y]).
+func get_field_attributes(_x: int, _y: int) -> FieldAttributes:
+	return default_field_attributes
+
+
+## Returns every foothold whose bounding box overlaps the box spanned by the two points, in id order.
+func find_footholds(x1: int, y1: int, x2: int, y2: int) -> Array[Foothold]:
+	var min_x: int = mini(x1, x2)
+	var max_x: int = maxi(x1, x2)
+	var min_y: int = mini(y1, y2)
+	var max_y: int = maxi(y1, y2)
+	var found: Dictionary = {}
+	var first_cell := Vector2i(maxi(_cell_of(min_x), _min_cell.x), maxi(_cell_of(min_y), _min_cell.y))
+	var last_cell := Vector2i(mini(_cell_of(max_x), _max_cell.x), mini(_cell_of(max_y), _max_cell.y))
+	for cell_x: int in range(first_cell.x, last_cell.x + 1):
+		for cell_y: int in range(first_cell.y, last_cell.y + 1):
+			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), []):
+				if (mini(foothold.x1, foothold.x2) <= max_x and maxi(foothold.x1, foothold.x2) >= min_x
+						and mini(foothold.y1, foothold.y2) <= max_y and maxi(foothold.y1, foothold.y2) >= min_y):
+					found[foothold.id] = foothold
+	var ids: Array = found.keys()
+	ids.sort()
+	var result: Array[Foothold] = []
+	for id: int in ids:
+		result.append(found[id])
+	return result
+
+
+## Returns the nearest floor at or below ([param x], [param y]) and its height, as
+## [code][foothold, y][/code]; the foothold is null when there is none.
+func find_foothold_below(x: int, y: int, max_y: int = 0x7FFFFFFF) -> Array:
+	var best: Foothold = null
+	var best_y: int = max_y
+	for foothold: Foothold in find_footholds(x - 1, y - 1, x + 1, max_y):
+		if foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x:
+			var height: int = foothold.height_at(x)
+			if height >= y and height < best_y:
+				best = foothold
+				best_y = height
+	return [best, best_y]
+
+
+## Returns the first ladder or rope crossing the box spanned by the two points (10 px horizontal
+## tolerance), or null.
+func find_ladder_rope(x1: int, y1: int, x2: int, y2: int) -> LadderRopeData:
+	var min_x: int = mini(x1, x2) - 10
+	var max_x: int = maxi(x1, x2) + 10
+	var min_y: int = mini(y1, y2)
+	var max_y: int = maxi(y1, y2)
+	for ladder: LadderRopeData in ladder_ropes:
+		if min_x <= ladder.x and ladder.x <= max_x and min_y <= ladder.y2 and ladder.y1 <= max_y:
+			return ladder
+	return null
+
+
+func _include_in_bounds(foothold: Foothold) -> void:
+	var min_x: int = mini(foothold.x1, foothold.x2)
+	var max_x: int = maxi(foothold.x1, foothold.x2)
+	var min_y: int = mini(foothold.y1, foothold.y2)
+	var max_y: int = maxi(foothold.y1, foothold.y2)
+	left = mini(left, min_x + 30)
+	right = maxi(right, max_x - 30)
+	top = mini(top, min_y - 300)
+	bottom = maxi(bottom, max_y + 10)
+	var group_range: Vector2i = get_group_range(foothold.group)
+	_group_ranges[foothold.group] = Vector2i(mini(group_range.x, min_x), maxi(group_range.y, max_x))
+
+
+func _apply_view_range(info: MapInfoData) -> void:
+	left = maxi(left, info.view_range_left + 20)
+	right = mini(right, info.view_range_right)
+	top = maxi(top, info.view_range_top + 65)
+	bottom = mini(bottom, info.view_range_bottom)
+
+
+func _apply_field_info(info: MapInfoData) -> void:
+	if info.field_speed > 0.0:
+		default_field_attributes.walk = info.field_speed
+	if info.swim:
+		default_field_attributes.fly = -1.0
+
+
+func _insert(foothold: Foothold) -> void:
+	var min_cell := Vector2i(_cell_of(mini(foothold.x1, foothold.x2)), _cell_of(mini(foothold.y1, foothold.y2)))
+	var max_cell := Vector2i(_cell_of(maxi(foothold.x1, foothold.x2)), _cell_of(maxi(foothold.y1, foothold.y2)))
+	_min_cell = _min_cell.min(min_cell)
+	_max_cell = _max_cell.max(max_cell)
+	for cell_x: int in range(min_cell.x, max_cell.x + 1):
+		for cell_y: int in range(min_cell.y, max_cell.y + 1):
+			var key := Vector2i(cell_x, cell_y)
+			if not _cells.has(key):
+				_cells[key] = []
+			_cells[key].append(foothold)
+
+
+static func _cell_of(coordinate: int) -> int:
+	return floori(coordinate / float(CELL_SIZE))
