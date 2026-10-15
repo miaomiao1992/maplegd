@@ -1,18 +1,24 @@
-## Draws one map background with parallax and tiling relative to the active camera.
+## Draws one map background, placed relative to the screen centre like the client (CMapLoadable::MakeBack,
+## alpha 0x4819F0 / v83 0x63CD4E).
 ##
-## Parallax: rx/ry of 0 keeps the sprite fixed in the world, -100 fixes it to the screen. Scrolling types
-## move by rx/ry over time. The exact client formulas are still to be verified.
+## Each axis sits at the background's x/y minus the sprite origin. On a fixed axis it is relative to the screen
+## centre and shifted by rx/ry percent of the centre's position (integer division; a Shape2D "ratio" link to
+## Gr2D's centre vector): rx = 0 stays on the screen, rx = -100 moves with the map. A scrolling axis moves by
+## 100 px every 20000 / |r| ms from when the map loaded; v83 keeps it fixed to the map, the alpha to the screen
+## ([ClientRules]). Tiled axes repeat every cx/cy pixels (the sprite size when 0).
 class_name MapBackground
 extends Node2D
 
-## Pixels per second a scrolling background moves per unit of rx/ry.
-const SCROLL_SPEED_SCALE: float = 20.0
+## Distance a scrolling background moves per period.
+const SCROLL_DISTANCE: int = 100
+## Milliseconds per [constant SCROLL_DISTANCE] at a speed (rx/ry) of 1.
+const SCROLL_PERIOD_MS: int = 20000
 
 var data: BackgroundData
 var sprite: SpriteData
 var player: SpriteAnimationPlayer
 
-var _scroll: Vector2 = Vector2.ZERO
+var _start_ms: int = 0
 
 
 ## Shows [param background] using [param static_sprite] or, for animated ones, [param animation].
@@ -27,12 +33,11 @@ func setup(background: BackgroundData, static_sprite: SpriteData, animation: Spr
 		add_child(player)
 
 
-func _process(delta: float) -> void:
-	match data.type:
-		BackgroundData.Type.SCROLLING_HORIZONTAL, BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL:
-			_scroll.x += data.rx * SCROLL_SPEED_SCALE * delta
-		BackgroundData.Type.SCROLLING_VERTICAL, BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL:
-			_scroll.y += data.ry * SCROLL_SPEED_SCALE * delta
+func _ready() -> void:
+	_start_ms = GameClock.get_time_ms()
+
+
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
@@ -41,20 +46,17 @@ func _draw() -> void:
 	if frame == null or frame.texture == null:
 		return
 	var camera: Camera2D = get_viewport().get_camera_2d()
-	var center: Vector2 = camera.get_screen_center_position() if camera != null else Vector2.ZERO
-	var view: Vector2 = get_viewport_rect().size
-	var size := Vector2(frame.texture.get_size())
-	var anchor := Vector2(data.x, data.y) - Vector2(frame.origin) + _scroll
-	if not _scrolls_horizontally():
-		anchor.x -= data.rx * center.x / 100.0
-	if not _scrolls_vertically():
-		anchor.y -= data.ry * center.y / 100.0
-	anchor = anchor.round()
-	var period := Vector2(float(data.cx) if data.cx > 0 else size.x, float(data.cy) if data.cy > 0 else size.y)
-	var columns: Array[float] = _tile_positions(anchor.x, period.x, center.x - view.x / 2.0, view.x, _tiles_horizontally())
-	var rows: Array[float] = _tile_positions(anchor.y, period.y, center.y - view.y / 2.0, view.y, _tiles_vertically())
-	for row: float in rows:
-		for column: float in columns:
+	var center := Vector2i(camera.position) if camera != null else Vector2i.ZERO
+	var view := Vector2i(get_viewport_rect().size)
+	var size := Vector2i(frame.texture.get_size())
+	var base := Vector2i(data.x, data.y) - frame.origin
+	var top_left := Vector2i(
+			_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
+			_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()))
+	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
+	var view_start: Vector2i = center - view / 2
+	for row: int in _tile_positions(top_left.y, period.y, view_start.y, view.y, _tiles_vertically()):
+		for column: int in _tile_positions(top_left.x, period.x, view_start.x, view.x, _tiles_horizontally()):
 			if data.flipped:
 				draw_set_transform(Vector2(column + size.x, row), 0.0, Vector2(-1.0, 1.0))
 				draw_texture(frame.texture, Vector2.ZERO)
@@ -63,13 +65,38 @@ func _draw() -> void:
 				draw_texture(frame.texture, Vector2(column, row))
 
 
-func _tile_positions(start: float, period: float, view_start: float, view_size: float, tiled: bool) -> Array[float]:
-	if not tiled or period <= 0.0:
+## Returns the world position of one axis: [param base] is the background's coordinate minus the sprite
+## origin, [param center] the screen centre on that axis, [param ratio] its rx/ry.
+func _axis_position(base: int, center: int, ratio: int, scrolling: bool, other_axis_scrolling: bool) -> int:
+	if scrolling:
+		return base + _scroll_offset(ratio) + (center if ClientRules.alpha else 0)
+	if other_axis_scrolling and not ClientRules.alpha:
+		# v83 detaches scrolling backgrounds from the centre and links this axis by (ratio + 100) percent.
+		@warning_ignore("integer_division")
+		return base + (ratio + 100) * center / 100
+	@warning_ignore("integer_division")
+	return center + base + ratio * center / 100
+
+
+## Offset of a scrolling axis: SCROLL_DISTANCE px every SCROLL_PERIOD_MS / |speed| ms in the speed's direction.
+func _scroll_offset(speed: int) -> int:
+	if speed == 0:
+		return 0
+	@warning_ignore("integer_division")
+	var period_ms: int = SCROLL_PERIOD_MS / absi(speed)
+	var elapsed_ms: int = GameClock.get_time_ms() - _start_ms
+	# The client animates from SCROLL_DISTANCE behind the base position to the base over the first period.
+	return signi(speed) * (MovementController.round_half_up(float(SCROLL_DISTANCE * elapsed_ms) / period_ms)
+			- SCROLL_DISTANCE)
+
+
+func _tile_positions(start: int, period: int, view_start: int, view_size: int, tiled: bool) -> Array[int]:
+	if not tiled or period <= 0:
 		return [start]
-	var first: float = start - ceilf((start - view_start) / period) * period - period
-	var positions: Array[float] = []
-	var offset: float = first
-	while offset < view_start + view_size + period:
+	var first: int = view_start - posmod(view_start - start, period)
+	var positions: Array[int] = []
+	var offset: int = first
+	while offset < view_start + view_size:
 		positions.append(offset)
 		offset += period
 	return positions

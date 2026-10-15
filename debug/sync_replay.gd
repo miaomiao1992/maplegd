@@ -32,7 +32,7 @@ func _run() -> void:
 		return
 	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
 	Assets.root = ALPHA_ASSETS
-	MovementController.alpha_rules = true
+	ClientRules.alpha = true
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
 		push_error("Convert the alpha map first (wz_converter --asset-root assets_alpha).")
