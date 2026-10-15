@@ -22,7 +22,7 @@ func _process(_delta: float) -> bool:
 	if _start_ms < 0:
 		_start_ms = now
 		var camera: Camera2D = _field.get(&"camera")
-		print("view rect: ", camera.get(&"view_rect"))
+		print("view rect: ", camera.get(&"view").view_rect)
 	var elapsed: int = now - _start_ms
 	if elapsed < WALK_MS:
 		Input.action_press(&"move_right")

@@ -32,6 +32,10 @@ const PROJECTION_EPSILON: float = 0.001
 ## Horizontal velocity loss on landing when not moving against the input.
 const LANDING_SPEED_FACTOR: float = 0.5
 
+## Uses the 2003 alpha's rules where v83 changed them (jumping without an arrow halves the horizontal
+## speed; air drag without input stays at full strength). Meant for comparing against the alpha client.
+static var alpha_rules: bool = false
+
 var space: PhysicalSpace
 ## Movement stats of the object; owners update it when their speed/jump change.
 var attributes: MovementAttributes = MovementAttributes.new()
@@ -340,6 +344,8 @@ func _jump() -> void:
 		vy = -(attributes.walk_jump * constants.jump_speed / field_attributes.gravity)
 		if in_fluid:
 			vy = vy * JUMP_FACTOR_FLUID
+		if input_x == 0 and alpha_rules:
+			vx = vx * 0.5
 		if input_x != 0:
 			var slope_direction: int = 1 if input_x * from.direction_y >= 0.0 else -1
 			var limit: float = _walk_speed_limit(from, slope_direction)
@@ -503,7 +509,7 @@ func _calc_float(elapsed_ms: int) -> void:
 		if input_x != 0:
 			var air_force: float = input_x * drag2
 			new_vx = _accelerate(new_vx, air_force + air_force, mass, air_control_limit, seconds)
-		elif new_vy < fall_speed:
+		elif new_vy < fall_speed and not alpha_rules:
 			new_vx = _brake(new_vx, drag2 * constants.float_coefficient, mass, seconds)
 		else:
 			new_vx = _brake(new_vx, drag2, mass, seconds)

@@ -4,6 +4,7 @@
 
 # Converted client data; regenerate with ../tools/wz_converter
 /assets/
+/assets_*/
 
 # Godot AI plugin update backups
 /addons/.godot_ai_update/

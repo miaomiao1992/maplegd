@@ -1,0 +1,229 @@
+## Replays a recording of the alpha client (tools/sync_test) through the Godot movement and camera, tick for
+## tick, and reports where they differ.
+##
+## The recording holds the client's state after every update and the screen centre of every frame. The replay
+## starts from the first recorded state, feeds each tick the directions the client sampled in it (and a jump
+## wherever the client left the ground upwards), and compares positions, speeds and the camera.
+##
+## Run with: godot --headless --path <project> --script res://debug/sync_replay.gd -- <recording.json>
+extends SceneTree
+
+## Largest difference treated as equal (the client works in doubles too, so this is only float noise).
+const EPSILON: float = 1e-6
+const ALPHA_ASSETS: String = "res://assets_alpha"
+## Loaded directly so the replay works before the editor has registered the class.
+const FieldViewScript: GDScript = preload("res://field/field_view.gd")
+## The client's update interval.
+const TICK_MS: int = 30
+
+var _report: PackedStringArray = []
+
+
+func _process(_delta: float) -> bool:
+	_run()
+	return true
+
+
+## Runs the whole replay (in the first frame, once the autoloads exist).
+func _run() -> void:
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	if arguments.is_empty():
+		push_error("Pass the recording: -- <recording.json>")
+		return
+	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
+	Assets.root = ALPHA_ASSETS
+	MovementController.alpha_rules = true
+	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
+	if map == null:
+		push_error("Convert the alpha map first (wz_converter --asset-root assets_alpha).")
+		return
+	var space := PhysicalSpace.new(map, Assets.physics_constants())
+	var ticks: Array = recording["ticks"]
+	var godot_ticks: Dictionary = _replay_movement(space, ticks)
+	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
+	var output: String = arguments[0].get_basename() + ".report.txt"
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	file.store_string("\n".join(_report) + "\n")
+	print("\n".join(_report.slice(0, 60)))
+	print("full report: ", output)
+
+
+## Runs the movement and returns the Godot state per client tick number.
+func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
+	var first: Dictionary = ticks[0]
+	var controller := PlayerMovementController.new(space)
+	var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
+	var on_foothold: Foothold = below[0] if first["foothold"] != 0 else null
+	controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
+			on_foothold)
+	controller.x = first["x"]
+	controller.y = first["y"]
+	if on_foothold != null:
+		controller.foothold_distance = on_foothold.distance_of(controller.x, controller.y)
+	controller.previous_x = first["previous_x"]
+	controller.previous_y = first["previous_y"]
+	controller.move_action = first["move_action"]
+
+	var states: Dictionary = {int(first["tick"]): _state_of(controller)}
+	var compared: int = 0
+	var first_divergence: int = -1
+	var worst := Vector4.ZERO
+	var action_mismatches: int = 0
+	var previous: Dictionary = first
+	_report.append("== movement: %d recorded ticks from tick %d ==" % [ticks.size(), first["tick"]])
+	var ambiguous_gaps: int = 0
+	for index: int in range(1, ticks.size()):
+		var target: Dictionary = ticks[index]
+		var jumped: bool = _left_ground_upwards(previous, target)
+		var tick: int = int(target["tick"])
+		# Ticks the recorder missed hide when an input changed or the jump happened: try every timing and keep
+		# the one that reproduces the client's state.
+		var best: PlayerMovementController = null
+		var best_states: Dictionary = {}
+		var plans: Array = _plans(previous, target, tick - int(previous["tick"]), jumped)
+		for plan: Array in plans:
+			var trial: PlayerMovementController = _clone(space, controller)
+			var trial_states: Dictionary = _run_plan(trial, plan, int(previous["tick"]))
+			if best == null or _matches(trial_states[tick], target):
+				best = trial
+				best_states = trial_states
+				if _matches(trial_states[tick], target):
+					break
+		if plans.size() > 1:
+			ambiguous_gaps += 1
+		controller = best
+		states.merge(best_states, true)
+		var ours: Dictionary = states[tick]
+		var delta: Vector4 = _difference(ours, target)
+		worst = worst.max(delta)
+		if ours["move_action"] != int(target["move_action"]):
+			action_mismatches += 1
+		compared += 1
+		if first_divergence < 0 and not _matches(ours, target):
+			first_divergence = tick
+			_report.append("first divergence at tick %d (%d ticks in), input %d/%d%s" % [tick,
+					tick - int(first["tick"]), target["input_x"], target["input_y"], " + jump" if jumped else ""])
+			_report.append("  client: pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [target["x"],
+					target["y"], target["vx"], target["vy"], target["foothold"] != 0, target["ladder"] != 0])
+			_report.append("  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [ours["x"],
+					ours["y"], ours["vx"], ours["vy"], ours["on_foothold"], ours["on_ladder"]])
+		previous = target
+	_report.append("compared %d ticks (%d gaps of missed ticks resolved by search)" % [compared, ambiguous_gaps])
+	_report.append("max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
+			% [worst.x, worst.y, worst.z, worst.w, action_mismatches])
+	_report.append("movement: %s" % ("IDENTICAL" if first_divergence < 0 else "DIVERGED"))
+	return states
+
+
+## Replays the camera over the recorded frames, starting from the client's own easing state.
+func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Array, states: Dictionary) -> void:
+	_report.append("== camera: %d recorded frames ==" % frames.size())
+	var start: int = -1
+	for index: int in frames.size():
+		if frames[index]["loose"] != null:
+			start = index
+			break
+	if start < 0:
+		_report.append("no frame carries the easing state; camera not compared")
+		return
+	var first_tick: Dictionary = ticks[0]
+	var view: RefCounted = FieldViewScript.new(map.info, space)
+	var loose: Array = frames[start]["loose"]
+	(view.get(&"easing") as LooseEasing).set_state(Vector2(loose[0], loose[1]), int(loose[2]))
+	var compared: int = 0
+	var origin_mismatches: int = 0
+	var center_mismatches: int = 0
+	var first_mismatch: String = ""
+	for index: int in range(start + 1, frames.size()):
+		var frame: Dictionary = frames[index]
+		@warning_ignore("integer_division")
+		var tick: int = int(first_tick["tick"]) + (int(frame["update_time"]) - int(first_tick["update_time"])) / TICK_MS
+		if not states.has(tick):
+			continue
+		var state: Dictionary = states[tick]
+		var blend: float = (int(frame["update_time"]) - int(frame["time"])) / float(TICK_MS)
+		var drawn := Vector2i(
+				MovementController.round_half_up((state["previous_x"] - state["x"]) * blend + state["x"]),
+				MovementController.round_half_up((state["previous_y"] - state["y"]) * blend + state["y"]))
+		var center: Vector2i = view.call(&"update", drawn, int(frame["time"]))
+		var origin: Vector2i = view.get(&"eased_origin")
+		var client_origin := Vector2i(frame["origin"][0], frame["origin"][1])
+		var client_center := Vector2i(frame["center"][0], frame["center"][1])
+		compared += 1
+		if origin != client_origin:
+			origin_mismatches += 1
+		if center != client_center:
+			center_mismatches += 1
+		if first_mismatch.is_empty() and (origin != client_origin or center != client_center):
+			first_mismatch = "first mismatch at frame time %d (tick %d): client origin %s centre %s, godot origin %s centre %s (drawn %s)" \
+					% [frame["time"], tick, client_origin, client_center, origin, center, drawn]
+	_report.append("view rect (godot) %s" % view.get(&"view_rect"))
+	if not first_mismatch.is_empty():
+		_report.append(first_mismatch)
+	_report.append("compared %d frames; eased origin mismatches %d, centre mismatches %d" % [compared,
+			origin_mismatches, center_mismatches])
+	_report.append("camera: %s" % ("IDENTICAL" if origin_mismatches + center_mismatches == 0 else "DIVERGED"))
+
+
+## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded
+## ticks [param steps] apart: the input change may fall on any of them, and so may a jump.
+func _plans(before: Dictionary, after: Dictionary, steps: int, jumped: bool) -> Array:
+	var old_input := Vector2i(before["input_x"], before["input_y"])
+	var new_input := Vector2i(after["input_x"], after["input_y"])
+	var change_points: Array = [0] if old_input == new_input else range(steps - 1, -1, -1)
+	var jump_points: Array = range(steps - 1, -1, -1) if jumped else [-1]
+	var plans: Array = []
+	for change: int in change_points:
+		for jump: int in jump_points:
+			var plan: Array = []
+			for step: int in steps:
+				var input: Vector2i = new_input if step >= change else old_input
+				plan.append([input.x, input.y, step == jump])
+			plans.append(plan)
+	return plans
+
+
+func _run_plan(controller: PlayerMovementController, plan: Array, from_tick: int) -> Dictionary:
+	var states: Dictionary = {}
+	for step: int in plan.size():
+		controller.set_input(plan[step][0], plan[step][1])
+		if plan[step][2]:
+			controller.press_jump()
+		controller.work(TICK_MS)
+		states[from_tick + step + 1] = _state_of(controller)
+	return states
+
+
+func _clone(space: PhysicalSpace, source: PlayerMovementController) -> PlayerMovementController:
+	var copy := PlayerMovementController.new(space)
+	for property: Dictionary in source.get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var value: Variant = source.get(property["name"])
+			copy.set(property["name"], value.duplicate() if value is Array or value is Dictionary else value)
+	return copy
+
+
+func _difference(ours: Dictionary, target: Dictionary) -> Vector4:
+	return Vector4(absf(ours["x"] - target["x"]), absf(ours["y"] - target["y"]),
+			absf(ours["vx"] - target["vx"]), absf(ours["vy"] - target["vy"]))
+
+
+func _matches(ours: Dictionary, target: Dictionary) -> bool:
+	var delta: Vector4 = _difference(ours, target)
+	return delta[delta.max_axis_index()] <= EPSILON and ours["on_foothold"] == (target["foothold"] != 0) 			and ours["on_ladder"] == (target["ladder"] != 0)
+
+
+func _state_of(controller: PlayerMovementController) -> Dictionary:
+	return {
+		"x": controller.x, "y": controller.y, "vx": controller.vx, "vy": controller.vy,
+		"previous_x": controller.previous_x, "previous_y": controller.previous_y,
+		"on_foothold": controller.foothold != null, "on_ladder": controller.ladder_rope != null,
+		"move_action": controller.move_action,
+	}
+
+
+## True when the client jumped in [param after]: it stood or climbed in [param before] and now rises freely.
+func _left_ground_upwards(before: Dictionary, after: Dictionary) -> bool:
+	var was_supported: bool = before["foothold"] != 0 or before["ladder"] != 0
+	var is_free: bool = after["foothold"] == 0 and after["ladder"] == 0
+	return was_supported and is_free and after["vy"] < 0.0
