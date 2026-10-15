@@ -33,7 +33,8 @@ const PROJECTION_EPSILON: float = 0.001
 const LANDING_SPEED_FACTOR: float = 0.5
 
 ## Uses the 2003 alpha's rules where v83 changed them (jumping without an arrow halves the horizontal
-## speed; air drag without input stays at full strength). Meant for comparing against the alpha client.
+## speed; air drag without input stays at full strength; a ladder jump keeps the climbing move action until
+## the next tick). Meant for comparing against the alpha client.
 static var alpha_rules: bool = false
 
 var space: PhysicalSpace
@@ -333,7 +334,10 @@ func _jump() -> void:
 	var in_fluid: bool = _is_flying() or _is_in_water() or attributes.can_fly()
 	if ladder_rope != null:
 		if input_x != 0:
-			_set_foothold(null, null, 0)
+			if alpha_rules:
+				ladder_rope = null
+			else:
+				_set_foothold(null, null, 0)
 			var factor: float = LADDER_JUMP_FACTOR_FLUID if in_fluid else LADDER_JUMP_FACTOR
 			vy = -(attributes.walk_jump * constants.jump_speed / field_attributes.gravity * factor)
 			vx = attributes.walk_speed * constants.walk_speed * input_x * LADDER_JUMP_SPEED_FACTOR

@@ -38,11 +38,12 @@ func update(target: Vector2i, time_ms: int) -> Vector2i:
 	return Vector2i(MovementController.round_half_up(_x), MovementController.round_half_up(_y))
 
 
-## Continues from an exact earlier state (unrounded position and the time it was computed at).
-func set_state(position: Vector2, time_ms: int) -> void:
+## Continues from an exact earlier state: the unrounded position ([param x], [param y]; separate floats
+## because [Vector2] is single precision) and the time it was computed at.
+func set_state(x: float, y: float, time_ms: int) -> void:
 	_started = true
-	_x = position.x
-	_y = position.y
+	_x = x
+	_y = y
 	_time_ms = time_ms
 
 

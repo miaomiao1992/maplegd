@@ -98,6 +98,10 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 		worst = worst.max(delta)
 		if ours["move_action"] != int(target["move_action"]):
 			action_mismatches += 1
+			if action_mismatches <= 10:
+				_report.append("move action differs at tick %d: client %d, godot %d (input %d/%d, foothold %s)" % [
+						tick, target["move_action"], ours["move_action"], target["input_x"], target["input_y"],
+						target["foothold"] != 0])
 		compared += 1
 		if first_divergence < 0 and not _matches(ours, target):
 			first_divergence = tick
@@ -108,61 +112,69 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 			_report.append("  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [ours["x"],
 					ours["y"], ours["vx"], ours["vy"], ours["on_foothold"], ours["on_ladder"]])
 		previous = target
-	_report.append("compared %d ticks (%d gaps of missed ticks resolved by search)" % [compared, ambiguous_gaps])
+	_report.append("compared %d ticks (%d with an ambiguous input or jump timing, resolved by search)" % [compared, ambiguous_gaps])
 	_report.append("max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
 			% [worst.x, worst.y, worst.z, worst.w, action_mismatches])
 	_report.append("movement: %s" % ("IDENTICAL" if first_divergence < 0 else "DIVERGED"))
 	return states
 
 
-## Replays the camera over the recorded frames, starting from the client's own easing state.
+## Replays the camera over the recorded frames. Each frame is computed from the client's easing state of the
+## previous recorded frame, so frames the recorder missed (the client draws a few hundred per second) don't
+## matter; a free-running replay from the first frame is reported alongside for information.
 func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Array, states: Dictionary) -> void:
 	_report.append("== camera: %d recorded frames ==" % frames.size())
-	var start: int = -1
-	for index: int in frames.size():
-		if frames[index]["loose"] != null:
-			start = index
-			break
-	if start < 0:
-		_report.append("no frame carries the easing state; camera not compared")
-		return
 	var first_tick: Dictionary = ticks[0]
-	var view: RefCounted = FieldViewScript.new(map.info, space)
-	var loose: Array = frames[start]["loose"]
-	(view.get(&"easing") as LooseEasing).set_state(Vector2(loose[0], loose[1]), int(loose[2]))
+	var synced: RefCounted = FieldViewScript.new(map.info, space)
+	var free_running: RefCounted = FieldViewScript.new(map.info, space)
+	var free_started: bool = false
 	var compared: int = 0
-	var origin_mismatches: int = 0
-	var center_mismatches: int = 0
+	var mismatches: int = 0
+	var free_mismatches: int = 0
+	var worst_state_error: float = 0.0
 	var first_mismatch: String = ""
-	for index: int in range(start + 1, frames.size()):
-		var frame: Dictionary = frames[index]
+	var previous_loose: Variant = null
+	for frame: Dictionary in frames:
+		var loose: Variant = frame["loose"]
 		@warning_ignore("integer_division")
 		var tick: int = int(first_tick["tick"]) + (int(frame["update_time"]) - int(first_tick["update_time"])) / TICK_MS
-		if not states.has(tick):
+		if previous_loose == null or loose == null or not states.has(tick):
+			previous_loose = loose
 			continue
+		if not free_started:
+			free_started = true
+			(free_running.get(&"easing") as LooseEasing).set_state(
+					previous_loose[0], previous_loose[1], int(previous_loose[2]))
 		var state: Dictionary = states[tick]
 		var blend: float = (int(frame["update_time"]) - int(frame["time"])) / float(TICK_MS)
 		var drawn := Vector2i(
 				MovementController.round_half_up((state["previous_x"] - state["x"]) * blend + state["x"]),
 				MovementController.round_half_up((state["previous_y"] - state["y"]) * blend + state["y"]))
-		var center: Vector2i = view.call(&"update", drawn, int(frame["time"]))
-		var origin: Vector2i = view.get(&"eased_origin")
+		var easing: LooseEasing = synced.get(&"easing")
+		easing.set_state(previous_loose[0], previous_loose[1], int(previous_loose[2]))
+		var center: Vector2i = synced.call(&"update", drawn, int(frame["time"]))
+		var origin: Vector2i = synced.get(&"eased_origin")
+		worst_state_error = maxf(worst_state_error, maxf(absf(easing.get(&"_x") - loose[0]),
+				absf(easing.get(&"_y") - loose[1])))
 		var client_origin := Vector2i(frame["origin"][0], frame["origin"][1])
 		var client_center := Vector2i(frame["center"][0], frame["center"][1])
 		compared += 1
-		if origin != client_origin:
-			origin_mismatches += 1
-		if center != client_center:
-			center_mismatches += 1
-		if first_mismatch.is_empty() and (origin != client_origin or center != client_center):
-			first_mismatch = "first mismatch at frame time %d (tick %d): client origin %s centre %s, godot origin %s centre %s (drawn %s)" \
-					% [frame["time"], tick, client_origin, client_center, origin, center, drawn]
-	_report.append("view rect (godot) %s" % view.get(&"view_rect"))
+		if origin != client_origin or center != client_center:
+			mismatches += 1
+			if first_mismatch.is_empty():
+				first_mismatch = "first mismatch at frame time %d (tick %d): client origin %s centre %s, godot origin %s centre %s (drawn %s)" 						% [frame["time"], tick, client_origin, client_center, origin, center, drawn]
+		free_running.call(&"update", drawn, int(frame["time"]))
+		if free_running.get(&"eased_origin") != client_origin:
+			free_mismatches += 1
+		previous_loose = loose
+	_report.append("view rect (godot) %s" % synced.get(&"view_rect"))
 	if not first_mismatch.is_empty():
 		_report.append(first_mismatch)
-	_report.append("compared %d frames; eased origin mismatches %d, centre mismatches %d" % [compared,
-			origin_mismatches, center_mismatches])
-	_report.append("camera: %s" % ("IDENTICAL" if origin_mismatches + center_mismatches == 0 else "DIVERGED"))
+	_report.append("compared %d frames; mismatches %d; largest easing-state difference %.9f" % [compared,
+			mismatches, worst_state_error])
+	_report.append("free-running from the first frame (sensitive to frames the recorder missed): %d mismatches"
+			% free_mismatches)
+	_report.append("camera: %s" % ("IDENTICAL" if mismatches == 0 else "DIVERGED"))
 
 
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded
@@ -171,7 +183,8 @@ func _plans(before: Dictionary, after: Dictionary, steps: int, jumped: bool) -> 
 	var old_input := Vector2i(before["input_x"], before["input_y"])
 	var new_input := Vector2i(after["input_x"], after["input_y"])
 	var change_points: Array = [0] if old_input == new_input else range(steps - 1, -1, -1)
-	var jump_points: Array = range(steps - 1, -1, -1) if jumped else [-1]
+	# Leaving the ground upwards is usually a jump, but walking off the top of a slope looks the same.
+	var jump_points: Array = range(steps - 1, -1, -1) + [-1] if jumped else [-1]
 	var plans: Array = []
 	for change: int in change_points:
 		for jump: int in jump_points:
