@@ -41,7 +41,20 @@ func _run() -> void:
 		return
 	var space := PhysicalSpace.new(map, Assets.physics_constants())
 	var ticks: Array = recording["ticks"]
-	var godot_ticks: Dictionary = _replay_movement(space, ticks)
+	var movement: Dictionary = _replay_movement(space, ticks, 0)
+	if not ClientRules.alpha:
+		# v83 snaps to its sent movement every MOVE_PATH_INTERVAL_MS; the phase isn't recorded, so try each.
+		var best_phase: int = 0
+		for phase_ms: int in range(TICK_MS, PlayerMovementController.MOVE_PATH_INTERVAL_MS + TICK_MS, TICK_MS):
+			if movement["divergence"] < 0:
+				break
+			var attempt: Dictionary = _replay_movement(space, ticks, phase_ms)
+			if attempt["divergence"] < 0 or attempt["divergence"] > movement["divergence"]:
+				movement = attempt
+				best_phase = phase_ms
+		_report.append("movement-path phase: %d ms" % best_phase)
+	_report.append_array(movement["lines"])
+	var godot_ticks: Dictionary = movement["states"]
 	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -50,8 +63,10 @@ func _run() -> void:
 	print("full report: ", output)
 
 
-## Runs the movement and returns the Godot state per client tick number.
-func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
+## Runs the movement from the recording's first state; returns the Godot state per client tick number
+## ("states"), the first diverging tick ("divergence", -1 if none) and the report lines.
+func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: int) -> Dictionary:
+	var lines: PackedStringArray = []
 	var first: Dictionary = ticks[0]
 	var controller := PlayerMovementController.new(space)
 	var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
@@ -65,7 +80,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 	controller.previous_x = first["previous_x"]
 	controller.previous_y = first["previous_y"]
 	controller.move_action = first["move_action"]
-	controller.move_path_elapsed_ms = _move_path_phase(ticks)
+	controller.move_path_elapsed_ms = move_path_phase_ms
 
 	var states: Dictionary = {int(first["tick"]): _state_of(controller)}
 	var compared: int = 0
@@ -73,7 +88,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 	var worst := Vector4.ZERO
 	var action_mismatches: int = 0
 	var previous: Dictionary = first
-	_report.append("== movement: %d recorded ticks from tick %d ==" % [ticks.size(), first["tick"]])
+	lines.append("== movement: %d recorded ticks from tick %d ==" % [ticks.size(), first["tick"]])
 	var ambiguous_gaps: int = 0
 	for index: int in range(1, ticks.size()):
 		var target: Dictionary = ticks[index]
@@ -102,24 +117,24 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 		if ours["move_action"] != int(target["move_action"]):
 			action_mismatches += 1
 			if action_mismatches <= 10:
-				_report.append("move action differs at tick %d: client %d, godot %d (input %d/%d, foothold %s)" % [
+				lines.append("move action differs at tick %d: client %d, godot %d (input %d/%d, foothold %s)" % [
 						tick, target["move_action"], ours["move_action"], target["input_x"], target["input_y"],
 						target["foothold"] != 0])
 		compared += 1
 		if first_divergence < 0 and not _matches(ours, target):
 			first_divergence = tick
-			_report.append("first divergence at tick %d (%d ticks in), input %d/%d%s" % [tick,
+			lines.append("first divergence at tick %d (%d ticks in), input %d/%d%s" % [tick,
 					tick - int(first["tick"]), target["input_x"], target["input_y"], " + jump" if jumped else ""])
-			_report.append("  client: pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [target["x"],
+			lines.append("  client: pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [target["x"],
 					target["y"], target["vx"], target["vy"], target["foothold"] != 0, target["ladder"] != 0])
-			_report.append("  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [ours["x"],
+			lines.append("  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [ours["x"],
 					ours["y"], ours["vx"], ours["vy"], ours["on_foothold"], ours["on_ladder"]])
 		previous = target
-	_report.append("compared %d ticks (%d with an ambiguous input or jump timing, resolved by search)" % [compared, ambiguous_gaps])
-	_report.append("max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
+	lines.append("compared %d ticks (%d with an ambiguous input or jump timing, resolved by search)" % [compared, ambiguous_gaps])
+	lines.append("max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
 			% [worst.x, worst.y, worst.z, worst.w, action_mismatches])
-	_report.append("movement: %s" % ("IDENTICAL" if first_divergence < 0 else "DIVERGED"))
-	return states
+	lines.append("movement: %s" % ("IDENTICAL" if first_divergence < 0 else "DIVERGED"))
+	return {"states": states, "divergence": first_divergence, "lines": lines}
 
 
 ## Replays the camera over the recorded frames. Each frame is computed from the client's easing state of the
@@ -178,23 +193,6 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	_report.append("free-running from the first frame (sensitive to frames the recorder missed): %d mismatches"
 			% free_mismatches)
 	_report.append("camera: %s" % ("IDENTICAL" if mismatches == 0 else "DIVERGED"))
-
-
-## Returns the movement-path time at the first recorded tick, found from the first tick the client snapped to
-## whole numbers when sending its movement (v83; 0 when none is visible).
-func _move_path_phase(ticks: Array) -> int:
-	var interval_ticks: int = ceili(float(PlayerMovementController.MOVE_PATH_INTERVAL_MS) / TICK_MS)
-	for index: int in range(1, mini(ticks.size(), interval_ticks + 2)):
-		var tick: Dictionary = ticks[index]
-		var previous: Dictionary = ticks[index - 1]
-		var whole: bool = true
-		for key: String in ["x", "y", "vx", "vy"]:
-			whole = whole and float(tick[key]) == floorf(tick[key])
-		var moved: bool = tick["x"] != previous["x"] or tick["y"] != previous["y"]
-		if whole and moved:
-			var steps: int = int(tick["tick"]) - int(ticks[0]["tick"])
-			return maxi(PlayerMovementController.MOVE_PATH_INTERVAL_MS - steps * TICK_MS, 0)
-	return 0
 
 
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded
