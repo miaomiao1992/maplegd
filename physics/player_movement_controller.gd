@@ -17,6 +17,8 @@ const CLIMB_OFF_HEIGHT: int = 5
 const DOWN_JUMP_RANGE: int = 600
 ## Minimum time between two upward paddles while swimming (v83).
 const PADDLE_INTERVAL_MS: int = 300
+## Movement-path time after which the movement is sent to the server (v83 CMovePath, 0x68A828).
+const MOVE_PATH_INTERVAL_MS: int = 500
 
 ## True while in the alert stance (after attacking or being hit).
 var alert: bool = false
@@ -24,6 +26,9 @@ var alert: bool = false
 var dead: bool = false
 ## True while controls are mirrored by a confusion effect (v83).
 var reversed_controls: bool = false
+
+## Movement-path time since the last send; the client adds each tick's length.
+var move_path_elapsed_ms: int = 0
 
 var _time_ms: int = 0
 var _last_paddle_ms: int = -PADDLE_INTERVAL_MS
@@ -91,6 +96,30 @@ func update(elapsed_ms: int) -> void:
 				standing_y + GRAB_REACH_DOWN)
 		if ladder != null and standing_y <= ladder.y1 and ladder.y1 <= standing_y + GRAB_REACH_DOWN:
 			_grab(ladder, ladder.y1)
+
+
+func work(elapsed_ms: int) -> void:
+	super.work(elapsed_ms)
+	if ClientRules.alpha:
+		return
+	move_path_elapsed_ms += elapsed_ms
+	if move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
+		move_path_elapsed_ms = 0
+		_send_move_path()
+
+
+## Sends the movement path (v83 CVecCtrlUser 0x9CB992). The packet carries whole-number positions and
+## speeds, and the client snaps its own state to them so everyone sees the same movement: x, y, vx and vy are
+## rounded, and on a foothold the distance and speed along it are re-derived from them (x/y stay rounded until
+## the next tick puts the object back on the foothold).
+func _send_move_path() -> void:
+	x = round_half_up(x)
+	y = round_half_up(y)
+	vx = round_half_up(vx)
+	vy = round_half_up(vy)
+	if foothold != null:
+		foothold_distance = clampf(foothold.distance_of(x, y), 0.0, foothold.length)
+		foothold_speed = foothold.project(vx, vy)
 
 
 func _resolve_move_action(horizontal: int, vertical: int, current: int) -> int:

@@ -11,6 +11,7 @@ extends SceneTree
 ## Largest difference treated as equal (the client works in doubles too, so this is only float noise).
 const EPSILON: float = 1e-6
 const ALPHA_ASSETS: String = "res://assets_alpha"
+const V83_ASSETS: String = "res://assets_v83"
 ## Loaded directly so the replay works before the editor has registered the class.
 const FieldViewScript: GDScript = preload("res://field/field_view.gd")
 ## The client's update interval.
@@ -31,11 +32,12 @@ func _run() -> void:
 		push_error("Pass the recording: -- <recording.json>")
 		return
 	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-	Assets.root = ALPHA_ASSETS
-	ClientRules.alpha = true
+	var v83: bool = recording.get("client", "") == "gms-v83"
+	Assets.root = V83_ASSETS if v83 else ALPHA_ASSETS
+	ClientRules.alpha = not v83
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
-		push_error("Convert the alpha map first (wz_converter --asset-root assets_alpha).")
+		push_error("Convert the map first (wz_converter --asset-root assets_alpha / assets_v83).")
 		return
 	var space := PhysicalSpace.new(map, Assets.physics_constants())
 	var ticks: Array = recording["ticks"]
@@ -63,6 +65,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array) -> Dictionary:
 	controller.previous_x = first["previous_x"]
 	controller.previous_y = first["previous_y"]
 	controller.move_action = first["move_action"]
+	controller.move_path_elapsed_ms = _move_path_phase(ticks)
 
 	var states: Dictionary = {int(first["tick"]): _state_of(controller)}
 	var compared: int = 0
@@ -175,6 +178,23 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	_report.append("free-running from the first frame (sensitive to frames the recorder missed): %d mismatches"
 			% free_mismatches)
 	_report.append("camera: %s" % ("IDENTICAL" if mismatches == 0 else "DIVERGED"))
+
+
+## Returns the movement-path time at the first recorded tick, found from the first tick the client snapped to
+## whole numbers when sending its movement (v83; 0 when none is visible).
+func _move_path_phase(ticks: Array) -> int:
+	var interval_ticks: int = ceili(float(PlayerMovementController.MOVE_PATH_INTERVAL_MS) / TICK_MS)
+	for index: int in range(1, mini(ticks.size(), interval_ticks + 2)):
+		var tick: Dictionary = ticks[index]
+		var previous: Dictionary = ticks[index - 1]
+		var whole: bool = true
+		for key: String in ["x", "y", "vx", "vy"]:
+			whole = whole and float(tick[key]) == floorf(tick[key])
+		var moved: bool = tick["x"] != previous["x"] or tick["y"] != previous["y"]
+		if whole and moved:
+			var steps: int = int(tick["tick"]) - int(ticks[0]["tick"])
+			return maxi(PlayerMovementController.MOVE_PATH_INTERVAL_MS - steps * TICK_MS, 0)
+	return 0
 
 
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded
