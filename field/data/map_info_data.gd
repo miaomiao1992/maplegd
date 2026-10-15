@@ -2,6 +2,14 @@
 class_name MapInfoData
 extends Resource
 
+## Bits of [member view_range_edges].
+enum ViewRangeEdge {
+	LEFT = 1,
+	TOP = 2,
+	RIGHT = 4,
+	BOTTOM = 8,
+}
+
 ## Background music path inside Sound (WZ "bgm"), e.g. "Bgm01/CavaBien".
 @export var bgm: String
 ## Map to return to on death or scroll (WZ "returnMap").
@@ -16,12 +24,15 @@ extends Resource
 ## Field movement-speed multiplier, 0 when unset (WZ "fs").
 @export var field_speed: float
 @export var mob_rate: float = 1.0
-## True when the view-range fields below are present (any WZ "VR*" key exists).
-@export var has_view_range: bool
+## Which view-range edges the map defines (WZ "VRLeft", "VRTop", "VRRight", "VRBottom"); the others
+## fall back to the movement bounds.
+@export_flags("Left", "Top", "Right", "Bottom") var view_range_edges: int
 @export var view_range_left: int
 @export var view_range_top: int
 @export var view_range_right: int
 @export var view_range_bottom: int
+## True when the view range also limits movement (WZ "VRLimit").
+@export var view_range_limits_movement: bool
 ## Bit flags restricting skills/actions in the map (WZ "fieldLimit").
 @export var field_limit: int
 ## Every other info property, keyed by its WZ name.

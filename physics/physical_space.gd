@@ -41,7 +41,7 @@ func _init(map: MapData, physics_constants: PhysicsConstants) -> void:
 		var foothold: Foothold = footholds[data.id]
 		foothold.prev = footholds.get(data.prev_id)
 		foothold.next = footholds.get(data.next_id)
-	if map.info != null and map.info.has_view_range:
+	if map.info != null and map.info.view_range_limits_movement:
 		_apply_view_range(map.info)
 	base_group = _group_ranges.keys().min() if not _group_ranges.is_empty() else 0
 	ladder_ropes.assign(map.ladder_ropes)
@@ -136,11 +136,17 @@ func _include_in_bounds(foothold: Foothold) -> void:
 	_group_ranges[foothold.group] = Vector2i(mini(group_range.x, min_x), maxi(group_range.y, max_x))
 
 
+## Narrows the bounds to the map's view range (v83, maps with "VRLimit"). Like the client, an edge only
+## counts when it is non-zero.
 func _apply_view_range(info: MapInfoData) -> void:
-	left = maxi(left, info.view_range_left + 20)
-	right = mini(right, info.view_range_right)
-	top = maxi(top, info.view_range_top + 65)
-	bottom = mini(bottom, info.view_range_bottom)
+	if info.view_range_left != 0:
+		left = maxi(left, info.view_range_left + 20)
+	if info.view_range_right != 0:
+		right = mini(right, info.view_range_right - 20)
+	if info.view_range_top != 0:
+		top = maxi(top, info.view_range_top + 65)
+	if info.view_range_bottom != 0:
+		bottom = mini(bottom, info.view_range_bottom)
 
 
 func _apply_field_info(info: MapInfoData) -> void:

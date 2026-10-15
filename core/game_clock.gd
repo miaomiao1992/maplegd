@@ -56,6 +56,13 @@ func _physics_process(_delta: float) -> void:
 		_run_tick()
 
 
+## Returns the time of the current frame in whole milliseconds (the client's Gr2D "current time").
+func get_time_ms() -> int:
+	if physics_interpolated:
+		return Time.get_ticks_msec()
+	return int(_now_ms)
+
+
 ## Returns how far drawing is from the current tick's state: 1.0 right after a tick (draw the previous
 ## state) down to 0.0 just before the next one (draw the current state). Only used without physics
 ## interpolation.
