@@ -110,6 +110,20 @@ func find_foothold_below(x: int, y: int, max_y: int = 0x7FFFFFFF) -> Array:
 	return [best, best_y]
 
 
+## Returns the nearest floor at or above ([param x], [param y]) and its height, as
+## [code][foothold or null, height][/code] (v83 0xA4549D; only floors, i.e. x1 < x2).
+func find_floor_at_or_above(x: int, y: int) -> Array:
+	var best: Foothold = null
+	var best_y: int = -0x80000000
+	for foothold: Foothold in find_footholds(x - 1, _min_cell.y * CELL_SIZE, x + 1, y + 1):
+		if foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x:
+			var height: int = foothold.height_at(x)
+			if height <= y and height > best_y:
+				best = foothold
+				best_y = height
+	return [best, best_y]
+
+
 ## Returns the first ladder or rope crossing the box spanned by the two points (10 px horizontal
 ## tolerance), or null.
 func find_ladder_rope(x1: int, y1: int, x2: int, y2: int) -> LadderRopeData:
