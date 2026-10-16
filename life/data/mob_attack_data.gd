@@ -6,11 +6,13 @@ extends Resource
 enum Type {
 	## Hits whatever is inside [member range] when it lands.
 	RANGE = 0,
-	## Hits the chosen target directly (magic) when it is close enough.
+	## Hits the chosen target directly when it is within [member reach] of [member start_point] (it can't be
+	## dodged once started).
 	TARGETED = 1,
 	## Fires a projectile ([member ball]) from [member start_point] towards the target.
 	PROJECTILE = 2,
-	## Area attacks striking columns along the ground (3) or at the mob's height (4).
+	## Area attacks striking [member area_attack_count] random columns [member range] wide: on the ground
+	## near the mob's height (3) or at its height (4). Only started while the mob faces left.
 	AREA_GROUND = 3,
 	AREA = 4,
 }
@@ -38,12 +40,14 @@ enum Type {
 ## Delay before the attack effect is shown and before the attack lands, in ms.
 @export var effect_after: int = 0
 @export var attack_after: int = 0
-## Area of [enum Type] RANGE / TARGETED attacks relative to the mob facing left (WZ range/lt, range/rb).
+## Area of RANGE attacks, or of one column of area attacks, relative to the mob facing left (WZ range/lt,
+## range/rb).
 @export var range: Rect2i
-## Projectiles: where they start (facing left) and how far they fly.
+## Projectiles and targeted attacks: where they start (facing left) and how far they reach.
 @export var start_point: Vector2i
 @export var reach: int = 0
-## Area attacks: the first column, the number of columns and how many are struck.
+## Area attacks: the first column (relative to the mob, in column widths), the number of columns (at most
+## 32) and how many are struck.
 @export var area_start: int = 0
 @export var area_count: int = 0
 @export var area_attack_count: int = 0

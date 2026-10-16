@@ -172,13 +172,17 @@ func _try_action(now_ms: int, player: Player) -> void:
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
 	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at)
 	var choice: Dictionary = MobAttacks.choose(data.attacks, shown_position, is_facing_left(),
-			not _cannot_turn(), mp, body, ClientRandom.attacks)
+			not _cannot_turn(), mp, body, ClientRandom.attacks, now_ms, attacks.last_area_ms, playback.space)
 	if choice.is_empty():
 		return
 	var attack: MobAttackData = choice["attack"]
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
 	_schedule_effect(attack.effect, now_ms + attack.effect_after)
-	attacks.begin(attack, now_ms, shown_position, choice["facing_left"], choice["option"])
+	var started: MobAttacks.Started = attacks.begin(attack, now_ms, shown_position, choice["facing_left"],
+			choice["option"], playback.space)
+	# Area warnings show where the columns will land (in the field, not following the mob).
+	for warning: Vector2i in started.warnings:
+		OneShotEffect.play(get_parent(), attack.area_warning, Vector2(warning))
 	_send_action(player)
 
 
