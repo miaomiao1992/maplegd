@@ -15,6 +15,9 @@ class Swing:
 	var delay_scale: float = 1.0
 	var hit_ms: int = 0
 	var target: Mob
+	## The hit effect shown on the target, and where it struck relative to the target's shown position.
+	var hit_effect: String = ""
+	var hit_offset := Vector2i.ZERO
 
 
 ## Starts a basic attack with [param weapon] by a character at [param at] (its shown position) facing
@@ -43,5 +46,9 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 			if nearest < 0 or distance < nearest:
 				nearest = distance
 				swing.target = mob
+	if swing.target != null:
+		swing.hit_effect = WeaponAttack.get_hit_effect_name(weapon, action, randi())
+		swing.hit_offset = WeaponAttack.get_hit_point(area, swing.target.get_body_area()) \
+				- swing.target.shown_position
 	return swing
 

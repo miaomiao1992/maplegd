@@ -48,6 +48,10 @@ static func avatar_part(category: String, item_id: int) -> AvatarPartData:
 	return _load("%s/character/%s/%08d.tres" % [root, folder, item_id]) as AvatarPartData
 
 
+static func hit_effects() -> SpriteAnimationSetData:
+	return _load("%s/character/afterimage/hit.tres" % root) as SpriteAnimationSetData
+
+
 static func afterimage(afterimage_name: String) -> AfterimageData:
 	return _load("%s/character/afterimage/%s.tres" % [root, afterimage_name]) as AfterimageData
 

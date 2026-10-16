@@ -69,6 +69,9 @@ class Hit:
 	var due_ms: int = 0
 	var damage: int = 0
 	var attacker_facing_left: bool = false
+	## Hit effect (in Character/Afterimage/hit.img) and where it struck relative to the mob's shown position.
+	var effect: String = ""
+	var offset := Vector2i.ZERO
 
 
 ## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space].
@@ -160,13 +163,28 @@ func can_be_hit() -> bool:
 
 
 ## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
-## [param attacker_facing_left] is the way the character faced.
-func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool) -> void:
+## [param attacker_facing_left] is the way the character faced, [param effect] the hit effect to show and
+## [param offset] where it struck relative to the mob's shown position.
+func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
+		offset := Vector2i.ZERO) -> void:
 	var hit := Hit.new()
 	hit.due_ms = due_ms
 	hit.damage = damage
 	hit.attacker_facing_left = attacker_facing_left
+	hit.effect = effect
+	hit.offset = offset
 	_hits.append(hit)
+
+
+## Returns the current frame's bounds at the shown position (mirrored to the facing; not swept), or an empty
+## rect (0x664559 without sweep).
+func get_body_area() -> Rect2i:
+	var frame: SpriteData = sprite.get_frame()
+	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
+		return Rect2i()
+	var top_left: Vector2i = frame.get_property("lt")
+	var bounds := Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_position)
 
 
 ## Returns the area the character's attacks test: the frame bounds swept from the previous shown position to
@@ -293,6 +311,8 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if now_ms - hit.due_ms < 0:
 			continue
 		_hits.erase(hit)
+		if hit.damage > 0:
+			_show_hit_effect(hit)
 		if server.damage(hit.damage):
 			_die()
 			return
@@ -302,6 +322,19 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			_hit_until_ms = now_ms + maxi(hold_ms, 1)
 		# Every hit provokes the mob after its reaction is sent (0x66B562), drawing a new chase time.
 		provoke(player)
+
+
+## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
+## the mob, mirrored when the attacker faced right (0x66936E with no "pos").
+func _show_hit_effect(hit: Hit) -> void:
+	var effects: SpriteAnimationSetData = Assets.hit_effects()
+	if hit.effect.is_empty() or effects == null:
+		return
+	var body: Rect2i = get_hit_area()
+	var at: Vector2i = shown_position + hit.offset
+	if body.has_area():
+		at = Vector2i(clampi(at.x, body.position.x, body.end.x), clampi(at.y, body.position.y, body.end.y))
+	OneShotEffect.play(get_parent(), effects.get_animation(hit.effect), Vector2(at), not hit.attacker_facing_left)
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it

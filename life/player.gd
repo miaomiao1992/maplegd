@@ -79,7 +79,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.target != null:
 		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
 		ClientRandom.attacks.next()
-		swing.target.queue_hit(now_ms + swing.hit_ms, test_damage, facing_left)
+		swing.target.queue_hit(now_ms + swing.hit_ms, test_damage, facing_left, swing.hit_effect, swing.hit_offset)
 
 
 ## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the

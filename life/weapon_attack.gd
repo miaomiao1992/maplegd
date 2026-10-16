@@ -39,6 +39,12 @@ const ACTIONS: Dictionary = {
 	21: [&"stabTF", 700, 500],
 	32: [&"proneStab", 700, 300],
 }
+## Weapon types (item id / 10000 % 100) whose basic attacks hit with the "sword" effects; the rest of the
+## weapons use "mace" (0x75A628).
+const SWORD_HIT_TYPES: Array[int] = [30, 31, 33, 40, 41, 43, 44]
+const MACE_HIT_TYPES: Array[int] = [32, 37, 38, 39, 42, 45, 46, 47, 48, 49]
+## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random.
+const FINAL_ACTIONS: Array[int] = [8, 12, 15, 18, 21, 27, 30]
 ## Attack speeds stay within these (weapon "attackSpeed" plus boosters, 0x765066).
 const MIN_SPEED: int = 2
 const MAX_SPEED: int = 10
@@ -67,6 +73,48 @@ static func get_action_name(action: int) -> StringName:
 static func get_delay_scale(weapon: AvatarPartData) -> float:
 	var speed: int = clampi(int(weapon.info.get("attackSpeed", DEFAULT_SPEED)), MIN_SPEED, MAX_SPEED)
 	return (speed + SPEED_OFFSET) / SPEED_DIVISOR
+
+
+## The hit effect (in Character/Afterimage/hit.img) a basic attack with [param weapon] using [param action]
+## shows on the mobs it hits (0x75A628): "sword" or "mace" by weapon type, then "F" for final actions or "1" /
+## "2" by [param roll] (the C runtime's rand()). Empty for weapons with none. Event weapons with their own
+## ("anniversary") and cash weapon covers aren't handled yet.
+static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) -> String:
+	@warning_ignore("integer_division")
+	var weapon_type: int = weapon.id / 10000 % 100
+	var effect: String
+	if weapon_type in SWORD_HIT_TYPES:
+		effect = "sword"
+	elif weapon_type in MACE_HIT_TYPES:
+		effect = "mace"
+	else:
+		return ""
+	if action in FINAL_ACTIONS:
+		return effect + "F"
+	return effect + ("2" if roll % 2 == 0 else "1")
+
+
+## Where an attack in [param area] strikes a mob whose body is [param body]: the centre of their overlap, the
+## attack area first shrunk or grown to overlap by at least a pixel (0x664603).
+static func get_hit_point(area: Rect2i, body: Rect2i) -> Vector2i:
+	var left: int = area.position.x
+	var top: int = area.position.y
+	var right: int = area.end.x
+	var bottom: int = area.end.y
+	if left >= body.end.x:
+		left = body.end.x - 1
+	elif right <= body.position.x:
+		right = body.position.x + 1
+	if top >= body.end.y:
+		top = body.end.y - 1
+	elif bottom <= body.position.y:
+		bottom = body.position.y + 1
+	var overlap_left: int = maxi(left, body.position.x)
+	var overlap_top: int = maxi(top, body.position.y)
+	var overlap_right: int = mini(right, body.end.x)
+	var overlap_bottom: int = mini(bottom, body.end.y)
+	@warning_ignore("integer_division")
+	return Vector2i((overlap_right + overlap_left) / 2, (overlap_bottom + overlap_top) / 2)
 
 
 ## When the hit of [param action] lands after it starts, given its frames' [param scaled_duration] in ms
