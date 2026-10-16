@@ -313,11 +313,14 @@ func _roll_hit_action() -> int:
 	return randi() % count + MobData.HIT_ACTION if count > 0 else -1
 
 
-## Starts dying: the AI stops and the death animation plays, after which [signal died] fires.
+## Starts dying: the AI stops and the death animation plays, after which [signal died] fires. The drawn copy
+## stops where it is (no longer blending from where it was the tick before).
 func _die() -> void:
 	_dead = true
 	_hits.clear()
 	action = -1
+	playback.previous_x = playback.x
+	playback.previous_y = playback.y
 	var dying: SpriteAnimationData = data.get_animation(&"die1")
 	if dying == null or dying.frames.is_empty():
 		died.emit()
@@ -414,6 +417,8 @@ func _step_frame() -> void:
 		return
 	_frame_left_ms -= FRAME_STEP_MS
 	if _frame_left_ms > 0:
+		var delay: int = maxi(_animation.frames[_frame].delay, 1)
+		sprite.set_frame_progress(1.0 - float(_frame_left_ms) / delay)
 		return
 	var next: int = _frame + 1
 	if next >= _animation.frames.size():

@@ -8,11 +8,21 @@ extends FieldObject
 ## Damage every hit deals for now (damage rolls aren't modelled yet).
 @export var test_damage: int = 30
 
+## While invulnerable after a hit the avatar is drawn darkened (0xFF808080) for the first FLASH_DARK_TICKS of
+## every FLASH_PERIOD_TICKS updates (CUser 0x930B27).
+const FLASH_COLOR := Color8(0x80, 0x80, 0x80)
+const FLASH_PERIOD_TICKS: int = 4
+const FLASH_DARK_TICKS: int = 2
+
 var controller: PlayerMovementController
 var avatar: Avatar
 var body_attack := BodyAttack.new()
 ## The equipped weapon, or null.
 var weapon: AvatarPartData
+## Updates counted while flashing.
+var _flash_ticks: int = 0
+## The weapon's afterimage (trails and ranges), or null.
+var _afterimage: AfterimageData
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -30,8 +40,10 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 			avatar_parts.append(part)
 			if entry[0] == "Weapon":
 				weapon = part
+				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
+	avatar.once_frame_reached.connect(_on_attack_frame)
 	_track(controller)
 
 
@@ -70,6 +82,16 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 		swing.target.queue_hit(now_ms + swing.hit_ms, test_damage, facing_left)
 
 
+## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
+## character and mirrored with it (mastery set 0 until skills exist).
+func _on_attack_frame(once_action: StringName, index: int) -> void:
+	if _afterimage == null:
+		return
+	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
+	if trail != null:
+		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
+
+
 ## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the
 ## invulnerability down; call after [method tick].
 func check_mob_touch(mobs: Array[Mob]) -> void:
@@ -81,6 +103,17 @@ func check_mob_touch(mobs: Array[Mob]) -> void:
 				break
 	body_attack.update()
 	controller.count_down_alert()
+	_update_flash()
+
+
+## Flashes the avatar while invulnerable after a hit (not after a miss, nor while dead); the counter only runs
+## while flashing (CUser 0x930B27).
+func _update_flash() -> void:
+	var dark: bool = false
+	if MoveAction.get_action(controller.move_action) != MoveAction.DEAD and body_attack.timer_ms > 0:
+		_flash_ticks += 1
+		dark = _flash_ticks % FLASH_PERIOD_TICKS < FLASH_DARK_TICKS
+	avatar.modulate = FLASH_COLOR if dark else Color.WHITE
 
 
 func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:

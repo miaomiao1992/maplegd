@@ -17,6 +17,9 @@ signal finished
 @export var autoplay: bool = true
 
 var frame_index: int = 0
+## How far into the current frame playback is (0 to 1), for frames driven by game logic; drives the a0 → a1
+## alpha fade.
+var frame_progress: float = 0.0
 
 var _elapsed_ms: float = 0.0
 var _step: int = 1
@@ -30,7 +33,16 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var frame: SpriteData = get_frame()
 	if frame != null and frame.texture != null:
-		draw_texture(frame.texture, -Vector2(frame.origin))
+		draw_texture(frame.texture, -Vector2(frame.origin), Color(1.0, 1.0, 1.0, get_frame_alpha(frame,
+				frame_progress if not autoplay else _elapsed_ms / maxf(frame.delay, 1.0))))
+
+
+## Returns the opacity of [param frame] at [param progress] (0 to 1) through it: its WZ "a0" (start) fading to
+## "a1" (end), both 0-255; a1 defaults to a0, a0 to fully opaque.
+static func get_frame_alpha(frame: SpriteData, progress: float) -> float:
+	var start: float = float(frame.get_property("a0", 255))
+	var end: float = float(frame.get_property("a1", start))
+	return clampf(lerpf(start, end, clampf(progress, 0.0, 1.0)) / 255.0, 0.0, 1.0)
 
 
 ## Returns the frame being shown, or null.
@@ -52,9 +64,13 @@ func restart() -> void:
 
 ## Advances the animation by [param milliseconds].
 func advance(milliseconds: float) -> void:
-	if animation == null or animation.frames.size() < 2:
+	if animation == null or animation.frames.is_empty():
+		return
+	if animation.frames.size() < 2 and looping:
 		return
 	_elapsed_ms += milliseconds
+	if (animation.frames[frame_index] as SpriteData).properties.has("a1"):
+		queue_redraw()
 	var changed: bool = false
 	while true:
 		var delay: int = maxi(animation.frames[frame_index].delay, 1)
@@ -92,4 +108,13 @@ func show_frame(shown: SpriteAnimationData, index: int) -> void:
 		animation = shown
 	if frame_index != index:
 		frame_index = index
+		frame_progress = 0.0
+		queue_redraw()
+
+
+## Sets how far into the current frame logic-driven playback is (0 to 1), redrawing when it fades.
+func set_frame_progress(progress: float) -> void:
+	frame_progress = progress
+	var frame: SpriteData = get_frame()
+	if frame != null and frame.properties.has("a1"):
 		queue_redraw()

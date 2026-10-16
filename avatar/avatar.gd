@@ -7,6 +7,9 @@
 class_name Avatar
 extends Node2D
 
+## A one-time action (an attack) reached [param index] of [param once_action] (0 when it starts).
+signal once_frame_reached(once_action: StringName, index: int)
+
 ## Move-action to body-action names.
 const ACTION_NAMES: Dictionary = {
 	MoveAction.WALK: &"walk1",
@@ -77,6 +80,7 @@ func play_once(once_action: StringName, facing_left: bool, delay_scale: float = 
 	show_action(once_action, facing_left)
 	_playing_once = true
 	_delay_scale = delay_scale
+	once_frame_reached.emit(once_action, 0)
 
 
 ## Returns true while a one-time action plays.
@@ -110,6 +114,8 @@ func advance(milliseconds: float, moving: bool = true) -> void:
 			return
 		frame_index = (frame_index + 1) % frames.size()
 		changed = true
+		if _playing_once:
+			once_frame_reached.emit(action, frame_index)
 	if changed:
 		_rebuild()
 

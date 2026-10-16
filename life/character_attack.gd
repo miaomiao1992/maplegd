@@ -18,8 +18,9 @@ class Swing:
 
 
 ## Starts a basic attack with [param weapon] by a character at [param at] (its shown position) facing
-## [param facing_left], lying down when [param prone], against [param mobs]: the first one in their field
-## (spawn) order whose body the range touches (0x678476 with a limit of 1; no distance sort in v83).
+## [param facing_left], lying down when [param prone], against [param mobs] (in spawn order): the nearest one
+## whose body the range touches, ties going to the one that spawned first (Classic World's rule; v83 takes the
+## first in spawn order, 0x678476). Nearest is measured between shown positions.
 ## [param avatar] gives the action's frame lengths and [param random] is the character's own generator
 ## (CWvsContext +0x3534), which rolls once per attack. Returns null when the weapon can't attack.
 static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, prone: bool,
@@ -34,9 +35,13 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	swing.hit_ms = WeaponAttack.get_hit_ms(action, avatar.get_action_duration(swing.action_name, swing.delay_scale))
 	var area: Rect2i = WeaponAttack.get_range(weapon, action, at, facing_left)
 	if area.has_area():
+		var nearest: int = -1
 		for mob: Mob in mobs:
-			if mob.can_be_hit() and area.intersects(mob.get_hit_area()):
+			if not mob.can_be_hit() or not area.intersects(mob.get_hit_area()):
+				continue
+			var distance: int = (mob.shown_position - at).length_squared()
+			if nearest < 0 or distance < nearest:
+				nearest = distance
 				swing.target = mob
-				break
 	return swing
 
