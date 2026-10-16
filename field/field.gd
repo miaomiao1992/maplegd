@@ -136,7 +136,7 @@ func _spawn_life() -> void:
 			var mob := Mob.new()
 			get_life_container(layer).add_child(mob)
 			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
-			_follow_layer(mob, mob.controller)
+			_follow_layer(mob, mob.playback)
 			mobs.append(mob)
 		else:
 			var npc_data: NpcData = Assets.npc(spawn.template_id)

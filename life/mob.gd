@@ -1,6 +1,13 @@
-## A mob in the field: runs its movement AI every tick and plays the matching animation.
+## A mob in the field. Like the v83 client it keeps two copies of its movement: [member controller] runs the
+## AI ahead in chunks of about a second, recording what it did, and [member playback] (the one drawn and
+## touched) plays that recording back tick by tick. A new chunk is simulated when the playback runs out and
+## the server has answered the previous one.
 class_name Mob
 extends FieldObject
+
+## Server answer states (CMob +0x130): a move was sent and is unanswered, or the server answered and allows or
+## refuses an attack next.
+enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
 
 ## Mob action names by move action.
 const ANIMATIONS: Dictionary = {
@@ -11,7 +18,11 @@ const ANIMATIONS: Dictionary = {
 
 var data: MobData
 var controller: MobMovementController
+var playback: MovementController
 var sprite: SpriteAnimationPlayer
+var move_state: MoveState = MoveState.ANSWERED
+## Whether the server lets this mob attack (its controller has aggro); stands in for the server's answer.
+var aggro: bool = false
 
 var _animation_name: StringName = &""
 
@@ -25,19 +36,41 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	var y: int = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
 			and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
+	controller.path = MovePath.new()
+	controller.path.begin(x, y, 0, 0)
+	playback = MovementController.new(space)
+	playback.place(x, y, 0.0, 0.0, controller.move_action, foothold)
+	playback.path = MovePath.new()
+	playback.path.begin(x, y, 0, 0)
 	sprite = SpriteAnimationPlayer.new()
 	sprite.autoplay = false
 	add_child(sprite)
 	_update_animation()
-	_track(controller)
+	_track(playback)
 
 
-## Runs one logic tick.
+## Runs one logic tick (CMob::Update 0x6675A8): plays the drawn copy, and once it has run out sends the next
+## chunk if the server answered the last one.
 func tick(elapsed_ms: int) -> void:
-	controller.work(elapsed_ms)
+	if move_state == MoveState.SENT:
+		_receive_answer()
+	if not playback.play_path() and move_state != MoveState.SENT:
+		_send_move()
 	_update_animation()
 	sprite.advance(elapsed_ms)
 	_sync_after_tick()
+
+
+## Simulates the next chunk and hands it to the drawn copy (0x66B6FC with no action).
+func _send_move() -> void:
+	controller.simulate_chunk()
+	controller.path.send_to(playback.path, controller.move_ability == MobMovementController.MoveAbility.FLY)
+	move_state = MoveState.SENT
+
+
+## The server's answer to the last move (0x66C23B); offline it arrives before the next tick.
+func _receive_answer() -> void:
+	move_state = MoveState.ATTACK_ALLOWED if aggro else MoveState.ANSWERED
 
 
 ## Returns true when touching this mob hurts (WZ info "bodyAttack").
@@ -59,13 +92,11 @@ func get_touch_area() -> Rect2i:
 
 ## Returns true while the mob faces (and is drawn facing) left.
 func is_facing_left() -> bool:
-	if controller.move_ability == MobMovementController.MoveAbility.FLY and controller.input_x != 0:
-		return controller.input_x < 0
-	return MoveAction.is_facing_left(controller.move_action)
+	return MoveAction.is_facing_left(playback.move_action)
 
 
 func _update_animation() -> void:
-	var animation_name: StringName = _animation_for(controller.move_action)
+	var animation_name: StringName = _animation_for(playback.move_action)
 	if animation_name != _animation_name:
 		_animation_name = animation_name
 		sprite.animation = data.get_animation(animation_name)
