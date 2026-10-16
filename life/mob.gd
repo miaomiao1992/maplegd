@@ -114,8 +114,9 @@ func _try_attack(now_ms: int, player: Player) -> void:
 		return
 	if playback.foothold == null and controller.move_ability != MobMovementController.MoveAbility.FLY:
 		return
-	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, player.shown_position,
-			player.shown_position)
+	# Mobs update after the character, which has already moved this tick.
+	var target_at: Vector2i = player.controller.get_snapshot(0.0)
+	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at)
 	var choice: Dictionary = MobAttacks.choose(data.attacks, shown_position, is_facing_left(),
 			not _cannot_turn(), mp, body, ClientRandom.attacks)
 	if choice.is_empty():
@@ -129,8 +130,8 @@ func _try_attack(now_ms: int, player: Player) -> void:
 
 ## Lands queued attacks on [param player] (0x666362).
 func _land_attacks(now_ms: int, player: Player) -> void:
-	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, player.shown_position,
-			player.shown_previous)
+	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action,
+			player.controller.get_snapshot(0.0), player.shown_position)
 	for hit: MobAttacks.Hit in attacks.process(now_ms, body, player.controller.foothold != null):
 		player.take_mob_attack(self, hit)
 

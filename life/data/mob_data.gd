@@ -37,18 +37,23 @@ func get_move_ability() -> MobMovementController.MoveAbility:
 ## Mobs accelerate and brake this many times harder than characters (v83 CAttrShoe, read from a live client),
 ## so they turn around almost instantly.
 const WALK_FORCE_SCALE: float = 10.0
+## Highest walk / fly speed, in percent.
+const SPEED_CAP: int = 140
+const ALPHA_SPEED_CAP: int = 130
 
 
-## Returns the movement stats of this template: walk speed (speed + 100)%, capped at 130%, ten times the
-## walking force and drag, and fly speed.
+## Returns the movement stats of this template: walk and fly speed (speed + 100)% clamped to 0..140% (v83
+## CMobTemplate 0x67CF06; 130% on the alpha), and ten times the walking force and drag.
 func create_movement_attributes() -> MovementAttributes:
+	var cap: int = ALPHA_SPEED_CAP if ClientRules.alpha else SPEED_CAP
 	var attributes := MovementAttributes.new()
-	attributes.walk_speed = clampi(int(get_info("speed", 0)) + 100, 0, 130) * 0.01
+	attributes.walk_speed = clampi(int(get_info("speed", 0)) + 100, 0, cap) * 0.01
 	attributes.walk_acceleration = WALK_FORCE_SCALE
 	attributes.walk_drag = WALK_FORCE_SCALE
 	if get_animation(&"fly") != null:
 		attributes.fly_acceleration = 1.0
-		attributes.fly_speed = (int(get_info("flySpeed", 0)) + 100) * 0.01
+		var fly_speed: int = int(get_info("flySpeed", 0)) + 100
+		attributes.fly_speed = (fly_speed if ClientRules.alpha else clampi(fly_speed, 0, cap)) * 0.01
 	return attributes
 
 

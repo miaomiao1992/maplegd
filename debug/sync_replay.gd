@@ -129,9 +129,30 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 			if mismatches <= 10:
 				_report.append("mob touch differs at tick %d: client %s, godot %s" % [target["tick"], recorded_touch,
 						not touched.is_empty()])
+			# Follow the client from here, so one difference doesn't derail the movement replay.
+			knockbacks.erase(int(target["tick"]))
+			body_attack.timer_ms = 0
+			if recorded_touch:
+				body_attack.timer_ms = int(target["hit_timer"]) + BodyAttack.TIMER_STEP_MS * signi(int(target["hit_timer"]))
+				if int(target["hit_timer"]) > 0:
+					knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) 							if target["impact"][0] != 0 else Vector2.ZERO
 		body_attack.update()
 	_report.append("mob touches: %d (%d differ from the client)" % [touches, mismatches])
 	return knockbacks
+
+
+## Whether a recorded mob faced left (CMob +0x3B4): recorded directly, or during an attack the facing of its
+## latest attack, otherwise the facing of its drawn movement.
+static func _mob_facing_left(mob: Dictionary) -> bool:
+	var body: Dictionary = mob.get("body", {})
+	if body.has("facing_left"):
+		return int(body["facing_left"]) != 0
+	if int(body.get("action", -1)) >= MobAttacks.ATTACK_ACTION:
+		var entries: Array = body.get("delayed_attacks", []) + body.get("bullets", [])
+		if not entries.is_empty():
+			var latest: Array = entries.back()
+			return int(latest[6]) != 0
+	return MoveAction.is_facing_left(int(mob["move_action"]))
 
 
 ## Returns the recorded body of the first mob the character in [param state] touches, or an empty dictionary.
@@ -151,7 +172,7 @@ func _touched_mob(state: Dictionary, templates: Dictionary) -> Dictionary:
 		var bounds: Array = body["rect"]
 		var mob_area: Rect2i = BodyAttack.get_mob_area(
 				Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]),
-				MoveAction.is_facing_left(int(mob["move_action"])),
+				_mob_facing_left(mob),
 				Vector2i(body["shown"][0], body["shown"][1]),
 				Vector2i(body["shown_previous"][0], body["shown_previous"][1]))
 		if BodyAttack.touches(area, mob_area):
@@ -258,6 +279,20 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	var first_mismatch: String = ""
 	var previous_loose: Variant = null
 	var previous_time: int = 0
+	# Some modified clients (e.g. HeavenMS localhost builds) don't clip the view to the map: compare unclipped
+	# when the client's centre ever leaves the view rect.
+	var view_rect: Rect2i = synced.get(&"view_rect")
+	var unclipped: bool = false
+	for frame: Dictionary in frames:
+		var center := Vector2i(frame["center"][0], frame["center"][1])
+		if center.x < view_rect.position.x or center.x > view_rect.end.x or center.y < view_rect.position.y 				or center.y > view_rect.end.y:
+			unclipped = true
+			break
+	if unclipped:
+		var open := Rect2i(-0x3FFFFFFF, -0x3FFFFFFF, 0x7FFFFFFE, 0x7FFFFFFE)
+		synced.set(&"view_rect", open)
+		free_running.set(&"view_rect", open)
+		_report.append("the client does not clip its view to the map; compared unclipped")
 	for frame: Dictionary in frames:
 		var loose: Variant = frame["loose"]
 		@warning_ignore("integer_division")
@@ -475,7 +510,10 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 			var started: bool = contiguous and previous["path"]["elements"].is_empty() 					and not recorded_path["elements"].is_empty()
 			# An action sends a chunk while the old one plays and steps it in the same tick: the time left grows.
 			var acted: bool = contiguous and not started 					and int(recorded_path["left"]) > int(previous["path"]["left"]) - MovePath.PLAYBACK_STEP_MS
-			if acted:
+			if acted and int(mob["body"].get("action", -1)) < MobAttacks.ATTACK_ACTION:
+				# Hit reactions (the character's attacks) aren't modelled yet: wait for the next chunk.
+				controller = null
+			elif acted:
 				chunks += 1
 				controller = MovementController.new(space)
 				controller.x = mob["x"]
@@ -577,6 +615,10 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 				continue
 			var body: Dictionary = mob["body"]
 			var acted: bool = int(previous["body"].get("action", -1)) < 0 and int(body.get("action", -1)) >= 0
+			if acted and int(body["action"]) < MobAttacks.ATTACK_ACTION:
+				# Hit reactions (the character's attacks) aren't modelled yet.
+				carried = null
+				continue
 			var started: bool = previous["path"]["elements"].is_empty() and not elements.is_empty()
 			var simulated_before: Variant = before.get("mobs", {}).get(body["simulated"])
 			if (acted or started) and last_foothold >= 0 and simulated_before != null:
@@ -590,10 +632,11 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 				for generator: String in simulated_before["randoms"]:
 					var seeds: Array = simulated_before["randoms"][generator]
 					controller.set(generator, CRand32.new(seeds[0], seeds[1], seeds[2]))
+				# Mobs update after the character, which has already refreshed where it is shown this tick.
 				var chased := MovementController.new(space)
-				chased.x = before["shown_position"][0]
-				chased.y = before["shown_position"][1]
-				chased.group = int(before.get("group", 0))
+				chased.x = tick["shown_position"][0]
+				chased.y = tick["shown_position"][1]
+				chased.group = int(tick.get("group", 0))
 				var copy := MovePath.new()
 				if acted:
 					var duration: int = mob_data.get_action_duration(MobData.get_action_name(int(body["action"])))
@@ -653,6 +696,8 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 ## landing time and area, land on the same tick with the same outcome, and end on the same tick.
 func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 	var templates: Dictionary = recording.get("mob_templates", {})
+	var frames: Array = recording.get("frames", [])
+	var frame_times: Array = frames.map(func(frame: Dictionary) -> int: return int(frame["time"]))
 	var reported: bool = false
 	var all_identical: bool = true
 	for key: String in templates:
@@ -664,6 +709,8 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 		var landed: int = 0
 		var mismatches: Array[String] = []
 		var queued: Array = []
+		var flying: Array[MobAttacks.Bullet] = []
+		var projectile_hits: int = 0
 		var action_end_tick: int = -1
 		for index: int in range(1, ticks.size()):
 			var before: Dictionary = ticks[index - 1]
@@ -677,23 +724,46 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 			var body: Dictionary = mob["body"]
 			var previous_body: Dictionary = previous["body"]
 			var now: int = int(tick["update_time"]) - TICK_MS
+			var drawn: Dictionary = _drawn_before(frames, frame_times, now, before, key, previous_body)
+			# The character's update (earlier in the same tick) refreshed where it is shown.
+			var user_at := Vector2i(tick["shown_position"][0], tick["shown_position"][1])
+			var user_before := Vector2i(tick["shown_previous"][0], tick["shown_previous"][1])
+			var mob_at := Vector2i(drawn["mob"][0], drawn["mob"][1])
+			# Mob attacks are processed after the character's update, whose touch test may have just hit it.
+			var touched_now: bool = absi(int(tick["hit_timer"])) == BodyAttack.INVULNERABLE_MS - BodyAttack.TIMER_STEP_MS
+			var vulnerable: bool = int(before["hit_timer"]) == 0 and not touched_now
 			# Landing: queued attacks that are due this tick.
 			for entry: Array in queued.duplicate():
 				if now - int(entry[0]) < 0:
 					continue
 				queued.erase(entry)
-				var user_area: Rect2i = BodyAttack.get_character_area(int(before["move_action"]),
-						Vector2i(before["shown_position"][0], before["shown_position"][1]),
-						Vector2i(before["shown_previous"][0], before["shown_previous"][1]))
+				var user_area: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at,
+						user_before)
 				var attack: MobAttackData = data.attacks[int(entry[2])]
 				var hits: bool = user_area.intersects(entry[1]) and (not attack.jump_attack or int(tick["foothold"]) != 0)
 				# A miss (avoided by the character's stats) still landed.
 				var client_hit: bool = absi(int(tick["hit_timer"])) == BodyAttack.INVULNERABLE_MS
-				var was_vulnerable: bool = int(before["hit_timer"]) == 0
+				var was_vulnerable: bool = vulnerable
 				landed += 1
 				if (hits and was_vulnerable) != client_hit:
 					mismatches.append("tick %d: attack landing hit %s, client %s" % [tick["tick"], hits and was_vulnerable,
 							client_hit])
+			# Projectiles: a hit while the character's body contains the point it has reached.
+			var swept: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at, user_before)
+			var bullet_hit: bool = false
+			for bullet: MobAttacks.Bullet in flying.duplicate():
+				if now - bullet.end_ms >= 0:
+					flying.erase(bullet)
+				elif now - bullet.start_ms >= 0:
+					if bullet.shown_ms < 0:
+						bullet.shown_ms = now
+					# The projectile is where its layer was drawn last (the time of the last frame).
+					var point: Array[float] = bullet.position_at(int(drawn["time"]))
+					bullet_hit = bullet_hit or swept.has_point(Vector2i(int(point[0]), int(point[1])))
+			if bullet_hit and vulnerable:
+				projectile_hits += 1
+				if absi(int(tick["hit_timer"])) != BodyAttack.INVULNERABLE_MS:
+					mismatches.append("tick %d: projectile should hit" % tick["tick"])
 			# Action end.
 			if action_end_tick == int(tick["tick"]) and int(body["action"]) != -1:
 				mismatches.append("tick %d: action should have ended, client %d" % [tick["tick"], body["action"]])
@@ -708,12 +778,9 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 			if int(previous["foothold"]) == 0 and int(previous["ability"]) != MobMovementController.MoveAbility.FLY:
 				continue
 			decisions += 1
-			var target_body: Rect2i = BodyAttack.get_character_area(int(before["move_action"]),
-					Vector2i(before["shown_position"][0], before["shown_position"][1]),
-					Vector2i(before["shown_position"][0], before["shown_position"][1]))
+			var target_body: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at, user_at)
 			var facing_left: bool = int(data.get_info("noFlip", 0)) != 0 or MoveAction.is_facing_left(int(previous["move_action"]))
-			var choice: Dictionary = MobAttacks.choose(data.attacks,
-					Vector2i(previous_body["shown"][0], previous_body["shown"][1]), facing_left,
+			var choice: Dictionary = MobAttacks.choose(data.attacks, mob_at, facing_left,
 					int(data.get_info("noFlip", 0)) == 0, int(previous_body.get("mp", 0)), target_body, CRand32.new(1, 2, 3))
 			var client_started: bool = int(body["action"]) >= MobAttacks.ATTACK_ACTION 					and int(body["action"]) < MobAttacks.ATTACK_ACTION + 9
 			if choice.is_empty() != not client_started:
@@ -726,8 +793,7 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 			var attack: MobAttackData = data.attacks[int(body["action"]) - MobAttacks.ATTACK_ACTION]
 			var delayed: Array = body.get("delayed_attacks", [])
 			if attack.type == MobAttackData.Type.RANGE:
-				var area: Rect2i = MobAttacks._place(attack.range, Vector2i(previous_body["shown"][0],
-						previous_body["shown"][1]), choice["facing_left"])
+				var area: Rect2i = MobAttacks._place(attack.range, mob_at, choice["facing_left"])
 				var expected: Array = [now + attack.attack_after, 0, area.position.x, area.position.y, area.end.x,
 						area.end.y, 1 if choice["facing_left"] else 0, attack.index]
 				var found: bool = false
@@ -737,17 +803,42 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary) -> void:
 				if not found:
 					mismatches.append("tick %d: queued %s, client %s" % [tick["tick"], expected, delayed])
 				queued.append([now + attack.attack_after, area, attack.index])
+			elif attack.type == MobAttackData.Type.PROJECTILE:
+				var bullet: MobAttacks.Bullet = MobAttacks._launch(attack, now, mob_at, choice["facing_left"],
+						choice["option"])
+				var expected: Array = [bullet.start_ms, bullet.end_ms, bullet.start.x, bullet.start.y, bullet.end.x,
+						bullet.end.y, 1 if choice["facing_left"] else 0]
+				var found: bool = false
+				for entry: Array in body.get("bullets", []):
+					if entry.slice(0, 7).map(func(value: Variant) -> int: return int(value)) == expected:
+						found = true
+				if not found:
+					mismatches.append("tick %d: launched %s, client %s" % [tick["tick"], expected, body.get("bullets")])
+				flying.append(bullet)
 			action_end_tick = int(tick["tick"]) + _action_ticks(data.get_animation(MobData.get_action_name(int(body["action"])))) - 1
 		if not reported:
 			_report.append("== mob attacks ==")
 			reported = true
-		_report.append("mob %s (%d): %d decisions, %d attacks, %d landings, %d differ" % [key, templates[key],
-				decisions, started, landed, mismatches.size()])
+		_report.append("mob %s (%d): %d decisions, %d attacks, %d landings, %d projectile hits, %d differ" % [key,
+				templates[key], decisions, started, landed, projectile_hits, mismatches.size()])
 		for line: String in mismatches.slice(0, 8):
 			_report.append("  " + line)
 		all_identical = all_identical and mismatches.is_empty()
 	if reported:
 		_report.append("mob attacks: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
+
+
+## Returns what the last frame drawn before the update at [param now] showed: "user" and "mob" as
+## [x, y, previous x, previous y], and its "time"; falls back to the recorded tick [param before].
+static func _drawn_before(frames: Array, frame_times: Array, now: int, before: Dictionary, mob_key: String,
+		mob_body: Dictionary) -> Dictionary:
+	var index: int = frame_times.bsearch(now) - 1
+	if index >= 0 and frames[index].has("user_shown") and frames[index]["mob_shown"].has(mob_key):
+		return {"user": frames[index]["user_shown"], "mob": frames[index]["mob_shown"][mob_key],
+				"time": int(frames[index]["time"])}
+	var user: Array = before["shown_position"] + before["shown_previous"]
+	var mob: Array = mob_body["shown"] + mob_body["shown_previous"]
+	return {"user": user, "mob": mob, "time": now}
 
 
 ## Ticks an action animation lasts: each frame its delay rounded up to whole ticks (CMob 0x666205).

@@ -26,7 +26,8 @@ class Pending:
 	var facing_left: bool = false
 
 
-## A projectile on its way.
+## A projectile on its way. It appears at the first update after [member start_ms] and flies in a straight
+## line for end - start ms from then (its layer's move, 0x666362), vanishing at [member end_ms].
 class Bullet:
 	var start_ms: int = 0
 	var end_ms: int = 0
@@ -34,11 +35,14 @@ class Bullet:
 	var end := Vector2i.ZERO
 	var attack: MobAttackData
 	var facing_left: bool = false
+	## Update time it appeared at, or -1 before then.
+	var shown_ms: int = -1
 
-	## Where the projectile is at [param now_ms] (it flies in a straight line).
-	func position_at(now_ms: int) -> Vector2:
-		var t: float = clampf(float(now_ms - start_ms) / maxf(float(end_ms - start_ms), 1.0), 0.0, 1.0)
-		return Vector2(start).lerp(Vector2(end), t)
+	## Where the projectile is drawn at [param time_ms]; kept in doubles like the client.
+	func position_at(time_ms: int) -> Array[float]:
+		var flight: float = maxf(float(end_ms - start_ms), 1.0)
+		var t: float = clampf(float(time_ms - (shown_ms if shown_ms >= 0 else start_ms)) / flight, 0.0, 1.0)
+		return [start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t]
 
 
 ## A landed attack: which one and the direction it pushes the target (-1 left, 1 right).
@@ -95,8 +99,9 @@ func begin(attack: MobAttackData, now_ms: int, mob_position: Vector2i, facing_le
 
 
 ## Lands what is due at [param now_ms] (0x666362) against the character's swept body [param body]
-## ([param on_foothold] while it stands on one); returns the hits.
-func process(now_ms: int, body: Rect2i, on_foothold: bool) -> Array[Hit]:
+## ([param on_foothold] while it stands on one); projectiles are where they were last drawn, at
+## [param drawn_ms]. Returns the hits.
+func process(now_ms: int, body: Rect2i, on_foothold: bool, drawn_ms: int = -1) -> Array[Hit]:
 	var hits: Array[Hit] = []
 	for bullet: Bullet in bullets.duplicate():
 		if now_ms - bullet.end_ms >= 0:
@@ -104,8 +109,10 @@ func process(now_ms: int, body: Rect2i, on_foothold: bool) -> Array[Hit]:
 			continue
 		if now_ms - bullet.start_ms < 0:
 			continue
-		var point: Vector2 = bullet.position_at(now_ms)
-		if body.has_point(Vector2i(int(point.x), int(point.y))):
+		if bullet.shown_ms < 0:
+			bullet.shown_ms = now_ms
+		var point: Array[float] = bullet.position_at(drawn_ms if drawn_ms >= 0 else now_ms)
+		if body.has_point(Vector2i(int(point[0]), int(point[1]))):
 			hits.append(_hit(bullet.attack, bullet.facing_left))
 	for entry: Pending in pending.duplicate():
 		if now_ms - entry.time_ms < 0:
