@@ -83,6 +83,7 @@ func _run() -> void:
 	_replay_mob_playback(space, ticks)
 	_replay_mob_chunks(space, ticks, recording)
 	_replay_mob_attacks(ticks, recording, space)
+	_replay_character_attacks(ticks, recording)
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	file.store_string("\n".join(_report) + "\n")
@@ -577,11 +578,17 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				controller.path.start_y = head.y
 				controller.path.start_vx = head.vx
 				controller.path.start_vy = head.vy
-				if MobData.is_hit_action(int(mob["body"]["action"])):
+				var playing: Array = previous["path"]["elements"]
+				if int(previous["foothold"]) == 0 and not playing.is_empty():
+					# In the air the fall goes on: the playback continues from the element that just finished.
+					controller.path.start_x = int(playing[0][1])
+					controller.path.start_y = int(playing[0][2])
+					controller.path.start_vx = int(playing[0][3])
+					controller.path.start_vy = int(playing[0][4])
+				elif MobData.is_hit_action(int(mob["body"]["action"])) and int(previous["foothold"]) != 0:
 					# A knockback starts with its impact (the truncated drawn position and the push speed), which the
 					# first step already played.
 					var push: float = (-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0) 							* MobMovementController.HIT_KNOCKBACK_SPEED
-					var playing: Array = previous["path"]["elements"]
 					var on: Foothold = space.get_foothold(int((playing if not playing.is_empty() else
 							recorded_path["elements"])[0][6]))
 					# The AI copy restarts from the truncated drawn position snapped onto its foothold.
@@ -727,7 +734,12 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 						else:
 							controller.hold_still(hold_ms)
 					controller.simulate_chunk()
+					# A drawn copy in the air keeps playing up to its landing, so the chunk follows those elements.
+					copy = drawn_path
 					controller.path.send_to(copy, controller.move_ability == MobMovementController.MoveAbility.FLY)
+					if hit:
+						# The hit then provokes the mob, which draws a new chase time (0x668B83 → 0x66B562).
+						controller.set_target(chased)
 					copy.advance({"x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "foothold": 0, "action": 0})
 				else:
 					if controller != carried:
@@ -975,6 +987,95 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 		all_identical = all_identical and mismatches.is_empty()
 	if reported:
 		_report.append("mob attacks: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
+
+
+## Replays the character's basic attacks (the recording must hold its attack action and generator): every
+## attack the client started must use the action rolled from the character's generator, and the mob its range
+## reaches must start a hit reaction when the hit lands (unless still reacting); no other mob may react.
+## Assumes the 1302000 sword.
+func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
+	if ticks.is_empty() or not ticks[0].has("user_action"):
+		return
+	var weapon: AvatarPartData = Assets.avatar_part("Weapon", 1302000)
+	var body: AvatarPartData = Assets.avatar_part("", 2000)
+	if weapon == null or body == null:
+		return
+	var templates: Dictionary = recording.get("mob_templates", {})
+	var starts: int = 0
+	var hits: int = 0
+	var mismatches: Array[String] = []
+	# Ticks a hit reaction must start on, by mob, and the ticks reactions started on.
+	var expected: Dictionary = {}
+	var reacted: Dictionary = {}
+	var previous_actions: Dictionary = {}
+	for index: int in range(1, ticks.size()):
+		var before: Dictionary = ticks[index - 1]
+		var tick: Dictionary = ticks[index]
+		for key: String in tick.get("mobs", {}):
+			var mob: Variant = tick["mobs"][key]
+			if mob == null or not mob.has("body"):
+				continue
+			var mob_action: int = int(mob["body"].get("action", -1))
+			if MobData.is_hit_action(mob_action) and not MobData.is_hit_action(int(previous_actions.get(key, -1))):
+				reacted[int(tick["tick"])] = key
+			previous_actions[key] = mob_action
+		if int(tick["tick"]) != int(before["tick"]) + 1 or int(before["user_action"]) >= 0 \
+				or int(tick["user_action"]) < 0:
+			continue
+		starts += 1
+		var random := CRand32.new(int(before["character_random"][0]), int(before["character_random"][1]),
+				int(before["character_random"][2]))
+		var roll: int = random.next()
+		var prone: bool = MoveAction.get_action(int(before["move_action"])) == MoveAction.PRONE
+		var action: int = WeaponAttack.choose_action(weapon, prone, roll)
+		if action != int(tick["user_action"]):
+			mismatches.append("tick %d: attack action %d, client %d" % [tick["tick"], action, tick["user_action"]])
+			continue
+		var scale: float = WeaponAttack.get_delay_scale(weapon)
+		var duration: int = 0
+		for frame: AvatarFrameData in body.get_frames(WeaponAttack.get_action_name(action)):
+			duration += maxi(int(frame.delay * scale), 1)
+		var hit_ms: int = WeaponAttack.get_hit_ms(action, duration)
+		var at := Vector2i(before["shown_position"][0], before["shown_position"][1])
+		var area: Rect2i = WeaponAttack.get_range(weapon, action, at, MoveAction.is_facing_left(int(before["move_action"])))
+		for key: String in before.get("mobs", {}):
+			var mob: Variant = before["mobs"][key]
+			if mob == null or not mob.has("body") or int(templates.get(key, 0)) == 0:
+				continue
+			if _mob_hit_areas(mob).any(func(mob_area: Rect2i) -> bool: return area.intersects(mob_area)):
+				hits += 1
+				# The hit lands on the first update at or after its time.
+				expected[int(tick["tick"]) + ceili(hit_ms / float(TICK_MS))] = key
+				break
+	var reactions: int = 0
+	for tick_number: int in reacted:
+		reactions += 1
+		if not expected.has(tick_number):
+			mismatches.append("tick %d: %s reacted to a hit not expected" % [tick_number, reacted[tick_number]])
+	_report.append("== character attacks ==")
+	_report.append("%d attacks, %d reached a mob, %d hit reactions, %d differ" % [starts, hits, reactions,
+			mismatches.size()])
+	for line: String in mismatches.slice(0, 8):
+		_report.append("  " + line)
+	_report.append("character attacks: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
+
+
+## The areas a recorded mob is hit in: its frame bounds and extra rects at its shown position, mirrored to its
+## facing.
+func _mob_hit_areas(mob: Dictionary) -> Array[Rect2i]:
+	var body: Dictionary = mob["body"]
+	var at := Vector2i(body["shown"][0], body["shown"][1])
+	var facing_left: bool = _mob_facing_left(mob)
+	var parts: Array[Rect2i] = []
+	for rect: Array in body.get("multi_rects", []):
+		parts.append(Rect2i(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
+	var bounds: Array = body["rect"]
+	parts.append(Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]))
+	var areas: Array[Rect2i] = []
+	for part: Rect2i in parts:
+		if part.has_area():
+			areas.append(BodyAttack.get_mob_part_area(part, facing_left, at, at))
+	return areas
 
 
 ## The entries an area attack started at [param now] queues, as the client lists them (time, type, area,

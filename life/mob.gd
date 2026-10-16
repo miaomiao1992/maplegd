@@ -296,18 +296,15 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if now_ms - hit.due_ms < 0:
 			continue
 		_hits.erase(hit)
-		provoke(player)
 		if server.damage(hit.damage):
 			_die()
 			return
-		if now_ms - _hit_until_ms < 0:
-			continue
-		var hit_action: int = _roll_hit_action()
-		if hit_action < 0:
-			continue
-		var hold_ms: int = _send_action(player, hit_action,
-				-1.0 if hit.attacker_facing_left else 1.0)
-		_hit_until_ms = now_ms + maxi(hold_ms, 1)
+		var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
+		if hit_action >= 0:
+			var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0)
+			_hit_until_ms = now_ms + maxi(hold_ms, 1)
+		# Every hit provokes the mob after its reaction is sent (0x66B562), drawing a new chase time.
+		provoke(player)
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it
