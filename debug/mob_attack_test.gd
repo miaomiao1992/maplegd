@@ -20,6 +20,7 @@ func _process(_delta: float) -> bool:
 	var map_id: int = int(arguments[2]) if arguments.size() > 2 else 102000000
 	_field = load("res://field/field.gd").new()
 	_field.set(&"show_debug", false)
+	_field.set(&"player_weapon", 1302000)
 	root.add_child(_field)
 	_field.call(&"load_map", map_id)
 	var player: Node2D = _field.get(&"player")

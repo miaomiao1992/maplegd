@@ -18,9 +18,10 @@ class Swing:
 
 
 ## Starts a basic attack with [param weapon] by a character at [param at] (its shown position) facing
-## [param facing_left], lying down when [param prone], against [param mobs] in their field order. [param avatar]
-## gives the action's frame lengths and [param random] is the character's own generator (CWvsContext
-## +0x3534), which rolls once per attack. Returns null when the weapon can't attack.
+## [param facing_left], lying down when [param prone], against [param mobs]: the first one in their field
+## (spawn) order whose body the range touches (0x678476 with a limit of 1; no distance sort in v83).
+## [param avatar] gives the action's frame lengths and [param random] is the character's own generator
+## (CWvsContext +0x3534), which rolls once per attack. Returns null when the weapon can't attack.
 static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, prone: bool,
 		mobs: Array[Mob], random: CRand32) -> Swing:
 	var action: int = WeaponAttack.choose_action(weapon, prone, random.next())
@@ -34,14 +35,8 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	var area: Rect2i = WeaponAttack.get_range(weapon, action, at, facing_left)
 	if area.has_area():
 		for mob: Mob in mobs:
-			if mob.can_be_hit() and _touches_any(area, mob.get_hit_areas()):
+			if mob.can_be_hit() and area.intersects(mob.get_hit_area()):
 				swing.target = mob
 				break
 	return swing
 
-
-static func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
-	for mob_area: Rect2i in mob_areas:
-		if area.intersects(mob_area):
-			return true
-	return false

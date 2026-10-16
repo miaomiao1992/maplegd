@@ -169,21 +169,18 @@ func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool) -> void:
 	_hits.append(hit)
 
 
-## Returns the areas the character's attacks test, at the shown position: the frame's extra rects, then its
-## bounds (0x678476; not swept or shrunk like touches).
-func get_hit_areas() -> Array[Rect2i]:
-	var areas: Array[Rect2i] = []
+## Returns the area the character's attacks test: the frame bounds swept from the previous shown position to
+## the current one, not shrunk and without the extra body rects (0x678476 → 0x664559). Empty when the frame
+## has none.
+func get_hit_area() -> Rect2i:
 	var frame: SpriteData = sprite.get_frame()
-	if frame == null:
-		return areas
-	var parts: Array[Rect2i] = BodyAttack.get_frame_parts(frame)
-	if frame.properties.has("lt") and frame.properties.has("rb"):
-		var top_left: Vector2i = frame.get_property("lt")
-		parts.append(Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left))
-	for part: Rect2i in parts:
-		if part.has_area():
-			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_position))
-	return areas
+	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
+		return Rect2i()
+	var top_left: Vector2i = frame.get_property("lt")
+	var bounds := Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	if not bounds.has_area():
+		return Rect2i()
+	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_previous)
 
 
 ## Returns the areas that hurt on touch, in the order the client tests them (0x678C77): the frame's extra

@@ -1042,7 +1042,7 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 			var mob: Variant = before["mobs"][key]
 			if mob == null or not mob.has("body") or int(templates.get(key, 0)) == 0:
 				continue
-			if _mob_hit_areas(mob).any(func(mob_area: Rect2i) -> bool: return area.intersects(mob_area)):
+			if area.intersects(_mob_hit_area(mob)):
 				hits += 1
 				# The hit lands on the first update at or after its time.
 				expected[int(tick["tick"]) + ceili(hit_ms / float(TICK_MS))] = key
@@ -1060,22 +1060,16 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	_report.append("character attacks: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
 
 
-## The areas a recorded mob is hit in: its frame bounds and extra rects at its shown position, mirrored to its
-## facing.
-func _mob_hit_areas(mob: Dictionary) -> Array[Rect2i]:
+## The area a recorded mob is hit in: its frame bounds, mirrored to its facing and swept from its previous
+## shown position to the current one (0x664559).
+func _mob_hit_area(mob: Dictionary) -> Rect2i:
 	var body: Dictionary = mob["body"]
-	var at := Vector2i(body["shown"][0], body["shown"][1])
-	var facing_left: bool = _mob_facing_left(mob)
-	var parts: Array[Rect2i] = []
-	for rect: Array in body.get("multi_rects", []):
-		parts.append(Rect2i(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
 	var bounds: Array = body["rect"]
-	parts.append(Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]))
-	var areas: Array[Rect2i] = []
-	for part: Rect2i in parts:
-		if part.has_area():
-			areas.append(BodyAttack.get_mob_part_area(part, facing_left, at, at))
-	return areas
+	var rect := Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
+	if not rect.has_area():
+		return Rect2i()
+	return BodyAttack.get_mob_part_area(rect, _mob_facing_left(mob), Vector2i(body["shown"][0], body["shown"][1]),
+			Vector2i(body["shown_previous"][0], body["shown_previous"][1]))
 
 
 ## The entries an area attack started at [param now] queues, as the client lists them (time, type, area,

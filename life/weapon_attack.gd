@@ -76,15 +76,16 @@ static func get_hit_ms(action: int, scaled_duration: int) -> int:
 	return int(ACTIONS[action][2]) * scaled_duration / int(ACTIONS[action][1])
 
 
-## The area [param action] reaches: [param weapon]'s afterimage range for its level (mirrored when facing
-## right) at [param at]. The level bucket is assumed to be reqLevel / 10 (bucket 0 checked for 1302000).
-static func get_range(weapon: AvatarPartData, action: int, at: Vector2i, facing_left: bool) -> Rect2i:
+## The area [param action] reaches: [param weapon]'s afterimage range (mirrored when facing right) at
+## [param at]. The afterimage set is the character's [param mastery] for the weapon: the "mastery" value of its
+## mastery skill's level, 0 without one (0x764795 → 0x764AFE, e.g. Sword Mastery 1100000 / 1200000: 1 at
+## Lv 1-2 up to 10 at Lv 19-20), so leveling the skill lengthens the reach.
+static func get_range(weapon: AvatarPartData, action: int, at: Vector2i, facing_left: bool,
+		mastery: int = 0) -> Rect2i:
 	var afterimage: AfterimageData = Assets.afterimage(str(weapon.info.get("afterImage", "")))
 	if afterimage == null:
 		return Rect2i()
-	@warning_ignore("integer_division")
-	var bucket: int = int(weapon.info.get("reqLevel", 0)) / 10
-	var area: Rect2i = afterimage.get_range(bucket, get_action_name(action))
+	var area: Rect2i = afterimage.get_range(mastery, get_action_name(action))
 	if not facing_left:
 		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
 	return Rect2i(area.position + at, area.size)
