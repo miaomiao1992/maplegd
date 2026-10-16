@@ -81,6 +81,7 @@ func add_mob(mob: Mob) -> void:
 	mob.summon_requested.connect(_on_summon_requested.bind(mob))
 	mob.died.connect(_on_mob_died.bind(mob))
 	mobs.append(mob)
+	_keep_player_on_top(mob.get_parent())
 
 
 func _on_mob_died(mob: Mob) -> void:
@@ -230,4 +231,16 @@ func _spawn_extra_mobs() -> void:
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes.
 func _follow_layer(node: Node2D, controller: MovementController) -> void:
 	controller.layer_changed.connect(func() -> void:
-			node.reparent.call_deferred(get_life_container(controller.layer), false))
+			_move_to_layer.call_deferred(node, get_life_container(controller.layer)))
+
+
+func _move_to_layer(node: Node2D, container: Node2D) -> void:
+	node.reparent(container, false)
+	_keep_player_on_top(container)
+
+
+## Draws the player above the mobs and NPCs (and the hit effects on them) in its layer: it stays the last
+## child of [param container].
+func _keep_player_on_top(container: Node) -> void:
+	if player != null and player.get_parent() == container:
+		container.move_child(player, -1)

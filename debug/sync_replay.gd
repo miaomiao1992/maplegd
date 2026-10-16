@@ -84,6 +84,7 @@ func _run() -> void:
 	_replay_mob_chunks(space, ticks, recording)
 	_replay_mob_attacks(ticks, recording, space)
 	_replay_character_attacks(ticks, recording)
+	_replay_hit_flash(ticks)
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	file.store_string("\n".join(_report) + "\n")
@@ -1058,6 +1059,34 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	for line: String in mismatches.slice(0, 8):
 		_report.append("  " + line)
 	_report.append("character attacks: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
+
+
+## Replays the flash after hits (CUser 0x930B27; the recording must hold the client's flash counter): the
+## counter advances on every update that ends with the hit timer still positive and the character alive, and
+## the avatar is dark on the updates where it reaches 0 or 1 modulo 4.
+func _replay_hit_flash(ticks: Array) -> void:
+	if ticks.is_empty() or not ticks[0].has("flash_counter"):
+		return
+	var compared: int = 0
+	var dark: int = 0
+	var mismatches: Array[String] = []
+	for index: int in range(1, ticks.size()):
+		var before: Dictionary = ticks[index - 1]
+		var tick: Dictionary = ticks[index]
+		if int(tick["tick"]) != int(before["tick"]) + 1:
+			continue
+		compared += 1
+		var flashing: bool = int(tick["hit_timer"]) > 0 and MoveAction.get_action(int(tick["move_action"])) != MoveAction.DEAD
+		var expected: int = int(before["flash_counter"]) + (1 if flashing else 0)
+		if flashing and BodyAttack.is_flash_dark(expected):
+			dark += 1
+		if expected != int(tick["flash_counter"]):
+			mismatches.append("tick %d: flash counter %d, client %d" % [tick["tick"], expected, tick["flash_counter"]])
+	_report.append("== hit flash ==")
+	_report.append("%d ticks compared, %d dark, %d differ" % [compared, dark, mismatches.size()])
+	for line: String in mismatches.slice(0, 8):
+		_report.append("  " + line)
+	_report.append("hit flash: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
 
 
 ## The area a recorded mob is hit in: its frame bounds, mirrored to its facing and swept from its previous

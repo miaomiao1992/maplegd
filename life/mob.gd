@@ -334,7 +334,12 @@ func _show_hit_effect(hit: Hit) -> void:
 	var at: Vector2i = shown_position + hit.offset
 	if body.has_area():
 		at = Vector2i(clampi(at.x, body.position.x, body.end.x), clampi(at.y, body.position.y, body.end.y))
-	OneShotEffect.play(get_parent(), effects.get_animation(hit.effect), Vector2(at), not hit.attacker_facing_left)
+	var effect: OneShotEffect = OneShotEffect.play(get_parent(), effects.get_animation(hit.effect), Vector2(at),
+			not hit.attacker_facing_left)
+	# Hit effects show above the mobs but below the character.
+	var character: Node = get_parent().get_node_or_null(^"Player")
+	if effect != null and character != null:
+		get_parent().move_child(effect, character.get_index())
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it

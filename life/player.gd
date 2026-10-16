@@ -8,12 +8,6 @@ extends FieldObject
 ## Damage every hit deals for now (damage rolls aren't modelled yet).
 @export var test_damage: int = 30
 
-## While invulnerable after a hit the avatar is drawn darkened (0xFF808080) for the first FLASH_DARK_TICKS of
-## every FLASH_PERIOD_TICKS updates (CUser 0x930B27).
-const FLASH_COLOR := Color8(0x80, 0x80, 0x80)
-const FLASH_PERIOD_TICKS: int = 4
-const FLASH_DARK_TICKS: int = 2
-
 var controller: PlayerMovementController
 var avatar: Avatar
 var body_attack := BodyAttack.new()
@@ -112,8 +106,8 @@ func _update_flash() -> void:
 	var dark: bool = false
 	if MoveAction.get_action(controller.move_action) != MoveAction.DEAD and body_attack.timer_ms > 0:
 		_flash_ticks += 1
-		dark = _flash_ticks % FLASH_PERIOD_TICKS < FLASH_DARK_TICKS
-	avatar.modulate = FLASH_COLOR if dark else Color.WHITE
+		dark = BodyAttack.is_flash_dark(_flash_ticks)
+	avatar.modulate = BodyAttack.FLASH_COLOR if dark else Color.WHITE
 
 
 func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:

@@ -25,7 +25,19 @@ const MOB_INSET_TOP: int = 30
 const MOB_INSET_RIGHT: int = 25
 const MOB_INSET_BOTTOM: int = 10
 
+## While invulnerable after a hit (not a miss) the character is drawn darkened (0xFF808080) on the updates
+## where its flash counter, advanced on each such update, is below FLASH_DARK_TICKS modulo FLASH_PERIOD_TICKS
+## (CUser 0x930B27).
+const FLASH_COLOR := Color8(0x80, 0x80, 0x80)
+const FLASH_PERIOD_TICKS: int = 4
+const FLASH_DARK_TICKS: int = 2
+
 var timer_ms: int = 0
+
+
+## Returns true when the character is drawn dark at flash counter [param counter].
+static func is_flash_dark(counter: int) -> bool:
+	return counter % FLASH_PERIOD_TICKS < FLASH_DARK_TICKS
 
 
 ## Returns true while touches are tested.
