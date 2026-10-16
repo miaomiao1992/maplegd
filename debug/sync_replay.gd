@@ -929,7 +929,7 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				continue
 			var attack: MobAttackData = data.attacks[int(body["action"]) - MobAttacks.ATTACK_ACTION]
 			if attack.type == MobAttackData.Type.RANGE:
-				var area: Rect2i = MobAttacks._place(attack.range, mob_at, choice["facing_left"])
+				var area: Rect2i = MobAttacks._place(attack.area, mob_at, choice["facing_left"])
 				var expected: Array = [now + attack.attack_after, 0, area.position.x, area.position.y, area.end.x,
 						area.end.y, 1 if choice["facing_left"] else 0, attack.index]
 				var found: bool = false

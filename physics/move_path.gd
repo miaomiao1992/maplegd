@@ -160,14 +160,14 @@ func rebase(x: float, y: float, vx: float, vy: float, action: int, foothold: int
 		for index: int in elements.size():
 			if elements[index].foothold <= 0:
 				continue
-			var start: Element = elements[index].duplicate()
-			start.kind = KIND_NORMAL
-			start.duration = 0
+			var landing: Element = elements[index].duplicate()
+			landing.kind = KIND_NORMAL
+			landing.duration = 0
 			for dropped: int in range(index - 1, elements.size()):
 				left_ms -= elements[dropped].duration
 			elements.resize(index - 1)
-			elements.append(start)
-			return start.duplicate()
+			elements.append(landing)
+			return landing.duplicate()
 	var start := Element.new()
 	start.x = int(x)
 	start.y = int(y)

@@ -71,18 +71,18 @@ var last_area_ms: int = -AREA_COOLDOWN_MS
 ## (0x66A517 with the chase target) at [param now_ms]. Returns {"attack", "facing_left", "option"} or an empty
 ## dictionary. The option is the aimed point for projectiles, the target's body for targeted attacks and the
 ## struck columns (bit n for column [member MobAttackData.area_start] + n) for area attacks.
-## [param random] picks the columns of area attacks and rolls between several candidates. [param last_area_ms]
+## [param random] picks the columns of area attacks and rolls between several candidates. [param area_started_ms]
 ## is when the mob last started an area attack, and [param space] holds the footholds that ground area
 ## attacks need.
 static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing_left: bool, can_turn: bool,
-		mp: int, target_body: Rect2i, random: CRand32, now_ms: int = 0, last_area_ms: int = -AREA_COOLDOWN_MS,
+		mp: int, target_body: Rect2i, random: CRand32, now_ms: int = 0, area_started_ms: int = -AREA_COOLDOWN_MS,
 		space: PhysicalSpace = null) -> Dictionary:
 	var candidates: Array[Dictionary] = []
 	for attack: MobAttackData in attacks:
 		if attack.inactive or attack.mp_cost > mp or attack.special_attack:
 			continue
 		if is_area(attack):
-			if now_ms - last_area_ms < AREA_COOLDOWN_MS:
+			if now_ms - area_started_ms < AREA_COOLDOWN_MS:
 				continue
 			var columns: int = _area_columns(attack, mob_position, facing_left, target_body, random, space)
 			if columns != 0:
@@ -91,14 +91,14 @@ static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing
 		var reached: Variant = null
 		match attack.type:
 			MobAttackData.Type.RANGE:
-				reached = _range_facing(attack.range, mob_position, facing_left, can_turn, target_body)
+				reached = _range_facing(attack.area, mob_position, facing_left, can_turn, target_body)
 			MobAttackData.Type.TARGETED, MobAttackData.Type.PROJECTILE:
 				reached = _projectile_facing(attack, mob_position, facing_left, can_turn, target_body)
 		if reached == null:
 			continue
 		var option: Variant = null
 		if attack.type == MobAttackData.Type.PROJECTILE:
-			option = _aim(attack, mob_position, facing_left, reached, target_body)
+			option = _aim(attack, mob_position, facing_left, target_body)
 		elif attack.type == MobAttackData.Type.TARGETED:
 			option = target_body
 		candidates.append({"attack": attack, "facing_left": reached or not can_turn, "option": option})
@@ -119,7 +119,7 @@ func begin(attack: MobAttackData, now_ms: int, mob_position: Vector2i, facing_le
 	var started := Started.new()
 	match attack.type:
 		MobAttackData.Type.RANGE:
-			_queue(attack, now_ms, _place(attack.range, mob_position, facing_left), facing_left)
+			_queue(attack, now_ms, _place(attack.area, mob_position, facing_left), facing_left)
 		MobAttackData.Type.TARGETED:
 			if _reaches_target(attack, mob_position, facing_left, option):
 				_queue(attack, now_ms, Rect2i(), facing_left)
@@ -137,12 +137,12 @@ func begin(attack: MobAttackData, now_ms: int, mob_position: Vector2i, facing_le
 				var ground: Variant = _column_ground(attack, x, mob_position.y, space)
 				if ground == null:
 					continue
-				var area: Rect2i = _place(attack.range, Vector2i(x, ground), facing_left)
+				var area: Rect2i = _place(attack.area, Vector2i(x, ground), facing_left)
 				_queue(attack, now_ms, area, facing_left)
 				queued += 1
 				last_area_ms = now_ms
 				@warning_ignore("integer_division")
-				started.warnings.append(Vector2i(area.position.x + attack.range.size.x / 2, area.end.y))
+				started.warnings.append(Vector2i(area.position.x + attack.area.size.x / 2, area.end.y))
 	return started
 
 
@@ -209,12 +209,12 @@ static func _place(area: Rect2i, at: Vector2i, facing_left: bool) -> Rect2i:
 ## drawn at random without repeats (0x66AEBF), and ground attacks drop the ones with no foothold nearby.
 static func _area_columns(attack: MobAttackData, at: Vector2i, facing_left: bool, target: Rect2i,
 		random: CRand32, space: PhysicalSpace) -> int:
-	var width: int = attack.range.size.x
+	var width: int = attack.area.size.x
 	var side: int = 1 if facing_left else -1
 	var left: int = at.x + attack.area_start * width * side
 	var right: int = at.x + width * (attack.area_count + attack.area_start) * side
-	var top: int = at.y + attack.range.position.y
-	var bottom: int = at.y + attack.range.end.y
+	var top: int = at.y + attack.area.position.y
+	var bottom: int = at.y + attack.area.end.y
 	if maxi(left, target.position.x) >= mini(right, target.end.x) \
 			or maxi(top, target.position.y) >= mini(bottom, target.end.y):
 		return 0
@@ -245,7 +245,7 @@ static func _pick_columns(first: int, count: int, picks: int, random: CRand32) -
 
 ## The x of column [param column]'s centre for a mob at [param at].
 static func _column_x(attack: MobAttackData, at: Vector2i, facing_left: bool, column: int) -> int:
-	var width: int = attack.range.size.x
+	var width: int = attack.area.size.x
 	@warning_ignore("integer_division")
 	return at.x + (width / 2 + width * column) * (1 if facing_left else -1)
 
@@ -296,10 +296,14 @@ static func _range_facing(area: Rect2i, at: Vector2i, facing_left: bool, can_tur
 			return true
 		if not can_turn:
 			return null
-		return false if _place(area, at, false).intersects(target) else null
+		if _place(area, at, false).intersects(target):
+			return false
+		return null
 	if _place(area, at, false).intersects(target):
 		return false
-	return true if _place(area, at, true).intersects(target) else null
+	if _place(area, at, true).intersects(target):
+		return true
+	return null
 
 
 static func _projectile_facing(attack: MobAttackData, at: Vector2i, facing_left: bool, can_turn: bool,
@@ -312,10 +316,14 @@ static func _projectile_facing(attack: MobAttackData, at: Vector2i, facing_left:
 			return true
 		if not can_turn:
 			return null
-		return false if _sweep(right_x, right_x + attack.reach, y, target) else null
+		if _sweep(right_x, right_x + attack.reach, y, target):
+			return false
+		return null
 	if _sweep(right_x, right_x + attack.reach, y, target):
 		return false
-	return true if _sweep(left_x, left_x - attack.reach, y, target) else null
+	if _sweep(left_x, left_x - attack.reach, y, target):
+		return true
+	return null
 
 
 ## Tests a widening sweep from [param from_x] to [param to_x] at height [param y] (0x66AFB7).
@@ -345,8 +353,7 @@ static func _sweep(from_x: int, to_x: int, y: int, target: Rect2i) -> bool:
 
 ## The point a projectile aims at in [param target]: its near edge (inset) horizontally, and its centre or
 ## the nearest inset edge vertically (0x66A517).
-static func _aim(attack: MobAttackData, at: Vector2i, facing_left: bool, turned_left: bool,
-		target: Rect2i) -> Vector2i:
+static func _aim(attack: MobAttackData, at: Vector2i, facing_left: bool, target: Rect2i) -> Vector2i:
 	@warning_ignore("integer_division")
 	var center_x: int = (target.end.x + target.position.x) / 2
 	var x: int

@@ -42,7 +42,7 @@ enum Type {
 @export var attack_after: int = 0
 ## Area of RANGE attacks, or of one column of area attacks, relative to the mob facing left (WZ range/lt,
 ## range/rb).
-@export var range: Rect2i
+@export var area: Rect2i
 ## Projectiles and targeted attacks: where they start (facing left) and how far they reach.
 @export var start_point: Vector2i
 @export var reach: int = 0

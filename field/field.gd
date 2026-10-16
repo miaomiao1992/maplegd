@@ -7,11 +7,19 @@ extends Node2D
 
 const LAYER_COUNT: int = 8
 
+## Folder the converted assets load from (empty keeps the current one), and whether the KMS alpha's rules
+## apply; both are set on ready.
+@export_dir var asset_root: String = ""
+@export var alpha_rules: bool = false
 ## Map to load on ready (0 to load manually with [method load_map]).
 @export var map_id: int = 0
 ## Name of the portal the player appears at.
 @export var spawn_portal: String = "sp"
 @export var show_debug: bool = true
+## Weapon the player holds (0 for none).
+@export var player_weapon: int = 0
+## Mobs to spawn next to the player when the map loads, for testing.
+@export var extra_mobs: Array[int] = []
 
 var data: MapData
 var space: PhysicalSpace
@@ -26,6 +34,9 @@ var _layer_life: Array[Node2D] = []
 
 
 func _ready() -> void:
+	if not asset_root.is_empty():
+		Assets.root = asset_root
+	ClientRules.alpha = alpha_rules
 	if map_id != 0:
 		load_map(map_id)
 	GameClock.ticked.connect(_on_tick)
@@ -52,6 +63,7 @@ func load_map(id: int) -> void:
 	_build_backgrounds(true)
 	_spawn_life()
 	_spawn_player()
+	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
 	add_child(camera)
@@ -187,10 +199,32 @@ func _spawn_player() -> void:
 	var spawn_position := Vector2i(portal.x, portal.y) if portal != null else Vector2i.ZERO
 	player = Player.new()
 	player.name = &"Player"
+	if player_weapon != 0:
+		player.look = player.look + [["Weapon", player_weapon]]
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
+
+
+## Spawns [member extra_mobs] on the ground near the player, alternating sides, 120 px apart.
+func _spawn_extra_mobs() -> void:
+	for index: int in extra_mobs.size():
+		var mob_data: MobData = Assets.mob(extra_mobs[index])
+		if mob_data == null:
+			push_warning("Mob %d has not been converted." % extra_mobs[index])
+			continue
+		@warning_ignore("integer_division")
+		var offset: int = (index / 2 + 1) * 120 * (1 if index % 2 == 0 else -1)
+		var x: int = int(player.controller.x) + offset
+		var below: Array = space.find_foothold_below(x, int(player.controller.y) - 60)
+		var foothold: Foothold = below[0]
+		if foothold == null:
+			continue
+		var mob := Mob.new()
+		get_life_container(foothold.layer).add_child(mob)
+		mob.spawn(mob_data, space, x, foothold, false)
+		add_mob(mob)
 
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes.

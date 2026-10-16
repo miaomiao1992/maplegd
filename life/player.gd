@@ -4,7 +4,7 @@ extends FieldObject
 
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
-		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001], ["Weapon", 1302000]]
+		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
 ## Damage every hit deals for now (damage rolls aren't modelled yet).
 @export var test_damage: int = 30
 

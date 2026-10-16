@@ -54,6 +54,7 @@ func _draw() -> void:
 			_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
 			_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()))
 	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
+	@warning_ignore("integer_division")
 	var view_start: Vector2i = center - view / 2
 	for row: int in _tile_positions(top_left.y, period.y, view_start.y, view.y, _tiles_vertically()):
 		for column: int in _tile_positions(top_left.x, period.x, view_start.x, view.x, _tiles_horizontally()):
