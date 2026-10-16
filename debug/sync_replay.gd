@@ -18,6 +18,8 @@ const FieldViewScript: GDScript = preload("res://field/field_view.gd")
 const TICK_MS: int = 30
 
 var _report: PackedStringArray = []
+## Ticks before which a down-jump was pressed (two ticks before its take-off; v83).
+var _down_jump_presses: Dictionary = {}
 
 
 func _process(_delta: float) -> bool:
@@ -41,6 +43,7 @@ func _run() -> void:
 		return
 	var space := PhysicalSpace.new(map, Assets.physics_constants())
 	var ticks: Array = recording["ticks"]
+	_down_jump_presses = _find_down_jump_presses(ticks)
 	var movement: Dictionary = _replay_movement(space, ticks, 0)
 	if not ClientRules.alpha:
 		# v83 snaps to its sent movement every MOVE_PATH_INTERVAL_MS; the phase isn't recorded, so try each.
@@ -92,7 +95,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 	var ambiguous_gaps: int = 0
 	for index: int in range(1, ticks.size()):
 		var target: Dictionary = ticks[index]
-		var jumped: bool = _left_ground_upwards(previous, target)
+		var jumped: bool = _left_ground_upwards(previous, target) and not _down_jump_presses.has(int(target["tick"]) - 1)
 		var tick: int = int(target["tick"])
 		# Ticks the recorder missed hide when an input changed or the jump happened: try every timing and keep
 		# the one that reproduces the client's state.
@@ -195,6 +198,22 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	_report.append("camera: %s" % ("IDENTICAL" if mismatches == 0 else "DIVERGED"))
 
 
+## Finds down-jumps (a take-off at the down-jump hop speed) and returns the ticks their key presses came
+## before: a down-jump leaves the ground on the second tick after the press.
+func _find_down_jump_presses(ticks: Array) -> Dictionary:
+	var presses: Dictionary = {}
+	if ClientRules.alpha:
+		return presses
+	var constants: PhysicsConstants = Assets.physics_constants()
+	var hop: float = -constants.jump_speed * MovementController.DOWN_JUMP_FACTOR + constants.gravity_acc * TICK_MS / 1000.0
+	for index: int in range(1, ticks.size()):
+		var before: Dictionary = ticks[index - 1]
+		var after: Dictionary = ticks[index]
+		if before["foothold"] != 0 and after["foothold"] == 0 and after["ladder"] == 0 and absf(after["vy"] - hop) < 1e-6:
+			presses[int(after["tick"]) - 1] = true
+	return presses
+
+
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded
 ## ticks [param steps] apart: the input change may fall on any of them, and so may a jump.
 func _plans(before: Dictionary, after: Dictionary, steps: int, jumped: bool) -> Array:
@@ -217,6 +236,10 @@ func _plans(before: Dictionary, after: Dictionary, steps: int, jumped: bool) -> 
 func _run_plan(controller: PlayerMovementController, plan: Array, from_tick: int) -> Dictionary:
 	var states: Dictionary = {}
 	for step: int in plan.size():
+		if _down_jump_presses.has(from_tick + step + 1):
+			# The down key was held when jump was pressed, even if it is released by the time the tick samples it.
+			controller.set_input(plan[step][0], 1)
+			controller.press_jump()
 		controller.set_input(plan[step][0], plan[step][1])
 		if plan[step][2]:
 			controller.press_jump()

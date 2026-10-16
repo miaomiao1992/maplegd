@@ -33,6 +33,9 @@ var reversed_controls: bool = false
 var move_path_elapsed_ms: int = 0
 
 var _time_ms: int = 0
+## Foothold of a down-jump decided at the key press (CUserLocal 0x94C4F8); the tick after it becomes a request
+## (0x94E692, run after the movement), so the jump starts on the second tick after the press.
+var _armed_down_jump: Foothold
 var _last_paddle_ms: int = -PADDLE_INTERVAL_MS
 
 
@@ -52,7 +55,7 @@ func press_jump() -> void:
 		return
 	if foothold != null and input_y > 0:
 		if _can_down_jump():
-			request_down_jump(foothold)
+			_armed_down_jump = foothold
 		return
 	if _is_in_water() or _is_flying():
 		if _time_ms - _last_paddle_ms < PADDLE_INTERVAL_MS:
@@ -102,6 +105,9 @@ func update(elapsed_ms: int) -> void:
 
 func work(elapsed_ms: int) -> void:
 	super.work(elapsed_ms)
+	if _armed_down_jump != null:
+		request_down_jump(_armed_down_jump)
+		_armed_down_jump = null
 	if ClientRules.alpha:
 		return
 	move_path_elapsed_ms += elapsed_ms
