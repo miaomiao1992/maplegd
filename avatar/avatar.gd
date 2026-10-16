@@ -30,6 +30,10 @@ var frame_index: int = 0
 var expression: StringName = &"default"
 
 var _elapsed_ms: float = 0.0
+## True while a one-time action (an attack) plays; move actions don't replace it until it ends.
+var _playing_once: bool = false
+## Frame delays of the current action are scaled by this (attack speed).
+var _delay_scale: float = 1.0
 ## Sprites of the current frame as [code][priority, texture, top_left][/code], sorted back to front.
 var _draw_list: Array = []
 
@@ -58,10 +62,34 @@ func show_action(new_action: StringName, facing_left: bool) -> void:
 	_rebuild()
 
 
-## Shows the avatar action that matches a packed move-action code.
+## Shows the avatar action that matches a packed move-action code, unless a one-time action is playing.
 func show_move_action(move_action: int) -> void:
+	if _playing_once:
+		return
 	show_action(ACTION_NAMES.get(MoveAction.get_action(move_action), &"stand1"),
 			MoveAction.is_facing_left(move_action))
+
+
+## Plays [param once_action] once from its first frame, facing [param facing_left], with every frame delay
+## scaled by [param delay_scale] (attack speed); move actions take over again after its last frame.
+func play_once(once_action: StringName, facing_left: bool, delay_scale: float = 1.0) -> void:
+	action = &""
+	show_action(once_action, facing_left)
+	_playing_once = true
+	_delay_scale = delay_scale
+
+
+## Returns true while a one-time action plays.
+func is_playing_once() -> bool:
+	return _playing_once
+
+
+## Returns how long the frames of [param of_action] last at [param delay_scale], in ms.
+func get_action_duration(of_action: StringName, delay_scale: float = 1.0) -> int:
+	var total: int = 0
+	for frame: AvatarFrameData in (parts[0].get_frames(of_action) if not parts.is_empty() else []):
+		total += _scaled_delay(frame, delay_scale)
+	return total
 
 
 ## Advances the animation by [param milliseconds]; [param moving] gates climbing animations.
@@ -69,16 +97,25 @@ func advance(milliseconds: float, moving: bool = true) -> void:
 	if action in CLIMBING_ACTIONS and not moving:
 		return
 	var frames: Array = _body_frames()
-	if frames.size() < 2:
+	if frames.size() < 2 and not _playing_once:
 		return
 	_elapsed_ms += milliseconds
 	var changed: bool = false
-	while _elapsed_ms >= maxi((frames[frame_index] as AvatarFrameData).delay, 1):
-		_elapsed_ms -= maxi((frames[frame_index] as AvatarFrameData).delay, 1)
+	while not frames.is_empty() and _elapsed_ms >= _scaled_delay(frames[frame_index], _delay_scale):
+		_elapsed_ms -= _scaled_delay(frames[frame_index], _delay_scale)
+		if _playing_once and frame_index == frames.size() - 1:
+			_playing_once = false
+			_delay_scale = 1.0
+			_elapsed_ms = 0.0
+			return
 		frame_index = (frame_index + 1) % frames.size()
 		changed = true
 	if changed:
 		_rebuild()
+
+
+static func _scaled_delay(frame: AvatarFrameData, delay_scale: float) -> int:
+	return maxi(int(frame.delay * delay_scale), 1)
 
 
 func _body_frames() -> Array:

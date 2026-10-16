@@ -67,7 +67,13 @@ func load_map(id: int) -> void:
 func add_mob(mob: Mob) -> void:
 	_follow_layer(mob, mob.playback)
 	mob.summon_requested.connect(_on_summon_requested.bind(mob))
+	mob.died.connect(_on_mob_died.bind(mob))
 	mobs.append(mob)
+
+
+func _on_mob_died(mob: Mob) -> void:
+	mobs.erase(mob)
+	mob.queue_free()
 
 
 ## Spawns what a summon skill summons at [param at] (Cosmic MobSkill.summonMonsters): a random pick of its
@@ -97,9 +103,9 @@ func _on_tick() -> void:
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
 	if player != null:
-		player.tick(elapsed_ms)
+		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
-	for mob: Mob in mobs:
+	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)

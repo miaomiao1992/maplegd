@@ -4,11 +4,15 @@ extends FieldObject
 
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
-		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
+		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001], ["Weapon", 1302000]]
+## Damage every hit deals for now (damage rolls aren't modelled yet).
+@export var test_damage: int = 30
 
 var controller: PlayerMovementController
 var avatar: Avatar
 var body_attack := BodyAttack.new()
+## The equipped weapon, or null.
+var weapon: AvatarPartData
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -24,20 +28,46 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
 		if part != null:
 			avatar_parts.append(part)
+			if entry[0] == "Weapon":
+				weapon = part
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
 	_track(controller)
 
 
-## Runs one logic tick: samples the held directions, moves, then advances the avatar.
-func tick(elapsed_ms: int) -> void:
-	controller.set_input(
-			int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
-			int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
+## Runs one logic tick at field time [param now_ms]: attacks [param mobs] while the attack key is held,
+## samples the held directions (ignored while an attack plays), moves, then advances the avatar.
+func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
+	if Input.is_action_pressed(&"attack"):
+		try_attack(now_ms, mobs)
+	if avatar.is_playing_once():
+		controller.set_input(0, 0)
+	else:
+		controller.set_input(
+				int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
+				int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
 	controller.work(elapsed_ms)
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
 	_sync_after_tick()
+
+
+## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
+## (CUserLocal 0x950921): the mob it reaches takes [member test_damage] when the swing lands.
+func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
+	var stance: int = MoveAction.get_action(controller.move_action)
+	if avatar.is_playing_once() or controller.ladder_rope != null or stance == MoveAction.DEAD:
+		return
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
+			stance == MoveAction.PRONE, mobs, ClientRandom.character)
+	if swing == null:
+		return
+	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
+	if swing.target != null:
+		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
+		ClientRandom.attacks.next()
+		swing.target.queue_hit(now_ms + swing.hit_ms, test_damage, facing_left)
 
 
 ## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the

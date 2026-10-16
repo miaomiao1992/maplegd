@@ -8,6 +8,8 @@ extends FieldObject
 
 ## The server carried out a summon skill: spawn [param skill]'s mobs at [param at] (field coordinates).
 signal summon_requested(skill: MobSkillData, at: Vector2i)
+## The mob's death animation finished; it should leave the field.
+signal died
 
 ## Server answer states (CMob +0x130): a move was sent and is unanswered, or the server answered and allows or
 ## refuses an attack next.
@@ -55,6 +57,18 @@ var _bullet_views: Dictionary = {}
 var _animation: SpriteAnimationData
 var _frame: int = 0
 var _frame_left_ms: int = 0
+## Hits waiting to land, and when the mob may react to a hit again (CMob +243).
+var _hits: Array[Hit] = []
+var _hit_until_ms: int = 0
+## True once killed: only the death animation still plays.
+var _dead: bool = false
+
+
+## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
+class Hit:
+	var due_ms: int = 0
+	var damage: int = 0
+	var attacker_facing_left: bool = false
 
 
 ## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space].
@@ -91,6 +105,10 @@ func provoke(player: Player) -> void:
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
 func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	_field_time_ms = now_ms
+	if _dead:
+		_step_frame()
+		_sync_after_tick()
+		return
 	if move_state == MoveState.SENT:
 		_receive_answer()
 	if player != null:
@@ -103,6 +121,10 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	_step_frame()
 	if player != null:
 		_land_attacks(now_ms, player)
+		_take_hits(now_ms, player)
+		if _dead:
+			_sync_after_tick()
+			return
 	for skill: MobSkillData in server.take_due_summons(now_ms):
 		summon_requested.emit(skill, Vector2i(int(controller.x), int(controller.y)))
 	if _effect_due_ms >= 0 and now_ms - _effect_due_ms >= 0:
@@ -129,7 +151,39 @@ func _exit_tree() -> void:
 
 ## Returns true when touching this mob hurts (WZ info "bodyAttack").
 func has_body_attack() -> bool:
-	return int(data.get_info("bodyAttack", 0)) != 0
+	return not _dead and int(data.get_info("bodyAttack", 0)) != 0
+
+
+## Returns true while the character's attacks can hit this mob.
+func can_be_hit() -> bool:
+	return not _dead
+
+
+## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
+## [param attacker_facing_left] is the way the character faced.
+func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool) -> void:
+	var hit := Hit.new()
+	hit.due_ms = due_ms
+	hit.damage = damage
+	hit.attacker_facing_left = attacker_facing_left
+	_hits.append(hit)
+
+
+## Returns the areas the character's attacks test, at the shown position: the frame's extra rects, then its
+## bounds (0x678476; not swept or shrunk like touches).
+func get_hit_areas() -> Array[Rect2i]:
+	var areas: Array[Rect2i] = []
+	var frame: SpriteData = sprite.get_frame()
+	if frame == null:
+		return areas
+	var parts: Array[Rect2i] = BodyAttack.get_frame_parts(frame)
+	if frame.properties.has("lt") and frame.properties.has("rb"):
+		var top_left: Vector2i = frame.get_property("lt")
+		parts.append(Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left))
+	for part: Rect2i in parts:
+		if part.has_area():
+			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_position))
+	return areas
 
 
 ## Returns the areas that hurt on touch, in the order the client tests them (0x678C77): the frame's extra
@@ -235,6 +289,48 @@ func _update_bullet_views() -> void:
 		_bullet_views[bullet] = view
 
 
+## Lands the character's hits that are due (CMob::Update 0x6675A8 → 0x668B83): the server takes the damage,
+## and a surviving mob reacts unless it still is from the last hit (0x66B6FC with a hit action).
+func _take_hits(now_ms: int, player: Player) -> void:
+	for hit: Hit in _hits.duplicate():
+		if now_ms - hit.due_ms < 0:
+			continue
+		_hits.erase(hit)
+		provoke(player)
+		if server.damage(hit.damage):
+			_die()
+			return
+		if now_ms - _hit_until_ms < 0:
+			continue
+		var hit_action: int = _roll_hit_action()
+		if hit_action < 0:
+			continue
+		var hold_ms: int = _send_action(player, hit_action,
+				-1.0 if hit.attacker_facing_left else 1.0)
+		_hit_until_ms = now_ms + maxi(hold_ms, 1)
+
+
+## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it
+## has none.
+func _roll_hit_action() -> int:
+	var count: int = 0
+	while count < MobData.MAX_HIT_ACTIONS and data.get_animation(MobData.get_action_name(MobData.HIT_ACTION + count)) != null:
+		count += 1
+	return randi() % count + MobData.HIT_ACTION if count > 0 else -1
+
+
+## Starts dying: the AI stops and the death animation plays, after which [signal died] fires.
+func _die() -> void:
+	_dead = true
+	_hits.clear()
+	action = -1
+	var dying: SpriteAnimationData = data.get_animation(&"die1")
+	if dying == null or dying.frames.is_empty():
+		died.emit()
+		return
+	_set_animation(dying)
+
+
 ## Lands queued attacks on [param player] (0x666362).
 func _land_attacks(now_ms: int, player: Player) -> void:
 	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action,
@@ -250,25 +346,36 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 	_set_animation(_action_animation(new_action))
 
 
-## Sends a move carrying the current action (0x66B6FC): the drawn copy is cut short, the AI copy restarts
-## from it, keeps its target, holds still for the action and simulates the rest of the chunk.
-func _send_action(player: Player) -> void:
+## Sends a move carrying [param sent_action] (the current action by default; 0x66B6FC): the drawn copy is cut
+## short, the AI copy restarts from it, keeps its target, holds for the action and simulates the rest of the
+## chunk. A hit action ([param push] the way the attacker faced, -1 or 1) starts the action unless the mob is
+## attacking or using a skill, and the hold becomes a knockback. Returns how long the AI copy is held, in ms.
+func _send_action(player: Player, sent_action: int = -2, push: float = 0.0) -> int:
+	if sent_action == -2:
+		sent_action = action
+	elif MobData.is_hit_action(sent_action) and action < MobAttacks.ATTACK_ACTION:
+		_start_action(sent_action, is_facing_left())
 	var ability: MobMovementController.MoveAbility = controller.move_ability
 	var keep_airborne: bool = ability == MobMovementController.MoveAbility.WALK \
 			or ability == MobMovementController.MoveAbility.JUMP
 	var start: MovePath.Element = playback.path.rebase(playback.x, playback.y, playback.vx, playback.vy,
 			playback.move_action, playback.get_path_foothold(), keep_airborne)
-	var hold_ms: int = data.get_action_duration(MobData.get_action_name(action)) - playback.path.get_time_left()
+	var hold_ms: int = data.get_action_duration(MobData.get_action_name(sent_action)) - playback.path.get_time_left()
 	if ability != MobMovementController.MoveAbility.STOP:
 		var chased: MovementController = controller.target
 		controller.begin_chunk(start.x, start.y, start.vx, start.vy, start.action,
 				playback.space.get_foothold(start.foothold) if start.foothold > 0 else null)
 		controller.set_target(chased if chased != null else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
-		controller.hold_still(hold_ms)
+		if push != 0.0:
+			controller.knock_back(hold_ms, push * MobMovementController.HIT_KNOCKBACK_SPEED,
+					MobMovementController.HIT_KNOCKBACK_DECELERATION)
+		else:
+			controller.hold_still(hold_ms)
 	controller.simulate_chunk()
 	controller.path.send_to(playback.path, ability == MobMovementController.MoveAbility.FLY)
-	_send(action)
+	_send(sent_action)
+	return hold_ms
 
 
 ## Simulates the next chunk and hands it to the drawn copy (0x66B6FC with no action).
@@ -316,6 +423,10 @@ func _step_frame() -> void:
 		return
 	var next: int = _frame + 1
 	if next >= _animation.frames.size():
+		if _dead:
+			died.emit()
+			_animation = null
+			return
 		if action >= 0:
 			action = -1
 			_facing_left = MoveAction.is_facing_left(playback.move_action)

@@ -22,7 +22,8 @@ var aggro: bool = false
 var summoned: Array[Node] = []
 ## Summons waiting for the skill animation to end.
 var pending_summons: Array[Summon] = []
-## The mob's HP in percent (mobs don't take damage yet; tests may lower it to unlock HP-gated skills).
+## The mob's HP, and in percent of its max HP (HP-gated skills use it; tests may lower it).
+var hp: int = 0
 var hp_percent: int = 100
 
 ## Ready time of each skill on cooldown, by "<id>_<level>".
@@ -32,6 +33,17 @@ var _cooldowns: Dictionary = {}
 func _init(mob_data: MobData) -> void:
 	data = mob_data
 	mp = int(data.get_info("maxMP", 0))
+	hp = maxi(int(data.get_info("maxHP", 1)), 1)
+
+
+## Takes [param damage] from the controlling character (Cosmic Monster.damage); returns true when it kills the
+## mob.
+func damage(amount: int) -> bool:
+	var max_hp: int = maxi(int(data.get_info("maxHP", 1)), 1)
+	hp = maxi(hp - maxi(amount, 0), 0)
+	@warning_ignore("integer_division")
+	hp_percent = hp * 100 / max_hp
+	return hp == 0
 
 
 ## Handles a move the mob's controller sent (MoveLifeHandler) at [param now_ms]: [param action] is the action
