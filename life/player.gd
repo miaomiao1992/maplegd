@@ -8,6 +8,7 @@ extends FieldObject
 
 var controller: PlayerMovementController
 var avatar: Avatar
+var body_attack := BodyAttack.new()
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -37,6 +38,29 @@ func tick(elapsed_ms: int) -> void:
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
 	_sync_after_tick()
+
+
+## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the
+## invulnerability down; call after [method tick].
+func check_mob_touch(mobs: Array[Mob]) -> void:
+	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
+		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous)
+		for mob: Mob in mobs:
+			if mob.has_body_attack() and BodyAttack.touches(area, mob.get_touch_area()):
+				_on_mob_touched(mob)
+				break
+	body_attack.update()
+	controller.count_down_alert()
+
+
+## Damage and misses (accuracy against avoidability) aren't modelled yet: every touch hits.
+func _on_mob_touched(mob: Mob) -> void:
+	body_attack.start_invulnerability(true)
+	controller.start_alert()
+	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
+			mob.shown_previous, controller.ladder_rope != null)
+	if knockback != Vector2.ZERO:
+		controller.add_impact(knockback.x, knockback.y)
 
 
 func _unhandled_input(event: InputEvent) -> void:

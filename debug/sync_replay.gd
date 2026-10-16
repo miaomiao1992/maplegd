@@ -24,6 +24,9 @@ const TICK_MS: int = 30
 var _report: PackedStringArray = []
 ## Ticks before which a down-jump was pressed (two ticks before its take-off; v83).
 var _down_jump_presses: Dictionary = {}
+## Touches that dealt damage, by tick number: the knockback impulse queued at the end of the tick (Vector2,
+## zero for none).
+var _knockbacks: Dictionary = {}
 
 
 func _process(_delta: float) -> bool:
@@ -48,6 +51,7 @@ func _run() -> void:
 	var space := PhysicalSpace.new(map, Assets.physics_constants())
 	var ticks: Array = recording["ticks"]
 	_down_jump_presses = _find_down_jump_presses(ticks)
+	_knockbacks = _find_mob_touches(ticks, recording)
 	var movement: Dictionary = _replay_movement(space, ticks, 0)
 	if not ClientRules.alpha:
 		# v83 snaps to its sent movement every MOVE_PATH_INTERVAL_MS; the phase isn't recorded, so try each.
@@ -69,6 +73,77 @@ func _run() -> void:
 	file.store_string("\n".join(_report) + "\n")
 	print("\n".join(_report.slice(0, 60)))
 	print("full report: ", output)
+
+
+## Replays the touch tests from the recorded geometry: a tick tests the positions drawn after the tick before.
+## Whether a touch hits is decided by the server's stats, so misses are taken from the recording. Returns the
+## knockback queued per tick and reports touches that differ from the client's.
+func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
+	var knockbacks: Dictionary = {}
+	if not ticks[0].has("hit_timer"):
+		return knockbacks
+	var templates: Dictionary = recording.get("mob_templates", {})
+	var body_attack := BodyAttack.new()
+	body_attack.timer_ms = int(ticks[0]["hit_timer"])
+	var touches: int = 0
+	var mismatches: int = 0
+	for index: int in range(1, ticks.size()):
+		var before: Dictionary = ticks[index - 1]
+		var target: Dictionary = ticks[index]
+		var recorded_touch: bool = absi(int(target["hit_timer"])) == BodyAttack.INVULNERABLE_MS 				- BodyAttack.TIMER_STEP_MS
+		if int(target["tick"]) != int(before["tick"]) + 1:
+			# The geometry the client tested is missing: follow the client.
+			body_attack.timer_ms = int(target["hit_timer"])
+			if recorded_touch:
+				knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) 						if target["impact"][0] != 0 else Vector2.ZERO
+			continue
+		var touched: Dictionary = {}
+		if body_attack.is_vulnerable() and MoveAction.get_action(int(before["move_action"])) != MoveAction.DEAD:
+			touched = _touched_mob(before, templates)
+		if not touched.is_empty():
+			touches += 1
+			var hit: bool = int(target["hit_timer"]) > 0
+			body_attack.start_invulnerability(hit)
+			var shown := Vector2i(before["shown_position"][0], before["shown_position"][1])
+			var shown_previous := Vector2i(before["shown_previous"][0], before["shown_previous"][1])
+			var knockback: Vector2 = BodyAttack.get_knockback(shown, shown_previous,
+					Vector2i(touched["shown"][0], touched["shown"][1]),
+					Vector2i(touched["shown_previous"][0], touched["shown_previous"][1]), int(target["ladder"]) != 0)
+			if hit:
+				knockbacks[int(target["tick"])] = knockback
+		if touched.is_empty() == recorded_touch:
+			mismatches += 1
+			if mismatches <= 10:
+				_report.append("mob touch differs at tick %d: client %s, godot %s" % [target["tick"], recorded_touch,
+						not touched.is_empty()])
+		body_attack.update()
+	_report.append("mob touches: %d (%d differ from the client)" % [touches, mismatches])
+	return knockbacks
+
+
+## Returns the recorded body of the first mob the character in [param state] touches, or an empty dictionary.
+func _touched_mob(state: Dictionary, templates: Dictionary) -> Dictionary:
+	var area: Rect2i = BodyAttack.get_character_area(int(state["move_action"]),
+			Vector2i(state["shown_position"][0], state["shown_position"][1]),
+			Vector2i(state["shown_previous"][0], state["shown_previous"][1]))
+	var mobs: Dictionary = state.get("mobs", {})
+	for key: String in mobs:
+		var mob: Variant = mobs[key]
+		if mob == null or not mob.has("body"):
+			continue
+		var data: MobData = Assets.mob(int(templates.get(key, 0)))
+		if data == null or int(data.get_info("bodyAttack", 0)) == 0:
+			continue
+		var body: Dictionary = mob["body"]
+		var bounds: Array = body["rect"]
+		var mob_area: Rect2i = BodyAttack.get_mob_area(
+				Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]),
+				MoveAction.is_facing_left(int(mob["move_action"])),
+				Vector2i(body["shown"][0], body["shown"][1]),
+				Vector2i(body["shown_previous"][0], body["shown_previous"][1]))
+		if BodyAttack.touches(area, mob_area):
+			return body
+	return {}
 
 
 ## Runs the movement from the recording's first state; returns the Godot state per client tick number
@@ -395,6 +470,12 @@ func _run_plan(controller: PlayerMovementController, plan: Array, from_tick: int
 		if plan[step][2]:
 			controller.press_jump()
 		controller.work(TICK_MS)
+		var knockback: Variant = _knockbacks.get(from_tick + step + 1)
+		if knockback != null:
+			controller.start_alert()
+			if knockback != Vector2.ZERO:
+				controller.add_impact(knockback.x, knockback.y)
+		controller.count_down_alert()
 		states[from_tick + step + 1] = _state_of(controller)
 	return states
 

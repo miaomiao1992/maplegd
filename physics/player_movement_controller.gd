@@ -5,6 +5,9 @@
 class_name PlayerMovementController
 extends MovementController
 
+## Length of the alert stance after taking damage, and its countdown per update.
+const ALERT_MS: int = 5000
+const ALERT_STEP_MS: int = 30
 ## Pixels climbed per tick while holding up/down on a ladder or rope.
 const CLIMB_STEP: float = 3.0
 ## How far above the feet a ladder can be grabbed by pressing up while standing.
@@ -22,8 +25,8 @@ const PADDLE_INTERVAL_MS: int = 300
 ## Movement-path time after which the movement is sent to the server (v83 CMovePath, 0x68A828).
 const MOVE_PATH_INTERVAL_MS: int = 500
 
-## True while in the alert stance (after attacking or being hit).
-var alert: bool = false
+## Standing shows the alert stance for this many more milliseconds (after taking damage).
+var alert_ms: int = 0
 ## True while dead; the player cannot move.
 var dead: bool = false
 ## True while controls are mirrored by a confusion effect (v83).
@@ -130,6 +133,17 @@ func _send_move_path() -> void:
 		foothold_speed = foothold.project(vx, vy)
 
 
+## Enters the alert stance for [param duration_ms].
+func start_alert(duration_ms: int = ALERT_MS) -> void:
+	alert_ms = duration_ms
+
+
+## Counts the alert stance down by one update; the client does this at the end of the update, after the touch
+## tests (CUserLocal +0x56C).
+func count_down_alert() -> void:
+	alert_ms = maxi(alert_ms - ALERT_STEP_MS, 0)
+
+
 func _resolve_move_action(horizontal: int, vertical: int, current: int) -> int:
 	var facing_left: bool = MoveAction.is_facing_left(current)
 	if dead:
@@ -139,6 +153,8 @@ func _resolve_move_action(horizontal: int, vertical: int, current: int) -> int:
 			return MoveAction.make(MoveAction.WALK, horizontal < 0)
 		if vertical > 0:
 			return MoveAction.make(MoveAction.PRONE, facing_left)
+		# The client picks the stance from the time left after this update's countdown.
+		var alert: bool = alert_ms > ALERT_STEP_MS
 		return MoveAction.make(MoveAction.ALERT if alert else MoveAction.STAND, facing_left)
 	if ladder_rope != null:
 		return MoveAction.make(MoveAction.LADDER if ladder_rope.is_ladder else MoveAction.ROPE, facing_left)

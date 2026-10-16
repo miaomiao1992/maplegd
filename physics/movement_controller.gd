@@ -391,8 +391,9 @@ func _apply_impact() -> void:
 		_set_foothold(null, null, 0)
 	vx = _merge_impulse(vx, impact_vx)
 	vy = _merge_impulse(vy, impact_vy)
-	vx = float(int(vx))
-	vy = float(int(vy))
+	if not ClientRules.alpha:
+		vx = float(int(vx))
+		vy = float(int(vy))
 
 
 ## Maximum walking speed on [param on] for this object; [param slope_direction] (+1/-1, 0 for none)

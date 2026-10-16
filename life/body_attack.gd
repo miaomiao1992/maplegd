@@ -1,0 +1,94 @@
+## Touch damage from mobs: when the character's body touches a mob that attacks by touch, it is knocked back and
+## cannot be touched again for a while.
+##
+## Both clients test once per update with the positions drawn in the latest frame (each object's shown position
+## and the one of the frame before, so a fast mover sweeps the gap): v83 CUserLocal::Update 0x94A144 and
+## SetDamaged 0x9581A9, alpha CUserLocal::Update 0x53E6E0 and SetDamaged 0x5430A0.
+class_name BodyAttack
+extends RefCounted
+
+## Invulnerability after a touch: positive after damage, negative after a miss; it moves to zero by
+## [constant TIMER_STEP_MS] every update, and touches are only tested at zero.
+const INVULNERABLE_MS: int = 1500
+const TIMER_STEP_MS: int = 30
+## Knockback impulse in px/s: away horizontally, and up.
+const KNOCKBACK_SPEED: float = 270.0
+## Character body while standing and while lying prone, facing left (mirrored when facing right).
+const STAND_BODY := Rect2i(-22, -65, 44, 65)
+const PRONE_BODY := Rect2i(-46, -31, 46, 31)
+## A mob's frame bounds are shrunk by these margins (but never past its centre) before testing.
+const MOB_INSET_LEFT: int = 25
+const MOB_INSET_TOP: int = 30
+const MOB_INSET_RIGHT: int = 25
+const MOB_INSET_BOTTOM: int = 10
+
+var timer_ms: int = 0
+
+
+## Returns true while touches are tested.
+func is_vulnerable() -> bool:
+	return timer_ms == 0
+
+
+## Starts the invulnerability after a touch that dealt damage ([param damaged]) or missed.
+func start_invulnerability(damaged: bool) -> void:
+	timer_ms = INVULNERABLE_MS if damaged else -INVULNERABLE_MS
+
+
+## Counts the invulnerability down; call at the end of every update.
+func update() -> void:
+	if timer_ms > 0:
+		timer_ms = maxi(timer_ms - TIMER_STEP_MS, 0)
+	elif timer_ms < 0:
+		timer_ms = mini(timer_ms + TIMER_STEP_MS, 0)
+
+
+## Returns the character's touch area for [param move_action], swept from [param shown_previous] to
+## [param shown].
+static func get_character_area(move_action: int, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
+	var body: Rect2i = PRONE_BODY if MoveAction.get_action(move_action) == MoveAction.PRONE else STAND_BODY
+	if not MoveAction.is_facing_left(move_action):
+		body = _mirror(body)
+	return Rect2i(body.position + shown, body.size).merge(Rect2i(body.position + shown_previous, body.size))
+
+
+## Returns a mob's touch area from its frame [param bounds] (WZ "lt"/"rb", drawn facing left), swept from
+## [param shown_previous] to [param shown] and shrunk towards its centre.
+static func get_mob_area(bounds: Rect2i, facing_left: bool, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
+	if not facing_left:
+		bounds = _mirror(bounds)
+	var swept: Rect2i = Rect2i(bounds.position + shown, bounds.size).merge(
+			Rect2i(bounds.position + shown_previous, bounds.size))
+	var left: int = swept.position.x
+	var top: int = swept.position.y
+	var right: int = swept.end.x
+	var bottom: int = swept.end.y
+	# Integer halves truncate towards zero, like the client.
+	@warning_ignore("integer_division")
+	var center_x: int = (left + right) / 2
+	@warning_ignore("integer_division")
+	var center_y: int = (top + bottom) / 2
+	var inner_left: int = mini(left + MOB_INSET_LEFT, center_x - 1)
+	var inner_top: int = mini(top + MOB_INSET_TOP, center_y - 1)
+	var inner_right: int = maxi(right - MOB_INSET_RIGHT, center_x + 1)
+	var inner_bottom: int = maxi(bottom - MOB_INSET_BOTTOM, center_y + 1)
+	return Rect2i(inner_left, inner_top, inner_right - inner_left, inner_bottom - inner_top)
+
+
+## Returns true when two touch areas overlap (touching edges don't count).
+static func touches(character_area: Rect2i, mob_area: Rect2i) -> bool:
+	return character_area.intersects(mob_area)
+
+
+## Returns the knockback impulse for a touch: away from the mob's motion relative to the character since the
+## frame before (to the right when neither moved), or none while climbing upwards.
+static func get_knockback(character_shown: Vector2i, character_previous: Vector2i, mob_shown: Vector2i,
+		mob_previous: Vector2i, climbing: bool) -> Vector2:
+	if climbing and character_shown.y - character_previous.y < 0:
+		return Vector2.ZERO
+	var relative: int = (mob_shown.x - mob_previous.x) - (character_shown.x - character_previous.x)
+	return Vector2(KNOCKBACK_SPEED if relative >= 0 else -KNOCKBACK_SPEED, -KNOCKBACK_SPEED)
+
+
+static func _mirror(rect: Rect2i) -> Rect2i:
+	return Rect2i(-rect.end.x, rect.position.y, rect.size.x, rect.size.y)

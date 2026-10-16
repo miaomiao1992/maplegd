@@ -70,6 +70,7 @@ func _on_tick() -> void:
 	var elapsed_ms: int = GameClock.TICK_MS
 	if player != null:
 		player.tick(elapsed_ms)
+		player.check_mob_touch(mobs)
 	for mob: Mob in mobs:
 		mob.tick(elapsed_ms)
 	for npc: Npc in npcs:

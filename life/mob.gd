@@ -40,15 +40,36 @@ func tick(elapsed_ms: int) -> void:
 	_sync_after_tick()
 
 
+## Returns true when touching this mob hurts (WZ info "bodyAttack").
+func has_body_attack() -> bool:
+	return int(data.get_info("bodyAttack", 0)) != 0
+
+
+## Returns the area that hurts on touch, from the bounds of the frame being shown, or an empty rect when the
+## frame has none.
+func get_touch_area() -> Rect2i:
+	var frame: SpriteData = sprite.get_frame()
+	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
+		return Rect2i()
+	var top_left: Vector2i = frame.get_property("lt")
+	var bottom_right: Vector2i = frame.get_property("rb")
+	return BodyAttack.get_mob_area(Rect2i(top_left, bottom_right - top_left), is_facing_left(), shown_position,
+			shown_previous)
+
+
+## Returns true while the mob faces (and is drawn facing) left.
+func is_facing_left() -> bool:
+	if controller.move_ability == MobMovementController.MoveAbility.FLY and controller.input_x != 0:
+		return controller.input_x < 0
+	return MoveAction.is_facing_left(controller.move_action)
+
+
 func _update_animation() -> void:
 	var animation_name: StringName = _animation_for(controller.move_action)
 	if animation_name != _animation_name:
 		_animation_name = animation_name
 		sprite.animation = data.get_animation(animation_name)
-	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	if controller.move_ability == MobMovementController.MoveAbility.FLY and controller.input_x != 0:
-		facing_left = controller.input_x < 0
-	sprite.scale.x = 1.0 if facing_left else -1.0
+	sprite.scale.x = 1.0 if is_facing_left() else -1.0
 
 
 func _animation_for(move_action: int) -> StringName:

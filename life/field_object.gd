@@ -3,18 +3,28 @@
 class_name FieldObject
 extends Node2D
 
+## Position drawn in the latest frame and in the frame before; other objects test touches against these.
+var shown_position := Vector2i.ZERO
+var shown_previous := Vector2i.ZERO
+
 var _movement: MovementController
 
 
 func _process(_delta: float) -> void:
-	if _movement != null and not GameClock.physics_interpolated:
-		position = Vector2(_movement.get_snapshot(GameClock.get_render_blend()))
+	if _movement == null:
+		return
+	shown_previous = shown_position
+	shown_position = _movement.get_snapshot(GameClock.get_render_blend())
+	if not GameClock.physics_interpolated:
+		position = Vector2(shown_position)
 
 
 ## Starts following [param movement], placing the node at its current state without blending.
 func _track(movement: MovementController) -> void:
 	_movement = movement
-	position = Vector2(movement.get_snapshot(0.0))
+	shown_position = movement.get_snapshot(0.0)
+	shown_previous = shown_position
+	position = Vector2(shown_position)
 	reset_physics_interpolation()
 
 
