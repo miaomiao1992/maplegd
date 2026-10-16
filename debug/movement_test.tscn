@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://5dgiclbsh45m"]
 
-[ext_resource type="Script" path="res://field/field.gd" id="1"]
+[ext_resource type="Script" uid="uid://d4fv0vxkuq87a" path="res://field/field.gd" id="1"]
 
-[node name="MovementTest" type="Node2D"]
+[node name="MovementTest" type="Node2D" unique_id=1838226643]
 script = ExtResource("1")
 map_id = 104040000

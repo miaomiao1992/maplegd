@@ -208,5 +208,3 @@ func _can_down_jump() -> bool:
 	if found[0] == null:
 		return false
 	return absi(found[1] - feet_y) >= DOWN_JUMP_SAME_HEIGHT
-
-
