@@ -36,6 +36,7 @@ func _process(_delta: float) -> bool:
 		mob.get(&"server").set(&"hp_percent", int(arguments[3]))
 	var last_action: int = -2
 	var last_mob_count: int = 0
+	var shown_effects: Dictionary = {}
 	for tick: int in ticks:
 		var timer_before: int = body_attack.get(&"timer_ms")
 		_field.call(&"_on_tick")
@@ -54,5 +55,25 @@ func _process(_delta: float) -> bool:
 		if int(body_attack.get(&"timer_ms")) > timer_before:
 			print("tick %4d: player hit, v (%.2f, %.2f) impact queued %s" % [tick, controller.vx, controller.vy,
 					controller.impact_requested])
+		_log_effects(tick, shown_effects, mob, player)
 	quit()
 	return true
+
+
+## Logs effects on the mob and the player, and projectile sprites, as they appear. Classes are told apart by
+## script, since referencing them here would compile them before the autoloads exist.
+func _log_effects(tick: int, shown: Dictionary, mob: Node2D, player: Node2D) -> void:
+	var effect_script: Script = load("res://core/one_shot_effect.gd")
+	var sprite_script: Script = load("res://core/sprite_animation_player.gd")
+	var nodes: Array[Node] = mob.get_children() + player.get_children() + mob.get_parent().get_children()
+	for node: Node in nodes:
+		var is_effect: bool = node.get_script() == effect_script
+		var is_projectile: bool = node.get_script() == sprite_script and node.get_parent() == mob.get_parent()
+		if shown.has(node) or not (is_effect or is_projectile):
+			continue
+		shown[node] = true
+		var animation: SpriteAnimationData = node.get(&"animation")
+		print("tick %4d: %s %s on %s at %s, %d frames, scale %s, rotation %.1f" % [tick,
+				"effect" if is_effect else "projectile", animation.resource_path.get_file(),
+				node.get_parent().name, (node as Node2D).position, animation.frames.size(),
+				(node as Node2D).scale, rad_to_deg((node as Node2D).rotation)])

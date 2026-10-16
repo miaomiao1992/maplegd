@@ -71,6 +71,7 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		return
 	body_attack.start_invulnerability(true)
 	controller.start_alert()
+	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
 	if hit.attack.knockback:
 		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null 				else BodyAttack.STRONG_KNOCKBACK_AIR
 		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)

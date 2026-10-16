@@ -32,3 +32,6 @@ enum Kind {
 ## Area the skill affects around the mob (facing left), when it has one.
 @export var has_area: bool = false
 @export var area: Rect2i
+## Shown on the mob using the skill, and on the mobs it affects.
+@export var effect: SpriteAnimationData
+@export var mob_effect: SpriteAnimationData

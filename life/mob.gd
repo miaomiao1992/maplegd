@@ -46,6 +46,12 @@ var _facing_left: bool = false
 var _used_skill: MobSkillEntry
 var _answer: Dictionary = {}
 var _field_time_ms: int = 0
+## Effect of the current attack or skill, shown at [member _effect_due_ms] (-1 when none is waiting).
+var _effect: SpriteAnimationData
+var _effect_due_ms: int = -1
+var _effect_mirrored: bool = false
+## Sprites of the projectiles in flight.
+var _bullet_views: Dictionary = {}
 var _animation: SpriteAnimationData
 var _frame: int = 0
 var _frame_left_ms: int = 0
@@ -99,7 +105,26 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 		_land_attacks(now_ms, player)
 	for skill: MobSkillData in server.take_due_summons(now_ms):
 		summon_requested.emit(skill, Vector2i(int(controller.x), int(controller.y)))
+	if _effect_due_ms >= 0 and now_ms - _effect_due_ms >= 0:
+		OneShotEffect.play(self, _effect, Vector2.ZERO, _effect_mirrored)
+		_effect_due_ms = -1
+	_update_bullet_views()
 	_sync_after_tick()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	# Projectiles are drawn at the frame's time, which trails the last tick like the rest of the field.
+	var frame_ms: int = _field_time_ms - roundi(GameClock.get_render_blend() * GameClock.TICK_MS)
+	for bullet: MobAttacks.Bullet in _bullet_views:
+		var at: Array[float] = bullet.position_at(frame_ms)
+		(_bullet_views[bullet] as Node2D).position = Vector2(at[0], at[1])
+
+
+func _exit_tree() -> void:
+	for view: Node in _bullet_views.values():
+		view.queue_free()
+	_bullet_views.clear()
 
 
 ## Returns true when touching this mob hurts (WZ info "bodyAttack").
@@ -144,6 +169,7 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	var attack: MobAttackData = choice["attack"]
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
+	_schedule_effect(attack.effect, now_ms + attack.effect_after)
 	attacks.begin(attack, now_ms, shown_position, choice["facing_left"], choice["option"])
 	_send_action(player)
 
@@ -158,12 +184,43 @@ func _try_skill(player: Player) -> bool:
 			break
 	if entry == null:
 		return false
+	_schedule_effect(pending_skill.effect, _field_time_ms + entry.effect_after)
 	pending_skill = null
 	_start_action(MobData.SKILL_ACTION + entry.action - 1, is_facing_left())
 	_used_skill = entry
 	_send_action(player)
 	_used_skill = null
 	return true
+
+
+## Shows [param shown] on the mob at [param due_ms], mirrored to the mob's facing (CMob +164..+172).
+func _schedule_effect(shown: SpriteAnimationData, due_ms: int) -> void:
+	if shown == null:
+		return
+	_effect = shown
+	_effect_due_ms = due_ms
+	_effect_mirrored = not is_facing_left()
+
+
+## Keeps a sprite for every projectile that has appeared, pointing along its flight (sprites face left).
+func _update_bullet_views() -> void:
+	for bullet: MobAttacks.Bullet in _bullet_views.keys():
+		if not attacks.bullets.has(bullet):
+			(_bullet_views[bullet] as Node).queue_free()
+			_bullet_views.erase(bullet)
+	for bullet: MobAttacks.Bullet in attacks.bullets:
+		if bullet.shown_ms < 0 or _bullet_views.has(bullet) or bullet.attack.ball == null:
+			continue
+		var view := SpriteAnimationPlayer.new()
+		view.animation = bullet.attack.ball
+		var flight := Vector2(bullet.end - bullet.start)
+		if flight.x > 0.0:
+			view.scale.x = -1.0
+			view.rotation = atan2(flight.y, flight.x)
+		else:
+			view.rotation = -atan2(flight.y, -flight.x)
+		get_parent().add_child(view)
+		_bullet_views[bullet] = view
 
 
 ## Lands queued attacks on [param player] (0x666362).
