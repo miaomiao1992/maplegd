@@ -86,6 +86,8 @@ var impact_vy: float = 0.0
 var _down_jump_foothold: Foothold
 ## Milliseconds of the current tick that are not yet simulated (the client's "tElapse" in/out argument).
 var _remaining_ms: int = 0
+## When set, every slice of simulated time is recorded into it (v83 CMovePath; see [MovePath]).
+var path: MovePath
 
 
 func _init(physical_space: PhysicalSpace) -> void:
@@ -149,8 +151,8 @@ func prepare_update(elapsed_ms: int) -> int:
 ## Simulates [param elapsed_ms] milliseconds (CVecCtrl::Update).
 func update(elapsed_ms: int) -> void:
 	_remaining_ms = elapsed_ms
-	if jump_requested:
-		_jump()
+	if jump_requested and _jump():
+		_record_path_event(MovePath.KIND_JUMP)
 	if impact_requested:
 		_apply_impact()
 	if down_jump_requested:
@@ -188,6 +190,7 @@ func update(elapsed_ms: int) -> void:
 				_collision_detect_walk(start_distance, start_speed)
 			else:
 				_collision_detect_float(start_x, start_y, start_vx, start_vy, false)
+	_record_path(_remaining_ms)
 
 
 ## Hook run after each update; subclasses override it.
@@ -291,7 +294,8 @@ func _merge_impulse(current: float, impulse: float) -> float:
 
 ## Attaches to [param new_foothold] or [param new_ladder] (both null to go airborne) and re-evaluates the
 ## move action (CVecCtrl::SetFoothold).
-func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, _elapsed_ms: int) -> void:
+func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_ms: int) -> void:
+	_record_path(elapsed_ms)
 	var new_layer: int = layer
 	var new_group: int = group
 	if new_foothold != null:
@@ -310,6 +314,8 @@ func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, _elapsed_
 	foothold = new_foothold
 	ladder_rope = new_ladder
 	move_action = _resolve_move_action(input_x, input_y, move_action)
+	if path != null:
+		path.add(_path_kind(), _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action)
 
 
 ## Steps off the current foothold to 1 px above it, keeping the projected velocity.
@@ -323,7 +329,8 @@ func _leave_foothold() -> void:
 	_set_foothold(null, null, 0)
 
 
-func _jump() -> void:
+## Jumps (CVecCtrl::Jump); returns true when it did.
+func _jump() -> bool:
 	jump_requested = false
 	var constants: PhysicsConstants = space.constants
 	var in_fluid: bool = _is_flying() or _is_in_water() or attributes.can_fly()
@@ -336,7 +343,7 @@ func _jump() -> void:
 			var factor: float = LADDER_JUMP_FACTOR_FLUID if in_fluid else LADDER_JUMP_FACTOR
 			vy = -(attributes.walk_jump * constants.jump_speed / field_attributes.gravity * factor)
 			vx = attributes.walk_speed * constants.walk_speed * input_x * LADDER_JUMP_SPEED_FACTOR
-		return
+		return true
 	if foothold != null:
 		var from: Foothold = foothold
 		_leave_foothold()
@@ -353,9 +360,9 @@ func _jump() -> void:
 			if input_x * vx > limit:
 				vx = input_x * limit
 		jumped.emit()
-		return
+		return true
 	if not in_fluid:
-		return
+		return false
 	var fly_scale: float = absf(field_attributes.fly)
 	var paddle_speed: float
 	if _is_in_water():
@@ -367,6 +374,7 @@ func _jump() -> void:
 	else:
 		paddle_speed = attributes.fly_speed * constants.fly_speed * fly_scale
 	vy = -paddle_speed
+	return true
 
 
 func _down_jump() -> void:
@@ -394,6 +402,7 @@ func _apply_impact() -> void:
 	if not ClientRules.alpha:
 		vx = float(int(vx))
 		vy = float(int(vy))
+	_record_path_event(MovePath.KIND_IMPACT)
 
 
 ## Maximum walking speed on [param on] for this object; [param slope_direction] (+1/-1, 0 for none)
@@ -642,6 +651,7 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 	if foothold_distance >= 0.0 and on.length >= foothold_distance:
 		_snap_to_foothold(on)
 		_remaining_ms -= used
+		_record_path(used)
 		return false
 	var end_distance: float = foothold_distance
 	var end_speed: float = foothold_speed
@@ -671,6 +681,7 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 		foothold_distance = 0.0 if backwards else on.length
 		foothold_speed = 0.0
 		_snap_to_foothold(on)
+		_record_path(consumed)
 		return true
 	foothold_distance = neighbour.length if backwards else 0.0
 	var speed: float = fraction * (end_speed - start_speed) + start_speed
@@ -696,6 +707,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 	var y1: int = round_half_up(y)
 	if x1 == x0 and y1 == y0:
 		_remaining_ms -= used
+		_record_path(used)
 		return false
 	var dx: int = x1 - x0
 	var dy: int = y1 - y0
@@ -754,6 +766,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 				hit_before = before
 	if hit_after == null or hit_before == null:
 		_remaining_ms -= used
+		_record_path(used)
 		return false
 	var ratio: float = float(best_numerator) / float(best_denominator)
 	var consumed: int = int(used * ratio)
@@ -778,6 +791,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 			speed = 0.0
 	if fall_start_foothold != null and target == fall_start_foothold:
 		_remaining_ms -= used
+		_record_path(used)
 		return false
 	_remaining_ms -= consumed
 	foothold_speed = speed
@@ -796,9 +810,85 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		vy = target.direction_y * along
 		x = (target.direction_x * foothold_speed + vx) * seconds * 0.5 + target.direction_x * foothold_distance + target.x1
 		y = (target.direction_y * foothold_speed + vy) * seconds * 0.5 + target.direction_y * foothold_distance + target.y1
+		_record_path(consumed)
 	else:
 		_snap_to_foothold(target)
+		_record_path(consumed)
 	return true
+
+
+## Moves a playback copy one tick along [member path] (CVecCtrl vtable +48 / +52, 0x9B1703 / 0x9B1719): the
+## previous state is kept for drawing, then the path decides the position, speed, foothold and action.
+## Returns false when the path had nothing left to play.
+func play_path() -> bool:
+	_store_previous()
+	var state: Dictionary = {"x": x, "y": y, "vx": vx, "vy": vy, "foothold": _path_foothold(),
+			"action": move_action}
+	if not path.advance(state):
+		return false
+	x = state["x"]
+	y = state["y"]
+	vx = state["vx"]
+	vy = state["vy"]
+	if int(state.get("kinds", 0)) & (1 << MovePath.KIND_SNAP):
+		_store_previous()
+	var on: int = state["foothold"]
+	var new_foothold: Foothold = space.get_foothold(on) if on > 0 else null
+	if new_foothold != null:
+		if new_foothold != foothold:
+			fall_start_foothold = null
+			last_foothold = new_foothold
+			foothold = new_foothold
+			if new_foothold.layer != layer or new_foothold.group != group:
+				layer = new_foothold.layer
+				group = new_foothold.group
+				layer_changed.emit()
+	else:
+		foothold = null
+	var new_ladder: LadderRopeData = space.get_ladder_rope(-on) if on < 0 else null
+	if new_ladder != null:
+		if new_ladder != ladder_rope:
+			fall_start_foothold = null
+			ladder_rope = new_ladder
+			if new_ladder.layer != layer or group != 0:
+				layer = new_ladder.layer
+				group = 0
+				layer_changed.emit()
+	else:
+		ladder_rope = null
+	move_action = state["action"]
+	return true
+
+
+## Records [param elapsed_ms] of movement ending in the current state into [member path] (CVecCtrl vtable +24,
+## 0x9B108A): positions and speeds truncated to whole numbers.
+func _record_path(elapsed_ms: int) -> void:
+	if path != null:
+		path.record(_path_kind(), _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy),
+				move_action, elapsed_ms)
+
+
+## Records an event of [param kind] (a jump, a knockback, ...) taking no time (0x52EF17).
+func _record_path_event(kind: int) -> void:
+	if path != null:
+		path.record(kind, _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action, 0)
+
+
+func _path_kind() -> int:
+	return MovePath.KIND_FALL_START if fall_start_foothold != null else MovePath.KIND_NORMAL
+
+
+## Foothold id for path elements: minus the ladder/rope id while climbing, 0 in the air.
+func _path_foothold() -> int:
+	if foothold != null:
+		return foothold.id
+	if ladder_rope != null:
+		return -ladder_rope.id
+	return 0
+
+
+func _path_fall_start() -> int:
+	return fall_start_foothold.id if fall_start_foothold != null else 0
 
 
 ## Returns true when a path ending at ([param end_x], [param end_y]) really passes the shared corner of

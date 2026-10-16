@@ -43,6 +43,10 @@ const AI_INTERVAL_MS: int = 90
 const DECISION_DIVISOR: int = AI_INTERVAL_MS
 ## Largest value of the C runtime's rand().
 const RAND_MAX: int = 32767
+## v83: a chunk is simulated in AI steps of this length (CVecCtrlMob vtable +36, 0x9BBC89) ...
+const CHUNK_STEP_MS: int = 90
+## ... at most this many per chunk (CMob 0x66B6FC).
+const MAX_CHUNK_STEPS: int = 55
 
 var move_ability: MoveAbility = MoveAbility.STOP
 ## Foothold group the mob spawned in; jumpers stay within it and their current group.
@@ -104,6 +108,33 @@ func set_target(chased: MovementController) -> void:
 		decision_ticks = 0
 
 
+## Starts the next chunk from the drawn copy's state (v83 CMob 0x66B6FC: CVecCtrlMob::SetState 0x9BBD3D): the
+## state is taken as whole numbers, the chase and the direction / flying decisions start over, and a new path
+## is recorded.
+func begin_chunk(chunk_x: int, chunk_y: int, chunk_vx: int, chunk_vy: int, action: int,
+		on_foothold: Foothold) -> void:
+	place(chunk_x, chunk_y, chunk_vx, chunk_vy, action, on_foothold)
+	target = null
+	direction = 0
+	decision_ticks = 0
+	fly_destination = Vector2i.ZERO
+	fly_heading = false
+	fly_group = 0
+	fly_counter = 0
+	ai_elapsed_ms = 0
+	if path == null:
+		path = MovePath.new()
+	path.begin(int(x), int(y), int(vx), int(vy))
+
+
+## Simulates AI steps until the path is ready to send (at most [constant MAX_CHUNK_STEPS]).
+func simulate_chunk() -> void:
+	for step: int in MAX_CHUNK_STEPS:
+		if path.is_ready_to_send(move_ability == MoveAbility.FLY):
+			return
+		work(CHUNK_STEP_MS)
+
+
 func update(elapsed_ms: int) -> void:
 	ai_elapsed_ms += elapsed_ms
 	if ai_elapsed_ms >= AI_INTERVAL_MS:
@@ -146,6 +177,8 @@ func _resolve_move_action(horizontal: int, _vertical: int, current: int) -> int:
 			if foothold != null:
 				return _walk_or_stand(horizontal, facing_left)
 			return MoveAction.make(MoveAction.JUMP, horizontal < 0 if horizontal != 0 else facing_left)
+		MoveAbility.FLY:
+			return MoveAction.make(MoveAction.FLY, horizontal < 0 if horizontal != 0 else facing_left)
 	return 0
 
 
@@ -203,7 +236,7 @@ func _think_jumper_v83() -> void:
 				if random.next() % 5 != 0:
 					_set_direction(_pick_direction())
 				else:
-					_jump()
+					request_jump()
 		elif not _chase_jump() and decision_ticks <= 0:
 			_set_direction(_pick_direction())
 	decision_ticks -= 1
@@ -239,8 +272,9 @@ func _think_flyer() -> void:
 			horizontal = 1 if fly_destination.x >= x else -1
 		var vertical: int = 0
 		if absi(int(fly_destination.y - y)) >= FLY_STEER_DISTANCE:
-			if fly_destination.y < y:
-				request_jump()
+			if fly_destination.y < y and _jump():
+				# Flaps right away, before steering (0x9B2202), so the jump keeps the old facing.
+				_record_path_event(MovePath.KIND_JUMP)
 		else:
 			vertical = -1
 		input_x = horizontal
