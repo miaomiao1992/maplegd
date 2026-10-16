@@ -39,6 +39,9 @@ func get_move_ability() -> MobMovementController.MoveAbility:
 const WALK_FORCE_SCALE: float = 10.0
 ## First skill action ("skill1").
 const SKILL_ACTION: int = 21
+## First hit reaction ("hit1"), and how many there can be.
+const HIT_ACTION: int = 6
+const MAX_HIT_ACTIONS: int = 3
 ## Highest walk / fly speed, in percent.
 const SPEED_CAP: int = 140
 const ALPHA_SPEED_CAP: int = 130
@@ -70,4 +73,11 @@ func get_action_duration(action: StringName) -> int:
 static func get_action_name(action: int) -> StringName:
 	if action >= SKILL_ACTION:
 		return StringName("skill%d" % (action - SKILL_ACTION + 1))
+	if action >= HIT_ACTION and action < HIT_ACTION + MAX_HIT_ACTIONS:
+		return StringName("hit%d" % (action - HIT_ACTION + 1))
 	return StringName("attack%d" % (action - 11))
+
+
+## Returns true for the hit reactions ("hit1".."hit3").
+static func is_hit_action(action: int) -> bool:
+	return action >= HIT_ACTION and action < HIT_ACTION + MAX_HIT_ACTIONS

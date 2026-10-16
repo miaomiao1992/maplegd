@@ -556,8 +556,7 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 			var started: bool = contiguous and previous["path"]["elements"].is_empty() 					and not recorded_path["elements"].is_empty()
 			# An action sends a chunk while the old one plays and steps it in the same tick: the time left grows.
 			var acted: bool = contiguous and int(previous.get("body", {}).get("action", -1)) < 0 					and int(mob.get("body", {}).get("action", -1)) >= 0
-			if acted and int(mob["body"].get("action", -1)) < MobAttacks.ATTACK_ACTION:
-				# Hit reactions (the character's attacks) aren't modelled yet: wait for the next chunk.
+			if acted and int(mob["body"].get("action", -1)) < MobData.HIT_ACTION:
 				controller = null
 			elif acted:
 				chunks += 1
@@ -578,6 +577,22 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				controller.path.start_y = head.y
 				controller.path.start_vx = head.vx
 				controller.path.start_vy = head.vy
+				if MobData.is_hit_action(int(mob["body"]["action"])):
+					# A knockback starts with its impact (the truncated drawn position and the push speed), which the
+					# first step already played.
+					var push: float = (-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0) 							* MobMovementController.HIT_KNOCKBACK_SPEED
+					var playing: Array = previous["path"]["elements"]
+					var on: Foothold = space.get_foothold(int((playing if not playing.is_empty() else
+							recorded_path["elements"])[0][6]))
+					# The AI copy restarts from the truncated drawn position snapped onto its foothold.
+					var start := Vector2(int(float(previous["x"])), int(float(previous["y"])))
+					if on != null:
+						var along: float = clampf(on.distance_of(start.x, start.y), 0.0, on.length)
+						start = Vector2(on.x1 + on.direction_x * along, on.y1 + on.direction_y * along)
+					controller.path.start_x = int(start.x)
+					controller.path.start_y = int(start.y)
+					controller.path.start_vx = int(on.direction_x * push) if on != null else int(push)
+					controller.path.start_vy = int(on.direction_y * push) if on != null else 0
 			elif controller != null and not started:
 				for _step: int in elapsed_ticks:
 					controller.play_path()
@@ -664,10 +679,7 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 				continue
 			var body: Dictionary = mob["body"]
 			var acted: bool = int(previous["body"].get("action", -1)) < 0 and int(body.get("action", -1)) >= 0
-			if acted and int(body["action"]) < MobAttacks.ATTACK_ACTION:
-				# Hit reactions (the character's attacks) aren't modelled yet.
-				carried = null
-				continue
+			var hit: bool = acted and MobData.is_hit_action(int(body["action"]))
 			var started: bool = previous["path"]["elements"].is_empty() and not elements.is_empty()
 			var simulated_before: Variant = before.get("mobs", {}).get(body["simulated"])
 			if (acted or started) and last_foothold >= 0 and simulated_before != null:
@@ -707,7 +719,13 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 							space.get_foothold(start.foothold) if start.foothold > 0 else null)
 					controller.set_target(chased)
 					if hold_ms >= MobMovementController.MIN_HOLD_MS:
-						controller.hold_still(hold_ms)
+						if hit:
+							# Pushed the way the character faces (0x668B83 passes its facing to 0x66B6FC).
+							var away: float = -1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0
+							controller.knock_back(hold_ms, away * MobMovementController.HIT_KNOCKBACK_SPEED,
+									MobMovementController.HIT_KNOCKBACK_DECELERATION)
+						else:
+							controller.hold_still(hold_ms)
 					controller.simulate_chunk()
 					controller.path.send_to(copy, controller.move_ability == MobMovementController.MoveAbility.FLY)
 					copy.advance({"x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "foothold": 0, "action": 0})
