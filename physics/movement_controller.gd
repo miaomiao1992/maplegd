@@ -315,7 +315,7 @@ func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_m
 	ladder_rope = new_ladder
 	move_action = _resolve_move_action(input_x, input_y, move_action)
 	if path != null:
-		path.add(_path_kind(), _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action)
+		path.add(_path_kind(), get_path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action)
 
 
 ## Steps off the current foothold to 1 px above it, keeping the projected velocity.
@@ -822,7 +822,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 ## Returns false when the path had nothing left to play.
 func play_path() -> bool:
 	_store_previous()
-	var state: Dictionary = {"x": x, "y": y, "vx": vx, "vy": vy, "foothold": _path_foothold(),
+	var state: Dictionary = {"x": x, "y": y, "vx": vx, "vy": vy, "foothold": get_path_foothold(),
 			"action": move_action}
 	if not path.advance(state):
 		return false
@@ -864,14 +864,14 @@ func play_path() -> bool:
 ## 0x9B108A): positions and speeds truncated to whole numbers.
 func _record_path(elapsed_ms: int) -> void:
 	if path != null:
-		path.record(_path_kind(), _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy),
+		path.record(_path_kind(), get_path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy),
 				move_action, elapsed_ms)
 
 
 ## Records an event of [param kind] (a jump, a knockback, ...) taking no time (0x52EF17).
 func _record_path_event(kind: int) -> void:
 	if path != null:
-		path.record(kind, _path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action, 0)
+		path.record(kind, get_path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy), move_action, 0)
 
 
 func _path_kind() -> int:
@@ -879,7 +879,7 @@ func _path_kind() -> int:
 
 
 ## Foothold id for path elements: minus the ladder/rope id while climbing, 0 in the air.
-func _path_foothold() -> int:
+func get_path_foothold() -> int:
 	if foothold != null:
 		return foothold.id
 	if ladder_rope != null:

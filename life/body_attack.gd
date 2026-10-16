@@ -13,6 +13,9 @@ const INVULNERABLE_MS: int = 1500
 const TIMER_STEP_MS: int = 30
 ## Knockback impulse in px/s: away horizontally, and up.
 const KNOCKBACK_SPEED: float = 270.0
+## Attacks with "knockback" throw sideways this fast instead (standing / in the air), away from the mob.
+const STRONG_KNOCKBACK_GROUND: float = 1900.0
+const STRONG_KNOCKBACK_AIR: float = 900.0
 ## Character body while standing and while lying prone, facing left (mirrored when facing right).
 const STAND_BODY := Rect2i(-22, -65, 44, 65)
 const PRONE_BODY := Rect2i(-46, -31, 46, 31)

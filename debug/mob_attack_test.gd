@@ -1,0 +1,50 @@
+## Headless check of mob attacks: spawns a mob next to the player on a v83 map, provokes it, ticks the field
+## and logs the mob's actions and the hits the player takes.
+##
+## Run with: godot --headless --path <project> --script res://debug/mob_attack_test.gd -- <mob id> [ticks] [map]
+extends SceneTree
+
+var _field: Node2D
+
+
+func _initialize() -> void:
+	Assets.root = "res://assets_v83"
+	ClientRules.alpha = false
+
+
+func _process(_delta: float) -> bool:
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	var mob_id: int = int(arguments[0]) if not arguments.is_empty() else 9300003
+	var ticks: int = int(arguments[1]) if arguments.size() > 1 else 600
+	var map_id: int = int(arguments[2]) if arguments.size() > 2 else 102000000
+	_field = load("res://field/field.gd").new()
+	_field.set(&"show_debug", false)
+	root.add_child(_field)
+	_field.call(&"load_map", map_id)
+	var player: Node2D = _field.get(&"player")
+	var body_attack: Object = player.get(&"body_attack")
+	var controller: MovementController = player.get(&"controller")
+	var space: PhysicalSpace = _field.get(&"space")
+	var below: Array = space.find_foothold_below(int(controller.x) - 150, int(controller.y) - 50)
+	var mob: Node2D = load("res://life/mob.gd").new()
+	_field.call(&"get_life_container", (below[0] as Foothold).layer).add_child(mob)
+	mob.call(&"spawn", Assets.mob(mob_id), space, int(controller.x) - 150, below[0], false)
+	(_field.get(&"mobs") as Array).append(mob)
+	mob.call(&"provoke", player)
+	var last_action: int = -2
+	for tick: int in ticks:
+		var timer_before: int = body_attack.get(&"timer_ms")
+		_field.call(&"_on_tick")
+		# One drawn frame per tick, so shown positions follow the movement.
+		player.call(&"_process", 0.0)
+		mob.call(&"_process", 0.0)
+		var action: int = mob.get(&"action")
+		if action != last_action:
+			print("tick %4d: mob action %d at %s, player at %s" % [tick, action, mob.get(&"shown_position"),
+					player.get(&"shown_position")])
+			last_action = action
+		if int(body_attack.get(&"timer_ms")) > timer_before:
+			print("tick %4d: player hit, v (%.2f, %.2f) impact queued %s" % [tick, controller.vx, controller.vy,
+					controller.impact_requested])
+	quit()
+	return true

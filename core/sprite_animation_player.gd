@@ -83,3 +83,13 @@ func _step_frame() -> bool:
 			next_index = 0
 	frame_index = next_index
 	return true
+
+
+## Shows frame [param index] of [param shown] without restarting playback timing (for animations driven
+## frame by frame by game logic).
+func show_frame(shown: SpriteAnimationData, index: int) -> void:
+	if animation != shown:
+		animation = shown
+	if frame_index != index:
+		frame_index = index
+		queue_redraw()

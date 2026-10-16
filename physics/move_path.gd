@@ -150,6 +150,40 @@ func _last_grounded() -> int:
 	return -1
 
 
+## Prepares a playback path for an action starting now (0x68B16F) and returns the state the action starts
+## from. A drawn copy still in the air ([param keep_airborne]) finishes the jump or fall up to where it lands
+## (a copy of that element becomes the start); otherwise the path is cut and the action starts from the
+## drawn state, truncated.
+func rebase(x: float, y: float, vx: float, vy: float, action: int, foothold: int, keep_airborne: bool) -> Element:
+	if not elements.is_empty() and keep_airborne and elements[0].foothold <= 0:
+		for index: int in elements.size():
+			if elements[index].foothold <= 0:
+				continue
+			for dropped: int in range(index + 1, elements.size()):
+				left_ms -= elements[dropped].duration
+			elements.resize(index + 1)
+			var start: Element = elements[index].duplicate()
+			start.kind = KIND_NORMAL
+			start.duration = 0
+			elements.append(start)
+			return start.duplicate()
+	var start := Element.new()
+	start.x = int(x)
+	start.y = int(y)
+	start.vx = int(vx)
+	start.vy = int(vy)
+	start.action = action
+	start.foothold = foothold
+	if not elements.is_empty():
+		begin(start.x, start.y, start.vx, start.vy)
+	return start
+
+
+## Returns how much of the queued movement is still to be played, in ms.
+func get_time_left() -> int:
+	return left_ms - elapsed_ms
+
+
 ## Returns true while elements are queued for playback.
 func is_playing() -> bool:
 	return not elements.is_empty()

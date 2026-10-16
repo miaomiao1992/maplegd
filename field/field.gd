@@ -17,6 +17,8 @@ var data: MapData
 var space: PhysicalSpace
 var player: Player
 var mobs: Array[Mob] = []
+## Time of the current tick, in ms since the field started.
+var time_ms: int = 0
 var npcs: Array[Npc] = []
 var camera: FieldCamera
 
@@ -68,11 +70,12 @@ func get_life_container(layer: int) -> Node2D:
 
 func _on_tick() -> void:
 	var elapsed_ms: int = GameClock.TICK_MS
+	time_ms += elapsed_ms
 	if player != null:
 		player.tick(elapsed_ms)
 		player.check_mob_touch(mobs)
 	for mob: Mob in mobs:
-		mob.tick(elapsed_ms)
+		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
 

@@ -7,6 +7,10 @@ extends Resource
 @export var info: Dictionary = {}
 ## Animations by action name ("stand", "move", "jump", "fly", "hit1", "die1", ...).
 @export var animations: Dictionary = {}
+## Attacks in order ("attack1", "attack2", ...).
+@export var attacks: Array[MobAttackData] = []
+## Skills the template can be asked to use ("info/skill").
+@export var skills: Array[MobSkillEntry] = []
 
 
 ## Returns the info property [param key], or [param default] when the template does not define it.
@@ -46,3 +50,17 @@ func create_movement_attributes() -> MovementAttributes:
 		attributes.fly_acceleration = 1.0
 		attributes.fly_speed = (int(get_info("flySpeed", 0)) + 100) * 0.01
 	return attributes
+
+
+## Returns how long the animation of [param action] takes to play once, in ms (CMob 0x664DA5), or 0.
+func get_action_duration(action: StringName) -> int:
+	var animation: SpriteAnimationData = get_animation(action)
+	return animation.get_duration() if animation != null else 0
+
+
+## Animation name of a mob action: "attack<n>" for attack actions (12 onwards), "skill<n>" for skill actions
+## (21 onwards).
+static func get_action_name(action: int) -> StringName:
+	if action >= 21:
+		return StringName("skill%d" % (action - 20))
+	return StringName("attack%d" % (action - 11))

@@ -47,6 +47,10 @@ const RAND_MAX: int = 32767
 const CHUNK_STEP_MS: int = 90
 ## ... at most this many per chunk (CMob 0x66B6FC).
 const MAX_CHUNK_STEPS: int = 55
+## Forced motion (an action's hold) is simulated in steps of this length.
+const PATH_STEP_MS: int = 30
+## Actions shorter than this don't hold the mob still (CMob 0x66B6FC).
+const MIN_HOLD_MS: int = 90
 
 var move_ability: MoveAbility = MoveAbility.STOP
 ## Foothold group the mob spawned in; jumpers stay within it and their current group.
@@ -125,6 +129,25 @@ func begin_chunk(chunk_x: int, chunk_y: int, chunk_vx: int, chunk_vy: int, actio
 	if path == null:
 		path = MovePath.new()
 	path.begin(int(x), int(y), int(vx), int(vy))
+
+
+## Holds the mob still for [param duration_ms] while it performs an action such as an attack (v83 0x9BBDFD
+## with no push): it stops, the stop is recorded, and the time passes in 30 ms steps.
+func hold_still(duration_ms: int) -> void:
+	if foothold != null:
+		foothold_speed = 0.0
+		_snap_to_foothold(foothold)
+	else:
+		vx = 0.0
+		vy = 0.0
+	_record_path_event(MovePath.KIND_IMPACT)
+	var left_ms: int = duration_ms
+	while left_ms > 0:
+		var step: int = mini(PATH_STEP_MS, left_ms)
+		left_ms -= step
+		if foothold != null:
+			_snap_to_foothold(foothold)
+		_record_path(step)
 
 
 ## Simulates AI steps until the path is ready to send (at most [constant MAX_CHUNK_STEPS]).

@@ -63,6 +63,21 @@ func _on_mob_touched(mob: Mob) -> void:
 		controller.add_impact(knockback.x, knockback.y)
 
 
+## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
+## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
+## invulnerable for a while. Damage isn't modelled yet: every attack hits.
+func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
+	if not body_attack.is_vulnerable() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+		return
+	body_attack.start_invulnerability(true)
+	controller.start_alert()
+	if hit.attack.knockback:
+		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null 				else BodyAttack.STRONG_KNOCKBACK_AIR
+		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
+	else:
+		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if controller != null and event.is_action_pressed(&"jump", true):
 		controller.press_jump()
