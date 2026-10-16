@@ -46,11 +46,18 @@ func check_mob_touch(mobs: Array[Mob]) -> void:
 	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
 		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous)
 		for mob: Mob in mobs:
-			if mob.has_body_attack() and BodyAttack.touches(area, mob.get_touch_area()):
+			if mob.has_body_attack() and _touches_any(area, mob.get_touch_areas()):
 				_on_mob_touched(mob)
 				break
 	body_attack.update()
 	controller.count_down_alert()
+
+
+func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
+	for mob_area: Rect2i in mob_areas:
+		if BodyAttack.touches(area, mob_area):
+			return true
+	return false
 
 
 ## Damage and misses (accuracy against avoidability) aren't modelled yet: every touch hits.

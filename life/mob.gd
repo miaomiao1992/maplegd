@@ -132,16 +132,24 @@ func has_body_attack() -> bool:
 	return int(data.get_info("bodyAttack", 0)) != 0
 
 
-## Returns the area that hurts on touch, from the bounds of the frame being shown, or an empty rect when the
-## frame has none.
-func get_touch_area() -> Rect2i:
+## Returns the areas that hurt on touch, in the order the client tests them (0x678C77): the frame's extra
+## rects ("rect/<n>", for mobs with more than one body part), then its shrunk bounds. Empty rects are skipped.
+func get_touch_areas() -> Array[Rect2i]:
+	var areas: Array[Rect2i] = []
 	var frame: SpriteData = sprite.get_frame()
-	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
-		return Rect2i()
-	var top_left: Vector2i = frame.get_property("lt")
-	var bottom_right: Vector2i = frame.get_property("rb")
-	return BodyAttack.get_mob_area(Rect2i(top_left, bottom_right - top_left), is_facing_left(), shown_position,
-			shown_previous)
+	if frame == null:
+		return areas
+	for part: Rect2i in BodyAttack.get_frame_parts(frame):
+		if part.has_area():
+			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_previous))
+	var bounds := Rect2i()
+	if frame.properties.has("lt") and frame.properties.has("rb"):
+		var top_left: Vector2i = frame.get_property("lt")
+		bounds = Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	if bounds.has_area():
+		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, shown_previous))
+	return areas
+
 
 
 ## Returns true while the mob faces (and is drawn facing) left (0x663FE2).

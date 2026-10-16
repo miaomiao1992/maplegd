@@ -29,6 +29,11 @@ var _down_jump_presses: Dictionary = {}
 ## Touches that dealt damage, by tick number: the knockback impulse queued at the end of the tick (Vector2,
 ## zero for none).
 var _knockbacks: Dictionary = {}
+## Extra body rects of each template's frames by their bounds, for recordings without them (null when frames
+## with the same bounds differ), by template id.
+var _frame_parts: Dictionary = {}
+## Touches that only the extra body rects made.
+var _part_touches: int = 0
 
 
 func _process(_delta: float) -> bool:
@@ -137,7 +142,8 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 				if int(target["hit_timer"]) > 0:
 					knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) 							if target["impact"][0] != 0 else Vector2.ZERO
 		body_attack.update()
-	_report.append("mob touches: %d (%d differ from the client)" % [touches, mismatches])
+	_report.append("mob touches: %d (%d differ from the client, %d by extra body rects)" % [touches, mismatches,
+			_part_touches])
 	return knockbacks
 
 
@@ -170,14 +176,44 @@ func _touched_mob(state: Dictionary, templates: Dictionary) -> Dictionary:
 			continue
 		var body: Dictionary = mob["body"]
 		var bounds: Array = body["rect"]
-		var mob_area: Rect2i = BodyAttack.get_mob_area(
-				Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]),
-				_mob_facing_left(mob),
-				Vector2i(body["shown"][0], body["shown"][1]),
-				Vector2i(body["shown_previous"][0], body["shown_previous"][1]))
-		if BodyAttack.touches(area, mob_area):
+		var shown := Vector2i(body["shown"][0], body["shown"][1])
+		var shown_previous := Vector2i(body["shown_previous"][0], body["shown_previous"][1])
+		var body_rect := Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
+		for part: Rect2i in _recorded_parts(body, data, body_rect):
+			if part.has_area() and BodyAttack.touches(area,
+					BodyAttack.get_mob_part_area(part, _mob_facing_left(mob), shown, shown_previous)):
+				_part_touches += 1
+				return body
+		if body_rect.has_area() and BodyAttack.touches(area,
+				BodyAttack.get_mob_area(body_rect, _mob_facing_left(mob), shown, shown_previous)):
 			return body
 	return {}
+
+
+## Returns a recorded mob's extra body rects (facing left): recorded ones (CMob +0x42C), or else those of the
+## template frames with the recorded bounds.
+func _recorded_parts(body: Dictionary, data: MobData, body_rect: Rect2i) -> Array[Rect2i]:
+	var parts: Array[Rect2i] = []
+	if body.has("multi_rects"):
+		for rect: Array in body["multi_rects"]:
+			parts.append(Rect2i(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
+		return parts
+	if not _frame_parts.has(data.id):
+		var by_bounds: Dictionary = {}
+		for action: StringName in data.animations:
+			for frame: SpriteData in (data.animations[action] as SpriteAnimationData).frames:
+				if not frame.properties.has("lt") or not frame.properties.has("rb"):
+					continue
+				var top_left: Vector2i = frame.get_property("lt")
+				var key := Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+				var frame_parts: Array[Rect2i] = BodyAttack.get_frame_parts(frame)
+				if by_bounds.has(key) and by_bounds[key] != frame_parts:
+					by_bounds[key] = null
+				elif not by_bounds.has(key):
+					by_bounds[key] = frame_parts
+		_frame_parts[data.id] = by_bounds
+	var found: Variant = (_frame_parts[data.id] as Dictionary).get(body_rect, parts)
+	return found if found != null else parts
 
 
 ## Runs the movement from the recording's first state; returns the Godot state per client tick number

@@ -56,12 +56,9 @@ static func get_character_area(move_action: int, shown: Vector2i, shown_previous
 
 
 ## Returns a mob's touch area from its frame [param bounds] (WZ "lt"/"rb", drawn facing left), swept from
-## [param shown_previous] to [param shown] and shrunk towards its centre.
+## [param shown_previous] to [param shown] and shrunk towards its centre (0x664559 and 0x678C77).
 static func get_mob_area(bounds: Rect2i, facing_left: bool, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
-	if not facing_left:
-		bounds = _mirror(bounds)
-	var swept: Rect2i = Rect2i(bounds.position + shown, bounds.size).merge(
-			Rect2i(bounds.position + shown_previous, bounds.size))
+	var swept: Rect2i = get_mob_part_area(bounds, facing_left, shown, shown_previous)
 	var left: int = swept.position.x
 	var top: int = swept.position.y
 	var right: int = swept.end.x
@@ -76,6 +73,27 @@ static func get_mob_area(bounds: Rect2i, facing_left: bool, shown: Vector2i, sho
 	var inner_right: int = maxi(right - MOB_INSET_RIGHT, center_x + 1)
 	var inner_bottom: int = maxi(bottom - MOB_INSET_BOTTOM, center_y + 1)
 	return Rect2i(inner_left, inner_top, inner_right - inner_left, inner_bottom - inner_top)
+
+
+## Returns the touch area of one of a mob's extra frame rects (WZ "rect/<n>", drawn facing left): swept like the
+## body but not shrunk (0x664699).
+static func get_mob_part_area(part: Rect2i, facing_left: bool, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
+	if not facing_left:
+		part = _mirror(part)
+	return Rect2i(part.position + shown, part.size).merge(Rect2i(part.position + shown_previous, part.size))
+
+
+## Returns the extra body rects of [param frame] (WZ "rect/0", "rect/1"... up to the first gap, facing left); a
+## part without bounds is an empty rect (0x40C831).
+static func get_frame_parts(frame: SpriteData) -> Array[Rect2i]:
+	var parts: Array[Rect2i] = []
+	var listed: Dictionary = frame.get_property("rect", {})
+	while listed.has(str(parts.size())):
+		var part: Dictionary = listed[str(parts.size())]
+		var top_left: Vector2i = part.get("lt", Vector2i.ZERO)
+		var bottom_right: Vector2i = part.get("rb", Vector2i.ZERO)
+		parts.append(Rect2i(top_left, bottom_right - top_left))
+	return parts
 
 
 ## Returns true when two touch areas overlap (touching edges don't count).
