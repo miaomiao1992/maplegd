@@ -6,9 +6,15 @@
 class_name Mob
 extends FieldObject
 
+## The server carried out a summon skill: spawn [param skill]'s mobs at [param at] (field coordinates).
+signal summon_requested(skill: MobSkillData, at: Vector2i)
+
 ## Server answer states (CMob +0x130): a move was sent and is unanswered, or the server answered and allows or
 ## refuses an attack next.
 enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
+
+## A move asks to be allowed to attack next this often (in percent) while chasing (0x66B6FC).
+const ATTACK_REQUEST_CHANCE: int = 70
 
 ## Mob action names by move action.
 const ANIMATIONS: Dictionary = {
@@ -25,15 +31,21 @@ var controller: MobMovementController
 var playback: MovementController
 var sprite: SpriteAnimationPlayer
 var move_state: MoveState = MoveState.ANSWERED
-## Whether the server lets this mob attack (its controller has aggro); stands in for the server's answer.
-var aggro: bool = false
+## The server side of this mob (offline stand-in).
+var server: MobServer
 ## MP as the server last reported it.
 var mp: int = 0
+## Skill the server asked the mob to use (CMob +324), or null.
+var pending_skill: MobSkillData
 ## Current action (CMob +0x3C0): -1 while just moving, attacks from [constant MobAttacks.ATTACK_ACTION].
 var action: int = -1
 var attacks := MobAttacks.new()
 
 var _facing_left: bool = false
+## Skill entry of the skill action being sent, the server's answer to the last move and the field time.
+var _used_skill: MobSkillEntry
+var _answer: Dictionary = {}
+var _field_time_ms: int = 0
 var _animation: SpriteAnimationData
 var _frame: int = 0
 var _frame_left_ms: int = 0
@@ -42,7 +54,8 @@ var _frame_left_ms: int = 0
 ## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space].
 func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool) -> void:
 	data = mob_data
-	mp = int(data.get_info("maxMP", 0))
+	server = MobServer.new(data)
+	mp = server.mp
 	controller = MobMovementController.new(space)
 	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
 			data.create_movement_attributes())
@@ -65,16 +78,17 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 
 ## Makes the mob hostile to [param player]: it chases them and the server lets it attack.
 func provoke(player: Player) -> void:
-	aggro = true
+	server.aggro = true
 	controller.set_target(player.controller)
 
 
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
 func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
+	_field_time_ms = now_ms
 	if move_state == MoveState.SENT:
 		_receive_answer()
 	if player != null:
-		_try_attack(now_ms, player)
+		_try_action(now_ms, player)
 	var played: bool = playback.play_path()
 	if action < 0:
 		_follow_movement()
@@ -83,6 +97,8 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	_step_frame()
 	if player != null:
 		_land_attacks(now_ms, player)
+	for skill: MobSkillData in server.take_due_summons(now_ms):
+		summon_requested.emit(skill, Vector2i(int(controller.x), int(controller.y)))
 	_sync_after_tick()
 
 
@@ -108,11 +124,16 @@ func is_facing_left() -> bool:
 	return true if _cannot_turn() else _facing_left
 
 
-## Starts an attack against the chase target when the server allows one and one reaches (0x6675A8, 0x66A517).
-func _try_attack(now_ms: int, player: Player) -> void:
-	if action >= 0 or move_state != MoveState.ATTACK_ALLOWED or controller.target != player.controller:
+## Uses the skill the server asked for, or starts an attack against the chase target when one reaches; both
+## only while the server allows attacks (0x6675A8: 0x66E7AF, 0x66A517).
+func _try_action(now_ms: int, player: Player) -> void:
+	if action >= 0 or move_state != MoveState.ATTACK_ALLOWED:
 		return
 	if playback.foothold == null and controller.move_ability != MobMovementController.MoveAbility.FLY:
+		return
+	if pending_skill != null and _try_skill(player):
+		return
+	if controller.target != player.controller:
 		return
 	# Mobs update after the character, which has already moved this tick.
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
@@ -125,7 +146,24 @@ func _try_attack(now_ms: int, player: Player) -> void:
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
 	attacks.begin(attack, now_ms, shown_position, choice["facing_left"], choice["option"])
 	_send_action(player)
-	_server_use_attack(attack)
+
+
+## Uses [member pending_skill] if the template has it (0x66E7AF): the "skill<n>" action of its entry, facing as
+## it is. Returns true when it did.
+func _try_skill(player: Player) -> bool:
+	var entry: MobSkillEntry = null
+	for candidate: MobSkillEntry in data.skills:
+		if candidate.skill_id == pending_skill.skill_id:
+			entry = candidate
+			break
+	if entry == null:
+		return false
+	pending_skill = null
+	_start_action(MobData.SKILL_ACTION + entry.action - 1, is_facing_left())
+	_used_skill = entry
+	_send_action(player)
+	_used_skill = null
+	return true
 
 
 ## Lands queued attacks on [param player] (0x666362).
@@ -161,24 +199,33 @@ func _send_action(player: Player) -> void:
 		controller.hold_still(hold_ms)
 	controller.simulate_chunk()
 	controller.path.send_to(playback.path, ability == MobMovementController.MoveAbility.FLY)
-	move_state = MoveState.SENT
+	_send(action)
 
 
 ## Simulates the next chunk and hands it to the drawn copy (0x66B6FC with no action).
 func _send_move() -> void:
 	controller.simulate_chunk()
 	controller.path.send_to(playback.path, controller.move_ability == MobMovementController.MoveAbility.FLY)
+	_send(-1)
+
+
+## Sends the move to the server: it carries [param sent_action] and whether the mob wants to attack next
+## (while chasing, [constant ATTACK_REQUEST_CHANCE]% of the time).
+func _send(sent_action: int) -> void:
+	var wants_attack: bool = controller.target != null \
+			and ClientRandom.attacks.next() % 100 < ATTACK_REQUEST_CHANCE
+	_answer = server.handle_move(sent_action, _used_skill, wants_attack, _field_time_ms)
 	move_state = MoveState.SENT
 
 
-## The server's answer to the last move (0x66C23B); offline it arrives before the next tick.
+## The server's answer to the last move (0x66C23B); offline it arrives before the next tick. A skill it asks
+## for replaces the pending one; none keeps it.
 func _receive_answer() -> void:
-	move_state = MoveState.ATTACK_ALLOWED if aggro else MoveState.ANSWERED
-
-
-## Server side of an attack (Cosmic Monster.canUseAttack): it costs MP.
-func _server_use_attack(attack: MobAttackData) -> void:
-	mp = maxi(mp - attack.mp_cost, 0)
+	move_state = MoveState.ATTACK_ALLOWED if _answer.get("attack_allowed", false) else MoveState.ANSWERED
+	mp = int(_answer.get("mp", mp))
+	var skill: MobSkillData = _answer.get("skill")
+	if skill != null:
+		pending_skill = skill
 
 
 ## Keeps the move animation and facing in step with the drawn copy while no action plays (0x6644F3).

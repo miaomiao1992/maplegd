@@ -34,6 +34,10 @@ static func mob(mob_id: int) -> MobData:
 	return _load("%s/mob/%07d.tres" % [root, mob_id]) as MobData
 
 
+static func mob_skill(skill_id: int, level: int) -> MobSkillData:
+	return _load("%s/mob_skill/%d_%d.tres" % [root, skill_id, level]) as MobSkillData
+
+
 static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
 

@@ -2,6 +2,7 @@
 ## and logs the mob's actions and the hits the player takes.
 ##
 ## Run with: godot --headless --path <project> --script res://debug/mob_attack_test.gd -- <mob id> [ticks] [map]
+## [mob HP percent]
 extends SceneTree
 
 var _field: Node2D
@@ -29,9 +30,12 @@ func _process(_delta: float) -> bool:
 	var mob: Node2D = load("res://life/mob.gd").new()
 	_field.call(&"get_life_container", (below[0] as Foothold).layer).add_child(mob)
 	mob.call(&"spawn", Assets.mob(mob_id), space, int(controller.x) - 150, below[0], false)
-	(_field.get(&"mobs") as Array).append(mob)
+	_field.call(&"add_mob", mob)
 	mob.call(&"provoke", player)
+	if arguments.size() > 3:
+		mob.get(&"server").set(&"hp_percent", int(arguments[3]))
 	var last_action: int = -2
+	var last_mob_count: int = 0
 	for tick: int in ticks:
 		var timer_before: int = body_attack.get(&"timer_ms")
 		_field.call(&"_on_tick")
@@ -39,6 +43,10 @@ func _process(_delta: float) -> bool:
 		player.call(&"_process", 0.0)
 		mob.call(&"_process", 0.0)
 		var action: int = mob.get(&"action")
+		var mob_count: int = (_field.get(&"mobs") as Array).size()
+		if mob_count != last_mob_count:
+			print("tick %4d: %d mobs in the field" % [tick, mob_count])
+			last_mob_count = mob_count
 		if action != last_action:
 			print("tick %4d: mob action %d at %s, player at %s" % [tick, action, mob.get(&"shown_position"),
 					player.get(&"shown_position")])

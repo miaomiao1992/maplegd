@@ -63,6 +63,31 @@ func load_map(id: int) -> void:
 		add_child(overlay)
 
 
+## Starts ticking [param mob] (already spawned in a life container).
+func add_mob(mob: Mob) -> void:
+	_follow_layer(mob, mob.playback)
+	mob.summon_requested.connect(_on_summon_requested.bind(mob))
+	mobs.append(mob)
+
+
+## Spawns what a summon skill summons at [param at] (Cosmic MobSkill.summonMonsters): a random pick of its
+## mobs, as many as its limit still allows, landing on the ground below.
+func _on_summon_requested(skill: MobSkillData, at: Vector2i, summoner: Mob) -> void:
+	var picks: Array[int] = skill.summons.duplicate()
+	picks.shuffle()
+	for mob_id: int in picks.slice(0, summoner.server.available_summons(skill, mobs.size())):
+		var mob_data: MobData = Assets.mob(mob_id)
+		if mob_data == null:
+			continue
+		var below: Array = space.find_foothold_below(at.x, at.y - 1)
+		var foothold: Foothold = below[0]
+		var mob := Mob.new()
+		get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
+		mob.spawn(mob_data, space, at.x, foothold, false)
+		add_mob(mob)
+		summoner.server.summoned.append(mob)
+
+
 ## Returns the node that holds objects standing in [param layer].
 func get_life_container(layer: int) -> Node2D:
 	return _layer_life[clampi(layer, 0, LAYER_COUNT - 1)]
@@ -139,8 +164,7 @@ func _spawn_life() -> void:
 			var mob := Mob.new()
 			get_life_container(layer).add_child(mob)
 			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
-			_follow_layer(mob, mob.playback)
-			mobs.append(mob)
+			add_mob(mob)
 		else:
 			var npc_data: NpcData = Assets.npc(spawn.template_id)
 			if npc_data == null:

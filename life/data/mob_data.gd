@@ -37,6 +37,8 @@ func get_move_ability() -> MobMovementController.MoveAbility:
 ## Mobs accelerate and brake this many times harder than characters (v83 CAttrShoe, read from a live client),
 ## so they turn around almost instantly.
 const WALK_FORCE_SCALE: float = 10.0
+## First skill action ("skill1").
+const SKILL_ACTION: int = 21
 ## Highest walk / fly speed, in percent.
 const SPEED_CAP: int = 140
 const ALPHA_SPEED_CAP: int = 130
@@ -66,6 +68,6 @@ func get_action_duration(action: StringName) -> int:
 ## Animation name of a mob action: "attack<n>" for attack actions (12 onwards), "skill<n>" for skill actions
 ## (21 onwards).
 static func get_action_name(action: int) -> StringName:
-	if action >= 21:
-		return StringName("skill%d" % (action - 20))
+	if action >= SKILL_ACTION:
+		return StringName("skill%d" % (action - SKILL_ACTION + 1))
 	return StringName("attack%d" % (action - 11))
