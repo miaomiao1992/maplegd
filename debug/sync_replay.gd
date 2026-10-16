@@ -63,8 +63,7 @@ func _run() -> void:
 	_report.append_array(movement["lines"])
 	var godot_ticks: Dictionary = movement["states"]
 	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
-	if ticks[0].has("mobs"):
-		_replay_mobs(space, ticks, int(recording.get("mob_template", 0)))
+	_replay_mobs(space, ticks, recording)
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	file.store_string("\n".join(_report) + "\n")
@@ -222,18 +221,37 @@ func _find_down_jump_presses(ticks: Array) -> Dictionary:
 
 ## Replays every recorded mob from its first recorded state (position, decision state and v83 generator
 ## states) and compares positions, speeds, directions, decision timers and generator states every tick.
-func _replay_mobs(space: PhysicalSpace, ticks: Array, template: int) -> void:
-	var mob_data: MobData = Assets.mob(template)
-	if mob_data == null:
-		_report.append("== mobs: template %d not converted; not compared ==" % template)
+func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary) -> void:
+	var templates: Dictionary = recording.get("mob_templates", {})
+	if templates.is_empty() and ticks[0].has("mobs"):
+		for key: String in ticks[0]["mobs"]:
+			templates[key] = int(recording.get("mob_template", 0))
+	if templates.is_empty():
 		return
-	var first_mobs: Dictionary = ticks[0]["mobs"]
-	_report.append("== mobs: %d recorded (template %d) ==" % [first_mobs.size(), template])
+	_report.append("== mobs: %d recorded ==" % templates.size())
 	var all_identical: bool = true
-	for key: String in first_mobs:
-		var first: Dictionary = first_mobs[key]
+	for key: String in templates:
+		var mob_data: MobData = Assets.mob(int(templates[key])) if int(templates[key]) != 0 else null
+		if mob_data == null:
+			if int(templates[key]) != 0:
+				_report.append("mob %s: template %d not converted/imported; not compared" % [key, templates[key]])
+				all_identical = false
+			continue
+		var start: int = -1
+		for index: int in ticks.size():
+			if ticks[index].get("mobs", {}).get(key) != null:
+				start = index
+				break
+		if start < 0:
+			continue
+		if not _runs_ai_here(ticks, key, start):
+			_report.append("mob %s (%d): never ran its AI in this client (controlled elsewhere); skipped" % [key,
+					templates[key]])
+			continue
+		var first: Dictionary = ticks[start]["mobs"][key]
 		var controller := MobMovementController.new(space)
 		controller.setup(int(first["ability"]), int(first["home_group"]), mob_data.create_movement_attributes())
+		controller.ai_elapsed_ms = 0
 		var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
 		controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
 				below[0] if first["foothold"] != 0 else null)
@@ -248,17 +266,24 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, template: int) -> void:
 		controller.direction = first["direction"]
 		controller.decision_ticks = first["decision_ticks"]
 		controller.chase_ms = first["chase_ms"]
-		controller.random = CRand32.new(first["random"][0], first["random"][1], first["random"][2])
-		controller.wander_random = CRand32.new(first["wander_random"][0], first["wander_random"][1],
-				first["wander_random"][2])
+		var generators: Dictionary = first.get("randoms", {"random": first["random"],
+				"wander_random": first["wander_random"]})
+		for generator: String in generators:
+			var seeds: Array = generators[generator]
+			controller.set(generator, CRand32.new(seeds[0], seeds[1], seeds[2]))
+		if int(first["ability"]) == MobMovementController.MoveAbility.FLY:
+			controller.fly_destination = Vector2i(first["direction"], first["decision_ticks"])
+			controller.fly_heading = first.get("flying", 0) != 0
+			controller.fly_group = first.get("fly_group", -1)
+			controller.fly_counter = first.get("fly_counter", 0)
 		# The controlling client simulates mobs ahead in chunks (sending each chunk as a movement path), so the
 		# recorded state jumps several ticks at a time: advance Godot until it reaches each new state.
 		var compared: int = 0
 		var chunk_sizes: Dictionary = {}
 		var divergence: String = ""
 		var last: Dictionary = first
-		for index: int in range(1, ticks.size()):
-			var recorded: Variant = ticks[index]["mobs"].get(key)
+		for index: int in range(start + 1, ticks.size()):
+			var recorded: Variant = ticks[index].get("mobs", {}).get(key)
 			if recorded == null or _same_mob_state(recorded, last):
 				continue
 			last = recorded
@@ -276,10 +301,21 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, template: int) -> void:
 				break
 			compared += 1
 			chunk_sizes[steps] = chunk_sizes.get(steps, 0) + 1
-		_report.append("mob %s: matched %d state changes (ticks per change: %s)%s" % [key, compared, chunk_sizes,
+		_report.append("mob %s (%d): matched %d state changes (ticks per change: %s)%s" % [key, templates[key], compared, chunk_sizes,
 				"" if divergence.is_empty() else "; diverged: " + divergence])
 		all_identical = all_identical and divergence.is_empty()
 	_report.append("mobs: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
+
+
+## True when the mob's generators or decision timer ever change, i.e. this client ran its AI.
+func _runs_ai_here(ticks: Array, key: String, start: int) -> bool:
+	var first: Dictionary = ticks[start]["mobs"][key]
+	for index: int in range(start + 1, ticks.size()):
+		var state: Variant = ticks[index].get("mobs", {}).get(key)
+		if state != null and (state["random"] != first["random"] or state["wander_random"] != first["wander_random"]
+				or state["decision_ticks"] != first["decision_ticks"]):
+			return true
+	return false
 
 
 func _same_mob_state(a: Dictionary, b: Dictionary) -> bool:
@@ -290,7 +326,21 @@ func _same_mob_state(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _mob_matches(controller: MobMovementController, recorded: Dictionary) -> bool:
-	return absf(controller.x - recorded["x"]) <= EPSILON and absf(controller.y - recorded["y"]) <= EPSILON 			and absf(controller.vx - recorded["vx"]) <= EPSILON and absf(controller.vy - recorded["vy"]) <= EPSILON 			and controller.direction == int(recorded["direction"]) 			and controller.decision_ticks == int(recorded["decision_ticks"]) 			and controller.random.seed1 == int(recorded["random"][0]) 			and controller.wander_random.seed1 == int(recorded["wander_random"][0])
+	var flyer: bool = controller.move_ability == MobMovementController.MoveAbility.FLY
+	var direction: int = controller.fly_destination.x if flyer else controller.direction
+	var timer: int = controller.fly_destination.y if flyer else controller.decision_ticks
+	if absf(controller.x - recorded["x"]) > EPSILON or absf(controller.y - recorded["y"]) > EPSILON:
+		return false
+	if absf(controller.vx - recorded["vx"]) > EPSILON or absf(controller.vy - recorded["vy"]) > EPSILON:
+		return false
+	if direction != int(recorded["direction"]) or timer != int(recorded["decision_ticks"]):
+		return false
+	var generators: Dictionary = recorded.get("randoms", {"random": recorded["random"],
+			"wander_random": recorded["wander_random"]})
+	for generator: String in generators:
+		if (controller.get(generator) as CRand32).seed1 != int(generators[generator][0]):
+			return false
+	return true
 
 
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded

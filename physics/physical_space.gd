@@ -21,6 +21,11 @@ var bottom: int = -0x80000000
 ## Lowest foothold group that holds footholds; its walls block every object.
 var base_group: int = 0
 
+## Foothold groups in the order their first foothold is stored (v83 space +56; flying mobs pick from it).
+var group_order: Array[int] = []
+## Footholds of each group in stored order, by group (v83 space +60).
+var group_footholds: Dictionary = {}
+
 ## Horizontal extent [min x, max x] of each foothold group, by group.
 var _group_ranges: Dictionary = {}
 ## Foothold arrays by cell key.
@@ -37,6 +42,10 @@ func _init(map: MapData, physics_constants: PhysicsConstants) -> void:
 		footholds[foothold.id] = foothold
 		_include_in_bounds(foothold)
 		_insert(foothold)
+		if not group_footholds.has(foothold.group):
+			group_order.append(foothold.group)
+			group_footholds[foothold.group] = []
+		group_footholds[foothold.group].append(foothold)
 	for data: FootholdData in map.footholds:
 		var foothold: Foothold = footholds[data.id]
 		foothold.prev = footholds.get(data.prev_id)

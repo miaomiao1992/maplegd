@@ -22,6 +22,14 @@ const EDGE_MARGIN: float = 20.0
 const RANGE_MARGIN: int = 20
 ## Distance ahead in which jumpers look for a wall to jump onto.
 const WALL_LOOKAHEAD: float = 40.0
+## A flyer steers on an axis only while it is at least this far from its destination (v83 0x9BD799).
+const FLY_STEER_DISTANCE: int = 10
+## A flyer has arrived within this many pixels of its destination.
+const FLY_ARRIVAL: int = 11
+## A chasing flyer picks a new point once its target is this far from the current one.
+const FLY_TARGET_LEASH: int = 150
+## A flyer pushed back from the map bounds heads this far back inside.
+const FLY_BOUNCE: int = 30
 ## Within this horizontal distance a chasing mob keeps its current direction.
 const CHASE_HOLD_DISTANCE: int = 100
 ## Base and random chase duration after being provoked, in milliseconds.
@@ -56,6 +64,21 @@ var direction: int = 0
 var decision_ticks: int = 0
 ## Time since the last AI step.
 var ai_elapsed_ms: int = 0
+
+## v83 flyer generators (CVecCtrlMob +656, +752, +796, +856, +900, +944): the foothold group to roam, the
+## offset from a chased target, and the foothold, position along it and height above it to fly to.
+var area_random := CRand32.new(randi(), randi(), randi())
+var chase_x_random := CRand32.new(randi(), randi(), randi())
+var chase_y_random := CRand32.new(randi(), randi(), randi())
+var foothold_random := CRand32.new(randi(), randi(), randi())
+var offset_random := CRand32.new(randi(), randi(), randi())
+var height_random := CRand32.new(randi(), randi(), randi())
+## Flyers: the point being flown to, whether it is still being headed for, the foothold group being roamed
+## (-1 while chasing) and the decisions left before roaming elsewhere (or before giving up a chase).
+var fly_destination := Vector2i.ZERO
+var fly_heading: bool = false
+var fly_group: int = -1
+var fly_counter: int = 0
 
 var _alpha_random := RandomNumberGenerator.new()
 
@@ -95,8 +118,13 @@ func _think(elapsed_ms: int) -> void:
 		move_action = _resolve_move_action(0, 0, move_action)
 	else:
 		match move_ability:
-			MoveAbility.WALK, MoveAbility.FLY:
+			MoveAbility.WALK:
 				_think_wander()
+			MoveAbility.FLY:
+				if ClientRules.alpha:
+					_think_wander()
+				else:
+					_think_flyer()
 			MoveAbility.JUMP:
 				_think_jumper()
 	if target != null:
@@ -153,6 +181,63 @@ func _think_jumper() -> void:
 			return
 		_set_direction(_pick_direction())
 	decision_ticks -= 1
+
+
+## v83 flying (0x9BD799): heads for a point near the target, or for a random point above a random foothold of
+## a randomly chosen foothold group, rising with jumps; picks the next point on arrival.
+func _think_flyer() -> void:
+	if fly_heading:
+		var horizontal: int = 0
+		if absi(int(fly_destination.x - x)) >= FLY_STEER_DISTANCE:
+			horizontal = 1 if fly_destination.x >= x else -1
+		var vertical: int = 0
+		if absi(int(fly_destination.y - y)) >= FLY_STEER_DISTANCE:
+			if fly_destination.y < y:
+				request_jump()
+		else:
+			vertical = -1
+		input_x = horizontal
+		input_y = vertical
+		move_action = _resolve_move_action(horizontal, vertical, move_action)
+		var here := Vector2i(int(x), int(y))
+		var arrival := Rect2i(fly_destination - Vector2i.ONE * FLY_ARRIVAL, Vector2i.ONE * FLY_ARRIVAL * 2)
+		var leash := Rect2i(fly_destination - Vector2i.ONE * FLY_TARGET_LEASH, Vector2i.ONE * FLY_TARGET_LEASH * 2)
+		if arrival.has_point(here) or (target != null and not leash.has_point(target.get_position())):
+			fly_heading = false
+	if fly_heading:
+		return
+	if target != null:
+		if fly_counter == 0:
+			fly_counter = random.next() % 60 + 60
+		var chased: Vector2i = target.get_position()
+		fly_destination = Vector2i(chased.x + chase_x_random.next() % 240 - 120,
+				chased.y + chase_y_random.next() % 80 - 40)
+		fly_group = -1
+		fly_counter -= 1
+		fly_heading = true
+		if fly_counter <= 0:
+			set_target(null)
+		return
+	if fly_counter <= 0 or fly_group < 0:
+		var pick: int = area_random.next()
+		if not space.group_order.is_empty():
+			pick %= space.group_order.size()
+		fly_group = space.group_order[pick]
+		var reach: Vector2i = space.get_group_range(fly_group)
+		fly_counter = (reach.y - reach.x + random.next() % 200 + 40) >> 3
+	var footholds: Array = space.group_footholds[fly_group]
+	var index: int = foothold_random.next()
+	if not footholds.is_empty():
+		index %= footholds.size()
+	var on: Foothold = footholds[index]
+	var length: int = int(on.length)
+	var along: int = offset_random.next()
+	if length > 0:
+		along %= length
+	fly_destination.x = int(on.direction_x * along + on.x1)
+	fly_destination.y = int(on.direction_y * along + float(height_random.next() % 60) + on.y1 - 50.0)
+	fly_counter -= 1
+	fly_heading = true
 
 
 ## Returns the next direction and resets the decision countdown, chasing the target when there is one.
@@ -236,6 +321,9 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 
 func _collision_detect_float(start_x: float, start_y: float, start_vx: float, start_vy: float,
 		first_pass: bool) -> bool:
+	if move_ability == MoveAbility.FLY and not ClientRules.alpha:
+		_keep_flyer_inside()
+		return false
 	if move_ability == MoveAbility.JUMP:
 		var reach: Vector2i = _jumper_range(last_foothold.group if last_foothold != null else home_group)
 		if x < reach.x:
@@ -247,6 +335,22 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 			if direction != 0:
 				_steer(-1)
 	return super._collision_detect_float(start_x, start_y, start_vx, start_vy, first_pass)
+
+
+## v83 flyers pass through footholds; they are only kept inside the map, heading back in when pushed (0x9BE14F).
+func _keep_flyer_inside() -> void:
+	var pushed_x: bool = false
+	if x < left or x > right - 1:
+		x = clampf(x, left, right - 1)
+		pushed_x = true
+	var pushed_y: bool = false
+	if y < top or y > bottom - 1:
+		y = clampf(y, top, bottom - 1)
+		pushed_y = true
+	if pushed_x:
+		fly_destination.x = int(x + FLY_BOUNCE if x == left else x - FLY_BOUNCE)
+	if pushed_y:
+		fly_destination.y = int(y + FLY_BOUNCE if y == top else y - FLY_BOUNCE)
 
 
 ## Stops a walker short of the end of its walkway and turns it around. Returns true when it stopped.
