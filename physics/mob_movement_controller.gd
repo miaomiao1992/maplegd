@@ -81,6 +81,8 @@ var fly_group: int = -1
 var fly_counter: int = 0
 
 var _alpha_random := RandomNumberGenerator.new()
+var _jump_check_pending: bool = false
+var _jump_check_y: int = 0
 
 
 ## Configures the mob's movement for its template.
@@ -160,6 +162,9 @@ func _think_wander() -> void:
 
 
 func _think_jumper() -> void:
+	if not ClientRules.alpha:
+		_think_jumper_v83()
+		return
 	if foothold != null and _should_jump_at_wall():
 		jump_requested = true
 		decision_ticks -= 1
@@ -183,6 +188,48 @@ func _think_jumper() -> void:
 	decision_ticks -= 1
 
 
+## v83 jumping (0x9BCF48): wall and chase jumps only while a decision is still running, and a turn-around
+## when such a jump left the mob at the same height.
+func _think_jumper_v83() -> void:
+	if foothold != null:
+		if _jump_check_pending:
+			_jump_check_pending = false
+			if input_x != 0 and round_half_up(y) == _jump_check_y:
+				_steer(-input_x)
+		if _should_jump_at_wall() and decision_ticks > 0:
+			_jump_and_check()
+		elif target == null:
+			if decision_ticks <= 0:
+				if random.next() % 5 != 0:
+					_set_direction(_pick_direction())
+				else:
+					_jump()
+		elif not _chase_jump() and decision_ticks <= 0:
+			_set_direction(_pick_direction())
+	decision_ticks -= 1
+
+
+## Jumps towards a chased target standing on a higher foothold group above the mob (one in three times).
+## Returns true when it jumped.
+func _chase_jump() -> bool:
+	if decision_ticks <= 0 or foothold.group == target.group or _target_position().y >= y:
+		return false
+	var reach: Vector2i = space.get_group_range(target.group)
+	if not (reach.x < x and x < reach.y) or random.next() % 3 != 0:
+		return false
+	direction = 0
+	decision_ticks = 0
+	_jump_and_check()
+	return true
+
+
+## Requests a jump and checks on the next AI step whether it got the mob off its height (v83 0x9BD43A).
+func _jump_and_check() -> void:
+	_jump_check_pending = true
+	request_jump()
+	_jump_check_y = round_half_up(y)
+
+
 ## v83 flying (0x9BD799): heads for a point near the target, or for a random point above a random foothold of
 ## a randomly chosen foothold group, rising with jumps; picks the next point on arrival.
 func _think_flyer() -> void:
@@ -202,14 +249,14 @@ func _think_flyer() -> void:
 		var here := Vector2i(int(x), int(y))
 		var arrival := Rect2i(fly_destination - Vector2i.ONE * FLY_ARRIVAL, Vector2i.ONE * FLY_ARRIVAL * 2)
 		var leash := Rect2i(fly_destination - Vector2i.ONE * FLY_TARGET_LEASH, Vector2i.ONE * FLY_TARGET_LEASH * 2)
-		if arrival.has_point(here) or (target != null and not leash.has_point(target.get_position())):
+		if arrival.has_point(here) or (target != null and not leash.has_point(_target_position())):
 			fly_heading = false
 	if fly_heading:
 		return
 	if target != null:
 		if fly_counter == 0:
 			fly_counter = random.next() % 60 + 60
-		var chased: Vector2i = target.get_position()
+		var chased: Vector2i = _target_position()
 		fly_destination = Vector2i(chased.x + chase_x_random.next() % 240 - 120,
 				chased.y + chase_y_random.next() % 80 - 40)
 		fly_group = -1
@@ -245,7 +292,7 @@ func _pick_direction() -> int:
 	if target != null:
 		@warning_ignore("integer_division")
 		decision_ticks = (_chase_rand() % 400 + 800) / DECISION_DIVISOR
-		if direction != 0 and absi(int(target.get_position().x - x)) < CHASE_HOLD_DISTANCE:
+		if direction != 0 and absi(int(_target_position().x - x)) < CHASE_HOLD_DISTANCE:
 			if ClientRules.alpha:
 				return direction
 			# v83 turns a mob pinned against its movement bounds.
@@ -254,7 +301,7 @@ func _pick_direction() -> int:
 			if x == right:
 				return -1
 			return direction
-		return 1 if target.get_position().x >= x else -1
+		return 1 if _target_position().x >= x else -1
 	@warning_ignore("integer_division")
 	decision_ticks = (_wander_rand() % 2000 + 1000) / DECISION_DIVISOR
 	return _wander_rand() % 3 - 1
@@ -397,7 +444,7 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 		if (target == null or target.group == group) \
 				and ((moved < 0.0 and reach.x < on.x1) or (moved > 0.0 and reach.y > on.x2)):
 			return null
-	if target != null and target.get_position().y > y and _chase_rand() % 2 != 0:
+	if target != null and _target_position().y > y and _chase_rand() % 2 != 0:
 		return null
 	foothold_distance = start_distance
 	foothold_speed = start_speed
@@ -421,6 +468,12 @@ func _jumper_range(current_group: int) -> Vector2i:
 func _shorten_chase() -> void:
 	if target != null:
 		chase_ms = mini(chase_ms, _chase_rand() % STUCK_CHASE_TIME_MS + STUCK_CHASE_TIME_MS)
+
+
+## Where the chased character is for the AI: its current position rounded like the client shows it
+## (CUserLocal +0x116C).
+func _target_position() -> Vector2i:
+	return target.get_snapshot(0.0)
 
 
 ## Next value for chasing and jumper decisions.

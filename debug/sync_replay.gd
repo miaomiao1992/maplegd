@@ -63,7 +63,7 @@ func _run() -> void:
 	_report.append_array(movement["lines"])
 	var godot_ticks: Dictionary = movement["states"]
 	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
-	_replay_mobs(space, ticks, recording)
+	_replay_mobs(space, ticks, recording, godot_ticks)
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	file.store_string("\n".join(_report) + "\n")
@@ -221,7 +221,7 @@ func _find_down_jump_presses(ticks: Array) -> Dictionary:
 
 ## Replays every recorded mob from its first recorded state (position, decision state and v83 generator
 ## states) and compares positions, speeds, directions, decision timers and generator states every tick.
-func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary) -> void:
+func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, player_states: Dictionary) -> void:
 	var templates: Dictionary = recording.get("mob_templates", {})
 	if templates.is_empty() and ticks[0].has("mobs"):
 		for key: String in ticks[0]["mobs"]:
@@ -278,6 +278,17 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary) -> 
 			controller.fly_counter = first.get("fly_counter", 0)
 		# The controlling client simulates mobs ahead in chunks (sending each chunk as a movement path), so the
 		# recorded state jumps several ticks at a time: advance Godot until it reaches each new state.
+		# Stands in for the chased player: placed where the replayed player was when each chunk was computed.
+		var chased := MovementController.new(space)
+		var first_player: Variant = player_states.get(int(ticks[start]["tick"]))
+		if first_player != null:
+			chased.x = first_player["x"]
+			chased.y = first_player["y"]
+			chased.group = first_player["group"]
+		if int(first["target"]) != 0:
+			# Already chasing when the recording starts: keep its chase state instead of provoking it again.
+			controller.target = chased
+			controller.chase_ms = first["chase_ms"]
 		var compared: int = 0
 		var chunk_sizes: Dictionary = {}
 		var divergence: String = ""
@@ -287,6 +298,17 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary) -> 
 			if recorded == null or _same_mob_state(recorded, last):
 				continue
 			last = recorded
+			var player: Variant = player_states.get(int(ticks[index]["tick"]))
+			if player != null:
+				chased.group = ticks[index].get("group", player["group"])
+				# Mobs chase the position the client shows for the character (CUserLocal +0x116C, rounded).
+				var shown: Variant = ticks[index].get("shown_position")
+				chased.x = shown[0] if shown != null else MovementController.round_half_up(player["x"])
+				chased.y = shown[1] if shown != null else MovementController.round_half_up(player["y"])
+			if int(recorded["target"]) != 0 and controller.target == null:
+				controller.set_target(chased)
+			elif int(recorded["target"]) == 0 and controller.target != null:
+				controller.set_target(null)
 			var steps: int = 0
 			var matched: bool = false
 			while steps < MAX_MOB_CHUNK_TICKS:
@@ -401,6 +423,7 @@ func _state_of(controller: PlayerMovementController) -> Dictionary:
 		"x": controller.x, "y": controller.y, "vx": controller.vx, "vy": controller.vy,
 		"previous_x": controller.previous_x, "previous_y": controller.previous_y,
 		"on_foothold": controller.foothold != null, "on_ladder": controller.ladder_rope != null,
+		"group": controller.group,
 		"move_action": controller.move_action,
 	}
 
