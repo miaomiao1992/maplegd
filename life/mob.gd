@@ -20,7 +20,8 @@ var _animation_name: StringName = &""
 func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool) -> void:
 	data = mob_data
 	controller = MobMovementController.new(space)
-	controller.setup(_move_ability(), foothold.group if foothold != null else 0, _movement_attributes())
+	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
+			data.create_movement_attributes())
 	var y: int = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
 			and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
@@ -57,22 +58,3 @@ func _animation_for(move_action: int) -> StringName:
 	if data.get_animation(animation_name) == null:
 		return &"stand" if data.get_animation(&"stand") != null else &"move"
 	return animation_name
-
-
-func _move_ability() -> MobMovementController.MoveAbility:
-	if data.get_animation(&"fly") != null:
-		return MobMovementController.MoveAbility.FLY
-	if data.get_animation(&"jump") != null:
-		return MobMovementController.MoveAbility.JUMP
-	if data.get_animation(&"move") != null:
-		return MobMovementController.MoveAbility.WALK
-	return MobMovementController.MoveAbility.STOP
-
-
-func _movement_attributes() -> MovementAttributes:
-	var attributes := MovementAttributes.new()
-	attributes.walk_speed = clampi(int(data.get_info("speed", 0)) + 100, 0, 130) * 0.01
-	if data.get_animation(&"fly") != null:
-		attributes.fly_acceleration = 1.0
-		attributes.fly_speed = (int(data.get_info("flySpeed", 0)) + 100) * 0.01
-	return attributes

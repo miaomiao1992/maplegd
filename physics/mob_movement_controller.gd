@@ -1,8 +1,10 @@
 ## Moves a mob with its wandering and chasing behaviour (the client's CVecCtrlMob).
 ##
-## The decision logic follows the decompiled alpha client: mobs pick a random direction (or walk towards
-## their target) for a random number of ticks, walkers turn around before walking off a walkway, jumpers
-## jump onto ledges and towards targets on other platforms.
+## Mobs pick a random direction (or walk towards their target) for a random number of ticks, walkers turn
+## around before walking off a walkway, jumpers jump onto ledges and towards targets on other platforms (alpha
+## 0x56EA70, v83 CVecCtrlMob 0x9BCA2A). v83 draws from two CRand32 generators per mob ([member random] for
+## chasing and everything jumpers decide, [member wander_random] for walkers' wandering); the alpha uses the C
+## runtime's rand().
 class_name MobMovementController
 extends MovementController
 
@@ -27,8 +29,10 @@ const CHASE_TIME_MS: int = 180000
 const CHASE_TIME_RANDOM_MS: int = 60000
 ## Chase time is cut to 3-6 seconds when the mob gets stuck.
 const STUCK_CHASE_TIME_MS: int = 3000
-## The client converts decision durations from milliseconds to ticks by dividing by this.
-const DECISION_DIVISOR: int = 90
+## Mobs think (and count their decision timers) once per this many milliseconds, while they move every tick;
+## decision durations are converted from milliseconds to AI steps by dividing by it.
+const AI_INTERVAL_MS: int = 90
+const DECISION_DIVISOR: int = AI_INTERVAL_MS
 ## Largest value of the C runtime's rand().
 const RAND_MAX: int = 32767
 
@@ -40,10 +44,20 @@ var target: MovementController
 ## True while the mob cannot move (stunned, frozen...).
 var stunned: bool = false
 
-var _chase_ms: int = 0
-var _direction: int = 0
-var _decision_ticks: int = 0
-var _random := RandomNumberGenerator.new()
+## v83 generator for chasing and jumpers' decisions (CVecCtrlMob +608).
+var random := CRand32.new(randi(), randi(), randi())
+## v83 generator for walkers' wandering (CVecCtrlMob +700).
+var wander_random := CRand32.new(randi(), randi(), randi())
+## Remaining chase time in milliseconds.
+var chase_ms: int = 0
+## Current walking direction (-1, 0, 1); input may differ briefly (turning at walkway ends).
+var direction: int = 0
+## AI steps until the next decision.
+var decision_ticks: int = 0
+## Time since the last AI step.
+var ai_elapsed_ms: int = 0
+
+var _alpha_random := RandomNumberGenerator.new()
 
 
 ## Configures the mob's movement for its template.
@@ -58,14 +72,23 @@ func set_target(chased: MovementController) -> void:
 	if chased == null:
 		target = null
 		return
-	_chase_ms = _rand() % CHASE_TIME_RANDOM_MS + CHASE_TIME_MS
+	chase_ms = _chase_rand() % CHASE_TIME_RANDOM_MS + CHASE_TIME_MS
 	if target == null:
 		target = chased
-		_direction = 0
-		_decision_ticks = 0
+		direction = 0
+		decision_ticks = 0
 
 
 func update(elapsed_ms: int) -> void:
+	ai_elapsed_ms += elapsed_ms
+	if ai_elapsed_ms >= AI_INTERVAL_MS:
+		ai_elapsed_ms -= AI_INTERVAL_MS
+		_think(AI_INTERVAL_MS)
+	super.update(elapsed_ms)
+
+
+## Runs one AI step: picks the direction/jumps and counts down the chase.
+func _think(elapsed_ms: int) -> void:
 	if stunned:
 		input_x = 0
 		input_y = 0
@@ -77,10 +100,9 @@ func update(elapsed_ms: int) -> void:
 			MoveAbility.JUMP:
 				_think_jumper()
 	if target != null:
-		_chase_ms -= elapsed_ms
-		if _chase_ms < 0:
+		chase_ms -= elapsed_ms
+		if chase_ms < 0:
 			set_target(null)
-	super.update(elapsed_ms)
 
 
 func _resolve_move_action(horizontal: int, _vertical: int, current: int) -> int:
@@ -104,52 +126,59 @@ func _walk_or_stand(horizontal: int, facing_left: bool) -> int:
 
 
 func _think_wander() -> void:
-	if _decision_ticks <= 0:
+	if decision_ticks <= 0:
 		_set_direction(_pick_direction())
-	_decision_ticks -= 1
+	decision_ticks -= 1
 
 
 func _think_jumper() -> void:
 	if foothold != null and _should_jump_at_wall():
 		jump_requested = true
-		_decision_ticks -= 1
+		decision_ticks -= 1
 		return
 	if foothold != null and target != null:
 		var target_group: int = target.group
 		if foothold.group != target_group and int(target.y) < y:
 			var reach: Vector2i = space.get_group_range(target_group)
-			if reach.x < x and reach.y > x and _rand() % 3 == 0:
-				_direction = 0
-				_decision_ticks = 0
+			if reach.x < x and reach.y > x and _chase_rand() % 3 == 0:
+				direction = 0
+				decision_ticks = 0
 				jump_requested = true
-				_decision_ticks -= 1
+				decision_ticks -= 1
 				return
-	if foothold != null and _decision_ticks <= 0:
-		if target == null and _rand() % 5 == 0:
+	if foothold != null and decision_ticks <= 0:
+		if target == null and _chase_rand() % 5 == 0:
 			_jump()
-			_decision_ticks -= 1
+			decision_ticks -= 1
 			return
 		_set_direction(_pick_direction())
-	_decision_ticks -= 1
+	decision_ticks -= 1
 
 
 ## Returns the next direction and resets the decision countdown, chasing the target when there is one.
 func _pick_direction() -> int:
 	if target != null:
 		@warning_ignore("integer_division")
-		_decision_ticks = (_rand() % 400 + 800) / DECISION_DIVISOR
-		if _direction != 0 and absi(int(target.get_position().x - x)) < CHASE_HOLD_DISTANCE:
-			return _direction
+		decision_ticks = (_chase_rand() % 400 + 800) / DECISION_DIVISOR
+		if direction != 0 and absi(int(target.get_position().x - x)) < CHASE_HOLD_DISTANCE:
+			if ClientRules.alpha:
+				return direction
+			# v83 turns a mob pinned against its movement bounds.
+			if x == left:
+				return 1
+			if x == right:
+				return -1
+			return direction
 		return 1 if target.get_position().x >= x else -1
 	@warning_ignore("integer_division")
-	_decision_ticks = (_rand() % 2000 + 1000) / DECISION_DIVISOR
-	return _rand() % 3 - 1
+	decision_ticks = (_wander_rand() % 2000 + 1000) / DECISION_DIVISOR
+	return _wander_rand() % 3 - 1
 
 
 ## Sets the wandering direction and steers towards it.
-func _set_direction(direction: int) -> void:
-	_direction = direction
-	_steer(direction)
+func _set_direction(new_direction: int) -> void:
+	direction = new_direction
+	_steer(new_direction)
 
 
 ## Changes the current input only; the wandering direction is kept.
@@ -211,11 +240,11 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		var reach: Vector2i = _jumper_range(last_foothold.group if last_foothold != null else home_group)
 		if x < reach.x:
 			x = reach.x
-			if _direction != 0:
+			if direction != 0:
 				_steer(1)
 		elif x > reach.y:
 			x = reach.y
-			if _direction != 0:
+			if direction != 0:
 				_steer(-1)
 	return super._collision_detect_float(start_x, start_y, start_vx, start_vy, first_pass)
 
@@ -232,7 +261,7 @@ func _stop_at_edge(moved: float) -> bool:
 		return false
 	foothold_distance = clampf(EDGE_MARGIN if moved <= 0.0 else on.length - EDGE_MARGIN, 0.0, on.length)
 	foothold_speed = 0.0
-	if _direction != 0:
+	if direction != 0:
 		_steer(-1 if moved > 0.0 else 1)
 	return true
 
@@ -247,7 +276,7 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 		var bound: int = reach.x if moved <= 0.0 else reach.y
 		foothold_speed = 0.0
 		foothold_distance = (bound - on.x1) / on.direction_x
-		if _direction != 0:
+		if direction != 0:
 			_steer(-1 if moved > 0.0 else 1)
 		_shorten_chase()
 		return null
@@ -264,7 +293,7 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 		if (target == null or target.group == group) \
 				and ((moved < 0.0 and reach.x < on.x1) or (moved > 0.0 and reach.y > on.x2)):
 			return null
-	if target != null and target.get_position().y > y and _rand() % 2 != 0:
+	if target != null and target.get_position().y > y and _chase_rand() % 2 != 0:
 		return null
 	foothold_distance = start_distance
 	foothold_speed = start_speed
@@ -287,8 +316,16 @@ func _jumper_range(current_group: int) -> Vector2i:
 
 func _shorten_chase() -> void:
 	if target != null:
-		_chase_ms = mini(_chase_ms, _rand() % STUCK_CHASE_TIME_MS + STUCK_CHASE_TIME_MS)
+		chase_ms = mini(chase_ms, _chase_rand() % STUCK_CHASE_TIME_MS + STUCK_CHASE_TIME_MS)
 
 
-func _rand() -> int:
-	return _random.randi_range(0, RAND_MAX)
+## Next value for chasing and jumper decisions.
+func _chase_rand() -> int:
+	return _alpha_random.randi_range(0, RAND_MAX) if ClientRules.alpha else random.next()
+
+
+## Next value for a walker's wandering (jumpers wander with the chase generator in v83).
+func _wander_rand() -> int:
+	if ClientRules.alpha:
+		return _alpha_random.randi_range(0, RAND_MAX)
+	return wander_random.next() if move_ability != MoveAbility.JUMP else random.next()

@@ -14,6 +14,10 @@ const ALPHA_ASSETS: String = "res://assets_alpha"
 const V83_ASSETS: String = "res://assets_v83"
 ## Loaded directly so the replay works before the editor has registered the class.
 const FieldViewScript: GDScript = preload("res://field/field_view.gd")
+## Length of one mob simulation step (tentative: mobs seem to be simulated in 90 ms steps).
+const MOB_STEP_MS: int = 90
+## Longest stretch of mob ticks searched for the next recorded mob state.
+const MAX_MOB_CHUNK_TICKS: int = 60
 ## The client's update interval.
 const TICK_MS: int = 30
 
@@ -59,6 +63,8 @@ func _run() -> void:
 	_report.append_array(movement["lines"])
 	var godot_ticks: Dictionary = movement["states"]
 	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
+	if ticks[0].has("mobs"):
+		_replay_mobs(space, ticks, int(recording.get("mob_template", 0)))
 	var output: String = arguments[0].get_basename() + ".report.txt"
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	file.store_string("\n".join(_report) + "\n")
@@ -212,6 +218,79 @@ func _find_down_jump_presses(ticks: Array) -> Dictionary:
 		if before["foothold"] != 0 and after["foothold"] == 0 and after["ladder"] == 0 and absf(after["vy"] - hop) < 1e-6:
 			presses[int(after["tick"]) - 1] = true
 	return presses
+
+
+## Replays every recorded mob from its first recorded state (position, decision state and v83 generator
+## states) and compares positions, speeds, directions, decision timers and generator states every tick.
+func _replay_mobs(space: PhysicalSpace, ticks: Array, template: int) -> void:
+	var mob_data: MobData = Assets.mob(template)
+	if mob_data == null:
+		_report.append("== mobs: template %d not converted; not compared ==" % template)
+		return
+	var first_mobs: Dictionary = ticks[0]["mobs"]
+	_report.append("== mobs: %d recorded (template %d) ==" % [first_mobs.size(), template])
+	var all_identical: bool = true
+	for key: String in first_mobs:
+		var first: Dictionary = first_mobs[key]
+		var controller := MobMovementController.new(space)
+		controller.setup(int(first["ability"]), int(first["home_group"]), mob_data.create_movement_attributes())
+		var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
+		controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
+				below[0] if first["foothold"] != 0 else null)
+		controller.x = first["x"]
+		controller.y = first["y"]
+		if controller.foothold != null:
+			controller.foothold_distance = controller.foothold.distance_of(controller.x, controller.y)
+		controller.previous_x = first["previous_x"]
+		controller.previous_y = first["previous_y"]
+		controller.move_action = first["move_action"]
+		controller.input_x = first["input_x"]
+		controller.direction = first["direction"]
+		controller.decision_ticks = first["decision_ticks"]
+		controller.chase_ms = first["chase_ms"]
+		controller.random = CRand32.new(first["random"][0], first["random"][1], first["random"][2])
+		controller.wander_random = CRand32.new(first["wander_random"][0], first["wander_random"][1],
+				first["wander_random"][2])
+		# The controlling client simulates mobs ahead in chunks (sending each chunk as a movement path), so the
+		# recorded state jumps several ticks at a time: advance Godot until it reaches each new state.
+		var compared: int = 0
+		var chunk_sizes: Dictionary = {}
+		var divergence: String = ""
+		var last: Dictionary = first
+		for index: int in range(1, ticks.size()):
+			var recorded: Variant = ticks[index]["mobs"].get(key)
+			if recorded == null or _same_mob_state(recorded, last):
+				continue
+			last = recorded
+			var steps: int = 0
+			var matched: bool = false
+			while steps < MAX_MOB_CHUNK_TICKS:
+				controller.work(MOB_STEP_MS)
+				steps += 1
+				if _mob_matches(controller, recorded):
+					matched = true
+					break
+			if not matched:
+				divergence = "change at tick %d not reached within %d ticks: client pos (%.4f, %.4f) dir %d timer %d, godot pos (%.4f, %.4f) dir %d timer %d" 						% [ticks[index]["tick"], MAX_MOB_CHUNK_TICKS, recorded["x"], recorded["y"], recorded["direction"],
+						recorded["decision_ticks"], controller.x, controller.y, controller.direction, controller.decision_ticks]
+				break
+			compared += 1
+			chunk_sizes[steps] = chunk_sizes.get(steps, 0) + 1
+		_report.append("mob %s: matched %d state changes (ticks per change: %s)%s" % [key, compared, chunk_sizes,
+				"" if divergence.is_empty() else "; diverged: " + divergence])
+		all_identical = all_identical and divergence.is_empty()
+	_report.append("mobs: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
+
+
+func _same_mob_state(a: Dictionary, b: Dictionary) -> bool:
+	for field: String in ["x", "y", "vx", "vy", "direction", "decision_ticks"]:
+		if a[field] != b[field]:
+			return false
+	return a["random"] == b["random"] and a["wander_random"] == b["wander_random"]
+
+
+func _mob_matches(controller: MobMovementController, recorded: Dictionary) -> bool:
+	return absf(controller.x - recorded["x"]) <= EPSILON and absf(controller.y - recorded["y"]) <= EPSILON 			and absf(controller.vx - recorded["vx"]) <= EPSILON and absf(controller.vy - recorded["vy"]) <= EPSILON 			and controller.direction == int(recorded["direction"]) 			and controller.decision_ticks == int(recorded["decision_ticks"]) 			and controller.random.seed1 == int(recorded["random"][0]) 			and controller.wander_random.seed1 == int(recorded["wander_random"][0])
 
 
 ## Returns the possible per-tick inputs ([code][input_x, input_y, jump][/code] per tick) between two recorded

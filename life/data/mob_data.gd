@@ -17,3 +17,32 @@ func get_info(key: String, default: Variant = null) -> Variant:
 ## Returns the animation for [param action], or null when the mob does not have it.
 func get_animation(action: StringName) -> SpriteAnimationData:
 	return animations.get(action) as SpriteAnimationData
+
+
+## Returns how mobs of this template move, from the animations they have ("fly", "jump", "move").
+func get_move_ability() -> MobMovementController.MoveAbility:
+	if get_animation(&"fly") != null:
+		return MobMovementController.MoveAbility.FLY
+	if get_animation(&"jump") != null:
+		return MobMovementController.MoveAbility.JUMP
+	if get_animation(&"move") != null:
+		return MobMovementController.MoveAbility.WALK
+	return MobMovementController.MoveAbility.STOP
+
+
+## Mobs accelerate and brake this many times harder than characters (v83 CAttrShoe, read from a live client),
+## so they turn around almost instantly.
+const WALK_FORCE_SCALE: float = 10.0
+
+
+## Returns the movement stats of this template: walk speed (speed + 100)%, capped at 130%, ten times the
+## walking force and drag, and fly speed.
+func create_movement_attributes() -> MovementAttributes:
+	var attributes := MovementAttributes.new()
+	attributes.walk_speed = clampi(int(get_info("speed", 0)) + 100, 0, 130) * 0.01
+	attributes.walk_acceleration = WALK_FORCE_SCALE
+	attributes.walk_drag = WALK_FORCE_SCALE
+	if get_animation(&"fly") != null:
+		attributes.fly_acceleration = 1.0
+		attributes.fly_speed = (int(get_info("flySpeed", 0)) + 100) * 0.01
+	return attributes
