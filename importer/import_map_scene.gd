@@ -1,7 +1,8 @@
 ## Saves converted maps as editable scenes (res://maps/<client>/<id>.tscn, see [method
 ## MapSceneBuilder.get_scene_path]), with the NPCs they place saved first as scenes of their own
-## (res://npcs/<client>/<id>.tscn) so the map holds instances of them. A map that already has a scene is skipped,
-## since it may have been edited, unless --force is given; existing NPC scenes are always kept.
+## (res://npcs/<client>/<id>.tscn) so the map holds instances of them, and its layers' Godot tile sets
+## (res://tilesets/<client>/<name>.tres). A map that already has a scene is skipped, since it may have been
+## edited, unless --force is given; existing NPC scenes and tile sets are always kept.
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
 ##     <map id>... [--force]
@@ -39,6 +40,9 @@ func _import(map_id: int, force: bool) -> bool:
 	for spawn: LifeData in data.life:
 		if spawn.type == LifeData.Type.NPC and not _import_npc(spawn.template_id):
 			return false
+	for layer: MapLayerData in data.layers:
+		if not layer.tile_set_name.is_empty() and not _import_tile_set(layer.tile_set_name):
+			return false
 	return _save(MapSceneBuilder.build(data, true), path)
 
 
@@ -52,6 +56,25 @@ func _import_npc(npc_id: int) -> bool:
 		print("NPC %d has not been converted; maps leave it out." % npc_id)
 		return true
 	return _save(NpcSceneBuilder.build(data), path)
+
+
+## Saves Map/Tile set [param set_name]'s Godot tile set unless it has one (or wasn't converted).
+func _import_tile_set(set_name: String) -> bool:
+	var path: String = MapTileSetBuilder.get_tile_set_path(Assets.root, set_name)
+	if ResourceLoader.exists(path):
+		return true
+	var data: MapTileSetData = Assets.tile_set(set_name)
+	if data == null:
+		print("Tile set %s has not been converted; its tiles stay nodes." % set_name)
+		return true
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var texture_folder: String = MapTileSetBuilder.get_texture_folder(Assets.root, set_name)
+	var error: Error = ResourceSaver.save(MapTileSetBuilder.build(data, texture_folder), path)
+	if error != OK:
+		printerr("Couldn't save %s: %s" % [path, error_string(error)])
+		return false
+	print("Saved %s" % path)
+	return true
 
 
 ## Packs [param root] into a scene at [param path] and frees it.

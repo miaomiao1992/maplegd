@@ -139,6 +139,8 @@ static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:
 		node.z_m = object.z_m
 		node.properties = object.properties
 		_add(objects, node, map)
+	if _add_tile_map_layers(tiles, data, map):
+		return
 	for tile_index: int in data.tiles.size():
 		var tile: MapTileData = data.tiles[tile_index]
 		var node := MapTile.new()
@@ -148,6 +150,89 @@ static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:
 		node.number = tile.number
 		node.z_m = tile.z_m
 		_add(tiles, node, map)
+
+
+## Puts the tiles of [param data] into [TileMapLayer]s under [param tiles], keeping the client's draw order
+## (sprite z, then zM, then map order). Layers are drawn in order, each with one grid offset (on the grid or
+## half a cell off, [method MapTileSetBuilder.get_grid_offset]) and its cells by [method _is_drawn_before]; a
+## tile goes to the first layer of its offset where its cell is free and every tile it overlaps is drawn before
+## it. Returns false, adding nothing, when a tile is off the grid or the tile set can't be had (the tiles stay
+## nodes).
+static func _add_tile_map_layers(tiles: Node2D, data: MapLayerData, map: MapScene) -> bool:
+	var tile_set: TileSet = Assets.tile_map_set(data.tile_set_name) if not data.tile_set_name.is_empty() else null
+	var sprites: MapTileSetData = Assets.tile_set(data.tile_set_name) if tile_set != null else null
+	if sprites == null or data.tiles.is_empty():
+		return false
+	var sources: Dictionary = MapTileSetBuilder.get_sources(tile_set)
+	# [z, z_m, index, offset, cell, source, rect] per drawn tile.
+	var entries: Array = []
+	for index: int in data.tiles.size():
+		var tile: MapTileData = data.tiles[index]
+		var offset: Vector2i = MapTileSetBuilder.get_grid_offset(tile.x, tile.y)
+		if offset.x < 0:
+			return false
+		var sprite: SpriteData = sprites.get_sprite(tile.variant, tile.number)
+		if sprite == null or sprite.texture == null:
+			continue
+		@warning_ignore("integer_division")
+		var cell: Vector2i = (Vector2i(tile.x, tile.y) - offset) / MapTileSetBuilder.CELL_SIZE
+		var rect := Rect2i(Vector2i(tile.x, tile.y) - sprite.origin, Vector2i(sprite.texture.get_size()))
+		entries.append([sprite.z, tile.z_m, index, offset, cell, sources.get([tile.variant, tile.number], -1), rect])
+	entries.sort_custom(func(a: Array, b: Array) -> bool:
+			if a[0] != b[0]:
+				return a[0] < b[0]
+			if a[1] != b[1]:
+				return a[1] < b[1]
+			return a[2] < b[2])
+	# Per layer: its offset and its occupied cells; per tile: its layer.
+	var layer_offsets: Array[Vector2i] = []
+	var occupied: Array[Dictionary] = []
+	var layer_of: Array[int] = []
+	for index: int in entries.size():
+		var offset: Vector2i = entries[index][3]
+		var cell: Vector2i = entries[index][4]
+		var chosen: int = occupied.size()
+		for candidate: int in occupied.size():
+			if layer_offsets[candidate] == offset and not occupied[candidate].has(cell) \
+					and _fits_layer(entries, layer_of, index, candidate):
+				chosen = candidate
+				break
+		if chosen == occupied.size():
+			layer_offsets.append(offset)
+			occupied.append({})
+		occupied[chosen][cell] = true
+		layer_of.append(chosen)
+	var layers: Array[TileMapLayer] = []
+	for index: int in occupied.size():
+		var layer := TileMapLayer.new()
+		layer.name = &"TileLayer%d" % index
+		layer.position = Vector2(layer_offsets[index])
+		layer.tile_set = tile_set
+		layer.rendering_quadrant_size = 1
+		_add(tiles, layer, map)
+		layers.append(layer)
+	for index: int in entries.size():
+		layers[layer_of[index]].set_cell(entries[index][4], entries[index][5], Vector2i.ZERO)
+	return true
+
+
+## Whether tile [param index] of [param entries] (in draw order) may go in layer [param layer]: every earlier
+## tile it overlaps is in an earlier layer, or in this one and drawn before it there.
+static func _fits_layer(entries: Array, layer_of: Array[int], index: int, layer: int) -> bool:
+	for earlier: int in index:
+		if not (entries[earlier][6] as Rect2i).intersects(entries[index][6]):
+			continue
+		if layer_of[earlier] > layer:
+			return false
+		if layer_of[earlier] == layer and not _is_drawn_before(entries[earlier][4], entries[index][4]):
+			return false
+	return true
+
+
+## Whether a tile map layer (one rendering quadrant per cell) draws [param cell] before [param other]: by
+## position, top to bottom, then left to right.
+static func _is_drawn_before(cell: Vector2i, other: Vector2i) -> bool:
+	return cell.y < other.y or (cell.y == other.y and cell.x < other.x)
 
 
 static func _add_container(parent: Node, container_name: StringName, owner_node: Node = null) -> Node2D:

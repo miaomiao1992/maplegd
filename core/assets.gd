@@ -51,6 +51,19 @@ static func tile_set(set_name: String) -> MapTileSetData:
 	return _load("%s/map/tile/%s.tres" % [root, set_name]) as MapTileSetData
 
 
+## The Godot tile set of Map/Tile set [param set_name]: its saved one, else built from the converted set; null
+## when it has neither.
+static func tile_map_set(set_name: String) -> TileSet:
+	var path: String = MapTileSetBuilder.get_tile_set_path(root, set_name)
+	if ResourceLoader.exists(path):
+		return _load(path) as TileSet
+	var key: String = path + "#built"
+	if not _cache.has(key):
+		var data: MapTileSetData = tile_set(set_name)
+		_cache[key] = MapTileSetBuilder.build(data) if data != null else null
+	return _cache[key]
+
+
 static func object_set(set_name: String) -> MapObjectSetData:
 	return _load("%s/map/obj/%s.tres" % [root, set_name]) as MapObjectSetData
 
