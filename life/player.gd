@@ -5,9 +5,17 @@ extends FieldObject
 ## The character took a hit: show [param value] (0 for a miss) in [param style] at [param at] (field
 ## coordinates).
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
+## The character entered [param portal], by pressing up or by touching it ([param touched]).
+signal portal_entered(portal: PortalData, touched: bool)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
+## A portal teleport lands this far above the target portal, and another can't start until this long after
+## it (CUserLocal 0x957B74 / 0x94E5E5).
+const TELEPORT_DROP: int = 10
+const TELEPORT_COOLDOWN_MS: int = 600
+## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
+const TELEPORT_EFFECT: String = "Teleport"
 
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
@@ -25,6 +33,15 @@ var weapon: AvatarPartData
 var _flash_ticks: int = 0
 ## The weapon's afterimage (trails and ranges), or null.
 var _afterimage: AfterimageData
+## The map's portals, set by the field.
+var portals: PortalList
+## Field time of the latest tick.
+var _now_ms: int = 0
+## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
+## can't start (+0x2B2C).
+var _teleport_pending: bool = false
+var _teleport_target := Vector2i.ZERO
+var _teleport_cooldown_until_ms: int = 0
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -50,8 +67,10 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 
 
 ## Runs one logic tick at field time [param now_ms]: attacks [param mobs] while the attack key is held,
-## samples the held directions (ignored while an attack plays), moves, then advances the avatar.
+## samples the held directions (ignored while an attack plays), moves, enters touched portals and lands a
+## pending portal teleport, then advances the avatar.
 func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
+	_now_ms = now_ms
 	if Input.is_action_pressed(&"attack"):
 		try_attack(now_ms, mobs)
 	if avatar.is_playing_once():
@@ -61,6 +80,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 				int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
 				int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
 	controller.work(elapsed_ms)
+	_enter_touched_portal()
+	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
 	_sync_after_tick()
@@ -166,7 +187,57 @@ func _show_damage_taken() -> void:
 			get_damage_number_point(), false)
 
 
+## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is
+## already waiting or the last ended under [constant TELEPORT_COOLDOWN_MS] ago, or nothing lies below it
+## (CUserLocal 0x957B74). A teleport started by pressing up also needs the character on the ground. Returns
+## true when it started.
+func teleport_to(target: PortalData, touched: bool) -> bool:
+	if target == null or _teleport_pending or _now_ms - _teleport_cooldown_until_ms < 0:
+		return false
+	if not touched and controller.foothold == null:
+		return false
+	var landing := Vector2i(target.x, target.y - TELEPORT_DROP)
+	if controller.space.find_foothold_below(landing.x, landing.y)[0] == null:
+		return false
+	_teleport_pending = true
+	_teleport_target = landing
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null:
+		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
+	return true
+
+
+## Whether pressing up may enter a portal: standing on the ground, alive and not attacking (0x94DF9B).
+func can_enter_portal() -> bool:
+	return controller.foothold != null and not avatar.is_playing_once() 			and MoveAction.get_action(controller.move_action) != MoveAction.DEAD
+
+
+## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
+func _enter_touched_portal() -> void:
+	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) 			if portals != null else null
+	if portal != null:
+		portal_entered.emit(portal, true)
+
+
+## Lands a pending teleport: the character moves there, stops and falls onto the ground below, shown there
+## at once (0x94E5E5).
+func _land_teleport() -> void:
+	if not _teleport_pending:
+		return
+	_teleport_pending = false
+	_teleport_cooldown_until_ms = _now_ms + TELEPORT_COOLDOWN_MS
+	controller.move_to(_teleport_target.x, _teleport_target.y)
+	_track(controller)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if controller != null and event.is_action_pressed(&"jump", true):
+	if controller == null:
+		return
+	if event.is_action_pressed(&"jump", true):
 		controller.press_jump()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"move_up", true) and portals != null and can_enter_portal():
+		# The client checks portals on every key-down of up, autorepeat included (0x94C856).
+		var portal: PortalData = portals.find_key_portal(int(controller.x), int(controller.y))
+		if portal != null:
+			portal_entered.emit(portal, false)

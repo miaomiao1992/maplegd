@@ -99,6 +99,19 @@ func _init(physical_space: PhysicalSpace) -> void:
 	bottom = space.bottom
 
 
+## Moves to ([param new_x], [param new_y]) and stops there, letting go of any foothold, ladder or rope (the
+## user's IWzVector2D::Move, 0x9B5E7F: portals and teleports). The object then falls onto what lies below; its
+## layer and move action stay until it lands.
+func move_to(new_x: int, new_y: int) -> void:
+	x = new_x
+	y = new_y
+	vx = 0.0
+	vy = 0.0
+	foothold = null
+	ladder_rope = null
+	_store_previous()
+
+
 ## Places the object (CVecCtrl::Init). When [param on_foothold] is given the object snaps onto it and the
 ## velocity is projected along it. A [param action] of 0 or 1 asks the owner logic for a fitting action.
 func place(new_x: int, new_y: int, new_vx: float = 0.0, new_vy: float = 0.0, action: int = 0,

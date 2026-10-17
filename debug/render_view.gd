@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 		camera.reset_physics_interpolation()
 	if _hide_backgrounds:
 		for container_name: StringName in [&"Backgrounds", &"Foregrounds"]:
-			var container: Node = _field.get_node_or_null(NodePath(container_name))
+			var container: Node = _field.get_node_or_null(NodePath("Content/" + container_name))
 			if container != null:
 				container.visible = false
 	if _frame == 10:

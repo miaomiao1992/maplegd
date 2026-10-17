@@ -56,6 +56,16 @@ static func damage_numbers() -> DamageNumberData:
 	return _load("%s/effect/damage_numbers.tres" % root) as DamageNumberData
 
 
+## Effects from Effect/BasicEff.img the field plays (e.g. "Teleport").
+static func basic_effects() -> SpriteAnimationSetData:
+	return _load("%s/effect/basic_effects.tres" % root) as SpriteAnimationSetData
+
+
+## The visible portals' animations by portal "image" name ("default" for most portals).
+static func portal_sprites() -> SpriteAnimationSetData:
+	return _load("%s/map/portal.tres" % root) as SpriteAnimationSetData
+
+
 static func afterimage(afterimage_name: String) -> AfterimageData:
 	return _load("%s/character/afterimage/%s.tres" % [root, afterimage_name]) as AfterimageData
 

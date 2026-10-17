@@ -38,7 +38,7 @@ func _ready() -> void:
 	mob.spawn(Assets.mob(mob_id), space, x, below[0], false)
 	_field.call(&"add_mob", mob)
 	var images: DamageNumberData = Assets.damage_numbers()
-	var layer: Node = _field.get_node(^"DamageNumbers")
+	var layer: Node = _field.get(&"damage_number_layer")
 	var head: Vector2i = mob.get_damage_number_point(0)
 	DamageNumber.show_at(layer, images, 1234, DamageNumber.Style.DEALT, head)
 	DamageNumber.show_at(layer, images, 98765, DamageNumber.Style.DEALT, head + Vector2i(0, -70), true)
