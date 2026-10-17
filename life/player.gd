@@ -6,6 +6,9 @@ extends FieldObject
 ## coordinates).
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
 
+## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
+const HIT_EXPRESSION_MS: int = 1500
+
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
@@ -156,8 +159,9 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
 
 
-## Rolls the damage of a hit taken from [member test_damage_taken] and shows it.
+## Rolls the damage of a hit taken from [member test_damage_taken] and shows it, with the "hit" face.
 func _show_damage_taken() -> void:
+	avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 	damage_shown.emit(randi_range(test_damage_taken.x, test_damage_taken.y), DamageNumber.Style.TAKEN,
 			get_damage_number_point(), false)
 
