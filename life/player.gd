@@ -73,12 +73,14 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_now_ms = now_ms
 	if Input.is_action_pressed(&"attack"):
 		try_attack(now_ms, mobs)
+	var vertical: int = int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up"))
 	if avatar.is_playing_once():
-		controller.set_input(0, 0)
+		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.
+		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
+		controller.set_input(0, 1 if prone and vertical > 0 else 0)
 	else:
 		controller.set_input(
-				int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
-				int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
+				int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")), vertical)
 	controller.work(elapsed_ms)
 	_enter_touched_portal()
 	_land_teleport()
