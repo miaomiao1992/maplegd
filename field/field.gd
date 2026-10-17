@@ -331,7 +331,7 @@ func _spawn_life() -> void:
 			var npc := Npc.new()
 			get_life_container(layer).add_child(npc)
 			npc.spawn(npc_data, space, spawn)
-			_follow_layer(npc, npc.controller)
+			_follow_layer(npc, npc.playback)
 			npcs.append(npc)
 
 

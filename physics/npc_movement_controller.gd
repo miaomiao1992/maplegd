@@ -1,6 +1,8 @@
-## Moves an NPC back and forth inside its roaming range (the client's CVecCtrlNpc).
+## Moves an NPC back and forth inside its roaming range (the client's CVecCtrlNpc, v83 0x9C20E4 / 0x9C211E).
 ##
-## NPCs only update every 90 ms (every third tick) and either idle or stroll in a random direction.
+## NPCs only update every 90 ms (every third tick) and either idle or stroll in a random direction. Like a
+## mob's AI copy, it runs ahead in chunks recorded into [member MovementController.path], which the NPC's drawn
+## copy plays back (CNpc 0x6D3273).
 class_name NpcMovementController
 extends MovementController
 
@@ -9,6 +11,9 @@ const UPDATE_INTERVAL_MS: int = 90
 ## The client converts decision durations from milliseconds to updates by dividing by this.
 const DECISION_DIVISOR: int = 90
 const RAND_MAX: int = 32767
+## A chunk runs at most this many 30 ms ticks before it is sent (0x6D3273).
+const MAX_CHUNK_TICKS: int = 55
+const CHUNK_TICK_MS: int = 30
 
 ## True when the NPC template has a walking animation.
 var can_move: bool = false
@@ -25,6 +30,14 @@ func setup(walks: bool, range_left: int, range_right: int) -> void:
 	can_move = walks
 	left = range_left
 	right = range_right
+
+
+## Runs ticks until the recorded path is ready to send (at most [constant MAX_CHUNK_TICKS]).
+func simulate_chunk() -> void:
+	for tick: int in MAX_CHUNK_TICKS:
+		if path.is_ready_to_send(false):
+			return
+		work(CHUNK_TICK_MS)
 
 
 func prepare_update(elapsed_ms: int) -> int:
