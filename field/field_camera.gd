@@ -6,7 +6,8 @@ var field: Field
 var view: FieldView
 
 
-func _ready() -> void:
+# Set before entering the tree, where Godot would otherwise switch the mode itself and warn.
+func _init() -> void:
 	process_priority = 100
 	process_physics_priority = 100
 	if GameClock.physics_interpolated:

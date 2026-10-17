@@ -55,7 +55,10 @@ func _process(delta: float) -> void:
 	_frames += 1
 	if _elapsed_ms < _wait_ms or _frames < 3:
 		return
-	var image: Image = get_viewport().get_texture().get_image()
-	image.save_png(_out)
-	print("saved %s" % _out)
+	var image: Image = null if DisplayServer.get_name() == "headless" else get_viewport().get_texture().get_image()
+	if image != null:
+		image.save_png(_out)
+		print("saved %s" % _out)
+	else:
+		print("nothing rendered (headless): no screenshot saved")
 	get_tree().quit()

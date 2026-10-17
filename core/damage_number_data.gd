@@ -12,12 +12,12 @@ extends Resource
 @export var critical_effect: SpriteData
 
 
-## Returns digit [param digit] of [param set_name], or null.
-func get_digit(set_name: String, digit: int) -> SpriteData:
-	var images: Array = digits.get(set_name, [])
+## Returns digit [param digit] of [param digit_set], or null.
+func get_digit(digit_set: String, digit: int) -> SpriteData:
+	var images: Array = digits.get(digit_set, [])
 	return images[digit] as SpriteData if digit >= 0 and digit < images.size() else null
 
 
-## Returns the "Miss" image of [param set_name], or null.
-func get_miss(set_name: String) -> SpriteData:
-	return misses.get(set_name) as SpriteData
+## Returns the "Miss" image of [param digit_set], or null.
+func get_miss(digit_set: String) -> SpriteData:
+	return misses.get(digit_set) as SpriteData

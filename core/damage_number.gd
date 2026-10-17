@@ -75,7 +75,7 @@ func _draw() -> void:
 ## Lays out the digits of [param value] left to right: the first from the larger set, each overlapping the
 ## last, standing on a jittered baseline; the whole image is centred on [param at].
 func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vector2i, critical: bool) -> bool:
-	var set_name: String = CRITICAL_SET if critical else STYLE_SETS[style]
+	var digit_set: String = CRITICAL_SET if critical else STYLE_SETS[style]
 	var text: String = str(absi(value))
 	var right: int = CRITICAL_PADDING if critical else 0
 	var overlap: int = 0
@@ -83,7 +83,7 @@ func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vecto
 		_draw_list.append([images.critical_effect.texture, Vector2.ZERO])
 	for index: int in text.length():
 		var suffix: String = FIRST_DIGIT_SUFFIX if index == 0 else DIGIT_SUFFIX
-		var digit: SpriteData = images.get_digit(set_name + suffix, int(text[index]))
+		var digit: SpriteData = images.get_digit(digit_set + suffix, int(text[index]))
 		if digit == null:
 			return false
 		var width: int = digit.texture.get_width()
