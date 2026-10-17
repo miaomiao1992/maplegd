@@ -22,6 +22,12 @@ func setup(target_field: Field) -> void:
 	reset_physics_interpolation()
 
 
+## Recomputes the range the view may take, after the world view's size changed.
+func refresh_view() -> void:
+	if view != null:
+		view.view_rect = FieldView.compute_view_rect(field.data.info, field.space)
+
+
 func _process(_delta: float) -> void:
 	if not GameClock.physics_interpolated:
 		_follow()

@@ -69,6 +69,9 @@ func _ready() -> void:
 		Assets.root = asset_root
 	ClientRules.alpha = alpha_rules
 	add_child(_screen_fade)
+	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	if scaler != null:
+		scaler.connect(&"resolution_changed", _on_resolution_changed)
 	if map_id != 0:
 		load_map(map_id)
 	GameClock.ticked.connect(_on_tick)
@@ -165,6 +168,11 @@ func add_mob(mob: Mob) -> void:
 	mob.damage_shown.connect(_show_damage)
 	mobs.append(mob)
 	_keep_player_on_top(mob.get_parent())
+
+
+func _on_resolution_changed() -> void:
+	if camera != null:
+		camera.refresh_view()
 
 
 func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool) -> void:

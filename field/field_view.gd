@@ -33,7 +33,7 @@ func update(origin: Vector2i, time_ms: int) -> Vector2i:
 
 
 ## Returns the range the screen centre may take in a map: its view range ([param info]) shrunk by half the
-## screen. Edges the map does not define come from the movement bounds of [param space], widened by
+## world view ([member ScreenResolution.world_size]). Edges the map does not define come from the movement bounds of [param space], widened by
 ## [constant DEFAULT_MARGIN_MIN] / [constant DEFAULT_MARGIN_MAX]. An axis narrower than the screen
 ## collapses onto its midpoint.
 static func compute_view_rect(info: MapInfoData, space: PhysicalSpace) -> Rect2i:
@@ -49,10 +49,7 @@ static func compute_view_rect(info: MapInfoData, space: PhysicalSpace) -> Rect2i
 			range_max.x = info.view_range_right
 		if edges & MapInfoData.ViewRangeEdge.BOTTOM:
 			range_max.y = info.view_range_bottom
-	@warning_ignore("integer_division")
-	var half_screen := Vector2i(
-			int(ProjectSettings.get_setting("display/window/size/viewport_width")),
-			int(ProjectSettings.get_setting("display/window/size/viewport_height"))) / 2
+	var half_screen: Vector2i = ScreenResolution.world_size / 2
 	var low: Vector2i = range_min + half_screen
 	var high: Vector2i = range_max - half_screen
 	for axis: int in 2:

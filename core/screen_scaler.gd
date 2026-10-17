@@ -1,0 +1,85 @@
+## Draws the game world at its resolution's world size and stretches it smoothly over the window, like Classic
+## World above 1366x768 (autoload "ScreenScaler"). The running scene moves into [member world_viewport]; the
+## window itself keeps its full size, so a UI added to it later is drawn at the full resolution.
+##
+## The "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS].
+extends Node
+
+## The resolution (and so the world size) changed.
+signal resolution_changed
+
+## Drawn below anything else added to the window.
+const VIEW_LAYER: int = -100
+
+## Where the world is drawn, at [member ScreenResolution.world_size].
+var world_viewport: SubViewport
+
+var _view: TextureRect
+
+
+func _ready() -> void:
+	ScreenResolution.use(ScreenResolution.get_configured())
+	if DisplayServer.get_name() == "headless":
+		return
+	_take_scene.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if world_viewport == null:
+		return
+	if event.is_action_pressed(&"cycle_resolution"):
+		set_resolution(ScreenResolution.get_next(ScreenResolution.resolution))
+		get_viewport().set_input_as_handled()
+		return
+	# Mouse events would need their position mapped into the world; only keys are used so far.
+	if not event is InputEventMouse:
+		world_viewport.push_input(event)
+
+
+## Switches to [param new_resolution]: the world view takes its world size and the window its size (kept
+## within the screen).
+func set_resolution(new_resolution: Vector2i) -> void:
+	ScreenResolution.use(new_resolution)
+	if world_viewport != null:
+		world_viewport.size = ScreenResolution.world_size
+		_fit_window()
+	print("resolution %dx%d, world %dx%d" % [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x,
+			ScreenResolution.world_size.y])
+	resolution_changed.emit()
+
+
+## Moves the running scene into the world viewport and shows that viewport over the whole window.
+func _take_scene() -> void:
+	var scene: Node = get_tree().current_scene
+	world_viewport = SubViewport.new()
+	world_viewport.name = &"World"
+	world_viewport.size = ScreenResolution.world_size
+	world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	world_viewport.handle_input_locally = true
+	add_child(world_viewport)
+	if scene != null:
+		scene.reparent(world_viewport)
+	var layer := CanvasLayer.new()
+	layer.layer = VIEW_LAYER
+	add_child(layer)
+	_view = TextureRect.new()
+	_view.texture = world_viewport.get_texture()
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.stretch_mode = TextureRect.STRETCH_SCALE
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_view)
+	_fit_window()
+
+
+## Sizes a windowed game to the resolution, as far as the screen allows, and centres it.
+func _fit_window() -> void:
+	var window: Window = get_tree().root
+	if window.mode != Window.MODE_WINDOWED:
+		return
+	var usable: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
+	var size := Vector2i(mini(ScreenResolution.resolution.x, usable.size.x),
+			mini(ScreenResolution.resolution.y, usable.size.y))
+	window.size = size
+	window.position = usable.position + (usable.size - size) / 2
