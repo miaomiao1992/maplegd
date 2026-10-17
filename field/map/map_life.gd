@@ -19,8 +19,8 @@ const EDITOR_PREVIEW_ACTION: StringName = &"stand"
 		_update_preview()
 ## Index of the spawn within its map.
 @export var id: int
-## Foothold height used for respawning (WZ "cy").
-@export var cy: int
+## The spawn's own height (WZ "y"), a little above the ground; the node stands on the ground (WZ "cy").
+@export var spawn_y: int
 ## Foothold the spawn stands on (WZ "fh").
 @export var foothold_id: int
 ## Faces right (WZ "f").
@@ -66,8 +66,8 @@ func to_data() -> LifeData:
 	data.type = type
 	data.template_id = template_id
 	data.x = roundi(position.x)
-	data.y = roundi(position.y)
-	data.cy = cy
+	data.y = spawn_y
+	data.cy = roundi(position.y)
 	data.foothold_id = foothold_id
 	data.flipped = flipped
 	data.range_left = range_left

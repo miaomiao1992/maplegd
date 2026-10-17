@@ -44,8 +44,9 @@ const MOVE_ANIMATION: StringName = &"move"
 @export_group("Placement")
 ## Index of the placement within its map (the map's "life/<id>").
 @export var spawn_id: int
-## Height of the ground the NPC stands on (WZ "cy").
-@export var cy: int
+## The placement's own height (WZ "y"), a little above the ground; the NPC stands on the ground at the node's
+## position (WZ "cy").
+@export var spawn_y: int
 ## Foothold the NPC stands on (WZ "fh").
 @export var foothold_id: int
 ## Left and right bounds of the roaming range (WZ "rx0", "rx1").
@@ -88,7 +89,7 @@ func spawn(space: PhysicalSpace) -> void:
 	controller = NpcMovementController.new(space)
 	var foothold: Foothold = space.get_foothold(foothold_id)
 	controller.setup(_player.has_animation(MOVE_ANIMATION), range_left, range_right)
-	controller.place(roundi(position.x), cy, 0.0, 0.0, int(not _placed_facing_right), foothold)
+	controller.place(roundi(position.x), roundi(position.y), 0.0, 0.0, int(not _placed_facing_right), foothold)
 	controller.path = MovePath.new()
 	controller.path.begin(int(controller.x), int(controller.y), 0, 0)
 	playback = MovementController.new(space)
@@ -133,8 +134,8 @@ func to_life_data() -> LifeData:
 	data.type = LifeData.Type.NPC
 	data.template_id = template_id
 	data.x = roundi(position.x)
-	data.y = roundi(position.y)
-	data.cy = cy
+	data.y = spawn_y
+	data.cy = roundi(position.y)
 	data.foothold_id = foothold_id
 	data.flipped = scale.x < 0.0 or _placed_facing_right
 	data.range_left = range_left

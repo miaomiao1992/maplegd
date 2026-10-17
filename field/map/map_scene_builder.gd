@@ -77,11 +77,11 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 			continue
 		var node := MapLife.new()
 		node.name = &"%s%d" % ["Mob" if spawn.type == LifeData.Type.MOB else "Npc", spawn.id]
-		node.position = Vector2(spawn.x, spawn.y)
+		node.position = Vector2(spawn.x, spawn.cy)
 		node.type = spawn.type
 		node.template_id = spawn.template_id
 		node.id = spawn.id
-		node.cy = spawn.cy
+		node.spawn_y = spawn.y
 		node.foothold_id = spawn.foothold_id
 		node.flipped = spawn.flipped
 		node.range_left = spawn.range_left
@@ -105,11 +105,11 @@ static func _add_npc(map: MapScene, spawn: LifeData, layer: int, for_saving: boo
 	if npc == null:
 		return
 	npc.name = &"Npc%d" % spawn.id
-	npc.position = Vector2(spawn.x, spawn.y)
+	npc.position = Vector2(spawn.x, spawn.cy)
 	if spawn.flipped:
 		npc.scale.x = -1.0
 	npc.spawn_id = spawn.id
-	npc.cy = spawn.cy
+	npc.spawn_y = spawn.y
 	npc.foothold_id = spawn.foothold_id
 	npc.range_left = spawn.range_left
 	npc.range_right = spawn.range_right
