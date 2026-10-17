@@ -187,7 +187,7 @@ func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: Str
 ## Returns the current frame's bounds at the shown position (mirrored to the facing; not swept), or an empty
 ## rect (0x664559 without sweep).
 func get_body_area() -> Rect2i:
-	var frame: SpriteData = sprite.get_frame()
+	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
 		return Rect2i()
 	var top_left: Vector2i = frame.get_property("lt")
@@ -199,7 +199,7 @@ func get_body_area() -> Rect2i:
 ## the current one, not shrunk and without the extra body rects (0x678476 → 0x664559). Empty when the frame
 ## has none.
 func get_hit_area() -> Rect2i:
-	var frame: SpriteData = sprite.get_frame()
+	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
 		return Rect2i()
 	var top_left: Vector2i = frame.get_property("lt")
@@ -213,7 +213,7 @@ func get_hit_area() -> Rect2i:
 ## rects ("rect/<n>", for mobs with more than one body part), then its shrunk bounds. Empty rects are skipped.
 func get_touch_areas() -> Array[Rect2i]:
 	var areas: Array[Rect2i] = []
-	var frame: SpriteData = sprite.get_frame()
+	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null:
 		return areas
 	for part: Rect2i in BodyAttack.get_frame_parts(frame):

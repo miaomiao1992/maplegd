@@ -1,7 +1,9 @@
 @tool
-## Draws a [SpriteAnimationData] anchored at the node position, advancing frames by their delays.
+## Shows a [SpriteAnimationData] anchored at the node position, advancing frames by their delays. It is a
+## [Sprite2D] showing the current frame (its texture, origin and a0 / a1 opacity), so the editor can select
+## it by clicking on it; the frame comes from the animation, so the scene doesn't store the sprite's texture.
 class_name SpriteAnimationPlayer
-extends Node2D
+extends Sprite2D
 
 ## Emitted when a non-looping animation shows its last frame to the end.
 signal finished
@@ -26,16 +28,19 @@ var _elapsed_ms: float = 0.0
 var _step: int = 1
 
 
+func _init() -> void:
+	centered = false
+
+
 func _process(delta: float) -> void:
 	if autoplay:
 		advance(delta * 1000.0)
 
 
-func _draw() -> void:
-	var frame: SpriteData = get_frame()
-	if frame != null and frame.texture != null:
-		draw_texture(frame.texture, -Vector2(frame.origin), Color(1.0, 1.0, 1.0, get_frame_alpha(frame,
-				frame_progress if not autoplay else _elapsed_ms / maxf(frame.delay, 1.0))))
+func _validate_property(property: Dictionary) -> void:
+	# Set from the current frame.
+	if property.name in [&"texture", &"offset", &"centered", &"self_modulate"]:
+		property.usage = PROPERTY_USAGE_NONE
 
 
 ## Returns the opacity of [param frame] at [param progress] (0 to 1) through it: its WZ "a0" (start) fading to
@@ -47,7 +52,7 @@ static func get_frame_alpha(frame: SpriteData, progress: float) -> float:
 
 
 ## Returns the frame being shown, or null.
-func get_frame() -> SpriteData:
+func get_current_frame() -> SpriteData:
 	if animation == null or animation.frames.is_empty():
 		return null
 	return animation.frames[frame_index]
@@ -60,7 +65,7 @@ func restart() -> void:
 	_step = 1
 	if animation != null:
 		zigzag = int(animation.get_property("zigzag", 0)) != 0
-	queue_redraw()
+	_update_view()
 
 
 ## Advances the animation by [param milliseconds].
@@ -71,7 +76,7 @@ func advance(milliseconds: float) -> void:
 		return
 	_elapsed_ms += milliseconds
 	if (animation.frames[frame_index] as SpriteData).properties.has("a1"):
-		queue_redraw()
+		_update_view()
 	var changed: bool = false
 	while true:
 		var delay: int = maxi(animation.frames[frame_index].delay, 1)
@@ -84,7 +89,7 @@ func advance(milliseconds: float) -> void:
 			finished.emit()
 			break
 	if changed:
-		queue_redraw()
+		_update_view()
 
 
 func _step_frame() -> bool:
@@ -110,12 +115,22 @@ func show_frame(shown: SpriteAnimationData, index: int) -> void:
 	if frame_index != index:
 		frame_index = index
 		frame_progress = 0.0
-		queue_redraw()
+		_update_view()
 
 
 ## Sets how far into the current frame logic-driven playback is (0 to 1), redrawing when it fades.
 func set_frame_progress(progress: float) -> void:
 	frame_progress = progress
-	var frame: SpriteData = get_frame()
+	var frame: SpriteData = get_current_frame()
 	if frame != null and frame.properties.has("a1"):
-		queue_redraw()
+		_update_view()
+
+
+## Shows the current frame: its texture with its origin on the node's position, at its opacity.
+func _update_view() -> void:
+	var frame: SpriteData = get_current_frame()
+	texture = frame.texture if frame != null else null
+	if frame == null:
+		return
+	offset = -Vector2(frame.origin)
+	self_modulate.a = get_frame_alpha(frame, frame_progress if not autoplay else _elapsed_ms / maxf(frame.delay, 1.0))

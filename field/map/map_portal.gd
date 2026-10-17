@@ -32,12 +32,13 @@ func _ready() -> void:
 
 
 func _validate_property(property: Dictionary) -> void:
+	super(property)
 	if property.name in [&"animation", &"zigzag"]:
 		property.usage = PROPERTY_USAGE_NONE
 
 
 func _draw() -> void:
-	super()
+	# Drawn over the sprite: a marker for every portal, visible or not.
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(-4.0, -4.0, 8.0, 8.0), EDITOR_COLOR, false)
 		draw_string(ThemeDB.fallback_font, Vector2(6.0, -6.0), portal_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0,

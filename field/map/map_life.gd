@@ -1,8 +1,9 @@
 @tool
 ## A mob or NPC spawn point at the node's position; the field spawns it. The editor previews the mob's or NPC's
-## standing frame (mirrored when it faces right).
+## standing frame (mirrored when it faces right) as the [Sprite2D]'s texture, so the spawn can be selected by
+## clicking on it.
 class_name MapLife
-extends Node2D
+extends Sprite2D
 
 const EDITOR_COLOR := Color(0.4, 0.7, 1.0)
 const EDITOR_PREVIEW_ACTION: StringName = &"stand"
@@ -26,7 +27,7 @@ const EDITOR_PREVIEW_ACTION: StringName = &"stand"
 @export var flipped: bool:
 	set(value):
 		flipped = value
-		queue_redraw()
+		_update_preview()
 ## Left and right bounds of an NPC's roaming range (WZ "rx0", "rx1").
 @export var range_left: int
 @export var range_right: int
@@ -35,22 +36,24 @@ const EDITOR_PREVIEW_ACTION: StringName = &"stand"
 ## Hidden spawns aren't spawned (WZ "hide").
 @export var spawn_hidden: bool
 
-var _preview: SpriteData
+func _init() -> void:
+	centered = false
 
 
 func _ready() -> void:
 	_update_preview()
 
 
+func _validate_property(property: Dictionary) -> void:
+	# The preview comes from the template.
+	if property.name in [&"texture", &"offset", &"centered", &"flip_h"]:
+		property.usage = PROPERTY_USAGE_NONE
+
+
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return
-	if _preview != null and _preview.texture != null:
-		if flipped:
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
-		draw_texture(_preview.texture, -Vector2(_preview.origin))
-		draw_set_transform(Vector2.ZERO)
-	else:
+	if texture == null:
 		draw_circle(Vector2.ZERO, 4.0, EDITOR_COLOR)
 	draw_string(ThemeDB.fallback_font, Vector2(6.0, 12.0), str(template_id), HORIZONTAL_ALIGNMENT_LEFT, -1.0,
 			ThemeDB.fallback_font_size, EDITOR_COLOR)
@@ -85,5 +88,11 @@ func _update_preview() -> void:
 	else:
 		var npc: NpcData = Assets.npc(template_id)
 		animation = npc.get_animation(EDITOR_PREVIEW_ACTION) if npc != null else null
-	_preview = animation.frames[0] if animation != null and not animation.frames.is_empty() else null
+	var preview: SpriteData = animation.frames[0] if animation != null and not animation.frames.is_empty() else null
+	texture = preview.texture if preview != null else null
 	queue_redraw()
+	if preview == null or texture == null:
+		return
+	# Mirrored about the spawn point, which is the sprite's origin.
+	flip_h = flipped
+	offset = Vector2(preview.origin.x - texture.get_width() if flipped else -preview.origin.x, -preview.origin.y)

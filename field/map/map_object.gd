@@ -27,6 +27,7 @@ func _ready() -> void:
 
 
 func _validate_property(property: Dictionary) -> void:
+	super(property)
 	# The animation comes from the set and path; the scene doesn't store it.
 	if property.name in [&"animation", &"zigzag"]:
 		property.usage = PROPERTY_USAGE_NONE

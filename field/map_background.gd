@@ -37,7 +37,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var frame: SpriteData = player.get_frame() if player != null else sprite
+	var frame: SpriteData = player.get_current_frame() if player != null else sprite
 	if data == null or frame == null or frame.texture == null:
 		return
 	var center: Vector2i
