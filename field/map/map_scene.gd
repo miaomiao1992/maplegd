@@ -15,12 +15,14 @@ const LAYER_COUNT: int = 8
 @export var map_id: int
 ## General settings: view range, field limits, music, ...
 @export var info: MapInfoData
+## The converted client data the map's sprites come from (e.g. "res://assets_cw"); the editor loads them from
+## there, the game from the field's asset root.
+@export_dir var asset_root: String
 
 
 func _enter_tree() -> void:
-	# A saved map lives in <asset root>/map/map/; the editor loads its sprites from that asset root.
-	if Engine.is_editor_hint() and not scene_file_path.is_empty():
-		Assets.root = scene_file_path.get_base_dir().get_base_dir().get_base_dir()
+	if Engine.is_editor_hint() and not asset_root.is_empty():
+		Assets.root = asset_root
 
 
 ## Returns rendering layer [param index] (0-7).

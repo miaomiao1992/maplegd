@@ -1,5 +1,6 @@
-## Saves converted maps as editable scenes (<asset root>/map/map/<id>.tscn) next to their converted data. A map
-## that already has a scene is skipped, since it may have been edited, unless --force is given.
+## Saves converted maps as editable scenes (res://maps/<client>/<id>.tscn, see [method
+## MapSceneBuilder.get_scene_path]). A map that already has a scene is skipped, since it may have been edited,
+## unless --force is given.
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
 ##     <map id>... [--force]
@@ -35,6 +36,7 @@ func _import(map_id: int, force: bool) -> bool:
 		printerr("Map %d has not been converted (%s)." % [map_id, data_path])
 		return false
 	var map: MapScene = MapSceneBuilder.build(data)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var scene := PackedScene.new()
 	var error: Error = scene.pack(map)
 	if error == OK:

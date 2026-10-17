@@ -2,8 +2,10 @@
 class_name MapSceneBuilder
 extends RefCounted
 
-## Folder of the saved map scenes inside an asset root.
-const SCENE_FOLDER: String = "map/map"
+## Folder of the saved (editable, tracked) map scenes, one subfolder per client.
+const SCENE_FOLDER: String = "res://maps"
+## Asset roots are named this, then the client ("res://assets_cw" holds the "cw" client's data).
+const ASSET_ROOT_PREFIX: String = "assets_"
 
 
 ## Returns the scene of [param data]; every node is owned by its root, so it can be packed and saved.
@@ -11,6 +13,7 @@ static func build(data: MapData) -> MapScene:
 	var map := MapScene.new()
 	map.name = &"Map%09d" % data.id
 	map.map_id = data.id
+	map.asset_root = Assets.root
 	# Copies, so a saved scene holds them itself instead of pointing into the converted map.
 	map.info = data.info.duplicate() if data.info != null else MapInfoData.new()
 	var backgrounds: Node2D = _add_container(map, &"Backgrounds")
@@ -82,9 +85,11 @@ static func build(data: MapData) -> MapScene:
 	return map
 
 
-## Where the scene of map [param map_id] is saved within [param asset_root].
+## Where the scene of map [param map_id] from [param asset_root]'s client is saved: e.g.
+## "res://maps/cw/010001000.tscn" for "res://assets_cw".
 static func get_scene_path(asset_root: String, map_id: int) -> String:
-	return "%s/%s/%09d.tscn" % [asset_root, SCENE_FOLDER, map_id]
+	var client: String = asset_root.trim_suffix("/").get_file().trim_prefix(ASSET_ROOT_PREFIX)
+	return "%s/%s/%09d.tscn" % [SCENE_FOLDER, client, map_id]
 
 
 static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:
