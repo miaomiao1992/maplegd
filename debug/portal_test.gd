@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 				_enter("west00", false)
 				_next()
 		2:
-			var brightness: float = 1.0 - (_field.get(&"_screen_fade").get_child(0) as ColorRect).color.a
+			var brightness: float = (_field.get(&"_screen_fade") as ScreenFade).get_brightness() / 255.0
 			if int(since_ms) % 150 < 20:
 				print("  %4d ms: map %d, brightness %.2f" % [since_ms, _field.map_id, brightness])
 			if _field.map_id == HUNTING_GROUND and since_ms > 1400.0:

@@ -27,6 +27,9 @@ const CLIMBING_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
 ## Actions that play back and forth (0, 1, 2, 1, 0, ...) instead of looping: flagged "zigzag" in the client's
 ## action table (built by 0x4A38E7; the frame list is mirrored when loaded, 0x406ABD).
 const PINGPONG_ACTIONS: Array[StringName] = [&"stand1", &"stand2", &"alert", &"ghoststand"]
+## Ear sprites of newer clients' heads, one per ear shape (human, elf, Mercedes, Flora); older heads draw the
+## ear as part of the head. Only the avatar's [member ear] is drawn.
+const EAR_SPRITES: Array[StringName] = [&"humanEar", &"ear", &"lefEar", &"highlefEar"]
 
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
@@ -35,6 +38,8 @@ var action: StringName = &"stand1"
 ## The body frame shown, and the face's expression (animated on its own).
 var frame_index: int = 0
 var face_expression := FaceExpression.new()
+## Which of [constant EAR_SPRITES] the head shows (classic characters only have human ears).
+var ear: StringName = &"humanEar"
 
 ## Position in the action's frame order (back and forth for [constant PINGPONG_ACTIONS]).
 var _step: int = 0
@@ -195,6 +200,8 @@ func _rebuild() -> void:
 		sprites.sort_custom(func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
 				return a.part_name == &"body" and b.part_name != &"body")
 		for sprite: AvatarSpriteData in sprites:
+			if sprite.part_name in EAR_SPRITES and sprite.part_name != ear:
+				continue
 			_place(sprite, anchors)
 	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	queue_redraw()

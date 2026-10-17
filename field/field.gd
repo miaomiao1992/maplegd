@@ -145,6 +145,10 @@ func transfer(portal: PortalData) -> void:
 	_transfer_portal_name = portal.target_portal_name
 	_fade_out_ms = 0.0
 	_fade_in_ms = -1.0
+	# The client only redraws the last frame while fading out: nothing on the map moves or animates.
+	var headless: bool = DisplayServer.get_name() == "headless"
+	_screen_fade.freeze(null if headless else get_viewport().get_texture().get_image())
+	_content.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Starts ticking [param mob] (already spawned in a life container).
@@ -189,6 +193,7 @@ func _change_map() -> void:
 	var next: MapData = Assets.map(_transfer_map_id)
 	spawn_portal = _transfer_portal_name if next.find_portal(_transfer_portal_name) != null else "sp"
 	load_map(_transfer_map_id)
+	_screen_fade.unfreeze()
 	_fade_in_ms = 0.0
 
 
