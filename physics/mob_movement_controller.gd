@@ -47,8 +47,6 @@ const RAND_MAX: int = 32767
 const CHUNK_STEP_MS: int = 90
 ## ... at most this many per chunk (CMob 0x66B6FC).
 const MAX_CHUNK_STEPS: int = 55
-## Forced motion (an action's hold) is simulated in steps of this length.
-const PATH_STEP_MS: int = 30
 ## Actions shorter than this don't hold the mob still (CMob 0x66B6FC).
 const MIN_HOLD_MS: int = 90
 ## A hit pushes the mob away at this speed (px/s), slowing by this deceleration (divided by its mass), for basic
@@ -133,62 +131,6 @@ func begin_chunk(chunk_x: int, chunk_y: int, chunk_vx: int, chunk_vy: int, actio
 	if path == null:
 		path = MovePath.new()
 	path.begin(int(x), int(y), int(vx), int(vy))
-
-
-## Holds the mob still for [param duration_ms] while it performs an action such as an attack (v83 0x9BBDFD
-## with no push): it stops, the stop is recorded, and the time passes in 30 ms steps.
-func hold_still(duration_ms: int) -> void:
-	knock_back(duration_ms, 0.0, 0.0)
-
-
-## Pushes the mob along its foothold for [param duration_ms] after a hit (v83 0x9BBDFD on the ground): it
-## starts at [param speed] (px/s along the foothold, positive rightwards) slowing by [param deceleration] /
-## mass px/s² to a stop, and slides on to the next or previous foothold unless that is a wall, where it stops
-## with a third of its speed. In the air it only takes the speed and waits. Recorded in 30 ms steps.
-func knock_back(duration_ms: int, speed: float, deceleration: float) -> void:
-	if foothold != null:
-		foothold_speed = speed
-		_snap_to_foothold(foothold)
-	else:
-		vx = speed
-		vy = 0.0
-	_record_path_event(MovePath.KIND_IMPACT)
-	var left_ms: int = duration_ms
-	while left_ms > 0:
-		var step: int = mini(PATH_STEP_MS, left_ms)
-		left_ms -= step
-		if foothold == null:
-			_record_path(step)
-			continue
-		var before: float = foothold_speed
-		var slowed: float = deceleration / attributes.mass * step * 0.001
-		if before > 0.0:
-			foothold_speed = maxf(before - slowed, 0.0)
-		elif before < 0.0:
-			foothold_speed = minf(before + slowed, 0.0)
-		foothold_distance += (foothold_speed + before) * step * 0.0005
-		if foothold_distance > foothold.length:
-			var next: Foothold = foothold.next
-			if next == null or next.direction_x <= 0.0:
-				foothold_speed *= 1.0 / 3.0
-				foothold_distance = foothold.length
-			else:
-				foothold_distance = minf(foothold_distance - foothold.length, next.length)
-				_snap_to_foothold(next)
-				_set_foothold(next, null, step)
-				continue
-		elif foothold_distance < 0.0:
-			var previous: Foothold = foothold.prev
-			if previous == null or previous.direction_x <= 0.0:
-				foothold_speed *= 1.0 / 3.0
-				foothold_distance = 0.0
-			else:
-				foothold_distance = maxf(previous.length + foothold_distance, 0.0)
-				_snap_to_foothold(previous)
-				_set_foothold(previous, null, step)
-				continue
-		_snap_to_foothold(foothold)
-		_record_path(step)
 
 
 ## Simulates AI steps until the path is ready to send (at most [constant MAX_CHUNK_STEPS]).

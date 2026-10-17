@@ -7,6 +7,16 @@ extends Resource
 @export var info: Dictionary = {}
 ## Animations by action name ("stand", "move", "say", ...).
 @export var animations: Dictionary = {}
+## Gestures the NPC plays now and then (its image's other animations, in image order; CNpcTemplate 0x6DCE02),
+## with the lines it may say during each.
+@export var actions: Array[StringName] = []
+@export var action_speeches: Array = []
+## How many gestures are "special" (left out of the random picks), and the "shop" gesture's index (-1 if
+## none).
+@export var special_action_count: int = 0
+@export var shop_action: int = -1
+## Lines the NPC says without a gesture ("info/speak").
+@export var speeches: PackedStringArray = []
 
 
 ## Returns the info property [param key], or [param default] when the template does not define it.
