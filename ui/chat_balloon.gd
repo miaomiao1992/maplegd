@@ -13,6 +13,8 @@ const TEXT_RAISE: int = 1
 ## The balloon is placed this far right of centring its middle on the anchor.
 const ANCHOR_SHIFT: int = 3
 const WHITESPACE: String = " \t\r\n"
+## Glyph coverage and the canvas channels have 4 bits (0-15).
+const COVERAGE_LEVELS: float = 15.0
 
 ## The node the balloon follows, and where the balloon's anchor is relative to it.
 var speaker: Node2D
@@ -47,8 +49,8 @@ static func show_over(parent: Node, style: ChatBalloonStyleData, text: String, f
 	return balloon
 
 
-## Wraps [param text] into lines of at most [param width] pixels: each takes as many characters as fit (a
-## word may be cut), without the white space around the break (0x4890C4).
+## Wraps [param text] into lines of at most [param width] pixels, breaking between words where it can
+## ([method ChatBalloonStyleData.get_fitting_count]), without the white space around each break (0x4890C4).
 static func wrap_lines(style: ChatBalloonStyleData, text: String, width: int) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var rest: String = text
@@ -161,12 +163,33 @@ static func _blend(image: Image, part: SpriteData, x: int, y: int) -> void:
 	image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i(x, y) - part.origin)
 
 
-## Puts the glyph pixels of [param line] at pen position [param x], text top [param y].
+## Draws [param line] from pen position [param x], text top [param y]: each glyph pixel blends the text colour
+## over the balloon by its coverage (k / 15), rounded to 4 bits per channel like the client's A4R4G4B4 canvas.
 static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image, line: String, x: int,
 		y: int) -> void:
 	var pen: int = x
 	for index: int in line.length():
 		var code: int = line.unicode_at(index)
 		if style.glyph_rects.has(code):
-			image.blend_rect(glyphs, style.glyph_rects[code], Vector2i(pen + int(style.glyph_offsets[code]), y))
+			var rect: Rect2i = style.glyph_rects[code]
+			var origin := Vector2i(pen + int(style.glyph_offsets[code]), y)
+			for gy: int in rect.size.y:
+				for gx: int in rect.size.x:
+					var at: Vector2i = origin + Vector2i(gx, gy)
+					var coverage: int = roundi(glyphs.get_pixel(rect.position.x + gx, rect.position.y + gy).a
+							* COVERAGE_LEVELS)
+					if coverage == 0 or at.x < 0 or at.y < 0 or at.x >= image.get_width() 							or at.y >= image.get_height():
+						continue
+					image.set_pixelv(at, _blend_text(image.get_pixelv(at), style.text_color,
+							float(coverage) / COVERAGE_LEVELS))
 		pen += int(style.glyph_advances.get(code, style.glyph_advances.get(0x3F, 0)))
+
+
+static func _blend_text(under: Color, text: Color, weight: float) -> Color:
+	return Color(_quantise(lerpf(under.r, text.r, weight)), _quantise(lerpf(under.g, text.g, weight)),
+			_quantise(lerpf(under.b, text.b, weight)), under.a)
+
+
+## Rounds a channel to 4 bits (multiples of 17 / 255).
+static func _quantise(channel: float) -> float:
+	return roundf(channel * COVERAGE_LEVELS) / COVERAGE_LEVELS
