@@ -49,6 +49,7 @@ static func compute_view_rect(info: MapInfoData, space: PhysicalSpace) -> Rect2i
 			range_max.x = info.view_range_right
 		if edges & MapInfoData.ViewRangeEdge.BOTTOM:
 			range_max.y = info.view_range_bottom
+	@warning_ignore("integer_division")
 	var half_screen: Vector2i = ScreenResolution.world_size / 2
 	var low: Vector2i = range_min + half_screen
 	var high: Vector2i = range_max - half_screen

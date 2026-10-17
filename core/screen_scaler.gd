@@ -82,4 +82,5 @@ func _fit_window() -> void:
 	var size := Vector2i(mini(ScreenResolution.resolution.x, usable.size.x),
 			mini(ScreenResolution.resolution.y, usable.size.y))
 	window.size = size
+	@warning_ignore("integer_division")
 	window.position = usable.position + (usable.size - size) / 2
