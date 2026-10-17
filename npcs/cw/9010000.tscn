@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_jr0fw"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/stand/0.png" id="2_0a8v3"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/qBlue/0.png" id="3_hg68a"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/say0/0.png" id="4_j7mhf"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/say0/1.png" id="5_5xmc5"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/say1/0.png" id="6_gjwy8"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/say1/1.png" id="7_pjma6"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/9010000/stand/1.png" id="8_bnmoi"]
+
+[sub_resource type="Animation" id="Animation_3n3l0"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_hg68a")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-23, -69)]
+}
+
+[sub_resource type="Animation" id="Animation_wb5l8"]
+length = 4.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2495, 0.4995, 0.7495, 0.9995, 1.2495, 1.4995, 1.7495, 1.9995, 2.2495, 2.4995, 2.7495, 2.9995, 3.2495, 3.4995, 3.7495, 3.9995, 4.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5"), ExtResource("4_j7mhf"), ExtResource("5_5xmc5")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2495, 0.4995, 0.7495, 0.9995, 1.2495, 1.4995, 1.7495, 1.9995, 2.2495, 2.4995, 2.7495, 2.9995, 3.2495, 3.4995, 3.7495, 3.9995, 4.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69)]
+}
+
+[sub_resource type="Animation" id="Animation_b1k47"]
+length = 4.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2495, 0.4995, 0.7495, 0.9995, 1.2495, 1.4995, 1.7495, 1.9995, 2.2495, 2.4995, 2.7495, 2.9995, 3.2495, 3.4995, 3.7495, 3.9995, 4.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6"), ExtResource("6_gjwy8"), ExtResource("7_pjma6")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2495, 0.4995, 0.7495, 0.9995, 1.2495, 1.4995, 1.7495, 1.9995, 2.2495, 2.4995, 2.7495, 2.9995, 3.2495, 3.4995, 3.7495, 3.9995, 4.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69)]
+}
+
+[sub_resource type="Animation" id="Animation_u3l7c"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.3495, 2.4995, 4.8495),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("2_0a8v3"), ExtResource("8_bnmoi"), ExtResource("2_0a8v3"), ExtResource("8_bnmoi")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.3495, 2.4995, 4.8495),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69), Vector2(-23, -69)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_t7n2t"]
+_data = {
+&"qBlue": SubResource("Animation_3n3l0"),
+&"say0": SubResource("Animation_wb5l8"),
+&"say1": SubResource("Animation_b1k47"),
+&"stand": SubResource("Animation_u3l7c")
+}
+
+[node name="Npc9010000" type="Node2D" unique_id=1360464738]
+script = ExtResource("1_jr0fw")
+template_id = 9010000
+actions = Array[StringName]([&"say0", &"say1", &"qBlue"])
+action_speeches = [PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."), PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."), PackedStringArray()]
+special_action_count = 1
+speeches = PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help.")
+info = {
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1461569870]
+texture = ExtResource("2_0a8v3")
+centered = false
+offset = Vector2(-23, -69)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2030759595]
+libraries/ = SubResource("AnimationLibrary_t7n2t")

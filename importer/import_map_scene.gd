@@ -1,6 +1,7 @@
 ## Saves converted maps as editable scenes (res://maps/<client>/<id>.tscn, see [method
-## MapSceneBuilder.get_scene_path]). A map that already has a scene is skipped, since it may have been edited,
-## unless --force is given.
+## MapSceneBuilder.get_scene_path]), with the NPCs they place saved first as scenes of their own
+## (res://npcs/<client>/<id>.tscn) so the map holds instances of them. A map that already has a scene is skipped,
+## since it may have been edited, unless --force is given; existing NPC scenes are always kept.
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
 ##     <map id>... [--force]
@@ -35,13 +36,32 @@ func _import(map_id: int, force: bool) -> bool:
 	if data == null:
 		printerr("Map %d has not been converted (%s)." % [map_id, data_path])
 		return false
-	var map: MapScene = MapSceneBuilder.build(data)
+	for spawn: LifeData in data.life:
+		if spawn.type == LifeData.Type.NPC and not _import_npc(spawn.template_id):
+			return false
+	return _save(MapSceneBuilder.build(data, true), path)
+
+
+## Saves NPC [param npc_id]'s scene unless it has one (or wasn't converted, which the map then leaves out).
+func _import_npc(npc_id: int) -> bool:
+	var path: String = NpcSceneBuilder.get_scene_path(Assets.root, npc_id)
+	if ResourceLoader.exists(path):
+		return true
+	var data: NpcData = Assets.npc(npc_id)
+	if data == null:
+		print("NPC %d has not been converted; maps leave it out." % npc_id)
+		return true
+	return _save(NpcSceneBuilder.build(data), path)
+
+
+## Packs [param root] into a scene at [param path] and frees it.
+func _save(root: Node, path: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var scene := PackedScene.new()
-	var error: Error = scene.pack(map)
+	var error: Error = scene.pack(root)
 	if error == OK:
 		error = ResourceSaver.save(scene, path)
-	map.free()
+	root.free()
 	if error != OK:
 		printerr("Couldn't save %s: %s" % [path, error_string(error)])
 		return false

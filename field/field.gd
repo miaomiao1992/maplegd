@@ -213,10 +213,8 @@ func _change_map() -> void:
 func _on_npc_spoke(text: String, npc: Npc) -> void:
 	if is_instance_valid(npc.chat_balloon):
 		return
-	var frame: SpriteData = npc.sprite.get_frame()
-	var top: int = frame.origin.y if frame != null else 0
 	npc.chat_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(NPC_BALLOON_STYLE), text,
-			npc, Vector2i(0, -top))
+			npc, Vector2i(0, -npc.get_frame_top()))
 
 
 func _on_mob_died(mob: Mob) -> void:
@@ -262,13 +260,16 @@ func _on_tick() -> void:
 		npc.tick(elapsed_ms)
 
 
+## Spawns the map's mobs at their spawn points and starts the NPCs placed in it, in placement order (hidden
+## ones are left out).
 func _spawn_life() -> void:
+	var placed_npcs: Array[Npc] = map.get_npcs()
 	for spawn: LifeData in data.life:
-		if spawn.hidden:
-			continue
 		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
 		var layer: int = foothold.layer if foothold != null else 0
 		if spawn.type == LifeData.Type.MOB:
+			if spawn.hidden:
+				continue
 			var mob_data: MobData = Assets.mob(spawn.template_id)
 			if mob_data == null:
 				continue
@@ -276,16 +277,20 @@ func _spawn_life() -> void:
 			get_life_container(layer).add_child(mob)
 			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
 			add_mob(mob)
-		else:
-			var npc_data: NpcData = Assets.npc(spawn.template_id)
-			if npc_data == null:
-				continue
-			var npc := Npc.new()
-			get_life_container(layer).add_child(npc)
-			npc.spawn(npc_data, space, spawn)
-			_follow_layer(npc, npc.playback)
-			npc.spoke.connect(_on_npc_spoke.bind(npc))
-			npcs.append(npc)
+			continue
+		var index: int = placed_npcs.find_custom(func(npc: Npc) -> bool: return npc.spawn_id == spawn.id)
+		if index < 0:
+			continue
+		var npc: Npc = placed_npcs[index]
+		if spawn.hidden:
+			npc.queue_free()
+			continue
+		if npc.get_parent() != get_life_container(layer):
+			npc.reparent(get_life_container(layer), false)
+		npc.spawn(space)
+		_follow_layer(npc, npc.playback)
+		npc.spoke.connect(_on_npc_spoke.bind(npc))
+		npcs.append(npc)
 
 
 func _spawn_player() -> void:

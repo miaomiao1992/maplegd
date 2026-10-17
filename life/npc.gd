@@ -5,6 +5,10 @@
 ## ahead in chunks of about a second, and [member playback] (the one drawn) plays them back tick by tick, so
 ## the NPC glides at its walking speed even though its stroll only updates every 90 ms. Each chunk carries a
 ## gesture (or none) the server echoes back; a walking NPC stands still in the chunk while it gestures.
+##
+## An NPC is a scene per template ([NpcSceneBuilder]): its animations are keyed in the [code]AnimationPlayer[/code],
+## which the NPC steps itself on logic ticks. A map places instances of it; each placement says where the NPC
+## stands and roams (mirrored, it faces right).
 class_name Npc
 extends FieldObject
 
@@ -20,17 +24,54 @@ const GESTURE_WAIT_RANGE_MS: int = 6000
 const UPDATE_MS: int = 30
 ## Gestures and lines are picked from the shared generator modulo this first (0x6D2C8C).
 const PICK_MODULO: int = 50
+const STAND_ANIMATION: StringName = &"stand"
+const MOVE_ANIMATION: StringName = &"move"
 
-var data: NpcData
+## The NPC template (its "Npc/<id>.img").
+@export var template_id: int
+@export_group("Template")
+## Gestures the NPC plays now and then (its other animations, in image order; CNpcTemplate 0x6DCE02), with the
+## lines it may say during each.
+@export var actions: Array[StringName] = []
+@export var action_speeches: Array = []
+## How many gestures are "special" (left out of the random picks), and the "shop" gesture's index (-1 if none).
+@export var special_action_count: int = 0
+@export var shop_action: int = -1
+## Lines the NPC says without a gesture ("info/speak").
+@export var speeches: PackedStringArray = []
+## The template's other "info" properties, keyed by WZ name.
+@export var info: Dictionary = {}
+@export_group("Placement")
+## Index of the placement within its map (the map's "life/<id>").
+@export var spawn_id: int
+## Height of the ground the NPC stands on (WZ "cy").
+@export var cy: int
+## Foothold the NPC stands on (WZ "fh").
+@export var foothold_id: int
+## Left and right bounds of the roaming range (WZ "rx0", "rx1").
+@export var range_left: int
+@export var range_right: int
+## Respawn delay in seconds (WZ "mobTime").
+@export var respawn_time: int
+## Hidden NPCs aren't shown (WZ "hide").
+@export var spawn_hidden: bool
+
 var controller: NpcMovementController
 var playback: MovementController
-var sprite: SpriteAnimationPlayer
 ## The gesture playing (CNpc +0xB0): an action number, -1 while just standing or walking.
 var action: int = -1
 ## The balloon showing the NPC's last line, while it shows.
 var chat_balloon: ChatBalloon
 
 var _animation_name: StringName = &""
+## How far into the current animation it plays, and whether it starts over at its end.
+var _animation_ms: int = 0
+var _animation_loops: bool = true
+## Whether the placement mirrors the NPC (its node is mirrored until it spawns).
+var _placed_facing_right: bool = false
+
+@onready var _sprite: Sprite2D = $Sprite
+@onready var _player: AnimationPlayer = $AnimationPlayer
 ## Time left before another gesture may be picked (CNpc +0xE0).
 var _gesture_wait_ms: int = 0
 ## A sent chunk the server hasn't echoed yet (CNpc +0x98), with the gesture and line it carries.
@@ -39,23 +80,21 @@ var _sent_action: int = -1
 var _sent_speech: int = -1
 
 
-## Spawns NPC [param npc_data] described by the map's [param spawn_point] entry in [param space].
-func spawn(npc_data: NpcData, space: PhysicalSpace, spawn_point: LifeData) -> void:
-	data = npc_data
+## Starts the NPC where its placement puts it, in [param space] (it must be in the tree).
+func spawn(space: PhysicalSpace) -> void:
+	_placed_facing_right = scale.x < 0.0
+	scale.x = 1.0
+	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	controller = NpcMovementController.new(space)
-	var foothold: Foothold = space.get_foothold(spawn_point.foothold_id)
-	controller.setup(data.get_animation(&"move") != null, spawn_point.range_left, spawn_point.range_right)
-	controller.place(spawn_point.x, spawn_point.cy, 0.0, 0.0, int(not spawn_point.flipped), foothold)
+	var foothold: Foothold = space.get_foothold(foothold_id)
+	controller.setup(_player.has_animation(MOVE_ANIMATION), range_left, range_right)
+	controller.place(roundi(position.x), cy, 0.0, 0.0, int(not _placed_facing_right), foothold)
 	controller.path = MovePath.new()
 	controller.path.begin(int(controller.x), int(controller.y), 0, 0)
 	playback = MovementController.new(space)
 	playback.place(int(controller.x), int(controller.y), 0.0, 0.0, controller.move_action, foothold)
 	playback.path = MovePath.new()
 	playback.path.begin(int(controller.x), int(controller.y), 0, 0)
-	sprite = SpriteAnimationPlayer.new()
-	sprite.autoplay = false
-	sprite.finished.connect(_on_gesture_finished)
-	add_child(sprite)
 	_roll_gesture_wait()
 	_update_animation()
 	_track(playback)
@@ -78,8 +117,31 @@ func tick(elapsed_ms: int) -> void:
 			var pick: Vector2i = _pick_gesture()
 			_send(pick.x, pick.y)
 	_update_animation()
-	sprite.advance(elapsed_ms)
+	_advance_animation(elapsed_ms)
 	_sync_after_tick()
+
+
+## How far the current frame reaches above the NPC's feet (its origin's height).
+func get_frame_top() -> int:
+	return roundi(-_sprite.offset.y)
+
+
+## The placement as the map's [LifeData].
+func to_life_data() -> LifeData:
+	var data := LifeData.new()
+	data.id = spawn_id
+	data.type = LifeData.Type.NPC
+	data.template_id = template_id
+	data.x = roundi(position.x)
+	data.y = roundi(position.y)
+	data.cy = cy
+	data.foothold_id = foothold_id
+	data.flipped = scale.x < 0.0 or _placed_facing_right
+	data.range_left = range_left
+	data.range_right = range_right
+	data.respawn_time = respawn_time
+	data.hidden = spawn_hidden
+	return data
 
 
 ## Whether a gesture is playing (0x6D21A6).
@@ -95,15 +157,15 @@ func _pick_gesture() -> Vector2i:
 	if _gesture_wait_ms > 0 or is_gesturing():
 		return Vector2i(-1, -1)
 	_roll_gesture_wait()
-	var gestures: int = data.actions.size() - data.special_action_count
-	var choices: int = gestures + data.speeches.size()
+	var gestures: int = actions.size() - special_action_count
+	var choices: int = gestures + speeches.size()
 	if choices <= 0:
 		return Vector2i(-1, -1)
 	var roll: int = ClientRandom.attacks.next() % PICK_MODULO % choices
-	var shop: int = data.shop_action if data.shop_action > 0 else -1
+	var shop: int = shop_action if shop_action > 0 else -1
 	if roll >= gestures or roll + FIRST_GESTURE_ACTION == shop:
 		return Vector2i(-1, roll - gestures)
-	var lines: PackedStringArray = data.action_speeches[roll] if roll < data.action_speeches.size() else []
+	var lines: PackedStringArray = action_speeches[roll] if roll < action_speeches.size() else []
 	var line: int = ClientRandom.attacks.next() % PICK_MODULO % lines.size() if not lines.is_empty() else -1
 	return Vector2i(roll + FIRST_GESTURE_ACTION, line)
 
@@ -126,51 +188,74 @@ func _send(sent_action: int, speech: int) -> void:
 func _receive_answer() -> void:
 	_answer_pending = false
 	if _sent_action == -1:
-		if _sent_speech >= 0 and _sent_speech < data.speeches.size():
-			spoke.emit(data.speeches[_sent_speech])
+		if _sent_speech >= 0 and _sent_speech < speeches.size():
+			spoke.emit(speeches[_sent_speech])
 		return
 	var gesture: int = _sent_action - FIRST_GESTURE_ACTION
-	if gesture < 0 or gesture >= data.actions.size():
+	if gesture < 0 or gesture >= actions.size():
 		return
 	action = _sent_action
 	_animation_name = &""
-	var lines: PackedStringArray = data.action_speeches[gesture] if gesture < data.action_speeches.size() else []
+	var lines: PackedStringArray = action_speeches[gesture] if gesture < action_speeches.size() else []
 	if _sent_speech >= 0 and _sent_speech < lines.size():
 		spoke.emit(lines[_sent_speech])
 
 
 ## How long gesture [param of_action] plays: the sum of its frame delays.
 func _gesture_duration(of_action: int) -> int:
-	var animation: SpriteAnimationData = data.get_animation(data.actions[of_action - FIRST_GESTURE_ACTION])
-	var total: int = 0
-	for frame: SpriteData in animation.frames if animation != null else []:
-		total += frame.delay
-	return total
+	return _get_duration_ms(actions[of_action - FIRST_GESTURE_ACTION])
+
+
+## The length of animation [param animation_name] in ms (0 when the NPC doesn't have it).
+func _get_duration_ms(animation_name: StringName) -> int:
+	if not _player.has_animation(animation_name):
+		return 0
+	return roundi(_player.get_animation(animation_name).length * 1000.0)
 
 
 func _roll_gesture_wait() -> void:
 	_gesture_wait_ms = GESTURE_WAIT_MS + ClientRandom.attacks.next() % GESTURE_WAIT_RANGE_MS
 
 
-func _on_gesture_finished() -> void:
-	action = -1
-
-
 func _update_animation() -> void:
 	var animation_name: StringName
 	if is_gesturing():
-		animation_name = data.actions[action - FIRST_GESTURE_ACTION]
+		animation_name = actions[action - FIRST_GESTURE_ACTION]
 	else:
 		var walking: bool = MoveAction.get_action(playback.move_action) == MoveAction.WALK
-		animation_name = &"move" if walking and data.get_animation(&"move") != null else &"stand"
+		animation_name = MOVE_ANIMATION if walking and _player.has_animation(MOVE_ANIMATION) else STAND_ANIMATION
 	if animation_name != _animation_name:
 		_animation_name = animation_name
-		var animation: SpriteAnimationData = data.get_animation(animation_name)
-		if animation == null:
+		if not _player.has_animation(animation_name):
 			# A gesture without frames ends at once.
 			action = -1
 			_update_animation()
 			return
-		sprite.looping = not is_gesturing()
-		sprite.animation = animation
-	sprite.scale.x = 1.0 if MoveAction.is_facing_left(playback.move_action) else -1.0
+		_animation_loops = not is_gesturing()
+		_animation_ms = 0
+		_restart_animation()
+	_sprite.scale.x = 1.0 if MoveAction.is_facing_left(playback.move_action) else -1.0
+
+
+## Plays the current animation on by [param milliseconds]: a looping one starts over at its end, a gesture
+## ends there (keeping its last frame until the next update picks the standing one).
+func _advance_animation(milliseconds: int) -> void:
+	var duration_ms: int = _get_duration_ms(_animation_name)
+	if duration_ms <= 0:
+		return
+	_animation_ms += milliseconds
+	if _animation_loops and _animation_ms >= duration_ms:
+		_animation_ms %= duration_ms
+		_restart_animation()
+	elif _animation_ms >= duration_ms:
+		_animation_ms = duration_ms
+		action = -1
+	_player.seek(_animation_ms / 1000.0, true)
+
+
+## Starts the current animation over from its first frame. (A seek back to the start would keep the frame
+## showing: discrete keys aren't applied when seeking backwards.)
+func _restart_animation() -> void:
+	_player.stop()
+	_player.play(_animation_name)
+	_player.seek(0.0, true)

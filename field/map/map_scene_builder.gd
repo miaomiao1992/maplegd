@@ -1,15 +1,16 @@
 ## Builds a [MapScene] from converted [MapData], node by node, ready to play or to save as an editable scene.
+## NPCs are instances of their template's scene ([method Assets.instantiate_npc]), placed in the layer of the
+## foothold they stand on; mobs are spawn points ([MapLife]).
 class_name MapSceneBuilder
 extends RefCounted
 
 ## Folder of the saved (editable, tracked) map scenes, one subfolder per client.
 const SCENE_FOLDER: String = "res://maps"
-## Asset roots are named this, then the client ("res://assets_cw" holds the "cw" client's data).
-const ASSET_ROOT_PREFIX: String = "assets_"
 
 
-## Returns the scene of [param data]; every node is owned by its root, so it can be packed and saved.
-static func build(data: MapData) -> MapScene:
+## Returns the scene of [param data]; every node is owned by its root, so it can be packed and saved
+## ([param for_saving] instances the NPC scenes for that).
+static func build(data: MapData, for_saving: bool = false) -> MapScene:
 	var map := MapScene.new()
 	map.name = &"Map%09d" % data.id
 	map.map_id = data.id
@@ -67,7 +68,13 @@ static func build(data: MapData) -> MapScene:
 		node.has_upper_foothold = ladder_rope.has_upper_foothold
 		node.layer = ladder_rope.layer
 		_add(ladder_ropes, node, map)
+	var foothold_layers: Dictionary = {}
+	for foothold: FootholdData in data.footholds:
+		foothold_layers[foothold.id] = foothold.layer
 	for spawn: LifeData in data.life:
+		if spawn.type == LifeData.Type.NPC:
+			_add_npc(map, spawn, foothold_layers.get(spawn.foothold_id, 0), for_saving)
+			continue
 		var node := MapLife.new()
 		node.name = &"%s%d" % ["Mob" if spawn.type == LifeData.Type.MOB else "Npc", spawn.id]
 		node.position = Vector2(spawn.x, spawn.y)
@@ -88,8 +95,27 @@ static func build(data: MapData) -> MapScene:
 ## Where the scene of map [param map_id] from [param asset_root]'s client is saved: e.g.
 ## "res://maps/cw/010001000.tscn" for "res://assets_cw".
 static func get_scene_path(asset_root: String, map_id: int) -> String:
-	var client: String = asset_root.trim_suffix("/").get_file().trim_prefix(ASSET_ROOT_PREFIX)
-	return "%s/%s/%09d.tscn" % [SCENE_FOLDER, client, map_id]
+	return "%s/%s/%09d.tscn" % [SCENE_FOLDER, Assets.get_client_name(asset_root), map_id]
+
+
+## Places NPC [param spawn] in [param layer] (nothing when its template wasn't converted). Only the instance's
+## root belongs to the map, so a saved template scene stays an instance.
+static func _add_npc(map: MapScene, spawn: LifeData, layer: int, for_saving: bool) -> void:
+	var npc: Npc = Assets.instantiate_npc(spawn.template_id, for_saving)
+	if npc == null:
+		return
+	npc.name = &"Npc%d" % spawn.id
+	npc.position = Vector2(spawn.x, spawn.y)
+	if spawn.flipped:
+		npc.scale.x = -1.0
+	npc.spawn_id = spawn.id
+	npc.cy = spawn.cy
+	npc.foothold_id = spawn.foothold_id
+	npc.range_left = spawn.range_left
+	npc.range_right = spawn.range_right
+	npc.respawn_time = spawn.respawn_time
+	npc.spawn_hidden = spawn.hidden
+	_add(map.get_layer(layer).life, npc, map)
 
 
 static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:

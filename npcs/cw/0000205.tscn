@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_q2y0e"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/stand/0.png" id="2_vv1f0"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/0.png" id="3_ml2th"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/1.png" id="4_8y7am"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/2.png" id="5_qbpsn"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/4.png" id="6_4lbgc"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/5.png" id="7_4orfu"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/6.png" id="8_ygv02"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/say/7.png" id="9_rd84x"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/stand/1.png" id="10_bxyrg"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000205/stand/2.png" id="11_mjn2d"]
+
+[sub_resource type="Animation" id="Animation_ca2bh"]
+length = 3.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9995, 1.1995, 1.4995, 1.6995, 2.1995, 2.3495, 2.5495, 2.6495, 2.8495, 3.0495, 3.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("3_ml2th"), ExtResource("4_8y7am"), ExtResource("5_qbpsn"), ExtResource("4_8y7am"), ExtResource("6_4lbgc"), ExtResource("7_4orfu"), ExtResource("8_ygv02"), ExtResource("9_rd84x"), ExtResource("8_ygv02"), ExtResource("4_8y7am"), ExtResource("8_ygv02"), ExtResource("4_8y7am")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.9995, 1.1995, 1.4995, 1.6995, 2.1995, 2.3495, 2.5495, 2.6495, 2.8495, 3.0495, 3.2495),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71)]
+}
+
+[sub_resource type="Animation" id="Animation_fckmu"]
+length = 2.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.9995, 2.2995, 2.5995),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("2_vv1f0"), ExtResource("10_bxyrg"), ExtResource("11_mjn2d"), ExtResource("10_bxyrg")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.9995, 2.2995, 2.5995),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71), Vector2(-19, -71)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8ungi"]
+_data = {
+&"say": SubResource("Animation_ca2bh"),
+&"stand": SubResource("Animation_fckmu")
+}
+
+[node name="Npc0000205" type="Node2D" unique_id=835234385]
+script = ExtResource("1_q2y0e")
+template_id = 205
+actions = Array[StringName]([&"say"])
+action_speeches = [PackedStringArray("I need to take great care of this Maple History Book. It contains lots of important information, you know!", "I really hope Henesys stays peaceful. I grew up here!")]
+speeches = PackedStringArray()
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=277474685]
+texture = ExtResource("2_vv1f0")
+centered = false
+offset = Vector2(-19, -71)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=398923742]
+libraries/ = SubResource("AnimationLibrary_8ungi")

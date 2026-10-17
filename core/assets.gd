@@ -3,6 +3,9 @@
 class_name Assets
 extends RefCounted
 
+## Asset roots are named this, then the client.
+const ASSET_ROOT_PREFIX: String = "assets_"
+
 ## Folder holding the converted data; switch it (before loading anything) to use data from another client.
 static var root: String = "res://assets"
 
@@ -66,6 +69,25 @@ static func mob_skill(skill_id: int, level: int) -> MobSkillData:
 
 static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
+
+
+## A new instance of NPC [param npc_id]'s scene, built from its converted data when it has no scene; null when
+## it has neither. [param for_saving] keeps the scene's own state with the instance, so a scene saved with it
+## stores only what was changed on the instance.
+static func instantiate_npc(npc_id: int, for_saving: bool = false) -> Npc:
+	var scene_path: String = NpcSceneBuilder.get_scene_path(root, npc_id)
+	if ResourceLoader.exists(scene_path):
+		var scene: PackedScene = _load(scene_path) as PackedScene
+		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving 				else PackedScene.GEN_EDIT_STATE_DISABLED
+		return scene.instantiate(edit_state) as Npc if scene != null else null
+	var data: NpcData = npc(npc_id)
+	return NpcSceneBuilder.build(data) if data != null else null
+
+
+## The client an asset root holds, named after it: "cw" for "res://assets_cw" (editable scenes made from it are
+## kept per client).
+static func get_client_name(asset_root: String) -> String:
+	return asset_root.trim_suffix("/").get_file().trim_prefix(ASSET_ROOT_PREFIX)
 
 
 ## Returns the avatar part for [param item_id] in [param category] ("" for body/head, else e.g. "Hair").

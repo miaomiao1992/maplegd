@@ -15,6 +15,10 @@
 ## uneven (a slight stutter). So the frame clock then advances by exactly one refresh interval per frame,
 ## pulled slowly towards real time and re-synced when it is more than two intervals off (a dropped frame). The v83
 ## client renders uncapped without vsync and samples real time instead.
+##
+## Scripts that may be compiled before the autoloads exist (script-mode tools, editor tools) reach it through
+## [method of] instead of naming the autoload.
+class_name GameClockNode
 extends Node
 
 ## Emitted once per logic tick, before anything is drawn for the frame.
@@ -94,3 +98,8 @@ func get_render_blend() -> float:
 func _run_tick() -> void:
 	tick_count += 1
 	ticked.emit()
+
+
+## The game clock autoload of [param node]'s tree.
+static func of(node: Node) -> GameClockNode:
+	return node.get_node(^"/root/GameClock") as GameClockNode

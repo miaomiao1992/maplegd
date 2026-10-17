@@ -147,6 +147,6 @@ func _update_sprite() -> void:
 
 ## The game clock's time; the editor (without one) uses real time.
 func _get_time_ms() -> int:
-	# Looked up at run time: a tool script can't name the autoload.
-	var clock: Node = get_node_or_null(^"/root/GameClock") if not Engine.is_editor_hint() else null
-	return clock.call(&"get_time_ms") if clock != null else Time.get_ticks_msec()
+	if Engine.is_editor_hint():
+		return Time.get_ticks_msec()
+	return GameClockNode.of(self).get_time_ms()
