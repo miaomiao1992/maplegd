@@ -112,6 +112,7 @@ static func _map_data_path(map_id: int) -> String:
 static func _load(path: String) -> Resource:
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
-		if _cache[path] == null:
+		# The editor shows a missing sprite as such (e.g. while a template id is being typed).
+		if _cache[path] == null and not Engine.is_editor_hint():
 			push_warning("Missing converted asset: %s" % path)
 	return _cache[path]

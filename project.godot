@@ -28,10 +28,6 @@ window/size/viewport_width=800
 window/size/viewport_height=600
 window/size/sharp_corners=true
 
-[maplestory]
-
-display/resolution="800x600"
-
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
@@ -219,6 +215,10 @@ attack={
 [input_devices]
 
 joypads/ignore_joypad_on_unfocused_application=true
+
+[maplestory]
+
+display/resolution="800x600"
 
 [physics]
 

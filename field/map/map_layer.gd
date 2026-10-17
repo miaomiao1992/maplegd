@@ -23,6 +23,7 @@ func _ready() -> void:
 
 ## The layer's tile set, or null.
 func get_tile_set() -> MapTileSetData:
+	MapScene.use_assets_of(self)
 	return Assets.tile_set(tile_set_name) if not tile_set_name.is_empty() else null
 
 

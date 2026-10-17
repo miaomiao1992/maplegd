@@ -62,6 +62,7 @@ func to_data() -> PortalData:
 func _update_animation() -> void:
 	if not is_inside_tree():
 		return
+	MapScene.use_assets_of(self)
 	var sprites: SpriteAnimationSetData = Assets.portal_sprites() if type in PortalList.VISIBLE_TYPES else null
 	if sprites == null:
 		animation = null

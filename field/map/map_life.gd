@@ -77,6 +77,7 @@ func to_data() -> LifeData:
 func _update_preview() -> void:
 	if not Engine.is_editor_hint() or not is_inside_tree():
 		return
+	MapScene.use_assets_of(self)
 	var animation: SpriteAnimationData = null
 	if type == LifeData.Type.MOB:
 		var mob: MobData = Assets.mob(template_id)

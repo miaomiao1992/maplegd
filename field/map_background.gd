@@ -129,6 +129,7 @@ func _update_sprite() -> void:
 		player.queue_free()
 		player = null
 	sprite = null
+	MapScene.use_assets_of(self)
 	var background_set: MapBackgroundSetData = Assets.background_set(data.background_set_name) 			if data != null and not data.background_set_name.is_empty() else null
 	if background_set == null:
 		queue_redraw()

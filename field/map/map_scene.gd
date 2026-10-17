@@ -21,8 +21,17 @@ const LAYER_COUNT: int = 8
 
 
 func _enter_tree() -> void:
-	if Engine.is_editor_hint() and not asset_root.is_empty():
-		Assets.root = asset_root
+	use_assets_of(self)
+
+
+## In the editor, points [Assets] at the asset root of the map [param node] belongs to, before the node loads
+## its sprites (script reloads reset [member Assets.root]). The game keeps the field's asset root.
+static func use_assets_of(node: Node) -> void:
+	if not Engine.is_editor_hint():
+		return
+	var map: MapScene = node as MapScene if node is MapScene else node.owner as MapScene
+	if map != null and not map.asset_root.is_empty():
+		Assets.root = map.asset_root
 
 
 ## Returns rendering layer [param index] (0-7).

@@ -49,5 +49,6 @@ func to_data() -> MapObjectData:
 func _update_animation() -> void:
 	if not is_inside_tree():
 		return
+	MapScene.use_assets_of(self)
 	var object_set: MapObjectSetData = Assets.object_set(object_set_name) if not object_set_name.is_empty() else null
 	animation = object_set.get_animation(animation_path) if object_set != null else null
