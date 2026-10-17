@@ -1,3 +1,4 @@
+@tool
 ## An NPC template converted from "Npc/<id>.img".
 class_name NpcData
 extends Resource

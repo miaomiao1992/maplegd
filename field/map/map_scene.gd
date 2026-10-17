@@ -1,0 +1,55 @@
+@tool
+## A map as an editable scene: its backgrounds, eight layers of objects and tiles, portals and foregrounds draw
+## in the editor as in the game, while footholds, ladders / ropes and life spawns are marked there. The game and
+## the server read the map's rules back with [method to_data].
+##
+## Draw order follows the children: [code]Backgrounds[/code], [code]Layer0[/code]-[code]Layer7[/code],
+## [code]Portals[/code], [code]Foregrounds[/code]; [code]Footholds[/code], [code]LadderRopes[/code] and
+## [code]Life[/code] only draw in the editor.
+class_name MapScene
+extends Node2D
+
+const LAYER_COUNT: int = 8
+
+## The map's id (its "Map/Map/MapN/<id>.img").
+@export var map_id: int
+## General settings: view range, field limits, music, ...
+@export var info: MapInfoData
+
+
+func _enter_tree() -> void:
+	# A saved map lives in <asset root>/map/map/; the editor loads its sprites from that asset root.
+	if Engine.is_editor_hint() and not scene_file_path.is_empty():
+		Assets.root = scene_file_path.get_base_dir().get_base_dir().get_base_dir()
+
+
+## Returns rendering layer [param index] (0-7).
+func get_layer(index: int) -> MapLayer:
+	return get_node(NodePath("Layer%d" % clampi(index, 0, LAYER_COUNT - 1))) as MapLayer
+
+
+## Collects the map from its nodes, as [MapData].
+func to_data() -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.info = info if info != null else MapInfoData.new()
+	for node: MapFoothold in _children_of(&"Footholds"):
+		data.footholds.append(node.to_data())
+	for node: MapLadderRope in _children_of(&"LadderRopes"):
+		data.ladder_ropes.append(node.to_data())
+	for node: MapPortal in _children_of(&"Portals"):
+		data.portals.append(node.to_data())
+	for node: MapLife in _children_of(&"Life"):
+		data.life.append(node.to_data())
+	for node: MapBackground in _children_of(&"Backgrounds") + _children_of(&"Foregrounds"):
+		if node.data != null:
+			data.backgrounds.append(node.data)
+	data.backgrounds.sort_custom(func(a: BackgroundData, b: BackgroundData) -> bool: return a.id < b.id)
+	for index: int in LAYER_COUNT:
+		data.layers.append(get_layer(index).to_data())
+	return data
+
+
+func _children_of(container: StringName) -> Array[Node]:
+	var node: Node = get_node_or_null(NodePath(container))
+	return node.get_children() if node != null else []

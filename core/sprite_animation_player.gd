@@ -1,3 +1,4 @@
+@tool
 ## Draws a [SpriteAnimationData] anchored at the node position, advancing frames by their delays.
 class_name SpriteAnimationPlayer
 extends Node2D

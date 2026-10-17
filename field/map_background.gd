@@ -1,3 +1,4 @@
+@tool
 ## Draws one map background, placed relative to the screen centre like the client (CMapLoadable::MakeBack,
 ## alpha 0x4819F0 / v83 0x63CD4E).
 ##
@@ -14,27 +15,21 @@ const SCROLL_DISTANCE: int = 100
 ## Milliseconds per [constant SCROLL_DISTANCE] at a speed (rx/ry) of 1.
 const SCROLL_PERIOD_MS: int = 20000
 
-var data: BackgroundData
+## The background: its set, sprite, placement, parallax and tiling.
+@export var data: BackgroundData:
+	set(value):
+		data = value
+		_update_sprite()
+
 var sprite: SpriteData
 var player: SpriteAnimationPlayer
 
 var _start_ms: int = 0
 
 
-## Shows [param background] using [param static_sprite] or, for animated ones, [param animation].
-func setup(background: BackgroundData, static_sprite: SpriteData, animation: SpriteAnimationData) -> void:
-	data = background
-	sprite = static_sprite
-	modulate.a = data.alpha / 255.0
-	if animation != null:
-		player = SpriteAnimationPlayer.new()
-		player.animation = animation
-		player.visible = false
-		add_child(player)
-
-
 func _ready() -> void:
-	_start_ms = GameClock.get_time_ms()
+	_start_ms = _get_time_ms()
+	_update_sprite()
 
 
 func _process(_delta: float) -> void:
@@ -43,7 +38,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var frame: SpriteData = player.get_frame() if player != null else sprite
-	if frame == null or frame.texture == null:
+	if data == null or frame == null or frame.texture == null:
 		return
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	var center := Vector2i(camera.position) if camera != null else Vector2i.ZERO
@@ -81,11 +76,12 @@ func _axis_position(base: int, center: int, ratio: int, scrolling: bool, other_a
 
 ## Offset of a scrolling axis: SCROLL_DISTANCE px every SCROLL_PERIOD_MS / |speed| ms in the speed's direction.
 func _scroll_offset(speed: int) -> int:
-	if speed == 0:
+	# The editor shows scrolling backgrounds at their base position.
+	if speed == 0 or Engine.is_editor_hint():
 		return 0
 	@warning_ignore("integer_division")
 	var period_ms: int = SCROLL_PERIOD_MS / absi(speed)
-	var elapsed_ms: int = GameClock.get_time_ms() - _start_ms
+	var elapsed_ms: int = _get_time_ms() - _start_ms
 	# The client animates from SCROLL_DISTANCE behind the base position to the base over the first period.
 	return signi(speed) * (MovementController.round_half_up(float(SCROLL_DISTANCE * elapsed_ms) / period_ms)
 			- SCROLL_DISTANCE)
@@ -123,3 +119,33 @@ func _scrolls_horizontally() -> bool:
 func _scrolls_vertically() -> bool:
 	return data.type in [BackgroundData.Type.SCROLLING_VERTICAL,
 			BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL]
+
+
+## Takes the sprite (or, for animated backgrounds, the animation) from the background's set.
+func _update_sprite() -> void:
+	if not is_inside_tree():
+		return
+	if player != null:
+		player.queue_free()
+		player = null
+	sprite = null
+	var background_set: MapBackgroundSetData = Assets.background_set(data.background_set_name) 			if data != null and not data.background_set_name.is_empty() else null
+	if background_set == null:
+		queue_redraw()
+		return
+	modulate.a = data.alpha / 255.0
+	if data.animated:
+		player = SpriteAnimationPlayer.new()
+		player.animation = background_set.get_animation(data.number)
+		player.visible = false
+		add_child(player)
+	else:
+		sprite = background_set.get_sprite(data.number)
+	queue_redraw()
+
+
+## The game clock's time; the editor (without one) uses real time.
+func _get_time_ms() -> int:
+	# Looked up at run time: a tool script can't name the autoload.
+	var clock: Node = get_node_or_null(^"/root/GameClock") if not Engine.is_editor_hint() else null
+	return clock.call(&"get_time_ms") if clock != null else Time.get_ticks_msec()

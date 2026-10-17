@@ -1,3 +1,4 @@
+@tool
 ## An object placement converted from a map's "<layer>/obj/<id>" node.
 class_name MapObjectData
 extends Resource

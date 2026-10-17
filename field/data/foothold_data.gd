@@ -1,3 +1,4 @@
+@tool
 ## A foothold segment converted from a map's "foothold/<layer>/<group>/<id>" node.
 ##
 ## Footholds form chains (via [member prev_id]/[member next_id]) that objects walk along.

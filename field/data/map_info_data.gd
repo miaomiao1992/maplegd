@@ -1,3 +1,4 @@
+@tool
 ## General map settings converted from a map's "info" node.
 class_name MapInfoData
 extends Resource

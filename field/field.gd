@@ -1,13 +1,13 @@
-## A playable map: builds its collision space and visuals from converted data and ticks everything on it.
+## A playable map: shows a map's scene ([MapScene]), builds its collision space from the scene's rules and ticks
+## everything on it.
 ## Portals lead to other maps: the screen fades to black (the field frozen), the next map loads around the
 ## character and fades back in (v83: CField::Close 0x63988A fades out, CField::Init 0x529269 fades in).
 ##
-## Draw order: backgrounds, then layers 0-7 (each: objects, tiles, then the characters/mobs/NPCs standing
-## in that layer), the visible portals, foreground backgrounds, then damage numbers.
+## Draw order: the map scene (backgrounds, layers 0-7 each with the characters/mobs/NPCs standing in it, the
+## visible portals, foregrounds), then chat balloons and damage numbers.
 class_name Field
 extends Node2D
 
-const LAYER_COUNT: int = 8
 ## A map change fades out over this long with the field frozen, and the next map fades in over as long
 ## (0x776E65 / 0x776B64).
 const FADE_OUT_MS: float = 600.0
@@ -18,8 +18,6 @@ const TRANSFER_INTERVAL_MS: int = 500
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
-## Animation of visible portals without an "image" of their own.
-const DEFAULT_PORTAL_IMAGE: String = "default"
 
 ## Folder the converted assets load from (empty keeps the current one), and whether the KMS alpha's rules
 ## apply; both are set on ready.
@@ -35,6 +33,8 @@ const DEFAULT_PORTAL_IMAGE: String = "default"
 ## Mobs to spawn next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
+## The map shown, and its rules.
+var map: MapScene
 var data: MapData
 var space: PhysicalSpace
 var player: Player
@@ -49,7 +49,6 @@ var damage_number_layer: Node2D
 ## The map's portals.
 var portals: PortalList
 
-var _layer_life: Array[Node2D] = []
 ## Everything built for the current map, replaced on a map change.
 var _content: Node2D
 var _screen_fade := ScreenFade.new()
@@ -104,21 +103,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Loads map [param id] and spawns the player at [member spawn_portal].
 func load_map(id: int) -> void:
-	data = Assets.map(id)
-	if data == null:
+	map = Assets.instantiate_map(id)
+	if map == null:
 		push_error("Map %d has not been converted." % id)
 		return
 	map_id = id
+	data = map.to_data()
 	space = PhysicalSpace.new(data, Assets.physics_constants())
 	portals = PortalList.new(data.portals)
 	_content = Node2D.new()
 	_content.name = &"Content"
 	add_child(_content)
-	_build_backgrounds(false)
-	for index: int in LAYER_COUNT:
-		_build_layer(index)
-	_build_portals()
-	_build_backgrounds(true)
+	map.name = &"Map"
+	_content.add_child(map)
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
 	_content.add_child(chat_balloon_layer)
@@ -145,7 +142,7 @@ func load_map(id: int) -> void:
 func transfer(portal: PortalData) -> void:
 	if _fade_out_ms >= 0.0 or time_ms - _last_transfer_ms < TRANSFER_INTERVAL_MS:
 		return
-	if portal.target_map == PortalList.NO_MAP or Assets.map(portal.target_map) == null:
+	if portal.target_map == PortalList.NO_MAP or not Assets.has_map(portal.target_map):
 		push_warning("Portal %s leads to map %d, which has not been converted." % [portal.portal_name,
 				portal.target_map])
 		return
@@ -198,7 +195,7 @@ func _change_map() -> void:
 	remove_child(_content)
 	_content.queue_free()
 	_content = null
-	_layer_life.clear()
+	map = null
 	mobs.clear()
 	npcs.clear()
 	player = null
@@ -247,7 +244,7 @@ func _on_summon_requested(skill: MobSkillData, at: Vector2i, summoner: Mob) -> v
 
 ## Returns the node that holds objects standing in [param layer].
 func get_life_container(layer: int) -> Node2D:
-	return _layer_life[clampi(layer, 0, LAYER_COUNT - 1)]
+	return map.get_layer(layer).life
 
 
 func _on_tick() -> void:
@@ -263,76 +260,6 @@ func _on_tick() -> void:
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
-
-
-func _build_backgrounds(front: bool) -> void:
-	var container := Node2D.new()
-	container.name = &"Foregrounds" if front else &"Backgrounds"
-	_content.add_child(container)
-	for background: BackgroundData in data.backgrounds:
-		if background.front != front or background.background_set_name.is_empty():
-			continue
-		var background_set: MapBackgroundSetData = Assets.background_set(background.background_set_name)
-		if background_set == null:
-			continue
-		var node := MapBackground.new()
-		if background.animated:
-			node.setup(background, null, background_set.get_animation(background.number))
-		else:
-			node.setup(background, background_set.get_sprite(background.number), null)
-		container.add_child(node)
-
-
-func _build_layer(index: int) -> void:
-	var layer_data: MapLayerData = data.layers[index] if index < data.layers.size() else MapLayerData.new()
-	var layer := Node2D.new()
-	layer.name = &"Layer%d" % index
-	_content.add_child(layer)
-	var objects: Array[MapObjectData] = layer_data.objects.duplicate()
-	objects.sort_custom(func(a: MapObjectData, b: MapObjectData) -> bool: return a.z < b.z)
-	for object: MapObjectData in objects:
-		var object_set: MapObjectSetData = Assets.object_set(object.object_set_name)
-		var animation: SpriteAnimationData = object_set.get_animation(object.animation_path) if object_set != null else null
-		if animation == null:
-			continue
-		var node := SpriteAnimationPlayer.new()
-		node.animation = animation
-		node.position = Vector2(object.x, object.y)
-		if object.flipped:
-			node.scale.x = -1.0
-		layer.add_child(node)
-	if not layer_data.tiles.is_empty():
-		var tiles := MapTileLayer.new()
-		tiles.setup(layer_data, Assets.tile_set(layer_data.tile_set_name))
-		layer.add_child(tiles)
-	var life := Node2D.new()
-	life.name = &"Life"
-	layer.add_child(life)
-	_layer_life.append(life)
-
-
-## Shows the visible portals' looping animation (by their "image") above every map layer, the characters
-## included (Gr2D z 0xC0041F78, 0x71165A).
-func _build_portals() -> void:
-	var container := Node2D.new()
-	container.name = &"Portals"
-	_content.add_child(container)
-	var sprites: SpriteAnimationSetData = Assets.portal_sprites()
-	if sprites == null:
-		return
-	for portal: PortalData in portals.portals:
-		if portal.type not in PortalList.VISIBLE_TYPES:
-			continue
-		var image: String = str(portal.properties.get("image", DEFAULT_PORTAL_IMAGE))
-		var animation: SpriteAnimationData = sprites.get_animation(image)
-		if animation == null:
-			animation = sprites.get_animation(DEFAULT_PORTAL_IMAGE)
-		if animation == null:
-			continue
-		var node := SpriteAnimationPlayer.new()
-		node.animation = animation
-		node.position = Vector2(portal.x, portal.y)
-		container.add_child(node)
 
 
 func _spawn_life() -> void:

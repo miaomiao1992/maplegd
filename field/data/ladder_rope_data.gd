@@ -1,3 +1,4 @@
+@tool
 ## A ladder or rope converted from a map's "ladderRope/<id>" node.
 class_name LadderRopeData
 extends Resource

@@ -1,3 +1,4 @@
+@tool
 ## A tile placement converted from a map's "<layer>/tile/<id>" node.
 class_name MapTileData
 extends Resource

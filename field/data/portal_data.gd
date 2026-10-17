@@ -1,3 +1,4 @@
+@tool
 ## A portal converted from a map's "portal/<id>" node.
 class_name PortalData
 extends Resource

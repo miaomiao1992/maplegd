@@ -1,3 +1,4 @@
+@tool
 ## One of a map's eight rendering layers ("0"-"7"): its tiles and objects.
 class_name MapLayerData
 extends Resource

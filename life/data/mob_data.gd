@@ -1,3 +1,4 @@
+@tool
 ## A mob template converted from "Mob/<id>.img".
 class_name MobData
 extends Resource

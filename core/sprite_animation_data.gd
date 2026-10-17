@@ -1,3 +1,4 @@
+@tool
 ## An ordered sequence of sprites converted from a WZ animation node (numbered canvas children).
 class_name SpriteAnimationData
 extends Resource

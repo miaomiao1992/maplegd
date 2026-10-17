@@ -1,3 +1,4 @@
+@tool
 ## Loads converted client data from [member root] by its client identifiers, caching results.
 class_name Assets
 extends RefCounted
@@ -14,8 +15,33 @@ static func physics_constants() -> PhysicsConstants:
 	return constants if constants != null else PhysicsConstants.new()
 
 
+## The rules of map [param map_id]: read from its scene when it has one, else its converted data.
 static func map(map_id: int) -> MapData:
-	return _load("%s/map/map/%09d.tres" % [root, map_id]) as MapData
+	var scene_path: String = MapSceneBuilder.get_scene_path(root, map_id)
+	if not ResourceLoader.exists(scene_path):
+		return _load(_map_data_path(map_id)) as MapData
+	var key: String = scene_path + "#data"
+	if not _cache.has(key):
+		var scene: MapScene = instantiate_map(map_id)
+		_cache[key] = scene.to_data()
+		scene.free()
+	return _cache[key]
+
+
+## Returns true when map [param map_id] has a scene or converted data.
+static func has_map(map_id: int) -> bool:
+	return ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id)) 			or ResourceLoader.exists(_map_data_path(map_id))
+
+
+## A new instance of map [param map_id]'s scene, built from its converted data when it has no scene; null when
+## it has neither.
+static func instantiate_map(map_id: int) -> MapScene:
+	var scene_path: String = MapSceneBuilder.get_scene_path(root, map_id)
+	if ResourceLoader.exists(scene_path):
+		var scene: PackedScene = _load(scene_path) as PackedScene
+		return scene.instantiate() as MapScene if scene != null else null
+	var data: MapData = _load(_map_data_path(map_id)) as MapData
+	return MapSceneBuilder.build(data) if data != null else null
 
 
 static func tile_set(set_name: String) -> MapTileSetData:
@@ -77,6 +103,10 @@ static func afterimage(afterimage_name: String) -> AfterimageData:
 
 static func avatar_layers() -> AvatarLayerData:
 	return _load("%s/character/avatar_layers.tres" % root) as AvatarLayerData
+
+
+static func _map_data_path(map_id: int) -> String:
+	return "%s/map/map/%09d.tres" % [root, map_id]
 
 
 static func _load(path: String) -> Resource:

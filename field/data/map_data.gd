@@ -1,3 +1,4 @@
+@tool
 ## A whole map converted from "Map/Map/MapN/<id>.img".
 ##
 ## Sprites are not embedded: tiles, objects and backgrounds reference their sets by name, which

@@ -1,3 +1,4 @@
+@tool
 ## A mob or NPC spawn point converted from a map's "life/<id>" node.
 class_name LifeData
 extends Resource

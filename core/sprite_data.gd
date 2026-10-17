@@ -1,3 +1,4 @@
+@tool
 ## A single sprite converted from a WZ canvas: its texture plus the placement metadata stored with it.
 class_name SpriteData
 extends Resource

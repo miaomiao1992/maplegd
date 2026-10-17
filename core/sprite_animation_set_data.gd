@@ -1,3 +1,4 @@
+@tool
 ## Named animations converted from one WZ node's children (e.g. "Character/Afterimage/hit.img": the hit effects
 ## "sword1", "sword2", "swordF", "mace1", ...).
 class_name SpriteAnimationSetData

@@ -1,3 +1,4 @@
+@tool
 ## An object set converted from "Map/Obj/<name>.img".
 class_name MapObjectSetData
 extends Resource

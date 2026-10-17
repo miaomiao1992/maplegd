@@ -1,3 +1,4 @@
+@tool
 ## A background set converted from "Map/Back/<name>.img".
 class_name MapBackgroundSetData
 extends Resource

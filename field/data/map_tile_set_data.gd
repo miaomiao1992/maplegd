@@ -1,3 +1,4 @@
+@tool
 ## A tile set converted from "Map/Tile/<name>.img".
 class_name MapTileSetData
 extends Resource

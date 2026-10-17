@@ -1,3 +1,4 @@
+@tool
 ## Chooses between the 2003 alpha client's behaviour and v83's wherever the two differ. v83 is the default; the
 ## alpha rules exist to compare against the alpha client (tools/sync_test).
 ##

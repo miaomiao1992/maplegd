@@ -1,3 +1,4 @@
+@tool
 ## A background or foreground layer converted from a map's "back/<id>" node.
 class_name BackgroundData
 extends Resource
