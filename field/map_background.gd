@@ -40,9 +40,18 @@ func _draw() -> void:
 	var frame: SpriteData = player.get_frame() if player != null else sprite
 	if data == null or frame == null or frame.texture == null:
 		return
-	var camera: Camera2D = get_viewport().get_camera_2d()
-	var center := Vector2i(camera.position) if camera != null else Vector2i.ZERO
-	var view := Vector2i(get_viewport_rect().size)
+	var center: Vector2i
+	var view: Vector2i
+	if Engine.is_editor_hint():
+		# The editor's view stands in for the camera, so backgrounds follow panning (and zooming) there.
+		var to_screen: Transform2D = get_canvas_transform()
+		var screen: Vector2 = get_viewport_rect().size
+		center = Vector2i((to_screen.affine_inverse() * (screen / 2.0)).round())
+		view = Vector2i((screen / to_screen.get_scale().abs()).ceil())
+	else:
+		var camera: Camera2D = get_viewport().get_camera_2d()
+		center = Vector2i(camera.position) if camera != null else Vector2i.ZERO
+		view = Vector2i(get_viewport_rect().size)
 	var size := Vector2i(frame.texture.get_size())
 	var base := Vector2i(data.x, data.y) - frame.origin
 	var top_left := Vector2i(

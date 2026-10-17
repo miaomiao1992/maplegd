@@ -164,7 +164,7 @@ func add_mob(mob: Mob) -> void:
 	mob.died.connect(_on_mob_died.bind(mob))
 	mob.damage_shown.connect(_show_damage)
 	mobs.append(mob)
-	_keep_player_on_top(mob.get_parent())
+	_order_life(mob.get_parent())
 
 
 func _on_resolution_changed() -> void:
@@ -291,6 +291,8 @@ func _spawn_life() -> void:
 		_follow_layer(npc, npc.playback)
 		npc.spoke.connect(_on_npc_spoke.bind(npc))
 		npcs.append(npc)
+	for index: int in MapScene.LAYER_COUNT:
+		_order_life(get_life_container(index))
 
 
 func _spawn_player() -> void:
@@ -339,11 +341,14 @@ func _follow_layer(node: Node2D, controller: MovementController) -> void:
 
 func _move_to_layer(node: Node2D, container: Node2D) -> void:
 	node.reparent(container, false)
-	_keep_player_on_top(container)
+	_order_life(container)
 
 
-## Draws the player above the mobs and NPCs (and the hit effects on them) in its layer: it stays the last
-## child of [param container].
-func _keep_player_on_top(container: Node) -> void:
+## Keeps the draw order within a layer's [param container]: mobs (and the effects on them) first, then the
+## NPCs, then the player above them all.
+func _order_life(container: Node) -> void:
+	for node: Node in container.get_children():
+		if node is Npc:
+			container.move_child(node, -1)
 	if player != null and player.get_parent() == container:
 		container.move_child(player, -1)
