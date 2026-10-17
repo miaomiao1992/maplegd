@@ -156,7 +156,7 @@ func _advance_body(milliseconds: float, moving: bool) -> bool:
 			_elapsed_ms = 0.0
 			return false
 		_step = (_step + 1) % steps
-		frame_index = get_step_frame(action, _step, frames.size())
+		frame_index = get_step_frame(_step, frames.size())
 		changed = true
 		if _playing_once:
 			once_frame_reached.emit(action, frame_index)
@@ -169,8 +169,9 @@ static func get_step_count(of_action: StringName, frame_count: int) -> int:
 	return 2 * frame_count - 2 if of_action in PINGPONG_ACTIONS and frame_count > 2 else frame_count
 
 
-## The frame shown at [param step] of [param of_action]'s cycle.
-static func get_step_frame(of_action: StringName, step: int, frame_count: int) -> int:
+## The frame shown at [param step] of a cycle over [param frame_count] frames (steps past the last frame
+## come back down).
+static func get_step_frame(step: int, frame_count: int) -> int:
 	return step if step < frame_count else 2 * frame_count - 2 - step
 
 
