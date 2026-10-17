@@ -31,6 +31,8 @@ var npcs: Array[Npc] = []
 var camera: FieldCamera
 
 var _layer_life: Array[Node2D] = []
+## Damage numbers show above everything else in the field.
+var _damage_numbers: Node2D
 
 
 func _ready() -> void:
@@ -61,6 +63,9 @@ func load_map(id: int) -> void:
 	for index: int in LAYER_COUNT:
 		_build_layer(index)
 	_build_backgrounds(true)
+	_damage_numbers = Node2D.new()
+	_damage_numbers.name = &"DamageNumbers"
+	add_child(_damage_numbers)
 	_spawn_life()
 	_spawn_player()
 	_spawn_extra_mobs()
@@ -80,8 +85,13 @@ func add_mob(mob: Mob) -> void:
 	_follow_layer(mob, mob.playback)
 	mob.summon_requested.connect(_on_summon_requested.bind(mob))
 	mob.died.connect(_on_mob_died.bind(mob))
+	mob.damage_shown.connect(_show_damage)
 	mobs.append(mob)
 	_keep_player_on_top(mob.get_parent())
+
+
+func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool) -> void:
+	DamageNumber.show_at(_damage_numbers, Assets.damage_numbers(), value, style, at, critical)
 
 
 func _on_mob_died(mob: Mob) -> void:
@@ -204,6 +214,7 @@ func _spawn_player() -> void:
 		player.look = player.look + [["Weapon", player_weapon]]
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
+	player.damage_shown.connect(_show_damage)
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
 

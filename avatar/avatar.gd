@@ -46,6 +46,15 @@ func _draw() -> void:
 		draw_texture(entry[1], entry[2])
 
 
+## How far the current frame reaches above the character's feet (the composed image's origin height, as the
+## client measures it for damage numbers, 0x4519AA).
+func get_height() -> int:
+	var top: float = 0.0
+	for entry: Array in _draw_list:
+		top = minf(top, (entry[2] as Vector2).y)
+	return int(-top)
+
+
 ## Sets the parts to draw and rebuilds the current frame.
 func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) -> void:
 	parts = new_parts

@@ -10,6 +10,8 @@ extends FieldObject
 signal summon_requested(skill: MobSkillData, at: Vector2i)
 ## The mob's death animation finished; it should leave the field.
 signal died
+## A hit landed: show [param value] (0 for a miss) in [param style] at [param at] (field coordinates).
+signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
 
 ## Server answer states (CMob +0x130): a move was sent and is unanswered, or the server answered and allows or
 ## refuses an attack next.
@@ -27,6 +29,10 @@ const ANIMATIONS: Dictionary = {
 }
 ## Frames advance by this much every tick (CMob 0x666205).
 const FRAME_STEP_MS: int = 30
+## Damage numbers show this far above the mob's head, each further line of a multi-line hit higher still
+## (0x6691D3).
+const DAMAGE_NUMBER_RAISE: int = 15
+const DAMAGE_LINE_SPACING: int = 30
 
 var data: MobData
 var controller: MobMovementController
@@ -62,6 +68,8 @@ var _hits: Array[Hit] = []
 var _hit_until_ms: int = 0
 ## True once killed: only the death animation still plays.
 var _dead: bool = false
+## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
+var _head := Vector2i.ZERO
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -313,15 +321,24 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		_hits.erase(hit)
 		if hit.damage > 0:
 			_show_hit_effect(hit)
-		if server.damage(hit.damage):
+		var killed: bool = server.damage(hit.damage)
+		if not killed:
+			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
+			if hit_action >= 0:
+				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0)
+				_hit_until_ms = now_ms + maxi(hold_ms, 1)
+		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+		if killed:
 			_die()
 			return
-		var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
-		if hit_action >= 0:
-			var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0)
-			_hit_until_ms = now_ms + maxi(hold_ms, 1)
 		# Every hit provokes the mob after its reaction is sent (0x66B562), drawing a new chase time.
 		provoke(player)
+
+
+## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).
+func get_damage_number_point(line: int) -> Vector2i:
+	var head: Vector2i = _head if is_facing_left() else Vector2i(-_head.x, _head.y)
+	return shown_position + head - Vector2i(0, DAMAGE_NUMBER_RAISE + line * DAMAGE_LINE_SPACING)
 
 
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
@@ -485,6 +502,10 @@ func _set_animation(animation: SpriteAnimationData) -> void:
 
 func _show_frame() -> void:
 	sprite.show_frame(_animation, _frame)
+	if _animation != null and _frame < _animation.frames.size():
+		var head: Variant = _animation.frames[_frame].get_property("head")
+		if head is Vector2i:
+			_head = head
 	sprite.scale.x = 1.0 if is_facing_left() else -1.0
 
 

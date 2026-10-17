@@ -52,6 +52,10 @@ static func hit_effects() -> SpriteAnimationSetData:
 	return _load("%s/character/afterimage/hit.tres" % root) as SpriteAnimationSetData
 
 
+static func damage_numbers() -> DamageNumberData:
+	return _load("%s/effect/damage_numbers.tres" % root) as DamageNumberData
+
+
 static func afterimage(afterimage_name: String) -> AfterimageData:
 	return _load("%s/character/afterimage/%s.tres" % [root, afterimage_name]) as AfterimageData
 

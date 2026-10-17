@@ -2,11 +2,16 @@
 class_name Player
 extends FieldObject
 
+## The character took a hit: show [param value] (0 for a miss) in [param style] at [param at] (field
+## coordinates).
+signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
+
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
-## Damage every hit deals for now (damage rolls aren't modelled yet).
-@export var test_damage: int = 30
+## Damage ranges hits are rolled from for now, dealt and taken (stats and damage formulas aren't modelled yet).
+@export var test_damage_dealt := Vector2i(10, 60)
+@export var test_damage_taken := Vector2i(1, 30)
 
 var controller: PlayerMovementController
 var avatar: Avatar
@@ -59,7 +64,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
-## (CUserLocal 0x950921): the mob it reaches takes [member test_damage] when the swing lands.
+## (CUserLocal 0x950921): the mob it reaches takes damage rolled from [member test_damage_dealt] when the swing lands.
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	var stance: int = MoveAction.get_action(controller.move_action)
 	if avatar.is_playing_once() or controller.ladder_rope != null or stance == MoveAction.DEAD:
@@ -73,7 +78,13 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.target != null:
 		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
 		ClientRandom.attacks.next()
-		swing.target.queue_hit(now_ms + swing.hit_ms, test_damage, facing_left, swing.hit_effect, swing.hit_offset)
+		var damage: int = randi_range(test_damage_dealt.x, test_damage_dealt.y)
+		swing.target.queue_hit(now_ms + swing.hit_ms, damage, facing_left, swing.hit_effect, swing.hit_offset)
+
+
+## Where the character's damage numbers show: above the top of its current frame (0x92EC50).
+func get_damage_number_point() -> Vector2i:
+	return shown_position - Vector2i(0, avatar.get_height())
 
 
 ## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
@@ -117,9 +128,10 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 	return false
 
 
-## Damage and misses (accuracy against avoidability) aren't modelled yet: every touch hits.
+## Misses (accuracy against avoidability) aren't modelled yet: every touch hits, for a random amount.
 func _on_mob_touched(mob: Mob) -> void:
 	body_attack.start_invulnerability(true)
+	_show_damage_taken()
 	controller.start_alert()
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
 			mob.shown_previous, controller.ladder_rope != null)
@@ -129,11 +141,12 @@ func _on_mob_touched(mob: Mob) -> void:
 
 ## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
 ## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
-## invulnerable for a while. Damage isn't modelled yet: every attack hits.
+## invulnerable for a while. Misses aren't modelled yet: every attack hits, for a random amount.
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 	if not body_attack.is_vulnerable() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
 	body_attack.start_invulnerability(true)
+	_show_damage_taken()
 	controller.start_alert()
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
 	if hit.attack.knockback:
@@ -141,6 +154,12 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
 	else:
 		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
+
+
+## Rolls the damage of a hit taken from [member test_damage_taken] and shows it.
+func _show_damage_taken() -> void:
+	damage_shown.emit(randi_range(test_damage_taken.x, test_damage_taken.y), DamageNumber.Style.TAKEN,
+			get_damage_number_point(), false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
