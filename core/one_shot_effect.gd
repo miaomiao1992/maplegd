@@ -1,3 +1,4 @@
+@tool
 ## Plays an animation once where it was placed and then removes itself (attack, hit and skill effects).
 class_name OneShotEffect
 extends SpriteAnimationPlayer

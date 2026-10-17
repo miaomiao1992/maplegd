@@ -278,7 +278,7 @@ func _spawn_life() -> void:
 			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
 			add_mob(mob)
 			continue
-		var index: int = placed_npcs.find_custom(func(npc: Npc) -> bool: return npc.spawn_id == spawn.id)
+		var index: int = placed_npcs.find_custom(func(placed: Npc) -> bool: return placed.spawn_id == spawn.id)
 		if index < 0:
 			continue
 		var npc: Npc = placed_npcs[index]

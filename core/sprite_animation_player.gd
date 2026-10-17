@@ -43,11 +43,11 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage = PROPERTY_USAGE_NONE
 
 
-## Returns the opacity of [param frame] at [param progress] (0 to 1) through it: its WZ "a0" (start) fading to
-## "a1" (end), both 0-255; a1 defaults to a0, a0 to fully opaque.
-static func get_frame_alpha(frame: SpriteData, progress: float) -> float:
-	var start: float = float(frame.get_property("a0", 255))
-	var end: float = float(frame.get_property("a1", start))
+## Returns the opacity of [param sprite] at [param progress] (0 to 1) through it: its WZ "a0" (start) fading
+## to "a1" (end), both 0-255; a1 defaults to a0, a0 to fully opaque.
+static func get_frame_alpha(sprite: SpriteData, progress: float) -> float:
+	var start: float = float(sprite.get_property("a0", 255))
+	var end: float = float(sprite.get_property("a1", start))
 	return clampf(lerpf(start, end, clampf(progress, 0.0, 1.0)) / 255.0, 0.0, 1.0)
 
 
@@ -121,16 +121,16 @@ func show_frame(shown: SpriteAnimationData, index: int) -> void:
 ## Sets how far into the current frame logic-driven playback is (0 to 1), redrawing when it fades.
 func set_frame_progress(progress: float) -> void:
 	frame_progress = progress
-	var frame: SpriteData = get_current_frame()
-	if frame != null and frame.properties.has("a1"):
+	var shown: SpriteData = get_current_frame()
+	if shown != null and shown.properties.has("a1"):
 		_update_view()
 
 
 ## Shows the current frame: its texture with its origin on the node's position, at its opacity.
 func _update_view() -> void:
-	var frame: SpriteData = get_current_frame()
-	texture = frame.texture if frame != null else null
-	if frame == null:
+	var shown: SpriteData = get_current_frame()
+	texture = shown.texture if shown != null else null
+	if shown == null:
 		return
-	offset = -Vector2(frame.origin)
-	self_modulate.a = get_frame_alpha(frame, frame_progress if not autoplay else _elapsed_ms / maxf(frame.delay, 1.0))
+	offset = -Vector2(shown.origin)
+	self_modulate.a = get_frame_alpha(shown, frame_progress if not autoplay else _elapsed_ms / maxf(shown.delay, 1.0))
