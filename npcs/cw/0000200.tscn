@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rt6prebg2st2"]
 
-[ext_resource type="Script" path="res://life/npc.gd" id="1_s1uvo"]
-[ext_resource type="Texture2D" path="res://assets_cw/npc/0000200/stand/0.png" id="2_lj75y"]
+[ext_resource type="Script" uid="uid://c141n2ogshiuh" path="res://life/npc.gd" id="1_s1uvo"]
+[ext_resource type="Texture2D" uid="uid://dns20u2vynmj5" path="res://assets_cw/npc/0000200/stand/0.png" id="2_lj75y"]
 
 [sub_resource type="Animation" id="Animation_4j7ur"]
 length = 5.0
@@ -38,7 +38,6 @@ _data = {
 [node name="Npc0000200" type="Node2D" unique_id=1436654075]
 script = ExtResource("1_s1uvo")
 template_id = 200
-speeches = PackedStringArray()
 info = {
 "dcBottom": 0,
 "dcLeft": -60,

@@ -43,8 +43,9 @@ func _draw() -> void:
 	var center: Vector2i
 	var view: Vector2i
 	if Engine.is_editor_hint():
-		# The editor's view stands in for the camera, so backgrounds follow panning (and zooming) there.
-		var to_screen: Transform2D = get_canvas_transform()
+		# The editor's view stands in for the camera, so backgrounds follow panning (and zooming) there. The
+		# editor pans with the viewport's global canvas transform, which the viewport transform includes.
+		var to_screen: Transform2D = get_viewport_transform()
 		var screen: Vector2 = get_viewport_rect().size
 		center = Vector2i((to_screen.affine_inverse() * (screen / 2.0)).round())
 		view = Vector2i((screen / to_screen.get_scale().abs()).ceil())
