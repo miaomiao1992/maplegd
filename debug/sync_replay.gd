@@ -25,6 +25,8 @@ const MAX_FRAME_GAP_MS: int = 200
 ## The client's attack generator (0xBEDD38) is shared with other code that draws from it 30-60 times a tick
 ## before mobs update, so attack decisions are tried after up to this many leading draws.
 const MAX_LEADING_DRAWS: int = 64
+## Mob action of the death animation ("die1"), during which the drawn copy stops.
+const DIE_ACTION: int = 9
 ## Ticks replayed to tell the movement-path phase apart after resyncing to the client.
 const PHASE_TRIAL_TICKS: int = 40
 
@@ -554,6 +556,11 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 			var elapsed_ticks: int = int(tick["tick"]) - last_tick if last_tick >= 0 else 1
 			last_tick = int(tick["tick"])
 			var recorded_path: Dictionary = mob["path"]
+			if int(mob.get("body", {}).get("action", -1)) == DIE_ACTION:
+				# A dying mob stops where it is.
+				controller = null
+				previous = {}
+				continue
 			var contiguous: bool = not previous.is_empty() and int(previous["tick"]) == int(tick["tick"]) - 1
 			var started: bool = contiguous and previous["path"]["elements"].is_empty() 					and not recorded_path["elements"].is_empty()
 			# An action sends a chunk while the old one plays and steps it in the same tick: the time left grows.
