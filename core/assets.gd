@@ -56,6 +56,11 @@ static func damage_numbers() -> DamageNumberData:
 	return _load("%s/effect/damage_numbers.tres" % root) as DamageNumberData
 
 
+## Chat balloon style [param style] (e.g. "npc").
+static func chat_balloon(style: String) -> ChatBalloonStyleData:
+	return _load("%s/ui/chat_balloon/%s.tres" % [root, style]) as ChatBalloonStyleData
+
+
 ## Effects from Effect/BasicEff.img the field plays (e.g. "Teleport").
 static func basic_effects() -> SpriteAnimationSetData:
 	return _load("%s/effect/basic_effects.tres" % root) as SpriteAnimationSetData

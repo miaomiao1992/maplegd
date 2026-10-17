@@ -16,6 +16,8 @@ const FADE_IN_MS: float = 600.0
 const TRANSFER_INTERVAL_MS: int = 500
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
+## Chat balloon style NPCs speak in (0x6D271F).
+const NPC_BALLOON_STYLE: String = "npc"
 ## Animation of visible portals without an "image" of their own.
 const DEFAULT_PORTAL_IMAGE: String = "default"
 
@@ -41,7 +43,8 @@ var mobs: Array[Mob] = []
 var time_ms: int = 0
 var npcs: Array[Npc] = []
 var camera: FieldCamera
-## Damage numbers show above everything else in the field.
+## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
+var chat_balloon_layer: Node2D
 var damage_number_layer: Node2D
 ## The map's portals.
 var portals: PortalList
@@ -113,6 +116,9 @@ func load_map(id: int) -> void:
 		_build_layer(index)
 	_build_portals()
 	_build_backgrounds(true)
+	chat_balloon_layer = Node2D.new()
+	chat_balloon_layer.name = &"ChatBalloons"
+	_content.add_child(chat_balloon_layer)
 	damage_number_layer = Node2D.new()
 	damage_number_layer.name = &"DamageNumbers"
 	_content.add_child(damage_number_layer)
@@ -195,6 +201,17 @@ func _change_map() -> void:
 	load_map(_transfer_map_id)
 	_screen_fade.unfreeze()
 	_fade_in_ms = 0.0
+
+
+## Shows [param text] in a balloon over [param npc]'s current frame, unless its last balloon is still up (the
+## client's balloon ignores new text while it shows, 0x48A935).
+func _on_npc_spoke(text: String, npc: Npc) -> void:
+	if is_instance_valid(npc.chat_balloon):
+		return
+	var frame: SpriteData = npc.sprite.get_frame()
+	var top: int = frame.origin.y if frame != null else 0
+	npc.chat_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(NPC_BALLOON_STYLE), text,
+			npc, Vector2i(0, -top))
 
 
 func _on_mob_died(mob: Mob) -> void:
@@ -332,6 +349,7 @@ func _spawn_life() -> void:
 			get_life_container(layer).add_child(npc)
 			npc.spawn(npc_data, space, spawn)
 			_follow_layer(npc, npc.playback)
+			npc.spoke.connect(_on_npc_spoke.bind(npc))
 			npcs.append(npc)
 
 

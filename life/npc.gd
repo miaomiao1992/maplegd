@@ -8,7 +8,7 @@
 class_name Npc
 extends FieldObject
 
-## The NPC says [param text] (chat balloons aren't drawn yet).
+## The NPC says [param text] (the field shows it in a chat balloon).
 signal spoke(text: String)
 
 ## Action numbers: 0 and 1 are standing and walking, the template's gestures follow.
@@ -27,6 +27,8 @@ var playback: MovementController
 var sprite: SpriteAnimationPlayer
 ## The gesture playing (CNpc +0xB0): an action number, -1 while just standing or walking.
 var action: int = -1
+## The balloon showing the NPC's last line, while it shows.
+var chat_balloon: ChatBalloon
 
 var _animation_name: StringName = &""
 ## Time left before another gesture may be picked (CNpc +0xE0).

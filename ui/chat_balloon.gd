@@ -1,0 +1,172 @@
+## A chat balloon over a speaker, composed like the v83 client's (0x48A935 / 0x4890C4): the text is wrapped
+## into lines, the balloon is tiled around them from its style's pieces with the arrow under the middle, and
+## the lines are drawn centred in the style's font. It follows its speaker for a while, then disappears.
+class_name ChatBalloon
+extends Node2D
+
+## Balloons show this long (NPCs, 0x6D271F).
+const DEFAULT_DURATION_MS: float = 5000.0
+## Lines are at most this many fill tiles wide (0x4890C4).
+const MAX_COLUMNS: int = 7
+## The text starts this far above the bottom of the top edge.
+const TEXT_RAISE: int = 1
+## The balloon is placed this far right of centring its middle on the anchor.
+const ANCHOR_SHIFT: int = 3
+const WHITESPACE: String = " \t\r\n"
+
+## The node the balloon follows, and where the balloon's anchor is relative to it.
+var speaker: Node2D
+var anchor_offset := Vector2i.ZERO
+
+var _duration_ms: float = DEFAULT_DURATION_MS
+var _elapsed_ms: float = 0.0
+var _sprite: Sprite2D
+
+
+## Shows [param text] in [param style] over [param follow] at [param offset] from it (the balloon's anchor: the
+## middle of its bottom edge, where the arrow points), on [param parent]. Returns the balloon, or null when the
+## style can't draw it.
+static func show_over(parent: Node, style: ChatBalloonStyleData, text: String, follow: Node2D,
+		offset: Vector2i, duration_ms: float = DEFAULT_DURATION_MS) -> ChatBalloon:
+	if style == null or text.is_empty():
+		return null
+	var composed: Dictionary = compose(style, text)
+	if composed.is_empty():
+		return null
+	var balloon := ChatBalloon.new()
+	balloon.speaker = follow
+	balloon.anchor_offset = offset
+	balloon._duration_ms = duration_ms
+	balloon._sprite = Sprite2D.new()
+	balloon._sprite.centered = false
+	balloon._sprite.texture = ImageTexture.create_from_image(composed["image"])
+	balloon._sprite.position = Vector2(composed["top_left"])
+	balloon.add_child(balloon._sprite)
+	parent.add_child(balloon)
+	balloon._follow()
+	return balloon
+
+
+## Wraps [param text] into lines of at most [param width] pixels: each takes as many characters as fit (a
+## word may be cut), without the white space around the break (0x4890C4).
+static func wrap_lines(style: ChatBalloonStyleData, text: String, width: int) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var rest: String = text
+	while true:
+		var count: int = style.get_fitting_count(rest, width)
+		if count >= rest.length():
+			break
+		var end: int = count
+		while end > 0 and WHITESPACE.contains(rest[end - 1]):
+			end -= 1
+		lines.append(rest.left(end))
+		var start: int = count
+		while start < rest.length() and WHITESPACE.contains(rest[start]):
+			start += 1
+		rest = rest.substr(start)
+	lines.append(rest)
+	return lines
+
+
+## Builds the balloon for [param text]: returns "image" and "top_left" (from the anchor), or an empty
+## dictionary when the style lacks pieces.
+static func compose(style: ChatBalloonStyleData, text: String) -> Dictionary:
+	var nw: SpriteData = style.get_part("nw")
+	var n: SpriteData = style.get_part("n")
+	var ne: SpriteData = style.get_part("ne")
+	var w: SpriteData = style.get_part("w")
+	var c: SpriteData = style.get_part("c")
+	var e: SpriteData = style.get_part("e")
+	var sw: SpriteData = style.get_part("sw")
+	var s: SpriteData = style.get_part("s")
+	var se: SpriteData = style.get_part("se")
+	var arrow: SpriteData = style.get_part("arrow")
+	var head: SpriteData = style.get_part("head")
+	for part: SpriteData in [nw, n, ne, w, c, e, sw, s, se]:
+		if part == null or part.texture == null:
+			return {}
+	var left: int = maxi(maxi(nw.origin.x, sw.origin.x), w.origin.x)
+	var right: int = maxi(maxi(_right_of(se), _right_of(ne)), _right_of(e))
+	var top: int = maxi(maxi(ne.origin.y, nw.origin.y), n.origin.y)
+	var bottom: int = maxi(maxi(_below(arrow) if arrow != null else 0, _below(s)), maxi(_below(se), _below(sw)))
+	var min_middle: int = maxi(_below(ne) + se.origin.y, _below(nw) + sw.origin.y)
+	var tile_width: int = n.texture.get_width()
+	var row_height: int = w.texture.get_height()
+	var columns: int = MAX_COLUMNS
+	var lines: PackedStringArray = wrap_lines(style, text, tile_width * columns)
+	var text_lines: int = lines.size()
+	while lines.size() * row_height < min_middle:
+		lines.append("")
+	if text_lines == 1:
+		@warning_ignore("integer_division")
+		columns = ((style.get_text_width(lines[0]) + tile_width - 1) / tile_width) | 1
+	var middle: int = tile_width * columns
+	var width: int = right + middle + left
+	var height: int = bottom + lines.size() * row_height + top
+	var image := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
+	@warning_ignore("integer_division")
+	var centre_column: int = columns / 2
+	var bottom_y: int = height - bottom
+	for column: int in columns:
+		var x: int = left + column * tile_width
+		var top_piece: SpriteData = head if head != null and column == centre_column else n
+		_blend(image, top_piece, x, top)
+		var bottom_piece: SpriteData = arrow if arrow != null and column == centre_column else s
+		_blend(image, bottom_piece, x, bottom_y)
+	for row: int in lines.size():
+		var y: int = top + row * row_height
+		_blend(image, w, left, y)
+		for column: int in columns:
+			_blend(image, c, left + column * tile_width, y)
+		_blend(image, e, left + middle, y)
+	_blend(image, nw, left, top)
+	_blend(image, ne, left + middle, top)
+	_blend(image, sw, left, bottom_y)
+	_blend(image, se, left + middle, bottom_y)
+	var glyphs: Image = style.glyph_atlas.get_image() if style.glyph_atlas != null else null
+	if glyphs != null:
+		glyphs.convert(Image.FORMAT_RGBA8)
+		for row: int in text_lines:
+			@warning_ignore("integer_division")
+			var pen: int = left + (middle - style.get_text_width(lines[row])) / 2
+			_draw_text(image, style, glyphs, lines[row], pen, top - TEXT_RAISE + row * row_height)
+	@warning_ignore("integer_division")
+	return {"image": image, "top_left": Vector2i(ANCHOR_SHIFT - middle / 2 - left, -height)}
+
+
+func _process(delta: float) -> void:
+	_elapsed_ms += delta * 1000.0
+	if _elapsed_ms >= _duration_ms or not is_instance_valid(speaker):
+		queue_free()
+		return
+	_follow()
+
+
+func _follow() -> void:
+	position = (speaker.global_position + Vector2(anchor_offset)).round()
+
+
+static func _right_of(part: SpriteData) -> int:
+	return part.texture.get_width() - part.origin.x
+
+
+static func _below(part: SpriteData) -> int:
+	return part.texture.get_height() - part.origin.y
+
+
+## Draws [param part] with its origin at ([param x], [param y]).
+static func _blend(image: Image, part: SpriteData, x: int, y: int) -> void:
+	var source: Image = part.texture.get_image()
+	source.convert(Image.FORMAT_RGBA8)
+	image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i(x, y) - part.origin)
+
+
+## Puts the glyph pixels of [param line] at pen position [param x], text top [param y].
+static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image, line: String, x: int,
+		y: int) -> void:
+	var pen: int = x
+	for index: int in line.length():
+		var code: int = line.unicode_at(index)
+		if style.glyph_rects.has(code):
+			image.blend_rect(glyphs, style.glyph_rects[code], Vector2i(pen + int(style.glyph_offsets[code]), y))
+		pen += int(style.glyph_advances.get(code, style.glyph_advances.get(0x3F, 0)))
