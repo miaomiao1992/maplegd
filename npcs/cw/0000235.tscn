@@ -29,13 +29,14 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-59, -160)]
 }
+metadata/properties = {}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_4s4nk"]
 _data = {
 &"stand": SubResource("Animation_mwqoh")
 }
 
-[node name="Npc0000235" type="Node2D" unique_id=1546345726]
+[node name="Npc0000235" type="Node2D" unique_id=2128201089]
 script = ExtResource("1_vba3v")
 template_id = 235
 speeches = PackedStringArray()
@@ -46,10 +47,10 @@ info = {
 "dcTop": -158
 }
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1189802457]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=596746477]
 texture = ExtResource("2_5f60y")
 centered = false
 offset = Vector2(-59, -160)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=601125152]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1266883872]
 libraries/ = SubResource("AnimationLibrary_4s4nk")

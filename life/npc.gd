@@ -26,6 +26,9 @@ const UPDATE_MS: int = 30
 const PICK_MODULO: int = 50
 const STAND_ANIMATION: StringName = &"stand"
 const MOVE_ANIMATION: StringName = &"move"
+## Seeks land this far past the tick's time, so the frame due on that exact tick shows despite rounding in the
+## key times.
+const SEEK_LEAD_MS: float = 0.5
 
 ## The NPC template (its "Npc/<id>.img").
 @export var template_id: int
@@ -251,7 +254,7 @@ func _advance_animation(milliseconds: int) -> void:
 	elif _animation_ms >= duration_ms:
 		_animation_ms = duration_ms
 		action = -1
-	_player.seek(_animation_ms / 1000.0, true)
+	_player.seek((_animation_ms + SEEK_LEAD_MS) / 1000.0, true)
 
 
 ## Starts the current animation over from its first frame. (A seek back to the start would keep the frame

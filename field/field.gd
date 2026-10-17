@@ -228,14 +228,13 @@ func _on_summon_requested(skill: MobSkillData, at: Vector2i, summoner: Mob) -> v
 	var picks: Array[int] = skill.summons.duplicate()
 	picks.shuffle()
 	for mob_id: int in picks.slice(0, summoner.server.available_summons(skill, mobs.size())):
-		var mob_data: MobData = Assets.mob(mob_id)
-		if mob_data == null:
+		var mob: Mob = Assets.instantiate_mob(mob_id)
+		if mob == null:
 			continue
 		var below: Array = space.find_foothold_below(at.x, at.y - 1)
 		var foothold: Foothold = below[0]
-		var mob := Mob.new()
 		get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
-		mob.spawn(mob_data, space, at.x, foothold, false)
+		mob.spawn(mob.get_template(), space, at.x, foothold, false)
 		add_mob(mob)
 		summoner.server.summoned.append(mob)
 
@@ -260,37 +259,28 @@ func _on_tick() -> void:
 		npc.tick(elapsed_ms)
 
 
-## Spawns the map's mobs at their spawn points and starts the NPCs placed in it, in placement order (hidden
-## ones are left out).
+## Starts the mobs and NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones
+## are left out).
 func _spawn_life() -> void:
-	var placed_npcs: Array[Npc] = map.get_npcs()
-	for spawn: LifeData in data.life:
-		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
-		var layer: int = foothold.layer if foothold != null else 0
-		if spawn.type == LifeData.Type.MOB:
-			if spawn.hidden:
-				continue
-			var mob_data: MobData = Assets.mob(spawn.template_id)
-			if mob_data == null:
-				continue
-			var mob := Mob.new()
-			get_life_container(layer).add_child(mob)
-			mob.spawn(mob_data, space, spawn.x, foothold, spawn.flipped)
-			add_mob(mob)
-			continue
-		var index: int = placed_npcs.find_custom(func(placed: Npc) -> bool: return placed.spawn_id == spawn.id)
-		if index < 0:
-			continue
-		var npc: Npc = placed_npcs[index]
+	for placed: Node2D in map.get_placed_life():
+		var spawn: LifeData = placed.call(&"to_life_data")
 		if spawn.hidden:
-			npc.queue_free()
+			placed.queue_free()
 			continue
-		if npc.get_parent() != get_life_container(layer):
-			npc.reparent(get_life_container(layer), false)
-		npc.spawn(space)
-		_follow_layer(npc, npc.playback)
-		npc.spoke.connect(_on_npc_spoke.bind(npc))
-		npcs.append(npc)
+		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
+		var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
+		if placed.get_parent() != container:
+			placed.reparent(container, false)
+		if placed is Mob:
+			var mob: Mob = placed
+			mob.spawn(mob.get_template(), space, spawn.x, foothold, spawn.flipped)
+			add_mob(mob)
+		else:
+			var npc: Npc = placed
+			npc.spawn(space)
+			_follow_layer(npc, npc.playback)
+			npc.spoke.connect(_on_npc_spoke.bind(npc))
+			npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:
 		_order_life(get_life_container(index))
 
@@ -316,8 +306,8 @@ func _spawn_player() -> void:
 ## Spawns [member extra_mobs] on the ground near the player, alternating sides, 120 px apart.
 func _spawn_extra_mobs() -> void:
 	for index: int in extra_mobs.size():
-		var mob_data: MobData = Assets.mob(extra_mobs[index])
-		if mob_data == null:
+		var mob: Mob = Assets.instantiate_mob(extra_mobs[index])
+		if mob == null:
 			push_warning("Mob %d has not been converted." % extra_mobs[index])
 			continue
 		@warning_ignore("integer_division")
@@ -326,10 +316,10 @@ func _spawn_extra_mobs() -> void:
 		var below: Array = space.find_foothold_below(x, int(player.controller.y) - 60)
 		var foothold: Foothold = below[0]
 		if foothold == null:
+			mob.free()
 			continue
-		var mob := Mob.new()
 		get_life_container(foothold.layer).add_child(mob)
-		mob.spawn(mob_data, space, x, foothold, false)
+		mob.spawn(mob.get_template(), space, x, foothold, false)
 		add_mob(mob)
 
 

@@ -27,7 +27,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2995),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [ExtResource("3_t03tm"), ExtResource("4_kuiln")]
@@ -39,11 +39,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.2995),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [Vector2(-23, -67), Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_muyhh"]
 length = 5.0
@@ -71,6 +72,7 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_pty6v"]
 length = 4.35
@@ -81,7 +83,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1495, 0.2495, 1.4495, 1.5995, 1.6995, 2.8995, 3.0495, 3.1495),
+"times": PackedFloat32Array(0, 0.15, 0.25, 1.45, 1.6, 1.7, 2.9, 3.05, 3.15),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [ExtResource("6_wmxa1"), ExtResource("7_btea5"), ExtResource("8_gf35m"), ExtResource("6_wmxa1"), ExtResource("7_btea5"), ExtResource("8_gf35m"), ExtResource("6_wmxa1"), ExtResource("7_btea5"), ExtResource("8_gf35m")]
@@ -93,11 +95,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.1495, 0.2495, 1.4495, 1.5995, 1.6995, 2.8995, 3.0495, 3.1495),
+"times": PackedFloat32Array(0, 0.15, 0.25, 1.45, 1.6, 1.7, 2.9, 3.05, 3.15),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_cc1hm"]
 length = 5.0
@@ -108,7 +111,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2995, 0.5995),
+"times": PackedFloat32Array(0, 0.3, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [ExtResource("9_vap4u"), ExtResource("10_8kn1x"), ExtResource("11_j11ub")]
@@ -120,11 +123,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.2995, 0.5995),
+"times": PackedFloat32Array(0, 0.3, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [Vector2(-23, -67), Vector2(-23, -67), Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_ijdug"]
 length = 5.0
@@ -152,6 +156,7 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_a4sbn"]
 length = 0.4
@@ -162,7 +167,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995, 0.2995),
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [ExtResource("13_l8yls"), ExtResource("14_n5ukd"), ExtResource("13_l8yls"), ExtResource("15_hn6wt")]
@@ -174,11 +179,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995, 0.2995),
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [Vector2(-23, -67), Vector2(-23, -68), Vector2(-23, -67), Vector2(-23, -68)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_ffyev"]
 length = 5.0
@@ -189,7 +195,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2995),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [ExtResource("16_1uwnl"), ExtResource("17_lq08n")]
@@ -201,11 +207,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.2995),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [Vector2(-23, -67), Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_0npbk"]
 length = 0.1
@@ -233,6 +240,7 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-23, -67)]
 }
+metadata/properties = {}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_anfyt"]
 _data = {
@@ -246,7 +254,7 @@ _data = {
 &"stand": SubResource("Animation_0npbk")
 }
 
-[node name="Npc0000201" type="Node2D" unique_id=1257112444]
+[node name="Npc0000201" type="Node2D" unique_id=28166328]
 script = ExtResource("1_7xvd2")
 template_id = 201
 actions = Array[StringName]([&"blink", &"angry", &"smile", &"image", &"alert", &"hair"])
@@ -320,10 +328,10 @@ info = {
 }
 }
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2055701334]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1323016485]
 texture = ExtResource("2_2kqtx")
 centered = false
 offset = Vector2(-23, -67)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1289150857]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1291232304]
 libraries/ = SubResource("AnimationLibrary_anfyt")

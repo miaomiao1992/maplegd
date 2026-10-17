@@ -1,7 +1,7 @@
-[gd_scene format=3 uid="uid://rt6prebg2st2"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://c141n2ogshiuh" path="res://life/npc.gd" id="1_s1uvo"]
-[ext_resource type="Texture2D" uid="uid://dns20u2vynmj5" path="res://assets_cw/npc/0000200/stand/0.png" id="2_lj75y"]
+[ext_resource type="Script" path="res://life/npc.gd" id="1_s1uvo"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000200/stand/0.png" id="2_lj75y"]
 
 [sub_resource type="Animation" id="Animation_4j7ur"]
 length = 5.0
@@ -29,15 +29,17 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-61, -90)]
 }
+metadata/properties = {}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_y05ta"]
 _data = {
 &"stand": SubResource("Animation_4j7ur")
 }
 
-[node name="Npc0000200" type="Node2D" unique_id=1436654075]
+[node name="Npc0000200" type="Node2D" unique_id=520909873]
 script = ExtResource("1_s1uvo")
 template_id = 200
+speeches = PackedStringArray()
 info = {
 "dcBottom": 0,
 "dcLeft": -60,
@@ -50,10 +52,10 @@ info = {
 }
 }
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1614992677]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=248426521]
 texture = ExtResource("2_lj75y")
 centered = false
 offset = Vector2(-61, -90)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1802003565]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2029770671]
 libraries/ = SubResource("AnimationLibrary_y05ta")

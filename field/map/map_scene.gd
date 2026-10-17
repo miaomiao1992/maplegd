@@ -4,9 +4,8 @@
 ## the server read the map's rules back with [method to_data].
 ##
 ## Draw order follows the children: [code]Backgrounds[/code], [code]Layer0[/code]-[code]Layer7[/code],
-## [code]Portals[/code], [code]Foregrounds[/code]; [code]Footholds[/code], [code]LadderRopes[/code] and
-## [code]Life[/code] (the mob spawn points) only draw in the editor. NPCs stand in their layer's
-## [code]Life[/code].
+## [code]Portals[/code], [code]Foregrounds[/code]; [code]Footholds[/code] and [code]LadderRopes[/code] only draw
+## in the editor. The mobs and NPCs placed in the map stand in their layer's [code]Life[/code].
 class_name MapScene
 extends Node2D
 
@@ -40,16 +39,16 @@ func get_layer(index: int) -> MapLayer:
 	return get_node(NodePath("Layer%d" % clampi(index, 0, LAYER_COUNT - 1))) as MapLayer
 
 
-## The NPCs placed in the map's layers, in placement order.
-func get_npcs() -> Array[Npc]:
-	var npcs: Array[Npc] = []
+## The mobs and NPCs placed in the map's layers, in placement order.
+func get_placed_life() -> Array[Node2D]:
+	var placed: Array[Node2D] = []
 	for index: int in LAYER_COUNT:
 		var life: Node2D = get_layer(index).life
 		for node: Node in life.get_children() if life != null else []:
-			if node is Npc:
-				npcs.append(node)
-	npcs.sort_custom(func(a: Npc, b: Npc) -> bool: return a.spawn_id < b.spawn_id)
-	return npcs
+			if node is Mob or node is Npc:
+				placed.append(node)
+	placed.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.get(&"spawn_id") < b.get(&"spawn_id"))
+	return placed
 
 
 ## Collects the map from its nodes, as [MapData].
@@ -63,11 +62,8 @@ func to_data() -> MapData:
 		data.ladder_ropes.append(node.to_data())
 	for node: MapPortal in _children_of(&"Portals"):
 		data.portals.append(node.to_data())
-	for node: MapLife in _children_of(&"Life"):
-		data.life.append(node.to_data())
-	for npc: Npc in get_npcs():
-		data.life.append(npc.to_life_data())
-	data.life.sort_custom(func(a: LifeData, b: LifeData) -> bool: return a.id < b.id)
+	for placed: Node2D in get_placed_life():
+		data.life.append(placed.call(&"to_life_data"))
 	for node: MapBackground in _children_of(&"Backgrounds") + _children_of(&"Foregrounds"):
 		if node.data != null:
 			data.backgrounds.append(node.data)

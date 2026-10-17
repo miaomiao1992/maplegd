@@ -97,6 +97,19 @@ static func instantiate_npc(npc_id: int, for_saving: bool = false) -> Npc:
 	return NpcSceneBuilder.build(data) if data != null else null
 
 
+## A new instance of mob [param mob_id]'s scene, built from its converted data when it has no scene; null when
+## it has neither. [param for_saving] keeps the scene's own state with the instance (see [method instantiate_npc]).
+static func instantiate_mob(mob_id: int, for_saving: bool = false) -> Mob:
+	var scene_path: String = MobSceneBuilder.get_scene_path(root, mob_id)
+	if ResourceLoader.exists(scene_path):
+		var scene: PackedScene = _load(scene_path) as PackedScene
+		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving \
+				else PackedScene.GEN_EDIT_STATE_DISABLED
+		return scene.instantiate(edit_state) as Mob if scene != null else null
+	var data: MobData = mob(mob_id)
+	return MobSceneBuilder.build(data) if data != null else null
+
+
 ## The client an asset root holds, named after it: "cw" for "res://assets_cw" (editable scenes made from it are
 ## kept per client).
 static func get_client_name(asset_root: String) -> String:

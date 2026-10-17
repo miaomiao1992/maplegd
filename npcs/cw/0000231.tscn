@@ -19,7 +19,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995),
+"times": PackedFloat32Array(0, 0.1, 0.2),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [ExtResource("3_doei2"), ExtResource("4_v1yfn"), ExtResource("5_ehqo5")]
@@ -31,11 +31,12 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995),
+"times": PackedFloat32Array(0, 0.1, 0.2),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_g15mc"]
 length = 0.1
@@ -63,6 +64,7 @@ tracks/1/keys = {
 "update": 1,
 "values": [Vector2(-25, -68)]
 }
+metadata/properties = {}
 
 [sub_resource type="Animation" id="Animation_aowss"]
 length = 2.4
@@ -73,7 +75,7 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = false
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995, 0.2995, 0.3995, 0.4995, 0.5995, 0.6995, 0.7995, 0.8995, 0.9995, 1.0995, 1.1995, 1.2995, 1.3995, 1.4995, 1.5995, 1.6995, 1.7995, 1.8995, 1.9995, 2.0995, 2.1995, 2.2995),
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4"), ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4"), ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4"), ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4"), ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4"), ExtResource("6_nsfvj"), ExtResource("7_bsrwg"), ExtResource("8_hgrgd"), ExtResource("9_jehs4")]
@@ -85,10 +87,16 @@ tracks/1/path = NodePath("Sprite:offset")
 tracks/1/interp = 1
 tracks/1/loop_wrap = false
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.0995, 0.1995, 0.2995, 0.3995, 0.4995, 0.5995, 0.6995, 0.7995, 0.8995, 0.9995, 1.0995, 1.1995, 1.2995, 1.3995, 1.4995, 1.5995, 1.6995, 1.7995, 1.8995, 1.9995, 2.0995, 2.1995, 2.2995),
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68), Vector2(-25, -68)]
+}
+metadata/properties = {
+"speak": {
+"0": "s0",
+"1": "s1"
+}
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_mmuiq"]
@@ -98,7 +106,7 @@ _data = {
 &"talk": SubResource("Animation_aowss")
 }
 
-[node name="Npc0000231" type="Node2D" unique_id=1067442249]
+[node name="Npc0000231" type="Node2D" unique_id=949761206]
 script = ExtResource("1_j4k2g")
 template_id = 231
 actions = Array[StringName]([&"talk", &"eye"])
@@ -112,10 +120,10 @@ info = {
 }
 }
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2106981495]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=965440998]
 texture = ExtResource("2_3u4q4")
 centered = false
 offset = Vector2(-25, -68)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1172619419]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=844339748]
 libraries/ = SubResource("AnimationLibrary_mmuiq")

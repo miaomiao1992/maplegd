@@ -1,6 +1,6 @@
 ## Builds a [MapScene] from converted [MapData], node by node, ready to play or to save as an editable scene.
-## NPCs are instances of their template's scene ([method Assets.instantiate_npc]), placed in the layer of the
-## foothold they stand on; mobs are spawn points ([MapLife]).
+## Mobs and NPCs are instances of their template's scene ([method Assets.instantiate_mob],
+## [method Assets.instantiate_npc]), placed in the layer of the foothold they stand on.
 class_name MapSceneBuilder
 extends RefCounted
 
@@ -24,7 +24,6 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 	var foregrounds: Node2D = _add_container(map, &"Foregrounds")
 	var footholds: Node2D = _add_container(map, &"Footholds")
 	var ladder_ropes: Node2D = _add_container(map, &"LadderRopes")
-	var life: Node2D = _add_container(map, &"Life")
 	for background: BackgroundData in data.backgrounds:
 		if background.background_set_name.is_empty():
 			continue
@@ -71,24 +70,11 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 	var foothold_layers: Dictionary = {}
 	for foothold: FootholdData in data.footholds:
 		foothold_layers[foothold.id] = foothold.layer
-	for spawn: LifeData in data.life:
-		if spawn.type == LifeData.Type.NPC:
-			_add_npc(map, spawn, foothold_layers.get(spawn.foothold_id, 0), for_saving)
-			continue
-		var node := MapLife.new()
-		node.name = &"%s%d" % ["Mob" if spawn.type == LifeData.Type.MOB else "Npc", spawn.id]
-		node.position = Vector2(spawn.x, spawn.cy)
-		node.type = spawn.type
-		node.template_id = spawn.template_id
-		node.id = spawn.id
-		node.spawn_y = spawn.y
-		node.foothold_id = spawn.foothold_id
-		node.flipped = spawn.flipped
-		node.range_left = spawn.range_left
-		node.range_right = spawn.range_right
-		node.respawn_time = spawn.respawn_time
-		node.spawn_hidden = spawn.hidden
-		_add(life, node, map)
+	# Mobs first: they draw behind the NPCs in a layer.
+	for wanted: LifeData.Type in [LifeData.Type.MOB, LifeData.Type.NPC]:
+		for spawn: LifeData in data.life:
+			if spawn.type == wanted:
+				_add_life(map, spawn, foothold_layers.get(spawn.foothold_id, 0), for_saving)
 	return map
 
 
@@ -98,24 +84,25 @@ static func get_scene_path(asset_root: String, map_id: int) -> String:
 	return "%s/%s/%09d.tscn" % [SCENE_FOLDER, Assets.get_client_name(asset_root), map_id]
 
 
-## Places NPC [param spawn] in [param layer] (nothing when its template wasn't converted). Only the instance's
-## root belongs to the map, so a saved template scene stays an instance.
-static func _add_npc(map: MapScene, spawn: LifeData, layer: int, for_saving: bool) -> void:
-	var npc: Npc = Assets.instantiate_npc(spawn.template_id, for_saving)
-	if npc == null:
+## Places mob or NPC [param spawn] in [param layer] (nothing when its template wasn't converted). Only the
+## instance's root belongs to the map, so a saved template scene stays an instance.
+static func _add_life(map: MapScene, spawn: LifeData, layer: int, for_saving: bool) -> void:
+	var placed: Node2D
+	if spawn.type == LifeData.Type.MOB:
+		placed = Assets.instantiate_mob(spawn.template_id, for_saving)
+	else:
+		placed = Assets.instantiate_npc(spawn.template_id, for_saving)
+	if placed == null:
 		return
-	npc.name = &"Npc%d" % spawn.id
-	npc.position = Vector2(spawn.x, spawn.cy)
+	placed.name = &"%s%d" % ["Mob" if spawn.type == LifeData.Type.MOB else "Npc", spawn.id]
+	placed.position = Vector2(spawn.x, spawn.cy)
 	if spawn.flipped:
-		npc.scale.x = -1.0
-	npc.spawn_id = spawn.id
-	npc.spawn_y = spawn.y
-	npc.foothold_id = spawn.foothold_id
-	npc.range_left = spawn.range_left
-	npc.range_right = spawn.range_right
-	npc.respawn_time = spawn.respawn_time
-	npc.spawn_hidden = spawn.hidden
-	_add(map.get_layer(layer).life, npc, map)
+		placed.scale.x = -1.0
+	for property: Array in [[&"spawn_id", spawn.id], [&"spawn_y", spawn.y], [&"foothold_id", spawn.foothold_id],
+			[&"range_left", spawn.range_left], [&"range_right", spawn.range_right],
+			[&"respawn_time", spawn.respawn_time], [&"spawn_hidden", spawn.hidden]]:
+		placed.set(property[0], property[1])
+	_add(map.get_layer(layer).life, placed, map)
 
 
 static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:

@@ -3,6 +3,11 @@
 ## touched) plays that recording back tick by tick. A new chunk is simulated when the playback runs out and
 ## the server has answered the previous one. Attacks and other actions start right away: the drawn copy is
 ## cut short and the AI copy restarts from it, holding still for the action.
+##
+## A mob is a scene per template ([MobSceneBuilder]) holding the template's info, attacks and skills and, in its
+## [code]AnimationPlayer[/code], its animations frame by frame; [method get_template] reads them back as the
+## [MobData] the mob runs on. A map places instances of it; each placement says where the mob spawns
+## (mirrored, it faces right).
 class_name Mob
 extends FieldObject
 
@@ -33,6 +38,40 @@ const FRAME_STEP_MS: int = 30
 ## (0x6691D3).
 const DAMAGE_NUMBER_RAISE: int = 15
 const DAMAGE_LINE_SPACING: int = 30
+const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
+## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
+const FRAME_PROPERTIES_PATH: NodePath = ^".:frame_properties"
+
+## Templates read back from mob scenes, by scene file.
+static var _templates: Dictionary = {}
+
+## The mob template (its "Mob/<id>.img").
+@export var template_id: int
+@export_group("Template")
+## The template's "info" properties (e.g. "speed", "flySpeed", "level"), keyed by WZ name.
+@export var info: Dictionary = {}
+## Attacks in order ("attack1", "attack2", ...), with their effect animations.
+@export var attack_data: Array[MobAttackData] = []
+## Skills the template can be asked to use ("info/skill").
+@export var skills: Array[MobSkillEntry] = []
+@export_group("Placement")
+## Index of the placement within its map (the map's "life/<id>").
+@export var spawn_id: int
+## The placement's own height (WZ "y"), a little above the ground; the mob spawns on the ground at the node's
+## position (WZ "cy").
+@export var spawn_y: int
+## Foothold the mob spawns on (WZ "fh").
+@export var foothold_id: int
+## The placement's roaming range (WZ "rx0", "rx1"; kept with the map, mobs don't use it).
+@export var range_left: int
+@export var range_right: int
+## Respawn delay in seconds (WZ "mobTime").
+@export var respawn_time: int
+## Hidden spawns aren't spawned (WZ "hide").
+@export var spawn_hidden: bool
+
+## The frame keyed last when an animation of the AnimationPlayer plays (in the editor).
+var frame_properties: Dictionary = {}
 
 var data: MobData
 var controller: MobMovementController
@@ -70,6 +109,7 @@ var _hit_until_ms: int = 0
 var _dead: bool = false
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
+var _placed_facing_right: bool = false
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -82,9 +122,59 @@ class Hit:
 	var offset := Vector2i.ZERO
 
 
-## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space].
+## The template this mob scene holds, with its animations read back from the AnimationPlayer (built once per
+## scene file).
+func get_template() -> MobData:
+	if _templates.has(scene_file_path) and not scene_file_path.is_empty():
+		return _templates[scene_file_path]
+	var template := MobData.new()
+	template.id = template_id
+	template.info = info
+	template.attacks = attack_data
+	template.skills = skills
+	var player := get_node_or_null(NodePath(ANIMATION_PLAYER_NAME)) as AnimationPlayer
+	for animation_name: StringName in player.get_animation_list() if player != null else PackedStringArray():
+		template.animations[animation_name] = SpriteAnimationBaker.unbake(player.get_animation(animation_name),
+				FRAME_PROPERTIES_PATH)
+	if not scene_file_path.is_empty():
+		_templates[scene_file_path] = template
+	return template
+
+
+## Whether the placement mirrors the mob (its node is mirrored until it spawns).
+func is_placed_facing_right() -> bool:
+	return scale.x < 0.0 or _placed_facing_right
+
+
+## The placement as the map's [LifeData].
+func to_life_data() -> LifeData:
+	var life := LifeData.new()
+	life.id = spawn_id
+	life.type = LifeData.Type.MOB
+	life.template_id = template_id
+	life.x = roundi(position.x)
+	life.y = spawn_y
+	life.cy = roundi(position.y)
+	life.foothold_id = foothold_id
+	life.flipped = is_placed_facing_right()
+	life.range_left = range_left
+	life.range_right = range_right
+	life.respawn_time = respawn_time
+	life.hidden = spawn_hidden
+	return life
+
+
+## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space] (a scene's own template is
+## [method get_template]).
 func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool) -> void:
 	data = mob_data
+	_placed_facing_right = is_placed_facing_right()
+	scale.x = 1.0
+	# The scene's preview sprite and animations step aside for the frames the mob shows itself.
+	for child: Node in get_children():
+		if child.name == StringName(SpriteAnimationBaker.SPRITE_PATH) or child.name == ANIMATION_PLAYER_NAME:
+			remove_child(child)
+			child.queue_free()
 	server = MobServer.new(data)
 	mp = server.mp
 	controller = MobMovementController.new(space)
@@ -148,7 +238,7 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	# Projectiles are drawn at the frame's time, which trails the last tick like the rest of the field.
-	var frame_ms: int = _field_time_ms - roundi(GameClock.get_render_blend() * GameClock.TICK_MS)
+	var frame_ms: int = _field_time_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS)
 	for bullet: MobAttacks.Bullet in _bullet_views:
 		var at: Array[float] = bullet.position_at(frame_ms)
 		(_bullet_views[bullet] as Node2D).position = Vector2(at[0], at[1])
