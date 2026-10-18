@@ -19,6 +19,9 @@ const SHOOT_PROCESS: int = 115
 const MAGIC_PROCESSES: Array[int] = [2, 116]
 ## A magic ball (116) is stopped by the terrain (step 30000063).
 const MAGIC_BALL_PROCESS: int = 116
+## A boxless melee skill with this process type stretches its swing's front edge to its "range" once a mob is
+## inside the swing (CUserLocal::SkillStep_SetAfterimageRect 0x1429FE520).
+const REACH_PROCESS: int = 118
 ## Skills usable in the air have one of these process types (SkillId::CanUseInAir 0x140846FC0).
 const AIR_PROCESSES: Array[int] = [22, 52]
 ## Three Snails has no process type; Classic World's DoActiveSkill sends it to the magic attack (0x1429D3140).

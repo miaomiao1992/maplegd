@@ -35,11 +35,6 @@ const SHOT_SPREAD: int = 7
 const STAR_INTERVAL_MS: int = 120
 const STAR_FIRST_ID: int = 2070000
 const STAR_LAST_ID: int = 2079999
-## A skill with a "range" but no box of its own gets the box (−min(range, 400), −60) to (−30, 0), facing left
-## (0x140852EA0).
-const RANGE_BOX_MAX: int = 400
-const RANGE_BOX_NEAR: int = 30
-const RANGE_BOX_HEIGHT: int = 60
 ## Spells start this far in front of the character and reach the skill's "range", or this far without one
 ## (0x14292F930 / 0x1429323F0).
 const MAGIC_START: int = 50
@@ -97,7 +92,8 @@ class Shot:
 ## A skill with a box of its own ("lt"/"rb", mirrored by the facing) hits the first of its "mobCount" mobs in
 ## spawn order; otherwise the action's afterimage range is used and the nearest mobs are kept (up to
 ## [constant MAX_CANDIDATES] collected in spawn order, ties keeping it; v83 takes the first in spawn order).
-## A skill with a "range" instead (Slash Blast) also reaches that far in front ([constant RANGE_BOX_MAX]).
+## A skill with process type [constant SkillData.REACH_PROCESS] (Slash Blast, Power Knockback) stretches the
+## swing's front edge to its "range" from the character, but only when a mob is inside the swing itself.
 ## The mobs are then hit in order along the facing, the farthest first, [constant MOB_DELAY_MS] apart.
 ##
 ## A ranged weapon's melee try reaches at most [param max_reach] in front; without a mob in reach it is given
@@ -117,9 +113,9 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 		found = _find_in_area(mobs, area, count)
 	else:
 		area = WeaponAttack.get_range(weapon, action, at, facing_left, 0, max_reach)
-		var reach: Rect2i = _get_range_box(skill, skill_level, at, facing_left)
-		if reach.has_area():
-			area = area.merge(reach) if area.has_area() else reach
+		if (area.has_area() and skill != null and SkillData.REACH_PROCESS in skill.get_process_types()
+				and not _find_in_area(mobs, area, 1).is_empty()):
+			area = _stretch_front(area, at, facing_left, skill.get_value(skill_level, "range"))
 		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	swing.area = area
@@ -402,18 +398,14 @@ static func _get_skill_box(skill: SkillData, skill_level: int, at: Vector2i, fac
 	return Rect2i(area.position + at, area.size)
 
 
-## The box a skill with a "range" and no box of its own reaches at [param skill_level] (0x140852EA0), at
-## [param at] facing [param facing_left]; empty without a range.
-static func _get_range_box(skill: SkillData, skill_level: int, at: Vector2i, facing_left: bool) -> Rect2i:
-	if skill == null or skill.get_attack_kind() != SkillData.AttackKind.MELEE:
-		return Rect2i()
-	var reach: int = mini(skill.get_value(skill_level, "range"), RANGE_BOX_MAX)
-	if reach <= RANGE_BOX_NEAR:
-		return Rect2i()
-	var area := Rect2i(-reach, -RANGE_BOX_HEIGHT, reach - RANGE_BOX_NEAR, RANGE_BOX_HEIGHT)
-	if not facing_left:
-		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
-	return Rect2i(area.position + at, area.size)
+## [param area] with its front edge (the side [param facing_left] faces) moved out to at least [param reach]
+## from [param at]; the back, top and bottom stay (0x1429FE520: left = min(left, −range), mirrored).
+static func _stretch_front(area: Rect2i, at: Vector2i, facing_left: bool, reach: int) -> Rect2i:
+	if facing_left:
+		var left: int = mini(area.position.x, at.x - reach)
+		return Rect2i(left, area.position.y, area.end.x - left, area.size.y)
+	var right: int = maxi(area.end.x, at.x + reach)
+	return Rect2i(area.position.x, area.position.y, right - area.position.x, area.size.y)
 
 
 ## The first [param count] of [param mobs] (spawn order) that can be hit in [param area]
