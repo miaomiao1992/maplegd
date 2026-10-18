@@ -30,6 +30,8 @@ const NPC_BALLOON_STYLE: String = "npc"
 @export var show_debug: bool = true
 ## Weapon the player holds (0 for none).
 @export var player_weapon: int = 0
+## Arrows or throwing stars for a ranged [member player_weapon] (an item id; 0 for none).
+@export var player_bullet: int = 0
 ## The player's level, job and ability points (a new beginner when not set), kept across map changes.
 @export var player_stats: CharacterStats
 ## Mobs to spawn next to the player when the map loads, for testing.
@@ -297,6 +299,7 @@ func _spawn_player() -> void:
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
+	player.bullet_id = player_bullet
 	if not _player_look.is_empty():
 		player.look = _player_look
 	elif player_weapon != 0:

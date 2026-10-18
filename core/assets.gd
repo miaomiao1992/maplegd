@@ -33,7 +33,8 @@ static func map(map_id: int) -> MapData:
 
 ## Returns true when map [param map_id] has a scene or converted data.
 static func has_map(map_id: int) -> bool:
-	return ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id)) 			or ResourceLoader.exists(_map_data_path(map_id))
+	return (ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id))
+			or ResourceLoader.exists(_map_data_path(map_id)))
 
 
 ## A new instance of map [param map_id]'s scene, built from its converted data when it has no scene; null when
@@ -70,6 +71,11 @@ static func object_set(set_name: String) -> MapObjectSetData:
 
 static func background_set(set_name: String) -> MapBackgroundSetData:
 	return _load("%s/map/back/%s.tres" % [root, set_name]) as MapBackgroundSetData
+
+
+## The arrow or throwing star [param item_id], or null when it wasn't converted.
+static func bullet(item_id: int) -> BulletData:
+	return _load("%s/item/bullet/%08d.tres" % [root, item_id]) as BulletData
 
 
 static func mob(mob_id: int) -> MobData:

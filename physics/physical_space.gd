@@ -144,6 +144,51 @@ func find_floor_at_or_above(x: int, y: int, min_y: int = -0x80000000) -> Array:
 	return [best, best_y]
 
 
+## Where the line from ([param x0], [param y0]) to ([param x1], [param y1]) first crosses a foothold that blocks
+## it, as [code][Vector2i][/code]; empty when nothing does (Classic World's IsLineClear 0x142E66C50, v83
+## 0xA457D0). A foothold blocks the line like a path landing on it: crossing it from above (or from a wall's
+## open side), shared corners only when the line really passes them. Floors always count; walls and ceilings
+## only when they are of group 0 or [param group] (the shooter's).
+func find_line_block(x0: int, y0: int, x1: int, y1: int, group: int) -> Array:
+	var dx: int = x1 - x0
+	var dy: int = y1 - y0
+	if dx == 0 and dy == 0:
+		return []
+	var best_numerator: int = 2
+	var best_denominator: int = 1
+	var blocked: bool = false
+	for candidate: Foothold in find_footholds(x0, y0, x1, y1):
+		if not (candidate.is_floor() or candidate.group == 0 or candidate.group == group):
+			continue
+		var side_start: int = candidate.side_of(x0, y0)
+		var side_end: int = candidate.side_of(x1, y1)
+		if side_start > 0 or side_end < 0 or (side_start == 0 and side_end == 0):
+			continue
+		var cross_start: int = dx * (candidate.y1 - y0) - dy * (candidate.x1 - x0)
+		var cross_end: int = dx * (candidate.y2 - y0) - dy * (candidate.x2 - x0)
+		if cross_start * cross_end > 0:
+			continue
+		if cross_start != 0 and cross_end == 0:
+			if candidate.next == null or not Foothold.passes_corner(candidate, candidate.next, x1, y1):
+				continue
+		elif cross_start == 0:
+			if candidate.prev == null or not Foothold.passes_corner(candidate.prev, candidate, x1, y1):
+				continue
+		var segment_x: int = candidate.x2 - candidate.x1
+		var segment_y: int = candidate.y2 - candidate.y1
+		var denominator: int = absi(dx * segment_y - dy * segment_x)
+		var numerator: int = absi(candidate.x1 * candidate.y2 + y0 * segment_x - x0 * segment_y
+				- candidate.y1 * candidate.x2)
+		if best_numerator * denominator - best_denominator * numerator > 0:
+			best_numerator = numerator
+			best_denominator = denominator
+			blocked = true
+	if not blocked:
+		return []
+	var ratio: float = float(best_numerator) / float(best_denominator)
+	return [Vector2i(int(dx * ratio + x0), int(dy * ratio + y0))]
+
+
 ## Returns the first ladder or rope crossing the box spanned by the two points (10 px horizontal
 ## tolerance), or null.
 func find_ladder_rope(x1: int, y1: int, x2: int, y2: int) -> LadderRopeData:

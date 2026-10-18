@@ -1041,7 +1041,7 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 		var duration: int = 0
 		for frame: AvatarFrameData in body.get_frames(WeaponAttack.get_action_name(action)):
 			duration += maxi(int(frame.delay * scale), 1)
-		var hit_ms: int = WeaponAttack.get_hit_ms(action, duration)
+		var hit_ms: int = WeaponAttack.get_hit_ms(body, WeaponAttack.get_action_name(action), duration)
 		var at := Vector2i(before["shown_position"][0], before["shown_position"][1])
 		var area: Rect2i = WeaponAttack.get_range(weapon, action, at, MoveAction.is_facing_left(int(before["move_action"])))
 		for key: String in before.get("mobs", {}):

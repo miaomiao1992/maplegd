@@ -778,11 +778,11 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		var before: Foothold = candidate
 		var after: Foothold = candidate
 		if cross_start != 0 and cross_end == 0:
-			if candidate.next == null or not _passes_corner(candidate, candidate.next, x1, y1):
+			if candidate.next == null or not Foothold.passes_corner(candidate, candidate.next, x1, y1):
 				continue
 			after = candidate.next
 		elif cross_start == 0:
-			if candidate.prev == null or not _passes_corner(candidate.prev, candidate, x1, y1):
+			if candidate.prev == null or not Foothold.passes_corner(candidate.prev, candidate, x1, y1):
 				continue
 			before = candidate.prev
 		var segment_x: int = candidate.x2 - candidate.x1
@@ -1007,19 +1007,6 @@ func get_path_foothold() -> int:
 
 func _path_fall_start() -> int:
 	return fall_start_foothold.id if fall_start_foothold != null else 0
-
-
-## Returns true when a path ending at ([param end_x], [param end_y]) really passes the shared corner of
-## [param first] (ending there) and [param second] (starting there) instead of grazing it.
-static func _passes_corner(first: Foothold, second: Foothold, end_x: int, end_y: int) -> bool:
-	var convex: bool = (first.x2 - first.x1) * (second.y2 - first.y1) - (second.x2 - first.x1) * (first.y2 - first.y1) <= 0
-	var past_first: bool = first.side_of(end_x, end_y) > 0
-	if convex:
-		if past_first:
-			return true
-	elif not past_first:
-		return false
-	return second.side_of(end_x, end_y) > 0
 
 
 ## Moves [param speed] toward ±[param limit] by [param force]; never past the limit (client helper).

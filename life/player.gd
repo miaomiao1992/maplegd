@@ -22,6 +22,9 @@ const TELEPORT_EFFECT: String = "Teleport"
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
 ## Level, job and ability points; the totals with equipment are worked out on [method spawn].
 @export var stats := CharacterStats.new()
+## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
+## they never run out.
+@export var bullet_id: int = 0
 
 var controller: PlayerMovementController
 var avatar: Avatar
@@ -29,6 +32,8 @@ var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
+## The ammunition of [member bullet_id], or null.
+var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
@@ -36,6 +41,9 @@ var last_attack_ms: int = -1
 var _flash_ticks: int = 0
 ## The weapon's afterimage (trails and ranges), or null.
 var _afterimage: AfterimageData
+## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
+## shown).
+var _shots: Array[Array] = []
 ## The map's portals, set by the field.
 var portals: PortalList
 ## Field time of the latest tick.
@@ -66,6 +74,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 			elif entry[0] == "Shield":
 				shield = part
 	stats.compute(avatar_parts, weapon, shield)
+	bullet = Assets.bullet(bullet_id) if bullet_id > 0 else null
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
@@ -93,31 +102,81 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
+	_update_shots(now_ms)
 	_sync_after_tick()
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
-## (CUserLocal 0x950921): the mob it reaches takes the damage of [method DamageFormulas.roll_attack] when the
-## swing lands.
+## (CUserLocal::HandleAttackKey, Classic World 0x142917150): the mob it reaches takes the damage of
+## [method DamageFormulas.roll_attack] when the swing lands, or when the shot arrives.
+##
+## A ranged weapon with ammunition, while not lying down, first tries a melee attack that reaches at most
+## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
+## anyway). A claw in the air throws straight away.
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	var stance: int = MoveAction.get_action(controller.move_action)
 	if avatar.is_playing_once() or controller.ladder_rope != null or stance == MoveAction.DEAD:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
-			stance == MoveAction.PRONE, mobs, ClientRandom.character, stats.job)
+	var prone: bool = stance == MoveAction.PRONE
+	var swing: CharacterAttack.Swing
+	if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
+		var airborne: bool = controller.foothold == null or controller.jump_requested
+		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
+		var start_distance: int = CharacterAttack.SHOT_START
+		if not (claw and airborne):
+			swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
+					ClientRandom.character, stats.job, CharacterAttack.SHOT_START, airborne and not claw)
+			if swing != null and swing.abandoned:
+				if not ClientRules.classic_world and swing.area.has_area():
+					# v83 starts the shot where the melee try's reach ends.
+					start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
+				swing = null
+		if swing == null:
+			swing = CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
+					bullet, controller.space, controller.group, stats.job, start_distance)
+	else:
+		swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
+				ClientRandom.character, stats.job)
 	if swing == null:
 		return
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
+	if swing.shot != null:
+		_shots.append([swing.shot, now_ms + swing.shot.start_ms, null])
 	if swing.target != null:
 		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
 		ClientRandom.attacks.next()
+		var projectile_attack: int = swing.shot.bullet.get_attack() if swing.shot != null else 0
 		var line: DamageFormulas.Line = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0,
-				swing.action, swing.target.data, 1, ClientRandom.damage)[0]
+				swing.action, swing.target.data, 1, ClientRandom.damage, projectile_attack)[0]
 		swing.target.queue_hit(now_ms + swing.hit_ms, line.damage, facing_left, swing.hit_effect, swing.hit_offset,
 				line.critical)
+
+
+## Shows the shots that have left by [param now_ms], moves them along their flight and removes the ones that
+## arrived (the ball, 0x140E38500: straight from its start to its end).
+func _update_shots(now_ms: int) -> void:
+	for entry: Array in _shots.duplicate():
+		var shot: CharacterAttack.Shot = entry[0]
+		var elapsed: int = now_ms - int(entry[1])
+		if elapsed < 0:
+			continue
+		var view: ProjectileView = entry[2]
+		if elapsed >= shot.flight_ms:
+			if view != null:
+				view.queue_free()
+			_shots.erase(entry)
+			continue
+		if view == null and shot.bullet.animation != null and get_parent() != null:
+			view = ProjectileView.new()
+			view.animation = shot.bullet.animation
+			view.aim(Vector2(shot.end - shot.start))
+			get_parent().add_child(view)
+			entry[2] = view
+		if view != null:
+			view.position = Vector2(shot.start).lerp(Vector2(shot.end), float(elapsed) / maxf(shot.flight_ms, 1.0))
 
 
 ## Where the character's damage numbers show: above the top of its current frame (0x92EC50).

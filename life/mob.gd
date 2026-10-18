@@ -409,14 +409,9 @@ func _update_bullet_views() -> void:
 	for bullet: MobAttacks.Bullet in attacks.bullets:
 		if bullet.shown_ms < 0 or _bullet_views.has(bullet) or bullet.attack.ball == null:
 			continue
-		var view := SpriteAnimationPlayer.new()
+		var view := ProjectileView.new()
 		view.animation = bullet.attack.ball
-		var flight := Vector2(bullet.end - bullet.start)
-		if flight.x > 0.0:
-			view.scale.x = -1.0
-			view.rotation = atan2(flight.y, flight.x)
-		else:
-			view.rotation = -atan2(flight.y, -flight.x)
+		view.aim(Vector2(bullet.end - bullet.start))
 		get_parent().add_child(view)
 		_bullet_views[bullet] = view
 

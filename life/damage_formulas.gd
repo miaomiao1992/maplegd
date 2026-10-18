@@ -58,9 +58,10 @@ class WeaponFormula:
 
 ## The damage lines (one per line of the attack) of a basic attack by [param stats], wielding
 ## [param weapon_id] (0 for none) in [param action] (a character attack action), on a mob of [param mob]
-## (CalcDamage::PDamage 0x1402A6800). [param random] supplies the mob's 11 draws.
+## (CalcDamage::PDamage 0x1402A6800). [param random] supplies the mob's 11 draws. A shot's projectile adds
+## [param projectile_attack] to the weapon attack (throwing stars' "incWAT").
 static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
-		random: CRand32) -> Array[Line]:
+		random: CRand32, projectile_attack: int = 0) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -102,7 +103,8 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 				if formula.secondary_divisor != 0.0 else 0.0
 		var power_term: float = stats.attack_power / formula.attack_power_divisor \
 				if formula.attack_power_divisor != 0.0 else 0.0
-		var damage: float = (base_roll + stat_term + secondary_term + power_term) * stats.weapon_attack
+		var damage: float = ((base_roll + stat_term + secondary_term + power_term)
+				* (stats.weapon_attack + projectile_attack))
 		damage = damage * 100.0 / (defense + 100.0)
 		damage = damage / get_level_scale(mob_level, stats.level)
 		if wrapped:

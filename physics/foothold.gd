@@ -86,6 +86,19 @@ func side_of(px: int, py: int) -> int:
 	return (x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)
 
 
+## Returns true when a path ending at ([param end_x], [param end_y]) really passes the shared corner of
+## [param first] (ending there) and [param second] (starting there) instead of grazing it.
+static func passes_corner(first: Foothold, second: Foothold, end_x: int, end_y: int) -> bool:
+	var convex: bool = (first.x2 - first.x1) * (second.y2 - first.y1) - (second.x2 - first.x1) * (first.y2 - first.y1) <= 0
+	var past_first: bool = first.side_of(end_x, end_y) > 0
+	if convex:
+		if past_first:
+			return true
+	elif not past_first:
+		return false
+	return second.side_of(end_x, end_y) > 0
+
+
 ## Returns the distance along this foothold of the point ([param px], [param py]) on it, measured along
 ## whichever axis the segment spans more of (client behavior).
 func distance_of(px: float, py: float) -> float:

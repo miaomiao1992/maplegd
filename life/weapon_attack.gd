@@ -1,5 +1,6 @@
-## How a weapon's basic attack plays on the v83 client (CUserLocal 0x950921 with no skill): which action it
-## uses, how fast, when its hit lands and where it reaches.
+## How a weapon's basic attack plays (v83 CUserLocal 0x950921 / 0x9537D5 with no skill; Classic World
+## TryDoingMeleeAttack 0x142924230 / TryDoingShootAttack 0x14292D720): which action it uses, how fast, when
+## its hit lands and where it reaches.
 class_name WeaponAttack
 extends RefCounted
 
@@ -26,41 +27,43 @@ enum WeaponType {
 	GUN = 49,
 }
 
-## Action used when attacking while lying down ("proneStab").
-const PRONE_ACTION: int = 32
-## Basic attack actions by the weapon's "attack" type (0xBDAFD8, entry 2 × type − 2).
-const CHOICES: Dictionary = {
-	1: [5, 6, 7, 16, 17],
-	2: [10, 13, 14, 19, 20],
-	3: [9, 11],
-	4: [9, 19],
-	5: [9, 10, 11, 16, 17],
-	6: [6],
-	7: [16, 17],
-	8: [16, 17],
-	9: [9, 10, 10],
+## Attack actions both clients number alike: the swings and stabs.
+const SWING_STAB_ACTIONS: Dictionary = {
+	5: &"swingO1", 6: &"swingO2", 7: &"swingO3", 8: &"swingOF",
+	9: &"swingT1", 10: &"swingT2", 11: &"swingT3", 12: &"swingTF",
+	13: &"swingP1", 14: &"swingP2", 15: &"swingPF",
+	16: &"stabO1", 17: &"stabO2", 18: &"stabOF", 19: &"stabT1", 20: &"stabT2", 21: &"stabTF",
 }
-## Attack actions: body action name, length and the moment the hit lands, in ms at normal speed (action
-## table 0xBEC620, read from a live client).
-const ACTIONS: Dictionary = {
-	5: [&"swingO1", 800, 450],
-	6: [&"swingO2", 800, 450],
-	7: [&"swingO3", 800, 450],
-	8: [&"swingOF", 700, 400],
-	9: [&"swingT1", 800, 450],
-	10: [&"swingT2", 800, 450],
-	11: [&"swingT3", 800, 450],
-	12: [&"swingTF", 700, 500],
-	13: [&"swingP1", 800, 450],
-	14: [&"swingP2", 800, 450],
-	15: [&"swingPF", 700, 500],
-	16: [&"stabO1", 800, 350],
-	17: [&"stabO2", 800, 350],
-	18: [&"stabOF", 700, 400],
-	19: [&"stabT1", 750, 400],
-	20: [&"stabT2", 750, 400],
-	21: [&"stabTF", 700, 500],
-	32: [&"proneStab", 700, 300],
+## The other attack actions by client. v83 registers its actions in this order (0x4A38E7), with copies of
+## swingO1-3 for claws (24-26) and of swingO1, swingO3 and stabO1 (28-30); Classic World drops the copies
+## (claws throw with swingO1-3 themselves), so its shootF and proneStab move to 24 and 25.
+const CLIENT_ACTIONS: Dictionary = {
+	ClientRules.Client.CLASSIC_WORLD: {22: &"shoot1", 23: &"shoot2", 24: &"shootF", 25: &"proneStab"},
+	ClientRules.Client.V83: {22: &"shoot1", 23: &"shoot2", 24: &"swingO1", 25: &"swingO2", 26: &"swingO3",
+			27: &"shootF", 28: &"swingO1", 29: &"swingO3", 30: &"stabO1", 32: &"proneStab"},
+}
+## Action used when attacking while lying down ("proneStab"), by client.
+const PRONE_ACTIONS: Dictionary = {
+	ClientRules.Client.CLASSIC_WORLD: 25,
+	ClientRules.Client.V83: 32,
+}
+## Melee actions by the weapon's "attack" type (v83 0xBDAFD8, Classic World 0x143AE46F0: row 2 × type − 2;
+## the rows between are skills' alternates). The clients differ only in type 9.
+const MELEE_CHOICES: Dictionary = {
+	ClientRules.Client.CLASSIC_WORLD: {
+		1: [5, 6, 7, 16, 17], 2: [10, 13, 14, 19, 20], 3: [9, 11], 4: [9, 19], 5: [9, 10, 11, 16, 17], 6: [6],
+		7: [16, 17], 8: [16, 17], 9: [9, 10],
+	},
+	ClientRules.Client.V83: {
+		1: [5, 6, 7, 16, 17], 2: [10, 13, 14, 19, 20], 3: [9, 11], 4: [9, 19], 5: [9, 10, 11, 16, 17], 6: [6],
+		7: [16, 17], 8: [16, 17], 9: [9, 10, 10],
+	},
+}
+## Shot actions by the weapon's "attack" type (v83 0xBDB188, Classic World 0x143AE48A0, same rows): bows
+## shoot1, crossbows shoot2, claws throw with a swing. Guns (pirates) are left out.
+const SHOOT_CHOICES: Dictionary = {
+	ClientRules.Client.CLASSIC_WORLD: {3: [22], 4: [23], 7: [5, 6, 7]},
+	ClientRules.Client.V83: {3: [22], 4: [23], 7: [24, 25, 26]},
 }
 ## Weapon types whose basic attacks hit with the "sword" effects; the rest of the weapons use "mace"
 ## (0x75A628).
@@ -70,8 +73,18 @@ const SWORD_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_SWORD, WeaponT
 const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponType.WAND, WeaponType.STAFF,
 		WeaponType.TYPE_39, WeaponType.TWO_HANDED_BLUNT, WeaponType.BOW, WeaponType.CROSSBOW, WeaponType.CLAW,
 		WeaponType.KNUCKLE, WeaponType.GUN]
-## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random.
-const FINAL_ACTIONS: Array[int] = [8, 12, 15, 18, 21, 27, 30]
+## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random (v83 0x75A628's
+## list; Classic World's is assumed to be the same actions, renumbered).
+const FINAL_ACTIONS: Dictionary = {
+	ClientRules.Client.CLASSIC_WORLD: [8, 12, 15, 18, 21, 24],
+	ClientRules.Client.V83: [8, 12, 15, 18, 21, 27, 30],
+}
+## How far ranged weapons shoot (CSkillInfo::GetShootRange 0x14080EAD0 with no skill).
+const SHOOT_RANGES: Dictionary = {
+	WeaponType.BOW: 300,
+	WeaponType.CROSSBOW: 300,
+	WeaponType.CLAW: 200,
+}
 ## Attack speeds stay within these (weapon "attackSpeed" plus boosters, 0x765066).
 const MIN_SPEED: int = 2
 const MAX_SPEED: int = 10
@@ -82,27 +95,44 @@ const DEFAULT_SPEED: int = 6
 ## Frames last (speed + SPEED_OFFSET) / SPEED_DIVISOR of their normal length.
 const SPEED_OFFSET: int = 10
 const SPEED_DIVISOR: float = 16.0
+## When the hit lands for an action without frames (0x950921).
+const DEFAULT_HIT_MS: int = 120
 
 
-## The action [param weapon] attacks with: proneStab when [param prone], else one of its choices picked by
-## [param roll] (the character's generator). -1 when it can't attack.
 ## The weapon type of item [param item_id] (0 for none).
 static func get_weapon_type(item_id: int) -> WeaponType:
 	@warning_ignore("integer_division", "int_as_enum_without_cast")
 	return (item_id / 10000 % 100) as WeaponType if item_id > 0 else WeaponType.NONE
 
 
+## True for weapons that shoot ([constant SHOOT_RANGES]: bows, crossbows and claws).
+static func is_shoot_weapon(weapon: AvatarPartData) -> bool:
+	return weapon != null and SHOOT_RANGES.has(get_weapon_type(weapon.id))
+
+
+## How far [param weapon] shoots, in pixels from the character.
+static func get_shoot_range(weapon: AvatarPartData) -> int:
+	return int(SHOOT_RANGES.get(get_weapon_type(weapon.id), 0))
+
+
+## The melee action [param weapon] attacks with: proneStab when [param prone], else one of its choices picked
+## by [param roll] (the character's generator). -1 when it can't attack.
 static func choose_action(weapon: AvatarPartData, prone: bool, roll: int) -> int:
 	if weapon == null:
 		return -1
-	var choices: Array = CHOICES.get(int(weapon.info.get("attack", 0)), [])
-	var action: int = PRONE_ACTION if prone else (choices[roll % choices.size()] if not choices.is_empty() else -1)
-	return action if ACTIONS.has(action) else -1
+	if prone:
+		return PRONE_ACTIONS[ClientRules.client]
+	return _choose(MELEE_CHOICES, weapon, roll)
 
 
-## Returns the body action name of attack [param action].
+## The action [param weapon] shoots with, picked by [param roll]; -1 when it doesn't shoot.
+static func choose_shoot_action(weapon: AvatarPartData, roll: int) -> int:
+	return _choose(SHOOT_CHOICES, weapon, roll) if weapon != null else -1
+
+
+## Returns the body action name of attack [param action] (empty for none).
 static func get_action_name(action: int) -> StringName:
-	return ACTIONS[action][0]
+	return SWING_STAB_ACTIONS.get(action, CLIENT_ACTIONS[ClientRules.client].get(action, &""))
 
 
 ## How much longer than normal [param weapon]'s attack frames last.
@@ -122,7 +152,6 @@ static func get_delay_scale(weapon: AvatarPartData, job: int = 0) -> float:
 ## "2" by [param roll] (the C runtime's rand()). Empty for weapons with none. Event weapons with their own
 ## ("anniversary") and cash weapon covers aren't handled yet.
 static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) -> String:
-	@warning_ignore("integer_division")
 	var weapon_type: WeaponType = get_weapon_type(weapon.id)
 	var effect: String
 	if weapon_type in SWORD_HIT_TYPES:
@@ -131,7 +160,7 @@ static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) 
 		effect = "mace"
 	else:
 		return ""
-	if action in FINAL_ACTIONS:
+	if action in FINAL_ACTIONS[ClientRules.client]:
 		return effect + "F"
 	return effect + ("2" if roll % 2 == 0 else "1")
 
@@ -159,23 +188,52 @@ static func get_hit_point(area: Rect2i, body: Rect2i) -> Vector2i:
 	return Vector2i((overlap_right + overlap_left) / 2, (overlap_bottom + overlap_top) / 2)
 
 
-## When the hit of [param action] lands after it starts, given its frames' [param scaled_duration] in ms
-## (0x950921: hit time × scaled duration / duration).
-static func get_hit_ms(action: int, scaled_duration: int) -> int:
+## When the hit of [param action_name] lands after it starts, given its frames' [param scaled_duration] in ms
+## (0x950921: hit time × scaled duration / duration). The client works both out from the [param body]
+## frames when it loads them (v83 0x406ABD): the duration is their total delay and the hit time the start of
+## the last frame.
+static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_duration: int) -> int:
+	var frames: Array = body.get_frames(action_name) if body != null else []
+	if frames.is_empty():
+		return DEFAULT_HIT_MS
+	var duration: int = 0
+	for frame: AvatarFrameData in frames:
+		duration += frame.delay
+	if duration <= 0:
+		return DEFAULT_HIT_MS
+	var hit_time: int = duration - (frames[-1] as AvatarFrameData).delay
 	@warning_ignore("integer_division")
-	return int(ACTIONS[action][2]) * scaled_duration / int(ACTIONS[action][1])
+	return hit_time * scaled_duration / duration
 
 
 ## The area [param action] reaches: [param weapon]'s afterimage range (mirrored when facing right) at
 ## [param at]. The afterimage set is the character's [param mastery] for the weapon: the "mastery" value of its
 ## mastery skill's level, 0 without one (0x764795 → 0x764AFE, e.g. Sword Mastery 1100000 / 1200000: 1 at
-## Lv 1-2 up to 10 at Lv 19-20), so leveling the skill lengthens the reach.
+## Lv 1-2 up to 10 at Lv 19-20), so leveling the skill lengthens the reach. With [param max_reach], the area
+## reaches no farther in front than that (Classic World's melee try of a ranged weapon: 65 px).
 static func get_range(weapon: AvatarPartData, action: int, at: Vector2i, facing_left: bool,
-		mastery: int = 0) -> Rect2i:
+		mastery: int = 0, max_reach: int = -1) -> Rect2i:
 	var afterimage: AfterimageData = Assets.afterimage(str(weapon.info.get("afterImage", "")))
 	if afterimage == null:
 		return Rect2i()
 	var area: Rect2i = afterimage.get_range(mastery, get_action_name(action))
+	if max_reach >= 0 and area.has_area():
+		var left: int = mini(maxi(area.position.x, -max_reach), area.end.x - 1)
+		area = Rect2i(left, area.position.y, area.end.x - left, area.size.y)
 	if not facing_left:
 		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
 	return Rect2i(area.position + at, area.size)
+
+
+## How far in front an attack in [param area] reaches from [param at] (v83 passes this to the shot as where
+## it starts: min(65, −left)).
+static func get_reach(area: Rect2i, at: Vector2i, facing_left: bool) -> int:
+	return at.x - area.position.x if facing_left else area.end.x - at.x
+
+
+static func _choose(table: Dictionary, weapon: AvatarPartData, roll: int) -> int:
+	var choices: Array = table[ClientRules.client].get(int(weapon.info.get("attack", 0)), [])
+	if choices.is_empty():
+		return -1
+	var action: int = choices[roll % choices.size()]
+	return action if get_action_name(action) != &"" else -1
