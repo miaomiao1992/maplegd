@@ -269,7 +269,9 @@ func _think_jumper() -> void:
 		elif target == null:
 			if decision_ticks <= 0:
 				if ClientRules.classic_world:
-					if random.next() % 5 == 0 and can_jump_toward(direction):
+					# The probe takes the horizontal input (AIJumper 0x142B7F350, +0x378), which can still differ
+					# from the wander direction right after a turn.
+					if random.next() % 5 == 0 and can_jump_toward(input_x):
 						request_jump()
 					elif random.next() % 5 == 0 and can_drop_down():
 						request_drop(foothold)

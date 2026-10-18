@@ -161,6 +161,11 @@ static func get_delay_scale(weapon: AvatarPartData, job: int = 0) -> float:
 		speed = clampi(speed, CLASSIC_WORLD_MIN_SPEED, CLASSIC_WORLD_MAX_SPEED)
 	else:
 		speed = clampi(speed, MIN_SPEED, MAX_SPEED)
+	return get_speed_scale(speed)
+
+
+## How much longer than normal attack frames last at attack speed [param speed].
+static func get_speed_scale(speed: int) -> float:
 	return (speed + SPEED_OFFSET) / SPEED_DIVISOR
 
 
@@ -215,10 +220,10 @@ static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_dur
 		return DEFAULT_HIT_MS
 	var duration: int = 0
 	for frame: AvatarFrameData in frames:
-		duration += frame.delay
+		duration += absi(frame.delay)
 	if duration <= 0:
 		return DEFAULT_HIT_MS
-	var hit_time: int = duration - (frames[-1] as AvatarFrameData).delay
+	var hit_time: int = duration - absi((frames[-1] as AvatarFrameData).delay)
 	@warning_ignore("integer_division")
 	return hit_time * scaled_duration / duration
 

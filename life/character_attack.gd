@@ -48,6 +48,11 @@ const STAR_LAST_ID: int = 2079999
 ## (0x14292F930 / 0x1429323F0).
 const MAGIC_START: int = 50
 const MAGIC_RANGE: int = 300
+## Power Knockback: when its "prop" passes for an attack, every mob it hits that isn't a boss is pushed its "x"
+## (200 px) the way the character faces (Classic World QueueDamage step 0x142A00F30).
+const POWER_KNOCKBACK: int = 3001003
+## Skills of process type 1 roll the weapon's knockback chance like a basic attack; other skills don't.
+const KNOCKBACK_ROLL_PROCESS: int = 1
 
 
 ## A mob an attack reaches: the hit effect it shows (a hit.img effect name, or a skill's animations), where it
@@ -310,7 +315,8 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 ## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its
 ## "attackCount" lines when the action's hit lands. The spell's projectile, if it has one, arrives then. A magic
 ## ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is stopped by the terrain of [param space] like a
-## shot; other spells aren't. Returns null when the weapon can't cast it.
+## shot; other spells aren't. Classic World plays spells at the base speed 6 whatever the weapon (0x14292F930;
+## v83 at the weapon's). Returns null when the weapon can't cast it.
 static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, skill: SkillData, skill_level: int, job: int = 0, space: PhysicalSpace = null,
 		group: int = 0) -> Swing:
@@ -334,7 +340,8 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 		if not blocked.is_empty():
 			mob = null
 			end = blocked[0]
-	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level,
+			WeaponAttack.DEFAULT_SPEED if ClientRules.classic_world else -1)
 	swing.magic = true
 	@warning_ignore("integer_division")
 	swing.area = Rect2i(line.position.x, y - magic_range / SHOT_BAND_SLOPE, line.size.x,
@@ -382,7 +389,7 @@ static func find_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: in
 		var reach: int = distance / SHOT_BAND_SLOPE
 		var band := Rect2i(left, y - reach, right - left, reach * 2)
 		for mob: Mob in mobs:
-			if mob.can_be_hit() and band.intersects(mob.get_hit_area()):
+			if mob.can_be_hit() and mob.is_hit_by(band):
 				return mob
 	return null
 
@@ -413,7 +420,7 @@ static func find_all_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x
 		var reach: int = distance / SHOT_BAND_SLOPE
 		var band := Rect2i(left, y - reach, right - left, reach * 2)
 		for mob: Mob in mobs:
-			if found.size() < count and mob not in found and mob.can_be_hit() and band.intersects(mob.get_hit_area()):
+			if found.size() < count and mob not in found and mob.can_be_hit() and mob.is_hit_by(band):
 				found.append(mob)
 	return found
 
@@ -465,13 +472,33 @@ static func roll_knockback(weapon: AvatarPartData, mob: MobData, damage: int, ra
 	return 2 if passed and damage >= int(mob.get_info("pushed", 0)) else 1
 
 
-## A swing of [param action]: its name, frame scale and when its hit lands.
+## The knockback type a hit of melee skill [param skill] gives [param mob] (Classic World QueueDamage step
+## 0x142A00F30): none beyond type 1 for mobs with "defenseMob", "ignoreMoveImpact", "boss" or "invincible";
+## else type 2 for Power Knockback when its "prop" passed for the attack ([param pushed]), and for process-type-1
+## skills when [param random] rolls under [param weapon]'s chance, neither for bosses; type 1 otherwise, with
+## no roll.
+static func get_skill_knockback(skill: SkillData, weapon: AvatarPartData, mob: MobData, pushed: bool,
+		random: CRand32) -> int:
+	for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
+		if int(mob.get_info(key, 0)) != 0:
+			return 1
+	if pushed:
+		return 2
+	if KNOCKBACK_ROLL_PROCESS in skill.get_process_types():
+		var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
+		return 2 if random.next() % 100 < chance else 1
+	return 1
+
+
+## A swing of [param action]: its name, frame scale (at [param speed], else the weapon's) and when its hit
+## lands.
 static func _begin(weapon: AvatarPartData, avatar: Avatar, action: int, job: int, skill: SkillData,
-		skill_level: int) -> Swing:
+		skill_level: int, speed: int = -1) -> Swing:
 	var swing := Swing.new()
 	swing.action = action
 	swing.action_name = WeaponAttack.get_action_name(action)
-	swing.delay_scale = WeaponAttack.get_delay_scale(weapon, job)
+	swing.delay_scale = (WeaponAttack.get_speed_scale(speed) if speed >= 0
+			else WeaponAttack.get_delay_scale(weapon, job))
 	swing.hit_ms = WeaponAttack.get_hit_ms(avatar.parts[0] if not avatar.parts.is_empty() else null,
 			swing.action_name, avatar.get_action_duration(swing.action_name, swing.delay_scale))
 	swing.skill = skill
@@ -525,7 +552,7 @@ static func _find_in_area(mobs: Array[Mob], area: Rect2i, count: int) -> Array[M
 	for mob: Mob in mobs:
 		if found.size() >= count:
 			break
-		if mob.can_be_hit() and area.intersects(mob.get_hit_area()):
+		if mob.can_be_hit() and mob.is_hit_by(area):
 			found.append(mob)
 	return found
 

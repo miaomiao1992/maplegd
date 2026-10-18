@@ -14,6 +14,9 @@ const NEW_CHARACTER_MAX_STAT: int = 12
 ## Base critical rate and critical damage, in percent.
 const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
+## The equipment stats added up.
+const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
+		"incMDD", "incACC", "incEVA", "incMHP", "incMMP"]
 
 @export var level: int = 1
 ## Job id (0 beginner, 100 warrior, 200 magician, 300 bowman, 400 thief, ...).
@@ -53,16 +56,24 @@ var accuracy: int = 0
 var avoidability: int = 0
 var critical_rate: int = BASE_CRITICAL_RATE
 var critical_damage: int = BASE_CRITICAL_DAMAGE
+## False when no weapon is worn or the character doesn't meet the weapon's requirements (Classic World): basic
+## attacks are refused and the weapon adds nothing.
+var weapon_usable: bool = false
 
 
 ## Works out the totals with [param equipment] worn (avatar parts; body, head, face and hair add nothing).
-## [param shield] is the worn shield, if any.
+## [param shield] is the worn shield, if any. Equipment the character doesn't meet the requirements of
+## ([method meets_requirements], against the totals without it) adds nothing (Classic World), and an unusable
+## [param weapon] counts as no weapon ([member weapon_usable]).
 func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: AvatarPartData = null) -> void:
-	var bonus: Dictionary = {}
+	var usable: Array[AvatarPartData] = []
 	for part: AvatarPartData in equipment:
-		for key: String in ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
-				"incMDD", "incACC", "incEVA", "incMHP", "incMMP"]:
-			bonus[key] = int(bonus.get(key, 0)) + int(part.info.get(key, 0))
+		if not ClientRules.classic_world or meets_requirements(part, _sum_bonus(equipment, part)):
+			usable.append(part)
+	weapon_usable = weapon != null and weapon in usable
+	if shield != null and shield not in usable:
+		shield = null
+	var bonus: Dictionary = _sum_bonus(usable)
 	total_strength = strength + int(bonus.get("incSTR", 0))
 	total_dexterity = dexterity + int(bonus.get("incDEX", 0))
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
@@ -81,15 +92,42 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	accuracy = get_base_accuracy() + int(bonus.get("incACC", 0))
 	@warning_ignore("integer_division")
 	avoidability = total_dexterity / 6 + total_luck / 3 + 5 + int(bonus.get("incEVA", 0))
-	weapon_attack = int(bonus.get("incWAT", 0)) + (BAREHANDED_WATK if weapon == null else 0)
+	weapon_attack = int(bonus.get("incWAT", 0)) + (BAREHANDED_WATK if not weapon_usable else 0)
 	attack_power = int(bonus.get("incPAD", 0))
 	critical_rate = BASE_CRITICAL_RATE
 	critical_damage = BASE_CRITICAL_DAMAGE
 
 
-## The level of skill [param skill_id] the character has (0 without it).
+## The level of skill [param skill_id] the character has (0 without it), at most the skill's highest level
+## (CSkillInfo::GetSkillLevel 0x14080DD00).
 func get_skill_level(skill_id: int) -> int:
-	return int(skills.get(skill_id, 0))
+	var level: int = int(skills.get(skill_id, 0))
+	if level <= 0:
+		return 0
+	var skill: SkillData = Assets.skill(skill_id)
+	return mini(level, skill.get_max_level()) if skill != null and skill.get_max_level() > 0 else level
+
+
+## True when the character, with the stat totals [param bonus] adds (the other equipment's "inc" sums), meets
+## [param part]'s requirements (CItemInfo::IsAbleToEquip 0x1403E1B80): GMs (branch 8 or 9) always do; otherwise
+## the level and STR, DEX, INT and LUK must reach "reqLevel" and "reqSTR"… "reqLUK", and "reqJob" must be 0
+## (anyone), -1 for beginners only, or have the bit of the job's branch (1 << (branch - 1)). Gender and fame
+## aren't modeled.
+func meets_requirements(part: AvatarPartData, bonus: Dictionary = {}) -> bool:
+	@warning_ignore("integer_division")
+	var branch: int = job % 1000 / 100
+	if branch == 8 or branch == 9:
+		return true
+	if level < int(part.info.get("reqLevel", 0)):
+		return false
+	for entry: Array in [["reqSTR", strength, "incSTR"], ["reqDEX", dexterity, "incDEX"],
+			["reqINT", intelligence, "incINT"], ["reqLUK", luck, "incLUK"]]:
+		if int(entry[1]) + int(bonus.get(entry[2], 0)) < int(part.info.get(entry[0], 0)):
+			return false
+	var required_job: int = int(part.info.get("reqJob", 0))
+	if required_job == -1:
+		return branch == 0
+	return required_job == 0 or (branch > 0 and required_job & (1 << (branch - 1)) != 0)
 
 
 ## Accuracy from the stats by job branch (beginner, warrior, magician, bowman, thief).
@@ -106,3 +144,14 @@ func get_base_accuracy() -> int:
 		4:
 			return int(common * 0.25 + 15.0)
 	return int(common / 2.5 + 5.0)
+
+
+## The "inc" stats of [param equipment] summed by key, leaving out [param excluded].
+static func _sum_bonus(equipment: Array[AvatarPartData], excluded: AvatarPartData = null) -> Dictionary:
+	var bonus: Dictionary = {}
+	for part: AvatarPartData in equipment:
+		if part == excluded:
+			continue
+		for key: String in BONUS_KEYS:
+			bonus[key] = int(bonus.get(key, 0)) + int(part.info.get(key, 0))
+	return bonus

@@ -7,6 +7,8 @@ extends FieldObject
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
+## The client shows [param text] as a system message (there is no chat window yet).
+signal message_shown(text: String)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
@@ -22,6 +24,49 @@ const REQUEST_GAP_MS: int = 200
 ## Passives that lengthen shots: The Eye of Amazon (bowmen) and Keen Eyes (thieves).
 const EYE_OF_AMAZON: int = 3000001
 const KEEN_EYES: int = 4000001
+## Classic World refuses basic attacks with a weapon whose requirements the character doesn't meet, saying so
+## at most this often (CUserLocal::HandleAttackKey 0x142917150, StringPool 2017).
+const UNUSABLE_WEAPON_MESSAGE: String = "You cannot use this weapon with the current stats."
+const UNUSABLE_WEAPON_MESSAGE_GAP_MS: int = 2000
+## Classic World's same-spot attack limits (CUserLocal's constructor 0x1428E4DE0): attacks and skills, skills
+## with a cooltime, and three buffs ([constant SAME_SPOT_SPECIAL_SKILLS]).
+const SAME_SPOT_LIMIT: int = 90
+const SAME_SPOT_COOLTIME_LIMIT: int = 50
+const SAME_SPOT_SPECIAL_LIMIT: int = 20
+const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
+
+## One of Classic World's same-spot attack counters (CUserLocal +0x48A0…, SamePosCounter::Check 0x1429B7050),
+## an anti-macro measure: an attack more than [constant REACH_X] px across or [constant REACH_Y] px up or down
+## from the anchor moves the anchor there and restarts the count; otherwise it is allowed while the count is below
+## the limit, and counted. So 1 + limit attacks per spot, then attacks fail silently until the character moves
+## away. The anchor only moves on a restart, so drifting doesn't help.
+class SpotCounter:
+	const REACH_X: int = 5
+	const REACH_Y: int = 149
+
+	var anchor := Vector2i.ZERO
+	var count: int = 0
+	var limit: int = 0
+
+	func _init(spot_limit: int) -> void:
+		limit = spot_limit
+
+	## Counts an attack at [param at]; false when it is refused.
+	func check(at: Vector2i) -> bool:
+		if absi(anchor.x - at.x) > REACH_X or absi(anchor.y - at.y) > REACH_Y:
+			anchor = at
+			count = 0
+			return true
+		if count < limit:
+			count += 1
+			return true
+		return false
+
+	## Whether an attack at [param at] would be allowed with a count to spare, without counting it (the skill
+	## engine's pre-check, CUserLocal::CanAttackSamePos 0x142929EC0: count + 1 < limit).
+	func can_count(at: Vector2i) -> bool:
+		return absi(anchor.x - at.x) > REACH_X or absi(anchor.y - at.y) > REACH_Y or count + 1 < limit
+
 
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
@@ -58,6 +103,14 @@ var portals: PortalList
 var _now_ms: int = 0
 ## When the last attack or skill started (-1 before the first).
 var _last_request_ms: int = -1
+## Classic World's same-spot counters (see [SpotCounter]).
+var _spot_attacks := SpotCounter.new(SAME_SPOT_LIMIT)
+var _spot_cooltime_skills := SpotCounter.new(SAME_SPOT_COOLTIME_LIMIT)
+var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
+## Classic World's skill reuse map (CUserLocal +19048): when each skill can be used again, by skill id.
+var _skill_reuse_until_ms: Dictionary[int, int] = {}
+## When the unusable-weapon message was last shown (CUserLocal +18796).
+var _weapon_message_ms: int = -UNUSABLE_WEAPON_MESSAGE_GAP_MS
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -134,8 +187,17 @@ func _process(delta: float) -> void:
 ## A ranged weapon with ammunition, while not lying down, first tries a melee attack that reaches at most
 ## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
 ## anyway). A claw in the air throws straight away.
+##
+## Classic World refuses a weapon whose requirements the character doesn't meet
+## ([member CharacterStats.weapon_usable]; [constant UNUSABLE_WEAPON_MESSAGE] at most every 2 s), and each
+## melee try and shot counts on the same-spot limiter ([method _check_same_spot]).
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if not _can_attack(now_ms):
+		return
+	if weapon != null and not stats.weapon_usable:
+		if now_ms - _weapon_message_ms > UNUSABLE_WEAPON_MESSAGE_GAP_MS:
+			_weapon_message_ms = now_ms
+			message_shown.emit(UNUSABLE_WEAPON_MESSAGE)
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
@@ -144,7 +206,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 		var airborne: bool = controller.foothold == null or controller.jump_requested
 		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
 		swing = _shoot_after_melee_try(mobs, facing_left, not (claw and airborne), airborne and not claw)
-	else:
+	elif _check_same_spot(null, 0):
 		swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
 				ClientRandom.character, stats.job)
 	_play_swing(swing, now_ms)
@@ -163,7 +225,11 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ##
 ## The kind comes from the skill's process types ([method SkillData.get_attack_kind]; Classic World's skill
 ## process engine, 0x1429FAA50). In the air, a skill fails unless it can be used there
-## ([method SkillData.can_use_in_air]).
+## ([method SkillData.can_use_in_air]). Classic World also refuses, silently, a skill used again before its
+## reuse delay is over ([method SkillData.get_reuse_delay]; Three Snails' after its action) and a skill the
+## same-spot limiter refuses ([method _check_same_spot]): Three Snails' old magic path counts the attempt, the
+## skill engine only checks first and counts a skill that went ahead (steps 10000015 and 50000005). An
+## unusable weapon ([member CharacterStats.weapon_usable]) counts as none.
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
@@ -174,7 +240,15 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
-	if weapon == null or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id)):
+	if (weapon == null or not stats.weapon_usable
+			or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id))):
+		return
+	if ClientRules.classic_world and now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
+		return
+	var legacy: bool = skill.id == SkillData.THREE_SNAILS
+	if legacy and not _check_same_spot(skill, skill_level):
+		return
+	if not legacy and not _can_count_same_spot(skill):
 		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
@@ -211,7 +285,42 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		stats.hp -= hp_cost
 		stats.mp -= mp_cost
 		OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
+		if ClientRules.classic_world:
+			if not legacy:
+				_check_same_spot(skill, skill_level)
+			# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
+			# cooltime); the engine adds the delay to a time of its context that isn't identified (step 50000005),
+			# taken as the start.
+			_skill_reuse_until_ms[skill_id] = (now_ms + avatar.get_action_duration(swing.action_name)
+					+ skill.get_reuse_delay(0) if legacy else now_ms + skill.get_reuse_delay(skill_level))
 	_play_swing(swing, now_ms)
+
+
+## Counts an attack (with [param skill] at [param skill_level], or none) on Classic World's same-spot counters
+## where the character stands (CUserLocal::CheckAttackSamePos 0x142929AF0): the main one, plus the cooltime one
+## for a skill with a "cooltimeMS" and the special one for [constant SAME_SPOT_SPECIAL_SKILLS]. Every counter is
+## counted, and the attack is refused (false) when any of them refuses it. Always true under v83, which has no
+## such limit.
+func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
+	if not ClientRules.classic_world:
+		return true
+	var at: Vector2i = controller.get_position()
+	var allowed: bool = _spot_attacks.check(at)
+	if skill != null and skill.get_value(skill_level, "cooltimeMS") > 0:
+		allowed = _spot_cooltime_skills.check(at) and allowed
+	if skill != null and skill.id in SAME_SPOT_SPECIAL_SKILLS:
+		allowed = _spot_special_skills.check(at) and allowed
+	return allowed
+
+
+## The skill engine's same-spot pre-check for [param skill] (step 10000015, 0x142929EC0): the main and special
+## counters must have a count to spare; nothing is counted. Always true under v83.
+func _can_count_same_spot(skill: SkillData) -> bool:
+	if not ClientRules.classic_world:
+		return true
+	var at: Vector2i = controller.get_position()
+	return _spot_attacks.can_count(at) and (skill.id not in SAME_SPOT_SPECIAL_SKILLS
+			or _spot_special_skills.can_count(at))
 
 
 ## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
@@ -230,12 +339,16 @@ func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bo
 		keep_melee: bool) -> CharacterAttack.Swing:
 	var start_distance: int = CharacterAttack.SHOT_START
 	if melee_first:
+		if not _check_same_spot(null, 0):
+			return null
 		var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
 				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee)
 		if swing == null or not swing.abandoned:
 			return swing
 		if not ClientRules.classic_world and swing.area.has_area():
 			start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
+	if not _check_same_spot(null, 0):
+		return null
 	return CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
 			bullet, controller.space, controller.group, stats.job, start_distance, _get_shoot_range_bonus(false))
 
@@ -269,6 +382,10 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	last_attack_ms = now_ms
 	for shot: CharacterAttack.Shot in swing.shots:
 		_shots.append([shot, now_ms + shot.start_ms, null])
+	# Classic World rolls Power Knockback's "prop" once per attack (QueueDamage step 0x142A00F30).
+	var pushed: bool = (ClientRules.classic_world and swing.skill != null
+			and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
+			and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop"))
 	for target: CharacterAttack.Target in swing.targets:
 		var lines: Array[DamageFormulas.Line]
 		if swing.magic:
@@ -280,8 +397,12 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 					swing.skill, swing.skill_level)
 		var knockback_type: int = 1
 		if swing.shots.is_empty() and not swing.magic:
-			knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, lines[0].damage,
-					ClientRandom.attacks)
+			if ClientRules.classic_world and swing.skill != null:
+				knockback_type = CharacterAttack.get_skill_knockback(swing.skill, weapon, target.mob.data, pushed,
+						ClientRandom.attacks)
+			else:
+				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, lines[0].damage,
+						ClientRandom.attacks)
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,

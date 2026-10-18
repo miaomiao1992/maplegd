@@ -249,6 +249,6 @@ func _blend(head: Element, end: int, end_speed: int, start: int, start_speed: in
 	var square: float = s * s * 3.0
 	var from_weight: float = cube - square + 1.0
 	var to_weight: float = square - cube
-	var from_speed_weight: float = (s * s - (s + s) + 1.0) * (t * 0.001)
-	var to_speed_weight: float = (s * s - s) * (t * 0.001)
+	var from_speed_weight: float = (s * s - (s + s) + 1.0) * MovementController.to_seconds(t)
+	var to_speed_weight: float = (s * s - s) * MovementController.to_seconds(t)
 	return end * to_weight + end_speed * to_speed_weight + start * from_weight + start_speed * from_speed_weight

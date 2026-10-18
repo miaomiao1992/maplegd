@@ -29,7 +29,7 @@ const DOWN_JUMP_SAME_HEIGHT: int = 5
 const PADDLE_INTERVAL_MS: int = 300
 ## Movement-path time after which the movement is sent to the server (v83 CMovePath, 0x68A828).
 const MOVE_PATH_INTERVAL_MS: int = 500
-## Falling this fast at the start of an update counts it toward fall damage (0x140A43890), and landing after
+## Falling this fast when an update is prepared counts it toward fall damage (0x140A43890), and landing after
 ## more updates than this deals it (0x140A55500).
 const FAST_FALL_SPEED: float = 500.0
 const FALL_DAMAGE_UPDATES: int = 44
@@ -43,8 +43,8 @@ var reversed_controls: bool = false
 
 ## Movement-path time since the last send; the client adds each tick's length.
 var move_path_elapsed_ms: int = 0
-## Updates in a row that started falling at [constant FAST_FALL_SPEED] or faster (CVecCtrlUser +0x84C); landing
-## after more than [constant FALL_DAMAGE_UPDATES] of them hurts.
+## Updates in a row that started falling at [constant FAST_FALL_SPEED] or faster (CVecCtrlUser +0x84C), the
+## landing one included; landing after more than [constant FALL_DAMAGE_UPDATES] of them hurts.
 var fall_updates: int = 0
 
 var _time_ms: int = 0
@@ -64,13 +64,17 @@ func set_input(horizontal: int, vertical: int) -> void:
 
 
 ## Handles the jump key: a down-jump when holding down on a foothold, otherwise a jump (or a paddle while
-## swimming).
+## swimming). Maps with [constant MapInfoData.FieldLimit.LIMIT_FALL_DOWN] forbid the down-jump and maps with
+## [constant MapInfoData.FieldLimit.LIMIT_JUMP] the rest (Classic World 0x141891C60 / 0x141891A60; v83 checks
+## both too).
 func press_jump() -> void:
 	if dead:
 		return
 	if foothold != null and input_y > 0:
-		if _can_down_jump():
+		if not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN and _can_down_jump():
 			_armed_down_jump = foothold
+		return
+	if space.field_limit & MapInfoData.FieldLimit.LIMIT_JUMP:
 		return
 	if _is_in_water() or _is_flying():
 		if _time_ms - _last_paddle_ms < PADDLE_INTERVAL_MS:
@@ -124,10 +128,15 @@ func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_m
 		landed_hard.emit(fall_updates)
 
 
+## Counts the fast-falling updates before the update runs, so the landing update counts too (CVecCtrlUser
+## PrepareUpdate, slot 13 0x140A43890).
+func prepare_update(elapsed_ms: int) -> int:
+	fall_updates = fall_updates + 1 if vy >= FAST_FALL_SPEED else 0
+	return super.prepare_update(elapsed_ms)
+
+
 func work(elapsed_ms: int) -> void:
 	super.work(elapsed_ms)
-	# Counted after the update, by how fast the object fell when it started (0x140A43890).
-	fall_updates = fall_updates + 1 if previous_vy >= FAST_FALL_SPEED else 0
 	if _armed_down_jump != null:
 		request_down_jump(_armed_down_jump)
 		_armed_down_jump = null

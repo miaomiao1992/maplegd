@@ -85,8 +85,7 @@ func _draw_combat_areas() -> void:
 				continue
 			for area: Rect2i in mob.get_touch_areas():
 				draw_rect(Rect2(area), MOB_TOUCH_COLOR, false)
-			var hit_area: Rect2i = mob.get_hit_area()
-			if hit_area.has_area():
+			for hit_area: Rect2i in mob.get_hit_areas():
 				draw_rect(Rect2(hit_area), MOB_HIT_COLOR, false)
 			for entry: MobAttacks.Pending in mob.attacks.pending:
 				if entry.area.has_area():

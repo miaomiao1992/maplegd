@@ -4,13 +4,17 @@
 ## other sprite is placed so that its first map point already known (navel, neck, hand, brow, ...) lands
 ## on the same point of the parts placed before it. Draw order follows the zmap layer order. Sprites face
 ## left; the node is mirrored when facing right.
+##
+## A body frame can stand for a frame of another action (its "action" and "frame"; Classic World builds 25
+## skill actions such as alert2, savage and rushO this way): every part then draws that frame, for the
+## redirecting frame's delay, moved by its "move" and turned by its "rotate" (degrees) about the feet.
 class_name Avatar
 extends Node2D
 
 ## A one-time action (an attack) reached [param index] of [param once_action] (0 when it starts).
 signal once_frame_reached(once_action: StringName, index: int)
 
-## Move-action to body-action names.
+## Move-action to body-action names. Standing and walking take the weapon's own ([method set_parts]).
 const ACTION_NAMES: Dictionary = {
 	MoveAction.WALK: &"walk1",
 	MoveAction.STAND: &"stand1",
@@ -40,6 +44,10 @@ var frame_index: int = 0
 var face_expression := FaceExpression.new()
 ## Which of [constant EAR_SPRITES] the head shows (classic characters only have human ears).
 var ear: StringName = &"humanEar"
+## The standing and walking actions: "stand<n>" and "walk<n>" by the weapon's "stand" and "walk" info (2 for
+## most two-handed weapons), else stand1 and walk1.
+var stand_action: StringName = &"stand1"
+var walk_action: StringName = &"walk1"
 
 ## Position in the action's frame order (back and forth for [constant PINGPONG_ACTIONS]).
 var _step: int = 0
@@ -52,9 +60,13 @@ var _playing_once: bool = false
 var _delay_scale: float = 1.0
 ## Sprites of the current frame as [code][priority, texture, top_left][/code], sorted back to front.
 var _draw_list: Array = []
+## The current body frame's "move" offset and "rotate" angle (degrees), applied to the whole character.
+var _frame_move := Vector2i.ZERO
+var _frame_rotate: float = 0.0
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(_frame_move), deg_to_rad(_frame_rotate))
 	for entry: Array in _draw_list:
 		draw_texture(entry[1], entry[2])
 
@@ -68,14 +80,20 @@ func get_height() -> int:
 	return int(-top)
 
 
-## Sets the parts to draw and rebuilds the current frame.
+## Sets the parts to draw and rebuilds the current frame. A weapon picks the standing and walking actions
+## ([member stand_action], [member walk_action]) when the body has them.
 func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) -> void:
 	parts = new_parts
 	layers = new_layers
 	_face = null
+	stand_action = &"stand1"
+	walk_action = &"walk1"
 	for part: AvatarPartData in parts:
 		if _is_face(part):
 			_face = part
+		elif _is_weapon(part):
+			stand_action = _body_action("stand%d" % int(part.info.get("stand", 1)), stand_action)
+			walk_action = _body_action("walk%d" % int(part.info.get("walk", 1)), walk_action)
 	_rebuild()
 
 
@@ -103,8 +121,13 @@ func show_action(new_action: StringName, facing_left: bool) -> void:
 func show_move_action(move_action: int) -> void:
 	if _playing_once:
 		return
-	show_action(ACTION_NAMES.get(MoveAction.get_action(move_action), &"stand1"),
-			MoveAction.is_facing_left(move_action))
+	var move: int = MoveAction.get_action(move_action)
+	var shown: StringName = ACTION_NAMES.get(move, stand_action)
+	if move == MoveAction.STAND:
+		shown = stand_action
+	elif move == MoveAction.WALK:
+		shown = walk_action
+	show_action(shown, MoveAction.is_facing_left(move_action))
 
 
 ## Plays [param once_action] once from its first frame, facing [param facing_left], with every frame delay
@@ -175,8 +198,10 @@ static func get_step_frame(step: int, frame_count: int) -> int:
 	return step if step < frame_count else 2 * frame_count - 2 - step
 
 
+## A frame's delay at [param delay_scale]. Some redirect frames have negative delays; their length is taken
+## as the magnitude (what the sign means isn't traced).
 static func _scaled_delay(frame: AvatarFrameData, delay_scale: float) -> int:
-	return maxi(int(frame.delay * delay_scale), 1)
+	return maxi(int(absi(frame.delay) * delay_scale), 1)
 
 
 func _body_frames() -> Array:
@@ -187,11 +212,22 @@ func _rebuild() -> void:
 	_draw_list.clear()
 	var anchors: Dictionary = {}
 	var show_face: bool = true
+	var shown_action: StringName = action
+	var shown_index: int = frame_index
 	var body_frame: AvatarFrameData = parts[0].get_frame(action, frame_index) if not parts.is_empty() else null
+	_frame_move = Vector2i.ZERO
+	_frame_rotate = 0.0
+	if body_frame != null:
+		_frame_move = body_frame.get_property("move", Vector2i.ZERO)
+		_frame_rotate = float(body_frame.get_property("rotate", 0))
+		if body_frame.properties.has("action"):
+			shown_action = StringName(body_frame.get_property("action"))
+			shown_index = int(body_frame.get_property("frame", 0))
+			body_frame = parts[0].get_frame(shown_action, shown_index)
 	if body_frame != null:
 		show_face = int(body_frame.get_property("face", 1)) != 0
 	for part: AvatarPartData in parts:
-		var frame: AvatarFrameData = _frame_of(part)
+		var frame: AvatarFrameData = _frame_of(part, shown_action, shown_index)
 		if frame == null:
 			continue
 		if _is_face(part) and not show_face:
@@ -208,19 +244,31 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
-func _frame_of(part: AvatarPartData) -> AvatarFrameData:
+## The frame [param part] draws for frame [param index] of [param of_action] (the body's, redirects resolved).
+func _frame_of(part: AvatarPartData, of_action: StringName, index: int) -> AvatarFrameData:
 	if _is_face(part):
 		var face_frame: AvatarFrameData = part.get_frame(face_expression.get_action_name(),
 				face_expression.frame_index)
 		return face_frame if face_frame != null else part.get_frame(FaceExpression.FALLBACK_NAME, 0)
-	var frames: Array = part.get_frames(action)
+	var frames: Array = part.get_frames(of_action)
 	if frames.is_empty():
 		return null
-	return frames[mini(frame_index, frames.size() - 1)] as AvatarFrameData
+	return frames[mini(index, frames.size() - 1)] as AvatarFrameData
 
 
 func _is_face(part: AvatarPartData) -> bool:
 	return part.id >= 20000 and part.id < 30000
+
+
+## Weapons are items 130xxxx to 17xxxxx (one- and two-handed, ranged, and the rest).
+func _is_weapon(part: AvatarPartData) -> bool:
+	return part.id >= 1300000 and part.id < 1800000
+
+
+## [param wanted] when the body has that action, else [param fallback].
+func _body_action(wanted: String, fallback: StringName) -> StringName:
+	return StringName(wanted) if not parts.is_empty() and not parts[0].get_frames(StringName(wanted)).is_empty() \
+			else fallback
 
 
 func _place(sprite: AvatarSpriteData, anchors: Dictionary) -> void:

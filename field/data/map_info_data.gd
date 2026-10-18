@@ -13,6 +13,10 @@ enum ViewRangeEdge {
 
 ## Bits of [member field_limit] the clone uses (CField::DumpFieldAttributes 0x142187B40 names them).
 enum FieldLimit {
+	## "Limit Jump": the jump key doesn't jump (Classic World 0x141891A60).
+	LIMIT_JUMP = 1 << 0,
+	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).
+	LIMIT_FALL_DOWN = 1 << 17,
 	## "No Damage On Falling" (Classic World 0x141891CC0).
 	NO_FALL_DAMAGE = 1 << 20,
 }

@@ -312,6 +312,8 @@ func _spawn_player() -> void:
 	player.portals = portals
 	player.damage_shown.connect(_show_damage)
 	player.portal_entered.connect(_on_portal_entered)
+	# There is no chat window yet to show system messages in.
+	player.message_shown.connect(func(text: String) -> void: print(text))
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
 

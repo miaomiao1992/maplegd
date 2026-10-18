@@ -59,6 +59,7 @@ func _run() -> void:
 		return
 	Assets.root = V83_ASSETS
 	ClientRules.client = ClientRules.Client.V83
+	ScreenResolution.use(ScreenResolution.V83_RESOLUTION)
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
 		push_error("Convert the map first (wz_converter --asset-root assets_v83).")

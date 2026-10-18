@@ -1,9 +1,10 @@
 ## Touch damage from mobs: when the character's body touches a mob that attacks by touch, it is knocked back and
 ## cannot be touched again for a while.
 ##
-## Both clients test once per update with the positions drawn in the latest frame (each object's shown position
+## The clients test once per update with the positions drawn in the latest frame (each object's shown position
 ## and the one of the frame before, so a fast mover sweeps the gap): v83 CUserLocal::Update 0x94A144 and
-## SetDamaged 0x9581A9, alpha CUserLocal::Update 0x53E6E0 and SetDamaged 0x5430A0.
+## SetDamaged 0x9581A9, alpha CUserLocal::Update 0x53E6E0 and SetDamaged 0x5430A0. Classic World (0x142939E60)
+## sweeps only the character; the mob's rect is its current frame's ([method Mob.get_touch_areas]).
 class_name BodyAttack
 extends RefCounted
 
@@ -117,10 +118,11 @@ static func touches(character_area: Rect2i, mob_area: Rect2i) -> bool:
 
 
 ## Returns the knockback impulse for a touch: away from the mob's motion relative to the character since the
-## frame before (to the right when neither moved), or none while climbing upwards.
+## frame before (to the right when neither moved). v83 gives none while climbing upwards; Classic World's touch
+## has no such case (0x142939E60).
 static func get_knockback(character_shown: Vector2i, character_previous: Vector2i, mob_shown: Vector2i,
 		mob_previous: Vector2i, climbing: bool) -> Vector2:
-	if climbing and character_shown.y - character_previous.y < 0:
+	if climbing and not ClientRules.classic_world and character_shown.y - character_previous.y < 0:
 		return Vector2.ZERO
 	var relative: int = (mob_shown.x - mob_previous.x) - (character_shown.x - character_previous.x)
 	return Vector2(KNOCKBACK_SPEED if relative >= 0 else -KNOCKBACK_SPEED, -KNOCKBACK_SPEED)

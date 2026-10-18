@@ -1,5 +1,5 @@
 ## Renders a map with the screen center at a given point and saves the frame, for comparing against a screenshot
-## of the official client taken at the same center (tools/sync_test screenshot).
+## of the official client taken at the same center (tools/sync_test screenshot), at v83's 800x600.
 ##
 ## Run with: godot --path <project> --script res://debug/render_view.gd -- <map id> <center x> <center y> <output png>
 ##     [asset root, default res://assets_cw] ["nobg" to hide the backgrounds]
@@ -26,6 +26,12 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frame += 1
+	if _frame == 1:
+		var scaler: Node = root.get_node_or_null(^"ScreenScaler")
+		if scaler != null:
+			scaler.call(&"set_resolution", ScreenResolution.V83_RESOLUTION)
+		else:
+			ScreenResolution.use(ScreenResolution.V83_RESOLUTION)
 	var camera: Camera2D = _field.get(&"camera")
 	if camera != null:
 		camera.set_process(false)

@@ -191,7 +191,7 @@ func update(elapsed_ms: int) -> void:
 		var start_speed: float = foothold_speed
 		_calc_walk(elapsed_ms)
 		if _collision_detect_walk(start_distance, start_speed) and _remaining_ms > 0:
-			var seconds: float = _remaining_ms * 0.001
+			var seconds: float = to_seconds(_remaining_ms)
 			if foothold != null:
 				start_distance = foothold_distance
 				start_speed = foothold_speed
@@ -215,7 +215,7 @@ func update(elapsed_ms: int) -> void:
 			if foothold != null:
 				var start_distance: float = foothold_distance
 				var start_speed: float = foothold_speed
-				foothold_distance = _remaining_ms * 0.001 * foothold_speed + foothold_distance
+				foothold_distance = to_seconds(_remaining_ms) * foothold_speed + foothold_distance
 				_collision_detect_walk(start_distance, start_speed)
 			else:
 				_collision_detect_float(start_x, start_y, start_vx, start_vy, false)
@@ -284,6 +284,12 @@ static func round_half_up(value: float) -> int:
 	if value < 0.0:
 		return int(value - 0.499999999)
 	return int(value + 0.5)
+
+
+## [param milliseconds] in seconds like the client: Classic World divides by 1000.0 (e.g. 0x1409B15B6), v83
+## multiplies by 0.001; the two differ in the last bit for some lengths (9, 13, 18, 26 ms …).
+static func to_seconds(milliseconds: float) -> float:
+	return milliseconds / 1000.0 if ClientRules.classic_world else milliseconds * 0.001
 
 
 ## Returns the packed move action for the given input (the owner's GetMoveAction); subclasses override it.
@@ -501,7 +507,7 @@ func _calc_walk(elapsed_ms: int) -> void:
 		drag = drag * 0.5
 	var friction: float = drag * constants.walk_drag
 	var brake: float = constants.walk_drag * 0.2 if drag == 0.0 else friction
-	var seconds: float = elapsed_ms * 0.001
+	var seconds: float = to_seconds(elapsed_ms)
 	if slope == 0.0:
 		if max_speed >= 0.0:
 			speed = _limit(speed, max_speed, brake, mass, seconds)
@@ -548,7 +554,7 @@ func _calc_float(elapsed_ms: int) -> void:
 	var new_vy: float = vy
 	var drag1: float = field_attributes.drag * constants.float_drag1
 	var drag2: float = field_attributes.drag * constants.float_drag2
-	var seconds: float = elapsed_ms * 0.001
+	var seconds: float = to_seconds(elapsed_ms)
 	if _is_falling_normally():
 		var fall_speed: float = field_attributes.gravity * constants.fall_speed
 		var air_control_limit: float = constants.walk_speed / constants.walk_force * drag2
@@ -857,7 +863,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		_set_foothold(target, null, consumed)
 	elif first_pass:
 		var along: float = target.direction_x * vx + target.direction_y * vy
-		var seconds: float = _remaining_ms * 0.001
+		var seconds: float = to_seconds(_remaining_ms)
 		vx = target.direction_x * along
 		vy = target.direction_y * along
 		x = (target.direction_x * foothold_speed + vx) * seconds * 0.5 + target.direction_x * foothold_distance + target.x1

@@ -264,9 +264,11 @@ func _exit_tree() -> void:
 	_bullet_views.clear()
 
 
-## Returns true when touching this mob hurts (WZ info "bodyAttack").
+## Returns true when touching this mob hurts: WZ info "bodyAttack", unless it has "notAttack" (Classic World's
+## touch search 0x141D85960 skips those, template +128).
 func has_body_attack() -> bool:
-	return not _dead and int(data.get_info("bodyAttack", 0)) != 0
+	return (not _dead and int(data.get_info("bodyAttack", 0)) != 0
+			and int(data.get_info("notAttack", 0)) == 0)
 
 
 ## Returns true while the character's attacks can hit this mob.
@@ -306,9 +308,8 @@ func get_body_area() -> Rect2i:
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_position)
 
 
-## Returns the area the character's attacks test: the frame bounds swept from the previous shown position to
-## the current one, not shrunk and without the extra body rects (0x678476 → 0x664559). Empty when the frame
-## has none.
+## Returns the frame bounds swept from the previous shown position to the current one, not shrunk (v83's
+## attack test, 0x678476 → 0x664559, and where hit effects are kept). Empty when the frame has none.
 func get_hit_area() -> Rect2i:
 	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
@@ -320,22 +321,55 @@ func get_hit_area() -> Rect2i:
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_previous)
 
 
+## Returns the areas the character's attacks test. Classic World (CMobPool::FindHitMobInRect 0x141D8C050): the
+## current frame's bounds at the shown position (not swept) and its extra rects ("rect/<n>"); v83: only
+## [method get_hit_area]. Empty rects are skipped.
+func get_hit_areas() -> Array[Rect2i]:
+	var areas: Array[Rect2i] = []
+	if not ClientRules.classic_world:
+		var swept: Rect2i = get_hit_area()
+		if swept.has_area():
+			areas.append(swept)
+		return areas
+	var body: Rect2i = get_body_area()
+	if body.has_area():
+		areas.append(body)
+	var frame: SpriteData = sprite.get_current_frame()
+	if frame != null:
+		for part: Rect2i in BodyAttack.get_frame_parts(frame):
+			if part.has_area():
+				areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_position))
+	return areas
+
+
+## True when an attack testing [param area] hits the mob: it overlaps one of [method get_hit_areas] (touching
+## edges don't count).
+func is_hit_by(area: Rect2i) -> bool:
+	for mob_area: Rect2i in get_hit_areas():
+		if area.intersects(mob_area):
+			return true
+	return false
+
+
 ## Returns the areas that hurt on touch, in the order the client tests them (0x678C77): the frame's extra
 ## rects ("rect/<n>", for mobs with more than one body part), then its shrunk bounds. Empty rects are skipped.
+## v83 sweeps them from the previous shown position; Classic World takes the current frame at the shown
+## position (mob vt+16 0x142037690).
 func get_touch_areas() -> Array[Rect2i]:
 	var areas: Array[Rect2i] = []
 	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null:
 		return areas
+	var previous: Vector2i = shown_position if ClientRules.classic_world else shown_previous
 	for part: Rect2i in BodyAttack.get_frame_parts(frame):
 		if part.has_area():
-			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_previous))
+			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, previous))
 	var bounds := Rect2i()
 	if frame.properties.has("lt") and frame.properties.has("rb"):
 		var top_left: Vector2i = frame.get_property("lt")
 		bounds = Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
 	if bounds.has_area():
-		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, shown_previous))
+		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, previous))
 	return areas
 
 
@@ -352,8 +386,11 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	if playback.foothold == null and controller.move_ability != MobMovementController.MoveAbility.FLY:
 		return
-	# Classic World waits out the last attack's or skill's afterDelay first (CMob::Update 0x141CBCC10).
+	# Classic World waits out the last attack's or skill's afterDelay first, and uses even a skill the server
+	# asked for only while chasing (CMob::Update 0x141CBCC10); v83 uses the skill first.
 	if ClientRules.classic_world and _attack_wait_until_ms != 0 and now_ms < _attack_wait_until_ms:
+		return
+	if ClientRules.classic_world and controller.target != player.controller:
 		return
 	if pending_skill != null and _try_skill(player):
 		return

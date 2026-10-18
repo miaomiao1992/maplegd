@@ -33,6 +33,22 @@ const FORWARD_BALL_PROCESS: int = 134
 const AIR_PROCESSES: Array[int] = [22, 52]
 ## Three Snails has no process type; Classic World's DoActiveSkill sends it to the magic attack (0x1429D3140).
 const THREE_SNAILS: int = 1000
+## Heal: no reuse delay (get_skill_reuse_delay 0x140990B90).
+const HEAL: int = 2301001
+## Skills whose reuse delay without a cooltime is [constant LONG_REUSE_DELAY_MS] (Dark Sight 4001001; the other
+## two are unreleased).
+const LONG_REUSE_SKILLS: Array[int] = [1111005, 1211005, 4001001]
+## Reuse delays without a cooltime (ms): the long one, buffs and toggles (process types 6, 17 and 113), type 27,
+## and every other skill. A cooltime gives cooltimeMS − [constant COOLTIME_REUSE_MARGIN_MS], at least
+## [constant MIN_COOLTIME_REUSE_MS].
+const LONG_REUSE_DELAY_MS: int = 1000
+const BUFF_REUSE_DELAY_MS: int = 600
+const BUFF_REUSE_PROCESSES: Array[int] = [6, 17, 113]
+const SHORT_REUSE_DELAY_MS: int = 120
+const SHORT_REUSE_PROCESS: int = 27
+const DEFAULT_REUSE_DELAY_MS: int = 300
+const COOLTIME_REUSE_MARGIN_MS: int = 300
+const MIN_COOLTIME_REUSE_MS: int = 120
 ## The most mobs a skill hits (the level loader's clamp).
 const MAX_MOB_COUNT: int = 15
 ## Weapon list keys ("weapon", "weapon2" … "weapon19").
@@ -117,16 +133,37 @@ func get_attack_kind() -> AttackKind:
 	return AttackKind.NONE
 
 
-## True when the skill can be used in the air (step 10000009; Three Snails takes the old path, which has
-## no such rule).
+## True when the skill can be used in the air (step 10000009). Three Snails takes the old magic path, which
+## refuses it off a foothold (0x14292F930; only Heal is exempt there).
 func can_use_in_air() -> bool:
 	if id == THREE_SNAILS:
-		return true
+		return false
 	var processes: Array[int] = get_process_types()
 	for process: int in AIR_PROCESSES:
 		if process in processes:
 			return true
 	return false
+
+
+## How long the skill can't be used again, at [param level] (Classic World get_skill_reuse_delay 0x140990B90):
+## 0 for Heal; cooltimeMS − 300 but at least 120 for a skill with a cooltime (read only for a level above 0);
+## else 1000 for [constant LONG_REUSE_SKILLS], 600 for buffs and toggles, 120 for process type 27 and 300 for
+## the rest.
+func get_reuse_delay(level: int) -> int:
+	if id == HEAL:
+		return 0
+	var cooltime: int = get_value(level, "cooltimeMS") if level > 0 else 0
+	if cooltime > 0:
+		return maxi(cooltime - COOLTIME_REUSE_MARGIN_MS, MIN_COOLTIME_REUSE_MS)
+	if id in LONG_REUSE_SKILLS:
+		return LONG_REUSE_DELAY_MS
+	var processes: Array[int] = get_process_types()
+	for process: int in BUFF_REUSE_PROCESSES:
+		if process in processes:
+			return BUFF_REUSE_DELAY_MS
+	if SHORT_REUSE_PROCESS in processes:
+		return SHORT_REUSE_DELAY_MS
+	return DEFAULT_REUSE_DELAY_MS
 
 
 ## True when [param weapon_type] (an item id / 10000 % 100) can use the skill: its weapon list is empty or

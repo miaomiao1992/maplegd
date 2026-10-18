@@ -4,7 +4,8 @@
 class_name ScreenResolution
 extends RefCounted
 
-## The resolutions offered, smallest first; 800x600 is the original client's only one.
+## The resolutions offered, smallest first; 800x600 is the original client's only one (and v83's, which the
+## v83 comparisons use: debug/sync_replay.gd, debug/render_view.gd).
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 720),
 		Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1440),
 		Vector2i(2560, 1600), Vector2i(2732, 1536), Vector2i(3840, 2160)]
@@ -12,10 +13,14 @@ const RESOLUTIONS: Array[Vector2i] = [Vector2i(800, 600), Vector2i(1024, 768), V
 const MAX_WORLD_SIZE := Vector2i(1366, 768)
 ## Project setting naming the starting resolution ("<width>x<height>").
 const SETTING: String = "maplestory/display/resolution"
+## Classic World's default: its 16:9 world view (SID_OPTIONS_RESOLUTION).
+const DEFAULT_RESOLUTION := Vector2i(1366, 768)
+## v83's only resolution.
+const V83_RESOLUTION := Vector2i(800, 600)
 
 ## The resolution in use and the size of the world view it shows (what the camera centers and clamps).
-static var resolution := Vector2i(800, 600)
-static var world_size := Vector2i(800, 600)
+static var resolution := DEFAULT_RESOLUTION
+static var world_size := DEFAULT_RESOLUTION
 
 
 ## The world view [param for_resolution] shows: the resolution itself up to [constant MAX_WORLD_SIZE];
@@ -37,15 +42,16 @@ static func use(new_resolution: Vector2i) -> void:
 	world_size = get_world_size(new_resolution)
 
 
-## The resolution the project setting names, or 800x600 when it names none of [constant RESOLUTIONS].
+## The resolution the project setting names, or [constant DEFAULT_RESOLUTION] when it names none of
+## [constant RESOLUTIONS].
 static func get_configured() -> Vector2i:
-	var text: String = str(ProjectSettings.get_setting(SETTING, "800x600"))
+	var text: String = str(ProjectSettings.get_setting(SETTING, ""))
 	var parts: PackedStringArray = text.split("x")
 	if parts.size() == 2:
 		var configured := Vector2i(int(parts[0]), int(parts[1]))
 		if configured in RESOLUTIONS:
 			return configured
-	return RESOLUTIONS[0]
+	return DEFAULT_RESOLUTION
 
 
 ## The resolution after [param current] in [constant RESOLUTIONS], wrapping around.
