@@ -123,6 +123,10 @@ class Hit:
 	var attacker_facing_left: bool = false
 	## How the hit pushes the mob ([constant MobMovementController.HIT_KNOCKBACKS]).
 	var knockback_type: int = 1
+	## A skill's hit animations, shown instead of [member effect] (layers played together).
+	var animations: Array = []
+	## Which line of the attack's damage this is: its number shows that many lines higher.
+	var line: int = 0
 	## Hit effect (in Character/Afterimage/hit.img) and where it struck relative to the mob's shown position.
 	var effect: String = ""
 	var offset := Vector2i.ZERO
@@ -273,11 +277,15 @@ func can_be_hit() -> bool:
 ## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
 ## [param attacker_facing_left] is the way the character faced, [param effect] the hit effect to show and
 ## [param offset] where it struck relative to the mob's shown position; [param knockback_type] says how it
-## pushes the mob.
+## pushes the mob. A skill's hit [param animations] replace the effect, and [param line] is the hit's line of
+## damage.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
-		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1) -> void:
+		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1, animations: Array = [],
+		line: int = 0) -> void:
 	var hit := Hit.new()
 	hit.knockback_type = knockback_type
+	hit.animations = animations
+	hit.line = line
 	hit.due_ms = due_ms
 	hit.damage = damage
 	hit.critical = critical
@@ -429,7 +437,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		_hits.erase(hit)
 		if hit.damage <= 0:
 			# A miss shows "Miss" and provokes the mob, but neither hurts it nor makes it react.
-			damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+			damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
 			provoke(player)
 			continue
 		_show_hit_effect(hit)
@@ -440,7 +448,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0,
 						hit.knockback_type)
 				_hit_until_ms = now_ms + maxi(hold_ms, 1)
-		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), hit.critical)
+		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), hit.critical)
 		if killed:
 			_die()
 			return
@@ -457,19 +465,23 @@ func get_damage_number_point(line: int) -> Vector2i:
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
 ## the mob, mirrored when the attacker faced right (0x66936E with no "pos").
 func _show_hit_effect(hit: Hit) -> void:
-	var effects: SpriteAnimationSetData = Assets.hit_effects()
-	if hit.effect.is_empty() or effects == null:
-		return
+	var shown: Array = hit.animations
+	if shown.is_empty():
+		var effects: SpriteAnimationSetData = Assets.hit_effects()
+		if hit.effect.is_empty() or effects == null:
+			return
+		shown = [effects.get_animation(hit.effect)]
 	var body: Rect2i = get_hit_area()
 	var at: Vector2i = shown_position + hit.offset
 	if body.has_area():
 		at = Vector2i(clampi(at.x, body.position.x, body.end.x), clampi(at.y, body.position.y, body.end.y))
-	var effect: OneShotEffect = OneShotEffect.play(get_parent(), effects.get_animation(hit.effect), Vector2(at),
-			not hit.attacker_facing_left)
-	# Hit effects show above the mobs but below the character.
-	var character: Node = get_parent().get_node_or_null(^"Player")
-	if effect != null and character != null:
-		get_parent().move_child(effect, character.get_index())
+	for animation: SpriteAnimationData in shown:
+		var effect: OneShotEffect = OneShotEffect.play(get_parent(), animation, Vector2(at),
+				not hit.attacker_facing_left)
+		# Hit effects show above the mobs but below the character.
+		var character: Node = get_parent().get_node_or_null(^"Player")
+		if effect != null and character != null:
+			get_parent().move_child(effect, character.get_index())
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it

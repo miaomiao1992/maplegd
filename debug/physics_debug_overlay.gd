@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 		return
 	var controller: PlayerMovementController = player.controller
 	info_label.text = ("pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
-			+ "\naction %d facing %s  tick %d") % [
+			+ "\naction %d facing %s  tick %d\nHP %d / %d  MP %d / %d") % [
 		controller.x, controller.y, controller.vx, controller.vy,
 		str(controller.foothold.id) if controller.foothold != null else "-",
 		controller.foothold_distance, controller.foothold_speed,
@@ -54,6 +54,7 @@ func _process(_delta: float) -> void:
 		MoveAction.get_action(controller.move_action),
 		"left" if MoveAction.is_facing_left(controller.move_action) else "right",
 		GameClock.tick_count,
+		player.stats.hp, player.stats.total_max_hp, player.stats.mp, player.stats.total_max_mp,
 	]
 
 

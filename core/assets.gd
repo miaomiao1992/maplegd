@@ -73,6 +73,11 @@ static func background_set(set_name: String) -> MapBackgroundSetData:
 	return _load("%s/map/back/%s.tres" % [root, set_name]) as MapBackgroundSetData
 
 
+## Character skill [param skill_id], or null when it wasn't converted.
+static func skill(skill_id: int) -> SkillData:
+	return _load("%s/skill/%07d.tres" % [root, skill_id]) as SkillData
+
+
 ## The arrow or throwing star [param item_id], or null when it wasn't converted.
 static func bullet(item_id: int) -> BulletData:
 	return _load("%s/item/bullet/%08d.tres" % [root, item_id]) as BulletData

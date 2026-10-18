@@ -1,10 +1,10 @@
 ## Classic World's damage and hit formulas (its CalcDamage module, 0x1402A5000..0x1402B0000; see
 ## decomp/notes/combat-cw.md and research_passes/combat_damage_formulas.md): a character's basic attacks on
-## mobs, and mob attacks and touches on the character.
+## mobs (basic attacks and attack skills), and mob attacks and touches on the character.
 ##
 ## Random draws become u = (uint32) r × 2^-32, and a value between a and b is a + (b - a) × u (the two swapped
-## first when a > b). Skills, buffs, mob status effects and elements aren't modeled yet: every attack here is
-## a basic one without an element.
+## first when a > b). Buffs, mob status effects and elements aren't modeled yet: every attack here is without
+## an element.
 class_name DamageFormulas
 extends RefCounted
 
@@ -34,6 +34,19 @@ const MAX_DAMAGE: int = 99999
 const MAX_DAMAGE_TAKEN: int = 50000000
 ## One draw as a fraction: 2^-32.
 const DRAW_SCALE: float = 1.0 / 4294967296.0
+## Lucky Seven: thrown with a claw, it uses LUK × 3.0 and its "z" / 1000 as the mastery rate (0x1402A5440,
+## 0x1402A5C80).
+const LUCKY_SEVEN: int = 4001003
+const LUCKY_SEVEN_MULTIPLIER: float = 3.0
+const LUCKY_SEVEN_MASTERY_DIVISOR: float = 1000.0
+## Power Knockback always lands a critical hit (0x1402A6800).
+const ALWAYS_CRITICAL_SKILLS: Array[int] = [3001003]
+## Process types that change the action type for the weapon table: 48 uses the weapon's default, 123 counts as
+## mixed (0x1402A52C0).
+const WEAPON_DEFAULT_PROCESS: int = 48
+const MIXED_PROCESS: int = 123
+## A spell's damage: its "mad" / 100 × the character's magic × (Q / MAGIC_STAT_DIVISOR + 1) (0x1402A7450).
+const MAGIC_STAT_DIVISOR: float = 125.0
 
 
 ## One line of an attack's damage: 0 when it missed.
@@ -56,18 +69,31 @@ class WeaponFormula:
 	var attack_power_divisor: float = 50.0
 
 
-## The damage lines (one per line of the attack) of a basic attack by [param stats], wielding
+## The damage lines (one per line of the attack) of a physical attack by [param stats], wielding
 ## [param weapon_id] (0 for none) in [param action] (a character attack action), on a mob of [param mob]
 ## (CalcDamage::PDamage 0x1402A6800). [param random] supplies the mob's 11 draws. A shot's projectile adds
-## [param projectile_attack] to the weapon attack (throwing stars' "incWAT").
+## [param projectile_attack] to the weapon attack (throwing stars' "incWAT"). [param skill] at
+## [param skill_level] (null for a basic attack) multiplies it by its "damage" / 100.
 static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
-		random: CRand32, projectile_attack: int = 0) -> Array[Line]:
+		random: CRand32, projectile_attack: int = 0, skill: SkillData = null, skill_level: int = 0) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
 	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(weapon_id)
-	var formula: WeaponFormula = get_weapon_formula(stats, weapon_type, get_action_type(action, weapon_type))
+	var action_type: ActionType = get_action_type(action, weapon_type)
+	if skill != null:
+		action_type = get_skill_action_type(skill, action_type, weapon_type)
+	var formula: WeaponFormula = get_weapon_formula(stats, weapon_type, action_type)
 	var mastery: float = get_mastery_rate(0)
+	var skill_rate: float = 1.0
+	var always_critical: bool = false
+	if skill != null:
+		skill_rate = skill.get_value(skill_level, "damage", 100) / 100.0
+		always_critical = skill.id in ALWAYS_CRITICAL_SKILLS
+		if skill.id == LUCKY_SEVEN and weapon_type == WeaponAttack.WeaponType.CLAW:
+			formula.multiplier = LUCKY_SEVEN_MULTIPLIER
+			formula.primary = stats.total_luck
+			mastery = skill.get_value(skill_level, "z") / LUCKY_SEVEN_MASTERY_DIVISOR
 	var mob_level: int = int(mob.get_info("level", 0))
 	var defense: int = maxi(0, int(mob.get_info("PDDamage", 0)))
 	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
@@ -103,12 +129,67 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 				if formula.secondary_divisor != 0.0 else 0.0
 		var power_term: float = stats.attack_power / formula.attack_power_divisor \
 				if formula.attack_power_divisor != 0.0 else 0.0
-		var damage: float = ((base_roll + stat_term + secondary_term + power_term)
+		var damage: float = (skill_rate * (base_roll + stat_term + secondary_term + power_term)
 				* (stats.weapon_attack + projectile_attack))
 		damage = damage * 100.0 / (defense + 100.0)
 		damage = damage / get_level_scale(mob_level, stats.level)
 		if wrapped:
 			at += int(draws[(at + line_index) % DRAWS_PER_MOB] * 9.0)
+		if stats.critical_rate > 0:
+			line.critical = int(draws[at % DRAWS_PER_MOB] * 100.0) < stats.critical_rate
+			at += 1
+		line.critical = line.critical or always_critical
+		if line.critical:
+			damage = damage * ((stats.critical_damage + 100.0) / 100.0)
+		line.damage = clampi(int(damage), 1, MAX_DAMAGE)
+	return result
+
+
+## The damage lines of spell [param skill] at [param skill_level] cast by [param stats] on a mob of
+## [param mob] (CalcDamage::MDamage 0x1402A7450). [param random] supplies the mob's 11 draws, used like
+## [method roll_attack]'s without the base roll. A spell with "fixdamage" (Three Snails) always hits for it.
+static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: CRand32, skill: SkillData,
+		skill_level: int) -> Array[Line]:
+	var draws: Array[float] = []
+	for index: int in DRAWS_PER_MOB:
+		draws.append(random.next() * DRAW_SCALE)
+	var result: Array[Line] = []
+	var fixed: int = skill.get_value(skill_level, "fixdamage")
+	var spell_rate: float = skill.get_value(skill_level, "mad") / 100.0
+	var mastery: float = get_mastery_rate(skill.get_value(skill_level, "mastery"))
+	var mob_level: int = int(mob.get_info("level", 0))
+	var defense: int = maxi(0, int(mob.get_info("MDDamage", 0)))
+	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
+	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var gap: int = maxi(0, mob_level - stats.level)
+	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
+	var margin: float = accuracy - mob_avoid
+	var auto_hit_margin: float = gap * (stats.level * 0.5 + 15.0) + 25.0
+	var spread: float = 0.15 + 0.2 / (exp(margin / 12.0) + 1.0)
+	var used: Dictionary = {}
+	var at: int = 0
+	for line_index: int in lines:
+		var line := Line.new()
+		result.append(line)
+		if fixed > 0:
+			line.damage = clampi(fixed, 1, MAX_DAMAGE)
+			continue
+		var wrapped: bool = used.has(at % DRAWS_PER_MOB)
+		used[at % DRAWS_PER_MOB] = true
+		var roll: float = _between(draws[at % DRAWS_PER_MOB], 1.0 - spread, 1.0 + spread)
+		# No darkness on the character, so the darkness check (its draw, at + 1) always passes.
+		at += 2
+		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
+		if not hits:
+			continue
+		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], stats.total_intelligence * mastery,
+				stats.total_intelligence)
+		at += 1
+		var damage: float = spell_rate * stats.magic_attack * (stat_roll / MAGIC_STAT_DIVISOR + 1.0)
+		damage = damage * 100.0 / (defense + 100.0)
+		damage = damage / get_level_scale(mob_level, stats.level)
+		if wrapped:
+			at += int(draws[(line_index + at) % DRAWS_PER_MOB] * 9.0)
 		if stats.critical_rate > 0:
 			line.critical = int(draws[at % DRAWS_PER_MOB] * 100.0) < stats.critical_rate
 			at += 1
@@ -177,6 +258,25 @@ static func get_action_type(action: int, weapon_type: WeaponAttack.WeaponType) -
 	if action_name.begins_with("shoot"):
 		return ActionType.SHOOT
 	return ActionType.MIXED
+
+
+## The action type of a physical [param skill]'s attack, given its action's [param action_type]: process
+## type 48 uses [param weapon_type]'s default (stab, swing or shoot), 123 counts as mixed (0x1402A52C0).
+static func get_skill_action_type(skill: SkillData, action_type: ActionType,
+		weapon_type: WeaponAttack.WeaponType) -> ActionType:
+	var processes: Array[int] = skill.get_process_types()
+	if MIXED_PROCESS in processes:
+		return ActionType.MIXED
+	if WEAPON_DEFAULT_PROCESS not in processes:
+		return action_type
+	match weapon_type:
+		WeaponAttack.WeaponType.ONE_HANDED_AXE, WeaponAttack.WeaponType.ONE_HANDED_BLUNT, \
+				WeaponAttack.WeaponType.TWO_HANDED_AXE, WeaponAttack.WeaponType.TWO_HANDED_BLUNT, \
+				WeaponAttack.WeaponType.POLEARM:
+			return ActionType.SWING
+		WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW, WeaponAttack.WeaponType.CLAW:
+			return ActionType.SHOOT
+	return ActionType.STAB
 
 
 ## The physical damage terms of [param weapon_type] in [param action_type] for [param stats] (0x1402A5440).

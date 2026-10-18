@@ -24,8 +24,19 @@ const BASE_CRITICAL_DAMAGE: int = 20
 @export var dexterity: int = 5
 @export var intelligence: int = 4
 @export var luck: int = 4
+## Base max HP and MP, without equipment (the server's; a new character has 50 and 5).
+@export var max_hp: int = 50
+@export var max_mp: int = 5
+## Skill levels by skill id. There is no skill window yet, so they are set here.
+@export var skills: Dictionary[int, int] = {}
+
+## Current HP and MP; -1 until [method compute] fills them up.
+var hp: int = -1
+var mp: int = -1
 
 ## The totals, set by [method compute]: the stats with equipment, then what they give.
+var total_max_hp: int = 0
+var total_max_mp: int = 0
 var total_strength: int = 0
 var total_dexterity: int = 0
 var total_intelligence: int = 0
@@ -50,12 +61,16 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	var bonus: Dictionary = {}
 	for part: AvatarPartData in equipment:
 		for key: String in ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
-				"incMDD", "incACC", "incEVA"]:
+				"incMDD", "incACC", "incEVA", "incMHP", "incMMP"]:
 			bonus[key] = int(bonus.get(key, 0)) + int(part.info.get(key, 0))
 	total_strength = strength + int(bonus.get("incSTR", 0))
 	total_dexterity = dexterity + int(bonus.get("incDEX", 0))
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
 	total_luck = luck + int(bonus.get("incLUK", 0))
+	total_max_hp = max_hp + int(bonus.get("incMHP", 0))
+	total_max_mp = max_mp + int(bonus.get("incMMP", 0))
+	hp = total_max_hp if hp < 0 else mini(hp, total_max_hp)
+	mp = total_max_mp if mp < 0 else mini(mp, total_max_mp)
 	@warning_ignore("integer_division")
 	magic_attack = total_intelligence / 2 + int(bonus.get("incMAD", 0))
 	@warning_ignore("integer_division")
@@ -70,6 +85,11 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	attack_power = int(bonus.get("incPAD", 0))
 	critical_rate = BASE_CRITICAL_RATE
 	critical_damage = BASE_CRITICAL_DAMAGE
+
+
+## The level of skill [param skill_id] the character has (0 without it).
+func get_skill_level(skill_id: int) -> int:
+	return int(skills.get(skill_id, 0))
 
 
 ## Accuracy from the stats by job branch (beginner, warrior, magician, bowman, thief).

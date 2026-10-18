@@ -16,6 +16,9 @@ const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 600
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
+## Passives that lengthen shots: The Eye of Amazon (bowmen) and Keen Eyes (thieves).
+const EYE_OF_AMAZON: int = 3000001
+const KEEN_EYES: int = 4000001
 
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
@@ -25,6 +28,8 @@ const TELEPORT_EFFECT: String = "Teleport"
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
 ## they never run out.
 @export var bullet_id: int = 0
+## Keys that use skills while held: key → skill id (the skill's level comes from [member stats]).
+@export var skill_keys: Dictionary[Key, int] = {}
 
 var controller: PlayerMovementController
 var avatar: Avatar
@@ -89,6 +94,11 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_now_ms = now_ms
 	if Input.is_action_pressed(&"attack"):
 		try_attack(now_ms, mobs)
+	else:
+		for key: Key in skill_keys:
+			if Input.is_key_pressed(key):
+				try_skill(skill_keys[key], now_ms, mobs)
+				break
 	var vertical: int = int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up"))
 	if avatar.is_playing_once():
 		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.
@@ -107,54 +117,152 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
-## (CUserLocal::HandleAttackKey, Classic World 0x142917150): the mob it reaches takes the damage of
+## (CUserLocal::HandleAttackKey, Classic World 0x142917150): the mobs it reaches take the damage of
 ## [method DamageFormulas.roll_attack] when the swing lands, or when the shot arrives.
 ##
 ## A ranged weapon with ammunition, while not lying down, first tries a melee attack that reaches at most
 ## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
 ## anyway). A claw in the air throws straight away.
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
-	var stance: int = MoveAction.get_action(controller.move_action)
-	if avatar.is_playing_once() or controller.ladder_rope != null or stance == MoveAction.DEAD:
+	if not _can_attack():
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	var prone: bool = stance == MoveAction.PRONE
+	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 	var swing: CharacterAttack.Swing
 	if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
 		var airborne: bool = controller.foothold == null or controller.jump_requested
 		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
-		var start_distance: int = CharacterAttack.SHOT_START
-		if not (claw and airborne):
-			swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
-					ClientRandom.character, stats.job, CharacterAttack.SHOT_START, airborne and not claw)
-			if swing != null and swing.abandoned:
-				if not ClientRules.classic_world and swing.area.has_area():
-					# v83 starts the shot where the melee try's reach ends.
-					start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
-				swing = null
-		if swing == null:
-			swing = CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
-					bullet, controller.space, controller.group, stats.job, start_distance)
+		swing = _shoot_after_melee_try(mobs, facing_left, not (claw and airborne), airborne and not claw)
 	else:
 		swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
 				ClientRandom.character, stats.job)
+	_play_swing(swing, now_ms)
+
+
+## Uses skill [param skill_id] at [param now_ms] (Classic World DoActiveSkill 0x1429C50E0), when the
+## character has it and could attack: the weapon must fit it, and it costs its "hpCon" HP (refused unless
+## the character has more) and "mpCon" MP (refused unless it has as much). Only attack skills are handled:
+##
+## - spells cast at the first mob in front ([method CharacterAttack.cast]); Three Snails swings a basic
+##   attack instead while lying down;
+## - shooting skills need a ranged weapon with ammunition, try a melee hit within 65 px first and then shoot
+##   (0x1429D2C70); without ammunition they make a basic melee attack;
+## - the rest swing or stab ([method CharacterAttack.start]).
+##
+## Which handler each classic skill takes isn't traced in the decomp: the kind comes from the skill's process
+## types ([method SkillData.get_attack_kind]).
+func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
+	var skill_level: int = stats.get_skill_level(skill_id)
+	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
+	if skill == null or not _can_attack():
+		return
+	var kind: SkillData.AttackKind = skill.get_attack_kind()
+	if kind == SkillData.AttackKind.NONE:
+		return
+	if weapon == null or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id)):
+		return
+	var hp_cost: int = skill.get_value(skill_level, "hpCon")
+	var mp_cost: int = skill.get_value(skill_level, "mpCon")
+	if (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp:
+		return
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
+	var swing: CharacterAttack.Swing
+	match kind:
+		SkillData.AttackKind.MAGIC:
+			if skill.id == SkillData.THREE_SNAILS and prone:
+				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, true, mobs,
+						ClientRandom.character, stats.job)
+			else:
+				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
+						ClientRandom.character, skill, skill_level, stats.job)
+		SkillData.AttackKind.SHOOT:
+			if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
+				swing = _shoot_after_melee_try(mobs, facing_left, true, false, skill, skill_level)
+			else:
+				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
+						ClientRandom.character, stats.job)
+		_:
+			swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
+					ClientRandom.character, stats.job, -1, true, skill, skill_level)
 	if swing == null:
 		return
+	if swing.skill != null:
+		stats.hp -= hp_cost
+		stats.mp -= mp_cost
+		OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
+	_play_swing(swing, now_ms)
+
+
+## True when the character can start an attack: none is playing and it isn't climbing or dead.
+func _can_attack() -> bool:
+	return not (avatar.is_playing_once() or controller.ladder_rope != null
+			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
+
+
+## A ranged weapon's attack: a melee try reaching at most 65 px when [param melee_first] (kept without a mob
+## in reach when [param keep_melee]), else, or when it found no mob, a shot (with [param skill] at
+## [param skill_level] for both). v83 starts the shot where the melee try's reach ends.
+func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bool, keep_melee: bool,
+		skill: SkillData = null, skill_level: int = 0) -> CharacterAttack.Swing:
+	var start_distance: int = CharacterAttack.SHOT_START
+	if melee_first:
+		var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
+				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee, skill,
+				skill_level)
+		if swing == null or not swing.abandoned:
+			return swing
+		if not ClientRules.classic_world and swing.area.has_area():
+			start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
+	return CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
+			bullet, controller.space, controller.group, stats.job, start_distance, skill, skill_level,
+			_get_shoot_range_bonus())
+
+
+## The range passives add to shots (CSkillInfo::GetShootRange 0x14080EAD0): The Eye of Amazon (3000001) for
+## bowmen with a bow or crossbow, Keen Eyes (4000001) for thieves with a claw.
+func _get_shoot_range_bonus() -> int:
+	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(weapon.id)
+	@warning_ignore("integer_division")
+	var branch: int = stats.job % 1000 / 100
+	var passive: int = 0
+	if branch == 3 and weapon_type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW]:
+		passive = EYE_OF_AMAZON
+	elif branch == 4 and weapon_type == WeaponAttack.WeaponType.CLAW:
+		passive = KEEN_EYES
+	var level: int = stats.get_skill_level(passive) if passive != 0 else 0
+	var data: SkillData = Assets.skill(passive) if level > 0 else null
+	return data.get_value(level, "range") if data != null else 0
+
+
+## Plays [param swing] (if any) started at [param now_ms]: the action, its projectiles, and every line of
+## damage queued on the mobs it reaches.
+func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
+	if swing == null:
+		return
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
-	if swing.shot != null:
-		_shots.append([swing.shot, now_ms + swing.shot.start_ms, null])
-	if swing.target != null:
-		var projectile_attack: int = swing.shot.bullet.get_attack() if swing.shot != null else 0
-		var line: DamageFormulas.Line = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0,
-				swing.action, swing.target.data, 1, ClientRandom.damage, projectile_attack)[0]
+	for shot: CharacterAttack.Shot in swing.shots:
+		_shots.append([shot, now_ms + shot.start_ms, null])
+	for target: CharacterAttack.Target in swing.targets:
+		var lines: Array[DamageFormulas.Line]
+		if swing.magic:
+			lines = DamageFormulas.roll_magic(stats, target.mob.data, target.line_ms.size(), ClientRandom.damage,
+					swing.skill, swing.skill_level)
+		else:
+			lines = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0, swing.action,
+					target.mob.data, target.line_ms.size(), ClientRandom.damage, swing.projectile_attack,
+					swing.skill, swing.skill_level)
 		var knockback_type: int = 1
-		if swing.shot == null:
-			knockback_type = CharacterAttack.roll_knockback(weapon, swing.target.data, line.damage,
+		if swing.shots.is_empty() and not swing.magic:
+			knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, lines[0].damage,
 					ClientRandom.attacks)
-		swing.target.queue_hit(now_ms + swing.hit_ms, line.damage, facing_left, swing.hit_effect, swing.hit_offset,
-				line.critical, knockback_type)
+		for index: int in lines.size():
+			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
+					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
+					target.hit_animations, index)
 
 
 ## Shows the shots that have left by [param now_ms], moves them along their flight and removes the ones that
@@ -171,9 +279,9 @@ func _update_shots(now_ms: int) -> void:
 				view.queue_free()
 			_shots.erase(entry)
 			continue
-		if view == null and shot.bullet.animation != null and get_parent() != null:
+		if view == null and shot.animation != null and get_parent() != null:
 			view = ProjectileView.new()
-			view.animation = shot.bullet.animation
+			view.animation = shot.animation
 			view.aim(Vector2(shot.end - shot.start))
 			get_parent().add_child(view)
 			entry[2] = view
@@ -299,6 +407,9 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 func _take_damage(outcome: Array) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	body_attack.start_invulnerability(hit)
+	if hit:
+		# Dying at 0 HP isn't modeled yet.
+		stats.hp = maxi(0, stats.hp - int(outcome[1]))
 	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN, get_damage_number_point(), false)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)

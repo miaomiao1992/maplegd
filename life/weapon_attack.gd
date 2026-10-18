@@ -130,6 +130,23 @@ static func choose_shoot_action(weapon: AvatarPartData, roll: int) -> int:
 	return _choose(SHOOT_CHOICES, weapon, roll) if weapon != null else -1
 
 
+## The action [param skill] attacks with, picked by [param roll]: one of its own actions, or [param weapon]'s
+## when it has none (0x14083EEF0). -1 when it can't attack.
+static func choose_skill_action(weapon: AvatarPartData, skill: SkillData, roll: int) -> int:
+	if skill.actions.is_empty():
+		return choose_action(weapon, false, roll)
+	return get_action_id(StringName(skill.actions[roll % skill.actions.size()]))
+
+
+## The client's number for attack action [param action_name] (-1 for none).
+static func get_action_id(action_name: StringName) -> int:
+	for table: Dictionary in [SWING_STAB_ACTIONS, CLIENT_ACTIONS[ClientRules.client]]:
+		for action: int in table:
+			if table[action] == action_name:
+				return action
+	return -1
+
+
 ## Returns the body action name of attack [param action] (empty for none).
 static func get_action_name(action: int) -> StringName:
 	return SWING_STAB_ACTIONS.get(action, CLIENT_ACTIONS[ClientRules.client].get(action, &""))
