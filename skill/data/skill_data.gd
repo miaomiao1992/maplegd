@@ -22,6 +22,13 @@ const MAGIC_BALL_PROCESS: int = 116
 ## A boxless melee skill with this process type stretches its swing's front edge to its "range" once a mob is
 ## inside the swing (CUserLocal::SkillStep_SetAfterimageRect 0x1429FE520).
 const REACH_PROCESS: int = 118
+## Shooting skill process types (decomp/notes/research_passes/skills_projectiles.md): 117 spreads the bullets
+## over the targets, 119 searches 20 px bands along a line, 134 times the hits by the projectiles alone (and
+## starts the balls 30 px further forward).
+const SPREAD_PROCESS: int = 117
+const BAND_LINE_PROCESS: int = 119
+const PROJECTILE_TIMING_PROCESS: int = 134
+const FORWARD_BALL_PROCESS: int = 134
 ## Skills usable in the air have one of these process types (SkillId::CanUseInAir 0x140846FC0).
 const AIR_PROCESSES: Array[int] = [22, 52]
 ## Three Snails has no process type; Classic World's DoActiveSkill sends it to the magic attack (0x1429D3140).

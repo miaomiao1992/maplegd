@@ -156,8 +156,9 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ##
 ## - spells cast at the first mob in front ([method CharacterAttack.cast]); Three Snails swings a basic
 ##   attack instead while lying down;
-## - shooting skills need a ranged weapon with ammunition, try a melee hit within 65 px first and then shoot
-##   (0x1429D2C70); without ammunition they make a basic melee attack;
+## - shooting skills need a ranged weapon with ammunition and shoot straight away
+##   ([method CharacterAttack.shoot_skill]; the skill engine has no melee try); without ammunition they make a
+##   basic melee attack;
 ## - the rest swing or stab ([method CharacterAttack.start]).
 ##
 ## The kind comes from the skill's process types ([method SkillData.get_attack_kind]; Classic World's skill
@@ -192,7 +193,12 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)
 		SkillData.AttackKind.SHOOT:
 			if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
-				swing = _shoot_after_melee_try(mobs, facing_left, true, false, skill, skill_level)
+				var shot_range: int = skill.get_value(skill_level, "range")
+				shot_range = (shot_range + _get_shoot_range_bonus(true) if shot_range > 0
+						else WeaponAttack.get_shoot_range(weapon) + _get_shoot_range_bonus(false))
+				swing = CharacterAttack.shoot_skill(weapon, avatar, shown_position, facing_left, mobs,
+						ClientRandom.character, bullet, controller.space, controller.group, stats.job, skill,
+						skill_level, shot_range)
 			else:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
 						ClientRandom.character, stats.job)
@@ -217,35 +223,34 @@ func _can_attack(now_ms: int) -> bool:
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
-## A ranged weapon's attack: a melee try reaching at most 65 px when [param melee_first] (kept without a mob
-## in reach when [param keep_melee]), else, or when it found no mob, a shot (with [param skill] at
-## [param skill_level] for both). v83 starts the shot where the melee try's reach ends.
-func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bool, keep_melee: bool,
-		skill: SkillData = null, skill_level: int = 0) -> CharacterAttack.Swing:
+## A ranged weapon's basic attack: a melee try reaching at most 65 px when [param melee_first] (kept without a
+## mob in reach when [param keep_melee]), else, or when it found no mob, a shot. v83 starts the shot where the
+## melee try's reach ends.
+func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bool,
+		keep_melee: bool) -> CharacterAttack.Swing:
 	var start_distance: int = CharacterAttack.SHOT_START
 	if melee_first:
 		var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
-				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee, skill,
-				skill_level)
+				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee)
 		if swing == null or not swing.abandoned:
 			return swing
 		if not ClientRules.classic_world and swing.area.has_area():
 			start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
 	return CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
-			bullet, controller.space, controller.group, stats.job, start_distance, skill, skill_level,
-			_get_shoot_range_bonus())
+			bullet, controller.space, controller.group, stats.job, start_distance, _get_shoot_range_bonus(false))
 
 
 ## The range passives add to shots (CSkillInfo::GetShootRange 0x14080EAD0): The Eye of Amazon (3000001) for
-## bowmen with a bow or crossbow, Keen Eyes (4000001) for thieves with a claw.
-func _get_shoot_range_bonus() -> int:
+## bowmen with a bow or crossbow, Keen Eyes (4000001) for thieves with a claw. A skill with a "range" of its
+## own ([param skill_range]) only takes The Eye of Amazon.
+func _get_shoot_range_bonus(skill_range: bool) -> int:
 	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(weapon.id)
 	@warning_ignore("integer_division")
 	var branch: int = stats.job % 1000 / 100
 	var passive: int = 0
 	if branch == 3 and weapon_type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW]:
 		passive = EYE_OF_AMAZON
-	elif branch == 4 and weapon_type == WeaponAttack.WeaponType.CLAW:
+	elif branch == 4 and weapon_type == WeaponAttack.WeaponType.CLAW and not skill_range:
 		passive = KEEN_EYES
 	var level: int = stats.get_skill_level(passive) if passive != 0 else 0
 	var data: SkillData = Assets.skill(passive) if level > 0 else null

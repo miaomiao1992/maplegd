@@ -30,9 +30,18 @@ const SHOT_BAND_SLOPE: int = 4
 const SHOT_MS_PER_PIXEL: float = 1.5
 ## The bullets of a shot fly this far apart vertically: 7 × (2 × bullet − bullets + 1) (0x14292D720).
 const SHOT_SPREAD: int = 7
-## Throwing stars leave this far apart (get_bullet_interval 0x1428555C0); other bullets use the skill's
-## "ballDelay".
+## Throwing stars leave this far apart (get_bullet_interval 0x1428555C0); a shooting skill with more than one
+## bullet and a "ballDelay" list uses that instead.
 const STAR_INTERVAL_MS: int = 120
+## A skill's bullets spread 5 px apart instead of 7 when there are more than two (get_ball_y_spread).
+const SHOT_WIDE_SPREAD: int = 5
+## Balls of process type 134 skills (Double Shot, Lucky Seven) start this far in front of the character.
+const BALL_FORWARD: int = 30
+## A shooting skill without the band line (process type 119) searches a box this far above and below the shot
+## line (its own lt/rb aren't used yet; SkillStep_SetShootRect 0x1429FC8C0).
+const SHOT_BOX_REACH: int = 10
+## The "ballDelay" keys a skill lists its bullets' delays under ("ballDelay", "ballDelay1" … "ballDelay7").
+const MAX_BALL_DELAYS: int = 8
 const STAR_FIRST_ID: int = 2070000
 const STAR_LAST_ID: int = 2079999
 ## Spells start this far in front of the character and reach the skill's "range", or this far without one
@@ -133,88 +142,165 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	return swing
 
 
-## Shoots [param bullet] with [param weapon] from a character at [param at] facing [param facing_left]
-## (Classic World 0x14292D720). The shot starts [param start_distance] in front of the character
+## Shoots [param bullet] with [param weapon] from a character at [param at] facing [param facing_left], a basic
+## shot (Classic World 0x14292D720). The shot starts [param start_distance] in front of the character
 ## ([constant SHOT_START]; v83 passes the melee try's reach) and looks for the first of [param mobs] in
-## 20 px bands out to the range: the skill's "range", else the weapon's, plus [param range_bonus] (Eye of
-## Amazon / Keen Eyes). [param space] drops a target the terrain hides from the character, of foothold
-## [param group] (the shot then stops where the terrain is). The projectiles leave when the action's hit lands
-## (bullets after the first later) and each line of damage lands when its bullet arrives, 1.5 ms per pixel
-## later. A skill fires its "bulletCount" bullets with its own projectile when it has one; with a "mobCount"
-## above 1 it takes that many mobs, band by band, and its bullets go to them in turn (Double Shot: one arrow
-## each when two are in range). Returns null when the weapon can't shoot.
+## 20 px bands out to the weapon's range plus [param range_bonus] (Eye of Amazon / Keen Eyes). [param space]
+## drops a target the terrain hides from the character, of foothold [param group] (the shot then stops where
+## the terrain is). The projectile leaves when the action's hit lands and the damage lands when it arrives,
+## 1.5 ms per pixel later. Returns null when the weapon can't shoot.
 static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int = 0,
-		start_distance: int = SHOT_START, skill: SkillData = null, skill_level: int = 0,
-		range_bonus: int = 0) -> Swing:
-	var roll: int = random.next()
-	var action: int = WeaponAttack.choose_shoot_action(weapon, roll)
-	if skill != null and not skill.actions.is_empty():
-		action = WeaponAttack.choose_skill_action(weapon, skill, roll)
+		start_distance: int = SHOT_START, range_bonus: int = 0) -> Swing:
+	var action: int = WeaponAttack.choose_shoot_action(weapon, random.next())
 	if action < 0:
 		return null
 	var direction: int = -1 if facing_left else 1
-	var shot_range: int = skill.get_value(skill_level, "range") if skill != null else 0
-	if shot_range <= 0:
-		shot_range = WeaponAttack.get_shoot_range(weapon)
-	shot_range += range_bonus
+	var shot_range: int = WeaponAttack.get_shoot_range(weapon) + range_bonus
 	var y: int = at.y - SHOT_HEIGHT
 	var start_x: int = at.x + direction * start_distance
 	var end_x: int = at.x + direction * shot_range
 	var line := Rect2i(mini(start_x, end_x), y, absi(end_x - start_x), 1)
-	var count: int = skill.get_mob_count(skill_level) if skill != null else MAX_TARGETS
-	var found: Array[Mob] = []
-	var ends: Array[Vector2i] = []
-	var miss_end := Vector2i(end_x, y)
-	var candidates: Array[Mob] = find_all_in_bands(mobs, at.x, start_x, end_x, y, count)
-	for mob: Mob in candidates:
-		var hit_point: Vector2i = WeaponAttack.get_hit_point(line, mob.get_body_area())
-		var blocked: Array = space.find_line_block(at.x, y, hit_point.x, hit_point.y, group)
-		if blocked.is_empty():
-			found.append(mob)
-			ends.append(hit_point)
-		elif found.is_empty():
-			# The terrain hides the first target: the shot stops there, with no replacement.
-			miss_end = blocked[0]
-			break
-	if candidates.is_empty():
-		var blocked: Array = space.find_line_block(at.x, y, miss_end.x, miss_end.y, group)
-		if not blocked.is_empty():
-			miss_end = blocked[0]
-	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
+	var mob: Mob = find_in_bands(mobs, at.x, start_x, end_x, y)
+	var end := Vector2i(end_x, y)
+	if mob != null:
+		end = WeaponAttack.get_hit_point(line, mob.get_body_area())
+	var blocked: Array = space.find_line_block(at.x, y, end.x, end.y, group)
+	if not blocked.is_empty():
+		mob = null
+		end = blocked[0]
+	var swing := _begin(weapon, avatar, action, job, null, 0)
 	@warning_ignore("integer_division")
 	swing.area = Rect2i(line.position.x, y - shot_range / SHOT_BAND_SLOPE, line.size.x,
 			shot_range / SHOT_BAND_SLOPE * 2)
 	swing.projectile_attack = bullet.get_attack()
-	var bullets: int = maxi(1, skill.get_value(skill_level, "bulletCount", 1)) if skill != null else 1
-	var lines_per_bullet: int = skill.get_attack_count(skill_level) if skill != null else 1
-	var interval: int = STAR_INTERVAL_MS if bullet.id >= STAR_FIRST_ID and bullet.id <= STAR_LAST_ID \
-			else (skill.get_value(skill_level, "ballDelay") if skill != null else 0)
-	var animation: SpriteAnimationData = skill.get_ball(skill_level) if skill != null else null
-	var targets: Dictionary = {}
+	var shot := Shot.new()
+	shot.animation = bullet.animation
+	shot.start = Vector2i(start_x, y)
+	shot.end = end
+	shot.start_ms = swing.hit_ms
+	shot.flight_ms = int(Vector2(end - shot.start).length() * SHOT_MS_PER_PIXEL)
+	swing.shots.append(shot)
+	if mob != null:
+		var target: Target = _target(mob, weapon, action, null, 0)
+		target.hit_offset = end - mob.shown_position
+		target.line_ms.append(shot.start_ms + shot.flight_ms)
+		swing.targets.append(target)
+	return swing
+
+
+## Fires shooting skill [param skill] at [param skill_level] with [param weapon] and [param bullet] from a
+## character at [param at] facing [param facing_left] (Classic World's skill process engine:
+## SkillStep_SetBandLine 0x1429FCAE0, SkillStep_FindTargets 0x1429FD690, SkillComponent::PrepareShoot
+## 0x142079D50, SkillStep_QueueDamage 0x142A00F30; see decomp/notes/research_passes/skills_projectiles.md):
+##
+## - targets: up to "mobCount" of [param mobs] in 20 px bands from 65 px out to [param shot_range] (process
+##   type 119; otherwise the nearest in a 20 px tall box), nearest first by distance from the origin (the
+##   character at feet − 28); one the terrain of [param space] hides (foothold [param group]) is dropped, not
+##   replaced;
+## - "bulletCount" balls leave the origin (30 px further forward with process type 134) when the action's hit
+##   lands, later ones after the "ballDelay" list (else 120 ms apart for stars), spread 7 px apart (5 for
+##   more than two), and fly 1.5 ms per pixel to their target's hit point (x jittered by a few pixels), else to
+##   the end of the range or the terrain;
+## - with process type 117, ball i goes to target i % targets, which takes that slot's balls × "attackCount"
+##   lines, line k when ball k / attackCount arrives; without it every ball flies at the farthest target and
+##   each target is hit as a ball passes it (Iron Arrow's pierce);
+## - without process type 134, line k lands 120 ms × k later (CMob::QueueDamage).
+##
+## Returns null when the weapon can't shoot.
+static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool,
+		mobs: Array[Mob], random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int,
+		skill: SkillData, skill_level: int, shot_range: int) -> Swing:
+	var roll: int = random.next()
+	var action: int = (WeaponAttack.choose_skill_action(weapon, skill, roll) if not skill.actions.is_empty()
+			else WeaponAttack.choose_shoot_action(weapon, roll))
+	if action < 0:
+		return null
+	var processes: Array[int] = skill.get_process_types()
+	var direction: int = -1 if facing_left else 1
+	var origin := Vector2i(at.x, at.y - SHOT_HEIGHT)
+	var near_x: int = at.x + direction * SHOT_START
+	var far_x: int = at.x + direction * shot_range
+	var count: int = skill.get_mob_count(skill_level)
+	var area: Rect2i
+	var candidates: Array[Mob]
+	if SkillData.BAND_LINE_PROCESS in processes:
+		area = Rect2i(mini(near_x, far_x), origin.y, absi(far_x - near_x), 1)
+		candidates = find_all_in_bands(mobs, at.x, near_x, far_x, origin.y, count)
+	else:
+		area = Rect2i(mini(near_x, far_x), origin.y - SHOT_BOX_REACH, absi(far_x - near_x), SHOT_BOX_REACH * 2)
+		candidates = _find_nearest(mobs, area, origin, count)
+	_sort_by_distance(candidates, origin)
+	var found: Array[Mob] = []
+	var ends: Array[Vector2i] = []
+	var miss_end := Vector2i(far_x, origin.y)
+	var wall: Array = space.find_line_block(origin.x, origin.y, miss_end.x, miss_end.y, group)
+	if not wall.is_empty():
+		miss_end = wall[0]
+	for mob: Mob in candidates:
+		var hit_point: Vector2i = WeaponAttack.get_hit_point(area, mob.get_body_area())
+		var blocked: Array = space.find_line_block(origin.x, origin.y, hit_point.x, hit_point.y, group)
+		if blocked.is_empty():
+			found.append(mob)
+			ends.append(hit_point)
+		else:
+			miss_end = blocked[0]
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
+	@warning_ignore("integer_division")
+	swing.area = Rect2i(area.position.x, origin.y - shot_range / SHOT_BAND_SLOPE, area.size.x,
+			shot_range / SHOT_BAND_SLOPE * 2) if area.size.y == 1 else area
+	swing.projectile_attack = bullet.get_attack()
+	var bullets: int = maxi(1, skill.get_value(skill_level, "bulletCount", 1))
+	var lines_per_ball: int = skill.get_attack_count(skill_level)
+	var spread_unit: int = SHOT_SPREAD if bullets <= 2 else SHOT_WIDE_SPREAD
+	var delays: Array[int] = _get_ball_delays(skill, skill_level)
+	var star: bool = bullet.id >= STAR_FIRST_ID and bullet.id <= STAR_LAST_ID
+	var spread_targets: bool = SkillData.SPREAD_PROCESS in processes
+	var animation: SpriteAnimationData = skill.get_ball(skill_level)
+	var ball_start: Vector2i = origin
+	if SkillData.FORWARD_BALL_PROCESS in processes:
+		ball_start.x += direction * BALL_FORWARD
+	var slots: Array = []
+	for index: int in found.size():
+		slots.append([])
 	for index: int in bullets:
-		var spread := Vector2i(0, SHOT_SPREAD * (2 * index - bullets + 1) if bullets > 1 else 0)
-		# Bullet i goes to target i % targets (0x14292D720).
-		var aimed: int = index % found.size() if not found.is_empty() else -1
+		var delay: int = 0
+		if bullets > 1 and not delays.is_empty():
+			for previous: int in mini(index, delays.size()):
+				delay += delays[previous]
+		else:
+			delay = index * (STAR_INTERVAL_MS if star else 0)
+		var aimed: int = -1
+		if not found.is_empty():
+			aimed = index % found.size() if spread_targets else found.size() - 1
+		var end: Vector2i = ends[aimed] if aimed >= 0 else miss_end
+		end.x += randi_range(-2, 4) if facing_left else randi_range(-4, 2)
+		var spread := Vector2i(0, spread_unit * (2 * index - bullets + 1) if bullets > 1 else 0)
 		var shot := Shot.new()
 		shot.animation = animation if animation != null else bullet.animation
-		shot.start = Vector2i(start_x, y) + spread
-		shot.end = (ends[aimed] if aimed >= 0 else miss_end) + spread
-		shot.start_ms = swing.hit_ms + index * interval
+		shot.start = ball_start + spread
+		shot.end = end + spread
+		shot.start_ms = swing.hit_ms + delay
 		shot.flight_ms = int(Vector2(shot.end - shot.start).length() * SHOT_MS_PER_PIXEL)
 		swing.shots.append(shot)
-		if aimed < 0:
-			continue
-		var mob: Mob = found[aimed]
-		if not targets.has(mob):
-			var target: Target = _target(mob, weapon, action, skill, skill_level)
-			target.hit_offset = ends[aimed] - mob.shown_position
-			targets[mob] = target
+		if aimed >= 0:
+			(slots[aimed] as Array).append(shot)
+	var line_delay: int = 0 if SkillData.PROJECTILE_TIMING_PROCESS in processes else LINE_DELAY_MS
+	for index: int in found.size():
+		var mob: Mob = found[index]
+		var target: Target = _target(mob, weapon, action, skill, skill_level)
+		target.hit_offset = ends[index] - mob.shown_position
+		var balls: Array = slots[index] if spread_targets else swing.shots
+		for line: int in mini(balls.size() * lines_per_ball, MAX_LINES):
+			@warning_ignore("integer_division")
+			var ball: Shot = balls[line / lines_per_ball]
+			var arrival: int = ball.start_ms + ball.flight_ms
+			if not spread_targets:
+				# A piercing ball hits each mob as it passes it.
+				arrival = ball.start_ms + int(Vector2(ends[index] - ball.start).length() * SHOT_MS_PER_PIXEL)
+			target.line_ms.append(arrival + line * line_delay)
+		if not target.line_ms.is_empty():
 			swing.targets.append(target)
-		var hit: Target = targets[mob]
-		for line_index: int in lines_per_bullet:
-			if hit.line_ms.size() < MAX_LINES:
-				hit.line_ms.append(shot.start_ms + shot.flight_ms + line_index * LINE_DELAY_MS)
 	return swing
 
 
@@ -330,6 +416,30 @@ static func find_all_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x
 			if found.size() < count and mob not in found and mob.can_be_hit() and band.intersects(mob.get_hit_area()):
 				found.append(mob)
 	return found
+
+
+## The delays between a skill's bullets ("ballDelay", "ballDelay1", …), empty without any.
+static func _get_ball_delays(skill: SkillData, skill_level: int) -> Array[int]:
+	var delays: Array[int] = []
+	for index: int in MAX_BALL_DELAYS:
+		var delay: int = skill.get_value(skill_level, "ballDelay" if index == 0 else "ballDelay%d" % index)
+		if delay <= 0:
+			break
+		delays.append(delay)
+	return delays
+
+
+## Orders [param found] by squared distance from [param origin], nearest first, keeping ties in order
+## (SortMobsByDistance2 0x142A0DE10).
+static func _sort_by_distance(found: Array[Mob], origin: Vector2i) -> void:
+	for index: int in range(1, found.size()):
+		var mob: Mob = found[index]
+		var distance: int = (mob.shown_position - origin).length_squared()
+		var place: int = index
+		while place > 0 and (found[place - 1].shown_position - origin).length_squared() > distance:
+			found[place] = found[place - 1]
+			place -= 1
+		found[place] = mob
 
 
 ## How much later than the first the mob at [param index] of an attack's hit order is hit.
