@@ -257,7 +257,7 @@ func request_jump() -> void:
 
 
 ## Requests a drop through [param from] at the start of the next update: Classic World's mobs leave their
-## foothold that way, without the down-jump's hop (CVecCtrl::DropFromFoothold 0x140A1D590).
+## foothold that way, with the down-jump's hop (CVecCtrl::DropFromFoothold 0x140A1D590 → 0x140A14880).
 func request_drop(from: Foothold) -> void:
 	drop_requested = true
 	_drop_foothold = from
@@ -415,15 +415,19 @@ func _jump() -> bool:
 	return true
 
 
-## Falls through the requested foothold: steps off it (or off the ladder or rope), keeping the velocity
-## (CVecCtrl 0x140A14880).
+## Falls through the requested foothold: a down-jump (CVecCtrl 0x140A14880, v83's DownJump 0x9B1C51), with its
+## hop but without the character's [signal jumped].
 func _drop() -> void:
 	drop_requested = false
 	fall_start_foothold = _drop_foothold
 	if ladder_rope != null:
 		_set_foothold(null, null, 0)
-	elif foothold != null:
+	else:
+		if foothold == null:
+			return
 		_leave_foothold()
+	vy = space.constants.jump_speed * -DOWN_JUMP_FACTOR / field_attributes.gravity
+	vx = 0.0
 
 
 func _down_jump() -> void:
@@ -773,6 +777,8 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		if not (candidate.is_floor() or candidate.group == space.base_group or candidate.group == group
 				or nothing_below):
 			continue
+		if ClientRules.classic_world and _is_fall_start_excluded(candidate):
+			continue
 		var side_start: int = candidate.side_of(x0, y0)
 		var side_end: int = candidate.side_of(x1, y1)
 		if side_start > 0 or side_end < 0 or (side_start == 0 and side_end == 0):
@@ -847,7 +853,7 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		else:
 			target = hit_after if hit_after.x1 < hit_after.x2 else hit_before
 			speed = 0.0
-	if fall_start_foothold != null and target == fall_start_foothold:
+	if not ClientRules.classic_world and fall_start_foothold != null and target == fall_start_foothold:
 		_remaining_ms -= used
 		_record_path(used)
 		return false
@@ -882,6 +888,21 @@ func _land_rescued(on: Foothold, used: int) -> void:
 	_snap_to_foothold(on)
 	_set_foothold(on, null, used)
 	_remaining_ms -= used
+
+
+## True when [param candidate] can't be landed on after a down-jump (Classic World CollisionDetectFloat
+## 0x1409E1719-0x1409E17C4): the foothold the jump started from, and, with server feature flag 635 off (its
+## default), that foothold's neighbors unless they are vertical walls, which still block. v83 instead drops the
+## whole tick's hit when it lands on the starting foothold.
+func _is_fall_start_excluded(candidate: Foothold) -> bool:
+	var start: Foothold = fall_start_foothold
+	if start == null:
+		return false
+	if candidate == start:
+		return true
+	if candidate != start.prev and candidate != start.next:
+		return false
+	return absf(absf(candidate.direction_y) - 1.0) >= PROJECTION_EPSILON
 
 
 ## Holds the object still for [param duration_ms] while it performs an action (a mob's attack or an NPC's

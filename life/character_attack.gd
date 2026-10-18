@@ -103,12 +103,16 @@ class Shot:
 ## [param avatar] gives the action's frames and [param random] is the character's own generator
 ## (CWvsContext +0x3534), which rolls once per attack. Returns null when the weapon can't attack.
 ##
-## A skill with a box of its own ("lt"/"rb", mirrored by the facing) hits the first of its "mobCount" mobs in
-## spawn order; otherwise the action's afterimage range is used and the nearest mobs are kept (up to
-## [constant MAX_CANDIDATES] collected in spawn order, ties keeping it; v83 takes the first in spawn order).
-## A skill with process type [constant SkillData.REACH_PROCESS] (Slash Blast, Power Knockback) stretches the
-## swing's front edge to its "range" from the character, but only when a mob is inside the swing itself.
-## The mobs are then hit in order along the facing, the farthest first, [constant MOB_DELAY_MS] apart.
+## The area is a skill's own box ("lt"/"rb", mirrored by the facing), else the action's afterimage range; the
+## nearest mobs in it are kept (up to [constant MAX_CANDIDATES] collected in spawn order, ties keeping it; a
+## skill keeps "mobCount" of them; SkillStep_FindTargets 0x1429FD690). Spawn order only counts for process
+## type 58, which no live skill has. A skill with process type [constant SkillData.REACH_PROCESS] (Slash Blast,
+## Power Knockback) stretches the swing's front edge to its "range" from the character, but only when a mob is
+## inside the swing itself.
+##
+## A basic attack hits its mobs in order along the facing, the farthest first (the legacy path,
+## SortAttackEntriesByHitX 0x1429A1A40); a skill hits them nearest first (SkillStep_QueueDamage 0x142A00F30).
+## Each is [constant MOB_DELAY_MS] after the one before.
 ##
 ## A ranged weapon's melee try reaches at most [param max_reach] in front; without a mob in reach it is given
 ## up ([member Swing.abandoned], after the roll) unless [param keep_without_target].
@@ -124,7 +128,7 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	var area: Rect2i = _get_skill_box(skill, skill_level, at, facing_left)
 	var found: Array[Mob]
 	if area.has_area():
-		found = _find_in_area(mobs, area, count)
+		found = _find_nearest(mobs, area, at, count)
 	else:
 		area = WeaponAttack.get_range(weapon, action, at, facing_left, 0, max_reach)
 		if (area.has_area() and skill != null and SkillData.REACH_PROCESS in skill.get_process_types()
@@ -136,7 +140,8 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	if found.is_empty() and not keep_without_target:
 		swing.abandoned = true
 		return swing
-	_sort_along_facing(found, area, facing_left)
+	if skill == null:
+		_sort_along_facing(found, area, facing_left)
 	var lines: int = skill.get_attack_count(skill_level) if skill != null else 1
 	for index: int in found.size():
 		var target: Target = _target(found[index], weapon, action, skill, skill_level)

@@ -476,29 +476,35 @@ func _keep_flyer_inside() -> void:
 		fly_destination.y = int(y + FLY_BOUNCE if y == top else y - FLY_BOUNCE)
 
 
-## Stops a walker short of the end of its walkway and turns it around. Returns true when it stopped. Classic
-## World walks on off the end while chasing, or when [method can_jump_toward] finds ground ahead
-## (CVecCtrlMob::CollisionDetectWalk 0x142B49070).
+## Stops a walker short of the end of its walkway and turns it around, chasing or not (both clients;
+## CVecCtrlMob::CollisionDetectWalk 0x142B49070). Returns true when it stopped.
 func _stop_at_edge(moved: float) -> bool:
 	var on: Foothold = foothold
 	var beyond: Foothold = on.prev if moved <= 0.0 else on.next
 	if beyond != null and beyond.is_floor():
 		return false
-	if ClientRules.classic_world and (target != null or can_jump_toward(-1 if moved < 0.0 else 1)):
-		return false
 	if moved > 0.0 and on.length - foothold_distance >= EDGE_MARGIN:
 		return false
 	if moved < 0.0 and foothold_distance >= EDGE_MARGIN:
 		return false
+	_stop_short_of_edge(moved)
+	return true
+
+
+## Puts the mob [constant EDGE_MARGIN] back from the end of its foothold it is moving toward, stopped, and
+## turns it when it has a direction.
+func _stop_short_of_edge(moved: float) -> void:
+	var on: Foothold = foothold
 	foothold_distance = clampf(EDGE_MARGIN if moved <= 0.0 else on.length - EDGE_MARGIN, 0.0, on.length)
 	foothold_speed = 0.0
 	if direction != 0:
 		_steer(-1 if moved > 0.0 else 1)
-	return true
 
 
 ## Keeps a jumper inside its range and decides whether it jumps off walkway ends. Returns the collision
-## result when it overrides the walk, or null to continue with the normal walk resolution.
+## result when it overrides the walk, or null to continue with the normal walk resolution. In Classic World a
+## jumper with no chase target stops like a walker at an end where [method can_jump_toward] finds nowhere to
+## go (0x142B498F1 / 0x142B49902).
 func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: float) -> Variant:
 	var on: Foothold = foothold
 	var reach: Vector2i = _jumper_range(on.group)
@@ -519,6 +525,10 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 	else:
 		return null
 	if beyond != null and beyond.is_floor():
+		return null
+	if ClientRules.classic_world and target == null and not can_jump_toward(-1 if moved < 0.0 else 1):
+		_stop_short_of_edge(moved)
+		_shorten_chase()
 		return null
 	if beyond != null and beyond.direction_y * moved > 0.0:
 		if (target == null or target.group == group) \

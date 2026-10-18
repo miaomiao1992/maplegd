@@ -21,8 +21,10 @@ const GRAB_REACH_UP: int = 20
 const GRAB_REACH_DOWN: int = 10
 ## Distance above a ladder's top the player is placed when climbing off onto the foothold above.
 const CLIMB_OFF_HEIGHT: int = 5
-## Depth of each of the two windows a down-jump searches for a floor below (v83 0x94C4F8).
+## Where a down-jump looks for a floor: up to this far below the feet first, then in a second window this deep
+## below that (v83 0x94C4F8: 300 deep; Classic World CUserLocal::TryDownJump 0x1428F1E80: 600).
 const DOWN_JUMP_PROBE: int = 300
+const CLASSIC_WORLD_DOWN_JUMP_DEPTH: int = 600
 ## A floor found within this many pixels of the feet counts as the same height and allows no down-jump.
 const DOWN_JUMP_SAME_HEIGHT: int = 5
 ## Minimum time between two upward paddles while swimming (v83).
@@ -225,18 +227,28 @@ func _climb() -> void:
 		_set_foothold(null, null, 0)
 
 
-## Returns true when a down-jump is possible (v83 CUserLocal 0x94C4F8): the nearest floor at or above
-## 300 px below the feet is taken; if that is the current foothold (nothing within 300 px), the nearest floor
-## 300-600 px below. A floor within 5 px of the feet doesn't count.
+## Returns true when a down-jump is possible: the nearest floor at or above 300 px below the feet is taken;
+## if there is none, or it is the current foothold, the nearest floor in a second window below (v83 0x94C4F8:
+## 300-600 px; v83 refuses a floor within 5 px of the feet and footholds with "cantThrough").
+##
+## Classic World (CUserLocal::TryDownJump 0x1428F1E80) refuses with a pending impact and on footholds with
+## "forbidFallDown", searches the second window down to 900 px, and searches it too when the first floor is
+## within 5 px of the feet.
 func _can_down_jump() -> bool:
-	if foothold.cant_through:
+	var classic_world: bool = ClientRules.classic_world
+	if classic_world and (impact_requested or foothold.forbid_fall_down):
+		return false
+	if not classic_world and foothold.cant_through:
 		return false
 	var feet_x: int = round_half_up(x)
 	var feet_y: int = round_half_up(y)
 	var probe_y: int = feet_y + DOWN_JUMP_PROBE
+	var depth: int = CLASSIC_WORLD_DOWN_JUMP_DEPTH if classic_world else DOWN_JUMP_PROBE
 	var found: Array = space.find_floor_at_or_above(feet_x, probe_y)
-	if found[0] == null or found[0] == foothold:
-		found = space.find_foothold_below(feet_x, probe_y, probe_y + DOWN_JUMP_PROBE)
-	if found[0] == null:
-		return false
-	return absi(found[1] - feet_y) >= DOWN_JUMP_SAME_HEIGHT
+	var too_close: bool = found[0] != null and absi(found[1] - feet_y) < DOWN_JUMP_SAME_HEIGHT
+	if found[0] == null or found[0] == foothold or (classic_world and too_close):
+		found = space.find_foothold_below(feet_x, probe_y, probe_y + depth)
+		if found[0] == null:
+			return false
+		return classic_world or absi(found[1] - feet_y) >= DOWN_JUMP_SAME_HEIGHT
+	return not too_close
