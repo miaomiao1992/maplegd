@@ -51,10 +51,13 @@ const CHUNK_STEP_MS: int = 90
 const MAX_CHUNK_STEPS: int = 55
 ## Actions shorter than this don't hold the mob still (CMob 0x66B6FC).
 const MIN_HOLD_MS: int = 90
-## A hit pushes the mob away at this speed (px/s), slowing by this deceleration (divided by its mass), for basic
-## attacks (knockback type 1, 0x66B6FC).
-const HIT_KNOCKBACK_SPEED: float = 130.0
-const HIT_KNOCKBACK_DECELERATION: float = 40000.0
+## How a hit pushes the mob away, by knockback type: [code][speed (px/s), deceleration][/code], the
+## deceleration divided by its mass (0x66B6FC). Basic attacks push with type 1, or type 2 when the weapon's
+## knockback chance passes ([method CharacterAttack.roll_knockback]).
+const HIT_KNOCKBACKS: Dictionary = {
+	1: [130.0, 40000.0],
+	2: [300.0, 20000.0],
+}
 
 var move_ability: MoveAbility = MoveAbility.STOP
 ## Foothold group the mob spawned in; jumpers stay within it and their current group.

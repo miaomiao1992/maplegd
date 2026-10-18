@@ -594,7 +594,8 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				elif MobData.is_hit_action(int(mob["body"]["action"])) and int(previous["foothold"]) != 0:
 					# A knockback starts with its impact (the truncated drawn position and the push speed), which the
 					# first step already played.
-					var push: float = (-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0) 							* MobMovementController.HIT_KNOCKBACK_SPEED
+					var push: float = ((-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0)
+							* float(MobMovementController.HIT_KNOCKBACKS[1][0]))
 					var on: Foothold = space.get_foothold(int((playing if not playing.is_empty() else
 							recorded_path["elements"])[0][6]))
 					# The AI copy restarts from the truncated drawn position snapped onto its foothold.
@@ -735,8 +736,8 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 						if hit:
 							# Pushed the way the character faces (0x668B83 passes its facing to 0x66B6FC).
 							var away: float = -1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0
-							controller.knock_back(hold_ms, away * MobMovementController.HIT_KNOCKBACK_SPEED,
-									MobMovementController.HIT_KNOCKBACK_DECELERATION)
+							controller.knock_back(hold_ms, away * float(MobMovementController.HIT_KNOCKBACKS[1][0]),
+									float(MobMovementController.HIT_KNOCKBACKS[1][1]))
 						else:
 							controller.hold_still(hold_ms)
 					controller.simulate_chunk()

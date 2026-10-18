@@ -158,6 +158,22 @@ static func find_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: in
 	return null
 
 
+## The knockback type a basic melee hit of [param damage] with [param weapon] gives [param mob]: 2 when
+## [param random] rolls under the weapon's "knockback" chance (clamped to 0..100), else 1.
+## Classic World (TryDoingMeleeAttack 0x142924230) doesn't roll for bosses or mobs with "defenseMob",
+## "ignoreMoveImpact" or "invincible"; v83 (0x950921) always rolls, and needs [param damage] to reach the mob's
+## "pushed". Shots push with type 1 and roll nothing.
+static func roll_knockback(weapon: AvatarPartData, mob: MobData, damage: int, random: CRand32) -> int:
+	var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
+	if ClientRules.classic_world:
+		for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
+			if int(mob.get_info(key, 0)) != 0:
+				return 1
+		return 2 if random.next() % 100 < chance else 1
+	var passed: bool = random.next() % 100 < chance
+	return 2 if passed and damage >= int(mob.get_info("pushed", 0)) else 1
+
+
 ## A swing of [param action]: its name, frame scale and when its hit lands.
 static func _begin(weapon: AvatarPartData, avatar: Avatar, action: int, job: int) -> Swing:
 	var swing := Swing.new()

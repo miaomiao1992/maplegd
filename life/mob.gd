@@ -121,6 +121,8 @@ class Hit:
 	var due_ms: int = 0
 	var damage: int = 0
 	var attacker_facing_left: bool = false
+	## How the hit pushes the mob ([constant MobMovementController.HIT_KNOCKBACKS]).
+	var knockback_type: int = 1
 	## Hit effect (in Character/Afterimage/hit.img) and where it struck relative to the mob's shown position.
 	var effect: String = ""
 	var offset := Vector2i.ZERO
@@ -270,10 +272,12 @@ func can_be_hit() -> bool:
 
 ## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
 ## [param attacker_facing_left] is the way the character faced, [param effect] the hit effect to show and
-## [param offset] where it struck relative to the mob's shown position.
+## [param offset] where it struck relative to the mob's shown position; [param knockback_type] says how it
+## pushes the mob.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
-		offset := Vector2i.ZERO, critical: bool = false) -> void:
+		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1) -> void:
 	var hit := Hit.new()
+	hit.knockback_type = knockback_type
 	hit.due_ms = due_ms
 	hit.damage = damage
 	hit.critical = critical
@@ -433,7 +437,8 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if not killed:
 			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
 			if hit_action >= 0:
-				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0)
+				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0,
+						hit.knockback_type)
 				_hit_until_ms = now_ms + maxi(hold_ms, 1)
 		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), hit.critical)
 		if killed:
@@ -509,8 +514,9 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 ## Sends a move carrying [param sent_action] (the current action by default; 0x66B6FC): the drawn copy is cut
 ## short, the AI copy restarts from it, keeps its target, holds for the action and simulates the rest of the
 ## chunk. A hit action ([param push] the way the attacker faced, -1 or 1) starts the action unless the mob is
-## attacking or using a skill, and the hold becomes a knockback. Returns how long the AI copy is held, in ms.
-func _send_action(player: Player, sent_action: int = -2, push: float = 0.0) -> int:
+## attacking or using a skill, and the hold becomes a knockback of [param knockback_type]. Returns how long the
+## AI copy is held, in ms.
+func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knockback_type: int = 1) -> int:
 	if sent_action == -2:
 		sent_action = action
 	elif MobData.is_hit_action(sent_action) and action < MobAttacks.ATTACK_ACTION:
@@ -528,8 +534,9 @@ func _send_action(player: Player, sent_action: int = -2, push: float = 0.0) -> i
 		controller.set_target(chased if chased != null else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
 		if push != 0.0:
-			controller.knock_back(hold_ms, push * MobMovementController.HIT_KNOCKBACK_SPEED,
-					MobMovementController.HIT_KNOCKBACK_DECELERATION)
+			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(knockback_type,
+					MobMovementController.HIT_KNOCKBACKS[1])
+			controller.knock_back(hold_ms, push * float(knockback[0]), float(knockback[1]))
 		else:
 			controller.hold_still(hold_ms)
 	controller.simulate_chunk()

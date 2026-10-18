@@ -146,13 +146,15 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.shot != null:
 		_shots.append([swing.shot, now_ms + swing.shot.start_ms, null])
 	if swing.target != null:
-		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
-		ClientRandom.attacks.next()
 		var projectile_attack: int = swing.shot.bullet.get_attack() if swing.shot != null else 0
 		var line: DamageFormulas.Line = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0,
 				swing.action, swing.target.data, 1, ClientRandom.damage, projectile_attack)[0]
+		var knockback_type: int = 1
+		if swing.shot == null:
+			knockback_type = CharacterAttack.roll_knockback(weapon, swing.target.data, line.damage,
+					ClientRandom.attacks)
 		swing.target.queue_hit(now_ms + swing.hit_ms, line.damage, facing_left, swing.hit_effect, swing.hit_offset,
-				line.critical)
+				line.critical, knockback_type)
 
 
 ## Shows the shots that have left by [param now_ms], moves them along their flight and removes the ones that
