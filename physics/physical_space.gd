@@ -128,10 +128,11 @@ func find_foothold_below(x: int, y: int, max_y: int = 0x7FFFFFFF) -> Array:
 
 
 ## Returns the nearest floor at or above ([param x], [param y]) and its height, as
-## [code][foothold or null, height][/code] (v83 0xA4549D; only floors, i.e. x1 < x2).
-func find_floor_at_or_above(x: int, y: int) -> Array:
+## [code][foothold or null, height][/code] (v83 0xA4549D; only floors, i.e. x1 < x2). With [param min_y] only
+## floors lower than it count (Classic World's CWvsPhysicalSpace2D::FindFootholdAbove 0x142E626B0).
+func find_floor_at_or_above(x: int, y: int, min_y: int = -0x80000000) -> Array:
 	var best: Foothold = null
-	var best_y: int = -0x80000000
+	var best_y: int = min_y
 	for foothold: Foothold in find_footholds(x - 1, _min_cell.y * CELL_SIZE, x + 1, y + 1):
 		if foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x:
 			var height: int = foothold.height_at(x)

@@ -18,6 +18,10 @@ enum MoveAbility {
 
 ## Walkers turn around this far before the end of their walkway.
 const EDGE_MARGIN: float = 20.0
+## Classic World: a jump's landing probes, ahead of the mob, and how far from home they may reach.
+const JUMP_PROBE_NEAR: int = 4
+const JUMP_PROBE_FAR: int = 50
+const HOME_RANGE: int = 400
 ## Margin kept inside a jumper's allowed horizontal range.
 const RANGE_MARGIN: int = 20
 ## Distance ahead in which jumpers look for a wall to jump onto.
@@ -59,6 +63,11 @@ var move_ability: MoveAbility = MoveAbility.STOP
 var home_group: int = 0
 ## Controller of the character being chased, or null while wandering.
 var target: MovementController
+## Classic World: where the mob spawned and the foothold it spawned on (null for none: bosses and mobs
+## without a spawn point). It keeps idle jumps near home and lets jumpers drop through footholds
+## (CVecCtrlMob +4272..+4284, set by CMob::CreateVecCtrl 0x141CAE209 from the spawn).
+var home := Vector2i.ZERO
+var home_foothold: Foothold
 ## True while the mob cannot move (stunned, frozen...).
 var stunned: bool = false
 
@@ -100,6 +109,54 @@ func setup(ability: MoveAbility, spawn_group: int, movement: MovementAttributes)
 	move_ability = ability
 	home_group = spawn_group
 	attributes = movement
+
+
+## Makes [param at], on [param on], the mob's home (Classic World).
+func set_home(at: Vector2i, on: Foothold) -> void:
+	home = at
+	home_foothold = on
+
+
+## Classic World: whether a jump in [param towards] (-1, 1; 0 always can) has somewhere to go
+## (CVecCtrlMob 0x142BAFDC0): it probes 4 and 50 px ahead, and can when both find ground to land on, within
+## 70 and 90 px below, or ledges within 75 and 100 px above. Near a home the probes must stay within
+## [constant HOME_RANGE] of it, the landing search reaches at least home height + 75 / + 100, and ledges may
+## be at most 100 px above home.
+func can_jump_toward(towards: int) -> bool:
+	if towards == 0:
+		return true
+	var at_x: int = int(x)
+	var at_y: int = int(y)
+	var near_x: int = at_x + (JUMP_PROBE_NEAR if towards > 0 else -JUMP_PROBE_NEAR)
+	var far_x: int = at_x + (JUMP_PROBE_FAR if towards > 0 else -JUMP_PROBE_FAR)
+	var near_depth: int = at_y + 70
+	var far_depth: int = at_y + 90
+	if home_foothold != null:
+		if absi(near_x - home.x) > HOME_RANGE or absi(far_x - home.x) > HOME_RANGE:
+			return false
+		near_depth = maxi(home.y + 75, near_depth)
+		far_depth = maxi(home.y + 100, far_depth)
+	var below: bool = space.find_foothold_below(near_x, at_y, near_depth)[0] != null \
+			and space.find_foothold_below(far_x, at_y, far_depth)[0] != null
+	var near_ledge: Foothold = space.find_floor_at_or_above(near_x, at_y, at_y - 75)[0]
+	var far_ledge: Foothold = space.find_floor_at_or_above(far_x, at_y, at_y - 100)[0]
+	var above: bool = near_ledge != null and far_ledge != null
+	var low_enough: bool = true
+	if home_foothold != null and above:
+		var highest: int = mini(mini(near_ledge.y1, near_ledge.y2), mini(far_ledge.y1, far_ledge.y2))
+		low_enough = highest >= home.y - 100
+	if below:
+		return not above or low_enough
+	return above and low_enough
+
+
+## Classic World: whether a jumper can drop through its foothold (CVecCtrlMob 0x142BB0FA0): there is a
+## foothold from 5 px below it down to home height + 80 (at most 200 px down). Without a home the search
+## ends above where it starts, so it never can.
+func can_drop_down() -> bool:
+	var at_y: int = int(y)
+	var deepest: int = mini(home.y + 80, at_y + 200) if home_foothold != null else at_y
+	return space.find_foothold_below(int(x), at_y + 5, deepest)[0] != null
 
 
 ## Starts chasing [param chased] (or stops when null) for a random 180-240 seconds.
@@ -228,7 +285,9 @@ func _think_jumper() -> void:
 
 
 ## v83 jumping (0x9BCF48): wall and chase jumps only while a decision is still running, and a turn-around
-## when such a jump left the mob at the same height.
+## when such a jump left the mob at the same height. Classic World (0x142B7B430) only takes an idle jump with
+## somewhere to land ([method can_jump_toward]), and otherwise, with another one in five, drops through its
+## foothold when it can ([method can_drop_down]).
 func _think_jumper_v83() -> void:
 	if foothold != null:
 		if _jump_check_pending:
@@ -239,7 +298,14 @@ func _think_jumper_v83() -> void:
 			_jump_and_check()
 		elif target == null:
 			if decision_ticks <= 0:
-				if random.next() % 5 != 0:
+				if ClientRules.classic_world:
+					if random.next() % 5 == 0 and can_jump_toward(direction):
+						request_jump()
+					elif random.next() % 5 == 0 and can_drop_down():
+						request_drop(foothold)
+					else:
+						_set_direction(_pick_direction())
+				elif random.next() % 5 != 0:
 					_set_direction(_pick_direction())
 				else:
 					request_jump()
@@ -440,11 +506,15 @@ func _keep_flyer_inside() -> void:
 		fly_destination.y = int(y + FLY_BOUNCE if y == top else y - FLY_BOUNCE)
 
 
-## Stops a walker short of the end of its walkway and turns it around. Returns true when it stopped.
+## Stops a walker short of the end of its walkway and turns it around. Returns true when it stopped. Classic
+## World walks on off the end while chasing, or when [method can_jump_toward] finds ground ahead
+## (CVecCtrlMob::CollisionDetectWalk 0x142B49070).
 func _stop_at_edge(moved: float) -> bool:
 	var on: Foothold = foothold
 	var beyond: Foothold = on.prev if moved <= 0.0 else on.next
 	if beyond != null and beyond.is_floor():
+		return false
+	if ClientRules.classic_world and (target != null or can_jump_toward(-1 if moved < 0.0 else 1)):
 		return false
 	if moved > 0.0 and on.length - foothold_distance >= EDGE_MARGIN:
 		return false
@@ -496,9 +566,9 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 ## shrunk by the margin when wide enough.
 func _jumper_range(current_group: int) -> Vector2i:
 	var current: Vector2i = space.get_group_range(current_group)
-	var home: Vector2i = space.get_group_range(home_group)
-	var low: int = mini(current.x, home.x)
-	var high: int = maxi(current.y, home.y)
+	var spawned: Vector2i = space.get_group_range(home_group)
+	var low: int = mini(current.x, spawned.x)
+	var high: int = maxi(current.y, spawned.y)
 	if high - low > 2 * RANGE_MARGIN:
 		low += RANGE_MARGIN
 		high -= RANGE_MARGIN

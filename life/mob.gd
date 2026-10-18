@@ -169,8 +169,9 @@ func to_life_data() -> LifeData:
 
 
 ## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space] (a scene's own template is
-## [method get_template]).
-func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool) -> void:
+## [method get_template]). [param at_home] makes the spawn its home (a map's spawn point; not for bosses).
+func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool,
+		at_home: bool = false) -> void:
 	data = mob_data
 	_placed_facing_right = is_placed_facing_right()
 	scale.x = 1.0
@@ -187,6 +188,8 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	var y: int = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
 			and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
+	if at_home and foothold != null and int(data.get_info("boss", 0)) == 0:
+		controller.set_home(Vector2i(x, y), foothold)
 	controller.path = MovePath.new()
 	controller.path.begin(x, y, 0, 0)
 	playback = MovementController.new(space)

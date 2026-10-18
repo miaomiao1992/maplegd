@@ -275,7 +275,7 @@ func _spawn_life() -> void:
 			placed.reparent(container, false)
 		if placed is Mob:
 			var mob: Mob = placed
-			mob.spawn(mob.get_template(), space, spawn.x, foothold, spawn.flipped)
+			mob.spawn(mob.get_template(), space, spawn.x, foothold, spawn.flipped, true)
 			add_mob(mob)
 		else:
 			var npc: Npc = placed

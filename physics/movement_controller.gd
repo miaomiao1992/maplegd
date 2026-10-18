@@ -80,6 +80,7 @@ var input_x: int = 0
 var input_y: int = 0
 
 var jump_requested: bool = false
+var drop_requested: bool = false
 var down_jump_requested: bool = false
 var impact_requested: bool = false
 var impact_vx: float = 0.0
@@ -87,6 +88,8 @@ var impact_vy: float = 0.0
 
 ## Foothold to drop from when the pending down-jump starts.
 var _down_jump_foothold: Foothold
+## Foothold to fall through when the pending drop starts.
+var _drop_foothold: Foothold
 ## Milliseconds of the current tick that are not yet simulated (the client's "tElapse" in/out argument).
 var _remaining_ms: int = 0
 ## When set, every slice of simulated time is recorded into it (v83 CMovePath; see [MovePath]).
@@ -144,6 +147,7 @@ func place(new_x: int, new_y: int, new_vx: float = 0.0, new_vy: float = 0.0, act
 	if action & ~1 == 0:
 		move_action = _resolve_move_action(0, 0, action & 1)
 	jump_requested = false
+	drop_requested = false
 	down_jump_requested = false
 	impact_requested = false
 
@@ -171,6 +175,8 @@ func update(elapsed_ms: int) -> void:
 		_record_path_event(MovePath.KIND_JUMP)
 	if impact_requested:
 		_apply_impact()
+	if drop_requested:
+		_drop()
 	if down_jump_requested:
 		_down_jump()
 	if foothold != null:
@@ -241,6 +247,13 @@ func is_climbing() -> bool:
 ## Requests a jump at the start of the next update.
 func request_jump() -> void:
 	jump_requested = true
+
+
+## Requests a drop through [param from] at the start of the next update: Classic World's mobs leave their
+## foothold that way, without the down-jump's hop (CVecCtrl::DropFromFoothold 0x140A1D590).
+func request_drop(from: Foothold) -> void:
+	drop_requested = true
+	_drop_foothold = from
 
 
 ## Requests a down-jump through [param from] at the start of the next update.
@@ -391,6 +404,17 @@ func _jump() -> bool:
 		paddle_speed = attributes.fly_speed * constants.fly_speed * fly_scale
 	vy = -paddle_speed
 	return true
+
+
+## Falls through the requested foothold: steps off it (or off the ladder or rope), keeping the velocity
+## (CVecCtrl 0x140A14880).
+func _drop() -> void:
+	drop_requested = false
+	fall_start_foothold = _drop_foothold
+	if ladder_rope != null:
+		_set_foothold(null, null, 0)
+	elif foothold != null:
+		_leave_foothold()
 
 
 func _down_jump() -> void:
