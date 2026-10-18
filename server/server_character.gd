@@ -22,11 +22,11 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 	var changed: Array[String] = []
 	if amount <= 0 or stats.level >= table.get_max_level():
 		return changed
-	stats.exp += amount
-	changed.append("exp")
+	stats.experience += amount
+	changed.append("experience")
 	var need: int = table.get_exp_to_next(stats.level)
-	while need > 0 and stats.exp >= need:
-		stats.exp -= need
+	while need > 0 and stats.experience >= need:
+		stats.experience -= need
 		for key: String in CharacterGrowth.level_up(stats):
 			if key not in changed:
 				changed.append(key)
@@ -34,7 +34,7 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 		stats.mp = stats.max_mp
 		need = table.get_exp_to_next(stats.level)
 	if stats.level >= table.get_max_level():
-		stats.exp = 0
+		stats.experience = 0
 	for key: String in ["hp", "mp"]:
 		if "level" in changed and key not in changed:
 			changed.append(key)

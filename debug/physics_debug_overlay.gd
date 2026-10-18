@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 		"left" if MoveAction.is_facing_left(controller.move_action) else "right",
 		GameClock.tick_count,
 		player.stats.hp, player.stats.total_max_hp, player.stats.mp, player.stats.total_max_mp,
-		player.stats.level, player.stats.exp, player.stats.meso, _describe_inventory(),
+		player.stats.level, player.stats.experience, player.stats.meso, _describe_inventory(),
 	]
 
 

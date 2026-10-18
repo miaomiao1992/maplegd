@@ -34,7 +34,7 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 @export var skills: Dictionary[int, int] = {}
 ## EXP toward the next level, mesos, unspent ability points, and unspent skill points by job (the server
 ## owns these; the client's copy follows its stat changes).
-@export var exp: int = 0
+@export var experience: int = 0
 @export var meso: int = 0
 @export var ap: int = 0
 @export var sp: Dictionary[int, int] = {}

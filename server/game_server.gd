@@ -76,7 +76,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
-					["level", "job", "exp", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
+					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)

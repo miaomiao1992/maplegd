@@ -121,13 +121,13 @@ static func drop_leave_field(drop_id: int, leave_type: int, character_id: int = 
 	return {"op": DROP_LEAVE_FIELD, "id": drop_id, "type": leave_type, "character_id": character_id}
 
 
-## Changed character stats, by [CharacterStats] property name (e.g. "hp", "exp", "level").
+## Changed character stats, by [CharacterStats] property name (e.g. "hp", "experience", "level").
 static func stat_changed(stats: Dictionary) -> Dictionary:
 	return {"op": STAT_CHANGED, "stats": stats}
 
 
-static func inc_exp(exp: int, white: bool) -> Dictionary:
-	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": exp, "white": white}
+static func inc_exp(amount: int, white: bool) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white}
 
 
 static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dictionary:

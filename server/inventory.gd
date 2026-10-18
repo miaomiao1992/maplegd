@@ -1,10 +1,10 @@
-## A character's inventory on the server: five tabs of slots, each holding an item id and a count.
+## A character's inventory on the server: six tabs of slots (Classic World adds Decoration), each holding an
+## item id and a count.
 class_name Inventory
 extends RefCounted
 
-## Slots per tab. Classic World's base count isn't published (its tabs expand by 5 up to 150); v83's 24 is
-## assumed.
-const SLOTS_PER_TAB: int = 24
+## Slots per tab a new character starts with (Classic World; tabs expand by 5 up to 150).
+const SLOTS_PER_TAB: int = 30
 
 ## Tab → slot index (1-based) → [item id, count]. Empty slots are absent.
 var tabs: Dictionary[int, Dictionary] = {}

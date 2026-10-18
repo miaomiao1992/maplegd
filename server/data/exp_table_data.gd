@@ -1,5 +1,6 @@
-## The EXP a character needs from each level to the next (Classic World's table, built into the client:
-## decomp/notes/lifecycle/exp_table_cw.tsv; equal to v83 up to level 89).
+## The EXP a character needs from each level to the next: Classic World's table (docs/roadmap/cw-systems.md §3,
+## equal to v83 up to level 89). The client's built-in copy (decomp/notes/lifecycle/exp_table_cw.tsv) agrees up to
+## level 96 and holds 2^31 for 97-99.
 class_name ExpTableData
 extends Resource
 
