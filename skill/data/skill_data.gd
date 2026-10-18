@@ -17,6 +17,10 @@ enum AttackKind {
 const MELEE_PROCESS: int = 108
 const SHOOT_PROCESS: int = 115
 const MAGIC_PROCESSES: Array[int] = [2, 116]
+## A magic ball (116) is stopped by the terrain (step 30000063).
+const MAGIC_BALL_PROCESS: int = 116
+## Skills usable in the air have one of these process types (SkillId::CanUseInAir 0x140846FC0).
+const AIR_PROCESSES: Array[int] = [22, 52]
 ## Three Snails has no process type; Classic World's DoActiveSkill sends it to the magic attack (0x1429D3140).
 const THREE_SNAILS: int = 1000
 ## The most mobs a skill hits (the level loader's clamp).
@@ -101,6 +105,18 @@ func get_attack_kind() -> AttackKind:
 	if MELEE_PROCESS in processes:
 		return AttackKind.MELEE
 	return AttackKind.NONE
+
+
+## True when the skill can be used in the air (step 10000009; Three Snails takes the old path, which has
+## no such rule).
+func can_use_in_air() -> bool:
+	if id == THREE_SNAILS:
+		return true
+	var processes: Array[int] = get_process_types()
+	for process: int in AIR_PROCESSES:
+		if process in processes:
+			return true
+	return false
 
 
 ## True when [param weapon_type] (an item id / 10000 % 100) can use the skill: its weapon list is empty or

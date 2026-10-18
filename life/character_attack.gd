@@ -35,6 +35,11 @@ const SHOT_SPREAD: int = 7
 const STAR_INTERVAL_MS: int = 120
 const STAR_FIRST_ID: int = 2070000
 const STAR_LAST_ID: int = 2079999
+## A skill with a "range" but no box of its own gets the box (−min(range, 400), −60) to (−30, 0), facing left
+## (0x140852EA0).
+const RANGE_BOX_MAX: int = 400
+const RANGE_BOX_NEAR: int = 30
+const RANGE_BOX_HEIGHT: int = 60
 ## Spells start this far in front of the character and reach the skill's "range", or this far without one
 ## (0x14292F930 / 0x1429323F0).
 const MAGIC_START: int = 50
@@ -92,6 +97,7 @@ class Shot:
 ## A skill with a box of its own ("lt"/"rb", mirrored by the facing) hits the first of its "mobCount" mobs in
 ## spawn order; otherwise the action's afterimage range is used and the nearest mobs are kept (up to
 ## [constant MAX_CANDIDATES] collected in spawn order, ties keeping it; v83 takes the first in spawn order).
+## A skill with a "range" instead (Slash Blast) also reaches that far in front ([constant RANGE_BOX_MAX]).
 ## The mobs are then hit in order along the facing, the farthest first, [constant MOB_DELAY_MS] apart.
 ##
 ## A ranged weapon's melee try reaches at most [param max_reach] in front; without a mob in reach it is given
@@ -111,6 +117,9 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 		found = _find_in_area(mobs, area, count)
 	else:
 		area = WeaponAttack.get_range(weapon, action, at, facing_left, 0, max_reach)
+		var reach: Rect2i = _get_range_box(skill, skill_level, at, facing_left)
+		if reach.has_area():
+			area = area.merge(reach) if area.has_area() else reach
 		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	swing.area = area
@@ -135,8 +144,9 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 ## Amazon / Keen Eyes). [param space] drops a target the terrain hides from the character, of foothold
 ## [param group] (the shot then stops where the terrain is). The projectiles leave when the action's hit lands
 ## (bullets after the first later) and each line of damage lands when its bullet arrives, 1.5 ms per pixel
-## later. A skill fires its "bulletCount" bullets with its own projectile when it has one. Returns null when
-## the weapon can't shoot.
+## later. A skill fires its "bulletCount" bullets with its own projectile when it has one; with a "mobCount"
+## above 1 it takes that many mobs, band by band, and its bullets go to them in turn (Double Shot: one arrow
+## each when two are in range). Returns null when the weapon can't shoot.
 static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int = 0,
 		start_distance: int = SHOT_START, skill: SkillData = null, skill_level: int = 0,
@@ -156,14 +166,25 @@ static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	var start_x: int = at.x + direction * start_distance
 	var end_x: int = at.x + direction * shot_range
 	var line := Rect2i(mini(start_x, end_x), y, absi(end_x - start_x), 1)
-	var mob: Mob = find_in_bands(mobs, at.x, start_x, end_x, y)
-	var end := Vector2i(end_x, y)
-	if mob != null:
-		end = WeaponAttack.get_hit_point(line, mob.get_body_area())
-	var blocked: Array = space.find_line_block(at.x, y, end.x, end.y, group)
-	if not blocked.is_empty():
-		mob = null
-		end = blocked[0]
+	var count: int = skill.get_mob_count(skill_level) if skill != null else MAX_TARGETS
+	var found: Array[Mob] = []
+	var ends: Array[Vector2i] = []
+	var miss_end := Vector2i(end_x, y)
+	var candidates: Array[Mob] = find_all_in_bands(mobs, at.x, start_x, end_x, y, count)
+	for mob: Mob in candidates:
+		var hit_point: Vector2i = WeaponAttack.get_hit_point(line, mob.get_body_area())
+		var blocked: Array = space.find_line_block(at.x, y, hit_point.x, hit_point.y, group)
+		if blocked.is_empty():
+			found.append(mob)
+			ends.append(hit_point)
+		elif found.is_empty():
+			# The terrain hides the first target: the shot stops there, with no replacement.
+			miss_end = blocked[0]
+			break
+	if candidates.is_empty():
+		var blocked: Array = space.find_line_block(at.x, y, miss_end.x, miss_end.y, group)
+		if not blocked.is_empty():
+			miss_end = blocked[0]
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	@warning_ignore("integer_division")
 	swing.area = Rect2i(line.position.x, y - shot_range / SHOT_BAND_SLOPE, line.size.x,
@@ -174,34 +195,43 @@ static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	var interval: int = STAR_INTERVAL_MS if bullet.id >= STAR_FIRST_ID and bullet.id <= STAR_LAST_ID \
 			else (skill.get_value(skill_level, "ballDelay") if skill != null else 0)
 	var animation: SpriteAnimationData = skill.get_ball(skill_level) if skill != null else null
+	var targets: Dictionary = {}
 	for index: int in bullets:
 		var spread := Vector2i(0, SHOT_SPREAD * (2 * index - bullets + 1) if bullets > 1 else 0)
+		# Bullet i goes to target i % targets (0x14292D720).
+		var aimed: int = index % found.size() if not found.is_empty() else -1
 		var shot := Shot.new()
 		shot.animation = animation if animation != null else bullet.animation
 		shot.start = Vector2i(start_x, y) + spread
-		shot.end = end + spread
+		shot.end = (ends[aimed] if aimed >= 0 else miss_end) + spread
 		shot.start_ms = swing.hit_ms + index * interval
 		shot.flight_ms = int(Vector2(shot.end - shot.start).length() * SHOT_MS_PER_PIXEL)
 		swing.shots.append(shot)
-	if mob != null:
-		var target: Target = _target(mob, weapon, action, skill, skill_level)
-		target.hit_offset = end - mob.shown_position
-		for line_index: int in mini(bullets * lines_per_bullet, MAX_LINES):
-			@warning_ignore("integer_division")
-			var shot: Shot = swing.shots[mini(line_index / lines_per_bullet, bullets - 1)]
-			target.line_ms.append(shot.start_ms + shot.flight_ms + line_index % lines_per_bullet * LINE_DELAY_MS)
-		swing.targets.append(target)
+		if aimed < 0:
+			continue
+		var mob: Mob = found[aimed]
+		if not targets.has(mob):
+			var target: Target = _target(mob, weapon, action, skill, skill_level)
+			target.hit_offset = ends[aimed] - mob.shown_position
+			targets[mob] = target
+			swing.targets.append(target)
+		var hit: Target = targets[mob]
+		for line_index: int in lines_per_bullet:
+			if hit.line_ms.size() < MAX_LINES:
+				hit.line_ms.append(shot.start_ms + shot.flight_ms + line_index * LINE_DELAY_MS)
 	return swing
 
 
 ## Casts spell [param skill] at [param skill_level] with [param weapon] from a character at [param at] facing
 ## [param facing_left] (Classic World TryDoingMagicAttack 0x14292F930 → 0x1429323F0, single-target spells):
 ## from [constant MAGIC_START] in front of the character at [constant SHOT_HEIGHT] above its feet, the first
-## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one; no terrain
-## check) takes its "attackCount" lines when the action's hit lands. The spell's projectile, if it has one,
-## arrives then. Returns null when the weapon can't cast it.
+## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its
+## "attackCount" lines when the action's hit lands. The spell's projectile, if it has one, arrives then. A magic
+## ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is stopped by the terrain of [param space] like a
+## shot; other spells aren't. Returns null when the weapon can't cast it.
 static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+		random: CRand32, skill: SkillData, skill_level: int, job: int = 0, space: PhysicalSpace = null,
+		group: int = 0) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
@@ -217,6 +247,11 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 	var end := Vector2i(end_x, y)
 	if mob != null:
 		end = WeaponAttack.get_hit_point(line, mob.get_body_area())
+	if space != null and SkillData.MAGIC_BALL_PROCESS in skill.get_process_types():
+		var blocked: Array = space.find_line_block(at.x, y, end.x, end.y, group)
+		if not blocked.is_empty():
+			mob = null
+			end = blocked[0]
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	swing.magic = true
 	@warning_ignore("integer_division")
@@ -268,6 +303,37 @@ static func find_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: in
 			if mob.can_be_hit() and band.intersects(mob.get_hit_area()):
 				return mob
 	return null
+
+
+## Up to [param count] different [param mobs] in the bands of [method find_in_bands], band by band (spawn order
+## within a band). Classic World's search for a shot's other targets runs in its protected code; this order is
+## assumed.
+static func find_all_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: int, y: int,
+		count: int) -> Array[Mob]:
+	var found: Array[Mob] = []
+	var x: int = start_x
+	var rightward: bool = start_x <= end_x
+	while found.size() < count and ((x < end_x) if rightward else (x > end_x)):
+		var left: int
+		var right: int
+		var distance: int
+		if rightward:
+			left = x
+			distance = x - from_x
+			x += SHOT_BAND_WIDTH
+			right = mini(x, end_x)
+		else:
+			right = x
+			distance = from_x - x
+			x -= SHOT_BAND_WIDTH
+			left = maxi(x, end_x)
+		@warning_ignore("integer_division")
+		var reach: int = distance / SHOT_BAND_SLOPE
+		var band := Rect2i(left, y - reach, right - left, reach * 2)
+		for mob: Mob in mobs:
+			if found.size() < count and mob not in found and mob.can_be_hit() and band.intersects(mob.get_hit_area()):
+				found.append(mob)
+	return found
 
 
 ## How much later than the first the mob at [param index] of an attack's hit order is hit.
@@ -331,6 +397,20 @@ static func _get_skill_box(skill: SkillData, skill_level: int, at: Vector2i, fac
 	var area := Rect2i(top_left, bottom_right - top_left)
 	if not area.has_area():
 		return Rect2i()
+	if not facing_left:
+		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
+	return Rect2i(area.position + at, area.size)
+
+
+## The box a skill with a "range" and no box of its own reaches at [param skill_level] (0x140852EA0), at
+## [param at] facing [param facing_left]; empty without a range.
+static func _get_range_box(skill: SkillData, skill_level: int, at: Vector2i, facing_left: bool) -> Rect2i:
+	if skill == null or skill.get_attack_kind() != SkillData.AttackKind.MELEE:
+		return Rect2i()
+	var reach: int = mini(skill.get_value(skill_level, "range"), RANGE_BOX_MAX)
+	if reach <= RANGE_BOX_NEAR:
+		return Rect2i()
+	var area := Rect2i(-reach, -RANGE_BOX_HEIGHT, reach - RANGE_BOX_NEAR, RANGE_BOX_HEIGHT)
 	if not facing_left:
 		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
 	return Rect2i(area.position + at, area.size)

@@ -16,6 +16,9 @@ const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 600
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
+## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
+## 0x142D22790).
+const REQUEST_GAP_MS: int = 200
 ## Passives that lengthen shots: The Eye of Amazon (bowmen) and Keen Eyes (thieves).
 const EYE_OF_AMAZON: int = 3000001
 const KEEN_EYES: int = 4000001
@@ -53,6 +56,8 @@ var _shots: Array[Array] = []
 var portals: PortalList
 ## Field time of the latest tick.
 var _now_ms: int = 0
+## When the last attack or skill started (-1 before the first).
+var _last_request_ms: int = -1
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -112,8 +117,14 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
-	_update_shots(now_ms)
 	_sync_after_tick()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	# Shots are drawn at the frame's time, which trails the last tick like the rest of the field.
+	if _clock != null:
+		_update_shots(_now_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS))
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
@@ -124,7 +135,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 ## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
 ## anyway). A claw in the air throws straight away.
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
-	if not _can_attack():
+	if not _can_attack(now_ms):
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
@@ -149,12 +160,15 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ##   (0x1429D2C70); without ammunition they make a basic melee attack;
 ## - the rest swing or stab ([method CharacterAttack.start]).
 ##
-## Which handler each classic skill takes isn't traced in the decomp: the kind comes from the skill's process
-## types ([method SkillData.get_attack_kind]).
+## The kind comes from the skill's process types ([method SkillData.get_attack_kind]; Classic World's skill
+## process engine, 0x1429FAA50). In the air, a skill fails unless it can be used there
+## ([method SkillData.can_use_in_air]).
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or not _can_attack():
+	if skill == null or not _can_attack(now_ms):
+		return
+	if controller.foothold == null and not skill.can_use_in_air():
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
@@ -175,7 +189,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 						ClientRandom.character, stats.job)
 			else:
 				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
-						ClientRandom.character, skill, skill_level, stats.job)
+						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)
 		SkillData.AttackKind.SHOOT:
 			if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
 				swing = _shoot_after_melee_try(mobs, facing_left, true, false, skill, skill_level)
@@ -194,8 +208,11 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	_play_swing(swing, now_ms)
 
 
-## True when the character can start an attack: none is playing and it isn't climbing or dead.
-func _can_attack() -> bool:
+## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
+## [constant REQUEST_GAP_MS] ago, and it isn't climbing or dead.
+func _can_attack(now_ms: int) -> bool:
+	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
+		return false
 	return not (avatar.is_playing_once() or controller.ladder_rope != null
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
@@ -242,6 +259,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
+	_last_request_ms = now_ms
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
 	for shot: CharacterAttack.Shot in swing.shots:
@@ -265,12 +283,12 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 					target.hit_animations, index)
 
 
-## Shows the shots that have left by [param now_ms], moves them along their flight and removes the ones that
-## arrived (the ball, 0x140E38500: straight from its start to its end).
-func _update_shots(now_ms: int) -> void:
+## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
+## that arrived (the ball, 0x140E38500: straight from its start to its end).
+func _update_shots(frame_ms: int) -> void:
 	for entry: Array in _shots.duplicate():
 		var shot: CharacterAttack.Shot = entry[0]
-		var elapsed: int = now_ms - int(entry[1])
+		var elapsed: int = frame_ms - int(entry[1])
 		if elapsed < 0:
 			continue
 		var view: ProjectileView = entry[2]
