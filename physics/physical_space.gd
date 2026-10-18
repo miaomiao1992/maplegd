@@ -9,6 +9,8 @@ const CELL_SIZE: int = 256
 var constants: PhysicsConstants
 ## Field attributes used everywhere no water area overrides them.
 var default_field_attributes: FieldAttributes = FieldAttributes.new()
+## The map's field limit flags ([member MapInfoData.field_limit]).
+var field_limit: int = 0
 ## Footholds by id.
 var footholds: Dictionary = {}
 ## Ladders and ropes in id order (the order the client searches them).
@@ -182,6 +184,7 @@ func _apply_view_range(info: MapInfoData) -> void:
 
 
 func _apply_field_info(info: MapInfoData) -> void:
+	field_limit = info.field_limit
 	if info.field_speed > 0.0:
 		default_field_attributes.walk = info.field_speed
 	if info.swim:

@@ -12,7 +12,8 @@ signal landed_hard(fast_falling_updates: int)
 ## Length of the alert stance after taking damage, and its countdown per update.
 const ALERT_MS: int = 5000
 const ALERT_STEP_MS: int = 30
-## Pixels climbed per tick while holding up/down on a ladder or rope.
+## Pixels climbed per tick while holding up/down on a ladder or rope (times the shoe's walk speed in
+## Classic World).
 const CLIMB_STEP: float = 3.0
 ## How far above the feet a ladder can be grabbed by pressing up while standing.
 const GRAB_REACH_UP: int = 20
@@ -188,6 +189,8 @@ func _grab(ladder: LadderRopeData, grab_y: float) -> void:
 	_set_foothold(null, ladder, 0)
 
 
+## Climbs one tick (v83 0x9CC627). Classic World scales the step by the shoe's walk speed
+## (CVecCtrlUser::Climb 0x140A50AE0, +1368).
 func _climb() -> void:
 	if jump_requested:
 		_jump()
@@ -198,7 +201,10 @@ func _climb() -> void:
 	var ladder: LadderRopeData = ladder_rope
 	if ladder == null:
 		return
-	y = input_y * CLIMB_STEP + y
+	var step: float = input_y * CLIMB_STEP
+	if ClientRules.classic_world:
+		step *= attributes.walk_speed
+	y = step + y
 	if input_y < 0 and y < ladder.y1:
 		if ladder.has_upper_foothold:
 			y = ladder.y1 - CLIMB_OFF_HEIGHT

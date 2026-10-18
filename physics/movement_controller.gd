@@ -31,6 +31,9 @@ const SWIM_JUMP_FACTOR: float = 5.0
 const PROJECTION_EPSILON: float = 0.001
 ## Horizontal velocity loss on landing when not moving against the input.
 const LANDING_SPEED_FACTOR: float = 0.5
+## How far above an object with nothing below it Classic World looks for a floor to rescue it onto
+## (CollisionDetectFloat 0x1409DDBF0 searches from 10 px up in 5 px steps, the last at 95 px).
+const RESCUE_SEARCH_HEIGHT: int = 95
 
 ## Forced motion (an action's hold) is simulated in steps of this length.
 const PATH_STEP_MS: int = 30
@@ -63,6 +66,10 @@ var foothold_distance: float = 0.0
 var foothold_speed: float = 0.0
 ## Foothold a down-jump started from; landing on it is ignored until another foothold is reached.
 var fall_start_foothold: Foothold
+## Classic World (+2112): when nothing is below the object and its path hits no foothold, it lands on the
+## nearest floor up to [constant RESCUE_SEARCH_HEIGHT] above. Landing clears it. Classic World sets it for
+## mobs moved by some skills (CMob::SimulateAndSendMove case 19), which the clone doesn't have yet.
+var rescue_from_below: bool = false
 
 ## Drawing layer (page) and foothold group (z-mass).
 var layer: int = TOP_LAYER
@@ -332,6 +339,7 @@ func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_m
 		new_group = new_foothold.group
 		last_foothold = new_foothold
 		fall_start_foothold = null
+		rescue_from_below = false
 	elif new_ladder != null:
 		new_layer = new_ladder.layer
 		new_group = 0
@@ -732,6 +740,9 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 
 ## Detects landing on floors and hitting walls/ceilings along this tick's path. Returns true when a
 ## foothold was hit; on the first pass ([param first_pass]) a wall hit slides the object along the wall.
+##
+## Classic World also lets footholds of any group stop an object with no floor below it, and can rescue
+## such an object onto a floor above ([member rescue_from_below]).
 func _collision_detect_float(start_x: float, start_y: float, start_vx: float, start_vy: float,
 		first_pass: bool) -> bool:
 	var used: int = _clamp_float_to_bounds(start_x, start_y)
@@ -751,8 +762,10 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 	var hit_before: Foothold = null
 	var hit_x: float = 0.0
 	var hit_y: float = 0.0
+	var nothing_below: bool = ClientRules.classic_world and space.find_foothold_below(x1, y1)[0] == null
 	for candidate: Foothold in space.find_footholds(x0, y0, x1, y1):
-		if not (candidate.is_floor() or candidate.group == space.base_group or candidate.group == group):
+		if not (candidate.is_floor() or candidate.group == space.base_group or candidate.group == group
+				or nothing_below):
 			continue
 		var side_start: int = candidate.side_of(x0, y0)
 		var side_end: int = candidate.side_of(x1, y1)
@@ -799,6 +812,11 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 					- (hit_before.y2 - hit_before.y1) * (before.x2 - hit_before.x1) < 0:
 				hit_before = before
 	if hit_after == null or hit_before == null:
+		if nothing_below and rescue_from_below:
+			var above: Foothold = space.find_floor_at_or_above(x1, y1, y1 - RESCUE_SEARCH_HEIGHT)[0]
+			if above != null:
+				_land_rescued(above, used)
+				return true
 		_remaining_ms -= used
 		_record_path(used)
 		return false
@@ -849,6 +867,15 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		_snap_to_foothold(target)
 		_record_path(consumed)
 	return true
+
+
+## Lands the object on [param on] above it with no speed, using [param used] ms ([member rescue_from_below]).
+func _land_rescued(on: Foothold, used: int) -> void:
+	foothold_distance = clampf((x - on.x1) / on.direction_x, 0.0, on.length)
+	foothold_speed = 0.0
+	_snap_to_foothold(on)
+	_set_foothold(on, null, used)
+	_remaining_ms -= used
 
 
 ## Holds the object still for [param duration_ms] while it performs an action (a mob's attack or an NPC's

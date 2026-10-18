@@ -180,10 +180,13 @@ func _on_mob_touched(mob: Mob) -> void:
 
 ## Takes fall damage after landing from [param fast_falling_updates] updates of fast falling
 ## (CVecCtrlUser 0x140A55500): max(1, 36 - 336 / (updates - 18)), through the same hit as a touch (only while
-## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps that
-## turn fall damage off, and flight maps' ×100, aren't modeled. Classic World only: v83 has no fall damage.
+## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps with
+## [constant MapInfoData.FieldLimit.NO_FALL_DAMAGE] take none; flight maps' ×100 isn't modeled. Classic World
+## only: v83 has no fall damage.
 func _on_landed_hard(fast_falling_updates: int) -> void:
-	if not ClientRules.classic_world or body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	if (not ClientRules.classic_world or body_attack.timer_ms != 0
+			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
+			or controller.space.field_limit & MapInfoData.FieldLimit.NO_FALL_DAMAGE):
 		return
 	@warning_ignore("integer_division")
 	var damage: int = maxi(1, 36 - 336 / (fast_falling_updates - 18))

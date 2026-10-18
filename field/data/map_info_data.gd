@@ -11,6 +11,12 @@ enum ViewRangeEdge {
 	BOTTOM = 8,
 }
 
+## Bits of [member field_limit] the clone uses (CField::DumpFieldAttributes 0x142187B40 names them).
+enum FieldLimit {
+	## "No Damage On Falling" (Classic World 0x141891CC0).
+	NO_FALL_DAMAGE = 1 << 20,
+}
+
 ## Background music path inside Sound (WZ "bgm"), e.g. "Bgm01/CavaBien".
 @export var bgm: String
 ## Map to return to on death or scroll (WZ "returnMap").
