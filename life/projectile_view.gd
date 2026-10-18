@@ -1,3 +1,4 @@
+@tool
 ## A projectile in flight (a mob's bullet or a character's arrow or star): its animation, turned along its
 ## flight. The sprites face left.
 class_name ProjectileView
