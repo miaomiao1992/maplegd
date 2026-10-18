@@ -1,0 +1,35 @@
+## One client's connection to the server: two message queues (in-process for now; a network transport will
+## replace only this), the character it plays and the field it is in.
+class_name ClientSession
+extends RefCounted
+
+var character: ServerCharacter
+## The field the character is in, or null.
+var field: ServerField
+
+var _to_server: Array[Dictionary] = []
+var _to_client: Array[Dictionary] = []
+
+
+## Queues [param message] from the client for the server.
+func send_to_server(message: Dictionary) -> void:
+	_to_server.append(message)
+
+
+## Queues [param message] from the server for the client.
+func send_to_client(message: Dictionary) -> void:
+	_to_client.append(message)
+
+
+## The messages the client sent since the last call, oldest first.
+func take_from_client() -> Array[Dictionary]:
+	var messages: Array[Dictionary] = _to_server
+	_to_server = []
+	return messages
+
+
+## The messages the server sent since the last call, oldest first.
+func take_from_server() -> Array[Dictionary]:
+	var messages: Array[Dictionary] = _to_client
+	_to_client = []
+	return messages

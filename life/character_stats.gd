@@ -32,6 +32,12 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 @export var max_mp: int = 5
 ## Skill levels by skill id. There is no skill window yet, so they are set here.
 @export var skills: Dictionary[int, int] = {}
+## EXP toward the next level, mesos, unspent ability points, and unspent skill points by job (the server
+## owns these; the client's copy follows its stat changes).
+@export var exp: int = 0
+@export var meso: int = 0
+@export var ap: int = 0
+@export var sp: Dictionary[int, int] = {}
 
 ## Current HP and MP; -1 until [method compute] fills them up.
 var hp: int = -1

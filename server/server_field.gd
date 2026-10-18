@@ -1,0 +1,355 @@
+## One map on the server: its mobs, their spawn points and respawning, who controls them, the drops on the
+## ground, and the clients in it. What it sends follows Classic World's packets
+## (decomp/notes/mob-lifecycle-cw.md); the rules a server alone decides (respawning, EXP sharing, drop
+## placement, expiry) follow the fan-documented models in docs/roadmap/cw-systems.md or Cosmic, as noted.
+class_name ServerField
+extends RefCounted
+
+## Spawn points refill on a global check this often (cw-systems.md §18, a fan model).
+const WAVE_MS: int = 7560
+## An ordinary spawn point refills on the first check this long after its mob died (timed points use their
+## "mobTime" instead).
+const POINT_COOLDOWN_MS: int = 5000
+## Ordinary spawn points keep this share of mobs with one character in the map, 5 % more per extra character,
+## all of them from 6 characters on.
+const CAPACITY_BASE: float = 0.75
+const CAPACITY_PER_PLAYER: float = 0.05
+## Drops disappear this long after they land (Cosmic's 3 minutes; CW's isn't published).
+const DROP_EXPIRE_MS: int = 180000
+## Drops of one kill land this far apart, alternating right and left of the mob (Cosmic dropFromMonster).
+const DROP_SPACING: int = 25
+## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
+const PICKUP_REACH: int = 100
+
+
+## A mob spawn point of the map (its "life" entry).
+class SpawnPoint:
+	var life: LifeData
+	## The mob alive there (its object id), or 0.
+	var mob_id: int = 0
+	## When the point may refill.
+	var ready_ms: int = 0
+
+	## A timed point ("mobTime" > 0) ignores the capacity and refills after its own delay.
+	func is_timed() -> bool:
+		return life.respawn_time > 0
+
+
+var map_id: int = 0
+var data: MapData
+var space: PhysicalSpace
+var points: Array[SpawnPoint] = []
+var mobs: Dictionary[int, ServerMob] = {}
+var drops: Dictionary[int, ServerDrop] = {}
+var sessions: Array[ClientSession] = []
+
+var _server: GameServer
+var _next_object_id: int = 1
+var _next_wave_ms: int = 0
+
+
+func _init(server: GameServer, id: int) -> void:
+	_server = server
+	map_id = id
+	data = Assets.map(id)
+	space = PhysicalSpace.new(data, Assets.physics_constants())
+	for life: LifeData in data.life:
+		if life.type == LifeData.Type.MOB and not life.hidden:
+			var point := SpawnPoint.new()
+			point.life = life
+			points.append(point)
+
+
+## Puts [param session]'s character in the field: it is told about the mobs and drops already there, and
+## controls the mobs nobody controls. The first character fills the spawn points.
+func add_session(session: ClientSession) -> void:
+	sessions.append(session)
+	session.field = self
+	for drop: ServerDrop in drops.values():
+		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
+	for mob: ServerMob in mobs.values():
+		session.send_to_client(_enter_packet(mob, Packet.APPEAR_NORMAL))
+		if mob.controller == null:
+			_assign_controller(mob)
+	if sessions.size() == 1:
+		_fill_points(_server.now_ms)
+		_next_wave_ms = _server.now_ms + WAVE_MS
+
+
+## Takes [param session]'s character out of the field; its mobs go to another character, if any.
+func remove_session(session: ClientSession) -> void:
+	sessions.erase(session)
+	if session.field == self:
+		session.field = null
+	for mob: ServerMob in mobs.values():
+		if mob.controller == session:
+			mob.controller = null
+			mob.aggro = false
+			_assign_controller(mob)
+
+
+## Runs the field at [param now_ms]: the spawn check, due summons and expired drops.
+func tick(now_ms: int) -> void:
+	if not sessions.is_empty() and now_ms - _next_wave_ms >= 0:
+		_fill_points(now_ms)
+		_next_wave_ms += WAVE_MS
+	for mob: ServerMob in mobs.values():
+		for skill: MobSkillData in mob.take_due_summons(now_ms):
+			_summon(mob, skill)
+	for drop: ServerDrop in drops.values():
+		if now_ms - drop.expire_ms >= 0:
+			drops.erase(drop.id)
+			_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_EXPIRE))
+
+
+## Spawns mob template [param template_id] at ([param x], [param y]) on [param foothold], from spawn point
+## [param point] (-1 for none), and tells the field. Returns the mob, or null when the template isn't
+## converted.
+func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_right: bool, point: int,
+		appear_type: int = Packet.APPEAR_NORMAL) -> ServerMob:
+	var template: MobData = Assets.mob(template_id)
+	if template == null:
+		push_warning("Mob %d has not been converted." % template_id)
+		return null
+	var mob := ServerMob.new(_next_object_id, template)
+	_next_object_id += 1
+	mob.spawn_point = point
+	mob.x = x
+	mob.y = y
+	mob.foothold_id = foothold.id if foothold != null else 0
+	mob.facing_right = facing_right
+	mobs[mob.id] = mob
+	_broadcast(_enter_packet(mob, appear_type))
+	_assign_controller(mob)
+	return mob
+
+
+## A controlled mob moved (CMob::SendMoveRequest): it is where the controller says, and the answer says whether
+## it may attack, its MP and a skill to use.
+func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
+	var mob: ServerMob = mobs.get(int(message["id"]))
+	if mob == null or mob.controller != session:
+		return
+	mob.x = int(message["x"])
+	mob.y = int(message["y"])
+	mob.foothold_id = int(message["foothold_id"])
+	var answer: Dictionary = mob.handle_move(int(message["action"]), int(message["skill_id"]),
+			bool(message["wants_attack"]), _server.now_ms)
+	var skill: MobSkillData = answer["skill"]
+	session.send_to_client(Packet.mob_ctrl_ack(mob.id, answer["attack_allowed"], answer["mp"],
+			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
+
+
+## An attack by [param session]'s character: its skill's cost is spent, every mob it reaches is provoked and
+## takes its damage lines at once (Cosmic's model); a killed mob leaves, and its EXP and drops are given out
+## (the drops appear when the killing hit lands on the client).
+func handle_attack(session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var skill_id: int = int(message.get("skill_id", 0))
+	if skill_id > 0:
+		var skill: SkillData = Assets.skill(skill_id)
+		var skill_level: int = int(message.get("skill_level", 0))
+		if skill != null:
+			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
+			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+	for target: Dictionary in message.get("targets", []):
+		var mob: ServerMob = mobs.get(int(target["id"]))
+		if mob == null:
+			continue
+		if mob.controller == session:
+			mob.aggro = true
+		var killed: bool = false
+		var last_delay: int = 0
+		var damages: Array = target.get("damage", [])
+		var delays: Array = target.get("delays", [])
+		for index: int in damages.size():
+			last_delay = maxi(last_delay, int(delays[index]) if index < delays.size() else 0)
+			killed = mob.damage(int(damages[index]), character.id) or killed
+		if killed:
+			_kill(mob, session, last_delay)
+		elif not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
+			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
+
+
+## A pickup request: the drop goes to the character when it may have it and it fits; mesos are added at once.
+func handle_pickup(session: ClientSession, message: Dictionary) -> void:
+	var drop: ServerDrop = drops.get(int(message["id"]))
+	var character: ServerCharacter = session.character
+	if drop == null or _server.now_ms - drop.ready_ms < 0:
+		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+		return
+	if drop.own_type == Packet.OWN_OWNER and drop.owner_id != character.id:
+		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+		return
+	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
+		return
+	if drop.meso > 0:
+		character.stats.meso += drop.meso
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
+	else:
+		var item: ItemData = Assets.item(drop.item_id)
+		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
+		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max)
+		if changed.is_empty():
+			session.send_to_client(Packet.pickup_result(Packet.PICKUP_INVENTORY_FULL))
+			return
+		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed))
+		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
+	drops.erase(drop.id)
+	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PICKED_UP, character.id))
+
+
+## Fills empty spawn points: timed ones once their delay is over, ordinary ones (in random order, once their
+## cooldown is over) up to the capacity for the characters in the field.
+func _fill_points(now_ms: int) -> void:
+	var ordinary: Array[SpawnPoint] = []
+	var alive: int = 0
+	for point: SpawnPoint in points:
+		if point.is_timed():
+			if point.mob_id == 0 and now_ms - point.ready_ms >= 0:
+				_spawn_at(point)
+		elif point.mob_id != 0:
+			alive += 1
+		elif now_ms - point.ready_ms >= 0:
+			ordinary.append(point)
+	var capacity: int = int(_count_ordinary_points() * minf(1.0, CAPACITY_BASE
+			+ CAPACITY_PER_PLAYER * maxi(sessions.size() - 1, 0)))
+	ordinary.shuffle()
+	for point: SpawnPoint in ordinary:
+		if alive >= capacity:
+			break
+		_spawn_at(point)
+		alive += 1
+
+
+func _count_ordinary_points() -> int:
+	var count: int = 0
+	for point: SpawnPoint in points:
+		if not point.is_timed():
+			count += 1
+	return count
+
+
+func _spawn_at(point: SpawnPoint) -> void:
+	var foothold: Foothold = space.get_foothold(point.life.foothold_id)
+	var mob: ServerMob = spawn_mob(point.life.template_id, point.life.x, point.life.cy, foothold,
+			point.life.flipped, points.find(point))
+	if mob != null:
+		point.mob_id = mob.id
+
+
+## Gives [param mob]'s control to the first character in the field: to chase them at once when it attacks on
+## sight ("firstAttack"; MOB_CHANGE_CONTROLLER level 2).
+func _assign_controller(mob: ServerMob) -> void:
+	if sessions.is_empty():
+		return
+	mob.controller = sessions[0]
+	var level: int = Packet.CONTROL
+	if mob.attacks_first():
+		mob.aggro = true
+		level = Packet.CONTROL_CHASE
+	mob.controller.send_to_client(Packet.mob_change_controller(mob.id, level))
+
+
+## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: it
+## leaves (dying), its point waits to refill, its EXP is shared and its drops fall.
+func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
+	mobs.erase(mob.id)
+	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED))
+	if mob.spawn_point >= 0:
+		var point: SpawnPoint = points[mob.spawn_point]
+		point.mob_id = 0
+		var cooldown: int = point.life.respawn_time * 1000 if point.is_timed() else POINT_COOLDOWN_MS
+		point.ready_ms = _server.now_ms + cooldown
+	_give_exp(mob)
+	_drop_loot(mob, killer.character, delay_ms)
+
+
+## Shares [param mob]'s EXP among the characters that damaged it, by the share of the damage each dealt (Cosmic;
+## CW's sharing rules aren't published). The one who dealt the most gets the highlighted message.
+func _give_exp(mob: ServerMob) -> void:
+	var total: int = 0
+	var best_id: int = 0
+	for character_id: int in mob.damage_by:
+		total += mob.damage_by[character_id]
+		if best_id == 0 or mob.damage_by[character_id] > mob.damage_by[best_id]:
+			best_id = character_id
+	var mob_exp: int = int(mob.data.get_info("exp", 0))
+	if total <= 0 or mob_exp <= 0:
+		return
+	for session: ClientSession in sessions:
+		var character: ServerCharacter = session.character
+		if not mob.damage_by.has(character.id):
+			continue
+		var share: int = int(mob_exp * float(mob.damage_by[character.id]) / total)
+		if share <= 0:
+			continue
+		var changed: Array[String] = character.gain_exp(share, _server.exp_table)
+		session.send_to_client(Packet.inc_exp(share, character.id == best_id))
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+
+
+## Rolls [param mob]'s drops from the drop table and lets them fall for [param owner], landing on the floor below
+## [constant DROP_SPACING] apart, after [param delay_ms].
+func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
+	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
+	if table == null:
+		return
+	var loot: Array[Array] = []
+	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
+		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max)])
+	for item_id: int in table.items:
+		if _server.random.randf() < table.items[item_id]:
+			loot.append([item_id, 0])
+	for index: int in loot.size():
+		@warning_ignore("integer_division")
+		var offset: int = DROP_SPACING * ((index + 1) / 2) * (1 if index % 2 == 1 else -1)
+		var drop := ServerDrop.new()
+		drop.id = _next_object_id
+		_next_object_id += 1
+		drop.item_id = loot[index][0]
+		drop.meso = loot[index][1]
+		drop.owner_id = owner.id
+		drop.own_type = Packet.OWN_OWNER
+		drop.source_id = mob.id
+		drop.x = mob.x + offset
+		var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
+		drop.y = int(below[1]) if below[0] != null else mob.y
+		drop.ready_ms = _server.now_ms + delay_ms
+		drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
+		drops[drop.id] = drop
+		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, mob.x, mob.y, delay_ms))
+
+
+## Carries out a summon skill of [param summoner] (Cosmic MobSkill.summonMonsters): a random pick of its mobs,
+## as many as its limit still allows, landing on the ground below the summoner.
+func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
+	var picks: Array[int] = skill.summons.duplicate()
+	picks.shuffle()
+	var count: int = summoner.available_summons(skill, mobs.size(),
+			func(mob_id: int) -> bool: return mobs.has(mob_id))
+	for template_id: int in picks.slice(0, count):
+		var below: Array = space.find_foothold_below(summoner.x, summoner.y - 1)
+		var mob: ServerMob = spawn_mob(template_id, summoner.x, int(below[1]) if below[0] != null else summoner.y,
+				below[0], false, -1, skill.summon_effect)
+		if mob != null:
+			summoner.summoned.append(mob.id)
+
+
+func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
+	var point: SpawnPoint = points[mob.spawn_point] if mob.spawn_point >= 0 else null
+	return Packet.mob_enter_field(mob.id, mob.data.id, mob.x, mob.y, mob.foothold_id,
+			mob.facing_right, point.life.x if point != null else 0,
+			point.life.cy if point != null else 0, point.life.foothold_id if point != null else 0, appear_type,
+			mob.hp)
+
+
+func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:
+	return Packet.drop_enter_field(enter_type, drop.id, drop.item_id, drop.meso, drop.owner_id, drop.own_type,
+			drop.x, drop.y, drop.source_id, from_x, from_y, delay_ms)
+
+
+func _broadcast(message: Dictionary) -> void:
+	for session: ClientSession in sessions:
+		session.send_to_client(message)

@@ -6,13 +6,12 @@
 ##
 ## A mob is a scene per template ([MobSceneBuilder]) holding the template's info, attacks and skills and, in its
 ## [code]AnimationPlayer[/code], its animations frame by frame; [method get_template] reads them back as the
-## [MobData] the mob runs on. A map places instances of it; each placement says where the mob spawns
-## (mirrored, it faces right).
+## [MobData] the mob runs on. A map places instances of it; each placement is a spawn point (mirrored, it faces
+## right). The server spawns, controls and kills mobs ([GameServer]); this client copy moves and attacks while
+## the server lets this client control it, sending its moves as [Packet] messages.
 class_name Mob
 extends FieldObject
 
-## The server carried out a summon skill: spawn [param skill]'s mobs at [param at] (field coordinates).
-signal summon_requested(skill: MobSkillData, at: Vector2i)
 ## The mob's death animation finished; it should leave the field.
 signal died
 ## A hit landed: show [param value] (0 for a miss) in [param style] at [param at] (field coordinates).
@@ -78,8 +77,10 @@ var controller: MobMovementController
 var playback: MovementController
 var sprite: SpriteAnimationPlayer
 var move_state: MoveState = MoveState.ANSWERED
-## The server side of this mob (offline stand-in).
-var server: MobServer
+## The mob's object id in the field (the server's).
+var object_id: int = 0
+## Sends a message to the server (set by the field).
+var send_message: Callable
 ## MP as the server last reported it.
 var mp: int = 0
 ## Skill the server asked the mob to use (CMob +324), or null.
@@ -89,9 +90,8 @@ var action: int = -1
 var attacks := MobAttacks.new()
 
 var _facing_left: bool = false
-## Skill entry of the skill action being sent, the server's answer to the last move and the field time.
+## Skill entry of the skill action being sent, and the field time.
 var _used_skill: MobSkillEntry
-var _answer: Dictionary = {}
 var _field_time_ms: int = 0
 ## Effect of the current attack or skill, shown at [member _effect_due_ms] (-1 when none is waiting).
 var _effect: SpriteAnimationData
@@ -107,6 +107,9 @@ var _hits: Array[Hit] = []
 var _hit_until_ms: int = 0
 ## True once killed: only the death animation still plays.
 var _dead: bool = false
+## True once the server killed the mob: it dies when the hits still waiting to land have landed.
+var _killed: bool = false
+var _hp_gauge := MobHpGauge.new()
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
 var _placed_facing_right: bool = false
@@ -187,8 +190,7 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 		if child.name == StringName(SpriteAnimationBaker.SPRITE_PATH) or child.name == ANIMATION_PLAYER_NAME:
 			remove_child(child)
 			child.queue_free()
-	server = MobServer.new(data)
-	mp = server.mp
+	mp = int(data.get_info("maxMP", 0))
 	controller = MobMovementController.new(space)
 	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
 			data.create_movement_attributes())
@@ -206,26 +208,50 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	sprite = SpriteAnimationPlayer.new()
 	sprite.autoplay = false
 	add_child(sprite)
+	add_child(_hp_gauge)
 	_facing_left = MoveAction.is_facing_left(playback.move_action)
 	_set_animation(_move_animation())
 	_track(playback)
 
 
-## Makes the mob hostile to [param player]: it chases them and the server lets it attack.
+## Makes the mob chase [param player] (the server lets it attack once the player attacked it, or when it attacks
+## on sight).
 func provoke(player: Player) -> void:
-	server.aggro = true
 	controller.set_target(player.controller)
+
+
+## The server killed the mob (MOB_LEAVE_FIELD, dead type 1): it dies once the hits still waiting to land have
+## landed, right away when none are.
+func kill() -> void:
+	_killed = true
+	if _hits.is_empty() and not _dead:
+		_die()
+
+
+## The server's answer to the last move (MOB_CTRL_ACK, 0x66C23B): whether the mob may attack next, its MP, and
+## a skill to use ([param skill_id] 0 keeps the pending one).
+func receive_answer(attack_allowed: bool, new_mp: int, skill_id: int, skill_level: int) -> void:
+	move_state = MoveState.ATTACK_ALLOWED if attack_allowed else MoveState.ANSWERED
+	mp = new_mp
+	if skill_id > 0:
+		var skill: MobSkillData = Assets.mob_skill(skill_id, skill_level)
+		if skill != null:
+			pending_skill = skill
+
+
+## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others.
+func show_hp_indicator(percent: int) -> void:
+	_hp_gauge.add_indicator(percent, _field_time_ms)
 
 
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
 func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	_field_time_ms = now_ms
+	_hp_gauge.update(now_ms)
 	if _dead:
 		_step_frame()
 		_sync_after_tick()
 		return
-	if move_state == MoveState.SENT:
-		_receive_answer()
 	if player != null:
 		_try_action(now_ms, player)
 	var played: bool = playback.play_path()
@@ -240,8 +266,6 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 		if _dead:
 			_sync_after_tick()
 			return
-	for skill: MobSkillData in server.take_due_summons(now_ms):
-		summon_requested.emit(skill, Vector2i(int(controller.x), int(controller.y)))
 	if _effect_due_ms >= 0 and now_ms - _effect_due_ms >= 0:
 		OneShotEffect.play(self, _effect, Vector2.ZERO, _effect_mirrored)
 		_effect_due_ms = -1
@@ -465,8 +489,9 @@ func _update_bullet_views() -> void:
 		_bullet_views[bullet] = view
 
 
-## Lands the character's hits that are due (CMob::Update 0x6675A8 → 0x668B83): the server takes the damage,
-## and a surviving mob reacts unless it still is from the last hit (0x66B6FC with a hit action).
+## Lands the character's hits that are due (CMob::Update 0x6675A8 → 0x668B83): the damage shows, and a mob the
+## server hasn't killed reacts unless it still is from the last hit (0x66B6FC with a hit action); a killed mob
+## dies with its last hit.
 func _take_hits(now_ms: int, player: Player) -> void:
 	for hit: Hit in _hits.duplicate():
 		if now_ms - hit.due_ms < 0:
@@ -478,7 +503,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			provoke(player)
 			continue
 		_show_hit_effect(hit)
-		var killed: bool = server.damage(hit.damage)
+		var killed: bool = _killed and _hits.is_empty()
 		if not killed:
 			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
 			if hit_action >= 0:
@@ -491,6 +516,8 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			return
 		# Every hit provokes the mob after its reaction is sent (0x66B562), drawing a new chase time.
 		provoke(player)
+	if _killed and _hits.is_empty() and not _dead:
+		_die()
 
 
 ## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).
@@ -601,23 +628,16 @@ func _send_move() -> void:
 	_send(-1)
 
 
-## Sends the move to the server: it carries [param sent_action] and whether the mob wants to attack next
-## (while chasing, [constant ATTACK_REQUEST_CHANCE]% of the time).
+## Sends the move to the server (MOB_MOVE): it carries [param sent_action], the skill used, whether the mob wants
+## to attack next (while chasing, [constant ATTACK_REQUEST_CHANCE]% of the time) and where it is.
 func _send(sent_action: int) -> void:
 	var wants_attack: bool = controller.target != null \
 			and ClientRandom.attacks.next() % 100 < ATTACK_REQUEST_CHANCE
-	_answer = server.handle_move(sent_action, _used_skill, wants_attack, _field_time_ms)
 	move_state = MoveState.SENT
-
-
-## The server's answer to the last move (0x66C23B); offline it arrives before the next tick. A skill it asks
-## for replaces the pending one; none keeps it.
-func _receive_answer() -> void:
-	move_state = MoveState.ATTACK_ALLOWED if _answer.get("attack_allowed", false) else MoveState.ANSWERED
-	mp = int(_answer.get("mp", mp))
-	var skill: MobSkillData = _answer.get("skill")
-	if skill != null:
-		pending_skill = skill
+	if send_message.is_valid():
+		send_message.call(Packet.mob_move(object_id, sent_action, _used_skill.skill_id if _used_skill != null else 0,
+				wants_attack, int(controller.x), int(controller.y),
+				controller.foothold.id if controller.foothold != null else 0))
 
 
 ## Keeps the move animation and facing in step with the drawn copy while no action plays (0x6644F3).

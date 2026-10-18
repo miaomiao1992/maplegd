@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="DropTableData" format=3]
+
+[ext_resource type="Script" path="res://server/data/mob_drops_data.gd" id="1_alewe"]
+[ext_resource type="Script" path="res://server/data/drop_table_data.gd" id="2_lso1v"]
+
+[sub_resource type="Resource" id="Resource_xutwt"]
+script = ExtResource("1_alewe")
+mob_id = 3
+meso_chance = 0.6
+meso_min = 2
+meso_max = 6
+items = Dictionary[int, float]({
+2000000: 0.01,
+2010007: 0.007,
+4000002: 0.4,
+4010001: 0.003,
+4020001: 0.002
+})
+
+[sub_resource type="Resource" id="Resource_xjqxe"]
+script = ExtResource("1_alewe")
+mob_id = 4
+meso_chance = 0.6
+meso_min = 3
+meso_max = 9
+items = Dictionary[int, float]({
+2000000: 0.01,
+2010007: 0.007,
+4000003: 0.4,
+4010002: 0.003,
+4020002: 0.002
+})
+
+[sub_resource type="Resource" id="Resource_xq8kn"]
+script = ExtResource("1_alewe")
+mob_id = 5
+meso_chance = 0.6
+meso_min = 4
+meso_max = 12
+items = Dictionary[int, float]({
+2000000: 0.01,
+2010007: 0.007,
+2040510: 3e-05,
+4000004: 0.4,
+4010004: 0.002,
+4020004: 0.003
+})
+
+[sub_resource type="Resource" id="Resource_7pm80"]
+script = ExtResource("1_alewe")
+mob_id = 6
+meso_chance = 0.6
+meso_min = 5
+meso_max = 15
+items = Dictionary[int, float]({
+2000000: 0.01,
+2010007: 0.007,
+2040402: 3e-05,
+4000005: 0.4,
+4010003: 0.003,
+4020003: 0.002
+})
+
+[sub_resource type="Resource" id="Resource_8li1s"]
+script = ExtResource("1_alewe")
+mob_id = 7
+meso_chance = 0.6
+meso_min = 6
+meso_max = 18
+items = Dictionary[int, float]({
+2000000: 0.01,
+2010007: 0.007,
+2040602: 3e-05,
+2041012: 3e-05,
+4000006: 0.4,
+4000007: 0.03,
+4010005: 0.002,
+4020005: 0.003
+})
+
+[sub_resource type="Resource" id="Resource_yddog"]
+script = ExtResource("1_alewe")
+mob_id = 9
+meso_chance = 0.6
+meso_min = 8
+meso_max = 24
+items = Dictionary[int, float]({
+2000000: 0.01,
+2040702: 3e-05,
+4000009: 0.4,
+4010000: 0.008,
+4020007: 0.0008
+})
+
+[sub_resource type="Resource" id="Resource_0c2q4"]
+script = ExtResource("1_alewe")
+mob_id = 13
+meso_chance = 0.6
+meso_min = 14
+meso_max = 42
+items = Dictionary[int, float]({
+2000000: 0.02,
+2000003: 0.01,
+2043102: 3e-05,
+2048000: 8e-05,
+4000013: 0.4,
+4010004: 0.003,
+4020003: 0.002
+})
+
+[resource]
+script = ExtResource("2_lso1v")
+source = "Placeholder, not Classic World's: CW's drop tables are server-side and unpublished. Items and rates are the OSMLib (old GMS) reference rows shown on NiaMeowDB's mob pages (2026-10-19), mapped by name to CW's item ids; equipment drops are left out until equipment exists. Mesos: 60 % for level to 3 × level, made up."
+mobs = Dictionary[int, ExtResource("1_alewe")]({
+3: SubResource("Resource_xutwt"),
+4: SubResource("Resource_xjqxe"),
+5: SubResource("Resource_xq8kn"),
+6: SubResource("Resource_7pm80"),
+7: SubResource("Resource_8li1s"),
+9: SubResource("Resource_yddog"),
+13: SubResource("Resource_0c2q4")
+})

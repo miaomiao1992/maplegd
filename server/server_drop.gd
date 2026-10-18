@@ -1,0 +1,19 @@
+## A drop on the ground of a field: an item or mesos, who may pick it up, and where it landed.
+class_name ServerDrop
+extends RefCounted
+
+var id: int = 0
+## The item, or 0 for mesos.
+var item_id: int = 0
+var count: int = 1
+var meso: int = 0
+## The character it belongs to, and who may pick it up ([constant Packet.OWN_OWNER] and so on).
+var owner_id: int = 0
+var own_type: int = Packet.OWN_OWNER
+## Where it landed, and the mob it came from (its object id).
+var x: int = 0
+var y: int = 0
+var source_id: int = 0
+## When it can be picked up (after it lands), and when it disappears.
+var ready_ms: int = 0
+var expire_ms: int = 0

@@ -78,6 +78,11 @@ static func skill(skill_id: int) -> SkillData:
 	return _load("%s/skill/%07d.tres" % [root, skill_id]) as SkillData
 
 
+## Item [param item_id] (Consume, Install, Etc or Special), or null when it wasn't converted.
+static func item(item_id: int) -> ItemData:
+	return _load("%s/item/%08d.tres" % [root, item_id]) as ItemData
+
+
 ## The arrow or throwing star [param item_id], or null when it wasn't converted.
 static func bullet(item_id: int) -> BulletData:
 	return _load("%s/item/bullet/%08d.tres" % [root, item_id]) as BulletData

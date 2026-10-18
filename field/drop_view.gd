@@ -1,0 +1,167 @@
+## A drop on the field as the client shows it (CDropPool::Update, Classic World 0x1417F3FE0, the same as v83
+## 0x504BFF): a new drop waits out its delay, flies in an arc from where it fell, drops the rest of the way
+## straight down and bobs on the ground until it leaves. Its icon is the item's "iconRaw"; mesos pick theirs by
+## the amount.
+class_name DropView
+extends Node2D
+
+enum State {
+	WAITING,
+	ARC,
+	FALL,
+	GROUND,
+	LEAVING,
+}
+
+## The arc: y = from.y − [constant ARC_SPEED]·t + [constant ARC_GRAVITY]·t² (t in seconds) for up to
+## [constant ARC_MS], half the way across by [constant ARC_HALF_MS], the rest linearly.
+const ARC_SPEED: float = 400.0
+const ARC_GRAVITY: float = 400.0
+const ARC_MS: int = 1000
+const ARC_HALF_MS: int = 500
+## How high the arc rises (shortens the arc onto higher ground).
+const ARC_HEIGHT: int = 100
+## A drop still above the ground when the arc ends falls straight at this speed (px/s).
+const FALL_SPEED: float = 400.0
+## On the ground it bobs by [constant BOB_HEIGHT]·sin(phase), the phase stepping this much per tick.
+const BOB_HEIGHT: float = 3.0
+const BOB_STEP: float = PI * 0.03
+## An expired drop fades out over this long.
+const FADE_OUT_MS: int = 1000
+## A picked-up drop flies to the character; the client's timing isn't traced, so this is assumed.
+const PICKED_UP_MS: int = 300
+## Meso icons are items 9000000 + n, n by the amount (below 50, 100, 1000, or more).
+const MESO_ICON: int = 9000000
+const MESO_ICON_LIMITS: Array[int] = [50, 100, 1000]
+
+var id: int = 0
+var item_id: int = 0
+var meso: int = 0
+var owner_id: int = 0
+var state: State = State.WAITING
+## Where it lands (on the ground, below the icon).
+var landing := Vector2i.ZERO
+
+var _from := Vector2.ZERO
+## Where the bottom of the icon is now.
+var _point := Vector2.ZERO
+var _delay_ms: int = 0
+var _arc_ms: int = ARC_MS
+var _elapsed_ms: int = 0
+var _phase: float = 0.0
+var _icon_height: int = 0
+var _sprite := SpriteAnimationPlayer.new()
+## Where a leaving drop flies to, or null.
+var _leave_target: Node2D
+
+
+## Sets the drop up from its DROP_ENTER_FIELD [param message]: a new drop flies in after its delay, one already
+## there lies on the ground.
+func setup(message: Dictionary) -> void:
+	id = int(message["id"])
+	item_id = int(message["item_id"])
+	meso = int(message["meso"])
+	owner_id = int(message["owner_id"])
+	landing = Vector2i(int(message["x"]), int(message["y"]))
+	var item: ItemData = Assets.item(_get_meso_icon(meso) if meso > 0 else item_id)
+	if item != null and item.icon_raw != null:
+		_sprite.animation = item.icon_raw
+		var first: SpriteData = item.icon_raw.frames[0] if not item.icon_raw.frames.is_empty() else null
+		if first != null and first.texture != null:
+			var size: Vector2i = first.texture.get_size()
+			_icon_height = size.y
+			# The icon stands centered on its point.
+			_sprite.position = Vector2(first.origin) - Vector2(size.x / 2.0, size.y)
+	add_child(_sprite)
+	if int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
+		_from = Vector2(int(message["from_x"]), int(message["from_y"]))
+		_point = _from
+		_delay_ms = int(message["delay_ms"])
+		var raise: int = landing.y + ARC_HEIGHT - int(_from.y)
+		if landing.y < _from.y and raise >= 0:
+			_arc_ms = mini(ARC_MS, 30 * (floori(sqrt(raise * 2.5)) + 1) + ARC_HALF_MS)
+		state = State.WAITING
+		visible = false
+	else:
+		_land()
+	_show()
+
+
+## The point the pickup box is tested against: the icon's center.
+func get_pick_point() -> Vector2i:
+	@warning_ignore("integer_division")
+	return landing - Vector2i(0, _icon_height / 2)
+
+
+## Whether it lies on the ground and can be picked up.
+func is_pickable() -> bool:
+	return state == State.GROUND
+
+
+## Leaves the field (DROP_LEAVE_FIELD): expiring fades it out, being picked up flies it to [param picker]
+## (if any), anything else removes it at once.
+func leave(leave_type: int, picker: Node2D = null) -> void:
+	if leave_type == Packet.DROP_LEAVE_EXPIRE or (leave_type == Packet.DROP_LEAVE_PICKED_UP and picker != null):
+		state = State.LEAVING
+		_elapsed_ms = 0
+		_leave_target = picker if leave_type == Packet.DROP_LEAVE_PICKED_UP else null
+		visible = true
+	else:
+		queue_free()
+
+
+## Advances the drop by one tick of [param elapsed_ms].
+func tick(elapsed_ms: int) -> void:
+	match state:
+		State.WAITING:
+			_elapsed_ms += elapsed_ms
+			if _elapsed_ms >= _delay_ms:
+				state = State.ARC
+				_elapsed_ms = 0
+				visible = true
+		State.ARC:
+			_elapsed_ms += elapsed_ms
+			var arc_ms: int = mini(_elapsed_ms, _arc_ms)
+			var t: float = arc_ms / 1000.0
+			var across: float = (0.5 * arc_ms / ARC_HALF_MS if arc_ms <= ARC_HALF_MS
+					else 0.5 + 0.5 * (arc_ms - ARC_HALF_MS) / maxf(_arc_ms - ARC_HALF_MS, 1.0))
+			_point = Vector2(lerpf(_from.x, landing.x, across), _from.y - ARC_SPEED * t + ARC_GRAVITY * t * t)
+			if _elapsed_ms >= _arc_ms:
+				if _point.y < landing.y:
+					state = State.FALL
+				else:
+					_land()
+		State.FALL:
+			_point.y += FALL_SPEED * elapsed_ms / 1000.0
+			if _point.y >= landing.y:
+				_land()
+		State.GROUND:
+			_phase += BOB_STEP
+		State.LEAVING:
+			_elapsed_ms += elapsed_ms
+			var length: int = PICKED_UP_MS if _leave_target != null else FADE_OUT_MS
+			var progress: float = minf(float(_elapsed_ms) / length, 1.0)
+			modulate.a = 1.0 - progress
+			if _leave_target != null and is_instance_valid(_leave_target):
+				_point = _point.lerp(_leave_target.position, progress)
+			if progress >= 1.0:
+				queue_free()
+				return
+	_show()
+
+
+func _land() -> void:
+	state = State.GROUND
+	_point = Vector2(landing)
+
+
+func _show() -> void:
+	var bob: float = BOB_HEIGHT * sin(_phase) if state == State.GROUND else 0.0
+	position = Vector2(roundi(_point.x), roundi(_point.y + bob))
+
+
+static func _get_meso_icon(amount: int) -> int:
+	var index: int = 0
+	while index < MESO_ICON_LIMITS.size() and amount >= MESO_ICON_LIMITS[index]:
+		index += 1
+	return MESO_ICON + index

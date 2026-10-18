@@ -18,6 +18,8 @@ const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 600
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
+## Effect shown on the character when it gains a level (Effect/BasicEff.img).
+const LEVEL_UP_EFFECT: String = "LevelUp"
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
 ## 0x142D22790).
 const REQUEST_GAP_MS: int = 200
@@ -80,11 +82,17 @@ class SpotCounter:
 @export var skill_keys: Dictionary[Key, int] = {}
 
 var controller: PlayerMovementController
+## Sends a message to the server (set by the field); without one the character plays offline.
+var send_message: Callable
+## The character's items as the server last reported them: tab → slot → [code][item id, count][/code].
+var inventory: Dictionary[int, Dictionary] = {}
 var avatar: Avatar
 var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
+## Everything worn (the totals are worked out from it).
+var _equipment: Array[AvatarPartData] = []
 ## The ammunition of [member bullet_id], or null.
 var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
@@ -136,6 +144,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
 			elif entry[0] == "Shield":
 				shield = part
+	_equipment = avatar_parts
 	stats.compute(avatar_parts, weapon, shield)
 	bullet = Assets.bullet(bullet_id) if bullet_id > 0 else null
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
@@ -371,7 +380,8 @@ func _get_shoot_range_bonus(skill_range: bool) -> int:
 
 
 ## Plays [param swing] (if any) started at [param now_ms]: the action, its projectiles, and every line of
-## damage queued on the mobs it reaches.
+## damage queued on the mobs it reaches. The attack goes to the server with its damage (as Classic World's
+## attack packets do), which applies it at once.
 func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	if swing == null:
 		return
@@ -386,6 +396,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	var pushed: bool = (ClientRules.classic_world and swing.skill != null
 			and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
 			and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop"))
+	var sent_targets: Array = []
 	for target: CharacterAttack.Target in swing.targets:
 		var lines: Array[DamageFormulas.Line]
 		if swing.magic:
@@ -403,10 +414,19 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 			else:
 				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, lines[0].damage,
 						ClientRandom.attacks)
+		var damages: Array[int] = []
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
 					target.hit_animations, index)
+			damages.append(lines[index].damage)
+		sent_targets.append({"id": target.mob.object_id, "damage": damages, "delays": target.line_ms.duplicate()})
+	var op: int = Packet.MELEE_ATTACK
+	if swing.magic:
+		op = Packet.MAGIC_ATTACK
+	elif not swing.shots.is_empty():
+		op = Packet.SHOOT_ATTACK
+	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets))
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
@@ -554,11 +574,42 @@ func _take_damage(outcome: Array) -> bool:
 	if hit:
 		# Dying at 0 HP isn't modeled yet.
 		stats.hp = maxi(0, stats.hp - int(outcome[1]))
+		_send(Packet.user_hit(int(outcome[1])))
 	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN, get_damage_number_point(), false)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
 	return hit
+
+
+## Applies a stat change from the server (STAT_CHANGED, stat name → value) and works out the totals again; a
+## level gained shows the level-up effect.
+func apply_stat_change(changed: Dictionary) -> void:
+	var old_level: int = stats.level
+	for key: String in changed:
+		stats.set(key, changed[key])
+	stats.compute(_equipment, weapon, shield)
+	if stats.level > old_level:
+		var effects: SpriteAnimationSetData = Assets.basic_effects()
+		if effects != null:
+			OneShotEffect.play(self, effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
+
+
+## Applies an inventory change from the server: the changed slots of [param tab] (slot →
+## [code][item id, count][/code]; a count of 0 empties the slot).
+func apply_inventory_change(tab: int, slots: Dictionary) -> void:
+	var items: Dictionary = inventory.get_or_add(tab, {})
+	for slot: int in slots:
+		var entry: Array = slots[slot]
+		if int(entry[1]) > 0:
+			items[slot] = entry.duplicate()
+		else:
+			items.erase(slot)
+
+
+func _send(message: Dictionary) -> void:
+	if send_message.is_valid():
+		send_message.call(message)
 
 
 ## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is

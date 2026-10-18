@@ -1,5 +1,6 @@
 ## A playable map: shows a map's scene ([MapScene]), builds its collision space from the scene's rules and ticks
-## everything on it.
+## everything on it. It is the client's side of the game: the server ([GameServer], in-process for now) spawns
+## the mobs and drops and keeps the character's stats and items, telling the field through [Packet] messages.
 ## Portals lead to other maps: the screen fades to black (the field frozen), the next map loads around the
 ## character and fades back in (v83: CField::Close 0x63988A fades out, CField::Init 0x529269 fades in).
 ##
@@ -18,6 +19,17 @@ const TRANSFER_INTERVAL_MS: int = 500
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
+## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
+const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
+## A drop is asked for again only this long after the last request for it, and requests are this far apart.
+const PICKUP_RETRY_MS: int = 3000
+const PICKUP_GAP_MS: int = 30
+## System message texts (StringPool 191, 223, 234, 240, 2118).
+const EXP_MESSAGE: String = "You received EXP (+%d)"
+const MESO_MESSAGE: String = "You have gained mesos (+%d)"
+const ITEM_MESSAGE: String = "%s x%d earned."
+const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
+const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
 ## the clients differ); both are set on ready.
@@ -36,7 +48,7 @@ const NPC_BALLOON_STYLE: String = "npc"
 @export var player_skill_keys: Dictionary[Key, int] = {}
 ## The player's level, job and ability points (a new beginner when not set), kept across map changes.
 @export var player_stats: CharacterStats
-## Mobs to spawn next to the player when the map loads, for testing.
+## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
 ## The map shown, and its rules.
@@ -45,6 +57,10 @@ var data: MapData
 var space: PhysicalSpace
 var player: Player
 var mobs: Array[Mob] = []
+## The drops on the map, by id, in the order they appeared.
+var drops: Dictionary[int, DropView] = {}
+## The connection to the server.
+var session: ClientSession
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
@@ -67,6 +83,11 @@ var _fade_in_ms: float = -1.0
 var _last_transfer_ms: int = -TRANSFER_INTERVAL_MS
 ## The character's look, kept across map changes.
 var _player_look: Array = []
+## The mobs on the map by their object id.
+var _mobs_by_id: Dictionary[int, Mob] = {}
+## When each drop may be asked for again, and when the last pickup request went out.
+var _pickup_retry_ms: Dictionary[int, int] = {}
+var _last_pickup_ms: int = -PICKUP_GAP_MS
 
 
 func _ready() -> void:
@@ -80,6 +101,12 @@ func _ready() -> void:
 	if map_id != 0:
 		load_map(map_id)
 	GameClock.ticked.connect(_on_tick)
+
+
+func _exit_tree() -> void:
+	if session != null:
+		GameServer.get_local().disconnect_client(session)
+		session = null
 
 
 func _process(delta: float) -> void:
@@ -107,7 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			overlay.visible = show_debug
 
 
-## Loads map [param id] and spawns the player at [member spawn_portal].
+## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
+## sends its mobs and drops).
 func load_map(id: int) -> void:
 	map = Assets.instantiate_map(id)
 	if map == null:
@@ -130,6 +158,7 @@ func load_map(id: int) -> void:
 	_content.add_child(damage_number_layer)
 	_spawn_life()
 	_spawn_player()
+	_enter_server()
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
@@ -168,7 +197,6 @@ func transfer(portal: PortalData) -> void:
 ## Starts ticking [param mob] (already spawned in a life container).
 func add_mob(mob: Mob) -> void:
 	_follow_layer(mob, mob.playback)
-	mob.summon_requested.connect(_on_summon_requested.bind(mob))
 	mob.died.connect(_on_mob_died.bind(mob))
 	mob.damage_shown.connect(_show_damage)
 	mobs.append(mob)
@@ -205,6 +233,9 @@ func _change_map() -> void:
 	_content = null
 	map = null
 	mobs.clear()
+	_mobs_by_id.clear()
+	drops.clear()
+	_pickup_retry_ms.clear()
 	npcs.clear()
 	player = null
 	camera = null
@@ -230,23 +261,6 @@ func _on_mob_died(mob: Mob) -> void:
 	mob.queue_free()
 
 
-## Spawns what a summon skill summons at [param at] (Cosmic MobSkill.summonMonsters): a random pick of its
-## mobs, as many as its limit still allows, landing on the ground below.
-func _on_summon_requested(skill: MobSkillData, at: Vector2i, summoner: Mob) -> void:
-	var picks: Array[int] = skill.summons.duplicate()
-	picks.shuffle()
-	for mob_id: int in picks.slice(0, summoner.server.available_summons(skill, mobs.size())):
-		var mob: Mob = Assets.instantiate_mob(mob_id)
-		if mob == null:
-			continue
-		var below: Array = space.find_foothold_below(at.x, at.y - 1)
-		var foothold: Foothold = below[0]
-		get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
-		mob.spawn(mob.get_template(), space, at.x, foothold, false)
-		add_mob(mob)
-		summoner.server.summoned.append(mob)
-
-
 ## Returns the node that holds objects standing in [param layer].
 func get_life_container(layer: int) -> Node2D:
 	return map.get_layer(layer).life
@@ -258,6 +272,9 @@ func _on_tick() -> void:
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
+	if session != null:
+		for message: Dictionary in session.take_from_server():
+			_handle_message(message)
 	if player != null:
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
@@ -265,30 +282,164 @@ func _on_tick() -> void:
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
+	for drop: DropView in drops.values():
+		if is_instance_valid(drop):
+			drop.tick(elapsed_ms)
+	if player != null and Input.is_action_pressed(&"pick_up"):
+		_try_pick_up()
+	GameServer.get_local().tick(elapsed_ms)
 
 
-## Starts the mobs and NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones
-## are left out).
+## Connects to the server (once) and enters this map on it. What the server still had to say about the last map
+## is dropped (it sends the character's stats again on entering).
+func _enter_server() -> void:
+	if session == null:
+		session = GameServer.get_local().connect_client(player_stats)
+	session.take_from_server()
+	player.send_message = session.send_to_server
+	session.send_to_server(Packet.enter_field(map_id))
+
+
+## Handles a [param message] from the server.
+func _handle_message(message: Dictionary) -> void:
+	match int(message["op"]):
+		Packet.MOB_ENTER_FIELD:
+			_on_mob_entered(message)
+		Packet.MOB_LEAVE_FIELD:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			_mobs_by_id.erase(int(message["id"]))
+			if mob == null:
+				return
+			if int(message["dead_type"]) == Packet.DEAD_KILLED:
+				mob.kill()
+			else:
+				_on_mob_died(mob)
+		Packet.MOB_CHANGE_CONTROLLER:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			# Control level 2 makes the mob chase the character at once (it attacks on sight).
+			if mob != null and player != null and int(message["level"]) == Packet.CONTROL_CHASE:
+				mob.provoke(player)
+		Packet.MOB_CTRL_ACK:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob != null:
+				mob.receive_answer(bool(message["attack_allowed"]), int(message["mp"]), int(message["skill_id"]),
+						int(message["skill_level"]))
+		Packet.MOB_HP_INDICATOR:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob != null:
+				mob.show_hp_indicator(int(message["percent"]))
+		Packet.DROP_ENTER_FIELD:
+			_on_drop_entered(message)
+		Packet.DROP_LEAVE_FIELD:
+			var drop: DropView = drops.get(int(message["id"]))
+			drops.erase(int(message["id"]))
+			_pickup_retry_ms.erase(int(message["id"]))
+			if is_instance_valid(drop):
+				# Only the local character is shown, so a picked-up drop flies to it.
+				drop.leave(int(message["type"]), player)
+		Packet.STAT_CHANGED:
+			if player != null:
+				player.apply_stat_change(message["stats"])
+			else:
+				for key: String in message["stats"]:
+					player_stats.set(key, message["stats"][key])
+		Packet.INVENTORY_OPERATION:
+			if player != null:
+				player.apply_inventory_change(int(message["tab"]), message["slots"])
+		Packet.MESSAGE:
+			_show_system_message(message)
+
+
+## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.
+func _on_mob_entered(message: Dictionary) -> void:
+	var mob: Mob = Assets.instantiate_mob(int(message["template_id"]))
+	if mob == null:
+		push_warning("Mob %d has not been converted." % int(message["template_id"]))
+		return
+	var foothold: Foothold = space.get_foothold(int(message["foothold_id"]))
+	get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
+	mob.object_id = int(message["id"])
+	mob.send_message = session.send_to_server
+	mob.spawn(mob.get_template(), space, int(message["x"]), foothold, bool(message["facing_right"]),
+			int(message["home_foothold_id"]) != 0)
+	add_mob(mob)
+	_mobs_by_id[mob.object_id] = mob
+
+
+## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs.
+func _on_drop_entered(message: Dictionary) -> void:
+	var drop := DropView.new()
+	drop.name = &"Drop%d" % int(message["id"])
+	drop.setup(message)
+	var below: Array = space.find_foothold_below(drop.landing.x, drop.landing.y - 1)
+	var container: Node2D = get_life_container(below[0].layer if below[0] != null else 0)
+	container.add_child(drop)
+	container.move_child(drop, 0)
+	drops[drop.id] = drop
+
+
+## Asks the server for the first drop in the pickup box around the character's feet, at most every
+## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
+## to the server.
+func _try_pick_up() -> void:
+	if time_ms - _last_pickup_ms < PICKUP_GAP_MS:
+		return
+	if MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD:
+		return
+	var feet := Vector2i(int(player.controller.x), int(player.controller.y))
+	var box := Rect2i(feet + PICKUP_BOX.position, PICKUP_BOX.size)
+	for drop: DropView in drops.values():
+		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
+			continue
+		if time_ms - int(_pickup_retry_ms.get(drop.id, time_ms)) < 0:
+			continue
+		_pickup_retry_ms[drop.id] = time_ms + PICKUP_RETRY_MS
+		_last_pickup_ms = time_ms
+		session.send_to_server(Packet.drop_pickup(drop.id, feet.x, feet.y))
+		return
+
+
+## Shows a system message (MESSAGE): EXP gained, or a pickup's result.
+func _show_system_message(message: Dictionary) -> void:
+	if player == null:
+		return
+	var text: String = ""
+	match int(message["type"]):
+		Packet.MESSAGE_INC_EXP:
+			text = EXP_MESSAGE % int(message["exp"])
+		Packet.MESSAGE_DROP_PICKUP:
+			match int(message["result"]):
+				Packet.PICKUP_MESOS:
+					text = MESO_MESSAGE % int(message["count"])
+				Packet.PICKUP_ITEM:
+					var item: ItemData = Assets.item(int(message["item_id"]))
+					text = ITEM_MESSAGE % [item.item_name if item != null else str(message["item_id"]),
+							int(message["count"])]
+				Packet.PICKUP_INVENTORY_FULL:
+					text = INVENTORY_FULL_MESSAGE
+				Packet.PICKUP_UNAVAILABLE:
+					text = UNAVAILABLE_MESSAGE
+	if not text.is_empty():
+		player.message_shown.emit(text)
+
+
+## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left
+## out). The placed mobs are the server's spawn points: it spawns them.
 func _spawn_life() -> void:
 	for placed: Node2D in map.get_placed_life():
 		var spawn: LifeData = placed.call(&"to_life_data")
-		if spawn.hidden:
+		if spawn.hidden or placed is Mob:
 			placed.queue_free()
 			continue
 		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
 		var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
 		if placed.get_parent() != container:
 			placed.reparent(container, false)
-		if placed is Mob:
-			var mob: Mob = placed
-			mob.spawn(mob.get_template(), space, spawn.x, foothold, spawn.flipped, true)
-			add_mob(mob)
-		else:
-			var npc: Npc = placed
-			npc.spawn(space)
-			_follow_layer(npc, npc.playback)
-			npc.spoke.connect(_on_npc_spoke.bind(npc))
-			npcs.append(npc)
+		var npc: Npc = placed
+		npc.spawn(space)
+		_follow_layer(npc, npc.playback)
+		npc.spoke.connect(_on_npc_spoke.bind(npc))
+		npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:
 		_order_life(get_life_container(index))
 
@@ -318,24 +469,16 @@ func _spawn_player() -> void:
 	player.reparent(get_life_container(player.controller.layer), false)
 
 
-## Spawns [member extra_mobs] on the ground near the player, alternating sides, 120 px apart.
+## Has the server spawn [member extra_mobs] on the ground near the player, alternating sides, 120 px apart.
 func _spawn_extra_mobs() -> void:
+	var server_field: ServerField = GameServer.get_local().get_field(map_id)
 	for index: int in extra_mobs.size():
-		var mob: Mob = Assets.instantiate_mob(extra_mobs[index])
-		if mob == null:
-			push_warning("Mob %d has not been converted." % extra_mobs[index])
-			continue
 		@warning_ignore("integer_division")
 		var offset: int = (index / 2 + 1) * 120 * (1 if index % 2 == 0 else -1)
 		var x: int = int(player.controller.x) + offset
 		var below: Array = space.find_foothold_below(x, int(player.controller.y) - 60)
-		var foothold: Foothold = below[0]
-		if foothold == null:
-			mob.free()
-			continue
-		get_life_container(foothold.layer).add_child(mob)
-		mob.spawn(mob.get_template(), space, x, foothold, false)
-		add_mob(mob)
+		if below[0] != null:
+			server_field.spawn_mob(extra_mobs[index], x, int(below[1]), below[0], false, -1)
 
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes.

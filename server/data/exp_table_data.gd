@@ -1,0 +1,17 @@
+## The EXP a character needs from each level to the next (Classic World's table, built into the client:
+## decomp/notes/lifecycle/exp_table_cw.tsv; equal to v83 up to level 89).
+class_name ExpTableData
+extends Resource
+
+## EXP to the next level, from level 1; the last level has none (the cap).
+@export var exp_to_next: PackedInt64Array = PackedInt64Array()
+
+
+## The highest level a character can reach.
+func get_max_level() -> int:
+	return exp_to_next.size() + 1
+
+
+## The EXP needed to go from [param level] to the next, or -1 at the cap.
+func get_exp_to_next(level: int) -> int:
+	return exp_to_next[level - 1] if level >= 1 and level <= exp_to_next.size() else -1

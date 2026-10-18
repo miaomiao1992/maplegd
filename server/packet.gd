@@ -1,0 +1,165 @@
+## The messages the client and the server exchange. Each is a [Dictionary] with an "op" and named fields, shaped
+## like Classic World's packet of the same opcode (decomp/notes/mob-lifecycle-cw.md and the passes it lists): the
+## fields keep CW's meaning, not its byte layout, since the server runs in-process for now and networking will
+## be a transport change. Ops CW doesn't have, or whose CW opcode isn't identified, use clone ids from
+## [constant CLONE_OP_BASE] up.
+class_name Packet
+extends RefCounted
+
+## Ops without a known CW opcode start here.
+const CLONE_OP_BASE: int = 100000
+
+# Server → client (CW recv opcodes).
+## CWvsContext::OnStatChanged: changed character stats ([method stat_changed]).
+const STAT_CHANGED: int = 126
+## CWvsContext::OnMessage: "type" 0 is a pickup result, 3 an EXP gain.
+const MESSAGE: int = 139
+## CMobPool::OnMobEnterField.
+const MOB_ENTER_FIELD: int = 966
+## CMobPool::OnMobLeaveField.
+const MOB_LEAVE_FIELD: int = 977
+## CMobPool::OnMobChangeController.
+const MOB_CHANGE_CONTROLLER: int = 978
+## CMob::OnCtrlAck: the answer to a controller's move.
+const MOB_CTRL_ACK: int = 996
+## CMob::OnHPIndicator.
+const MOB_HP_INDICATOR: int = 1008
+## CDropPool::OnDropEnterField / OnDropLeaveField.
+const DROP_ENTER_FIELD: int = 1134
+const DROP_LEAVE_FIELD: int = 1135
+## The inventory changed (v83 0x1D InventoryOperation; CW's opcode isn't identified).
+const INVENTORY_OPERATION: int = CLONE_OP_BASE + 1
+
+# Client → server (CW send opcodes).
+## A controlled mob's move (CMob::SendMoveRequest).
+const MOB_MOVE: int = 763
+## Melee, shoot and magic attacks, with each mob's damage lines.
+const MELEE_ATTACK: int = 223
+const SHOOT_ATTACK: int = 224
+const MAGIC_ATTACK: int = 225
+## The character took damage (CP_UserHit).
+const USER_HIT: int = 229
+## Pick up a drop (CW's request is virtualized; v83 CP 202).
+const DROP_PICKUP: int = CLONE_OP_BASE + 2
+## The client entered a map (stands in for the login and field-transfer flow).
+const ENTER_FIELD: int = CLONE_OP_BASE + 3
+
+## MESSAGE types.
+const MESSAGE_DROP_PICKUP: int = 0
+const MESSAGE_INC_EXP: int = 3
+
+## MOB_ENTER_FIELD appear types: placed or respawned normally, or summoned by a mob skill (its effect number,
+## ≥ 0, is sent instead).
+const APPEAR_NORMAL: int = -1
+const APPEAR_REGEN: int = -2
+const APPEAR_REVIVED: int = -3
+
+## MOB_LEAVE_FIELD dead types: removed quietly, or killed (the death animation plays).
+const DEAD_REMOVED: int = 0
+const DEAD_KILLED: int = 1
+
+## MOB_CHANGE_CONTROLLER levels: released, controlled, controlled and chasing the controller.
+const CONTROL_RELEASE: int = 0
+const CONTROL: int = 1
+const CONTROL_CHASE: int = 2
+
+## DROP_ENTER_FIELD enter types: a new drop (arc and sound), or one already on the ground.
+const DROP_ENTER_NEW: int = 1
+const DROP_ENTER_EXISTING: int = 2
+## Drop owner types: the owner only, the party, anyone.
+const OWN_OWNER: int = 0
+const OWN_PARTY: int = 1
+const OWN_FREE: int = 2
+## DROP_LEAVE_FIELD types: expired (fades), picked up (flies to the character).
+const DROP_LEAVE_EXPIRE: int = 0
+const DROP_LEAVE_PICKED_UP: int = 2
+
+## Pickup result types (MESSAGE_DROP_PICKUP): mesos, an item, "can't get any more items", "can't pick up".
+const PICKUP_MESOS: int = 1
+const PICKUP_ITEM: int = 0
+const PICKUP_INVENTORY_FULL: int = -1
+const PICKUP_UNAVAILABLE: int = -2
+
+
+## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on
+## [param foothold_id], facing right when [param facing_right], with its home point and [param appear_type].
+static func mob_enter_field(mob_id: int, template_id: int, x: int, y: int, foothold_id: int, facing_right: bool,
+		home_x: int, home_y: int, home_foothold_id: int, appear_type: int, hp: int) -> Dictionary:
+	return {"op": MOB_ENTER_FIELD, "id": mob_id, "template_id": template_id, "x": x, "y": y,
+			"foothold_id": foothold_id, "facing_right": facing_right, "home_x": home_x, "home_y": home_y,
+			"home_foothold_id": home_foothold_id, "appear_type": appear_type, "hp": hp}
+
+
+static func mob_leave_field(mob_id: int, dead_type: int) -> Dictionary:
+	return {"op": MOB_LEAVE_FIELD, "id": mob_id, "dead_type": dead_type}
+
+
+static func mob_change_controller(mob_id: int, level: int) -> Dictionary:
+	return {"op": MOB_CHANGE_CONTROLLER, "id": mob_id, "level": level}
+
+
+## The answer to a move: whether the mob may attack next, its MP, and a skill it should use (0 for none).
+static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: int, skill_level: int) -> Dictionary:
+	return {"op": MOB_CTRL_ACK, "id": mob_id, "attack_allowed": attack_allowed, "mp": mp, "skill_id": skill_id,
+			"skill_level": skill_level}
+
+
+static func mob_hp_indicator(mob_id: int, percent: int) -> Dictionary:
+	return {"op": MOB_HP_INDICATOR, "id": mob_id, "percent": percent}
+
+
+## A drop enters the field: an item (or [param meso] mesos when non-zero) landing at ([param x], [param y]),
+## flying there from ([param from_x], [param from_y]) after [param delay_ms].
+static func drop_enter_field(enter_type: int, drop_id: int, item_id: int, meso: int, owner_id: int,
+		own_type: int, x: int, y: int, source_id: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:
+	return {"op": DROP_ENTER_FIELD, "enter_type": enter_type, "id": drop_id, "item_id": item_id, "meso": meso,
+			"owner_id": owner_id, "own_type": own_type, "x": x, "y": y, "source_id": source_id, "from_x": from_x,
+			"from_y": from_y, "delay_ms": delay_ms}
+
+
+static func drop_leave_field(drop_id: int, leave_type: int, character_id: int = 0) -> Dictionary:
+	return {"op": DROP_LEAVE_FIELD, "id": drop_id, "type": leave_type, "character_id": character_id}
+
+
+## Changed character stats, by [CharacterStats] property name (e.g. "hp", "exp", "level").
+static func stat_changed(stats: Dictionary) -> Dictionary:
+	return {"op": STAT_CHANGED, "stats": stats}
+
+
+static func inc_exp(exp: int, white: bool) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": exp, "white": white}
+
+
+static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_DROP_PICKUP, "result": result, "item_id": item_id, "count": count}
+
+
+## The character's inventory now holds [param slots] in [param tab] (slot index → [item id, count]).
+static func inventory_operation(tab: int, slots: Dictionary) -> Dictionary:
+	return {"op": INVENTORY_OPERATION, "tab": tab, "slots": slots}
+
+
+static func enter_field(map_id: int) -> Dictionary:
+	return {"op": ENTER_FIELD, "map_id": map_id}
+
+
+## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether
+## it wants to attack next, and where it is.
+static func mob_move(mob_id: int, action: int, skill_id: int, wants_attack: bool, x: int, y: int,
+		foothold_id: int) -> Dictionary:
+	return {"op": MOB_MOVE, "id": mob_id, "action": action, "skill_id": skill_id, "wants_attack": wants_attack,
+			"x": x, "y": y, "foothold_id": foothold_id}
+
+
+## An attack: [param targets] holds one entry per mob, {"id", "damage": Array[int] (one per line), "delays":
+## Array[int] (ms after the attack starts)}; [param skill_id] at [param skill_level] (0 for none).
+static func attack(op: int, skill_id: int, skill_level: int, targets: Array) -> Dictionary:
+	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets}
+
+
+static func user_hit(damage: int) -> Dictionary:
+	return {"op": USER_HIT, "damage": damage}
+
+
+static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:
+	return {"op": DROP_PICKUP, "id": drop_id, "x": x, "y": y}

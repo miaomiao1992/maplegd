@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 		return
 	var controller: PlayerMovementController = player.controller
 	info_label.text = ("pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
-			+ "\naction %d facing %s  tick %d\nHP %d / %d  MP %d / %d") % [
+			+ "\naction %d facing %s  tick %d\nHP %d / %d  MP %d / %d\nlevel %d  EXP %d  mesos %d\n%s") % [
 		controller.x, controller.y, controller.vx, controller.vy,
 		str(controller.foothold.id) if controller.foothold != null else "-",
 		controller.foothold_distance, controller.foothold_speed,
@@ -55,7 +55,18 @@ func _process(_delta: float) -> void:
 		"left" if MoveAction.is_facing_left(controller.move_action) else "right",
 		GameClock.tick_count,
 		player.stats.hp, player.stats.total_max_hp, player.stats.mp, player.stats.total_max_mp,
+		player.stats.level, player.stats.exp, player.stats.meso, _describe_inventory(),
 	]
+
+
+## The items the character holds, as "id xcount" per slot, tab by tab.
+func _describe_inventory() -> String:
+	var parts: PackedStringArray = []
+	for tab: int in player.inventory:
+		for slot: int in player.inventory[tab]:
+			var entry: Array = player.inventory[tab][slot]
+			parts.append("%d x%d" % [entry[0], entry[1]])
+	return "items: " + (", ".join(parts) if not parts.is_empty() else "-")
 
 
 func _draw() -> void:
