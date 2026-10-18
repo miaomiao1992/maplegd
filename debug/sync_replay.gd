@@ -1,7 +1,7 @@
 ## Replays a recording of the v83 client (tools/sync_test) through the Godot movement and camera, tick for
 ## tick, and reports where they differ, under v83's rules.
 ##
-## The recording holds the client's state after every update and the screen centre of every frame. The replay
+## The recording holds the client's state after every update and the screen center of every frame. The replay
 ## starts from the first recorded state, feeds each tick the directions the client sampled in it (and a jump
 ## wherever the client left the ground upwards), and compares positions, speeds and the camera.
 ##
@@ -326,7 +326,7 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	var previous_loose: Variant = null
 	var previous_time: int = 0
 	# Some modified clients (e.g. HeavenMS localhost builds) don't clip the view to the map: compare unclipped
-	# when the client's centre ever leaves the view rect.
+	# when the client's center ever leaves the view rect.
 	var view_rect: Rect2i = synced.get(&"view_rect")
 	var unclipped: bool = false
 	for frame: Dictionary in frames:
@@ -370,7 +370,7 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 		if origin != client_origin or center != client_center:
 			mismatches += 1
 			if first_mismatch.is_empty():
-				first_mismatch = "first mismatch at frame time %d (tick %d): client origin %s centre %s, godot origin %s centre %s (drawn %s)" 						% [frame["time"], tick, client_origin, client_center, origin, center, drawn]
+				first_mismatch = "first mismatch at frame time %d (tick %d): client origin %s center %s, godot origin %s center %s (drawn %s)" 						% [frame["time"], tick, client_origin, client_center, origin, center, drawn]
 		free_running.call(&"update", drawn, int(frame["time"]))
 		if free_running.get(&"eased_origin") != client_origin:
 			free_mismatches += 1

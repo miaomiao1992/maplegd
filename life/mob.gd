@@ -428,8 +428,12 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if now_ms - hit.due_ms < 0:
 			continue
 		_hits.erase(hit)
-		if hit.damage > 0:
-			_show_hit_effect(hit)
+		if hit.damage <= 0:
+			# A miss shows "Miss" and provokes the mob, but neither hurts it nor makes it react.
+			damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+			provoke(player)
+			continue
+		_show_hit_effect(hit)
 		var killed: bool = server.damage(hit.damage)
 		if not killed:
 			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1

@@ -1,4 +1,4 @@
-## The images damage numbers are built from (Effect/BasicEff.img): digit sets by colour, the "Miss" images and
+## The images damage numbers are built from (Effect/BasicEff.img): digit sets by color, the "Miss" images and
 ## the backdrop of critical hits.
 class_name DamageNumberData
 extends Resource

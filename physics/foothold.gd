@@ -87,7 +87,7 @@ func side_of(px: int, py: int) -> int:
 
 
 ## Returns the distance along this foothold of the point ([param px], [param py]) on it, measured along
-## whichever axis the segment spans more of (client behaviour).
+## whichever axis the segment spans more of (client behavior).
 func distance_of(px: float, py: float) -> float:
 	if absf(direction_x) <= 0.5:
 		return (py - y1) / direction_y

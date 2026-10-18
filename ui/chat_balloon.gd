@@ -1,6 +1,6 @@
 ## A chat balloon over a speaker, composed like the v83 client's (0x48A935 / 0x4890C4): the text is wrapped
 ## into lines, the balloon is tiled around them from its style's pieces with the arrow under the middle, and
-## the lines are drawn centred in the style's font. It follows its speaker for a while, then disappears.
+## the lines are drawn centered in the style's font. It follows its speaker for a while, then disappears.
 class_name ChatBalloon
 extends Node2D
 
@@ -10,7 +10,7 @@ const DEFAULT_DURATION_MS: float = 5000.0
 const MAX_COLUMNS: int = 7
 ## The text starts this far above the bottom of the top edge.
 const TEXT_RAISE: int = 1
-## The balloon is placed this far right of centring its middle on the anchor.
+## The balloon is placed this far right of centering its middle on the anchor.
 const ANCHOR_SHIFT: int = 3
 const WHITESPACE: String = " \t\r\n"
 ## Glyph coverage and the canvas channels have 4 bits (0-15).
@@ -107,13 +107,13 @@ static func compose(style: ChatBalloonStyleData, text: String) -> Dictionary:
 	var height: int = bottom + lines.size() * row_height + top
 	var image := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
 	@warning_ignore("integer_division")
-	var centre_column: int = columns / 2
+	var center_column: int = columns / 2
 	var bottom_y: int = height - bottom
 	for column: int in columns:
 		var x: int = left + column * tile_width
-		var top_piece: SpriteData = head if head != null and column == centre_column else n
+		var top_piece: SpriteData = head if head != null and column == center_column else n
 		_blend(image, top_piece, x, top)
-		var bottom_piece: SpriteData = arrow if arrow != null and column == centre_column else s
+		var bottom_piece: SpriteData = arrow if arrow != null and column == center_column else s
 		_blend(image, bottom_piece, x, bottom_y)
 	for row: int in lines.size():
 		var y: int = top + row * row_height
@@ -163,7 +163,7 @@ static func _blend(image: Image, part: SpriteData, x: int, y: int) -> void:
 	image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i(x, y) - part.origin)
 
 
-## Draws [param line] from pen position [param x], text top [param y]: each glyph pixel blends the text colour
+## Draws [param line] from pen position [param x], text top [param y]: each glyph pixel blends the text color
 ## over the balloon by its coverage (k / 15), rounded to 4 bits per channel like the client's A4R4G4B4 canvas.
 static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image, line: String, x: int,
 		y: int) -> void:

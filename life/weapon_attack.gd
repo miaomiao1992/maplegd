@@ -3,6 +3,29 @@
 class_name WeaponAttack
 extends RefCounted
 
+## Weapon types: an item id / 10000 % 100 ([method get_weapon_type]).
+enum WeaponType {
+	NONE = 0,
+	ONE_HANDED_SWORD = 30,
+	ONE_HANDED_AXE = 31,
+	ONE_HANDED_BLUNT = 32,
+	DAGGER = 33,
+	WAND = 37,
+	STAFF = 38,
+	## A type only Classic World's damage table lists (multiplier 1 for every action).
+	TYPE_39 = 39,
+	TWO_HANDED_SWORD = 40,
+	TWO_HANDED_AXE = 41,
+	TWO_HANDED_BLUNT = 42,
+	SPEAR = 43,
+	POLEARM = 44,
+	BOW = 45,
+	CROSSBOW = 46,
+	CLAW = 47,
+	KNUCKLE = 48,
+	GUN = 49,
+}
+
 ## Action used when attacking while lying down ("proneStab").
 const PRONE_ACTION: int = 32
 ## Basic attack actions by the weapon's "attack" type (0xBDAFD8, entry 2 × type − 2).
@@ -39,10 +62,14 @@ const ACTIONS: Dictionary = {
 	21: [&"stabTF", 700, 500],
 	32: [&"proneStab", 700, 300],
 }
-## Weapon types (item id / 10000 % 100) whose basic attacks hit with the "sword" effects; the rest of the
-## weapons use "mace" (0x75A628).
-const SWORD_HIT_TYPES: Array[int] = [30, 31, 33, 40, 41, 43, 44]
-const MACE_HIT_TYPES: Array[int] = [32, 37, 38, 39, 42, 45, 46, 47, 48, 49]
+## Weapon types whose basic attacks hit with the "sword" effects; the rest of the weapons use "mace"
+## (0x75A628).
+const SWORD_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_SWORD, WeaponType.ONE_HANDED_AXE,
+		WeaponType.DAGGER, WeaponType.TWO_HANDED_SWORD, WeaponType.TWO_HANDED_AXE, WeaponType.SPEAR,
+		WeaponType.POLEARM]
+const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponType.WAND, WeaponType.STAFF,
+		WeaponType.TYPE_39, WeaponType.TWO_HANDED_BLUNT, WeaponType.BOW, WeaponType.CROSSBOW, WeaponType.CLAW,
+		WeaponType.KNUCKLE, WeaponType.GUN]
 ## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random.
 const FINAL_ACTIONS: Array[int] = [8, 12, 15, 18, 21, 27, 30]
 ## Attack speeds stay within these (weapon "attackSpeed" plus boosters, 0x765066).
@@ -56,6 +83,12 @@ const SPEED_DIVISOR: float = 16.0
 
 ## The action [param weapon] attacks with: proneStab when [param prone], else one of its choices picked by
 ## [param roll] (the character's generator). -1 when it can't attack.
+## The weapon type of item [param item_id] (0 for none).
+static func get_weapon_type(item_id: int) -> WeaponType:
+	@warning_ignore("integer_division", "int_as_enum_without_cast")
+	return (item_id / 10000 % 100) as WeaponType if item_id > 0 else WeaponType.NONE
+
+
 static func choose_action(weapon: AvatarPartData, prone: bool, roll: int) -> int:
 	if weapon == null:
 		return -1
@@ -81,7 +114,7 @@ static func get_delay_scale(weapon: AvatarPartData) -> float:
 ## ("anniversary") and cash weapon covers aren't handled yet.
 static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) -> String:
 	@warning_ignore("integer_division")
-	var weapon_type: int = weapon.id / 10000 % 100
+	var weapon_type: WeaponType = get_weapon_type(weapon.id)
 	var effect: String
 	if weapon_type in SWORD_HIT_TYPES:
 		effect = "sword"
@@ -94,7 +127,7 @@ static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) 
 	return effect + ("2" if roll % 2 == 0 else "1")
 
 
-## Where an attack in [param area] strikes a mob whose body is [param body]: the centre of their overlap, the
+## Where an attack in [param area] strikes a mob whose body is [param body]: the center of their overlap, the
 ## attack area first shrunk or grown to overlap by at least a pixel (0x664603).
 static func get_hit_point(area: Rect2i, body: Rect2i) -> Vector2i:
 	var left: int = area.position.x

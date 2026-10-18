@@ -2,7 +2,7 @@
 ## "up": the character stands on a platform above a provoked mob; logs when the mob jumps and whether it
 ## reaches the platform.
 ## "turn": the character stands to one side of a provoked mob, then moves to the other side; logs how long the
-## mob's drawn copy takes to start walking towards it.
+## mob's drawn copy takes to start walking toward it.
 ##
 ## Run with: godot --headless --path <project> --script res://debug/chase_test.gd -- <mob id> up|turn [ticks]
 ## [map] [platform foothold id for "up"]
@@ -96,9 +96,9 @@ func _process(_delta: float) -> bool:
 		was_on_ground = on_ground
 		var direction: int = signi(int(mob_controller.vx))
 		if mode == "turn" and direction != last_direction and direction != 0:
-			var towards: bool = direction == signi(int(controller.x - mob_controller.x))
+			var toward: bool = direction == signi(int(controller.x - mob_controller.x))
 			print("tick %4d: mob walks %s (%s the character)%s" % [tick, "right" if direction > 0 else "left",
-					"towards" if towards else "away from",
+					"toward" if toward else "away from",
 					(", %d ticks after it moved" % (tick - moved_at)) if moved_at >= 0 else ""])
 			last_direction = direction
 	quit()

@@ -2,13 +2,15 @@
 ## once its equipment is added (CharStat::Calc 0x1408D6160).
 ##
 ## Equipment adds its WZ "inc" stats: "incWAT" weapon attack, "incPAD" attack power (Classic World keeps the two
-## apart), "incMAD" magic, "incPDD" / "incMDD" defence, "incACC", "incEVA", and STR, DEX, INT and LUK, which also
+## apart), "incMAD" magic attack, "incPDD" / "incMDD" defense, "incACC", "incEVA", and STR, DEX, INT and LUK, which also
 ## feed the derived stats.
 class_name CharacterStats
 extends Resource
 
 ## Weapon attack without a weapon (0x1408D6160 adds it when the weapon slot is empty).
 const BAREHANDED_WATK: int = 5
+## The highest a stat can be raised while creating a character.
+const NEW_CHARACTER_MAX_STAT: int = 12
 ## Base critical rate and critical damage, in percent.
 const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
@@ -16,9 +18,10 @@ const BASE_CRITICAL_DAMAGE: int = 20
 @export var level: int = 1
 ## Job id (0 beginner, 100 warrior, 200 magician, 300 bowman, 400 thief, ...).
 @export var job: int = 0
-## Ability points spent on each stat (a new character's 4 each plus the 9 free points of level 1).
-@export var strength: int = 13
-@export var dexterity: int = 4
+## Each stat's ability points. A new character has 4 in each and 9 more to spend, but no stat above
+## [constant NEW_CHARACTER_MAX_STAT] while creating it; the default spends them on STR, then DEX.
+@export var strength: int = 12
+@export var dexterity: int = 5
 @export var intelligence: int = 4
 @export var luck: int = 4
 
@@ -30,11 +33,11 @@ var total_luck: int = 0
 ## Weapon attack ("TotalWATK", the damage multiplier) and attack power (added to the stat term).
 var weapon_attack: int = 0
 var attack_power: int = 0
-var magic: int = 0
-## Defence: all equipment's, and the shield's own (for guarding).
-var physical_defence: int = 0
-var shield_defence: int = 0
-var magic_defence: int = 0
+var magic_attack: int = 0
+## Defense: all equipment's, and the shield's own (for guarding).
+var physical_defense: int = 0
+var shield_defense: int = 0
+var magic_defense: int = 0
 var accuracy: int = 0
 var avoidability: int = 0
 var critical_rate: int = BASE_CRITICAL_RATE
@@ -54,12 +57,12 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
 	total_luck = luck + int(bonus.get("incLUK", 0))
 	@warning_ignore("integer_division")
-	magic = total_intelligence / 2 + int(bonus.get("incMAD", 0))
+	magic_attack = total_intelligence / 2 + int(bonus.get("incMAD", 0))
 	@warning_ignore("integer_division")
-	physical_defence = total_strength / 4 + int(bonus.get("incPDD", 0))
-	shield_defence = int(shield.info.get("incPDD", 0)) if shield != null else 0
+	physical_defense = total_strength / 4 + int(bonus.get("incPDD", 0))
+	shield_defense = int(shield.info.get("incPDD", 0)) if shield != null else 0
 	@warning_ignore("integer_division")
-	magic_defence = total_intelligence / 4 + int(bonus.get("incMDD", 0))
+	magic_defense = total_intelligence / 4 + int(bonus.get("incMDD", 0))
 	accuracy = get_base_accuracy() + int(bonus.get("incACC", 0))
 	@warning_ignore("integer_division")
 	avoidability = total_dexterity / 6 + total_luck / 3 + 5 + int(bonus.get("incEVA", 0))

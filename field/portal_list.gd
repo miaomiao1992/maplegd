@@ -34,7 +34,7 @@ const NO_LOCAL_TELEPORT_TYPES: Array[int] = [Type.CHANGEABLE, Type.CHANGEABLE_HI
 ## vertically (0x712AB1).
 const KEY_HALF_WIDTH: int = 20
 const KEY_HALF_HEIGHT: int = 50
-## Touch area of a portal without "hRange" / "vRange", centred on it.
+## Touch area of a portal without "hRange" / "vRange", centered on it.
 const DEFAULT_RANGE: int = 100
 
 ## Portals in map order, without the town portal points (kept apart by the client).
@@ -58,7 +58,7 @@ func find_key_portal(x: int, y: int) -> PortalData:
 	return null
 
 
-## The touch portal ([constant TOUCH_TYPES]) whose "hRange" × "vRange" box, centred on it, holds
+## The touch portal ([constant TOUCH_TYPES]) whose "hRange" × "vRange" box, centered on it, holds
 ## ([param x], [param y]), or null.
 func find_touch_portal(x: int, y: int) -> PortalData:
 	for index: int in range(portals.size() - 1, -1, -1):

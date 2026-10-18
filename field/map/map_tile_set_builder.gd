@@ -2,8 +2,8 @@
 ## every sprite as a tile of its own atlas source, drawn with its WZ origin on the cell's top-left corner. Each
 ## tile's custom data names its variant and number (and keeps its sprite's draw order, "z").
 ##
-## Tiles must land on whole pixels (a half-pixel position samples the texture unevenly): Godot centres a tile on
-## its cell, so the cells have a whole-pixel centre and odd-sized sprites get a transparent row or column
+## Tiles must land on whole pixels (a half-pixel position samples the texture unevenly): Godot centers a tile on
+## its cell, so the cells have a whole-pixel center and odd-sized sprites get a transparent row or column
 ## added ([method get_padded_image]). Map tiles also sit half a cell off the grid; those go in tile map layers
 ## moved by [constant HALF_CELL].
 class_name MapTileSetBuilder
@@ -64,7 +64,7 @@ static func get_texture_folder(asset_root: String, set_name: String) -> String:
 
 
 ## The texture origin that draws a [param size] sprite (an even size) with its WZ [param origin] on its cell's
-## top-left corner, Godot centring it on the cell.
+## top-left corner, Godot centering it on the cell.
 static func get_texture_origin(size: Vector2i, origin: Vector2i) -> Vector2i:
 	@warning_ignore("integer_division")
 	return (CELL_SIZE - size) / 2 + origin

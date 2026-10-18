@@ -33,7 +33,7 @@ func _track(movement: MovementController) -> void:
 	reset_physics_interpolation()
 
 
-## Call after each tick so Godot's physics interpolation (when enabled) blends towards the new state.
+## Call after each tick so Godot's physics interpolation (when enabled) blends toward the new state.
 func _sync_after_tick() -> void:
 	if _clock.physics_interpolated:
 		position = Vector2(_movement.x, _movement.y)

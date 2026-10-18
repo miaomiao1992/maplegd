@@ -4,7 +4,7 @@
 class_name DamageNumber
 extends Node2D
 
-## Colours by what happened: damage dealt to a mob (red), healing (blue) or damage the character took (violet).
+## Colors by what happened: damage dealt to a mob (red), healing (blue) or damage the character took (violet).
 enum Style { DEALT, HEALED, TAKEN }
 
 ## Digit set names by style; critical hits dealt use [constant CRITICAL_SET].
@@ -73,7 +73,7 @@ func _draw() -> void:
 
 
 ## Lays out the digits of [param value] left to right: the first from the larger set, each overlapping the
-## last, standing on a jittered baseline; the whole image is centred on [param at].
+## last, standing on a jittered baseline; the whole image is centered on [param at].
 func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vector2i, critical: bool) -> bool:
 	var digit_set: String = CRITICAL_SET if critical else STYLE_SETS[style]
 	var text: String = str(absi(value))
@@ -101,7 +101,7 @@ func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vecto
 	return true
 
 
-## Shows the style's "Miss" image centred on [param at] with its bottom there (damage dealt and taken have
+## Shows the style's "Miss" image centered on [param at] with its bottom there (damage dealt and taken have
 ## one).
 func _build_miss(images: DamageNumberData, style: Style, at: Vector2i) -> bool:
 	var miss: SpriteData = images.get_miss(STYLE_SETS[style] + DIGIT_SUFFIX)

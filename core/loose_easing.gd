@@ -22,7 +22,7 @@ func _init(loose_level: int) -> void:
 	level = loose_level
 
 
-## Moves the point towards [param target] for the time [param time_ms] and returns it in whole pixels. The
+## Moves the point toward [param target] for the time [param time_ms] and returns it in whole pixels. The
 ## first update after creation or [method reset] snaps the point onto the target.
 func update(target: Vector2i, time_ms: int) -> Vector2i:
 	if not _started:

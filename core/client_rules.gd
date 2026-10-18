@@ -1,8 +1,8 @@
 @tool
-## Chooses which client's behaviour the clone follows wherever the clients differ. Classic World is the default
-## and is preferred wherever its behaviour is known (decomp/notes); v83, which the rest of the clone is built on
+## Chooses which client's behavior the clone follows wherever the clients differ. Classic World is the default
+## and is preferred wherever its behavior is known (decomp/notes); v83, which the rest of the clone is built on
 ## and verified against, remains selectable for comparing against v83 recordings (debug/sync_replay.gd). Its
-## branches can go once Classic World behaviour can be checked against recordings of its own.
+## branches can go once Classic World behavior can be checked against recordings of its own.
 ##
 ## Under the Classic World rules (where v83 differs):
 ## [br]- a mob waits its attack's or skill's afterDelay before it starts another, and each attack keeps its own

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## First attack action ("attack1"); attack n is action ATTACK_ACTION + n - 1.
 const ATTACK_ACTION: int = 12
-## Projectile range tests sweep in steps this long, widening by a quarter of the distance travelled.
+## Projectile range tests sweep in steps this long, widening by a quarter of the distance traveled.
 const SWEEP_STEP: int = 20
 const SWEEP_SPREAD: int = 4
 ## Projectiles aim at the target's body, this far inside its near edge (and its top/bottom).
@@ -50,7 +50,7 @@ class Bullet:
 
 
 ## A started attack: where to warn of the area attack columns that will land (field coordinates of their
-## bottom centres).
+## bottom centers).
 class Started:
 	var warnings: Array[Vector2i] = []
 
@@ -247,7 +247,7 @@ static func _pick_columns(first: int, count: int, picks: int, random: CRand32) -
 	return picked
 
 
-## The x of column [param column]'s centre for a mob at [param at].
+## The x of column [param column]'s center for a mob at [param at].
 static func _column_x(attack: MobAttackData, at: Vector2i, facing_left: bool, column: int) -> int:
 	var width: int = attack.area.size.x
 	@warning_ignore("integer_division")
@@ -355,7 +355,7 @@ static func _sweep(from_x: int, to_x: int, y: int, target: Rect2i) -> bool:
 	return false
 
 
-## The point a projectile aims at in [param target]: its near edge (inset) horizontally, and its centre or
+## The point a projectile aims at in [param target]: its near edge (inset) horizontally, and its center or
 ## the nearest inset edge vertically (0x66A517).
 static func _aim(attack: MobAttackData, at: Vector2i, facing_left: bool, target: Rect2i) -> Vector2i:
 	@warning_ignore("integer_division")
@@ -377,7 +377,7 @@ static func _aim(attack: MobAttackData, at: Vector2i, facing_left: bool, target:
 	return Vector2i(x, y)
 
 
-## A projectile from the mob's start point towards [param aim], cut to the attack's reach (0x66D9C0).
+## A projectile from the mob's start point toward [param aim], cut to the attack's reach (0x66D9C0).
 static func _launch(attack: MobAttackData, now_ms: int, at: Vector2i, facing_left: bool, aim: Vector2i) -> Bullet:
 	var start := Vector2i(at.x + (attack.start_point.x if facing_left else -attack.start_point.x),
 			attack.start_point.y + at.y)

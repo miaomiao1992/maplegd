@@ -1,6 +1,6 @@
 ## Moves one object (character, mob or NPC) through a [PhysicalSpace] exactly like the client's CVecCtrl.
 ##
-## The behaviour follows the decompiled v83 client (first worked out on the 2003 alpha): Physics.img constants,
+## The behavior follows the decompiled v83 client (first worked out on the 2003 alpha): Physics.img constants,
 ## foothold friction/conveyors, down-jumping, swimming tuning and momentum-keeping jumps.
 ##
 ## Positions and velocities are kept as separate 64-bit floats (never [Vector2], which is 32-bit) and every
@@ -59,7 +59,7 @@ var last_foothold: Foothold
 var ladder_rope: LadderRopeData
 ## Distance along [member foothold] from its start point.
 var foothold_distance: float = 0.0
-## Speed along [member foothold] (positive towards its end point).
+## Speed along [member foothold] (positive toward its end point).
 var foothold_speed: float = 0.0
 ## Foothold a down-jump started from; landing on it is ignored until another foothold is reached.
 var fall_start_foothold: Foothold
@@ -272,7 +272,7 @@ func add_impact(impulse_x: float, impulse_y: float) -> void:
 	impact_vy = _merge_impulse(impact_vy, impulse_y)
 
 
-## Rounds like the client: halves round towards positive infinity.
+## Rounds like the client: halves round toward positive infinity.
 static func round_half_up(value: float) -> int:
 	if value < 0.0:
 		return int(value - 0.499999999)
@@ -689,44 +689,44 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 		return false
 	var end_distance: float = foothold_distance
 	var end_speed: float = foothold_speed
-	var neighbour: Foothold
+	var neighbor: Foothold
 	var backwards: bool
 	var fraction: float
 	if end_distance >= 0.0:
-		neighbour = on.next
+		neighbor = on.next
 		backwards = false
 		fraction = (on.length - start_distance) / (end_distance - start_distance)
 	else:
-		neighbour = on.prev
+		neighbor = on.prev
 		backwards = true
 		fraction = start_distance / (start_distance - end_distance)
 	var consumed: int = int(used * fraction)
 	_remaining_ms -= consumed
-	if neighbour == null or (not neighbour.is_floor()
-			and ((backwards and neighbour.direction_y < 0.0) or (not backwards and neighbour.direction_y > 0.0))):
+	if neighbor == null or (not neighbor.is_floor()
+			and ((backwards and neighbor.direction_y < 0.0) or (not backwards and neighbor.direction_y > 0.0))):
 		# End of the walkway (or a wall going down from it): step off into the air.
 		foothold_distance = 0.0 if backwards else on.length
 		foothold_speed = (end_speed - start_speed) * fraction + start_speed
 		_snap_to_foothold(on)
 		_set_foothold(null, null, consumed)
 		return true
-	if not neighbour.is_floor():
+	if not neighbor.is_floor():
 		# A wall rising from the end blocks the walk.
 		foothold_distance = 0.0 if backwards else on.length
 		foothold_speed = 0.0
 		_snap_to_foothold(on)
 		_record_path(consumed)
 		return true
-	foothold_distance = neighbour.length if backwards else 0.0
+	foothold_distance = neighbor.length if backwards else 0.0
 	var speed: float = fraction * (end_speed - start_speed) + start_speed
 	if (backwards and speed > 0.0) or (not backwards and speed < 0.0):
 		speed = 0.0
 	foothold_speed = speed
-	x = neighbour.direction_x * foothold_distance + neighbour.x1
-	y = neighbour.direction_y * foothold_distance + neighbour.y1
-	vx = neighbour.direction_x * foothold_speed
-	vy = neighbour.direction_y * foothold_speed
-	_set_foothold(neighbour, null, consumed)
+	x = neighbor.direction_x * foothold_distance + neighbor.x1
+	y = neighbor.direction_y * foothold_distance + neighbor.y1
+	vx = neighbor.direction_x * foothold_speed
+	vy = neighbor.direction_y * foothold_speed
+	_set_foothold(neighbor, null, consumed)
 	return true
 
 
@@ -995,7 +995,7 @@ static func _passes_corner(first: Foothold, second: Foothold, end_x: int, end_y:
 	return second.side_of(end_x, end_y) > 0
 
 
-## Moves [param speed] towards ±[param limit] by [param force]; never past the limit (client helper).
+## Moves [param speed] toward ±[param limit] by [param force]; never past the limit (client helper).
 static func _accelerate(speed: float, force: float, mass: float, limit: float, seconds: float) -> float:
 	if limit < 0.0:
 		return speed

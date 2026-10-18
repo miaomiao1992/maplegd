@@ -73,7 +73,7 @@ func _take_scene() -> void:
 	_fit_window()
 
 
-## Sizes a windowed game to the resolution, as far as the screen allows, and centres it.
+## Sizes a windowed game to the resolution, as far as the screen allows, and centers it.
 func _fit_window() -> void:
 	var window: Window = get_tree().root
 	if window.mode != Window.MODE_WINDOWED:

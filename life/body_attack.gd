@@ -19,7 +19,7 @@ const STRONG_KNOCKBACK_AIR: float = 900.0
 ## Character body while standing and while lying prone, facing left (mirrored when facing right).
 const STAND_BODY := Rect2i(-22, -65, 44, 65)
 const PRONE_BODY := Rect2i(-46, -31, 46, 31)
-## A mob's frame bounds are shrunk by these margins (but never past its centre) before testing.
+## A mob's frame bounds are shrunk by these margins (but never past its center) before testing.
 const MOB_INSET_LEFT: int = 25
 const MOB_INSET_TOP: int = 30
 const MOB_INSET_RIGHT: int = 25
@@ -68,14 +68,14 @@ static func get_character_area(move_action: int, shown: Vector2i, shown_previous
 
 
 ## Returns a mob's touch area from its frame [param bounds] (WZ "lt"/"rb", drawn facing left), swept from
-## [param shown_previous] to [param shown] and shrunk towards its centre (0x664559 and 0x678C77).
+## [param shown_previous] to [param shown] and shrunk toward its center (0x664559 and 0x678C77).
 static func get_mob_area(bounds: Rect2i, facing_left: bool, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
 	var swept: Rect2i = get_mob_part_area(bounds, facing_left, shown, shown_previous)
 	var left: int = swept.position.x
 	var top: int = swept.position.y
 	var right: int = swept.end.x
 	var bottom: int = swept.end.y
-	# Integer halves truncate towards zero, like the client.
+	# Integer halves truncate toward zero, like the client.
 	@warning_ignore("integer_division")
 	var center_x: int = (left + right) / 2
 	@warning_ignore("integer_division")

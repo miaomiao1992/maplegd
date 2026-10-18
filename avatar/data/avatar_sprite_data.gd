@@ -11,5 +11,5 @@ extends Resource
 @export var layer: StringName
 ## Attachment points relative to the origin (WZ "map"), e.g. "navel", "neck", "brow", "hand".
 @export var map_points: Dictionary = {}
-## Optional group tag (WZ "group"), e.g. "skin" for parts recoloured by skin tone.
+## Optional group tag (WZ "group"), e.g. "skin" for parts recolored by skin tone.
 @export var group: StringName

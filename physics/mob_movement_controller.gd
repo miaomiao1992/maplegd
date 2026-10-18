@@ -1,7 +1,7 @@
-## Moves a mob with its wandering and chasing behaviour (the client's CVecCtrlMob).
+## Moves a mob with its wandering and chasing behavior (the client's CVecCtrlMob).
 ##
-## Mobs pick a random direction (or walk towards their target) for a random number of ticks, walkers turn
-## around before walking off a walkway, jumpers jump onto ledges and towards targets on other platforms (v83
+## Mobs pick a random direction (or walk toward their target) for a random number of ticks, walkers turn
+## around before walking off a walkway, jumpers jump onto ledges and toward targets on other platforms (v83
 ## CVecCtrlMob 0x9BCA2A). Two CRand32 generators per mob decide ([member random] for chasing and everything
 ## jumpers decide, [member wander_random] for walkers' wandering).
 class_name MobMovementController
@@ -114,18 +114,18 @@ func set_home(at: Vector2i, on: Foothold) -> void:
 	home_foothold = on
 
 
-## Classic World: whether a jump in [param towards] (-1, 1; 0 always can) has somewhere to go
+## Classic World: whether a jump in [param toward] (-1, 1; 0 always can) has somewhere to go
 ## (CVecCtrlMob 0x142BAFDC0): it probes 4 and 50 px ahead, and can when both find ground to land on, within
 ## 70 and 90 px below, or ledges within 75 and 100 px above. Near a home the probes must stay within
 ## [constant HOME_RANGE] of it, the landing search reaches at least home height + 75 / + 100, and ledges may
 ## be at most 100 px above home.
-func can_jump_toward(towards: int) -> bool:
-	if towards == 0:
+func can_jump_toward(toward: int) -> bool:
+	if toward == 0:
 		return true
 	var at_x: int = int(x)
 	var at_y: int = int(y)
-	var near_x: int = at_x + (JUMP_PROBE_NEAR if towards > 0 else -JUMP_PROBE_NEAR)
-	var far_x: int = at_x + (JUMP_PROBE_FAR if towards > 0 else -JUMP_PROBE_FAR)
+	var near_x: int = at_x + (JUMP_PROBE_NEAR if toward > 0 else -JUMP_PROBE_NEAR)
+	var far_x: int = at_x + (JUMP_PROBE_FAR if toward > 0 else -JUMP_PROBE_FAR)
 	var near_depth: int = at_y + 70
 	var far_depth: int = at_y + 90
 	if home_foothold != null:
@@ -281,7 +281,7 @@ func _think_jumper() -> void:
 	decision_ticks -= 1
 
 
-## Jumps towards a chased target standing on a higher foothold group above the mob (one in three times).
+## Jumps toward a chased target standing on a higher foothold group above the mob (one in three times).
 ## Returns true when it jumped.
 func _chase_jump() -> bool:
 	if decision_ticks <= 0 or foothold.group == target.group or _target_position().y >= y:
@@ -378,7 +378,7 @@ func _pick_direction() -> int:
 	return _wander_rand() % 3 - 1
 
 
-## Sets the wandering direction and steers towards it.
+## Sets the wandering direction and steers toward it.
 func _set_direction(new_direction: int) -> void:
 	direction = new_direction
 	_steer(new_direction)
@@ -391,7 +391,7 @@ func _steer(horizontal: int) -> void:
 	move_action = _resolve_move_action(horizontal, 0, move_action)
 
 
-## Returns true when a jumper walks towards a rising wall it should jump onto; turns it around instead
+## Returns true when a jumper walks toward a rising wall it should jump onto; turns it around instead
 ## when it is already pressed against one.
 func _should_jump_at_wall() -> bool:
 	if input_x == 0:

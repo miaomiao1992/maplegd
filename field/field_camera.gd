@@ -1,4 +1,4 @@
-## The field camera: shows the screen centre a [FieldView] computes for the player every frame.
+## The field camera: shows the screen center a [FieldView] computes for the player every frame.
 class_name FieldCamera
 extends Camera2D
 
@@ -14,7 +14,7 @@ func _init() -> void:
 		process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 
 
-## Follows [param target_field]'s player, starting centred on it.
+## Follows [param target_field]'s player, starting centered on it.
 func setup(target_field: Field) -> void:
 	field = target_field
 	view = FieldView.new(field.data.info, field.space)

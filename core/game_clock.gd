@@ -13,7 +13,7 @@
 ## With vsync, frames are shown at fixed refresh intervals, but the moment Godot starts each frame jitters by
 ## up to a millisecond or so; positions sampled at those moments make the whole-pixel steps of moving objects
 ## uneven (a slight stutter). So the frame clock then advances by exactly one refresh interval per frame,
-## pulled slowly towards real time and re-synced when it is more than two intervals off (a dropped frame). The v83
+## pulled slowly toward real time and re-synced when it is more than two intervals off (a dropped frame). The v83
 ## client renders uncapped without vsync and samples real time instead.
 ##
 ## Scripts that may be compiled before the autoloads exist (script-mode tools, editor tools) reach it through
@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 		_next_update_ms = _now_ms
 		_started = true
 	elif _refresh_ms > 0.0 and absf(real_ms - _now_ms - _refresh_ms) <= _refresh_ms * RESYNC_INTERVALS:
-		# Pulled gently towards real time, so a refresh rate slightly off its nominal value doesn't pile up.
+		# Pulled gently toward real time, so a refresh rate slightly off its nominal value doesn't pile up.
 		_now_ms += _refresh_ms + (real_ms - _now_ms - _refresh_ms) * DRIFT_CORRECTION
 	else:
 		_now_ms = real_ms

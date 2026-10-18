@@ -1,5 +1,5 @@
 ## One of a mob template's attacks: its "attack<n>/info" (v83 reads everything there, CMobTemplate 0x67FD81),
-## with the attack's record in "info/attack/<n>" taking over its type, MP cost, damage and other behaviour where
+## with the attack's record in "info/attack/<n>" taking over its type, MP cost, damage and other behavior where
 ## the data has one, as Classic World reads it (CMobTemplate 0x1404D67A0; v83-era data has none).
 class_name MobAttackData
 extends Resource
@@ -11,7 +11,7 @@ enum Type {
 	## Hits the chosen target directly when it is within [member reach] of [member start_point] (it can't be
 	## dodged once started).
 	TARGETED = 1,
-	## Fires a projectile ([member ball]) from [member start_point] towards the target.
+	## Fires a projectile ([member ball]) from [member start_point] toward the target.
 	PROJECTILE = 2,
 	## Area attacks striking [member area_attack_count] random columns [member range] wide: on the ground
 	## near the mob's height (3) or at its height (4). Only started while the mob faces left.

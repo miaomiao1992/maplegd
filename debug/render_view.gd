@@ -1,7 +1,7 @@
-## Renders a map with the screen centre at a given point and saves the frame, for comparing against a screenshot
-## of the official client taken at the same centre (tools/sync_test screenshot).
+## Renders a map with the screen center at a given point and saves the frame, for comparing against a screenshot
+## of the official client taken at the same center (tools/sync_test screenshot).
 ##
-## Run with: godot --path <project> --script res://debug/render_view.gd -- <map id> <centre x> <centre y> <output png>
+## Run with: godot --path <project> --script res://debug/render_view.gd -- <map id> <center x> <center y> <output png>
 ##     [asset root, default res://assets_cw] ["nobg" to hide the backgrounds]
 extends SceneTree
 

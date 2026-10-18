@@ -1,4 +1,4 @@
-## A chat balloon style converted from "UI/ChatBalloon.img/<style>": its pieces, the text colour and its font's
+## A chat balloon style converted from "UI/ChatBalloon.img/<style>": its pieces, the text color and its font's
 ## glyphs, which the converter takes from Windows GDI the way the client's Canvas.dll does (Arial at the "w"
 ## piece's height minus 2, each character drawn alone, 4-bit coverage).
 class_name ChatBalloonStyleData

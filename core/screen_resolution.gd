@@ -13,7 +13,7 @@ const MAX_WORLD_SIZE := Vector2i(1366, 768)
 ## Project setting naming the starting resolution ("<width>x<height>").
 const SETTING: String = "maplestory/display/resolution"
 
-## The resolution in use and the size of the world view it shows (what the camera centres and clamps).
+## The resolution in use and the size of the world view it shows (what the camera centers and clamps).
 static var resolution := Vector2i(800, 600)
 static var world_size := Vector2i(800, 600)
 
