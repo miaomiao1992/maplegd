@@ -5,6 +5,10 @@
 class_name PlayerMovementController
 extends MovementController
 
+## The character landed after more than [constant FALL_DAMAGE_UPDATES] updates falling fast
+## ([param fast_falling_updates]), which hurts (CVecCtrlUser 0x140A55500).
+signal landed_hard(fast_falling_updates: int)
+
 ## Length of the alert stance after taking damage, and its countdown per update.
 const ALERT_MS: int = 5000
 const ALERT_STEP_MS: int = 30
@@ -24,6 +28,10 @@ const DOWN_JUMP_SAME_HEIGHT: int = 5
 const PADDLE_INTERVAL_MS: int = 300
 ## Movement-path time after which the movement is sent to the server (v83 CMovePath, 0x68A828).
 const MOVE_PATH_INTERVAL_MS: int = 500
+## Falling this fast at the start of an update counts it toward fall damage (0x140A43890), and landing after
+## more updates than this deals it (0x140A55500).
+const FAST_FALL_SPEED: float = 500.0
+const FALL_DAMAGE_UPDATES: int = 44
 
 ## Standing shows the alert stance for this many more milliseconds (after taking damage).
 var alert_ms: int = 0
@@ -34,6 +42,9 @@ var reversed_controls: bool = false
 
 ## Movement-path time since the last send; the client adds each tick's length.
 var move_path_elapsed_ms: int = 0
+## Updates in a row that started falling at [constant FAST_FALL_SPEED] or faster (CVecCtrlUser +0x84C); landing
+## after more than [constant FALL_DAMAGE_UPDATES] of them hurts.
+var fall_updates: int = 0
 
 var _time_ms: int = 0
 ## Foothold of a down-jump decided at the key press (CUserLocal 0x94C4F8); the tick after it becomes a request
@@ -106,8 +117,16 @@ func update(elapsed_ms: int) -> void:
 			_grab(ladder, ladder.y1)
 
 
+func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_ms: int) -> void:
+	super._set_foothold(new_foothold, new_ladder, elapsed_ms)
+	if new_foothold != null and fall_updates > FALL_DAMAGE_UPDATES:
+		landed_hard.emit(fall_updates)
+
+
 func work(elapsed_ms: int) -> void:
 	super.work(elapsed_ms)
+	# Counted after the update, by how fast the object fell when it started (0x140A43890).
+	fall_updates = fall_updates + 1 if previous_vy >= FAST_FALL_SPEED else 0
 	if _armed_down_jump != null:
 		request_down_jump(_armed_down_jump)
 		_armed_down_jump = null

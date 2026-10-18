@@ -7,8 +7,8 @@
 class_name BodyAttack
 extends RefCounted
 
-## Invulnerability after a touch: positive after damage, negative after a miss; it moves to zero by
-## [constant TIMER_STEP_MS] every update, and touches are only tested at zero.
+## Invulnerability after a touch (the default of [member invulnerable_ms]): positive after damage, negative
+## after a miss; it moves to zero by [constant TIMER_STEP_MS] every update, and touches are only tested at zero.
 const INVULNERABLE_MS: int = 1500
 const TIMER_STEP_MS: int = 30
 ## Knockback impulse in px/s: away horizontally, and up.
@@ -33,6 +33,9 @@ const FLASH_PERIOD_TICKS: int = 4
 const FLASH_DARK_TICKS: int = 2
 
 var timer_ms: int = 0
+## How long a hit makes the character invulnerable. Classic World keeps it in CWvsContext +0x33B8 (1500 by
+## default), where item potentials and the GM command /sethitavoidperiod change it.
+var invulnerable_ms: int = INVULNERABLE_MS
 
 
 ## Returns true when the character is drawn dark at flash counter [param counter].
@@ -47,7 +50,7 @@ func is_vulnerable() -> bool:
 
 ## Starts the invulnerability after a touch that dealt damage ([param damaged]) or missed.
 func start_invulnerability(damaged: bool) -> void:
-	timer_ms = INVULNERABLE_MS if damaged else -INVULNERABLE_MS
+	timer_ms = invulnerable_ms if damaged else -invulnerable_ms
 
 
 ## Counts the invulnerability down; call at the end of every update.

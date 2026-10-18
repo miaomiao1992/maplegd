@@ -29,14 +29,14 @@ class Swing:
 ## [param avatar] gives the action's frame lengths and [param random] is the character's own generator
 ## (CWvsContext +0x3534), which rolls once per attack. Returns null when the weapon can't attack.
 static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, prone: bool,
-		mobs: Array[Mob], random: CRand32) -> Swing:
+		mobs: Array[Mob], random: CRand32, job: int = 0) -> Swing:
 	var action: int = WeaponAttack.choose_action(weapon, prone, random.next())
 	if action < 0:
 		return null
 	var swing := Swing.new()
 	swing.action = action
 	swing.action_name = WeaponAttack.get_action_name(action)
-	swing.delay_scale = WeaponAttack.get_delay_scale(weapon)
+	swing.delay_scale = WeaponAttack.get_delay_scale(weapon, job)
 	swing.hit_ms = WeaponAttack.get_hit_ms(action, avatar.get_action_duration(swing.action_name, swing.delay_scale))
 	var area: Rect2i = WeaponAttack.get_range(weapon, action, at, facing_left)
 	swing.area = area

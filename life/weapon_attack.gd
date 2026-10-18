@@ -75,6 +75,9 @@ const FINAL_ACTIONS: Array[int] = [8, 12, 15, 18, 21, 27, 30]
 ## Attack speeds stay within these (weapon "attackSpeed" plus boosters, 0x765066).
 const MIN_SPEED: int = 2
 const MAX_SPEED: int = 10
+## Classic World's range (get_attack_speed 0x14083FA70).
+const CLASSIC_WORLD_MIN_SPEED: int = 0
+const CLASSIC_WORLD_MAX_SPEED: int = 12
 const DEFAULT_SPEED: int = 6
 ## Frames last (speed + SPEED_OFFSET) / SPEED_DIVISOR of their normal length.
 const SPEED_OFFSET: int = 10
@@ -103,8 +106,14 @@ static func get_action_name(action: int) -> StringName:
 
 
 ## How much longer than normal [param weapon]'s attack frames last.
-static func get_delay_scale(weapon: AvatarPartData) -> float:
-	var speed: int = clampi(int(weapon.info.get("attackSpeed", DEFAULT_SPEED)), MIN_SPEED, MAX_SPEED)
+static func get_delay_scale(weapon: AvatarPartData, job: int = 0) -> float:
+	# Magicians attack at the default speed whatever they hold.
+	@warning_ignore("integer_division")
+	var speed: int = DEFAULT_SPEED if job % 1000 / 100 == 2 else int(weapon.info.get("attackSpeed", DEFAULT_SPEED))
+	if ClientRules.classic_world:
+		speed = clampi(speed, CLASSIC_WORLD_MIN_SPEED, CLASSIC_WORLD_MAX_SPEED)
+	else:
+		speed = clampi(speed, MIN_SPEED, MAX_SPEED)
 	return (speed + SPEED_OFFSET) / SPEED_DIVISOR
 
 

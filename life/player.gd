@@ -69,6 +69,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
+	controller.landed_hard.connect(_on_landed_hard)
 	_track(controller)
 
 
@@ -104,7 +105,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
-			stance == MoveAction.PRONE, mobs, ClientRandom.character)
+			stance == MoveAction.PRONE, mobs, ClientRandom.character, stats.job)
 	if swing == null:
 		return
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
@@ -175,6 +176,21 @@ func _on_mob_touched(mob: Mob) -> void:
 			mob.shown_previous, controller.ladder_rope != null)
 	if knockback != Vector2.ZERO:
 		controller.add_impact(knockback.x, knockback.y)
+
+
+## Takes fall damage after landing from [param fast_falling_updates] updates of fast falling
+## (CVecCtrlUser 0x140A55500): max(1, 36 - 336 / (updates - 18)), through the same hit as a touch (only while
+## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps that
+## turn fall damage off, and flight maps' ×100, aren't modeled. Classic World only: v83 has no fall damage.
+func _on_landed_hard(fast_falling_updates: int) -> void:
+	if not ClientRules.classic_world or body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+		return
+	@warning_ignore("integer_division")
+	var damage: int = maxi(1, 36 - 336 / (fast_falling_updates - 18))
+	_take_damage([DamageFormulas.Result.HIT, damage])
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	controller.add_impact(-BodyAttack.KNOCKBACK_SPEED if facing_left else BodyAttack.KNOCKBACK_SPEED,
+			-BodyAttack.KNOCKBACK_SPEED)
 
 
 ## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
