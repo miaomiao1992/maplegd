@@ -133,6 +133,7 @@ func load_map(id: int) -> void:
 		overlay.name = &"PhysicsDebugOverlay"
 		overlay.space = space
 		overlay.player = player
+		overlay.field = self
 		_content.add_child(overlay)
 
 

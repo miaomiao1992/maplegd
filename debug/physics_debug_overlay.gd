@@ -1,4 +1,6 @@
-## Draws footholds, ladders/ropes and movement bounds of a [PhysicalSpace], plus the player's movement state.
+## Draws footholds, ladders/ropes and movement bounds of a [PhysicalSpace], plus the player's movement state,
+## and the areas touches and attacks are tested with: the player's body and its last attack's range, each mob's
+## touch areas and hit area, and the mobs' queued attack areas and projectiles.
 class_name PhysicsDebugOverlay
 extends Node2D
 
@@ -9,9 +11,20 @@ const LADDER_COLOR := Color(0.3, 0.6, 1.0)
 const ROPE_COLOR := Color(0.3, 1.0, 1.0)
 const BOUNDS_COLOR := Color(1.0, 1.0, 1.0, 0.5)
 const ACTIVE_COLOR := Color(1.0, 1.0, 0.0)
+const PLAYER_BODY_COLOR := Color(0.2, 1.0, 1.0)
+const PLAYER_ATTACK_COLOR := Color(1.0, 1.0, 0.2, 0.35)
+const MOB_TOUCH_COLOR := Color(1.0, 0.2, 0.2)
+const MOB_HIT_COLOR := Color(1.0, 0.6, 0.1)
+const MOB_ATTACK_COLOR := Color(1.0, 0.2, 1.0, 0.35)
+## The player's attack range shows this long after the attack starts.
+const ATTACK_SHOWN_MS: int = 500
+## Projectiles are tested at a point; drawn as a box this size.
+const BULLET_SIZE: int = 6
 
 var space: PhysicalSpace
 var player: Player
+## The field whose mobs (and time) the areas come from.
+var field: Field
 var info_label: Label
 
 
@@ -31,7 +44,9 @@ func _process(_delta: float) -> void:
 	if player == null or player.controller == null:
 		return
 	var controller: PlayerMovementController = player.controller
-	info_label.text = "pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d\naction %d facing %s  tick %d" % [
+	info_label.text = ("pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
+			+ "\naction %d facing %s  tick %d\nboxes: player body cyan, attack yellow; mob touch red, hit orange,"
+			+ " attacks magenta") % [
 		controller.x, controller.y, controller.vx, controller.vy,
 		str(controller.foothold.id) if controller.foothold != null else "-",
 		controller.foothold_distance, controller.foothold_speed,
@@ -60,3 +75,37 @@ func _draw() -> void:
 		draw_line(Vector2(ladder.x, ladder.y1), Vector2(ladder.x, ladder.y2),
 				LADDER_COLOR if ladder.is_ladder else ROPE_COLOR, 2.0)
 	draw_rect(Rect2(space.left, space.top, space.right - space.left, space.bottom - space.top), BOUNDS_COLOR, false)
+	_draw_combat_areas()
+
+
+func _draw_combat_areas() -> void:
+	if field != null:
+		for mob: Mob in field.mobs:
+			if mob.sprite == null:
+				continue
+			for area: Rect2i in mob.get_touch_areas():
+				draw_rect(Rect2(area), MOB_TOUCH_COLOR, false)
+			var hit_area: Rect2i = mob.get_hit_area()
+			if hit_area.has_area():
+				draw_rect(Rect2(hit_area), MOB_HIT_COLOR, false)
+			for entry: MobAttacks.Pending in mob.attacks.pending:
+				if entry.area.has_area():
+					_draw_attack_area(Rect2(entry.area), MOB_ATTACK_COLOR)
+			for bullet: MobAttacks.Bullet in mob.attacks.bullets:
+				if field.time_ms - bullet.start_ms >= 0:
+					var point: Array[float] = bullet.position_at(field.time_ms)
+					draw_rect(Rect2(point[0] - BULLET_SIZE / 2.0, point[1] - BULLET_SIZE / 2.0, BULLET_SIZE,
+							BULLET_SIZE), MOB_ATTACK_COLOR)
+	if player == null or player.controller == null:
+		return
+	draw_rect(Rect2(BodyAttack.get_character_area(player.controller.move_action, player.shown_position,
+			player.shown_previous)), PLAYER_BODY_COLOR, false)
+	if field != null and player.last_attack_ms >= 0 and field.time_ms - player.last_attack_ms < ATTACK_SHOWN_MS \
+			and player.last_attack_area.has_area():
+		_draw_attack_area(Rect2(player.last_attack_area), PLAYER_ATTACK_COLOR)
+
+
+## Fills [param area] in [param color] and outlines it opaque, so it shows over bright backgrounds.
+func _draw_attack_area(area: Rect2, color: Color) -> void:
+	draw_rect(area, color)
+	draw_rect(area, Color(color, 1.0), false)

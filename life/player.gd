@@ -29,6 +29,9 @@ var avatar: Avatar
 var body_attack := BodyAttack.new()
 ## The equipped weapon, or null.
 var weapon: AvatarPartData
+## The range the last basic attack tested, and when it started (for the debug overlay).
+var last_attack_area := Rect2i()
+var last_attack_ms: int = -1
 ## Updates counted while flashing.
 var _flash_ticks: int = 0
 ## The weapon's afterimage (trails and ranges), or null.
@@ -101,6 +104,8 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
+	last_attack_area = swing.area
+	last_attack_ms = now_ms
 	if swing.target != null:
 		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
 		ClientRandom.attacks.next()
