@@ -101,11 +101,11 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 ## The level of skill [param skill_id] the character has (0 without it), at most the skill's highest level
 ## (CSkillInfo::GetSkillLevel 0x14080DD00).
 func get_skill_level(skill_id: int) -> int:
-	var level: int = int(skills.get(skill_id, 0))
-	if level <= 0:
+	var skill_level: int = int(skills.get(skill_id, 0))
+	if skill_level <= 0:
 		return 0
 	var skill: SkillData = Assets.skill(skill_id)
-	return mini(level, skill.get_max_level()) if skill != null and skill.get_max_level() > 0 else level
+	return mini(skill_level, skill.get_max_level()) if skill != null and skill.get_max_level() > 0 else skill_level
 
 
 ## True when the character, with the stat totals [param bonus] adds (the other equipment's "inc" sums), meets
