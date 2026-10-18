@@ -28,6 +28,10 @@ const MAX_LEADING_DRAWS: int = 64
 const DIE_ACTION: int = 9
 ## Ticks replayed to tell the movement-path phase apart after resyncing to the client.
 const PHASE_TRIAL_TICKS: int = 40
+## Mob generators, given fixed seeds before the recorded ones are applied so that generators a recording
+## leaves out (e.g. the flyer ones in older recordings) draw the same values on every run.
+const MOB_GENERATORS: PackedStringArray = ["random", "wander_random", "area_random", "chase_x_random",
+		"chase_y_random", "foothold_random", "offset_random", "height_random"]
 
 var _report: PackedStringArray = []
 ## Ticks before which a down-jump was pressed (two ticks before its take-off; v83).
@@ -430,7 +434,7 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 					templates[key]])
 			continue
 		var first: Dictionary = ticks[start]["mobs"][key]
-		var controller := MobMovementController.new(space)
+		var controller := _new_mob_controller(space)
 		controller.setup(int(first["ability"]), int(first["home_group"]), mob_data.create_movement_attributes())
 		controller.ai_elapsed_ms = 0
 		var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
@@ -514,6 +518,14 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 				"" if divergence.is_empty() else "; diverged: " + divergence])
 		all_identical = all_identical and divergence.is_empty()
 	_report.append("mobs: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
+
+
+## A mob controller whose generators start from fixed seeds (see [constant MOB_GENERATORS]).
+func _new_mob_controller(space: PhysicalSpace) -> MobMovementController:
+	var controller := MobMovementController.new(space)
+	for index: int in MOB_GENERATORS.size():
+		controller.set(MOB_GENERATORS[index], CRand32.new(0x1000 + index, 0x2000 + index, 0x3000 + index))
+	return controller
 
 
 ## True when the drawn copy belonging to the AI copy [param key] starts an action at [param tick].
@@ -702,7 +714,7 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 				if not reported:
 					_report.append("== mob chunks ==")
 					reported = true
-				var controller := MobMovementController.new(space)
+				var controller := _new_mob_controller(space)
 				if carried != null and not acted:
 					# The AI copy as the last (matching) chunk left it.
 					controller = carried
