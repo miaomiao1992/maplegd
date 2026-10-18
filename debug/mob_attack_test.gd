@@ -10,7 +10,7 @@ var _field: Node2D
 
 func _initialize() -> void:
 	Assets.root = "res://assets_v83"
-	ClientRules.alpha = false
+	ClientRules.client = ClientRules.Client.V83
 
 
 func _process(_delta: float) -> bool:

@@ -9,3 +9,6 @@ extends Resource
 @export var action: int = 1
 ## Delay before the skill's effect, in ms.
 @export var effect_after: int = 0
+## Classic World: after using the skill the mob starts no attack or skill for this long, in ms (WZ "afterDelay";
+## 0 for none).
+@export var after_delay: int = 0

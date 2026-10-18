@@ -73,13 +73,17 @@ var last_area_ms: int = -AREA_COOLDOWN_MS
 ## struck columns (bit n for column [member MobAttackData.area_start] + n) for area attacks.
 ## [param random] picks the columns of area attacks and rolls between several candidates. [param area_started_ms]
 ## is when the mob last started an area attack, and [param space] holds the footholds that ground area
-## attacks need.
+## attacks need. [param cooltimes] maps attack actions to when they may start again (Classic World).
 static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing_left: bool, can_turn: bool,
 		mp: int, target_body: Rect2i, random: CRand32, now_ms: int = 0, area_started_ms: int = -AREA_COOLDOWN_MS,
-		space: PhysicalSpace = null) -> Dictionary:
+		space: PhysicalSpace = null, cooltimes: Dictionary = {}) -> Dictionary:
 	var candidates: Array[Dictionary] = []
 	for attack: MobAttackData in attacks:
 		if attack.inactive or attack.mp_cost > mp or attack.special_attack:
+			continue
+		# Classic World: an attack waits out its cooltime (when it may next start, by action; 0x141CD6E50).
+		var ready_ms: int = cooltimes.get(ATTACK_ACTION + attack.index, 0)
+		if ready_ms != 0 and not now_ms - ready_ms > 0:
 			continue
 		if is_area(attack):
 			if now_ms - area_started_ms < AREA_COOLDOWN_MS:
@@ -386,15 +390,22 @@ static func _launch(attack: MobAttackData, now_ms: int, at: Vector2i, facing_lef
 		target_y = start.y
 		rise = 0
 		run = 1
-	@warning_ignore("integer_division")
-	if absf(float(rise / run)) > MAX_SLOPE:
-		target_y = int(start.y + (run if rise > 0 else -run) * MAX_SLOPE)
-		rise = target_y - start.y
-	var length: float = sqrt(float(run * run + rise * rise))
+	var drop: float = rise
+	if ClientRules.classic_world:
+		# Classic World compares the slope in floating point, so it caps every slope steeper than the cap
+		# (0x141D18C90).
+		if absf(float(rise) / run) > MAX_SLOPE:
+			drop = signf(rise) * MAX_SLOPE * run
+	else:
+		# v83 divides integers, so it only caps slopes of 1 and steeper (0x66DD59).
+		@warning_ignore("integer_division")
+		if absf(float(rise / run)) > MAX_SLOPE:
+			drop = int(start.y + (run if rise > 0 else -run) * MAX_SLOPE) - start.y
+	var length: float = sqrt(run * run + drop * drop)
 	var scale: float = float(attack.reach) / length
 	var bullet := Bullet.new()
 	bullet.start = start
-	bullet.end = Vector2i(int((target_x - start.x) * scale + start.x), int((target_y - start.y) * scale + start.y))
+	bullet.end = Vector2i(int((target_x - start.x) * scale + start.x), int(drop * scale + start.y))
 	var flight_ms: int = int(attack.reach * BULLET_TIME_SCALE / attack.bullet_speed)
 	bullet.start_ms = now_ms + attack.attack_after
 	bullet.end_ms = bullet.start_ms + flight_ms

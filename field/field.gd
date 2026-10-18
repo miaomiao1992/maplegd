@@ -19,10 +19,10 @@ const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
 
-## Folder the converted assets load from (empty keeps the current one), and whether the KMS alpha's rules
-## apply; both are set on ready.
+## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
+## the clients differ); both are set on ready.
 @export_dir var asset_root: String = ""
-@export var alpha_rules: bool = false
+@export var client_rules: ClientRules.Client = ClientRules.Client.CLASSIC_WORLD
 ## Map to load on ready (0 to load manually with [method load_map]).
 @export var map_id: int = 0
 ## Name of the portal the player appears at.
@@ -66,7 +66,7 @@ var _player_look: Array = []
 func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
-	ClientRules.alpha = alpha_rules
+	ClientRules.client = client_rules
 	add_child(_screen_fade)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler != null:

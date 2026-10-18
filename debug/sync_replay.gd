@@ -57,7 +57,7 @@ func _run() -> void:
 	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
 	var v83: bool = recording.get("client", "") == "gms-v83"
 	Assets.root = V83_ASSETS if v83 else ALPHA_ASSETS
-	ClientRules.alpha = not v83
+	ClientRules.client = ClientRules.Client.V83 if v83 else ClientRules.Client.ALPHA
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
 		push_error("Convert the map first (wz_converter --asset-root assets_alpha / assets_v83).")

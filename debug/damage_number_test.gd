@@ -14,7 +14,7 @@ var _out: String = ""
 
 func _ready() -> void:
 	Assets.root = "res://assets_v83"
-	ClientRules.alpha = false
+	ClientRules.client = ClientRules.Client.V83
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	_out = arguments[0] if not arguments.is_empty() else "user://damage_numbers.png"
 	var mob_id: int = int(arguments[1]) if arguments.size() > 1 else 1210100

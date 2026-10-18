@@ -1,9 +1,9 @@
 ## Saves converted maps as editable scenes (res://maps/<client>/<id>.tscn, see [method
 ## MapSceneBuilder.get_scene_path]), with the mobs and NPCs they place saved first as scenes of their own
 ## (res://mobs/<client>/<id>.tscn, res://npcs/<client>/<id>.tscn) so the map holds instances of them, and its
-## layers' Godot tile sets (res://tilesets/<client>/<name>.tres). A map that already has a scene is skipped,
-## since it may have been edited, unless --force is given; existing mob and NPC scenes and tile sets are always
-## kept.
+## layers' Godot tile sets (res://tilesets/<client>/<name>.tres). A map that already has a scene is kept,
+## since it may have been edited, unless --force is given (the scenes it uses are still made where missing);
+## existing mob and NPC scenes and tile sets are always kept.
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
 ##     <map id>... [--force]
@@ -29,15 +29,12 @@ func _initialize() -> void:
 
 
 func _import(map_id: int, force: bool) -> bool:
-	var path: String = MapSceneBuilder.get_scene_path(Assets.root, map_id)
-	if ResourceLoader.exists(path) and not force:
-		print("Skipped %d: %s exists (--force replaces it)." % [map_id, path])
-		return true
 	var data_path: String = "%s/map/map/%09d.tres" % [Assets.root, map_id]
 	var data: MapData = load(data_path) as MapData if ResourceLoader.exists(data_path) else null
 	if data == null:
 		printerr("Map %d has not been converted (%s)." % [map_id, data_path])
 		return false
+	# The scenes the map uses come first, also for a map that is kept.
 	for spawn: LifeData in data.life:
 		if spawn.type == LifeData.Type.NPC and not _import_npc(spawn.template_id):
 			return false
@@ -46,6 +43,10 @@ func _import(map_id: int, force: bool) -> bool:
 	for layer: MapLayerData in data.layers:
 		if not layer.tile_set_name.is_empty() and not _import_tile_set(layer.tile_set_name):
 			return false
+	var path: String = MapSceneBuilder.get_scene_path(Assets.root, map_id)
+	if ResourceLoader.exists(path) and not force:
+		print("Kept %d: %s exists (--force replaces it)." % [map_id, path])
+		return true
 	return _save(MapSceneBuilder.build(data, true), path)
 
 

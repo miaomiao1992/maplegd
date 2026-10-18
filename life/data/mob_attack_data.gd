@@ -1,4 +1,6 @@
-## One of a mob template's attacks ("attack<n>/info"), as the v83 client reads it (CMobTemplate 0x67FD81).
+## One of a mob template's attacks: its "attack<n>/info" (v83 reads everything there, CMobTemplate 0x67FD81),
+## with the attack's record in "info/attack/<n>" taking over its type, MP cost, damage and other behaviour where
+## the data has one, as Classic World reads it (CMobTemplate 0x1404D67A0; v83-era data has none).
 class_name MobAttackData
 extends Resource
 
@@ -23,7 +25,14 @@ enum Type {
 @export var inactive: bool = false
 ## MP the attack costs; it is skipped while the mob has less.
 @export var mp_cost: int = 0
+## The attack's physical attack (Classic World: its "attackRatio" percent of the mob's PAD).
 @export var physical_damage: int = 0
+## How many hits the attack deals when it lands (WZ "attackCount").
+@export var attack_count: int = 1
+## Classic World: after starting this attack the mob starts no other attack or skill for this long, and it
+## doesn't start this attack again for its cooltime, in ms (WZ "afterDelay", "cooltime"; 0 for none).
+@export var after_delay: int = 0
+@export var cooltime: int = 0
 @export var magic: bool = false
 ## Only hits targets standing on a foothold (jump to dodge).
 @export var jump_attack: bool = false

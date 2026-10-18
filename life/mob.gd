@@ -110,6 +110,10 @@ var _dead: bool = false
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
 var _placed_facing_right: bool = false
+## Classic World: no attack or skill starts before this field time (0 for no wait; CMob +3208), and when each
+## attack action may start again (its cooltime; CMob +3128).
+var _attack_wait_until_ms: int = 0
+var _cooltimes: Dictionary = {}
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -331,6 +335,9 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	if playback.foothold == null and controller.move_ability != MobMovementController.MoveAbility.FLY:
 		return
+	# Classic World waits out the last attack's or skill's afterDelay first (CMob::Update 0x141CBCC10).
+	if ClientRules.classic_world and _attack_wait_until_ms != 0 and now_ms < _attack_wait_until_ms:
+		return
 	if pending_skill != null and _try_skill(player):
 		return
 	if controller.target != player.controller:
@@ -339,10 +346,15 @@ func _try_action(now_ms: int, player: Player) -> void:
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
 	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at)
 	var choice: Dictionary = MobAttacks.choose(data.attacks, shown_position, is_facing_left(),
-			not _cannot_turn(), mp, body, ClientRandom.attacks, now_ms, attacks.last_area_ms, playback.space)
+			not _cannot_turn(), mp, body, ClientRandom.attacks, now_ms, attacks.last_area_ms, playback.space,
+			_cooltimes)
 	if choice.is_empty():
 		return
 	var attack: MobAttackData = choice["attack"]
+	if ClientRules.classic_world:
+		# A cooltime of 0 still marks the action (as 1), which only holds for the tick it started.
+		_cooltimes[MobAttacks.ATTACK_ACTION + attack.index] = maxi(now_ms + attack.cooltime, 1)
+		_attack_wait_until_ms = now_ms + attack.after_delay if attack.after_delay > 0 else 0
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
 	_schedule_effect(attack.effect, now_ms + attack.effect_after)
 	var started: MobAttacks.Started = attacks.begin(attack, now_ms, shown_position, choice["facing_left"],
@@ -365,6 +377,8 @@ func _try_skill(player: Player) -> bool:
 		return false
 	_schedule_effect(pending_skill.effect, _field_time_ms + entry.effect_after)
 	pending_skill = null
+	if ClientRules.classic_world:
+		_attack_wait_until_ms = _field_time_ms + entry.after_delay if entry.after_delay > 0 else 0
 	_start_action(MobData.SKILL_ACTION + entry.action - 1, is_facing_left())
 	_used_skill = entry
 	_send_action(player)

@@ -173,9 +173,28 @@ func _on_mob_touched(mob: Mob) -> void:
 ## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
 ## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
 ## invulnerable for a while. Misses aren't modelled yet: every attack hits, for a random amount.
+##
+## Classic World lands rect and targeted attacks while the hit timer is at or below zero, so a miss's timer
+## doesn't protect, and deals each of the attack's hits, clearing the timer before each one
+## (CMob 0x141CC8390 / 0x141CC7410). v83 lands one hit, only at zero.
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
-	if not body_attack.is_vulnerable() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
+	var counted: bool = ClientRules.classic_world and hit.attack.type in [MobAttackData.Type.RANGE,
+			MobAttackData.Type.TARGETED]
+	if not counted:
+		if body_attack.is_vulnerable():
+			_land_mob_attack(mob, hit)
+		return
+	if body_attack.timer_ms > 0:
+		return
+	for _hit_index: int in hit.attack.attack_count:
+		body_attack.timer_ms = 0
+		_land_mob_attack(mob, hit)
+
+
+## Lands one hit of a mob attack: damage, the hit effect, and the knockback.
+func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 	body_attack.start_invulnerability(true)
 	_show_damage_taken()
 	controller.start_alert()

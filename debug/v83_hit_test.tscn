@@ -5,6 +5,7 @@
 [node name="V83HitTest" type="Node2D"]
 script = ExtResource("1")
 asset_root = "res://assets_v83"
+client_rules = 1
 map_id = 104040000
 player_weapon = 1302000
 extra_mobs = Array[int]([9400203, 9400203, 1210100, 1210100])
