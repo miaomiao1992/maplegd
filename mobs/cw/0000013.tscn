@@ -224,7 +224,7 @@ _data = {
 &"stand": SubResource("Animation_2ma8g")
 }
 
-[node name="Mob0000013" type="Node2D" unique_id=2037786974]
+[node name="Mob0000013" type="Node2D" unique_id=510094323]
 script = ExtResource("1_ly5mx")
 template_id = 13
 info = {
@@ -248,10 +248,10 @@ info = {
 "undead": 25
 }
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=452529980]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=602754157]
 texture = ExtResource("2_6mknp")
 centered = false
 offset = Vector2(-27, -52)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1469398723]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=640197704]
 libraries/ = SubResource("AnimationLibrary_k5wqh")

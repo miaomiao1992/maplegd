@@ -25,8 +25,9 @@ enum Type {
 @export var inactive: bool = false
 ## MP the attack costs; it is skipped while the mob has less.
 @export var mp_cost: int = 0
-## The attack's physical attack (Classic World: its "attackRatio" percent of the mob's PAD).
+## The attack's physical and magic attack (Classic World: its "attackRatio" percent of the mob's PAD / MAD).
 @export var physical_damage: int = 0
+@export var magic_damage: int = 0
 ## How many hits the attack deals when it lands (WZ "attackCount").
 @export var attack_count: int = 1
 ## Classic World: after starting this attack the mob starts no other attack or skill for this long, and it

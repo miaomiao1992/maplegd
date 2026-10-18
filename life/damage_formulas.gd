@@ -1,0 +1,275 @@
+## Classic World's damage and hit formulas (its CalcDamage module, 0x1402A5000..0x1402B0000; see
+## decomp/notes/combat-cw.md and research_passes/combat_damage_formulas.md): a character's basic attacks on
+## mobs, and mob attacks and touches on the character.
+##
+## Random draws become u = (uint32) r × 2^-32, and a value between a and b is a + (b - a) × u (the two swapped
+## first when a > b). Skills, buffs, mob status effects and elements aren't modelled yet: every attack here is
+## a basic one without an element.
+class_name DamageFormulas
+extends RefCounted
+
+## Mob attacks on the character land, miss, or are guarded (blocked by a shield or Claw Guard).
+enum Result {
+	HIT,
+	MISS,
+	GUARD,
+}
+
+## Draws a character's attack takes per mob, used round-robin by its damage lines.
+const DRAWS_PER_MOB: int = 11
+## Draws a mob attack (or touch) on the character takes.
+const DRAWS_PER_HIT_TAKEN: int = 8
+const MAX_DAMAGE: int = 99999
+const MAX_DAMAGE_TAKEN: int = 50000000
+## Attack action kinds (CalcDamage::GetAttackActionType 0x1402A52C0).
+const ACTION_CROUCH: int = 1
+const ACTION_SWING: int = 2
+const ACTION_STAB: int = 3
+const ACTION_SHOOT: int = 4
+const ACTION_MIXED: int = 6
+const WEAPON_CLAW: int = 47
+## One draw as a fraction: 2^-32.
+const DRAW_SCALE: float = 1.0 / 4294967296.0
+
+
+## One line of an attack's damage: 0 when it missed.
+class Line:
+	var damage: int = 0
+	var critical: bool = false
+
+
+## The terms of the physical damage formula for a weapon and action (CalcDamage::GetWeaponFormula
+## 0x1402A5440): primary and secondary stat, the base roll's range, the weapon multiplier and the divisors of
+## the stat terms.
+class WeaponFormula:
+	var primary: int = 0
+	var secondary: int = 0
+	var base_min: float = 0.8
+	var base_max: float = 1.0
+	var multiplier: float = 0.0
+	var primary_divisor: float = 100.0
+	var secondary_divisor: float = 100.0
+	var attack_power_divisor: float = 50.0
+
+
+## The damage lines (one per line of the attack) of a basic attack by [param stats], wielding
+## [param weapon_id] (0 for none) in [param action] (a character attack action), on a mob of [param mob]
+## (CalcDamage::PDamage 0x1402A6800). [param random] supplies the mob's 11 draws.
+static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
+		random: CRand32) -> Array[Line]:
+	var draws: Array[float] = []
+	for index: int in DRAWS_PER_MOB:
+		draws.append(random.next() * DRAW_SCALE)
+	@warning_ignore("integer_division")
+	var weapon_type: int = weapon_id / 10000 % 100 if weapon_id > 0 else 0
+	var formula: WeaponFormula = get_weapon_formula(stats, weapon_type, get_action_type(action, weapon_type))
+	var mastery: float = get_mastery_rate(0)
+	var mob_level: int = int(mob.get_info("level", 0))
+	var defence: int = maxi(0, int(mob.get_info("PDDamage", 0)))
+	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
+	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var gap: int = maxi(0, mob_level - stats.level)
+	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
+	var margin: float = accuracy - mob_avoid
+	var auto_hit_margin: float = gap * (stats.level * 0.5 + 15.0) + 25.0
+	var spread: float = 0.15 + 0.2 / (exp(margin / 12.0) + 1.0)
+	var result: Array[Line] = []
+	var used: Dictionary = {}
+	var at: int = 0
+	for line_index: int in lines:
+		var line := Line.new()
+		result.append(line)
+		var wrapped: bool = used.has(at % DRAWS_PER_MOB)
+		used[at % DRAWS_PER_MOB] = true
+		var roll: float = _between(draws[at % DRAWS_PER_MOB], 1.0 - spread, 1.0 + spread)
+		var darkness_draw: int = at + 1
+		at += 2
+		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
+		# No darkness on the character, so the darkness check (its draw) always passes.
+		var _darkness: float = draws[darkness_draw % DRAWS_PER_MOB]
+		if not hits:
+			continue
+		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
+		var base_roll: float = _between(draws[(darkness_draw + 2) % DRAWS_PER_MOB], formula.base_min,
+				formula.base_max)
+		at = darkness_draw + 3
+		var stat_term: float = (stat_roll / formula.primary_divisor if formula.primary_divisor != 0.0 else 0.0) \
+				* formula.multiplier
+		var secondary_term: float = formula.secondary / formula.secondary_divisor \
+				if formula.secondary_divisor != 0.0 else 0.0
+		var power_term: float = stats.attack_power / formula.attack_power_divisor \
+				if formula.attack_power_divisor != 0.0 else 0.0
+		var damage: float = (base_roll + stat_term + secondary_term + power_term) * stats.weapon_attack
+		damage = damage * 100.0 / (defence + 100.0)
+		damage = damage / get_level_scale(mob_level, stats.level)
+		if wrapped:
+			at += int(draws[(at + line_index) % DRAWS_PER_MOB] * 9.0)
+		if stats.critical_rate > 0:
+			line.critical = int(draws[at % DRAWS_PER_MOB] * 100.0) < stats.critical_rate
+			at += 1
+		if line.critical:
+			damage = damage * ((stats.critical_damage + 100.0) / 100.0)
+		line.damage = clampi(int(damage), 1, MAX_DAMAGE)
+	return result
+
+
+## How a mob attack or touch on the character turns out (CalcDamage::MobAttackHitResult 0x1402AF400 for
+## physical ones; magic attacks always hit), and the damage it deals when it hits (MobPDamage 0x1402AD6B0 /
+## MobMDamage 0x1402AD8D0). [param attack] is null for a touch. Returns [code][Result, damage][/code].
+## [param random] supplies the 8 draws.
+static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttackData,
+		random: CRand32) -> Array:
+	var draws: Array[float] = []
+	for index: int in DRAWS_PER_HIT_TAKEN:
+		draws.append(random.next() * DRAW_SCALE)
+	var magic: bool = attack != null and attack.magic
+	if not magic:
+		var result: Result = _roll_avoid(stats, mob, draws)
+		if result != Result.HIT:
+			return [result, 0]
+	var attack_value: int
+	if attack == null:
+		attack_value = int(mob.get_info("PADamage", 0))
+	else:
+		attack_value = attack.magic_damage if magic else attack.physical_damage
+	var defence: int = stats.magic_defence if magic else stats.physical_defence
+	var raw: float = (1.0 + (0.1 + 0.4 * draws[0])) * maxi(attack_value, 0)
+	var taken: float = raw * (1.0 - defence / (defence + 300.0 + raw * 2.0)) - (defence / 25.0 + stats.level / 10.0)
+	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
+
+
+## The avoid roll and the guards against a physical mob attack (0x1402AF400).
+static func _roll_avoid(stats: CharacterStats, mob: MobData, draws: Array[float]) -> Result:
+	var mob_level: int = int(mob.get_info("level", 0))
+	var gap: int = maxi(0, stats.level - mob_level)
+	var accuracy: float = 100.0 * int(mob.get_info("acc", 0)) / (5.0 * (gap + 51))
+	var avoid: float = stats.avoidability / (1.0 + stats.avoidability / 80.0) / (1.0 + gap / 40.0)
+	var spread: float = 0.15 + 0.2 / (1.0 + exp((accuracy - avoid) / 12.0))
+	var roll: float = _between(draws[1], 1.0 - spread, 1.0 + spread)
+	var hits: bool = roll * accuracy >= avoid
+	if not hits:
+		var floor_chance: float = clampf(exp((accuracy - avoid) / 18.0) * 0.03, 0.02, 0.03)
+		hits = (avoid > accuracy * (1.0 + spread) and floor_chance > draws[2]) or draws[3] < 0.08
+	if not hits:
+		return Result.MISS
+	if stats.shield_defence > 0 and maxf(0.05, stats.shield_defence / (stats.shield_defence + 500.0)) > draws[4]:
+		return Result.GUARD
+	return Result.HIT
+
+
+## The kind of action [param action] is for the damage formula, wielding a [param weapon_type] (0x1402A52C0;
+## basic attacks only).
+static func get_action_type(action: int, weapon_type: int) -> int:
+	if action == 25:
+		return ACTION_CROUCH
+	if action >= 5 and action <= 15:
+		return ACTION_SHOOT if weapon_type == WEAPON_CLAW else ACTION_SWING
+	if (action >= 16 and action <= 21) or action == 47:
+		return ACTION_STAB
+	if (action >= 22 and action <= 24) or action == 48:
+		return ACTION_SHOOT
+	return ACTION_MIXED
+
+
+## The physical damage terms of [param weapon_type] in [param action_type] for [param stats] (0x1402A5440).
+static func get_weapon_formula(stats: CharacterStats, weapon_type: int, action_type: int) -> WeaponFormula:
+	var formula := WeaponFormula.new()
+	if action_type == ACTION_CROUCH:
+		formula.base_min = 0.2
+		formula.base_max = 0.3
+		formula.primary_divisor = 300.0
+		formula.secondary_divisor = 300.0
+		formula.attack_power_divisor = 150.0
+	match weapon_type:
+		30, 37, 38:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = 1.8
+		31, 32:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = _by_action(action_type, 2.4, 1.2, 0.0, 1.7999999999999998)
+		33:
+			_set_stats(formula, stats.total_luck, stats.total_strength + stats.total_dexterity)
+			formula.multiplier = _by_action(action_type, 1.0, 2.0, 0.0, 1.5)
+		39:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = 1.0
+		40:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = 2.5
+		41, 42:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = _by_action(action_type, 3.0, 2.0, 0.0, 2.5)
+		43:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = _by_action(action_type, 1.5, 3.5, 0.0, 2.5)
+		44:
+			_set_stats(formula, stats.total_strength, stats.total_dexterity)
+			formula.multiplier = _by_action(action_type, 3.5, 1.5, 0.0, 2.5)
+		45, 46, 47:
+			if weapon_type == WEAPON_CLAW:
+				_set_stats(formula, stats.total_luck, stats.total_strength + stats.total_dexterity)
+			else:
+				_set_stats(formula, stats.total_dexterity, stats.total_strength)
+			match action_type:
+				ACTION_SWING, ACTION_MIXED:
+					formula.multiplier = 1.0
+					formula.base_min = 0.8
+					formula.base_max = 1.0
+					formula.primary_divisor = 300.0
+					formula.secondary_divisor = 300.0
+					formula.attack_power_divisor = 150.0
+				ACTION_STAB:
+					formula.multiplier = 1.0
+					formula.primary_divisor = 300.0
+					formula.secondary_divisor = 300.0
+				ACTION_SHOOT:
+					formula.multiplier = 2.5
+	# A crouched attack always has a multiplier of 1.
+	if action_type == ACTION_CROUCH:
+		formula.multiplier = 1.0
+	return formula
+
+
+## The share of the primary stat the lowest stat roll reaches, from weapon mastery [param mastery] (base
+## mastery plus mastery skills; CalcDamage::GetMasteryRate 0x1402A5C80).
+static func get_mastery_rate(mastery: int) -> float:
+	return (mastery / 10.0 + 0.1) * 0.7
+
+
+## What damage on a mob of [param mob_level] is divided by when the character is [param level].
+static func get_level_scale(mob_level: int, level: int) -> float:
+	var gap: int = mob_level - level
+	if mob_level <= 0 or gap <= 0:
+		return 1.0
+	if gap < 10:
+		return 1.0 + pow(gap, 2.0) * 0.005
+	return 1.0 + gap * 0.05
+
+
+static func _set_stats(formula: WeaponFormula, primary: int, secondary: int) -> void:
+	formula.primary = primary
+	formula.secondary = secondary
+
+
+## The multiplier for [param action_type]: [param swing], [param stab], [param shoot] or [param mixed] (0 for
+## any other kind).
+static func _by_action(action_type: int, swing: float, stab: float, shoot: float, mixed: float) -> float:
+	match action_type:
+		ACTION_SWING:
+			return swing
+		ACTION_STAB:
+			return stab
+		ACTION_SHOOT:
+			return shoot
+		ACTION_MIXED:
+			return mixed
+	return 0.0
+
+
+## A value between [param from] and [param to] at [param fraction] (get_rand 0x1402CDF20).
+static func _between(fraction: float, from: float, to: float) -> float:
+	if from > to:
+		var swap: float = from
+		from = to
+		to = swap
+	return from + (to - from) * fraction

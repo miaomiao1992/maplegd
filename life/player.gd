@@ -20,15 +20,15 @@ const TELEPORT_EFFECT: String = "Teleport"
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
-## Damage ranges hits are rolled from for now, dealt and taken (stats and damage formulas aren't modelled yet).
-@export var test_damage_dealt := Vector2i(10, 60)
-@export var test_damage_taken := Vector2i(1, 30)
+## Level, job and ability points; the totals with equipment are worked out on [method spawn].
+@export var stats := CharacterStats.new()
 
 var controller: PlayerMovementController
 var avatar: Avatar
 var body_attack := BodyAttack.new()
-## The equipped weapon, or null.
+## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
+var shield: AvatarPartData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
@@ -63,6 +63,9 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 			if entry[0] == "Weapon":
 				weapon = part
 				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
+			elif entry[0] == "Shield":
+				shield = part
+	stats.compute(avatar_parts, weapon, shield)
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
@@ -93,7 +96,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
-## (CUserLocal 0x950921): the mob it reaches takes damage rolled from [member test_damage_dealt] when the swing lands.
+## (CUserLocal 0x950921): the mob it reaches takes the damage of [method DamageFormulas.roll_attack] when the
+## swing lands.
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	var stance: int = MoveAction.get_action(controller.move_action)
 	if avatar.is_playing_once() or controller.ladder_rope != null or stance == MoveAction.DEAD:
@@ -109,8 +113,10 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.target != null:
 		# The weapon's knockback chance is rolled for every mob hit (none of the weapons here have one).
 		ClientRandom.attacks.next()
-		var damage: int = randi_range(test_damage_dealt.x, test_damage_dealt.y)
-		swing.target.queue_hit(now_ms + swing.hit_ms, damage, facing_left, swing.hit_effect, swing.hit_offset)
+		var line: DamageFormulas.Line = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0,
+				swing.action, swing.target.data, 1, ClientRandom.damage)[0]
+		swing.target.queue_hit(now_ms + swing.hit_ms, line.damage, facing_left, swing.hit_effect, swing.hit_offset,
+				line.critical)
 
 
 ## Where the character's damage numbers show: above the top of its current frame (0x92EC50).
@@ -159,11 +165,12 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 	return false
 
 
-## Misses (accuracy against avoidability) aren't modelled yet: every touch hits, for a random amount.
+## Takes a mob's touch (CUserLocal::SetDamaged): it can miss or be guarded
+## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back.
 func _on_mob_touched(mob: Mob) -> void:
-	body_attack.start_invulnerability(true)
-	_show_damage_taken()
-	controller.start_alert()
+	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken)
+	if not _take_damage(outcome):
+		return
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
 			mob.shown_previous, controller.ladder_rope != null)
 	if knockback != Vector2.ZERO:
@@ -172,7 +179,7 @@ func _on_mob_touched(mob: Mob) -> void:
 
 ## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
 ## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
-## invulnerable for a while. Misses aren't modelled yet: every attack hits, for a random amount.
+## invulnerable for a while; physical attacks can miss or be guarded ([method DamageFormulas.roll_hit_taken]).
 ##
 ## Classic World lands rect and targeted attacks while the hit timer is at or below zero, so a miss's timer
 ## doesn't protect, and deals each of the attack's hits, clearing the timer before each one
@@ -193,11 +200,11 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		_land_mob_attack(mob, hit)
 
 
-## Lands one hit of a mob attack: damage, the hit effect, and the knockback.
+## Lands one hit of a mob attack: damage, the hit effect, and the knockback (none on a miss or guard).
 func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
-	body_attack.start_invulnerability(true)
-	_show_damage_taken()
-	controller.start_alert()
+	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken)
+	if not _take_damage(outcome):
+		return
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
 	if hit.attack.knockback:
 		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null 				else BodyAttack.STRONG_KNOCKBACK_AIR
@@ -206,11 +213,17 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
 
 
-## Rolls the damage of a hit taken from [member test_damage_taken] and shows it, with the "hit" face.
-func _show_damage_taken() -> void:
-	avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
-	damage_shown.emit(randi_range(test_damage_taken.x, test_damage_taken.y), DamageNumber.Style.TAKEN,
-			get_damage_number_point(), false)
+## Takes a hit's [param outcome] ([code][DamageFormulas.Result, damage][/code]): a hit shows its damage with
+## the "hit" face, puts the character on alert and makes it invulnerable for a while; a miss or guard shows
+## "Miss" and makes it invulnerable the same while without flashing. Returns true for a hit.
+func _take_damage(outcome: Array) -> bool:
+	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
+	body_attack.start_invulnerability(hit)
+	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN, get_damage_number_point(), false)
+	if hit:
+		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
+		controller.start_alert()
+	return hit
 
 
 ## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is

@@ -124,6 +124,7 @@ class Hit:
 	## Hit effect (in Character/Afterimage/hit.img) and where it struck relative to the mob's shown position.
 	var effect: String = ""
 	var offset := Vector2i.ZERO
+	var critical: bool = false
 
 
 ## The template this mob scene holds, with its animations read back from the AnimationPlayer (built once per
@@ -271,10 +272,11 @@ func can_be_hit() -> bool:
 ## [param attacker_facing_left] is the way the character faced, [param effect] the hit effect to show and
 ## [param offset] where it struck relative to the mob's shown position.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
-		offset := Vector2i.ZERO) -> void:
+		offset := Vector2i.ZERO, critical: bool = false) -> void:
 	var hit := Hit.new()
 	hit.due_ms = due_ms
 	hit.damage = damage
+	hit.critical = critical
 	hit.attacker_facing_left = attacker_facing_left
 	hit.effect = effect
 	hit.offset = offset
@@ -434,7 +436,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			if hit_action >= 0:
 				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0)
 				_hit_until_ms = now_ms + maxi(hold_ms, 1)
-		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), hit.critical)
 		if killed:
 			_die()
 			return
