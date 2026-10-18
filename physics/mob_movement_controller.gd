@@ -1,10 +1,9 @@
 ## Moves a mob with its wandering and chasing behaviour (the client's CVecCtrlMob).
 ##
 ## Mobs pick a random direction (or walk towards their target) for a random number of ticks, walkers turn
-## around before walking off a walkway, jumpers jump onto ledges and towards targets on other platforms (alpha
-## 0x56EA70, v83 CVecCtrlMob 0x9BCA2A). v83 draws from two CRand32 generators per mob ([member random] for
-## chasing and everything jumpers decide, [member wander_random] for walkers' wandering); the alpha uses the C
-## runtime's rand().
+## around before walking off a walkway, jumpers jump onto ledges and towards targets on other platforms (v83
+## CVecCtrlMob 0x9BCA2A). Two CRand32 generators per mob decide ([member random] for chasing and everything
+## jumpers decide, [member wander_random] for walkers' wandering).
 class_name MobMovementController
 extends MovementController
 
@@ -46,7 +45,6 @@ const STUCK_CHASE_TIME_MS: int = 3000
 const AI_INTERVAL_MS: int = 90
 const DECISION_DIVISOR: int = AI_INTERVAL_MS
 ## Largest value of the C runtime's rand().
-const RAND_MAX: int = 32767
 ## v83: a chunk is simulated in AI steps of this length (CVecCtrlMob vtable +36, 0x9BBC89) ...
 const CHUNK_STEP_MS: int = 90
 ## ... at most this many per chunk (CMob 0x66B6FC).
@@ -99,7 +97,6 @@ var fly_heading: bool = false
 var fly_group: int = -1
 var fly_counter: int = 0
 
-var _alpha_random := RandomNumberGenerator.new()
 var _jump_check_pending: bool = false
 var _jump_check_y: int = 0
 
@@ -217,10 +214,7 @@ func _think(elapsed_ms: int) -> void:
 			MoveAbility.WALK:
 				_think_wander()
 			MoveAbility.FLY:
-				if ClientRules.alpha:
-					_think_wander()
-				else:
-					_think_flyer()
+				_think_flyer()
 			MoveAbility.JUMP:
 				_think_jumper()
 	if target != null:
@@ -257,38 +251,11 @@ func _think_wander() -> void:
 	decision_ticks -= 1
 
 
-func _think_jumper() -> void:
-	if not ClientRules.alpha:
-		_think_jumper_v83()
-		return
-	if foothold != null and _should_jump_at_wall():
-		jump_requested = true
-		decision_ticks -= 1
-		return
-	if foothold != null and target != null:
-		var target_group: int = target.group
-		if foothold.group != target_group and int(target.y) < y:
-			var reach: Vector2i = space.get_group_range(target_group)
-			if reach.x < x and reach.y > x and _chase_rand() % 3 == 0:
-				direction = 0
-				decision_ticks = 0
-				jump_requested = true
-				decision_ticks -= 1
-				return
-	if foothold != null and decision_ticks <= 0:
-		if target == null and _chase_rand() % 5 == 0:
-			_jump()
-			decision_ticks -= 1
-			return
-		_set_direction(_pick_direction())
-	decision_ticks -= 1
-
-
 ## v83 jumping (0x9BCF48): wall and chase jumps only while a decision is still running, and a turn-around
 ## when such a jump left the mob at the same height. Classic World (0x142B7B430) only takes an idle jump with
 ## somewhere to land ([method can_jump_toward]), and otherwise, with another one in five, drops through its
 ## foothold when it can ([method can_drop_down]).
-func _think_jumper_v83() -> void:
+func _think_jumper() -> void:
 	if foothold != null:
 		if _jump_check_pending:
 			_jump_check_pending = false
@@ -399,8 +366,6 @@ func _pick_direction() -> int:
 		@warning_ignore("integer_division")
 		decision_ticks = (_chase_rand() % 400 + 800) / DECISION_DIVISOR
 		if direction != 0 and absi(int(_target_position().x - x)) < CHASE_HOLD_DISTANCE:
-			if ClientRules.alpha:
-				return direction
 			# v83 turns a mob pinned against its movement bounds.
 			if x == left:
 				return 1
@@ -474,7 +439,7 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 
 func _collision_detect_float(start_x: float, start_y: float, start_vx: float, start_vy: float,
 		first_pass: bool) -> bool:
-	if move_ability == MoveAbility.FLY and not ClientRules.alpha:
+	if move_ability == MoveAbility.FLY:
 		_keep_flyer_inside()
 		return false
 	if move_ability == MoveAbility.JUMP:
@@ -588,11 +553,9 @@ func _target_position() -> Vector2i:
 
 ## Next value for chasing and jumper decisions.
 func _chase_rand() -> int:
-	return _alpha_random.randi_range(0, RAND_MAX) if ClientRules.alpha else random.next()
+	return random.next()
 
 
 ## Next value for a walker's wandering (jumpers wander with the chase generator in v83).
 func _wander_rand() -> int:
-	if ClientRules.alpha:
-		return _alpha_random.randi_range(0, RAND_MAX)
 	return wander_random.next() if move_ability != MoveAbility.JUMP else random.next()

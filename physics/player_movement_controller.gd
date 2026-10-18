@@ -111,8 +111,6 @@ func work(elapsed_ms: int) -> void:
 	if _armed_down_jump != null:
 		request_down_jump(_armed_down_jump)
 		_armed_down_jump = null
-	if ClientRules.alpha:
-		return
 	move_path_elapsed_ms += elapsed_ms
 	if move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
 		move_path_elapsed_ms = 0

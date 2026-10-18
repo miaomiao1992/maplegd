@@ -1,7 +1,7 @@
 ## Moves one object (character, mob or NPC) through a [PhysicalSpace] exactly like the client's CVecCtrl.
 ##
-## The behaviour follows the decompiled 2003 alpha client with the changes of the v83 client applied on top
-## (Physics.img constants, foothold friction/conveyors, down-jumping, swimming tuning, momentum-keeping jumps).
+## The behaviour follows the decompiled v83 client (first worked out on the 2003 alpha): Physics.img constants,
+## foothold friction/conveyors, down-jumping, swimming tuning and momentum-keeping jumps.
 ##
 ## Positions and velocities are kept as separate 64-bit floats (never [Vector2], which is 32-bit) and every
 ## formula keeps the client's operand order. Logic runs in fixed ticks through [method work]; draw the object
@@ -365,10 +365,7 @@ func _jump() -> bool:
 	var in_fluid: bool = _is_flying() or _is_in_water() or attributes.can_fly()
 	if ladder_rope != null:
 		if input_x != 0:
-			if ClientRules.alpha:
-				ladder_rope = null
-			else:
-				_set_foothold(null, null, 0)
+			_set_foothold(null, null, 0)
 			var factor: float = LADDER_JUMP_FACTOR_FLUID if in_fluid else LADDER_JUMP_FACTOR
 			vy = -(attributes.walk_jump * constants.jump_speed / field_attributes.gravity * factor)
 			vx = attributes.walk_speed * constants.walk_speed * input_x * LADDER_JUMP_SPEED_FACTOR
@@ -379,8 +376,6 @@ func _jump() -> bool:
 		vy = -(attributes.walk_jump * constants.jump_speed / field_attributes.gravity)
 		if in_fluid:
 			vy = vy * JUMP_FACTOR_FLUID
-		if input_x == 0 and ClientRules.alpha:
-			vx = vx * 0.5
 		if input_x != 0:
 			var slope_direction: int = 1 if input_x * from.direction_y >= 0.0 else -1
 			var limit: float = _walk_speed_limit(from, slope_direction)
@@ -439,9 +434,8 @@ func _apply_impact() -> void:
 		_set_foothold(null, null, 0)
 	vx = _merge_impulse(vx, impact_vx)
 	vy = _merge_impulse(vy, impact_vy)
-	if not ClientRules.alpha:
-		vx = float(int(vx))
-		vy = float(int(vy))
+	vx = float(int(vx))
+	vy = float(int(vy))
 	_record_path_event(MovePath.KIND_IMPACT)
 
 
@@ -558,7 +552,7 @@ func _calc_float(elapsed_ms: int) -> void:
 		if input_x != 0:
 			var air_force: float = input_x * drag2
 			new_vx = _accelerate(new_vx, air_force + air_force, mass, air_control_limit, seconds)
-		elif new_vy < fall_speed and not ClientRules.alpha:
+		elif new_vy < fall_speed:
 			new_vx = _brake(new_vx, drag2 * constants.float_coefficient, mass, seconds)
 		else:
 			new_vx = _brake(new_vx, drag2, mass, seconds)

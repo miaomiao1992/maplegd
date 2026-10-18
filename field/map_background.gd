@@ -1,12 +1,12 @@
 @tool
 ## Draws one map background, placed relative to the screen centre like the client (CMapLoadable::MakeBack,
-## alpha 0x4819F0 / v83 0x63CD4E).
+## v83 0x63CD4E).
 ##
 ## Each axis sits at the background's x/y minus the sprite origin. On a fixed axis it is relative to the screen
 ## centre and shifted by rx/ry percent of the centre's position (integer division; a Shape2D "ratio" link to
 ## Gr2D's centre vector): rx = 0 stays on the screen, rx = -100 moves with the map. A scrolling axis moves by
-## 100 px every 20000 / |r| ms from when the map loaded; v83 keeps it fixed to the map, the alpha to the screen
-## ([ClientRules]). Tiled axes repeat every cx/cy pixels (the sprite size when 0).
+## 100 px every 20000 / |r| ms from when the map loaded, fixed to the map. Tiled axes repeat every cx/cy pixels
+## (the sprite size when 0).
 class_name MapBackground
 extends Node2D
 
@@ -75,8 +75,8 @@ func _draw() -> void:
 ## origin, [param center] the screen centre on that axis, [param ratio] its rx/ry.
 func _axis_position(base: int, center: int, ratio: int, scrolling: bool, other_axis_scrolling: bool) -> int:
 	if scrolling:
-		return base + _scroll_offset(ratio) + (center if ClientRules.alpha else 0)
-	if other_axis_scrolling and not ClientRules.alpha:
+		return base + _scroll_offset(ratio)
+	if other_axis_scrolling:
 		# v83 detaches scrolling backgrounds from the centre and links this axis by (ratio + 100) percent.
 		@warning_ignore("integer_division")
 		return base + (ratio + 100) * center / 100

@@ -1,5 +1,5 @@
-## Replays a recording of the alpha client (tools/sync_test) through the Godot movement and camera, tick for
-## tick, and reports where they differ.
+## Replays a recording of the v83 client (tools/sync_test) through the Godot movement and camera, tick for
+## tick, and reports where they differ, under v83's rules.
 ##
 ## The recording holds the client's state after every update and the screen centre of every frame. The replay
 ## starts from the first recorded state, feeds each tick the directions the client sampled in it (and a jump
@@ -10,7 +10,6 @@ extends SceneTree
 
 ## Largest difference treated as equal (the client works in doubles too, so this is only float noise).
 const EPSILON: float = 1e-6
-const ALPHA_ASSETS: String = "res://assets_alpha"
 const V83_ASSETS: String = "res://assets_v83"
 ## Loaded directly so the replay works before the editor has registered the class.
 const FieldViewScript: GDScript = preload("res://field/field_view.gd")
@@ -55,29 +54,30 @@ func _run() -> void:
 		push_error("Pass the recording: -- <recording.json>")
 		return
 	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-	var v83: bool = recording.get("client", "") == "gms-v83"
-	Assets.root = V83_ASSETS if v83 else ALPHA_ASSETS
-	ClientRules.client = ClientRules.Client.V83 if v83 else ClientRules.Client.ALPHA
+	if recording.get("client", "") != "gms-v83":
+		push_error("Only v83 recordings can be replayed.")
+		return
+	Assets.root = V83_ASSETS
+	ClientRules.client = ClientRules.Client.V83
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
-		push_error("Convert the map first (wz_converter --asset-root assets_alpha / assets_v83).")
+		push_error("Convert the map first (wz_converter --asset-root assets_v83).")
 		return
 	var space := PhysicalSpace.new(map, Assets.physics_constants())
 	var ticks: Array = recording["ticks"]
 	_down_jump_presses = _find_down_jump_presses(ticks)
 	_knockbacks = _find_mob_touches(ticks, recording)
 	var movement: Dictionary = _replay_movement(space, ticks, 0)
-	if not ClientRules.alpha:
-		# v83 snaps to its sent movement every MOVE_PATH_INTERVAL_MS; the phase isn't recorded, so try each.
-		var best_phase: int = 0
-		for phase_ms: int in range(TICK_MS, PlayerMovementController.MOVE_PATH_INTERVAL_MS + TICK_MS, TICK_MS):
-			if movement["divergence"] < 0:
-				break
-			var attempt: Dictionary = _replay_movement(space, ticks, phase_ms)
-			if attempt["divergence"] < 0 or attempt["divergence"] > movement["divergence"]:
-				movement = attempt
-				best_phase = phase_ms
-		_report.append("movement-path phase: %d ms" % best_phase)
+	# v83 snaps to its sent movement every MOVE_PATH_INTERVAL_MS; the phase isn't recorded, so try each.
+	var best_phase: int = 0
+	for phase_ms: int in range(TICK_MS, PlayerMovementController.MOVE_PATH_INTERVAL_MS + TICK_MS, TICK_MS):
+		if movement["divergence"] < 0:
+			break
+		var attempt: Dictionary = _replay_movement(space, ticks, phase_ms)
+		if attempt["divergence"] < 0 or attempt["divergence"] > movement["divergence"]:
+			movement = attempt
+			best_phase = phase_ms
+	_report.append("movement-path phase: %d ms" % best_phase)
 	_report.append_array(movement["lines"])
 	var godot_ticks: Dictionary = movement["states"]
 	_replay_camera(space, map, ticks, recording["frames"], godot_ticks)
@@ -389,8 +389,6 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 ## before: a down-jump leaves the ground on the second tick after the press.
 func _find_down_jump_presses(ticks: Array) -> Dictionary:
 	var presses: Dictionary = {}
-	if ClientRules.alpha:
-		return presses
 	var constants: PhysicsConstants = Assets.physics_constants()
 	var hop: float = -constants.jump_speed * MovementController.DOWN_JUMP_FACTOR + constants.gravity_acc * TICK_MS / 1000.0
 	for index: int in range(1, ticks.size()):

@@ -2,7 +2,7 @@
 ## of the official client taken at the same centre (tools/sync_test screenshot).
 ##
 ## Run with: godot --path <project> --script res://debug/render_view.gd -- <map id> <centre x> <centre y> <output png>
-##     [asset root, default res://assets_alpha] ["nobg" to hide the backgrounds]
+##     [asset root, default res://assets_cw] ["nobg" to hide the backgrounds]
 extends SceneTree
 
 var _frame: int = 0
@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	_center = Vector2i(int(arguments[1]), int(arguments[2]))
 	_output = arguments[3]
-	Assets.root = arguments[4] if arguments.size() > 4 else "res://assets_alpha"
+	Assets.root = arguments[4] if arguments.size() > 4 else "res://assets_cw"
 	_hide_backgrounds = arguments.size() > 5 and arguments[5] == "nobg"
 	_field = load("res://field/field.gd").new()
 	_field.set(&"map_id", int(arguments[0]))
