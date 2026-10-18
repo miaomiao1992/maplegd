@@ -242,10 +242,9 @@ info = {
 "level": 14,
 "maxHP": 233,
 "maxMP": 30,
-"pushed": 30,
+"pushed": 25,
 "speed": -20,
-"summonType": 1,
-"undead": 25
+"summonType": 1
 }
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=602754157]
