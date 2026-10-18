@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bfxddbxypf2a8"]
 
-[ext_resource type="Script" path="res://field/field.gd" id="1"]
+[ext_resource type="Script" uid="uid://d4fv0vxkuq87a" path="res://field/field.gd" id="1"]
 
-[node name="ClassicWorldHenesys" type="Node2D"]
+[node name="ClassicWorldHenesys" type="Node2D" unique_id=2038373109]
 script = ExtResource("1")
 asset_root = "res://assets_cw"
 map_id = 10001000
