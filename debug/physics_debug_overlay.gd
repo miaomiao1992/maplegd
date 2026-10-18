@@ -45,8 +45,7 @@ func _process(_delta: float) -> void:
 		return
 	var controller: PlayerMovementController = player.controller
 	info_label.text = ("pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
-			+ "\naction %d facing %s  tick %d\nboxes: player body cyan, attack yellow; mob touch red, hit orange,"
-			+ " attacks magenta") % [
+			+ "\naction %d facing %s  tick %d") % [
 		controller.x, controller.y, controller.vx, controller.vy,
 		str(controller.foothold.id) if controller.foothold != null else "-",
 		controller.foothold_distance, controller.foothold_speed,

@@ -128,13 +128,14 @@ func load_map(id: int) -> void:
 	camera = FieldCamera.new()
 	camera.setup(self)
 	_content.add_child(camera)
-	if show_debug:
-		var overlay := PhysicsDebugOverlay.new()
-		overlay.name = &"PhysicsDebugOverlay"
-		overlay.space = space
-		overlay.player = player
-		overlay.field = self
-		_content.add_child(overlay)
+	# Made for every map (hidden while debug is off) so the debug key can show it on any of them.
+	var overlay := PhysicsDebugOverlay.new()
+	overlay.name = &"PhysicsDebugOverlay"
+	overlay.space = space
+	overlay.player = player
+	overlay.field = self
+	overlay.visible = show_debug
+	_content.add_child(overlay)
 
 
 ## Leaves through [param portal] to its map, arriving at its target portal: the screen fades out with the
