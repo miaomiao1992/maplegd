@@ -290,18 +290,22 @@ func _give_exp(mob: ServerMob) -> void:
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 
 
-## Rolls [param mob]'s drops from the drop table and lets them fall for [param owner], landing on the floor below
-## [constant DROP_SPACING] apart, after [param delay_ms].
+## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
+## them fall for [param owner], landing on the floor below [constant DROP_SPACING] apart, after [param delay_ms].
+## Equipment is left out until the clone has equipment items.
 func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
 	if table == null:
 		return
+	# [item id, mesos, count] per drop.
 	var loot: Array[Array] = []
 	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
-		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max)])
-	for item_id: int in table.items:
-		if _server.random.randf() < table.items[item_id]:
-			loot.append([item_id, 0])
+		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max), 0])
+	for entry: DropEntryData in table.items:
+		if ItemData.get_tab(entry.item_id) == ItemData.Tab.EQUIP:
+			continue
+		if entry.chance > 0.0 and _server.random.randf() < entry.chance:
+			loot.append([entry.item_id, 0, _server.random.randi_range(entry.min_count, entry.max_count)])
 	for index: int in loot.size():
 		@warning_ignore("integer_division")
 		var offset: int = DROP_SPACING * ((index + 1) / 2) * (1 if index % 2 == 1 else -1)
@@ -310,6 +314,7 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		_next_object_id += 1
 		drop.item_id = loot[index][0]
 		drop.meso = loot[index][1]
+		drop.count = maxi(loot[index][2], 1)
 		drop.owner_id = owner.id
 		drop.own_type = Packet.OWN_OWNER
 		drop.source_id = mob.id

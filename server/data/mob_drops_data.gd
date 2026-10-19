@@ -7,5 +7,7 @@ extends Resource
 @export var meso_chance: float = 0.0
 @export var meso_min: int = 0
 @export var meso_max: int = 0
-## Item drops: item id → chance (0..1). Each drops one of the item.
-@export var items: Dictionary[int, float] = {}
+## Where the meso values come from: "osmlib" (chance and a single amount), "osmlib+community" (OSMLib's chance,
+## the range CW players reported), "community" (the reported range, always dropping), or "observed".
+@export var meso_source: String = ""
+@export var items: Array[DropEntryData] = []
