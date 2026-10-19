@@ -74,9 +74,10 @@ const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponTy
 		WeaponType.TYPE_39, WeaponType.TWO_HANDED_BLUNT, WeaponType.BOW, WeaponType.CROSSBOW, WeaponType.CLAW,
 		WeaponType.KNUCKLE, WeaponType.GUN]
 ## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random (v83 0x75A628's
-## list; Classic World's is assumed to be the same actions, renumbered).
+## list; Classic World's is_final_attack_action 0x1420404C0, mask 0x1249000: swingTF, swingPF, stabOF, stabTF and
+## shootF, not swingOF).
 const FINAL_ACTIONS: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: [8, 12, 15, 18, 21, 24],
+	ClientRules.Client.CLASSIC_WORLD: [12, 15, 18, 21, 24],
 	ClientRules.Client.V83: [8, 12, 15, 18, 21, 27, 30],
 }
 ## How far ranged weapons shoot (CSkillInfo::GetShootRange 0x14080EAD0 with no skill).
