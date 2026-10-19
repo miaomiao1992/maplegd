@@ -295,12 +295,12 @@ func _cover(cap_worn: bool) -> void:
 			if not owners.has(code):
 				owners[code] = entry
 				continue
-			var owner: Variant = owners[code]
-			if owner == null or _get_part_priority(owner[4]) > priority:
+			var part_owner: Variant = owners[code]
+			if part_owner == null or _get_part_priority(part_owner[4]) > priority:
 				entry[6] = false
 				break
-			if _get_part_priority(owner[4]) < priority:
-				owner[6] = false
+			if _get_part_priority(part_owner[4]) < priority:
+				part_owner[6] = false
 				owners[code] = entry
 	_draw_list = _draw_list.filter(func(entry: Array) -> bool: return entry[6])
 
