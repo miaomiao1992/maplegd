@@ -36,6 +36,8 @@ const FRAME_STEP_MS: int = 30
 ## Damage numbers show this far above the mob's head, each further line of a multi-line hit higher still
 ## (0x6691D3).
 const DAMAGE_NUMBER_RAISE: int = 15
+## A normally appearing mob fades in linearly over this long (measured on a live CW video).
+const FADE_IN_MS: float = 750.0
 ## [method spawn]'s y when the mob stands on its foothold.
 const NO_Y: int = -0x80000000
 const DAMAGE_LINE_SPACING: int = 30
@@ -116,6 +118,8 @@ var _dead: bool = false
 var _killed: bool = false
 ## True while a revived mob waits, hidden, for its parent's death to end.
 var _held: bool = false
+## How far a fade-in has come, in ms (negative when not fading in).
+var _fade_in_ms: float = -1.0
 var _hp_gauge := MobHpGauge.new()
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
@@ -304,6 +308,11 @@ func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _fade_in_ms >= 0.0:
+		_fade_in_ms += delta * 1000.0
+		modulate.a = minf(_fade_in_ms / FADE_IN_MS, 1.0)
+		if _fade_in_ms >= FADE_IN_MS:
+			_fade_in_ms = -1.0
 	# Projectiles are drawn at the frame's time, which trails the last tick like the rest of the field.
 	var frame_ms: int = _field_time_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS)
 	for bullet: MobAttacks.Bullet in _bullet_views:
@@ -327,6 +336,12 @@ func has_body_attack() -> bool:
 ## Returns true while the character's attacks can hit this mob.
 func can_be_hit() -> bool:
 	return not (_dead or _held)
+
+
+## Fades the mob in from transparent over [constant FADE_IN_MS] (appear types −1 and −2; mobs.md 3).
+func fade_in() -> void:
+	_fade_in_ms = 0.0
+	modulate.a = 0.0
 
 
 ## Hides a revived mob until its parent's death ends ([method reveal]).
