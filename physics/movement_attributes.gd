@@ -5,11 +5,10 @@
 class_name MovementAttributes
 extends RefCounted
 
-## A character's speed stat counts within these bounds (percent), and Classic World adds a bonus to it.
-const CW_MIN_SPEED: int = 30
-const V83_MIN_SPEED: int = 100
+## A character's speed stat counts within these bounds (percent), and a bonus is added to it.
+const MIN_SPEED: int = 30
 const MAX_SPEED: int = 140
-const CW_SPEED_BONUS: int = 20
+const SPEED_BONUS: int = 20
 
 ## Mass the movement forces are divided by.
 var mass: float = 100.0
@@ -29,21 +28,18 @@ var fly_speed: float = 0.0
 
 
 ## Returns a character's shoe for its [param speed] and [param jump] stats (percent) in a map whose
-## "limitSpeedAndJump" is [param field_level] (CUser::UpdateShoeAttr). Classic World walks 20 % faster:
-## (clamp(speed, 30, 140) + 20) / 100, where v83 used clamp(speed, 100, 140) / 100. Field level 1 ignores the
-## stats (the defaults), 2 and up give a fixed fast shoe.
+## "limitSpeedAndJump" is [param field_level] (CUser::UpdateShoeAttr): (clamp(speed, 30, 140) + 20) / 100, 20 %
+## faster than v83's clamp(speed, 100, 140) / 100. Field level 1 ignores the stats (the defaults), 2 and up give
+## a fixed fast shoe.
 static func for_character(speed: int, jump: int, field_level: int = 0) -> MovementAttributes:
 	var attributes := MovementAttributes.new()
-	if ClientRules.classic_world and field_level == 1:
+	if field_level == 1:
 		return attributes
-	if ClientRules.classic_world and field_level >= 2:
+	if field_level >= 2:
 		attributes.walk_speed = 1.5
 		attributes.walk_jump = 1.2
 		return attributes
-	if ClientRules.classic_world:
-		attributes.walk_speed = (clampi(speed, CW_MIN_SPEED, MAX_SPEED) + CW_SPEED_BONUS) * 0.01
-	else:
-		attributes.walk_speed = clampi(speed, V83_MIN_SPEED, MAX_SPEED) * 0.01
+	attributes.walk_speed = (clampi(speed, MIN_SPEED, MAX_SPEED) + SPEED_BONUS) * 0.01
 	attributes.walk_jump = jump * 0.01
 	return attributes
 

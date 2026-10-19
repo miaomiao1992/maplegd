@@ -255,7 +255,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if (weapon == null or not stats.weapon_usable
 			or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id))):
 		return
-	if ClientRules.classic_world and now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
+	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
 	var legacy: bool = skill.id == SkillData.THREE_SNAILS
 	if legacy and not _check_same_spot(skill, skill_level):
@@ -297,25 +297,21 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		stats.hp -= hp_cost
 		stats.mp -= mp_cost
 		OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
-		if ClientRules.classic_world:
-			if not legacy:
-				_check_same_spot(skill, skill_level)
-			# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
-			# cooltime); the engine adds the delay to a time of its context that isn't identified (step 50000005),
-			# taken as the start.
-			_skill_reuse_until_ms[skill_id] = (now_ms + avatar.get_action_duration(swing.action_name)
-					+ skill.get_reuse_delay(0) if legacy else now_ms + skill.get_reuse_delay(skill_level))
+		if not legacy:
+			_check_same_spot(skill, skill_level)
+		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
+		# cooltime); the engine adds the delay to a time of its context that isn't identified (step 50000005),
+		# taken as the start.
+		_skill_reuse_until_ms[skill_id] = (now_ms + avatar.get_action_duration(swing.action_name)
+				+ skill.get_reuse_delay(0) if legacy else now_ms + skill.get_reuse_delay(skill_level))
 	_play_swing(swing, now_ms)
 
 
 ## Counts an attack (with [param skill] at [param skill_level], or none) on Classic World's same-spot counters
 ## where the character stands (CUserLocal::CheckAttackSamePos 0x142929AF0): the main one, plus the cooltime one
 ## for a skill with a "cooltimeMS" and the special one for [constant SAME_SPOT_SPECIAL_SKILLS]. Every counter is
-## counted, and the attack is refused (false) when any of them refuses it. Always true under v83, which has no
-## such limit.
+## counted, and the attack is refused (false) when any of them refuses it.
 func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
-	if not ClientRules.classic_world:
-		return true
 	var at: Vector2i = controller.get_position()
 	var allowed: bool = _spot_attacks.check(at)
 	if skill != null and skill.get_value(skill_level, "cooltimeMS") > 0:
@@ -326,10 +322,8 @@ func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
 
 
 ## The skill engine's same-spot pre-check for [param skill] (step 10000015, 0x142929EC0): the main and special
-## counters must have a count to spare; nothing is counted. Always true under v83.
+## counters must have a count to spare; nothing is counted.
 func _can_count_same_spot(skill: SkillData) -> bool:
-	if not ClientRules.classic_world:
-		return true
 	var at: Vector2i = controller.get_position()
 	return _spot_attacks.can_count(at) and (skill.id not in SAME_SPOT_SPECIAL_SKILLS
 			or _spot_special_skills.can_count(at))
@@ -345,11 +339,9 @@ func _can_attack(now_ms: int) -> bool:
 
 
 ## A ranged weapon's basic attack: a melee try reaching at most 65 px when [param melee_first] (kept without a
-## mob in reach when [param keep_melee]), else, or when it found no mob, a shot. v83 starts the shot where the
-## melee try's reach ends.
+## mob in reach when [param keep_melee]), else, or when it found no mob, a shot.
 func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bool,
 		keep_melee: bool) -> CharacterAttack.Swing:
-	var start_distance: int = CharacterAttack.SHOT_START
 	if melee_first:
 		if not _check_same_spot(null, 0):
 			return null
@@ -357,12 +349,10 @@ func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bo
 				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee)
 		if swing == null or not swing.abandoned:
 			return swing
-		if not ClientRules.classic_world and swing.area.has_area():
-			start_distance = WeaponAttack.get_reach(swing.area, shown_position, facing_left)
 	if not _check_same_spot(null, 0):
 		return null
 	return CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
-			bullet, controller.space, controller.group, stats.job, start_distance, _get_shoot_range_bonus(false))
+			bullet, controller.space, controller.group, stats.job, _get_shoot_range_bonus(false))
 
 
 ## The range passives add to shots (CSkillInfo::GetShootRange 0x14080EAD0): The Eye of Amazon (3000001) for
@@ -396,8 +386,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	for shot: CharacterAttack.Shot in swing.shots:
 		_shots.append([shot, now_ms + shot.start_ms, null])
 	# Classic World rolls Power Knockback's "prop" once per attack (QueueDamage step 0x142A00F30).
-	var pushed: bool = (ClientRules.classic_world and swing.skill != null
-			and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
+	var pushed: bool = (swing.skill != null and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
 			and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop"))
 	var sent_targets: Array = []
 	for target: CharacterAttack.Target in swing.targets:
@@ -411,11 +400,11 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 					swing.skill, swing.skill_level)
 		var knockback_type: int = 1
 		if swing.shots.is_empty() and not swing.magic:
-			if ClientRules.classic_world and swing.skill != null:
+			if swing.skill != null:
 				knockback_type = CharacterAttack.get_skill_knockback(swing.skill, weapon, target.mob.data, pushed,
 						ClientRandom.attacks)
 			else:
-				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, lines[0].damage,
+				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
 						ClientRandom.attacks)
 		var damages: Array[int] = []
 		for index: int in lines.size():
@@ -517,11 +506,9 @@ func _on_mob_touched(mob: Mob) -> void:
 ## Takes fall damage after landing from [param fast_falling_updates] updates of fast falling
 ## (CVecCtrlUser 0x140A55500): max(1, 36 - 336 / (updates - 18)), through the same hit as a touch (only while
 ## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps with
-## [constant MapInfoData.FieldLimit.NO_FALL_DAMAGE] take none; flight maps' ×100 isn't modeled. Classic World
-## only: v83 has no fall damage.
+## [constant MapInfoData.FieldLimit.NO_FALL_DAMAGE] take none; flight maps' ×100 isn't modeled.
 func _on_landed_hard(fast_falling_updates: int) -> void:
-	if (not ClientRules.classic_world or body_attack.timer_ms != 0
-			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
+	if (body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
 			or controller.space.field_limit & MapInfoData.FieldLimit.NO_FALL_DAMAGE):
 		return
 	@warning_ignore("integer_division")
@@ -536,14 +523,12 @@ func _on_landed_hard(fast_falling_updates: int) -> void:
 ## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
 ## invulnerable for a while; physical attacks can miss or be guarded ([method DamageFormulas.roll_hit_taken]).
 ##
-## Classic World lands rect and targeted attacks while the hit timer is at or below zero, so a miss's timer
-## doesn't protect, and deals each of the attack's hits, clearing the timer before each one
-## (CMob 0x141CC8390 / 0x141CC7410). v83 lands one hit, only at zero.
+## Rect and targeted attacks land while the hit timer is at or below zero, so a miss's timer doesn't protect, and
+## deal each of the attack's hits, clearing the timer before each one (CMob 0x141CC8390 / 0x141CC7410).
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
-	var counted: bool = ClientRules.classic_world and hit.attack.type in [MobAttackData.Type.RANGE,
-			MobAttackData.Type.TARGETED]
+	var counted: bool = hit.attack.type in [MobAttackData.Type.RANGE, MobAttackData.Type.TARGETED]
 	if not counted:
 		if body_attack.is_vulnerable():
 			_land_mob_attack(mob, hit)
@@ -617,9 +602,7 @@ func apply_inventory_change(tab: int, slots: Dictionary) -> void:
 func _update_shoe() -> void:
 	var field_level: int = controller.space.speed_jump_limit
 	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level)
-	if not ClientRules.classic_world:
-		return
-	var pace: int = (stats.total_speed + MovementAttributes.CW_SPEED_BONUS if field_level == 0
+	var pace: int = (stats.total_speed + MovementAttributes.SPEED_BONUS if field_level == 0
 			else roundi(controller.attributes.walk_speed * 100.0))
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
 

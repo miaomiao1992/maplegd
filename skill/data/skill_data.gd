@@ -80,16 +80,15 @@ func get_max_level() -> int:
 	return levels.size()
 
 
-## The level value [param key] (an int) at [param level]. A level out of range reads level 1 (Classic World;
-## v83 reads past the array), and a 0 takes the "common" value (Classic World only). "cooltimeMS" defaults to
-## 1000 × "cooltime".
+## The level value [param key] (an int) at [param level]. A level out of range reads level 1, and a 0 takes the
+## "common" value. "cooltimeMS" defaults to 1000 × "cooltime".
 func get_value(level: int, key: String, default: int = 0) -> int:
 	if levels.is_empty():
 		return default
 	if level < 1 or level > levels.size():
 		level = 1
 	var value: int = int(levels[level - 1].get(key, 0))
-	if value == 0 and ClientRules.classic_world and common.has(key):
+	if value == 0 and common.has(key):
 		value = int(common[key])
 	if value == 0 and key == "cooltimeMS":
 		value = 1000 * get_value(level, "cooltime")

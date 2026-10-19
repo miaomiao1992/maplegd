@@ -17,23 +17,17 @@ const CRITICAL_SET: String = "NoCri"
 ## Suffixes of the larger first digit's set and of the rest.
 const FIRST_DIGIT_SUFFIX: String = "1"
 const DIGIT_SUFFIX: String = "0"
-## The composed image is this tall; digits stand on a baseline near its bottom, alternately higher and lower,
-## each nudged up a further pixel at random.
-const IMAGE_HEIGHT: int = 57
+## Digits stand alternately higher and lower, each nudged up a further pixel at random.
 const EVEN_BASELINE_RAISE: int = 4
 const ODD_BASELINE_RAISE: int = 1
 ## Each digit overlaps the one before it by this fraction of the previous digit's width right of its origin.
 const OVERLAP_NUMERATOR: int = 3
 const OVERLAP_DENOMINATOR: int = 5
-## v83: critical hits leave room on the left for the backdrop, drawn at the image's corner.
-const V83_CRITICAL_PADDING: int = 30
-## Classic World: the top of the tallest digit (before the jitter) is drawn this far above the point the number is
-## shown at, and a critical hit's backdrop has its top-left corner this far left of the leading digit and above
-## the tallest digit's top.
-const CW_TOP_OFFSET: int = 57
-const CW_BACKDROP_OFFSET := Vector2i(31, 12)
-## v83: the composed number's top sits this far above the point it's shown at.
-const NUMBER_TOP_OFFSET: int = 47
+## The top of the tallest digit (before the jitter) is drawn this far above the point the number is shown at, and
+## a critical hit's backdrop has its top-left corner this far left of the leading digit and above the tallest
+## digit's top.
+const TOP_OFFSET: int = 57
+const BACKDROP_OFFSET := Vector2i(31, 12)
 ## Shown fully opaque for [constant OPAQUE_MS], then faded out over [constant FADE_MS], rising
 ## [constant RISE] pixels over the whole time.
 const OPAQUE_MS: float = 400.0
@@ -90,41 +84,19 @@ func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vecto
 			return false
 		digits.append(digit)
 	var backdrop: Texture2D = images.critical_effect.texture if critical and images.critical_effect != null else null
-	if ClientRules.classic_world:
-		_layout_cw(digits, backdrop, at)
-	else:
-		_layout_v83(digits, backdrop, at)
+	_layout(digits, backdrop, at)
 	return true
 
 
-## v83 (0x437D0F): the digits stand on a baseline near the bottom of a [constant IMAGE_HEIGHT] image whose top sits
-## [constant NUMBER_TOP_OFFSET] above [param at]; a critical hit's backdrop fills the image's left corner.
-func _layout_v83(digits: Array[SpriteData], backdrop: Texture2D, at: Vector2i) -> void:
-	var right: int = V83_CRITICAL_PADDING if backdrop != null else 0
-	if backdrop != null:
-		_draw_list.append([backdrop, Vector2.ZERO])
-	var overlap: int = 0
-	for index: int in digits.size():
-		var digit: SpriteData = digits[index]
-		var left: int = right - overlap
-		var top: int = IMAGE_HEIGHT + _jitter(index) - digit.texture.get_height()
-		_draw_list.append([digit.texture, Vector2(left, top)])
-		right = left + digit.texture.get_width()
-		overlap = _get_overlap(digit)
-	@warning_ignore("integer_division")
-	_start = Vector2(at.x - right / 2, at.y - NUMBER_TOP_OFFSET)
-	position = _start
-
-
-## Classic World: the digits are bottom-aligned, the tallest one's top (before the jitter) [constant CW_TOP_OFFSET]
-## above [param at], and the run is centered on it by round(−width / 2). A critical hit's backdrop sits
-## [constant CW_BACKDROP_OFFSET] left of the leading digit and above the tallest top; it isn't counted in the width.
-func _layout_cw(digits: Array[SpriteData], backdrop: Texture2D, at: Vector2i) -> void:
+## Places the digits bottom-aligned, the tallest one's top (before the jitter) [constant TOP_OFFSET] above
+## [param at], the run centered on it by round(−width / 2). A critical hit's backdrop sits [constant BACKDROP_OFFSET]
+## left of the leading digit and above the tallest top; it isn't counted in the width.
+func _layout(digits: Array[SpriteData], backdrop: Texture2D, at: Vector2i) -> void:
 	var tallest: int = 0
 	for digit: SpriteData in digits:
 		tallest = maxi(tallest, digit.texture.get_height())
 	if backdrop != null:
-		_draw_list.append([backdrop, Vector2(-CW_BACKDROP_OFFSET.x, -CW_BACKDROP_OFFSET.y)])
+		_draw_list.append([backdrop, Vector2(-BACKDROP_OFFSET.x, -BACKDROP_OFFSET.y)])
 	var right: int = 0
 	var overlap: int = 0
 	for index: int in digits.size():
@@ -134,7 +106,7 @@ func _layout_cw(digits: Array[SpriteData], backdrop: Texture2D, at: Vector2i) ->
 		_draw_list.append([digit.texture, Vector2(left, top)])
 		right = left + digit.texture.get_width()
 		overlap = _get_overlap(digit)
-	_start = Vector2(at.x + roundi(-right / 2.0), at.y - CW_TOP_OFFSET)
+	_start = Vector2(at.x + roundi(-right / 2.0), at.y - TOP_OFFSET)
 	position = _start
 
 

@@ -80,7 +80,7 @@ var weapon_usable: bool = false
 func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: AvatarPartData = null) -> void:
 	var usable: Array[AvatarPartData] = []
 	for part: AvatarPartData in equipment:
-		if not ClientRules.classic_world or meets_requirements(part, _sum_bonus(equipment, part)):
+		if meets_requirements(part, _sum_bonus(equipment, part)):
 			usable.append(part)
 	weapon_usable = weapon != null and weapon in usable
 	if shield != null and shield not in usable:

@@ -73,13 +73,9 @@ const SWORD_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_SWORD, WeaponT
 const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponType.WAND, WeaponType.STAFF,
 		WeaponType.TYPE_39, WeaponType.TWO_HANDED_BLUNT, WeaponType.BOW, WeaponType.CROSSBOW, WeaponType.CLAW,
 		WeaponType.KNUCKLE, WeaponType.GUN]
-## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random (v83 0x75A628's
-## list; Classic World's is_final_attack_action 0x1420404C0, mask 0x1249000: swingTF, swingPF, stabOF, stabTF and
-## shootF, not swingOF).
-const FINAL_ACTIONS: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: [12, 15, 18, 21, 24],
-	ClientRules.Client.V83: [8, 12, 15, 18, 21, 27, 30],
-}
+## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random
+## (is_final_attack_action 0x1420404C0, mask 0x1249000: swingTF, swingPF, stabOF, stabTF and shootF).
+const FINAL_ACTIONS: Array[int] = [12, 15, 18, 21, 24]
 ## How far ranged weapons shoot (CSkillInfo::GetShootRange 0x14080EAD0 with no skill).
 const SHOOT_RANGES: Dictionary = {
 	WeaponType.BOW: 300,
@@ -183,7 +179,7 @@ static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) 
 		effect = "mace"
 	else:
 		return ""
-	if action in FINAL_ACTIONS[ClientRules.client]:
+	if action in FINAL_ACTIONS:
 		return effect + "F"
 	return effect + ("2" if roll % 2 == 0 else "1")
 
@@ -246,12 +242,6 @@ static func get_range(weapon: AvatarPartData, action: int, at: Vector2i, facing_
 	if not facing_left:
 		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
 	return Rect2i(area.position + at, area.size)
-
-
-## How far in front an attack in [param area] reaches from [param at] (v83 passes this to the shot as where
-## it starts: min(65, −left)).
-static func get_reach(area: Rect2i, at: Vector2i, facing_left: bool) -> int:
-	return at.x - area.position.x if facing_left else area.end.x - at.x
 
 
 static func _choose(table: Dictionary, weapon: AvatarPartData, roll: int) -> int:

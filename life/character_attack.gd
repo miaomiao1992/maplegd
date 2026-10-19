@@ -10,11 +10,8 @@ const MAX_TARGETS: int = 1
 ## A melee attack without a box of its own collects at most this many mobs in reach, in spawn order, before
 ## keeping the nearest (CMobPool::FindHitMobNearest 0x141D7F890).
 const MAX_CANDIDATES: int = 15
-## Each mob after the first is hit later: Classic World 90 ms each (0x1409918B0), v83 70 ms each and at most
-## 280 ms.
+## Each mob after the first is hit this much later (0x1409918B0).
 const MOB_DELAY_MS: int = 90
-const V83_MOB_DELAY_MS: int = 70
-const V83_MAX_MOB_DELAY_MS: int = 280
 ## Each line of damage after the first lands this much later (CMob::QueueDamage 0x141CB7710; v83 0x66B05E).
 const LINE_DELAY_MS: int = 120
 ## A mob takes at most this many lines of a shot (bullets × lines per bullet; 0x14292D720).
@@ -153,22 +150,21 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 
 
 ## Shoots [param bullet] with [param weapon] from a character at [param at] facing [param facing_left], a basic
-## shot (Classic World 0x14292D720). The shot starts [param start_distance] in front of the character
-## ([constant SHOT_START]; v83 passes the melee try's reach) and looks for the first of [param mobs] in
-## 20 px bands out to the weapon's range plus [param range_bonus] (Eye of Amazon / Keen Eyes). [param space]
-## drops a target the terrain hides from the character, of foothold [param group] (the shot then stops where
-## the terrain is). The projectile leaves when the action's hit lands and the damage lands when it arrives,
+## shot (0x14292D720). The shot starts [constant SHOT_START] in front of the character and looks for the first of
+## [param mobs] in 20 px bands out to the weapon's range plus [param range_bonus] (Eye of Amazon / Keen Eyes).
+## [param space] drops a target the terrain hides from the character, of foothold [param group] (the shot then
+## stops where the terrain is). The projectile leaves when the action's hit lands and the damage lands when it arrives,
 ## 1.5 ms per pixel later. Returns null when the weapon can't shoot.
 static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int = 0,
-		start_distance: int = SHOT_START, range_bonus: int = 0) -> Swing:
+		range_bonus: int = 0) -> Swing:
 	var action: int = WeaponAttack.choose_shoot_action(weapon, random.next())
 	if action < 0:
 		return null
 	var direction: int = -1 if facing_left else 1
 	var shot_range: int = WeaponAttack.get_shoot_range(weapon) + range_bonus
 	var y: int = at.y - SHOT_HEIGHT
-	var start_x: int = at.x + direction * start_distance
+	var start_x: int = at.x + direction * SHOT_START
 	var end_x: int = at.x + direction * shot_range
 	var line := Rect2i(mini(start_x, end_x), y, absi(end_x - start_x), 1)
 	var mob: Mob = find_in_bands(mobs, at.x, start_x, end_x, y)
@@ -320,8 +316,8 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 ## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its
 ## "attackCount" lines when the action's hit lands. The spell's projectile, if it has one, arrives then. A magic
 ## ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is stopped by the terrain of [param space] like a
-## shot; other spells aren't. Classic World plays spells at the base speed 6 whatever the weapon (0x14292F930;
-## v83 at the weapon's). Returns null when the weapon can't cast it.
+## shot; other spells aren't. Spells play at the base speed 6 whatever the weapon (0x14292F930). Returns null
+## when the weapon can't cast it.
 static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, skill: SkillData, skill_level: int, job: int = 0, space: PhysicalSpace = null,
 		group: int = 0) -> Swing:
@@ -346,7 +342,7 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 			mob = null
 			end = blocked[0]
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level,
-			WeaponAttack.DEFAULT_SPEED if ClientRules.classic_world else -1)
+			WeaponAttack.DEFAULT_SPEED)
 	swing.magic = true
 	@warning_ignore("integer_division")
 	swing.area = Rect2i(line.position.x, y - magic_range / SHOT_BAND_SLOPE, line.size.x,
@@ -456,25 +452,19 @@ static func _sort_by_distance(found: Array[Mob], origin: Vector2i) -> void:
 
 ## How much later than the first the mob at [param index] of an attack's hit order is hit.
 static func get_mob_delay(index: int) -> int:
-	if ClientRules.classic_world:
-		return MOB_DELAY_MS * index
-	return mini(V83_MOB_DELAY_MS * index, V83_MAX_MOB_DELAY_MS)
+	return MOB_DELAY_MS * index
 
 
-## The knockback type a melee hit of [param damage] with [param weapon] gives [param mob]: 2 when
-## [param random] rolls under the weapon's "knockback" chance (clamped to 0..100), else 1.
-## Classic World (TryDoingMeleeAttack 0x142924230) doesn't roll for bosses or mobs with "defenseMob",
-## "ignoreMoveImpact" or "invincible"; v83 (0x950921) always rolls, and needs [param damage] to reach the mob's
-## "pushed". Shots and spells push with type 1 and roll nothing.
-static func roll_knockback(weapon: AvatarPartData, mob: MobData, damage: int, random: CRand32) -> int:
+## The knockback type a melee hit with [param weapon] gives [param mob]: 2 when [param random] rolls under the
+## weapon's "knockback" chance (clamped to 0..100), else 1. Bosses and mobs with "defenseMob", "ignoreMoveImpact"
+## or "invincible" aren't rolled for (TryDoingMeleeAttack 0x142924230). Shots and spells push with type 1 and roll
+## nothing.
+static func roll_knockback(weapon: AvatarPartData, mob: MobData, random: CRand32) -> int:
 	var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
-	if ClientRules.classic_world:
-		for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
-			if int(mob.get_info(key, 0)) != 0:
-				return 1
-		return 2 if random.next() % 100 < chance else 1
-	var passed: bool = random.next() % 100 < chance
-	return 2 if passed and damage >= int(mob.get_info("pushed", 0)) else 1
+	for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
+		if int(mob.get_info(key, 0)) != 0:
+			return 1
+	return 2 if random.next() % 100 < chance else 1
 
 
 ## The knockback type a hit of melee skill [param skill] gives [param mob] (Classic World QueueDamage step
@@ -517,10 +507,8 @@ static func _target(mob: Mob, weapon: AvatarPartData, action: int, skill: SkillD
 	var target := Target.new()
 	target.mob = mob
 	var hits: Array = skill.get_hits(skill_level) if skill != null else []
-	if not hits.is_empty() and ClientRules.classic_world:
+	if not hits.is_empty():
 		target.hit_animations = [hits[randi() % hits.size()]]
-	elif not hits.is_empty():
-		target.hit_animations = hits
 	else:
 		target.hit_effect = WeaponAttack.get_hit_effect_name(weapon, action, randi())
 	return target

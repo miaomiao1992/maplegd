@@ -345,16 +345,10 @@ func get_hit_area() -> Rect2i:
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_previous)
 
 
-## Returns the areas the character's attacks test. Classic World (CMobPool::FindHitMobInRect 0x141D8C050): the
-## current frame's bounds at the shown position (not swept) and its extra rects ("rect/<n>"); v83: only
-## [method get_hit_area]. Empty rects are skipped.
+## Returns the areas the character's attacks test (CMobPool::FindHitMobInRect 0x141D8C050): the current frame's
+## bounds at the shown position (not swept) and its extra rects ("rect/<n>"). Empty rects are skipped.
 func get_hit_areas() -> Array[Rect2i]:
 	var areas: Array[Rect2i] = []
-	if not ClientRules.classic_world:
-		var swept: Rect2i = get_hit_area()
-		if swept.has_area():
-			areas.append(swept)
-		return areas
 	var body: Rect2i = get_body_area()
 	if body.has_area():
 		areas.append(body)
@@ -377,23 +371,21 @@ func is_hit_by(area: Rect2i) -> bool:
 
 ## Returns the areas that hurt on touch, in the order the client tests them (0x678C77): the frame's extra
 ## rects ("rect/<n>", for mobs with more than one body part), then its shrunk bounds. Empty rects are skipped.
-## v83 sweeps them from the previous shown position; Classic World takes the current frame at the shown
-## position (mob vt+16 0x142037690).
+## They are the current frame's at the shown position, not swept (mob vt+16 0x142037690).
 func get_touch_areas() -> Array[Rect2i]:
 	var areas: Array[Rect2i] = []
 	var frame: SpriteData = sprite.get_current_frame()
 	if frame == null:
 		return areas
-	var previous: Vector2i = shown_position if ClientRules.classic_world else shown_previous
 	for part: Rect2i in BodyAttack.get_frame_parts(frame):
 		if part.has_area():
-			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, previous))
+			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_position))
 	var bounds := Rect2i()
 	if frame.properties.has("lt") and frame.properties.has("rb"):
 		var top_left: Vector2i = frame.get_property("lt")
 		bounds = Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
 	if bounds.has_area():
-		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, previous))
+		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, shown_position))
 	return areas
 
 
@@ -410,15 +402,13 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	if playback.foothold == null and controller.move_ability != MobMovementController.MoveAbility.FLY:
 		return
-	# Classic World waits out the last attack's or skill's afterDelay first, and uses even a skill the server
-	# asked for only while chasing (CMob::Update 0x141CBCC10); v83 uses the skill first.
-	if ClientRules.classic_world and _attack_wait_until_ms != 0 and now_ms < _attack_wait_until_ms:
-		return
-	if ClientRules.classic_world and controller.target != player.controller:
-		return
-	if pending_skill != null and _try_skill(player):
+	# The last attack's or skill's afterDelay is waited out first, and even a skill the server asked for is used
+	# only while chasing (CMob::Update 0x141CBCC10).
+	if _attack_wait_until_ms != 0 and now_ms < _attack_wait_until_ms:
 		return
 	if controller.target != player.controller:
+		return
+	if pending_skill != null and _try_skill(player):
 		return
 	# Mobs update after the character, which has already moved this tick.
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
@@ -429,10 +419,9 @@ func _try_action(now_ms: int, player: Player) -> void:
 	if choice.is_empty():
 		return
 	var attack: MobAttackData = choice["attack"]
-	if ClientRules.classic_world:
-		# A cooltime of 0 still marks the action (as 1), which only holds for the tick it started.
-		_cooltimes[MobAttacks.ATTACK_ACTION + attack.index] = maxi(now_ms + attack.cooltime, 1)
-		_attack_wait_until_ms = now_ms + attack.after_delay if attack.after_delay > 0 else 0
+	# A cooltime of 0 still marks the action (as 1), which only holds for the tick it started.
+	_cooltimes[MobAttacks.ATTACK_ACTION + attack.index] = maxi(now_ms + attack.cooltime, 1)
+	_attack_wait_until_ms = now_ms + attack.after_delay if attack.after_delay > 0 else 0
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
 	_schedule_effect(attack.effect, now_ms + attack.effect_after)
 	var started: MobAttacks.Started = attacks.begin(attack, now_ms, shown_position, choice["facing_left"],
@@ -455,8 +444,7 @@ func _try_skill(player: Player) -> bool:
 		return false
 	_schedule_effect(pending_skill.effect, _field_time_ms + entry.effect_after)
 	pending_skill = null
-	if ClientRules.classic_world:
-		_attack_wait_until_ms = _field_time_ms + entry.after_delay if entry.after_delay > 0 else 0
+	_attack_wait_until_ms = _field_time_ms + entry.after_delay if entry.after_delay > 0 else 0
 	_start_action(MobData.SKILL_ACTION + entry.action - 1, is_facing_left())
 	_used_skill = entry
 	_send_action(player)
@@ -542,16 +530,9 @@ func _show_hit_effect(hit: Hit) -> void:
 	for animation: SpriteAnimationData in shown:
 		var effect: OneShotEffect = OneShotEffect.play(get_parent(), animation, Vector2(at),
 				not hit.attacker_facing_left)
-		if effect == null:
-			continue
-		if ClientRules.classic_world:
-			# Classic World draws a hit effect just in front of its mob.
+		# A hit effect is drawn just in front of its mob.
+		if effect != null:
 			get_parent().move_child(effect, get_index() + 1)
-			continue
-		# v83: hit effects show above the mobs but below the character.
-		var character: Node = get_parent().get_node_or_null(^"Player")
-		if character != null:
-			get_parent().move_child(effect, character.get_index())
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it
