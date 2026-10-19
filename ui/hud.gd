@@ -20,6 +20,8 @@ var _root := Control.new()
 func _init() -> void:
 	layer = HUD_LAYER
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The UI is pixel art scaled by whole numbers: no smoothing.
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	_root.add_child(side_messages)
 

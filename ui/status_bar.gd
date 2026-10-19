@@ -24,12 +24,18 @@ const NUMBER_FONT: String = "gauge/number"
 ## Level digits: UI/Basic.img's "LevelNo".
 const BASIC_UI: String = "Basic"
 const LEVEL_FONT: String = "LevelNo"
-## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the chat and submenu groups (other
-## steps), and the buttons that only show in some states (Controller with a gamepad, QuickSlotD with the quick slot
-## out, the chat log buttons with the chat).
+## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the submenus, the buttons that only show
+## in some states (Controller with a gamepad, QuickSlotD with the quick slot out, ChatLogMin with the log expanded)
+## and the chat's typing and expanded pieces (the edit box, the target list, the resize strip and the scrollbar).
+## The collapsed chat shows its line ("chatbackgrnd2"), the chat target ("All") and the Prev / Next buttons on
+## "scrollbg".
+## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
+## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
+const OVER_GAUGES: Array[String] = ["layer:gaugeCover", "alertHP", "alertMP"]
 const HIDDEN: Array[String] = ["gauge/layer:gaugeBarrier", "gauge/layer:gaugeEx", GAUGE_BACK, "alertHP", "alertMP",
-		"alertNewMail", "alertAPSP", "lvNumber", "chat", "submenu", "button:Controller", "button:QuickSlotD",
-		"button:ChatLogMin", "button:ChatLogMax"]
+		"alertNewMail", "alertAPSP", "lvNumber", "submenu", "button:Controller", "button:QuickSlotD",
+		"button:ChatLogMin", "chat/canvas:chatbackgrnd1", "chat/canvas:resize", "chat/canvas:chatedit",
+		"chat/targetSelect", "chat/VScr"]
 ## Digit glyphs have no spacing of their own; one pixel between them is assumed.
 const NUMBER_SPACING: int = 1
 ## The EXP text falls back to the bare percent when it would reach past this x (the EXP gauge's right edge).
@@ -37,18 +43,22 @@ const EXP_TEXT_RIGHT: int = 561
 ## The low HP / MP warning fires below this share of the maximum (the HP / MP warning option × 5 %; the option's
 ## default isn't in the spec, 20 % is assumed).
 const LOW_WARNING_PERCENT: int = 20
-## Name and job are cut at these widths (decomp/spec/ui.md 35); their font isn't given, Arial 12 white is assumed.
+## Name and job are cut at these widths (decomp/spec/ui.md 35), in GDI Arial 12 (matches a live CW screenshot: the
+## job "Swordsman" is 67 px wide); white is assumed.
 const NAME_WIDTH: int = 125
 const JOB_WIDTH: int = 124
 const TEXT_SIZE: int = 12
 const TEXT_COLOR := Color.WHITE
+## The chat target shown on its button while the chat is collapsed (decomp/spec/ui.md 46: All first).
+const CHAT_TARGET: String = "All"
+const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Array[String] = ["button:Stat", "button:Skill"]
-## Job names by job id (decomp/spec/characters.md "Job ids").
+## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
 const JOB_NAMES: Dictionary = {
-	0: "Beginner", 100: "Swordman", 110: "Fighter", 120: "Page", 130: "Spearman", 200: "Magician",
-	210: "Wizard (F/P)", 220: "Wizard (I/L)", 230: "Cleric", 300: "Bowman", 310: "Hunter", 320: "Crossbowman",
-	400: "Thief", 410: "Assassin", 420: "Bandit",
+	0: "Beginner", 100: "Swordsman", 110: "Fighter", 120: "Page", 130: "Spearman", 200: "Magician",
+	210: "Wizard (Fire,Poison)", 220: "Wizard (Ice,Lightning)", 230: "Cleric", 300: "Archer", 310: "Hunter",
+	320: "Crossbowman", 400: "Rogue", 410: "Assassin", 420: "Bandit",
 }
 
 @export var layout: UiLayoutData
@@ -87,9 +97,14 @@ func _ready() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for path: String in HIDDEN:
-		var hidden: CanvasItem = _piece(path)
-		if hidden != null:
-			hidden.visible = false
+		var path_hidden: CanvasItem = _piece(path)
+		if path_hidden != null:
+			path_hidden.visible = false
+	var gauges: CanvasItem = _piece("gauge")
+	for path: String in OVER_GAUGES:
+		var over: CanvasItem = _piece(path)
+		if over != null and gauges != null:
+			move_child(over, gauges.get_index())
 	_set_up_gauges()
 	_set_up_texts()
 	_set_up_alerts()
@@ -139,11 +154,9 @@ func _set_up_texts() -> void:
 	_level.position = Vector2(layout.get_vector("vector:posNumberLv"))
 	add_child(_level)
 	var settings := LabelSettings.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Arial"])
-	# Classic World draws UI text aliased (decomp/spec/ui.md 18).
-	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	settings.font = font
+	settings.font = Assets.ui_font(TEXT_SIZE)
+	if settings.font == null:
+		settings.font = ThemeDB.fallback_font
 	settings.font_size = TEXT_SIZE
 	settings.font_color = TEXT_COLOR
 	for entry: Array in [[_name_label, "vector:posName", NAME_WIDTH], [_job_label, "vector:posJob", JOB_WIDTH]]:
@@ -154,6 +167,16 @@ func _set_up_texts() -> void:
 		label.size = Vector2(entry[2], TEXT_SIZE + 2)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
+	var target: TextureButton = _piece(CHAT_TARGET_BUTTON) as TextureButton
+	if target != null:
+		var target_label := Label.new()
+		target_label.label_settings = settings
+		target_label.text = CHAT_TARGET
+		target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		target_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		target_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		target_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		target.add_child(target_label)
 
 
 ## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).

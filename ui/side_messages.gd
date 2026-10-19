@@ -16,12 +16,10 @@ const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.8)
 
 ## [text, age in ms], oldest first.
 var _lines: Array[Array] = []
-var _font := SystemFont.new()
+var _font: Font
 
 
 func _init() -> void:
-	_font.font_names = PackedStringArray(["Arial"])
-	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	size = Vector2(WIDTH, MAX_LINES * LINE_HEIGHT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -44,6 +42,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _font == null:
+		_font = Assets.ui_font(TEXT_SIZE)
+		if _font == null:
+			_font = ThemeDB.fallback_font
 	var ascent: float = _font.get_ascent(TEXT_SIZE)
 	var y: float = size.y - _lines.size() * LINE_HEIGHT
 	for line: Array in _lines:
