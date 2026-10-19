@@ -19,6 +19,8 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 const BASE_SPEED: int = 100
 const BASE_JUMP: int = 100
 
+## The character's name (shown on the status bar and the name tag).
+@export var character_name: String = ""
 @export var level: int = 1
 ## Job id (0 beginner, 100 warrior, 200 magician, 300 bowman, 400 thief, ...).
 @export var job: int = 0

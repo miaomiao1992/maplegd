@@ -65,6 +65,8 @@ var mobs: Array[Mob] = []
 var drops: Dictionary[int, DropView] = {}
 ## The connection to the server.
 var session: ClientSession
+## The status bar and side messages, kept across map changes.
+var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
@@ -115,9 +117,12 @@ func _ready() -> void:
 	if map_id != 0:
 		load_map(map_id)
 	GameClock.ticked.connect(_on_tick)
+	_add_hud()
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(hud) and hud.get_parent() != self:
+		hud.queue_free()
 	if session != null:
 		GameServer.get_local().disconnect_client(session)
 		session = null
@@ -334,6 +339,17 @@ func _on_tick() -> void:
 	GameServer.get_local().tick(elapsed_ms)
 
 
+## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
+## The status bar reads the character's stats and the client's EXP table (the same values the server uses).
+func _add_hud() -> void:
+	hud.add_status_bar()
+	hud.status_bar.stats = player_stats
+	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
+	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	if scaler == null or not scaler.call(&"add_ui", hud):
+		add_child(hud)
+
+
 ## Connects to the server (once) and enters this map on it. What the server still had to say about the last map
 ## is dropped (it sends the character's stats again on entering).
 func _enter_server() -> void:
@@ -534,7 +550,7 @@ func _spawn_player() -> void:
 	player.portal_entered.connect(_on_portal_entered)
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	# There is no chat window yet to show system messages in.
-	player.message_shown.connect(func(text: String) -> void: print(text))
+	player.message_shown.connect(hud.side_messages.add_line)
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
 

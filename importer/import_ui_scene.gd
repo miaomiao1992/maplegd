@@ -1,0 +1,56 @@
+## Saves converted UI window images as editable scenes (res://ui/<client>/<name>.tscn, see
+## [method UiSceneBuilder.get_scene_path]), each built by [UiSceneBuilder] under its window's script. A window that
+## already has a scene is kept, since it may have been edited, unless --force is given.
+##
+## Run with: godot --headless --path <project> --script res://importer/import_ui_scene.gd -- <asset root>
+##     <ui name>... [--force]
+extends SceneTree
+
+## The script each window's root runs, by UI image name (other images get a plain [Control]).
+const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd"}
+
+
+func _initialize() -> void:
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	var force: bool = arguments.has("--force")
+	var names: Array[String] = []
+	for argument: String in arguments.slice(1):
+		if not argument.begins_with("--"):
+			names.append(argument)
+	if arguments.is_empty() or names.is_empty():
+		printerr("Usage: -- <asset root> <ui name>... [--force]")
+		quit(1)
+		return
+	Assets.root = arguments[0]
+	var failed: bool = false
+	for ui_name: String in names:
+		failed = not _import(ui_name, force) or failed
+	quit(1 if failed else 0)
+
+
+func _import(ui_name: String, force: bool) -> bool:
+	var layout: UiLayoutData = Assets.ui_layout(ui_name)
+	if layout == null:
+		printerr("UI %s has not been converted." % ui_name)
+		return false
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, ui_name)
+	if ResourceLoader.exists(path) and not force:
+		print("Kept %s: %s exists (--force replaces it)." % [ui_name, path])
+		return true
+	var root := Control.new()
+	if WINDOW_SCRIPTS.has(ui_name):
+		root.set_script(load(WINDOW_SCRIPTS[ui_name]))
+		root.set(&"layout", layout)
+	root.name = ui_name
+	UiSceneBuilder.build(layout, root)
+	var scene := PackedScene.new()
+	var error: Error = scene.pack(root)
+	if error == OK:
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		error = ResourceSaver.save(scene, path)
+	root.free()
+	if error != OK:
+		printerr("Couldn't save %s: %s" % [path, error_string(error)])
+		return false
+	print("Saved %s: %s" % [ui_name, path])
+	return true

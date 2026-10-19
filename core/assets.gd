@@ -146,6 +146,11 @@ static func damage_numbers() -> DamageNumberData:
 	return _load("%s/effect/damage_numbers.tres" % root) as DamageNumberData
 
 
+## The declarative UI window image [param ui_name] (UI/<name>.img, e.g. "StatusBar").
+static func ui_layout(ui_name: String) -> UiLayoutData:
+	return _load("%s/ui/%s.tres" % [root, ui_name]) as UiLayoutData
+
+
 ## Chat balloon style [param style] (e.g. "npc").
 static func chat_balloon(style: String) -> ChatBalloonStyleData:
 	return _load("%s/ui/chat_balloon/%s.tres" % [root, style]) as ChatBalloonStyleData

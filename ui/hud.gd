@@ -1,0 +1,50 @@
+## The in-game HUD over the field: the status bar (bottom-center) and the side messages above its right end. It is
+## drawn in window pixels, at the UI scale (decomp/spec/ui.md 13-14: 1.0, or 2.0 once the window is at least
+## 1440 px tall), not stretched with the world.
+class_name Hud
+extends CanvasLayer
+
+## Above the world view and the field's own layers.
+const HUD_LAYER: int = 10
+const UI_SCALE_HEIGHT: int = 1440
+## The side messages' column ends this far from the right edge and this far above the status bar (not in the
+## spec; assumed).
+const MESSAGES_MARGIN := Vector2(10, 6)
+
+var status_bar: StatusBar
+var side_messages := SideMessages.new()
+
+var _root := Control.new()
+
+
+func _init() -> void:
+	layer = HUD_LAYER
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_root.add_child(side_messages)
+
+
+## Adds the status bar for the current client (its saved scene, or built from the converted image).
+func add_status_bar() -> void:
+	status_bar = StatusBar.create()
+	_root.add_child(status_bar)
+	if is_inside_tree():
+		_fit()
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
+func _fit() -> void:
+	var window_size := Vector2(get_viewport().get_visible_rect().size)
+	var ui_scale: float = 2.0 if window_size.y >= UI_SCALE_HEIGHT else 1.0
+	scale = Vector2(ui_scale, ui_scale)
+	_root.size = window_size / ui_scale
+	var bar_top: float = _root.size.y - StatusBar.SIZE.y
+	if status_bar != null:
+		status_bar.position = Vector2(floorf((_root.size.x - StatusBar.SIZE.x) / 2.0), bar_top)
+	side_messages.position = Vector2(_root.size.x - SideMessages.WIDTH - MESSAGES_MARGIN.x,
+			bar_top - side_messages.size.y - MESSAGES_MARGIN.y)
