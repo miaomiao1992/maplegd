@@ -511,12 +511,16 @@ static func _begin(weapon: AvatarPartData, avatar: Avatar, action: int, job: int
 	return swing
 
 
-## [param mob] as a target of [param action]: the skill's hit animations, else the weapon's hit effect.
+## [param mob] as a target of [param action]: the skill's hit animations (Classic World: one "hit/N" picked at
+## random per target), else the weapon's hit effect.
 static func _target(mob: Mob, weapon: AvatarPartData, action: int, skill: SkillData, skill_level: int) -> Target:
 	var target := Target.new()
 	target.mob = mob
-	if skill != null and not skill.get_hits(skill_level).is_empty():
-		target.hit_animations = skill.get_hits(skill_level)
+	var hits: Array = skill.get_hits(skill_level) if skill != null else []
+	if not hits.is_empty() and ClientRules.classic_world:
+		target.hit_animations = [hits[randi() % hits.size()]]
+	elif not hits.is_empty():
+		target.hit_animations = hits
 	else:
 		target.hit_effect = WeaponAttack.get_hit_effect_name(weapon, action, randi())
 	return target

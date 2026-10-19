@@ -542,9 +542,15 @@ func _show_hit_effect(hit: Hit) -> void:
 	for animation: SpriteAnimationData in shown:
 		var effect: OneShotEffect = OneShotEffect.play(get_parent(), animation, Vector2(at),
 				not hit.attacker_facing_left)
-		# Hit effects show above the mobs but below the character.
+		if effect == null:
+			continue
+		if ClientRules.classic_world:
+			# Classic World draws a hit effect just in front of its mob.
+			get_parent().move_child(effect, get_index() + 1)
+			continue
+		# v83: hit effects show above the mobs but below the character.
 		var character: Node = get_parent().get_node_or_null(^"Player")
-		if effect != null and character != null:
+		if character != null:
 			get_parent().move_child(effect, character.get_index())
 
 
