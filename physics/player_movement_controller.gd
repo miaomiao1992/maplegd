@@ -8,7 +8,7 @@ extends MovementController
 ## The character landed after more than [constant FALL_DAMAGE_UPDATES] updates falling fast
 ## ([param fast_falling_updates]), which hurts (CVecCtrlUser 0x140A55500).
 signal landed_hard(fast_falling_updates: int)
-## The movement path was just sent (every [constant MOVE_PATH_INTERVAL_MS]); a reserved portal transfer goes out
+## The movement path was just sent (every [method get_move_path_interval]); a reserved portal transfer goes out
 ## with it.
 signal move_path_sent
 
@@ -32,8 +32,11 @@ const CLASSIC_WORLD_DOWN_JUMP_DEPTH: int = 600
 const DOWN_JUMP_SAME_HEIGHT: int = 5
 ## Minimum time between two upward paddles while swimming (v83).
 const PADDLE_INTERVAL_MS: int = 300
-## Movement-path time after which the movement is sent to the server (v83 CMovePath, 0x68A828).
+## Movement-path time after which the movement is sent to the server: v83 500 ms (CMovePath 0x68A828, matched by
+## the v83 recordings); Classic World 1000 ms, as it never sets the path flag that halves it for the local
+## character (decomp/spec/movement.md).
 const MOVE_PATH_INTERVAL_MS: int = 500
+const CLASSIC_WORLD_MOVE_PATH_INTERVAL_MS: int = 1000
 ## Falling this fast when an update is prepared counts it toward fall damage (0x140A43890), and landing after
 ## more updates than this deals it (0x140A55500).
 const FAST_FALL_SPEED: float = 500.0
@@ -151,10 +154,15 @@ func work(elapsed_ms: int) -> void:
 		request_down_jump(_armed_down_jump)
 		_armed_down_jump = null
 	move_path_elapsed_ms += elapsed_ms
-	if move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
+	if move_path_elapsed_ms >= get_move_path_interval():
 		move_path_elapsed_ms = 0
 		_send_move_path()
 		move_path_sent.emit()
+
+
+## How often the movement path is sent, by the client's rules.
+static func get_move_path_interval() -> int:
+	return CLASSIC_WORLD_MOVE_PATH_INTERVAL_MS if ClientRules.classic_world else MOVE_PATH_INTERVAL_MS
 
 
 ## Sends the movement path (v83 CVecCtrlUser 0x9CB992). The packet carries whole-number positions and
