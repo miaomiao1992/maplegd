@@ -1,0 +1,125 @@
+## The expanded chat log window over the status bar's chat strip (decomp/spec/ui.md 48): the strip's
+## "chatbackgrnd1" stretched over it, then a row per [constant ROW_HEIGHT] px from the top, each line with its type's
+## background and text color (decomp/spec/social.md "Chat log") after its "[HH:MM]", and the Basic "VScr4" scroll
+## bar on the right. Long lines wrap by character onto indented rows.
+## Measured on live CW screenshots (UI at 2×): GDI Arial 14, rows 16 px (font height + 2) from the window's top,
+## text 1 px below the row's top; the window spans x 4-570 of the bar and ends at y 4, 65 px tall by default (4
+## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it, wrapped rows start
+## 20 px further in than the time, and a row breaks before a character that would pass x 544 (seen between 539 and
+## 547).
+class_name ChatLogView
+extends Control
+
+const FONT_SIZE: int = 14
+const ROW_HEIGHT: int = FONT_SIZE + 2
+const TEXT_TOP: int = 1
+const WIDTH: int = 567
+const DEFAULT_HEIGHT: int = 65
+## From the window's left edge.
+const BACKGROUND_LEFT: int = 7
+const BACKGROUND_WIDTH: int = 541
+const TEXT_LEFT: int = 9
+const TEXT_RIGHT: int = 540
+const WRAP_INDENT: int = 20
+const TIME_GAP: int = 3
+const SCROLL_BAR_LEFT: int = 551
+const SCROLL_BAR: String = "VScr4"
+## Rows a mouse wheel notch scrolls (assumed).
+const WHEEL_ROWS: int = 1
+
+var chat_log: ChatLog:
+	set(value):
+		if chat_log != null:
+			chat_log.changed.disconnect(_rebuild)
+		chat_log = value
+		if chat_log != null:
+			chat_log.changed.connect(_rebuild)
+		_rebuild()
+## "chatbackgrnd1" of the status bar.
+var background: Texture2D
+
+var _font: Font
+var _scroll_bar := UiScrollBar.new()
+## [type, text, x, time (on a line's first row)], one per row.
+var _rows: Array[Array] = []
+
+
+func _init() -> void:
+	size = Vector2(WIDTH, DEFAULT_HEIGHT)
+	_font = Assets.ui_font(FONT_SIZE)
+	if _font == null:
+		_font = ThemeDB.fallback_font
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	if basic != null:
+		_scroll_bar.set_pieces(basic, SCROLL_BAR)
+	_scroll_bar.position = Vector2(SCROLL_BAR_LEFT, 0.0)
+	_scroll_bar.size.y = size.y
+	_scroll_bar.scrolled.connect(func(_first: int) -> void: queue_redraw())
+	add_child(_scroll_bar)
+
+
+## The rows that fit (decomp/spec/ui.md 48: height / (font height + 2)).
+func get_visible_rows() -> int:
+	@warning_ignore("integer_division")
+	return int(size.y) / ROW_HEIGHT
+
+
+## Lays the lines out in rows again, staying at the end if the view was there.
+func _rebuild() -> void:
+	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
+	_rows.clear()
+	if chat_log != null:
+		for line: Array in chat_log.lines:
+			_add_rows(int(line[0]), line[1], line[2])
+	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
+	queue_redraw()
+
+
+## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT].
+func _add_rows(type: int, text: String, time: String) -> void:
+	var x: int = TEXT_LEFT + int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
+	var start: int = 0
+	var pen: float = x
+	for index: int in text.length():
+		var advance: float = _font.get_char_size(text.unicode_at(index), FONT_SIZE).x
+		if pen + advance > TEXT_RIGHT and index > start:
+			_rows.append([type, text.substr(start, index - start), x, time])
+			x = TEXT_LEFT + WRAP_INDENT
+			time = ""
+			start = index
+			pen = x
+		pen += advance
+	_rows.append([type, text.substr(start), x, time])
+
+
+func _draw() -> void:
+	if background != null:
+		draw_texture_rect(background, Rect2(Vector2.ZERO, size), false)
+	var ascent: float = _font.get_ascent(FONT_SIZE)
+	var first: int = _scroll_bar.first
+	for slot: int in mini(get_visible_rows(), _rows.size() - first):
+		var row: Array = _rows[first + slot]
+		var top: float = slot * ROW_HEIGHT
+		var back: Color = ChatLog.get_background(row[0])
+		if back.a > 0.0:
+			draw_rect(Rect2(BACKGROUND_LEFT, top, BACKGROUND_WIDTH, ROW_HEIGHT), back)
+		var color: Color = ChatLog.get_text_color(row[0])
+		var baseline: float = top + TEXT_TOP + ascent
+		if not row[3].is_empty():
+			draw_string(_font, Vector2(TEXT_LEFT, baseline), row[3], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or not button.pressed:
+		return
+	var step: int = 0
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+		step = -WHEEL_ROWS
+	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		step = WHEEL_ROWS
+	if step != 0:
+		_scroll_bar.set_range(_rows.size(), get_visible_rows(), _scroll_bar.first + step)
+		queue_redraw()
+		accept_event()

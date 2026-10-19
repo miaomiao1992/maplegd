@@ -1,8 +1,8 @@
 ## The status bar at the bottom of the screen (decomp/spec/ui.md "Status bar"; UI/StatusBar.img). Its pieces are
 ## the scene [UiSceneBuilder] makes from the image (res://ui/<client>/StatusBar.tscn, or built on the spot); this
 ## script fills in what changes: the level, name and job, the HP / MP / EXP gauges with their numbers, the low HP /
-## MP warnings and the AP / SP alerts, and reports button clicks. The text refreshes every 200 ms; HP and MP slide
-## to a new value over 240 ms.
+## MP warnings and the AP / SP alerts, the chat strip with the chat log, and reports button clicks. The text
+## refreshes every 200 ms; HP and MP slide to a new value over 240 ms.
 class_name StatusBar
 extends Control
 
@@ -30,17 +30,29 @@ const BASIC_UI: String = "Basic"
 const LEVEL_FONT: String = "LevelNo"
 const LEVEL_SPACING: int = 1
 ## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the submenus, the buttons that only show
-## in some states (Controller with a gamepad, QuickSlotD with the quick slot out, ChatLogMin with the log expanded)
-## and the chat's typing and expanded pieces (the edit box, the target list, the resize strip and the scrollbar).
-## The collapsed chat shows its line ("chatbackgrnd2"), the chat target ("All") and the Prev / Next buttons on
-## "scrollbg".
+## in some states (Controller with a gamepad, QuickSlotD with the quick slot out) and the chat's own pieces the log
+## window draws or that aren't used yet (the edit box while not typing, the target list, the resize strip and the
+## strip's scroll bar; live CW screenshots show the log with Basic's "VScr4" and no resize strip).
 ## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
 ## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
 const OVER_GAUGES: Array[String] = ["layer:gaugeCover", "alertHP", "alertMP"]
 const HIDDEN: Array[String] = ["gauge/layer:gaugeBarrier", "gauge/layer:gaugeEx", GAUGE_BACK, "alertHP", "alertMP",
 		"alertNewMail", "alertAPSP", "lvNumber", "submenu", "button:Controller", "button:QuickSlotD",
-		"button:ChatLogMin", "chat/canvas:chatbackgrnd1", "chat/canvas:resize", "chat/canvas:chatedit",
-		"chat/targetSelect", "chat/VScr"]
+		"chat/canvas:chatbackgrnd1", "chat/canvas:resize", "chat/canvas:chatedit", "chat/targetSelect", "chat/VScr"]
+## The chat strip collapsed (live CW screenshots): the gray line ("chatbackgrnd2") with the newest log line and the
+## Prev / Next buttons on "scrollbg", and ChatLogMax. Expanded: the log window above, the white strip of
+## "backgrnd1" with the chat target, and ChatLogMin.
+const CHAT_COLLAPSED: Array[String] = ["chat/canvas:chatbackgrnd2", "chat/canvas:scrollbg", "chat/button:ChatPrev",
+		"chat/button:ChatNext", "button:ChatLogMax"]
+const CHAT_EXPANDED: Array[String] = ["chat/button:ChatTargetSelect", "button:ChatLogMin"]
+const CHAT_BACKGROUND: String = "chat/canvas:chatbackgrnd1"
+## The collapsed line: GDI Arial 14 from "chat/vector:chatlog_lt", cut at "chat/vector:chatlog_rb" (its top and
+## left measured on live CW screenshots; the cut is assumed), in its type's text color with no background or time.
+const CHAT_LINE_FROM: String = "chat/vector:chatlog_lt"
+const CHAT_LINE_TO: String = "chat/vector:chatlog_rb"
+## The expanded log window's left edge and bottom on the bar (live CW screenshots).
+const CHAT_LOG_LEFT: int = 4
+const CHAT_LOG_BOTTOM: int = 4
 ## Digit glyphs have no spacing of their own; one pixel between them is assumed.
 const NUMBER_SPACING: int = 1
 ## The EXP text falls back to the bare percent when it would reach past this x (the EXP gauge's right edge).
@@ -56,9 +68,11 @@ const TEXT_SIZE: int = 12
 const TEXT_COLOR := Color8(239, 239, 239)
 ## Name and job are outlined in this color (solid on live CW screenshots, whatever the background).
 const TEXT_OUTLINE := Color8(56, 62, 69)
-## The chat target shown on its button while the chat is collapsed (decomp/spec/ui.md 46: All first).
+## The chat target shown on its button while the chat is expanded (decomp/spec/ui.md 46: All first): Arial 12
+## white, centered across the button (rounded down) and 2 px below its top (live CW screenshots).
 const CHAT_TARGET: String = "All"
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
+const CHAT_TARGET_TOP: int = 2
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Array[String] = ["button:Stat", "button:Skill"]
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
@@ -72,6 +86,17 @@ const JOB_NAMES: Dictionary = {
 var stats: CharacterStats
 ## EXP to the next level, by level (the client's own table).
 var exp_table: ExpTableData
+## The log the chat strip shows.
+var chat_log: ChatLog:
+	set(value):
+		if chat_log != null:
+			chat_log.changed.disconnect(_on_chat_log_changed)
+		chat_log = value
+		if chat_log != null:
+			chat_log.changed.connect(_on_chat_log_changed)
+		_chat_view.chat_log = value
+		_on_chat_log_changed()
+var chat_expanded: bool = false
 
 var _since_refresh_ms: float = REDRAW_MS
 ## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide), its back rect and its number text.
@@ -85,6 +110,10 @@ var _name_label := UiText.new()
 var _job_label := UiText.new()
 var _ap_alert: UiAnimation
 var _sp_alert: UiAnimation
+var _chat_view := ChatLogView.new()
+var _chat_line := UiText.new()
+## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
+var _chat_preview: int = -1
 
 
 ## A status bar for the current client: its saved scene, else one built from the converted image.
@@ -116,6 +145,7 @@ func _ready() -> void:
 	_set_up_gauges()
 	_set_up_texts()
 	_set_up_alerts()
+	_set_up_chat()
 	for path: String in layout.buttons:
 		var button: TextureButton = _piece(path) as TextureButton
 		if button != null:
@@ -162,15 +192,12 @@ func _set_up_texts() -> void:
 	_level.glyphs = basic.get_set(LEVEL_FONT) if basic != null else layout.get_set("lvNumber")
 	_level.spacing = LEVEL_SPACING
 	add_child(_level)
-	var settings := LabelSettings.new()
-	settings.font = Assets.ui_font(TEXT_SIZE)
-	if settings.font == null:
-		settings.font = ThemeDB.fallback_font
-	settings.font_size = TEXT_SIZE
-	settings.font_color = TEXT_COLOR
+	var font: Font = Assets.ui_font(TEXT_SIZE)
+	if font == null:
+		font = ThemeDB.fallback_font
 	for entry: Array in [[_name_label, "vector:posName", NAME_WIDTH], [_job_label, "vector:posJob", JOB_WIDTH]]:
 		var text: UiText = entry[0]
-		text.font = settings.font
+		text.font = font
 		text.font_size = TEXT_SIZE
 		text.color = TEXT_COLOR
 		text.outline_color = TEXT_OUTLINE
@@ -178,15 +205,92 @@ func _set_up_texts() -> void:
 		text.position = Vector2(layout.get_vector(entry[1]))
 		add_child(text)
 	var target: TextureButton = _piece(CHAT_TARGET_BUTTON) as TextureButton
-	if target != null:
-		var target_label := Label.new()
-		target_label.label_settings = settings
-		target_label.text = CHAT_TARGET
-		target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		target_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		target_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		target_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		target.add_child(target_label)
+	if target != null and target.texture_normal != null:
+		var label := UiText.new()
+		label.font = font
+		label.font_size = TEXT_SIZE
+		label.text = CHAT_TARGET
+		var width: float = font.get_string_size(CHAT_TARGET, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		label.position = Vector2(floorf((target.texture_normal.get_width() - width) / 2.0), CHAT_TARGET_TOP)
+		target.add_child(label)
+
+
+## The collapsed line over the gray strip and the log window under the whole bar.
+func _set_up_chat() -> void:
+	var background: SpriteData = layout.get_canvas(CHAT_BACKGROUND)
+	_chat_view.background = background.texture if background != null else null
+	_chat_view.position = Vector2(CHAT_LOG_LEFT, CHAT_LOG_BOTTOM - _chat_view.size.y)
+	add_child(_chat_view)
+	move_child(_chat_view, 0)
+	_chat_line.font = Assets.ui_font(ChatLogView.FONT_SIZE)
+	_chat_line.font_size = ChatLogView.FONT_SIZE
+	var from := Vector2(layout.get_vector(CHAT_LINE_FROM))
+	_chat_line.position = from
+	_chat_line.max_width = int(layout.get_vector(CHAT_LINE_TO).x - from.x)
+	var strip: CanvasItem = _piece(CHAT_COLLAPSED[0])
+	if strip != null:
+		strip.add_sibling(_chat_line)
+	else:
+		add_child(_chat_line)
+	var actions: Dictionary = {
+		"button:ChatLogMax": set_chat_expanded.bind(true), "button:ChatLogMin": set_chat_expanded.bind(false),
+		"chat/button:ChatPrev": _step_chat_preview.bind(-1), "chat/button:ChatNext": _step_chat_preview.bind(1),
+	}
+	for path: String in actions:
+		var button: TextureButton = _piece(path) as TextureButton
+		if button != null:
+			button.pressed.connect(actions[path])
+	set_chat_expanded(chat_expanded)
+
+
+## Switches the chat strip between its one-line and log-window states (decomp/spec/ui.md 45).
+func set_chat_expanded(expanded: bool) -> void:
+	chat_expanded = expanded
+	for path: String in CHAT_COLLAPSED:
+		var piece: CanvasItem = _piece(path)
+		if piece != null:
+			piece.visible = not expanded
+	for path: String in CHAT_EXPANDED:
+		var piece: CanvasItem = _piece(path)
+		if piece != null:
+			piece.visible = expanded
+	_chat_line.visible = not expanded
+	_chat_view.visible = expanded
+
+
+## A new line shows in the collapsed strip at once.
+func _on_chat_log_changed() -> void:
+	_chat_preview = -1
+	_show_chat_preview()
+
+
+## ChatPrev / ChatNext: one line older or newer.
+func _step_chat_preview(step: int) -> void:
+	if chat_log == null or chat_log.lines.is_empty():
+		return
+	var last: int = chat_log.lines.size() - 1
+	var shown: int = last if _chat_preview < 0 else _chat_preview
+	_chat_preview = clampi(shown + step, 0, last)
+	if _chat_preview == last:
+		_chat_preview = -1
+	_show_chat_preview()
+
+
+func _show_chat_preview() -> void:
+	var lines: Array[Array] = []
+	if chat_log != null:
+		lines = chat_log.lines
+	var index: int = lines.size() - 1 if _chat_preview < 0 else _chat_preview
+	var line: Array = lines[index] if index >= 0 else [ChatLog.NORMAL, ""]
+	_chat_line.text = line[1]
+	_chat_line.color = ChatLog.get_text_color(line[0])
+	# Prev stops at the oldest line, Next at the newest (Next shows disabled on live CW screenshots).
+	var prev: TextureButton = _piece("chat/button:ChatPrev") as TextureButton
+	var next: TextureButton = _piece("chat/button:ChatNext") as TextureButton
+	if prev != null:
+		prev.disabled = index <= 0
+	if next != null:
+		next.disabled = index < 0 or index >= lines.size() - 1
 
 
 ## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).

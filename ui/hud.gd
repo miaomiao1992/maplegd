@@ -13,6 +13,8 @@ const MESSAGES_MARGIN := Vector2(10, 6)
 
 var status_bar: StatusBar
 var side_messages := SideMessages.new()
+## The chat log, kept from map to map.
+var chat_log := ChatLog.new()
 
 var _root := Control.new()
 
@@ -30,6 +32,7 @@ func _init() -> void:
 func add_status_bar() -> void:
 	status_bar = StatusBar.create()
 	_root.add_child(status_bar)
+	status_bar.chat_log = chat_log
 	if is_inside_tree():
 		_fit()
 
