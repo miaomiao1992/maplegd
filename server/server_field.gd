@@ -252,8 +252,9 @@ func _count_ordinary_points() -> int:
 
 func _spawn_at(point: SpawnPoint) -> void:
 	var foothold: Foothold = space.get_foothold(point.life.foothold_id)
+	# A spawn point's mob regenerates (fades in); mobs already in the map show at once to a character entering it.
 	var mob: ServerMob = spawn_mob(point.life.template_id, point.life.x, point.life.cy, foothold,
-			point.life.flipped, points.find(point))
+			point.life.flipped, points.find(point), Packet.APPEAR_REGEN)
 	if mob != null:
 		point.mob_id = mob.id
 

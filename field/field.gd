@@ -420,8 +420,8 @@ func _on_mob_entered(message: Dictionary) -> void:
 	add_mob(mob)
 	_mobs_by_id[mob.object_id] = mob
 	var parent_id: int = int(message.get("option", 0))
-	if int(message["appear_type"]) in [Packet.APPEAR_NORMAL, Packet.APPEAR_REGEN]:
-		# No live mob has a "regen" object, so regen appears like a normal spawn (mobs.md 3).
+	if int(message["appear_type"]) == Packet.APPEAR_REGEN:
+		# No live mob has a "regen" object, so a regenerating mob just fades in (mobs.md 3); −1 shows at once.
 		mob.fade_in()
 	elif int(message["appear_type"]) == Packet.APPEAR_REVIVED and _mobs_by_id.has(parent_id):
 		mob.hold()

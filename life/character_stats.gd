@@ -7,8 +7,6 @@
 class_name CharacterStats
 extends Resource
 
-## Weapon attack without a weapon (0x1408D6160 adds it when the weapon slot is empty).
-const BAREHANDED_WATK: int = 5
 ## The highest a stat can be raised while creating a character.
 const NEW_CHARACTER_MAX_STAT: int = 12
 ## Base critical rate and critical damage, in percent.
@@ -75,8 +73,9 @@ var weapon_usable: bool = false
 
 ## Works out the totals with [param equipment] worn (avatar parts; body, head, face and hair add nothing).
 ## [param shield] is the worn shield, if any. Equipment the character doesn't meet the requirements of
-## ([method meets_requirements], against the totals without it) adds nothing (Classic World), and an unusable
-## [param weapon] counts as no weapon ([member weapon_usable]).
+## ([method meets_requirements], against the totals without it) adds nothing, a weapon included: it still swings
+## but adds no weapon attack ([member weapon_usable]). Weapon attack comes only from equipment, so with none
+## every hit deals 1 (combat.md 1.6).
 func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: AvatarPartData = null) -> void:
 	var usable: Array[AvatarPartData] = []
 	for part: AvatarPartData in equipment:
@@ -104,7 +103,7 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	accuracy = get_base_accuracy() + int(bonus.get("incACC", 0))
 	@warning_ignore("integer_division")
 	avoidability = total_dexterity / 6 + total_luck / 3 + 5 + int(bonus.get("incEVA", 0))
-	weapon_attack = int(bonus.get("incWAT", 0)) + (BAREHANDED_WATK if not weapon_usable else 0)
+	weapon_attack = int(bonus.get("incWAT", 0))
 	attack_power = int(bonus.get("incPAD", 0))
 	critical_rate = BASE_CRITICAL_RATE + int(bonus.get("incCRT", 0))
 	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))

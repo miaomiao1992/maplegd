@@ -37,10 +37,9 @@ const REQUEST_GAP_MS: int = 200
 ## Passives that lengthen shots: The Eye of Amazon (bowmen) and Keen Eyes (thieves).
 const EYE_OF_AMAZON: int = 3000001
 const KEEN_EYES: int = 4000001
-## Classic World refuses basic attacks with a weapon whose requirements the character doesn't meet, saying so
-## at most this often (CUserLocal::HandleAttackKey 0x142917150, StringPool 2017).
-const UNUSABLE_WEAPON_MESSAGE: String = "You cannot use this weapon with the current stats."
-const UNUSABLE_WEAPON_MESSAGE_GAP_MS: int = 2000
+## With the weapon slot empty the character holds this pseudo-weapon: barehands, type 39, stabbing with stabO1 /
+## stabO2 (avatar.md 32; combat.md 1.6).
+const BAREHANDS: int = 1392000
 ## Classic World's same-spot attack limits (CUserLocal's constructor 0x1428E4DE0): attacks and skills, skills
 ## with a cooltime, and three buffs ([constant SAME_SPOT_SPECIAL_SKILLS]).
 const SAME_SPOT_LIMIT: int = 90
@@ -131,7 +130,8 @@ var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
 ## Classic World's skill reuse map (CUserLocal +19048): when each skill can be used again, by skill id.
 var _skill_reuse_until_ms: Dictionary[int, int] = {}
 ## When the unusable-weapon message was last shown (CUserLocal +18796).
-var _weapon_message_ms: int = -UNUSABLE_WEAPON_MESSAGE_GAP_MS
+## True when the character holds no weapon (and attacks with [constant BAREHANDS]).
+var barehanded: bool = false
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -148,7 +148,8 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	avatar = Avatar.new()
 	add_child(avatar)
 	var avatar_parts: Array[AvatarPartData] = []
-	for entry: Array in look + _get_default_underwear():
+	barehanded = look.all(func(entry: Array) -> bool: return entry[0] != "Weapon")
+	for entry: Array in look + _get_implicit_parts():
 		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
 		if part != null:
 			avatar_parts.append(part)
@@ -211,16 +212,11 @@ func _process(delta: float) -> void:
 ## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
 ## anyway). A claw in the air throws straight away.
 ##
-## Classic World refuses a weapon whose requirements the character doesn't meet
-## ([member CharacterStats.weapon_usable]; [constant UNUSABLE_WEAPON_MESSAGE] at most every 2 s), and each
-## melee try and shot counts on the same-spot limiter ([method _check_same_spot]).
+## Nothing refuses a player's attack: without a weapon it attacks barehanded ([constant BAREHANDS]), and a
+## weapon whose requirements aren't met still swings, adding no weapon attack. Each melee try and shot counts on
+## the same-spot limiter ([method _check_same_spot]).
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if not _can_attack(now_ms):
-		return
-	if weapon != null and not stats.weapon_usable:
-		if now_ms - _weapon_message_ms > UNUSABLE_WEAPON_MESSAGE_GAP_MS:
-			_weapon_message_ms = now_ms
-			message_shown.emit(UNUSABLE_WEAPON_MESSAGE)
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
@@ -263,7 +259,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
-	if (weapon == null or not stats.weapon_usable
+	if (weapon == null or barehanded or not stats.weapon_usable
 			or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id))):
 		return
 	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
@@ -614,9 +610,10 @@ func apply_inventory_change(tab: int, slots: Dictionary) -> void:
 			items.erase(slot)
 
 
-## The underwear a character without a coat or pants wears (avatar.md 4): 1040000 without a coat or overall,
-## 1060000 without pants or an overall. There are no genders yet, so the male items are used.
-func _get_default_underwear() -> Array:
+## The parts the look implies: the underwear a character without a coat or pants wears (avatar.md 4: 1040000
+## without a coat or overall, 1060000 without pants or an overall; there are no genders yet, so the male items
+## are used), and [constant BAREHANDS] without a weapon.
+func _get_implicit_parts() -> Array:
 	var categories: Array[int] = []
 	for entry: Array in look:
 		@warning_ignore("integer_division")
@@ -626,6 +623,8 @@ func _get_default_underwear() -> Array:
 		underwear.append(["Coat", DEFAULT_COAT])
 	if not (PANTS_CATEGORY in categories or OVERALL_CATEGORY in categories):
 		underwear.append(["Pants", DEFAULT_PANTS])
+	if barehanded:
+		underwear.append(["Weapon", BAREHANDS])
 	return underwear
 
 

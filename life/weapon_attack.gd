@@ -76,6 +76,8 @@ const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponTy
 ## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random
 ## (is_final_attack_action 0x1420404C0, mask 0x1249000: swingTF, swingPF, stabOF, stabTF and shootF).
 const FINAL_ACTIONS: Array[int] = [12, 15, 18, 21, 24]
+## The barehands pseudo-weapon's afterimage, which marks it.
+const BAREHANDS_AFTERIMAGE: String = "barehands"
 ## How far ranged weapons shoot (CSkillInfo::GetShootRange 0x14080EAD0 with no skill).
 const SHOOT_RANGES: Dictionary = {
 	WeaponType.BOW: 300,
@@ -171,6 +173,9 @@ static func get_speed_scale(speed: int) -> float:
 ## "2" by [param roll] (the C runtime's rand()). Empty for weapons with none. Event weapons with their own
 ## ("anniversary") and cash weapon covers aren't handled yet.
 static func get_hit_effect_name(weapon: AvatarPartData, action: int, roll: int) -> String:
+	# Barehanded hits draw nothing (CW has no "chain" set).
+	if str(weapon.info.get("afterImage", "")) == BAREHANDS_AFTERIMAGE:
+		return ""
 	var weapon_type: WeaponType = get_weapon_type(weapon.id)
 	var effect: String
 	if weapon_type in SWORD_HIT_TYPES:
