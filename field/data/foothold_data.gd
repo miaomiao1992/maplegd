@@ -24,5 +24,5 @@ extends Resource
 @export var force: int
 ## When set, objects cannot drop down through this foothold (WZ "cantThrough").
 @export var cant_through: bool
-## When set, mobs never walk off the ends of this foothold (WZ "forbidFallDown").
+## When set, the character can't down-jump from this foothold (WZ "forbidFallDown").
 @export var forbid_fall_down: bool

@@ -31,7 +31,7 @@ var drag: float = 1.0
 var force: float = 0.0
 ## True when objects cannot drop down through this foothold.
 var cant_through: bool
-## True when mobs must not walk off its ends.
+## True when the character can't down-jump from it.
 var forbid_fall_down: bool
 
 

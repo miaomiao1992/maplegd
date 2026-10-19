@@ -28,8 +28,13 @@ const BOB_HEIGHT: float = 3.0
 const BOB_STEP: float = PI * 0.03
 ## An expired drop fades out over this long.
 const FADE_OUT_MS: int = 1000
-## A picked-up drop flies to the character; the client's timing isn't traced, so this is assumed.
-const PICKED_UP_MS: int = 300
+## A picked-up drop flies to the character over [constant PICKED_UP_MS] (drops.md 8): x linearly, y linearly plus an
+## arc [constant PICKED_UP_ARC] px high at its middle, retargeted every tick; fully opaque until
+## [constant PICKED_UP_OPAQUE_MS], then fading to [constant PICKED_UP_END_ALPHA].
+const PICKED_UP_MS: int = 700
+const PICKED_UP_ARC: float = 40.0
+const PICKED_UP_OPAQUE_MS: int = 420
+const PICKED_UP_END_ALPHA: float = 63.0 / 255.0
 ## Meso icons are items 9000000 + n, n by the amount (below 50, 100, 1000, or more).
 const MESO_ICON: int = 9000000
 const MESO_ICON_LIMITS: Array[int] = [50, 100, 1000]
@@ -53,6 +58,8 @@ var _icon_height: int = 0
 var _sprite := SpriteAnimationPlayer.new()
 ## Where a leaving drop flies to, or null.
 var _leave_target: Node2D
+## Where a picked-up drop started its flight.
+var _leave_from := Vector2.ZERO
 
 
 ## Sets the drop up from its DROP_ENTER_FIELD [param message]: a new drop flies in after its delay, one already
@@ -105,6 +112,7 @@ func leave(leave_type: int, picker: Node2D = null) -> void:
 		state = State.LEAVING
 		_elapsed_ms = 0
 		_leave_target = picker if leave_type == Packet.DROP_LEAVE_PICKED_UP else null
+		_leave_from = _point
 		visible = true
 	else:
 		queue_free()
@@ -139,15 +147,25 @@ func tick(elapsed_ms: int) -> void:
 			_phase += BOB_STEP
 		State.LEAVING:
 			_elapsed_ms += elapsed_ms
-			var length: int = PICKED_UP_MS if _leave_target != null else FADE_OUT_MS
-			var progress: float = minf(float(_elapsed_ms) / length, 1.0)
-			modulate.a = 1.0 - progress
 			if _leave_target != null and is_instance_valid(_leave_target):
-				_point = _point.lerp(_leave_target.position, progress)
-			if progress >= 1.0:
+				_fly_to_picker()
+			else:
+				modulate.a = 1.0 - minf(float(_elapsed_ms) / FADE_OUT_MS, 1.0)
+			if _elapsed_ms >= (PICKED_UP_MS if _leave_target != null else FADE_OUT_MS):
 				queue_free()
 				return
 	_show()
+
+
+## One tick of a picked-up drop's flight to the character, toward where it is now.
+func _fly_to_picker() -> void:
+	var t: float = minf(_elapsed_ms, PICKED_UP_MS)
+	var progress: float = t / PICKED_UP_MS
+	var half: float = PICKED_UP_MS / 2.0
+	var arc: float = PICKED_UP_ARC * (t - half) * (t - half) / (half * half) - PICKED_UP_ARC
+	_point = _leave_from.lerp(_leave_target.position, progress) + Vector2(0.0, arc)
+	if t > PICKED_UP_OPAQUE_MS:
+		modulate.a = lerpf(1.0, PICKED_UP_END_ALPHA, (t - PICKED_UP_OPAQUE_MS) / (PICKED_UP_MS - PICKED_UP_OPAQUE_MS))
 
 
 func _land() -> void:

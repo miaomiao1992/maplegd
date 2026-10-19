@@ -29,8 +29,18 @@ const ACTION_NAMES: Dictionary = {
 ## Climbing actions: their frames only advance while moving and they are never mirrored.
 const CLIMBING_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
 ## Actions that play back and forth (0, 1, 2, 1, 0, ...) instead of looping: flagged "zigzag" in the client's
-## action table (built by 0x4A38E7; the frame list is mirrored when loaded, 0x406ABD).
-const PINGPONG_ACTIONS: Array[StringName] = [&"stand1", &"stand2", &"alert", &"ghoststand"]
+## action table (animation-and-effects.md 2; v83 also had ghoststand).
+const PINGPONG_ACTIONS: Array[StringName] = [&"stand1", &"stand2", &"alert"]
+## Items the client never draws (avatar.md 5).
+const NEVER_DRAWN: Array[int] = [1002186, 1032024, 1022079, 1072153, 1082102, 1102039, 1092067, 1342069]
+## Hair drawn only under a cap, and the slot codes a capless head pre-blocks (avatar.md 3, 11).
+const BELOW_CAP_LAYER: StringName = &"backHairBelowCap"
+const CAPLESS_BLOCKED: Array[String] = ["H4", "H5"]
+## Caps are items 100xxxx; the look slots equipment loads in, by item category (id / 10000; weapons are 130 and up).
+const CAP_CATEGORY: int = 100
+const LOAD_SLOTS: Dictionary = {100: 1, 101: 2, 102: 3, 103: 4, 104: 5, 105: 5, 106: 6, 107: 7, 108: 8, 110: 9,
+		109: 10}
+const WEAPON_LOAD_SLOT: int = 11
 ## Ear sprites of newer clients' heads, one per ear shape (human, elf, Mercedes, Flora); older heads draw the
 ## ear as part of the head. Only the avatar's [member ear] is drawn.
 const EAR_SPRITES: Array[StringName] = [&"humanEar", &"ear", &"lefEar", &"highlefEar"]
@@ -61,7 +71,8 @@ var _playing_once: bool = false
 var walk_delay_speed: int = 100
 ## Frame delays of the current action are scaled by this (attack speed).
 var _delay_scale: float = 1.0
-## Sprites of the current frame as [code][priority, texture, top_left][/code], sorted back to front.
+## Sprites of the current frame as [code][priority, texture, top_left, load index, part, sprite, visible][/code],
+## sorted back to front.
 var _draw_list: Array = []
 ## The current body frame's "move" offset and "rotate" angle (degrees), applied to the whole character.
 var _frame_move := Vector2i.ZERO
@@ -210,8 +221,9 @@ func _frame_delay(frame: AvatarFrameData) -> int:
 	return _scaled_delay(frame, _delay_scale)
 
 
-## A frame's delay at [param delay_scale]. Some redirect frames have negative delays; their length is taken
-## as the magnitude (what the sign means isn't traced).
+## A frame's delay at [param delay_scale]. Pieced actions' frames have negative delays: they play for the
+## magnitude, and the sum of the negative ones is the action's hit time (animation-and-effects.md 3-4; not
+## ported, SKL-15).
 static func _scaled_delay(frame: AvatarFrameData, delay_scale: float) -> int:
 	return maxi(int(absi(frame.delay) * delay_scale), 1)
 
@@ -238,7 +250,9 @@ func _rebuild() -> void:
 			body_frame = parts[0].get_frame(shown_action, shown_index)
 	if body_frame != null:
 		show_face = int(body_frame.get_property("face", 1)) != 0
-	for part: AvatarPartData in parts:
+	var cap: AvatarPartData = _find_cap()
+	var hide_ears: bool = cap != null and int(cap.info.get("removeEar", 0)) != 0
+	for part: AvatarPartData in _in_load_order():
 		var frame: AvatarFrameData = _frame_of(part, shown_action, shown_index)
 		if frame == null:
 			continue
@@ -249,11 +263,105 @@ func _rebuild() -> void:
 		sprites.sort_custom(func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
 				return a.part_name == &"body" and b.part_name != &"body")
 		for sprite: AvatarSpriteData in sprites:
-			if sprite.part_name in EAR_SPRITES and sprite.part_name != ear:
+			if sprite.part_name in EAR_SPRITES and (sprite.part_name != ear or hide_ears):
 				continue
-			_place(sprite, anchors)
-	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+			if sprite.layer == BELOW_CAP_LAYER and cap == null:
+				continue
+			_place(sprite, anchors, part)
+	# Back to front; a sprite loaded later draws over one on the same layer.
+	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[3] < b[3]))
+	_cover(cap != null)
 	queue_redraw()
+
+
+## The coverage pass (avatar.md 10-14): back to front, each sprite claims the slot codes its part covers on its
+## layer (the part's "vslot" ∩ the layer's smap); a code already held by a sprite of higher priority (the highest
+## zmap value of its part's "islot") hides it, a lower one is hidden in its favor. Without a cap, H4 and H5 are
+## blocked from the start. The face isn't in the pass.
+func _cover(cap_worn: bool) -> void:
+	if layers == null:
+		return
+	var owners: Dictionary = {}
+	if not cap_worn:
+		for code: String in CAPLESS_BLOCKED:
+			owners[code] = null
+	for entry: Array in _draw_list:
+		var part: AvatarPartData = entry[4]
+		var sprite: AvatarSpriteData = entry[5]
+		if part == null or _is_face(part):
+			continue
+		var priority: int = _get_part_priority(part)
+		for code: String in _get_effective_slots(part, sprite.layer):
+			if not owners.has(code):
+				owners[code] = entry
+				continue
+			var owner: Variant = owners[code]
+			if owner == null or _get_part_priority(owner[4]) > priority:
+				entry[6] = false
+				break
+			if _get_part_priority(owner[4]) < priority:
+				owner[6] = false
+				owners[code] = entry
+	_draw_list = _draw_list.filter(func(entry: Array) -> bool: return entry[6])
+
+
+## The highest zmap priority among [param part]'s "islot" codes.
+func _get_part_priority(part: AvatarPartData) -> int:
+	var priority: int = -1
+	for code: String in _split_codes(str(part.info.get("islot", ""))):
+		priority = maxi(priority, layers.get_priority(code))
+	return priority
+
+
+## The slot codes [param part] covers on [param layer]: its "vslot" codes that the layer's smap lists.
+func _get_effective_slots(part: AvatarPartData, layer: StringName) -> Array[String]:
+	var layer_slots: Array[String] = _split_codes(str(layers.slots.get(layer, "")))
+	var effective: Array[String] = []
+	for code: String in _split_codes(str(part.info.get("vslot", ""))):
+		if code in layer_slots:
+			effective.append(code)
+	return effective
+
+
+static func _split_codes(codes: String) -> Array[String]:
+	var split: Array[String] = []
+	for index: int in range(0, codes.length() - 1, 2):
+		split.append(codes.substr(index, 2))
+	return split
+
+
+## The worn cap, or null.
+func _find_cap() -> AvatarPartData:
+	for part: AvatarPartData in parts:
+		@warning_ignore("integer_division")
+		if part.id / 10000 == CAP_CATEGORY:
+			return part
+	return null
+
+
+## The parts in the client's load order (avatar.md 2): body, head, then the look slots (hair, cap, face and eye
+## accessories, earrings, coat, pants, shoes, gloves, cape, shield, weapon); never-drawn items are left out.
+func _in_load_order() -> Array[AvatarPartData]:
+	var ordered: Array[AvatarPartData] = []
+	for part: AvatarPartData in parts:
+		if part.id not in NEVER_DRAWN:
+			ordered.append(part)
+	ordered.sort_custom(func(a: AvatarPartData, b: AvatarPartData) -> bool:
+			return _get_load_slot(a) < _get_load_slot(b))
+	return ordered
+
+
+## Where [param part] loads: body −2, head −1, hair and face 0, then the equipment's look slot.
+static func _get_load_slot(part: AvatarPartData) -> int:
+	@warning_ignore("integer_division")
+	var category: int = part.id / 10000
+	if part.id < 10000:
+		return -2
+	if part.id < 20000:
+		return -1
+	if category < CAP_CATEGORY:
+		return 0
+	return WEAPON_LOAD_SLOT if category >= 130 else int(LOAD_SLOTS.get(category, WEAPON_LOAD_SLOT + 1))
 
 
 ## The frame [param part] draws for frame [param index] of [param of_action] (the body's, redirects resolved).
@@ -283,7 +391,7 @@ func _body_action(wanted: String, fallback: StringName) -> StringName:
 			else fallback
 
 
-func _place(sprite: AvatarSpriteData, anchors: Dictionary) -> void:
+func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData = null) -> void:
 	var origin_position := Vector2i.ZERO
 	if not anchors.is_empty():
 		for point: String in sprite.map_points:
@@ -294,4 +402,6 @@ func _place(sprite: AvatarSpriteData, anchors: Dictionary) -> void:
 		if not anchors.has(point):
 			anchors[point] = origin_position + sprite.map_points[point]
 	var priority: int = layers.get_priority(sprite.layer) if layers != null else 0
-	_draw_list.append([priority, sprite.texture, Vector2(origin_position - sprite.origin)])
+	# [priority, texture, position, load index, part, sprite, visible]
+	_draw_list.append([priority, sprite.texture, Vector2(origin_position - sprite.origin), _draw_list.size(), part,
+			sprite, true])

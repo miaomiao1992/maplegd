@@ -25,6 +25,9 @@ var y: int = 0
 var foothold_id: int = 0
 ## Whether it spawned facing right.
 var facing_right: bool = false
+## How it appeared ([constant Packet.APPEAR_NORMAL] …) and the appear option (a revived mob's parent id).
+var appear_type: int = Packet.APPEAR_NORMAL
+var appear_option: int = 0
 var hp: int = 0
 var max_hp: int = 1
 var mp: int = 0
@@ -41,6 +44,8 @@ var pending_summons: Array[Summon] = []
 
 ## Ready time of each skill on cooldown, by "<id>_<level>".
 var _cooldowns: Dictionary = {}
+## When the mob next regains its "hpRecovery" / "mpRecovery".
+var _next_regen_ms: int = -1
 
 
 func _init(object_id: int, mob_data: MobData) -> void:
@@ -49,6 +54,24 @@ func _init(object_id: int, mob_data: MobData) -> void:
 	max_hp = maxi(int(data.get_info("maxHP", 1)), 1)
 	hp = max_hp
 	mp = int(data.get_info("maxMP", 0))
+
+
+## Regains the template's "hpRecovery" HP and "mpRecovery" MP every [param interval_ms] from [param now_ms] on
+## (a server rule CW doesn't publish; [constant ServerField.REGEN_INTERVAL_MS] is assumed). Returns true when it
+## regained any.
+func regenerate(now_ms: int, interval_ms: int) -> bool:
+	if _next_regen_ms < 0:
+		_next_regen_ms = now_ms + interval_ms
+		return false
+	if now_ms - _next_regen_ms < 0 or hp <= 0:
+		return false
+	_next_regen_ms = now_ms + interval_ms
+	var max_mp: int = int(data.get_info("maxMP", 0))
+	var old_hp: int = hp
+	var old_mp: int = mp
+	hp = mini(hp + int(data.get_info("hpRecovery", 0)), max_hp)
+	mp = mini(mp + int(data.get_info("mpRecovery", 0)), max_mp)
+	return hp != old_hp or mp != old_mp
 
 
 ## The mob's HP in percent of its max HP (HP-gated skills and the HP indicator use it).

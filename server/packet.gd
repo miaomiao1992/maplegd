@@ -29,6 +29,8 @@ const DROP_ENTER_FIELD: int = 1134
 const DROP_LEAVE_FIELD: int = 1135
 ## The inventory changed (v83 0x1D InventoryOperation; CW's opcode isn't identified).
 const INVENTORY_OPERATION: int = CLONE_OP_BASE + 1
+## A mob's move relayed to the clients that don't control it (its path and action).
+const MOB_MOVED: int = CLONE_OP_BASE + 4
 
 # Client → server (CW send opcodes).
 ## A controlled mob's move (CMob::SendMoveRequest).
@@ -82,12 +84,13 @@ const PICKUP_UNAVAILABLE: int = -2
 
 
 ## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on
-## [param foothold_id], facing right when [param facing_right], with its home point and [param appear_type].
+## [param foothold_id], facing right when [param facing_right], with its home point, [param appear_type] and its
+## [param option] (a revived mob's parent id; a summon's delay).
 static func mob_enter_field(mob_id: int, template_id: int, x: int, y: int, foothold_id: int, facing_right: bool,
-		home_x: int, home_y: int, home_foothold_id: int, appear_type: int, hp: int) -> Dictionary:
+		home_x: int, home_y: int, home_foothold_id: int, appear_type: int, hp: int, option: int = 0) -> Dictionary:
 	return {"op": MOB_ENTER_FIELD, "id": mob_id, "template_id": template_id, "x": x, "y": y,
 			"foothold_id": foothold_id, "facing_right": facing_right, "home_x": home_x, "home_y": home_y,
-			"home_foothold_id": home_foothold_id, "appear_type": appear_type, "hp": hp}
+			"home_foothold_id": home_foothold_id, "appear_type": appear_type, "hp": hp, "option": option}
 
 
 static func mob_leave_field(mob_id: int, dead_type: int) -> Dictionary:
@@ -146,9 +149,15 @@ static func enter_field(map_id: int) -> Dictionary:
 ## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether
 ## it wants to attack next, and where it is.
 static func mob_move(mob_id: int, action: int, skill_id: int, wants_attack: bool, x: int, y: int,
-		foothold_id: int) -> Dictionary:
+		foothold_id: int, path: Array = []) -> Dictionary:
 	return {"op": MOB_MOVE, "id": mob_id, "action": action, "skill_id": skill_id, "wants_attack": wants_attack,
-			"x": x, "y": y, "foothold_id": foothold_id}
+			"x": x, "y": y, "foothold_id": foothold_id, "path": path}
+
+
+## A controlled mob's move relayed to another client: the action it carries and the path's elements
+## ([method MovePath.Element.to_array]).
+static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
+	return {"op": MOB_MOVED, "id": mob_id, "action": action, "path": path}
 
 
 ## An attack: [param targets] holds one entry per mob, {"id", "damage": Array[int] (one per line), "delays":

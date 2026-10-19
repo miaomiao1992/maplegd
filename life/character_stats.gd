@@ -16,7 +16,7 @@ const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
 ## The equipment stats added up.
 const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
-		"incMDD", "incACC", "incEVA", "incMHP", "incMMP", "incSpeed", "incJump"]
+		"incMDD", "incACC", "incEVA", "incMHP", "incMMP", "incSpeed", "incJump", "incCRT", "incCRD"]
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
 const BASE_JUMP: int = 100
@@ -106,8 +106,8 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	avoidability = total_dexterity / 6 + total_luck / 3 + 5 + int(bonus.get("incEVA", 0))
 	weapon_attack = int(bonus.get("incWAT", 0)) + (BAREHANDED_WATK if not weapon_usable else 0)
 	attack_power = int(bonus.get("incPAD", 0))
-	critical_rate = BASE_CRITICAL_RATE
-	critical_damage = BASE_CRITICAL_DAMAGE
+	critical_rate = BASE_CRITICAL_RATE + int(bonus.get("incCRT", 0))
+	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))
 	total_speed = BASE_SPEED + int(bonus.get("incSpeed", 0))
 	total_jump = BASE_JUMP + int(bonus.get("incJump", 0))
 

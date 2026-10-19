@@ -13,8 +13,12 @@ extends Node2D
 ## (0x776E65 / 0x776B64).
 const FADE_OUT_MS: float = 600.0
 const FADE_IN_MS: float = 600.0
-## Another map change can't be asked for within this long of the last one (0x53035D).
-const TRANSFER_INTERVAL_MS: int = 500
+## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
+## exclusive request (a transfer); a reserved transfer goes out at the movement flush only
+## [constant RESERVED_TRANSFER_GAP_MS] after the last one (field.md Entering 6, Portals 2 and 4).
+const ENTER_GRACE_MS: int = 750
+const EXCLUSIVE_GAP_MS: int = 500
+const RESERVED_TRANSFER_GAP_MS: int = 200
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
@@ -68,6 +72,8 @@ var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
 var damage_number_layer: Node2D
+## Effects drawn above everything else (the level-up effect).
+var top_effect_layer: Node2D
 ## The map's portals.
 var portals: PortalList
 
@@ -80,11 +86,19 @@ var _transfer_map_id: int = 0
 var _transfer_portal_name: String = ""
 var _fade_out_ms: float = -1.0
 var _fade_in_ms: float = -1.0
-var _last_transfer_ms: int = -TRANSFER_INTERVAL_MS
+## When the current map was entered and the last exclusive request (a transfer) was sent.
+var _entered_ms: int = 0
+var _last_exclusive_ms: int = -EXCLUSIVE_GAP_MS
+## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
+## on it.
+var _reserved_portal: PortalData
 ## The character's look, kept across map changes.
 var _player_look: Array = []
-## The mobs on the map by their object id.
+## The mobs on the map by their object id, and the killed ones still playing their death.
 var _mobs_by_id: Dictionary[int, Mob] = {}
+var _dying_mobs: Dictionary[int, Mob] = {}
+## Revived mobs waiting for their parent's death to end, by the parent's object id.
+var _revive_waiting: Dictionary[int, Array] = {}
 ## When each drop may be asked for again, and when the last pickup request went out.
 var _pickup_retry_ms: Dictionary[int, int] = {}
 var _last_pickup_ms: int = -PICKUP_GAP_MS
@@ -142,6 +156,8 @@ func load_map(id: int) -> void:
 		push_error("Map %d has not been converted." % id)
 		return
 	map_id = id
+	_entered_ms = time_ms
+	_reserved_portal = null
 	data = map.to_data()
 	space = PhysicalSpace.new(data, Assets.physics_constants())
 	portals = PortalList.new(data.portals)
@@ -156,6 +172,9 @@ func load_map(id: int) -> void:
 	damage_number_layer = Node2D.new()
 	damage_number_layer.name = &"DamageNumbers"
 	_content.add_child(damage_number_layer)
+	top_effect_layer = Node2D.new()
+	top_effect_layer.name = &"TopEffects"
+	_content.add_child(top_effect_layer)
 	_spawn_life()
 	_spawn_player()
 	_enter_server()
@@ -174,16 +193,15 @@ func load_map(id: int) -> void:
 
 
 ## Leaves through [param portal] to its map, arriving at its target portal: the screen fades out with the
-## field frozen, then the map changes. Ignored while a change is under way or within
-## [constant TRANSFER_INTERVAL_MS] of the last one (0x53035D).
+## field frozen, then the map changes. Ignored while a change is under way (the exclusive request is pending).
 func transfer(portal: PortalData) -> void:
-	if _fade_out_ms >= 0.0 or time_ms - _last_transfer_ms < TRANSFER_INTERVAL_MS:
+	if _fade_out_ms >= 0.0:
 		return
 	if portal.target_map == PortalList.NO_MAP or not Assets.has_map(portal.target_map):
 		push_warning("Portal %s leads to map %d, which has not been converted." % [portal.portal_name,
 				portal.target_map])
 		return
-	_last_transfer_ms = time_ms
+	_last_exclusive_ms = time_ms
 	_transfer_map_id = portal.target_map
 	_transfer_portal_name = portal.target_portal_name
 	_fade_out_ms = 0.0
@@ -208,20 +226,39 @@ func _on_resolution_changed() -> void:
 		camera.refresh_view()
 
 
-func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool) -> void:
-	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical)
+func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool = false,
+		delay_ms: int = 0) -> void:
+	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical, guard, delay_ms)
 
 
-## Uses [param portal]: within this map the character teleports to its target portal (pressing up doesn't
-## work on changeable portals), otherwise the map changes (0x94DF9B / 0x94DAC6). Script portals (leading
-## nowhere) do nothing yet.
+## Uses [param portal] (field.md Portals 2-5): within this map the character teleports to its target portal
+## (pressing up doesn't work on changeable portals); otherwise a touched portal transfers at once and one pressed
+## with up is reserved until the next movement flush (changeable portals transfer at once). Pressing up does
+## nothing within [constant ENTER_GRACE_MS] of entering the map or [constant EXCLUSIVE_GAP_MS] of the last
+## transfer request. Script portals (leading nowhere) do nothing yet.
 func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 	if portal.target_map == PortalList.NO_MAP:
 		return
+	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS or time_ms - _last_exclusive_ms < EXCLUSIVE_GAP_MS):
+		return
 	if portal.target_map != map_id:
-		transfer(portal)
+		if touched or portal.type in PortalList.NO_LOCAL_TELEPORT_TYPES:
+			transfer(portal)
+		else:
+			_reserved_portal = portal
 	elif touched or portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES:
-		player.teleport_to(portals.find_named(portal.target_portal_name), touched)
+		player.teleport_to(portals.find_named(portal.target_portal_name))
+
+
+## Sends a reserved transfer at the movement flush when the character still stands on its portal and
+## [constant RESERVED_TRANSFER_GAP_MS] passed since the last exclusive request; walking off cancels it.
+func _on_move_path_sent() -> void:
+	var reserved: PortalData = _reserved_portal
+	_reserved_portal = null
+	if reserved == null or time_ms - _last_exclusive_ms < RESERVED_TRANSFER_GAP_MS:
+		return
+	if portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == reserved:
+		transfer(reserved)
 
 
 ## Replaces the current map with the transfer's target, the character arriving at the target portal (or the
@@ -234,6 +271,8 @@ func _change_map() -> void:
 	map = null
 	mobs.clear()
 	_mobs_by_id.clear()
+	_dying_mobs.clear()
+	_revive_waiting.clear()
 	drops.clear()
 	_pickup_retry_ms.clear()
 	npcs.clear()
@@ -257,6 +296,11 @@ func _on_npc_spoke(text: String, npc: Npc) -> void:
 
 
 func _on_mob_died(mob: Mob) -> void:
+	_dying_mobs.erase(mob.object_id)
+	for child: Mob in _revive_waiting.get(mob.object_id, []):
+		if is_instance_valid(child):
+			child.reveal()
+	_revive_waiting.erase(mob.object_id)
 	mobs.erase(mob)
 	mob.queue_free()
 
@@ -311,14 +355,22 @@ func _handle_message(message: Dictionary) -> void:
 			if mob == null:
 				return
 			if int(message["dead_type"]) == Packet.DEAD_KILLED:
+				_dying_mobs[mob.object_id] = mob
 				mob.kill()
 			else:
 				_on_mob_died(mob)
 		Packet.MOB_CHANGE_CONTROLLER:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob == null:
+				return
+			mob.set_controlled(int(message["level"]) != Packet.CONTROL_RELEASE)
 			# Control level 2 makes the mob chase the character at once (it attacks on sight).
-			if mob != null and player != null and int(message["level"]) == Packet.CONTROL_CHASE:
+			if player != null and int(message["level"]) == Packet.CONTROL_CHASE:
 				mob.provoke(player)
+		Packet.MOB_MOVED:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob != null and not mob.controlled:
+				mob.receive_move(int(message["action"]), message["path"])
 		Packet.MOB_CTRL_ACK:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
@@ -360,14 +412,27 @@ func _on_mob_entered(message: Dictionary) -> void:
 	get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
 	mob.object_id = int(message["id"])
 	mob.send_message = session.send_to_server
+	# The server says separately whether this client controls it.
+	mob.controlled = false
 	mob.spawn(mob.get_template(), space, int(message["x"]), foothold, bool(message["facing_right"]),
-			int(message["home_foothold_id"]) != 0)
+			int(message["y"]), Vector2i(int(message["home_x"]), int(message["home_y"])),
+			space.get_foothold(int(message["home_foothold_id"])))
 	add_mob(mob)
 	_mobs_by_id[mob.object_id] = mob
+	var parent_id: int = int(message.get("option", 0))
+	if int(message["appear_type"]) == Packet.APPEAR_REVIVED and _mobs_by_id.has(parent_id):
+		mob.hold()
+		(_revive_waiting.get_or_add(parent_id, []) as Array).append(mob)
 
 
-## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs.
+## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs. A new
+## drop's arc starts where this client shows its (dying) source mob (drops.md 5).
 func _on_drop_entered(message: Dictionary) -> void:
+	var source: Mob = _dying_mobs.get(int(message["source_id"]), _mobs_by_id.get(int(message["source_id"])))
+	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
+		message = message.duplicate()
+		message["from_x"] = source.shown_position.x
+		message["from_y"] = source.shown_position.y
 	var drop := DropView.new()
 	drop.name = &"Drop%d" % int(message["id"])
 	drop.setup(message)
@@ -462,7 +527,9 @@ func _spawn_player() -> void:
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	player.portals = portals
 	player.damage_shown.connect(_show_damage)
+	player.top_layer = top_effect_layer
 	player.portal_entered.connect(_on_portal_entered)
+	player.controller.move_path_sent.connect(_on_move_path_sent)
 	# There is no chat window yet to show system messages in.
 	player.message_shown.connect(func(text: String) -> void: print(text))
 	_follow_layer(player, player.controller)

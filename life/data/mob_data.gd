@@ -40,6 +40,8 @@ func get_move_ability() -> MobMovementController.MoveAbility:
 const WALK_FORCE_SCALE: float = 10.0
 ## First skill action ("skill1").
 const SKILL_ACTION: int = 21
+## A revived mob appears playing this action ("revive").
+const REVIVE_ACTION: int = 76
 ## First hit reaction ("hit1"), and how many there can be.
 const HIT_ACTION: int = 6
 const MAX_HIT_ACTIONS: int = 3
@@ -70,6 +72,8 @@ func get_action_duration(action: StringName) -> int:
 ## Animation name of a mob action: "attack<n>" for attack actions (12 onwards), "skill<n>" for skill actions
 ## (21 onwards).
 static func get_action_name(action: int) -> StringName:
+	if action == REVIVE_ACTION:
+		return &"revive"
 	if action >= SKILL_ACTION:
 		return StringName("skill%d" % (action - SKILL_ACTION + 1))
 	if action >= HIT_ACTION and action < HIT_ACTION + MAX_HIT_ACTIONS:

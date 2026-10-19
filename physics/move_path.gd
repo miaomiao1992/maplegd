@@ -33,6 +33,24 @@ class Element:
 	var fall_start: int = 0
 	var duration: int = 0
 
+	## The element as plain values, for a move message.
+	func to_array() -> Array:
+		return [kind, x, y, vx, vy, action, foothold, fall_start, duration]
+
+	## An element from [method to_array]'s values.
+	static func from_array(values: Array) -> Element:
+		var element := Element.new()
+		element.kind = int(values[0])
+		element.x = int(values[1])
+		element.y = int(values[2])
+		element.vx = int(values[3])
+		element.vy = int(values[4])
+		element.action = int(values[5])
+		element.foothold = int(values[6])
+		element.fall_start = int(values[7])
+		element.duration = int(values[8])
+		return element
+
 	func duplicate() -> Element:
 		var copy := Element.new()
 		copy.kind = kind
@@ -183,6 +201,14 @@ func rebase(x: float, y: float, vx: float, vy: float, action: int, foothold: int
 ## Returns how much of the queued movement is still to be played, in ms.
 func get_time_left() -> int:
 	return left_ms - elapsed_ms
+
+
+## Queues relayed elements (from [method Element.to_array]) for playback.
+func queue(relayed: Array) -> void:
+	for values: Array in relayed:
+		var element: Element = Element.from_array(values)
+		elements.append(element)
+		left_ms += element.duration
 
 
 ## Returns true while elements are queued for playback.

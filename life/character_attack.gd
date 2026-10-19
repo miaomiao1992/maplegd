@@ -314,9 +314,9 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 ## [param facing_left] (Classic World TryDoingMagicAttack 0x14292F930 → 0x1429323F0, single-target spells):
 ## from [constant MAGIC_START] in front of the character at [constant SHOT_HEIGHT] above its feet, the first
 ## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its
-## "attackCount" lines when the action's hit lands. The spell's projectile, if it has one, arrives then. A magic
-## ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is stopped by the terrain of [param space] like a
-## shot; other spells aren't. Spells play at the base speed 6 whatever the weapon (0x14292F930). Returns null
+## "attackCount" lines. A magic ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is a projectile like
+## a shot: stopped by the terrain of [param space], launched when the action's hit lands, its lines landing when it
+## arrives (120 ms apart without process 134); other spells land when the hit lands. Spells play at the base speed 6 whatever the weapon (0x14292F930). Returns null
 ## when the weapon can't cast it.
 static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, skill: SkillData, skill_level: int, job: int = 0, space: PhysicalSpace = null,
@@ -348,20 +348,33 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 	swing.area = Rect2i(line.position.x, y - magic_range / SHOT_BAND_SLOPE, line.size.x,
 			magic_range / SHOT_BAND_SLOPE * 2)
 	var ball: SpriteAnimationData = skill.get_ball(skill_level)
+	# A magic ball is a real projectile, like a shot: it leaves from the character when the action's hit lands,
+	# flies 1.5 ms per pixel to its (jittered) end, and the damage lands when it arrives. Other spells' balls are
+	# assumed to arrive as the hit lands.
+	var magic_ball: bool = ball != null and SkillData.MAGIC_BALL_PROCESS in skill.get_process_types()
+	var arrival_ms: int = swing.hit_ms
 	if ball != null:
-		# The projectile is assumed to fly at the shot speed and arrive as the hit lands.
 		var shot := Shot.new()
 		shot.animation = ball
-		shot.start = Vector2i(start_x, y)
 		shot.end = end
-		shot.flight_ms = mini(int(Vector2(end - shot.start).length() * SHOT_MS_PER_PIXEL), swing.hit_ms)
-		shot.start_ms = swing.hit_ms - shot.flight_ms
+		if magic_ball:
+			shot.end.x += randi_range(-2, 4) if facing_left else randi_range(-4, 2)
+			shot.start = Vector2i(at.x, y)
+			shot.start_ms = swing.hit_ms
+			shot.flight_ms = int(Vector2(shot.end - shot.start).length() * SHOT_MS_PER_PIXEL)
+			arrival_ms = shot.start_ms + shot.flight_ms
+		else:
+			shot.start = Vector2i(start_x, y)
+			shot.flight_ms = mini(int(Vector2(end - shot.start).length() * SHOT_MS_PER_PIXEL), swing.hit_ms)
+			shot.start_ms = swing.hit_ms - shot.flight_ms
 		swing.shots.append(shot)
 	if mob != null:
 		var target: Target = _target(mob, weapon, action, skill, skill_level)
 		target.hit_offset = end - mob.shown_position
+		var line_delay: int = (0 if magic_ball and SkillData.PROJECTILE_TIMING_PROCESS in skill.get_process_types()
+				else LINE_DELAY_MS)
 		for line_index: int in skill.get_attack_count(skill_level):
-			target.line_ms.append(swing.hit_ms + line_index * LINE_DELAY_MS)
+			target.line_ms.append(arrival_ms + line_index * line_delay)
 		swing.targets.append(target)
 	return swing
 

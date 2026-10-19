@@ -41,24 +41,30 @@ var _elapsed_ms: float = 0.0
 
 
 ## Shows [param value] in [param style] at [param at] (in [param parent]'s space) on [param parent]; a value
-## of 0 shows "Miss". [param critical] uses the critical digits (for damage dealt). Returns the number, or
-## null when the client data has no images for it.
+## of 0 shows "Miss" ("guard" for a shield block when [param guard]). [param critical] uses the critical digits
+## (for damage dealt). It starts [param delay_ms] late. Returns the number, or null when the client data has no
+## images for it.
 static func show_at(parent: Node, images: DamageNumberData, value: int, style: Style, at: Vector2i,
-		critical: bool = false) -> DamageNumber:
+		critical: bool = false, guard: bool = false, delay_ms: int = 0) -> DamageNumber:
 	if images == null:
 		return null
 	var number := DamageNumber.new()
-	var built: bool = number._build_miss(images, style, at) if value == 0 \
+	var built: bool = number._build_miss(images, style, at, guard) if value == 0 \
 			else number._build_digits(images, value, style, at, critical and style == Style.DEALT)
 	if not built:
 		number.free()
 		return null
+	number._elapsed_ms = -delay_ms
+	number.visible = delay_ms <= 0
 	parent.add_child(number)
 	return number
 
 
 func _process(delta: float) -> void:
 	_elapsed_ms += delta * 1000.0
+	if _elapsed_ms < 0.0:
+		return
+	visible = true
 	if _elapsed_ms >= OPAQUE_MS + FADE_MS:
 		queue_free()
 		return
@@ -123,10 +129,13 @@ static func _get_overlap(digit: SpriteData) -> int:
 	return OVERLAP_NUMERATOR * (digit.texture.get_width() - digit.origin.x) / OVERLAP_DENOMINATOR
 
 
-## Shows the style's "Miss" image centered on [param at] with its bottom there (damage dealt and taken have
-## one).
-func _build_miss(images: DamageNumberData, style: Style, at: Vector2i) -> bool:
-	var miss: SpriteData = images.get_miss(STYLE_SETS[style] + DIGIT_SUFFIX)
+## Shows the style's "Miss" image ("guard" when [param guard]) centered on [param at] with its bottom there
+## (damage dealt and taken have them).
+func _build_miss(images: DamageNumberData, style: Style, at: Vector2i, guard: bool) -> bool:
+	var digit_set: String = STYLE_SETS[style] + DIGIT_SUFFIX
+	var miss: SpriteData = images.get_guard(digit_set) if guard else null
+	if miss == null:
+		miss = images.get_miss(digit_set)
 	if miss == null:
 		return false
 	_draw_list.append([miss.texture, Vector2.ZERO])

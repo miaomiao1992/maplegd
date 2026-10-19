@@ -3,7 +3,8 @@
 class_name Inventory
 extends RefCounted
 
-## Slots per tab a new character starts with (Classic World; tabs expand by 5 up to 150).
+## Slots per tab a new character starts with (Classic World, per the user; expanding to 150 isn't modeled, and
+## the expansion step isn't in the spec).
 const SLOTS_PER_TAB: int = 30
 
 ## Tab → slot index (1-based) → [item id, count]. Empty slots are absent.
@@ -13,6 +14,14 @@ var tabs: Dictionary[int, Dictionary] = {}
 func _init() -> void:
 	for tab: int in ItemData.Tab.values():
 		tabs[tab] = {}
+
+
+## Whether any slot holds item [param item_id].
+func has(item_id: int) -> bool:
+	for slot: Array in tabs[ItemData.get_tab(item_id)].values():
+		if int(slot[0]) == item_id:
+			return true
+	return false
 
 
 ## Adds [param count] of item [param item_id], each slot holding at most [param slot_max]: into its partly

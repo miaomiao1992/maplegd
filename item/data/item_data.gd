@@ -14,7 +14,7 @@ enum Tab {
 	DECO = 6,
 }
 
-## Stack size when the item doesn't say (v83's default; Classic World's isn't traced).
+## Stack size when the item doesn't say (Classic World's default, as v83's).
 const DEFAULT_SLOT_MAX: int = 100
 
 @export var id: int = 0

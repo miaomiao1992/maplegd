@@ -8,6 +8,9 @@ extends MovementController
 ## The character landed after more than [constant FALL_DAMAGE_UPDATES] updates falling fast
 ## ([param fast_falling_updates]), which hurts (CVecCtrlUser 0x140A55500).
 signal landed_hard(fast_falling_updates: int)
+## The movement path was just sent (every [constant MOVE_PATH_INTERVAL_MS]); a reserved portal transfer goes out
+## with it.
+signal move_path_sent
 
 ## Length of the alert stance after taking damage, and its countdown per update.
 const ALERT_MS: int = 5000
@@ -68,9 +71,14 @@ func set_input(horizontal: int, vertical: int) -> void:
 ## Handles the jump key: a down-jump when holding down on a foothold, otherwise a jump (or a paddle while
 ## swimming). Maps with [constant MapInfoData.FieldLimit.LIMIT_FALL_DOWN] forbid the down-jump and maps with
 ## [constant MapInfoData.FieldLimit.LIMIT_JUMP] the rest (Classic World 0x141891C60 / 0x141891A60; v83 checks
-## both too).
+## both too). Classic World never falls through to a jump with down held, even off a foothold (on a ladder).
 func press_jump() -> void:
 	if dead:
+		return
+	if ClientRules.classic_world and input_y > 0:
+		if (foothold != null and not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN
+				and _can_down_jump()):
+			_armed_down_jump = foothold
 		return
 	if foothold != null and input_y > 0:
 		if not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN and _can_down_jump():
@@ -146,6 +154,7 @@ func work(elapsed_ms: int) -> void:
 	if move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
 		move_path_elapsed_ms = 0
 		_send_move_path()
+		move_path_sent.emit()
 
 
 ## Sends the movement path (v83 CVecCtrlUser 0x9CB992). The packet carries whole-number positions and

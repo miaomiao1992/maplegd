@@ -18,6 +18,8 @@ const CAPACITY_PER_PLAYER: float = 0.05
 const DROP_EXPIRE_MS: int = 180000
 ## Drops of one kill land this far apart, alternating right and left of the mob (Cosmic dropFromMonster).
 const DROP_SPACING: int = 25
+## Mobs regain their "hpRecovery" / "mpRecovery" this often (Cosmic-style model; CW's cadence is unknown).
+const REGEN_INTERVAL_MS: int = 10000
 ## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
 const PICKUP_REACH: int = 100
 
@@ -29,10 +31,16 @@ class SpawnPoint:
 	var mob_id: int = 0
 	## When the point may refill.
 	var ready_ms: int = 0
+	## A once-only point has spawned its mob.
+	var spent: bool = false
 
 	## A timed point ("mobTime" > 0) ignores the capacity and refills after its own delay.
 	func is_timed() -> bool:
 		return life.respawn_time > 0
+
+	## A once-only point ("mobTime" −1, e.g. King Slime's) spawns one mob, outside the capacity, and never refills.
+	func is_once() -> bool:
+		return life.respawn_time < 0
 
 
 var map_id: int = 0
@@ -88,7 +96,7 @@ func remove_session(session: ClientSession) -> void:
 			_assign_controller(mob)
 
 
-## Runs the field at [param now_ms]: the spawn check, due summons and expired drops.
+## Runs the field at [param now_ms]: the spawn check, due summons, mob regeneration and expired drops.
 func tick(now_ms: int) -> void:
 	if not sessions.is_empty() and now_ms - _next_wave_ms >= 0:
 		_fill_points(now_ms)
@@ -96,6 +104,7 @@ func tick(now_ms: int) -> void:
 	for mob: ServerMob in mobs.values():
 		for skill: MobSkillData in mob.take_due_summons(now_ms):
 			_summon(mob, skill)
+		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
 	for drop: ServerDrop in drops.values():
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
@@ -103,10 +112,10 @@ func tick(now_ms: int) -> void:
 
 
 ## Spawns mob template [param template_id] at ([param x], [param y]) on [param foothold], from spawn point
-## [param point] (-1 for none), and tells the field. Returns the mob, or null when the template isn't
-## converted.
+## [param point] (-1 for none), appearing as [param appear_type] with [param option], and tells the field.
+## Returns the mob, or null when the template isn't converted.
 func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_right: bool, point: int,
-		appear_type: int = Packet.APPEAR_NORMAL) -> ServerMob:
+		appear_type: int = Packet.APPEAR_NORMAL, option: int = 0) -> ServerMob:
 	var template: MobData = Assets.mob(template_id)
 	if template == null:
 		push_warning("Mob %d has not been converted." % template_id)
@@ -118,14 +127,16 @@ func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_righ
 	mob.y = y
 	mob.foothold_id = foothold.id if foothold != null else 0
 	mob.facing_right = facing_right
+	mob.appear_type = appear_type
+	mob.appear_option = option
 	mobs[mob.id] = mob
 	_broadcast(_enter_packet(mob, appear_type))
 	_assign_controller(mob)
 	return mob
 
 
-## A controlled mob moved (CMob::SendMoveRequest): it is where the controller says, and the answer says whether
-## it may attack, its MP and a skill to use.
+## A controlled mob moved (CMob::SendMoveRequest): it is where the controller says, the move is relayed to the
+## other clients (mobs.md 11), and the answer says whether it may attack, its MP and a skill to use.
 func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	var mob: ServerMob = mobs.get(int(message["id"]))
 	if mob == null or mob.controller != session:
@@ -133,6 +144,10 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	mob.x = int(message["x"])
 	mob.y = int(message["y"])
 	mob.foothold_id = int(message["foothold_id"])
+	var relayed: Dictionary = Packet.mob_moved(mob.id, int(message["action"]), message.get("path", []))
+	for other: ClientSession in sessions:
+		if other != session:
+			other.send_to_client(relayed)
 	var answer: Dictionary = mob.handle_move(int(message["action"]), int(message["skill_id"]),
 			bool(message["wants_attack"]), _server.now_ms)
 	var skill: MobSkillData = answer["skill"]
@@ -200,13 +215,17 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PICKED_UP, character.id))
 
 
-## Fills empty spawn points: timed ones once their delay is over, ordinary ones (in random order, once their
+## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in random order, once their
 ## cooldown is over) up to the capacity for the characters in the field.
 func _fill_points(now_ms: int) -> void:
 	var ordinary: Array[SpawnPoint] = []
 	var alive: int = 0
 	for point: SpawnPoint in points:
-		if point.is_timed():
+		if point.is_once():
+			if not point.spent:
+				point.spent = true
+				_spawn_at(point)
+		elif point.is_timed():
 			if point.mob_id == 0 and now_ms - point.ready_ms >= 0:
 				_spawn_at(point)
 		elif point.mob_id != 0:
@@ -226,7 +245,7 @@ func _fill_points(now_ms: int) -> void:
 func _count_ordinary_points() -> int:
 	var count: int = 0
 	for point: SpawnPoint in points:
-		if not point.is_timed():
+		if not (point.is_timed() or point.is_once()):
 			count += 1
 	return count
 
@@ -252,9 +271,17 @@ func _assign_controller(mob: ServerMob) -> void:
 	mob.controller.send_to_client(Packet.mob_change_controller(mob.id, level))
 
 
-## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: it
-## leaves (dying), its point waits to refill, its EXP is shared and its drops fall.
+## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: its
+## "revive" mobs spawn (before it leaves, so the clients hold them until its death ends; mobs.md 5), it leaves
+## (dying), its point waits to refill, its EXP is shared and its drops fall.
 func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
+	var revive: Variant = mob.data.get_info("revive", {})
+	if revive is Dictionary:
+		for index: int in revive.size():
+			var child_id: int = int(revive.get(str(index), 0))
+			if child_id != 0:
+				spawn_mob(child_id, mob.x, mob.y, space.get_foothold(mob.foothold_id), mob.facing_right, -1,
+						Packet.APPEAR_REVIVED, mob.id)
 	mobs.erase(mob.id)
 	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED))
 	if mob.spawn_point >= 0:
@@ -292,7 +319,8 @@ func _give_exp(mob: ServerMob) -> void:
 
 ## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
 ## them fall for [param owner], landing on the floor below [constant DROP_SPACING] apart, after [param delay_ms].
-## Equipment is left out until the clone has equipment items.
+## Equipment is left out until the clone has equipment items. Quest items never drop (there are no quests yet;
+## they need the quest active), nor a one-of-a-kind ("only") item the owner already holds (drops.md 27).
 func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
 	if table == null:
@@ -302,7 +330,7 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
 		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max), 0])
 	for entry: DropEntryData in table.items:
-		if ItemData.get_tab(entry.item_id) == ItemData.Tab.EQUIP:
+		if ItemData.get_tab(entry.item_id) == ItemData.Tab.EQUIP or not _can_drop_for(entry.item_id, owner):
 			continue
 		if entry.chance > 0.0 and _server.random.randf() < entry.chance:
 			loot.append([entry.item_id, 0, _server.random.randi_range(entry.min_count, entry.max_count)])
@@ -327,6 +355,16 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, mob.x, mob.y, delay_ms))
 
 
+## Whether item [param item_id] may drop for [param owner]: not a quest item, and not an "only" item it holds.
+func _can_drop_for(item_id: int, owner: ServerCharacter) -> bool:
+	var item: ItemData = Assets.item(item_id)
+	if item == null:
+		return true
+	if int(item.info.get("quest", 0)) != 0:
+		return false
+	return int(item.info.get("only", 0)) == 0 or not owner.inventory.has(item_id)
+
+
 ## Carries out a summon skill of [param summoner] (Cosmic MobSkill.summonMonsters): a random pick of its mobs,
 ## as many as its limit still allows, landing on the ground below the summoner.
 func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
@@ -347,7 +385,7 @@ func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
 	return Packet.mob_enter_field(mob.id, mob.data.id, mob.x, mob.y, mob.foothold_id,
 			mob.facing_right, point.life.x if point != null else 0,
 			point.life.cy if point != null else 0, point.life.foothold_id if point != null else 0, appear_type,
-			mob.hp)
+			mob.hp, mob.appear_option)
 
 
 func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:

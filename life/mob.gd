@@ -36,6 +36,8 @@ const FRAME_STEP_MS: int = 30
 ## Damage numbers show this far above the mob's head, each further line of a multi-line hit higher still
 ## (0x6691D3).
 const DAMAGE_NUMBER_RAISE: int = 15
+## [method spawn]'s y when the mob stands on its foothold.
+const NO_Y: int = -0x80000000
 const DAMAGE_LINE_SPACING: int = 30
 const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
 ## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
@@ -81,6 +83,9 @@ var move_state: MoveState = MoveState.ANSWERED
 var object_id: int = 0
 ## Sends a message to the server (set by the field).
 var send_message: Callable
+## Whether this client runs the mob's AI (the server's control level 1 or 2); otherwise it only plays the moves
+## the server relays (mobs.md 6, 9, 11). Mobs outside a field run their AI.
+var controlled: bool = true
 ## MP as the server last reported it.
 var mp: int = 0
 ## Skill the server asked the mob to use (CMob +324), or null.
@@ -109,6 +114,8 @@ var _hit_until_ms: int = 0
 var _dead: bool = false
 ## True once the server killed the mob: it dies when the hits still waiting to land have landed.
 var _killed: bool = false
+## True while a revived mob waits, hidden, for its parent's death to end.
+var _held: bool = false
 var _hp_gauge := MobHpGauge.new()
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
@@ -178,10 +185,11 @@ func to_life_data() -> LifeData:
 	return life
 
 
-## Spawns mob [param mob_data] on [param foothold] at [param x] in [param space] (a scene's own template is
-## [method get_template]). [param at_home] makes the spawn its home (a map's spawn point; not for bosses).
-func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool,
-		at_home: bool = false) -> void:
+## Spawns mob [param mob_data] on [param foothold] at [param x], [param y] (on the foothold when
+## [constant NO_Y]) in [param space] (a scene's own template is [method get_template]). A non-boss mob gets the
+## home [param home] on [param home_foothold] only when both are set (mobs.md 4).
+func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool, y: int = NO_Y,
+		home := Vector2i.ZERO, home_foothold: Foothold = null) -> void:
 	data = mob_data
 	_placed_facing_right = is_placed_facing_right()
 	scale.x = 1.0
@@ -194,11 +202,12 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	controller = MobMovementController.new(space)
 	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
 			data.create_movement_attributes())
-	var y: int = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
-			and foothold.is_floor() else 0
+	if y == NO_Y:
+		y = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
+				and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
-	if at_home and foothold != null and int(data.get_info("boss", 0)) == 0:
-		controller.set_home(Vector2i(x, y), foothold)
+	if home != Vector2i.ZERO and home_foothold != null and int(data.get_info("boss", 0)) == 0:
+		controller.set_home(home, home_foothold)
 	controller.path = MovePath.new()
 	controller.path.begin(x, y, 0, 0)
 	playback = MovementController.new(space)
@@ -239,6 +248,24 @@ func receive_answer(attack_allowed: bool, new_mp: int, skill_id: int, skill_leve
 			pending_skill = skill
 
 
+## Takes or gives up control of the mob (MOB_CHANGE_CONTROLLER). Taking it over, the AI copy starts from where
+## the drawn copy is.
+func set_controlled(value: bool) -> void:
+	if value and not controlled:
+		controller.place(roundi(playback.x), roundi(playback.y), 0.0, 0.0, playback.move_action, playback.foothold)
+		controller.path = MovePath.new()
+		controller.path.begin(roundi(playback.x), roundi(playback.y), 0, 0)
+		move_state = MoveState.ANSWERED
+	controlled = value
+
+
+## Plays a move the server relayed from the mob's controller: its path, and the action it carries.
+func receive_move(sent_action: int, path: Array) -> void:
+	playback.path.queue(path)
+	if sent_action >= 0 and not _dead:
+		_start_action(sent_action, is_facing_left())
+
+
 ## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others.
 func show_hp_indicator(percent: int) -> void:
 	_hp_gauge.add_indicator(percent, _field_time_ms)
@@ -247,17 +274,19 @@ func show_hp_indicator(percent: int) -> void:
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
 func tick(_elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	_field_time_ms = now_ms
+	if _held:
+		return
 	_hp_gauge.update(now_ms)
 	if _dead:
 		_step_frame()
 		_sync_after_tick()
 		return
-	if player != null:
+	if player != null and controlled:
 		_try_action(now_ms, player)
 	var played: bool = playback.play_path()
 	if action < 0:
 		_follow_movement()
-	if not played and action < 0 and move_state != MoveState.SENT:
+	if controlled and not played and action < 0 and move_state != MoveState.SENT:
 		_send_move()
 	_step_frame()
 	if player != null:
@@ -297,7 +326,20 @@ func has_body_attack() -> bool:
 
 ## Returns true while the character's attacks can hit this mob.
 func can_be_hit() -> bool:
-	return not _dead
+	return not (_dead or _held)
+
+
+## Hides a revived mob until its parent's death ends ([method reveal]).
+func hold() -> void:
+	_held = true
+	visible = false
+
+
+## Shows a held revived mob, playing its "revive" action (mobs.md 3, appear type −3).
+func reveal() -> void:
+	_held = false
+	visible = true
+	_start_action(MobData.REVIVE_ACTION, is_facing_left())
 
 
 ## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
@@ -611,20 +653,24 @@ func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knoc
 ## Simulates the next chunk and hands it to the drawn copy (0x66B6FC with no action).
 func _send_move() -> void:
 	controller.simulate_chunk()
+	var queued: int = playback.path.elements.size()
 	controller.path.send_to(playback.path, controller.move_ability == MobMovementController.MoveAbility.FLY)
-	_send(-1)
+	var sent: Array = []
+	for element: MovePath.Element in playback.path.elements.slice(queued):
+		sent.append(element.to_array())
+	_send(-1, sent)
 
 
 ## Sends the move to the server (MOB_MOVE): it carries [param sent_action], the skill used, whether the mob wants
 ## to attack next (while chasing, [constant ATTACK_REQUEST_CHANCE]% of the time) and where it is.
-func _send(sent_action: int) -> void:
+func _send(sent_action: int, path: Array = []) -> void:
 	var wants_attack: bool = controller.target != null \
 			and ClientRandom.attacks.next() % 100 < ATTACK_REQUEST_CHANCE
 	move_state = MoveState.SENT
 	if send_message.is_valid():
 		send_message.call(Packet.mob_move(object_id, sent_action, _used_skill.skill_id if _used_skill != null else 0,
 				wants_attack, int(controller.x), int(controller.y),
-				controller.foothold.id if controller.foothold != null else 0))
+				controller.foothold.id if controller.foothold != null else 0, path))
 
 
 ## Keeps the move animation and facing in step with the drawn copy while no action plays (0x6644F3).

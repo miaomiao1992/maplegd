@@ -2,9 +2,9 @@
 class_name Player
 extends FieldObject
 
-## The character took a hit: show [param value] (0 for a miss) in [param style] at [param at] (field
-## coordinates).
-signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool)
+## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
+## at [param at] (field coordinates), [param delay_ms] late.
+signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
 ## The client shows [param text] as a system message (there is no chat window yet).
@@ -13,13 +13,22 @@ signal message_shown(text: String)
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
 ## A portal teleport lands this far above the target portal, and another can't start until this long after
-## it (CUserLocal 0x957B74 / 0x94E5E5).
+## it (field.md Portals 6).
 const TELEPORT_DROP: int = 10
-const TELEPORT_COOLDOWN_MS: int = 600
+const TELEPORT_COOLDOWN_MS: int = 120
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
 const LEVEL_UP_EFFECT: String = "LevelUp"
+## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
+const DAMAGE_LINE_SPACING: int = 20
+## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
+const COAT_CATEGORY: int = 104
+const OVERALL_CATEGORY: int = 105
+const PANTS_CATEGORY: int = 106
+const DEFAULT_COAT: int = 1040000
+const DEFAULT_PANTS: int = 1060000
+const DAMAGE_STAGGER_MS: int = 200
 ## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
 const WALK_DELAY_MIN_SPEED: int = 70
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
@@ -86,6 +95,8 @@ class SpotCounter:
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
 var send_message: Callable
+## Where effects drawn above everything else go (set by the field); null draws them on the character.
+var top_layer: Node2D
 ## The character's items as the server last reported them: tab → slot → [code][item id, count][/code].
 var inventory: Dictionary[int, Dictionary] = {}
 var avatar: Avatar
@@ -137,7 +148,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	avatar = Avatar.new()
 	add_child(avatar)
 	var avatar_parts: Array[AvatarPartData] = []
-	for entry: Array in look:
+	for entry: Array in look + _get_default_underwear():
 		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
 		if part != null:
 			avatar_parts.append(part)
@@ -296,7 +307,10 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.skill != null:
 		stats.hp -= hp_cost
 		stats.mp -= mp_cost
-		OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
+		var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
+		# Effect frames with a negative z draw behind the character (animation-and-effects.md 19).
+		if effect != null and skill.effect.frames[0].z < 0:
+			move_child(effect, avatar.get_index())
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -535,15 +549,15 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		return
 	if body_attack.timer_ms > 0:
 		return
-	for _hit_index: int in hit.attack.attack_count:
+	for hit_index: int in hit.attack.attack_count:
 		body_attack.timer_ms = 0
-		_land_mob_attack(mob, hit)
+		_land_mob_attack(mob, hit, hit_index)
 
 
-## Lands one hit of a mob attack: damage, the hit effect, and the knockback (none on a miss or guard).
-func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
+## Lands hit [param index] of a mob attack: damage, the hit effect, and the knockback (none on a miss or guard).
+func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken)
-	if not _take_damage(outcome):
+	if not _take_damage(outcome, index):
 		return
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
 	if hit.attack.knockback:
@@ -554,16 +568,20 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 
 
 ## Takes a hit's [param outcome] ([code][DamageFormulas.Result, damage][/code]): a hit shows its damage with
-## the "hit" face, puts the character on alert and makes it invulnerable for a while; a miss or guard shows
-## "Miss" and makes it invulnerable the same while without flashing. Returns true for a hit.
-func _take_damage(outcome: Array) -> bool:
+## the "hit" face, puts the character on alert and makes it invulnerable for a while; a miss shows "Miss" and a
+## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
+## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
+## for a hit.
+func _take_damage(outcome: Array, index: int = 0) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	body_attack.start_invulnerability(hit)
 	if hit:
 		# Dying at 0 HP isn't modeled yet.
 		stats.hp = maxi(0, stats.hp - int(outcome[1]))
 		_send(Packet.user_hit(int(outcome[1])))
-	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN, get_damage_number_point(), false)
+	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN,
+			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
+			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
@@ -581,7 +599,7 @@ func apply_stat_change(changed: Dictionary) -> void:
 	if stats.level > old_level:
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if effects != null:
-			OneShotEffect.play(self, effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
+			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
 
 
 ## Applies an inventory change from the server: the changed slots of [param tab] (slot →
@@ -596,6 +614,21 @@ func apply_inventory_change(tab: int, slots: Dictionary) -> void:
 			items.erase(slot)
 
 
+## The underwear a character without a coat or pants wears (avatar.md 4): 1040000 without a coat or overall,
+## 1060000 without pants or an overall. There are no genders yet, so the male items are used.
+func _get_default_underwear() -> Array:
+	var categories: Array[int] = []
+	for entry: Array in look:
+		@warning_ignore("integer_division")
+		categories.append(int(entry[1]) / 10000)
+	var underwear: Array = []
+	if not (COAT_CATEGORY in categories or OVERALL_CATEGORY in categories):
+		underwear.append(["Coat", DEFAULT_COAT])
+	if not (PANTS_CATEGORY in categories or OVERALL_CATEGORY in categories):
+		underwear.append(["Pants", DEFAULT_PANTS])
+	return underwear
+
+
 ## Gives the character the shoe its speed and jump make in this map, and paces the walk animation (Classic World:
 ## walking frames last 100 × delay / max(speed + 20, 70); on maps that ignore the stats the pace follows the shoe,
 ## assumed).
@@ -607,6 +640,24 @@ func _update_shoe() -> void:
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
 
 
+## A node in [member top_layer] that follows the character (animation-and-effects.md 21: the level-up effect is
+## at the absolute top z), or the character itself without one.
+func _get_top_anchor() -> Node2D:
+	if top_layer == null:
+		return self
+	var anchor: Node2D = top_layer.get_node_or_null(NodePath(str(get_instance_id())))
+	if anchor == null:
+		anchor = Node2D.new()
+		anchor.name = str(get_instance_id())
+		top_layer.add_child(anchor)
+		var follow := RemoteTransform2D.new()
+		follow.update_rotation = false
+		follow.update_scale = false
+		add_child(follow)
+		follow.remote_path = anchor.get_path()
+	return anchor
+
+
 func _send(message: Dictionary) -> void:
 	if send_message.is_valid():
 		send_message.call(message)
@@ -614,12 +665,9 @@ func _send(message: Dictionary) -> void:
 
 ## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is
 ## already waiting or the last ended under [constant TELEPORT_COOLDOWN_MS] ago, or nothing lies below it
-## (CUserLocal 0x957B74). A teleport started by pressing up also needs the character on the ground. Returns
-## true when it started.
-func teleport_to(target: PortalData, touched: bool) -> bool:
+## (CUserLocal 0x957B74). Returns true when it started.
+func teleport_to(target: PortalData) -> bool:
 	if target == null or _teleport_pending or _now_ms - _teleport_cooldown_until_ms < 0:
-		return false
-	if not touched and controller.foothold == null:
 		return false
 	var landing := Vector2i(target.x, target.y - TELEPORT_DROP)
 	if controller.space.find_foothold_below(landing.x, landing.y)[0] == null:
@@ -632,9 +680,11 @@ func teleport_to(target: PortalData, touched: bool) -> bool:
 	return true
 
 
-## Whether pressing up may enter a portal: standing on the ground, alive and not attacking (0x94DF9B).
+## Whether pressing up may enter a portal: alive, not attacking and not on a ladder or rope; no foothold is needed
+## (field.md Portals 1-2).
 func can_enter_portal() -> bool:
-	return controller.foothold != null and not avatar.is_playing_once() 			and MoveAction.get_action(controller.move_action) != MoveAction.DEAD
+	return not (avatar.is_playing_once() or controller.ladder_rope != null
+			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
 ## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
