@@ -20,6 +20,8 @@ const TELEPORT_COOLDOWN_MS: int = 600
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
 const LEVEL_UP_EFFECT: String = "LevelUp"
+## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
+const WALK_DELAY_MIN_SPEED: int = 70
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
 ## 0x142D22790).
 const REQUEST_GAP_MS: int = 200
@@ -146,6 +148,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 				shield = part
 	_equipment = avatar_parts
 	stats.compute(avatar_parts, weapon, shield)
+	_update_shoe()
 	bullet = Assets.bullet(bullet_id) if bullet_id > 0 else null
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
@@ -589,6 +592,7 @@ func apply_stat_change(changed: Dictionary) -> void:
 	for key: String in changed:
 		stats.set(key, changed[key])
 	stats.compute(_equipment, weapon, shield)
+	_update_shoe()
 	if stats.level > old_level:
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if effects != null:
@@ -605,6 +609,19 @@ func apply_inventory_change(tab: int, slots: Dictionary) -> void:
 			items[slot] = entry.duplicate()
 		else:
 			items.erase(slot)
+
+
+## Gives the character the shoe its speed and jump make in this map, and paces the walk animation (Classic World:
+## walking frames last 100 × delay / max(speed + 20, 70); on maps that ignore the stats the pace follows the shoe,
+## assumed).
+func _update_shoe() -> void:
+	var field_level: int = controller.space.speed_jump_limit
+	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level)
+	if not ClientRules.classic_world:
+		return
+	var pace: int = (stats.total_speed + MovementAttributes.CW_SPEED_BONUS if field_level == 0
+			else roundi(controller.attributes.walk_speed * 100.0))
+	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
 
 
 func _send(message: Dictionary) -> void:

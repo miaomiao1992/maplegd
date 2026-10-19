@@ -16,7 +16,10 @@ const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
 ## The equipment stats added up.
 const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
-		"incMDD", "incACC", "incEVA", "incMHP", "incMMP"]
+		"incMDD", "incACC", "incEVA", "incMHP", "incMMP", "incSpeed", "incJump"]
+## Speed and jump before equipment (percent; there are no AP for them).
+const BASE_SPEED: int = 100
+const BASE_JUMP: int = 100
 
 @export var level: int = 1
 ## Job id (0 beginner, 100 warrior, 200 magician, 300 bowman, 400 thief, ...).
@@ -62,6 +65,9 @@ var accuracy: int = 0
 var avoidability: int = 0
 var critical_rate: int = BASE_CRITICAL_RATE
 var critical_damage: int = BASE_CRITICAL_DAMAGE
+## Speed and jump with equipment (percent; no buffs or debuffs yet).
+var total_speed: int = BASE_SPEED
+var total_jump: int = BASE_JUMP
 ## False when no weapon is worn or the character doesn't meet the weapon's requirements (Classic World): basic
 ## attacks are refused and the weapon adds nothing.
 var weapon_usable: bool = false
@@ -102,6 +108,8 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	attack_power = int(bonus.get("incPAD", 0))
 	critical_rate = BASE_CRITICAL_RATE
 	critical_damage = BASE_CRITICAL_DAMAGE
+	total_speed = BASE_SPEED + int(bonus.get("incSpeed", 0))
+	total_jump = BASE_JUMP + int(bonus.get("incJump", 0))
 
 
 ## The level of skill [param skill_id] the character has (0 without it), at most the skill's highest level

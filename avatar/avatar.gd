@@ -56,6 +56,9 @@ var _elapsed_ms: float = 0.0
 var _face: AvatarPartData
 ## True while a one-time action (an attack) plays; move actions don't replace it until it ends.
 var _playing_once: bool = false
+## Walking frames last 100 × delay / this (Classic World: the speed stat + 20, at least 70; 100 leaves them
+## as they are).
+var walk_delay_speed: int = 100
 ## Frame delays of the current action are scaled by this (attack speed).
 var _delay_scale: float = 1.0
 ## Sprites of the current frame as [code][priority, texture, top_left][/code], sorted back to front.
@@ -171,8 +174,8 @@ func _advance_body(milliseconds: float, moving: bool) -> bool:
 	var steps: int = get_step_count(action, frames.size())
 	_elapsed_ms += milliseconds
 	var changed: bool = false
-	while not frames.is_empty() and _elapsed_ms >= _scaled_delay(frames[frame_index], _delay_scale):
-		_elapsed_ms -= _scaled_delay(frames[frame_index], _delay_scale)
+	while not frames.is_empty() and _elapsed_ms >= _frame_delay(frames[frame_index]):
+		_elapsed_ms -= _frame_delay(frames[frame_index])
 		if _playing_once and _step == steps - 1:
 			_playing_once = false
 			_delay_scale = 1.0
@@ -196,6 +199,15 @@ static func get_step_count(of_action: StringName, frame_count: int) -> int:
 ## come back down).
 static func get_step_frame(step: int, frame_count: int) -> int:
 	return step if step < frame_count else 2 * frame_count - 2 - step
+
+
+## How long [param frame] of the current action lasts: walking frames by [member walk_delay_speed], others by
+## the attack speed's scale.
+func _frame_delay(frame: AvatarFrameData) -> int:
+	if action == walk_action and not _playing_once and walk_delay_speed != 100:
+		@warning_ignore("integer_division")
+		return maxi(100 * absi(frame.delay) / walk_delay_speed, 1)
+	return _scaled_delay(frame, _delay_scale)
 
 
 ## A frame's delay at [param delay_scale]. Some redirect frames have negative delays; their length is taken

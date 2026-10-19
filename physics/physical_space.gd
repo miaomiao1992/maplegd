@@ -14,6 +14,8 @@ var constants: PhysicsConstants
 var default_field_attributes: FieldAttributes = FieldAttributes.new()
 ## The map's field limit flags ([member MapInfoData.field_limit]).
 var field_limit: int = 0
+## The map's "limitSpeedAndJump" level: 1 makes characters ignore their speed and jump stats.
+var speed_jump_limit: int = 0
 ## Footholds by id.
 var footholds: Dictionary = {}
 ## Ladders and ropes in id order (the order the client searches them).
@@ -234,6 +236,7 @@ func _apply_view_range(info: MapInfoData) -> void:
 
 func _apply_field_info(info: MapInfoData) -> void:
 	field_limit = info.field_limit
+	speed_jump_limit = int(info.properties.get("limitSpeedAndJump", 0))
 	if info.field_speed > 0.0:
 		default_field_attributes.walk = info.field_speed
 	if info.swim:
