@@ -25,8 +25,11 @@ const ODD_BASELINE_RAISE: int = 1
 ## Each digit overlaps the one before it by this fraction of the previous digit's width right of its origin.
 const OVERLAP_NUMERATOR: int = 3
 const OVERLAP_DENOMINATOR: int = 5
-## Critical hits leave room on the left for the backdrop.
-const CRITICAL_PADDING: int = 30
+## v83: critical hits leave room on the left for the backdrop, drawn at the image's corner.
+const V83_CRITICAL_PADDING: int = 30
+## Classic World: a critical hit's backdrop is centered this far left of the leading digit's center, level with it (Classic
+## World live screenshot; approximate).
+const CRITICAL_BACKDROP_OFFSET: int = 20
 ## The composed number's top sits this far above the point it's shown at.
 const NUMBER_TOP_OFFSET: int = 47
 ## Shown fully opaque for [constant OPAQUE_MS], then faded out over [constant FADE_MS], rising
@@ -77,10 +80,11 @@ func _draw() -> void:
 func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vector2i, critical: bool) -> bool:
 	var digit_set: String = CRITICAL_SET if critical else STYLE_SETS[style]
 	var text: String = str(absi(value))
-	var right: int = CRITICAL_PADDING if critical else 0
+	var backdrop: Texture2D = images.critical_effect.texture if critical and images.critical_effect != null else null
+	var right: int = V83_CRITICAL_PADDING if critical and not ClientRules.classic_world else 0
 	var overlap: int = 0
-	if critical and images.critical_effect != null:
-		_draw_list.append([images.critical_effect.texture, Vector2.ZERO])
+	if backdrop != null and not ClientRules.classic_world:
+		_draw_list.append([backdrop, Vector2.ZERO])
 	for index: int in text.length():
 		var suffix: String = FIRST_DIGIT_SUFFIX if index == 0 else DIGIT_SUFFIX
 		var digit: SpriteData = images.get_digit(digit_set + suffix, int(text[index]))
@@ -95,10 +99,28 @@ func _build_digits(images: DamageNumberData, value: int, style: Style, at: Vecto
 		right = left + width
 		@warning_ignore("integer_division")
 		overlap = OVERLAP_NUMERATOR * (width - digit.origin.x) / OVERLAP_DENOMINATOR
+	if backdrop != null and ClientRules.classic_world:
+		right += _add_critical_backdrop(backdrop)
 	@warning_ignore("integer_division")
 	_start = Vector2(at.x - right / 2, at.y - NUMBER_TOP_OFFSET)
 	position = _start
 	return true
+
+
+## Puts [param backdrop] behind the digits, centered [constant CRITICAL_BACKDROP_OFFSET] left of the leading
+## digit's center and level with it, moving the digits right when it would stick out on the left. Returns how
+## far they moved.
+func _add_critical_backdrop(backdrop: Texture2D) -> int:
+	var leading: Array = _draw_list[0]
+	var leading_center: Vector2 = leading[1] + Vector2(leading[0].get_size()) / 2.0
+	var top_left: Vector2 = (leading_center - Vector2(CRITICAL_BACKDROP_OFFSET, 0.0)
+			- Vector2(backdrop.get_size()) / 2.0).floor()
+	var shift: int = maxi(-int(top_left.x), 0)
+	for entry: Array in _draw_list:
+		entry[1].x += shift
+	top_left.x += shift
+	_draw_list.push_front([backdrop, top_left])
+	return shift
 
 
 ## Shows the style's "Miss" image centered on [param at] with its bottom there (damage dealt and taken have
