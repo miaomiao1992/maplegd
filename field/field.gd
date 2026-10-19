@@ -483,7 +483,7 @@ func _try_pick_up() -> void:
 		return
 
 
-## Shows a system message (MESSAGE): EXP gained, or a pickup's result.
+## Shows a system message (MESSAGE) as a side message: EXP gained, or a pickup's result.
 func _show_system_message(message: Dictionary) -> void:
 	if player == null:
 		return
@@ -504,7 +504,7 @@ func _show_system_message(message: Dictionary) -> void:
 				Packet.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
 	if not text.is_empty():
-		player.message_shown.emit(text)
+		hud.side_messages.add_line(text)
 
 
 ## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left
@@ -550,7 +550,6 @@ func _spawn_player() -> void:
 	player.portal_entered.connect(_on_portal_entered)
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	# There is no chat window yet to show system messages in.
-	player.message_shown.connect(hud.side_messages.add_line)
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
 

@@ -47,6 +47,7 @@ func _fit() -> void:
 	_root.size = window_size / ui_scale
 	var bar_top: float = _root.size.y - StatusBar.SIZE.y
 	if status_bar != null:
-		status_bar.position = Vector2(floorf((_root.size.x - StatusBar.SIZE.x) / 2.0), bar_top)
+		status_bar.update_resolution()
+		status_bar.position = Vector2(floorf((_root.size.x - status_bar.size.x) / 2.0), bar_top)
 	side_messages.position = Vector2(_root.size.x - SideMessages.WIDTH - MESSAGES_MARGIN.x,
 			bar_top - side_messages.size.y - MESSAGES_MARGIN.y)

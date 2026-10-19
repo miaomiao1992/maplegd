@@ -11,6 +11,10 @@ signal button_clicked(button_name: String)
 
 const UI_NAME: String = "StatusBar"
 const SIZE := Vector2i(808, 73)
+## The bar's frame: "backgrnd" (800 wide) only at 800 × 600, "backgrnd2" (808 wide) at every other resolution.
+const SMALL_BACKGROUND: String = "backgrnd"
+const WIDE_BACKGROUND: String = "backgrnd2"
+const SMALL_WIDTH: int = 800
 const REDRAW_MS: float = 200.0
 const GAUGE_SLIDE_MS: float = 240.0
 ## Gauge pieces: the gauge layers, their back ("gaugeBack" stretched over each) and the number positions.
@@ -24,6 +28,7 @@ const NUMBER_FONT: String = "gauge/number"
 ## Level digits: UI/Basic.img's "LevelNo".
 const BASIC_UI: String = "Basic"
 const LEVEL_FONT: String = "LevelNo"
+const LEVEL_SPACING: int = 1
 ## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the submenus, the buttons that only show
 ## in some states (Controller with a gamepad, QuickSlotD with the quick slot out, ChatLogMin with the log expanded)
 ## and the chat's typing and expanded pieces (the edit box, the target list, the resize strip and the scrollbar).
@@ -43,12 +48,14 @@ const EXP_TEXT_RIGHT: int = 561
 ## The low HP / MP warning fires below this share of the maximum (the HP / MP warning option × 5 %; the option's
 ## default isn't in the spec, 20 % is assumed).
 const LOW_WARNING_PERCENT: int = 20
-## Name and job are cut at these widths (decomp/spec/ui.md 35), in GDI Arial 12 (matches a live CW screenshot: the
-## job "Swordsman" is 67 px wide); white is assumed.
+## Name and job are cut at these widths (decomp/spec/ui.md 35), in GDI Arial 12, #EFEFEF (measured on live CW
+## screenshots).
 const NAME_WIDTH: int = 125
 const JOB_WIDTH: int = 124
 const TEXT_SIZE: int = 12
-const TEXT_COLOR := Color.WHITE
+const TEXT_COLOR := Color8(239, 239, 239)
+## Name and job are outlined in this color (solid on live CW screenshots, whatever the background).
+const TEXT_OUTLINE := Color8(56, 62, 69)
 ## The chat target shown on its button while the chat is collapsed (decomp/spec/ui.md 46: All first).
 const CHAT_TARGET: String = "All"
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
@@ -74,8 +81,8 @@ var _gauge_numbers: Dictionary = {}
 var _last_hp: int = -1
 var _last_mp: int = -1
 var _level := UiDigitText.new()
-var _name_label := Label.new()
-var _job_label := Label.new()
+var _name_label := UiText.new()
+var _job_label := UiText.new()
 var _ap_alert: UiAnimation
 var _sp_alert: UiAnimation
 
@@ -105,6 +112,7 @@ func _ready() -> void:
 		var over: CanvasItem = _piece(path)
 		if over != null and gauges != null:
 			move_child(over, gauges.get_index())
+	update_resolution()
 	_set_up_gauges()
 	_set_up_texts()
 	_set_up_alerts()
@@ -135,7 +143,8 @@ func _set_up_gauges() -> void:
 			back_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			back_rect.stretch_mode = TextureRect.STRETCH_SCALE
 			back_rect.position = rect.position
-			back_rect.size = Vector2(rect.texture.get_width(), back.texture.get_height())
+			# Stretched over the gauge's own rect (decomp/spec/ui.md 33; live CW shows the bar under its last rows).
+			back_rect.size = rect.texture.get_size()
 			back_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			rect.add_sibling(back_rect)
 			rect.get_parent().move_child(back_rect, rect.get_index())
@@ -151,7 +160,7 @@ func _set_up_gauges() -> void:
 func _set_up_texts() -> void:
 	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
 	_level.glyphs = basic.get_set(LEVEL_FONT) if basic != null else layout.get_set("lvNumber")
-	_level.position = Vector2(layout.get_vector("vector:posNumberLv"))
+	_level.spacing = LEVEL_SPACING
 	add_child(_level)
 	var settings := LabelSettings.new()
 	settings.font = Assets.ui_font(TEXT_SIZE)
@@ -160,13 +169,14 @@ func _set_up_texts() -> void:
 	settings.font_size = TEXT_SIZE
 	settings.font_color = TEXT_COLOR
 	for entry: Array in [[_name_label, "vector:posName", NAME_WIDTH], [_job_label, "vector:posJob", JOB_WIDTH]]:
-		var label: Label = entry[0]
-		label.label_settings = settings
-		label.clip_text = true
-		label.position = Vector2(layout.get_vector(entry[1]))
-		label.size = Vector2(entry[2], TEXT_SIZE + 2)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label)
+		var text: UiText = entry[0]
+		text.font = settings.font
+		text.font_size = TEXT_SIZE
+		text.color = TEXT_COLOR
+		text.outline_color = TEXT_OUTLINE
+		text.max_width = entry[2]
+		text.position = Vector2(layout.get_vector(entry[1]))
+		add_child(text)
 	var target: TextureButton = _piece(CHAT_TARGET_BUTTON) as TextureButton
 	if target != null:
 		var target_label := Label.new()
@@ -261,6 +271,7 @@ func _refresh() -> void:
 	_fill("exp", ratio)
 	_gauge_numbers["exp"].text = _get_exp_text(ratio)
 	_level.text = str(stats.level)
+	_place_level()
 	_name_label.text = stats.character_name
 	_job_label.text = JOB_NAMES.get(stats.job, "")
 	_ap_alert.visible = stats.ap > 0
@@ -268,6 +279,30 @@ func _refresh() -> void:
 	for points: int in stats.sp.values():
 		unspent += points
 	_sp_alert.visible = unspent > 0
+
+
+## The level's digits are 1 px apart, their top at "vector:posNumberLv" and centered where a single digit would
+## stand from it (measured on 33 live CW screenshots: level 9 spans x 56-67, levels 14-30 x 50-73, all from y 49).
+func _place_level() -> void:
+	var digit_width: int = 0
+	for glyph: SpriteData in _level.glyphs.values():
+		if glyph.texture != null:
+			digit_width = maxi(digit_width, glyph.texture.get_width())
+	var width: int = _level.measure(_level.text) - LEVEL_SPACING
+	var at := Vector2(layout.get_vector("vector:posNumberLv"))
+	_level.position = Vector2(at.x + floorf((digit_width - width) / 2.0), at.y)
+
+
+## Shows the frame for the current resolution and takes its width (decomp/spec/ui.md 32).
+func update_resolution() -> void:
+	var small: bool = ScreenResolution.resolution == ScreenResolution.V83_RESOLUTION
+	var small_frame: CanvasItem = _piece(SMALL_BACKGROUND)
+	var wide_frame: CanvasItem = _piece(WIDE_BACKGROUND)
+	if small_frame != null:
+		small_frame.visible = small
+	if wide_frame != null:
+		wide_frame.visible = not small
+	size = Vector2(SMALL_WIDTH if small else SIZE.x, SIZE.y)
 
 
 ## EXP toward the next level as a share of what it needs (0 at the cap).

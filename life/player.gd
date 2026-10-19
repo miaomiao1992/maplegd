@@ -7,8 +7,6 @@ extends FieldObject
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
-## The client shows [param text] as a system message (there is no chat window yet).
-signal message_shown(text: String)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
