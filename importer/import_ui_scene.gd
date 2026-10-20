@@ -11,7 +11,7 @@ extends SceneTree
 ## The script each window's root runs, by UI image name (other images get a plain [Control]).
 const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item": "res://ui/item_window.gd",
 		"NumberDialog": "res://ui/number_dialog.gd", "NoticeDialog": "res://ui/notice_dialog.gd",
-		"Revive": "res://ui/revive_window.gd"}
+		"Revive": "res://ui/revive_window.gd", "CharacterStat": "res://ui/stat_window.gd"}
 
 
 func _initialize() -> void:

@@ -40,6 +40,8 @@ const BASE_JUMP: int = 100
 @export var experience: int = 0
 @export var meso: int = 0
 @export var ap: int = 0
+## Fame (shown in the stat window; nothing raises it yet).
+@export var fame: int = 0
 @export var sp: Dictionary[int, int] = {}
 
 ## Current HP and MP; -1 until [method compute] fills them up.

@@ -339,6 +339,40 @@ static func get_weapon_formula(stats: CharacterStats, weapon_type: WeaponAttack.
 	return formula
 
 
+## The attack range the stat window shows for [param stats] wielding [param weapon_id] (decomp/spec/characters.md
+## "Stat window attack range", CUIStat__CalcDamageRange_q): the damage formula's terms without the mob, the low end
+## with the smaller of the swing / stab multipliers and the mastery, the high end with the larger and no mastery.
+## Bows, crossbows and claws use the shot, with [param projectile_attack] added to the weapon attack.
+static func get_shown_attack_range(stats: CharacterStats, weapon_id: int, projectile_attack: int = 0) -> Vector2i:
+	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(weapon_id)
+	var shooting: bool = weapon_type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW,
+			WeaponAttack.WeaponType.CLAW]
+	var formulas: Array[WeaponFormula] = []
+	if shooting:
+		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.SHOOT))
+	else:
+		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.SWING))
+		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.STAB))
+	formulas.sort_custom(func(a: WeaponFormula, b: WeaponFormula) -> bool: return a.multiplier < b.multiplier)
+	var attack: int = stats.weapon_attack + (projectile_attack if shooting else 0)
+	var low: WeaponFormula = formulas[0]
+	var high: WeaponFormula = formulas[-1]
+	return Vector2i(int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(0))),
+			int(attack * _get_formula_total(stats, high, high.base_max, 1.0)))
+
+
+## A formula's sum before the weapon attack: [param base] plus the stat terms, the primary stat at [param share].
+static func _get_formula_total(stats: CharacterStats, formula: WeaponFormula, base: float, share: float) -> float:
+	var total: float = base
+	if formula.primary_divisor != 0.0:
+		total += formula.primary * share / formula.primary_divisor * formula.multiplier
+	if formula.secondary_divisor != 0.0:
+		total += formula.secondary / formula.secondary_divisor
+	if formula.attack_power_divisor != 0.0:
+		total += stats.attack_power / formula.attack_power_divisor
+	return total
+
+
 ## The share of the primary stat the lowest stat roll reaches, from weapon mastery [param mastery] (base
 ## mastery plus mastery skills; CalcDamage::GetMasteryRate 0x1402A5C80).
 static func get_mastery_rate(mastery: int) -> float:

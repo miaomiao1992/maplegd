@@ -243,6 +243,16 @@ func _arrange_items(session: ClientSession, tab: int, sorted: bool) -> void:
 	session.send_to_client(Packet.inventory_operation(tab, changed, true))
 
 
+## An AP request: spent if the character is alive and [method CharacterGrowth.spend_ap] allows it; always answered
+## with an exclusive stat change (the client's request stays pending until then).
+func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
+	var character: ServerCharacter = session.character
+	var keys: Array[String] = ["ap"]
+	if character.stats.hp > 0 and CharacterGrowth.spend_ap(character.stats, stat, amount, random):
+		keys.append(stat)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(keys), true))
+
+
 ## The id an item's cooldown is kept under: its shared group, or itself.
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
@@ -288,5 +298,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.CHAT:
 			if session.field != null:
 				session.field.handle_chat(session, message)
+		Packet.ABILITY_UP:
+			_spend_ap(session, str(message["stat"]), int(message["amount"]))
 		_:
 			push_warning("The server can't handle message %s." % message)

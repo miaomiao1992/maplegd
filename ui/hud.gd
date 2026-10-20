@@ -12,8 +12,11 @@ const UI_SCALE_HEIGHT: int = 1440
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
 ## The default key map's Item (inventory) key.
 const ITEM_KEY: Key = KEY_I
+## The default key map's Stat key (KeyBindings come later).
+const STAT_KEY: Key = KEY_S
 
 var status_bar: StatusBar
+var stat_window: StatWindow
 var item_window: ItemWindow
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
@@ -67,6 +70,37 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Item":
 				toggle_item_window())
+
+
+## Adds the stat window (hidden), opened by the bar's Stat button, the Shortcut menu's Stat entry and the Stat key.
+func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
+	stat_window = StatWindow.create()
+	stat_window.stats = stats
+	stat_window.exp_table = exp_table
+	stat_window.gate = exclusive_gate
+	stat_window.visible = false
+	_root.add_child(stat_window)
+	stat_window.close_requested.connect(toggle_stat_window)
+	stat_window.number_wanted.connect(ask_number)
+	if status_bar != null:
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "Stat":
+				toggle_stat_window())
+		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
+			if menu == "shortcut" and entry == "Stat":
+				toggle_stat_window())
+	_raise_popups()
+
+
+## Shows or hides the stat window, in front of the other windows.
+func toggle_stat_window() -> void:
+	if stat_window == null:
+		return
+	stat_window.visible = not stat_window.visible
+	if stat_window.visible:
+		stat_window.refresh()
+		_root.move_child(stat_window, -1)
+		_raise_popups()
 
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
@@ -150,6 +184,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# The default key map's Item key (KeyBindings come later).
 	if key.physical_keycode == ITEM_KEY:
 		toggle_item_window()
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == STAT_KEY:
+		toggle_stat_window()
 		get_viewport().set_input_as_handled()
 
 

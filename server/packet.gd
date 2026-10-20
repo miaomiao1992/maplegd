@@ -77,6 +77,9 @@ const USE_ITEM: int = CLONE_OP_BASE + 7
 ## Gather or sort one inventory tab (decomp/spec/items.md 11: the tab).
 const GATHER_ITEMS: int = CLONE_OP_BASE + 9
 const SORT_ITEMS: int = CLONE_OP_BASE + 10
+## Spend AP on one stat (decomp/spec/ui-windows.md 15: the stat flag and an amount, 1 for the + button; CW's
+## opcode isn't identified). The clone names the stat by its [CharacterStats] property.
+const ABILITY_UP: int = CLONE_OP_BASE + 15
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -208,6 +211,10 @@ static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
 
 static func revive_in_town() -> Dictionary:
 	return {"op": REVIVE_IN_TOWN}
+
+
+static func ability_up(stat: String, amount: int) -> Dictionary:
+	return {"op": ABILITY_UP, "stat": stat, "amount": amount}
 
 
 static func use_item(slot: int, item_id: int) -> Dictionary:
