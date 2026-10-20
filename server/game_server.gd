@@ -124,8 +124,10 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var left: Array = slots.get(slot, [item_id, 0])
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
 	var stats: CharacterStats = character.stats
-	stats.hp = mini(stats.hp + _get_recovery(stats, item, "hp", stats.max_hp, HP_RECOVERY_SKILL), stats.max_hp)
-	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", stats.max_mp, MP_RECOVERY_SKILL), stats.max_mp)
+	var max_hp: int = character.get_max_hp()
+	var max_mp: int = character.get_max_mp()
+	stats.hp = mini(stats.hp + _get_recovery(stats, item, "hp", max_hp, HP_RECOVERY_SKILL), max_hp)
+	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", max_mp, MP_RECOVERY_SKILL), max_mp)
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:
@@ -192,10 +194,10 @@ func _revive_in_town(session: ClientSession) -> void:
 	var info: MapInfoData = session.field.data.info
 	var target: int = info.return_map if info != null and info.return_map != NO_RETURN_MAP else session.field.map_id
 	if character.charm_used:
-		stats.hp = stats.max_hp
-		stats.mp = stats.max_mp
+		stats.hp = character.get_max_hp()
+		stats.mp = character.get_max_mp()
 	else:
-		stats.hp = mini(REVIVE_HP, stats.max_hp)
+		stats.hp = mini(REVIVE_HP, character.get_max_hp())
 	character.charm_used = false
 	# HP first: a character still at 0 HP on arrival would die again (decomp death.md 6).
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
@@ -214,13 +216,13 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 	if session.field != null and session.field.data.info != null:
 		rate = float(session.field.data.info.properties.get("recovery", 1.0))
 	if hp:
-		if stats.hp >= stats.max_hp:
+		if stats.hp >= character.get_max_hp():
 			return
 		character.last_hp_regen_ms = now_ms
-		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate), stats.max_hp)
+		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate), character.get_max_hp())
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 		return
-	if stats.mp >= stats.max_mp:
+	if stats.mp >= character.get_max_mp():
 		return
 	character.last_mp_regen_ms = now_ms
 	var amount: int = MP_REGEN_AMOUNT
@@ -228,8 +230,8 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 	var skill: SkillData = Assets.skill(MP_RECOVERY_SKILL) if level > 0 else null
 	if skill != null:
 		@warning_ignore("integer_division")
-		amount += stats.max_mp * skill.get_value(level, "x") / 100
-	stats.mp = mini(stats.mp + int(amount * rate), stats.max_mp)
+		amount += character.get_max_mp() * skill.get_value(level, "x") / 100
+	stats.mp = mini(stats.mp + int(amount * rate), character.get_max_mp())
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["mp"])))
 
 
@@ -305,6 +307,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.handle_attack(session, message)
 		Packet.USER_HIT:
+			if int(message.get("result", Packet.HIT_RESULT_HIT)) != Packet.HIT_RESULT_HIT:
+				if int(message["result"]) == Packet.HIT_RESULT_MISS:
+					ServerPassives.on_avoid(self, session)
+				return
 			var alive: bool = session.character.stats.hp > 0
 			var changed: Array[String] = session.character.take_damage(int(message["damage"]))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))

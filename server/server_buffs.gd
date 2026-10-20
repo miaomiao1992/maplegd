@@ -104,9 +104,9 @@ static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 		return
 	character.next_recovery_ms += RECOVERY_TICK_MS
 	var stats: CharacterStats = character.stats
-	if stats.hp <= 0 or stats.hp >= stats.max_hp:
+	if stats.hp <= 0 or stats.hp >= character.get_max_hp():
 		return
-	var healed: int = mini(int(entry[0]), stats.max_hp - stats.hp)
+	var healed: int = mini(int(entry[0]), character.get_max_hp() - stats.hp)
 	stats.hp += healed
 	session.send_to_client(Packet.user_effect_heal(healed))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))

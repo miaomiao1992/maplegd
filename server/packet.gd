@@ -63,6 +63,10 @@ const HP_REGEN: int = 749
 const MP_REGEN: int = 750
 ## The character took damage (CP_UserHit).
 const USER_HIT: int = 229
+## UserHit's result (decomp/spec/combat.md): a hit, an avoided attack, a guarded one.
+const HIT_RESULT_HIT: int = 1
+const HIT_RESULT_MISS: int = 2
+const HIT_RESULT_GUARD: int = 3
 ## Pick up a drop (CW's request is virtualized; v83 CP 202).
 const DROP_PICKUP: int = CLONE_OP_BASE + 2
 ## The client entered a map (stands in for the login and field-transfer flow).
@@ -331,8 +335,10 @@ static func user_chat(character_id: int, name: String, admin: bool, text: String
 			"flags": flags}
 
 
-static func user_hit(damage: int) -> Dictionary:
-	return {"op": USER_HIT, "damage": damage}
+## [param result]: [constant HIT_RESULT_HIT], [constant HIT_RESULT_MISS] (avoided) or [constant HIT_RESULT_GUARD]
+## (damage 0 for the last two).
+static func user_hit(damage: int, result: int = HIT_RESULT_HIT) -> Dictionary:
+	return {"op": USER_HIT, "damage": damage, "result": result}
 
 
 ## Moves the item in [param tab] slot [param source] to [param destination] (0 drops [param count] of it where the

@@ -174,6 +174,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if skill != null:
 			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+	var critical: bool = false
 	for target: Dictionary in message.get("targets", []):
 		var mob: ServerMob = mobs.get(int(target["id"]))
 		if mob == null:
@@ -187,10 +188,15 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		for index: int in damages.size():
 			last_delay = maxi(last_delay, int(delays[index]) if index < delays.size() else 0)
 			killed = mob.damage(int(damages[index]), character.id) or killed
+		if true in target.get("critical", []):
+			critical = true
 		if killed:
 			_kill(mob, session, last_delay)
 		elif not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
+	# A critical line can trigger Critical Recovery (the flag is the client's).
+	if critical:
+		ServerPassives.on_critical(_server, session)
 
 
 ## An item move or drop (decomp/spec/items.md 7-9): within the tab the inventory swaps or merges; destination 0

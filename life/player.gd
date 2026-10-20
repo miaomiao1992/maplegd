@@ -552,12 +552,15 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
 						ClientRandom.attacks)
 		var damages: Array[int] = []
+		var criticals: Array[bool] = []
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
 					target.hit_animations, index)
 			damages.append(lines[index].damage)
-		sent_targets.append({"id": target.mob.object_id, "damage": damages, "delays": target.line_ms.duplicate()})
+			criticals.append(lines[index].critical)
+		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,
+				"delays": target.line_ms.duplicate()})
 	var op: int = Packet.MELEE_ATTACK
 	if swing.magic:
 		op = Packet.MAGIC_ATTACK
@@ -649,8 +652,17 @@ func _on_mob_touched(mob: Mob) -> void:
 		return
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
 			mob.shown_previous, controller.ladder_rope != null)
-	if knockback != Vector2.ZERO:
+	if knockback != Vector2.ZERO and not _rolls_stance():
 		controller.add_impact(knockback.x, knockback.y)
+
+
+## Whether a hit's knockback is cancelled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
+## Will for spearmen while it is on; CRand32 % 100 < its "prop"). The stance effect and the attacks' "ignoreStance"
+## roll aren't modeled (no art for Dagger Mastery; no live attack has the key).
+func _rolls_stance() -> bool:
+	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null else 0
+	var chance: int = Passives.get_stance_chance(stats, weapon_type)
+	return chance > 0 and ClientRandom.damage_taken.next() % 100 < chance
 
 
 ## Takes fall damage after landing from [param fast_falling_updates] updates of fast falling
@@ -699,6 +711,8 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 	if not _take_damage(outcome, index):
 		return
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
+	if _rolls_stance():
+		return
 	if hit.attack.knockback:
 		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null 				else BodyAttack.STRONG_KNOCKBACK_AIR
 		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
@@ -722,6 +736,10 @@ func _take_damage(outcome: Array, index: int = 0) -> bool:
 		stats.hp = maxi(0, stats.hp - (int(outcome[1]) - mp_loss))
 		stats.mp -= mp_loss
 		_send(Packet.user_hit(int(outcome[1])))
+	else:
+		# Misses and guards are reported too (the server's Nimble Recovery reads them).
+		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
+				else Packet.HIT_RESULT_MISS))
 	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
 			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)

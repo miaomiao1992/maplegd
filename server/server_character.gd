@@ -13,6 +13,8 @@ var cooldowns: Dictionary[int, int] = {}
 var skill_cooldowns: Dictionary[int, int] = {}
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
+## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.
+var recovery_until_ms: Dictionary[int, int] = {}
 ## A Safety Charm was used for the last death (the revive restores HP and MP fully).
 var charm_used: bool = false
 ## The key settings (a new character gets the classic defaults).
@@ -43,8 +45,8 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 		for key: String in CharacterGrowth.level_up(stats):
 			if key not in changed:
 				changed.append(key)
-		stats.hp = stats.max_hp
-		stats.mp = stats.max_mp
+		stats.hp = get_max_hp()
+		stats.mp = get_max_mp()
 		need = table.get_exp_to_next(stats.level)
 	if stats.level >= table.get_max_level():
 		stats.experience = 0
@@ -52,6 +54,15 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 		if "level" in changed and key not in changed:
 			changed.append(key)
 	return changed
+
+
+## The max HP and MP the server caps at: the base with the passives (equipment isn't counted yet).
+func get_max_hp() -> int:
+	return Passives.get_boosted_max(stats, stats.max_hp, "mhpR")
+
+
+func get_max_mp() -> int:
+	return Passives.get_boosted_max(stats, stats.max_mp, "mmpR")
 
 
 ## Takes [param amount] damage (HP never below 0). Under Magic Guard trunc(amount × n / 100) of it, at most the

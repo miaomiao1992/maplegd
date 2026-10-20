@@ -99,9 +99,14 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 			mastery = skill.get_value(skill_level, "z") / LUCKY_SEVEN_MASTERY_DIVISOR
 	var mob_level: int = int(mob.get_info("level", 0))
 	var defense: int = maxi(0, int(mob.get_info("PDDamage", 0)))
-	# Spear Mastery: the first draw decides whether this mob's defense is ignored (combat.md "Mob defense").
-	if draws[0] < Passives.get_defense_ignore(stats, weapon_type) / 100.0:
-		defense = 0
+	# Spear Mastery: when its check runs, the first draw decides whether this mob's defense is ignored and the lines
+	# start at the second draw (combat.md "Mob defense", "Random numbers").
+	var first_draw: int = 0
+	var ignore_chance: int = Passives.get_defense_ignore(stats, weapon_type)
+	if ignore_chance >= 0:
+		first_draw = 1
+		if ignore_chance / 100.0 > draws[0]:
+			defense = 0
 	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
 	var gap: int = maxi(0, mob_level - stats.level)
@@ -111,7 +116,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 	var spread: float = 0.15 + 0.2 / (exp(margin / 12.0) + 1.0)
 	var result: Array[Line] = []
 	var used: Dictionary = {}
-	var at: int = 0
+	var at: int = first_draw
 	for line_index: int in lines:
 		var line := Line.new()
 		result.append(line)

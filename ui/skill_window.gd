@@ -20,7 +20,8 @@ extends Control
 signal close_requested
 ## Spend [param count] SP on [param skill_id].
 signal sp_requested(skill_id: int, count: int)
-## A learned skill's entry was double-clicked: use it (live CW; the RE found no handler).
+## A learned, non-passive skill's icon was double-clicked: use it, as its key would (CDraggableSkill::OnDoubleClick;
+## the first click's drag is dropped without a drop).
 signal use_requested(skill_id: int)
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 
@@ -327,9 +328,8 @@ func _ask_count(row: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and button.double_click:
-		var row: int = _get_row_at(button.position)
-		var skill: SkillData = _get_row_skill(row) if row >= 0 else null
-		if skill != null and stats.get_skill_level(skill.id) > 0:
+		var skill: SkillData = _get_icon_skill(button.position)
+		if skill != null and KeyDrag.is_bindable_skill(skill.id):
 			# The first click picked the icon up; the double-click uses the skill instead.
 			if KeyDrag.is_carrying():
 				KeyDrag.end()
@@ -411,16 +411,22 @@ func _get_row_at(at: Vector2) -> int:
 
 ## A press on a learned, bindable skill's icon starts carrying it toward a key (ui-windows.md "Binding by drag").
 func _start_skill_drag(at: Vector2) -> void:
+	var skill: SkillData = _get_icon_skill(at)
+	if skill != null and KeyDrag.is_bindable_skill(skill.id):
+		KeyDrag.start([KeyMapData.Type.SKILL, skill.id])
+
+
+## The learned skill whose icon is under [param at], null for none.
+func _get_icon_skill(at: Vector2) -> SkillData:
 	var row: int = _get_row_at(at)
 	if row < 0:
-		return
+		return null
 	var entry: Control = get_node(ENTRIES).get_child(row)
 	var icon_rect := Rect2(entry.position + Vector2(layout.get_vector(ICON_AT)), KeySlot.SIZE)
 	var skill: SkillData = _get_row_skill(row)
 	if skill == null or not icon_rect.has_point(at) or int(stats.skills.get(skill.id, 0)) <= 0:
-		return
-	if KeyDrag.is_bindable_skill(skill.id):
-		KeyDrag.start([KeyMapData.Type.SKILL, skill.id])
+		return null
+	return skill
 
 
 ## The tab (0-based, among the job's books) under [param at], -1 for none.

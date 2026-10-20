@@ -18,8 +18,6 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
 const BASE_JUMP: int = 100
-## The passive amounts added to the totals.
-const PASSIVE_KEYS: Array[String] = ["accX", "evaX", "crtX", "crdX", "pddX"]
 ## The totals temporary stats change ([member unbuffed] keeps them without).
 const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_defense", "magic_defense", "accuracy",
 		"avoidability", "total_speed", "total_jump"]
@@ -106,8 +104,12 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	total_dexterity = dexterity + int(bonus.get("incDEX", 0))
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
 	total_luck = luck + int(bonus.get("incLUK", 0))
-	total_max_hp = max_hp + int(bonus.get("incMHP", 0))
-	total_max_mp = max_mp + int(bonus.get("incMMP", 0))
+	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null and weapon_usable \
+			else WeaponAttack.WeaponType.NONE
+	var passives: Dictionary[String, int] = Passives.get_totals(self, weapon_type)
+	# Max HP / MP: the server's base plus equipment, times the passives' percent (the server sends the base).
+	total_max_hp = Passives.get_boosted_max(self, max_hp + int(bonus.get("incMHP", 0)), "mhpR", passives)
+	total_max_mp = Passives.get_boosted_max(self, max_mp + int(bonus.get("incMMP", 0)), "mmpR", passives)
 	hp = total_max_hp if hp < 0 else mini(hp, total_max_hp)
 	mp = total_max_mp if mp < 0 else mini(mp, total_max_mp)
 	@warning_ignore("integer_division")
@@ -126,23 +128,33 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))
 	total_speed = BASE_SPEED + int(bonus.get("incSpeed", 0))
 	total_jump = BASE_JUMP + int(bonus.get("incJump", 0))
-	_apply_passives(WeaponAttack.get_weapon_type(weapon.id) if weapon != null and weapon_usable
-			else WeaponAttack.WeaponType.NONE)
+	_apply_passives(weapon_type, passives)
 	for key: String in BUFFED_TOTALS:
 		unbuffed[key] = int(get(key))
 	_apply_temporary()
 
 
-## Adds the passive skills for a weapon of [param weapon_type] (decomp/spec/skills.md 15-16): the weapon mastery,
-## and the "accX", "evaX", "crtX", "crdX" and "pddX" sums.
-func _apply_passives(weapon_type: int) -> void:
-	weapon_mastery = Passives.get_mastery(self, weapon_type)
-	var totals: Dictionary[String, int] = Passives.get_totals(self, weapon_type, PASSIVE_KEYS)
+## Adds the passive skills for a weapon of [param weapon_type] (decomp/spec/skills.md 15-16): the psd sums
+## [param totals] and the job's mastery skill for the weapon (its mastery and its "x" / "y" stats).
+func _apply_passives(weapon_type: int, totals: Dictionary[String, int]) -> void:
+	attack_power += totals["padX"]
+	magic_attack += totals["madX"]
+	physical_defense += totals["pddX"]
+	magic_defense += totals["mddX"]
 	accuracy += totals["accX"]
 	avoidability += totals["evaX"]
 	critical_rate += totals["crtX"]
 	critical_damage += totals["crdX"]
-	physical_defense += totals["pddX"]
+	weapon_mastery = 0
+	var row: Array = Passives.get_mastery_row(self, weapon_type)
+	var skill_level: int = get_skill_level(int(row[2])) if not row.is_empty() else 0
+	var skill: SkillData = Assets.skill(int(row[2])) if skill_level > 0 else null
+	if skill == null:
+		return
+	weapon_mastery = clampi(skill.get_value(skill_level, "mastery"), 0, 100)
+	for entry: Array in [[row[3], "x"], [row[4], "y"]]:
+		if entry[0] != "":
+			set(entry[0], int(get(entry[0])) + skill.get_value(skill_level, entry[1]))
 
 
 ## Adds the temporary stats to the totals (decomp/spec/buffs.md "Formulas"): (base + regular n) × (1 + Σ indie
