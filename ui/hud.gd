@@ -79,6 +79,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.inventory = inventory
 	item_window.gate = exclusive_gate
 	item_window.stats = stats
+	item_window.tool_tip_layer = _popups
 	item_window.visible = false
 	_root.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
@@ -98,6 +99,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window = EquipmentWindow.create()
 	equipment_window.inventory = inventory
+	equipment_window.tool_tip_layer = _popups
+	if item_window != null:
+		equipment_window.stats = item_window.stats
 	equipment_window.visible = false
 	_root.add_child(equipment_window)
 	equipment_window.close_requested.connect(toggle_equipment_window)
@@ -465,6 +469,8 @@ func _fit() -> void:
 	scale = Vector2(ui_scale, ui_scale)
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
+	# The popups layer spans the HUD, so tooltips placed in it can be kept on screen.
+	_popups.size = _root.size
 	var bar_top: float = _root.size.y - StatusBar.SIZE.y
 	if status_bar != null:
 		status_bar.update_resolution()

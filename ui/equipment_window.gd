@@ -59,6 +59,11 @@ var inventory: Dictionary[int, Dictionary] = {}
 var inventory_held: Callable = func() -> Array: return []
 var release_inventory_held: Callable = func() -> void: pass
 var current_tab: int = 0
+## The character (the tooltips' requirements), where the tooltips go (set by the HUD), and the ones shown.
+var stats: CharacterStats
+var tool_tip_layer: Control
+var _tool_tips: Array[ItemToolTip] = []
+var _tool_tip_key: String = ""
 
 var _placed: bool = false
 var _dragging: bool = false
@@ -352,8 +357,23 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_tool_tip()
 	if _held_position != 0:
 		(get_node(HELD) as CanvasItem).queue_redraw()
+
+
+## The hovered worn item's tooltip (no comparison here; none while holding one).
+func _update_tool_tip() -> void:
+	var entry: Array = []
+	var slot: ItemSlot = null
+	if visible and _held_position == 0 and get_viewport().gui_get_hovered_control() == self:
+		slot = _get_slot_at(get_local_mouse_position())
+	if slot != null and slot.item_id != 0:
+		var tab: int = ItemData.Tab.DECO if current_tab == 1 else ItemData.Tab.EQUIP
+		entry = inventory.get(tab, {}).get(get_position_of(String(slot.name), current_tab), [])
+	var key: String = "%s:%s" % [String(slot.name) if slot != null else "", str(entry)]
+	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry, inventory, stats,
+			false)
 
 
 func _draw_held() -> void:

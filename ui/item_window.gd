@@ -153,6 +153,10 @@ var is_dead: Callable = func() -> bool: return false
 var has_floor_below: Callable = func() -> bool: return true
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int: return 0
+## Where the item tooltips go (set by the HUD), the ones shown and what they show.
+var tool_tip_layer: Control
+var _tool_tips: Array[ItemToolTip] = []
+var _tool_tip_key: String = ""
 ## The equipment window's held worn item as [tab, position] (empty for none) and how to let it go (set by the HUD).
 var equipment_held: Callable = func() -> Array: return []
 var release_equipment_held: Callable = func() -> void: pass
@@ -356,6 +360,7 @@ func _draw_held() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_tool_tip()
 	if _held_slot != 0:
 		(get_node(HELD) as CanvasItem).queue_redraw()
 	if not _cooldowns.is_empty() and visible:
@@ -669,6 +674,17 @@ func _get_slot_at(at: Vector2) -> int:
 			var slot: int = (get_node(SCROLL_BAR) as UiScrollBar).first * COLUMNS + slot_node.get_index() + 1
 			return slot if slot <= _get_slot_count() else 0
 	return 0
+
+
+## The hovered item's tooltip, with the worn item beside it for an equip (none while holding one).
+func _update_tool_tip() -> void:
+	var slot: int = 0
+	if visible and _held_slot == 0 and get_viewport().gui_get_hovered_control() == self:
+		slot = _get_slot_at(get_local_mouse_position())
+	var entry: Array = inventory.get(current_tab, {}).get(slot, []) if slot != 0 else []
+	var key: String = "%d:%d:%s" % [current_tab, slot, str(entry)]
+	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry, inventory, stats,
+			current_tab == ItemData.Tab.EQUIP)
 
 
 ## The tab under [param at], 0 for none.

@@ -1,0 +1,446 @@
+## The item tooltip (decomp/spec/ui-drawing.md "Item tooltips, equip and non-equip"), drawn from the item:
+##
+## - equipment (CUIToolTip__SetToolTip_Equip_q): UIToolTip.img's "Item/Frame" (top, a line per row, bottom), 238
+##   wide; the bullet and the name (Arial 14 bold, white or #FFAA00 when upgraded, "(+n)"); the flag line; the icon
+##   block from y0 (the 82 × 82 icon base, the icon doubled, the REQ LEV / STR / DEX / INT / LUK / FAM rows in the
+##   Can / Cannot / Disabled glyphs, the job row); the dotline at y0 + 103; the stat lines from 8 below it, 16 apart
+##   (bullet, label in #FFEFCE, value in bold white, and when the item differs from its template " (template +u)"
+##   with u in #AFADFF, or "-u" in red); then the description (x 10 to 221);
+## - other items (CUIToolTip__SetToolTip_Item_q): "Item/Frame2" 9-slice, 290 wide (wider for a long name); the
+##   bullet and the name; the icon base and the icon doubled; the description from x 90.
+##
+## The host places it at the cursor + (0, 20), kept on screen, and moves it with the mouse.
+class_name ItemToolTip
+extends Control
+
+const FRAME_UI: String = "UIToolTip"
+const DOT_UI: String = "Tooltip"
+const ITEM_UI: String = "Item"
+const EQUIP_FRAME: String = "Item/Frame"
+const FRAME2: String = "Item/Frame2"
+const NINE_PIECES: Array[String] = ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]
+const ICON_BASE: String = "Item/ItemIcon/base"
+const GLYPHS: String = "Item/Equip/%s"
+const JOBS: String = "Item/Equip/Job/%s/%d"
+const DOT_TITLE: String = "Equip/Dot/0"
+const DOT_LINE: String = "Equip/Dot/1"
+const SHADOW: String = "canvas:shadow"
+## The shadow's place relative to the icon anchor in a slot (slot (3, 26) against the icon's (0, 32)).
+const SHADOW_OFFSET := Vector2(3, -6)
+
+const EQUIP_WIDTH: float = 238.0
+const LINE_AREA: float = 11.0
+const BOTTOM: float = 11.0
+const NAME_AT := Vector2(18, 11)
+const NAME_DOT_AT := Vector2(10, 16)
+const NAME_LINE: float = 15.0
+const FLAG_LINE: float = 15.0
+const ICON_BLOCK: float = 103.0
+const ICON_BASE_X: float = 4.0
+const ICON_ANCHOR := Vector2(12, 72)
+const ICON_SCALE: float = 2.0
+const REQ_X: float = 95.0
+const REQ_DIGITS_X: float = 149.0
+const REQ_Y: float = 7.0
+const REQ_PITCH: float = 12.0
+const JOB_ROW: float = 74.0
+const JOB_X: float = 12.0
+const JOB_COUNT: int = 5
+const STATS_GAP: float = 8.0
+const LINE_PITCH: float = 16.0
+const LINE_DOT_AT := Vector2(11, 6)
+const LINE_X: float = 17.0
+const DESCRIPTION_X: float = 10.0
+const DESCRIPTION_RIGHT: float = 221.0
+
+const ITEM_MIN_WIDTH: float = 290.0
+const ITEM_NAME_ROOM: float = 270.0
+const ITEM_NAME_AT := Vector2(18, 10)
+const ITEM_DOT_AT := Vector2(10, 15)
+const ITEM_ICON_BASE := Vector2(3, 25)
+const ITEM_ICON_ANCHOR := Vector2(11, 97)
+const ITEM_DESCRIPTION := Vector2(90, 35)
+const ITEM_DESCRIPTION_MARGIN: float = 30.0
+const ITEM_HEIGHT: float = 116.0
+const ITEM_DESCRIPTION_ROOM: float = 75.0
+
+## Tooltips show at the cursor + this.
+const CURSOR_OFFSET := Vector2(0, 20)
+const WHITE := Color.WHITE
+const UPGRADED := Color8(0xFF, 0xAA, 0x00)
+const FLAG := Color8(0xFF, 0xAA, 0x00)
+const LABEL := Color8(0xFF, 0xEF, 0xCE)
+const PLUS := Color8(0xAF, 0xAD, 0xFF)
+## The minus part's color (live reads #FF4F4F-ish; the font table says #FF0066, M).
+const MINUS := Color8(0xFF, 0x4F, 0x4F)
+
+## Equipment categories by family ("Type:", SP 791-805 for weapons, 813-850 for armor; "Shield" 823 is M; the
+## cash weapons and pet equipment have none).
+const CATEGORIES: Dictionary[int, String] = {
+	100: "Hat", 101: "Face Accessory", 102: "Eye Accessory", 103: "Earrings", 104: "Top", 105: "Outfit",
+	106: "Bottom", 107: "Shoes", 108: "Gloves", 109: "Shield", 110: "Cape", 111: "Ring", 112: "Pendant",
+	130: "One-handed Sword", 131: "One-handed Axe", 132: "One-handed Blunt Weapon", 133: "Dagger", 137: "Wand",
+	138: "Staff", 140: "Two-handed Sword", 141: "Two-handed Axe", 142: "Two-handed Blunt Weapon", 143: "Spear",
+	144: "Polearm", 145: "Bow", 146: "Crossbow", 147: "Claw",
+}
+## Attack speed words by "attackSpeed" (SP 873-882).
+const SPEEDS: Array[String] = ["Super Fast", "Super Fast", "Very Fast", "Very Fast", "Fast", "Fast", "Average",
+		"Slow", "Slow", "Very Slow", "Super Slow", "Super Slow", "Super Slow"]
+## Stat lines in order: [stat key, label].
+const STAT_LINES: Array[Array] = [
+	["incSTR", "STR"], ["incDEX", "DEX"], ["incINT", "INT"], ["incLUK", "LUK"], ["incMHP", "MaxHP"],
+	["incMMP", "MaxMP"], ["incWAT", "Weapon Attack"], ["incPAD", "Attack Power"], ["incMAD", "Magic Attack"],
+	["incPDD", "Weapon Def."], ["incMDD", "Magic Def."], ["incACC", "Accuracy"], ["incEVA", "Evasion"],
+	["incCRT", "Critical Rate"], ["incCRD", "Critical Damage"], ["incSpeed", "Speed"], ["incJump", "Jump"],
+]
+## Flag lines by info key (SP 954, 955, 957, 962, 3253; joined with ", "; the trade-once variants aren't mapped).
+const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
+		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
+const REQUIREMENTS: Array[Array] = [["reqLEV", "reqLevel"], ["reqSTR", "reqSTR"], ["reqDEX", "reqDEX"],
+		["reqINT", "reqINT"], ["reqLUK", "reqLUK"], ["reqPOP", "reqPOP"]]
+
+var item: ItemData
+## The equip instance's stats (its "inc" values, "tuc", "upgrades"); empty for the template.
+var instance: Dictionary = {}
+var stats: CharacterStats
+
+var _title_font: Font
+var _font: Font
+var _bold: Font
+var _small: Font
+var _frame: UiLayoutData
+var _dots: UiLayoutData
+## The equipment layout worked out by [method _lay_out].
+var _name_lines: Array[String] = []
+var _flags: String = ""
+var _lines: Array[Array] = []
+var _description: Array[Array] = []
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## A tooltip for [param item_data] (with [param equip_stats] for an equip instance) as [param character] sees it.
+static func show_item(item_data: ItemData, equip_stats: Dictionary = {}, character: CharacterStats = null) -> ItemToolTip:
+	var tool_tip := ItemToolTip.new()
+	tool_tip.item = item_data
+	tool_tip.instance = equip_stats
+	tool_tip.stats = character
+	tool_tip._lay_out()
+	return tool_tip
+
+
+## Shows tooltips for the hovered item: [param entry] ([item id, count] or [item id, 1, stats]) and, for
+## [param compare], the worn item in its body slot to the right (the inventory's comparison). [param tips] holds the
+## shown ones; they are rebuilt when [param key] changes and placed at the cursor + (0, 20), the pair clamped to
+## [param layer] as one block. An empty [param entry] hides them. Returns the key now shown.
+static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: String, key: String, entry: Array,
+		inventory: Dictionary, character: CharacterStats, compare: bool) -> String:
+	if key != shown_key:
+		for tip: ItemToolTip in tips:
+			tip.queue_free()
+		tips.clear()
+		var item_data: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+		if item_data != null and layer != null:
+			tips.append(show_item(item_data, entry[2] if entry.size() > 2 else {}, character))
+			if compare and EquipSlots.get_slot(item_data.id) != 0:
+				var worn: Array = inventory.get(ItemData.Tab.EQUIP, {}).get(EquipSlots.get_position(item_data.id), [])
+				var worn_data: ItemData = Assets.item(int(worn[0])) if not worn.is_empty() else null
+				if worn_data != null:
+					tips.append(show_item(worn_data, worn[2] if worn.size() > 2 else {}, character))
+			for tip: ItemToolTip in tips:
+				layer.add_child(tip)
+	if tips.is_empty():
+		return key
+	var width: float = 0.0
+	var height: float = 0.0
+	for tip: ItemToolTip in tips:
+		width += tip.size.x
+		height = maxf(height, tip.size.y)
+	var at: Vector2 = layer.get_local_mouse_position() + CURSOR_OFFSET
+	at.x = maxf(minf(at.x, layer.size.x - width), 0.0)
+	at.y = maxf(minf(at.y, layer.size.y - height), 0.0)
+	for tip: ItemToolTip in tips:
+		tip.position = at.floor()
+		at.x += tip.size.x
+	return key
+
+
+func _is_equip() -> bool:
+	return EquipSlots.get_slot(item.id) != 0
+
+
+func _lay_out() -> void:
+	_title_font = Assets.ui_font(14, true)
+	_font = Assets.ui_font(12)
+	_bold = Assets.ui_font(12, true)
+	_small = Assets.ui_font(11)
+	_frame = Assets.ui_layout(FRAME_UI)
+	_dots = Assets.ui_layout(DOT_UI)
+	var name_text: String = item.item_name
+	var upgrades: int = int(instance.get(EquipSlots.UPGRADES, 0))
+	if upgrades > 0:
+		name_text = "%s (+%d)" % [name_text, upgrades]
+	if not _is_equip():
+		_lay_out_item(name_text)
+		return
+	_name_lines = [name_text]
+	if _title_font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 20.0 > EQUIP_WIDTH:
+		@warning_ignore("integer_division")
+		var middle: int = name_text.find(" ", name_text.length() / 2)
+		if middle > 0:
+			_name_lines = [name_text.substr(0, middle), name_text.substr(middle + 1)]
+	var flags: Array[String] = []
+	for flag: Array in FLAGS:
+		if int(item.info.get(flag[0], 0)) != 0:
+			flags.append(flag[1])
+	_flags = ", ".join(flags)
+	_lines.clear()
+	var family: int = EquipSlots.get_family(item.id)
+	if CATEGORIES.has(family):
+		_lines.append([["Type: ", LABEL, _font], [CATEGORIES[family], WHITE, _bold]])
+	if EquipSlots.is_weapon(item.id) and item.info.has("attackSpeed"):
+		var speed: int = clampi(int(item.info["attackSpeed"]), 0, SPEEDS.size() - 1)
+		_lines.append([["Attack Speed: ", LABEL, _font], [SPEEDS[speed], WHITE, _bold]])
+	for line: Array in STAT_LINES:
+		var template: int = int(item.info.get(line[0], 0))
+		var total: int = int(instance.get(line[0], template)) if not instance.is_empty() else template
+		if total <= 0:
+			continue
+		var runs: Array = [["%s: " % line[1], LABEL, _font], ["+%d" % total, WHITE, _bold]]
+		var own: int = total - template
+		if own != 0:
+			runs.append([" (%d" % template, LABEL, _font])
+			runs.append([" %+d" % own, PLUS if own > 0 else MINUS, _small if own > 0 else _font])
+			runs.append([")", LABEL, _font])
+		_lines.append(runs)
+	if item.info.has(EquipSlots.UPGRADE_SLOTS):
+		var left: int = int(instance.get(EquipSlots.UPGRADE_SLOTS, item.info[EquipSlots.UPGRADE_SLOTS]))
+		_lines.append([["Remaining Enhancements: ", LABEL, _font], [str(left), WHITE, _bold]])
+	_description.clear()
+	if not item.description.is_empty():
+		_description = UiRichText.wrap(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
+	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
+	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
+			+ LINE_PITCH * _description.size() + BOTTOM
+	size = Vector2(EQUIP_WIDTH, height)
+	queue_redraw()
+
+
+## The equip shadow under the doubled icon, smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
+## shadow doubled at the icon anchor [param anchor] + 2 × (3, −6), its place under a 32 × 32 icon.
+func _add_shadow(anchor: Vector2) -> void:
+	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
+	var shadow: SpriteData = item_layout.get_canvas(SHADOW) if item_layout != null else null
+	if shadow == null:
+		return
+	var rect := TextureRect.new()
+	rect.texture = shadow.texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.position = anchor + SHADOW_OFFSET * ICON_SCALE
+	rect.size = shadow.texture.get_size() * ICON_SCALE
+	add_child(rect)
+	# The icon over it (a child too, so it draws after the shadow).
+	var icon: SpriteAnimationData = item.icon_raw if item.icon_raw != null else item.icon
+	if icon == null or icon.frames.is_empty():
+		return
+	var frame: SpriteData = icon.frames[0]
+	var icon_rect := TextureRect.new()
+	icon_rect.texture = frame.texture
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon_rect.position = anchor - Vector2(frame.origin) * ICON_SCALE
+	icon_rect.size = frame.texture.get_size() * ICON_SCALE
+	add_child(icon_rect)
+
+
+## Where the icon block starts: under the name and the flag line.
+func _get_icon_top() -> float:
+	return LINE_AREA + NAME_LINE * _name_lines.size() + (FLAG_LINE if not _flags.is_empty() else 0.0)
+
+
+func _lay_out_item(name_text: String) -> void:
+	_name_lines = [name_text]
+	var name_width: float = _title_font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var width: float = ITEM_MIN_WIDTH + maxf(0.0, name_width - ITEM_NAME_ROOM)
+	_description.clear()
+	if not item.description.is_empty():
+		_description = UiRichText.wrap(item.description, WHITE, _font, 12,
+				width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x)
+	var description_height: float = LINE_PITCH * _description.size()
+	size = Vector2(width, ITEM_HEIGHT + maxf(0.0, description_height - ITEM_DESCRIPTION_ROOM))
+	queue_redraw()
+
+
+func _draw() -> void:
+	if item == null or _frame == null:
+		return
+	if _is_equip():
+		_draw_equip()
+	else:
+		_draw_item()
+
+
+func _draw_equip() -> void:
+	var top: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/top")
+	var line: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/line")
+	var bottom: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/bottom")
+	if line != null:
+		draw_texture_rect(line.texture, Rect2(0, LINE_AREA, EQUIP_WIDTH, size.y - LINE_AREA - BOTTOM), false)
+	if top != null:
+		draw_texture(top.texture, Vector2.ZERO)
+	if bottom != null:
+		draw_texture(bottom.texture, Vector2(0, size.y - BOTTOM))
+	var upgraded: bool = int(instance.get(EquipSlots.UPGRADES, 0)) > 0
+	var name_color: Color = UPGRADED if upgraded else WHITE
+	if _name_lines.size() == 1:
+		_draw_dot(DOT_TITLE, NAME_DOT_AT)
+		_draw_text(_name_lines[0], NAME_AT, _title_font, 14, name_color)
+	else:
+		for index: int in _name_lines.size():
+			var width: float = _title_font.get_string_size(_name_lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			_draw_text(_name_lines[index], Vector2(floorf((EQUIP_WIDTH - width) / 2.0), NAME_AT.y + NAME_LINE * index),
+					_title_font, 14, name_color)
+	if not _flags.is_empty():
+		var flag_width: float = _font.get_string_size(_flags, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		_draw_text(_flags, Vector2(floorf((EQUIP_WIDTH - flag_width) / 2.0),
+				LINE_AREA + NAME_LINE * _name_lines.size()), _font, 12, FLAG)
+	var y0: float = _get_icon_top()
+	_draw_icon(Vector2(ICON_BASE_X, y0), Vector2(ICON_ANCHOR.x, y0 + ICON_ANCHOR.y), false)
+	_draw_requirements(y0)
+	_draw_jobs(y0)
+	var dotline: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/dotline")
+	if dotline != null:
+		draw_texture(dotline.texture, Vector2(0, y0 + ICON_BLOCK))
+	var y: float = y0 + ICON_BLOCK + STATS_GAP
+	for runs: Array in _lines:
+		_draw_dot(DOT_LINE, Vector2(LINE_DOT_AT.x, y + LINE_DOT_AT.y))
+		var x: float = LINE_X
+		for run: Array in runs:
+			var font: Font = run[2]
+			var font_size: int = 11 if font == _small else 12
+			# The smaller font sits on the same baseline.
+			_draw_text(run[0], Vector2(x, y + (1.0 if font == _small else 0.0)), font, font_size, run[1])
+			x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		y += LINE_PITCH
+	_draw_description(Vector2(DESCRIPTION_X, y))
+
+
+func _draw_item() -> void:
+	# The 9-slice: corners as they are, edges and center stretched between them.
+	var corner_sprite: SpriteData = _frame.get_canvas(FRAME2 + "/nw")
+	if corner_sprite != null:
+		var corner: Vector2 = corner_sprite.texture.get_size()
+		var columns: Array[float] = [0.0, corner.x, size.x - corner.x]
+		var rows: Array[float] = [0.0, corner.y, size.y - corner.y]
+		var widths: Array[float] = [corner.x, size.x - corner.x * 2.0, corner.x]
+		var heights: Array[float] = [corner.y, size.y - corner.y * 2.0, corner.y]
+		for index: int in NINE_PIECES.size():
+			var piece: SpriteData = _frame.get_canvas("%s/%s" % [FRAME2, NINE_PIECES[index]])
+			@warning_ignore("integer_division")
+			var row: int = index / 3
+			if piece != null:
+				draw_texture_rect(piece.texture, Rect2(columns[index % 3], rows[row], widths[index % 3], heights[row]),
+						false)
+	_draw_dot(DOT_TITLE, ITEM_DOT_AT)
+	_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
+	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR)
+	_draw_description(ITEM_DESCRIPTION)
+
+
+## The icon base at [param base_at] and, with [param with_icon], the item's raw icon doubled, its origin at
+## [param anchor] (equipment adds its icon as a child over its shadow).
+func _draw_icon(base_at: Vector2, anchor: Vector2, with_icon: bool = true) -> void:
+	var base: SpriteData = _frame.get_canvas(ICON_BASE)
+	if base != null:
+		draw_texture(base.texture, base_at)
+	if not with_icon:
+		return
+	var icon: SpriteAnimationData = item.icon_raw if item.icon_raw != null else item.icon
+	if icon == null or icon.frames.is_empty():
+		return
+	var frame: SpriteData = icon.frames[0]
+	var at: Vector2 = anchor - Vector2(frame.origin) * ICON_SCALE
+	draw_texture_rect(frame.texture, Rect2(at, frame.texture.get_size() * ICON_SCALE), false)
+
+
+## The REQ rows: each label and number in the Can (met), Cannot (unmet) or Disabled (no requirement) glyphs.
+func _draw_requirements(y0: float) -> void:
+	for index: int in REQUIREMENTS.size():
+		var required: int = int(item.info.get(REQUIREMENTS[index][1], 0))
+		var have: int = _get_have(REQUIREMENTS[index][0])
+		var glyph_set: String = "Disabled" if required <= 0 else ("Cannot" if required > have else "Can")
+		var y: float = y0 + REQ_Y + REQ_PITCH * index
+		_draw_glyph(glyph_set, REQUIREMENTS[index][0], Vector2(REQ_X, y))
+		var x: float = REQ_DIGITS_X
+		for digit: String in str(maxi(required, 0)):
+			x += _draw_glyph(glyph_set, digit, Vector2(x, y))
+
+
+## The character's value a requirement is compared with.
+func _get_have(requirement: String) -> int:
+	if stats == null:
+		return 0
+	match requirement:
+		"reqLEV":
+			return stats.level
+		"reqSTR":
+			return stats.total_strength
+		"reqDEX":
+			return stats.total_dexterity
+		"reqINT":
+			return stats.total_intelligence
+		"reqLUK":
+			return stats.total_luck
+		"reqPOP":
+			return stats.fame
+	return 0
+
+
+## Draws glyph [param glyph] of set [param glyph_set] at [param at] (its top-left); returns its width.
+func _draw_glyph(glyph_set: String, glyph: String, at: Vector2) -> float:
+	var sprite: SpriteData = _frame.get_canvas((GLYPHS % glyph_set) + "/" + glyph)
+	if sprite == null or sprite.texture == null:
+		return 0.0
+	draw_texture(sprite.texture, at)
+	return sprite.texture.get_width()
+
+
+## The job row: Beginner, Warrior, Magician, Bowman, Thief, each enabled when the item's "reqJob" allows it.
+func _draw_jobs(y0: float) -> void:
+	var required: int = int(item.info.get("reqJob", 0))
+	for index: int in JOB_COUNT:
+		var allowed: bool = required <= 0 if index == 0 \
+				else required >= 0 and (required == 0 or required & (1 << (index - 1)) != 0)
+		var sprite: SpriteData = _frame.get_canvas(JOBS % ["enable" if allowed else "disable", index])
+		if sprite != null:
+			draw_texture(sprite.texture, Vector2(JOB_X, y0 + JOB_ROW) - Vector2(sprite.origin))
+
+
+func _draw_description(at: Vector2) -> void:
+	var y: float = at.y
+	for runs: Array in _description:
+		var x: float = at.x
+		for run: Array in runs:
+			_draw_text(run[0], Vector2(x, y), _font, 12, run[1])
+			x += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		y += LINE_PITCH
+
+
+func _draw_dot(path: String, at: Vector2) -> void:
+	var dot: SpriteData = _dots.get_canvas(path) if _dots != null else null
+	if dot != null:
+		draw_texture(dot.texture, at)
+
+
+## [param text] with its cell's top-left at [param at].
+func _draw_text(text: String, at: Vector2, font: Font, font_size: int, color: Color) -> void:
+	if font != null:
+		draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
+				color)
