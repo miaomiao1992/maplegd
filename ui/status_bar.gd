@@ -78,6 +78,11 @@ const TEXT_OUTLINE := Color8(56, 62, 69)
 const CHAT_TARGET: String = "All"
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
 const CHAT_TARGET_TOP: int = 2
+## The new-mail alert and its unread count (decomp/spec/ui.md 37). The count's font isn't in the data: Arial 11
+## white centered on "vector:posRemainMailCount" (from the alert's top-left) is assumed.
+const MAIL_ALERT: String = "alertNewMail"
+const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
+const MAIL_COUNT_SIZE: int = 11
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Array[String] = ["button:Stat", "button:Skill"]
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
@@ -104,6 +109,7 @@ var chat_log: ChatLog:
 		_on_chat_log_changed()
 var chat_expanded: bool = false
 var chat_input := ChatInput.new()
+var submenu := StatusSubmenu.new()
 
 var _since_refresh_ms: float = REDRAW_MS
 ## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide), its back rect and its number text.
@@ -121,6 +127,7 @@ var _chat_view := ChatLogView.new()
 var _chat_line := UiText.new()
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
+var _mail_count := UiText.new()
 
 
 ## A status bar for the current client: its saved scene, else one built from the converted image.
@@ -140,12 +147,12 @@ func _ready() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for path: String in HIDDEN:
-		var path_hidden: CanvasItem = _piece(path)
+		var path_hidden: CanvasItem = get_piece(path)
 		if path_hidden != null:
 			path_hidden.visible = false
-	var gauges: CanvasItem = _piece("gauge")
+	var gauges: CanvasItem = get_piece("gauge")
 	for path: String in OVER_GAUGES:
-		var over: CanvasItem = _piece(path)
+		var over: CanvasItem = get_piece(path)
 		if over != null and gauges != null:
 			move_child(over, gauges.get_index())
 	update_resolution()
@@ -153,14 +160,18 @@ func _ready() -> void:
 	_set_up_texts()
 	_set_up_alerts()
 	_set_up_chat()
+	_set_up_mail_alert()
+	# Last, so the open submenu takes the keys before the chat input.
+	submenu.setup(self)
+	add_child(submenu)
 	for path: String in layout.buttons:
-		var button: TextureButton = _piece(path) as TextureButton
+		var button: TextureButton = get_piece(path) as TextureButton
 		if button != null:
 			button.pressed.connect(button_clicked.emit.bind(path.trim_prefix("button:")))
 
 
 ## The piece at image path [param path], or null.
-func _piece(path: String) -> CanvasItem:
+func get_piece(path: String) -> CanvasItem:
 	return get_node_or_null(UiSceneBuilder.get_node_path(path)) as CanvasItem
 
 
@@ -169,7 +180,7 @@ func _set_up_gauges() -> void:
 	var back: SpriteData = layout.get_canvas(GAUGE_BACK)
 	var font: Dictionary = layout.get_set(NUMBER_FONT)
 	for gauge: String in GAUGES:
-		var rect: TextureRect = _piece(GAUGES[gauge][0]) as TextureRect
+		var rect: TextureRect = get_piece(GAUGES[gauge][0]) as TextureRect
 		if rect == null:
 			continue
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -211,7 +222,7 @@ func _set_up_texts() -> void:
 		text.max_width = entry[2]
 		text.position = Vector2(layout.get_vector(entry[1]))
 		add_child(text)
-	var target: TextureButton = _piece(CHAT_TARGET_BUTTON) as TextureButton
+	var target: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
 	if target != null and target.texture_normal != null:
 		var label := UiText.new()
 		label.font = font
@@ -234,7 +245,7 @@ func _set_up_chat() -> void:
 	var from := Vector2(layout.get_vector(CHAT_LINE_FROM))
 	_chat_line.position = from
 	_chat_line.max_width = int(layout.get_vector(CHAT_LINE_TO).x - from.x)
-	var strip: CanvasItem = _piece(CHAT_COLLAPSED[0])
+	var strip: CanvasItem = get_piece(CHAT_COLLAPSED[0])
 	if strip != null:
 		strip.add_sibling(_chat_line)
 	else:
@@ -244,12 +255,12 @@ func _set_up_chat() -> void:
 		"chat/button:ChatPrev": _step_chat_preview.bind(-1), "chat/button:ChatNext": _step_chat_preview.bind(1),
 	}
 	for path: String in actions:
-		var button: TextureButton = _piece(path) as TextureButton
+		var button: TextureButton = get_piece(path) as TextureButton
 		if button != null:
 			button.pressed.connect(actions[path])
 	chat_input.position = Vector2(layout.get_vector(CHAT_EDIT_FROM))
 	chat_input.size = Vector2(layout.get_vector(CHAT_EDIT_TO)) - chat_input.position
-	var edit: CanvasItem = _piece(CHAT_EDIT)
+	var edit: CanvasItem = get_piece(CHAT_EDIT)
 	if edit != null:
 		edit.add_sibling(chat_input)
 	else:
@@ -262,11 +273,11 @@ func _set_up_chat() -> void:
 func set_chat_expanded(expanded: bool) -> void:
 	chat_expanded = expanded
 	for path: String in CHAT_COLLAPSED:
-		var piece: CanvasItem = _piece(path)
+		var piece: CanvasItem = get_piece(path)
 		if piece != null:
 			piece.visible = not expanded
 	for path: String in CHAT_EXPANDED:
-		var piece: CanvasItem = _piece(path)
+		var piece: CanvasItem = get_piece(path)
 		if piece != null:
 			piece.visible = expanded
 	_chat_line.visible = not expanded and not chat_input.typing
@@ -275,7 +286,7 @@ func set_chat_expanded(expanded: bool) -> void:
 
 ## While typing the edit box shows over the strip, hiding the collapsed line (assumed).
 func _on_typing_changed(typing: bool) -> void:
-	var edit: CanvasItem = _piece(CHAT_EDIT)
+	var edit: CanvasItem = get_piece(CHAT_EDIT)
 	if edit != null:
 		edit.visible = typing
 	_chat_line.visible = not chat_expanded and not typing
@@ -308,12 +319,42 @@ func _show_chat_preview() -> void:
 	_chat_line.text = line[1]
 	_chat_line.color = ChatLog.get_text_color(line[0])
 	# Prev stops at the oldest line, Next at the newest (Next shows disabled on live CW screenshots).
-	var prev: TextureButton = _piece("chat/button:ChatPrev") as TextureButton
-	var next: TextureButton = _piece("chat/button:ChatNext") as TextureButton
+	var prev: TextureButton = get_piece("chat/button:ChatPrev") as TextureButton
+	var next: TextureButton = get_piece("chat/button:ChatNext") as TextureButton
 	if prev != null:
 		prev.disabled = index <= 0
 	if next != null:
 		next.disabled = index < 0 or index >= lines.size() - 1
+
+
+## Whether the bar has the keyboard (typing, or a submenu open): the character reads no keys meanwhile.
+func is_capturing_keys() -> bool:
+	return chat_input.typing or not submenu.shown.is_empty()
+
+
+func _set_up_mail_alert() -> void:
+	_mail_count.font = Assets.ui_font(MAIL_COUNT_SIZE)
+	_mail_count.font_size = MAIL_COUNT_SIZE
+	_mail_count.visible = false
+	add_child(_mail_count)
+
+
+## Shows the new-mail alert with [param count] unread mails, hides it at 0.
+func set_unread_mail(count: int) -> void:
+	var alert: CanvasItem = get_piece(MAIL_ALERT)
+	if alert != null:
+		alert.visible = count > 0
+	_mail_count.visible = count > 0
+	_mail_count.text = str(count)
+	if _mail_count.font != null:
+		var width: float = _mail_count.font.get_string_size(_mail_count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				MAIL_COUNT_SIZE).x
+		var blink: SpriteAnimationData = layout.get_animation(MAIL_ALERT)
+		var corner := Vector2.ZERO
+		if blink != null and not blink.frames.is_empty():
+			corner = -Vector2(blink.frames[0].origin)
+		var at: Vector2 = corner + Vector2(layout.get_vector(MAIL_COUNT_AT))
+		_mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y)
 
 
 ## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).
@@ -321,7 +362,7 @@ func _set_up_alerts() -> void:
 	var blink: SpriteAnimationData = layout.get_animation("alertAPSP")
 	var alerts: Array[UiAnimation] = []
 	for path: String in ALERT_BUTTONS:
-		var button: TextureButton = _piece(path) as TextureButton
+		var button: TextureButton = get_piece(path) as TextureButton
 		var alert := UiAnimation.new()
 		alert.animation = blink
 		alert.visible = false
@@ -357,7 +398,7 @@ func _track_vital(gauge: String, value: int, maximum: int, elapsed_ms: float) ->
 		slide[1] = target
 		slide[2] = GAUGE_SLIDE_MS if last < 0 else 0.0
 		if last >= 0 and value < last and value * 100 < maximum * LOW_WARNING_PERCENT:
-			var warning: UiAnimation = _piece("alertHP" if gauge == "hp" else "alertMP") as UiAnimation
+			var warning: UiAnimation = get_piece("alertHP" if gauge == "hp" else "alertMP") as UiAnimation
 			if warning != null:
 				warning.play_once()
 		if gauge == "hp":
@@ -373,7 +414,7 @@ static func _slid(slide: Array) -> float:
 
 ## Shows [param ratio] of the gauge: the gauge layer cut to that width.
 func _fill(gauge: String, ratio: float) -> void:
-	var rect: TextureRect = _piece(GAUGES[gauge][0]) as TextureRect
+	var rect: TextureRect = get_piece(GAUGES[gauge][0]) as TextureRect
 	if rect == null or rect.texture == null:
 		return
 	var full: Texture2D = layout.get_canvas(GAUGES[gauge][0]).texture
@@ -423,8 +464,8 @@ func _place_level() -> void:
 ## Shows the frame for the current resolution and takes its width (decomp/spec/ui.md 32).
 func update_resolution() -> void:
 	var small: bool = ScreenResolution.resolution == ScreenResolution.V83_RESOLUTION
-	var small_frame: CanvasItem = _piece(SMALL_BACKGROUND)
-	var wide_frame: CanvasItem = _piece(WIDE_BACKGROUND)
+	var small_frame: CanvasItem = get_piece(SMALL_BACKGROUND)
+	var wide_frame: CanvasItem = get_piece(WIDE_BACKGROUND)
 	if small_frame != null:
 		small_frame.visible = small
 	if wide_frame != null:

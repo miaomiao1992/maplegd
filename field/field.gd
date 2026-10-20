@@ -331,7 +331,7 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.chat_input.typing
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 	for mob: Mob in mobs.duplicate():
