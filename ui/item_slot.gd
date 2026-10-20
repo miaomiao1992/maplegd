@@ -2,8 +2,10 @@
 ## One 32 × 32 inventory slot (decomp/spec/ui-windows.md 2; ui-drawing.md "Inventory"): the item's shadow, its icon
 ## and its count. "canvas:shadow" at (3, 26), for equipment only (other items' icons carry their own shadow; the code
 ## and the live screenshots agree); the icon at (0, 32) − its origin; the count in Basic's "ItemNo" digits at
-## (0, 20), touching. The code draws counts only on the Use / Set-up / Etc tabs and stackable cash items, but a live
-## CW screenshot of the Equip tab shows "1" on every equip, so every item but pets gets one here.
+## (0, 20), touching, for every item but pets and the cash items that don't stack (CUIItem__Draw_q's gate: Use /
+## Set-up / Etc always; elsewhere 0x140467690, true for all equipment, stackable cash types, 568xxxx and 5180000; a
+## live Equip-tab screenshot shows the "1"). A cash item stacks when its slotMax is over 1 (the cash type list
+## itself isn't converted).
 class_name ItemSlot
 extends Control
 
@@ -13,8 +15,10 @@ const SHADOW_OFFSET := Vector2(3, 26)
 const COUNT_OFFSET := Vector2(0, 20)
 const COUNT_DIGITS: String = "ItemNo"
 const BASIC_UI: String = "Basic"
-## Pets (500xxxx) show no count.
+## Pets (500xxxx) show no count; these cash items always do.
 const PET_PREFIX: int = 500
+const COUNTED_CASH_RANGE := Vector2i(5680000, 5690000)
+const COUNTED_CASH_ITEM: int = 5180000
 
 ## The shadow under every item (Item.img "canvas:shadow").
 @export var shadow: Texture2D
@@ -55,9 +59,21 @@ func _draw() -> void:
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null and not held:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
-	@warning_ignore("integer_division")
-	if item_id / 10000 != PET_PREFIX:
+	if _has_count(item_id):
 		_draw_count()
+
+
+## Whether [param id]'s count is drawn.
+static func _has_count(id: int) -> bool:
+	@warning_ignore("integer_division")
+	if id / 10000 == PET_PREFIX:
+		return false
+	if ItemData.get_tab(id) != ItemData.Tab.CASH:
+		return true
+	if id == COUNTED_CASH_ITEM or (id >= COUNTED_CASH_RANGE.x and id < COUNTED_CASH_RANGE.y):
+		return true
+	var item: ItemData = Assets.item(id)
+	return item != null and item.get_slot_max() > 1
 
 
 func _draw_count() -> void:
