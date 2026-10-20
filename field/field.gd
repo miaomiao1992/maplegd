@@ -419,6 +419,14 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.item_handler = hud.item_window.use_item_id
+	hud.key_router.typing = hud.status_bar.is_capturing_keys
+	hud.key_router.face_handler = func(expression: int) -> void:
+		if player != null:
+			player.avatar.set_expression(expression, -1)
+	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.preset_wanted.connect(func(preset: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.skill_up(skill_id, count)))

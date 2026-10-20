@@ -99,6 +99,9 @@ func _input(event: InputEvent) -> void:
 			open()
 			get_viewport().set_input_as_handled()
 		return
+	# F1-F12 pass through while typing: faces bound to them still play (decomp/spec/ui-windows.md "Keys in play").
+	if key.physical_keycode >= KEY_F1 and key.physical_keycode <= KEY_F12:
+		return
 	_handle_key(key)
 	get_viewport().set_input_as_handled()
 

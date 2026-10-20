@@ -1,13 +1,22 @@
-## Sends key presses where the character's [KeyMapData] says (decomp/spec/ui-windows.md 27-29): actions (move,
-## jump, attack, pick up) become the input map's actions, so the movement code keeps reading those; menu functions
-## call [member menu_handler]; skill keys report the held skill ([method get_held_skill]); item keys use the item
-## ([member item_handler]). It tracks which bound keys are held, by scan code (left and right modifiers apart).
-## Not wired yet: faces (F1-F7), Sit and NPC Chat (no clone feature), the controller map.
+## Sends key presses where the character's [KeyMapData] says (decomp/spec/ui-windows.md 27-29, "Keys in play"):
+## actions (move, jump, attack, pick up) become the input map's actions, so the movement code keeps reading those;
+## menu functions call [member menu_handler]; skill keys report the held skill ([method get_held_skill]), a skill
+## that can't be used alone shows "This skill cannot be used by itself." (SP 3949); item keys use the item
+## ([member item_handler]); face keys play expression 1-7 once ([member face_handler]), at most every 2 s, and
+## still work while the chat edit has the keys if bound to F1-F12. It tracks which bound keys are held, by scan
+## code (left and right modifiers apart). Not wired: Sit and NPC Chat (no clone feature), the controller map.
 class_name KeyRouter
 extends Node
 
 ## New settings arrived, or the active preset changed.
 signal settings_changed
+
+## Faces play at most this often.
+const FACE_GAP_MS: int = 2000
+## The keys a face still works from while typing: F1-F12.
+const FUNCTION_KEYS: Array[int] = [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 87, 88]
+## StringPool 3949.
+const NOT_ALONE: String = "This skill cannot be used by itself."
 
 ## The input map's action for each action id (type 5).
 const ACTIONS: Dictionary[int, StringName] = {
@@ -29,11 +38,18 @@ var key_map: KeyMapData:
 var menu_handler: Callable = func(_id: int) -> void: pass
 ## Called with an item id (type 2) when its key is pressed.
 var item_handler: Callable = func(_id: int) -> void: pass
+## Called with an expression (1-7) when a face key is pressed.
+var face_handler: Callable = func(_expression: int) -> void: pass
+## Called with a system line to show (a refused key).
+var message_handler: Callable = func(_text: String) -> void: pass
+## Whether the chat edit has the keys (only faces on F1-F12 fire then).
+var typing: Callable = func() -> bool: return false
 ## While true (chat typing, dead), presses aren't dispatched.
 var blocked: Callable = func() -> bool: return false
 
 ## Scan codes held now.
 var _held: Dictionary[int, bool] = {}
+var _last_face_ms: int = -FACE_GAP_MS
 
 
 ## Rebuilds the input map's movement, jump, attack and pick-up actions from [member key_map].
@@ -89,13 +105,25 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or key_map == null or blocked.call():
+	if key == null or not key.pressed or key.echo or key_map == null:
 		return
 	var scan: int = ScanCodes.from_event(key)
 	if scan < 0:
 		return
 	var binding: Array = key_map.get_binding(scan)
+	var face: bool = int(binding[0]) == KeyMapData.Type.FACE
+	if blocked.call() and not (face and typing.call() and scan in FUNCTION_KEYS):
+		return
 	match int(binding[0]):
+		KeyMapData.Type.FACE:
+			var now: int = Time.get_ticks_msec()
+			if now - _last_face_ms >= FACE_GAP_MS:
+				_last_face_ms = now
+				face_handler.call(int(binding[1]) - KeyMapData.FIRST_FACE + 1)
+			get_viewport().set_input_as_handled()
+		KeyMapData.Type.SKILL:
+			if not KeyDrag.is_bindable_skill(int(binding[1])):
+				message_handler.call(NOT_ALONE)
 		KeyMapData.Type.MENU:
 			menu_handler.call(int(binding[1]))
 			get_viewport().set_input_as_handled()

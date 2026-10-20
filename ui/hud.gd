@@ -4,6 +4,9 @@
 class_name Hud
 extends CanvasLayer
 
+## A Keyset key asked for key preset [param preset].
+signal preset_wanted(preset: int)
+
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
 const UI_SCALE_HEIGHT: int = 1440
@@ -294,6 +297,11 @@ func run_menu_function(id: int) -> void:
 		KeyMapData.MENU_QUICK_SLOT:
 			if quick_slot != null:
 				quick_slot.toggle()
+		KeyMapData.MENU_CHAT_EXPAND:
+			if status_bar != null:
+				status_bar.set_chat_expanded(not status_bar.chat_expanded)
+		KeyMapData.MENU_KEYSET_1, KeyMapData.MENU_KEYSET_2, KeyMapData.MENU_KEYSET_3:
+			preset_wanted.emit(id - KeyMapData.MENU_KEYSET_1)
 		KeyMapData.MENU_SHORTCUT:
 			if status_bar != null:
 				status_bar.submenu.toggle("shortcut")
