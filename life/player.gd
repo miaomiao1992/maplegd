@@ -337,7 +337,8 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 				swing = CharacterAttack.shoot_skill(weapon, avatar, shown_position, facing_left, mobs,
 						ClientRandom.character, bullet, controller.space, controller.group, stats.job, skill,
 						skill_level, shot_range)
-			else:
+			elif _check_same_spot(null, 0):
+				# Without ammunition the legacy melee goes instead, counted like a basic attack (combat.md 24-26).
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
 						ClientRandom.character, stats)
 		_:

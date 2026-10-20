@@ -94,6 +94,8 @@ const DEFAULT_SPEED: int = 6
 ## Frames last (speed + SPEED_OFFSET) / SPEED_DIVISOR of their normal length.
 const SPEED_OFFSET: int = 10
 const SPEED_DIVISOR: float = 16.0
+## Speeds above this scale the frames as this one (the scale caps at 10 after CW's 0..12 clamp).
+const MAX_SCALED_SPEED: int = 10
 ## When the hit lands for an action without frames (0x950921).
 const DEFAULT_HIT_MS: int = 120
 
@@ -163,9 +165,10 @@ static func get_delay_scale(weapon: AvatarPartData, job: int = 0) -> float:
 	return get_speed_scale(speed)
 
 
-## How much longer than normal attack frames last at attack speed [param speed].
+## How much longer than normal attack frames last at attack speed [param speed] (the frame scale stops at speed
+## 10 even where the speed itself reaches 12; combat.md 7).
 static func get_speed_scale(speed: int) -> float:
-	return (speed + SPEED_OFFSET) / SPEED_DIVISOR
+	return (mini(speed, MAX_SCALED_SPEED) + SPEED_OFFSET) / SPEED_DIVISOR
 
 
 ## The hit effect (in Character/Afterimage/hit.img) a basic attack with [param weapon] using [param action]

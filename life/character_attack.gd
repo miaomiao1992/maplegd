@@ -32,7 +32,7 @@ const SHOT_SPREAD: int = 7
 const STAR_INTERVAL_MS: int = 120
 ## A skill's bullets spread 5 px apart instead of 7 when there are more than two (get_ball_y_spread).
 const SHOT_WIDE_SPREAD: int = 5
-## Balls of process type 134 skills (Double Shot, Lucky Seven) start this far in front of the character.
+## Balls of [constant SkillData.FORWARD_BALL_SKILLS] start this far in front of the character.
 const BALL_FORWARD: int = 30
 ## A shooting skill without the band line (process type 119) searches a box this far above and below the shot
 ## line (its own lt/rb aren't used yet; SkillStep_SetShootRect 0x1429FC8C0).
@@ -267,7 +267,7 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 	var spread_targets: bool = SkillData.SPREAD_PROCESS in processes
 	var animation: SpriteAnimationData = skill.get_ball(skill_level)
 	var ball_start: Vector2i = origin
-	if SkillData.FORWARD_BALL_PROCESS in processes:
+	if skill.id in SkillData.FORWARD_BALL_SKILLS:
 		ball_start.x += direction * BALL_FORWARD
 	var slots: Array = []
 	for index: int in found.size():

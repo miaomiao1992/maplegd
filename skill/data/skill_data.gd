@@ -28,7 +28,9 @@ const REACH_PROCESS: int = 118
 const SPREAD_PROCESS: int = 117
 const BAND_LINE_PROCESS: int = 119
 const PROJECTILE_TIMING_PROCESS: int = 134
-const FORWARD_BALL_PROCESS: int = 134
+## Skills whose balls start 30 px in front of the character: Double Shot and Lucky Seven only (by id; FA: Bow, Drain
+## and Iron Arrow share their process type 134 but not the offset; skills.md "Projectile timing").
+const FORWARD_BALL_SKILLS: Array[int] = [3001002, 4001003]
 ## Skills usable in the air have one of these process types (SkillId::CanUseInAir 0x140846FC0).
 const AIR_PROCESSES: Array[int] = [22, 52]
 ## Three Snails has no process type; Classic World's DoActiveSkill sends it to the magic attack (0x1429D3140).
