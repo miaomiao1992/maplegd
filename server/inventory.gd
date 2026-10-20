@@ -109,6 +109,35 @@ func take(tab: int, slot: int, count: int) -> Array:
 	return [item_id, taken]
 
 
+## Takes [param count] of item [param item_id] from its tab, lowest slots first. Returns the slots it changed
+## (slot → [item id, count left], 0 for emptied), or an empty dictionary (and takes nothing) when there are fewer.
+func take_item(item_id: int, count: int) -> Dictionary:
+	@warning_ignore("integer_division")
+	var slots: Dictionary = tabs.get(item_id / 1000000, {})
+	var held: int = 0
+	var found: Array = []
+	for slot: int in slots:
+		if int(slots[slot][0]) == item_id:
+			held += int(slots[slot][1])
+			found.append(slot)
+	if held < count or count <= 0:
+		return {}
+	found.sort()
+	var changed: Dictionary = {}
+	for slot: int in found:
+		if count <= 0:
+			break
+		var taken: int = mini(count, int(slots[slot][1]))
+		count -= taken
+		var left: int = int(slots[slot][1]) - taken
+		if left > 0:
+			slots[slot] = [item_id, left]
+		else:
+			slots.erase(slot)
+		changed[slot] = [item_id, left]
+	return changed
+
+
 ## Adds [param count] of item [param item_id], each slot holding at most [param slot_max]: into its partly
 ## filled stacks first, then free slots, lowest first. Returns the slots it changed (slot → [item id, count]),
 ## or an empty dictionary (and adds nothing) when it doesn't fit.

@@ -52,6 +52,12 @@ const BUFF_REQUEST_GAP_MS: int = 500
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
 const WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon"
 const MESSAGE_GAP_MS: int = 1000
+## A skill's cost the character can't pay (skills.md 8; SP 1999, 2000, 2010): error lines, at most one every
+## [constant COST_MESSAGE_GAP_MS] across them, for buffs and attacks alike.
+const NO_HP_MESSAGE: String = "You don't have enough HP to use this skill."
+const NO_MP_MESSAGE: String = "You don't have enough MP to use this skill."
+const NO_ITEM_MESSAGE: String = "You don't have enough %s to use this skill."
+const COST_MESSAGE_GAP_MS: int = 2000
 ## Buff poses on a ladder and on a rope (buffs.md "Using a buff").
 const LADDER_BUFF_ACTION: StringName = &"ladder2"
 const ROPE_BUFF_ACTION: StringName = &"rope2"
@@ -114,6 +120,7 @@ var skill_cooldowns: Dictionary[int, Array] = {}
 ## Shows a system line (a refused skill; set by the field).
 var show_message: Callable = func(_text: String) -> void: pass
 var _last_message_ms: int = -MESSAGE_GAP_MS
+var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 ## The attack key asked to leave Dark Sight; no more asks until the server answers.
 var _dark_sight_cancel_sent: bool = false
 
@@ -314,10 +321,10 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	if not legacy and not _can_count_same_spot(skill):
 		return
+	if not _can_pay(skill, skill_level, now_ms):
+		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
-	if (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp:
-		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 	var swing: CharacterAttack.Swing
@@ -368,7 +375,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 ## no other buff request for [constant BUFF_REQUEST_GAP_MS] and spends the cost locally; the server's answer sets
 ## the stats. Buffs work in the air and on ladders and ropes (posing "ladder2" / "rope2" there). Refused: while dead
 ## or while an action plays; silently within the reuse delay; with a message on the server cooldown or a weapon the
-## skill doesn't take; silently without the HP / MP (CW shows a message there, not known yet). A toggle that is on
+## skill doesn't take; with the cost message without the HP / MP ([method _can_pay]). A toggle that is on
 ## sends only the cancel, free. Iron Body and Magic Armor draw an afterimage instead of an effect.
 func _try_buff(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
@@ -387,10 +394,10 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
 		_send(Packet.skill_cancel(skill_id))
 		return
+	if not _can_pay(skill, skill_level, now_ms):
+		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
-	if (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp:
-		return
 	_buff_request_until_ms = now_ms + BUFF_REQUEST_GAP_MS
 	_last_request_ms = now_ms
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
@@ -433,6 +440,40 @@ func _show_refusal(text: String, now_ms: int) -> void:
 	if now_ms - _last_message_ms >= MESSAGE_GAP_MS:
 		_last_message_ms = now_ms
 		show_message.call(text)
+
+
+## Whether the character can pay [param skill]'s cost at [param skill_level] (skills.md 8): HP above "hpCon", MP at
+## least "mpCon", the item cost held; otherwise the matching message (at most every 2 s).
+func _can_pay(skill: SkillData, skill_level: int, now_ms: int) -> bool:
+	var hp_cost: int = skill.get_value(skill_level, "hpCon")
+	var text: String = ""
+	if hp_cost > 0 and hp_cost >= stats.hp:
+		text = NO_HP_MESSAGE
+	elif skill.get_value(skill_level, "mpCon") > stats.mp:
+		text = NO_MP_MESSAGE
+	elif not _has_item_cost(skill, skill_level):
+		var item: ItemData = Assets.item(skill.get_value(skill_level, "itemCon"))
+		text = NO_ITEM_MESSAGE % (item.item_name if item != null else "")
+	if text.is_empty():
+		return true
+	if now_ms - _last_cost_message_ms >= COST_MESSAGE_GAP_MS:
+		_last_cost_message_ms = now_ms
+		show_message.call(text)
+	return false
+
+
+## Whether the inventory holds [param skill]'s item cost at [param skill_level] ("itemConNo" of "itemCon"; Three
+## Snails' shell), or the skill has none (skills.md 8).
+func _has_item_cost(skill: SkillData, skill_level: int) -> bool:
+	var item_id: int = skill.get_value(skill_level, "itemCon")
+	if item_id <= 0:
+		return true
+	var held: int = 0
+	@warning_ignore("integer_division")
+	for entry: Array in inventory.get(item_id / 1000000, {}).values():
+		if int(entry[0]) == item_id:
+			held += int(entry[1])
+	return held >= skill.get_value(skill_level, "itemConNo", 1)
 
 
 ## Whether the character is in Dark Sight (DarkSight with reason 4001001).

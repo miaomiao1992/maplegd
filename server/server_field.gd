@@ -181,6 +181,13 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if skill != null:
 			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+			# An item cost (Three Snails' shell; skills.md 8) comes out of the inventory.
+			var item_id: int = skill.get_value(skill_level, "itemCon")
+			if item_id > 0:
+				var changed: Dictionary = character.inventory.take_item(item_id, skill.get_value(skill_level, "itemConNo", 1))
+				if not changed.is_empty():
+					@warning_ignore("integer_division")
+					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
 	var critical: bool = false
 	for target: Dictionary in message.get("targets", []):
 		var mob: ServerMob = mobs.get(int(target["id"]))
