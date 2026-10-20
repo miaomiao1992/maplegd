@@ -28,6 +28,7 @@ var quick_slot_keys_dialog: QuickSlotKeysDialog
 ## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
 var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
+var equipment_window: EquipmentWindow
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
@@ -90,6 +91,44 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Item":
 				toggle_item_window())
+
+
+## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
+## inventory hand held items to each other.
+func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
+	equipment_window = EquipmentWindow.create()
+	equipment_window.inventory = inventory
+	equipment_window.visible = false
+	_root.add_child(equipment_window)
+	equipment_window.close_requested.connect(toggle_equipment_window)
+	_track_escape(equipment_window, toggle_equipment_window)
+	equipment_window.move_requested.connect(func(tab: int, source: int, destination: int) -> void:
+		if exclusive_gate.begin(true):
+			item_window.move_requested.emit(tab, source, destination, 1))
+	if item_window != null:
+		equipment_window.inventory_held = item_window.get_held
+		equipment_window.release_inventory_held = item_window.release_held
+		equipment_window.equip_requested.connect(func(_tab: int, slot: int, destination: int) -> void:
+			if _tab == ItemData.Tab.EQUIP:
+				item_window.try_equip(slot, destination))
+		item_window.equipment_held = equipment_window.get_held
+		item_window.release_equipment_held = equipment_window.release_held
+	if status_bar != null:
+		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
+			if menu == "shortcut" and entry == "Equip":
+				toggle_equipment_window())
+	_raise_popups()
+
+
+## Shows or hides the equipment window, in front of the other windows.
+func toggle_equipment_window() -> void:
+	if equipment_window == null:
+		return
+	equipment_window.visible = not equipment_window.visible
+	if equipment_window.visible:
+		equipment_window.refresh()
+		_root.move_child(equipment_window, -1)
+		_raise_popups()
 
 
 ## Adds the stat window (hidden), opened by the bar's Stat button, the Shortcut menu's Stat entry and the Stat key.
@@ -360,6 +399,8 @@ func run_menu_function(id: int) -> void:
 	match id:
 		KeyMapData.MENU_ITEM:
 			toggle_item_window()
+		KeyMapData.MENU_EQUIP:
+			toggle_equipment_window()
 		KeyMapData.MENU_ABILITY:
 			toggle_stat_window()
 		KeyMapData.MENU_SKILL:

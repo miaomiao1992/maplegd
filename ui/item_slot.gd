@@ -37,6 +37,8 @@ var cooldown: SpriteData:
 		if value != cooldown:
 			cooldown = value
 			queue_redraw()
+## False in the equipment window, which draws no counts.
+var show_count: bool = true
 ## A picked-up item leaves only its shadow and count behind (assumed).
 var held: bool = false:
 	set(value):
@@ -65,7 +67,7 @@ func _draw() -> void:
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null and not held:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
-	if _has_count(item_id):
+	if show_count and _has_count(item_id):
 		_draw_count()
 	if cooldown != null:
 		draw_texture(cooldown.texture, -Vector2(cooldown.origin))

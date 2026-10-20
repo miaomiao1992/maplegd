@@ -1,0 +1,367 @@
+## The equipment window (window 1; decomp/spec/ui-drawing.md "Equipment", ui-windows.md 9-13; UI/Equipment.img), on
+## its scene (res://ui/<client>/Equipment.tscn): "backgrnd" (175 × 289, the frame, title and outline baked in),
+## the Equip / Deco / Beauty tabs at x 5 / 38 / 71 (selected at y 23, the others at y 24), and the child area at
+## (4, 45), 167 × 227 and clipped, showing the tab's background with its labeled slot boxes baked in. Equip and Deco
+## place a 33 × 33 slot at each "slots" vector: the worn item's shadow and icon, no count, and "canvas:wearDisabled"
+## over it while it can't be worn (an empty shield slot under a two-handed weapon, the pants slot under an overall).
+## Beauty shows its three fixed sample pictures and the Beauty Album button (the album isn't built). There is no
+## avatar preview. Opens centered, dragged by its top 25 rows, closed by Basic's BtClose at (156, 6).
+##
+## A double-click on a worn item takes it off into the lowest empty slot of its inventory tab (nothing when it's
+## full). A click picks it up; a click on an inventory slot then takes it off there ([method take_held]). An
+## inventory item held over a slot is put on that slot's part ([member inventory_held]).
+class_name EquipmentWindow
+extends Control
+
+signal close_requested
+## Move a worn item (an Equip / Deco position) into inventory slot [param destination].
+signal move_requested(tab: int, source: int, destination: int)
+## An inventory item was put on a slot: equip inventory [param tab] slot [param slot] at [param destination].
+signal equip_requested(tab: int, slot: int, destination: int)
+
+const UI_NAME: String = "Equipment"
+const SHOWN: Array[String] = ["backgrnd"]
+const CHILD: NodePath = ^"Child"
+const TABS: NodePath = ^"Tabs"
+const CLOSE: NodePath = ^"Close"
+const HELD: NodePath = ^"Held"
+const CHILD_AT := Vector2(4, 45)
+const CHILD_SIZE := Vector2(167, 227)
+const TAB_X: Array[float] = [5.0, 38.0, 71.0]
+const TAB_BOTTOM: float = 42.0
+const TAB_PIECES: String = "tab:mainTab"
+const TAB_NAMES: Array[String] = ["Equip", "Deco", "Beauty"]
+const PAGES: Array[String] = ["equip", "cash", "beauty"]
+const BEAUTY_LAYERS: Array[String] = ["beauty/slots/layer:hair", "beauty/slots/layer:face", "beauty/slots/layer:skin"]
+const BEAUTY_ALBUM_BUTTON: String = "beauty/button:beautyAlbum"
+const WEAR_DISABLED: String = "%s/canvas:wearDisabled"
+const SLOT_SIZE := Vector2(33, 33)
+const PET_POTION_SLOTS: Array[String] = ["pethp", "petmp"]
+const BASIC_UI: String = "Basic"
+const CLOSE_BUTTON: String = "BtClose"
+const CLOSE_AT := Vector2(156, 6)
+const DRAG_HEIGHT: float = 25.0
+const ITEM_UI: String = "Item"
+const SHADOW: String = "canvas:shadow"
+const HELD_OFFSET := Vector2(-16, 16)
+const DOUBLE_CLICK_MS: int = 500
+const DOUBLE_CLICK_BOX: float = 4.0
+## Slot names → body part (the position is −part, −(100 + part) on the Deco tab).
+const PARTS: Dictionary[String, int] = {
+	"cap": 1, "faceacc": 2, "eyeacc": 3, "earacc": 4, "clothes": 5, "pants": 6, "shoes": 7, "gloves": 8, "cape": 9,
+	"shield": 10, "weapon": 11, "ring1": 12, "ring2": 13, "petwear": 14, "ring3": 15, "ring4": 16,
+}
+
+@export var layout: UiLayoutData
+## Tab → slot → entry, shared with the field (worn items at negative positions).
+var inventory: Dictionary[int, Dictionary] = {}
+## The inventory's held item as [tab, slot], empty for none (set by the HUD), and how to let it go.
+var inventory_held: Callable = func() -> Array: return []
+var release_inventory_held: Callable = func() -> void: pass
+var current_tab: int = 0
+
+var _placed: bool = false
+var _dragging: bool = false
+var _drag_offset := Vector2.ZERO
+## The worn item picked up: its position (0 for none).
+var _held_position: int = 0
+var _last_press_ms: int = -DOUBLE_CLICK_MS
+var _last_press_at := Vector2.ZERO
+
+
+static func create() -> EquipmentWindow:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as EquipmentWindow
+	var window := EquipmentWindow.new()
+	window.layout = Assets.ui_layout(UI_NAME)
+	if window.layout != null:
+		UiSceneBuilder.build(window.layout, window)
+		window.build_extras()
+	return window
+
+
+## Adds the nodes the image doesn't place, so the scene holds them: the tabs, the clipped child area with each
+## tab's page (background, slots, overlays, beauty pictures and button), the close button and the held-item layer.
+func build_extras() -> void:
+	for child: Node in get_children():
+		var piece := child as CanvasItem
+		if piece != null:
+			piece.visible = SHOWN.has(String(child.name))
+	var background: SpriteData = layout.get_canvas("backgrnd")
+	if background != null:
+		size = background.texture.get_size()
+	var tabs := Control.new()
+	tabs.name = String(TABS)
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tabs)
+	for index: int in TAB_NAMES.size():
+		var tab := Control.new()
+		tab.name = TAB_NAMES[index]
+		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tabs.add_child(tab)
+		for look: String in ["normal", "selected"]:
+			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%s/%d" % [TAB_PIECES, look, index])
+			rect.name = look.capitalize()
+			# Bottom-aligned to y 42 (selected 19 tall at y 23, normal 18 at y 24).
+			rect.position = Vector2(TAB_X[index], TAB_BOTTOM - rect.size.y)
+			tab.add_child(rect)
+	var child := Control.new()
+	child.name = String(CHILD)
+	child.position = CHILD_AT
+	child.size = CHILD_SIZE
+	child.clip_contents = true
+	child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(child)
+	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
+	var shadow: SpriteData = item_layout.get_canvas(SHADOW) if item_layout != null else null
+	for page_name: String in PAGES:
+		var page := Control.new()
+		page.name = page_name.capitalize()
+		page.size = CHILD_SIZE
+		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		child.add_child(page)
+		var page_background: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/backgrnd" % page_name)
+		page_background.name = "Background"
+		page.add_child(page_background)
+		if page_name == "beauty":
+			for path: String in BEAUTY_LAYERS:
+				var picture: TextureRect = UiSceneBuilder.make_canvas(layout, path)
+				picture.name = path.get_slice(":", 1).capitalize()
+				var canvas: SpriteData = layout.get_canvas(path)
+				picture.position = -Vector2(canvas.origin) if canvas != null else Vector2.ZERO
+				page.add_child(picture)
+			var album: TextureButton = UiSceneBuilder.make_button(layout, BEAUTY_ALBUM_BUTTON)
+			album.name = "BeautyAlbum"
+			page.add_child(album)
+			continue
+		for slot_name: String in PARTS:
+			var vector_path: String = "%s/slots/%s" % [page_name, slot_name]
+			if not layout.vectors.has(vector_path):
+				continue
+			var slot := ItemSlot.new()
+			slot.name = slot_name
+			slot.size = SLOT_SIZE
+			slot.position = Vector2(layout.get_vector(vector_path))
+			slot.shadow = shadow.texture if shadow != null else null
+			page.add_child(slot)
+			var overlay: TextureRect = UiSceneBuilder.make_canvas(layout, WEAR_DISABLED % page_name)
+			overlay.name = "WearDisabled"
+			# A raw blit at the slot's top-left, over the icon.
+			overlay.position = Vector2.ZERO
+			overlay.visible = false
+			slot.add_child(overlay)
+		# The pet potion slots: red while no pet is out (the clone has no pets yet).
+		for slot_name: String in PET_POTION_SLOTS:
+			var vector_path: String = "%s/slots/%s" % [page_name, slot_name]
+			if layout.vectors.has(vector_path):
+				var overlay: TextureRect = UiSceneBuilder.make_canvas(layout, WEAR_DISABLED % page_name)
+				overlay.name = slot_name
+				overlay.position = Vector2(layout.get_vector(vector_path))
+				page.add_child(overlay)
+	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
+	if basic != null:
+		var close: TextureButton = UiSceneBuilder.make_state_button(basic, CLOSE_BUTTON)
+		close.name = String(CLOSE)
+		close.position = CLOSE_AT
+		add_child(close)
+	var held := Control.new()
+	held.name = String(HELD)
+	held.top_level = true
+	held.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(held)
+
+
+func _ready() -> void:
+	if layout == null:
+		return
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for page: Node in get_node(CHILD).get_children():
+		for node: Node in page.get_children():
+			var slot := node as ItemSlot
+			if slot != null:
+				# Not kept in the scene (plain properties).
+				slot.show_count = false
+				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_node(HELD).draw.connect(_draw_held)
+	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
+	if close != null:
+		close.pressed.connect(close_requested.emit)
+	visibility_changed.connect(func() -> void:
+		var parent := get_parent() as Control
+		if visible and not _placed and parent != null:
+			_placed = true
+			position = ((parent.size - size) / 2.0).floor()
+		if not visible:
+			_let_go())
+	refresh()
+
+
+## The position slot [param slot_name] stands for on tab [param tab] (0 Equip, 1 Deco).
+static func get_position_of(slot_name: String, tab: int) -> int:
+	return -(int(PARTS[slot_name]) + (EquipSlots.CASH_OFFSET if tab == 1 else 0))
+
+
+## Shows the tab, the worn items and the overlays.
+func refresh() -> void:
+	if not is_node_ready():
+		return
+	for tab: Node in get_node(TABS).get_children():
+		var selected: bool = tab.get_index() == current_tab
+		(tab.get_node(^"Selected") as CanvasItem).visible = selected
+		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
+	var equip_tab: Dictionary = inventory.get(ItemData.Tab.EQUIP, {})
+	for page: Node in get_node(CHILD).get_children():
+		var page_tab: int = page.get_index()
+		(page as CanvasItem).visible = page_tab == current_tab
+		var slots: Dictionary = inventory.get(ItemData.Tab.DECO if page_tab == 1 else ItemData.Tab.EQUIP, {})
+		for node: Node in page.get_children():
+			var slot := node as ItemSlot
+			if slot == null:
+				continue
+			var position_of: int = get_position_of(String(slot.name), page_tab)
+			var entry: Array = slots.get(position_of, [0, 0])
+			slot.item_id = int(entry[0])
+			slot.held = position_of == _held_position
+			(slot.get_node(^"WearDisabled") as CanvasItem).visible = not _is_wearable(String(slot.name), page_tab,
+					slots, equip_tab)
+	(get_node(HELD) as CanvasItem).queue_redraw()
+
+
+## The wearDisabled rule (ui-drawing.md "Equipment"): an empty shield slot under a two-handed weapon (Equip tab),
+## the pants slot under an overall in its tab's top slot; worn items are always wearable (no durability in CW).
+static func _is_wearable(slot_name: String, page_tab: int, slots: Dictionary, equip_tab: Dictionary) -> bool:
+	var cash: int = EquipSlots.CASH_OFFSET if page_tab == 1 else 0
+	if slot_name == "shield" and page_tab == 0 and not slots.has(-EquipSlots.SHIELD):
+		var weapon: Array = equip_tab.get(-EquipSlots.WEAPON, [])
+		return weapon.is_empty() or not EquipSlots.is_two_handed(int(weapon[0]))
+	if slot_name == "pants":
+		var top: Array = slots.get(-(EquipSlots.TOP + cash), [])
+		return top.is_empty() or not EquipSlots.is_overall(int(top[0]))
+	return true
+
+
+func select_tab(tab: int) -> void:
+	if tab != current_tab:
+		_let_go()
+		current_tab = tab
+		refresh()
+
+
+## The slot under [param at] (window coordinates) on the shown page, null for none.
+func _get_slot_at(at: Vector2) -> ItemSlot:
+	if current_tab > 1:
+		return null
+	var page: Control = get_node(CHILD).get_child(current_tab)
+	for node: Node in page.get_children():
+		var slot := node as ItemSlot
+		if slot != null and Rect2(CHILD_AT + slot.position, SLOT_SIZE).has_point(at):
+			return slot
+	return null
+
+
+func _get_tab_at(at: Vector2) -> int:
+	for tab: Node in get_node(TABS).get_children():
+		var rect: TextureRect = tab.get_node(^"Selected")
+		if Rect2(rect.position, rect.size).has_point(at):
+			return tab.get_index()
+	return -1
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			_on_press(button.position)
+		else:
+			_dragging = false
+		accept_event()
+	var motion := event as InputEventMouseMotion
+	if motion != null and _dragging:
+		position = (position + motion.position - _drag_offset).floor()
+
+
+func _on_press(at: Vector2) -> void:
+	var now: int = Time.get_ticks_msec()
+	var double: bool = now - _last_press_ms <= DOUBLE_CLICK_MS and at.distance_to(_last_press_at) <= DOUBLE_CLICK_BOX
+	_last_press_ms = -DOUBLE_CLICK_MS if double else now
+	_last_press_at = at
+	var tab: int = _get_tab_at(at)
+	if tab >= 0:
+		select_tab(tab)
+		return
+	var slot: ItemSlot = _get_slot_at(at)
+	if slot == null:
+		_dragging = at.y < DRAG_HEIGHT
+		_drag_offset = at
+		return
+	var position_of: int = get_position_of(String(slot.name), current_tab)
+	var held: Array = inventory_held.call()
+	if not held.is_empty():
+		# An inventory item put on this slot's part (the server refuses a part that doesn't fit).
+		release_inventory_held.call()
+		equip_requested.emit(int(held[0]), int(held[1]), position_of)
+		return
+	if double and slot.item_id != 0:
+		_let_go()
+		_take_off(position_of)
+		return
+	if slot.item_id != 0:
+		_held_position = position_of
+		GameCursor.dragging = true
+		refresh()
+
+
+## Takes the worn item at [param position_of] off into the lowest empty slot of its tab; nothing when it's full.
+func _take_off(position_of: int) -> void:
+	var tab: int = ItemData.Tab.DECO if position_of <= -EquipSlots.CASH_OFFSET else ItemData.Tab.EQUIP
+	var slots: Dictionary = inventory.get(tab, {})
+	for slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+		if not slots.has(slot):
+			move_requested.emit(tab, position_of, slot)
+			return
+
+
+## The worn item held, as [tab, position], empty for none (the inventory takes it off onto a slot).
+func get_held() -> Array:
+	if _held_position == 0:
+		return []
+	return [ItemData.Tab.DECO if _held_position <= -EquipSlots.CASH_OFFSET else ItemData.Tab.EQUIP, _held_position]
+
+
+## Puts the held worn item down (it stays worn).
+func _let_go() -> void:
+	if _held_position != 0:
+		_held_position = 0
+		GameCursor.dragging = false
+		refresh()
+
+
+## Lets go of the held item without moving it (another window took it).
+func release_held() -> void:
+	_let_go()
+
+
+func _input(event: InputEvent) -> void:
+	# A click outside the window while holding puts the item back (worn items can't be dropped on the field).
+	var button := event as InputEventMouseButton
+	if _held_position == 0 or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not get_global_rect().has_point(get_global_mouse_position()):
+		_let_go.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	if _held_position != 0:
+		(get_node(HELD) as CanvasItem).queue_redraw()
+
+
+func _draw_held() -> void:
+	if _held_position == 0:
+		return
+	var held: Control = get_node(HELD)
+	var tab: int = int(get_held()[0])
+	var entry: Array = inventory.get(tab, {}).get(_held_position, [])
+	var icon: SpriteData = ItemSlot.get_icon(int(entry[0])) if not entry.is_empty() else null
+	if icon != null:
+		held.draw_texture(icon.texture, held.get_global_mouse_position() + HELD_OFFSET - Vector2(icon.origin))

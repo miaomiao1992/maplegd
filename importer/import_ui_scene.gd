@@ -15,7 +15,7 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"TextToolTip": "res://ui/ui_tool_tip.gd", "Skill": "res://ui/skill_window.gd",
 		"SkillToolTip": "res://ui/skill_tool_tip.gd", "KeyBindings": "res://ui/key_binding_window.gd",
 		"QuickSlot": "res://ui/quick_slot_window.gd", "DefaultKeySetting": "res://ui/default_key_dialog.gd",
-		"QuickSlotKeys": "res://ui/quick_slot_keys_dialog.gd"}
+		"QuickSlotKeys": "res://ui/quick_slot_keys_dialog.gd", "Equipment": "res://ui/equipment_window.gd"}
 
 
 func _initialize() -> void:

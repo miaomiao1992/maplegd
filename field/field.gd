@@ -413,6 +413,7 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
+	hud.add_equipment_window(inventory)
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_key_binding_window(inventory, player_stats)
@@ -587,6 +588,8 @@ func _handle_message(message: Dictionary) -> void:
 			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
 				player.refresh_equipment()
 			hud.item_window.refresh()
+			if hud.equipment_window != null:
+				hud.equipment_window.refresh()
 			hud.refresh_quick_slot()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()

@@ -153,6 +153,9 @@ var is_dead: Callable = func() -> bool: return false
 var has_floor_below: Callable = func() -> bool: return true
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int: return 0
+## The equipment window's held worn item as [tab, position] (empty for none) and how to let it go (set by the HUD).
+var equipment_held: Callable = func() -> Array: return []
+var release_equipment_held: Callable = func() -> void: pass
 ## The client's exclusive request gate, shared with the rest of the HUD (moves, drops, uses, gather / sort need
 ## 500 ms from the server's last answer, uses 200).
 var gate := ExclusiveGate.new()
@@ -526,17 +529,28 @@ func set_cooldown(item_id: int, removed: bool, duration_ms: int) -> void:
 	_show_slots()
 
 
+## The item held, as [tab, slot], empty for none (the equipment window puts it on).
+func get_held() -> Array:
+	return [current_tab, _held_slot] if _held_slot != 0 else []
+
+
+## Lets go of the held item without moving it (another window took it).
+func release_held() -> void:
+	_let_go()
+
+
 ## Equips the item in Equip-tab [param slot] if the client's checks pass (decomp/spec/items.md "Equipment" 3-6): the
 ## requirements against the stats without it and without what it would push out (SP 1254, or SP 1288 when only the
 ## job fails), a free Equip-tab slot for each pushed-out item beyond the one it swaps with (SP 1283); then the move
 ## to its position goes through the exclusive gate.
-func try_equip(slot: int) -> void:
+## [param destination] is the position aimed at (an equipment-window slot), its own one when 0.
+func try_equip(slot: int, destination: int = 0) -> void:
 	var slots: Dictionary = inventory.get(ItemData.Tab.EQUIP, {})
 	var entry: Array = slots.get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
 		return
-	var worn_at: int = EquipSlots.get_position(item.id)
+	var worn_at: int = destination if destination != 0 else EquipSlots.get_position(item.id)
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item.id)
 	var bonus: Dictionary = EquipSlots.get_bonus(inventory, [worn_at] + displaced)
 	if not stats.meets_requirements(item.info, bonus, item.id):
@@ -597,6 +611,14 @@ static func _get_cooldown_group(item: ItemData) -> int:
 
 
 func _click_slot(slot: int) -> void:
+	var worn: Array = equipment_held.call()
+	if _held_slot == 0 and not worn.is_empty():
+		# A worn item from the equipment window, taken off onto this slot of its tab.
+		release_equipment_held.call()
+		if int(worn[0]) == current_tab and _can_request():
+			gate.pending = true
+			move_requested.emit(current_tab, int(worn[1]), slot, 1)
+		return
 	if _held_slot == 0:
 		if inventory.get(current_tab, {}).has(slot) and _can_request():
 			_held_slot = slot
