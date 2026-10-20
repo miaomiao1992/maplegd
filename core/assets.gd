@@ -167,6 +167,11 @@ static func basic_effects() -> SpriteAnimationSetData:
 	return _load("%s/effect/basic_effects.tres" % root) as SpriteAnimationSetData
 
 
+## A whole converted Effect image by name (e.g. "Tomb": its "fall" and "land").
+static func effect(effect_name: String) -> SpriteAnimationSetData:
+	return _load("%s/effect/%s.tres" % [root, effect_name.to_lower()]) as SpriteAnimationSetData
+
+
 ## The visible portals' animations by portal "image" name ("default" for most portals).
 static func portal_sprites() -> SpriteAnimationSetData:
 	return _load("%s/map/portal.tres" % root) as SpriteAnimationSetData

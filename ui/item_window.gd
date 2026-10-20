@@ -121,15 +121,14 @@ var current_tab: int = ItemData.Tab.EQUIP
 var is_dead: Callable = func() -> bool: return false
 ## Whether the character stands on a foothold (a meso drop needs it; set by the field).
 var is_on_ground: Callable = func() -> bool: return true
+## The client's exclusive request gate, shared with the rest of the HUD (moves, drops, uses, gather / sort need
+## 500 ms from the server's last answer, uses 200).
+var gate := ExclusiveGate.new()
 
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
-## The exclusive request gate (CanSendExclRequest): a move, drop, use, gather or sort waits for the server's
-## exclusive answer (or a map change), and the next one needs 500 ms (200 for a use) from that answer.
-var _pending: bool = false
-var _last_clear_ms: int = -REQUEST_GAP_MS
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
 var _cooldowns: Dictionary[int, Array] = {}
@@ -399,15 +398,8 @@ func _ask_meso_drop() -> void:
 	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
 			func(amount: int) -> void:
 				if _can_request() and is_on_ground.call():
-					_pending = true
+					gate.pending = true
 					meso_drop_requested.emit(amount))
-
-
-## The server answered an exclusive request (a stat change or inventory operation with the exclusive flag), or
-## the map changed: requests are allowed again, timed from now.
-func clear_pending() -> void:
-	_pending = false
-	_last_clear_ms = Time.get_ticks_msec()
 
 
 ## Gather / Sort: a held item goes back first; refused silently by the gate (decomp/spec/items.md 11).
@@ -415,7 +407,7 @@ func _arrange(sorted: bool) -> void:
 	_let_go()
 	if not _can_request():
 		return
-	_pending = true
+	gate.pending = true
 	arrange_requested.emit(current_tab, sorted)
 
 
@@ -461,7 +453,7 @@ func _try_use(slot: int) -> void:
 		return
 	if not _can_request(USE_GAP_MS):
 		return
-	_pending = true
+	gate.pending = true
 	use_requested.emit(slot, item.id)
 
 
@@ -484,14 +476,14 @@ func _click_slot(slot: int) -> void:
 func _request(source: int, destination: int, count: int) -> void:
 	if not _can_request():
 		return
-	_pending = true
+	gate.pending = true
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
 
 
 ## The exclusive request gate: nothing pending, alive and [param gap_ms] since the server's last answer.
 func _can_request(gap_ms: int = REQUEST_GAP_MS) -> bool:
-	return not _pending and Time.get_ticks_msec() - _last_clear_ms >= gap_ms and (stats == null or stats.hp > 0)
+	return gate.can_send(stats == null or stats.hp > 0, gap_ms)
 
 
 func _let_go() -> void:

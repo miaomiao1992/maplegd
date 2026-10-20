@@ -23,8 +23,19 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
-## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md).
+## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
+## speak in "dead".
 const USER_BALLOON_STYLE: String = "0"
+const DEAD_BALLOON_STYLE: String = "dead"
+## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
+## request blocks a new dialog, and the Safety Charm.
+const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
+const EXP_LOST: String = "You have lost %d EXP for dying"
+const EXP_LOST_HINT: String = \
+		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
+const CHARM_SAVED: String = "The EXP did not drop after using %s item."
+const SAFETY_CHARM_NAME: String = "Safety Charm"
+const REVIVE_PENDING_MS: int = 2000
 ## Map chat logs as "name : text" (decomp/spec/social.md "Receiving map chat").
 const CHAT_LINE: String = "%s : %s"
 ## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
@@ -60,6 +71,9 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 var inventory: Dictionary[int, Dictionary] = {}
 ## The HP / MP regeneration requests' timers (a new map starts them over).
 var regen := RegenRequests.new()
+## The tombstone on the dead character, and until when a revive request blocks a new death dialog.
+var tombstone: Tombstone
+var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
@@ -156,6 +170,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
+		hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
 	if event.is_action_pressed(&"toggle_debug"):
 		show_debug = not show_debug
 		var overlay: Node = _content.get_node_or_null(^"PhysicsDebugOverlay") if _content != null else null
@@ -167,8 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
 	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
-	if hud.item_window != null:
-		hud.item_window.clear_pending()
+	hud.exclusive_gate.clear()
 	regen = RegenRequests.new()
 	map = Assets.instantiate_map(id)
 	if map == null:
@@ -214,15 +229,21 @@ func load_map(id: int) -> void:
 ## Leaves through [param portal] to its map, arriving at its target portal: the screen fades out with the
 ## field frozen, then the map changes. Ignored while a change is under way (the exclusive request is pending).
 func transfer(portal: PortalData) -> void:
-	if _fade_out_ms >= 0.0:
-		return
 	if portal.target_map == PortalList.NO_MAP or not Assets.has_map(portal.target_map):
 		push_warning("Portal %s leads to map %d, which has not been converted." % [portal.portal_name,
 				portal.target_map])
 		return
+	transfer_to(portal.target_map, portal.target_portal_name)
+
+
+## Fades out and moves to map [param target_map], arriving at [param portal_name] (the spawn point when the map has
+## no such portal).
+func transfer_to(target_map: int, portal_name: String) -> void:
+	if _fade_out_ms >= 0.0 or not Assets.has_map(target_map):
+		return
 	_last_exclusive_ms = time_ms
-	_transfer_map_id = portal.target_map
-	_transfer_portal_name = portal.target_portal_name
+	_transfer_map_id = target_map
+	_transfer_portal_name = portal_name
 	_fade_out_ms = 0.0
 	_fade_in_ms = -1.0
 	# The client only redraws the last frame while fading out: nothing on the map moves or animates.
@@ -339,9 +360,10 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys()
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		_follow_death()
 		if session != null:
 			for request: Dictionary in regen.tick(time_ms, player):
 				session.send_to_server(request)
@@ -449,16 +471,31 @@ func _handle_message(message: Dictionary) -> void:
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
 			if message.get("exclusive", false):
-				hud.item_window.clear_pending()
+				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			hud.item_window.refresh()
 			if message.get("exclusive", false):
-				hud.item_window.clear_pending()
+				hud.exclusive_gate.clear()
 		Packet.MESSAGE:
 			_show_system_message(message)
 		Packet.USER_CHAT:
 			_show_user_chat(message)
+		Packet.DEATH_DIALOG:
+			# Ignored while alive, or while a revive request is pending.
+			if player != null and player.stats.hp <= 0 and time_ms >= _revive_pending_until_ms:
+				hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
+		Packet.SET_FIELD:
+			hud.close_revive()
+			transfer_to(int(message["map_id"]), String(message["portal_name"]))
+		Packet.EXP_CHANGED:
+			if int(message["delta"]) < 0:
+				hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatLog.GRAY)
+				hud.chat_log.add_line(EXP_LOST_HINT, ChatLog.SYSTEM)
+		Packet.SAFETY_CHARM_USED:
+			var charm: ItemData = Assets.item(int(message["item_id"]))
+			hud.chat_log.add_line(CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
+					ChatLog.SYSTEM)
 		Packet.ITEM_COOLDOWN:
 			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
 					int(message["duration_ms"]))
@@ -539,6 +576,28 @@ func _on_item_move_requested(tab: int, source: int, destination: int, count: int
 	session.send_to_server(Packet.item_move(tab, source, destination, count, at.x, at.y))
 
 
+## Drops the tombstone when the character turns dead and takes it away when it revives (a character already dead
+## when the map loads gets a landed one).
+func _follow_death() -> void:
+	var dead: bool = player.controller.dead
+	if dead and not is_instance_valid(tombstone):
+		var already: bool = time_ms - _entered_ms < GameClock.TICK_MS * 2
+		tombstone = Tombstone.drop(space, int(player.controller.x), int(player.controller.y), already)
+		var container: Node = player.get_parent()
+		container.add_child(tombstone)
+		container.move_child(tombstone, player.get_index())
+	elif not dead and is_instance_valid(tombstone):
+		tombstone.queue_free()
+		tombstone = null
+
+
+## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
+func _revive_in_town() -> void:
+	_revive_pending_until_ms = time_ms + REVIVE_PENDING_MS
+	if session != null:
+		session.send_to_server(Packet.revive_in_town())
+
+
 ## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
 func _on_meso_drop_requested(amount: int) -> void:
 	if session == null or player == null:
@@ -563,7 +622,8 @@ func _show_user_chat(message: Dictionary) -> void:
 	if flags & Packet.CHAT_BALLOON and own and player != null:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
-		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(USER_BALLOON_STYLE), line,
+		var style: String = DEAD_BALLOON_STYLE if player.controller.dead else USER_BALLOON_STYLE
+		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(style), line,
 				player, Vector2i(0, -player.avatar.get_height()))
 
 

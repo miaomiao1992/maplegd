@@ -12,6 +12,8 @@ const TRIM_TO: int = 100
 
 ## Log types (decomp/notes/research_passes/social_chat.md "Types in use").
 const NORMAL: int = 0
+## Gray lines (type 6), e.g. the EXP lost on death.
+const GRAY: int = 6
 const WHISPER: int = 1
 const PARTY: int = 2
 const BUDDY: int = 3

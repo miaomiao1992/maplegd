@@ -15,6 +15,9 @@ const ITEM_KEY: Key = KEY_I
 
 var status_bar: StatusBar
 var item_window: ItemWindow
+var revive_window: ReviveWindow
+## The client's one exclusive request gate (the inventory and the revive window share it).
+var exclusive_gate := ExclusiveGate.new()
 var side_messages := SideMessages.new()
 ## The chat log, kept from map to map.
 var chat_log := ChatLog.new()
@@ -45,6 +48,7 @@ func add_status_bar() -> void:
 func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
 	item_window = ItemWindow.create()
 	item_window.inventory = inventory
+	item_window.gate = exclusive_gate
 	item_window.stats = stats
 	item_window.visible = false
 	_root.add_child(item_window)
@@ -66,6 +70,28 @@ func ask_number(prompt: String, default: int, low: int, high: int, on_value: Cal
 	dialog.confirmed.connect(on_value)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)
+
+
+## Opens the revive window (decomp/spec/field.md "Death and revive"; not modal), unless it is open. Its town button
+## calls [param on_town] when the exclusive gate lets the request out (then it closes).
+func show_revive(on_the_spot: bool, on_town: Callable) -> void:
+	if is_instance_valid(revive_window):
+		return
+	revive_window = ReviveWindow.create(on_the_spot)
+	_root.add_child(revive_window)
+	var center: Callable = func() -> void:
+		revive_window.position = ((_root.size - revive_window.size) / 2.0).floor()
+	center.call()
+	revive_window.town_pressed.connect(func() -> void:
+		if exclusive_gate.begin(true):
+			on_town.call()
+			close_revive())
+
+
+func close_revive() -> void:
+	if is_instance_valid(revive_window):
+		revive_window.queue_free()
+	revive_window = null
 
 
 ## Shows [param text] in a modal [NoticeDialog] centered on the screen.

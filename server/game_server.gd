@@ -156,11 +156,15 @@ func _on_death(session: ClientSession) -> void:
 	character.charm_used = _use_safety_charm(session)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	var protected: bool = info != null and (info.town or info.field_limit & NO_EXP_LOSS_FIELD_LIMIT != 0)
-	if not character.charm_used and not protected and exp_table != null:
+	if character.charm_used:
+		session.send_to_client(Packet.safety_charm_used(SAFETY_CHARM))
+	elif not protected and exp_table != null:
 		var needed: int = exp_table.get_exp_to_next(stats.level)
-		var lost: int = int(floorf(needed * (5.0 + 20.0 / maxi(stats.luck, 1)) / 100.0))
-		stats.experience = maxi(stats.experience - lost, 0)
+		var lost: int = mini(int(floorf(needed * (5.0 + 20.0 / maxi(stats.luck, 1)) / 100.0)), stats.experience)
+		stats.experience -= lost
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["experience"])))
+		if lost > 0:
+			session.send_to_client(Packet.exp_changed(-lost))
 	session.send_to_client(Packet.death_dialog(false))
 
 
@@ -191,6 +195,8 @@ func _revive_in_town(session: ClientSession) -> void:
 	else:
 		stats.hp = mini(REVIVE_HP, stats.max_hp)
 	character.charm_used = false
+	# HP first: a character still at 0 HP on arrival would die again (decomp death.md 6).
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 	session.send_to_client(Packet.set_field(target))
 
 

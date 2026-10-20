@@ -175,6 +175,9 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 ## pending portal teleport, then advances the avatar.
 func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_now_ms = now_ms
+	# At 0 HP the move action turns dead (immediately, even in the air: physics goes on) and back to standing once
+	# HP returns (decomp/spec/field.md "Death and revive" 1).
+	controller.dead = stats.hp <= 0
 	if _is_held(&"attack"):
 		try_attack(now_ms, mobs)
 	elif not keys_blocked:
@@ -191,7 +194,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		controller.set_input(
 				int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
-	_enter_touched_portal()
+	if not controller.dead:
+		_enter_touched_portal()
 	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
@@ -689,7 +693,8 @@ func can_enter_portal() -> bool:
 
 ## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
 func _enter_touched_portal() -> void:
-	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) 			if portals != null else null
+	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) \
+			if portals != null else null
 	if portal != null:
 		portal_entered.emit(portal, true)
 

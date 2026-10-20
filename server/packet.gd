@@ -36,6 +36,10 @@ const MOB_MOVED: int = CLONE_OP_BASE + 4
 ## The character died: open the revive dialog (decomp/spec/field.md "Death and revive" 1; CW's opcode isn't
 ## identified), and whether reviving on the spot is offered.
 const DEATH_DIALOG: int = CLONE_OP_BASE + 11
+## The character lost (or gained) EXP outside a kill (recv 918: the change; decomp death.md 5).
+const EXP_CHANGED: int = CLONE_OP_BASE + 13
+## A user effect on the character: a Safety Charm saved its EXP (UserEffect type 12 with the item id).
+const SAFETY_CHARM_USED: int = CLONE_OP_BASE + 14
 ## The server moves the character to another map (stands in for SetField; the client loads it and enters it).
 const SET_FIELD: int = CLONE_OP_BASE + 12
 ## An item cooldown started or ended (decomp/spec/items.md "Client and server": remove flag, item id; CW's opcode
@@ -183,6 +187,14 @@ static func hp_regen(action: int, x: int, y: int) -> Dictionary:
 
 static func mp_regen() -> Dictionary:
 	return {"op": MP_REGEN}
+
+
+static func exp_changed(delta: int) -> Dictionary:
+	return {"op": EXP_CHANGED, "delta": delta}
+
+
+static func safety_charm_used(item_id: int) -> Dictionary:
+	return {"op": SAFETY_CHARM_USED, "item_id": item_id}
 
 
 static func death_dialog(on_the_spot: bool) -> Dictionary:
