@@ -33,6 +33,9 @@ const DROP_LEAVE_FIELD: int = 1135
 const INVENTORY_OPERATION: int = CLONE_OP_BASE + 1
 ## A mob's move relayed to the clients that don't control it (its path and action).
 const MOB_MOVED: int = CLONE_OP_BASE + 4
+## An item cooldown started or ended (decomp/spec/items.md "Client and server": remove flag, item id; CW's opcode
+## isn't identified).
+const ITEM_COOLDOWN: int = CLONE_OP_BASE + 8
 
 # Client → server (CW send opcodes).
 ## A controlled mob's move (CMob::SendMoveRequest).
@@ -54,6 +57,8 @@ const ENTER_FIELD: int = CLONE_OP_BASE + 3
 const ITEM_MOVE: int = CLONE_OP_BASE + 5
 ## Drop mesos (decomp/spec/items.md 10; CW's opcode isn't identified), with the character's position.
 const MESO_DROP: int = CLONE_OP_BASE + 6
+## Use an item from the Use tab (decomp/spec/items.md "Using items": the slot and the item id).
+const USE_ITEM: int = CLONE_OP_BASE + 7
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -139,8 +144,20 @@ static func drop_leave_field(drop_id: int, leave_type: int, character_id: int = 
 
 
 ## Changed character stats, by [CharacterStats] property name (e.g. "hp", "experience", "level").
-static func stat_changed(stats: Dictionary) -> Dictionary:
-	return {"op": STAT_CHANGED, "stats": stats}
+## Changed character stats; [param exclusive] clears the client's pending exclusive request (it must be set after
+## an item use, or the client blocks every later use: decomp/spec/items.md "Client and server").
+static func stat_changed(stats: Dictionary, exclusive: bool = false) -> Dictionary:
+	return {"op": STAT_CHANGED, "stats": stats, "exclusive": exclusive}
+
+
+## Item [param item_id]'s cooldown (or its shared group's) started, lasting [param duration_ms], or ended
+## ([param removed]).
+static func item_cooldown(item_id: int, removed: bool, duration_ms: int = 0) -> Dictionary:
+	return {"op": ITEM_COOLDOWN, "item_id": item_id, "removed": removed, "duration_ms": duration_ms}
+
+
+static func use_item(slot: int, item_id: int) -> Dictionary:
+	return {"op": USE_ITEM, "slot": slot, "item_id": item_id}
 
 
 static func inc_exp(amount: int, white: bool) -> Dictionary:

@@ -67,6 +67,58 @@ func tick(elapsed_ms: int) -> void:
 			_handle(session, message)
 	for field: ServerField in fields.values():
 		field.tick(now_ms)
+	_end_cooldowns()
+
+
+## Ends the item cooldowns whose time is up; the client never clears one itself (decomp/spec/items.md 6).
+func _end_cooldowns() -> void:
+	for session: ClientSession in sessions:
+		var cooldowns: Dictionary[int, int] = session.character.cooldowns
+		for item_id: int in cooldowns.keys():
+			if now_ms >= cooldowns[item_id]:
+				cooldowns.erase(item_id)
+				session.send_to_client(Packet.item_cooldown(item_id, true))
+
+
+## An item use (decomp/spec/items.md "Using items"): the slot must hold the item, the character be alive and
+## level enough, and the item (or its group) off cooldown. One is used up, its HP / MP recovery applied (flat
+## "hp" / "mp" plus "hpR" / "mpR" percent of the maximum, capped; the CW server's formula isn't known, this is the
+## classic one), and its cooldown started. Every answer clears the client's pending request. Buff items ("time")
+## aren't supported yet (there are no temporary stats) and are refused.
+func _use_item(session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var slot: int = int(message["slot"])
+	var item_id: int = int(message["item_id"])
+	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.USE]
+	var item: ItemData = Assets.item(item_id)
+	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
+			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
+			or character.cooldowns.has(_get_cooldown_group(item)) or int(item.spec.get("time", 0)) > 0 \
+			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR"))
+	if refused:
+		session.send_to_client(Packet.stat_changed({}, true))
+		return
+	character.inventory.take(ItemData.Tab.USE, slot, 1)
+	var left: Array = slots.get(slot, [item_id, 0])
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
+	var stats: CharacterStats = character.stats
+	@warning_ignore("integer_division")
+	stats.hp = mini(stats.hp + int(item.spec.get("hp", 0)) + stats.max_hp * int(item.spec.get("hpR", 0)) / 100,
+			stats.max_hp)
+	@warning_ignore("integer_division")
+	stats.mp = mini(stats.mp + int(item.spec.get("mp", 0)) + stats.max_mp * int(item.spec.get("mpR", 0)) / 100,
+			stats.max_mp)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
+	var seconds: int = int(item.info.get("useCooldown", 0))
+	if seconds > 0:
+		var group: int = _get_cooldown_group(item)
+		character.cooldowns[group] = now_ms + seconds * 1000
+		session.send_to_client(Packet.item_cooldown(group, false, seconds * 1000))
+
+
+## The id an item's cooldown is kept under: its shared group, or itself.
+static func _get_cooldown_group(item: ItemData) -> int:
+	return int(item.info.get("useCooldownSharedItemID", item.id))
 
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
@@ -92,6 +144,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)
+		Packet.USE_ITEM:
+			_use_item(session, message)
 		Packet.MESO_DROP:
 			if session.field != null:
 				session.field.handle_meso_drop(session, message)

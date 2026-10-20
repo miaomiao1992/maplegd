@@ -22,6 +22,8 @@ const DEFAULT_SLOT_MAX: int = 100
 @export var item_name: String = ""
 ## The "info" properties (e.g. "slotMax", "price"), keyed by WZ name.
 @export var info: Dictionary = {}
+## A consumable's "spec" properties (its effect: "hp", "mp", "hpR", "mpR", "time", …).
+@export var spec: Dictionary = {}
 ## The inventory icon, and the icon drawn on the ground ("iconRaw"; animated for mesos).
 @export var icon: SpriteAnimationData
 @export var icon_raw: SpriteAnimationData

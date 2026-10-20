@@ -358,6 +358,11 @@ func _add_hud() -> void:
 	hud.add_item_window(inventory, player_stats)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
+	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.use_item(slot, item_id)))
+	hud.item_window.message_wanted.connect(func(text: String) -> void:
+		hud.chat_log.add_line(text, ChatLog.SYSTEM))
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)
@@ -426,6 +431,8 @@ func _handle_message(message: Dictionary) -> void:
 					player_stats.set(key, message["stats"][key])
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
+			if message.get("exclusive", false):
+				hud.item_window.clear_pending()
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			hud.item_window.refresh()
@@ -433,6 +440,9 @@ func _handle_message(message: Dictionary) -> void:
 			_show_system_message(message)
 		Packet.USER_CHAT:
 			_show_user_chat(message)
+		Packet.ITEM_COOLDOWN:
+			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
+					int(message["duration_ms"]))
 
 
 ## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.

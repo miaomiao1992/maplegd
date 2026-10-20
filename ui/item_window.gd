@@ -11,7 +11,14 @@
 ## swaps or merges; nothing is predicted), a click on the same slot puts it back and a click outside the window drops
 ## it on the field. Requests are 500 ms apart and refused while dead. Equipment, cash items and stars drop as one;
 ## other stacks ask "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin button asks how
-## many mesos to drop (10 .. min(mesos, 10,000); the default isn't known, 10 is assumed).
+## many mesos to drop (10 .. min(mesos, 10,000), default 10).
+## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
+## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
+## off cooldown ("You cannot use that item yet.", at most once a second), no request pending and 200 ms since the
+## last one. The request stays pending until the server's exclusive stat change. Running cooldowns draw the
+## "cooltime" sweep over the slot (Use and Cash tabs). Assumed until the decomp answers: the double-click puts back
+## the item its first click picked up, the refusals show as system lines in the chat log, and the sweep is drawn over
+## the icon and count.
 class_name ItemWindow
 extends Control
 
@@ -24,6 +31,10 @@ signal move_requested(tab: int, source: int, destination: int, count: int)
 signal meso_drop_requested(amount: int)
 ## The window needs a number (the host shows a [NumberDialog]); [param on_value] gets the answer.
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
+## The window asks the server to use the item in Use-tab [param slot].
+signal use_requested(slot: int, item_id: int)
+## A refusal to show the player.
+signal message_wanted(text: String)
 
 const UI_NAME: String = "Item"
 ## The only image pieces CW draws (the rest are leftovers or drawn by the added nodes).
@@ -72,6 +83,14 @@ const SNAP_DISTANCE: float = 10.0
 const DROP_COUNT_PROMPT: String = "How many will you drop?"
 const MESO_DROP_PROMPT: String = \
 		"How many will you drop? (A portion of the amount may be lost if picked up by another user.)"
+## Item use (decomp/spec/items.md "Using items"): the request gap, the refusal texts (StringPool 2207, 6041) and how
+## often the cooldown one repeats.
+const USE_GAP_MS: int = 200
+const LEVEL_TOO_LOW: String = "Your level is too low to use the selected item."
+const NOT_YET: String = "You cannot use that item yet."
+const NOT_YET_REPEAT_MS: int = 1000
+const COOLDOWN_FRAMES: String = "cooltime"
+const COOLDOWN_TABS: Array[int] = [ItemData.Tab.USE, ItemData.Tab.CASH]
 ## Meso drops (decomp/spec/items.md 10).
 const MESO_DROP_MIN: int = 10
 const MESO_DROP_MAX: int = 10000
@@ -87,6 +106,12 @@ var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
 var _last_request_ms: int = -REQUEST_GAP_MS
+## An item use waits for the server's exclusive stat change.
+var _use_pending: bool = false
+var _last_use_ms: int = -USE_GAP_MS
+var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
+## Running cooldowns: item or group id → [end (Time ms), duration ms].
+var _cooldowns: Dictionary[int, Array] = {}
 
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
@@ -229,7 +254,25 @@ func _show_slots() -> void:
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
 		slot_node.held = slot == _held_slot
+		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	(get_node(HELD) as CanvasItem).queue_redraw()
+
+
+## The "cooltime" frame for item [param item_id] (frame = (cd − remaining) / cd · 15), or null when it has no
+## running cooldown or the tab shows none.
+func _get_cooldown_frame(item_id: int) -> SpriteData:
+	if item_id == 0 or not COOLDOWN_TABS.has(current_tab):
+		return null
+	var item: ItemData = Assets.item(item_id)
+	if item == null or not _cooldowns.has(_get_cooldown_group(item)):
+		return null
+	var cooldown: Array = _cooldowns[_get_cooldown_group(item)]
+	var remaining: float = maxf(float(cooldown[0] - Time.get_ticks_msec()), 0.0)
+	var frames: SpriteAnimationData = layout.get_animation(COOLDOWN_FRAMES)
+	if frames == null or frames.frames.is_empty():
+		return null
+	var index: int = clampi(int((cooldown[1] - remaining) / float(cooldown[1]) * 15.0), 0, frames.frames.size() - 1)
+	return frames.frames[index]
 
 
 func _draw_held() -> void:
@@ -245,6 +288,8 @@ func _draw_held() -> void:
 func _process(_delta: float) -> void:
 	if _held_slot != 0:
 		(get_node(HELD) as CanvasItem).queue_redraw()
+	if not _cooldowns.is_empty() and visible:
+		_show_slots()
 
 
 ## [param value] with commas every three digits ("97,097").
@@ -264,7 +309,11 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				var tab: int = _get_tab_at(button.position)
 				var slot: int = _get_slot_at(button.position)
-				if tab != 0:
+				if button.double_click and slot != 0:
+					_let_go()
+					if current_tab == ItemData.Tab.USE:
+						_try_use(slot)
+				elif tab != 0:
 					select_tab(tab)
 				elif slot != 0:
 					_click_slot(slot)
@@ -314,6 +363,48 @@ func _ask_meso_drop() -> void:
 				if _can_request():
 					_last_request_ms = Time.get_ticks_msec()
 					meso_drop_requested.emit(amount))
+
+
+## The server answered an exclusive request (a stat change with the exclusive flag): uses are allowed again.
+func clear_pending() -> void:
+	_use_pending = false
+
+
+## Item (or group) [param item_id]'s cooldown started, lasting [param duration_ms], or ended ([param removed]).
+func set_cooldown(item_id: int, removed: bool, duration_ms: int) -> void:
+	if removed:
+		_cooldowns.erase(item_id)
+	else:
+		_cooldowns[item_id] = [Time.get_ticks_msec() + duration_ms, duration_ms]
+	_show_slots()
+
+
+## Uses the item in Use-tab [param slot] if the client's checks pass (decomp/spec/items.md "Using items" 2).
+func _try_use(slot: int) -> void:
+	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	if entry.is_empty():
+		return
+	var item: ItemData = Assets.item(int(entry[0]))
+	if item == null or stats == null or stats.hp <= 0:
+		return
+	if stats.level < int(item.info.get("reqLevel", 0)):
+		message_wanted.emit(LEVEL_TOO_LOW)
+		return
+	var now: int = Time.get_ticks_msec()
+	if _cooldowns.has(_get_cooldown_group(item)):
+		if now - _last_not_yet_ms >= NOT_YET_REPEAT_MS:
+			_last_not_yet_ms = now
+			message_wanted.emit(NOT_YET)
+		return
+	if _use_pending or now - _last_use_ms < USE_GAP_MS:
+		return
+	_use_pending = true
+	_last_use_ms = now
+	use_requested.emit(slot, item.id)
+
+
+static func _get_cooldown_group(item: ItemData) -> int:
+	return int(item.info.get("useCooldownSharedItemID", item.id))
 
 
 func _click_slot(slot: int) -> void:

@@ -31,6 +31,12 @@ var count: int = 0:
 	set(value):
 		count = value
 		queue_redraw()
+## The running cooldown's "cooltime" frame drawn over the slot (at −its origin), or null.
+var cooldown: SpriteData:
+	set(value):
+		if value != cooldown:
+			cooldown = value
+			queue_redraw()
 ## A picked-up item leaves only its shadow and count behind (assumed).
 var held: bool = false:
 	set(value):
@@ -61,6 +67,8 @@ func _draw() -> void:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
 	if _has_count(item_id):
 		_draw_count()
+	if cooldown != null:
+		draw_texture(cooldown.texture, -Vector2(cooldown.origin))
 
 
 ## Whether [param id]'s count is drawn.

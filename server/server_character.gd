@@ -7,6 +7,8 @@ extends RefCounted
 var id: int = 0
 var stats: CharacterStats
 var inventory := Inventory.new()
+## Running item cooldowns: item id (or shared group id) → when it ends (server ms).
+var cooldowns: Dictionary[int, int] = {}
 
 
 func _init(character_id: int, starting_stats: CharacterStats) -> void:
