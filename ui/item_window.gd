@@ -397,6 +397,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if get_global_rect().has_point(get_global_mouse_position()):
 		return
+	# On another window the item is handed to it (a key takes it); only the world gets a drop.
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	if hovered != null and not is_ancestor_of(hovered):
+		_let_go.call_deferred()
+		return
 	get_viewport().set_input_as_handled()
 	_drop_held()
 
@@ -554,6 +559,10 @@ func _click_slot(slot: int) -> void:
 		if inventory.get(current_tab, {}).has(slot) and _can_request():
 			_held_slot = slot
 			GameCursor.dragging = true
+			# A bindable item can go onto a key while held.
+			var carried: Array = KeyDrag.item_binding(int(inventory[current_tab][slot][0]))
+			if not carried.is_empty():
+				KeyDrag.start(carried, _let_go)
 			_show_slots()
 		return
 	if slot != _held_slot:
@@ -578,6 +587,8 @@ func _can_request(gap_ms: int = REQUEST_GAP_MS) -> bool:
 func _let_go() -> void:
 	_held_slot = 0
 	GameCursor.dragging = false
+	if KeyDrag.on_end == _let_go:
+		KeyDrag.clear()
 	_show_slots()
 
 

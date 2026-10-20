@@ -6,6 +6,9 @@
 class_name KeyRouter
 extends Node
 
+## New settings arrived, or the active preset changed.
+signal settings_changed
+
 ## The input map's action for each action id (type 5).
 const ACTIONS: Dictionary[int, StringName] = {
 	KeyMapData.ACTION_LEFT: &"move_left", KeyMapData.ACTION_RIGHT: &"move_right",
@@ -18,6 +21,7 @@ var settings: KeySettingsData:
 	set(value):
 		settings = value
 		apply_actions()
+		settings_changed.emit()
 var key_map: KeyMapData:
 	get:
 		return settings.get_active() if settings != null else null
@@ -54,6 +58,7 @@ func select_preset(preset: int) -> void:
 		return
 	settings.active = preset
 	apply_actions()
+	settings_changed.emit()
 
 
 ## The skill whose key is held (the lowest scan code wins), 0 for none.

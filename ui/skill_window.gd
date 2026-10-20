@@ -325,6 +325,7 @@ func _ask_count(row: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		_start_skill_drag(button.position)
 		var tab: int = _get_tab_at(button.position)
 		if tab >= 0:
 			book = CharacterGrowth.get_books(stats.job)[tab]
@@ -394,6 +395,20 @@ func _get_row_at(at: Vector2) -> int:
 		if control.visible and Rect2(control.position, control.size).has_point(at):
 			return control.get_index()
 	return -1
+
+
+## A press on a learned, bindable skill's icon starts carrying it toward a key (ui-windows.md "Binding by drag").
+func _start_skill_drag(at: Vector2) -> void:
+	var row: int = _get_row_at(at)
+	if row < 0:
+		return
+	var entry: Control = get_node(ENTRIES).get_child(row)
+	var icon_rect := Rect2(entry.position + Vector2(layout.get_vector(ICON_AT)), KeySlot.SIZE)
+	var skill: SkillData = _get_row_skill(row)
+	if skill == null or not icon_rect.has_point(at) or int(stats.skills.get(skill.id, 0)) <= 0:
+		return
+	if KeyDrag.is_bindable_skill(skill.id):
+		KeyDrag.start([KeyMapData.Type.SKILL, skill.id])
 
 
 ## The tab (0-based, among the job's books) under [param at], -1 for none.

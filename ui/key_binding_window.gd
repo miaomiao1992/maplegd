@@ -344,6 +344,11 @@ func _click_key(scan: int) -> void:
 	var key_map: KeyMapData = get_key_map()
 	var target: int = int(KeyMapData.SHARED_KEYS.get(scan, scan))
 	var current: Array = key_map.get_binding(target)
+	# A skill or item carried in from the skill window or the inventory drops like a held binding.
+	if _held.is_empty() and KeyDrag.is_carrying():
+		_held = KeyDrag.binding.duplicate()
+		_held_from = -1
+		KeyDrag.end()
 	if _held.is_empty():
 		if int(current[0]) == KeyMapData.Type.NONE:
 			return
@@ -361,6 +366,9 @@ func _click_key(scan: int) -> void:
 
 
 func _click_palette(index: int) -> void:
+	if KeyDrag.is_carrying():
+		KeyDrag.end()
+		return
 	if not _held.is_empty():
 		# Dropped on the palette: unbound.
 		_held = []

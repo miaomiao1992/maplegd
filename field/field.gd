@@ -407,6 +407,10 @@ func _add_hud() -> void:
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_key_binding_window(inventory, player_stats)
+	hud.add_quick_slot(inventory, player_stats)
+	hud.quick_slot.bindings_dropped.connect(func(changes: Dictionary) -> void:
+		if session != null:
+			session.send_to_server(Packet.change_key_map(hud.key_router.settings.active, changes)))
 	hud.key_binding_window.changes_confirmed.connect(func(preset: int, changes: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(preset, changes)))
@@ -532,6 +536,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			hud.item_window.refresh()
+			hud.refresh_quick_slot()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.MESSAGE:

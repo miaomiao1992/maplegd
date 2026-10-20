@@ -18,6 +18,9 @@ var key_router := KeyRouter.new()
 var stat_window: StatWindow
 var skill_window: SkillWindow
 var key_binding_window: KeyBindingWindow
+var quick_slot: QuickSlotWindow
+## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
+var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
@@ -125,7 +128,47 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.close_requested.connect(func() -> void: key_binding_window.visible = false)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
+	key_binding_window.bindings_changed.connect(refresh_quick_slot)
 	_raise_popups()
+
+
+## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
+## the bar's QuickSlot / QuickSlotD buttons slide it in and out, and the bar shows the button that would change it.
+func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
+	quick_slot = QuickSlotWindow.create()
+	quick_slot.inventory = inventory
+	quick_slot.stats = stats
+	_root.add_child(quick_slot)
+	if status_bar != null:
+		_root.move_child(quick_slot, status_bar.get_index())
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "QuickSlot":
+				quick_slot.set_shown(true)
+			elif button_name == "QuickSlotD":
+				quick_slot.set_shown(false))
+	quick_slot.shown_changed.connect(_show_quick_slot_buttons)
+	quick_slot.bindings_dropped.connect(func(_changes: Dictionary) -> void: key_router.apply_actions())
+	_show_quick_slot_buttons(quick_slot.shown)
+	key_router.settings_changed.connect(refresh_quick_slot)
+	if is_inside_tree():
+		_fit()
+
+
+## Shows the quick slot's bindings again (after a key map change or an inventory change).
+func refresh_quick_slot() -> void:
+	if quick_slot != null:
+		quick_slot.settings = key_router.settings
+		quick_slot.refresh()
+
+
+## The bar shows QuickSlotD while the quick slot is out and QuickSlot while it is in.
+func _show_quick_slot_buttons(is_shown: bool) -> void:
+	if status_bar == null:
+		return
+	for entry: Array in [["button:QuickSlot", not is_shown], ["button:QuickSlotD", is_shown]]:
+		var button: CanvasItem = status_bar.get_piece(entry[0])
+		if button != null:
+			button.visible = entry[1]
 
 
 ## Shows or hides the key binding window, in front of the other windows (on the router's current settings).
@@ -248,6 +291,9 @@ func run_menu_function(id: int) -> void:
 			toggle_skill_window()
 		KeyMapData.MENU_SET_KEY:
 			toggle_key_binding_window()
+		KeyMapData.MENU_QUICK_SLOT:
+			if quick_slot != null:
+				quick_slot.toggle()
 		KeyMapData.MENU_SHORTCUT:
 			if status_bar != null:
 				status_bar.submenu.toggle("shortcut")
@@ -256,7 +302,33 @@ func run_menu_function(id: int) -> void:
 				status_bar.submenu.toggle("menu")
 
 
+## A click anywhere but a key target ends a skill carry (the carried item ends with its inventory hold).
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not KeyDrag.is_carrying() or int(KeyDrag.binding[0]) != KeyMapData.Type.SKILL:
+		return
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	for window: Control in [key_binding_window, quick_slot, skill_window]:
+		if hovered != null and window != null and (window == hovered or window.is_ancestor_of(hovered)):
+			return
+	KeyDrag.end()
+
+
+func _process(_delta: float) -> void:
+	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
+	_carried_icon.visible = carrying_skill
+	if carrying_skill:
+		_carried_icon.binding = KeyDrag.binding
+		_carried_icon.position = _root.get_local_mouse_position() - KeySlot.SIZE / 2.0
+
+
 func _ready() -> void:
+	_carried_icon.name = "CarriedIcon"
+	_carried_icon.modulate.a = 0.5
+	_carried_icon.visible = false
+	_popups.add_child(_carried_icon)
 	key_router.name = "KeyRouter"
 	key_router.menu_handler = run_menu_function
 	add_child(key_router)
@@ -274,4 +346,6 @@ func _fit() -> void:
 	if status_bar != null:
 		status_bar.update_resolution()
 		status_bar.position = Vector2(floorf((_root.size.x - status_bar.size.x) / 2.0), bar_top)
+		if quick_slot != null:
+			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
