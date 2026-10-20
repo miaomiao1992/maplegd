@@ -6,8 +6,7 @@
 ## the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the unbuffed ones: above in red as
 ## "total (+n)", below in blue as "total (−n)", so equipment never colors them; attack is red when it differs and never
 ## blue. No buffs exist yet, so every value is black. Every AP button is enabled while AP > 0: + spends one point, "all"
-## asks "How many AP would you like to use for %s?" (1 .. AP, AP offered and selected: a live screenshot shows it
-## selected although the RE read select flag 0), each through the exclusive request gate (500 ms from the last reply);
+## asks "How many AP would you like to use for %s?" (1 .. AP, AP offered), each through the exclusive request gate (500 ms from the last reply);
 ## the caps are the server's. Main and Detail match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel.
 ## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
 ## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
@@ -23,7 +22,7 @@ signal close_requested
 ## Spend [param amount] AP on [param stat] (a [CharacterStats] property).
 signal ap_requested(stat: String, amount: int)
 ## The host asks for a number; [param on_value] gets it.
-signal number_wanted(prompt: String, default: int, low: int, high: int, selected: bool, on_value: Callable)
+signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 
 const UI_NAME: String = "CharacterStat"
 const MAIN: NodePath = ^"Main"
@@ -377,7 +376,7 @@ func _spend(stat: String, amount: int) -> void:
 func _ask_amount(stat: String, stat_name: String) -> void:
 	if stats == null or stats.ap <= 0:
 		return
-	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap, true,
+	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap,
 			func(amount: int) -> void: _spend(stat, amount))
 
 

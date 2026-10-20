@@ -13,9 +13,9 @@
 ## refused on maps with field-limit bit 22 ("You cannot drop the item here." in the chat log) and for cash, noDrop
 ## and a few hard-coded items ("You can't drop this item." in a notice); quest items, Set-up items (301xxxx) and
 ## tradeBlock items ask yes / no first, in that order. Equipment, cash items and stars drop as one; other stacks ask
-## "How many will you drop?" (1 .. the stack, the whole stack offered and selected). The Coin button (items.md 10)
-## shows "You can't do it once you're dead." while dead, else asks how many mesos to drop (10 .. min(mesos,
-## 10,000), "10" not selected); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
+## "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin button (items.md 10) shows "You
+## can't do it once you're dead." while dead, else asks how many mesos to drop (10 .. min(mesos, 10,000), 10
+## offered); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
 ## carried ("You don't have enough Mesos." in a notice) and a foothold under the character (else the bit-22 line).
 ## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
 ## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
@@ -40,7 +40,7 @@ signal move_requested(tab: int, source: int, destination: int, count: int)
 ## The window asks the server to drop [param amount] mesos.
 signal meso_drop_requested(amount: int)
 ## The window needs a number (the host shows a [NumberDialog]); [param on_value] gets the answer.
-signal number_wanted(prompt: String, default: int, low: int, high: int, selected: bool, on_value: Callable)
+signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 ## A yes / no question for the host to ask; [param on_yes] runs on Yes.
 signal question_wanted(text: String, on_yes: Callable)
 ## The window asks the server to gather ([param sorted] false) or sort the current [param tab].
@@ -435,7 +435,7 @@ func _drop_held() -> void:
 		if single or int(entry[1]) <= 1:
 			_request(slot, 0, 1)
 		else:
-			number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]), true,
+			number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]),
 					func(count: int) -> void: _request(slot, 0, count)))
 
 
@@ -454,7 +454,7 @@ func _ask_meso_drop() -> void:
 	if is_dead.call():
 		notice_wanted.emit(DEAD)
 		return
-	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX), false,
+	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
 			func(amount: int) -> void:
 				if not _can_request(MESO_GAP_MS):
 					return

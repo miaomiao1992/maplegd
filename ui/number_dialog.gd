@@ -10,7 +10,7 @@
 ## (0, 0, 127)) so typing replaces it, with a 1 px ascent-tall caret at the pen; PopupWindow's BtOK / BtCancel (the
 ## same pixels as Basic's BtOK2 / BtCancel2) at "s" + (162, 48) / (211, 48). OK checks the number (EndDialogValidated:
 ## digits only, within the range, long enough) and on failure asks for a notice and stays open; nothing is clamped,
-## and an empty box counts as 0. Assumed: the caret's 500 ms blink (the edit's draw code wasn't traced).
+## and an empty box counts as 0. The caret blinks 300 ms on, 300 off; typing deletes the selection first.
 class_name NumberDialog
 extends Control
 
@@ -53,7 +53,7 @@ const CANCEL_AT := Vector2(211, 48)
 const TEXT_COLOR := Color.BLACK
 const SELECTION_COLOR := Color8(0, 0, 127)
 const SELECTED_TEXT_COLOR := Color.WHITE
-const CARET_BLINK_MS: int = 500
+const CARET_BLINK_MS: int = 300
 
 var minimum: int = 0
 var maximum: int = 0
@@ -65,9 +65,9 @@ var _selected: bool = true
 var _blink_ms: float = 0.0
 
 
-## A dialog asking [param prompt], starting at [param default] and kept within [param low] .. [param high]. The
-## default starts [param selected] (typing replaces it), else the caret follows it (the meso drop's select 0).
-static func ask(prompt: String, default: int, low: int, high: int, selected: bool = true) -> NumberDialog:
+## A dialog asking [param prompt], starting at [param default] (selected, as every edit starts) and kept within
+## [param low] .. [param high].
+static func ask(prompt: String, default: int, low: int, high: int) -> NumberDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	var dialog: NumberDialog
 	if ResourceLoader.exists(path):
@@ -78,7 +78,6 @@ static func ask(prompt: String, default: int, low: int, high: int, selected: boo
 	dialog.minimum = low
 	dialog.maximum = high
 	dialog._text = str(maxi(default, 0))
-	dialog._selected = selected
 	dialog._set_prompt(prompt)
 	return dialog
 
@@ -213,10 +212,11 @@ func _input(event: InputEvent) -> void:
 			_text = "" if _selected else _text.left(-1)
 			_selected = false
 			return
+	# Typing deletes the selection first, so a rejected non-digit still empties a selected box (CCtrlEdit).
+	if key.unicode >= 32 and _selected:
+		_text = ""
+		_selected = false
 	if key.unicode >= 48 and key.unicode <= 57:
-		if _selected:
-			_text = ""
-			_selected = false
 		if _text.length() < MAX_DIGITS:
 			_text += char(key.unicode)
 

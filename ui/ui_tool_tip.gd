@@ -1,9 +1,11 @@
 ## A plain text tooltip (decomp/spec/ui-drawing.md "Stats" tooltips): a box [member width] wide and 10 + 16 px per
 ## line tall, framed by UI/UIToolTip.img's 9-slice "Skill/Frame" (its corners, its edges and center stretched),
-## with the text in Arial 12 white from (10, 5), broken at spaces to the box's width less 10 px, 16 px a line. Its
+## with the text in Arial 12 white from (10, 5), broken at spaces, 16 px a line. Its
 ## scene (res://ui/<client>/ToolTip.tscn, made by [method build_extras]) holds the nine pieces and one text line to
 ## copy per line. Measured on a live CW screenshot (2026-10-20, the STR tooltip): the box, the frame's colors and
-## the line pitch; the live line breaks put the limit at 284..292 px (the RE read about 295), taken as 290.
+## the line pitch (the live breaks allow 284..292 px). CUIToolTip's text box (0x1426A3140, pad 5) measures the
+## height from x 5 to width − 5 (290 px lines) but draws from x 10 to the same edge (285 px lines), so a line of
+## 286..290 px gives one more drawn line than the box holds; the clone does the same.
 class_name UiToolTip
 extends Control
 
@@ -16,6 +18,8 @@ const FONT_SIZE: int = 12
 const TEXT_AT := Vector2(10, 5)
 const LINE_HEIGHT: int = 16
 const EXTRA_HEIGHT: int = 10
+## The text box's right margin and the height pass's left one.
+const PAD: int = 5
 const DEFAULT_WIDTH: int = 300
 
 var width: int = DEFAULT_WIDTH
@@ -67,7 +71,8 @@ func set_text(text: String) -> void:
 	for child: Node in template.get_parent().get_children():
 		if child != template:
 			child.queue_free()
-	var lines: PackedStringArray = _wrap(text, template.font, width - int(TEXT_AT.x))
+	var lines: PackedStringArray = _wrap(text, template.font, width - PAD - int(TEXT_AT.x))
+	var measured: int = _wrap(text, template.font, width - PAD * 2).size()
 	for index: int in lines.size():
 		var line: UiText = template if index == 0 else template.duplicate()
 		line.text = lines[index]
@@ -75,7 +80,7 @@ func set_text(text: String) -> void:
 		if index > 0:
 			line.name = "Line%d" % (index + 1)
 			template.get_parent().add_child(line)
-	size = Vector2(width, EXTRA_HEIGHT + LINE_HEIGHT * lines.size())
+	size = Vector2(width, EXTRA_HEIGHT + LINE_HEIGHT * measured)
 	_lay_frame()
 
 
