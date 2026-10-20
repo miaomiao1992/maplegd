@@ -22,6 +22,14 @@ const MP_RECOVERY_SKILL: int = 2000000
 ## the MP base is assumed): HP per request while standing still, MP per request plus Improved MP Recovery's "x"
 ## percent of max MP, both times the map's info "recovery" rate. Requests closer than [constant REGEN_MIN_GAP_MS]
 ## are ignored (the client sends after more than 10 s; some slack for timing).
+## Death (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and
+## revive" 7); a Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town
+## otherwise restores this much HP (the classic amount; CW's isn't known). A map without a return map sends the
+## character back to the same map.
+const NO_EXP_LOSS_FIELD_LIMIT: int = 1 << 19
+const SAFETY_CHARM: int = 5130000
+const REVIVE_HP: int = 50
+const NO_RETURN_MAP: int = 999999999
 const HP_REGEN_AMOUNT: int = 10
 const MP_REGEN_AMOUNT: int = 3
 const REGEN_MIN_GAP_MS: int = 9000
@@ -138,6 +146,54 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 	return amount
 
 
+## The character died (HP reached 0): it loses EXP (cw-systems.md §7: floor(EXP to the next level × (5 + 20 / base
+## LUK) / 100), never below 0) unless the map is a town or has field-limit bit 19, or it carries a Safety Charm (one
+## is used up and the revive will restore it fully); then the revive dialog opens. Reviving on the spot needs a
+## temporary stat the clone doesn't have yet, so it isn't offered.
+func _on_death(session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var stats: CharacterStats = character.stats
+	character.charm_used = _use_safety_charm(session)
+	var info: MapInfoData = session.field.data.info if session.field != null else null
+	var protected: bool = info != null and (info.town or info.field_limit & NO_EXP_LOSS_FIELD_LIMIT != 0)
+	if not character.charm_used and not protected and exp_table != null:
+		var needed: int = exp_table.get_exp_to_next(stats.level)
+		var lost: int = int(floorf(needed * (5.0 + 20.0 / maxi(stats.luck, 1)) / 100.0))
+		stats.experience = maxi(stats.experience - lost, 0)
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["experience"])))
+	session.send_to_client(Packet.death_dialog(false))
+
+
+## Uses up a Safety Charm from the Cash tab, if there is one.
+func _use_safety_charm(session: ClientSession) -> bool:
+	var slots: Dictionary = session.character.inventory.tabs[ItemData.Tab.CASH]
+	for slot: int in slots:
+		if int(slots[slot][0]) == SAFETY_CHARM:
+			session.character.inventory.take(ItemData.Tab.CASH, slot, 1)
+			var left: Array = slots.get(slot, [SAFETY_CHARM, 0])
+			session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: left}))
+			return true
+	return false
+
+
+## Revive in town: the dead character goes to the map's return map (the map itself for towns) with
+## [constant REVIVE_HP] HP, or full HP and MP after a Safety Charm (the client restores nothing itself).
+func _revive_in_town(session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var stats: CharacterStats = character.stats
+	if stats.hp > 0 or session.field == null:
+		return
+	var info: MapInfoData = session.field.data.info
+	var target: int = info.return_map if info != null and info.return_map != NO_RETURN_MAP else session.field.map_id
+	if character.charm_used:
+		stats.hp = stats.max_hp
+		stats.mp = stats.max_mp
+	else:
+		stats.hp = mini(REVIVE_HP, stats.max_hp)
+	character.charm_used = false
+	session.send_to_client(Packet.set_field(target))
+
+
 ## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
 ## HP or MP back by the regen amounts, answered with an ordinary stat change (no heal number is sent).
 func _regenerate(session: ClientSession, hp: bool) -> void:
@@ -201,8 +257,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.handle_attack(session, message)
 		Packet.USER_HIT:
+			var alive: bool = session.character.stats.hp > 0
 			session.character.take_damage(int(message["damage"]))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["hp"])))
+			if alive and session.character.stats.hp <= 0:
+				_on_death(session)
+		Packet.REVIVE_IN_TOWN:
+			_revive_in_town(session)
 		Packet.DROP_PICKUP:
 			if session.field != null:
 				session.field.handle_pickup(session, message)

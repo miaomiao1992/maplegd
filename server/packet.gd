@@ -33,6 +33,11 @@ const DROP_LEAVE_FIELD: int = 1135
 const INVENTORY_OPERATION: int = CLONE_OP_BASE + 1
 ## A mob's move relayed to the clients that don't control it (its path and action).
 const MOB_MOVED: int = CLONE_OP_BASE + 4
+## The character died: open the revive dialog (decomp/spec/field.md "Death and revive" 1; CW's opcode isn't
+## identified), and whether reviving on the spot is offered.
+const DEATH_DIALOG: int = CLONE_OP_BASE + 11
+## The server moves the character to another map (stands in for SetField; the client loads it and enters it).
+const SET_FIELD: int = CLONE_OP_BASE + 12
 ## An item cooldown started or ended (decomp/spec/items.md "Client and server": remove flag, item id; CW's opcode
 ## isn't identified).
 const ITEM_COOLDOWN: int = CLONE_OP_BASE + 8
@@ -46,6 +51,9 @@ const SHOOT_ATTACK: int = 224
 const MAGIC_ATTACK: int = 225
 ## Map chat (CField::SendChatMsg).
 const CHAT: int = 231
+## Revive in town: CW's transfer request with target 0 and no portal (op 209; decomp/spec/field.md "Death and
+## revive" 2).
+const REVIVE_IN_TOWN: int = 209
 ## The HP and MP regeneration requests (decomp/spec/characters.md "Regeneration": the action and position; empty).
 const HP_REGEN: int = 749
 const MP_REGEN: int = 750
@@ -175,6 +183,19 @@ static func hp_regen(action: int, x: int, y: int) -> Dictionary:
 
 static func mp_regen() -> Dictionary:
 	return {"op": MP_REGEN}
+
+
+static func death_dialog(on_the_spot: bool) -> Dictionary:
+	return {"op": DEATH_DIALOG, "on_the_spot": on_the_spot}
+
+
+## Moves the character to map [param map_id] (at [param portal_name], "" for the spawn point).
+static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
+	return {"op": SET_FIELD, "map_id": map_id, "portal_name": portal_name}
+
+
+static func revive_in_town() -> Dictionary:
+	return {"op": REVIVE_IN_TOWN}
 
 
 static func use_item(slot: int, item_id: int) -> Dictionary:
