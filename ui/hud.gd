@@ -205,15 +205,18 @@ func open_quick_slot_keys() -> void:
 	_raise_popups()
 
 
-## Shows or hides the key binding window, in front of the other windows (on the router's current settings).
+## Opens the key binding window in front of the other windows (on the router's current settings), or closes it the
+## way its X does (asking to save changes).
 func toggle_key_binding_window() -> void:
 	if key_binding_window == null:
 		return
-	key_binding_window.settings = key_router.settings
-	key_binding_window.visible = not key_binding_window.visible
 	if key_binding_window.visible:
-		_root.move_child(key_binding_window, -1)
-		_raise_popups()
+		key_binding_window.ask_close()
+		return
+	key_binding_window.settings = key_router.settings
+	key_binding_window.visible = true
+	_root.move_child(key_binding_window, -1)
+	_raise_popups()
 
 
 ## Shows or hides the skill window, in front of the other windows.

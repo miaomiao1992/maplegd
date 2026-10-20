@@ -207,7 +207,7 @@ func _ready() -> void:
 		_connect(PRESET_BUTTONS[index], _ask_preset.bind(index))
 	var close := get_node_or_null(CLOSE) as TextureButton
 	if close != null:
-		close.pressed.connect(_ask_close)
+		close.pressed.connect(ask_close)
 
 
 func _connect(path: String, action: Callable) -> void:
@@ -482,7 +482,8 @@ func _revert_and_close() -> void:
 	close_requested.emit()
 
 
-func _ask_close() -> void:
+## The close X (and the Set Key shortcut while open): asks to save when something changed.
+func ask_close() -> void:
 	_drop_held_outside()
 	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
