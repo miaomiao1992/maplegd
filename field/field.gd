@@ -367,6 +367,9 @@ func _add_hud() -> void:
 	hud.item_window.message_wanted.connect(func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM))
 	hud.item_window.notice_wanted.connect(hud.show_notice)
+	hud.item_window.arrange_requested.connect(func(tab: int, sorted: bool) -> void:
+		if session != null:
+			session.send_to_server(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")

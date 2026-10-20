@@ -59,6 +59,9 @@ const ITEM_MOVE: int = CLONE_OP_BASE + 5
 const MESO_DROP: int = CLONE_OP_BASE + 6
 ## Use an item from the Use tab (decomp/spec/items.md "Using items": the slot and the item id).
 const USE_ITEM: int = CLONE_OP_BASE + 7
+## Gather or sort one inventory tab (decomp/spec/items.md 11: the tab).
+const GATHER_ITEMS: int = CLONE_OP_BASE + 9
+const SORT_ITEMS: int = CLONE_OP_BASE + 10
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -154,6 +157,11 @@ static func stat_changed(stats: Dictionary, exclusive: bool = false) -> Dictiona
 ## ([param removed]).
 static func item_cooldown(item_id: int, removed: bool, duration_ms: int = 0) -> Dictionary:
 	return {"op": ITEM_COOLDOWN, "item_id": item_id, "removed": removed, "duration_ms": duration_ms}
+
+
+## Gathers ([param op] [constant GATHER_ITEMS]) or sorts ([constant SORT_ITEMS]) inventory [param tab].
+static func arrange_items(op: int, tab: int) -> Dictionary:
+	return {"op": op, "tab": tab}
 
 
 static func use_item(slot: int, item_id: int) -> Dictionary:

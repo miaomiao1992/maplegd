@@ -34,6 +34,8 @@ signal move_requested(tab: int, source: int, destination: int, count: int)
 signal meso_drop_requested(amount: int)
 ## The window needs a number (the host shows a [NumberDialog]); [param on_value] gets the answer.
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
+## The window asks the server to gather ([param sorted] false) or sort the current [param tab].
+signal arrange_requested(tab: int, sorted: bool)
 ## The window asks the server to use the item in Use-tab [param slot].
 signal use_requested(slot: int, item_id: int)
 ## A refusal to show the player in the chat log.
@@ -52,6 +54,10 @@ const MESO: NodePath = ^"Meso"
 const CLOSE: NodePath = ^"Close"
 const HELD: NodePath = ^"Held"
 const COIN_BUTTON: String = "AutoBuild/button:Coin"
+## Gather and Sort act on the current tab (decomp/spec/items.md 11): disabled while dead, sent with the move gates
+## (500 ms, no request pending), then waiting for the server's exclusive inventory operation.
+const GATHER_BUTTON: String = "AutoBuild/button:Gather"
+const SORT_BUTTON: String = "AutoBuild/button:Sort"
 const TABS_ENABLED: String = "Tab/enabled"
 const TABS_DISABLED: String = "Tab/disabled"
 const TAB_POSITION := Vector2(5, 24)
@@ -226,6 +232,10 @@ func _ready() -> void:
 	var coin: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(COIN_BUTTON)) as TextureButton
 	if coin != null:
 		coin.pressed.connect(_ask_meso_drop)
+	for entry: Array in [[GATHER_BUTTON, false], [SORT_BUTTON, true]]:
+		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(entry[0])) as TextureButton
+		if button != null:
+			button.pressed.connect(_arrange.bind(entry[1]))
 	refresh()
 
 
@@ -242,6 +252,10 @@ func refresh() -> void:
 		(tab.get_node(^"Enabled") as CanvasItem).visible = current
 		(tab.get_node(^"Disabled") as CanvasItem).visible = not current
 	(get_node(MESO) as UiText).text = _group_digits(stats.meso) if stats != null else ""
+	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
+		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
+		if button != null:
+			button.disabled = stats != null and stats.hp <= 0
 	_show_slots()
 
 
@@ -391,6 +405,14 @@ func _ask_meso_drop() -> void:
 func clear_pending() -> void:
 	_use_pending = false
 	_last_use_ms = Time.get_ticks_msec()
+
+
+func _arrange(sorted: bool) -> void:
+	if _held_slot != 0 or _use_pending or not _can_request():
+		return
+	_last_request_ms = Time.get_ticks_msec()
+	_use_pending = true
+	arrange_requested.emit(current_tab, sorted)
 
 
 ## Whether a press at [param at] is the second of a double-click; the press is remembered otherwise, and a

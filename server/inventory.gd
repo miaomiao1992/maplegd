@@ -58,6 +58,41 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 	return changed
 
 
+## Rearranges [param tab] (decomp/spec/items.md 11; the server's rules aren't in the client, these are the classic
+## ones): stacks of the same item merge up to [param get_slot_max] (item id → stack size) and everything moves to
+## the lowest slots, in slot order ([param sorted] false: Gather) or by item id ([param sorted] true: Sort). Returns
+## every slot that changed (count 0 for emptied ones).
+func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
+	var slots: Dictionary = tabs.get(tab, {})
+	var order: Array = slots.keys()
+	order.sort()
+	# Merge into the first stack of each item, in slot order.
+	var stacks: Array[Array] = []
+	for slot: int in order:
+		var item_id: int = int(slots[slot][0])
+		var count: int = int(slots[slot][1])
+		var slot_max: int = get_slot_max.call(item_id)
+		for stack: Array in stacks:
+			if count <= 0:
+				break
+			if stack[0] == item_id and stack[1] < slot_max:
+				var moved: int = mini(slot_max - stack[1], count)
+				stack[1] += moved
+				count -= moved
+		if count > 0:
+			stacks.append([item_id, count])
+	if sorted:
+		stacks.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var changed: Dictionary = {}
+	for slot: int in order:
+		changed[slot] = [int(slots[slot][0]), 0]
+	slots.clear()
+	for index: int in stacks.size():
+		slots[index + 1] = stacks[index]
+		changed[index + 1] = stacks[index]
+	return changed
+
+
 ## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger). Returns the taken
 ## [item id, count], empty when the slot is empty.
 func take(tab: int, slot: int, count: int) -> Array:

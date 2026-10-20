@@ -131,6 +131,18 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 	return amount
 
 
+## Gathers or sorts one tab (decomp/spec/items.md 11; refused while dead) and sends every changed slot back as one
+## exclusive inventory operation, which also frees the client's request.
+func _arrange_items(session: ClientSession, tab: int, sorted: bool) -> void:
+	var character: ServerCharacter = session.character
+	var changed: Dictionary = {}
+	if character.stats.hp > 0 and character.inventory.tabs.has(tab):
+		changed = character.inventory.arrange(tab, sorted, func(item_id: int) -> int:
+			var item: ItemData = Assets.item(item_id)
+			return item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX)
+	session.send_to_client(Packet.inventory_operation(tab, changed, true))
+
+
 ## The id an item's cooldown is kept under: its shared group, or itself.
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
@@ -161,6 +173,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_item_move(session, message)
 		Packet.USE_ITEM:
 			_use_item(session, message)
+		Packet.GATHER_ITEMS, Packet.SORT_ITEMS:
+			_arrange_items(session, int(message["tab"]), int(message["op"]) == Packet.SORT_ITEMS)
 		Packet.MESO_DROP:
 			if session.field != null:
 				session.field.handle_meso_drop(session, message)
