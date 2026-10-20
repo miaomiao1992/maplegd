@@ -16,7 +16,6 @@ const MENUS: Array[String] = ["menu", "shortcut"]
 ## The bar buttons that open each submenu.
 const OPENERS: Dictionary[String, String] = {"menu": "button:Menu", "shortcut": "button:Shortcut"}
 const ROOT: String = "submenu"
-const BACKGROUND: String = "submenu/backgrnd"
 const TOP: String = "submenu/backgrnd/0"
 const MIDDLE: String = "submenu/backgrnd/1"
 const BOTTOM: String = "submenu/backgrnd/2"
@@ -29,13 +28,26 @@ var bar: StatusBar
 var shown: String = ""
 
 var _root: Control
-var _top := TextureRect.new()
-var _middle := TextureRect.new()
-var _bottom := TextureRect.new()
+var _top: TextureRect
+var _middle: TextureRect
+var _bottom: TextureRect
 ## Each submenu's entry buttons in order, and its selected index.
 var _entries: Dictionary[String, Array] = {}
 var _selected: Dictionary[String, int] = {"menu": 0, "shortcut": 0}
 var _fade_ms: float = FADE_MS
+
+
+## Adds the background's three pieces under [param root] (the bar's "submenu" group) as saved nodes "Top",
+## "Middle" and "Bottom", behind the rest, and hides the converted animation of them.
+static func build_background(layout: UiLayoutData, root: Control) -> void:
+	var animated: CanvasItem = root.get_node_or_null(^"backgrnd") as CanvasItem
+	if animated != null:
+		animated.visible = false
+	for entry: Array in [["Bottom", BOTTOM], ["Middle", MIDDLE], ["Top", TOP]]:
+		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, entry[1])
+		rect.name = entry[0]
+		root.add_child(rect)
+		root.move_child(rect, 0)
 
 
 ## Takes over [param status_bar]'s submenu pieces.
@@ -45,18 +57,11 @@ func setup(status_bar: StatusBar) -> void:
 	if _root == null:
 		return
 	_root.visible = false
-	var animated: CanvasItem = bar.get_piece(BACKGROUND)
-	if animated != null:
-		animated.visible = false
-	for entry: Array in [[_top, TOP], [_middle, MIDDLE], [_bottom, BOTTOM]]:
-		var rect: TextureRect = entry[0]
-		var sprite: SpriteData = bar.layout.get_canvas(entry[1])
-		rect.texture = sprite.texture if sprite != null else null
-		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.stretch_mode = TextureRect.STRETCH_SCALE
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_root.add_child(rect)
-		_root.move_child(rect, 0)
+	_top = _root.get_node_or_null(^"Top") as TextureRect
+	_middle = _root.get_node_or_null(^"Middle") as TextureRect
+	_bottom = _root.get_node_or_null(^"Bottom") as TextureRect
+	if _top == null or _middle == null or _bottom == null:
+		return
 	for menu: String in MENUS:
 		var buttons: Array[TextureButton] = []
 		for path: String in bar.layout.order:

@@ -36,10 +36,13 @@ var chat_log: ChatLog:
 			chat_log.changed.connect(_rebuild)
 		_rebuild()
 ## "chatbackgrnd1" of the status bar.
-var background: Texture2D
+@export var background: Texture2D
 
 var _font: Font
-var _scroll_bar := UiScrollBar.new()
+## The Basic "VScr4" scroll bar (a saved child, made by [method build]).
+var _scroll_bar: UiScrollBar:
+	get:
+		return get_node_or_null(^"ScrollBar") as UiScrollBar
 ## [type, text, x, time (on a line's first row)], one per row.
 var _rows: Array[Array] = []
 
@@ -49,13 +52,21 @@ func _init() -> void:
 	_font = Assets.ui_font(FONT_SIZE)
 	if _font == null:
 		_font = ThemeDB.fallback_font
-	var basic: UiLayoutData = Assets.ui_layout("Basic")
-	if basic != null:
-		_scroll_bar.set_pieces(basic, SCROLL_BAR)
-	_scroll_bar.position = Vector2(SCROLL_BAR_LEFT, 0.0)
-	_scroll_bar.size.y = size.y
+
+
+## Adds the scroll bar as a child node (the status bar's scene saves it).
+func build() -> void:
+	var scroll_bar := UiScrollBar.new()
+	scroll_bar.name = "ScrollBar"
+	scroll_bar.pieces = SCROLL_BAR
+	scroll_bar.position = Vector2(SCROLL_BAR_LEFT, 0.0)
+	scroll_bar.size = Vector2(15, size.y)
+	add_child(scroll_bar)
+
+
+func _ready() -> void:
 	_scroll_bar.scrolled.connect(func(_first: int) -> void: queue_redraw())
-	add_child(_scroll_bar)
+	_rebuild()
 
 
 ## The rows that fit (decomp/spec/ui.md 48: height / (font height + 2)).
@@ -66,6 +77,8 @@ func get_visible_rows() -> int:
 
 ## Lays the lines out in rows again, staying at the end if the view was there.
 func _rebuild() -> void:
+	if _scroll_bar == null:
+		return
 	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
 	_rows.clear()
 	if chat_log != null:

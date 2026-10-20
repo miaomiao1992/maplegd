@@ -1,8 +1,9 @@
-## The status bar at the bottom of the screen (decomp/spec/ui.md "Status bar"; UI/StatusBar.img). Its pieces are
-## the scene [UiSceneBuilder] makes from the image (res://ui/<client>/StatusBar.tscn, or built on the spot); this
-## script fills in what changes: the level, name and job, the HP / MP / EXP gauges with their numbers, the low HP /
-## MP warnings and the AP / SP alerts, the chat strip with the chat log, and reports button clicks. The text
-## refreshes every 200 ms; HP and MP slide to a new value over 240 ms.
+## The status bar at the bottom of the screen (decomp/spec/ui.md "Status bar"; UI/StatusBar.img), on its scene
+## (res://ui/<client>/StatusBar.tscn): the image's pieces plus the nodes [method build_extras] adds (the gauges' backs
+## and numbers, the level, name and job, the alerts, the chat log, line and input, the submenus), all editable there.
+## This script fills them in: the level, name and job, the HP / MP / EXP gauges with their numbers, the low HP / MP
+## warnings and the AP / SP alerts, the chat strip with the chat log, and reports button clicks. The text refreshes
+## every 200 ms; HP and MP slide to a new value over 240 ms.
 class_name StatusBar
 extends Control
 
@@ -17,11 +18,12 @@ const WIDE_BACKGROUND: String = "backgrnd2"
 const SMALL_WIDTH: int = 800
 const REDRAW_MS: float = 200.0
 const GAUGE_SLIDE_MS: float = 240.0
-## Gauge pieces: the gauge layers, their back ("gaugeBack" stretched over each) and the number positions.
+## Gauges: the gauge layer, the number's position and the suffix of their added nodes ("gauge/BackHp" — the
+## "gaugeBack" stretched over the layer, drawn first — and "gauge/NumberHp").
 const GAUGES: Dictionary = {
-	"hp": ["gauge/layer:gaugeHp", "gauge/vector:posNumberHp"],
-	"mp": ["gauge/layer:gaugeMp", "gauge/vector:posNumberMp"],
-	"exp": ["gauge/layer:gaugeExp", "gauge/vector:posNumberExp"],
+	"hp": ["gauge/layer:gaugeHp", "gauge/vector:posNumberHp", "Hp"],
+	"mp": ["gauge/layer:gaugeMp", "gauge/vector:posNumberMp", "Mp"],
+	"exp": ["gauge/layer:gaugeExp", "gauge/vector:posNumberExp", "Exp"],
 }
 const GAUGE_BACK: String = "gauge/canvas:gaugeBack"
 const NUMBER_FONT: String = "gauge/number"
@@ -33,12 +35,12 @@ const LEVEL_SPACING: int = 1
 ## in some states (Controller with a gamepad, QuickSlotD with the quick slot out) and the chat's own pieces the log
 ## window draws or that aren't used yet (the edit box until typing starts, the target list, the resize strip and the
 ## strip's scroll bar; live CW screenshots show the log with Basic's "VScr4" and no resize strip).
-## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
-## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
-const OVER_GAUGES: Array[String] = ["layer:gaugeCover", "alertHP", "alertMP"]
 const HIDDEN: Array[String] = ["gauge/layer:gaugeBarrier", "gauge/layer:gaugeEx", GAUGE_BACK, "alertHP", "alertMP",
 		"alertNewMail", "alertAPSP", "lvNumber", "submenu", "button:Controller", "button:QuickSlotD",
 		"chat/canvas:chatbackgrnd1", "chat/canvas:resize", "chat/canvas:chatedit", "chat/targetSelect", "chat/VScr"]
+## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
+## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
+const OVER_GAUGES: Array[String] = ["layer:gaugeCover", "alertHP", "alertMP"]
 ## The chat strip collapsed (live CW screenshots): the gray line ("chatbackgrnd2") with the newest log line and the
 ## Prev / Next buttons on "scrollbg", and ChatLogMax. Expanded: the log window above, the white strip of
 ## "backgrnd1" with the chat target, and ChatLogMin.
@@ -86,13 +88,25 @@ const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
 const MAIL_COUNT_SIZE: int = 9
 const MAIL_COUNT_RAISE: int = 2
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
-const ALERT_BUTTONS: Array[String] = ["button:Stat", "button:Skill"]
+const ALERT_BUTTONS: Dictionary = {"AlertAP": "button:Stat", "AlertSP": "button:Skill"}
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
 const JOB_NAMES: Dictionary = {
 	0: "Beginner", 100: "Swordsman", 110: "Fighter", 120: "Page", 130: "Spearman", 200: "Magician",
 	210: "Wizard (Fire,Poison)", 220: "Wizard (Ice,Lightning)", 230: "Cleric", 300: "Archer", 310: "Hunter",
 	320: "Crossbowman", 400: "Rogue", 410: "Assassin", 420: "Bandit",
 }
+## The nodes [method build_extras] adds.
+const LEVEL: NodePath = ^"Level"
+const NAME: NodePath = ^"Name"
+const JOB: NodePath = ^"Job"
+const AP_ALERT: NodePath = ^"AlertAP"
+const SP_ALERT: NodePath = ^"AlertSP"
+const MAIL_COUNT: NodePath = ^"MailCount"
+const CHAT_LOG_VIEW: NodePath = ^"ChatLog"
+const CHAT_LINE: NodePath = ^"chat/Line"
+const CHAT_INPUT: NodePath = ^"chat/Input"
+const CHAT_TARGET_LABEL: NodePath = ^"chat/button_ChatTargetSelect/Label"
+const SUBMENUS: NodePath = ^"Submenus"
 
 @export var layout: UiLayoutData
 var stats: CharacterStats
@@ -106,66 +120,184 @@ var chat_log: ChatLog:
 		chat_log = value
 		if chat_log != null:
 			chat_log.changed.connect(_on_chat_log_changed)
-		_chat_view.chat_log = value
+		(get_node(CHAT_LOG_VIEW) as ChatLogView).chat_log = value
 		chat_input.chat_log = value
 		_on_chat_log_changed()
 var chat_expanded: bool = false
-var chat_input := ChatInput.new()
-var submenu := StatusSubmenu.new()
+## The added nodes the field and the HUD use (looked up, so they work before the bar enters the tree).
+var chat_input: ChatInput:
+	get:
+		return get_node_or_null(CHAT_INPUT) as ChatInput
+var submenu: StatusSubmenu:
+	get:
+		return get_node_or_null(SUBMENUS) as StatusSubmenu
 
 var _since_refresh_ms: float = REDRAW_MS
-## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide), its back rect and its number text.
+## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide).
 var _slides: Dictionary = {"hp": [1.0, 1.0, GAUGE_SLIDE_MS], "mp": [1.0, 1.0, GAUGE_SLIDE_MS]}
-var _gauge_backs: Dictionary = {}
-var _gauge_numbers: Dictionary = {}
 var _last_hp: int = -1
 var _last_mp: int = -1
-var _level := UiDigitText.new()
-var _name_label := UiText.new()
-var _job_label := UiText.new()
-var _ap_alert: UiAnimation
-var _sp_alert: UiAnimation
-var _chat_view := ChatLogView.new()
-var _chat_line := UiText.new()
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
-var _mail_count := UiText.new()
 
 
 ## A status bar for the current client: its saved scene, else one built from the converted image.
 static func create() -> StatusBar:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var bar: StatusBar = load(path).instantiate() as StatusBar if ResourceLoader.exists(path) else StatusBar.new()
-	if bar.layout == null:
-		bar.layout = Assets.ui_layout(UI_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as StatusBar
+	var bar := StatusBar.new()
+	bar.layout = Assets.ui_layout(UI_NAME)
+	if bar.layout != null:
+		UiSceneBuilder.build(bar.layout, bar)
+		bar.build_extras()
 	return bar
 
 
-func _ready() -> void:
-	if layout == null:
-		return
-	if get_child_count() == 0:
-		UiSceneBuilder.build(layout, self)
-	size = SIZE
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+## Adds the nodes the image doesn't have, so the scene holds them, and sets the pieces' starting look (hidden pieces,
+## the gauge shading moved over the gauges).
+func build_extras() -> void:
 	for path: String in HIDDEN:
-		var path_hidden: CanvasItem = get_piece(path)
-		if path_hidden != null:
-			path_hidden.visible = false
+		var piece: CanvasItem = get_piece(path)
+		if piece != null:
+			piece.visible = false
 	var gauges: CanvasItem = get_piece("gauge")
 	for path: String in OVER_GAUGES:
 		var over: CanvasItem = get_piece(path)
 		if over != null and gauges != null:
 			move_child(over, gauges.get_index())
-	update_resolution()
-	_set_up_gauges()
-	_set_up_texts()
-	_set_up_alerts()
-	_set_up_chat()
-	_set_up_mail_alert()
+	_build_gauges()
+	_build_texts()
+	_build_alerts()
+	_build_chat()
+	var submenu_root: Control = get_piece("submenu") as Control
+	if submenu_root != null:
+		StatusSubmenu.build_background(layout, submenu_root)
 	# Last, so the open submenu takes the keys before the chat input.
+	var submenus := StatusSubmenu.new()
+	submenus.name = String(SUBMENUS)
+	add_child(submenus)
+
+
+## Each gauge gets its back ("gaugeBack" stretched over the gauge's own rect, drawn first: decomp/spec/ui.md 33;
+## live CW shows the bar under its last rows) and its number text.
+func _build_gauges() -> void:
+	var back: SpriteData = layout.get_canvas(GAUGE_BACK)
+	for gauge: String in GAUGES:
+		var rect: TextureRect = get_piece(GAUGES[gauge][0]) as TextureRect
+		if rect == null:
+			continue
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_SCALE
+		if back != null:
+			var back_rect: TextureRect = UiSceneBuilder.make_canvas(layout, GAUGE_BACK)
+			back_rect.name = "Back" + GAUGES[gauge][2]
+			back_rect.position = rect.position
+			back_rect.size = rect.texture.get_size()
+			rect.add_sibling(back_rect)
+			rect.get_parent().move_child(back_rect, rect.get_index())
+		var number := UiDigitText.new()
+		number.name = "Number" + GAUGES[gauge][2]
+		number.glyphs = layout.get_set(NUMBER_FONT)
+		number.spacing = NUMBER_SPACING
+		number.position = Vector2(layout.get_vector(GAUGES[gauge][1]))
+		rect.get_parent().add_child(number)
+
+
+func _build_texts() -> void:
+	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
+	var level := UiDigitText.new()
+	level.name = String(LEVEL)
+	level.glyphs = basic.get_set(LEVEL_FONT) if basic != null else layout.get_set("lvNumber")
+	level.spacing = LEVEL_SPACING
+	add_child(level)
+	var font: Font = Assets.ui_font(TEXT_SIZE)
+	for entry: Array in [[NAME, "vector:posName", NAME_WIDTH], [JOB, "vector:posJob", JOB_WIDTH]]:
+		var text := UiText.new()
+		text.name = String(entry[0])
+		text.font = font
+		text.font_size = TEXT_SIZE
+		text.color = TEXT_COLOR
+		text.outline_color = TEXT_OUTLINE
+		text.max_width = entry[2]
+		text.position = Vector2(layout.get_vector(entry[1]))
+		add_child(text)
+	var mail_count := UiText.new()
+	mail_count.name = String(MAIL_COUNT)
+	mail_count.font = Assets.ui_font(MAIL_COUNT_SIZE)
+	mail_count.font_size = MAIL_COUNT_SIZE
+	mail_count.visible = false
+	add_child(mail_count)
+
+
+## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).
+func _build_alerts() -> void:
+	for alert_name: String in ALERT_BUTTONS:
+		var button: TextureButton = get_piece(ALERT_BUTTONS[alert_name]) as TextureButton
+		var alert := UiAnimation.new()
+		alert.name = alert_name
+		alert.animation = layout.get_animation("alertAPSP")
+		alert.visible = false
+		if button != null and button.texture_normal != null:
+			alert.position = button.position + Vector2(button.texture_normal.get_width(), 0.0)
+		add_child(alert)
+
+
+## The log window (under the whole bar), the collapsed line over the gray strip, the input over the edit box and the
+## chat target's label.
+func _build_chat() -> void:
+	var view := ChatLogView.new()
+	view.name = String(CHAT_LOG_VIEW)
+	var background: SpriteData = layout.get_canvas(CHAT_BACKGROUND)
+	view.background = background.texture if background != null else null
+	view.position = Vector2(CHAT_LOG_LEFT, CHAT_LOG_BOTTOM - view.size.y)
+	view.visible = false
+	view.build()
+	add_child(view)
+	move_child(view, 0)
+	var line := UiText.new()
+	line.name = String(CHAT_LINE).get_file()
+	line.font = Assets.ui_font(ChatLogView.FONT_SIZE)
+	line.font_size = ChatLogView.FONT_SIZE
+	var from := Vector2(layout.get_vector(CHAT_LINE_FROM))
+	line.position = from
+	line.max_width = int(layout.get_vector(CHAT_LINE_TO).x - from.x)
+	get_piece(CHAT_COLLAPSED[0]).add_sibling(line)
+	var input := ChatInput.new()
+	input.name = String(CHAT_INPUT).get_file()
+	input.position = Vector2(layout.get_vector(CHAT_EDIT_FROM))
+	input.size = Vector2(layout.get_vector(CHAT_EDIT_TO)) - input.position
+	get_piece(CHAT_EDIT).add_sibling(input)
+	var target: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
+	var font: Font = Assets.ui_font(TEXT_SIZE)
+	if target != null and target.texture_normal != null and font != null:
+		var label := UiText.new()
+		label.name = String(CHAT_TARGET_LABEL).get_file()
+		label.font = font
+		label.font_size = TEXT_SIZE
+		label.text = CHAT_TARGET
+		var width: float = font.get_string_size(CHAT_TARGET, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		label.position = Vector2(floorf((target.texture_normal.get_width() - width) / 2.0), CHAT_TARGET_TOP)
+		target.add_child(label)
+
+
+func _ready() -> void:
+	if layout == null:
+		return
+	size = SIZE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	update_resolution()
+	var actions: Dictionary = {
+		"button:ChatLogMax": set_chat_expanded.bind(true), "button:ChatLogMin": set_chat_expanded.bind(false),
+		"chat/button:ChatPrev": _step_chat_preview.bind(-1), "chat/button:ChatNext": _step_chat_preview.bind(1),
+	}
+	for path: String in actions:
+		var button: TextureButton = get_piece(path) as TextureButton
+		if button != null:
+			button.pressed.connect(actions[path])
+	chat_input.typing_changed.connect(_on_typing_changed)
+	set_chat_expanded(chat_expanded)
 	submenu.setup(self)
-	add_child(submenu)
 	for path: String in layout.buttons:
 		var button: TextureButton = get_piece(path) as TextureButton
 		if button != null:
@@ -175,100 +307,6 @@ func _ready() -> void:
 ## The piece at image path [param path], or null.
 func get_piece(path: String) -> CanvasItem:
 	return get_node_or_null(UiSceneBuilder.get_node_path(path)) as CanvasItem
-
-
-## Each gauge gets its back ("gaugeBack" stretched over it, drawn first) and its number text.
-func _set_up_gauges() -> void:
-	var back: SpriteData = layout.get_canvas(GAUGE_BACK)
-	var font: Dictionary = layout.get_set(NUMBER_FONT)
-	for gauge: String in GAUGES:
-		var rect: TextureRect = get_piece(GAUGES[gauge][0]) as TextureRect
-		if rect == null:
-			continue
-		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.stretch_mode = TextureRect.STRETCH_SCALE
-		if back != null:
-			var back_rect := TextureRect.new()
-			back_rect.texture = back.texture
-			back_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			back_rect.stretch_mode = TextureRect.STRETCH_SCALE
-			back_rect.position = rect.position
-			# Stretched over the gauge's own rect (decomp/spec/ui.md 33; live CW shows the bar under its last rows).
-			back_rect.size = rect.texture.get_size()
-			back_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			rect.add_sibling(back_rect)
-			rect.get_parent().move_child(back_rect, rect.get_index())
-			_gauge_backs[gauge] = back_rect
-		var number := UiDigitText.new()
-		number.glyphs = font
-		number.spacing = NUMBER_SPACING
-		number.position = Vector2(layout.get_vector(GAUGES[gauge][1]))
-		rect.get_parent().add_child(number)
-		_gauge_numbers[gauge] = number
-
-
-func _set_up_texts() -> void:
-	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
-	_level.glyphs = basic.get_set(LEVEL_FONT) if basic != null else layout.get_set("lvNumber")
-	_level.spacing = LEVEL_SPACING
-	add_child(_level)
-	var font: Font = Assets.ui_font(TEXT_SIZE)
-	if font == null:
-		font = ThemeDB.fallback_font
-	for entry: Array in [[_name_label, "vector:posName", NAME_WIDTH], [_job_label, "vector:posJob", JOB_WIDTH]]:
-		var text: UiText = entry[0]
-		text.font = font
-		text.font_size = TEXT_SIZE
-		text.color = TEXT_COLOR
-		text.outline_color = TEXT_OUTLINE
-		text.max_width = entry[2]
-		text.position = Vector2(layout.get_vector(entry[1]))
-		add_child(text)
-	var target: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
-	if target != null and target.texture_normal != null:
-		var label := UiText.new()
-		label.font = font
-		label.font_size = TEXT_SIZE
-		label.text = CHAT_TARGET
-		var width: float = font.get_string_size(CHAT_TARGET, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-		label.position = Vector2(floorf((target.texture_normal.get_width() - width) / 2.0), CHAT_TARGET_TOP)
-		target.add_child(label)
-
-
-## The collapsed line over the gray strip and the log window under the whole bar.
-func _set_up_chat() -> void:
-	var background: SpriteData = layout.get_canvas(CHAT_BACKGROUND)
-	_chat_view.background = background.texture if background != null else null
-	_chat_view.position = Vector2(CHAT_LOG_LEFT, CHAT_LOG_BOTTOM - _chat_view.size.y)
-	add_child(_chat_view)
-	move_child(_chat_view, 0)
-	_chat_line.font = Assets.ui_font(ChatLogView.FONT_SIZE)
-	_chat_line.font_size = ChatLogView.FONT_SIZE
-	var from := Vector2(layout.get_vector(CHAT_LINE_FROM))
-	_chat_line.position = from
-	_chat_line.max_width = int(layout.get_vector(CHAT_LINE_TO).x - from.x)
-	var strip: CanvasItem = get_piece(CHAT_COLLAPSED[0])
-	if strip != null:
-		strip.add_sibling(_chat_line)
-	else:
-		add_child(_chat_line)
-	var actions: Dictionary = {
-		"button:ChatLogMax": set_chat_expanded.bind(true), "button:ChatLogMin": set_chat_expanded.bind(false),
-		"chat/button:ChatPrev": _step_chat_preview.bind(-1), "chat/button:ChatNext": _step_chat_preview.bind(1),
-	}
-	for path: String in actions:
-		var button: TextureButton = get_piece(path) as TextureButton
-		if button != null:
-			button.pressed.connect(actions[path])
-	chat_input.position = Vector2(layout.get_vector(CHAT_EDIT_FROM))
-	chat_input.size = Vector2(layout.get_vector(CHAT_EDIT_TO)) - chat_input.position
-	var edit: CanvasItem = get_piece(CHAT_EDIT)
-	if edit != null:
-		edit.add_sibling(chat_input)
-	else:
-		add_child(chat_input)
-	chat_input.typing_changed.connect(_on_typing_changed)
-	set_chat_expanded(chat_expanded)
 
 
 ## Switches the chat strip between its one-line and log-window states (decomp/spec/ui.md 45).
@@ -282,8 +320,8 @@ func set_chat_expanded(expanded: bool) -> void:
 		var piece: CanvasItem = get_piece(path)
 		if piece != null:
 			piece.visible = expanded
-	_chat_line.visible = not expanded and not chat_input.typing
-	_chat_view.visible = expanded
+	(get_node(CHAT_LINE) as CanvasItem).visible = not expanded and not chat_input.typing
+	(get_node(CHAT_LOG_VIEW) as CanvasItem).visible = expanded
 
 
 ## While typing the edit box shows over the strip, hiding the collapsed line (assumed).
@@ -291,7 +329,7 @@ func _on_typing_changed(typing: bool) -> void:
 	var edit: CanvasItem = get_piece(CHAT_EDIT)
 	if edit != null:
 		edit.visible = typing
-	_chat_line.visible = not chat_expanded and not typing
+	(get_node(CHAT_LINE) as CanvasItem).visible = not chat_expanded and not typing
 
 
 ## A new line shows in the collapsed strip at once.
@@ -318,8 +356,9 @@ func _show_chat_preview() -> void:
 		lines = chat_log.lines
 	var index: int = lines.size() - 1 if _chat_preview < 0 else _chat_preview
 	var line: Array = lines[index] if index >= 0 else [ChatLog.NORMAL, ""]
-	_chat_line.text = line[1]
-	_chat_line.color = ChatLog.get_text_color(line[0])
+	var chat_line: UiText = get_node(CHAT_LINE)
+	chat_line.text = line[1]
+	chat_line.color = ChatLog.get_text_color(line[0])
 	# Prev stops at the oldest line, Next at the newest (Next shows disabled on live CW screenshots).
 	var prev: TextureButton = get_piece("chat/button:ChatPrev") as TextureButton
 	var next: TextureButton = get_piece("chat/button:ChatNext") as TextureButton
@@ -334,46 +373,23 @@ func is_capturing_keys() -> bool:
 	return chat_input.typing or not submenu.shown.is_empty()
 
 
-func _set_up_mail_alert() -> void:
-	_mail_count.font = Assets.ui_font(MAIL_COUNT_SIZE)
-	_mail_count.font_size = MAIL_COUNT_SIZE
-	_mail_count.visible = false
-	add_child(_mail_count)
-
-
 ## Shows the new-mail alert with [param count] unread mails, hides it at 0.
 func set_unread_mail(count: int) -> void:
 	var alert: CanvasItem = get_piece(MAIL_ALERT)
 	if alert != null:
 		alert.visible = count > 0
-	_mail_count.visible = count > 0
-	_mail_count.text = str(count)
-	if _mail_count.font != null:
-		var width: float = _mail_count.font.get_string_size(_mail_count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+	var mail_count: UiText = get_node(MAIL_COUNT)
+	mail_count.visible = count > 0
+	mail_count.text = str(count)
+	if mail_count.font != null:
+		var width: float = mail_count.font.get_string_size(mail_count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				MAIL_COUNT_SIZE).x
 		var blink: SpriteAnimationData = layout.get_animation(MAIL_ALERT)
 		var corner := Vector2.ZERO
 		if blink != null and not blink.frames.is_empty():
 			corner = -Vector2(blink.frames[0].origin)
 		var at: Vector2 = corner + Vector2(layout.get_vector(MAIL_COUNT_AT))
-		_mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y - MAIL_COUNT_RAISE)
-
-
-## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).
-func _set_up_alerts() -> void:
-	var blink: SpriteAnimationData = layout.get_animation("alertAPSP")
-	var alerts: Array[UiAnimation] = []
-	for path: String in ALERT_BUTTONS:
-		var button: TextureButton = get_piece(path) as TextureButton
-		var alert := UiAnimation.new()
-		alert.animation = blink
-		alert.visible = false
-		if button != null and button.texture_normal != null:
-			alert.position = button.position + Vector2(button.texture_normal.get_width(), 0.0)
-		add_child(alert)
-		alerts.append(alert)
-	_ap_alert = alerts[0]
-	_sp_alert = alerts[1]
+		mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y - MAIL_COUNT_RAISE)
 
 
 func _process(delta: float) -> void:
@@ -433,34 +449,39 @@ func _fill(gauge: String, ratio: float) -> void:
 	rect.size = Vector2(width, full.get_height())
 
 
+func _get_number(gauge: String) -> UiDigitText:
+	return get_node("gauge/Number" + GAUGES[gauge][2]) as UiDigitText
+
+
 ## The texts and the EXP gauge, at the bar's 200 ms redraw.
 func _refresh() -> void:
-	_gauge_numbers["hp"].text = "[%d/%d]" % [stats.hp, stats.total_max_hp]
-	_gauge_numbers["mp"].text = "[%d/%d]" % [stats.mp, stats.total_max_mp]
+	_get_number("hp").text = "[%d/%d]" % [stats.hp, stats.total_max_hp]
+	_get_number("mp").text = "[%d/%d]" % [stats.mp, stats.total_max_mp]
 	var ratio: float = _get_exp_ratio()
 	_fill("exp", ratio)
-	_gauge_numbers["exp"].text = _get_exp_text(ratio)
-	_level.text = str(stats.level)
+	_get_number("exp").text = _get_exp_text(ratio)
+	(get_node(LEVEL) as UiDigitText).text = str(stats.level)
 	_place_level()
-	_name_label.text = stats.character_name
-	_job_label.text = JOB_NAMES.get(stats.job, "")
-	_ap_alert.visible = stats.ap > 0
+	(get_node(NAME) as UiText).text = stats.character_name
+	(get_node(JOB) as UiText).text = JOB_NAMES.get(stats.job, "")
+	(get_node(AP_ALERT) as CanvasItem).visible = stats.ap > 0
 	var unspent: int = 0
 	for points: int in stats.sp.values():
 		unspent += points
-	_sp_alert.visible = unspent > 0
+	(get_node(SP_ALERT) as CanvasItem).visible = unspent > 0
 
 
 ## The level's digits are 1 px apart, their top at "vector:posNumberLv" and centered where a single digit would
 ## stand from it (measured on 33 live CW screenshots: level 9 spans x 56-67, levels 14-30 x 50-73, all from y 49).
 func _place_level() -> void:
+	var level: UiDigitText = get_node(LEVEL)
 	var digit_width: int = 0
-	for glyph: SpriteData in _level.glyphs.values():
+	for glyph: SpriteData in level.glyphs.values():
 		if glyph.texture != null:
 			digit_width = maxi(digit_width, glyph.texture.get_width())
-	var width: int = _level.measure(_level.text) - LEVEL_SPACING
+	var width: int = level.measure(level.text) - LEVEL_SPACING
 	var at := Vector2(layout.get_vector("vector:posNumberLv"))
-	_level.position = Vector2(at.x + floorf((digit_width - width) / 2.0), at.y)
+	level.position = Vector2(at.x + floorf((digit_width - width) / 2.0), at.y)
 
 
 ## Shows the frame for the current resolution and takes its width (decomp/spec/ui.md 32).
@@ -488,5 +509,5 @@ func _get_exp_text(ratio: float) -> String:
 	if percent == "100.00" and exp_table != null and stats.level < exp_table.get_max_level():
 		percent = "99.99"
 	var full: String = "%d[%s%%]" % [stats.experience, percent]
-	var number: UiDigitText = _gauge_numbers["exp"]
+	var number: UiDigitText = _get_number("exp")
 	return full if number.position.x + number.measure(full) <= EXP_TEXT_RIGHT else "[%s%%]" % percent
