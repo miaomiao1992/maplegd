@@ -64,10 +64,10 @@ func is_scrollable() -> bool:
 
 
 func _draw() -> void:
-	var pieces: Dictionary = _enabled if is_scrollable() else _disabled
-	var prev: Texture2D = _get_texture(pieces, "prev")
-	var next: Texture2D = _get_texture(pieces, "next")
-	var base: Texture2D = _get_texture(pieces, "base")
+	var look: Dictionary = _enabled if is_scrollable() else _disabled
+	var prev: Texture2D = _get_texture(look, "prev")
+	var next: Texture2D = _get_texture(look, "next")
+	var base: Texture2D = _get_texture(look, "base")
 	if prev == null or next == null or base == null:
 		return
 	var y: float = prev.get_height()
@@ -80,17 +80,17 @@ func _draw() -> void:
 	draw_texture(prev, Vector2.ZERO)
 	draw_texture(next, Vector2(0.0, bottom))
 	if is_scrollable():
-		var thumb: Texture2D = _get_texture(pieces, "thumb")
+		var thumb: Texture2D = _get_texture(look, "thumb")
 		if thumb != null:
 			draw_texture(thumb, Vector2(0.0, _get_thumb_top(thumb)))
 
 
 ## Piece [param piece] in its current state ("prev0", "thumb2" …; the disabled set has stateless pieces).
-func _get_texture(pieces: Dictionary, piece: String) -> Texture2D:
-	var sprite: SpriteData = pieces.get(piece)
+func _get_texture(look: Dictionary, piece: String) -> Texture2D:
+	var sprite: SpriteData = look.get(piece)
 	if sprite == null:
 		var state: int = 1 if _held == piece else (2 if _hovered == piece else 0)
-		sprite = pieces.get("%s%d" % [piece, state])
+		sprite = look.get("%s%d" % [piece, state])
 	return sprite.texture if sprite != null else null
 
 

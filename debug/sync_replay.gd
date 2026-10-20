@@ -851,9 +851,9 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				queued.erase(entry)
 				var user_area: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at,
 						user_before)
-				var attack: MobAttackData = data.attacks[int(entry[2])]
+				var queued_attack: MobAttackData = data.attacks[int(entry[2])]
 				# Targeted attacks can't be dodged; only range attacks check jumpAttack.
-				any_hit = any_hit or attack.type == MobAttackData.Type.TARGETED or user_area.intersects(entry[1]) 						and (attack.type != MobAttackData.Type.RANGE or not attack.jump_attack or int(tick["foothold"]) != 0)
+				any_hit = any_hit or queued_attack.type == MobAttackData.Type.TARGETED or user_area.intersects(entry[1]) 						and (queued_attack.type != MobAttackData.Type.RANGE or not queued_attack.jump_attack or int(tick["foothold"]) != 0)
 				due += 1
 			if due > 0:
 				landed += due
@@ -1205,6 +1205,7 @@ func _move_path_phase_by_trial(space: PhysicalSpace, ticks: Array, index: int) -
 ## are whole numbers (the client snaps to its sent path every [constant PlayerMovementController.MOVE_PATH_INTERVAL_MS]).
 func _move_path_phase_after(ticks: Array, index: int) -> int:
 	var interval: int = PlayerMovementController.MOVE_PATH_INTERVAL_MS
+	@warning_ignore("integer_division")
 	for ahead: int in range(1, interval / TICK_MS + 2):
 		if index + ahead >= ticks.size():
 			break

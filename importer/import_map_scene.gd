@@ -93,14 +93,14 @@ func _import_tile_set(set_name: String) -> bool:
 	return true
 
 
-## Packs [param root] into a scene at [param path] and frees it.
-func _save(root: Node, path: String) -> bool:
+## Packs [param scene_root] into a scene at [param path] and frees it.
+func _save(scene_root: Node, path: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var scene := PackedScene.new()
-	var error: Error = scene.pack(root)
+	var error: Error = scene.pack(scene_root)
 	if error == OK:
 		error = ResourceSaver.save(scene, path)
-	root.free()
+	scene_root.free()
 	if error != OK:
 		printerr("Couldn't save %s: %s" % [path, error_string(error)])
 		return false

@@ -43,22 +43,22 @@ func _import(ui_name: String, force: bool) -> bool:
 	if ResourceLoader.exists(path) and not force:
 		print("Kept %s: %s exists (--force replaces it)." % [ui_name, path])
 		return true
-	var root := Control.new()
+	var window := Control.new()
 	if WINDOW_SCRIPTS.has(ui_name):
-		root.set_script(load(WINDOW_SCRIPTS[ui_name]))
-		root.set(&"layout", layout)
-	root.name = ui_name
+		window.set_script(load(WINDOW_SCRIPTS[ui_name]))
+		window.set(&"layout", layout)
+	window.name = ui_name
 	if layout != null:
-		UiSceneBuilder.build(layout, root)
-	if root.has_method(&"build_extras"):
-		root.call(&"build_extras")
-	UiSceneBuilder.own_all(root)
+		UiSceneBuilder.build(layout, window)
+	if window.has_method(&"build_extras"):
+		window.call(&"build_extras")
+	UiSceneBuilder.own_all(window)
 	var scene := PackedScene.new()
-	var error: Error = scene.pack(root)
+	var error: Error = scene.pack(window)
 	if error == OK:
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		error = ResourceSaver.save(scene, path)
-	root.free()
+	window.free()
 	if error != OK:
 		printerr("Couldn't save %s: %s" % [path, error_string(error)])
 		return false

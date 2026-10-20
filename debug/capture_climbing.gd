@@ -28,8 +28,10 @@ func _process(_delta: float) -> bool:
 				rope = ladder
 				break
 		var facing_left: bool = _frame == 90
+		@warning_ignore("integer_division")
 		controller.place(rope.x, (rope.y1 + rope.y2) / 2)
 		controller.move_action = MoveAction.make(MoveAction.JUMP, facing_left)
+		@warning_ignore("integer_division")
 		controller._grab(rope, (rope.y1 + rope.y2) / 2)
 	if _frame == 60 or _frame == 120:
 		var image: Image = root.get_texture().get_image()

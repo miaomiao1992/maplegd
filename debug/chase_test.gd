@@ -40,6 +40,7 @@ func _process(_delta: float) -> bool:
 		# A floor of another group 50-200 px above the ground the character stands on, wide enough to stand on.
 		if platform_id != 0:
 			platform = space.get_foothold(platform_id)
+			@warning_ignore("integer_division")
 			var under: Array = space.find_foothold_below((platform.x1 + platform.x2) / 2, platform.y1 + 5)
 			ground = under[0]
 			ground_y = int(under[1])
@@ -47,6 +48,7 @@ func _process(_delta: float) -> bool:
 			var height: int = ground_y - foothold.y1
 			if foothold.is_floor() and foothold.group != ground.group and foothold.y1 == foothold.y2 \
 					and height >= 50 and height <= 200 and foothold.x2 - foothold.x1 >= 60:
+				@warning_ignore("integer_division")
 				var below: Array = space.find_foothold_below((foothold.x1 + foothold.x2) / 2, foothold.y1 + 5)
 				if below[0] != null and (below[0] as Foothold).group == ground.group:
 					platform = foothold
@@ -55,6 +57,7 @@ func _process(_delta: float) -> bool:
 			print("no platform above the ground found")
 			quit()
 			return true
+		@warning_ignore("integer_division")
 		player_x = (platform.x1 + platform.x2) / 2
 		player_y = platform.y1
 		mob_x = player_x

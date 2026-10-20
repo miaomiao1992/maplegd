@@ -74,7 +74,7 @@ func build_extras() -> void:
 	message.text = DIED
 	var from := Vector2(layout.get_vector("vector:msg_lt"))
 	var to := Vector2(layout.get_vector("vector:msg_rb"))
-	var height: float = message.font.get_height(MESSAGE_SIZE) if message.font != null else MESSAGE_SIZE
+	var height: float = message.font.get_height(MESSAGE_SIZE) if message.font != null else float(MESSAGE_SIZE)
 	message.position = Vector2(from.x, from.y + floorf((to.y - from.y - height) / 2.0))
 	message.size = to - from
 	add_child(message)
@@ -123,7 +123,7 @@ func set_on_the_spot(on_the_spot: bool) -> void:
 	var town: TextureButton = get_node(TOWN)
 	var origin: SpriteData = _get_town_frame()
 	var base: Vector2 = -Vector2(origin.origin) if origin != null else town.position
-	var shift: float = layout.get_vector(TOWN_SHIFT).x if layout != null else 0.0
+	var shift: float = float(layout.get_vector(TOWN_SHIFT).x) if layout != null else 0.0
 	town.position = base + Vector2(0.0 if on_the_spot else shift, 0.0)
 
 
