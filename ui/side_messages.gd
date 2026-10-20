@@ -1,8 +1,8 @@
 ## The side messages (decomp/spec/ui.md 61): EXP, mesos and items gained and other system lines, at most
-## [constant MAX_LINES] strips of [constant WIDTH] × [constant LINE_HEIGHT], oldest on top. Each line's text is
-## right-aligned in its strip (cut on the left when wider), with a 1 px opaque black shadow, and fades linearly from
-## full opacity to nothing over its whole life ([constant LIFE_MS] unless given). A line past the cap evicts the
-## oldest at once, the others moving up a strip. The host anchors the strips to the screen's bottom-right corner.
+## [constant MAX_LINES] strips of [constant WIDTH] × [constant LINE_HEIGHT], the newest always in the bottom one.
+## Each line's text is right-aligned in its strip (cut on the left when wider), with a 1 px opaque black shadow, and
+## fades linearly from full opacity to nothing over its whole life ([constant LIFE_MS] unless given). A new line
+## moves the others up a strip; past the cap the oldest goes at once. The host anchors the strips to the screen's bottom-right corner.
 ## The font (Arial 12) isn't in the spec; it matches live screenshots.
 class_name SideMessages
 extends Control
@@ -55,7 +55,8 @@ func _draw() -> void:
 		var line: Array = _lines[index]
 		var alpha: float = 1.0 - clampf(float(line[2]) / float(line[3]), 0.0, 1.0)
 		var width: float = _font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-		var at := Vector2(WIDTH - width, LINE_HEIGHT * index + ascent)
+		# The newest line always takes the bottom strip; a short list sits at the bottom.
+		var at := Vector2(WIDTH - width, LINE_HEIGHT * (MAX_LINES - _lines.size() + index) + ascent)
 		draw_string(_font, at + Vector2.ONE, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE,
 				Color(SHADOW_COLOR, alpha))
 		draw_string(_font, at, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, Color(line[1], alpha))

@@ -172,11 +172,9 @@ func _browse_history(step: int) -> void:
 ## line stays in the box.
 ## Enter in the order of CUIChat__OnEnter_q: the box empties, trailing spaces go, a slash line skips the checks, a
 ## normal line goes through the throttle (refused: a notice; remembered only on a pass), then the 200 ms All-target
-## gap, which alone puts the text back. While the throttle's lockout runs Enter does nothing (assumed).
+## gap, which alone puts the text back. During the throttle's lockout a normal line is dropped silently.
 func _submit() -> void:
 	var now: int = Time.get_ticks_msec()
-	if now < _locked_until_ms:
-		return
 	var line: String = _text.rstrip(" \t\r\n")
 	_text = ""
 	_caret = 0
@@ -188,6 +186,10 @@ func _submit() -> void:
 		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the
 		# others need systems the clone doesn't have, and unknown ones are swallowed for non-admins.
 		_remember(line)
+		close()
+		return
+	if now < _locked_until_ms:
+		# The throttle drops a line silently during its lockout.
 		close()
 		return
 	if not _throttle_allows(line, now):
