@@ -1,20 +1,22 @@
 ## The side messages (decomp/spec/ui.md 61): EXP, mesos and items gained and other system lines, at most
-## [constant MAX_LINES], right-aligned in a [constant WIDTH] px column; each lives [constant LIFE_MS], then fades.
-## Their font and the fade's length aren't in the spec: Arial 12 white with a dark shadow and a 500 ms fade are
-## assumed.
+## [constant MAX_LINES] strips of [constant WIDTH] × [constant LINE_HEIGHT], oldest on top. Each line's text is
+## right-aligned in its strip (cut on the left when wider), with a 1 px opaque black shadow, and fades linearly from
+## full opacity to nothing over its whole life ([constant LIFE_MS] unless given). A line past the cap evicts the
+## oldest at once, the others moving up a strip. The host anchors the strips to the screen's bottom-right corner.
+## The font (Arial 12) isn't in the spec; it matches live screenshots.
 class_name SideMessages
 extends Control
 
 const MAX_LINES: int = 6
 const WIDTH: int = 340
+const LINE_HEIGHT: int = 14
 const LIFE_MS: float = 6000.0
-const FADE_MS: float = 500.0
 const TEXT_SIZE: int = 12
-const LINE_HEIGHT: int = 15
-const TEXT_COLOR := Color.WHITE
-const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.8)
+## The yellow of EXP lines without the white flag (fontColor 4).
+const EXP_COLOR := Color(0xFFFF20FF)
+const SHADOW_COLOR := Color.BLACK
 
-## [text, age in ms], oldest first.
+## [text, color, age in ms, life in ms], oldest first.
 var _lines: Array[Array] = []
 var _font: Font
 
@@ -22,11 +24,13 @@ var _font: Font
 func _init() -> void:
 	size = Vector2(WIDTH, MAX_LINES * LINE_HEIGHT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
 
 
-## Adds [param text] as the newest line, dropping the oldest beyond [constant MAX_LINES].
-func add_line(text: String) -> void:
-	_lines.append([text, 0.0])
+## Adds [param text] as the newest line in [param color], living [param life_ms]; the oldest beyond
+## [constant MAX_LINES] goes at once.
+func add_line(text: String, color: Color = Color.WHITE, life_ms: float = LIFE_MS) -> void:
+	_lines.append([text, color, 0.0, life_ms])
 	while _lines.size() > MAX_LINES:
 		_lines.pop_front()
 	queue_redraw()
@@ -36,8 +40,8 @@ func _process(delta: float) -> void:
 	if _lines.is_empty():
 		return
 	for line: Array in _lines:
-		line[1] += delta * 1000.0
-	_lines = _lines.filter(func(line: Array) -> bool: return line[1] < LIFE_MS + FADE_MS)
+		line[2] += delta * 1000.0
+	_lines = _lines.filter(func(line: Array) -> bool: return line[2] < line[3])
 	queue_redraw()
 
 
@@ -47,11 +51,11 @@ func _draw() -> void:
 		if _font == null:
 			_font = ThemeDB.fallback_font
 	var ascent: float = _font.get_ascent(TEXT_SIZE)
-	var y: float = size.y - _lines.size() * LINE_HEIGHT
-	for line: Array in _lines:
-		var alpha: float = 1.0 - clampf((float(line[1]) - LIFE_MS) / FADE_MS, 0.0, 1.0)
-		var at := Vector2(0.0, y + ascent)
-		draw_string(_font, at + Vector2.ONE, line[0], HORIZONTAL_ALIGNMENT_RIGHT, WIDTH, TEXT_SIZE,
-				Color(SHADOW_COLOR, SHADOW_COLOR.a * alpha))
-		draw_string(_font, at, line[0], HORIZONTAL_ALIGNMENT_RIGHT, WIDTH, TEXT_SIZE, Color(TEXT_COLOR, alpha))
-		y += LINE_HEIGHT
+	for index: int in _lines.size():
+		var line: Array = _lines[index]
+		var alpha: float = 1.0 - clampf(float(line[2]) / float(line[3]), 0.0, 1.0)
+		var width: float = _font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		var at := Vector2(WIDTH - width, LINE_HEIGHT * index + ascent)
+		draw_string(_font, at + Vector2.ONE, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE,
+				Color(SHADOW_COLOR, alpha))
+		draw_string(_font, at, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, Color(line[1], alpha))

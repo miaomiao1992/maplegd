@@ -1,19 +1,20 @@
 ## The chat input on the status bar's strip (decomp/spec/ui.md 44-47, decomp/spec/social.md "Chat"): Enter opens it,
 ## Enter sends the line and closes it (an empty line just closes it), Esc closes it. It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
-## the client's checks: lines less than [constant SEND_GAP_MS] apart stay in the box, and the throttle refuses a 4th
-## identical line in a row or a 4th line within [constant THROTTLE_WINDOW_MS], then locks sending for
-## [constant LOCKOUT_MS].
+## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
+## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
+## [constant SEND_GAP_MS] apart go back into the box.
 ## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt"; unlike the log and balloons, a glyph
 ## that reaches left of its pen (a negative A width, like "t") is drawn from the pen and advances that much
 ## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: Enter closing the box after
-## a send, Esc keeping the text, the caret's 500 ms blink, scrolling to keep the caret in view, and the refusal
-## shown as a system line in the log.
+## a send, Esc keeping the text, the caret's 500 ms blink and scrolling to keep the caret in view.
 class_name ChatInput
 extends Control
 
 ## A line passed the checks: the field sends it as map chat.
 signal submitted(text: String)
+## A refusal to show in a notice popup ("Too much chatting…").
+signal notice_wanted(text: String)
 ## The box opened or closed.
 signal typing_changed(typing: bool)
 
@@ -25,14 +26,12 @@ const THROTTLE_WINDOW_MS: int = 2000
 const LOCKOUT_MS: int = 2800
 const THROTTLE_RESET_MS: int = 30000
 ## StringPool 1337 (the line break joined with a space for the log).
-const TOO_MUCH_CHATTING: String = "Too much chatting can disrupt other players' ability to play the game."
+const TOO_MUCH_CHATTING: String = "Too much chatting can disrupt\r\nother players' ability to play the game."
 const FONT_SIZE: int = 11
 const TEXT_COLOR := Color.BLACK
 const CARET_BLINK_MS: int = 500
 
 var typing: bool = false
-## The log refusals go to.
-var chat_log: ChatLog
 
 var _text: String = ""
 var _caret: int = 0
@@ -43,9 +42,11 @@ var _blink_ms: float = 0.0
 var _history: PackedStringArray = PackedStringArray()
 var _history_index: int = 0
 var _last_send_ms: int = -SEND_GAP_MS
-## The throttle's recent lines: [time ms, text], oldest first.
-var _recent: Array[Array] = []
-var _recent_since_ms: int = 0
+## The throttle's memory: when the last lines that passed went out (newest last), the identical lines in a row, and
+## when the identical list last reset.
+var _pass_times: Array[int] = []
+var _identical: PackedStringArray = PackedStringArray()
+var _identical_since_ms: int = 0
 var _locked_until_ms: int = 0
 
 
@@ -169,37 +170,39 @@ func _browse_history(step: int) -> void:
 
 ## Sends the line if the client's checks let it (decomp/spec/social.md "Sending map chat"); a refused or too-early
 ## line stays in the box.
+## Enter in the order of CUIChat__OnEnter_q: the box empties, trailing spaces go, a slash line skips the checks, a
+## normal line goes through the throttle (refused: a notice; remembered only on a pass), then the 200 ms All-target
+## gap, which alone puts the text back. While the throttle's lockout runs Enter does nothing (assumed).
 func _submit() -> void:
-	if _text.strip_edges().is_empty():
-		_text = ""
-		_caret = 0
-		close()
-		return
 	var now: int = Time.get_ticks_msec()
-	if now - _last_send_ms < SEND_GAP_MS or now < _locked_until_ms:
+	if now < _locked_until_ms:
 		return
-	var line: String = _text
-	_remember(line)
-	if line.begins_with("/"):
-		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the
-		# others need systems the clone doesn't have, and unknown ones are swallowed for non-admins.
-		_clear_and_close()
-		return
-	if not _throttle_allows(line, now):
-		_locked_until_ms = now + LOCKOUT_MS
-		if chat_log != null:
-			chat_log.add_line(TOO_MUCH_CHATTING, ChatLog.SYSTEM)
-		return
-	_last_send_ms = now
-	_clear_and_close()
-	submitted.emit(line)
-
-
-func _clear_and_close() -> void:
+	var line: String = _text.rstrip(" \t\r\n")
 	_text = ""
 	_caret = 0
 	_scroll = 0.0
+	if line.is_empty():
+		close()
+		return
+	if line.begins_with("/"):
+		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the
+		# others need systems the clone doesn't have, and unknown ones are swallowed for non-admins.
+		_remember(line)
+		close()
+		return
+	if not _throttle_allows(line, now):
+		_locked_until_ms = now + LOCKOUT_MS
+		close()
+		notice_wanted.emit(TOO_MUCH_CHATTING)
+		return
+	_remember(line)
+	if now - _last_send_ms < SEND_GAP_MS:
+		_text = line
+		_caret = line.length()
+		return
+	_last_send_ms = now
 	close()
+	submitted.emit(line)
 
 
 ## Adds [param line] to the history unless it repeats the newest entry.
@@ -211,24 +214,27 @@ func _remember(line: String) -> void:
 
 
 ## The throttle (ChatThrottle__Check_q): refuses a 4th identical line in a row, or a 4th line within the window of
-## the line 4 back. Its history clears every 30 s. The 4000 ms window of maps with more than 80 users isn't used:
-## other users aren't counted yet.
+## the line 3 passes back. On a pass it remembers the line; the identical-line list (only it) clears every 30 s. The
+## 4000 ms window of maps with more than 80 users isn't used: other users aren't counted yet.
 func _throttle_allows(line: String, now: int) -> bool:
-	if now - _recent_since_ms >= THROTTLE_RESET_MS:
-		_recent.clear()
-		_recent_since_ms = now
-	var count: int = _recent.size()
-	if count >= THROTTLE_LINES - 1:
-		var repeated: bool = true
-		for index: int in range(count - (THROTTLE_LINES - 1), count):
-			if _recent[index][1] != line:
-				repeated = false
-		var oldest: int = _recent[count - (THROTTLE_LINES - 1)][0]
-		if repeated or now - oldest < THROTTLE_WINDOW_MS:
-			return false
-	_recent.append([now, line])
-	if _recent.size() > THROTTLE_LINES:
-		_recent.pop_front()
+	var repeated: bool = _identical.size() >= THROTTLE_LINES - 1
+	for previous: String in _identical:
+		repeated = repeated and previous == line
+	var crowded: bool = _pass_times.size() >= THROTTLE_LINES - 1 \
+			and now - _pass_times[_pass_times.size() - (THROTTLE_LINES - 1)] < THROTTLE_WINDOW_MS
+	if repeated or crowded:
+		return false
+	if now - _identical_since_ms >= THROTTLE_RESET_MS:
+		_identical.clear()
+		_identical_since_ms = now
+	if not _identical.is_empty() and _identical[-1] != line:
+		_identical.clear()
+	_identical.append(line)
+	if _identical.size() > THROTTLE_LINES - 1:
+		_identical.remove_at(0)
+	_pass_times.append(now)
+	if _pass_times.size() > THROTTLE_LINES - 1:
+		_pass_times.remove_at(0)
 	return true
 
 

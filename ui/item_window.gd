@@ -9,9 +9,14 @@
 ## Moving items (decomp/spec/items.md 7-9): a left click picks an item up (its icon then follows the cursor, its base
 ## at the cursor + (−16, +16)), a click on another slot of the tab asks the server to move it there (the server
 ## swaps or merges; nothing is predicted), a click on the same slot puts it back and a click outside the window drops
-## it on the field. Requests are 500 ms apart and refused while dead. Equipment, cash items and stars drop as one;
-## other stacks ask "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin button asks how
-## many mesos to drop (10 .. min(mesos, 10,000), default 10).
+## it on the field. Requests are 500 ms apart and refused while dead. A drop (decomp/spec/items.md 9, `d_drop.c`) is
+## refused on maps with field-limit bit 22 ("You cannot drop the item here." in the chat log) and for cash, noDrop
+## and a few hard-coded items ("You can't drop this item." in a notice); quest items, Set-up items (301xxxx) and
+## tradeBlock items ask yes / no first, in that order. Equipment, cash items and stars drop as one; other stacks ask
+## "How many will you drop?" (1 .. the stack, the whole stack offered and selected). The Coin button (items.md 10)
+## shows "You can't do it once you're dead." while dead, else asks how many mesos to drop (10 .. min(mesos,
+## 10,000), "10" not selected); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
+## carried ("You don't have enough Mesos." in a notice) and a foothold under the character (else the bit-22 line).
 ## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
 ## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
 ## off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second ago), no
@@ -21,7 +26,9 @@
 ## exclusive stat change or inventory operation, or a map change (no timeout). Running cooldowns shade the slot with
 ## "cooltime" (a bottom-anchored shade shrinking from the top) over the icon and count, Use and Cash tabs only.
 ## A double-click is a second press within 500 ms and 4 px of the first: the first press picked the item up, the
-## second puts it back without a move and uses it (decomp/notes/research_passes/items_use_followup.md).
+## second puts it back without a move and uses it (decomp/notes/research_passes/items_use_followup.md). Only
+## stat-change items (200, 201, 202, 205 xxxx) are used that way; ammo does nothing, and return scrolls (their own
+## request) and scrolls (a target pick) aren't converted yet.
 class_name ItemWindow
 extends Control
 
@@ -33,7 +40,9 @@ signal move_requested(tab: int, source: int, destination: int, count: int)
 ## The window asks the server to drop [param amount] mesos.
 signal meso_drop_requested(amount: int)
 ## The window needs a number (the host shows a [NumberDialog]); [param on_value] gets the answer.
-signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
+signal number_wanted(prompt: String, default: int, low: int, high: int, selected: bool, on_value: Callable)
+## A yes / no question for the host to ask; [param on_yes] runs on Yes.
+signal question_wanted(text: String, on_yes: Callable)
 ## The window asks the server to gather ([param sorted] false) or sort the current [param tab].
 signal arrange_requested(tab: int, sorted: bool)
 ## The window asks the server to use the item in Use-tab [param slot].
@@ -103,6 +112,23 @@ const NOT_YET: String = "You cannot use that item yet."
 const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
+## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
+const CANNOT_DROP_HERE: String = "You cannot drop the item here."
+const CANNOT_DROP_ITEM: String = "You can't drop this item."
+const NOT_ENOUGH_MESOS: String = "You don't have enough Mesos."
+const QUEST_ITEM_QUESTION: String = \
+		"This item can't be taken back once thrown away, \r\nand the quest cannot be completed. \r\nWill you still drop it?"
+const SETUP_ITEM_QUESTION: String = \
+		"You might not get this item again\r\nafter you throw it away.\r\nAre you sure you want to throw it away?"
+const TRADE_BLOCK_QUESTION: String = "This item can't be taken back once thrown away. \r\nWill you still drop it?"
+## Items the client never lets drop, whatever their data says.
+const UNDROPPABLE_ITEMS: Array[int] = [4032832, 4032833, 4032834, 2430559]
+## Set-up items asking SETUP_ITEM_QUESTION: item id / 10000.
+const SETUP_ITEM_PREFIX: int = 301
+## Families a double-click uses (stat-change items): item id / 10000.
+const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 205]
+## The meso drop's request gap, checked on OK.
+const MESO_GAP_MS: int = 200
 ## A second press this soon and this close (the system double-click time and box) is a double-click.
 const DOUBLE_CLICK_MS: int = 500
 const DOUBLE_CLICK_BOX: float = 4.0
@@ -119,8 +145,10 @@ var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
 ## Whether the character is in the dead action (set by the field; the double-click checks it first).
 var is_dead: Callable = func() -> bool: return false
-## Whether the character stands on a foothold (a meso drop needs it; set by the field).
-var is_on_ground: Callable = func() -> bool: return true
+## Whether a foothold lies under the character (a meso drop needs it; set by the field).
+var has_floor_below: Callable = func() -> bool: return true
+## The map's field limit ([member MapInfoData.field_limit]; set by the field).
+var get_field_limit: Callable = func() -> int: return 0
 ## The client's exclusive request gate, shared with the rest of the HUD (moves, drops, uses, gather / sort need
 ## 500 ms from the server's last answer, uses 200).
 var gate := ExclusiveGate.new()
@@ -253,7 +281,7 @@ func refresh() -> void:
 		var current: bool = tab.get_index() + ItemData.Tab.EQUIP == current_tab
 		(tab.get_node(^"Enabled") as CanvasItem).visible = current
 		(tab.get_node(^"Disabled") as CanvasItem).visible = not current
-	(get_node(MESO) as UiText).text = _group_digits(stats.meso) if stats != null else ""
+	(get_node(MESO) as UiText).text = UiFormat.group_digits(stats.meso) if stats != null else ""
 	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
 		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
 		if button != null:
@@ -326,16 +354,6 @@ func _process(_delta: float) -> void:
 		_show_slots()
 
 
-## [param value] with commas every three digits ("97,097").
-static func _group_digits(value: int) -> String:
-	var text: String = str(absi(value))
-	var grouped: String = ""
-	while text.length() > 3:
-		grouped = "," + text.right(3) + grouped
-		text = text.left(-3)
-	return ("-" if value < 0 else "") + text + grouped
-
-
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed:
@@ -348,7 +366,7 @@ func _gui_input(event: InputEvent) -> void:
 					_let_go()
 					if is_dead.call():
 						notice_wanted.emit(DEAD)
-					elif current_tab == ItemData.Tab.USE:
+					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
 				elif tab != 0:
 					select_tab(tab)
@@ -378,28 +396,84 @@ func _input(event: InputEvent) -> void:
 		return
 	if get_global_rect().has_point(get_global_mouse_position()):
 		return
-	var entry: Array = inventory[current_tab][_held_slot]
-	@warning_ignore("integer_division")
-	var rechargeable: bool = int(entry[0]) / 10000 == RECHARGEABLE_PREFIX
-	var single: bool = current_tab == ItemData.Tab.EQUIP or current_tab >= ItemData.Tab.CASH or rechargeable
 	get_viewport().set_input_as_handled()
-	if single or int(entry[1]) <= 1:
-		_request(_held_slot, 0, 1)
-		return
+	_drop_held()
+
+
+## Drops the held item on the field after the client's checks and questions (decomp/spec/items.md 9).
+func _drop_held() -> void:
 	var slot: int = _held_slot
+	var tab: int = current_tab
+	var entry: Array = inventory[tab][slot]
+	var item_id: int = int(entry[0])
+	var item: ItemData = Assets.item(item_id)
+	var info: Dictionary = item.info if item != null else {}
+	@warning_ignore("integer_division")
+	var prefix: int = item_id / 10000
 	_let_go()
-	number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]),
-			func(count: int) -> void: _request(slot, 0, count))
-
-
-func _ask_meso_drop() -> void:
-	if stats == null or stats.meso < MESO_DROP_MIN or not _can_request():
+	if is_dead.call():
+		notice_wanted.emit(DEAD)
 		return
-	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
+	if not _can_request():
+		return
+	if get_field_limit.call() & MapInfoData.FieldLimit.NO_DROP:
+		message_wanted.emit(CANNOT_DROP_HERE)
+		return
+	if tab >= ItemData.Tab.CASH or int(info.get("cash", 0)) != 0 or int(info.get("noDrop", 0)) != 0 \
+			or item_id in UNDROPPABLE_ITEMS:
+		notice_wanted.emit(CANNOT_DROP_ITEM)
+		return
+	var questions := PackedStringArray()
+	if int(info.get("quest", 0)) != 0:
+		questions.append(QUEST_ITEM_QUESTION)
+	if prefix == SETUP_ITEM_PREFIX:
+		questions.append(SETUP_ITEM_QUESTION)
+	if int(info.get("tradeBlock", 0)) != 0:
+		questions.append(TRADE_BLOCK_QUESTION)
+	var single: bool = tab == ItemData.Tab.EQUIP or prefix == RECHARGEABLE_PREFIX
+	_ask_then(questions, func() -> void:
+		if single or int(entry[1]) <= 1:
+			_request(slot, 0, 1)
+		else:
+			number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]), true,
+					func(count: int) -> void: _request(slot, 0, count)))
+
+
+## Asks [param questions] one after another; [param then] runs once every one got a Yes.
+func _ask_then(questions: PackedStringArray, then: Callable) -> void:
+	if questions.is_empty():
+		then.call()
+		return
+	question_wanted.emit(questions[0], _ask_then.bind(questions.slice(1), then))
+
+
+## The Coin button (decomp/spec/items.md 10): the dialog opens with no gate; its OK runs the checks in order.
+func _ask_meso_drop() -> void:
+	if stats == null:
+		return
+	if is_dead.call():
+		notice_wanted.emit(DEAD)
+		return
+	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX), false,
 			func(amount: int) -> void:
-				if _can_request() and is_on_ground.call():
+				if not _can_request(MESO_GAP_MS):
+					return
+				if get_field_limit.call() & MapInfoData.FieldLimit.NO_DROP:
+					message_wanted.emit(CANNOT_DROP_HERE)
+				elif amount > stats.meso:
+					notice_wanted.emit(NOT_ENOUGH_MESOS)
+				elif not has_floor_below.call():
+					message_wanted.emit(CANNOT_DROP_HERE)
+				else:
 					gate.pending = true
 					meso_drop_requested.emit(amount))
+
+
+## Whether Use-tab [param slot] holds a stat-change item (a double-click uses only those).
+func _is_stat_change(slot: int) -> bool:
+	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	@warning_ignore("integer_division")
+	return not entry.is_empty() and int(entry[0]) / 10000 in STAT_CHANGE_PREFIXES
 
 
 ## Gather / Sort: a held item goes back first; refused silently by the gate (decomp/spec/items.md 11).

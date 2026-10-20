@@ -65,8 +65,9 @@ var _selected: bool = true
 var _blink_ms: float = 0.0
 
 
-## A dialog asking [param prompt], starting at [param default] and kept within [param low] .. [param high].
-static func ask(prompt: String, default: int, low: int, high: int) -> NumberDialog:
+## A dialog asking [param prompt], starting at [param default] and kept within [param low] .. [param high]. The
+## default starts [param selected] (typing replaces it), else the caret follows it (the meso drop's select 0).
+static func ask(prompt: String, default: int, low: int, high: int, selected: bool = true) -> NumberDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	var dialog: NumberDialog
 	if ResourceLoader.exists(path):
@@ -77,6 +78,7 @@ static func ask(prompt: String, default: int, low: int, high: int) -> NumberDial
 	dialog.minimum = low
 	dialog.maximum = high
 	dialog._text = str(maxi(default, 0))
+	dialog._selected = selected
 	dialog._set_prompt(prompt)
 	return dialog
 

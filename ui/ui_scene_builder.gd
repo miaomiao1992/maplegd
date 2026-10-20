@@ -79,6 +79,8 @@ static func _make_piece(layout: UiLayoutData, path: String) -> Control:
 ## widget).
 static func make_state_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var button := TextureButton.new()
+	# CW buttons take the keyboard focus only from code.
+	button.focus_mode = Control.FOCUS_NONE
 	var normal: SpriteData = _first_frame(layout.get_animation(path + "/normal"))
 	if normal != null:
 		button.texture_normal = normal.texture
@@ -92,13 +94,14 @@ static func make_state_button(layout: UiLayoutData, path: String) -> TextureButt
 ## A [TextureRect] showing canvas [param path] of [param layout] at its own size (at the origin; callers place it).
 static func make_canvas(layout: UiLayoutData, path: String) -> TextureRect:
 	var rect := TextureRect.new()
+	# The modes first: with the default expand mode a later smaller size would be clamped to the texture's.
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
 		rect.texture = canvas.texture
 		rect.size = canvas.texture.get_size()
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
 
 
@@ -113,6 +116,8 @@ static func own_all(root: Node, node: Node = null) -> void:
 static func _make_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var states: Dictionary = layout.get_button(path)
 	var button := TextureButton.new()
+	# CW buttons take the keyboard focus only from code.
+	button.focus_mode = Control.FOCUS_NONE
 	var normal: SpriteData = _first_frame(states.get("normal"))
 	if normal != null:
 		button.texture_normal = normal.texture

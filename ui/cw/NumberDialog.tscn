@@ -15,14 +15,14 @@
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="13_d34wn"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="14_ghb76"]
 
-[node name="NumberDialog" type="Control" unique_id=152573316]
+[node name="NumberDialog" type="Control" unique_id=607942077]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 266.0
 offset_bottom = 119.0
 script = ExtResource("1_nst3j")
 
-[node name="Top" type="TextureRect" parent="." unique_id=1620773463]
+[node name="Top" type="TextureRect" parent="." unique_id=1965442358]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 21.0
@@ -31,7 +31,7 @@ texture = ExtResource("2_w0k0k")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Center" type="TextureRect" parent="." unique_id=1230532819]
+[node name="Center" type="TextureRect" parent="." unique_id=1034444776]
 layout_mode = 0
 offset_top = 21.0
 offset_right = 266.0
@@ -41,7 +41,7 @@ texture = ExtResource("3_mbjws")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="." unique_id=20028041]
+[node name="Bottom" type="TextureRect" parent="." unique_id=1941818224]
 layout_mode = 0
 offset_top = 41.0
 offset_right = 266.0
@@ -51,7 +51,7 @@ texture = ExtResource("4_t24o2")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Field" type="Control" parent="Bottom" unique_id=251439583]
+[node name="Field" type="Control" parent="Bottom" unique_id=772171918]
 clip_contents = true
 anchors_preset = 0
 offset_left = 21.0
@@ -60,29 +60,31 @@ offset_right = 244.0
 offset_bottom = 18.0
 mouse_filter = 2
 
-[node name="OK" type="TextureButton" parent="Bottom" unique_id=1903724126]
+[node name="OK" type="TextureButton" parent="Bottom" unique_id=1097194662]
 layout_mode = 0
 offset_left = 162.0
 offset_top = 48.0
 offset_right = 162.0
 offset_bottom = 48.0
+focus_mode = 0
 texture_normal = ExtResource("5_6efsq")
 texture_pressed = ExtResource("6_2pgr8")
 texture_hover = ExtResource("7_4qyhh")
 texture_disabled = ExtResource("8_m3ay1")
 
-[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=379036314]
+[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=1356092367]
 layout_mode = 0
 offset_left = 211.0
 offset_top = 48.0
 offset_right = 211.0
 offset_bottom = 48.0
+focus_mode = 0
 texture_normal = ExtResource("9_qxqnp")
 texture_pressed = ExtResource("10_cgap6")
 texture_hover = ExtResource("11_xek62")
 texture_disabled = ExtResource("12_cjk1i")
 
-[node name="Prompt" type="Control" parent="." unique_id=139686914]
+[node name="Prompt" type="Control" parent="." unique_id=640513638]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 22.0
@@ -90,7 +92,7 @@ offset_right = 18.0
 offset_bottom = 22.0
 mouse_filter = 2
 
-[node name="Line" type="Control" parent="Prompt" unique_id=1524220940]
+[node name="Line" type="Control" parent="Prompt" unique_id=806695384]
 anchors_preset = 0
 offset_right = 222.0
 offset_bottom = 18.0

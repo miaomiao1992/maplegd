@@ -4,9 +4,10 @@
 ## bar on the right. Long lines wrap by character onto continuation rows.
 ## Measured on live CW screenshots (UI at 2×): GDI Arial 14, rows 16 px (font height + 2) from the window's top,
 ## text 1 px below the row's top; the window spans x 4-570 of the bar and ends at y 4, 65 px tall by default (4
-## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it, and a row breaks before
-## a character that would pass x 544 (seen between 539 and 547; the code's split width would give 538, decided in
-## Canvas.dll, M). Continuation rows start at the time's x with five spaces (decomp/spec/ui-drawing.md "Chat").
+## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it. A row breaks before a
+## character that would pass x 538 of the bar (the code's split width (W − 11) − 30 from the time's x; three live
+## wrapped rows agree). Continuation rows start at the time's x with five spaces (decomp/spec/ui-drawing.md "Chat").
+## A log shorter than the window sits at its bottom (CUIChatLog__Redraw_q draws upward from the newest row).
 class_name ChatLogView
 extends Control
 
@@ -19,7 +20,7 @@ const DEFAULT_HEIGHT: int = 65
 const BACKGROUND_LEFT: int = 7
 const BACKGROUND_WIDTH: int = 541
 const TEXT_LEFT: int = 9
-const TEXT_RIGHT: int = 540
+const TEXT_RIGHT: int = 534
 ## Continuation rows lose their leading spaces and get this prefix instead (about 20 px), except for the types in
 ## [constant NO_INDENT] (decomp/spec/ui-drawing.md "Chat").
 const WRAP_PREFIX: String = "     "
@@ -126,9 +127,11 @@ func _draw() -> void:
 		draw_texture_rect(background, Rect2(Vector2.ZERO, size), false)
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
-	for slot: int in mini(get_visible_rows(), _rows.size() - first):
+	var shown: int = mini(get_visible_rows(), _rows.size() - first)
+	var empty_rows: int = get_visible_rows() - shown
+	for slot: int in shown:
 		var row: Array = _rows[first + slot]
-		var top: float = slot * ROW_HEIGHT
+		var top: float = (slot + empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
 			draw_rect(Rect2(BACKGROUND_LEFT, top, BACKGROUND_WIDTH, ROW_HEIGHT), back)

@@ -26,7 +26,6 @@ const MP_RECOVERY_SKILL: int = 2000000
 ## revive" 7); a Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town
 ## otherwise restores this much HP (the classic amount; CW's isn't known). A map without a return map sends the
 ## character back to the same map.
-const NO_EXP_LOSS_FIELD_LIMIT: int = 1 << 19
 const SAFETY_CHARM: int = 5130000
 const REVIVE_HP: int = 50
 const NO_RETURN_MAP: int = 999999999
@@ -153,9 +152,10 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 func _on_death(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats
-	character.charm_used = _use_safety_charm(session)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
-	var protected: bool = info != null and (info.town or info.field_limit & NO_EXP_LOSS_FIELD_LIMIT != 0)
+	var protected: bool = info != null and (info.town or info.field_limit & MapInfoData.FieldLimit.NO_EXP_LOSS != 0)
+	# No charm is used where no EXP would be lost (fixed live on Aug 7; cw-systems.md 7).
+	character.charm_used = not protected and _use_safety_charm(session)
 	if character.charm_used:
 		session.send_to_client(Packet.safety_charm_used(SAFETY_CHARM))
 	elif not protected and exp_table != null:

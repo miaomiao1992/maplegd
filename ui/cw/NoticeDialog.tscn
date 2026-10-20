@@ -1,66 +1,80 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/notice_dialog.gd" id="1_eerhq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/t.png" id="2_rboli"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/c.png" id="3_8xa1a"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/s.png" id="4_61fer"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="5_olova"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="6_sp1jn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/normal/0.png" id="7_us0wd"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/pressed/0.png" id="8_4fth7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/mouseOver/0.png" id="9_r2jcn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/disabled/0.png" id="10_rorhv"]
+[ext_resource type="Script" path="res://ui/notice_dialog.gd" id="1_olova"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/t.png" id="2_sp1jn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/c.png" id="3_us0wd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice1/s.png" id="4_4fth7"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="5_r2jcn"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="6_rorhv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/normal/0.png" id="7_p1wfw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/pressed/0.png" id="8_ba522"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/mouseOver/0.png" id="9_5w0oc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/disabled/0.png" id="10_t0ixv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/normal/0.png" id="11_hjnk3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/pressed/0.png" id="12_mmgld"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/mouseOver/0.png" id="13_t34lu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/disabled/0.png" id="14_52yw0"]
 
-[node name="NoticeDialog" type="Control" unique_id=406391115]
+[node name="NoticeDialog" type="Control" unique_id=1138029045]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 266.0
-script = ExtResource("1_eerhq")
+script = ExtResource("1_olova")
 
-[node name="Top" type="TextureRect" parent="." unique_id=1518755030]
+[node name="Top" type="TextureRect" parent="." unique_id=1147819296]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 21.0
 mouse_filter = 2
-texture = ExtResource("2_rboli")
+texture = ExtResource("2_sp1jn")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Center" type="TextureRect" parent="." unique_id=332491920]
+[node name="Center" type="TextureRect" parent="." unique_id=1696606734]
 layout_mode = 0
 offset_top = 21.0
 offset_right = 266.0
 offset_bottom = 41.0
 mouse_filter = 2
-texture = ExtResource("3_8xa1a")
+texture = ExtResource("3_us0wd")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="." unique_id=452754563]
+[node name="Bottom" type="TextureRect" parent="." unique_id=1186929515]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 55.0
 mouse_filter = 2
-texture = ExtResource("4_61fer")
+texture = ExtResource("4_4fth7")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Text" type="Control" parent="." unique_id=491641763]
+[node name="Text" type="Control" parent="." unique_id=833326049]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Line" type="Control" parent="Text" unique_id=279224983]
+[node name="Line" type="Control" parent="Text" unique_id=1770197182]
 anchors_preset = 0
 offset_right = 200.0
 offset_bottom = 14.0
 mouse_filter = 2
-script = ExtResource("5_olova")
-font = ExtResource("6_sp1jn")
+script = ExtResource("5_r2jcn")
+font = ExtResource("6_rorhv")
 font_size = 11
 
-[node name="OK" type="TextureButton" parent="." unique_id=616702442]
+[node name="OK" type="TextureButton" parent="." unique_id=1535928707]
 layout_mode = 0
-texture_normal = ExtResource("7_us0wd")
-texture_pressed = ExtResource("8_4fth7")
-texture_hover = ExtResource("9_r2jcn")
-texture_disabled = ExtResource("10_rorhv")
+focus_mode = 0
+texture_normal = ExtResource("7_p1wfw")
+texture_pressed = ExtResource("8_ba522")
+texture_hover = ExtResource("9_5w0oc")
+texture_disabled = ExtResource("10_t0ixv")
+
+[node name="Cancel" type="TextureButton" parent="." unique_id=2092029088]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("11_hjnk3")
+texture_pressed = ExtResource("12_mmgld")
+texture_hover = ExtResource("13_t34lu")
+texture_disabled = ExtResource("14_52yw0")

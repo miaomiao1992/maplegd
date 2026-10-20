@@ -119,7 +119,6 @@ var chat_log: ChatLog:
 		if chat_log != null:
 			chat_log.changed.connect(_on_chat_log_changed)
 		(get_node(CHAT_LOG_VIEW) as ChatLogView).chat_log = value
-		chat_input.chat_log = value
 		_on_chat_log_changed()
 var chat_expanded: bool = false
 ## The added nodes the field and the HUD use (looked up, so they work before the bar enters the tree).
@@ -433,9 +432,11 @@ func _fill(gauge: String, ratio: float) -> void:
 	if rect == null or rect.texture == null:
 		return
 	var full: Texture2D = layout.get_canvas(GAUGES[gauge][0]).texture
-	var width: float = floorf(full.get_width() * ratio)
-	rect.visible = width > 0.0
-	if width <= 0.0:
+	# Cropped from the right, rounded at device pixels (live 2× readings; the rounding itself is in Gr2D).
+	var ui_scale: float = get_global_transform_with_canvas().get_scale().x
+	var width: float = roundf(full.get_width() * ratio * ui_scale) / ui_scale
+	rect.visible = ratio > 0.0 and width > 0.0
+	if not rect.visible:
 		return
 	var cut: AtlasTexture = rect.texture as AtlasTexture
 	if cut == null:
@@ -493,10 +494,16 @@ func update_resolution() -> void:
 	size = Vector2(SMALL_WIDTH if small else SIZE.x, SIZE.y)
 
 
+## The EXP shown: clamped to one below the next level's need (sb_range.c), so the bar never shows a full level.
+func _get_shown_exp() -> int:
+	var needed: int = exp_table.get_exp_to_next(stats.level) if exp_table != null else -1
+	return mini(stats.experience, needed - 1) if needed > 0 else stats.experience
+
+
 ## EXP toward the next level as a share of what it needs (0 at the cap).
 func _get_exp_ratio() -> float:
 	var needed: int = exp_table.get_exp_to_next(stats.level) if exp_table != null else -1
-	return clampf(float(stats.experience) / needed, 0.0, 1.0) if needed > 0 else 0.0
+	return clampf(float(_get_shown_exp()) / needed, 0.0, 1.0) if needed > 0 else 0.0
 
 
 ## "EXP[percent%]", or just "[percent%]" when that would be too wide; below the next level the percent never
@@ -505,6 +512,7 @@ func _get_exp_text(ratio: float) -> String:
 	var percent: String = "%.2f" % (ratio * 100.0)
 	if percent == "100.00" and exp_table != null and stats.level < exp_table.get_max_level():
 		percent = "99.99"
-	var full: String = "%d[%s%%]" % [stats.experience, percent]
+	# Comma-grouped (the "," glyph of "gauge/number"; live "18,076[18.89%]"), and the grouped string is measured.
+	var full: String = "%s[%s%%]" % [UiFormat.group_digits(_get_shown_exp()), percent]
 	var number: UiDigitText = _get_number("exp")
 	return full if number.position.x + number.measure(full) <= EXP_TEXT_RIGHT else "[%s%%]" % percent

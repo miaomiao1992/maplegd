@@ -62,7 +62,7 @@ origin = Vector2i(-122, -84)
 script = ExtResource("14_s0rmu")
 frames = Array[ExtResource("11_5wtpw")]([SubResource("Resource_21")])
 
-[node name="Revive" type="Control" unique_id=1945506039]
+[node name="Revive" type="Control" unique_id=1456989877]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 262.0
@@ -71,26 +71,27 @@ mouse_filter = 2
 script = ExtResource("1_eyxwi")
 layout = ExtResource("2_cttdf")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=925270356]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=1023188384]
 layout_mode = 0
 offset_right = 262.0
 offset_bottom = 108.0
 mouse_filter = 2
 texture = ExtResource("3_etqqj")
 
-[node name="button_town" type="TextureButton" parent="." unique_id=1272784218]
+[node name="button_town" type="TextureButton" parent="." unique_id=838462398]
 layout_mode = 0
 offset_left = 15.0
 offset_top = 84.0
 offset_right = 15.0
 offset_bottom = 84.0
+focus_mode = 0
 texture_normal = ExtResource("4_5j84j")
 texture_pressed = ExtResource("5_pxlxr")
 texture_hover = ExtResource("6_42mn4")
 texture_disabled = ExtResource("7_rh8i1")
 metadata/id = 10000
 
-[node name="Label" type="Control" parent="button_town" unique_id=400862650]
+[node name="Label" type="Control" parent="button_town" unique_id=944988563]
 anchors_preset = 0
 offset_left = 9.0
 offset_top = 1.0
@@ -102,36 +103,36 @@ text = "REVIVE IN TOWN"
 font = ExtResource("9_o4x4m")
 font_size = 10
 
-[node name="anibutton_spot" type="Control" parent="." unique_id=630720493]
+[node name="anibutton_spot" type="Control" parent="." unique_id=1008548302]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="anibutton_spot" unique_id=1442113162]
+[node name="normal" type="Control" parent="anibutton_spot" unique_id=2103532613]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_6hw6h")
 animation = SubResource("Resource_12")
 
-[node name="pressed" type="Control" parent="anibutton_spot" unique_id=905039993]
+[node name="pressed" type="Control" parent="anibutton_spot" unique_id=208011891]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_6hw6h")
 animation = SubResource("Resource_16")
 
-[node name="disabled" type="Control" parent="anibutton_spot" unique_id=1179822427]
+[node name="disabled" type="Control" parent="anibutton_spot" unique_id=1135380700]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_6hw6h")
 animation = SubResource("Resource_19")
 
-[node name="mouseOver" type="Control" parent="anibutton_spot" unique_id=2040369161]
+[node name="mouseOver" type="Control" parent="anibutton_spot" unique_id=39691504]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_6hw6h")
 animation = SubResource("Resource_22")
 
-[node name="vector_msg_lt" type="Control" parent="." unique_id=534424335]
+[node name="vector_msg_lt" type="Control" parent="." unique_id=530033908]
 visible = false
 anchors_preset = 0
 offset_left = 113.0
@@ -140,7 +141,7 @@ offset_right = 113.0
 offset_bottom = 31.0
 mouse_filter = 2
 
-[node name="vector_msg_rb" type="Control" parent="." unique_id=760853823]
+[node name="vector_msg_rb" type="Control" parent="." unique_id=1558314757]
 visible = false
 anchors_preset = 0
 offset_left = 249.0
@@ -149,14 +150,14 @@ offset_right = 249.0
 offset_bottom = 63.0
 mouse_filter = 2
 
-[node name="vector_town_center" type="Control" parent="." unique_id=629122158]
+[node name="vector_town_center" type="Control" parent="." unique_id=23253563]
 visible = false
 anchors_preset = 0
 offset_left = 58.0
 offset_right = 58.0
 mouse_filter = 2
 
-[node name="Message" type="Control" parent="." unique_id=326601488]
+[node name="Message" type="Control" parent="." unique_id=1622219008]
 anchors_preset = 0
 offset_left = 113.0
 offset_top = 39.0
@@ -168,18 +169,19 @@ text = "You have died."
 font = ExtResource("18_3icx6")
 font_size = 13
 
-[node name="Spot" type="TextureButton" parent="." unique_id=438163500]
+[node name="Spot" type="TextureButton" parent="." unique_id=2143151763]
 layout_mode = 0
 offset_left = 122.0
 offset_top = 84.0
 offset_right = 122.0
 offset_bottom = 84.0
+focus_mode = 0
 texture_normal = ExtResource("12_01ytf")
 texture_pressed = ExtResource("15_hju50")
 texture_hover = ExtResource("17_5icce")
 texture_disabled = ExtResource("16_n58of")
 
-[node name="Label" type="Control" parent="Spot" unique_id=269899488]
+[node name="Label" type="Control" parent="Spot" unique_id=188459650]
 anchors_preset = 0
 offset_left = 6.0
 offset_top = 1.0

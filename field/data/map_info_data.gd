@@ -17,8 +17,12 @@ enum FieldLimit {
 	LIMIT_JUMP = 1 << 0,
 	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).
 	LIMIT_FALL_DOWN = 1 << 17,
+	## No EXP lost on death, and no Safety Charm used (decomp/spec/field.md 140).
+	NO_EXP_LOSS = 1 << 19,
 	## "No Damage On Falling" (Classic World 0x141891CC0).
 	NO_FALL_DAMAGE = 1 << 20,
+	## Nothing may be dropped: items or mesos ("You cannot drop the item here.").
+	NO_DROP = 1 << 22,
 }
 
 ## Background music path inside Sound (WZ "bgm"), e.g. "Bgm01/CavaBien".

@@ -27,6 +27,8 @@ const NPC_BALLOON_STYLE: String = "npc"
 ## speak in "dead".
 const USER_BALLOON_STYLE: String = "0"
 const DEAD_BALLOON_STYLE: String = "dead"
+## A meso drop needs a foothold this far above the character's feet or lower.
+const MESO_DROP_FLOOR_RISE: int = 10
 ## The summoned mobs' appear effects (Effect/Summon.img).
 const SUMMON_EFFECT: String = "Summon"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
@@ -392,6 +394,7 @@ func _add_hud() -> void:
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
+	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
@@ -404,8 +407,13 @@ func _add_hud() -> void:
 	hud.item_window.arrange_requested.connect(func(tab: int, sorted: bool) -> void:
 		if session != null:
 			session.send_to_server(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
-	hud.item_window.is_on_ground = func() -> bool:
-		return player != null and player.controller.foothold != null
+	hud.item_window.question_wanted.connect(hud.ask_yes_no)
+	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
+	hud.item_window.has_floor_below = func() -> bool:
+		return player != null and player.controller.space.find_foothold_below(int(player.controller.x),
+				int(player.controller.y) - MESO_DROP_FLOOR_RISE)[0] != null
+	hud.item_window.get_field_limit = func() -> int:
+		return player.controller.space.field_limit if player != null else 0
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
@@ -673,9 +681,13 @@ func _show_system_message(message: Dictionary) -> void:
 	if player == null:
 		return
 	var text: String = ""
+	var color := Color.WHITE
 	match int(message["type"]):
 		Packet.MESSAGE_INC_EXP:
 			text = EXP_MESSAGE % int(message["exp"])
+			# Yellow unless the white flag is set (exp.md 4).
+			if not bool(message.get("white", false)):
+				color = SideMessages.EXP_COLOR
 		Packet.MESSAGE_DROP_PICKUP:
 			match int(message["result"]):
 				Packet.PICKUP_MESOS:
@@ -689,7 +701,7 @@ func _show_system_message(message: Dictionary) -> void:
 				Packet.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
 	if not text.is_empty():
-		hud.side_messages.add_line(text)
+		hud.side_messages.add_line(text, color)
 
 
 ## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left

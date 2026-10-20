@@ -29,6 +29,8 @@ var bar: StatusBar
 var shown: String = ""
 
 var _root: Control
+## Where the popups draw (the HUD's top layer), once given.
+var _layer: Control
 var _top: TextureRect
 var _middle: TextureRect
 var _bottom: TextureRect
@@ -58,6 +60,8 @@ func setup(status_bar: StatusBar) -> void:
 	if _root == null:
 		return
 	_root.visible = false
+	if _layer != null:
+		use_layer(_layer)
 	_top = _root.get_node_or_null(^"Top") as TextureRect
 	_middle = _root.get_node_or_null(^"Middle") as TextureRect
 	_bottom = _root.get_node_or_null(^"Bottom") as TextureRect
@@ -78,12 +82,20 @@ func setup(status_bar: StatusBar) -> void:
 			opener.pressed.connect(toggle.bind(menu))
 
 
-## Opens [param menu], or closes it when it is the one open.
+## A bar button or hotkey: opens [param menu], or closes whichever popup is open (only the popup's own Left / Right
+## switch menus; decomp/spec/ui.md 38).
 func toggle(menu: String) -> void:
-	if shown == menu:
+	if not shown.is_empty():
 		close()
 	else:
 		open(menu)
+
+
+## Draws the popups on [param layer], above every window (CW's popup is its own window over the bar).
+func use_layer(layer: Control) -> void:
+	_layer = layer
+	if _root != null and _root.get_parent() != layer:
+		_root.reparent(layer, false)
 
 
 func open(menu: String) -> void:
@@ -110,6 +122,8 @@ func open(menu: String) -> void:
 	if opener != null and opener.texture_normal != null:
 		var center: float = opener.position.x + floorf(opener.texture_normal.get_width() / 2.0)
 		_root.position = Vector2(center - floorf(width / 2.0), opener.position.y - height)
+		if _root.get_parent() != bar:
+			_root.position += bar.position
 	_root.visible = true
 	_fade_ms = 0.0
 	_show_selection()

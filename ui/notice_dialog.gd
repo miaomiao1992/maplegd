@@ -1,7 +1,9 @@
 ## A notice popup with an OK button (CUtilDlg style 1000, decomp/spec/ui-drawing.md "Notices and yes/no popups"),
-## e.g. the number dialog's "Only numbers are allowed.". Its scene (res://ui/<client>/NoticeDialog.tscn, made by
-## [method build_extras]) holds UI/PopupWindow.img "Notice1" (its "t", "c" tiled from y 21 and "s" at the bottom), a
-## text line to copy per line and the OK button. The host centers it; Enter, Esc and OK close it.
+## e.g. the number dialog's "Only numbers are allowed.", or a yes / no question (style 1001, OK and Cancel). Its scene
+## (res://ui/<client>/NoticeDialog.tscn, made by [method build_extras]) holds UI/PopupWindow.img "Notice1" (its "t",
+## "c" tiled from y 21 and "s" at the bottom), a text line to copy per line and the OK and Cancel buttons (Cancel
+## shown only for a question). The host centers it; Enter or OK closes it (Yes), Esc or Cancel too (No). Assumed: a
+## question's Enter answers Yes.
 ## From the spec: 266 wide, h = 55 + 41 + 20·⌊14·lines / 20⌋; the text in Arial 11 white, each line centered on
 ## x 133, 14 px apart, the first at y 21 + (h − 76 − 14·lines) / 2; wrapped at 200 px (M) and at the text's line
 ## breaks; OK (PopupWindow "BtOK") at (w − 55, h − 30). Assumed: centering rounds down.
@@ -9,16 +11,20 @@ class_name NoticeDialog
 extends Control
 
 signal closed
+## A question closed: [param yes] when OK (or Enter) closed it.
+signal answered(yes: bool)
 
 const UI_NAME: String = "NoticeDialog"
 const POPUP_UI: String = "PopupWindow"
 const FRAME: String = "Notice1"
 const OK_BUTTON: String = "BtOK"
+const CANCEL_BUTTON: String = "BtCancel"
 const TOP: NodePath = ^"Top"
 const CENTER: NodePath = ^"Center"
 const BOTTOM: NodePath = ^"Bottom"
 const TEXT_LINE: NodePath = ^"Text/Line"
 const OK: NodePath = ^"OK"
+const CANCEL: NodePath = ^"Cancel"
 const FONT_SIZE: int = 11
 const LINE_HEIGHT: int = 14
 const WRAP_WIDTH: int = 200
@@ -26,6 +32,11 @@ const TEXT_CENTER: int = 133
 const BOTTOM_HEIGHT: int = 55
 const TOP_HEIGHT: int = 21
 const OK_FROM_CORNER := Vector2(55, 30)
+## A question's OK and Cancel, from the bottom-right corner.
+const YES_FROM_CORNER := Vector2(104, 30)
+const NO_FROM_CORNER := Vector2(55, 30)
+
+var _question: bool = false
 
 
 ## A notice showing [param text].
@@ -41,7 +52,16 @@ static func show_text(text: String) -> NoticeDialog:
 	return dialog
 
 
-## Adds the dialog's nodes, so its scene holds them: the frame's three pieces, one text line and the OK button.
+## A yes / no question showing [param text]; [signal answered] tells the choice.
+static func ask_yes_no(text: String) -> NoticeDialog:
+	var dialog: NoticeDialog = show_text(text)
+	dialog._question = true
+	dialog._set_buttons()
+	return dialog
+
+
+## Adds the dialog's nodes, so its scene holds them: the frame's three pieces, one text line and the OK and Cancel
+## buttons.
 func build_extras() -> void:
 	var popup: UiLayoutData = Assets.ui_layout(POPUP_UI)
 	if popup == null:
@@ -66,11 +86,18 @@ func build_extras() -> void:
 	var ok: TextureButton = UiSceneBuilder.make_state_button(popup, OK_BUTTON)
 	ok.name = String(OK)
 	add_child(ok)
+	var cancel: TextureButton = UiSceneBuilder.make_state_button(popup, CANCEL_BUTTON)
+	cancel.name = String(CANCEL)
+	cancel.visible = false
+	add_child(cancel)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	(get_node(OK) as TextureButton).pressed.connect(_close)
+	(get_node(OK) as TextureButton).pressed.connect(_close.bind(true))
+	var cancel: TextureButton = get_node_or_null(CANCEL)
+	if cancel != null:
+		cancel.pressed.connect(_close.bind(false))
 
 
 ## Lays [param text] out: its lines (broken at its line breaks and at [constant WRAP_WIDTH]), the window's height,
@@ -86,7 +113,7 @@ func _set_text(text: String) -> void:
 	var center: Control = get_node(CENTER)
 	center.size.y = height - BOTTOM_HEIGHT - TOP_HEIGHT
 	(get_node(BOTTOM) as Control).position.y = height - BOTTOM_HEIGHT
-	(get_node(OK) as Control).position = Vector2(size.x, height) - OK_FROM_CORNER
+	_set_buttons()
 	@warning_ignore("integer_division")
 	var top: int = TOP_HEIGHT + (height - 76 - LINE_HEIGHT * lines.size()) / 2
 	for index: int in lines.size():
@@ -98,6 +125,16 @@ func _set_text(text: String) -> void:
 		if index > 0:
 			line.name = "Line%d" % (index + 1)
 			template.get_parent().add_child(line)
+
+
+## Places OK (and, for a question, Cancel) from the bottom-right corner.
+func _set_buttons() -> void:
+	var corner := Vector2(size.x, size.y)
+	(get_node(OK) as Control).position = corner - (YES_FROM_CORNER if _question else OK_FROM_CORNER)
+	var cancel: Control = get_node_or_null(CANCEL)
+	if cancel != null:
+		cancel.visible = _question
+		cancel.position = corner - NO_FROM_CORNER
 
 
 ## Breaks [param text] at spaces so each line is at most [constant WRAP_WIDTH] wide.
@@ -123,9 +160,11 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
-		_close()
+		_close(key.keycode != KEY_ESCAPE)
 
 
-func _close() -> void:
+func _close(yes: bool) -> void:
+	if _question:
+		answered.emit(yes)
 	closed.emit()
 	queue_free()

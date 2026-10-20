@@ -43,7 +43,7 @@ const FALL_DAMAGE_UPDATES: int = 44
 
 ## Standing shows the alert stance for this many more milliseconds (after taking damage).
 var alert_ms: int = 0
-## True while dead; the player cannot move.
+## True while dead: the input stops, the physics goes on.
 var dead: bool = false
 ## True while controls are mirrored by a confusion effect (v83).
 var reversed_controls: bool = false
@@ -98,11 +98,12 @@ func press_jump() -> void:
 func update(elapsed_ms: int) -> void:
 	_time_ms += elapsed_ms
 	if dead:
+		# Only the input stops: the body keeps falling and sliding to its foothold (field.md Death and revive 1).
 		input_x = 0
 		input_y = 0
-		vx = 0.0
-		vy = 0.0
 		move_action = _resolve_move_action(0, 0, move_action)
+		if ladder_rope == null:
+			super.update(elapsed_ms)
 		return
 	move_action = _resolve_move_action(input_x, input_y, move_action)
 	if ladder_rope != null:

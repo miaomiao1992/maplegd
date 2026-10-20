@@ -7,9 +7,9 @@ extends CanvasLayer
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
 const UI_SCALE_HEIGHT: int = 1440
-## The side messages' column ends this far from the right edge and this far above the status bar (not in the
-## spec; assumed).
-const MESSAGES_MARGIN := Vector2(10, 6)
+## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
+## strip 0 at (W − 346, H − 235)).
+const MESSAGES_FROM_CORNER := Vector2(346, 235)
 ## The default key map's Item (inventory) key.
 const ITEM_KEY: Key = KEY_I
 
@@ -23,6 +23,8 @@ var side_messages := SideMessages.new()
 var chat_log := ChatLog.new()
 
 var _root := Control.new()
+## The status bar's Menu / Shortcut popups, kept above every window.
+var _popups := Control.new()
 
 
 func _init() -> void:
@@ -32,6 +34,8 @@ func _init() -> void:
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	_root.add_child(side_messages)
+	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_popups)
 
 
 ## Adds the status bar for the current client (its saved scene, or built from the converted image).
@@ -39,6 +43,8 @@ func add_status_bar() -> void:
 	status_bar = StatusBar.create()
 	_root.add_child(status_bar)
 	status_bar.chat_log = chat_log
+	status_bar.submenu.use_layer(_popups)
+	_raise_popups()
 	if is_inside_tree():
 		_fit()
 
@@ -65,8 +71,8 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
 ## when canceled).
-func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable) -> void:
-	var dialog := NumberDialog.ask(prompt, default, low, high)
+func ask_number(prompt: String, default: int, low: int, high: int, selected: bool, on_value: Callable) -> void:
+	var dialog := NumberDialog.ask(prompt, default, low, high, selected)
 	dialog.confirmed.connect(on_value)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)
@@ -99,6 +105,15 @@ func show_notice(text: String) -> void:
 	_show_modal(NoticeDialog.show_text(text))
 
 
+## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs only on Yes.
+func ask_yes_no(text: String, on_yes: Callable) -> void:
+	var dialog := NoticeDialog.ask_yes_no(text)
+	dialog.answered.connect(func(yes: bool) -> void:
+		if yes:
+			on_yes.call())
+	_show_modal(dialog)
+
+
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
 func _show_modal(dialog: Control) -> void:
 	var blocker := Control.new()
@@ -112,6 +127,11 @@ func _show_modal(dialog: Control) -> void:
 	dialog.tree_exited.connect(blocker.queue_free)
 
 
+## Keeps the popup layer above everything else on the HUD.
+func _raise_popups() -> void:
+	_root.move_child(_popups, -1)
+
+
 ## Shows or hides the inventory window, in front of the other windows.
 func toggle_item_window() -> void:
 	if item_window == null:
@@ -120,6 +140,7 @@ func toggle_item_window() -> void:
 	if item_window.visible:
 		item_window.refresh()
 		_root.move_child(item_window, -1)
+		_raise_popups()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -147,5 +168,4 @@ func _fit() -> void:
 	if status_bar != null:
 		status_bar.update_resolution()
 		status_bar.position = Vector2(floorf((_root.size.x - status_bar.size.x) / 2.0), bar_top)
-	side_messages.position = Vector2(_root.size.x - SideMessages.WIDTH - MESSAGES_MARGIN.x,
-			bar_top - side_messages.size.y - MESSAGES_MARGIN.y)
+	side_messages.position = _root.size - MESSAGES_FROM_CORNER

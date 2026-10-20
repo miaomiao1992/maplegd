@@ -44,6 +44,12 @@ const WEAPON_LOAD_SLOT: int = 11
 ## Ear sprites of newer clients' heads, one per ear shape (human, elf, Mercedes, Flora); older heads draw the
 ## ear as part of the head. Only the avatar's [member ear] is drawn.
 const EAR_SPRITES: Array[StringName] = [&"humanEar", &"ear", &"lefEar", &"highlefEar"]
+## The dead look (avatar.md "dead look"): over the body's ghost only the head, face, hair, cap, face and eye
+## accessories and earrings stay (item categories below), drawn with their jump frames (none has "dead"), the head on
+## the ghost's neck and the face with its current expression.
+const DEAD_ACTION: StringName = &"dead"
+const DEAD_LOOK_ACTION: StringName = &"jump"
+const DEAD_LOOK_CATEGORIES: Array[int] = [100, 101, 102, 103]
 
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
@@ -252,8 +258,11 @@ func _rebuild() -> void:
 		show_face = int(body_frame.get_property("face", 1)) != 0
 	var cap: AvatarPartData = _find_cap()
 	var hide_ears: bool = cap != null and int(cap.info.get("removeEar", 0)) != 0
+	var dead_look: bool = shown_action == DEAD_ACTION
 	for part: AvatarPartData in _in_load_order():
 		var frame: AvatarFrameData = _frame_of(part, shown_action, shown_index)
+		if dead_look and part != parts[0]:
+			frame = _frame_of(part, DEAD_LOOK_ACTION, 0) if _stays_when_dead(part) else null
 		if frame == null:
 			continue
 		if _is_face(part) and not show_face:
@@ -374,6 +383,12 @@ func _frame_of(part: AvatarPartData, of_action: StringName, index: int) -> Avata
 	if frames.is_empty():
 		return null
 	return frames[mini(index, frames.size() - 1)] as AvatarFrameData
+
+
+## Whether [param part] stays in the dead look: the head, face, hair and [constant DEAD_LOOK_CATEGORIES].
+static func _stays_when_dead(part: AvatarPartData) -> bool:
+	@warning_ignore("integer_division")
+	return part.id < CAP_CATEGORY * 10000 or part.id / 10000 in DEAD_LOOK_CATEGORIES
 
 
 func _is_face(part: AvatarPartData) -> bool:

@@ -79,6 +79,7 @@ func build_extras() -> void:
 	message.size = to - from
 	add_child(message)
 	var spot := TextureButton.new()
+	spot.focus_mode = Control.FOCUS_NONE
 	spot.name = String(SPOT)
 	for entry: Array in [["normal", "texture_normal"], ["pressed", "texture_pressed"],
 			["mouseOver", "texture_hover"], ["disabled", "texture_disabled"]]:

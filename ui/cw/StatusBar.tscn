@@ -440,7 +440,7 @@ texture = ExtResource("203_l5dhj")
 script = ExtResource("11_aqqyd")
 texture = ExtResource("204_qp4cm")
 
-[node name="StatusBar" type="Control" unique_id=307547943]
+[node name="StatusBar" type="Control" unique_id=978447583]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 808.0
@@ -449,7 +449,7 @@ mouse_filter = 2
 script = ExtResource("1_indcf")
 layout = ExtResource("2_xsyhg")
 
-[node name="ChatLog" type="Control" parent="." unique_id=962005036]
+[node name="ChatLog" type="Control" parent="." unique_id=619895731]
 visible = false
 anchors_preset = 0
 offset_left = 4.0
@@ -459,7 +459,7 @@ offset_bottom = 4.0
 script = ExtResource("3_6r6b5")
 background = ExtResource("4_s1u6p")
 
-[node name="ScrollBar" type="Control" parent="ChatLog" unique_id=1452043041]
+[node name="ScrollBar" type="Control" parent="ChatLog" unique_id=1256942520]
 anchors_preset = 0
 offset_left = 551.0
 offset_right = 566.0
@@ -468,21 +468,21 @@ script = ExtResource("5_3a03y")
 pieces_ui = "ChatLog"
 pieces = "scroll"
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=1114908666]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=1531107548]
 layout_mode = 0
 offset_right = 800.0
 offset_bottom = 73.0
 mouse_filter = 2
 texture = ExtResource("6_0s8js")
 
-[node name="backgrnd2" type="TextureRect" parent="." unique_id=2114817255]
+[node name="backgrnd2" type="TextureRect" parent="." unique_id=879955995]
 layout_mode = 0
 offset_right = 808.0
 offset_bottom = 73.0
 mouse_filter = 2
 texture = ExtResource("7_u152i")
 
-[node name="canvas_backgrnd1" type="TextureRect" parent="." unique_id=1246723534]
+[node name="canvas_backgrnd1" type="TextureRect" parent="." unique_id=493631608]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 9.0
@@ -491,7 +491,7 @@ offset_bottom = 73.0
 mouse_filter = 2
 texture = ExtResource("8_840rv")
 
-[node name="canvas_gaugeLabel" type="TextureRect" parent="." unique_id=54080749]
+[node name="canvas_gaugeLabel" type="TextureRect" parent="." unique_id=1259017839]
 layout_mode = 0
 offset_left = 222.0
 offset_top = 41.0
@@ -500,7 +500,7 @@ offset_bottom = 54.0
 mouse_filter = 2
 texture = ExtResource("9_t8iuj")
 
-[node name="vector_posName" type="Control" parent="." unique_id=948271847]
+[node name="vector_posName" type="Control" parent="." unique_id=331019197]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 54.0
@@ -508,7 +508,7 @@ offset_right = 88.0
 offset_bottom = 54.0
 mouse_filter = 2
 
-[node name="vector_posJob" type="Control" parent="." unique_id=1748507729]
+[node name="vector_posJob" type="Control" parent="." unique_id=1517956803]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
@@ -516,7 +516,7 @@ offset_right = 88.0
 offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="vector_posNumberLv" type="Control" parent="." unique_id=1492407572]
+[node name="vector_posNumberLv" type="Control" parent="." unique_id=1618726919]
 anchors_preset = 0
 offset_left = 56.0
 offset_top = 49.0
@@ -524,7 +524,7 @@ offset_right = 56.0
 offset_bottom = 49.0
 mouse_filter = 2
 
-[node name="vector_posRemainMailCount" type="Control" parent="." unique_id=1915378176]
+[node name="vector_posRemainMailCount" type="Control" parent="." unique_id=1003168816]
 anchors_preset = 0
 offset_left = 7.0
 offset_top = 2.0
@@ -532,7 +532,7 @@ offset_right = 7.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="vector_JobNameLT" type="Control" parent="." unique_id=894930031]
+[node name="vector_JobNameLT" type="Control" parent="." unique_id=1347258209]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
@@ -540,7 +540,7 @@ offset_right = 88.0
 offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="vector_JobNameRB" type="Control" parent="." unique_id=893818232]
+[node name="vector_JobNameRB" type="Control" parent="." unique_id=1193638740]
 anchors_preset = 0
 offset_left = 212.0
 offset_top = 54.0
@@ -548,35 +548,35 @@ offset_right = 212.0
 offset_bottom = 54.0
 mouse_filter = 2
 
-[node name="alertNewMail" type="Control" parent="." unique_id=1733133903]
+[node name="alertNewMail" type="Control" parent="." unique_id=1818598997]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_52")
 
-[node name="alertAPSP" type="Control" parent="." unique_id=188377302]
+[node name="alertAPSP" type="Control" parent="." unique_id=1215041519]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="gauge" type="Control" parent="." unique_id=266193417]
+[node name="gauge" type="Control" parent="." unique_id=300827104]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="BackExp" type="TextureRect" parent="gauge" unique_id=691235428]
+[node name="BackExp" type="TextureRect" parent="gauge" unique_id=1052408465]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 56.0
 offset_right = 560.0
-offset_bottom = 72.0
+offset_bottom = 70.0
 mouse_filter = 2
 texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeExp" type="TextureRect" parent="gauge" unique_id=59201166]
+[node name="layer_gaugeExp" type="TextureRect" parent="gauge" unique_id=1072921318]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 56.0
@@ -586,17 +586,17 @@ mouse_filter = 2
 texture = ExtResource("18_f3aki")
 expand_mode = 1
 
-[node name="BackMp" type="TextureRect" parent="gauge" unique_id=1081429480]
+[node name="BackMp" type="TextureRect" parent="gauge" unique_id=1576839882]
 layout_mode = 0
 offset_left = 332.0
 offset_top = 56.0
 offset_right = 437.0
-offset_bottom = 72.0
+offset_bottom = 70.0
 mouse_filter = 2
 texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeMp" type="TextureRect" parent="gauge" unique_id=1197099767]
+[node name="layer_gaugeMp" type="TextureRect" parent="gauge" unique_id=1456265063]
 layout_mode = 0
 offset_left = 332.0
 offset_top = 56.0
@@ -606,17 +606,17 @@ mouse_filter = 2
 texture = ExtResource("19_nt3u0")
 expand_mode = 1
 
-[node name="BackHp" type="TextureRect" parent="gauge" unique_id=223280383]
+[node name="BackHp" type="TextureRect" parent="gauge" unique_id=2132587066]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 56.0
 offset_right = 329.0
-offset_bottom = 72.0
+offset_bottom = 70.0
 mouse_filter = 2
 texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeHp" type="TextureRect" parent="gauge" unique_id=98366228]
+[node name="layer_gaugeHp" type="TextureRect" parent="gauge" unique_id=858728389]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 56.0
@@ -626,7 +626,7 @@ mouse_filter = 2
 texture = ExtResource("20_5mo8n")
 expand_mode = 1
 
-[node name="layer_gaugeBarrier" type="TextureRect" parent="gauge" unique_id=851052959]
+[node name="layer_gaugeBarrier" type="TextureRect" parent="gauge" unique_id=2088171135]
 visible = false
 layout_mode = 0
 offset_left = 224.0
@@ -636,7 +636,7 @@ offset_bottom = 70.0
 mouse_filter = 2
 texture = ExtResource("21_15vss")
 
-[node name="layer_gaugeEx" type="TextureRect" parent="gauge" unique_id=450174491]
+[node name="layer_gaugeEx" type="TextureRect" parent="gauge" unique_id=500526969]
 visible = false
 layout_mode = 0
 offset_left = 224.0
@@ -646,7 +646,7 @@ offset_bottom = 70.0
 mouse_filter = 2
 texture = ExtResource("22_upkh6")
 
-[node name="vector_posNumberHp" type="Control" parent="gauge" unique_id=776277539]
+[node name="vector_posNumberHp" type="Control" parent="gauge" unique_id=1023969981]
 anchors_preset = 0
 offset_left = 239.0
 offset_top = 45.0
@@ -654,7 +654,7 @@ offset_right = 239.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_posNumberMp" type="Control" parent="gauge" unique_id=65049950]
+[node name="vector_posNumberMp" type="Control" parent="gauge" unique_id=1818725200]
 anchors_preset = 0
 offset_left = 350.0
 offset_top = 45.0
@@ -662,7 +662,7 @@ offset_right = 350.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_posNumberExp" type="Control" parent="gauge" unique_id=920629438]
+[node name="vector_posNumberExp" type="Control" parent="gauge" unique_id=1870848082]
 anchors_preset = 0
 offset_left = 470.0
 offset_top = 45.0
@@ -670,7 +670,7 @@ offset_right = 470.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="canvas_gaugeBack" type="TextureRect" parent="gauge" unique_id=1711688029]
+[node name="canvas_gaugeBack" type="TextureRect" parent="gauge" unique_id=206342230]
 visible = false
 layout_mode = 0
 offset_right = 1.0
@@ -678,7 +678,7 @@ offset_bottom = 16.0
 mouse_filter = 2
 texture = ExtResource("17_q564x")
 
-[node name="vector_ExpGaugeLeftTop" type="Control" parent="gauge" unique_id=1356722689]
+[node name="vector_ExpGaugeLeftTop" type="Control" parent="gauge" unique_id=223785164]
 anchors_preset = 0
 offset_left = 444.0
 offset_top = 55.0
@@ -686,7 +686,7 @@ offset_right = 444.0
 offset_bottom = 55.0
 mouse_filter = 2
 
-[node name="vector_ExpGaugeRightBottom" type="Control" parent="gauge" unique_id=2123909969]
+[node name="vector_ExpGaugeRightBottom" type="Control" parent="gauge" unique_id=1743035057]
 anchors_preset = 0
 offset_left = 561.0
 offset_top = 71.0
@@ -694,7 +694,7 @@ offset_right = 561.0
 offset_bottom = 71.0
 mouse_filter = 2
 
-[node name="NumberHp" type="Control" parent="gauge" unique_id=1354615329]
+[node name="NumberHp" type="Control" parent="gauge" unique_id=1759041470]
 anchors_preset = 0
 offset_left = 239.0
 offset_top = 45.0
@@ -722,7 +722,7 @@ glyphs = {
 }
 spacing = 1
 
-[node name="NumberMp" type="Control" parent="gauge" unique_id=231980454]
+[node name="NumberMp" type="Control" parent="gauge" unique_id=1828748667]
 anchors_preset = 0
 offset_left = 350.0
 offset_top = 45.0
@@ -750,7 +750,7 @@ glyphs = {
 }
 spacing = 1
 
-[node name="NumberExp" type="Control" parent="gauge" unique_id=1392972193]
+[node name="NumberExp" type="Control" parent="gauge" unique_id=641866982]
 anchors_preset = 0
 offset_left = 470.0
 offset_top = 45.0
@@ -778,21 +778,21 @@ glyphs = {
 }
 spacing = 1
 
-[node name="alertMP" type="Control" parent="." unique_id=598319705]
+[node name="alertMP" type="Control" parent="." unique_id=1078601343]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_44")
 
-[node name="alertHP" type="Control" parent="." unique_id=1710426575]
+[node name="alertHP" type="Control" parent="." unique_id=348858131]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_33")
 
-[node name="layer_gaugeCover" type="TextureRect" parent="." unique_id=2086840611]
+[node name="layer_gaugeCover" type="TextureRect" parent="." unique_id=1790815960]
 layout_mode = 0
 offset_left = 223.0
 offset_top = 55.0
@@ -801,11 +801,11 @@ offset_bottom = 71.0
 mouse_filter = 2
 texture = ExtResource("44_fmws0")
 
-[node name="chat" type="Control" parent="." unique_id=1385559433]
+[node name="chat" type="Control" parent="." unique_id=318935205]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_chatbackgrnd1" type="TextureRect" parent="chat" unique_id=534088688]
+[node name="canvas_chatbackgrnd1" type="TextureRect" parent="chat" unique_id=1821494175]
 visible = false
 layout_mode = 0
 offset_right = 564.0
@@ -813,7 +813,7 @@ offset_bottom = 1.0
 mouse_filter = 2
 texture = ExtResource("4_s1u6p")
 
-[node name="canvas_chatbackgrnd2" type="TextureRect" parent="chat" unique_id=989657601]
+[node name="canvas_chatbackgrnd2" type="TextureRect" parent="chat" unique_id=1098366189]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 8.0
@@ -822,7 +822,7 @@ offset_bottom = 33.0
 mouse_filter = 2
 texture = ExtResource("45_5loys")
 
-[node name="Line" type="Control" parent="chat" unique_id=105800525]
+[node name="Line" type="Control" parent="chat" unique_id=537674178]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 12.0
@@ -834,7 +834,7 @@ font = ExtResource("47_nk0re")
 font_size = 14
 max_width = 500
 
-[node name="canvas_resize" type="TextureRect" parent="chat" unique_id=1978948002]
+[node name="canvas_resize" type="TextureRect" parent="chat" unique_id=923934936]
 visible = false
 layout_mode = 0
 offset_right = 564.0
@@ -842,7 +842,7 @@ offset_bottom = 5.0
 mouse_filter = 2
 texture = ExtResource("48_4nvbb")
 
-[node name="canvas_chatedit" type="TextureRect" parent="chat" unique_id=537888802]
+[node name="canvas_chatedit" type="TextureRect" parent="chat" unique_id=472546707]
 visible = false
 layout_mode = 0
 offset_left = 91.0
@@ -852,7 +852,7 @@ offset_bottom = 29.0
 mouse_filter = 2
 texture = ExtResource("49_usjsa")
 
-[node name="Input" type="Control" parent="chat" unique_id=1161495318]
+[node name="Input" type="Control" parent="chat" unique_id=1215733247]
 visible = false
 clip_contents = true
 anchors_preset = 0
@@ -863,7 +863,7 @@ offset_bottom = 27.0
 mouse_filter = 2
 script = ExtResource("50_debbk")
 
-[node name="canvas_scrollbg" type="TextureRect" parent="chat" unique_id=1065310362]
+[node name="canvas_scrollbg" type="TextureRect" parent="chat" unique_id=1947882215]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 9.0
@@ -872,7 +872,7 @@ offset_bottom = 32.0
 mouse_filter = 2
 texture = ExtResource("51_7gtxw")
 
-[node name="vector_chatedit_lt" type="Control" parent="chat" unique_id=357679171]
+[node name="vector_chatedit_lt" type="Control" parent="chat" unique_id=1528441919]
 anchors_preset = 0
 offset_left = 93.0
 offset_top = 15.0
@@ -880,7 +880,7 @@ offset_right = 93.0
 offset_bottom = 15.0
 mouse_filter = 2
 
-[node name="vector_chatedit_rb" type="Control" parent="chat" unique_id=2068065064]
+[node name="vector_chatedit_rb" type="Control" parent="chat" unique_id=274405340]
 anchors_preset = 0
 offset_left = 513.0
 offset_top = 27.0
@@ -888,43 +888,46 @@ offset_right = 513.0
 offset_bottom = 27.0
 mouse_filter = 2
 
-[node name="button_ChatPrev" type="TextureButton" parent="chat" unique_id=465545287]
+[node name="button_ChatPrev" type="TextureButton" parent="chat" unique_id=1081343063]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 8.0
 offset_right = 557.0
 offset_bottom = 8.0
+focus_mode = 0
 texture_normal = ExtResource("52_dg6td")
 texture_pressed = ExtResource("53_0gwxk")
 texture_hover = ExtResource("54_38goj")
 texture_disabled = ExtResource("55_h2cck")
 metadata/id = 22000
 
-[node name="button_ChatNext" type="TextureButton" parent="chat" unique_id=1997138114]
+[node name="button_ChatNext" type="TextureButton" parent="chat" unique_id=707221594]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 20.0
 offset_right = 557.0
 offset_bottom = 20.0
+focus_mode = 0
 texture_normal = ExtResource("56_fsog7")
 texture_pressed = ExtResource("57_ck61p")
 texture_hover = ExtResource("58_g8a53")
 texture_disabled = ExtResource("59_namwh")
 metadata/id = 22001
 
-[node name="button_ChatTargetSelect" type="TextureButton" parent="chat" unique_id=556477638]
+[node name="button_ChatTargetSelect" type="TextureButton" parent="chat" unique_id=74984799]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 11.0
 offset_right = 8.0
 offset_bottom = 11.0
+focus_mode = 0
 texture_normal = ExtResource("60_ke0g8")
 texture_pressed = ExtResource("61_knp27")
 texture_hover = ExtResource("62_auyx6")
 texture_disabled = ExtResource("63_2u02e")
 metadata/id = 22002
 
-[node name="Label" type="Control" parent="chat/button_ChatTargetSelect" unique_id=2101272739]
+[node name="Label" type="Control" parent="chat/button_ChatTargetSelect" unique_id=2088598118]
 anchors_preset = 0
 offset_left = 33.0
 offset_top = 2.0
@@ -935,7 +938,7 @@ script = ExtResource("46_n41nj")
 text = "All"
 font = ExtResource("64_pl6w8")
 
-[node name="vector_chatlog_lt" type="Control" parent="chat" unique_id=1497923793]
+[node name="vector_chatlog_lt" type="Control" parent="chat" unique_id=654264645]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 12.0
@@ -943,7 +946,7 @@ offset_right = 20.0
 offset_bottom = 12.0
 mouse_filter = 2
 
-[node name="vector_chatlog_rb" type="Control" parent="chat" unique_id=1344904806]
+[node name="vector_chatlog_rb" type="Control" parent="chat" unique_id=1266083592]
 anchors_preset = 0
 offset_left = 520.0
 offset_top = 29.0
@@ -951,33 +954,33 @@ offset_right = 520.0
 offset_bottom = 29.0
 mouse_filter = 2
 
-[node name="targetSelect" type="Control" parent="chat" unique_id=620073133]
+[node name="targetSelect" type="Control" parent="chat" unique_id=198789569]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="head" type="TextureRect" parent="chat/targetSelect" unique_id=18501193]
+[node name="head" type="TextureRect" parent="chat/targetSelect" unique_id=323408148]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 5.0
 mouse_filter = 2
 texture = ExtResource("65_6j3wl")
 
-[node name="body" type="TextureRect" parent="chat/targetSelect" unique_id=1714338468]
+[node name="body" type="TextureRect" parent="chat/targetSelect" unique_id=1923131891]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 18.0
 mouse_filter = 2
 texture = ExtResource("66_8c2ah")
 
-[node name="tail" type="TextureRect" parent="chat/targetSelect" unique_id=293725499]
+[node name="tail" type="TextureRect" parent="chat/targetSelect" unique_id=1473528871]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 5.0
 mouse_filter = 2
 texture = ExtResource("67_rt1sa")
 
-[node name="textoffset" type="Control" parent="chat/targetSelect" unique_id=1882316537]
+[node name="textoffset" type="Control" parent="chat/targetSelect" unique_id=1418613447]
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 4.0
@@ -985,182 +988,196 @@ offset_right = 4.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="button_CashShop" type="TextureButton" parent="." unique_id=1815238081]
+[node name="button_CashShop" type="TextureButton" parent="." unique_id=1915334313]
 layout_mode = 0
 offset_left = 578.0
 offset_top = 38.0
 offset_right = 578.0
 offset_bottom = 38.0
+focus_mode = 0
 texture_normal = ExtResource("68_uhgq7")
 texture_pressed = ExtResource("69_j56dg")
 texture_hover = ExtResource("70_paswh")
 texture_disabled = ExtResource("71_g8awk")
 metadata/id = 20000
 
-[node name="button_Menu" type="TextureButton" parent="." unique_id=1559824626]
+[node name="button_Menu" type="TextureButton" parent="." unique_id=1459158946]
 layout_mode = 0
 offset_left = 652.0
 offset_top = 38.0
 offset_right = 652.0
 offset_bottom = 38.0
+focus_mode = 0
 texture_normal = ExtResource("72_eipkn")
 texture_pressed = ExtResource("73_pyy0x")
 texture_hover = ExtResource("74_jifhl")
 texture_disabled = ExtResource("75_r3ofv")
 metadata/id = 20001
 
-[node name="button_Shortcut" type="TextureButton" parent="." unique_id=758590617]
+[node name="button_Shortcut" type="TextureButton" parent="." unique_id=1399274852]
 layout_mode = 0
 offset_left = 726.0
 offset_top = 38.0
 offset_right = 726.0
 offset_bottom = 38.0
+focus_mode = 0
 texture_normal = ExtResource("76_wsyyv")
 texture_pressed = ExtResource("77_i7eem")
 texture_hover = ExtResource("78_26r7u")
 texture_disabled = ExtResource("79_mviwr")
 metadata/id = 20002
 
-[node name="button_Mailbox" type="TextureButton" parent="." unique_id=1730031400]
+[node name="button_Mailbox" type="TextureButton" parent="." unique_id=216368331]
 layout_mode = 0
 offset_left = 578.0
 offset_top = 11.0
 offset_right = 578.0
 offset_bottom = 11.0
+focus_mode = 0
 texture_normal = ExtResource("80_h74jo")
 texture_pressed = ExtResource("81_rou4b")
 texture_hover = ExtResource("82_ieib7")
 texture_disabled = ExtResource("83_yrx56")
 metadata/id = 20003
 
-[node name="button_Equip" type="TextureButton" parent="." unique_id=159592172]
+[node name="button_Equip" type="TextureButton" parent="." unique_id=1821625999]
 layout_mode = 0
 offset_left = 621.0
 offset_top = 10.0
 offset_right = 621.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("84_mij7s")
 texture_pressed = ExtResource("85_ngvkc")
 texture_hover = ExtResource("86_cal1l")
 texture_disabled = ExtResource("87_5vmy7")
 metadata/id = 20004
 
-[node name="button_Inven" type="TextureButton" parent="." unique_id=166661032]
+[node name="button_Inven" type="TextureButton" parent="." unique_id=439179413]
 layout_mode = 0
 offset_left = 651.0
 offset_top = 10.0
 offset_right = 651.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("88_wllso")
 texture_pressed = ExtResource("89_li0eq")
 texture_hover = ExtResource("90_dhxal")
 texture_disabled = ExtResource("91_rn5hu")
 metadata/id = 20005
 
-[node name="button_Stat" type="TextureButton" parent="." unique_id=1730882259]
+[node name="button_Stat" type="TextureButton" parent="." unique_id=737399006]
 layout_mode = 0
 offset_left = 681.0
 offset_top = 10.0
 offset_right = 681.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("92_nd13x")
 texture_pressed = ExtResource("93_qi2ar")
 texture_hover = ExtResource("94_dhmpc")
 texture_disabled = ExtResource("95_awwa7")
 metadata/id = 20006
 
-[node name="button_Skill" type="TextureButton" parent="." unique_id=439096894]
+[node name="button_Skill" type="TextureButton" parent="." unique_id=218581299]
 layout_mode = 0
 offset_left = 711.0
 offset_top = 10.0
 offset_right = 711.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("96_mq8pu")
 texture_pressed = ExtResource("97_hoi6b")
 texture_hover = ExtResource("98_s0lbo")
 texture_disabled = ExtResource("99_dmus2")
 metadata/id = 20007
 
-[node name="button_Key" type="TextureButton" parent="." unique_id=1783558749]
+[node name="button_Key" type="TextureButton" parent="." unique_id=895062748]
 layout_mode = 0
 offset_left = 741.0
 offset_top = 10.0
 offset_right = 741.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("100_cgu1d")
 texture_pressed = ExtResource("101_kwe4v")
 texture_hover = ExtResource("102_de0sf")
 texture_disabled = ExtResource("103_6tqsj")
 metadata/id = 20008
 
-[node name="button_Controller" type="TextureButton" parent="." unique_id=388133345]
+[node name="button_Controller" type="TextureButton" parent="." unique_id=740972426]
 visible = false
 layout_mode = 0
 offset_left = 741.0
 offset_top = 10.0
 offset_right = 741.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("104_k2io8")
 texture_pressed = ExtResource("105_eecn3")
 texture_hover = ExtResource("106_0c2fq")
 texture_disabled = ExtResource("107_1ohx7")
 metadata/id = 0
 
-[node name="button_QuickSlot" type="TextureButton" parent="." unique_id=1233339776]
+[node name="button_QuickSlot" type="TextureButton" parent="." unique_id=950262037]
 layout_mode = 0
 offset_left = 771.0
 offset_top = 10.0
 offset_right = 771.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("108_pqblr")
 texture_pressed = ExtResource("109_bv4eb")
 texture_hover = ExtResource("110_rjrw5")
 texture_disabled = ExtResource("111_ab6is")
 metadata/id = 20009
 
-[node name="button_QuickSlotD" type="TextureButton" parent="." unique_id=1271395504]
+[node name="button_QuickSlotD" type="TextureButton" parent="." unique_id=432402792]
 visible = false
 layout_mode = 0
 offset_left = 771.0
 offset_top = 10.0
 offset_right = 771.0
 offset_bottom = 10.0
+focus_mode = 0
 texture_normal = ExtResource("112_tsggj")
 texture_pressed = ExtResource("113_7tir5")
 texture_hover = ExtResource("114_cjdk2")
 texture_disabled = ExtResource("115_4vfa6")
 metadata/id = 20010
 
-[node name="button_ChatLogMin" type="TextureButton" parent="." unique_id=722624496]
+[node name="button_ChatLogMin" type="TextureButton" parent="." unique_id=1907866028]
 layout_mode = 0
 offset_left = 539.0
 offset_top = 14.0
 offset_right = 539.0
 offset_bottom = 14.0
+focus_mode = 0
 texture_normal = ExtResource("116_3vbbt")
 texture_pressed = ExtResource("117_qir3g")
 texture_hover = ExtResource("118_swm05")
 texture_disabled = ExtResource("119_gmxcq")
 metadata/id = 20011
 
-[node name="button_ChatLogMax" type="TextureButton" parent="." unique_id=911461146]
+[node name="button_ChatLogMax" type="TextureButton" parent="." unique_id=1595791764]
 layout_mode = 0
 offset_left = 539.0
 offset_top = 14.0
 offset_right = 539.0
 offset_bottom = 14.0
+focus_mode = 0
 texture_normal = ExtResource("120_hby7d")
 texture_pressed = ExtResource("121_rg60s")
 texture_hover = ExtResource("122_5rre6")
 texture_disabled = ExtResource("123_sg75l")
 metadata/id = 20012
 
-[node name="submenu" type="Control" parent="." unique_id=11256793]
+[node name="submenu" type="Control" parent="." unique_id=783483914]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Top" type="TextureRect" parent="submenu" unique_id=276022498]
+[node name="Top" type="TextureRect" parent="submenu" unique_id=473888356]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 29.0
@@ -1168,7 +1185,7 @@ mouse_filter = 2
 texture = ExtResource("124_7g0bb")
 expand_mode = 1
 
-[node name="Middle" type="TextureRect" parent="submenu" unique_id=298973783]
+[node name="Middle" type="TextureRect" parent="submenu" unique_id=369807321]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 1.0
@@ -1176,7 +1193,7 @@ mouse_filter = 2
 texture = ExtResource("125_wne1f")
 expand_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="submenu" unique_id=1248853454]
+[node name="Bottom" type="TextureRect" parent="submenu" unique_id=2141556590]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 44.0
@@ -1184,11 +1201,11 @@ mouse_filter = 2
 texture = ExtResource("126_sxv4f")
 expand_mode = 1
 
-[node name="offset" type="Control" parent="submenu" unique_id=1958431667]
+[node name="offset" type="Control" parent="submenu" unique_id=177398350]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_menu" type="TextureRect" parent="submenu" unique_id=148826820]
+[node name="canvas_menu" type="TextureRect" parent="submenu" unique_id=428503110]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 7.0
@@ -1197,7 +1214,7 @@ offset_bottom = 16.0
 mouse_filter = 2
 texture = ExtResource("127_bq4a4")
 
-[node name="canvas_shortcut" type="TextureRect" parent="submenu" unique_id=964766615]
+[node name="canvas_shortcut" type="TextureRect" parent="submenu" unique_id=2016013827]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 7.0
@@ -1206,23 +1223,24 @@ offset_bottom = 16.0
 mouse_filter = 2
 texture = ExtResource("128_4caa1")
 
-[node name="backgrnd" type="Control" parent="submenu" unique_id=709083859]
+[node name="backgrnd" type="Control" parent="submenu" unique_id=1027281842]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_317")
 
-[node name="menu" type="Control" parent="submenu" unique_id=2011319837]
+[node name="menu" type="Control" parent="submenu" unique_id=342426894]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button_Channel" type="TextureButton" parent="submenu/menu" unique_id=602931074]
+[node name="button_Channel" type="TextureButton" parent="submenu/menu" unique_id=1217131812]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 24.0
 offset_right = 6.0
 offset_bottom = 24.0
+focus_mode = 0
 texture_normal = ExtResource("129_v7f1q")
 texture_pressed = ExtResource("130_tpdjr")
 texture_hover = ExtResource("131_yx5uk")
@@ -1230,12 +1248,13 @@ texture_disabled = ExtResource("132_u27y2")
 texture_focused = ExtResource("131_yx5uk")
 metadata/id = 1
 
-[node name="button_KeyBindings" type="TextureButton" parent="submenu/menu" unique_id=1779936032]
+[node name="button_KeyBindings" type="TextureButton" parent="submenu/menu" unique_id=2037799050]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 50.0
 offset_right = 6.0
 offset_bottom = 50.0
+focus_mode = 0
 texture_normal = ExtResource("133_6gtyt")
 texture_pressed = ExtResource("134_u1uu7")
 texture_hover = ExtResource("135_bdyxw")
@@ -1243,12 +1262,13 @@ texture_disabled = ExtResource("136_uxlu6")
 texture_focused = ExtResource("135_bdyxw")
 metadata/id = 2
 
-[node name="button_GameOpt" type="TextureButton" parent="submenu/menu" unique_id=1006455125]
+[node name="button_GameOpt" type="TextureButton" parent="submenu/menu" unique_id=351060126]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 76.0
 offset_right = 6.0
 offset_bottom = 76.0
+focus_mode = 0
 texture_normal = ExtResource("137_0dql0")
 texture_pressed = ExtResource("138_3pjrf")
 texture_hover = ExtResource("139_bbvb3")
@@ -1256,12 +1276,13 @@ texture_disabled = ExtResource("140_jlbvh")
 texture_focused = ExtResource("139_bbvb3")
 metadata/id = 3
 
-[node name="button_Claim" type="TextureButton" parent="submenu/menu" unique_id=280404667]
+[node name="button_Claim" type="TextureButton" parent="submenu/menu" unique_id=527061361]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 102.0
 offset_right = 6.0
 offset_bottom = 102.0
+focus_mode = 0
 texture_normal = ExtResource("141_ogd41")
 texture_pressed = ExtResource("142_yqg0c")
 texture_hover = ExtResource("143_ihh6k")
@@ -1269,12 +1290,13 @@ texture_disabled = ExtResource("144_dgvnl")
 texture_focused = ExtResource("143_ihh6k")
 metadata/id = 4
 
-[node name="button_Logout" type="TextureButton" parent="submenu/menu" unique_id=1218743542]
+[node name="button_Logout" type="TextureButton" parent="submenu/menu" unique_id=221670421]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 128.0
 offset_right = 6.0
 offset_bottom = 128.0
+focus_mode = 0
 texture_normal = ExtResource("145_etvep")
 texture_pressed = ExtResource("146_u2s0x")
 texture_hover = ExtResource("147_pjse7")
@@ -1282,12 +1304,13 @@ texture_disabled = ExtResource("148_f6hws")
 texture_focused = ExtResource("147_pjse7")
 metadata/id = 5
 
-[node name="button_Quit" type="TextureButton" parent="submenu/menu" unique_id=833113684]
+[node name="button_Quit" type="TextureButton" parent="submenu/menu" unique_id=435358694]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 154.0
 offset_right = 6.0
 offset_bottom = 154.0
+focus_mode = 0
 texture_normal = ExtResource("149_mhxv0")
 texture_pressed = ExtResource("150_pjexd")
 texture_hover = ExtResource("151_63x4f")
@@ -1295,16 +1318,17 @@ texture_disabled = ExtResource("152_5n5io")
 texture_focused = ExtResource("151_63x4f")
 metadata/id = 6
 
-[node name="shortcut" type="Control" parent="submenu" unique_id=1321035428]
+[node name="shortcut" type="Control" parent="submenu" unique_id=1454621841]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button_Item" type="TextureButton" parent="submenu/shortcut" unique_id=2014499558]
+[node name="button_Item" type="TextureButton" parent="submenu/shortcut" unique_id=391233444]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 24.0
 offset_right = 6.0
 offset_bottom = 24.0
+focus_mode = 0
 texture_normal = ExtResource("153_ssyyc")
 texture_pressed = ExtResource("154_k038e")
 texture_hover = ExtResource("155_fy146")
@@ -1312,12 +1336,13 @@ texture_disabled = ExtResource("156_h7auf")
 texture_focused = ExtResource("155_fy146")
 metadata/id = 1
 
-[node name="button_Equip" type="TextureButton" parent="submenu/shortcut" unique_id=359979953]
+[node name="button_Equip" type="TextureButton" parent="submenu/shortcut" unique_id=1472853385]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 50.0
 offset_right = 6.0
 offset_bottom = 50.0
+focus_mode = 0
 texture_normal = ExtResource("157_1ls6x")
 texture_pressed = ExtResource("158_7sisf")
 texture_hover = ExtResource("159_ge0ue")
@@ -1325,12 +1350,13 @@ texture_disabled = ExtResource("160_ffeub")
 texture_focused = ExtResource("159_ge0ue")
 metadata/id = 2
 
-[node name="button_Stat" type="TextureButton" parent="submenu/shortcut" unique_id=63193482]
+[node name="button_Stat" type="TextureButton" parent="submenu/shortcut" unique_id=1273867715]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 76.0
 offset_right = 6.0
 offset_bottom = 76.0
+focus_mode = 0
 texture_normal = ExtResource("161_2y15i")
 texture_pressed = ExtResource("162_vvfik")
 texture_hover = ExtResource("163_xcl77")
@@ -1338,12 +1364,13 @@ texture_disabled = ExtResource("164_tsyhx")
 texture_focused = ExtResource("163_xcl77")
 metadata/id = 3
 
-[node name="button_Skill" type="TextureButton" parent="submenu/shortcut" unique_id=1056573867]
+[node name="button_Skill" type="TextureButton" parent="submenu/shortcut" unique_id=973548034]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 102.0
 offset_right = 6.0
 offset_bottom = 102.0
+focus_mode = 0
 texture_normal = ExtResource("165_88pjy")
 texture_pressed = ExtResource("166_jthqt")
 texture_hover = ExtResource("167_indgy")
@@ -1351,12 +1378,13 @@ texture_disabled = ExtResource("168_c7vbb")
 texture_focused = ExtResource("167_indgy")
 metadata/id = 4
 
-[node name="button_Party" type="TextureButton" parent="submenu/shortcut" unique_id=2005614723]
+[node name="button_Party" type="TextureButton" parent="submenu/shortcut" unique_id=737539421]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 128.0
 offset_right = 6.0
 offset_bottom = 128.0
+focus_mode = 0
 texture_normal = ExtResource("169_5vfgv")
 texture_pressed = ExtResource("170_y7jun")
 texture_hover = ExtResource("171_8rkfx")
@@ -1364,12 +1392,13 @@ texture_disabled = ExtResource("172_ltg8e")
 texture_focused = ExtResource("171_8rkfx")
 metadata/id = 5
 
-[node name="button_Quest" type="TextureButton" parent="submenu/shortcut" unique_id=1569518817]
+[node name="button_Quest" type="TextureButton" parent="submenu/shortcut" unique_id=1456087615]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 154.0
 offset_right = 6.0
 offset_bottom = 154.0
+focus_mode = 0
 texture_normal = ExtResource("173_c64pf")
 texture_pressed = ExtResource("174_m2pqw")
 texture_hover = ExtResource("175_6q1qp")
@@ -1377,12 +1406,13 @@ texture_disabled = ExtResource("176_l1kgx")
 texture_focused = ExtResource("175_6q1qp")
 metadata/id = 6
 
-[node name="button_Crafting" type="TextureButton" parent="submenu/shortcut" unique_id=21798229]
+[node name="button_Crafting" type="TextureButton" parent="submenu/shortcut" unique_id=1029591035]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 180.0
 offset_right = 6.0
 offset_bottom = 180.0
+focus_mode = 0
 texture_normal = ExtResource("177_austt")
 texture_pressed = ExtResource("178_7pcff")
 texture_hover = ExtResource("179_emb45")
@@ -1390,12 +1420,13 @@ texture_disabled = ExtResource("180_yhv3p")
 texture_focused = ExtResource("181_lugpf")
 metadata/id = 7
 
-[node name="button_Messenger" type="TextureButton" parent="submenu/shortcut" unique_id=461527014]
+[node name="button_Messenger" type="TextureButton" parent="submenu/shortcut" unique_id=671589177]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 206.0
 offset_right = 6.0
 offset_bottom = 206.0
+focus_mode = 0
 texture_normal = ExtResource("182_eroct")
 texture_pressed = ExtResource("183_jehrh")
 texture_hover = ExtResource("184_7qi3j")
@@ -1403,12 +1434,13 @@ texture_disabled = ExtResource("185_xvofe")
 texture_focused = ExtResource("184_7qi3j")
 metadata/id = 8
 
-[node name="button_Comm" type="TextureButton" parent="submenu/shortcut" unique_id=1601657743]
+[node name="button_Comm" type="TextureButton" parent="submenu/shortcut" unique_id=608583014]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 232.0
 offset_right = 6.0
 offset_bottom = 232.0
+focus_mode = 0
 texture_normal = ExtResource("186_ypp2w")
 texture_pressed = ExtResource("187_ylilm")
 texture_hover = ExtResource("188_2rh13")
@@ -1416,12 +1448,13 @@ texture_disabled = ExtResource("189_b577r")
 texture_focused = ExtResource("188_2rh13")
 metadata/id = 9
 
-[node name="button_Mailbox" type="TextureButton" parent="submenu/shortcut" unique_id=1797101661]
+[node name="button_Mailbox" type="TextureButton" parent="submenu/shortcut" unique_id=1636301114]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 258.0
 offset_right = 6.0
 offset_bottom = 258.0
+focus_mode = 0
 texture_normal = ExtResource("190_xnf6h")
 texture_pressed = ExtResource("191_3ts4c")
 texture_hover = ExtResource("192_sbj6b")
@@ -1429,7 +1462,7 @@ texture_disabled = ExtResource("193_gngxl")
 texture_focused = ExtResource("192_sbj6b")
 metadata/id = 10
 
-[node name="Level" type="Control" parent="." unique_id=1647668499]
+[node name="Level" type="Control" parent="." unique_id=2016145456]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("23_d1idt")
@@ -1448,7 +1481,7 @@ glyphs = {
 }
 spacing = 1
 
-[node name="Name" type="Control" parent="." unique_id=1176423749]
+[node name="Name" type="Control" parent="." unique_id=1470224663]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 54.0
@@ -1461,7 +1494,7 @@ color = Color(0.9372549, 0.9372549, 0.9372549, 1)
 outline_color = Color(0.21960784, 0.24313726, 0.27058825, 1)
 max_width = 125
 
-[node name="Job" type="Control" parent="." unique_id=1198263395]
+[node name="Job" type="Control" parent="." unique_id=1756075779]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
@@ -1474,7 +1507,7 @@ color = Color(0.9372549, 0.9372549, 0.9372549, 1)
 outline_color = Color(0.21960784, 0.24313726, 0.27058825, 1)
 max_width = 124
 
-[node name="MailCount" type="Control" parent="." unique_id=225395071]
+[node name="MailCount" type="Control" parent="." unique_id=519107020]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
@@ -1499,7 +1532,7 @@ glyphs = {
 }
 spacing = 1
 
-[node name="AlertAP" type="Control" parent="." unique_id=289619701]
+[node name="AlertAP" type="Control" parent="." unique_id=1890833713]
 visible = false
 anchors_preset = 0
 offset_left = 709.0
@@ -1510,7 +1543,7 @@ mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="AlertSP" type="Control" parent="." unique_id=1533924725]
+[node name="AlertSP" type="Control" parent="." unique_id=305259260]
 visible = false
 anchors_preset = 0
 offset_left = 739.0
@@ -1521,5 +1554,5 @@ mouse_filter = 2
 script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="Submenus" type="Node" parent="." unique_id=1780502830]
+[node name="Submenus" type="Node" parent="." unique_id=404899825]
 script = ExtResource("205_g8qnw")

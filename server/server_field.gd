@@ -27,6 +27,8 @@ const CHAT_MAX_LENGTH: int = 70
 ## Mesos dropped at once (decomp/spec/items.md 10; v83 allowed 50,000).
 const MESO_DROP_MIN: int = 10
 const MESO_DROP_MAX: int = 10000
+## Stars (item id / 10000) drop as a whole stack.
+const RECHARGEABLE_PREFIX: int = 207
 
 
 ## A mob spawn point of the map (its "life" entry).
@@ -220,9 +222,15 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	var character: ServerCharacter = session.character
 	var item_id: int = int(character.inventory.tabs.get(tab, {}).get(slot, [0])[0])
 	var item: ItemData = Assets.item(item_id)
-	if item_id == 0 or item != null and int(item.info.get("noDrop", 0)) != 0:
+	var refused: bool = item_id == 0 or tab >= ItemData.Tab.CASH or _is_drop_limited() \
+			or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
+	if refused:
 		session.send_to_client(Packet.inventory_operation(tab, {}, true))
 		return
+	# A star stack drops as one unit (the client sends count 1; items.md Ammo 4).
+	@warning_ignore("integer_division")
+	if item_id / 10000 == RECHARGEABLE_PREFIX:
+		count = int(character.inventory.tabs[tab][slot][1])
 	var taken: Array = character.inventory.take(tab, slot, count)
 	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
 	session.send_to_client(Packet.inventory_operation(tab, {slot: left}, true))
@@ -233,12 +241,18 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var amount: int = int(message["amount"])
-	if character.stats.hp <= 0 or amount < MESO_DROP_MIN or amount > mini(character.stats.meso, MESO_DROP_MAX):
+	if character.stats.hp <= 0 or _is_drop_limited() or amount < MESO_DROP_MIN \
+			or amount > mini(character.stats.meso, MESO_DROP_MAX):
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	character.stats.meso -= amount
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
 	_drop_from_character(character, 0, 1, amount, int(message["x"]), int(message["y"]))
+
+
+## Whether the map forbids dropping (field-limit bit 22).
+func _is_drop_limited() -> bool:
+	return data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_DROP != 0
 
 
 ## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
