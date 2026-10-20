@@ -86,8 +86,8 @@ class SpotCounter:
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
 ## they never run out.
 @export var bullet_id: int = 0
-## Keys that use skills while held: key → skill id (the skill's level comes from [member stats]).
-@export var skill_keys: Dictionary[Key, int] = {}
+## The skill whose key is held now (0 for none); set by the field from the key map.
+var get_held_skill: Callable = func() -> int: return 0
 
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
@@ -181,10 +181,9 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	if _is_held(&"attack"):
 		try_attack(now_ms, mobs)
 	elif not keys_blocked:
-		for key: Key in skill_keys:
-			if Input.is_key_pressed(key):
-				try_skill(skill_keys[key], now_ms, mobs)
-				break
+		var held_skill: int = get_held_skill.call()
+		if held_skill != 0:
+			try_skill(held_skill, now_ms, mobs)
 	var vertical: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
 	if avatar.is_playing_once():
 		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.

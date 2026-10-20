@@ -253,6 +253,19 @@ func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(keys), true))
 
 
+## Applies key binding changes (scan code → [type, id]; type 0 unbinds). Keys the client can't bind are ignored.
+func _change_key_map(session: ClientSession, changes: Dictionary) -> void:
+	var bindings: Dictionary[int, Array] = session.character.key_map.bindings
+	for scan: int in changes:
+		if not ScanCodes.KEYS.has(scan):
+			continue
+		var binding: Array = changes[scan]
+		if int(binding[0]) == KeyMapData.Type.NONE:
+			bindings.erase(scan)
+		else:
+			bindings[scan] = [int(binding[0]), int(binding[1])]
+
+
 ## An SP request: spent if the character is alive and [method CharacterGrowth.spend_sp] allows it; the SP goes
 ## back as a stat change and the skill's level as an exclusive skill change (always sent, so the client's request
 ## clears).
@@ -278,6 +291,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			get_field(int(message["map_id"])).add_session(session)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
+			var key_map: KeyMapData = session.character.key_map
+			session.send_to_client(Packet.key_map(key_map.bindings.duplicate(true), key_map.quick_slot_keys.duplicate()))
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)
@@ -312,6 +327,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_chat(session, message)
 		Packet.ABILITY_UP:
 			_spend_ap(session, str(message["stat"]), int(message["amount"]))
+		Packet.CHANGE_KEY_MAP:
+			_change_key_map(session, message["changes"])
 		Packet.SKILL_UP:
 			_spend_sp(session, int(message["skill_id"]), int(message["count"]))
 		_:

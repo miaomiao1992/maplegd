@@ -11,13 +11,10 @@ const UI_SCALE_HEIGHT: int = 1440
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
 ## The default key map's Item (inventory) key.
-const ITEM_KEY: Key = KEY_I
-## The default key map's Stat key (KeyBindings come later).
-const STAT_KEY: Key = KEY_S
-## The default key map's Skill key (assumed).
-const SKILL_KEY: Key = KEY_K
 
 var status_bar: StatusBar
+## Turns key presses into actions, menus, skills and items by the character's key map.
+var key_router := KeyRouter.new()
 var stat_window: StatWindow
 var skill_window: SkillWindow
 var item_window: ItemWindow
@@ -213,23 +210,27 @@ func toggle_item_window() -> void:
 		_raise_popups()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return
-	# The default key map's Item key (KeyBindings come later).
-	if key.physical_keycode == ITEM_KEY:
-		toggle_item_window()
-		get_viewport().set_input_as_handled()
-	elif key.physical_keycode == STAT_KEY:
-		toggle_stat_window()
-		get_viewport().set_input_as_handled()
-	elif key.physical_keycode == SKILL_KEY:
-		toggle_skill_window()
-		get_viewport().set_input_as_handled()
+## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
+func run_menu_function(id: int) -> void:
+	match id:
+		KeyMapData.MENU_ITEM:
+			toggle_item_window()
+		KeyMapData.MENU_ABILITY:
+			toggle_stat_window()
+		KeyMapData.MENU_SKILL:
+			toggle_skill_window()
+		KeyMapData.MENU_SHORTCUT:
+			if status_bar != null:
+				status_bar.submenu.toggle("shortcut")
+		KeyMapData.MENU_MENU:
+			if status_bar != null:
+				status_bar.submenu.toggle("menu")
 
 
 func _ready() -> void:
+	key_router.name = "KeyRouter"
+	key_router.menu_handler = run_menu_function
+	add_child(key_router)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 

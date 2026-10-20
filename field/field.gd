@@ -67,12 +67,14 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var player_weapon: int = 0
 ## Arrows or throwing stars for a ranged [member player_weapon] (an item id; 0 for none).
 @export var player_bullet: int = 0
-## Keys that use the player's skills while held (key → skill id; levels are in [member player_stats]).
+## Debug: skills bound to keys (key → skill id) on top of the character's key map, the first time it arrives.
 @export var player_skill_keys: Dictionary[Key, int] = {}
 ## The player's level, job and ability points (a new beginner when not set), kept across map changes.
 @export var player_stats: CharacterStats
 ## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
 var inventory: Dictionary[int, Dictionary] = {}
+## Whether [member player_skill_keys] were bound already.
+var _debug_keys_sent: bool = false
 ## The HP / MP regeneration requests' timers (a new map starts them over).
 var regen := RegenRequests.new()
 ## The tombstone on the dead character, and until when a revive request blocks a new death dialog.
@@ -404,6 +406,8 @@ func _add_hud() -> void:
 	hud.add_item_window(inventory, player_stats)
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
+	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
+	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.skill_up(skill_id, count)))
@@ -504,6 +508,8 @@ func _handle_message(message: Dictionary) -> void:
 			_refresh_skill_window()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
+		Packet.KEY_MAP:
+			_apply_key_map(message)
 		Packet.SKILL_CHANGED:
 			for skill_id: int in message["skills"]:
 				player_stats.skills[skill_id] = int(message["skills"][skill_id])
@@ -691,6 +697,26 @@ func _is_npc_under(at: Vector2) -> bool:
 	return false
 
 
+## Takes the server's key map. The first time, the scene's debug [member player_skill_keys] are bound on top (and
+## sent to the server like any key change).
+func _apply_key_map(message: Dictionary) -> void:
+	var key_map := KeyMapData.new()
+	for scan: int in message["bindings"]:
+		key_map.bindings[scan] = message["bindings"][scan].duplicate()
+	key_map.quick_slot_keys.assign(message["quick_slot_keys"])
+	if not _debug_keys_sent and not player_skill_keys.is_empty():
+		_debug_keys_sent = true
+		var changes: Dictionary = {}
+		for key: Key in player_skill_keys:
+			for scan: int in ScanCodes.KEYS:
+				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
+					changes[scan] = [KeyMapData.Type.SKILL, player_skill_keys[key]]
+					key_map.bindings[scan] = changes[scan]
+		if session != null:
+			session.send_to_server(Packet.change_key_map(changes))
+	hud.key_router.key_map = key_map
+
+
 ## Shows the skills and SP again in the skill window.
 func _refresh_skill_window() -> void:
 	if hud.skill_window != null:
@@ -784,7 +810,7 @@ func _spawn_player() -> void:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
 	player.bullet_id = player_bullet
-	player.skill_keys = player_skill_keys
+	player.get_held_skill = hud.key_router.get_held_skill
 	if not _player_look.is_empty():
 		player.look = _player_look
 	elif player_weapon != 0:

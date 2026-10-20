@@ -532,6 +532,19 @@ func _try_use(slot: int) -> void:
 	use_requested.emit(slot, item.id)
 
 
+## An item key (decomp/spec/items.md "Using items" 1): uses the first Use-tab stack of [param item_id] in
+## ascending slot order, through the same checks as a double-click; silent when there is none.
+func use_item_id(item_id: int) -> void:
+	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	var ordered: Array = slots.keys()
+	ordered.sort()
+	for slot: int in ordered:
+		if int(slots[slot][0]) == item_id:
+			if stats != null and stats.hp > 0:
+				_try_use(slot)
+			return
+
+
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
 

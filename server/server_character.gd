@@ -11,6 +11,8 @@ var inventory := Inventory.new()
 var cooldowns: Dictionary[int, int] = {}
 ## A Safety Charm was used for the last death (the revive restores HP and MP fully).
 var charm_used: bool = false
+## The key bindings (a new character gets the classic defaults; no presets yet).
+var key_map: KeyMapData = KeyMapData.classic()
 ## When HP / MP regeneration was last granted (server ms), to refuse requests coming too fast.
 var last_hp_regen_ms: int = -(1 << 30)
 var last_mp_regen_ms: int = -(1 << 30)
