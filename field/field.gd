@@ -367,6 +367,8 @@ func _add_hud() -> void:
 	hud.item_window.message_wanted.connect(func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM))
 	hud.item_window.notice_wanted.connect(hud.show_notice)
+	hud.item_window.is_dead = func() -> bool:
+		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)

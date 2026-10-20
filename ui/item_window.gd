@@ -15,8 +15,9 @@
 ## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
 ## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
 ## off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second ago), no
-## request pending and 200 ms since the server's last answer. Refusals are error lines in the chat log; using an
-## item while dead shows "You can't do it once you're dead." in a notice. The request stays pending until an
+## request pending and 200 ms since the server's last answer (HP > 0 is a silent check). Refusals are error lines in
+## the chat log. A double-click whose character is in the dead action shows "You can't do it once you're dead." in
+## a notice first (reachable only by dying between the two presses: the pick-up itself needs HP > 0). The request stays pending until an
 ## exclusive stat change or inventory operation, or a map change (no timeout). Running cooldowns shade the slot with
 ## "cooltime" (a bottom-anchored shade shrinking from the top) over the icon and count, Use and Cash tabs only.
 ## A double-click is a second press within 500 ms and 4 px of the first: the first press picked the item up, the
@@ -109,6 +110,8 @@ const MESO_DROP_MAX: int = 10000
 var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
+## Whether the character is in the dead action (set by the field; the double-click checks it first).
+var is_dead: Callable = func() -> bool: return false
 
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
@@ -327,7 +330,9 @@ func _gui_input(event: InputEvent) -> void:
 				if _is_double_click(button.position) and _held_slot != 0:
 					var held: int = _held_slot
 					_let_go()
-					if current_tab == ItemData.Tab.USE:
+					if is_dead.call():
+						notice_wanted.emit(DEAD)
+					elif current_tab == ItemData.Tab.USE:
 						_try_use(held)
 				elif tab != 0:
 					select_tab(tab)
@@ -417,10 +422,7 @@ func _try_use(slot: int) -> void:
 	if entry.is_empty():
 		return
 	var item: ItemData = Assets.item(int(entry[0]))
-	if item == null or stats == null:
-		return
-	if stats.hp <= 0:
-		notice_wanted.emit(DEAD)
+	if item == null or stats == null or stats.hp <= 0:
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)
