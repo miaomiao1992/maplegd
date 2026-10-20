@@ -58,6 +58,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var player_stats: CharacterStats
 ## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
 var inventory: Dictionary[int, Dictionary] = {}
+## The HP / MP regeneration requests' timers (a new map starts them over).
+var regen := RegenRequests.new()
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
@@ -164,9 +166,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
-	# A map change frees the client's pending exclusive request (decomp: SetField).
+	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
 	if hud.item_window != null:
 		hud.item_window.clear_pending()
+	regen = RegenRequests.new()
 	map = Assets.instantiate_map(id)
 	if map == null:
 		push_error("Map %d has not been converted." % id)
@@ -339,6 +342,9 @@ func _on_tick() -> void:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		if session != null:
+			for request: Dictionary in regen.tick(time_ms, player):
+				session.send_to_server(request)
 	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:

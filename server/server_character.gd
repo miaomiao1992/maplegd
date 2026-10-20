@@ -9,6 +9,9 @@ var stats: CharacterStats
 var inventory := Inventory.new()
 ## Running item cooldowns: item id (or shared group id) → when it ends (server ms).
 var cooldowns: Dictionary[int, int] = {}
+## When HP / MP regeneration was last granted (server ms), to refuse requests coming too fast.
+var last_hp_regen_ms: int = -(1 << 30)
+var last_mp_regen_ms: int = -(1 << 30)
 
 
 func _init(character_id: int, starting_stats: CharacterStats) -> void:

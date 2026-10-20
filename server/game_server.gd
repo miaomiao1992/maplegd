@@ -18,6 +18,13 @@ var now_ms: int = 0
 ## and Improved MP Recovery (magicians).
 const HP_RECOVERY_SKILL: int = 1000000
 const MP_RECOVERY_SKILL: int = 2000000
+## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones;
+## the MP base is assumed): HP per request while standing still, MP per request plus Improved MP Recovery's "x"
+## percent of max MP, both times the map's info "recovery" rate. Requests closer than [constant REGEN_MIN_GAP_MS]
+## are ignored (the client sends after more than 10 s; some slack for timing).
+const HP_REGEN_AMOUNT: int = 10
+const MP_REGEN_AMOUNT: int = 3
+const REGEN_MIN_GAP_MS: int = 9000
 var fields: Dictionary[int, ServerField] = {}
 var sessions: Array[ClientSession] = []
 var exp_table: ExpTableData
@@ -131,6 +138,37 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 	return amount
 
 
+## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
+## HP or MP back by the regen amounts, answered with an ordinary stat change (no heal number is sent).
+func _regenerate(session: ClientSession, hp: bool) -> void:
+	var character: ServerCharacter = session.character
+	var stats: CharacterStats = character.stats
+	var last: int = character.last_hp_regen_ms if hp else character.last_mp_regen_ms
+	if stats.hp <= 0 or now_ms - last < REGEN_MIN_GAP_MS:
+		return
+	var rate: float = 1.0
+	if session.field != null and session.field.data.info != null:
+		rate = float(session.field.data.info.properties.get("recovery", 1.0))
+	if hp:
+		if stats.hp >= stats.max_hp:
+			return
+		character.last_hp_regen_ms = now_ms
+		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate), stats.max_hp)
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+		return
+	if stats.mp >= stats.max_mp:
+		return
+	character.last_mp_regen_ms = now_ms
+	var amount: int = MP_REGEN_AMOUNT
+	var level: int = int(stats.skills.get(MP_RECOVERY_SKILL, 0))
+	var skill: SkillData = Assets.skill(MP_RECOVERY_SKILL) if level > 0 else null
+	if skill != null:
+		@warning_ignore("integer_division")
+		amount += stats.max_mp * skill.get_value(level, "x") / 100
+	stats.mp = mini(stats.mp + int(amount * rate), stats.max_mp)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["mp"])))
+
+
 ## Gathers or sorts one tab (decomp/spec/items.md 11; refused while dead) and sends every changed slot back as one
 ## exclusive inventory operation, which also frees the client's request.
 func _arrange_items(session: ClientSession, tab: int, sorted: bool) -> void:
@@ -173,6 +211,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_item_move(session, message)
 		Packet.USE_ITEM:
 			_use_item(session, message)
+		Packet.HP_REGEN, Packet.MP_REGEN:
+			_regenerate(session, int(message["op"]) == Packet.HP_REGEN)
 		Packet.GATHER_ITEMS, Packet.SORT_ITEMS:
 			_arrange_items(session, int(message["tab"]), int(message["op"]) == Packet.SORT_ITEMS)
 		Packet.MESO_DROP:

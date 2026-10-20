@@ -46,6 +46,9 @@ const SHOOT_ATTACK: int = 224
 const MAGIC_ATTACK: int = 225
 ## Map chat (CField::SendChatMsg).
 const CHAT: int = 231
+## The HP and MP regeneration requests (decomp/spec/characters.md "Regeneration": the action and position; empty).
+const HP_REGEN: int = 749
+const MP_REGEN: int = 750
 ## The character took damage (CP_UserHit).
 const USER_HIT: int = 229
 ## Pick up a drop (CW's request is virtualized; v83 CP 202).
@@ -162,6 +165,16 @@ static func item_cooldown(item_id: int, removed: bool, duration_ms: int = 0) -> 
 ## Gathers ([param op] [constant GATHER_ITEMS]) or sorts ([constant SORT_ITEMS]) inventory [param tab].
 static func arrange_items(op: int, tab: int) -> Dictionary:
 	return {"op": op, "tab": tab}
+
+
+## Asks for HP regeneration while standing still in [param action] (a CW action id, −1 for others) at ([param x],
+## [param y]).
+static func hp_regen(action: int, x: int, y: int) -> Dictionary:
+	return {"op": HP_REGEN, "action": action, "x": x, "y": y}
+
+
+static func mp_regen() -> Dictionary:
+	return {"op": MP_REGEN}
 
 
 static func use_item(slot: int, item_id: int) -> Dictionary:
