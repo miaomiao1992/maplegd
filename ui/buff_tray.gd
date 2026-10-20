@@ -241,8 +241,9 @@ func _update_tool_tip() -> void:
 			tool_tip_layer.add_child(_tool_tip)
 	if not is_instance_valid(_tool_tip):
 		return
-	var screen: Vector2 = tool_tip_layer.size
-	var at: Vector2 = tool_tip_layer.get_local_mouse_position()
+	# The tray covers the HUD (the tooltip layer has no size of its own) at the same origin.
+	var screen: Vector2 = size
+	var at: Vector2 = get_local_mouse_position()
 	at = Vector2(clampf(at.x, 0.0, maxf(screen.x - _tool_tip.size.x - 1.0, 0.0)),
 			clampf(at.y, 0.0, maxf(screen.y - _tool_tip.size.y - 1.0, 0.0)))
 	_tool_tip.position = at.floor()

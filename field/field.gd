@@ -417,6 +417,9 @@ func _add_hud() -> void:
 	hud.add_skill_window(player_stats)
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
+	hud.skill_window.use_requested.connect(func(skill_id: int) -> void:
+		if player != null and not player.keys_blocked:
+			player.try_skill(skill_id, time_ms, mobs))
 	hud.buff_tray.cancel_requested.connect(func(skill_id: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.skill_cancel(skill_id)))

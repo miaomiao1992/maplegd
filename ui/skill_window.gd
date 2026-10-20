@@ -20,6 +20,8 @@ extends Control
 signal close_requested
 ## Spend [param count] SP on [param skill_id].
 signal sp_requested(skill_id: int, count: int)
+## A learned skill's entry was double-clicked: use it (live CW; the RE found no handler).
+signal use_requested(skill_id: int)
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 
 const UI_NAME: String = "Skill"
@@ -324,6 +326,16 @@ func _ask_count(row: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and button.double_click:
+		var row: int = _get_row_at(button.position)
+		var skill: SkillData = _get_row_skill(row) if row >= 0 else null
+		if skill != null and stats.get_skill_level(skill.id) > 0:
+			# The first click picked the icon up; the double-click uses the skill instead.
+			if KeyDrag.is_carrying():
+				KeyDrag.end()
+			use_requested.emit(skill.id)
+			accept_event()
+			return
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		_start_skill_drag(button.position)
 		var tab: int = _get_tab_at(button.position)
