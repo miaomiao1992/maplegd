@@ -80,13 +80,11 @@ const TEXT_OUTLINE := Color8(56, 62, 69)
 const CHAT_TARGET: String = "All"
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
 const CHAT_TARGET_TOP: int = 2
-## The new-mail alert and its unread count (decomp/spec/ui.md 37). Measured on a live CW screenshot: the count is
-## GDI Arial 9 white, centered (rounded down) on "vector:posRemainMailCount" from the alert's top-left, its ink top
-## at the vector's y (the cell [constant MAIL_COUNT_RAISE] px above it).
+## The new-mail alert and its unread count (decomp/spec/ui.md 37; ui-drawing.md "Status bar"): the count is in the
+## gauges' digit font ("gauge/number", 1 px apart), centered (rounded down) on "vector:posRemainMailCount" from the
+## alert's top-left, the glyph tops at the vector's y.
 const MAIL_ALERT: String = "alertNewMail"
 const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
-const MAIL_COUNT_SIZE: int = 9
-const MAIL_COUNT_RAISE: int = 2
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Dictionary = {"AlertAP": "button:Stat", "AlertSP": "button:Skill"}
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
@@ -222,10 +220,10 @@ func _build_texts() -> void:
 		text.max_width = entry[2]
 		text.position = Vector2(layout.get_vector(entry[1]))
 		add_child(text)
-	var mail_count := UiText.new()
+	var mail_count := UiDigitText.new()
 	mail_count.name = String(MAIL_COUNT)
-	mail_count.font = Assets.ui_font(MAIL_COUNT_SIZE)
-	mail_count.font_size = MAIL_COUNT_SIZE
+	mail_count.glyphs = layout.get_set(NUMBER_FONT)
+	mail_count.spacing = NUMBER_SPACING
 	mail_count.visible = false
 	add_child(mail_count)
 
@@ -378,18 +376,17 @@ func set_unread_mail(count: int) -> void:
 	var alert: CanvasItem = get_piece(MAIL_ALERT)
 	if alert != null:
 		alert.visible = count > 0
-	var mail_count: UiText = get_node(MAIL_COUNT)
+	var mail_count: UiDigitText = get_node(MAIL_COUNT)
 	mail_count.visible = count > 0
 	mail_count.text = str(count)
-	if mail_count.font != null:
-		var width: float = mail_count.font.get_string_size(mail_count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				MAIL_COUNT_SIZE).x
-		var blink: SpriteAnimationData = layout.get_animation(MAIL_ALERT)
-		var corner := Vector2.ZERO
-		if blink != null and not blink.frames.is_empty():
-			corner = -Vector2(blink.frames[0].origin)
-		var at: Vector2 = corner + Vector2(layout.get_vector(MAIL_COUNT_AT))
-		mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y - MAIL_COUNT_RAISE)
+	@warning_ignore("integer_division")
+	var width: int = (mail_count.measure(mail_count.text) - NUMBER_SPACING) / 2
+	var blink: SpriteAnimationData = layout.get_animation(MAIL_ALERT)
+	var corner := Vector2.ZERO
+	if blink != null and not blink.frames.is_empty():
+		corner = -Vector2(blink.frames[0].origin)
+	var at: Vector2 = corner + Vector2(layout.get_vector(MAIL_COUNT_AT))
+	mail_count.position = Vector2(at.x - width, at.y)
 
 
 func _process(delta: float) -> void:

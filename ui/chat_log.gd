@@ -21,14 +21,21 @@ const SYSTEM: int = 11
 const MEGAPHONE: int = 12
 const SUPER_MEGAPHONE: int = 13
 
-## Text color by type (ARGB in the spec); types missing here are white. Whisper and buddy are the user palette's
-## defaults.
+## Text color by type (ChatLine__GetFont_q, decomp/spec/ui-drawing.md "Chat"; ARGB there); types missing here are
+## white. 1 (whisper) and 3 (buddy) come from the user palette, here its defaults; 4 and 5 too (their palette
+## entries aren't known, white is assumed). Types from [constant SYSTEM_VARIANT] up are system lines.
 const TEXT_COLORS: Dictionary[int, Color] = {
 	1: Color(0x00FF00FF), 2: Color(0xFF99CCFF), 3: Color(0xFF9900FF), 6: Color(0xBBBBBBFF), 20: Color(0xBBBBBBFF),
 	7: Color(0xFFFF00FF), 21: Color(0xFFFF00FF), 24: Color(0xFFFF00FF), 28: Color(0xFFFF00FF),
 	8: Color(0xFFF080FF), 9: Color(0x60CEFFFF), 10: Color(0x000000FF), 33: Color(0x000000FF),
-	11: Color(0xFFAFAFFF), 12: Color(0x003F7FFF), 13: Color(0x770042FF),
+	11: Color(0xFFAFAFFF), 12: Color(0x003F7FFF), 13: Color(0x770042FF), 15: Color(0x462706FF),
+	23: Color(0x462706FF), 16: Color(0xCDFF00FF), 17: Color(0x6C4CE3FF), 18: Color(0xFFFE99FF),
+	19: Color(0x462705FF), 22: Color(0x7DFFEEFF), 25: Color(0xFC8BE5FF), 26: Color(0xFC8BE5FF),
+	27: Color(0xFC8BE5FF), 29: Color(0xFFE566FF), 34: Color(0xFF0000FF), 35: Color(0xFF0000FF),
+	36: Color(0xFF0000FF), 37: Color(0x09454CFF), 38: Color(0x0F5962FF), 39: Color(0x000000FF),
+	40: Color(0xFFFFFFFF), 41: Color(0x0000FFFF),
 }
+const SYSTEM_VARIANT: int = 10000
 ## Background color by type; types missing here have none.
 const BACKGROUNDS: Dictionary[int, Color] = {
 	10: Color(0xFFFFFFB0), 12: Color(0xCAE7FFB0), 13: Color(0xFFBFDDCC), 15: Color(0xFFC600DD), 19: Color(0x99CC33FF),
@@ -65,7 +72,7 @@ func _trim(type: int) -> void:
 
 
 static func get_text_color(type: int) -> Color:
-	return TEXT_COLORS.get(type, Color.WHITE)
+	return TEXT_COLORS[SYSTEM] if type >= SYSTEM_VARIANT else TEXT_COLORS.get(type, Color.WHITE)
 
 
 ## The type's background, transparent when it has none.

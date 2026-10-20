@@ -1,7 +1,9 @@
 @tool
-## One 32 × 32 inventory slot (decomp/spec/ui-windows.md 2): the item's shadow, its icon and its count. Measured on
-## live CW screenshots: "canvas:shadow" at (3, 26), the icon at (0, 32) − its origin, the count in Basic's "ItemNo"
-## digits at (0, 20), touching, for every item but pets (equipment shows "1").
+## One 32 × 32 inventory slot (decomp/spec/ui-windows.md 2; ui-drawing.md "Inventory"): the item's shadow, its icon
+## and its count. "canvas:shadow" at (3, 26), for equipment only (other items' icons carry their own shadow; the code
+## and the live screenshots agree); the icon at (0, 32) − its origin; the count in Basic's "ItemNo" digits at
+## (0, 20), touching. The code draws counts only on the Use / Set-up / Etc tabs and stackable cash items, but a live
+## CW screenshot of the Equip tab shows "1" on every equip, so every item but pets gets one here.
 class_name ItemSlot
 extends Control
 
@@ -48,7 +50,7 @@ static func get_icon(id: int) -> SpriteData:
 func _draw() -> void:
 	if item_id == 0:
 		return
-	if shadow != null:
+	if shadow != null and ItemData.get_tab(item_id) == ItemData.Tab.EQUIP:
 		draw_texture(shadow, SHADOW_OFFSET)
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null and not held:

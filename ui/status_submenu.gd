@@ -1,11 +1,12 @@
 ## The status bar's Menu and Shortcut submenus (decomp/spec/ui.md 38, decomp/spec/ui-windows.md 71), on the bar
 ## scene's "submenu" pieces: the background's top, middle (stretched) and bottom, the title and one 81 × 25 button
 ## per entry on a 26 px pitch, 26n + 37 tall. A submenu opens centered over its bar button, above it, fading in over
-## 250 ms. Up / Down wrap, Left / Right switch to the other submenu, Enter picks the selected entry and Esc closes;
-## each submenu remembers its last selection.
-## Live CW screenshots (2026-10-20) confirm the placement (the bottom's arrow tip on the button's top), the first
-## entry selected at first and the selection drawn with its mouseOver look; hovering another entry lights it too
-## (its own mouseOver / pressed) without moving the selection. Assumed: a click elsewhere closes the submenu.
+## 250 ms with its first entry selected (CUISystemMenu__OnCreate_q resets it on every open, decomp/spec/ui-drawing.md
+## "Status bar"). Up / Down wrap but stay put when the next entry is disabled, Left / Right reopen the other submenu,
+## Enter picks the selected entry (if enabled) and Esc closes.
+## Live CW screenshots (2026-10-20) confirm the placement (the bottom's arrow tip on the button's top) and the
+## selection drawn with its mouseOver look; hovering another entry lights it too (its own mouseOver / pressed)
+## without moving the selection. Assumed: a click elsewhere closes the submenu.
 class_name StatusSubmenu
 extends Node
 
@@ -89,6 +90,7 @@ func open(menu: String) -> void:
 	if _root == null or not _entries.has(menu):
 		return
 	shown = menu
+	_selected[menu] = 0
 	for other: String in MENUS:
 		var group: CanvasItem = bar.get_piece("%s/%s" % [ROOT, other])
 		if group != null:
@@ -142,14 +144,14 @@ func _input(event: InputEvent) -> void:
 func _handle_key(key: InputEventKey) -> void:
 	var count: int = _entries[shown].size()
 	match key.keycode:
-		KEY_UP:
-			_select(shown, posmod(_selected[shown] - 1, count))
-		KEY_DOWN:
-			_select(shown, posmod(_selected[shown] + 1, count))
+		KEY_UP, KEY_DOWN:
+			var target: int = posmod(_selected[shown] + (-1 if key.keycode == KEY_UP else 1), count)
+			if not (_entries[shown][target] as TextureButton).disabled:
+				_select(shown, target)
 		KEY_LEFT, KEY_RIGHT:
 			open(MENUS[(MENUS.find(shown) + 1) % MENUS.size()])
 		KEY_ENTER, KEY_KP_ENTER:
-			if not key.echo:
+			if not key.echo and not (_entries[shown][_selected[shown]] as TextureButton).disabled:
 				_choose(shown, _selected[shown])
 		KEY_ESCAPE:
 			close()

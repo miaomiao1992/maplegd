@@ -1,56 +1,57 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/number_dialog.gd" id="1_mbjws"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/t.png" id="2_t24o2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/c.png" id="3_6efsq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/s.png" id="4_2pgr8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtOK2/normal/0.png" id="5_4qyhh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtOK2/pressed/0.png" id="6_m3ay1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtOK2/mouseOver/0.png" id="7_qxqnp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtOK2/disabled/0.png" id="8_cgap6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtOK2/keyFocused/0.png" id="9_xek62"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtCancel2/normal/0.png" id="10_cjk1i"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtCancel2/pressed/0.png" id="11_d34wn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtCancel2/mouseOver/0.png" id="12_ghb76"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtCancel2/disabled/0.png" id="13_3elk6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtCancel2/keyFocused/0.png" id="14_525ko"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="15_rjhu1"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="16_aym41"]
+[ext_resource type="Script" path="res://ui/number_dialog.gd" id="1_nst3j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/t.png" id="2_w0k0k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/c.png" id="3_mbjws"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/s.png" id="4_t24o2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/normal/0.png" id="5_6efsq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/pressed/0.png" id="6_2pgr8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/mouseOver/0.png" id="7_4qyhh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/disabled/0.png" id="8_m3ay1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/normal/0.png" id="9_qxqnp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/pressed/0.png" id="10_cgap6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/mouseOver/0.png" id="11_xek62"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/disabled/0.png" id="12_cjk1i"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="13_d34wn"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="14_ghb76"]
 
-[node name="NumberDialog" type="Control" unique_id=1175083761]
+[node name="NumberDialog" type="Control" unique_id=152573316]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 266.0
 offset_bottom = 119.0
-script = ExtResource("1_mbjws")
+script = ExtResource("1_nst3j")
 
-[node name="Top" type="TextureRect" parent="." unique_id=1121743803]
+[node name="Top" type="TextureRect" parent="." unique_id=1620773463]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 21.0
 mouse_filter = 2
-texture = ExtResource("2_t24o2")
+texture = ExtResource("2_w0k0k")
 expand_mode = 1
+stretch_mode = 1
 
-[node name="Center" type="TextureRect" parent="." unique_id=1313584843]
+[node name="Center" type="TextureRect" parent="." unique_id=1230532819]
 layout_mode = 0
 offset_top = 21.0
 offset_right = 266.0
 offset_bottom = 41.0
 mouse_filter = 2
-texture = ExtResource("3_6efsq")
+texture = ExtResource("3_mbjws")
 expand_mode = 1
+stretch_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="." unique_id=248771081]
+[node name="Bottom" type="TextureRect" parent="." unique_id=20028041]
 layout_mode = 0
 offset_top = 41.0
 offset_right = 266.0
 offset_bottom = 119.0
 mouse_filter = 2
-texture = ExtResource("4_2pgr8")
+texture = ExtResource("4_t24o2")
 expand_mode = 1
+stretch_mode = 1
 
-[node name="Field" type="Control" parent="Bottom" unique_id=1215151126]
+[node name="Field" type="Control" parent="Bottom" unique_id=251439583]
 clip_contents = true
 anchors_preset = 0
 offset_left = 21.0
@@ -59,31 +60,29 @@ offset_right = 244.0
 offset_bottom = 18.0
 mouse_filter = 2
 
-[node name="OK" type="TextureButton" parent="Bottom" unique_id=1519395376]
+[node name="OK" type="TextureButton" parent="Bottom" unique_id=1903724126]
 layout_mode = 0
 offset_left = 162.0
 offset_top = 48.0
 offset_right = 162.0
 offset_bottom = 48.0
-texture_normal = ExtResource("5_4qyhh")
-texture_pressed = ExtResource("6_m3ay1")
-texture_hover = ExtResource("7_qxqnp")
-texture_disabled = ExtResource("8_cgap6")
-texture_focused = ExtResource("9_xek62")
+texture_normal = ExtResource("5_6efsq")
+texture_pressed = ExtResource("6_2pgr8")
+texture_hover = ExtResource("7_4qyhh")
+texture_disabled = ExtResource("8_m3ay1")
 
-[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=1945413123]
+[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=379036314]
 layout_mode = 0
 offset_left = 211.0
 offset_top = 48.0
 offset_right = 211.0
 offset_bottom = 48.0
-texture_normal = ExtResource("10_cjk1i")
-texture_pressed = ExtResource("11_d34wn")
-texture_hover = ExtResource("12_ghb76")
-texture_disabled = ExtResource("13_3elk6")
-texture_focused = ExtResource("14_525ko")
+texture_normal = ExtResource("9_qxqnp")
+texture_pressed = ExtResource("10_cgap6")
+texture_hover = ExtResource("11_xek62")
+texture_disabled = ExtResource("12_cjk1i")
 
-[node name="Prompt" type="Control" parent="." unique_id=1152480686]
+[node name="Prompt" type="Control" parent="." unique_id=139686914]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 22.0
@@ -91,10 +90,10 @@ offset_right = 18.0
 offset_bottom = 22.0
 mouse_filter = 2
 
-[node name="Line" type="Control" parent="Prompt" unique_id=1649523655]
+[node name="Line" type="Control" parent="Prompt" unique_id=1524220940]
 anchors_preset = 0
-offset_right = 216.0
+offset_right = 222.0
 offset_bottom = 18.0
 mouse_filter = 2
-script = ExtResource("15_rjhu1")
-font = ExtResource("16_aym41")
+script = ExtResource("13_d34wn")
+font = ExtResource("14_ghb76")

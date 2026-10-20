@@ -1,506 +1,506 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/status_bar.gd" id="1_xsyhg"]
-[ext_resource type="Resource" path="res://assets_cw/ui/StatusBar.tres" id="2_6r6b5"]
-[ext_resource type="Script" path="res://ui/chat_log_view.gd" id="3_s1u6p"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatbackgrnd1.png" id="4_3a03y"]
-[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="5_0s8js"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/backgrnd.png" id="6_u152i"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/backgrnd2.png" id="7_840rv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/canvas_backgrnd1.png" id="8_t8iuj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/canvas_gaugeLabel.png" id="9_5hq8g"]
-[ext_resource type="Script" path="res://ui/ui_animation.gd" id="10_aqqyd"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="11_kl8ng"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertNewMail/0.png" id="12_fxhgy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertNewMail/1.png" id="13_bqfph"]
-[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="14_3xilj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertAPSP/0.png" id="15_qi45v"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertAPSP/1.png" id="16_q564x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/canvas_gaugeBack.png" id="17_f3aki"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeExp.png" id="18_nt3u0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeMp.png" id="19_5mo8n"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeHp.png" id="20_15vss"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeBarrier.png" id="21_upkh6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeEx.png" id="22_d1idt"]
-[ext_resource type="Script" path="res://ui/ui_digit_text.gd" id="23_c81ak"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/0.png" id="24_v004u"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/1.png" id="25_e752e"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/2.png" id="26_q44e3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/3.png" id="27_ilxi0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/4.png" id="28_yvwa7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/5.png" id="29_ps11q"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/6.png" id="30_p0u2s"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/7.png" id="31_symas"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/8.png" id="32_hb5t7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/9.png" id="33_8ylpn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/[.png" id="34_scp0j"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/].png" id="35_0bvkc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/slash.png" id="36_ecwns"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/_.png" id="37_3m0i8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/dot.png" id="38_wc5tl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/,.png" id="39_ysses"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertMP/0.png" id="40_b5gk6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertMP/1.png" id="41_sr0dh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertHP/0.png" id="42_87ivy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertHP/1.png" id="43_fmws0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/layer_gaugeCover.png" id="44_5loys"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatbackgrnd2.png" id="45_n41nj"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="46_nk0re"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_14.fnt" id="47_4nvbb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_resize.png" id="48_usjsa"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatedit.png" id="49_debbk"]
-[ext_resource type="Script" path="res://ui/chat_input.gd" id="50_7gtxw"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_scrollbg.png" id="51_dg6td"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/normal/0.png" id="52_0gwxk"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/pressed/0.png" id="53_38goj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/mouseOver/0.png" id="54_h2cck"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/disabled/0.png" id="55_fsog7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/normal/0.png" id="56_ck61p"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/pressed/0.png" id="57_g8a53"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/mouseOver/0.png" id="58_namwh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/disabled/0.png" id="59_ke0g8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/normal/0.png" id="60_knp27"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/pressed/0.png" id="61_auyx6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/mouseOver/0.png" id="62_2u02e"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/disabled/0.png" id="63_pl6w8"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="64_6j3wl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/head.png" id="65_8c2ah"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/body.png" id="66_rt1sa"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/tail.png" id="67_uhgq7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/normal/0.png" id="68_j56dg"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/pressed/0.png" id="69_paswh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/mouseOver/0.png" id="70_g8awk"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/disabled/0.png" id="71_eipkn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/normal/0.png" id="72_pyy0x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/pressed/0.png" id="73_jifhl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/mouseOver/0.png" id="74_r3ofv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/disabled/0.png" id="75_wsyyv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/normal/0.png" id="76_i7eem"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/pressed/0.png" id="77_26r7u"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/mouseOver/0.png" id="78_mviwr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/disabled/0.png" id="79_h74jo"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/normal/0.png" id="80_rou4b"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/pressed/0.png" id="81_ieib7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/mouseOver/0.png" id="82_yrx56"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/disabled/0.png" id="83_mij7s"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/normal/0.png" id="84_ngvkc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/pressed/0.png" id="85_cal1l"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/mouseOver/0.png" id="86_5vmy7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/disabled/0.png" id="87_wllso"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/normal/0.png" id="88_li0eq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/pressed/0.png" id="89_dhxal"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/mouseOver/0.png" id="90_rn5hu"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/disabled/0.png" id="91_nd13x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/normal/0.png" id="92_qi2ar"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/pressed/0.png" id="93_dhmpc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/mouseOver/0.png" id="94_awwa7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/disabled/0.png" id="95_mq8pu"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/normal/0.png" id="96_hoi6b"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/pressed/0.png" id="97_s0lbo"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/mouseOver/0.png" id="98_dmus2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/disabled/0.png" id="99_cgu1d"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/normal/0.png" id="100_kwe4v"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/pressed/0.png" id="101_de0sf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/mouseOver/0.png" id="102_6tqsj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/disabled/0.png" id="103_k2io8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/normal/0.png" id="104_eecn3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/pressed/0.png" id="105_0c2fq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/mouseOver/0.png" id="106_1ohx7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/disabled/0.png" id="107_pqblr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/normal/0.png" id="108_bv4eb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/pressed/0.png" id="109_rjrw5"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/mouseOver/0.png" id="110_ab6is"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/disabled/0.png" id="111_tsggj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/normal/0.png" id="112_7tir5"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/pressed/0.png" id="113_cjdk2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/mouseOver/0.png" id="114_4vfa6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/disabled/0.png" id="115_3vbbt"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/normal/0.png" id="116_qir3g"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/pressed/0.png" id="117_swm05"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/mouseOver/0.png" id="118_gmxcq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/disabled/0.png" id="119_hby7d"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/normal/0.png" id="120_rg60s"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/pressed/0.png" id="121_5rre6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/mouseOver/0.png" id="122_sg75l"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/disabled/0.png" id="123_7g0bb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/0.png" id="124_wne1f"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/1.png" id="125_sxv4f"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/2.png" id="126_bq4a4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/canvas_menu.png" id="127_4caa1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/canvas_shortcut.png" id="128_v7f1q"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/normal/0.png" id="129_tpdjr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/pressed/0.png" id="130_yx5uk"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/mouseOver/0.png" id="131_u27y2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/disabled/0.png" id="132_6gtyt"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/normal/0.png" id="133_u1uu7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/pressed/0.png" id="134_bdyxw"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/mouseOver/0.png" id="135_uxlu6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/disabled/0.png" id="136_0dql0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/normal/0.png" id="137_3pjrf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/pressed/0.png" id="138_bbvb3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/mouseOver/0.png" id="139_jlbvh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/disabled/0.png" id="140_ogd41"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/normal/0.png" id="141_yqg0c"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/pressed/0.png" id="142_ihh6k"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/mouseOver/0.png" id="143_dgvnl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/disabled/0.png" id="144_etvep"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/normal/0.png" id="145_u2s0x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/pressed/0.png" id="146_pjse7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/mouseOver/0.png" id="147_f6hws"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/disabled/0.png" id="148_mhxv0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/normal/0.png" id="149_pjexd"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/pressed/0.png" id="150_63x4f"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/mouseOver/0.png" id="151_5n5io"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/disabled/0.png" id="152_ssyyc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/normal/0.png" id="153_k038e"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/pressed/0.png" id="154_fy146"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/mouseOver/0.png" id="155_h7auf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/disabled/0.png" id="156_1ls6x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/normal/0.png" id="157_7sisf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/pressed/0.png" id="158_ge0ue"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/mouseOver/0.png" id="159_ffeub"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/disabled/0.png" id="160_2y15i"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/normal/0.png" id="161_vvfik"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/pressed/0.png" id="162_xcl77"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/mouseOver/0.png" id="163_tsyhx"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/disabled/0.png" id="164_88pjy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/normal/0.png" id="165_jthqt"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/pressed/0.png" id="166_indgy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/mouseOver/0.png" id="167_c7vbb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/disabled/0.png" id="168_5vfgv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/normal/0.png" id="169_y7jun"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/pressed/0.png" id="170_8rkfx"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/mouseOver/0.png" id="171_ltg8e"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/disabled/0.png" id="172_c64pf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/normal/0.png" id="173_m2pqw"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/pressed/0.png" id="174_6q1qp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/mouseOver/0.png" id="175_l1kgx"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/disabled/0.png" id="176_austt"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/normal/0.png" id="177_7pcff"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/pressed/0.png" id="178_emb45"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/mouseOver/0.png" id="179_yhv3p"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/disabled/0.png" id="180_lugpf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/keyFocused/0.png" id="181_eroct"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/normal/0.png" id="182_jehrh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/pressed/0.png" id="183_7qi3j"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/mouseOver/0.png" id="184_xvofe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/disabled/0.png" id="185_ypp2w"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/normal/0.png" id="186_ylilm"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/pressed/0.png" id="187_2rh13"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/mouseOver/0.png" id="188_b577r"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/disabled/0.png" id="189_xnf6h"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/normal/0.png" id="190_3ts4c"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/pressed/0.png" id="191_sbj6b"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/mouseOver/0.png" id="192_gngxl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/disabled/0.png" id="193_8xkte"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/0.png" id="194_glsq3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/1.png" id="195_ojiem"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/2.png" id="196_64h3s"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/3.png" id="197_5dc0o"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/4.png" id="198_escb8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/5.png" id="199_2wi2l"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/6.png" id="200_3y5ph"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/7.png" id="201_8kud4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/8.png" id="202_l5dhj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/9.png" id="203_qp4cm"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/blank.png" id="204_g8qnw"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_9.fnt" id="205_eqvlb"]
-[ext_resource type="Script" path="res://ui/status_submenu.gd" id="206_p8301"]
+[ext_resource type="Script" path="res://ui/status_bar.gd" id="1_indcf"]
+[ext_resource type="Resource" path="res://assets_cw/ui/StatusBar.tres" id="2_xsyhg"]
+[ext_resource type="Script" path="res://ui/chat_log_view.gd" id="3_6r6b5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatbackgrnd1.png" id="4_s1u6p"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="5_3a03y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/backgrnd.png" id="6_0s8js"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/backgrnd2.png" id="7_u152i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/canvas_backgrnd1.png" id="8_840rv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/canvas_gaugeLabel.png" id="9_t8iuj"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="10_5hq8g"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="11_aqqyd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertNewMail/0.png" id="12_kl8ng"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertNewMail/1.png" id="13_fxhgy"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="14_bqfph"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertAPSP/0.png" id="15_3xilj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertAPSP/1.png" id="16_qi45v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/canvas_gaugeBack.png" id="17_q564x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeExp.png" id="18_f3aki"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeMp.png" id="19_nt3u0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeHp.png" id="20_5mo8n"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeBarrier.png" id="21_15vss"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/layer_gaugeEx.png" id="22_upkh6"]
+[ext_resource type="Script" path="res://ui/ui_digit_text.gd" id="23_d1idt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/0.png" id="24_c81ak"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/1.png" id="25_v004u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/2.png" id="26_e752e"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/3.png" id="27_q44e3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/4.png" id="28_ilxi0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/5.png" id="29_yvwa7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/6.png" id="30_ps11q"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/7.png" id="31_p0u2s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/8.png" id="32_symas"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/9.png" id="33_hb5t7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/[.png" id="34_8ylpn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/].png" id="35_scp0j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/slash.png" id="36_0bvkc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/_.png" id="37_ecwns"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/dot.png" id="38_3m0i8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/gauge/number/,.png" id="39_wc5tl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertMP/0.png" id="40_ysses"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertMP/1.png" id="41_b5gk6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertHP/0.png" id="42_sr0dh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/alertHP/1.png" id="43_87ivy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/layer_gaugeCover.png" id="44_fmws0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatbackgrnd2.png" id="45_5loys"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="46_n41nj"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_14.fnt" id="47_nk0re"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_resize.png" id="48_4nvbb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_chatedit.png" id="49_usjsa"]
+[ext_resource type="Script" path="res://ui/chat_input.gd" id="50_debbk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/canvas_scrollbg.png" id="51_7gtxw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/normal/0.png" id="52_dg6td"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/pressed/0.png" id="53_0gwxk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/mouseOver/0.png" id="54_38goj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatPrev/disabled/0.png" id="55_h2cck"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/normal/0.png" id="56_fsog7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/pressed/0.png" id="57_ck61p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/mouseOver/0.png" id="58_g8a53"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatNext/disabled/0.png" id="59_namwh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/normal/0.png" id="60_ke0g8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/pressed/0.png" id="61_knp27"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/mouseOver/0.png" id="62_auyx6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/button_ChatTargetSelect/disabled/0.png" id="63_2u02e"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="64_pl6w8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/head.png" id="65_6j3wl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/body.png" id="66_8c2ah"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/chat/targetSelect/tail.png" id="67_rt1sa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/normal/0.png" id="68_uhgq7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/pressed/0.png" id="69_j56dg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/mouseOver/0.png" id="70_paswh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_CashShop/disabled/0.png" id="71_g8awk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/normal/0.png" id="72_eipkn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/pressed/0.png" id="73_pyy0x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/mouseOver/0.png" id="74_jifhl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Menu/disabled/0.png" id="75_r3ofv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/normal/0.png" id="76_wsyyv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/pressed/0.png" id="77_i7eem"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/mouseOver/0.png" id="78_26r7u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Shortcut/disabled/0.png" id="79_mviwr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/normal/0.png" id="80_h74jo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/pressed/0.png" id="81_rou4b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/mouseOver/0.png" id="82_ieib7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Mailbox/disabled/0.png" id="83_yrx56"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/normal/0.png" id="84_mij7s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/pressed/0.png" id="85_ngvkc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/mouseOver/0.png" id="86_cal1l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Equip/disabled/0.png" id="87_5vmy7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/normal/0.png" id="88_wllso"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/pressed/0.png" id="89_li0eq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/mouseOver/0.png" id="90_dhxal"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Inven/disabled/0.png" id="91_rn5hu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/normal/0.png" id="92_nd13x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/pressed/0.png" id="93_qi2ar"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/mouseOver/0.png" id="94_dhmpc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Stat/disabled/0.png" id="95_awwa7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/normal/0.png" id="96_mq8pu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/pressed/0.png" id="97_hoi6b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/mouseOver/0.png" id="98_s0lbo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Skill/disabled/0.png" id="99_dmus2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/normal/0.png" id="100_cgu1d"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/pressed/0.png" id="101_kwe4v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/mouseOver/0.png" id="102_de0sf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Key/disabled/0.png" id="103_6tqsj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/normal/0.png" id="104_k2io8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/pressed/0.png" id="105_eecn3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/mouseOver/0.png" id="106_0c2fq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_Controller/disabled/0.png" id="107_1ohx7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/normal/0.png" id="108_pqblr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/pressed/0.png" id="109_bv4eb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/mouseOver/0.png" id="110_rjrw5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlot/disabled/0.png" id="111_ab6is"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/normal/0.png" id="112_tsggj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/pressed/0.png" id="113_7tir5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/mouseOver/0.png" id="114_cjdk2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_QuickSlotD/disabled/0.png" id="115_4vfa6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/normal/0.png" id="116_3vbbt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/pressed/0.png" id="117_qir3g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/mouseOver/0.png" id="118_swm05"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMin/disabled/0.png" id="119_gmxcq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/normal/0.png" id="120_hby7d"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/pressed/0.png" id="121_rg60s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/mouseOver/0.png" id="122_5rre6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/button_ChatLogMax/disabled/0.png" id="123_sg75l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/0.png" id="124_7g0bb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/1.png" id="125_wne1f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/backgrnd/2.png" id="126_sxv4f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/canvas_menu.png" id="127_bq4a4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/canvas_shortcut.png" id="128_4caa1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/normal/0.png" id="129_v7f1q"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/pressed/0.png" id="130_tpdjr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/mouseOver/0.png" id="131_yx5uk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Channel/disabled/0.png" id="132_u27y2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/normal/0.png" id="133_6gtyt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/pressed/0.png" id="134_u1uu7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/mouseOver/0.png" id="135_bdyxw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_KeyBindings/disabled/0.png" id="136_uxlu6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/normal/0.png" id="137_0dql0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/pressed/0.png" id="138_3pjrf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/mouseOver/0.png" id="139_bbvb3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_GameOpt/disabled/0.png" id="140_jlbvh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/normal/0.png" id="141_ogd41"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/pressed/0.png" id="142_yqg0c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/mouseOver/0.png" id="143_ihh6k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Claim/disabled/0.png" id="144_dgvnl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/normal/0.png" id="145_etvep"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/pressed/0.png" id="146_u2s0x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/mouseOver/0.png" id="147_pjse7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Logout/disabled/0.png" id="148_f6hws"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/normal/0.png" id="149_mhxv0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/pressed/0.png" id="150_pjexd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/mouseOver/0.png" id="151_63x4f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/menu/button_Quit/disabled/0.png" id="152_5n5io"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/normal/0.png" id="153_ssyyc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/pressed/0.png" id="154_k038e"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/mouseOver/0.png" id="155_fy146"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Item/disabled/0.png" id="156_h7auf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/normal/0.png" id="157_1ls6x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/pressed/0.png" id="158_7sisf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/mouseOver/0.png" id="159_ge0ue"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Equip/disabled/0.png" id="160_ffeub"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/normal/0.png" id="161_2y15i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/pressed/0.png" id="162_vvfik"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/mouseOver/0.png" id="163_xcl77"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Stat/disabled/0.png" id="164_tsyhx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/normal/0.png" id="165_88pjy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/pressed/0.png" id="166_jthqt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/mouseOver/0.png" id="167_indgy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Skill/disabled/0.png" id="168_c7vbb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/normal/0.png" id="169_5vfgv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/pressed/0.png" id="170_y7jun"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/mouseOver/0.png" id="171_8rkfx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Party/disabled/0.png" id="172_ltg8e"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/normal/0.png" id="173_c64pf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/pressed/0.png" id="174_m2pqw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/mouseOver/0.png" id="175_6q1qp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Quest/disabled/0.png" id="176_l1kgx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/normal/0.png" id="177_austt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/pressed/0.png" id="178_7pcff"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/mouseOver/0.png" id="179_emb45"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/disabled/0.png" id="180_yhv3p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Crafting/keyFocused/0.png" id="181_lugpf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/normal/0.png" id="182_eroct"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/pressed/0.png" id="183_jehrh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/mouseOver/0.png" id="184_7qi3j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Messenger/disabled/0.png" id="185_xvofe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/normal/0.png" id="186_ypp2w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/pressed/0.png" id="187_ylilm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/mouseOver/0.png" id="188_2rh13"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Comm/disabled/0.png" id="189_b577r"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/normal/0.png" id="190_xnf6h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/pressed/0.png" id="191_3ts4c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/mouseOver/0.png" id="192_sbj6b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/StatusBar/submenu/shortcut/button_Mailbox/disabled/0.png" id="193_gngxl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/0.png" id="194_8xkte"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/1.png" id="195_glsq3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/2.png" id="196_ojiem"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/3.png" id="197_64h3s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/4.png" id="198_5dc0o"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/5.png" id="199_escb8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/6.png" id="200_2wi2l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/7.png" id="201_3y5ph"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/8.png" id="202_8kud4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/9.png" id="203_l5dhj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/LevelNo/blank.png" id="204_qp4cm"]
+[ext_resource type="Script" path="res://ui/status_submenu.gd" id="205_g8qnw"]
 
 [sub_resource type="Resource" id="Resource_50"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("12_fxhgy")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("12_kl8ng")
 origin = Vector2i(-594, -9)
 delay = 500
 
 [sub_resource type="Resource" id="Resource_51"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("13_bqfph")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("13_fxhgy")
 origin = Vector2i(-594, -9)
 delay = 500
 
 [sub_resource type="Resource" id="Resource_52"]
-script = ExtResource("14_3xilj")
-frames = Array[ExtResource("11_kl8ng")]([SubResource("Resource_50"), SubResource("Resource_51")])
+script = ExtResource("14_bqfph")
+frames = Array[ExtResource("11_aqqyd")]([SubResource("Resource_50"), SubResource("Resource_51")])
 
 [sub_resource type="Resource" id="Resource_55"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("15_qi45v")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("15_3xilj")
 origin = Vector2i(6, 2)
 delay = 500
 
 [sub_resource type="Resource" id="Resource_56"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("16_q564x")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("16_qi45v")
 origin = Vector2i(6, 2)
 delay = 500
 
 [sub_resource type="Resource" id="Resource_57"]
-script = ExtResource("14_3xilj")
-frames = Array[ExtResource("11_kl8ng")]([SubResource("Resource_55"), SubResource("Resource_56")])
+script = ExtResource("14_bqfph")
+frames = Array[ExtResource("11_aqqyd")]([SubResource("Resource_55"), SubResource("Resource_56")])
 
 [sub_resource type="Resource" id="Resource_60"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("24_v004u")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("24_c81ak")
 
 [sub_resource type="Resource" id="Resource_61"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("25_e752e")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("25_v004u")
 
 [sub_resource type="Resource" id="Resource_62"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("26_q44e3")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("26_e752e")
 
 [sub_resource type="Resource" id="Resource_63"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("27_ilxi0")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("27_q44e3")
 
 [sub_resource type="Resource" id="Resource_64"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("28_yvwa7")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("28_ilxi0")
 
 [sub_resource type="Resource" id="Resource_65"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("29_ps11q")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("29_yvwa7")
 
 [sub_resource type="Resource" id="Resource_66"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("30_p0u2s")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("30_ps11q")
 
 [sub_resource type="Resource" id="Resource_67"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("31_symas")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("31_p0u2s")
 
 [sub_resource type="Resource" id="Resource_68"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("32_hb5t7")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("32_symas")
 
 [sub_resource type="Resource" id="Resource_69"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("33_8ylpn")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("33_hb5t7")
 
 [sub_resource type="Resource" id="Resource_70"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("34_scp0j")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("34_8ylpn")
 
 [sub_resource type="Resource" id="Resource_71"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("35_0bvkc")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("35_scp0j")
 
 [sub_resource type="Resource" id="Resource_72"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("36_ecwns")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("36_0bvkc")
 
 [sub_resource type="Resource" id="Resource_73"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("37_3m0i8")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("37_ecwns")
 
 [sub_resource type="Resource" id="Resource_74"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("38_wc5tl")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("38_3m0i8")
 
 [sub_resource type="Resource" id="Resource_75"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("39_ysses")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("39_wc5tl")
 
 [sub_resource type="Resource" id="Resource_39"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("40_b5gk6")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("40_ysses")
 origin = Vector2i(-331, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_40"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("41_sr0dh")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("41_b5gk6")
 origin = Vector2i(-331, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_41"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("40_b5gk6")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("40_ysses")
 origin = Vector2i(-331, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_42"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("41_sr0dh")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("41_b5gk6")
 origin = Vector2i(-331, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_43"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("40_b5gk6")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("40_ysses")
 origin = Vector2i(-331, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_44"]
-script = ExtResource("14_3xilj")
-frames = Array[ExtResource("11_kl8ng")]([SubResource("Resource_39"), SubResource("Resource_40"), SubResource("Resource_41"), SubResource("Resource_42"), SubResource("Resource_43")])
+script = ExtResource("14_bqfph")
+frames = Array[ExtResource("11_aqqyd")]([SubResource("Resource_39"), SubResource("Resource_40"), SubResource("Resource_41"), SubResource("Resource_42"), SubResource("Resource_43")])
 
 [sub_resource type="Resource" id="Resource_28"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("42_87ivy")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("42_sr0dh")
 origin = Vector2i(-223, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_29"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("43_fmws0")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("43_87ivy")
 origin = Vector2i(-223, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_30"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("42_87ivy")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("42_sr0dh")
 origin = Vector2i(-223, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_31"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("43_fmws0")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("43_87ivy")
 origin = Vector2i(-223, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_32"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("42_87ivy")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("42_sr0dh")
 origin = Vector2i(-223, -54)
 z = 11
 delay = 130
 
 [sub_resource type="Resource" id="Resource_33"]
-script = ExtResource("14_3xilj")
-frames = Array[ExtResource("11_kl8ng")]([SubResource("Resource_28"), SubResource("Resource_29"), SubResource("Resource_30"), SubResource("Resource_31"), SubResource("Resource_32")])
+script = ExtResource("14_bqfph")
+frames = Array[ExtResource("11_aqqyd")]([SubResource("Resource_28"), SubResource("Resource_29"), SubResource("Resource_30"), SubResource("Resource_31"), SubResource("Resource_32")])
 
 [sub_resource type="Resource" id="Resource_314"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("124_wne1f")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("124_7g0bb")
 
 [sub_resource type="Resource" id="Resource_315"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("125_sxv4f")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("125_wne1f")
 
 [sub_resource type="Resource" id="Resource_316"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("126_bq4a4")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("126_sxv4f")
 
 [sub_resource type="Resource" id="Resource_317"]
-script = ExtResource("14_3xilj")
-frames = Array[ExtResource("11_kl8ng")]([SubResource("Resource_314"), SubResource("Resource_315"), SubResource("Resource_316")])
+script = ExtResource("14_bqfph")
+frames = Array[ExtResource("11_aqqyd")]([SubResource("Resource_314"), SubResource("Resource_315"), SubResource("Resource_316")])
 
 [sub_resource type="Resource" id="Resource_461"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("194_glsq3")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("194_8xkte")
 
 [sub_resource type="Resource" id="Resource_462"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("195_ojiem")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("195_glsq3")
 
 [sub_resource type="Resource" id="Resource_463"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("196_64h3s")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("196_ojiem")
 
 [sub_resource type="Resource" id="Resource_464"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("197_5dc0o")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("197_64h3s")
 
 [sub_resource type="Resource" id="Resource_465"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("198_escb8")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("198_5dc0o")
 
 [sub_resource type="Resource" id="Resource_466"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("199_2wi2l")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("199_escb8")
 
 [sub_resource type="Resource" id="Resource_467"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("200_3y5ph")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("200_2wi2l")
 
 [sub_resource type="Resource" id="Resource_468"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("201_8kud4")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("201_3y5ph")
 
 [sub_resource type="Resource" id="Resource_469"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("202_l5dhj")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("202_8kud4")
 
 [sub_resource type="Resource" id="Resource_470"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("203_qp4cm")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("203_l5dhj")
 
 [sub_resource type="Resource" id="Resource_471"]
-script = ExtResource("11_kl8ng")
-texture = ExtResource("204_g8qnw")
+script = ExtResource("11_aqqyd")
+texture = ExtResource("204_qp4cm")
 
-[node name="StatusBar" type="Control" unique_id=1018732492]
+[node name="StatusBar" type="Control" unique_id=307547943]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 808.0
 offset_bottom = 73.0
 mouse_filter = 2
-script = ExtResource("1_xsyhg")
-layout = ExtResource("2_6r6b5")
+script = ExtResource("1_indcf")
+layout = ExtResource("2_xsyhg")
 
-[node name="ChatLog" type="Control" parent="." unique_id=1256731694]
+[node name="ChatLog" type="Control" parent="." unique_id=962005036]
 visible = false
 anchors_preset = 0
 offset_left = 4.0
 offset_top = -61.0
 offset_right = 571.0
 offset_bottom = 4.0
-script = ExtResource("3_s1u6p")
-background = ExtResource("4_3a03y")
+script = ExtResource("3_6r6b5")
+background = ExtResource("4_s1u6p")
 
-[node name="ScrollBar" type="Control" parent="ChatLog" unique_id=1253671995]
+[node name="ScrollBar" type="Control" parent="ChatLog" unique_id=1452043041]
 anchors_preset = 0
 offset_left = 551.0
 offset_right = 566.0
 offset_bottom = 65.0
-script = ExtResource("5_0s8js")
-pieces = "VScr4"
+script = ExtResource("5_3a03y")
+pieces_ui = "ChatLog"
+pieces = "scroll"
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=417973651]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=1114908666]
 layout_mode = 0
 offset_right = 800.0
 offset_bottom = 73.0
 mouse_filter = 2
-texture = ExtResource("6_u152i")
+texture = ExtResource("6_0s8js")
 
-[node name="backgrnd2" type="TextureRect" parent="." unique_id=899616499]
+[node name="backgrnd2" type="TextureRect" parent="." unique_id=2114817255]
 layout_mode = 0
 offset_right = 808.0
 offset_bottom = 73.0
 mouse_filter = 2
-texture = ExtResource("7_840rv")
+texture = ExtResource("7_u152i")
 
-[node name="canvas_backgrnd1" type="TextureRect" parent="." unique_id=1154371425]
+[node name="canvas_backgrnd1" type="TextureRect" parent="." unique_id=1246723534]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 9.0
 offset_right = 577.0
 offset_bottom = 73.0
 mouse_filter = 2
-texture = ExtResource("8_t8iuj")
+texture = ExtResource("8_840rv")
 
-[node name="canvas_gaugeLabel" type="TextureRect" parent="." unique_id=892965581]
+[node name="canvas_gaugeLabel" type="TextureRect" parent="." unique_id=54080749]
 layout_mode = 0
 offset_left = 222.0
 offset_top = 41.0
 offset_right = 562.0
 offset_bottom = 54.0
 mouse_filter = 2
-texture = ExtResource("9_5hq8g")
+texture = ExtResource("9_t8iuj")
 
-[node name="vector_posName" type="Control" parent="." unique_id=1072496610]
+[node name="vector_posName" type="Control" parent="." unique_id=948271847]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 54.0
@@ -508,7 +508,7 @@ offset_right = 88.0
 offset_bottom = 54.0
 mouse_filter = 2
 
-[node name="vector_posJob" type="Control" parent="." unique_id=1479079063]
+[node name="vector_posJob" type="Control" parent="." unique_id=1748507729]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
@@ -516,7 +516,7 @@ offset_right = 88.0
 offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="vector_posNumberLv" type="Control" parent="." unique_id=396647573]
+[node name="vector_posNumberLv" type="Control" parent="." unique_id=1492407572]
 anchors_preset = 0
 offset_left = 56.0
 offset_top = 49.0
@@ -524,7 +524,7 @@ offset_right = 56.0
 offset_bottom = 49.0
 mouse_filter = 2
 
-[node name="vector_posRemainMailCount" type="Control" parent="." unique_id=1019048036]
+[node name="vector_posRemainMailCount" type="Control" parent="." unique_id=1915378176]
 anchors_preset = 0
 offset_left = 7.0
 offset_top = 2.0
@@ -532,7 +532,7 @@ offset_right = 7.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="vector_JobNameLT" type="Control" parent="." unique_id=2112957054]
+[node name="vector_JobNameLT" type="Control" parent="." unique_id=894930031]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
@@ -540,7 +540,7 @@ offset_right = 88.0
 offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="vector_JobNameRB" type="Control" parent="." unique_id=1936421382]
+[node name="vector_JobNameRB" type="Control" parent="." unique_id=893818232]
 anchors_preset = 0
 offset_left = 212.0
 offset_top = 54.0
@@ -548,85 +548,85 @@ offset_right = 212.0
 offset_bottom = 54.0
 mouse_filter = 2
 
-[node name="alertNewMail" type="Control" parent="." unique_id=136826616]
+[node name="alertNewMail" type="Control" parent="." unique_id=1733133903]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_52")
 
-[node name="alertAPSP" type="Control" parent="." unique_id=1630636121]
+[node name="alertAPSP" type="Control" parent="." unique_id=188377302]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="gauge" type="Control" parent="." unique_id=29272864]
+[node name="gauge" type="Control" parent="." unique_id=266193417]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="BackExp" type="TextureRect" parent="gauge" unique_id=1850808947]
+[node name="BackExp" type="TextureRect" parent="gauge" unique_id=691235428]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 56.0
 offset_right = 560.0
 offset_bottom = 72.0
 mouse_filter = 2
-texture = ExtResource("17_f3aki")
+texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeExp" type="TextureRect" parent="gauge" unique_id=245544685]
+[node name="layer_gaugeExp" type="TextureRect" parent="gauge" unique_id=59201166]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 56.0
 offset_right = 560.0
 offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("18_nt3u0")
+texture = ExtResource("18_f3aki")
 expand_mode = 1
 
-[node name="BackMp" type="TextureRect" parent="gauge" unique_id=518546162]
+[node name="BackMp" type="TextureRect" parent="gauge" unique_id=1081429480]
 layout_mode = 0
 offset_left = 332.0
 offset_top = 56.0
 offset_right = 437.0
 offset_bottom = 72.0
 mouse_filter = 2
-texture = ExtResource("17_f3aki")
+texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeMp" type="TextureRect" parent="gauge" unique_id=647944233]
+[node name="layer_gaugeMp" type="TextureRect" parent="gauge" unique_id=1197099767]
 layout_mode = 0
 offset_left = 332.0
 offset_top = 56.0
 offset_right = 437.0
 offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("19_5mo8n")
+texture = ExtResource("19_nt3u0")
 expand_mode = 1
 
-[node name="BackHp" type="TextureRect" parent="gauge" unique_id=427187876]
+[node name="BackHp" type="TextureRect" parent="gauge" unique_id=223280383]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 56.0
 offset_right = 329.0
 offset_bottom = 72.0
 mouse_filter = 2
-texture = ExtResource("17_f3aki")
+texture = ExtResource("17_q564x")
 expand_mode = 1
 
-[node name="layer_gaugeHp" type="TextureRect" parent="gauge" unique_id=1823466503]
+[node name="layer_gaugeHp" type="TextureRect" parent="gauge" unique_id=98366228]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 56.0
 offset_right = 329.0
 offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("20_15vss")
+texture = ExtResource("20_5mo8n")
 expand_mode = 1
 
-[node name="layer_gaugeBarrier" type="TextureRect" parent="gauge" unique_id=2022672821]
+[node name="layer_gaugeBarrier" type="TextureRect" parent="gauge" unique_id=851052959]
 visible = false
 layout_mode = 0
 offset_left = 224.0
@@ -634,9 +634,9 @@ offset_top = 56.0
 offset_right = 329.0
 offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("21_upkh6")
+texture = ExtResource("21_15vss")
 
-[node name="layer_gaugeEx" type="TextureRect" parent="gauge" unique_id=421346119]
+[node name="layer_gaugeEx" type="TextureRect" parent="gauge" unique_id=450174491]
 visible = false
 layout_mode = 0
 offset_left = 224.0
@@ -644,9 +644,9 @@ offset_top = 56.0
 offset_right = 329.0
 offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("22_d1idt")
+texture = ExtResource("22_upkh6")
 
-[node name="vector_posNumberHp" type="Control" parent="gauge" unique_id=196025483]
+[node name="vector_posNumberHp" type="Control" parent="gauge" unique_id=776277539]
 anchors_preset = 0
 offset_left = 239.0
 offset_top = 45.0
@@ -654,7 +654,7 @@ offset_right = 239.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_posNumberMp" type="Control" parent="gauge" unique_id=1728969540]
+[node name="vector_posNumberMp" type="Control" parent="gauge" unique_id=65049950]
 anchors_preset = 0
 offset_left = 350.0
 offset_top = 45.0
@@ -662,7 +662,7 @@ offset_right = 350.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_posNumberExp" type="Control" parent="gauge" unique_id=799844650]
+[node name="vector_posNumberExp" type="Control" parent="gauge" unique_id=920629438]
 anchors_preset = 0
 offset_left = 470.0
 offset_top = 45.0
@@ -670,15 +670,15 @@ offset_right = 470.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="canvas_gaugeBack" type="TextureRect" parent="gauge" unique_id=265520162]
+[node name="canvas_gaugeBack" type="TextureRect" parent="gauge" unique_id=1711688029]
 visible = false
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 16.0
 mouse_filter = 2
-texture = ExtResource("17_f3aki")
+texture = ExtResource("17_q564x")
 
-[node name="vector_ExpGaugeLeftTop" type="Control" parent="gauge" unique_id=124181534]
+[node name="vector_ExpGaugeLeftTop" type="Control" parent="gauge" unique_id=1356722689]
 anchors_preset = 0
 offset_left = 444.0
 offset_top = 55.0
@@ -686,7 +686,7 @@ offset_right = 444.0
 offset_bottom = 55.0
 mouse_filter = 2
 
-[node name="vector_ExpGaugeRightBottom" type="Control" parent="gauge" unique_id=1802464641]
+[node name="vector_ExpGaugeRightBottom" type="Control" parent="gauge" unique_id=2123909969]
 anchors_preset = 0
 offset_left = 561.0
 offset_top = 71.0
@@ -694,14 +694,14 @@ offset_right = 561.0
 offset_bottom = 71.0
 mouse_filter = 2
 
-[node name="NumberHp" type="Control" parent="gauge" unique_id=1271100791]
+[node name="NumberHp" type="Control" parent="gauge" unique_id=1354615329]
 anchors_preset = 0
 offset_left = 239.0
 offset_top = 45.0
 offset_right = 239.0
 offset_bottom = 45.0
 mouse_filter = 2
-script = ExtResource("23_c81ak")
+script = ExtResource("23_d1idt")
 glyphs = {
 "%": SubResource("Resource_73"),
 ",": SubResource("Resource_75"),
@@ -722,14 +722,14 @@ glyphs = {
 }
 spacing = 1
 
-[node name="NumberMp" type="Control" parent="gauge" unique_id=217115314]
+[node name="NumberMp" type="Control" parent="gauge" unique_id=231980454]
 anchors_preset = 0
 offset_left = 350.0
 offset_top = 45.0
 offset_right = 350.0
 offset_bottom = 45.0
 mouse_filter = 2
-script = ExtResource("23_c81ak")
+script = ExtResource("23_d1idt")
 glyphs = {
 "%": SubResource("Resource_73"),
 ",": SubResource("Resource_75"),
@@ -750,14 +750,14 @@ glyphs = {
 }
 spacing = 1
 
-[node name="NumberExp" type="Control" parent="gauge" unique_id=720045503]
+[node name="NumberExp" type="Control" parent="gauge" unique_id=1392972193]
 anchors_preset = 0
 offset_left = 470.0
 offset_top = 45.0
 offset_right = 470.0
 offset_bottom = 45.0
 mouse_filter = 2
-script = ExtResource("23_c81ak")
+script = ExtResource("23_d1idt")
 glyphs = {
 "%": SubResource("Resource_73"),
 ",": SubResource("Resource_75"),
@@ -778,71 +778,71 @@ glyphs = {
 }
 spacing = 1
 
-[node name="alertMP" type="Control" parent="." unique_id=1094164787]
+[node name="alertMP" type="Control" parent="." unique_id=598319705]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_44")
 
-[node name="alertHP" type="Control" parent="." unique_id=1052835072]
+[node name="alertHP" type="Control" parent="." unique_id=1710426575]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_33")
 
-[node name="layer_gaugeCover" type="TextureRect" parent="." unique_id=1314625734]
+[node name="layer_gaugeCover" type="TextureRect" parent="." unique_id=2086840611]
 layout_mode = 0
 offset_left = 223.0
 offset_top = 55.0
 offset_right = 561.0
 offset_bottom = 71.0
 mouse_filter = 2
-texture = ExtResource("44_5loys")
+texture = ExtResource("44_fmws0")
 
-[node name="chat" type="Control" parent="." unique_id=474838735]
+[node name="chat" type="Control" parent="." unique_id=1385559433]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_chatbackgrnd1" type="TextureRect" parent="chat" unique_id=842402725]
+[node name="canvas_chatbackgrnd1" type="TextureRect" parent="chat" unique_id=534088688]
 visible = false
 layout_mode = 0
 offset_right = 564.0
 offset_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("4_3a03y")
+texture = ExtResource("4_s1u6p")
 
-[node name="canvas_chatbackgrnd2" type="TextureRect" parent="chat" unique_id=938315852]
+[node name="canvas_chatbackgrnd2" type="TextureRect" parent="chat" unique_id=989657601]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 8.0
 offset_right = 571.0
 offset_bottom = 33.0
 mouse_filter = 2
-texture = ExtResource("45_n41nj")
+texture = ExtResource("45_5loys")
 
-[node name="Line" type="Control" parent="chat" unique_id=1430920483]
+[node name="Line" type="Control" parent="chat" unique_id=105800525]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 12.0
 offset_right = 20.0
 offset_bottom = 12.0
 mouse_filter = 2
-script = ExtResource("46_nk0re")
-font = ExtResource("47_4nvbb")
+script = ExtResource("46_n41nj")
+font = ExtResource("47_nk0re")
 font_size = 14
 max_width = 500
 
-[node name="canvas_resize" type="TextureRect" parent="chat" unique_id=1004975693]
+[node name="canvas_resize" type="TextureRect" parent="chat" unique_id=1978948002]
 visible = false
 layout_mode = 0
 offset_right = 564.0
 offset_bottom = 5.0
 mouse_filter = 2
-texture = ExtResource("48_usjsa")
+texture = ExtResource("48_4nvbb")
 
-[node name="canvas_chatedit" type="TextureRect" parent="chat" unique_id=25690897]
+[node name="canvas_chatedit" type="TextureRect" parent="chat" unique_id=537888802]
 visible = false
 layout_mode = 0
 offset_left = 91.0
@@ -850,9 +850,9 @@ offset_top = 11.0
 offset_right = 536.0
 offset_bottom = 29.0
 mouse_filter = 2
-texture = ExtResource("49_debbk")
+texture = ExtResource("49_usjsa")
 
-[node name="Input" type="Control" parent="chat" unique_id=670378094]
+[node name="Input" type="Control" parent="chat" unique_id=1161495318]
 visible = false
 clip_contents = true
 anchors_preset = 0
@@ -861,18 +861,18 @@ offset_top = 15.0
 offset_right = 513.0
 offset_bottom = 27.0
 mouse_filter = 2
-script = ExtResource("50_7gtxw")
+script = ExtResource("50_debbk")
 
-[node name="canvas_scrollbg" type="TextureRect" parent="chat" unique_id=833352449]
+[node name="canvas_scrollbg" type="TextureRect" parent="chat" unique_id=1065310362]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 9.0
 offset_right = 572.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = ExtResource("51_dg6td")
+texture = ExtResource("51_7gtxw")
 
-[node name="vector_chatedit_lt" type="Control" parent="chat" unique_id=1402720756]
+[node name="vector_chatedit_lt" type="Control" parent="chat" unique_id=357679171]
 anchors_preset = 0
 offset_left = 93.0
 offset_top = 15.0
@@ -880,7 +880,7 @@ offset_right = 93.0
 offset_bottom = 15.0
 mouse_filter = 2
 
-[node name="vector_chatedit_rb" type="Control" parent="chat" unique_id=712785351]
+[node name="vector_chatedit_rb" type="Control" parent="chat" unique_id=2068065064]
 anchors_preset = 0
 offset_left = 513.0
 offset_top = 27.0
@@ -888,54 +888,54 @@ offset_right = 513.0
 offset_bottom = 27.0
 mouse_filter = 2
 
-[node name="button_ChatPrev" type="TextureButton" parent="chat" unique_id=1785179004]
+[node name="button_ChatPrev" type="TextureButton" parent="chat" unique_id=465545287]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 8.0
 offset_right = 557.0
 offset_bottom = 8.0
-texture_normal = ExtResource("52_0gwxk")
-texture_pressed = ExtResource("53_38goj")
-texture_hover = ExtResource("54_h2cck")
-texture_disabled = ExtResource("55_fsog7")
+texture_normal = ExtResource("52_dg6td")
+texture_pressed = ExtResource("53_0gwxk")
+texture_hover = ExtResource("54_38goj")
+texture_disabled = ExtResource("55_h2cck")
 metadata/id = 22000
 
-[node name="button_ChatNext" type="TextureButton" parent="chat" unique_id=1165848638]
+[node name="button_ChatNext" type="TextureButton" parent="chat" unique_id=1997138114]
 layout_mode = 0
 offset_left = 557.0
 offset_top = 20.0
 offset_right = 557.0
 offset_bottom = 20.0
-texture_normal = ExtResource("56_ck61p")
-texture_pressed = ExtResource("57_g8a53")
-texture_hover = ExtResource("58_namwh")
-texture_disabled = ExtResource("59_ke0g8")
+texture_normal = ExtResource("56_fsog7")
+texture_pressed = ExtResource("57_ck61p")
+texture_hover = ExtResource("58_g8a53")
+texture_disabled = ExtResource("59_namwh")
 metadata/id = 22001
 
-[node name="button_ChatTargetSelect" type="TextureButton" parent="chat" unique_id=685199547]
+[node name="button_ChatTargetSelect" type="TextureButton" parent="chat" unique_id=556477638]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 11.0
 offset_right = 8.0
 offset_bottom = 11.0
-texture_normal = ExtResource("60_knp27")
-texture_pressed = ExtResource("61_auyx6")
-texture_hover = ExtResource("62_2u02e")
-texture_disabled = ExtResource("63_pl6w8")
+texture_normal = ExtResource("60_ke0g8")
+texture_pressed = ExtResource("61_knp27")
+texture_hover = ExtResource("62_auyx6")
+texture_disabled = ExtResource("63_2u02e")
 metadata/id = 22002
 
-[node name="Label" type="Control" parent="chat/button_ChatTargetSelect" unique_id=1802229078]
+[node name="Label" type="Control" parent="chat/button_ChatTargetSelect" unique_id=2101272739]
 anchors_preset = 0
 offset_left = 33.0
 offset_top = 2.0
 offset_right = 33.0
 offset_bottom = 2.0
 mouse_filter = 2
-script = ExtResource("46_nk0re")
+script = ExtResource("46_n41nj")
 text = "All"
-font = ExtResource("64_6j3wl")
+font = ExtResource("64_pl6w8")
 
-[node name="vector_chatlog_lt" type="Control" parent="chat" unique_id=1118434490]
+[node name="vector_chatlog_lt" type="Control" parent="chat" unique_id=1497923793]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 12.0
@@ -943,7 +943,7 @@ offset_right = 20.0
 offset_bottom = 12.0
 mouse_filter = 2
 
-[node name="vector_chatlog_rb" type="Control" parent="chat" unique_id=440229381]
+[node name="vector_chatlog_rb" type="Control" parent="chat" unique_id=1344904806]
 anchors_preset = 0
 offset_left = 520.0
 offset_top = 29.0
@@ -951,33 +951,33 @@ offset_right = 520.0
 offset_bottom = 29.0
 mouse_filter = 2
 
-[node name="targetSelect" type="Control" parent="chat" unique_id=422639451]
+[node name="targetSelect" type="Control" parent="chat" unique_id=620073133]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="head" type="TextureRect" parent="chat/targetSelect" unique_id=299636947]
+[node name="head" type="TextureRect" parent="chat/targetSelect" unique_id=18501193]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 5.0
 mouse_filter = 2
-texture = ExtResource("65_8c2ah")
+texture = ExtResource("65_6j3wl")
 
-[node name="body" type="TextureRect" parent="chat/targetSelect" unique_id=1252917796]
+[node name="body" type="TextureRect" parent="chat/targetSelect" unique_id=1714338468]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("66_rt1sa")
+texture = ExtResource("66_8c2ah")
 
-[node name="tail" type="TextureRect" parent="chat/targetSelect" unique_id=1383443861]
+[node name="tail" type="TextureRect" parent="chat/targetSelect" unique_id=293725499]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 5.0
 mouse_filter = 2
-texture = ExtResource("67_uhgq7")
+texture = ExtResource("67_rt1sa")
 
-[node name="textoffset" type="Control" parent="chat/targetSelect" unique_id=1600165588]
+[node name="textoffset" type="Control" parent="chat/targetSelect" unique_id=1882316537]
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 4.0
@@ -985,454 +985,454 @@ offset_right = 4.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="button_CashShop" type="TextureButton" parent="." unique_id=1649141903]
+[node name="button_CashShop" type="TextureButton" parent="." unique_id=1815238081]
 layout_mode = 0
 offset_left = 578.0
 offset_top = 38.0
 offset_right = 578.0
 offset_bottom = 38.0
-texture_normal = ExtResource("68_j56dg")
-texture_pressed = ExtResource("69_paswh")
-texture_hover = ExtResource("70_g8awk")
-texture_disabled = ExtResource("71_eipkn")
+texture_normal = ExtResource("68_uhgq7")
+texture_pressed = ExtResource("69_j56dg")
+texture_hover = ExtResource("70_paswh")
+texture_disabled = ExtResource("71_g8awk")
 metadata/id = 20000
 
-[node name="button_Menu" type="TextureButton" parent="." unique_id=298182477]
+[node name="button_Menu" type="TextureButton" parent="." unique_id=1559824626]
 layout_mode = 0
 offset_left = 652.0
 offset_top = 38.0
 offset_right = 652.0
 offset_bottom = 38.0
-texture_normal = ExtResource("72_pyy0x")
-texture_pressed = ExtResource("73_jifhl")
-texture_hover = ExtResource("74_r3ofv")
-texture_disabled = ExtResource("75_wsyyv")
+texture_normal = ExtResource("72_eipkn")
+texture_pressed = ExtResource("73_pyy0x")
+texture_hover = ExtResource("74_jifhl")
+texture_disabled = ExtResource("75_r3ofv")
 metadata/id = 20001
 
-[node name="button_Shortcut" type="TextureButton" parent="." unique_id=122192174]
+[node name="button_Shortcut" type="TextureButton" parent="." unique_id=758590617]
 layout_mode = 0
 offset_left = 726.0
 offset_top = 38.0
 offset_right = 726.0
 offset_bottom = 38.0
-texture_normal = ExtResource("76_i7eem")
-texture_pressed = ExtResource("77_26r7u")
-texture_hover = ExtResource("78_mviwr")
-texture_disabled = ExtResource("79_h74jo")
+texture_normal = ExtResource("76_wsyyv")
+texture_pressed = ExtResource("77_i7eem")
+texture_hover = ExtResource("78_26r7u")
+texture_disabled = ExtResource("79_mviwr")
 metadata/id = 20002
 
-[node name="button_Mailbox" type="TextureButton" parent="." unique_id=939788804]
+[node name="button_Mailbox" type="TextureButton" parent="." unique_id=1730031400]
 layout_mode = 0
 offset_left = 578.0
 offset_top = 11.0
 offset_right = 578.0
 offset_bottom = 11.0
-texture_normal = ExtResource("80_rou4b")
-texture_pressed = ExtResource("81_ieib7")
-texture_hover = ExtResource("82_yrx56")
-texture_disabled = ExtResource("83_mij7s")
+texture_normal = ExtResource("80_h74jo")
+texture_pressed = ExtResource("81_rou4b")
+texture_hover = ExtResource("82_ieib7")
+texture_disabled = ExtResource("83_yrx56")
 metadata/id = 20003
 
-[node name="button_Equip" type="TextureButton" parent="." unique_id=185080749]
+[node name="button_Equip" type="TextureButton" parent="." unique_id=159592172]
 layout_mode = 0
 offset_left = 621.0
 offset_top = 10.0
 offset_right = 621.0
 offset_bottom = 10.0
-texture_normal = ExtResource("84_ngvkc")
-texture_pressed = ExtResource("85_cal1l")
-texture_hover = ExtResource("86_5vmy7")
-texture_disabled = ExtResource("87_wllso")
+texture_normal = ExtResource("84_mij7s")
+texture_pressed = ExtResource("85_ngvkc")
+texture_hover = ExtResource("86_cal1l")
+texture_disabled = ExtResource("87_5vmy7")
 metadata/id = 20004
 
-[node name="button_Inven" type="TextureButton" parent="." unique_id=2029630658]
+[node name="button_Inven" type="TextureButton" parent="." unique_id=166661032]
 layout_mode = 0
 offset_left = 651.0
 offset_top = 10.0
 offset_right = 651.0
 offset_bottom = 10.0
-texture_normal = ExtResource("88_li0eq")
-texture_pressed = ExtResource("89_dhxal")
-texture_hover = ExtResource("90_rn5hu")
-texture_disabled = ExtResource("91_nd13x")
+texture_normal = ExtResource("88_wllso")
+texture_pressed = ExtResource("89_li0eq")
+texture_hover = ExtResource("90_dhxal")
+texture_disabled = ExtResource("91_rn5hu")
 metadata/id = 20005
 
-[node name="button_Stat" type="TextureButton" parent="." unique_id=472573134]
+[node name="button_Stat" type="TextureButton" parent="." unique_id=1730882259]
 layout_mode = 0
 offset_left = 681.0
 offset_top = 10.0
 offset_right = 681.0
 offset_bottom = 10.0
-texture_normal = ExtResource("92_qi2ar")
-texture_pressed = ExtResource("93_dhmpc")
-texture_hover = ExtResource("94_awwa7")
-texture_disabled = ExtResource("95_mq8pu")
+texture_normal = ExtResource("92_nd13x")
+texture_pressed = ExtResource("93_qi2ar")
+texture_hover = ExtResource("94_dhmpc")
+texture_disabled = ExtResource("95_awwa7")
 metadata/id = 20006
 
-[node name="button_Skill" type="TextureButton" parent="." unique_id=1577294597]
+[node name="button_Skill" type="TextureButton" parent="." unique_id=439096894]
 layout_mode = 0
 offset_left = 711.0
 offset_top = 10.0
 offset_right = 711.0
 offset_bottom = 10.0
-texture_normal = ExtResource("96_hoi6b")
-texture_pressed = ExtResource("97_s0lbo")
-texture_hover = ExtResource("98_dmus2")
-texture_disabled = ExtResource("99_cgu1d")
+texture_normal = ExtResource("96_mq8pu")
+texture_pressed = ExtResource("97_hoi6b")
+texture_hover = ExtResource("98_s0lbo")
+texture_disabled = ExtResource("99_dmus2")
 metadata/id = 20007
 
-[node name="button_Key" type="TextureButton" parent="." unique_id=1871384105]
+[node name="button_Key" type="TextureButton" parent="." unique_id=1783558749]
 layout_mode = 0
 offset_left = 741.0
 offset_top = 10.0
 offset_right = 741.0
 offset_bottom = 10.0
-texture_normal = ExtResource("100_kwe4v")
-texture_pressed = ExtResource("101_de0sf")
-texture_hover = ExtResource("102_6tqsj")
-texture_disabled = ExtResource("103_k2io8")
+texture_normal = ExtResource("100_cgu1d")
+texture_pressed = ExtResource("101_kwe4v")
+texture_hover = ExtResource("102_de0sf")
+texture_disabled = ExtResource("103_6tqsj")
 metadata/id = 20008
 
-[node name="button_Controller" type="TextureButton" parent="." unique_id=133318446]
+[node name="button_Controller" type="TextureButton" parent="." unique_id=388133345]
 visible = false
 layout_mode = 0
 offset_left = 741.0
 offset_top = 10.0
 offset_right = 741.0
 offset_bottom = 10.0
-texture_normal = ExtResource("104_eecn3")
-texture_pressed = ExtResource("105_0c2fq")
-texture_hover = ExtResource("106_1ohx7")
-texture_disabled = ExtResource("107_pqblr")
+texture_normal = ExtResource("104_k2io8")
+texture_pressed = ExtResource("105_eecn3")
+texture_hover = ExtResource("106_0c2fq")
+texture_disabled = ExtResource("107_1ohx7")
 metadata/id = 0
 
-[node name="button_QuickSlot" type="TextureButton" parent="." unique_id=1050369266]
+[node name="button_QuickSlot" type="TextureButton" parent="." unique_id=1233339776]
 layout_mode = 0
 offset_left = 771.0
 offset_top = 10.0
 offset_right = 771.0
 offset_bottom = 10.0
-texture_normal = ExtResource("108_bv4eb")
-texture_pressed = ExtResource("109_rjrw5")
-texture_hover = ExtResource("110_ab6is")
-texture_disabled = ExtResource("111_tsggj")
+texture_normal = ExtResource("108_pqblr")
+texture_pressed = ExtResource("109_bv4eb")
+texture_hover = ExtResource("110_rjrw5")
+texture_disabled = ExtResource("111_ab6is")
 metadata/id = 20009
 
-[node name="button_QuickSlotD" type="TextureButton" parent="." unique_id=565274236]
+[node name="button_QuickSlotD" type="TextureButton" parent="." unique_id=1271395504]
 visible = false
 layout_mode = 0
 offset_left = 771.0
 offset_top = 10.0
 offset_right = 771.0
 offset_bottom = 10.0
-texture_normal = ExtResource("112_7tir5")
-texture_pressed = ExtResource("113_cjdk2")
-texture_hover = ExtResource("114_4vfa6")
-texture_disabled = ExtResource("115_3vbbt")
+texture_normal = ExtResource("112_tsggj")
+texture_pressed = ExtResource("113_7tir5")
+texture_hover = ExtResource("114_cjdk2")
+texture_disabled = ExtResource("115_4vfa6")
 metadata/id = 20010
 
-[node name="button_ChatLogMin" type="TextureButton" parent="." unique_id=539264206]
+[node name="button_ChatLogMin" type="TextureButton" parent="." unique_id=722624496]
 layout_mode = 0
 offset_left = 539.0
 offset_top = 14.0
 offset_right = 539.0
 offset_bottom = 14.0
-texture_normal = ExtResource("116_qir3g")
-texture_pressed = ExtResource("117_swm05")
-texture_hover = ExtResource("118_gmxcq")
-texture_disabled = ExtResource("119_hby7d")
+texture_normal = ExtResource("116_3vbbt")
+texture_pressed = ExtResource("117_qir3g")
+texture_hover = ExtResource("118_swm05")
+texture_disabled = ExtResource("119_gmxcq")
 metadata/id = 20011
 
-[node name="button_ChatLogMax" type="TextureButton" parent="." unique_id=704975521]
+[node name="button_ChatLogMax" type="TextureButton" parent="." unique_id=911461146]
 layout_mode = 0
 offset_left = 539.0
 offset_top = 14.0
 offset_right = 539.0
 offset_bottom = 14.0
-texture_normal = ExtResource("120_rg60s")
-texture_pressed = ExtResource("121_5rre6")
-texture_hover = ExtResource("122_sg75l")
-texture_disabled = ExtResource("123_7g0bb")
+texture_normal = ExtResource("120_hby7d")
+texture_pressed = ExtResource("121_rg60s")
+texture_hover = ExtResource("122_5rre6")
+texture_disabled = ExtResource("123_sg75l")
 metadata/id = 20012
 
-[node name="submenu" type="Control" parent="." unique_id=697609291]
+[node name="submenu" type="Control" parent="." unique_id=11256793]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Top" type="TextureRect" parent="submenu" unique_id=1863521221]
+[node name="Top" type="TextureRect" parent="submenu" unique_id=276022498]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 29.0
 mouse_filter = 2
-texture = ExtResource("124_wne1f")
+texture = ExtResource("124_7g0bb")
 expand_mode = 1
 
-[node name="Middle" type="TextureRect" parent="submenu" unique_id=442945557]
+[node name="Middle" type="TextureRect" parent="submenu" unique_id=298973783]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("125_sxv4f")
+texture = ExtResource("125_wne1f")
 expand_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="submenu" unique_id=1688270977]
+[node name="Bottom" type="TextureRect" parent="submenu" unique_id=1248853454]
 layout_mode = 0
 offset_right = 93.0
 offset_bottom = 44.0
 mouse_filter = 2
-texture = ExtResource("126_bq4a4")
+texture = ExtResource("126_sxv4f")
 expand_mode = 1
 
-[node name="offset" type="Control" parent="submenu" unique_id=29221349]
+[node name="offset" type="Control" parent="submenu" unique_id=1958431667]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_menu" type="TextureRect" parent="submenu" unique_id=1342062185]
+[node name="canvas_menu" type="TextureRect" parent="submenu" unique_id=148826820]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 7.0
 offset_right = 67.0
 offset_bottom = 16.0
 mouse_filter = 2
-texture = ExtResource("127_4caa1")
+texture = ExtResource("127_bq4a4")
 
-[node name="canvas_shortcut" type="TextureRect" parent="submenu" unique_id=960106738]
+[node name="canvas_shortcut" type="TextureRect" parent="submenu" unique_id=964766615]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 7.0
 offset_right = 63.0
 offset_bottom = 16.0
 mouse_filter = 2
-texture = ExtResource("128_v7f1q")
+texture = ExtResource("128_4caa1")
 
-[node name="backgrnd" type="Control" parent="submenu" unique_id=2001244632]
+[node name="backgrnd" type="Control" parent="submenu" unique_id=709083859]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_317")
 
-[node name="menu" type="Control" parent="submenu" unique_id=1036192506]
+[node name="menu" type="Control" parent="submenu" unique_id=2011319837]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button_Channel" type="TextureButton" parent="submenu/menu" unique_id=1056869549]
+[node name="button_Channel" type="TextureButton" parent="submenu/menu" unique_id=602931074]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 24.0
 offset_right = 6.0
 offset_bottom = 24.0
-texture_normal = ExtResource("129_tpdjr")
-texture_pressed = ExtResource("130_yx5uk")
-texture_hover = ExtResource("131_u27y2")
-texture_disabled = ExtResource("132_6gtyt")
-texture_focused = ExtResource("131_u27y2")
+texture_normal = ExtResource("129_v7f1q")
+texture_pressed = ExtResource("130_tpdjr")
+texture_hover = ExtResource("131_yx5uk")
+texture_disabled = ExtResource("132_u27y2")
+texture_focused = ExtResource("131_yx5uk")
 metadata/id = 1
 
-[node name="button_KeyBindings" type="TextureButton" parent="submenu/menu" unique_id=894127637]
+[node name="button_KeyBindings" type="TextureButton" parent="submenu/menu" unique_id=1779936032]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 50.0
 offset_right = 6.0
 offset_bottom = 50.0
-texture_normal = ExtResource("133_u1uu7")
-texture_pressed = ExtResource("134_bdyxw")
-texture_hover = ExtResource("135_uxlu6")
-texture_disabled = ExtResource("136_0dql0")
-texture_focused = ExtResource("135_uxlu6")
+texture_normal = ExtResource("133_6gtyt")
+texture_pressed = ExtResource("134_u1uu7")
+texture_hover = ExtResource("135_bdyxw")
+texture_disabled = ExtResource("136_uxlu6")
+texture_focused = ExtResource("135_bdyxw")
 metadata/id = 2
 
-[node name="button_GameOpt" type="TextureButton" parent="submenu/menu" unique_id=1269796519]
+[node name="button_GameOpt" type="TextureButton" parent="submenu/menu" unique_id=1006455125]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 76.0
 offset_right = 6.0
 offset_bottom = 76.0
-texture_normal = ExtResource("137_3pjrf")
-texture_pressed = ExtResource("138_bbvb3")
-texture_hover = ExtResource("139_jlbvh")
-texture_disabled = ExtResource("140_ogd41")
-texture_focused = ExtResource("139_jlbvh")
+texture_normal = ExtResource("137_0dql0")
+texture_pressed = ExtResource("138_3pjrf")
+texture_hover = ExtResource("139_bbvb3")
+texture_disabled = ExtResource("140_jlbvh")
+texture_focused = ExtResource("139_bbvb3")
 metadata/id = 3
 
-[node name="button_Claim" type="TextureButton" parent="submenu/menu" unique_id=1353857646]
+[node name="button_Claim" type="TextureButton" parent="submenu/menu" unique_id=280404667]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 102.0
 offset_right = 6.0
 offset_bottom = 102.0
-texture_normal = ExtResource("141_yqg0c")
-texture_pressed = ExtResource("142_ihh6k")
-texture_hover = ExtResource("143_dgvnl")
-texture_disabled = ExtResource("144_etvep")
-texture_focused = ExtResource("143_dgvnl")
+texture_normal = ExtResource("141_ogd41")
+texture_pressed = ExtResource("142_yqg0c")
+texture_hover = ExtResource("143_ihh6k")
+texture_disabled = ExtResource("144_dgvnl")
+texture_focused = ExtResource("143_ihh6k")
 metadata/id = 4
 
-[node name="button_Logout" type="TextureButton" parent="submenu/menu" unique_id=1598064132]
+[node name="button_Logout" type="TextureButton" parent="submenu/menu" unique_id=1218743542]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 128.0
 offset_right = 6.0
 offset_bottom = 128.0
-texture_normal = ExtResource("145_u2s0x")
-texture_pressed = ExtResource("146_pjse7")
-texture_hover = ExtResource("147_f6hws")
-texture_disabled = ExtResource("148_mhxv0")
-texture_focused = ExtResource("147_f6hws")
+texture_normal = ExtResource("145_etvep")
+texture_pressed = ExtResource("146_u2s0x")
+texture_hover = ExtResource("147_pjse7")
+texture_disabled = ExtResource("148_f6hws")
+texture_focused = ExtResource("147_pjse7")
 metadata/id = 5
 
-[node name="button_Quit" type="TextureButton" parent="submenu/menu" unique_id=421580033]
+[node name="button_Quit" type="TextureButton" parent="submenu/menu" unique_id=833113684]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 154.0
 offset_right = 6.0
 offset_bottom = 154.0
-texture_normal = ExtResource("149_pjexd")
-texture_pressed = ExtResource("150_63x4f")
-texture_hover = ExtResource("151_5n5io")
-texture_disabled = ExtResource("152_ssyyc")
-texture_focused = ExtResource("151_5n5io")
+texture_normal = ExtResource("149_mhxv0")
+texture_pressed = ExtResource("150_pjexd")
+texture_hover = ExtResource("151_63x4f")
+texture_disabled = ExtResource("152_5n5io")
+texture_focused = ExtResource("151_63x4f")
 metadata/id = 6
 
-[node name="shortcut" type="Control" parent="submenu" unique_id=1896034996]
+[node name="shortcut" type="Control" parent="submenu" unique_id=1321035428]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button_Item" type="TextureButton" parent="submenu/shortcut" unique_id=1826826635]
+[node name="button_Item" type="TextureButton" parent="submenu/shortcut" unique_id=2014499558]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 24.0
 offset_right = 6.0
 offset_bottom = 24.0
-texture_normal = ExtResource("153_k038e")
-texture_pressed = ExtResource("154_fy146")
-texture_hover = ExtResource("155_h7auf")
-texture_disabled = ExtResource("156_1ls6x")
-texture_focused = ExtResource("155_h7auf")
+texture_normal = ExtResource("153_ssyyc")
+texture_pressed = ExtResource("154_k038e")
+texture_hover = ExtResource("155_fy146")
+texture_disabled = ExtResource("156_h7auf")
+texture_focused = ExtResource("155_fy146")
 metadata/id = 1
 
-[node name="button_Equip" type="TextureButton" parent="submenu/shortcut" unique_id=881641673]
+[node name="button_Equip" type="TextureButton" parent="submenu/shortcut" unique_id=359979953]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 50.0
 offset_right = 6.0
 offset_bottom = 50.0
-texture_normal = ExtResource("157_7sisf")
-texture_pressed = ExtResource("158_ge0ue")
-texture_hover = ExtResource("159_ffeub")
-texture_disabled = ExtResource("160_2y15i")
-texture_focused = ExtResource("159_ffeub")
+texture_normal = ExtResource("157_1ls6x")
+texture_pressed = ExtResource("158_7sisf")
+texture_hover = ExtResource("159_ge0ue")
+texture_disabled = ExtResource("160_ffeub")
+texture_focused = ExtResource("159_ge0ue")
 metadata/id = 2
 
-[node name="button_Stat" type="TextureButton" parent="submenu/shortcut" unique_id=740254240]
+[node name="button_Stat" type="TextureButton" parent="submenu/shortcut" unique_id=63193482]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 76.0
 offset_right = 6.0
 offset_bottom = 76.0
-texture_normal = ExtResource("161_vvfik")
-texture_pressed = ExtResource("162_xcl77")
-texture_hover = ExtResource("163_tsyhx")
-texture_disabled = ExtResource("164_88pjy")
-texture_focused = ExtResource("163_tsyhx")
+texture_normal = ExtResource("161_2y15i")
+texture_pressed = ExtResource("162_vvfik")
+texture_hover = ExtResource("163_xcl77")
+texture_disabled = ExtResource("164_tsyhx")
+texture_focused = ExtResource("163_xcl77")
 metadata/id = 3
 
-[node name="button_Skill" type="TextureButton" parent="submenu/shortcut" unique_id=1135646075]
+[node name="button_Skill" type="TextureButton" parent="submenu/shortcut" unique_id=1056573867]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 102.0
 offset_right = 6.0
 offset_bottom = 102.0
-texture_normal = ExtResource("165_jthqt")
-texture_pressed = ExtResource("166_indgy")
-texture_hover = ExtResource("167_c7vbb")
-texture_disabled = ExtResource("168_5vfgv")
-texture_focused = ExtResource("167_c7vbb")
+texture_normal = ExtResource("165_88pjy")
+texture_pressed = ExtResource("166_jthqt")
+texture_hover = ExtResource("167_indgy")
+texture_disabled = ExtResource("168_c7vbb")
+texture_focused = ExtResource("167_indgy")
 metadata/id = 4
 
-[node name="button_Party" type="TextureButton" parent="submenu/shortcut" unique_id=779183546]
+[node name="button_Party" type="TextureButton" parent="submenu/shortcut" unique_id=2005614723]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 128.0
 offset_right = 6.0
 offset_bottom = 128.0
-texture_normal = ExtResource("169_y7jun")
-texture_pressed = ExtResource("170_8rkfx")
-texture_hover = ExtResource("171_ltg8e")
-texture_disabled = ExtResource("172_c64pf")
-texture_focused = ExtResource("171_ltg8e")
+texture_normal = ExtResource("169_5vfgv")
+texture_pressed = ExtResource("170_y7jun")
+texture_hover = ExtResource("171_8rkfx")
+texture_disabled = ExtResource("172_ltg8e")
+texture_focused = ExtResource("171_8rkfx")
 metadata/id = 5
 
-[node name="button_Quest" type="TextureButton" parent="submenu/shortcut" unique_id=1698284719]
+[node name="button_Quest" type="TextureButton" parent="submenu/shortcut" unique_id=1569518817]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 154.0
 offset_right = 6.0
 offset_bottom = 154.0
-texture_normal = ExtResource("173_m2pqw")
-texture_pressed = ExtResource("174_6q1qp")
-texture_hover = ExtResource("175_l1kgx")
-texture_disabled = ExtResource("176_austt")
-texture_focused = ExtResource("175_l1kgx")
+texture_normal = ExtResource("173_c64pf")
+texture_pressed = ExtResource("174_m2pqw")
+texture_hover = ExtResource("175_6q1qp")
+texture_disabled = ExtResource("176_l1kgx")
+texture_focused = ExtResource("175_6q1qp")
 metadata/id = 6
 
-[node name="button_Crafting" type="TextureButton" parent="submenu/shortcut" unique_id=1772815011]
+[node name="button_Crafting" type="TextureButton" parent="submenu/shortcut" unique_id=21798229]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 180.0
 offset_right = 6.0
 offset_bottom = 180.0
-texture_normal = ExtResource("177_7pcff")
-texture_pressed = ExtResource("178_emb45")
-texture_hover = ExtResource("179_yhv3p")
-texture_disabled = ExtResource("180_lugpf")
-texture_focused = ExtResource("181_eroct")
+texture_normal = ExtResource("177_austt")
+texture_pressed = ExtResource("178_7pcff")
+texture_hover = ExtResource("179_emb45")
+texture_disabled = ExtResource("180_yhv3p")
+texture_focused = ExtResource("181_lugpf")
 metadata/id = 7
 
-[node name="button_Messenger" type="TextureButton" parent="submenu/shortcut" unique_id=911326207]
+[node name="button_Messenger" type="TextureButton" parent="submenu/shortcut" unique_id=461527014]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 206.0
 offset_right = 6.0
 offset_bottom = 206.0
-texture_normal = ExtResource("182_jehrh")
-texture_pressed = ExtResource("183_7qi3j")
-texture_hover = ExtResource("184_xvofe")
-texture_disabled = ExtResource("185_ypp2w")
-texture_focused = ExtResource("184_xvofe")
+texture_normal = ExtResource("182_eroct")
+texture_pressed = ExtResource("183_jehrh")
+texture_hover = ExtResource("184_7qi3j")
+texture_disabled = ExtResource("185_xvofe")
+texture_focused = ExtResource("184_7qi3j")
 metadata/id = 8
 
-[node name="button_Comm" type="TextureButton" parent="submenu/shortcut" unique_id=49026108]
+[node name="button_Comm" type="TextureButton" parent="submenu/shortcut" unique_id=1601657743]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 232.0
 offset_right = 6.0
 offset_bottom = 232.0
-texture_normal = ExtResource("186_ylilm")
-texture_pressed = ExtResource("187_2rh13")
-texture_hover = ExtResource("188_b577r")
-texture_disabled = ExtResource("189_xnf6h")
-texture_focused = ExtResource("188_b577r")
+texture_normal = ExtResource("186_ypp2w")
+texture_pressed = ExtResource("187_ylilm")
+texture_hover = ExtResource("188_2rh13")
+texture_disabled = ExtResource("189_b577r")
+texture_focused = ExtResource("188_2rh13")
 metadata/id = 9
 
-[node name="button_Mailbox" type="TextureButton" parent="submenu/shortcut" unique_id=2120616496]
+[node name="button_Mailbox" type="TextureButton" parent="submenu/shortcut" unique_id=1797101661]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 258.0
 offset_right = 6.0
 offset_bottom = 258.0
-texture_normal = ExtResource("190_3ts4c")
-texture_pressed = ExtResource("191_sbj6b")
-texture_hover = ExtResource("192_gngxl")
-texture_disabled = ExtResource("193_8xkte")
-texture_focused = ExtResource("192_gngxl")
+texture_normal = ExtResource("190_xnf6h")
+texture_pressed = ExtResource("191_3ts4c")
+texture_hover = ExtResource("192_sbj6b")
+texture_disabled = ExtResource("193_gngxl")
+texture_focused = ExtResource("192_sbj6b")
 metadata/id = 10
 
-[node name="Level" type="Control" parent="." unique_id=120833978]
+[node name="Level" type="Control" parent="." unique_id=1647668499]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_c81ak")
+script = ExtResource("23_d1idt")
 glyphs = {
 "0": SubResource("Resource_461"),
 "1": SubResource("Resource_462"),
@@ -1448,41 +1448,58 @@ glyphs = {
 }
 spacing = 1
 
-[node name="Name" type="Control" parent="." unique_id=490075182]
+[node name="Name" type="Control" parent="." unique_id=1176423749]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 54.0
 offset_right = 88.0
 offset_bottom = 54.0
 mouse_filter = 2
-script = ExtResource("46_nk0re")
-font = ExtResource("64_6j3wl")
+script = ExtResource("46_n41nj")
+font = ExtResource("64_pl6w8")
 color = Color(0.9372549, 0.9372549, 0.9372549, 1)
 outline_color = Color(0.21960784, 0.24313726, 0.27058825, 1)
 max_width = 125
 
-[node name="Job" type="Control" parent="." unique_id=1278450742]
+[node name="Job" type="Control" parent="." unique_id=1198263395]
 anchors_preset = 0
 offset_left = 88.0
 offset_top = 40.0
 offset_right = 88.0
 offset_bottom = 40.0
 mouse_filter = 2
-script = ExtResource("46_nk0re")
-font = ExtResource("64_6j3wl")
+script = ExtResource("46_n41nj")
+font = ExtResource("64_pl6w8")
 color = Color(0.9372549, 0.9372549, 0.9372549, 1)
 outline_color = Color(0.21960784, 0.24313726, 0.27058825, 1)
 max_width = 124
 
-[node name="MailCount" type="Control" parent="." unique_id=849308858]
+[node name="MailCount" type="Control" parent="." unique_id=225395071]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("46_nk0re")
-font = ExtResource("205_eqvlb")
-font_size = 9
+script = ExtResource("23_d1idt")
+glyphs = {
+"%": SubResource("Resource_73"),
+",": SubResource("Resource_75"),
+".": SubResource("Resource_74"),
+"0": SubResource("Resource_60"),
+"1": SubResource("Resource_61"),
+"2": SubResource("Resource_62"),
+"3": SubResource("Resource_63"),
+"4": SubResource("Resource_64"),
+"5": SubResource("Resource_65"),
+"6": SubResource("Resource_66"),
+"7": SubResource("Resource_67"),
+"8": SubResource("Resource_68"),
+"9": SubResource("Resource_69"),
+"[": SubResource("Resource_70"),
+"]": SubResource("Resource_71"),
+"slash": SubResource("Resource_72")
+}
+spacing = 1
 
-[node name="AlertAP" type="Control" parent="." unique_id=29121279]
+[node name="AlertAP" type="Control" parent="." unique_id=289619701]
 visible = false
 anchors_preset = 0
 offset_left = 709.0
@@ -1490,10 +1507,10 @@ offset_top = 10.0
 offset_right = 709.0
 offset_bottom = 10.0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="AlertSP" type="Control" parent="." unique_id=1631038931]
+[node name="AlertSP" type="Control" parent="." unique_id=1533924725]
 visible = false
 anchors_preset = 0
 offset_left = 739.0
@@ -1501,8 +1518,8 @@ offset_top = 10.0
 offset_right = 739.0
 offset_bottom = 10.0
 mouse_filter = 2
-script = ExtResource("10_aqqyd")
+script = ExtResource("10_5hq8g")
 animation = SubResource("Resource_57")
 
-[node name="Submenus" type="Node" parent="." unique_id=1197244131]
-script = ExtResource("206_p8301")
+[node name="Submenus" type="Node" parent="." unique_id=1780502830]
+script = ExtResource("205_g8qnw")

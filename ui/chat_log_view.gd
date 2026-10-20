@@ -1,12 +1,12 @@
 ## The expanded chat log window over the status bar's chat strip (decomp/spec/ui.md 48): the strip's
 ## "chatbackgrnd1" stretched over it, then a row per [constant ROW_HEIGHT] px from the top, each line with its type's
-## background and text color (decomp/spec/social.md "Chat log") after its "[HH:MM]", and the Basic "VScr4" scroll
-## bar on the right. Long lines wrap by character onto indented rows.
+## background and text color (decomp/spec/ui-drawing.md "Chat") after its "[HH:MM]", and UI/ChatLog.img's "scroll"
+## bar on the right. Long lines wrap by character onto continuation rows.
 ## Measured on live CW screenshots (UI at 2×): GDI Arial 14, rows 16 px (font height + 2) from the window's top,
 ## text 1 px below the row's top; the window spans x 4-570 of the bar and ends at y 4, 65 px tall by default (4
-## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it, wrapped rows start
-## 20 px further in than the time, and a row breaks before a character that would pass x 544 (seen between 539 and
-## 547).
+## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it, and a row breaks before
+## a character that would pass x 544 (seen between 539 and 547; the code's split width would give 538, decided in
+## Canvas.dll, M). Continuation rows start at the time's x with five spaces (decomp/spec/ui-drawing.md "Chat").
 class_name ChatLogView
 extends Control
 
@@ -20,10 +20,15 @@ const BACKGROUND_LEFT: int = 7
 const BACKGROUND_WIDTH: int = 541
 const TEXT_LEFT: int = 9
 const TEXT_RIGHT: int = 540
-const WRAP_INDENT: int = 20
+## Continuation rows lose their leading spaces and get this prefix instead (about 20 px), except for the types in
+## [constant NO_INDENT] (decomp/spec/ui-drawing.md "Chat").
+const WRAP_PREFIX: String = "     "
+const NO_INDENT: Array[int] = [6, 7, 8, 9, 10, 11, 23, 24, 26, 28, 32]
 const TIME_GAP: int = 3
 const SCROLL_BAR_LEFT: int = 551
-const SCROLL_BAR: String = "VScr4"
+## UI/ChatLog.img "scroll" (the same pixels as Basic's VScr4).
+const SCROLL_BAR_UI: String = "ChatLog"
+const SCROLL_BAR: String = "scroll"
 ## Rows a mouse wheel notch scrolls (assumed).
 const WHEEL_ROWS: int = 1
 
@@ -58,6 +63,7 @@ func _init() -> void:
 func build() -> void:
 	var scroll_bar := UiScrollBar.new()
 	scroll_bar.name = "ScrollBar"
+	scroll_bar.pieces_ui = SCROLL_BAR_UI
 	scroll_bar.pieces = SCROLL_BAR
 	scroll_bar.position = Vector2(SCROLL_BAR_LEFT, 0.0)
 	scroll_bar.size = Vector2(15, size.y)
@@ -91,18 +97,28 @@ func _rebuild() -> void:
 ## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT].
 func _add_rows(type: int, text: String, time: String) -> void:
 	var x: int = TEXT_LEFT + int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
-	var start: int = 0
+	var rest: String = text
+	while true:
+		var fitting: int = _count_fitting(rest, x)
+		if fitting >= rest.length():
+			_rows.append([type, rest, x, time])
+			return
+		_rows.append([type, rest.left(fitting).strip_edges(false, true), x, time])
+		rest = rest.substr(fitting).strip_edges(true, false)
+		if not NO_INDENT.has(type):
+			rest = WRAP_PREFIX + rest
+		x = TEXT_LEFT
+		time = ""
+
+
+## How many characters of [param text] fit from [param x] before [constant TEXT_RIGHT] (at least one).
+func _count_fitting(text: String, x: float) -> int:
 	var pen: float = x
 	for index: int in text.length():
-		var advance: float = _font.get_char_size(text.unicode_at(index), FONT_SIZE).x
-		if pen + advance > TEXT_RIGHT and index > start:
-			_rows.append([type, text.substr(start, index - start), x, time])
-			x = TEXT_LEFT + WRAP_INDENT
-			time = ""
-			start = index
-			pen = x
-		pen += advance
-	_rows.append([type, text.substr(start), x, time])
+		pen += _font.get_char_size(text.unicode_at(index), FONT_SIZE).x
+		if pen > TEXT_RIGHT and index > 0:
+			return index
+	return text.length()
 
 
 func _draw() -> void:

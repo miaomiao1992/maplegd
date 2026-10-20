@@ -3,22 +3,25 @@
 ## made by [method build_extras]) holds the frame's three pieces, a prompt line to copy per wrapped line, the number
 ## field and the OK / Cancel buttons (under the bottom piece, so they follow it). It is modal and centered by its
 ## host: Enter or OK confirms, Esc or Cancel closes it.
-## Measured on live CW screenshots (2026-10-20, UI at 2×): UI/PopupWindow.img "Notice2" (its "t", then "c"
-## stretched to 2 + 18 px per prompt line, then "s", which holds the input box); the prompt in GDI Arial 12 white
-## from (18, 22), 18 px a line; the number in Arial 12 black at "s" + (21, 6), starting selected (white on
-## (0, 0, 127)) so typing replaces it, with a 1 px ascent-tall caret at the pen; Basic's BtOK2 / BtCancel2 at
-## "s" + (162, 48) / (211, 48). Assumed: the wrap width (between 208 and 223 px; 216 used), out-of-range numbers
-## clamped on OK, and the caret's 500 ms blink.
+## Measured on live CW screenshots (2026-10-20, UI at 2×) and confirmed by decomp/spec/ui-drawing.md ("The number
+## dialog"): UI/PopupWindow.img "Notice2" (its "t", then "c" tiled from y 21 over 2 + 18 px per prompt line, then
+## "s", which holds the input box); the prompt in Arial 12 white from (18, 22), 18 px a line, a broken line at most
+## 222 px and the last at most 232; the number in Arial 12 black at "s" + (21, 6), starting selected (white on
+## (0, 0, 127)) so typing replaces it, with a 1 px ascent-tall caret at the pen; PopupWindow's BtOK / BtCancel (the
+## same pixels as Basic's BtOK2 / BtCancel2) at "s" + (162, 48) / (211, 48). OK checks the number (EndDialogValidated:
+## digits only, within the range, long enough) and on failure asks for a notice and stays open; nothing is clamped,
+## and an empty box counts as 0. Assumed: the caret's 500 ms blink (the edit's draw code wasn't traced).
 class_name NumberDialog
 extends Control
 
 signal confirmed(value: int)
 signal canceled
+## OK found the number wrong: the host shows [param text] in a [NoticeDialog] and the dialog stays open.
+signal notice_wanted(text: String)
 
 const UI_NAME: String = "NumberDialog"
 const POPUP_UI: String = "PopupWindow"
 const FRAME: String = "Notice2"
-const BASIC_UI: String = "Basic"
 const TOP: NodePath = ^"Top"
 const CENTER: NodePath = ^"Center"
 const BOTTOM: NodePath = ^"Bottom"
@@ -27,13 +30,20 @@ const PROMPT_LINE: NodePath = ^"Prompt/Line"
 const FIELD: NodePath = ^"Bottom/Field"
 const OK: NodePath = ^"Bottom/OK"
 const CANCEL: NodePath = ^"Bottom/Cancel"
-const OK_BUTTON: String = "BtOK2"
-const CANCEL_BUTTON: String = "BtCancel2"
+const OK_BUTTON: String = "BtOK"
+const CANCEL_BUTTON: String = "BtCancel"
 const MAX_DIGITS: int = 10
 const FONT_SIZE: int = 12
 const PROMPT_AT := Vector2(18, 22)
 const LINE_HEIGHT: int = 18
-const WRAP_WIDTH: int = 216
+## A line that has to break is at most this wide; the last line may reach [constant LAST_LINE_WIDTH].
+const WRAP_WIDTH: int = 222
+const LAST_LINE_WIDTH: int = 232
+## The notices for a wrong number (StringPool 1161, 1162, 1163, 1166).
+const ONLY_NUMBERS: String = "Only numbers are allowed."
+const TOO_LOW: String = "You may only enter a number \r\nequal to or higher than %d."
+const TOO_HIGH: String = "You may only enter a number \r\nequal to or lower than %d."
+const TOO_SHORT: String = "Please enter more than %d digits."
 ## The center piece is this much taller than the lines it holds.
 const CENTER_EXTRA: int = 2
 const FIELD_AT := Vector2(21, 6)
@@ -47,6 +57,8 @@ const CARET_BLINK_MS: int = 500
 
 var minimum: int = 0
 var maximum: int = 0
+## The fewest digits accepted (0 for every classic caller).
+var min_length: int = 0
 
 var _text: String = ""
 var _selected: bool = true
@@ -64,7 +76,7 @@ static func ask(prompt: String, default: int, low: int, high: int) -> NumberDial
 		dialog.build_extras()
 	dialog.minimum = low
 	dialog.maximum = high
-	dialog._text = str(clampi(default, low, high))
+	dialog._text = str(maxi(default, 0))
 	dialog._set_prompt(prompt)
 	return dialog
 
@@ -73,13 +85,13 @@ static func ask(prompt: String, default: int, low: int, high: int) -> NumberDial
 ## buttons under the bottom one) and one prompt line.
 func build_extras() -> void:
 	var popup: UiLayoutData = Assets.ui_layout(POPUP_UI)
-	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
-	if popup == null or basic == null:
+	if popup == null:
 		return
 	var y: float = 0.0
 	for entry: Array in [[TOP, "t"], [CENTER, "c"], [BOTTOM, "s"]]:
 		var rect: TextureRect = UiSceneBuilder.make_canvas(popup, "%s/%s" % [FRAME, entry[1]])
 		rect.name = String(entry[0])
+		rect.stretch_mode = TextureRect.STRETCH_TILE
 		rect.position = Vector2(0.0, y)
 		add_child(rect)
 		y += rect.size.y
@@ -104,7 +116,7 @@ func build_extras() -> void:
 	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(field)
 	for entry: Array in [["OK", OK_BUTTON, OK_AT], ["Cancel", CANCEL_BUTTON, CANCEL_AT]]:
-		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[1])
+		var button: TextureButton = UiSceneBuilder.make_state_button(popup, entry[1])
 		button.name = entry[0]
 		button.position = entry[2]
 		bottom.add_child(button)
@@ -135,21 +147,30 @@ func _set_prompt(prompt: String) -> void:
 	size.y = bottom.position.y + bottom.size.y
 
 
-## Breaks [param prompt] at spaces so each line is at most [constant WRAP_WIDTH] wide.
+## Breaks [param prompt] at spaces: a line that breaks is at most [constant WRAP_WIDTH] wide, but the rest stays on
+## one line when it fits in [constant LAST_LINE_WIDTH].
 static func _wrap(prompt: String, font: Font) -> PackedStringArray:
 	var lines := PackedStringArray()
+	var words: PackedStringArray = prompt.split(" ")
 	var line: String = ""
-	for word: String in prompt.split(" "):
-		var candidate: String = word if line.is_empty() else line + " " + word
-		var too_wide: bool = font != null and \
-				font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
-		if not line.is_empty() and too_wide:
+	for index: int in words.size():
+		var candidate: String = words[index] if line.is_empty() else line + " " + words[index]
+		var rest: String = " ".join(words.slice(index)) if line.is_empty() else line + " " + " ".join(
+				words.slice(index))
+		if _width(rest, font) <= LAST_LINE_WIDTH:
+			line = rest
+			break
+		if not line.is_empty() and _width(candidate, font) > WRAP_WIDTH:
 			lines.append(line)
-			line = word
+			line = words[index]
 		else:
 			line = candidate
 	lines.append(line)
 	return lines
+
+
+static func _width(text: String, font: Font) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if font != null else 0.0
 
 
 func _process(delta: float) -> void:
@@ -198,8 +219,23 @@ func _input(event: InputEvent) -> void:
 			_text += char(key.unicode)
 
 
+## OK: the number's checks in the client's order; a failure asks for its notice and keeps the dialog open.
 func _confirm() -> void:
-	var value: int = clampi(int(_text) if _text.is_valid_int() else minimum, minimum, maximum)
+	var value: int = 0 if _text.is_empty() else int(_text)
+	var notice: String = ""
+	if not _text.is_empty() and not _text.is_valid_int():
+		notice = ONLY_NUMBERS
+	elif _text.length() > 9 and int(_text) > 2147483647:
+		notice = TOO_HIGH % maximum
+	elif value < minimum:
+		notice = TOO_LOW % minimum
+	elif value > maximum:
+		notice = TOO_HIGH % maximum
+	elif _text.length() < min_length:
+		notice = TOO_SHORT % min_length
+	if not notice.is_empty():
+		notice_wanted.emit(notice)
+		return
 	confirmed.emit(value)
 	queue_free()
 

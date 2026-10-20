@@ -1,0 +1,131 @@
+## A notice popup with an OK button (CUtilDlg style 1000, decomp/spec/ui-drawing.md "Notices and yes/no popups"),
+## e.g. the number dialog's "Only numbers are allowed.". Its scene (res://ui/<client>/NoticeDialog.tscn, made by
+## [method build_extras]) holds UI/PopupWindow.img "Notice1" (its "t", "c" tiled from y 21 and "s" at the bottom), a
+## text line to copy per line and the OK button. The host centers it; Enter, Esc and OK close it.
+## From the spec: 266 wide, h = 55 + 41 + 20·⌊14·lines / 20⌋; the text in Arial 11 white, each line centered on
+## x 133, 14 px apart, the first at y 21 + (h − 76 − 14·lines) / 2; wrapped at 200 px (M) and at the text's line
+## breaks; OK (PopupWindow "BtOK") at (w − 55, h − 30). Assumed: centering rounds down.
+class_name NoticeDialog
+extends Control
+
+signal closed
+
+const UI_NAME: String = "NoticeDialog"
+const POPUP_UI: String = "PopupWindow"
+const FRAME: String = "Notice1"
+const OK_BUTTON: String = "BtOK"
+const TOP: NodePath = ^"Top"
+const CENTER: NodePath = ^"Center"
+const BOTTOM: NodePath = ^"Bottom"
+const TEXT_LINE: NodePath = ^"Text/Line"
+const OK: NodePath = ^"OK"
+const FONT_SIZE: int = 11
+const LINE_HEIGHT: int = 14
+const WRAP_WIDTH: int = 200
+const TEXT_CENTER: int = 133
+const BOTTOM_HEIGHT: int = 55
+const TOP_HEIGHT: int = 21
+const OK_FROM_CORNER := Vector2(55, 30)
+
+
+## A notice showing [param text].
+static func show_text(text: String) -> NoticeDialog:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
+	var dialog: NoticeDialog
+	if ResourceLoader.exists(path):
+		dialog = load(path).instantiate() as NoticeDialog
+	else:
+		dialog = NoticeDialog.new()
+		dialog.build_extras()
+	dialog._set_text(text)
+	return dialog
+
+
+## Adds the dialog's nodes, so its scene holds them: the frame's three pieces, one text line and the OK button.
+func build_extras() -> void:
+	var popup: UiLayoutData = Assets.ui_layout(POPUP_UI)
+	if popup == null:
+		return
+	for entry: Array in [[TOP, "t"], [CENTER, "c"], [BOTTOM, "s"]]:
+		var rect: TextureRect = UiSceneBuilder.make_canvas(popup, "%s/%s" % [FRAME, entry[1]])
+		rect.name = String(entry[0])
+		rect.stretch_mode = TextureRect.STRETCH_TILE
+		add_child(rect)
+	(get_node(CENTER) as Control).position.y = TOP_HEIGHT
+	size.x = (get_node(TOP) as Control).size.x
+	var text := Control.new()
+	text.name = "Text"
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(text)
+	var line := UiText.new()
+	line.name = "Line"
+	line.font = Assets.ui_font(FONT_SIZE)
+	line.font_size = FONT_SIZE
+	line.size = Vector2(WRAP_WIDTH, LINE_HEIGHT)
+	text.add_child(line)
+	var ok: TextureButton = UiSceneBuilder.make_state_button(popup, OK_BUTTON)
+	ok.name = String(OK)
+	add_child(ok)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	(get_node(OK) as TextureButton).pressed.connect(_close)
+
+
+## Lays [param text] out: its lines (broken at its line breaks and at [constant WRAP_WIDTH]), the window's height,
+## the frame and the OK button.
+func _set_text(text: String) -> void:
+	var template: UiText = get_node(TEXT_LINE)
+	var lines := PackedStringArray()
+	for paragraph: String in text.replace("\r\n", "\n").split("\n"):
+		lines.append_array(_wrap(paragraph.strip_edges(), template.font))
+	@warning_ignore("integer_division")
+	var height: int = BOTTOM_HEIGHT + 41 + 20 * (LINE_HEIGHT * lines.size() / 20)
+	size.y = height
+	var center: Control = get_node(CENTER)
+	center.size.y = height - BOTTOM_HEIGHT - TOP_HEIGHT
+	(get_node(BOTTOM) as Control).position.y = height - BOTTOM_HEIGHT
+	(get_node(OK) as Control).position = Vector2(size.x, height) - OK_FROM_CORNER
+	@warning_ignore("integer_division")
+	var top: int = TOP_HEIGHT + (height - 76 - LINE_HEIGHT * lines.size()) / 2
+	for index: int in lines.size():
+		var line: UiText = template if index == 0 else template.duplicate()
+		line.text = lines[index]
+		var width: float = template.font.get_string_size(lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x \
+				if template.font != null else 0.0
+		line.position = Vector2(TEXT_CENTER - floorf(width / 2.0), top + LINE_HEIGHT * index)
+		if index > 0:
+			line.name = "Line%d" % (index + 1)
+			template.get_parent().add_child(line)
+
+
+## Breaks [param text] at spaces so each line is at most [constant WRAP_WIDTH] wide.
+static func _wrap(text: String, font: Font) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var line: String = ""
+	for word: String in text.split(" "):
+		var candidate: String = word if line.is_empty() else line + " " + word
+		var too_wide: bool = font != null and \
+				font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
+		if not line.is_empty() and too_wide:
+			lines.append(line)
+			line = word
+		else:
+			line = candidate
+	lines.append(line)
+	return lines
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed:
+		return
+	get_viewport().set_input_as_handled()
+	if not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+		_close()
+
+
+func _close() -> void:
+	closed.emit()
+	queue_free()

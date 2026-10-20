@@ -62,16 +62,27 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
 ## when canceled).
 func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable) -> void:
+	var dialog := NumberDialog.ask(prompt, default, low, high)
+	dialog.confirmed.connect(on_value)
+	dialog.notice_wanted.connect(show_notice)
+	_show_modal(dialog)
+
+
+## Shows [param text] in a modal [NoticeDialog] centered on the screen.
+func show_notice(text: String) -> void:
+	_show_modal(NoticeDialog.show_text(text))
+
+
+## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
+func _show_modal(dialog: Control) -> void:
 	var blocker := Control.new()
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(blocker)
-	var dialog := NumberDialog.ask(prompt, default, low, high)
 	blocker.add_child(dialog)
 	var center: Callable = func() -> void: dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
 	blocker.resized.connect(center)
 	center.call()
-	dialog.confirmed.connect(on_value)
 	dialog.tree_exited.connect(blocker.queue_free)
 
 
