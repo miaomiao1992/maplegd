@@ -802,19 +802,24 @@ func _dress() -> void:
 
 
 ## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,
-## face and hair and takes the worn items; the totals count each item's own stats.
+## face and hair and takes the worn items, a cash item hiding the normal one of its slot; the totals count each
+## normal item's own stats.
 func refresh_equipment() -> void:
 	var new_look: Array = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
 	stats.equip_stats.clear()
+	var cash_slots: Dictionary = inventory.get(ItemData.Tab.DECO, {})
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
 		var slots: Dictionary = inventory.get(tab, {})
 		for slot: int in slots:
 			if slot >= 0:
 				continue
 			var item_id: int = int(slots[slot][0])
+			if tab == ItemData.Tab.EQUIP:
+				if slots[slot].size() > 2:
+					stats.equip_stats[item_id] = slots[slot][2]
+				if cash_slots.has(slot - EquipSlots.CASH_OFFSET):
+					continue
 			new_look.append([EquipSlots.get_category(item_id), item_id])
-			if slots[slot].size() > 2:
-				stats.equip_stats[item_id] = slots[slot][2]
 	look = new_look
 	if avatar != null:
 		_dress()

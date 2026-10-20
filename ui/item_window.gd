@@ -381,7 +381,7 @@ func _gui_input(event: InputEvent) -> void:
 						notice_wanted.emit(DEAD)
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
-					elif current_tab == ItemData.Tab.EQUIP:
+					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
 						try_equip(held)
 				elif tab != 0:
 					select_tab(tab)
@@ -550,12 +550,13 @@ func release_held() -> void:
 ## to its position goes through the exclusive gate.
 ## [param destination] is the position aimed at (an equipment-window slot), its own one when 0.
 func try_equip(slot: int, destination: int = 0) -> void:
-	var slots: Dictionary = inventory.get(ItemData.Tab.EQUIP, {})
+	var tab: int = ItemData.Tab.DECO if current_tab == ItemData.Tab.DECO else ItemData.Tab.EQUIP
+	var slots: Dictionary = inventory.get(tab, {})
 	var entry: Array = slots.get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
 		return
-	var worn_at: int = destination if destination != 0 else EquipSlots.get_position(item.id)
+	var worn_at: int = destination if destination != 0 else EquipSlots.get_position(item.id, tab == ItemData.Tab.DECO)
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item.id)
 	var bonus: Dictionary = EquipSlots.get_bonus(inventory, [worn_at] + displaced)
 	if not stats.meets_requirements(item.info, bonus, item.id):
@@ -572,7 +573,7 @@ func try_equip(slot: int, destination: int = 0) -> void:
 	if not _can_request():
 		return
 	gate.pending = true
-	move_requested.emit(ItemData.Tab.EQUIP, slot, worn_at, 1)
+	move_requested.emit(tab, slot, worn_at, 1)
 
 
 ## Uses the item in Use-tab [param slot] if the client's checks pass (decomp/spec/items.md "Using items" 2).

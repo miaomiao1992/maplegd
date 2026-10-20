@@ -8,15 +8,16 @@ class_name ServerEquipment
 extends RefCounted
 
 
-## Equips the item in Equip-tab slot [param source] at [param destination] (its position). Returns the changed
-## slots (empty when refused).
-static func equip(character: ServerCharacter, source: int, destination: int) -> Dictionary:
-	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.EQUIP]
+## Equips the item in [param tab] (Equip, or Deco for cash equipment) slot [param source] at [param destination]
+## (its position: −slot, −(100 + slot) for cash). Returns the changed slots (empty when refused).
+static func equip(character: ServerCharacter, tab: int, source: int, destination: int) -> Dictionary:
+	var slots: Dictionary = character.inventory.tabs[tab]
 	if source < 1 or not slots.has(source):
 		return {}
 	var item_id: int = int(slots[source][0])
 	var item: ItemData = Assets.item(item_id)
-	if item == null or EquipSlots.get_slot(item_id) == 0 or destination != EquipSlots.get_position(item_id):
+	var cash: bool = tab == ItemData.Tab.DECO
+	if item == null or EquipSlots.get_slot(item_id) == 0 or destination != EquipSlots.get_position(item_id, cash):
 		return {}
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item_id)
 	var bonus: Dictionary = EquipSlots.get_bonus(character.inventory.tabs, [destination] + displaced)
@@ -26,7 +27,7 @@ static func equip(character: ServerCharacter, source: int, destination: int) -> 
 	var free: Array[int] = []
 	var taken: Array = [source]
 	for position: int in displaced:
-		var slot: int = character.inventory.get_free_slot(ItemData.Tab.EQUIP, taken)
+		var slot: int = character.inventory.get_free_slot(tab, taken)
 		if slot == 0:
 			return {}
 		free.append(slot)
@@ -49,10 +50,10 @@ static func equip(character: ServerCharacter, source: int, destination: int) -> 
 	return changed
 
 
-## Unequips the item at position [param source] into the empty Equip-tab slot [param destination]. Returns the
-## changed slots (empty when refused).
-static func unequip(character: ServerCharacter, source: int, destination: int) -> Dictionary:
-	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.EQUIP]
+## Unequips the item at position [param source] into the empty slot [param destination] of [param tab]. Returns
+## the changed slots (empty when refused).
+static func unequip(character: ServerCharacter, tab: int, source: int, destination: int) -> Dictionary:
+	var slots: Dictionary = character.inventory.tabs[tab]
 	if source >= 0 or not slots.has(source) or destination < 1 or destination > Inventory.SLOTS_PER_TAB \
 			or slots.has(destination):
 		return {}

@@ -256,6 +256,9 @@ func _rebuild() -> void:
 			body_frame = parts[0].get_frame(shown_action, shown_index)
 	if body_frame != null:
 		show_face = int(body_frame.get_property("face", 1)) != 0
+	# A face accessory with "invisibleFace" hides the face (avatar.md 21).
+	if parts.any(func(part: AvatarPartData) -> bool: return int(part.info.get("invisibleFace", 0)) != 0):
+		show_face = false
 	var cap: AvatarPartData = _find_cap()
 	var hide_ears: bool = cap != null and int(cap.info.get("removeEar", 0)) != 0
 	var dead_look: bool = shown_action == DEAD_ACTION
