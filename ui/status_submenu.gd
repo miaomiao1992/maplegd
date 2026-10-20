@@ -3,9 +3,9 @@
 ## per entry on a 26 px pitch, 26n + 37 tall. A submenu opens centered over its bar button, above it, fading in over
 ## 250 ms. Up / Down wrap, Left / Right switch to the other submenu, Enter picks the selected entry and Esc closes;
 ## each submenu remembers its last selection.
-## Assumed (no live screenshot shows one open): the bottom's arrow tip touches the button's top, the selection is
-## drawn with the entry's mouseOver look, the first entry starts selected, the mouse selects what it hovers, and a
-## click elsewhere closes the submenu.
+## Live CW screenshots (2026-10-20) confirm the placement (the bottom's arrow tip on the button's top), the first
+## entry selected at first and the selection drawn with its mouseOver look; hovering another entry lights it too
+## (its own mouseOver / pressed) without moving the selection. Assumed: a click elsewhere closes the submenu.
 class_name StatusSubmenu
 extends Node
 
@@ -65,7 +65,6 @@ func setup(status_bar: StatusBar) -> void:
 				if button != null:
 					var index: int = buttons.size()
 					button.pressed.connect(_choose.bind(menu, index))
-					button.mouse_entered.connect(_select.bind(menu, index))
 					buttons.append(button)
 		_entries[menu] = buttons
 		var opener: TextureButton = bar.get_piece(OPENERS[menu]) as TextureButton

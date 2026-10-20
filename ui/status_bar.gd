@@ -78,11 +78,13 @@ const TEXT_OUTLINE := Color8(56, 62, 69)
 const CHAT_TARGET: String = "All"
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
 const CHAT_TARGET_TOP: int = 2
-## The new-mail alert and its unread count (decomp/spec/ui.md 37). The count's font isn't in the data: Arial 11
-## white centered on "vector:posRemainMailCount" (from the alert's top-left) is assumed.
+## The new-mail alert and its unread count (decomp/spec/ui.md 37). Measured on a live CW screenshot: the count is
+## GDI Arial 9 white, centered (rounded down) on "vector:posRemainMailCount" from the alert's top-left, its ink top
+## at the vector's y (the cell [constant MAIL_COUNT_RAISE] px above it).
 const MAIL_ALERT: String = "alertNewMail"
 const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
-const MAIL_COUNT_SIZE: int = 11
+const MAIL_COUNT_SIZE: int = 9
+const MAIL_COUNT_RAISE: int = 2
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Array[String] = ["button:Stat", "button:Skill"]
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
@@ -354,7 +356,7 @@ func set_unread_mail(count: int) -> void:
 		if blink != null and not blink.frames.is_empty():
 			corner = -Vector2(blink.frames[0].origin)
 		var at: Vector2 = corner + Vector2(layout.get_vector(MAIL_COUNT_AT))
-		_mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y)
+		_mail_count.position = Vector2(at.x - floorf(width / 2.0), at.y - MAIL_COUNT_RAISE)
 
 
 ## The blinking AP / SP alert, one on Stat and one on Skill (decomp/spec/ui.md 37).
