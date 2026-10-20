@@ -18,6 +18,8 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
 const BASE_JUMP: int = 100
+## The passive amounts added to the totals.
+const PASSIVE_KEYS: Array[String] = ["accX", "evaX", "crtX", "crdX", "pddX"]
 ## The totals temporary stats change ([member unbuffed] keeps them without).
 const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_defense", "magic_defense", "accuracy",
 		"avoidability", "total_speed", "total_jump"]
@@ -73,6 +75,8 @@ var critical_damage: int = BASE_CRITICAL_DAMAGE
 ## Speed and jump with equipment and temporary stats (percent).
 var total_speed: int = BASE_SPEED
 var total_jump: int = BASE_JUMP
+## The weapon mastery: the mastery passive's "mastery" for the worn weapon, 0 without one ([Passives]).
+var weapon_mastery: int = 0
 ## Taken off the speed after its 30-140 clamp (Dark Sight; buffs.md "Using a buff").
 var speed_penalty: int = 0
 ## Buffs and debuffs (the server's; [method compute] adds them to the totals).
@@ -122,9 +126,23 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))
 	total_speed = BASE_SPEED + int(bonus.get("incSpeed", 0))
 	total_jump = BASE_JUMP + int(bonus.get("incJump", 0))
+	_apply_passives(WeaponAttack.get_weapon_type(weapon.id) if weapon != null and weapon_usable
+			else WeaponAttack.WeaponType.NONE)
 	for key: String in BUFFED_TOTALS:
 		unbuffed[key] = int(get(key))
 	_apply_temporary()
+
+
+## Adds the passive skills for a weapon of [param weapon_type] (decomp/spec/skills.md 15-16): the weapon mastery,
+## and the "accX", "evaX", "crtX", "crdX" and "pddX" sums.
+func _apply_passives(weapon_type: int) -> void:
+	weapon_mastery = Passives.get_mastery(self, weapon_type)
+	var totals: Dictionary[String, int] = Passives.get_totals(self, weapon_type, PASSIVE_KEYS)
+	accuracy += totals["accX"]
+	avoidability += totals["evaX"]
+	critical_rate += totals["crtX"]
+	critical_damage += totals["crdX"]
+	physical_defense += totals["pddX"]
 
 
 ## Adds the temporary stats to the totals (decomp/spec/buffs.md "Formulas"): (base + regular n) × (1 + Σ indie

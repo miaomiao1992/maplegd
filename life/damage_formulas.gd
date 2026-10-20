@@ -87,7 +87,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 	if skill != null:
 		action_type = get_skill_action_type(skill, action_type, weapon_type)
 	var formula: WeaponFormula = get_weapon_formula(stats, weapon_type, action_type)
-	var mastery: float = get_mastery_rate(0)
+	var mastery: float = get_mastery_rate(stats.weapon_mastery)
 	var skill_rate: float = 1.0
 	var always_critical: bool = false
 	if skill != null:
@@ -99,6 +99,9 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 			mastery = skill.get_value(skill_level, "z") / LUCKY_SEVEN_MASTERY_DIVISOR
 	var mob_level: int = int(mob.get_info("level", 0))
 	var defense: int = maxi(0, int(mob.get_info("PDDamage", 0)))
+	# Spear Mastery: the first draw decides whether this mob's defense is ignored (combat.md "Mob defense").
+	if draws[0] < Passives.get_defense_ignore(stats, weapon_type) / 100.0:
+		defense = 0
 	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
 	var gap: int = maxi(0, mob_level - stats.level)
@@ -366,7 +369,7 @@ static func get_shown_attack_range(stats: CharacterStats, weapon_id: int, projec
 			+ (BARE_HANDS_ATTACK if bare_hands or not stats.weapon_usable else 0)
 	var low: WeaponFormula = formulas[0]
 	var high: WeaponFormula = formulas[-1]
-	return Vector2i(int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(0))),
+	return Vector2i(int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(stats.weapon_mastery))),
 			int(attack * _get_formula_total(stats, high, high.base_max, 1.0)))
 
 

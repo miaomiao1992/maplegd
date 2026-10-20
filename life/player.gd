@@ -269,7 +269,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 		swing = _shoot_after_melee_try(mobs, facing_left, not (claw and airborne), airborne and not claw)
 	elif _check_same_spot(null, 0):
 		swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
-				ClientRandom.character, stats.job)
+				ClientRandom.character, stats)
 	_play_swing(swing, now_ms)
 
 
@@ -325,7 +325,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		SkillData.AttackKind.MAGIC:
 			if skill.id == SkillData.THREE_SNAILS and prone:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, true, mobs,
-						ClientRandom.character, stats.job)
+						ClientRandom.character, stats)
 			else:
 				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
 						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)
@@ -339,10 +339,10 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 						skill_level, shot_range)
 			else:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
-						ClientRandom.character, stats.job)
+						ClientRandom.character, stats)
 		_:
 			swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
-					ClientRandom.character, stats.job, -1, true, skill, skill_level)
+					ClientRandom.character, stats, -1, true, skill, skill_level)
 	if swing == null:
 		return
 	if swing.skill != null:
@@ -491,7 +491,7 @@ func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bo
 		if not _check_same_spot(null, 0):
 			return null
 		var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
-				false, mobs, ClientRandom.character, stats.job, CharacterAttack.SHOT_START, keep_melee)
+				false, mobs, ClientRandom.character, stats, CharacterAttack.SHOT_START, keep_melee)
 		if swing == null or not swing.abandoned:
 			return swing
 	if not _check_same_spot(null, 0):

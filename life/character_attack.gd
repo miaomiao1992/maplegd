@@ -114,8 +114,9 @@ class Shot:
 ## A ranged weapon's melee try reaches at most [param max_reach] in front; without a mob in reach it is given
 ## up ([member Swing.abandoned], after the roll) unless [param keep_without_target].
 static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, prone: bool,
-		mobs: Array[Mob], random: CRand32, job: int = 0, max_reach: int = -1, keep_without_target: bool = true,
-		skill: SkillData = null, skill_level: int = 0) -> Swing:
+		mobs: Array[Mob], random: CRand32, stats: CharacterStats = null, max_reach: int = -1,
+		keep_without_target: bool = true, skill: SkillData = null, skill_level: int = 0) -> Swing:
+	var job: int = stats.job if stats != null else 0
 	var roll: int = random.next()
 	var action: int = (WeaponAttack.choose_skill_action(weapon, skill, roll) if skill != null
 			else WeaponAttack.choose_action(weapon, prone, roll))
@@ -127,7 +128,9 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 	if area.has_area():
 		found = _find_nearest(mobs, area, at, count)
 	else:
-		area = WeaponAttack.get_range(weapon, action, at, facing_left, 0, max_reach)
+		# The afterimage set is the weapon mastery (animation-and-effects.md 9).
+		area = WeaponAttack.get_range(weapon, action, at, facing_left, stats.weapon_mastery if stats != null else 0,
+				max_reach)
 		if (area.has_area() and skill != null and SkillData.REACH_PROCESS in skill.get_process_types()
 				and not _find_in_area(mobs, area, 1).is_empty()):
 			area = _stretch_front(area, at, facing_left, skill.get_value(skill_level, "range"))
