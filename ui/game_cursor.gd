@@ -2,7 +2,8 @@
 ## (the held item's icon included), each frame at the mouse − its origin, at the HUD's UI scale, with the system
 ## cursor hidden over the window; the hotspot stays at least 5 px inside the right edge. Which state shows:
 ## - 12 while the left button is held anywhere; releasing brings back the state from before the press;
-## - 11 while an item is held ([member dragging]);
+## - 11 while an item is held ([member dragging]) or a binding is carried ([KeyDrag], the key binding window's held
+##   binding; a live screenshot shows it over a dragged key);
 ## - 4 over an enabled button;
 ## - 5 over a filled item slot (a control's [code]get_cursor_state(at)[/code] answers for its own parts);
 ## - 1 over an NPC when nothing of the UI is under the mouse ([member world_hover]);
@@ -95,7 +96,7 @@ func _process(_delta: float) -> void:
 func _get_wanted_state(mouse: Vector2) -> int:
 	if _pressed:
 		return PRESSED
-	if dragging:
+	if dragging or KeyDrag.is_carrying():
 		return DRAGGING
 	var hovered: Control = get_viewport().gui_get_hovered_control()
 	if hovered == null:

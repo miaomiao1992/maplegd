@@ -299,6 +299,7 @@ static func _get_function_type(id: int) -> int:
 func _process(_delta: float) -> void:
 	var held: Control = get_node_or_null(HELD)
 	if held != null and held.visible:
+		# Centered on the cursor: the slot at the mouse − (16, 16) (a live screenshot of a dragged key).
 		held.global_position = get_global_mouse_position() + KeySlot.SIZE * Vector2(-0.5, -0.5)
 
 
@@ -411,6 +412,7 @@ func _unbind(scan: int) -> void:
 
 func _after_edit() -> void:
 	(get_node(HELD) as CanvasItem).visible = not _held.is_empty()
+	GameCursor.dragging = not _held.is_empty()
 	bindings_changed.emit()
 	refresh()
 
