@@ -14,6 +14,10 @@ static var _local: GameServer
 
 ## Server time, advanced by [method tick].
 var now_ms: int = 0
+## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
+## and Improved MP Recovery (magicians).
+const HP_RECOVERY_SKILL: int = 1000000
+const MP_RECOVERY_SKILL: int = 2000000
 var fields: Dictionary[int, ServerField] = {}
 var sessions: Array[ClientSession] = []
 var exp_table: ExpTableData
@@ -82,9 +86,11 @@ func _end_cooldowns() -> void:
 
 ## An item use (decomp/spec/items.md "Using items"): the slot must hold the item, the character be alive and
 ## level enough, and the item (or its group) off cooldown. One is used up, its HP / MP recovery applied (flat
-## "hp" / "mp" plus "hpR" / "mpR" percent of the maximum, capped; the CW server's formula isn't known, this is the
-## classic one), and its cooldown started. Every answer clears the client's pending request. Buff items ("time")
-## aren't supported yet (there are no temporary stats) and are refused.
+## "hp" / "mp" plus "hpR" / "mpR" percent of the maximum, raised by Improved HP / MP Recovery's "y" percent,
+## capped; decomp/notes/research_passes/items_use_followup.md 6: the client never computes it, and whether the
+## passive raises the total or only the flat part isn't known, so the total), and its cooldown started. Every
+## answer clears the client's pending request. Buff items ("time") aren't supported yet (there are no temporary
+## stats) and are refused.
 func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var slot: int = int(message["slot"])
@@ -102,18 +108,27 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var left: Array = slots.get(slot, [item_id, 0])
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
 	var stats: CharacterStats = character.stats
-	@warning_ignore("integer_division")
-	stats.hp = mini(stats.hp + int(item.spec.get("hp", 0)) + stats.max_hp * int(item.spec.get("hpR", 0)) / 100,
-			stats.max_hp)
-	@warning_ignore("integer_division")
-	stats.mp = mini(stats.mp + int(item.spec.get("mp", 0)) + stats.max_mp * int(item.spec.get("mpR", 0)) / 100,
-			stats.max_mp)
+	stats.hp = mini(stats.hp + _get_recovery(stats, item, "hp", stats.max_hp, HP_RECOVERY_SKILL), stats.max_hp)
+	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", stats.max_mp, MP_RECOVERY_SKILL), stats.max_mp)
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:
 		var group: int = _get_cooldown_group(item)
 		character.cooldowns[group] = now_ms + seconds * 1000
 		session.send_to_client(Packet.item_cooldown(group, false, seconds * 1000))
+
+
+## What [param item] restores of [param stat] ("hp" or "mp"): its flat amount plus its percent ("hpR") of
+## [param maximum], raised by [param skill_id]'s "y" percent when the character has it.
+static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, maximum: int, skill_id: int) -> int:
+	@warning_ignore("integer_division")
+	var amount: int = int(item.spec.get(stat, 0)) + maximum * int(item.spec.get(stat + "R", 0)) / 100
+	var level: int = int(stats.skills.get(skill_id, 0))
+	var skill: SkillData = Assets.skill(skill_id) if level > 0 else null
+	if skill != null:
+		@warning_ignore("integer_division")
+		amount = amount * (100 + skill.get_value(level, "y")) / 100
+	return amount
 
 
 ## The id an item's cooldown is kept under: its shared group, or itself.

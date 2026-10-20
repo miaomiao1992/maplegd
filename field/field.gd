@@ -164,6 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
+	# A map change frees the client's pending exclusive request (decomp: SetField).
+	if hud.item_window != null:
+		hud.item_window.clear_pending()
 	map = Assets.instantiate_map(id)
 	if map == null:
 		push_error("Map %d has not been converted." % id)
@@ -363,6 +366,7 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.use_item(slot, item_id)))
 	hud.item_window.message_wanted.connect(func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM))
+	hud.item_window.notice_wanted.connect(hud.show_notice)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)
@@ -436,6 +440,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			hud.item_window.refresh()
+			if message.get("exclusive", false):
+				hud.item_window.clear_pending()
 		Packet.MESSAGE:
 			_show_system_message(message)
 		Packet.USER_CHAT:

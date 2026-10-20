@@ -14,11 +14,13 @@
 ## many mesos to drop (10 .. min(mesos, 10,000), default 10).
 ## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
 ## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
-## off cooldown ("You cannot use that item yet.", at most once a second), no request pending and 200 ms since the
-## last one. The request stays pending until the server's exclusive stat change. Running cooldowns draw the
-## "cooltime" sweep over the slot (Use and Cash tabs). Assumed until the decomp answers: the double-click puts back
-## the item its first click picked up, the refusals show as system lines in the chat log, and the sweep is drawn over
-## the icon and count.
+## off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second ago), no
+## request pending and 200 ms since the server's last answer. Refusals are error lines in the chat log; using an
+## item while dead shows "You can't do it once you're dead." in a notice. The request stays pending until an
+## exclusive stat change or inventory operation, or a map change (no timeout). Running cooldowns shade the slot with
+## "cooltime" (a bottom-anchored shade shrinking from the top) over the icon and count, Use and Cash tabs only.
+## A double-click is a second press within 500 ms and 4 px of the first: the first press picked the item up, the
+## second puts it back without a move and uses it (decomp/notes/research_passes/items_use_followup.md).
 class_name ItemWindow
 extends Control
 
@@ -33,8 +35,10 @@ signal meso_drop_requested(amount: int)
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 ## The window asks the server to use the item in Use-tab [param slot].
 signal use_requested(slot: int, item_id: int)
-## A refusal to show the player.
+## A refusal to show the player in the chat log.
 signal message_wanted(text: String)
+## A refusal to show in a notice popup.
+signal notice_wanted(text: String)
 
 const UI_NAME: String = "Item"
 ## The only image pieces CW draws (the rest are leftovers or drawn by the added nodes).
@@ -89,6 +93,11 @@ const USE_GAP_MS: int = 200
 const LEVEL_TOO_LOW: String = "Your level is too low to use the selected item."
 const NOT_YET: String = "You cannot use that item yet."
 const NOT_YET_REPEAT_MS: int = 1000
+## StringPool 93.
+const DEAD: String = "You can't do it once you're dead."
+## A second press this soon and this close (the system double-click time and box) is a double-click.
+const DOUBLE_CLICK_MS: int = 500
+const DOUBLE_CLICK_BOX: float = 4.0
 const COOLDOWN_FRAMES: String = "cooltime"
 const COOLDOWN_TABS: Array[int] = [ItemData.Tab.USE, ItemData.Tab.CASH]
 ## Meso drops (decomp/spec/items.md 10).
@@ -112,6 +121,9 @@ var _last_use_ms: int = -USE_GAP_MS
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
 var _cooldowns: Dictionary[int, Array] = {}
+## The last press that could start a double-click (its time and place), cleared after one.
+var _last_press_ms: int = -DOUBLE_CLICK_MS
+var _last_press_at := Vector2.ZERO
 
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
@@ -267,11 +279,14 @@ func _get_cooldown_frame(item_id: int) -> SpriteData:
 	if item == null or not _cooldowns.has(_get_cooldown_group(item)):
 		return null
 	var cooldown: Array = _cooldowns[_get_cooldown_group(item)]
-	var remaining: float = maxf(float(cooldown[0] - Time.get_ticks_msec()), 0.0)
+	# The client counts whole seconds left and draws nothing once none are (it waits for the server's remove).
+	@warning_ignore("integer_division")
+	var remaining: int = (int(cooldown[0]) - Time.get_ticks_msec()) / 1000
 	var frames: SpriteAnimationData = layout.get_animation(COOLDOWN_FRAMES)
-	if frames == null or frames.frames.is_empty():
+	if remaining <= 0 or frames == null or frames.frames.is_empty():
 		return null
-	var index: int = clampi(int((cooldown[1] - remaining) / float(cooldown[1]) * 15.0), 0, frames.frames.size() - 1)
+	var total: float = cooldown[1] / 1000.0
+	var index: int = clampi(int((total - remaining) / total * 15.0), 0, frames.frames.size() - 1)
 	return frames.frames[index]
 
 
@@ -309,10 +324,11 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				var tab: int = _get_tab_at(button.position)
 				var slot: int = _get_slot_at(button.position)
-				if button.double_click and slot != 0:
+				if _is_double_click(button.position) and _held_slot != 0:
+					var held: int = _held_slot
 					_let_go()
 					if current_tab == ItemData.Tab.USE:
-						_try_use(slot)
+						_try_use(held)
 				elif tab != 0:
 					select_tab(tab)
 				elif slot != 0:
@@ -365,9 +381,25 @@ func _ask_meso_drop() -> void:
 					meso_drop_requested.emit(amount))
 
 
-## The server answered an exclusive request (a stat change with the exclusive flag): uses are allowed again.
+## The server answered an exclusive request (a stat change or inventory operation with the exclusive flag), or
+## the map changed: uses are allowed again, 200 ms from now.
 func clear_pending() -> void:
 	_use_pending = false
+	_last_use_ms = Time.get_ticks_msec()
+
+
+## Whether a press at [param at] is the second of a double-click; the press is remembered otherwise, and a
+## double-click's second press can't start another.
+func _is_double_click(at: Vector2) -> bool:
+	var now: int = Time.get_ticks_msec()
+	var near: bool = at.x >= _last_press_at.x - DOUBLE_CLICK_BOX and at.x < _last_press_at.x + DOUBLE_CLICK_BOX \
+			and at.y >= _last_press_at.y - DOUBLE_CLICK_BOX and at.y < _last_press_at.y + DOUBLE_CLICK_BOX
+	if now - _last_press_ms <= DOUBLE_CLICK_MS and near:
+		_last_press_ms = -DOUBLE_CLICK_MS
+		return true
+	_last_press_ms = now
+	_last_press_at = at
+	return false
 
 
 ## Item (or group) [param item_id]'s cooldown started, lasting [param duration_ms], or ended ([param removed]).
@@ -385,7 +417,10 @@ func _try_use(slot: int) -> void:
 	if entry.is_empty():
 		return
 	var item: ItemData = Assets.item(int(entry[0]))
-	if item == null or stats == null or stats.hp <= 0:
+	if item == null or stats == null:
+		return
+	if stats.hp <= 0:
+		notice_wanted.emit(DEAD)
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)

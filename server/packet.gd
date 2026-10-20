@@ -168,9 +168,10 @@ static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dict
 	return {"op": MESSAGE, "type": MESSAGE_DROP_PICKUP, "result": result, "item_id": item_id, "count": count}
 
 
-## The character's inventory now holds [param slots] in [param tab] (slot index → [item id, count]).
-static func inventory_operation(tab: int, slots: Dictionary) -> Dictionary:
-	return {"op": INVENTORY_OPERATION, "tab": tab, "slots": slots}
+## The character's inventory now holds [param slots] in [param tab] (slot index → [item id, count]);
+## [param exclusive] clears the client's pending exclusive request, like the stat change's flag.
+static func inventory_operation(tab: int, slots: Dictionary, exclusive: bool = false) -> Dictionary:
+	return {"op": INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive}
 
 
 static func enter_field(map_id: int) -> Dictionary:
