@@ -129,9 +129,9 @@ func _ready() -> void:
 	for index: int in SLOTS:
 		(get_node("Slot%d" % index) as TextureButton).pressed.connect(_wait_for_key.bind(index))
 	(get_node(^"Confirm") as TextureButton).pressed.connect(_confirm)
-	(get_node(^"Cancel") as TextureButton).pressed.connect(_ask_cancel)
+	(get_node(^"Cancel") as TextureButton).pressed.connect(ask_cancel)
 	# The close button acts like Cancel (assumed).
-	(get_node(^"Close") as TextureButton).pressed.connect(_ask_cancel)
+	(get_node(^"Close") as TextureButton).pressed.connect(ask_cancel)
 	visibility_changed.connect(func() -> void:
 		var parent := get_parent() as Control
 		if visible and not _placed and parent != null:
@@ -208,7 +208,8 @@ func _confirm() -> void:
 	close_requested.emit()
 
 
-func _ask_cancel() -> void:
+## Cancel, the close X and Esc: asks to revert (SP 1092) when something changed.
+func ask_cancel() -> void:
 	if keys == _original and three_rows == _original_three_rows:
 		close_requested.emit()
 		return

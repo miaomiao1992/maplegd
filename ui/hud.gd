@@ -38,6 +38,10 @@ var chat_log := ChatLog.new()
 var _root := Control.new()
 ## The status bar's Menu / Shortcut popups, kept above every window.
 var _popups := Control.new()
+## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
+## same path as its X). Clicking a window doesn't reorder it.
+var _escape_stack: Array[Control] = []
+var _escape_close: Dictionary[Control, Callable] = {}
 
 
 func _init() -> void:
@@ -72,6 +76,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.visible = false
 	_root.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
+	_track_escape(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(func(button_name: String) -> void:
@@ -92,6 +97,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	stat_window.visible = false
 	_root.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
+	_track_escape(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(func(button_name: String) -> void:
@@ -113,6 +119,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	skill_window.visible = false
 	_root.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)
+	_track_escape(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(func(button_name: String) -> void:
@@ -132,6 +139,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.visible = false
 	_root.add_child(key_binding_window)
 	key_binding_window.close_requested.connect(func() -> void: key_binding_window.visible = false)
+	_track_escape(key_binding_window, key_binding_window.ask_close)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
 	key_binding_window.bindings_changed.connect(refresh_quick_slot)
@@ -191,6 +199,7 @@ func open_quick_slot_keys() -> void:
 		_root.add_child(quick_slot_keys_dialog)
 		quick_slot_keys_dialog.question_wanted.connect(ask_yes_no)
 		quick_slot_keys_dialog.close_requested.connect(func() -> void: quick_slot_keys_dialog.visible = false)
+		_track_escape(quick_slot_keys_dialog, quick_slot_keys_dialog.ask_cancel)
 		quick_slot_keys_dialog.confirmed.connect(func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
 			if keys_changed and key_router.settings != null:
 				key_router.settings.quick_slot_keys = keys
@@ -317,6 +326,23 @@ func toggle_item_window() -> void:
 		_raise_popups()
 
 
+## Esc: closes the most recently opened window still open, the way its X does; false when none is open.
+func close_top_window() -> bool:
+	if _escape_stack.is_empty():
+		return false
+	_escape_close[_escape_stack[-1]].call()
+	return true
+
+
+## Puts [param window] on Esc's stack each time it shows (closed by [param close]) and takes it off when it hides.
+func _track_escape(window: Control, close: Callable) -> void:
+	_escape_close[window] = close
+	window.visibility_changed.connect(func() -> void:
+		_escape_stack.erase(window)
+		if window.visible:
+			_escape_stack.append(window))
+
+
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
 func run_menu_function(id: int) -> void:
 	match id:
@@ -373,6 +399,7 @@ func _ready() -> void:
 	_popups.add_child(_carried_icon)
 	key_router.name = "KeyRouter"
 	key_router.menu_handler = run_menu_function
+	key_router.escape_handler = close_top_window
 	add_child(key_router)
 	get_viewport().size_changed.connect(_fit)
 	_fit()

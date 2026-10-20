@@ -392,6 +392,12 @@ func _gui_input(event: InputEvent) -> void:
 ## A click outside the window while holding an item drops it on the field (a click on another window would hand it
 ## to that window; there are none yet).
 func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if _held_slot != 0 and key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+		# Esc puts the held item back and closes nothing (decomp/spec/ui.md "Esc").
+		get_viewport().set_input_as_handled()
+		_let_go()
+		return
 	var button := event as InputEventMouseButton
 	if _held_slot == 0 or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return

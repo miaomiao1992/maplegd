@@ -5,6 +5,8 @@
 ## ([member item_handler]); face keys play expression 1-7 once ([member face_handler]), at most every 2 s, and
 ## still work while the chat edit has the keys if bound to F1-F12. It tracks which bound keys are held, by scan
 ## code (left and right modifiers apart). Not wired: Sit and NPC Chat (no clone feature), the controller map.
+## Esc (the physical key, or a key bound to function 401) first closes a window ([member escape_handler]); only when
+## none is open does it run its own binding, and then only a menu function (decomp/spec/ui.md "Esc").
 class_name KeyRouter
 extends Node
 
@@ -40,6 +42,8 @@ var menu_handler: Callable = func(_id: int) -> void: pass
 var item_handler: Callable = func(_id: int) -> void: pass
 ## Called with an expression (1-7) when a face key is pressed.
 var face_handler: Callable = func(_expression: int) -> void: pass
+## Closes the most recently opened window; false when none is open.
+var escape_handler: Callable = func() -> bool: return false
 ## Called with a system line to show (a refused key).
 var message_handler: Callable = func(_text: String) -> void: pass
 ## Whether the chat edit has the keys (only faces on F1-F12 fire then).
@@ -111,6 +115,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if scan < 0:
 		return
 	var binding: Array = key_map.get_binding(scan)
+	var menu: bool = int(binding[0]) == KeyMapData.Type.MENU
+	if (scan == ScanCodes.ESCAPE or menu and int(binding[1]) == KeyMapData.MENU_ESCAPE) and not typing.call():
+		if escape_handler.call():
+			get_viewport().set_input_as_handled()
+			return
+		if not menu:
+			return
 	var face: bool = int(binding[0]) == KeyMapData.Type.FACE
 	if blocked.call() and not (face and typing.call() and scan in FUNCTION_KEYS):
 		return

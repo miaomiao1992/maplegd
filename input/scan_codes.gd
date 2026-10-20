@@ -4,6 +4,7 @@
 class_name ScanCodes
 extends RefCounted
 
+const ESCAPE: int = 1
 const RIGHT_SHIFT: int = 54
 const RIGHT_CTRL: int = 89
 const RIGHT_ALT: int = 90

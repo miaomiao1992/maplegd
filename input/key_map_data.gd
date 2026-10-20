@@ -27,6 +27,8 @@ const MENU_CHAT_EXPAND: int = 16
 const MENU_KEYSET_1: int = 204
 const MENU_KEYSET_2: int = 205
 const MENU_KEYSET_3: int = 206
+## Acts like Esc (decomp/spec/ui.md "Esc").
+const MENU_ESCAPE: int = 401
 const MENU_MENU: int = 46
 ## Actions (type 5).
 const ACTION_PICK_UP: int = 50
