@@ -92,6 +92,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)
+		Packet.MESO_DROP:
+			if session.field != null:
+				session.field.handle_meso_drop(session, message)
 		Packet.CHAT:
 			if session.field != null:
 				session.field.handle_chat(session, message)

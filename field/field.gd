@@ -357,6 +357,7 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	hud.add_item_window(inventory, player_stats)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
+	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)
@@ -507,6 +508,13 @@ func _on_item_move_requested(tab: int, source: int, destination: int, count: int
 	if player != null:
 		at = Vector2i(int(player.controller.x), int(player.controller.y))
 	session.send_to_server(Packet.item_move(tab, source, destination, count, at.x, at.y))
+
+
+## Sends a meso drop; the character must stand on a foothold (decomp/spec/items.md 10).
+func _on_meso_drop_requested(amount: int) -> void:
+	if session == null or player == null or player.controller.foothold == null:
+		return
+	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
 
 
 ## Sends a line typed in the chat input as map chat.

@@ -49,6 +49,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.visible = false
 	_root.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
+	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(func(button_name: String) -> void:
 			if button_name == "Inven":
@@ -56,6 +57,22 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Item":
 				toggle_item_window())
+
+
+## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
+## when canceled).
+func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable) -> void:
+	var blocker := Control.new()
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(blocker)
+	var dialog := NumberDialog.ask(prompt, default, low, high)
+	blocker.add_child(dialog)
+	var center: Callable = func() -> void: dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
+	blocker.resized.connect(center)
+	center.call()
+	dialog.confirmed.connect(on_value)
+	dialog.tree_exited.connect(blocker.queue_free)
 
 
 ## Shows or hides the inventory window, in front of the other windows.

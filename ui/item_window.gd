@@ -12,7 +12,8 @@
 ## at the cursor + (−16, +16)), a click on another slot of the tab asks the server to move it there (the server
 ## swaps or merges; nothing is predicted), a click on the same slot puts it back and a click outside the window drops
 ## it on the field. Requests are 500 ms apart and refused while dead. Equipment, cash items and stars drop as one;
-## other stacks would ask "How many will you drop?", a dialog the clone doesn't have yet, so the whole stack drops.
+## other stacks ask "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin button asks how
+## many mesos to drop (10 .. min(mesos, 10,000); the default isn't known, 10 is assumed).
 class_name ItemWindow
 extends Control
 
@@ -21,6 +22,10 @@ signal close_requested
 ## The window asks the server to move [param tab] slot [param source] to [param destination] (0 drops [param count]
 ## of it on the field; −1 moves the whole stack).
 signal move_requested(tab: int, source: int, destination: int, count: int)
+## The window asks the server to drop [param amount] mesos.
+signal meso_drop_requested(amount: int)
+## The window needs a number (the host shows a [NumberDialog]); [param on_value] gets the answer.
+signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 
 const UI_NAME: String = "Item"
 ## The only image pieces CW draws (the rest are leftovers or drawn by this script).
@@ -64,6 +69,14 @@ const REQUEST_GAP_MS: int = 500
 const RECHARGEABLE_PREFIX: int = 207
 ## A window edge this close to a screen edge snaps to it after a drag (decomp/spec/ui.md 9).
 const SNAP_DISTANCE: float = 10.0
+## StringPool 1315 and 1102.
+const DROP_COUNT_PROMPT: String = "How many will you drop?"
+const MESO_DROP_PROMPT: String = \
+		"How many will you drop? (A portion of the amount may be lost if picked up by another user.)"
+## Meso drops (decomp/spec/items.md 10).
+const MESO_DROP_MIN: int = 10
+const MESO_DROP_MAX: int = 10000
+const COIN_BUTTON: String = "AutoBuild/button:Coin"
 
 @export var layout: UiLayoutData
 ## Tab → slot (1-based) → [item id, count], shared with the field; and the stats holding the mesos.
@@ -129,6 +142,9 @@ func _ready() -> void:
 	_held.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_held.draw.connect(_draw_held)
 	add_child(_held)
+	var coin: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(COIN_BUTTON)) as TextureButton
+	if coin != null:
+		coin.pressed.connect(_ask_meso_drop)
 	refresh()
 
 
@@ -293,8 +309,24 @@ func _input(event: InputEvent) -> void:
 	@warning_ignore("integer_division")
 	var rechargeable: bool = int(entry[0]) / 10000 == RECHARGEABLE_PREFIX
 	var single: bool = current_tab == ItemData.Tab.EQUIP or current_tab >= ItemData.Tab.CASH or rechargeable
-	_request(_held_slot, 0, 1 if single else int(entry[1]))
 	get_viewport().set_input_as_handled()
+	if single or int(entry[1]) <= 1:
+		_request(_held_slot, 0, 1)
+		return
+	var slot: int = _held_slot
+	_let_go()
+	number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]),
+			func(count: int) -> void: _request(slot, 0, count))
+
+
+func _ask_meso_drop() -> void:
+	if stats == null or stats.meso < MESO_DROP_MIN or not _can_request():
+		return
+	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
+			func(amount: int) -> void:
+				if _can_request():
+					_last_request_ms = Time.get_ticks_msec()
+					meso_drop_requested.emit(amount))
 
 
 func _click_slot(slot: int) -> void:

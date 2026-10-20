@@ -92,9 +92,9 @@ func open(menu: String) -> void:
 		if title != null:
 			title.visible = other == menu
 	var height: float = ENTRY_PITCH * _entries[menu].size() + EXTRA_HEIGHT
-	var width: float = _top.texture.get_width() if _top.texture != null else 0.0
 	_top.position = Vector2.ZERO
 	_top.size = _top.texture.get_size() if _top.texture != null else Vector2.ZERO
+	var width: float = _top.size.x
 	_bottom.size = _bottom.texture.get_size() if _bottom.texture != null else Vector2.ZERO
 	_bottom.position = Vector2(0.0, height - _bottom.size.y)
 	_middle.position = Vector2(0.0, _top.size.y)

@@ -24,6 +24,9 @@ const REGEN_INTERVAL_MS: int = 10000
 const PICKUP_REACH: int = 100
 ## Chat lines are cut to the client's limit (decomp/spec/ui.md 44; admins' 256 isn't used, there are none yet).
 const CHAT_MAX_LENGTH: int = 70
+## Mesos dropped at once (decomp/spec/items.md 10; v83 allowed 50,000).
+const MESO_DROP_MIN: int = 10
+const MESO_DROP_MAX: int = 10000
 
 
 ## A mob spawn point of the map (its "life" entry).
@@ -221,11 +224,28 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	var taken: Array = character.inventory.take(tab, slot, count)
 	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
 	session.send_to_client(Packet.inventory_operation(tab, {slot: left}))
+	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y)
+
+
+## A meso drop: [constant MESO_DROP_MIN] .. min(mesos, [constant MESO_DROP_MAX]), not while dead.
+func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var amount: int = int(message["amount"])
+	if character.stats.hp <= 0 or amount < MESO_DROP_MIN or amount > mini(character.stats.meso, MESO_DROP_MAX):
+		return
+	character.stats.meso -= amount
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+	_drop_from_character(character, 0, 1, amount, int(message["x"]), int(message["y"]))
+
+
+## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
+func _drop_from_character(character: ServerCharacter, item_id: int, count: int, meso: int, x: int, y: int) -> void:
 	var drop := ServerDrop.new()
 	drop.id = _next_object_id
 	_next_object_id += 1
-	drop.item_id = int(taken[0])
-	drop.count = int(taken[1])
+	drop.item_id = item_id
+	drop.count = count
+	drop.meso = meso
 	drop.owner_id = character.id
 	drop.own_type = Packet.OWN_FREE
 	drop.x = x

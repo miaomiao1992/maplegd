@@ -52,6 +52,8 @@ const ENTER_FIELD: int = CLONE_OP_BASE + 3
 ## Move an item between slots of a tab, or drop it on the field (destination 0) (decomp/spec/items.md "Client and
 ## server"; CW's opcode isn't identified). The clone adds the character's position for the drop.
 const ITEM_MOVE: int = CLONE_OP_BASE + 5
+## Drop mesos (decomp/spec/items.md 10; CW's opcode isn't identified), with the character's position.
+const MESO_DROP: int = CLONE_OP_BASE + 6
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -197,6 +199,10 @@ static func user_hit(damage: int) -> Dictionary:
 static func item_move(tab: int, source: int, destination: int, count: int, x: int = 0, y: int = 0) -> Dictionary:
 	return {"op": ITEM_MOVE, "tab": tab, "source": source, "destination": destination, "count": count, "x": x,
 			"y": y}
+
+
+static func meso_drop(amount: int, x: int, y: int) -> Dictionary:
+	return {"op": MESO_DROP, "amount": amount, "x": x, "y": y}
 
 
 static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:
