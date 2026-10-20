@@ -74,7 +74,10 @@ func take_damage(amount: int) -> Array[String]:
 	var mp_loss: int = mini(amount * guard / 100, stats.mp) if guard > 0 else 0
 	stats.hp = maxi(stats.hp - (amount - mp_loss), 0)
 	stats.mp -= mp_loss
-	return ["hp", "mp"] if mp_loss > 0 else ["hp"]
+	var changed: Array[String] = ["hp"]
+	if mp_loss > 0:
+		changed.append("mp")
+	return changed
 
 
 ## Spends [param hp_cost] HP and [param mp_cost] MP (a skill's cost; never below 0).
