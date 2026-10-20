@@ -406,6 +406,13 @@ func _add_hud() -> void:
 	hud.add_item_window(inventory, player_stats)
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
+	hud.add_key_binding_window(inventory, player_stats)
+	hud.key_binding_window.changes_confirmed.connect(func(preset: int, changes: Dictionary) -> void:
+		if session != null:
+			session.send_to_server(Packet.change_key_map(preset, changes)))
+	hud.key_binding_window.preset_wanted.connect(func(preset: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
@@ -510,6 +517,10 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.KEY_PRESET:
+			hud.key_router.select_preset(int(message["preset"]))
+			if hud.key_binding_window != null:
+				hud.key_binding_window.show_preset(int(message["preset"]))
 		Packet.SKILL_CHANGED:
 			for skill_id: int in message["skills"]:
 				player_stats.skills[skill_id] = int(message["skills"][skill_id])
@@ -697,13 +708,10 @@ func _is_npc_under(at: Vector2) -> bool:
 	return false
 
 
-## Takes the server's key map. The first time, the scene's debug [member player_skill_keys] are bound on top (and
-## sent to the server like any key change).
+## Takes the server's key settings. The first time, the scene's debug [member player_skill_keys] are bound on top
+## in the active preset (and sent to the server like any key change).
 func _apply_key_map(message: Dictionary) -> void:
-	var key_map := KeyMapData.new()
-	for scan: int in message["bindings"]:
-		key_map.bindings[scan] = message["bindings"][scan].duplicate()
-	key_map.quick_slot_keys.assign(message["quick_slot_keys"])
+	var settings: KeySettingsData = (message["settings"] as KeySettingsData).copy()
 	if not _debug_keys_sent and not player_skill_keys.is_empty():
 		_debug_keys_sent = true
 		var changes: Dictionary = {}
@@ -711,10 +719,10 @@ func _apply_key_map(message: Dictionary) -> void:
 			for scan: int in ScanCodes.KEYS:
 				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
 					changes[scan] = [KeyMapData.Type.SKILL, player_skill_keys[key]]
-					key_map.bindings[scan] = changes[scan]
+					settings.get_active().bindings[scan] = changes[scan]
 		if session != null:
-			session.send_to_server(Packet.change_key_map(changes))
-	hud.key_router.key_map = key_map
+			session.send_to_server(Packet.change_key_map(settings.active, changes))
+	hud.key_router.settings = settings
 
 
 ## Shows the skills and SP again in the skill window.

@@ -1,7 +1,7 @@
-## A character's key bindings (decomp/spec/ui-windows.md 27-32): per scan code a [type, id] binding, and the 32 keys
-## the quick slot shows (in slot order). The server keeps one per preset; the client's copy follows its messages.
-## The three default sets (classic, modern, compact) come from the client's tables
-## (decomp/decompiled/MapleStory/ui/character/keytables.txt); a new character gets the classic one.
+## One key binding preset (decomp/spec/ui-windows.md 27-32): per scan code a [type, id] binding. The three default
+## sets (classic, modern, compact) and their quick-slot keys come from the client's tables
+## (decomp/decompiled/MapleStory/ui/character/keytables.txt). The right-hand Shift, Ctrl and Alt are aliases of the
+## left-hand keys (they have no binding of their own).
 class_name KeyMapData
 extends Resource
 
@@ -66,20 +66,37 @@ const MODERN_QUICK_SLOTS: Array[int] = [16, 18, 19, 20, 44, 45, 46, 47, 2, 3, 4,
 		22, 23, 36, 10, 11, 37, 38, 24, 25, 49, 50]
 const COMPACT_QUICK_SLOTS: Array[int] = [16, 17, 18, 19, 30, 31, 32, 33, 2, 3, 4, 5, 29, 56, 44, 45, 6, 7, 8, 9, 46,
 		22, 23, 36, 10, 11, 37, 38, 24, 25, 49, 50]
-## The right-hand Ctrl and Alt share the left-hand keys' bindings (the window draws them the same way).
-const SHARED_KEYS: Dictionary[int, int] = {ScanCodes.RIGHT_CTRL: 29, ScanCodes.RIGHT_ALT: 56}
+## The right-hand keys are aliases of the left-hand ones.
+const SHARED_KEYS: Dictionary[int, int] = {ScanCodes.RIGHT_SHIFT: 42, ScanCodes.RIGHT_CTRL: 29, ScanCodes.RIGHT_ALT: 56}
+## The default sets by [enum KeySettingsData.DefaultSet].
+const DEFAULT_SETS: Array[Dictionary] = [CLASSIC, MODERN, COMPACT]
+const DEFAULT_QUICK_SLOTS: Array[Array] = [CLASSIC_QUICK_SLOTS, MODERN_QUICK_SLOTS, COMPACT_QUICK_SLOTS]
 
 ## Scan code → [type, id].
 @export var bindings: Dictionary[int, Array] = {}
-## The quick slot's keys (scan codes), in slot order.
-@export var quick_slot_keys: Array[int] = []
 
 
-## A key map with the classic defaults.
-static func classic() -> KeyMapData:
+## A key map with default set [param default_set] ([enum KeySettingsData.DefaultSet]).
+static func make_default(default_set: int) -> KeyMapData:
 	var key_map := KeyMapData.new()
-	key_map.bindings = CLASSIC.duplicate(true)
-	key_map.quick_slot_keys = CLASSIC_QUICK_SLOTS.duplicate()
+	var source: Dictionary = DEFAULT_SETS[default_set]
+	for scan: int in source:
+		key_map.bindings[scan] = (source[scan] as Array).duplicate()
+	return key_map
+
+
+## Default set [param default_set]'s quick-slot keys.
+static func get_default_quick_slots(default_set: int) -> Array[int]:
+	var keys: Array[int] = []
+	keys.assign(DEFAULT_QUICK_SLOTS[default_set])
+	return keys
+
+
+## A copy of this key map.
+func copy() -> KeyMapData:
+	var key_map := KeyMapData.new()
+	for scan: int in bindings:
+		key_map.bindings[scan] = bindings[scan].duplicate()
 	return key_map
 
 

@@ -12,8 +12,8 @@ extends SceneTree
 const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item": "res://ui/item_window.gd",
 		"NumberDialog": "res://ui/number_dialog.gd", "NoticeDialog": "res://ui/notice_dialog.gd",
 		"Revive": "res://ui/revive_window.gd", "CharacterStat": "res://ui/stat_window.gd",
-		"ToolTip": "res://ui/ui_tool_tip.gd", "Skill": "res://ui/skill_window.gd",
-		"SkillToolTip": "res://ui/skill_tool_tip.gd"}
+		"TextToolTip": "res://ui/ui_tool_tip.gd", "Skill": "res://ui/skill_window.gd",
+		"SkillToolTip": "res://ui/skill_tool_tip.gd", "KeyBindings": "res://ui/key_binding_window.gd"}
 
 
 func _initialize() -> void:

@@ -351,18 +351,10 @@ func _show_job() -> void:
 	(get_node(JOB_SUB) as TextureRect).texture = _get_frame("%s/%d" % [JOB_SUB_PATH, branch], str(stats.job))
 
 
-## Frame [param frame_name] of animation [param path] (its frames keep the image's order).
+## The canvas named [param frame_name] under [param path].
 func _get_frame(path: String, frame_name: String) -> Texture2D:
-	var animation: SpriteAnimationData = layout.get_animation(path)
-	if animation == null:
-		return null
-	var index: int = 0
-	for entry: String in layout.order:
-		if entry.get_base_dir() == path:
-			if entry.get_file() == frame_name:
-				return animation.frames[index].texture if index < animation.frames.size() else null
-			index += 1
-	return null
+	var frame: SpriteData = layout.get_named_frame(path, frame_name)
+	return frame.texture if frame != null else null
 
 
 func _spend(stat: String, amount: int) -> void:

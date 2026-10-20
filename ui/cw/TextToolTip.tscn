@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/ui_tool_tip.gd" id="1_javig"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/nw.png" id="2_mbtui"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/n.png" id="3_h1r48"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/ne.png" id="4_3v4mg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/w.png" id="5_jl5sn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/c.png" id="6_os5vk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/e.png" id="7_xn3cx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/sw.png" id="8_rhe2m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/s.png" id="9_dyc7e"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/se.png" id="10_qoryi"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="11_4cu5e"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="12_mme2u"]
+
+[node name="TextToolTip" type="Control" unique_id=1302965873]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_javig")
+
+[node name="NW" type="TextureRect" parent="." unique_id=847813528]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("2_mbtui")
+expand_mode = 1
+
+[node name="N" type="TextureRect" parent="." unique_id=532287783]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("3_h1r48")
+expand_mode = 1
+
+[node name="NE" type="TextureRect" parent="." unique_id=1868402811]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("4_3v4mg")
+expand_mode = 1
+
+[node name="W" type="TextureRect" parent="." unique_id=1519055251]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("5_jl5sn")
+expand_mode = 1
+
+[node name="C" type="TextureRect" parent="." unique_id=2027728332]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("6_os5vk")
+expand_mode = 1
+
+[node name="E" type="TextureRect" parent="." unique_id=1670946008]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("7_xn3cx")
+expand_mode = 1
+
+[node name="SW" type="TextureRect" parent="." unique_id=1207756038]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("8_rhe2m")
+expand_mode = 1
+
+[node name="S" type="TextureRect" parent="." unique_id=884790143]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("9_dyc7e")
+expand_mode = 1
+
+[node name="SE" type="TextureRect" parent="." unique_id=1521000239]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("10_qoryi")
+expand_mode = 1
+
+[node name="Text" type="Control" parent="." unique_id=923942436]
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 5.0
+offset_right = 10.0
+offset_bottom = 5.0
+mouse_filter = 2
+
+[node name="Line" type="Control" parent="Text" unique_id=188194115]
+anchors_preset = 0
+offset_right = 290.0
+offset_bottom = 16.0
+mouse_filter = 2
+script = ExtResource("11_4cu5e")
+font = ExtResource("12_mme2u")

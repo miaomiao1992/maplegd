@@ -85,11 +85,17 @@ const ABILITY_UP: int = CLONE_OP_BASE + 15
 const SKILL_UP: int = CLONE_OP_BASE + 16
 ## Skill levels changed (ChangeSkillRecordResult: skill id → level), with the exclusive flag.
 const SKILL_CHANGED: int = CLONE_OP_BASE + 17
-## The character's key map (decomp/spec/ui-windows.md "Client and server": sent at login; the clone sends the
-## active preset's bindings and quick-slot keys).
+## The character's key settings (decomp/spec/ui-windows.md "Client and server": sent at login): the three presets,
+## the active one and the quick-slot keys.
 const KEY_MAP: int = CLONE_OP_BASE + 18
-## Change key bindings (only the changed keys: scan code → [type, id]).
+## Change a preset's key bindings (send 409 mode 0: only the changed keys, scan code → [type, id]).
 const CHANGE_KEY_MAP: int = CLONE_OP_BASE + 19
+## Make a preset the active one (send 409 mode 3); the server answers with [constant KEY_PRESET].
+const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
+## The active preset changed (CW: the QuestEx 100972 record).
+const KEY_PRESET: int = CLONE_OP_BASE + 21
+## Set the quick slot's 32 keys (send 549).
+const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -227,12 +233,24 @@ static func ability_up(stat: String, amount: int) -> Dictionary:
 	return {"op": ABILITY_UP, "stat": stat, "amount": amount}
 
 
-static func key_map(bindings: Dictionary, quick_slot_keys: Array) -> Dictionary:
-	return {"op": KEY_MAP, "bindings": bindings, "quick_slot_keys": quick_slot_keys}
+static func key_map(settings: KeySettingsData) -> Dictionary:
+	return {"op": KEY_MAP, "settings": settings}
 
 
-static func change_key_map(changes: Dictionary) -> Dictionary:
-	return {"op": CHANGE_KEY_MAP, "changes": changes}
+static func change_key_map(preset: int, changes: Dictionary) -> Dictionary:
+	return {"op": CHANGE_KEY_MAP, "preset": preset, "changes": changes}
+
+
+static func select_key_preset(preset: int) -> Dictionary:
+	return {"op": SELECT_KEY_PRESET, "preset": preset}
+
+
+static func key_preset(preset: int) -> Dictionary:
+	return {"op": KEY_PRESET, "preset": preset}
+
+
+static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
+	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
 
 
 static func skill_up(skill_id: int, count: int) -> Dictionary:

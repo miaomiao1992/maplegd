@@ -15,13 +15,13 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_14_bold.fnt" id="13_hhwgd"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/iconBackgrnd.png" id="14_j4v71"]
 
-[node name="SkillToolTip" type="Control" unique_id=400491610]
+[node name="SkillToolTip" type="Control" unique_id=1623132040]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_wo3vm")
 
-[node name="NW" type="TextureRect" parent="." unique_id=1632856109]
+[node name="NW" type="TextureRect" parent="." unique_id=1433275845]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
@@ -29,7 +29,7 @@ mouse_filter = 2
 texture = ExtResource("2_pkcvy")
 expand_mode = 1
 
-[node name="N" type="TextureRect" parent="." unique_id=955527602]
+[node name="N" type="TextureRect" parent="." unique_id=1998685685]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 11.0
@@ -37,7 +37,7 @@ mouse_filter = 2
 texture = ExtResource("3_40o4e")
 expand_mode = 1
 
-[node name="NE" type="TextureRect" parent="." unique_id=1665549632]
+[node name="NE" type="TextureRect" parent="." unique_id=1037406212]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
@@ -45,7 +45,7 @@ mouse_filter = 2
 texture = ExtResource("4_xlnxe")
 expand_mode = 1
 
-[node name="W" type="TextureRect" parent="." unique_id=470121752]
+[node name="W" type="TextureRect" parent="." unique_id=585619724]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 1.0
@@ -53,7 +53,7 @@ mouse_filter = 2
 texture = ExtResource("5_cl4o0")
 expand_mode = 1
 
-[node name="C" type="TextureRect" parent="." unique_id=510774985]
+[node name="C" type="TextureRect" parent="." unique_id=1292847468]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 1.0
@@ -61,7 +61,7 @@ mouse_filter = 2
 texture = ExtResource("6_wyoap")
 expand_mode = 1
 
-[node name="E" type="TextureRect" parent="." unique_id=1753675427]
+[node name="E" type="TextureRect" parent="." unique_id=401700048]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 1.0
@@ -69,7 +69,7 @@ mouse_filter = 2
 texture = ExtResource("7_xcwuy")
 expand_mode = 1
 
-[node name="SW" type="TextureRect" parent="." unique_id=65123587]
+[node name="SW" type="TextureRect" parent="." unique_id=1451288894]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
@@ -77,7 +77,7 @@ mouse_filter = 2
 texture = ExtResource("8_jyu4i")
 expand_mode = 1
 
-[node name="S" type="TextureRect" parent="." unique_id=68912103]
+[node name="S" type="TextureRect" parent="." unique_id=2139950304]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 11.0
@@ -85,7 +85,7 @@ mouse_filter = 2
 texture = ExtResource("9_mn8f4")
 expand_mode = 1
 
-[node name="SE" type="TextureRect" parent="." unique_id=288223512]
+[node name="SE" type="TextureRect" parent="." unique_id=451709498]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
@@ -93,7 +93,7 @@ mouse_filter = 2
 texture = ExtResource("10_ctqt8")
 expand_mode = 1
 
-[node name="Dot" type="TextureRect" parent="." unique_id=788828813]
+[node name="Dot" type="TextureRect" parent="." unique_id=995573433]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 15.0
@@ -103,7 +103,7 @@ mouse_filter = 2
 texture = ExtResource("11_3ns8v")
 expand_mode = 1
 
-[node name="Title" type="Control" parent="." unique_id=730134577]
+[node name="Title" type="Control" parent="." unique_id=1217932386]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 10.0
@@ -114,7 +114,7 @@ script = ExtResource("12_6ibcg")
 font = ExtResource("13_hhwgd")
 font_size = 14
 
-[node name="IconBackground" type="TextureRect" parent="." unique_id=1106085183]
+[node name="IconBackground" type="TextureRect" parent="." unique_id=1918802014]
 layout_mode = 0
 offset_left = 13.0
 offset_top = 31.0
@@ -124,7 +124,7 @@ mouse_filter = 2
 texture = ExtResource("14_j4v71")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="." unique_id=1567091556]
+[node name="Icon" type="TextureRect" parent="." unique_id=497590890]
 texture_filter = 1
 layout_mode = 0
 offset_left = 17.0
@@ -134,10 +134,10 @@ offset_bottom = 35.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Lines" type="Control" parent="." unique_id=1091303914]
+[node name="Lines" type="Control" parent="." unique_id=685491227]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Separator" type="Control" parent="." unique_id=1036303946]
+[node name="Separator" type="Control" parent="." unique_id=1810748359]
 anchors_preset = 0
 mouse_filter = 2

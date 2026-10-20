@@ -15,13 +15,13 @@
 [ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/mouseOver/0.png" id="13_t34lu"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/disabled/0.png" id="14_52yw0"]
 
-[node name="NoticeDialog" type="Control" unique_id=1138029045]
+[node name="NoticeDialog" type="Control" unique_id=1577344714]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 266.0
 script = ExtResource("1_olova")
 
-[node name="Top" type="TextureRect" parent="." unique_id=1147819296]
+[node name="Top" type="TextureRect" parent="." unique_id=799120554]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 21.0
@@ -30,7 +30,7 @@ texture = ExtResource("2_sp1jn")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Center" type="TextureRect" parent="." unique_id=1696606734]
+[node name="Center" type="TextureRect" parent="." unique_id=1940384841]
 layout_mode = 0
 offset_top = 21.0
 offset_right = 266.0
@@ -40,7 +40,7 @@ texture = ExtResource("3_us0wd")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Bottom" type="TextureRect" parent="." unique_id=1186929515]
+[node name="Bottom" type="TextureRect" parent="." unique_id=653713566]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 55.0
@@ -49,11 +49,11 @@ texture = ExtResource("4_4fth7")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Text" type="Control" parent="." unique_id=833326049]
+[node name="Text" type="Control" parent="." unique_id=347079056]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Line" type="Control" parent="Text" unique_id=1770197182]
+[node name="Line" type="Control" parent="Text" unique_id=820114129]
 anchors_preset = 0
 offset_right = 200.0
 offset_bottom = 14.0
@@ -62,7 +62,7 @@ script = ExtResource("5_r2jcn")
 font = ExtResource("6_rorhv")
 font_size = 11
 
-[node name="OK" type="TextureButton" parent="." unique_id=1535928707]
+[node name="OK" type="TextureButton" parent="." unique_id=1224290752]
 layout_mode = 0
 focus_mode = 0
 texture_normal = ExtResource("7_p1wfw")
@@ -70,7 +70,7 @@ texture_pressed = ExtResource("8_ba522")
 texture_hover = ExtResource("9_5w0oc")
 texture_disabled = ExtResource("10_t0ixv")
 
-[node name="Cancel" type="TextureButton" parent="." unique_id=2092029088]
+[node name="Cancel" type="TextureButton" parent="." unique_id=1015393250]
 visible = false
 layout_mode = 0
 focus_mode = 0

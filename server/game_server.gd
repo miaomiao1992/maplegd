@@ -253,11 +253,14 @@ func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(keys), true))
 
 
-## Applies key binding changes (scan code → [type, id]; type 0 unbinds). Keys the client can't bind are ignored.
-func _change_key_map(session: ClientSession, changes: Dictionary) -> void:
-	var bindings: Dictionary[int, Array] = session.character.key_map.bindings
+## Applies key binding changes to [param preset] (scan code → [type, id]; type 0 unbinds). Keys the client can't
+## bind (and the right-hand aliases) are ignored.
+func _change_key_map(session: ClientSession, preset: int, changes: Dictionary) -> void:
+	if preset < 0 or preset >= KeySettingsData.PRESETS:
+		return
+	var bindings: Dictionary[int, Array] = session.character.key_settings.presets[preset].bindings
 	for scan: int in changes:
-		if not ScanCodes.KEYS.has(scan):
+		if not ScanCodes.KEYS.has(scan) or KeyMapData.SHARED_KEYS.has(scan):
 			continue
 		var binding: Array = changes[scan]
 		if int(binding[0]) == KeyMapData.Type.NONE:
@@ -291,8 +294,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			get_field(int(message["map_id"])).add_session(session)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
-			var key_map: KeyMapData = session.character.key_map
-			session.send_to_client(Packet.key_map(key_map.bindings.duplicate(true), key_map.quick_slot_keys.duplicate()))
+			session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)
@@ -328,7 +330,16 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.ABILITY_UP:
 			_spend_ap(session, str(message["stat"]), int(message["amount"]))
 		Packet.CHANGE_KEY_MAP:
-			_change_key_map(session, message["changes"])
+			_change_key_map(session, int(message["preset"]), message["changes"])
+		Packet.SELECT_KEY_PRESET:
+			var preset: int = int(message["preset"])
+			if preset >= 0 and preset < KeySettingsData.PRESETS:
+				session.character.key_settings.active = preset
+				session.send_to_client(Packet.key_preset(preset))
+		Packet.CHANGE_QUICK_SLOT_KEYS:
+			var keys: Array = message["keys"]
+			if keys.size() == KeyMapData.CLASSIC_QUICK_SLOTS.size():
+				session.character.key_settings.quick_slot_keys.assign(keys)
 		Packet.SKILL_UP:
 			_spend_sp(session, int(message["skill_id"]), int(message["count"]))
 		_:

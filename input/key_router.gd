@@ -13,10 +13,14 @@ const ACTIONS: Dictionary[int, StringName] = {
 	KeyMapData.ACTION_JUMP: &"jump", KeyMapData.ACTION_ATTACK: &"attack", KeyMapData.ACTION_PICK_UP: &"pick_up",
 }
 
-var key_map: KeyMapData:
+## The character's key settings; play reads the active preset ([member key_map]).
+var settings: KeySettingsData:
 	set(value):
-		key_map = value
+		settings = value
 		apply_actions()
+var key_map: KeyMapData:
+	get:
+		return settings.get_active() if settings != null else null
 ## Called with a menu function id (type 4) when its key is pressed.
 var menu_handler: Callable = func(_id: int) -> void: pass
 ## Called with an item id (type 2) when its key is pressed.
@@ -42,6 +46,14 @@ func apply_actions() -> void:
 		if int(binding[0]) != KeyMapData.Type.ACTION or not ACTIONS.has(int(binding[1])):
 			continue
 		InputMap.action_add_event(ACTIONS[int(binding[1])], ScanCodes.to_event(scan))
+
+
+## Makes preset [param preset] the active one (the server's answer to a preset select).
+func select_preset(preset: int) -> void:
+	if settings == null:
+		return
+	settings.active = preset
+	apply_actions()
 
 
 ## The skill whose key is held (the lowest scan code wins), 0 for none.

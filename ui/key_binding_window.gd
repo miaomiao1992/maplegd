@@ -1,0 +1,484 @@
+## The key binding window (decomp/spec/ui-windows.md 25-34 and "Binding by drag", ui-drawing.md "Key bindings";
+## UI/KeyBindings.img), on its scene (res://ui/<client>/KeyBindings.tscn): the image's background, keyboard art and
+## buttons plus the nodes [method build_extras] adds (the two view tabs, a [KeySlot] and its key label per bindable
+## key, the 54-slot palette, the held binding and the close button). Bound keys draw their binding; the key label
+## ("key/<code>", the right-hand Shift / Ctrl / Alt reusing the left-hand ones) sits on top at the slot + (2, 3)
+## (Space + (0, 3)). The palette shows "pid/<k>"'s function at (13 + 34(k % 18), 301 + 34(k / 18)) while it isn't
+## bound in the shown preset.
+## Editing works on the shown preset, which play reads at once; CONFIRM sends the changed keys and closes, CANCEL
+## asks (SP 1758) and reverts, the close button asks to save (SP 1756: Yes sends, No keeps the edits unsent until the
+## window opens again), CLEAR ALL asks (SP 1757) and unbinds every key. A preset button asks to save first, then asks
+## the server to make that preset active; the window follows the server's answer.
+## Binding by drag: a click picks a binding up (from a key, or a function from the palette), drawn at 50 % alpha at
+## the cursor; a click on a key binds it there (removing it from every other key first; the key's old binding comes
+## onto the cursor), a click on the palette unbinds it, a click outside the window unbinds a skill or item and puts a
+## function back. A right-click or double-click on a key unbinds it.
+## Not done yet: the Default dialog (its texts are asked of the RE), the controller view (the tab stays inert), the
+## Quick Slot Keys dialog, drags from the skill window and the inventory.
+class_name KeyBindingWindow
+extends Control
+
+## Ask the host for a yes / no question; [param on_yes] or [param on_no] runs.
+signal question_wanted(text: String, on_yes: Callable, on_no: Callable)
+## Send these changed keys of [param preset] (scan code → [type, id]; type 0 unbinds).
+signal changes_confirmed(preset: int, changes: Dictionary)
+## Ask the server to make [param preset] the active preset.
+signal preset_wanted(preset: int)
+## The bindings changed (play reads them at once).
+signal bindings_changed
+signal close_requested
+
+const UI_NAME: String = "KeyBindings"
+const SHOWN: Array[String] = ["backgrnd", "backgrnd_keyboard", "button_Default", "button_Delete", "button_quickslots",
+		"button_presetPage1", "button_presetPage2", "button_presetPage3", "button_presetSave", "button_presetUndo"]
+const TABS: NodePath = ^"Tabs"
+const SLOTS: NodePath = ^"Slots"
+const LABELS: NodePath = ^"Labels"
+const PALETTE: NodePath = ^"Palette"
+const HELD: NodePath = ^"Held"
+const CLOSE: NodePath = ^"Close"
+const TAB_SELECTED: String = "tab:kind/selected"
+const TAB_NORMAL: String = "tab:kind/normal"
+const TAB_AT: String = "tab:kind/lt"
+const TAB_WIDTH: float = 110.0
+const KEY_LABELS: String = "key"
+const LABEL_AT := Vector2(2, 3)
+const SPACE_LABEL_AT := Vector2(0, 3)
+const SPACE: int = 57
+## The right-hand keys reuse the left-hand labels.
+const LABEL_ALIASES: Dictionary[int, int] = {54: 42, 89: 29, 90: 56}
+const PALETTE_IDS: String = "pid"
+const PALETTE_SIZE: int = 54
+const PALETTE_COLUMNS: int = 18
+const PALETTE_AT := Vector2(13, 301)
+const PITCH: float = 34.0
+const BASIC_UI: String = "Basic"
+const CLOSE_BUTTON: String = "BtClose"
+const CLOSE_AT := Vector2(617, 6)
+const DRAG_HEIGHT: float = 20.0
+const HELD_ALPHA: float = 0.5
+const DOUBLE_CLICK_MS: int = 500
+const PRESET_BUTTONS: Array[String] = ["button:presetPage1", "button:presetPage2", "button:presetPage3"]
+## StringPool 1756 / 1757 / 1758.
+const ASK_SAVE: String = "Do you want to save your changes?"
+const ASK_CLEAR: String = "Would you like to clear all key bindings?"
+const ASK_REVERT: String = "Do you want to cancel the edit\r\nand revert the changes?"
+## The bindable keys' slots (scan code → top-left), from the client's key-slot table (ui-drawing.md).
+const SLOT_POSITIONS: Dictionary[int, Vector2] = {
+	1: Vector2(17, 81), 59: Vector2(85, 81), 60: Vector2(119, 81), 61: Vector2(153, 81), 62: Vector2(187, 81),
+	63: Vector2(229, 81), 64: Vector2(263, 81), 65: Vector2(297, 81), 66: Vector2(331, 81), 67: Vector2(373, 81),
+	68: Vector2(407, 81), 87: Vector2(441, 81), 88: Vector2(475, 81), 70: Vector2(551, 81),
+	41: Vector2(17, 120), 2: Vector2(51, 120), 3: Vector2(85, 120), 4: Vector2(119, 120), 5: Vector2(153, 120),
+	6: Vector2(187, 120), 7: Vector2(221, 120), 8: Vector2(255, 120), 9: Vector2(289, 120), 10: Vector2(323, 120),
+	11: Vector2(357, 120), 12: Vector2(391, 120), 13: Vector2(425, 120),
+	16: Vector2(67, 153), 17: Vector2(101, 153), 18: Vector2(135, 153), 19: Vector2(169, 153), 20: Vector2(203, 153),
+	21: Vector2(237, 153), 22: Vector2(271, 153), 23: Vector2(305, 153), 24: Vector2(339, 153), 25: Vector2(373, 153),
+	26: Vector2(407, 153), 27: Vector2(441, 153), 43: Vector2(475, 153),
+	30: Vector2(84, 186), 31: Vector2(118, 186), 32: Vector2(152, 186), 33: Vector2(186, 186), 34: Vector2(220, 186),
+	35: Vector2(254, 186), 36: Vector2(288, 186), 37: Vector2(322, 186), 38: Vector2(356, 186), 39: Vector2(390, 186),
+	40: Vector2(424, 186),
+	42: Vector2(42, 219), 44: Vector2(101, 219), 45: Vector2(135, 219), 46: Vector2(169, 219), 47: Vector2(203, 219),
+	48: Vector2(237, 219), 49: Vector2(271, 219), 50: Vector2(305, 219), 51: Vector2(339, 219), 52: Vector2(373, 219),
+	54: Vector2(457, 219),
+	29: Vector2(24, 252), 56: Vector2(125, 252), 57: Vector2(237, 252), 90: Vector2(350, 252), 89: Vector2(461, 252),
+	82: Vector2(517, 120), 71: Vector2(551, 120), 73: Vector2(585, 120), 83: Vector2(517, 153), 79: Vector2(551, 153),
+	81: Vector2(585, 153), 72: Vector2(551, 219), 75: Vector2(517, 252), 80: Vector2(551, 252), 77: Vector2(585, 252),
+}
+
+@export var layout: UiLayoutData
+## The character's key settings (shared with the key router), items and stats.
+var settings: KeySettingsData
+var inventory: Dictionary[int, Dictionary] = {}
+var stats: CharacterStats
+## The preset shown and edited.
+var shown_preset: int = 0
+
+## The shown preset as last sent (the edits are the difference).
+var _sent: KeyMapData
+## The binding on the cursor and the key it came from (−1: the palette or outside).
+var _held: Array = []
+var _held_from: int = -1
+var _placed: bool = false
+var _dragging: bool = false
+var _drag_offset := Vector2.ZERO
+var _last_click_ms: int = 0
+var _last_click_scan: int = -1
+
+
+static func create() -> KeyBindingWindow:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as KeyBindingWindow
+	var window := KeyBindingWindow.new()
+	window.layout = Assets.ui_layout(UI_NAME)
+	if window.layout != null:
+		UiSceneBuilder.build(window.layout, window)
+		window.build_extras()
+	return window
+
+
+## Adds the nodes the image doesn't have, so the scene holds them: the view tabs, the key slots and their labels,
+## the palette, the held binding and the close button; the image's other pieces are hidden.
+func build_extras() -> void:
+	for child: Node in get_children():
+		(child as CanvasItem).visible = String(child.name) in SHOWN
+	var background: SpriteData = layout.get_canvas("backgrnd")
+	if background != null:
+		size = background.texture.get_size()
+	var tabs := _add_group(TABS)
+	var tab_at := Vector2(layout.get_vector(TAB_AT))
+	for index: int in 2:
+		var tab := Control.new()
+		tab.name = "Tab%d" % (index + 1)
+		tab.position = tab_at + Vector2(TAB_WIDTH * index, 0)
+		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for look: Array in [["Normal", TAB_NORMAL, 1.0], ["Selected", TAB_SELECTED, 0.0]]:
+			var frame: SpriteData = layout.get_named_frame(look[1], str(index))
+			var rect := TextureRect.new()
+			rect.name = look[0]
+			rect.texture = frame.texture if frame != null else null
+			rect.position = Vector2(0, look[2])
+			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tab.add_child(rect)
+		tabs.add_child(tab)
+	var slots := _add_group(SLOTS)
+	var labels := _add_group(LABELS)
+	for scan: int in SLOT_POSITIONS:
+		var slot := KeySlot.new()
+		slot.name = "Key%d" % scan
+		slot.position = SLOT_POSITIONS[scan]
+		slots.add_child(slot)
+		var label_frame: SpriteData = layout.get_named_frame(KEY_LABELS, str(LABEL_ALIASES.get(scan, scan)))
+		var label := TextureRect.new()
+		label.name = "Key%d" % scan
+		label.texture = label_frame.texture if label_frame != null else null
+		label.position = SLOT_POSITIONS[scan] + (SPACE_LABEL_AT if scan == SPACE else LABEL_AT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		labels.add_child(label)
+	var palette := _add_group(PALETTE)
+	for index: int in PALETTE_SIZE:
+		var slot := KeySlot.new()
+		slot.name = "Slot%d" % index
+		@warning_ignore("integer_division")
+		slot.position = PALETTE_AT + Vector2(PITCH * (index % PALETTE_COLUMNS), PITCH * (index / PALETTE_COLUMNS))
+		palette.add_child(slot)
+	var held := KeySlot.new()
+	held.name = String(HELD)
+	held.top_level = true
+	held.modulate.a = HELD_ALPHA
+	add_child(held)
+	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
+	if basic != null:
+		var close: TextureButton = UiSceneBuilder.make_state_button(basic, CLOSE_BUTTON)
+		close.name = String(CLOSE)
+		close.position = CLOSE_AT
+		add_child(close)
+
+
+func _add_group(path: NodePath) -> Control:
+	var group := Control.new()
+	group.name = String(path)
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(group)
+	return group
+
+
+func _ready() -> void:
+	if layout == null:
+		return
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)]:
+		(slot as KeySlot).layout = layout
+	visibility_changed.connect(_on_visibility_changed)
+	_connect("button:Default", func() -> void: pass)
+	_connect("button:Delete", _ask_clear)
+	_connect("button:presetSave", _confirm)
+	_connect("button:presetUndo", _ask_cancel)
+	for index: int in PRESET_BUTTONS.size():
+		_connect(PRESET_BUTTONS[index], _ask_preset.bind(index))
+	var close := get_node_or_null(CLOSE) as TextureButton
+	if close != null:
+		close.pressed.connect(_ask_close)
+
+
+func _connect(path: String, action: Callable) -> void:
+	var button := get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
+	if button != null:
+		button.pressed.connect(action)
+
+
+func _on_visibility_changed() -> void:
+	if not visible:
+		_drop_held_outside()
+		return
+	var parent := get_parent() as Control
+	if not _placed and parent != null:
+		_placed = true
+		position = ((parent.size - size) / 2.0).floor()
+	if settings == null:
+		return
+	# Edits kept unsent by "No" on the close question go out now.
+	if _sent != null and shown_preset == settings.active and not _get_changes().is_empty():
+		changes_confirmed.emit(shown_preset, _get_changes())
+	shown_preset = settings.active
+	_sent = settings.presets[shown_preset].copy()
+	refresh()
+
+
+## The preset shown and edited.
+func get_key_map() -> KeyMapData:
+	return settings.presets[shown_preset] if settings != null else null
+
+
+## The server made [param preset] the active preset: the window shows it.
+func show_preset(preset: int) -> void:
+	shown_preset = preset
+	if settings != null:
+		_sent = settings.presets[preset].copy()
+	refresh()
+
+
+## Shows the shown preset's bindings, the palette and the preset buttons.
+func refresh() -> void:
+	if not is_node_ready() or settings == null:
+		return
+	var key_map: KeyMapData = get_key_map()
+	for slot: Node in get_node(SLOTS).get_children():
+		var key_slot := slot as KeySlot
+		key_slot.inventory = inventory
+		key_slot.stats = stats
+		key_slot.binding = key_map.get_binding(int(String(slot.name).trim_prefix("Key")))
+	for slot: Node in get_node(PALETTE).get_children():
+		var index: int = slot.get_index()
+		var function: Array = _get_palette_function(index)
+		var bound: bool = function.is_empty() or not key_map.find(int(function[0]), int(function[1])).is_empty()
+		(slot as KeySlot).binding = [KeyMapData.Type.NONE, 0] if bound else function
+	for index: int in PRESET_BUTTONS.size():
+		var button := get_node_or_null(UiSceneBuilder.get_node_path(PRESET_BUTTONS[index])) as TextureButton
+		if button != null:
+			# The shown preset's button takes its "checked" look.
+			var states: Dictionary = layout.get_button(PRESET_BUTTONS[index])
+			var look: SpriteAnimationData = states.get("checked" if index == shown_preset else "normal")
+			if look != null and not look.frames.is_empty():
+				button.texture_normal = look.frames[0].texture
+	(get_node(HELD) as KeySlot).binding = _held if not _held.is_empty() else [KeyMapData.Type.NONE, 0]
+	# The keyboard view is the only one (the controller tab stays inert).
+	for tab: Node in get_node(TABS).get_children():
+		var selected: bool = tab.get_index() == 0
+		(tab.get_node(^"Selected") as CanvasItem).visible = selected
+		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
+
+
+## Palette slot [param index]'s function ([type, id]): "pid/<index>" (empty past the list).
+func _get_palette_function(index: int) -> Array:
+	var id: Variant = layout.get_value("%s/%d" % [PALETTE_IDS, index])
+	if id == null:
+		return []
+	return [_get_function_type(int(id)), int(id)]
+
+
+## The binding type of function id [param id]: actions 50-54 and 300-303, faces 100-106, the rest menus.
+static func _get_function_type(id: int) -> int:
+	if (id >= KeyMapData.ACTION_PICK_UP and id <= KeyMapData.ACTION_NPC_CHAT) \
+			or (id >= KeyMapData.ACTION_LEFT and id <= KeyMapData.ACTION_DOWN):
+		return KeyMapData.Type.ACTION
+	if id >= KeyMapData.FIRST_FACE and id < KeyMapData.FIRST_FACE + 7:
+		return KeyMapData.Type.FACE
+	return KeyMapData.Type.MENU
+
+
+func _process(_delta: float) -> void:
+	var held: Control = get_node_or_null(HELD)
+	if held != null and held.visible:
+		held.global_position = get_global_mouse_position() + KeySlot.SIZE * Vector2(-0.5, -0.5)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed:
+		var scan: int = _get_key_at(button.position)
+		if button.button_index == MOUSE_BUTTON_RIGHT and scan >= 0:
+			_unbind(scan)
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			_on_left_click(button.position, scan)
+		accept_event()
+	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		_dragging = false
+	var motion := event as InputEventMouseMotion
+	if motion != null and _dragging:
+		position = (position + motion.position - _drag_offset).round()
+
+
+## A click outside the window while a binding is held drops it there.
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if _held.is_empty() or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if get_global_rect().has_point(get_global_mouse_position()):
+		return
+	get_viewport().set_input_as_handled()
+	_drop_held_outside()
+
+
+func _on_left_click(at: Vector2, scan: int) -> void:
+	var now: int = Time.get_ticks_msec()
+	var double: bool = scan >= 0 and scan == _last_click_scan and now - _last_click_ms <= DOUBLE_CLICK_MS
+	_last_click_ms = now
+	_last_click_scan = scan
+	if double and _held.is_empty():
+		_unbind(scan)
+		return
+	if scan >= 0:
+		_click_key(scan)
+		return
+	var palette: int = _get_palette_at(at)
+	if palette >= 0:
+		_click_palette(palette)
+		return
+	if at.y < DRAG_HEIGHT:
+		_dragging = true
+		_drag_offset = at
+
+
+func _click_key(scan: int) -> void:
+	var key_map: KeyMapData = get_key_map()
+	var target: int = int(KeyMapData.SHARED_KEYS.get(scan, scan))
+	var current: Array = key_map.get_binding(target)
+	if _held.is_empty():
+		if int(current[0]) == KeyMapData.Type.NONE:
+			return
+		_held = current.duplicate()
+		_held_from = target
+		key_map.bindings.erase(target)
+	else:
+		# One key per binding: it leaves every other key first.
+		for other: int in key_map.find(int(_held[0]), int(_held[1])):
+			key_map.bindings.erase(other)
+		key_map.bindings[target] = _held.duplicate()
+		_held = current.duplicate() if int(current[0]) != KeyMapData.Type.NONE else []
+		_held_from = target if not _held.is_empty() else -1
+	_after_edit()
+
+
+func _click_palette(index: int) -> void:
+	if not _held.is_empty():
+		# Dropped on the palette: unbound.
+		_held = []
+		_held_from = -1
+		_after_edit()
+		return
+	var slot: KeySlot = get_node(PALETTE).get_child(index)
+	if int(slot.binding[0]) == KeyMapData.Type.NONE:
+		return
+	_held = slot.binding.duplicate()
+	_held_from = -1
+	_after_edit()
+
+
+## Dropped outside the window: a skill or item is unbound, a function goes back to its key.
+func _drop_held_outside() -> void:
+	if _held.is_empty():
+		return
+	var type: int = int(_held[0])
+	if type != KeyMapData.Type.SKILL and type != KeyMapData.Type.ITEM and _held_from >= 0:
+		get_key_map().bindings[_held_from] = _held.duplicate()
+	_held = []
+	_held_from = -1
+	_after_edit()
+
+
+func _unbind(scan: int) -> void:
+	get_key_map().bindings.erase(int(KeyMapData.SHARED_KEYS.get(scan, scan)))
+	_after_edit()
+
+
+func _after_edit() -> void:
+	(get_node(HELD) as CanvasItem).visible = not _held.is_empty()
+	bindings_changed.emit()
+	refresh()
+
+
+## The keys whose binding differs from what was last sent (type 0 for unbound ones).
+func _get_changes() -> Dictionary:
+	var changes: Dictionary = {}
+	var key_map: KeyMapData = get_key_map()
+	if key_map == null or _sent == null:
+		return changes
+	for scan: int in ScanCodes.KEYS:
+		if KeyMapData.SHARED_KEYS.has(scan):
+			continue
+		var now: Array = key_map.get_binding(scan)
+		if now != _sent.get_binding(scan):
+			changes[scan] = now.duplicate()
+	return changes
+
+
+func _confirm() -> void:
+	_drop_held_outside()
+	var changes: Dictionary = _get_changes()
+	if not changes.is_empty():
+		changes_confirmed.emit(shown_preset, changes)
+	_sent = get_key_map().copy()
+	close_requested.emit()
+
+
+func _ask_cancel() -> void:
+	_drop_held_outside()
+	if _get_changes().is_empty():
+		close_requested.emit()
+		return
+	question_wanted.emit(ASK_REVERT, _revert_and_close, func() -> void: pass)
+
+
+func _revert_and_close() -> void:
+	settings.presets[shown_preset] = _sent.copy()
+	bindings_changed.emit()
+	close_requested.emit()
+
+
+func _ask_close() -> void:
+	_drop_held_outside()
+	if _get_changes().is_empty():
+		close_requested.emit()
+		return
+	question_wanted.emit(ASK_SAVE, _confirm, close_requested.emit)
+
+
+func _ask_clear() -> void:
+	question_wanted.emit(ASK_CLEAR, func() -> void:
+		get_key_map().bindings.clear()
+		_after_edit(), func() -> void: pass)
+
+
+## A preset button: save (or revert) the shown preset's edits, then ask the server for that preset.
+func _ask_preset(preset: int) -> void:
+	if preset == shown_preset:
+		return
+	_drop_held_outside()
+	if _get_changes().is_empty():
+		preset_wanted.emit(preset)
+		return
+	question_wanted.emit(ASK_SAVE, func() -> void:
+		changes_confirmed.emit(shown_preset, _get_changes())
+		_sent = get_key_map().copy()
+		preset_wanted.emit(preset), func() -> void:
+		settings.presets[shown_preset] = _sent.copy()
+		bindings_changed.emit()
+		preset_wanted.emit(preset))
+
+
+## The key (scan code) whose slot is under [param at], −1 for none.
+func _get_key_at(at: Vector2) -> int:
+	for scan: int in SLOT_POSITIONS:
+		if Rect2(SLOT_POSITIONS[scan], KeySlot.SIZE).has_point(at):
+			return scan
+	return -1
+
+
+## The palette slot under [param at], −1 for none.
+func _get_palette_at(at: Vector2) -> int:
+	for slot: Node in get_node(PALETTE).get_children():
+		var control := slot as Control
+		if Rect2(control.position, KeySlot.SIZE).has_point(at):
+			return control.get_index()
+	return -1

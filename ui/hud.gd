@@ -17,6 +17,7 @@ var status_bar: StatusBar
 var key_router := KeyRouter.new()
 var stat_window: StatWindow
 var skill_window: SkillWindow
+var key_binding_window: KeyBindingWindow
 var item_window: ItemWindow
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
@@ -114,6 +115,30 @@ func add_skill_window(stats: CharacterStats) -> void:
 	_raise_popups()
 
 
+## Adds the key binding window (hidden), opened by the Set Key function. It edits [member key_router]'s settings.
+func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
+	key_binding_window = KeyBindingWindow.create()
+	key_binding_window.inventory = inventory
+	key_binding_window.stats = stats
+	key_binding_window.visible = false
+	_root.add_child(key_binding_window)
+	key_binding_window.close_requested.connect(func() -> void: key_binding_window.visible = false)
+	key_binding_window.question_wanted.connect(ask_yes_no)
+	key_binding_window.bindings_changed.connect(key_router.apply_actions)
+	_raise_popups()
+
+
+## Shows or hides the key binding window, in front of the other windows (on the router's current settings).
+func toggle_key_binding_window() -> void:
+	if key_binding_window == null:
+		return
+	key_binding_window.settings = key_router.settings
+	key_binding_window.visible = not key_binding_window.visible
+	if key_binding_window.visible:
+		_root.move_child(key_binding_window, -1)
+		_raise_popups()
+
+
 ## Shows or hides the skill window, in front of the other windows.
 func toggle_skill_window() -> void:
 	if skill_window == null:
@@ -172,12 +197,14 @@ func show_notice(text: String) -> void:
 	_show_modal(NoticeDialog.show_text(text))
 
 
-## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs only on Yes.
-func ask_yes_no(text: String, on_yes: Callable) -> void:
+## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs on Yes, [param on_no] on No.
+func ask_yes_no(text: String, on_yes: Callable, on_no: Callable = Callable()) -> void:
 	var dialog := NoticeDialog.ask_yes_no(text)
 	dialog.answered.connect(func(yes: bool) -> void:
 		if yes:
-			on_yes.call())
+			on_yes.call()
+		elif on_no.is_valid():
+			on_no.call())
 	_show_modal(dialog)
 
 
@@ -219,6 +246,8 @@ func run_menu_function(id: int) -> void:
 			toggle_stat_window()
 		KeyMapData.MENU_SKILL:
 			toggle_skill_window()
+		KeyMapData.MENU_SET_KEY:
+			toggle_key_binding_window()
 		KeyMapData.MENU_SHORTCUT:
 			if status_bar != null:
 				status_bar.submenu.toggle("shortcut")

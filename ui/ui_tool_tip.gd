@@ -1,7 +1,7 @@
 ## A plain text tooltip (decomp/spec/ui-drawing.md "Stats" tooltips): a box [member width] wide and 10 + 16 px per
 ## line tall, framed by UI/UIToolTip.img's 9-slice "Skill/Frame" (its corners, its edges and center stretched),
 ## with the text in Arial 12 white from (10, 5), broken at spaces, 16 px a line. Its
-## scene (res://ui/<client>/ToolTip.tscn, made by [method build_extras]) holds the nine pieces and one text line to
+## scene (res://ui/<client>/TextToolTip.tscn, made by [method build_extras]) holds the nine pieces and one text line to
 ## copy per line. Measured on a live CW screenshot (2026-10-20, the STR tooltip): the box, the frame's colors and
 ## the line pitch. Lines break at the box width − 10 (290 px): CUIToolTip's text box (0x1426A3140, pad 5) measures
 ## from x 5 to width − 5, and the live ATTACK tooltip keeps a 286..290 px line ("… The lower") whole, so its draw
@@ -9,7 +9,7 @@
 class_name UiToolTip
 extends Control
 
-const UI_NAME: String = "ToolTip"
+const UI_NAME: String = "TextToolTip"
 const TOOL_TIP_UI: String = "UIToolTip"
 const FRAME: String = "Skill/Frame"
 const PIECES: Array[String] = ["nw", "n", "ne", "w", "c", "e", "sw", "s", "se"]

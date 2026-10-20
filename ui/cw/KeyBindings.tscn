@@ -1,0 +1,4053 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/key_binding_window.gd" id="1_2vc7c"]
+[ext_resource type="Resource" path="res://assets_cw/ui/KeyBindings.tres" id="2_tv1ko"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/backgrnd.png" id="3_04um7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/backgrnd_keyboard.png" id="4_3cubn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/backgrnd_keyboardMac.png" id="5_hy7jc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/backgrnd_controller.png" id="6_ulpf6"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="7_md501"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="8_e8fqv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/tab_kind/selected/0.png" id="9_n3iaa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/tab_kind/selected/1.png" id="10_p4xg6"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="11_v3ihu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/tab_kind/normal/0.png" id="12_4tgl3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/tab_kind/normal/1.png" id="13_ld0h8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Default/normal/0.png" id="14_a1sq5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Default/pressed/0.png" id="15_74n5q"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Default/mouseOver/0.png" id="16_j5shm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Default/disabled/0.png" id="17_mo2dy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Delete/normal/0.png" id="18_40v2j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Delete/pressed/0.png" id="19_ve1gb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Delete/mouseOver/0.png" id="20_faeda"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_Delete/disabled/0.png" id="21_w5rdg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_quickslots/normal/0.png" id="22_hy55f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_quickslots/pressed/0.png" id="23_0v8cf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_quickslots/mouseOver/0.png" id="24_uaujt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_quickslots/disabled/0.png" id="25_plyve"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage1/normal/0.png" id="26_vv1wp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage1/pressed/0.png" id="27_24o7i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage1/mouseOver/0.png" id="28_cmprf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage2/normal/0.png" id="29_pi2ot"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage2/pressed/0.png" id="30_w3oi7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage2/mouseOver/0.png" id="31_iusrj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage3/normal/0.png" id="32_t4ccd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage3/pressed/0.png" id="33_08cxt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetPage3/mouseOver/0.png" id="34_n723b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetSave/normal/0.png" id="35_6y4sm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetSave/pressed/0.png" id="36_bkcxd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetSave/mouseOver/0.png" id="37_nridr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetSave/disabled/0.png" id="38_2rivv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetUndo/normal/0.png" id="39_2678y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetUndo/pressed/0.png" id="40_arwd5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetUndo/mouseOver/0.png" id="41_llodx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/button_presetUndo/disabled/0.png" id="42_kwlxu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/backgrnd.png" id="43_kw0xc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/normal/0.png" id="44_hncrs"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/pressed/0.png" id="45_rn7nt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/mouseOver/0.png" id="46_d5m8g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/disabled/0.png" id="47_7vnjt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/normal/0.png" id="48_tk6dy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/pressed/0.png" id="49_oawp7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/mouseOver/0.png" id="50_so8i3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/disabled/0.png" id="51_bqgyh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/backgrnd.png" id="52_i3kak"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_confirm/normal/0.png" id="53_4uhhk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_confirm/pressed/0.png" id="54_6mgte"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_confirm/mouseOver/0.png" id="55_7qbu6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_confirm/disabled/0.png" id="56_7tu70"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_cancel/normal/0.png" id="57_8qwe5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_cancel/pressed/0.png" id="58_tsips"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_cancel/mouseOver/0.png" id="59_v65yr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/accountKeyBindingDefaultDlg/button_cancel/disabled/0.png" id="60_r8dmd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/backgrnd.png" id="61_guoqc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot0/normal/0.png" id="62_f27xg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot0/pressed/0.png" id="63_8w8ch"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot0/mouseOver/0.png" id="64_mtxpd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot0/disabled/0.png" id="65_ytmu6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot0/keyFocused/0.png" id="66_xen1c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot1/normal/0.png" id="67_xisie"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot1/pressed/0.png" id="68_7oqj8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot1/mouseOver/0.png" id="69_lm5qg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot1/disabled/0.png" id="70_tpdj2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot1/keyFocused/0.png" id="71_3lt0m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot2/normal/0.png" id="72_108rv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot2/pressed/0.png" id="73_p1le3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot2/mouseOver/0.png" id="74_pha2y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot2/disabled/0.png" id="75_xj34s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot2/keyFocused/0.png" id="76_kb4gu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot3/normal/0.png" id="77_w4lmc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot3/pressed/0.png" id="78_glle0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot3/mouseOver/0.png" id="79_87fkg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot3/disabled/0.png" id="80_quyot"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot3/keyFocused/0.png" id="81_ruewj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot4/normal/0.png" id="82_udph0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot4/pressed/0.png" id="83_hss6g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot4/mouseOver/0.png" id="84_sgq7y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot4/disabled/0.png" id="85_gmd4y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot4/keyFocused/0.png" id="86_c4pbq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot5/normal/0.png" id="87_pfqd3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot5/pressed/0.png" id="88_87wvd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot5/mouseOver/0.png" id="89_ef7ha"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot5/disabled/0.png" id="90_0imb8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot5/keyFocused/0.png" id="91_ytxrn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot6/normal/0.png" id="92_2mcaa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot6/pressed/0.png" id="93_ggc83"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot6/mouseOver/0.png" id="94_lauqv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot6/disabled/0.png" id="95_1xykn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot6/keyFocused/0.png" id="96_ut083"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot7/normal/0.png" id="97_tg1el"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot7/pressed/0.png" id="98_pjlby"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot7/mouseOver/0.png" id="99_jko4y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot7/disabled/0.png" id="100_nqdtl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot7/keyFocused/0.png" id="101_1ll7e"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot8/normal/0.png" id="102_wy2m5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot8/pressed/0.png" id="103_w6ida"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot8/mouseOver/0.png" id="104_f68xe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot8/disabled/0.png" id="105_ldgth"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot8/keyFocused/0.png" id="106_fds27"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot9/normal/0.png" id="107_v7312"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot9/pressed/0.png" id="108_8siij"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot9/mouseOver/0.png" id="109_h55vq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot9/disabled/0.png" id="110_3gcc5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot9/keyFocused/0.png" id="111_1pd66"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot10/normal/0.png" id="112_fx017"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot10/pressed/0.png" id="113_g0bwa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot10/mouseOver/0.png" id="114_vsod2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot10/disabled/0.png" id="115_nkdab"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot10/keyFocused/0.png" id="116_g8gvw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot11/normal/0.png" id="117_g6em2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot11/pressed/0.png" id="118_7nquh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot11/mouseOver/0.png" id="119_yo71p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot11/disabled/0.png" id="120_gji0k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_slot11/keyFocused/0.png" id="121_25csv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_confirm/normal/0.png" id="122_g7mxa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_confirm/pressed/0.png" id="123_2y6y8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_confirm/mouseOver/0.png" id="124_c4iy3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_confirm/disabled/0.png" id="125_ui02b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_cancel/normal/0.png" id="126_q1tfo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_cancel/pressed/0.png" id="127_sk58j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_cancel/mouseOver/0.png" id="128_o6fn4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/quickslot/button_cancel/disabled/0.png" id="129_fmtel"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/backgrnd.png" id="130_b8txe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/backgrnd2.png" id="131_ays1p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/backgrnd3.png" id="132_tvn3h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtOK/normal/0.png" id="133_80p0u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtOK/pressed/0.png" id="134_isy0k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtOK/disabled/0.png" id="135_d5p2y"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtOK/mouseOver/0.png" id="136_xtkgo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtOK/keyFocused/0.png" id="137_spcua"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtCancel/normal/0.png" id="138_7co4r"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtCancel/pressed/0.png" id="139_mlok4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtCancel/disabled/0.png" id="140_saubl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtCancel/mouseOver/0.png" id="141_j2buo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtCancel/keyFocused/0.png" id="142_n10ao"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDefault/normal/0.png" id="143_q26m8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDefault/pressed/0.png" id="144_7l6h0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDefault/disabled/0.png" id="145_0lbnh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDefault/mouseOver/0.png" id="146_3s4bv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDefault/keyFocused/0.png" id="147_l8h5d"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDelete/normal/0.png" id="148_o0va8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDelete/pressed/0.png" id="149_dr7jm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDelete/disabled/0.png" id="150_e32fc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDelete/mouseOver/0.png" id="151_y72j5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtDelete/keyFocused/0.png" id="152_sx3xu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/normal/0.png" id="153_lt43g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/pressed/0.png" id="154_ywdtn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/disabled/0.png" id="155_1y73l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/mouseOver/0.png" id="156_gb4tr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/keyFocused/0.png" id="157_gq6b6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/ani/0.png" id="158_aqwk2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/ani/1.png" id="159_0rwl0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/ani/2.png" id="160_r1k7q"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/BtQuickSlot/ani/3.png" id="161_47yfi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/notice/0.png" id="162_jvo3v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/notice/1.png" id="163_yjnyk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/notice/2.png" id="164_bp3uv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/backgrnd.png" id="165_cgpax"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/backgrnd2.png" id="166_vdf5m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtQuickSetting/normal/0.png" id="167_1rup3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtQuickSetting/pressed/0.png" id="168_yfthg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtQuickSetting/disabled/0.png" id="169_8ysox"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtQuickSetting/mouseOver/0.png" id="170_4nuop"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtQuickSetting/keyFocused/0.png" id="171_d7aum"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtOK/normal/0.png" id="172_m6msj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtOK/pressed/0.png" id="173_rrm11"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtOK/disabled/0.png" id="174_w3q3i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtOK/mouseOver/0.png" id="175_88scl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtOK/keyFocused/0.png" id="176_d1sot"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtCancel/normal/0.png" id="177_pmn1k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtCancel/pressed/0.png" id="178_yyow0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtCancel/disabled/0.png" id="179_4i80m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtCancel/mouseOver/0.png" id="180_q8f40"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/quickslotConfig/BtCancel/keyFocused/0.png" id="181_ekjgh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/backgrnd.png" id="182_t6bwf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeA/normal/0.png" id="183_wiflx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeA/pressed/0.png" id="184_i6dn5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeA/disabled/0.png" id="185_4m3p4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeA/mouseOver/0.png" id="186_dy52d"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeB/normal/0.png" id="187_y4ygx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeB/pressed/0.png" id="188_auik2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeB/disabled/0.png" id="189_kjqyb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btTypeB/mouseOver/0.png" id="190_jckc1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btClose/normal/0.png" id="191_bgcsa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btClose/pressed/0.png" id="192_7s7bx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btClose/disabled/0.png" id="193_7h5vj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/btClose/mouseOver/0.png" id="194_jy0qj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/default.png" id="195_15irr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/alternate.png" id="196_oa53t"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/noselect.png" id="197_sy63w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/btOk/normal/0.png" id="198_lt6p0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/btOk/pressed/0.png" id="199_v0dy0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/btOk/disabled/0.png" id="200_evqx6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/KeyConfig/KeyType/alert/btOk/mouseOver/0.png" id="201_47fji"]
+[ext_resource type="Script" path="res://ui/key_slot.gd" id="202_hplxq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/1.png" id="203_aflw8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/59.png" id="204_ahu8g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/60.png" id="205_erodw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/61.png" id="206_sjtfc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/62.png" id="207_otn7h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/63.png" id="208_yn4v8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/64.png" id="209_60k2b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/65.png" id="210_63h6s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/66.png" id="211_0dgjb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/67.png" id="212_5tcg5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/68.png" id="213_1n38s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/87.png" id="214_vc60h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/88.png" id="215_mej4g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/70.png" id="216_yci6j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/41.png" id="217_wuei4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/2.png" id="218_6q2vf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/3.png" id="219_yrrnr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/4.png" id="220_d24qd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/5.png" id="221_whv6j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/6.png" id="222_3ygry"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/7.png" id="223_ftk82"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/8.png" id="224_1r0r5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/9.png" id="225_oyht0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/10.png" id="226_whufv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/11.png" id="227_03ery"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/12.png" id="228_ll76v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/13.png" id="229_1vajy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/16.png" id="230_gbr7h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/17.png" id="231_fldjr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/18.png" id="232_esl2v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/19.png" id="233_rdbak"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/20.png" id="234_i127p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/21.png" id="235_p1gy4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/22.png" id="236_ma4rk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/23.png" id="237_82vrw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/24.png" id="238_mtqn7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/25.png" id="239_0fne0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/26.png" id="240_vwlim"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/27.png" id="241_gp1eq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/43.png" id="242_exmhd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/30.png" id="243_qfgd6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/31.png" id="244_ojmx4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/32.png" id="245_e0md3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/33.png" id="246_y0acy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/34.png" id="247_smk41"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/35.png" id="248_jaoi1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/36.png" id="249_ktexx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/37.png" id="250_tcxqe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/38.png" id="251_wfbwq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/39.png" id="252_wiibf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/40.png" id="253_ifv4o"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/42.png" id="254_nfa32"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/44.png" id="255_ekykb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/45.png" id="256_hir0l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/46.png" id="257_67p0x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/47.png" id="258_bbt0v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/48.png" id="259_ip7ir"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/49.png" id="260_opskg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/50.png" id="261_l23i8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/51.png" id="262_6pgl2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/52.png" id="263_pl4dn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/29.png" id="264_7qimn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/56.png" id="265_rkvbd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/57.png" id="266_gl1o8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/82.png" id="267_8py04"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/71.png" id="268_ernle"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/73.png" id="269_ftxyv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/83.png" id="270_616m6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/79.png" id="271_jpdqg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/81.png" id="272_34x2x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/72.png" id="273_cf5uh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/75.png" id="274_lyjq4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/80.png" id="275_a2di4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/key/77.png" id="276_wbpnw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/normal/0.png" id="277_brarh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/pressed/0.png" id="278_if86s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/mouseOver/0.png" id="279_p8jex"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/disabled/0.png" id="280_2u86i"]
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("9_n3iaa")
+z = 2
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("10_p4xg6")
+z = 2
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_5"), SubResource("Resource_6")])
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("12_4tgl3")
+z = 2
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("13_ld0h8")
+z = 2
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_10"), SubResource("Resource_11")])
+
+[sub_resource type="Resource" id="Resource_611"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("133_80p0u")
+origin = Vector2i(-526, -239)
+
+[sub_resource type="Resource" id="Resource_612"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_611")])
+
+[sub_resource type="Resource" id="Resource_614"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("134_isy0k")
+origin = Vector2i(-526, -239)
+
+[sub_resource type="Resource" id="Resource_615"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_614")])
+
+[sub_resource type="Resource" id="Resource_617"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("135_d5p2y")
+origin = Vector2i(-526, -239)
+
+[sub_resource type="Resource" id="Resource_618"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_617")])
+
+[sub_resource type="Resource" id="Resource_620"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("136_xtkgo")
+origin = Vector2i(-526, -239)
+
+[sub_resource type="Resource" id="Resource_621"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_620")])
+
+[sub_resource type="Resource" id="Resource_623"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("137_spcua")
+origin = Vector2i(-526, -239)
+
+[sub_resource type="Resource" id="Resource_624"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_623")])
+
+[sub_resource type="Resource" id="Resource_626"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("138_7co4r")
+origin = Vector2i(-572, -239)
+
+[sub_resource type="Resource" id="Resource_627"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_626")])
+
+[sub_resource type="Resource" id="Resource_629"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("139_mlok4")
+origin = Vector2i(-572, -239)
+
+[sub_resource type="Resource" id="Resource_630"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_629")])
+
+[sub_resource type="Resource" id="Resource_632"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("140_saubl")
+origin = Vector2i(-572, -239)
+
+[sub_resource type="Resource" id="Resource_633"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_632")])
+
+[sub_resource type="Resource" id="Resource_635"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("141_j2buo")
+origin = Vector2i(-572, -239)
+
+[sub_resource type="Resource" id="Resource_636"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_635")])
+
+[sub_resource type="Resource" id="Resource_638"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("142_n10ao")
+origin = Vector2i(-572, -239)
+
+[sub_resource type="Resource" id="Resource_639"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_638")])
+
+[sub_resource type="Resource" id="Resource_641"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("143_q26m8")
+origin = Vector2i(-10, -239)
+
+[sub_resource type="Resource" id="Resource_642"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_641")])
+
+[sub_resource type="Resource" id="Resource_644"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("144_7l6h0")
+origin = Vector2i(-10, -239)
+
+[sub_resource type="Resource" id="Resource_645"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_644")])
+
+[sub_resource type="Resource" id="Resource_647"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("145_0lbnh")
+origin = Vector2i(-10, -239)
+
+[sub_resource type="Resource" id="Resource_648"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_647")])
+
+[sub_resource type="Resource" id="Resource_650"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("146_3s4bv")
+origin = Vector2i(-10, -239)
+
+[sub_resource type="Resource" id="Resource_651"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_650")])
+
+[sub_resource type="Resource" id="Resource_653"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("147_l8h5d")
+origin = Vector2i(-10, -239)
+
+[sub_resource type="Resource" id="Resource_654"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_653")])
+
+[sub_resource type="Resource" id="Resource_656"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("148_o0va8")
+origin = Vector2i(-73, -239)
+
+[sub_resource type="Resource" id="Resource_657"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_656")])
+
+[sub_resource type="Resource" id="Resource_659"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("149_dr7jm")
+origin = Vector2i(-73, -239)
+
+[sub_resource type="Resource" id="Resource_660"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_659")])
+
+[sub_resource type="Resource" id="Resource_662"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("150_e32fc")
+origin = Vector2i(-73, -239)
+
+[sub_resource type="Resource" id="Resource_663"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_662")])
+
+[sub_resource type="Resource" id="Resource_665"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("151_y72j5")
+origin = Vector2i(-73, -239)
+
+[sub_resource type="Resource" id="Resource_666"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_665")])
+
+[sub_resource type="Resource" id="Resource_668"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("152_sx3xu")
+origin = Vector2i(-73, -239)
+
+[sub_resource type="Resource" id="Resource_669"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_668")])
+
+[sub_resource type="Resource" id="Resource_671"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("153_lt43g")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_672"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_671")])
+
+[sub_resource type="Resource" id="Resource_674"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("154_ywdtn")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_675"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_674")])
+
+[sub_resource type="Resource" id="Resource_677"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("155_1y73l")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_678"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_677")])
+
+[sub_resource type="Resource" id="Resource_680"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("156_gb4tr")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_681"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_680")])
+
+[sub_resource type="Resource" id="Resource_683"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("157_gq6b6")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_684"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_683")])
+
+[sub_resource type="Resource" id="Resource_686"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("158_aqwk2")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_687"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("159_0rwl0")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_688"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("160_r1k7q")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_689"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("161_47yfi")
+origin = Vector2i(-147, -239)
+
+[sub_resource type="Resource" id="Resource_690"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_686"), SubResource("Resource_687"), SubResource("Resource_688"), SubResource("Resource_689")])
+
+[sub_resource type="Resource" id="Resource_835"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("162_jvo3v")
+
+[sub_resource type="Resource" id="Resource_836"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("163_yjnyk")
+
+[sub_resource type="Resource" id="Resource_837"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("164_bp3uv")
+
+[sub_resource type="Resource" id="Resource_838"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_835"), SubResource("Resource_836"), SubResource("Resource_837")])
+
+[sub_resource type="Resource" id="Resource_980"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("167_1rup3")
+
+[sub_resource type="Resource" id="Resource_981"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_980")])
+
+[sub_resource type="Resource" id="Resource_983"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("168_yfthg")
+
+[sub_resource type="Resource" id="Resource_984"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_983")])
+
+[sub_resource type="Resource" id="Resource_986"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("169_8ysox")
+
+[sub_resource type="Resource" id="Resource_987"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_986")])
+
+[sub_resource type="Resource" id="Resource_989"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("170_4nuop")
+
+[sub_resource type="Resource" id="Resource_990"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_989")])
+
+[sub_resource type="Resource" id="Resource_992"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("171_d7aum")
+
+[sub_resource type="Resource" id="Resource_993"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_992")])
+
+[sub_resource type="Resource" id="Resource_995"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("172_m6msj")
+origin = Vector2i(-127, -180)
+
+[sub_resource type="Resource" id="Resource_996"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_995")])
+
+[sub_resource type="Resource" id="Resource_998"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("173_rrm11")
+origin = Vector2i(-127, -180)
+
+[sub_resource type="Resource" id="Resource_999"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_998")])
+
+[sub_resource type="Resource" id="Resource_1001"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("174_w3q3i")
+origin = Vector2i(-127, -180)
+
+[sub_resource type="Resource" id="Resource_1002"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1001")])
+
+[sub_resource type="Resource" id="Resource_1004"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("175_88scl")
+origin = Vector2i(-127, -180)
+
+[sub_resource type="Resource" id="Resource_1005"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1004")])
+
+[sub_resource type="Resource" id="Resource_1007"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("176_d1sot")
+origin = Vector2i(-127, -180)
+
+[sub_resource type="Resource" id="Resource_1008"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1007")])
+
+[sub_resource type="Resource" id="Resource_1010"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("177_pmn1k")
+origin = Vector2i(-171, -180)
+
+[sub_resource type="Resource" id="Resource_1011"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1010")])
+
+[sub_resource type="Resource" id="Resource_1013"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("178_yyow0")
+origin = Vector2i(-171, -180)
+
+[sub_resource type="Resource" id="Resource_1014"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1013")])
+
+[sub_resource type="Resource" id="Resource_1016"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("179_4i80m")
+origin = Vector2i(-171, -180)
+
+[sub_resource type="Resource" id="Resource_1017"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1016")])
+
+[sub_resource type="Resource" id="Resource_1019"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("180_q8f40")
+origin = Vector2i(-171, -180)
+
+[sub_resource type="Resource" id="Resource_1020"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1019")])
+
+[sub_resource type="Resource" id="Resource_1022"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("181_ekjgh")
+origin = Vector2i(-171, -180)
+
+[sub_resource type="Resource" id="Resource_1023"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1022")])
+
+[sub_resource type="Resource" id="Resource_1026"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("183_wiflx")
+origin = Vector2i(-22, -70)
+
+[sub_resource type="Resource" id="Resource_1027"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1026")])
+
+[sub_resource type="Resource" id="Resource_1029"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("184_i6dn5")
+origin = Vector2i(-22, -70)
+
+[sub_resource type="Resource" id="Resource_1030"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1029")])
+
+[sub_resource type="Resource" id="Resource_1032"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("185_4m3p4")
+origin = Vector2i(-22, -70)
+
+[sub_resource type="Resource" id="Resource_1033"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1032")])
+
+[sub_resource type="Resource" id="Resource_1035"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("186_dy52d")
+origin = Vector2i(-22, -70)
+
+[sub_resource type="Resource" id="Resource_1036"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1035")])
+
+[sub_resource type="Resource" id="Resource_1038"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("187_y4ygx")
+origin = Vector2i(-22, -183)
+
+[sub_resource type="Resource" id="Resource_1039"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1038")])
+
+[sub_resource type="Resource" id="Resource_1041"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("188_auik2")
+origin = Vector2i(-22, -183)
+
+[sub_resource type="Resource" id="Resource_1042"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1041")])
+
+[sub_resource type="Resource" id="Resource_1044"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("189_kjqyb")
+origin = Vector2i(-22, -183)
+
+[sub_resource type="Resource" id="Resource_1045"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1044")])
+
+[sub_resource type="Resource" id="Resource_1047"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("190_jckc1")
+origin = Vector2i(-22, -183)
+
+[sub_resource type="Resource" id="Resource_1048"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1047")])
+
+[sub_resource type="Resource" id="Resource_1050"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("191_bgcsa")
+origin = Vector2i(-409, -13)
+
+[sub_resource type="Resource" id="Resource_1051"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1050")])
+
+[sub_resource type="Resource" id="Resource_1053"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("192_7s7bx")
+origin = Vector2i(-409, -13)
+
+[sub_resource type="Resource" id="Resource_1054"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1053")])
+
+[sub_resource type="Resource" id="Resource_1056"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("193_7h5vj")
+origin = Vector2i(-409, -13)
+
+[sub_resource type="Resource" id="Resource_1057"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1056")])
+
+[sub_resource type="Resource" id="Resource_1059"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("194_jy0qj")
+origin = Vector2i(-409, -13)
+
+[sub_resource type="Resource" id="Resource_1060"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1059")])
+
+[sub_resource type="Resource" id="Resource_1065"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("198_lt6p0")
+origin = Vector2i(-100, -105)
+
+[sub_resource type="Resource" id="Resource_1066"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1065")])
+
+[sub_resource type="Resource" id="Resource_1068"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("199_v0dy0")
+origin = Vector2i(-100, -105)
+
+[sub_resource type="Resource" id="Resource_1069"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1068")])
+
+[sub_resource type="Resource" id="Resource_1071"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("200_evqx6")
+origin = Vector2i(-100, -105)
+
+[sub_resource type="Resource" id="Resource_1072"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1071")])
+
+[sub_resource type="Resource" id="Resource_1074"]
+script = ExtResource("8_e8fqv")
+texture = ExtResource("201_47fji")
+origin = Vector2i(-100, -105)
+
+[sub_resource type="Resource" id="Resource_1075"]
+script = ExtResource("11_v3ihu")
+frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1074")])
+
+[node name="KeyBindings" type="Control" unique_id=116635756]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 636.0
+offset_bottom = 445.0
+mouse_filter = 2
+script = ExtResource("1_2vc7c")
+layout = ExtResource("2_tv1ko")
+
+[node name="backgrnd" type="TextureRect" parent="." unique_id=163572550]
+layout_mode = 0
+offset_right = 636.0
+offset_bottom = 445.0
+mouse_filter = 2
+texture = ExtResource("3_04um7")
+
+[node name="backgrnd_keyboard" type="TextureRect" parent="." unique_id=952484707]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 627.0
+offset_bottom = 290.0
+mouse_filter = 2
+texture = ExtResource("4_3cubn")
+
+[node name="backgrnd_keyboardMac" type="TextureRect" parent="." unique_id=485958489]
+visible = false
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 627.0
+offset_bottom = 290.0
+mouse_filter = 2
+texture = ExtResource("5_hy7jc")
+
+[node name="backgrnd_controller" type="TextureRect" parent="." unique_id=734088584]
+visible = false
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 627.0
+offset_bottom = 290.0
+mouse_filter = 2
+texture = ExtResource("6_ulpf6")
+
+[node name="tab_kind" type="Control" parent="." unique_id=181210385]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="selected" type="Control" parent="tab_kind" unique_id=1487461760]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_7")
+
+[node name="normal" type="Control" parent="tab_kind" unique_id=1449199110]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_12")
+
+[node name="lt" type="Control" parent="tab_kind" unique_id=619644339]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 24.0
+offset_right = 9.0
+offset_bottom = 24.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="tab_kind" unique_id=756406343]
+anchors_preset = 0
+offset_left = 220.0
+offset_top = 45.0
+offset_right = 220.0
+offset_bottom = 45.0
+mouse_filter = 2
+
+[node name="button_Default" type="TextureButton" parent="." unique_id=2030937419]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 421.0
+offset_right = 8.0
+offset_bottom = 421.0
+focus_mode = 0
+texture_normal = ExtResource("14_a1sq5")
+texture_pressed = ExtResource("15_74n5q")
+texture_hover = ExtResource("16_j5shm")
+texture_disabled = ExtResource("17_mo2dy")
+metadata/id = 0
+
+[node name="button_Delete" type="TextureButton" parent="." unique_id=1993184135]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 421.0
+offset_right = 65.0
+offset_bottom = 421.0
+focus_mode = 0
+texture_normal = ExtResource("18_40v2j")
+texture_pressed = ExtResource("19_ve1gb")
+texture_hover = ExtResource("20_faeda")
+texture_disabled = ExtResource("21_w5rdg")
+metadata/id = 1
+
+[node name="button_quickslots" type="TextureButton" parent="." unique_id=2056714290]
+layout_mode = 0
+offset_left = 172.0
+offset_top = 59.0
+offset_right = 172.0
+offset_bottom = 59.0
+focus_mode = 0
+texture_normal = ExtResource("22_hy55f")
+texture_pressed = ExtResource("23_0v8cf")
+texture_hover = ExtResource("24_uaujt")
+texture_disabled = ExtResource("25_plyve")
+metadata/id = 1000
+
+[node name="button_presetPage1" type="TextureButton" parent="." unique_id=498646129]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 60.0
+offset_right = 74.0
+offset_bottom = 60.0
+focus_mode = 0
+texture_normal = ExtResource("26_vv1wp")
+texture_pressed = ExtResource("27_24o7i")
+texture_hover = ExtResource("28_cmprf")
+metadata/id = 1001
+
+[node name="button_presetPage2" type="TextureButton" parent="." unique_id=1721925021]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 60.0
+offset_right = 103.0
+offset_bottom = 60.0
+focus_mode = 0
+texture_normal = ExtResource("29_pi2ot")
+texture_pressed = ExtResource("30_w3oi7")
+texture_hover = ExtResource("31_iusrj")
+metadata/id = 1002
+
+[node name="button_presetPage3" type="TextureButton" parent="." unique_id=1113694319]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 60.0
+offset_right = 132.0
+offset_bottom = 60.0
+focus_mode = 0
+texture_normal = ExtResource("32_t4ccd")
+texture_pressed = ExtResource("33_08cxt")
+texture_hover = ExtResource("34_n723b")
+metadata/id = 1003
+
+[node name="button_presetSave" type="TextureButton" parent="." unique_id=207721558]
+layout_mode = 0
+offset_left = 495.0
+offset_top = 419.0
+offset_right = 495.0
+offset_bottom = 419.0
+focus_mode = 0
+texture_normal = ExtResource("35_6y4sm")
+texture_pressed = ExtResource("36_bkcxd")
+texture_hover = ExtResource("37_nridr")
+texture_disabled = ExtResource("38_2rivv")
+metadata/id = 2
+
+[node name="button_presetUndo" type="TextureButton" parent="." unique_id=1930637573]
+layout_mode = 0
+offset_left = 564.0
+offset_top = 419.0
+offset_right = 564.0
+offset_bottom = 419.0
+focus_mode = 0
+texture_normal = ExtResource("39_2678y")
+texture_pressed = ExtResource("40_arwd5")
+texture_hover = ExtResource("41_llodx")
+texture_disabled = ExtResource("42_kwlxu")
+metadata/id = 3
+
+[node name="defaultKeySettingDlg" type="Control" parent="." unique_id=129831582]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="defaultKeySettingDlg" unique_id=1750887970]
+layout_mode = 0
+offset_right = 333.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("43_kw0xc")
+
+[node name="radio_classic" type="Control" parent="defaultKeySettingDlg" unique_id=1683558655]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=571387424]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 77.0
+offset_right = 20.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=2083405767]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 91.0
+offset_right = 137.0
+offset_bottom = 91.0
+mouse_filter = 2
+
+[node name="radio_modern" type="Control" parent="defaultKeySettingDlg" unique_id=1896528342]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=1225933273]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 139.0
+offset_right = 20.0
+offset_bottom = 139.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=1327350429]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 153.0
+offset_right = 137.0
+offset_bottom = 153.0
+mouse_filter = 2
+
+[node name="radio_compact" type="Control" parent="defaultKeySettingDlg" unique_id=2030136156]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=307761853]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 201.0
+offset_right = 20.0
+offset_bottom = 201.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=1378602834]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 215.0
+offset_right = 137.0
+offset_bottom = 215.0
+mouse_filter = 2
+
+[node name="button_confirm" type="TextureButton" parent="defaultKeySettingDlg" unique_id=1854173440]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 273.0
+offset_right = 189.0
+offset_bottom = 273.0
+focus_mode = 0
+texture_normal = ExtResource("44_hncrs")
+texture_pressed = ExtResource("45_rn7nt")
+texture_hover = ExtResource("46_d5m8g")
+texture_disabled = ExtResource("47_7vnjt")
+metadata/id = 1
+
+[node name="button_cancel" type="TextureButton" parent="defaultKeySettingDlg" unique_id=968080210]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 273.0
+offset_right = 258.0
+offset_bottom = 273.0
+focus_mode = 0
+texture_normal = ExtResource("48_tk6dy")
+texture_pressed = ExtResource("49_oawp7")
+texture_hover = ExtResource("50_so8i3")
+texture_disabled = ExtResource("51_bqgyh")
+metadata/id = 0
+
+[node name="vector_text1" type="Control" parent="defaultKeySettingDlg" unique_id=561847101]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 31.0
+offset_right = 13.0
+offset_bottom = 31.0
+mouse_filter = 2
+
+[node name="vector_text2" type="Control" parent="defaultKeySettingDlg" unique_id=1418344743]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 76.0
+offset_right = 41.0
+offset_bottom = 76.0
+mouse_filter = 2
+
+[node name="vector_text3" type="Control" parent="defaultKeySettingDlg" unique_id=1462476448]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 96.0
+offset_right = 23.0
+offset_bottom = 96.0
+mouse_filter = 2
+
+[node name="vector_text4" type="Control" parent="defaultKeySettingDlg" unique_id=98723150]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 138.0
+offset_right = 41.0
+offset_bottom = 138.0
+mouse_filter = 2
+
+[node name="vector_text5" type="Control" parent="defaultKeySettingDlg" unique_id=1736295719]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 158.0
+offset_right = 23.0
+offset_bottom = 158.0
+mouse_filter = 2
+
+[node name="vector_text6" type="Control" parent="defaultKeySettingDlg" unique_id=309208552]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 200.0
+offset_right = 41.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="vector_text7" type="Control" parent="defaultKeySettingDlg" unique_id=285146034]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 220.0
+offset_right = 23.0
+offset_bottom = 220.0
+mouse_filter = 2
+
+[node name="accountKeyBindingDefaultDlg" type="Control" parent="." unique_id=495251819]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="accountKeyBindingDefaultDlg" unique_id=927914401]
+layout_mode = 0
+offset_right = 333.0
+offset_bottom = 238.0
+mouse_filter = 2
+texture = ExtResource("52_i3kak")
+
+[node name="radio_platformDefault" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=349072159]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=879113225]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 77.0
+offset_right = 20.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=461310589]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 91.0
+offset_right = 137.0
+offset_bottom = 91.0
+mouse_filter = 2
+
+[node name="radio_modern" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=2146371377]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=110430677]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 139.0
+offset_right = 20.0
+offset_bottom = 139.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=1424585512]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 153.0
+offset_right = 137.0
+offset_bottom = 153.0
+mouse_filter = 2
+
+[node name="button_confirm" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=82302440]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 212.0
+offset_right = 189.0
+offset_bottom = 212.0
+focus_mode = 0
+texture_normal = ExtResource("53_4uhhk")
+texture_pressed = ExtResource("54_6mgte")
+texture_hover = ExtResource("55_7qbu6")
+texture_disabled = ExtResource("56_7tu70")
+metadata/id = 1
+
+[node name="button_cancel" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=1290043867]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 212.0
+offset_right = 258.0
+offset_bottom = 212.0
+focus_mode = 0
+texture_normal = ExtResource("57_8qwe5")
+texture_pressed = ExtResource("58_tsips")
+texture_hover = ExtResource("59_v65yr")
+texture_disabled = ExtResource("60_r8dmd")
+metadata/id = 0
+
+[node name="vector_text1" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1329345556]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 31.0
+offset_right = 13.0
+offset_bottom = 31.0
+mouse_filter = 2
+
+[node name="vector_text2" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1871984463]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 76.0
+offset_right = 41.0
+offset_bottom = 76.0
+mouse_filter = 2
+
+[node name="vector_text3" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1298779171]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 96.0
+offset_right = 23.0
+offset_bottom = 96.0
+mouse_filter = 2
+
+[node name="vector_text4" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1491277825]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 138.0
+offset_right = 41.0
+offset_bottom = 138.0
+mouse_filter = 2
+
+[node name="vector_text5" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=799946660]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 158.0
+offset_right = 23.0
+offset_bottom = 158.0
+mouse_filter = 2
+
+[node name="quickslot" type="Control" parent="." unique_id=2108242265]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="quickslot" unique_id=828143306]
+layout_mode = 0
+offset_right = 418.0
+offset_bottom = 157.0
+mouse_filter = 2
+texture = ExtResource("61_guoqc")
+
+[node name="check_enable3Rows" type="Control" parent="quickslot" unique_id=1649228637]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="quickslot/check_enable3Rows" unique_id=543420704]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 34.0
+offset_right = 23.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="quickslot/check_enable3Rows" unique_id=1820417896]
+anchors_preset = 0
+offset_left = 81.0
+offset_top = 46.0
+offset_right = 81.0
+offset_bottom = 46.0
+mouse_filter = 2
+
+[node name="label_check" type="Control" parent="quickslot" unique_id=325549976]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="quickslot/label_check" unique_id=111853954]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 34.0
+offset_right = 43.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="button_slot0" type="TextureButton" parent="quickslot" unique_id=1410326702]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 79.0
+offset_right = 12.0
+offset_bottom = 79.0
+focus_mode = 0
+texture_normal = ExtResource("62_f27xg")
+texture_pressed = ExtResource("63_8w8ch")
+texture_hover = ExtResource("64_mtxpd")
+texture_disabled = ExtResource("65_ytmu6")
+texture_focused = ExtResource("66_xen1c")
+metadata/id = 4000
+
+[node name="button_slot1" type="TextureButton" parent="quickslot" unique_id=1251340095]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 79.0
+offset_right = 111.0
+offset_bottom = 79.0
+focus_mode = 0
+texture_normal = ExtResource("67_xisie")
+texture_pressed = ExtResource("68_7oqj8")
+texture_hover = ExtResource("69_lm5qg")
+texture_disabled = ExtResource("70_tpdj2")
+texture_focused = ExtResource("71_3lt0m")
+metadata/id = 4001
+
+[node name="button_slot2" type="TextureButton" parent="quickslot" unique_id=901404430]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 79.0
+offset_right = 210.0
+offset_bottom = 79.0
+focus_mode = 0
+texture_normal = ExtResource("72_108rv")
+texture_pressed = ExtResource("73_p1le3")
+texture_hover = ExtResource("74_pha2y")
+texture_disabled = ExtResource("75_xj34s")
+texture_focused = ExtResource("76_kb4gu")
+metadata/id = 4002
+
+[node name="button_slot3" type="TextureButton" parent="quickslot" unique_id=1870296982]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 79.0
+offset_right = 309.0
+offset_bottom = 79.0
+focus_mode = 0
+texture_normal = ExtResource("77_w4lmc")
+texture_pressed = ExtResource("78_glle0")
+texture_hover = ExtResource("79_87fkg")
+texture_disabled = ExtResource("80_quyot")
+texture_focused = ExtResource("81_ruewj")
+metadata/id = 4003
+
+[node name="button_slot4" type="TextureButton" parent="quickslot" unique_id=1708026108]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 98.0
+offset_right = 12.0
+offset_bottom = 98.0
+focus_mode = 0
+texture_normal = ExtResource("82_udph0")
+texture_pressed = ExtResource("83_hss6g")
+texture_hover = ExtResource("84_sgq7y")
+texture_disabled = ExtResource("85_gmd4y")
+texture_focused = ExtResource("86_c4pbq")
+metadata/id = 4004
+
+[node name="button_slot5" type="TextureButton" parent="quickslot" unique_id=1769625190]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 98.0
+offset_right = 111.0
+offset_bottom = 98.0
+focus_mode = 0
+texture_normal = ExtResource("87_pfqd3")
+texture_pressed = ExtResource("88_87wvd")
+texture_hover = ExtResource("89_ef7ha")
+texture_disabled = ExtResource("90_0imb8")
+texture_focused = ExtResource("91_ytxrn")
+metadata/id = 4005
+
+[node name="button_slot6" type="TextureButton" parent="quickslot" unique_id=1618326580]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 98.0
+offset_right = 210.0
+offset_bottom = 98.0
+focus_mode = 0
+texture_normal = ExtResource("92_2mcaa")
+texture_pressed = ExtResource("93_ggc83")
+texture_hover = ExtResource("94_lauqv")
+texture_disabled = ExtResource("95_1xykn")
+texture_focused = ExtResource("96_ut083")
+metadata/id = 4006
+
+[node name="button_slot7" type="TextureButton" parent="quickslot" unique_id=587755990]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 98.0
+offset_right = 309.0
+offset_bottom = 98.0
+focus_mode = 0
+texture_normal = ExtResource("97_tg1el")
+texture_pressed = ExtResource("98_pjlby")
+texture_hover = ExtResource("99_jko4y")
+texture_disabled = ExtResource("100_nqdtl")
+texture_focused = ExtResource("101_1ll7e")
+metadata/id = 4007
+
+[node name="button_slot8" type="TextureButton" parent="quickslot" unique_id=131293634]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 51.0
+offset_right = 12.0
+offset_bottom = 51.0
+focus_mode = 0
+texture_normal = ExtResource("102_wy2m5")
+texture_pressed = ExtResource("103_w6ida")
+texture_hover = ExtResource("104_f68xe")
+texture_disabled = ExtResource("105_ldgth")
+texture_focused = ExtResource("106_fds27")
+metadata/id = 4008
+
+[node name="button_slot9" type="TextureButton" parent="quickslot" unique_id=1485153769]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 51.0
+offset_right = 111.0
+offset_bottom = 51.0
+focus_mode = 0
+texture_normal = ExtResource("107_v7312")
+texture_pressed = ExtResource("108_8siij")
+texture_hover = ExtResource("109_h55vq")
+texture_disabled = ExtResource("110_3gcc5")
+texture_focused = ExtResource("111_1pd66")
+metadata/id = 4009
+
+[node name="button_slot10" type="TextureButton" parent="quickslot" unique_id=722593376]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 51.0
+offset_right = 210.0
+offset_bottom = 51.0
+focus_mode = 0
+texture_normal = ExtResource("112_fx017")
+texture_pressed = ExtResource("113_g0bwa")
+texture_hover = ExtResource("114_vsod2")
+texture_disabled = ExtResource("115_nkdab")
+texture_focused = ExtResource("116_g8gvw")
+metadata/id = 4010
+
+[node name="button_slot11" type="TextureButton" parent="quickslot" unique_id=1610265499]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 51.0
+offset_right = 309.0
+offset_bottom = 51.0
+focus_mode = 0
+texture_normal = ExtResource("117_g6em2")
+texture_pressed = ExtResource("118_7nquh")
+texture_hover = ExtResource("119_yo71p")
+texture_disabled = ExtResource("120_gji0k")
+texture_focused = ExtResource("121_25csv")
+metadata/id = 4011
+
+[node name="button_confirm" type="TextureButton" parent="quickslot" unique_id=1819634175]
+layout_mode = 0
+offset_left = 275.0
+offset_top = 131.0
+offset_right = 275.0
+offset_bottom = 131.0
+focus_mode = 0
+texture_normal = ExtResource("122_g7mxa")
+texture_pressed = ExtResource("123_2y6y8")
+texture_hover = ExtResource("124_c4iy3")
+texture_disabled = ExtResource("125_ui02b")
+metadata/id = 1001
+
+[node name="button_cancel" type="TextureButton" parent="quickslot" unique_id=1412067794]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 131.0
+offset_right = 344.0
+offset_bottom = 131.0
+focus_mode = 0
+texture_normal = ExtResource("126_q1tfo")
+texture_pressed = ExtResource("127_sk58j")
+texture_hover = ExtResource("128_o6fn4")
+texture_disabled = ExtResource("129_fmtel")
+metadata/id = 1000
+
+[node name="KeyConfig" type="Control" parent="." unique_id=1730070983]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="KeyConfig" unique_id=829298172]
+layout_mode = 0
+offset_right = 622.0
+offset_bottom = 374.0
+mouse_filter = 2
+texture = ExtResource("130_b8txe")
+
+[node name="backgrnd2" type="TextureRect" parent="KeyConfig" unique_id=31022324]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 23.0
+offset_right = 616.0
+offset_bottom = 259.0
+mouse_filter = 2
+texture = ExtResource("131_ays1p")
+
+[node name="backgrnd3" type="TextureRect" parent="KeyConfig" unique_id=222525301]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 28.0
+offset_right = 612.0
+offset_bottom = 230.0
+mouse_filter = 2
+texture = ExtResource("132_tvn3h")
+
+[node name="BtOK" type="Control" parent="KeyConfig" unique_id=389073598]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/BtOK" unique_id=1927510293]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_612")
+
+[node name="pressed" type="Control" parent="KeyConfig/BtOK" unique_id=1769292003]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_615")
+
+[node name="disabled" type="Control" parent="KeyConfig/BtOK" unique_id=1835028569]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_618")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/BtOK" unique_id=114129800]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_621")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/BtOK" unique_id=1423544720]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_624")
+
+[node name="BtCancel" type="Control" parent="KeyConfig" unique_id=356081448]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/BtCancel" unique_id=1011197393]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_627")
+
+[node name="pressed" type="Control" parent="KeyConfig/BtCancel" unique_id=152742556]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_630")
+
+[node name="disabled" type="Control" parent="KeyConfig/BtCancel" unique_id=766899645]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_633")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/BtCancel" unique_id=122617968]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_636")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/BtCancel" unique_id=276134434]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_639")
+
+[node name="BtDefault" type="Control" parent="KeyConfig" unique_id=425549976]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/BtDefault" unique_id=1337168881]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_642")
+
+[node name="pressed" type="Control" parent="KeyConfig/BtDefault" unique_id=1160715575]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_645")
+
+[node name="disabled" type="Control" parent="KeyConfig/BtDefault" unique_id=1896446250]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_648")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/BtDefault" unique_id=532260974]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_651")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/BtDefault" unique_id=1130820328]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_654")
+
+[node name="BtDelete" type="Control" parent="KeyConfig" unique_id=832012868]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/BtDelete" unique_id=1861243606]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_657")
+
+[node name="pressed" type="Control" parent="KeyConfig/BtDelete" unique_id=2011853567]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_660")
+
+[node name="disabled" type="Control" parent="KeyConfig/BtDelete" unique_id=482650706]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_663")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/BtDelete" unique_id=1561660697]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_666")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/BtDelete" unique_id=1263255279]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_669")
+
+[node name="BtQuickSlot" type="Control" parent="KeyConfig" unique_id=1337975200]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=552150532]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_672")
+
+[node name="pressed" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=858729504]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_675")
+
+[node name="disabled" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1875768770]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_678")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1625854611]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_681")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=87451260]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_684")
+
+[node name="ani" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=352804322]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_690")
+
+[node name="notice" type="Control" parent="KeyConfig" unique_id=1245260574]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_838")
+
+[node name="quickslotConfig" type="Control" parent="KeyConfig" unique_id=823260732]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=1501350660]
+layout_mode = 0
+offset_right = 230.0
+offset_bottom = 210.0
+mouse_filter = 2
+texture = ExtResource("165_cgpax")
+
+[node name="backgrnd2" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=145146509]
+layout_mode = 0
+offset_right = 527.0
+offset_bottom = 200.0
+mouse_filter = 2
+texture = ExtResource("166_vdf5m")
+
+[node name="BtQuickSetting" type="Control" parent="KeyConfig/quickslotConfig" unique_id=851913984]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=166750317]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_981")
+
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=2012186204]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_984")
+
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=115529726]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_987")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=1798855959]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_990")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=774821553]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_993")
+
+[node name="BtOK" type="Control" parent="KeyConfig/quickslotConfig" unique_id=492193105]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1085623172]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_996")
+
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1410609410]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_999")
+
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1078602020]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1002")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=203785923]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1005")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=271413519]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1008")
+
+[node name="BtCancel" type="Control" parent="KeyConfig/quickslotConfig" unique_id=1113816709]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=624546743]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1011")
+
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=2008902681]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1014")
+
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=624525541]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1017")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=2142175644]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1020")
+
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=1714021410]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1023")
+
+[node name="KeyType" type="Control" parent="KeyConfig" unique_id=300767130]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="KeyConfig/KeyType" unique_id=1862735960]
+layout_mode = 0
+offset_right = 439.0
+offset_bottom = 311.0
+mouse_filter = 2
+texture = ExtResource("182_t6bwf")
+
+[node name="btTypeA" type="Control" parent="KeyConfig/KeyType" unique_id=52868080]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=1082784283]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1027")
+
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=869557102]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1030")
+
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=389468895]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1033")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=1036848792]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1036")
+
+[node name="btTypeB" type="Control" parent="KeyConfig/KeyType" unique_id=1364261774]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=340624442]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1039")
+
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=1683590276]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1042")
+
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=665539122]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1045")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=283062005]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1048")
+
+[node name="btClose" type="Control" parent="KeyConfig/KeyType" unique_id=234191782]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=630519416]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1051")
+
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=541386118]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1054")
+
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=711154967]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1057")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=1631491323]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1060")
+
+[node name="alert" type="Control" parent="KeyConfig/KeyType" unique_id=459769790]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="default" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=921078217]
+layout_mode = 0
+offset_right = 251.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture = ExtResource("195_15irr")
+
+[node name="alternate" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=353691481]
+layout_mode = 0
+offset_right = 251.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture = ExtResource("196_oa53t")
+
+[node name="noselect" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=1751478936]
+layout_mode = 0
+offset_right = 251.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture = ExtResource("197_sy63w")
+
+[node name="btOk" type="Control" parent="KeyConfig/KeyType/alert" unique_id=1964351083]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=245203292]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1066")
+
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1827930445]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1069")
+
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=2047266440]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1072")
+
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1981150350]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_md501")
+animation = SubResource("Resource_1075")
+
+[node name="combo_dpad" type="Control" parent="." unique_id=1286691126]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="lt" type="Control" parent="combo_dpad" unique_id=1252006963]
+anchors_preset = 0
+offset_left = 289.0
+offset_top = 60.0
+offset_right = 289.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="combo_dpad" unique_id=108590248]
+anchors_preset = 0
+offset_left = 416.0
+offset_top = 77.0
+offset_right = 416.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="label_controllerLabel1" type="Control" parent="." unique_id=129577925]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="label_controllerLabel1" unique_id=133890904]
+anchors_preset = 0
+offset_left = 101.0
+offset_top = 59.0
+offset_right = 101.0
+offset_bottom = 59.0
+mouse_filter = 2
+
+[node name="label_controllerLabel2" type="Control" parent="." unique_id=2134400955]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="label_controllerLabel2" unique_id=48588534]
+anchors_preset = 0
+offset_left = 473.0
+offset_top = 59.0
+offset_right = 473.0
+offset_bottom = 59.0
+mouse_filter = 2
+
+[node name="label_controllerLabel3" type="Control" parent="." unique_id=569574951]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="label_controllerLabel3" unique_id=33498158]
+anchors_preset = 0
+offset_left = 278.0
+offset_top = 266.0
+offset_right = 278.0
+offset_bottom = 266.0
+mouse_filter = 2
+
+[node name="label_controllerLabel4" type="Control" parent="." unique_id=2045049778]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="label_controllerLabel4" unique_id=389053392]
+anchors_preset = 0
+offset_left = 329.0
+offset_top = 266.0
+offset_right = 329.0
+offset_bottom = 266.0
+mouse_filter = 2
+
+[node name="label_controllerLabel5" type="Control" parent="." unique_id=250385044]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="pos" type="Control" parent="label_controllerLabel5" unique_id=874652872]
+anchors_preset = 0
+offset_left = 228.0
+offset_top = 62.0
+offset_right = 228.0
+offset_bottom = 62.0
+mouse_filter = 2
+
+[node name="Tabs" type="Control" parent="." unique_id=859978678]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Tab1" type="Control" parent="Tabs" unique_id=1059255765]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 24.0
+offset_right = 9.0
+offset_bottom = 24.0
+mouse_filter = 2
+
+[node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=446675833]
+layout_mode = 0
+offset_top = 1.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_4tgl3")
+
+[node name="Selected" type="TextureRect" parent="Tabs/Tab1" unique_id=355245660]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("9_n3iaa")
+
+[node name="Tab2" type="Control" parent="Tabs" unique_id=1733168347]
+anchors_preset = 0
+offset_left = 119.0
+offset_top = 24.0
+offset_right = 119.0
+offset_bottom = 24.0
+mouse_filter = 2
+
+[node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=1395901782]
+layout_mode = 0
+offset_top = 1.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("13_ld0h8")
+
+[node name="Selected" type="TextureRect" parent="Tabs/Tab2" unique_id=1978153103]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("10_p4xg6")
+
+[node name="Slots" type="Control" parent="." unique_id=1742203890]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Key1" type="Control" parent="Slots" unique_id=1009698787]
+anchors_preset = 0
+offset_left = 17.0
+offset_top = 81.0
+offset_right = 49.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key59" type="Control" parent="Slots" unique_id=1437599297]
+anchors_preset = 0
+offset_left = 85.0
+offset_top = 81.0
+offset_right = 117.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key60" type="Control" parent="Slots" unique_id=1194362681]
+anchors_preset = 0
+offset_left = 119.0
+offset_top = 81.0
+offset_right = 151.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key61" type="Control" parent="Slots" unique_id=718667684]
+anchors_preset = 0
+offset_left = 153.0
+offset_top = 81.0
+offset_right = 185.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key62" type="Control" parent="Slots" unique_id=1148009819]
+anchors_preset = 0
+offset_left = 187.0
+offset_top = 81.0
+offset_right = 219.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key63" type="Control" parent="Slots" unique_id=1368703710]
+anchors_preset = 0
+offset_left = 229.0
+offset_top = 81.0
+offset_right = 261.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key64" type="Control" parent="Slots" unique_id=1842181832]
+anchors_preset = 0
+offset_left = 263.0
+offset_top = 81.0
+offset_right = 295.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key65" type="Control" parent="Slots" unique_id=1877609670]
+anchors_preset = 0
+offset_left = 297.0
+offset_top = 81.0
+offset_right = 329.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key66" type="Control" parent="Slots" unique_id=911516783]
+anchors_preset = 0
+offset_left = 331.0
+offset_top = 81.0
+offset_right = 363.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key67" type="Control" parent="Slots" unique_id=272098404]
+anchors_preset = 0
+offset_left = 373.0
+offset_top = 81.0
+offset_right = 405.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key68" type="Control" parent="Slots" unique_id=1030071975]
+anchors_preset = 0
+offset_left = 407.0
+offset_top = 81.0
+offset_right = 439.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key87" type="Control" parent="Slots" unique_id=72880388]
+anchors_preset = 0
+offset_left = 441.0
+offset_top = 81.0
+offset_right = 473.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key88" type="Control" parent="Slots" unique_id=1636842167]
+anchors_preset = 0
+offset_left = 475.0
+offset_top = 81.0
+offset_right = 507.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key70" type="Control" parent="Slots" unique_id=1962180514]
+anchors_preset = 0
+offset_left = 551.0
+offset_top = 81.0
+offset_right = 583.0
+offset_bottom = 113.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key41" type="Control" parent="Slots" unique_id=382906631]
+anchors_preset = 0
+offset_left = 17.0
+offset_top = 120.0
+offset_right = 49.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key2" type="Control" parent="Slots" unique_id=354157809]
+anchors_preset = 0
+offset_left = 51.0
+offset_top = 120.0
+offset_right = 83.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key3" type="Control" parent="Slots" unique_id=185855141]
+anchors_preset = 0
+offset_left = 85.0
+offset_top = 120.0
+offset_right = 117.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key4" type="Control" parent="Slots" unique_id=1607951139]
+anchors_preset = 0
+offset_left = 119.0
+offset_top = 120.0
+offset_right = 151.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key5" type="Control" parent="Slots" unique_id=1209508659]
+anchors_preset = 0
+offset_left = 153.0
+offset_top = 120.0
+offset_right = 185.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key6" type="Control" parent="Slots" unique_id=1079122290]
+anchors_preset = 0
+offset_left = 187.0
+offset_top = 120.0
+offset_right = 219.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key7" type="Control" parent="Slots" unique_id=20720854]
+anchors_preset = 0
+offset_left = 221.0
+offset_top = 120.0
+offset_right = 253.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key8" type="Control" parent="Slots" unique_id=1749648651]
+anchors_preset = 0
+offset_left = 255.0
+offset_top = 120.0
+offset_right = 287.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key9" type="Control" parent="Slots" unique_id=1665009862]
+anchors_preset = 0
+offset_left = 289.0
+offset_top = 120.0
+offset_right = 321.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key10" type="Control" parent="Slots" unique_id=1648764703]
+anchors_preset = 0
+offset_left = 323.0
+offset_top = 120.0
+offset_right = 355.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key11" type="Control" parent="Slots" unique_id=730461868]
+anchors_preset = 0
+offset_left = 357.0
+offset_top = 120.0
+offset_right = 389.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key12" type="Control" parent="Slots" unique_id=278803480]
+anchors_preset = 0
+offset_left = 391.0
+offset_top = 120.0
+offset_right = 423.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key13" type="Control" parent="Slots" unique_id=122069859]
+anchors_preset = 0
+offset_left = 425.0
+offset_top = 120.0
+offset_right = 457.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key16" type="Control" parent="Slots" unique_id=265997512]
+anchors_preset = 0
+offset_left = 67.0
+offset_top = 153.0
+offset_right = 99.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key17" type="Control" parent="Slots" unique_id=1475600642]
+anchors_preset = 0
+offset_left = 101.0
+offset_top = 153.0
+offset_right = 133.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key18" type="Control" parent="Slots" unique_id=1737336574]
+anchors_preset = 0
+offset_left = 135.0
+offset_top = 153.0
+offset_right = 167.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key19" type="Control" parent="Slots" unique_id=1667949509]
+anchors_preset = 0
+offset_left = 169.0
+offset_top = 153.0
+offset_right = 201.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key20" type="Control" parent="Slots" unique_id=231658879]
+anchors_preset = 0
+offset_left = 203.0
+offset_top = 153.0
+offset_right = 235.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key21" type="Control" parent="Slots" unique_id=1055045073]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 153.0
+offset_right = 269.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key22" type="Control" parent="Slots" unique_id=873279042]
+anchors_preset = 0
+offset_left = 271.0
+offset_top = 153.0
+offset_right = 303.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key23" type="Control" parent="Slots" unique_id=1624683987]
+anchors_preset = 0
+offset_left = 305.0
+offset_top = 153.0
+offset_right = 337.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key24" type="Control" parent="Slots" unique_id=839649732]
+anchors_preset = 0
+offset_left = 339.0
+offset_top = 153.0
+offset_right = 371.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key25" type="Control" parent="Slots" unique_id=1470376235]
+anchors_preset = 0
+offset_left = 373.0
+offset_top = 153.0
+offset_right = 405.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key26" type="Control" parent="Slots" unique_id=1476967139]
+anchors_preset = 0
+offset_left = 407.0
+offset_top = 153.0
+offset_right = 439.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key27" type="Control" parent="Slots" unique_id=1686458205]
+anchors_preset = 0
+offset_left = 441.0
+offset_top = 153.0
+offset_right = 473.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key43" type="Control" parent="Slots" unique_id=830461619]
+anchors_preset = 0
+offset_left = 475.0
+offset_top = 153.0
+offset_right = 507.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key30" type="Control" parent="Slots" unique_id=1116350131]
+anchors_preset = 0
+offset_left = 84.0
+offset_top = 186.0
+offset_right = 116.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key31" type="Control" parent="Slots" unique_id=1667912393]
+anchors_preset = 0
+offset_left = 118.0
+offset_top = 186.0
+offset_right = 150.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key32" type="Control" parent="Slots" unique_id=1692553416]
+anchors_preset = 0
+offset_left = 152.0
+offset_top = 186.0
+offset_right = 184.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key33" type="Control" parent="Slots" unique_id=1868072121]
+anchors_preset = 0
+offset_left = 186.0
+offset_top = 186.0
+offset_right = 218.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key34" type="Control" parent="Slots" unique_id=519074494]
+anchors_preset = 0
+offset_left = 220.0
+offset_top = 186.0
+offset_right = 252.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key35" type="Control" parent="Slots" unique_id=1898517466]
+anchors_preset = 0
+offset_left = 254.0
+offset_top = 186.0
+offset_right = 286.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key36" type="Control" parent="Slots" unique_id=855754616]
+anchors_preset = 0
+offset_left = 288.0
+offset_top = 186.0
+offset_right = 320.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key37" type="Control" parent="Slots" unique_id=1664944596]
+anchors_preset = 0
+offset_left = 322.0
+offset_top = 186.0
+offset_right = 354.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key38" type="Control" parent="Slots" unique_id=1448551168]
+anchors_preset = 0
+offset_left = 356.0
+offset_top = 186.0
+offset_right = 388.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key39" type="Control" parent="Slots" unique_id=814389384]
+anchors_preset = 0
+offset_left = 390.0
+offset_top = 186.0
+offset_right = 422.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key40" type="Control" parent="Slots" unique_id=2046209104]
+anchors_preset = 0
+offset_left = 424.0
+offset_top = 186.0
+offset_right = 456.0
+offset_bottom = 218.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key42" type="Control" parent="Slots" unique_id=2088221594]
+anchors_preset = 0
+offset_left = 42.0
+offset_top = 219.0
+offset_right = 74.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key44" type="Control" parent="Slots" unique_id=288750765]
+anchors_preset = 0
+offset_left = 101.0
+offset_top = 219.0
+offset_right = 133.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key45" type="Control" parent="Slots" unique_id=1199213324]
+anchors_preset = 0
+offset_left = 135.0
+offset_top = 219.0
+offset_right = 167.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key46" type="Control" parent="Slots" unique_id=1627046445]
+anchors_preset = 0
+offset_left = 169.0
+offset_top = 219.0
+offset_right = 201.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key47" type="Control" parent="Slots" unique_id=717661032]
+anchors_preset = 0
+offset_left = 203.0
+offset_top = 219.0
+offset_right = 235.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key48" type="Control" parent="Slots" unique_id=683957806]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 219.0
+offset_right = 269.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key49" type="Control" parent="Slots" unique_id=1171449660]
+anchors_preset = 0
+offset_left = 271.0
+offset_top = 219.0
+offset_right = 303.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key50" type="Control" parent="Slots" unique_id=1646304890]
+anchors_preset = 0
+offset_left = 305.0
+offset_top = 219.0
+offset_right = 337.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key51" type="Control" parent="Slots" unique_id=1663253365]
+anchors_preset = 0
+offset_left = 339.0
+offset_top = 219.0
+offset_right = 371.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key52" type="Control" parent="Slots" unique_id=640908709]
+anchors_preset = 0
+offset_left = 373.0
+offset_top = 219.0
+offset_right = 405.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key54" type="Control" parent="Slots" unique_id=1421924629]
+anchors_preset = 0
+offset_left = 457.0
+offset_top = 219.0
+offset_right = 489.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key29" type="Control" parent="Slots" unique_id=1857758447]
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 252.0
+offset_right = 56.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key56" type="Control" parent="Slots" unique_id=638273193]
+anchors_preset = 0
+offset_left = 125.0
+offset_top = 252.0
+offset_right = 157.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key57" type="Control" parent="Slots" unique_id=1485938133]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 252.0
+offset_right = 269.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key90" type="Control" parent="Slots" unique_id=95886123]
+anchors_preset = 0
+offset_left = 350.0
+offset_top = 252.0
+offset_right = 382.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key89" type="Control" parent="Slots" unique_id=1418574505]
+anchors_preset = 0
+offset_left = 461.0
+offset_top = 252.0
+offset_right = 493.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key82" type="Control" parent="Slots" unique_id=1204862909]
+anchors_preset = 0
+offset_left = 517.0
+offset_top = 120.0
+offset_right = 549.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key71" type="Control" parent="Slots" unique_id=862917981]
+anchors_preset = 0
+offset_left = 551.0
+offset_top = 120.0
+offset_right = 583.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key73" type="Control" parent="Slots" unique_id=617975707]
+anchors_preset = 0
+offset_left = 585.0
+offset_top = 120.0
+offset_right = 617.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key83" type="Control" parent="Slots" unique_id=1375454337]
+anchors_preset = 0
+offset_left = 517.0
+offset_top = 153.0
+offset_right = 549.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key79" type="Control" parent="Slots" unique_id=2031751531]
+anchors_preset = 0
+offset_left = 551.0
+offset_top = 153.0
+offset_right = 583.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key81" type="Control" parent="Slots" unique_id=1013651491]
+anchors_preset = 0
+offset_left = 585.0
+offset_top = 153.0
+offset_right = 617.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key72" type="Control" parent="Slots" unique_id=1106343762]
+anchors_preset = 0
+offset_left = 551.0
+offset_top = 219.0
+offset_right = 583.0
+offset_bottom = 251.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key75" type="Control" parent="Slots" unique_id=1182248678]
+anchors_preset = 0
+offset_left = 517.0
+offset_top = 252.0
+offset_right = 549.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key80" type="Control" parent="Slots" unique_id=1858959227]
+anchors_preset = 0
+offset_left = 551.0
+offset_top = 252.0
+offset_right = 583.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Key77" type="Control" parent="Slots" unique_id=968186819]
+anchors_preset = 0
+offset_left = 585.0
+offset_top = 252.0
+offset_right = 617.0
+offset_bottom = 284.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Labels" type="Control" parent="." unique_id=342585035]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Key1" type="TextureRect" parent="Labels" unique_id=1775077920]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 84.0
+offset_right = 19.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("203_aflw8")
+
+[node name="Key59" type="TextureRect" parent="Labels" unique_id=1078350308]
+layout_mode = 0
+offset_left = 87.0
+offset_top = 84.0
+offset_right = 87.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("204_ahu8g")
+
+[node name="Key60" type="TextureRect" parent="Labels" unique_id=556291193]
+layout_mode = 0
+offset_left = 121.0
+offset_top = 84.0
+offset_right = 121.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("205_erodw")
+
+[node name="Key61" type="TextureRect" parent="Labels" unique_id=1638570092]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 84.0
+offset_right = 155.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("206_sjtfc")
+
+[node name="Key62" type="TextureRect" parent="Labels" unique_id=1478496835]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 84.0
+offset_right = 189.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("207_otn7h")
+
+[node name="Key63" type="TextureRect" parent="Labels" unique_id=1303749128]
+layout_mode = 0
+offset_left = 231.0
+offset_top = 84.0
+offset_right = 231.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("208_yn4v8")
+
+[node name="Key64" type="TextureRect" parent="Labels" unique_id=1520769297]
+layout_mode = 0
+offset_left = 265.0
+offset_top = 84.0
+offset_right = 265.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("209_60k2b")
+
+[node name="Key65" type="TextureRect" parent="Labels" unique_id=1977989722]
+layout_mode = 0
+offset_left = 299.0
+offset_top = 84.0
+offset_right = 299.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("210_63h6s")
+
+[node name="Key66" type="TextureRect" parent="Labels" unique_id=1484002324]
+layout_mode = 0
+offset_left = 333.0
+offset_top = 84.0
+offset_right = 333.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("211_0dgjb")
+
+[node name="Key67" type="TextureRect" parent="Labels" unique_id=167136385]
+layout_mode = 0
+offset_left = 375.0
+offset_top = 84.0
+offset_right = 375.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("212_5tcg5")
+
+[node name="Key68" type="TextureRect" parent="Labels" unique_id=1894846073]
+layout_mode = 0
+offset_left = 409.0
+offset_top = 84.0
+offset_right = 409.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("213_1n38s")
+
+[node name="Key87" type="TextureRect" parent="Labels" unique_id=743457329]
+layout_mode = 0
+offset_left = 443.0
+offset_top = 84.0
+offset_right = 443.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("214_vc60h")
+
+[node name="Key88" type="TextureRect" parent="Labels" unique_id=379803698]
+layout_mode = 0
+offset_left = 477.0
+offset_top = 84.0
+offset_right = 477.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("215_mej4g")
+
+[node name="Key70" type="TextureRect" parent="Labels" unique_id=1895943400]
+layout_mode = 0
+offset_left = 553.0
+offset_top = 84.0
+offset_right = 553.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("216_yci6j")
+
+[node name="Key41" type="TextureRect" parent="Labels" unique_id=1817522395]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 123.0
+offset_right = 19.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("217_wuei4")
+
+[node name="Key2" type="TextureRect" parent="Labels" unique_id=938730199]
+layout_mode = 0
+offset_left = 53.0
+offset_top = 123.0
+offset_right = 53.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("218_6q2vf")
+
+[node name="Key3" type="TextureRect" parent="Labels" unique_id=886293551]
+layout_mode = 0
+offset_left = 87.0
+offset_top = 123.0
+offset_right = 87.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("219_yrrnr")
+
+[node name="Key4" type="TextureRect" parent="Labels" unique_id=14904741]
+layout_mode = 0
+offset_left = 121.0
+offset_top = 123.0
+offset_right = 121.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("220_d24qd")
+
+[node name="Key5" type="TextureRect" parent="Labels" unique_id=1876459854]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 123.0
+offset_right = 155.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("221_whv6j")
+
+[node name="Key6" type="TextureRect" parent="Labels" unique_id=55712347]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 123.0
+offset_right = 189.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("222_3ygry")
+
+[node name="Key7" type="TextureRect" parent="Labels" unique_id=1816447913]
+layout_mode = 0
+offset_left = 223.0
+offset_top = 123.0
+offset_right = 223.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("223_ftk82")
+
+[node name="Key8" type="TextureRect" parent="Labels" unique_id=938781934]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 123.0
+offset_right = 257.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("224_1r0r5")
+
+[node name="Key9" type="TextureRect" parent="Labels" unique_id=93757907]
+layout_mode = 0
+offset_left = 291.0
+offset_top = 123.0
+offset_right = 291.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("225_oyht0")
+
+[node name="Key10" type="TextureRect" parent="Labels" unique_id=1866077888]
+layout_mode = 0
+offset_left = 325.0
+offset_top = 123.0
+offset_right = 325.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("226_whufv")
+
+[node name="Key11" type="TextureRect" parent="Labels" unique_id=719508687]
+layout_mode = 0
+offset_left = 359.0
+offset_top = 123.0
+offset_right = 359.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("227_03ery")
+
+[node name="Key12" type="TextureRect" parent="Labels" unique_id=1630920703]
+layout_mode = 0
+offset_left = 393.0
+offset_top = 123.0
+offset_right = 393.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("228_ll76v")
+
+[node name="Key13" type="TextureRect" parent="Labels" unique_id=1696204492]
+layout_mode = 0
+offset_left = 427.0
+offset_top = 123.0
+offset_right = 427.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("229_1vajy")
+
+[node name="Key16" type="TextureRect" parent="Labels" unique_id=179014513]
+layout_mode = 0
+offset_left = 69.0
+offset_top = 156.0
+offset_right = 69.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("230_gbr7h")
+
+[node name="Key17" type="TextureRect" parent="Labels" unique_id=296246507]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 156.0
+offset_right = 103.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("231_fldjr")
+
+[node name="Key18" type="TextureRect" parent="Labels" unique_id=1191382021]
+layout_mode = 0
+offset_left = 137.0
+offset_top = 156.0
+offset_right = 137.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("232_esl2v")
+
+[node name="Key19" type="TextureRect" parent="Labels" unique_id=858041583]
+layout_mode = 0
+offset_left = 171.0
+offset_top = 156.0
+offset_right = 171.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("233_rdbak")
+
+[node name="Key20" type="TextureRect" parent="Labels" unique_id=1515972732]
+layout_mode = 0
+offset_left = 205.0
+offset_top = 156.0
+offset_right = 205.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("234_i127p")
+
+[node name="Key21" type="TextureRect" parent="Labels" unique_id=1623624033]
+layout_mode = 0
+offset_left = 239.0
+offset_top = 156.0
+offset_right = 239.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("235_p1gy4")
+
+[node name="Key22" type="TextureRect" parent="Labels" unique_id=1124743035]
+layout_mode = 0
+offset_left = 273.0
+offset_top = 156.0
+offset_right = 273.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("236_ma4rk")
+
+[node name="Key23" type="TextureRect" parent="Labels" unique_id=374853955]
+layout_mode = 0
+offset_left = 307.0
+offset_top = 156.0
+offset_right = 307.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("237_82vrw")
+
+[node name="Key24" type="TextureRect" parent="Labels" unique_id=402621510]
+layout_mode = 0
+offset_left = 341.0
+offset_top = 156.0
+offset_right = 341.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("238_mtqn7")
+
+[node name="Key25" type="TextureRect" parent="Labels" unique_id=18906365]
+layout_mode = 0
+offset_left = 375.0
+offset_top = 156.0
+offset_right = 375.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("239_0fne0")
+
+[node name="Key26" type="TextureRect" parent="Labels" unique_id=14959662]
+layout_mode = 0
+offset_left = 409.0
+offset_top = 156.0
+offset_right = 409.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("240_vwlim")
+
+[node name="Key27" type="TextureRect" parent="Labels" unique_id=1664271652]
+layout_mode = 0
+offset_left = 443.0
+offset_top = 156.0
+offset_right = 443.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("241_gp1eq")
+
+[node name="Key43" type="TextureRect" parent="Labels" unique_id=1682892908]
+layout_mode = 0
+offset_left = 477.0
+offset_top = 156.0
+offset_right = 477.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("242_exmhd")
+
+[node name="Key30" type="TextureRect" parent="Labels" unique_id=1284055781]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 189.0
+offset_right = 86.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("243_qfgd6")
+
+[node name="Key31" type="TextureRect" parent="Labels" unique_id=1086973459]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 189.0
+offset_right = 120.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("244_ojmx4")
+
+[node name="Key32" type="TextureRect" parent="Labels" unique_id=248667276]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 189.0
+offset_right = 154.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("245_e0md3")
+
+[node name="Key33" type="TextureRect" parent="Labels" unique_id=1631798852]
+layout_mode = 0
+offset_left = 188.0
+offset_top = 189.0
+offset_right = 188.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("246_y0acy")
+
+[node name="Key34" type="TextureRect" parent="Labels" unique_id=1386047026]
+layout_mode = 0
+offset_left = 222.0
+offset_top = 189.0
+offset_right = 222.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("247_smk41")
+
+[node name="Key35" type="TextureRect" parent="Labels" unique_id=1641137333]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 189.0
+offset_right = 256.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("248_jaoi1")
+
+[node name="Key36" type="TextureRect" parent="Labels" unique_id=780953590]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 189.0
+offset_right = 290.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("249_ktexx")
+
+[node name="Key37" type="TextureRect" parent="Labels" unique_id=656455883]
+layout_mode = 0
+offset_left = 324.0
+offset_top = 189.0
+offset_right = 324.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("250_tcxqe")
+
+[node name="Key38" type="TextureRect" parent="Labels" unique_id=1651799884]
+layout_mode = 0
+offset_left = 358.0
+offset_top = 189.0
+offset_right = 358.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("251_wfbwq")
+
+[node name="Key39" type="TextureRect" parent="Labels" unique_id=841243966]
+layout_mode = 0
+offset_left = 392.0
+offset_top = 189.0
+offset_right = 392.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("252_wiibf")
+
+[node name="Key40" type="TextureRect" parent="Labels" unique_id=1034213583]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 189.0
+offset_right = 426.0
+offset_bottom = 189.0
+mouse_filter = 2
+texture = ExtResource("253_ifv4o")
+
+[node name="Key42" type="TextureRect" parent="Labels" unique_id=229990802]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 222.0
+offset_right = 44.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("254_nfa32")
+
+[node name="Key44" type="TextureRect" parent="Labels" unique_id=1472484540]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 222.0
+offset_right = 103.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("255_ekykb")
+
+[node name="Key45" type="TextureRect" parent="Labels" unique_id=117404161]
+layout_mode = 0
+offset_left = 137.0
+offset_top = 222.0
+offset_right = 137.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("256_hir0l")
+
+[node name="Key46" type="TextureRect" parent="Labels" unique_id=750930475]
+layout_mode = 0
+offset_left = 171.0
+offset_top = 222.0
+offset_right = 171.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("257_67p0x")
+
+[node name="Key47" type="TextureRect" parent="Labels" unique_id=476451483]
+layout_mode = 0
+offset_left = 205.0
+offset_top = 222.0
+offset_right = 205.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("258_bbt0v")
+
+[node name="Key48" type="TextureRect" parent="Labels" unique_id=2080905682]
+layout_mode = 0
+offset_left = 239.0
+offset_top = 222.0
+offset_right = 239.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("259_ip7ir")
+
+[node name="Key49" type="TextureRect" parent="Labels" unique_id=263102883]
+layout_mode = 0
+offset_left = 273.0
+offset_top = 222.0
+offset_right = 273.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("260_opskg")
+
+[node name="Key50" type="TextureRect" parent="Labels" unique_id=271154948]
+layout_mode = 0
+offset_left = 307.0
+offset_top = 222.0
+offset_right = 307.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("261_l23i8")
+
+[node name="Key51" type="TextureRect" parent="Labels" unique_id=2126117585]
+layout_mode = 0
+offset_left = 341.0
+offset_top = 222.0
+offset_right = 341.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("262_6pgl2")
+
+[node name="Key52" type="TextureRect" parent="Labels" unique_id=45003935]
+layout_mode = 0
+offset_left = 375.0
+offset_top = 222.0
+offset_right = 375.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("263_pl4dn")
+
+[node name="Key54" type="TextureRect" parent="Labels" unique_id=1637958397]
+layout_mode = 0
+offset_left = 459.0
+offset_top = 222.0
+offset_right = 459.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("254_nfa32")
+
+[node name="Key29" type="TextureRect" parent="Labels" unique_id=555942263]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 255.0
+offset_right = 26.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("264_7qimn")
+
+[node name="Key56" type="TextureRect" parent="Labels" unique_id=137680655]
+layout_mode = 0
+offset_left = 127.0
+offset_top = 255.0
+offset_right = 127.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("265_rkvbd")
+
+[node name="Key57" type="TextureRect" parent="Labels" unique_id=1609286977]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 255.0
+offset_right = 237.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("266_gl1o8")
+
+[node name="Key90" type="TextureRect" parent="Labels" unique_id=1452086014]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 255.0
+offset_right = 352.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("265_rkvbd")
+
+[node name="Key89" type="TextureRect" parent="Labels" unique_id=1225959341]
+layout_mode = 0
+offset_left = 463.0
+offset_top = 255.0
+offset_right = 463.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("264_7qimn")
+
+[node name="Key82" type="TextureRect" parent="Labels" unique_id=2113634266]
+layout_mode = 0
+offset_left = 519.0
+offset_top = 123.0
+offset_right = 519.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("267_8py04")
+
+[node name="Key71" type="TextureRect" parent="Labels" unique_id=1937712077]
+layout_mode = 0
+offset_left = 553.0
+offset_top = 123.0
+offset_right = 553.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("268_ernle")
+
+[node name="Key73" type="TextureRect" parent="Labels" unique_id=9611454]
+layout_mode = 0
+offset_left = 587.0
+offset_top = 123.0
+offset_right = 587.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("269_ftxyv")
+
+[node name="Key83" type="TextureRect" parent="Labels" unique_id=696658347]
+layout_mode = 0
+offset_left = 519.0
+offset_top = 156.0
+offset_right = 519.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("270_616m6")
+
+[node name="Key79" type="TextureRect" parent="Labels" unique_id=113329983]
+layout_mode = 0
+offset_left = 553.0
+offset_top = 156.0
+offset_right = 553.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("271_jpdqg")
+
+[node name="Key81" type="TextureRect" parent="Labels" unique_id=1904878830]
+layout_mode = 0
+offset_left = 587.0
+offset_top = 156.0
+offset_right = 587.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = ExtResource("272_34x2x")
+
+[node name="Key72" type="TextureRect" parent="Labels" unique_id=1663234865]
+layout_mode = 0
+offset_left = 553.0
+offset_top = 222.0
+offset_right = 553.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = ExtResource("273_cf5uh")
+
+[node name="Key75" type="TextureRect" parent="Labels" unique_id=1946065210]
+layout_mode = 0
+offset_left = 519.0
+offset_top = 255.0
+offset_right = 519.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("274_lyjq4")
+
+[node name="Key80" type="TextureRect" parent="Labels" unique_id=61534071]
+layout_mode = 0
+offset_left = 553.0
+offset_top = 255.0
+offset_right = 553.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("275_a2di4")
+
+[node name="Key77" type="TextureRect" parent="Labels" unique_id=1392487185]
+layout_mode = 0
+offset_left = 587.0
+offset_top = 255.0
+offset_right = 587.0
+offset_bottom = 255.0
+mouse_filter = 2
+texture = ExtResource("276_wbpnw")
+
+[node name="Palette" type="Control" parent="." unique_id=410899859]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Slot0" type="Control" parent="Palette" unique_id=497838925]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 301.0
+offset_right = 45.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot1" type="Control" parent="Palette" unique_id=316544427]
+anchors_preset = 0
+offset_left = 47.0
+offset_top = 301.0
+offset_right = 79.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot2" type="Control" parent="Palette" unique_id=1345902116]
+anchors_preset = 0
+offset_left = 81.0
+offset_top = 301.0
+offset_right = 113.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot3" type="Control" parent="Palette" unique_id=779311882]
+anchors_preset = 0
+offset_left = 115.0
+offset_top = 301.0
+offset_right = 147.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot4" type="Control" parent="Palette" unique_id=854291953]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 301.0
+offset_right = 181.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot5" type="Control" parent="Palette" unique_id=388349342]
+anchors_preset = 0
+offset_left = 183.0
+offset_top = 301.0
+offset_right = 215.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot6" type="Control" parent="Palette" unique_id=1804817850]
+anchors_preset = 0
+offset_left = 217.0
+offset_top = 301.0
+offset_right = 249.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot7" type="Control" parent="Palette" unique_id=784960303]
+anchors_preset = 0
+offset_left = 251.0
+offset_top = 301.0
+offset_right = 283.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot8" type="Control" parent="Palette" unique_id=1001334017]
+anchors_preset = 0
+offset_left = 285.0
+offset_top = 301.0
+offset_right = 317.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot9" type="Control" parent="Palette" unique_id=887843351]
+anchors_preset = 0
+offset_left = 319.0
+offset_top = 301.0
+offset_right = 351.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot10" type="Control" parent="Palette" unique_id=1479061224]
+anchors_preset = 0
+offset_left = 353.0
+offset_top = 301.0
+offset_right = 385.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot11" type="Control" parent="Palette" unique_id=1183010693]
+anchors_preset = 0
+offset_left = 387.0
+offset_top = 301.0
+offset_right = 419.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot12" type="Control" parent="Palette" unique_id=1439346930]
+anchors_preset = 0
+offset_left = 421.0
+offset_top = 301.0
+offset_right = 453.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot13" type="Control" parent="Palette" unique_id=155922171]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 301.0
+offset_right = 487.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot14" type="Control" parent="Palette" unique_id=129556626]
+anchors_preset = 0
+offset_left = 489.0
+offset_top = 301.0
+offset_right = 521.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot15" type="Control" parent="Palette" unique_id=926542893]
+anchors_preset = 0
+offset_left = 523.0
+offset_top = 301.0
+offset_right = 555.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot16" type="Control" parent="Palette" unique_id=643154933]
+anchors_preset = 0
+offset_left = 557.0
+offset_top = 301.0
+offset_right = 589.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot17" type="Control" parent="Palette" unique_id=775950281]
+anchors_preset = 0
+offset_left = 591.0
+offset_top = 301.0
+offset_right = 623.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot18" type="Control" parent="Palette" unique_id=1663103186]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 335.0
+offset_right = 45.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot19" type="Control" parent="Palette" unique_id=1701057737]
+anchors_preset = 0
+offset_left = 47.0
+offset_top = 335.0
+offset_right = 79.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot20" type="Control" parent="Palette" unique_id=286117005]
+anchors_preset = 0
+offset_left = 81.0
+offset_top = 335.0
+offset_right = 113.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot21" type="Control" parent="Palette" unique_id=2109962017]
+anchors_preset = 0
+offset_left = 115.0
+offset_top = 335.0
+offset_right = 147.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot22" type="Control" parent="Palette" unique_id=1168621890]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 335.0
+offset_right = 181.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot23" type="Control" parent="Palette" unique_id=2128082471]
+anchors_preset = 0
+offset_left = 183.0
+offset_top = 335.0
+offset_right = 215.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot24" type="Control" parent="Palette" unique_id=500083531]
+anchors_preset = 0
+offset_left = 217.0
+offset_top = 335.0
+offset_right = 249.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot25" type="Control" parent="Palette" unique_id=677345083]
+anchors_preset = 0
+offset_left = 251.0
+offset_top = 335.0
+offset_right = 283.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot26" type="Control" parent="Palette" unique_id=351565816]
+anchors_preset = 0
+offset_left = 285.0
+offset_top = 335.0
+offset_right = 317.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot27" type="Control" parent="Palette" unique_id=1581259155]
+anchors_preset = 0
+offset_left = 319.0
+offset_top = 335.0
+offset_right = 351.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot28" type="Control" parent="Palette" unique_id=1341208766]
+anchors_preset = 0
+offset_left = 353.0
+offset_top = 335.0
+offset_right = 385.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot29" type="Control" parent="Palette" unique_id=444227500]
+anchors_preset = 0
+offset_left = 387.0
+offset_top = 335.0
+offset_right = 419.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot30" type="Control" parent="Palette" unique_id=2065780645]
+anchors_preset = 0
+offset_left = 421.0
+offset_top = 335.0
+offset_right = 453.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot31" type="Control" parent="Palette" unique_id=784688455]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 335.0
+offset_right = 487.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot32" type="Control" parent="Palette" unique_id=863956549]
+anchors_preset = 0
+offset_left = 489.0
+offset_top = 335.0
+offset_right = 521.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot33" type="Control" parent="Palette" unique_id=327123662]
+anchors_preset = 0
+offset_left = 523.0
+offset_top = 335.0
+offset_right = 555.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot34" type="Control" parent="Palette" unique_id=1556313327]
+anchors_preset = 0
+offset_left = 557.0
+offset_top = 335.0
+offset_right = 589.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot35" type="Control" parent="Palette" unique_id=1177748593]
+anchors_preset = 0
+offset_left = 591.0
+offset_top = 335.0
+offset_right = 623.0
+offset_bottom = 367.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot36" type="Control" parent="Palette" unique_id=1496410569]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 369.0
+offset_right = 45.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot37" type="Control" parent="Palette" unique_id=1883730460]
+anchors_preset = 0
+offset_left = 47.0
+offset_top = 369.0
+offset_right = 79.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot38" type="Control" parent="Palette" unique_id=1460103024]
+anchors_preset = 0
+offset_left = 81.0
+offset_top = 369.0
+offset_right = 113.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot39" type="Control" parent="Palette" unique_id=242187078]
+anchors_preset = 0
+offset_left = 115.0
+offset_top = 369.0
+offset_right = 147.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot40" type="Control" parent="Palette" unique_id=1462176692]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 369.0
+offset_right = 181.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot41" type="Control" parent="Palette" unique_id=657130029]
+anchors_preset = 0
+offset_left = 183.0
+offset_top = 369.0
+offset_right = 215.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot42" type="Control" parent="Palette" unique_id=1598344690]
+anchors_preset = 0
+offset_left = 217.0
+offset_top = 369.0
+offset_right = 249.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot43" type="Control" parent="Palette" unique_id=570194525]
+anchors_preset = 0
+offset_left = 251.0
+offset_top = 369.0
+offset_right = 283.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot44" type="Control" parent="Palette" unique_id=644005341]
+anchors_preset = 0
+offset_left = 285.0
+offset_top = 369.0
+offset_right = 317.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot45" type="Control" parent="Palette" unique_id=698234513]
+anchors_preset = 0
+offset_left = 319.0
+offset_top = 369.0
+offset_right = 351.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot46" type="Control" parent="Palette" unique_id=1006798892]
+anchors_preset = 0
+offset_left = 353.0
+offset_top = 369.0
+offset_right = 385.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot47" type="Control" parent="Palette" unique_id=270671664]
+anchors_preset = 0
+offset_left = 387.0
+offset_top = 369.0
+offset_right = 419.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot48" type="Control" parent="Palette" unique_id=248619167]
+anchors_preset = 0
+offset_left = 421.0
+offset_top = 369.0
+offset_right = 453.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot49" type="Control" parent="Palette" unique_id=1883633529]
+anchors_preset = 0
+offset_left = 455.0
+offset_top = 369.0
+offset_right = 487.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot50" type="Control" parent="Palette" unique_id=1746330232]
+anchors_preset = 0
+offset_left = 489.0
+offset_top = 369.0
+offset_right = 521.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot51" type="Control" parent="Palette" unique_id=573228638]
+anchors_preset = 0
+offset_left = 523.0
+offset_top = 369.0
+offset_right = 555.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot52" type="Control" parent="Palette" unique_id=756501666]
+anchors_preset = 0
+offset_left = 557.0
+offset_top = 369.0
+offset_right = 589.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Slot53" type="Control" parent="Palette" unique_id=404850502]
+anchors_preset = 0
+offset_left = 591.0
+offset_top = 369.0
+offset_right = 623.0
+offset_bottom = 401.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Held" type="Control" parent="." unique_id=881817616]
+modulate = Color(1, 1, 1, 0.5)
+top_level = true
+anchors_preset = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+script = ExtResource("202_hplxq")
+
+[node name="Close" type="TextureButton" parent="." unique_id=1689062726]
+layout_mode = 0
+offset_left = 617.0
+offset_top = 6.0
+offset_right = 617.0
+offset_bottom = 6.0
+focus_mode = 0
+texture_normal = ExtResource("277_brarh")
+texture_pressed = ExtResource("278_if86s")
+texture_hover = ExtResource("279_p8jex")
+texture_disabled = ExtResource("280_2u86i")

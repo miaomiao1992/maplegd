@@ -1,653 +1,648 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/item_window.gd" id="1_ohbg7"]
-[ext_resource type="Resource" path="res://assets_cw/ui/Item.tres" id="2_urc16"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/backgrnd.png" id="3_onf3p"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_activeIcon.png" id="4_vadnj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_activeIcon2.png" id="5_fxg1u"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_shadow.png" id="6_1rehp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_disabled.png" id="7_vp4ue"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_disabled2.png" id="8_ltwgi"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_sortlock.png" id="9_awqdj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/backgrnd.png" id="10_oq4yg"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/normal/0.png" id="11_tvctb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/pressed/0.png" id="12_uso1i"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/mouseOver/0.png" id="13_3lhmw"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/disabled/0.png" id="14_xxxfi"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/normal/0.png" id="15_rfjwo"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/pressed/0.png" id="16_qn1wp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/mouseOver/0.png" id="17_26fef"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/disabled/0.png" id="18_dbctt"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/normal/0.png" id="19_xdjk1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/pressed/0.png" id="20_bciqr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/mouseOver/0.png" id="21_ii4ph"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/disabled/0.png" id="22_omday"]
-[ext_resource type="Script" path="res://ui/ui_animation.gd" id="23_app1n"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="24_w2hru"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/0.png" id="25_xe3v0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/1.png" id="26_bwfdj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/2.png" id="27_cswf6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/3.png" id="28_fpwyk"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/4.png" id="29_phxj2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/5.png" id="30_pgdp3"]
-[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="31_cbxum"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/0.png" id="32_5jt07"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/1.png" id="33_bu66w"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/2.png" id="34_64jwg"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/3.png" id="35_fj8d3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/4.png" id="36_5hg6v"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/5.png" id="37_4vwng"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/0/0.png" id="38_tugoe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/1/0.png" id="39_amyo2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/2/0.png" id="40_t5u4l"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/3/0.png" id="41_fv7ib"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/4/0.png" id="42_sgcls"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/5/0.png" id="43_2m2jy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/0.png" id="44_xpmri"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/1.png" id="45_4l53g"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/2.png" id="46_f2ka8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/3.png" id="47_y1142"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/0.png" id="48_y7wfg"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/1.png" id="49_o1ek3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/2.png" id="50_yql1u"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/0.png" id="51_tls8c"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/1.png" id="52_c0sat"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/2.png" id="53_htmoc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Barrier/0.png" id="54_s5h03"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Barrier/1.png" id="55_vgw6c"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/timeLimit/0.png" id="56_sq8ph"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expired/0.png" id="57_1b6ce"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/0.png" id="58_1hovp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/1.png" id="59_dyw7o"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/2.png" id="60_eyjcb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/3.png" id="61_6x2op"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/4.png" id="62_idqmi"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/5.png" id="63_rwnl3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/LukUp/0.png" id="64_a6ym2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/0.png" id="65_pwk43"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/1.png" id="66_86iji"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/2.png" id="67_g80wh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/3.png" id="68_2kg0o"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/itemCollection/0.png" id="69_72sur"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/itemCollection/1.png" id="70_vg1fq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/releaseKey/0.png" id="71_sdhwn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/releaseKey/1.png" id="72_0pbhp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/0.png" id="73_bs0xp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/1.png" id="74_u7im6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/2.png" id="75_bjiuv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/3.png" id="76_bqg0c"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/4.png" id="77_hvmnr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/normal/0.png" id="78_52bo0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/pressed/0.png" id="79_sn5p4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/mouseOver/0.png" id="80_iqsni"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/disabled/0.png" id="81_gu5ld"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/normal/0.png" id="82_6w28w"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/pressed/0.png" id="83_i6o4u"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/mouseOver/0.png" id="84_8jfxs"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/disabled/0.png" id="85_vwq10"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/normal/0.png" id="86_6dlxe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/pressed/0.png" id="87_fkge0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/mouseOver/0.png" id="88_ar4dh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/disabled/0.png" id="89_hlj46"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/SeedRingSkillLevel/1.png" id="90_ybcoc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/SeedRingSkillLevel/2.png" id="91_n3ef8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/SeedRingSkillLevel/3.png" id="92_gkmvh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/SeedRingSkillLevel/4.png" id="93_i2e83"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/SeedRingSkillLevel/5.png" id="94_xiqt0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Equipped.png" id="95_oheot"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Cash.png" id="96_0r2wn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/normal/0.png" id="97_85ssu"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/pressed/0.png" id="98_2d1fn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/disabled/0.png" id="99_w2nlf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/mouseOver/0.png" id="100_huaey"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/normal/0.png" id="101_8n3xs"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/pressed/0.png" id="102_2jlgi"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/disabled/0.png" id="103_y0gnc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/mouseOver/0.png" id="104_6v4o4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showTooltipHaveMark/0.png" id="105_1fdnv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showTooltipHaveMark/1.png" id="106_2n41m"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showcaseChair/0.png" id="107_v4pyx"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/0.png" id="108_8efvn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/1.png" id="109_gt6m4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/2.png" id="110_hthx0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/3.png" id="111_vouqb"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/4.png" id="112_gfa8h"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/5.png" id="113_y2yhh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/6.png" id="114_aiggl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/7.png" id="115_v80c1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/8.png" id="116_6epa3"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/9.png" id="117_otonv"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/10.png" id="118_f5xcf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/11.png" id="119_f0thh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/12.png" id="120_j22kq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/13.png" id="121_h4m01"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/14.png" id="122_4tkiy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/15.png" id="123_xnsmd"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AuroraStamp.png" id="124_dg5vh"]
-[ext_resource type="Script" path="res://ui/item_slot.gd" id="125_e0mdj"]
-[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="126_on2ue"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="127_hbl0m"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/tahoma_11.fnt" id="128_hrfn7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/normal/0.png" id="129_u48xe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/pressed/0.png" id="130_nhaqe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/mouseOver/0.png" id="131_emo85"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/disabled/0.png" id="132_1v288"]
+[ext_resource type="Script" path="res://ui/item_window.gd" id="1_elbw5"]
+[ext_resource type="Resource" path="res://assets_cw/ui/Item.tres" id="2_c280h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/backgrnd.png" id="3_e3gkc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_activeIcon.png" id="4_ukiqx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_activeIcon2.png" id="5_m2igg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_shadow.png" id="6_ohbg7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_disabled.png" id="7_urc16"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_disabled2.png" id="8_onf3p"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/canvas_sortlock.png" id="9_vadnj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/backgrnd.png" id="10_fxg1u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/normal/0.png" id="11_1rehp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/pressed/0.png" id="12_vp4ue"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/mouseOver/0.png" id="13_ltwgi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Gather/disabled/0.png" id="14_awqdj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/normal/0.png" id="15_oq4yg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/pressed/0.png" id="16_tvctb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/mouseOver/0.png" id="17_uso1i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_Sort/disabled/0.png" id="18_3lhmw"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/normal/0.png" id="19_xxxfi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/pressed/0.png" id="20_rfjwo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/mouseOver/0.png" id="21_qn1wp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/sortMenu/button_SortLock/disabled/0.png" id="22_26fef"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="23_dbctt"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="24_xdjk1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/0.png" id="25_bciqr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/1.png" id="26_ii4ph"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/2.png" id="27_omday"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/3.png" id="28_app1n"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/4.png" id="29_w2hru"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/enabled/5.png" id="30_xe3v0"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="31_bwfdj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/0.png" id="32_cswf6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/1.png" id="33_fpwyk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/2.png" id="34_phxj2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/3.png" id="35_pgdp3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/4.png" id="36_cbxum"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Tab/disabled/5.png" id="37_5jt07"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/0/0.png" id="38_bu66w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/1/0.png" id="39_64jwg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/2/0.png" id="40_fj8d3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/3/0.png" id="41_5hg6v"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/4/0.png" id="42_4vwng"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Quality/5/0.png" id="43_tugoe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/0.png" id="44_amyo2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/1.png" id="45_t5u4l"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/2.png" id="46_fv7ib"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/inventory/3.png" id="47_sgcls"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/0.png" id="48_2m2jy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/1.png" id="49_xpmri"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab0/2.png" id="50_4l53g"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/0.png" id="51_f2ka8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/1.png" id="52_y1142"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/New/Tab1/2.png" id="53_y7wfg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Barrier/0.png" id="54_o1ek3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Barrier/1.png" id="55_yql1u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/timeLimit/0.png" id="56_tls8c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expired/0.png" id="57_c0sat"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/0.png" id="58_htmoc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/1.png" id="59_s5h03"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/2.png" id="60_vgw6c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/3.png" id="61_sq8ph"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/4.png" id="62_1b6ce"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/expiredAlert/5.png" id="63_1hovp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/LukUp/0.png" id="64_dyw7o"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/0.png" id="65_eyjcb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/1.png" id="66_6x2op"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/2.png" id="67_idqmi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/monsterCollection/3.png" id="68_rwnl3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/itemCollection/0.png" id="69_a6ym2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/itemCollection/1.png" id="70_pwk43"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/releaseKey/0.png" id="71_86iji"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/releaseKey/1.png" id="72_g80wh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/0.png" id="73_2kg0o"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/1.png" id="74_72sur"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/2.png" id="75_vg1fq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/3.png" id="76_sdhwn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Magnifier/Success/4.png" id="77_0pbhp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/normal/0.png" id="78_bs0xp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/pressed/0.png" id="79_u7im6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/mouseOver/0.png" id="80_bjiuv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Coin/disabled/0.png" id="81_bqg0c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/normal/0.png" id="82_hvmnr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/pressed/0.png" id="83_52bo0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/mouseOver/0.png" id="84_sn5p4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Gather/disabled/0.png" id="85_iqsni"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/normal/0.png" id="86_gu5ld"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/pressed/0.png" id="87_6w28w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/mouseOver/0.png" id="88_i6o4u"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AutoBuild/button_Sort/disabled/0.png" id="89_8jfxs"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Equipped.png" id="90_vwq10"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/Cash.png" id="91_6dlxe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/normal/0.png" id="92_fkge0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/pressed/0.png" id="93_ar4dh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/disabled/0.png" id="94_hlj46"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant3/mouseOver/0.png" id="95_ybcoc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/normal/0.png" id="96_n3ef8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/pressed/0.png" id="97_gkmvh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/disabled/0.png" id="98_i2e83"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/BtEnchant4/mouseOver/0.png" id="99_xiqt0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showTooltipHaveMark/0.png" id="100_oheot"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showTooltipHaveMark/1.png" id="101_0r2wn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/showcaseChair/0.png" id="102_85ssu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/0.png" id="103_2d1fn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/1.png" id="104_w2nlf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/2.png" id="105_huaey"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/3.png" id="106_8n3xs"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/4.png" id="107_2jlgi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/5.png" id="108_y0gnc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/6.png" id="109_6v4o4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/7.png" id="110_1fdnv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/8.png" id="111_2n41m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/9.png" id="112_v4pyx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/10.png" id="113_8efvn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/11.png" id="114_gt6m4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/12.png" id="115_hthx0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/13.png" id="116_vouqb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/14.png" id="117_gfa8h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/cooltime/15.png" id="118_y2yhh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item/AuroraStamp.png" id="119_aiggl"]
+[ext_resource type="Script" path="res://ui/item_slot.gd" id="120_v80c1"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="121_6epa3"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="122_otonv"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/tahoma_11.fnt" id="123_f5xcf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/normal/0.png" id="124_f0thh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/pressed/0.png" id="125_j22kq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/mouseOver/0.png" id="126_h4m01"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic/BtClose/disabled/0.png" id="127_4tkiy"]
 
 [sub_resource type="Resource" id="Resource_33"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("25_xe3v0")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("25_bciqr")
 origin = Vector2i(-5, -23)
 z = 3
 
 [sub_resource type="Resource" id="Resource_34"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("26_bwfdj")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("26_ii4ph")
 origin = Vector2i(-38, -23)
 z = 3
 
 [sub_resource type="Resource" id="Resource_35"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("27_cswf6")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("27_omday")
 origin = Vector2i(-71, -23)
 z = 3
 
 [sub_resource type="Resource" id="Resource_36"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("28_fpwyk")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("28_app1n")
 origin = Vector2i(-104, -23)
 z = 3
 
 [sub_resource type="Resource" id="Resource_37"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("29_phxj2")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("29_w2hru")
 origin = Vector2i(-137, -23)
 z = 3
 
 [sub_resource type="Resource" id="Resource_38"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("30_pgdp3")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("30_xe3v0")
 origin = Vector2i(-170, -23)
 
 [sub_resource type="Resource" id="Resource_39"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_33"), SubResource("Resource_34"), SubResource("Resource_35"), SubResource("Resource_36"), SubResource("Resource_37"), SubResource("Resource_38")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_33"), SubResource("Resource_34"), SubResource("Resource_35"), SubResource("Resource_36"), SubResource("Resource_37"), SubResource("Resource_38")])
 
 [sub_resource type="Resource" id="Resource_46"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("32_5jt07")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("32_cswf6")
 origin = Vector2i(-5, -24)
 z = 3
 
 [sub_resource type="Resource" id="Resource_47"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("33_bu66w")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("33_fpwyk")
 origin = Vector2i(-5, -24)
 z = 3
 
 [sub_resource type="Resource" id="Resource_48"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("34_64jwg")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("34_phxj2")
 origin = Vector2i(-5, -24)
 z = 3
 
 [sub_resource type="Resource" id="Resource_49"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("35_fj8d3")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("35_pgdp3")
 origin = Vector2i(-5, -24)
 z = 3
 
 [sub_resource type="Resource" id="Resource_50"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("36_5hg6v")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("36_cbxum")
 origin = Vector2i(-5, -24)
 z = 3
 
 [sub_resource type="Resource" id="Resource_51"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("37_4vwng")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("37_5jt07")
 origin = Vector2i(-5, -24)
 
 [sub_resource type="Resource" id="Resource_52"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_46"), SubResource("Resource_47"), SubResource("Resource_48"), SubResource("Resource_49"), SubResource("Resource_50"), SubResource("Resource_51")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_46"), SubResource("Resource_47"), SubResource("Resource_48"), SubResource("Resource_49"), SubResource("Resource_50"), SubResource("Resource_51")])
 
 [sub_resource type="Resource" id="Resource_59"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("38_tugoe")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("38_bu66w")
 
 [sub_resource type="Resource" id="Resource_60"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_59")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_59")])
 
 [sub_resource type="Resource" id="Resource_62"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("39_amyo2")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("39_64jwg")
 
 [sub_resource type="Resource" id="Resource_63"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_62")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_62")])
 
 [sub_resource type="Resource" id="Resource_65"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("40_t5u4l")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("40_fj8d3")
 
 [sub_resource type="Resource" id="Resource_66"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_65")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_65")])
 
 [sub_resource type="Resource" id="Resource_68"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("41_fv7ib")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("41_5hg6v")
 
 [sub_resource type="Resource" id="Resource_69"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_68")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_68")])
 
 [sub_resource type="Resource" id="Resource_71"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("42_sgcls")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("42_4vwng")
 
 [sub_resource type="Resource" id="Resource_72"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_71")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_71")])
 
 [sub_resource type="Resource" id="Resource_74"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("43_2m2jy")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("43_tugoe")
 
 [sub_resource type="Resource" id="Resource_75"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_74")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_74")])
 
 [sub_resource type="Resource" id="Resource_77"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("44_xpmri")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("44_amyo2")
 origin = Vector2i(2, 2)
 
 [sub_resource type="Resource" id="Resource_78"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("45_4l53g")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("45_t5u4l")
 origin = Vector2i(2, 2)
 
 [sub_resource type="Resource" id="Resource_79"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("46_f2ka8")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("46_fv7ib")
 origin = Vector2i(2, 2)
 
 [sub_resource type="Resource" id="Resource_80"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("47_y1142")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("47_sgcls")
 origin = Vector2i(2, 2)
 
 [sub_resource type="Resource" id="Resource_81"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_77"), SubResource("Resource_78"), SubResource("Resource_79"), SubResource("Resource_80")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_77"), SubResource("Resource_78"), SubResource("Resource_79"), SubResource("Resource_80")])
 
 [sub_resource type="Resource" id="Resource_86"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("48_y7wfg")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("48_2m2jy")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_87"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("49_o1ek3")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("49_xpmri")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_88"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("50_yql1u")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("50_4l53g")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_89"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_86"), SubResource("Resource_87"), SubResource("Resource_88")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_86"), SubResource("Resource_87"), SubResource("Resource_88")])
 
 [sub_resource type="Resource" id="Resource_93"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("51_tls8c")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("51_f2ka8")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_94"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("52_c0sat")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("52_y1142")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_95"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("53_htmoc")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("53_y7wfg")
 origin = Vector2i(-2, -1)
 z = 3
 
 [sub_resource type="Resource" id="Resource_96"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_93"), SubResource("Resource_94"), SubResource("Resource_95")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_93"), SubResource("Resource_94"), SubResource("Resource_95")])
 
 [sub_resource type="Resource" id="Resource_100"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("54_s5h03")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("54_o1ek3")
 origin = Vector2i(9, 0)
 
 [sub_resource type="Resource" id="Resource_101"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("55_vgw6c")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("55_yql1u")
 origin = Vector2i(9, 0)
 
 [sub_resource type="Resource" id="Resource_102"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_100"), SubResource("Resource_101")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_100"), SubResource("Resource_101")])
 
 [sub_resource type="Resource" id="Resource_105"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("56_sq8ph")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("56_tls8c")
 origin = Vector2i(0, 32)
 
 [sub_resource type="Resource" id="Resource_106"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_105")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_105")])
 
 [sub_resource type="Resource" id="Resource_108"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("57_1b6ce")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("57_c0sat")
 origin = Vector2i(0, 32)
 
 [sub_resource type="Resource" id="Resource_109"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_108")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_108")])
 
 [sub_resource type="Resource" id="Resource_117"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("64_a6ym2")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("64_dyw7o")
 origin = Vector2i(0, 9)
 
 [sub_resource type="Resource" id="Resource_118"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_117")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_117")])
 
 [sub_resource type="Resource" id="Resource_120"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("65_pwk43")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("65_eyjcb")
 
 [sub_resource type="Resource" id="Resource_121"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("66_86iji")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("66_6x2op")
 origin = Vector2i(0, 1)
 
 [sub_resource type="Resource" id="Resource_122"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("67_g80wh")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("67_idqmi")
 origin = Vector2i(0, 1)
 
 [sub_resource type="Resource" id="Resource_123"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("68_2kg0o")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("68_rwnl3")
 origin = Vector2i(0, 1)
 
 [sub_resource type="Resource" id="Resource_124"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_120"), SubResource("Resource_121"), SubResource("Resource_122"), SubResource("Resource_123")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_120"), SubResource("Resource_121"), SubResource("Resource_122"), SubResource("Resource_123")])
 
 [sub_resource type="Resource" id="Resource_129"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("69_72sur")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("69_a6ym2")
 delay = 450
 
 [sub_resource type="Resource" id="Resource_130"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("70_vg1fq")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("70_pwk43")
 delay = 450
 
 [sub_resource type="Resource" id="Resource_131"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_129"), SubResource("Resource_130")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_129"), SubResource("Resource_130")])
 
 [sub_resource type="Resource" id="Resource_134"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("71_sdhwn")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("71_86iji")
 origin = Vector2i(0, 9)
 
 [sub_resource type="Resource" id="Resource_135"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("72_0pbhp")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("72_g80wh")
 origin = Vector2i(0, 9)
 
 [sub_resource type="Resource" id="Resource_136"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_134"), SubResource("Resource_135")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_134"), SubResource("Resource_135")])
 
 [sub_resource type="Resource" id="Resource_139"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("73_bs0xp")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("73_2kg0o")
 origin = Vector2i(-1, 0)
 
 [sub_resource type="Resource" id="Resource_140"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("74_u7im6")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("74_72sur")
 origin = Vector2i(12, 10)
 
 [sub_resource type="Resource" id="Resource_141"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("75_bjiuv")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("75_vg1fq")
 origin = Vector2i(11, 8)
 
 [sub_resource type="Resource" id="Resource_142"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("76_bqg0c")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("76_sdhwn")
 origin = Vector2i(10, 8)
 
 [sub_resource type="Resource" id="Resource_143"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("77_hvmnr")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("77_0pbhp")
 origin = Vector2i(6, 5)
 
 [sub_resource type="Resource" id="Resource_144"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_139"), SubResource("Resource_140"), SubResource("Resource_141"), SubResource("Resource_142"), SubResource("Resource_143")])
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_139"), SubResource("Resource_140"), SubResource("Resource_141"), SubResource("Resource_142"), SubResource("Resource_143")])
 
-[sub_resource type="Resource" id="Resource_184"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("97_85ssu")
+[sub_resource type="Resource" id="Resource_189"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("92_fkge0")
 origin = Vector2i(-139, -303)
 z = 2
-
-[sub_resource type="Resource" id="Resource_185"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_184")])
-
-[sub_resource type="Resource" id="Resource_187"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("98_2d1fn")
-origin = Vector2i(-139, -303)
-z = 2
-
-[sub_resource type="Resource" id="Resource_188"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_187")])
 
 [sub_resource type="Resource" id="Resource_190"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("99_w2nlf")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_189")])
+
+[sub_resource type="Resource" id="Resource_192"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("93_ar4dh")
 origin = Vector2i(-139, -303)
 z = 2
-
-[sub_resource type="Resource" id="Resource_191"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_190")])
 
 [sub_resource type="Resource" id="Resource_193"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("100_huaey")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_192")])
+
+[sub_resource type="Resource" id="Resource_195"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("94_hlj46")
 origin = Vector2i(-139, -303)
 z = 2
 
-[sub_resource type="Resource" id="Resource_194"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_193")])
-
 [sub_resource type="Resource" id="Resource_196"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("101_8n3xs")
-origin = Vector2i(-396, -267)
-z = 2
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_195")])
 
-[sub_resource type="Resource" id="Resource_197"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_196")])
+[sub_resource type="Resource" id="Resource_198"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("95_ybcoc")
+origin = Vector2i(-139, -303)
+z = 2
 
 [sub_resource type="Resource" id="Resource_199"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("102_2jlgi")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_198")])
+
+[sub_resource type="Resource" id="Resource_201"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("96_n3ef8")
 origin = Vector2i(-396, -267)
 z = 2
-
-[sub_resource type="Resource" id="Resource_200"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_199")])
 
 [sub_resource type="Resource" id="Resource_202"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("103_y0gnc")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_201")])
+
+[sub_resource type="Resource" id="Resource_204"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("97_gkmvh")
 origin = Vector2i(-396, -267)
 z = 2
-
-[sub_resource type="Resource" id="Resource_203"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_202")])
 
 [sub_resource type="Resource" id="Resource_205"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("104_6v4o4")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_204")])
+
+[sub_resource type="Resource" id="Resource_207"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("98_i2e83")
 origin = Vector2i(-396, -267)
 z = 2
 
-[sub_resource type="Resource" id="Resource_206"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_205")])
-
 [sub_resource type="Resource" id="Resource_208"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("105_1fdnv")
-
-[sub_resource type="Resource" id="Resource_209"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("106_2n41m")
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_207")])
 
 [sub_resource type="Resource" id="Resource_210"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_208"), SubResource("Resource_209")])
+script = ExtResource("24_xdjk1")
+texture = ExtResource("99_xiqt0")
+origin = Vector2i(-396, -267)
+z = 2
+
+[sub_resource type="Resource" id="Resource_211"]
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_210")])
 
 [sub_resource type="Resource" id="Resource_213"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("107_v4pyx")
+script = ExtResource("24_xdjk1")
+texture = ExtResource("100_oheot")
 
 [sub_resource type="Resource" id="Resource_214"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_213")])
+script = ExtResource("24_xdjk1")
+texture = ExtResource("101_0r2wn")
 
-[sub_resource type="Resource" id="Resource_216"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("108_8efvn")
-
-[sub_resource type="Resource" id="Resource_217"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("109_gt6m4")
-origin = Vector2i(0, -1)
+[sub_resource type="Resource" id="Resource_215"]
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_213"), SubResource("Resource_214")])
 
 [sub_resource type="Resource" id="Resource_218"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("110_hthx0")
-origin = Vector2i(0, -3)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("102_85ssu")
 
 [sub_resource type="Resource" id="Resource_219"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("111_vouqb")
-origin = Vector2i(0, -5)
-
-[sub_resource type="Resource" id="Resource_220"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("112_gfa8h")
-origin = Vector2i(0, -7)
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_218")])
 
 [sub_resource type="Resource" id="Resource_221"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("113_y2yhh")
-origin = Vector2i(0, -9)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("103_2d1fn")
 
 [sub_resource type="Resource" id="Resource_222"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("114_aiggl")
-origin = Vector2i(0, -11)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("104_w2nlf")
+origin = Vector2i(0, -1)
 
 [sub_resource type="Resource" id="Resource_223"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("115_v80c1")
-origin = Vector2i(0, -13)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("105_huaey")
+origin = Vector2i(0, -3)
 
 [sub_resource type="Resource" id="Resource_224"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("116_6epa3")
-origin = Vector2i(0, -15)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("106_8n3xs")
+origin = Vector2i(0, -5)
 
 [sub_resource type="Resource" id="Resource_225"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("117_otonv")
-origin = Vector2i(0, -17)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("107_2jlgi")
+origin = Vector2i(0, -7)
 
 [sub_resource type="Resource" id="Resource_226"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("118_f5xcf")
-origin = Vector2i(0, -19)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("108_y0gnc")
+origin = Vector2i(0, -9)
 
 [sub_resource type="Resource" id="Resource_227"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("119_f0thh")
-origin = Vector2i(0, -21)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("109_6v4o4")
+origin = Vector2i(0, -11)
 
 [sub_resource type="Resource" id="Resource_228"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("120_j22kq")
-origin = Vector2i(0, -23)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("110_1fdnv")
+origin = Vector2i(0, -13)
 
 [sub_resource type="Resource" id="Resource_229"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("121_h4m01")
-origin = Vector2i(0, -25)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("111_2n41m")
+origin = Vector2i(0, -15)
 
 [sub_resource type="Resource" id="Resource_230"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("122_4tkiy")
-origin = Vector2i(0, -27)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("112_v4pyx")
+origin = Vector2i(0, -17)
 
 [sub_resource type="Resource" id="Resource_231"]
-script = ExtResource("24_w2hru")
-texture = ExtResource("123_xnsmd")
-origin = Vector2i(0, -29)
+script = ExtResource("24_xdjk1")
+texture = ExtResource("113_8efvn")
+origin = Vector2i(0, -19)
 
 [sub_resource type="Resource" id="Resource_232"]
-script = ExtResource("31_cbxum")
-frames = Array[ExtResource("24_w2hru")]([SubResource("Resource_216"), SubResource("Resource_217"), SubResource("Resource_218"), SubResource("Resource_219"), SubResource("Resource_220"), SubResource("Resource_221"), SubResource("Resource_222"), SubResource("Resource_223"), SubResource("Resource_224"), SubResource("Resource_225"), SubResource("Resource_226"), SubResource("Resource_227"), SubResource("Resource_228"), SubResource("Resource_229"), SubResource("Resource_230"), SubResource("Resource_231")])
+script = ExtResource("24_xdjk1")
+texture = ExtResource("114_gt6m4")
+origin = Vector2i(0, -21)
 
-[node name="Item" type="Control" unique_id=135653577]
+[sub_resource type="Resource" id="Resource_233"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("115_hthx0")
+origin = Vector2i(0, -23)
+
+[sub_resource type="Resource" id="Resource_234"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("116_vouqb")
+origin = Vector2i(0, -25)
+
+[sub_resource type="Resource" id="Resource_235"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("117_gfa8h")
+origin = Vector2i(0, -27)
+
+[sub_resource type="Resource" id="Resource_236"]
+script = ExtResource("24_xdjk1")
+texture = ExtResource("118_y2yhh")
+origin = Vector2i(0, -29)
+
+[sub_resource type="Resource" id="Resource_237"]
+script = ExtResource("31_bwfdj")
+frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_221"), SubResource("Resource_222"), SubResource("Resource_223"), SubResource("Resource_224"), SubResource("Resource_225"), SubResource("Resource_226"), SubResource("Resource_227"), SubResource("Resource_228"), SubResource("Resource_229"), SubResource("Resource_230"), SubResource("Resource_231"), SubResource("Resource_232"), SubResource("Resource_233"), SubResource("Resource_234"), SubResource("Resource_235"), SubResource("Resource_236")])
+
+[node name="Item" type="Control" unique_id=966486340]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 209.0
 offset_bottom = 289.0
 mouse_filter = 2
-script = ExtResource("1_ohbg7")
-layout = ExtResource("2_urc16")
+script = ExtResource("1_elbw5")
+layout = ExtResource("2_c280h")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=339457055]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=933189483]
 layout_mode = 0
 offset_right = 209.0
 offset_bottom = 289.0
 mouse_filter = 2
-texture = ExtResource("3_onf3p")
+texture = ExtResource("3_e3gkc")
 
-[node name="canvas_activeIcon" type="TextureRect" parent="." unique_id=827750225]
+[node name="canvas_activeIcon" type="TextureRect" parent="." unique_id=815695258]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -655,9 +650,9 @@ offset_top = -2.0
 offset_right = 34.0
 offset_bottom = 34.0
 mouse_filter = 2
-texture = ExtResource("4_vadnj")
+texture = ExtResource("4_ukiqx")
 
-[node name="canvas_activeIcon2" type="TextureRect" parent="." unique_id=688236302]
+[node name="canvas_activeIcon2" type="TextureRect" parent="." unique_id=1593087409]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -665,201 +660,201 @@ offset_top = -2.0
 offset_right = 34.0
 offset_bottom = 34.0
 mouse_filter = 2
-texture = ExtResource("5_fxg1u")
+texture = ExtResource("5_m2igg")
 
-[node name="canvas_shadow" type="TextureRect" parent="." unique_id=1808581225]
+[node name="canvas_shadow" type="TextureRect" parent="." unique_id=841577134]
 visible = false
 layout_mode = 0
 offset_left = 3.0
 offset_top = -6.0
 offset_right = 29.0
 mouse_filter = 2
-texture = ExtResource("6_1rehp")
+texture = ExtResource("6_ohbg7")
 
-[node name="canvas_disabled" type="TextureRect" parent="." unique_id=283039504]
+[node name="canvas_disabled" type="TextureRect" parent="." unique_id=817935956]
 visible = false
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 33.0
 mouse_filter = 2
-texture = ExtResource("7_vp4ue")
+texture = ExtResource("7_urc16")
 
-[node name="canvas_disabled2" type="TextureRect" parent="." unique_id=1672398731]
+[node name="canvas_disabled2" type="TextureRect" parent="." unique_id=191291368]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = ExtResource("8_ltwgi")
+texture = ExtResource("8_onf3p")
 
-[node name="canvas_sortlock" type="TextureRect" parent="." unique_id=808521358]
+[node name="canvas_sortlock" type="TextureRect" parent="." unique_id=2135208467]
 visible = false
 layout_mode = 0
 offset_top = 32.0
 offset_right = 33.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("9_awqdj")
+texture = ExtResource("9_vadnj")
 
-[node name="sortMenu" type="Control" parent="." unique_id=805226866]
+[node name="sortMenu" type="Control" parent="." unique_id=429531732]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="sortMenu" unique_id=695561442]
+[node name="backgrnd" type="TextureRect" parent="sortMenu" unique_id=2062229217]
 layout_mode = 0
 offset_right = 82.0
 offset_bottom = 54.0
 mouse_filter = 2
-texture = ExtResource("10_oq4yg")
+texture = ExtResource("10_fxg1u")
 
-[node name="button_Gather" type="TextureButton" parent="sortMenu" unique_id=854949590]
+[node name="button_Gather" type="TextureButton" parent="sortMenu" unique_id=258063011]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
 offset_right = 2.0
 offset_bottom = 2.0
 focus_mode = 0
-texture_normal = ExtResource("11_tvctb")
-texture_pressed = ExtResource("12_uso1i")
-texture_hover = ExtResource("13_3lhmw")
-texture_disabled = ExtResource("14_xxxfi")
+texture_normal = ExtResource("11_1rehp")
+texture_pressed = ExtResource("12_vp4ue")
+texture_hover = ExtResource("13_ltwgi")
+texture_disabled = ExtResource("14_awqdj")
 metadata/id = 1101
 
-[node name="button_Sort" type="TextureButton" parent="sortMenu" unique_id=1941146562]
+[node name="button_Sort" type="TextureButton" parent="sortMenu" unique_id=674222730]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 19.0
 offset_right = 2.0
 offset_bottom = 19.0
 focus_mode = 0
-texture_normal = ExtResource("15_rfjwo")
-texture_pressed = ExtResource("16_qn1wp")
-texture_hover = ExtResource("17_26fef")
-texture_disabled = ExtResource("18_dbctt")
+texture_normal = ExtResource("15_oq4yg")
+texture_pressed = ExtResource("16_tvctb")
+texture_hover = ExtResource("17_uso1i")
+texture_disabled = ExtResource("18_3lhmw")
 metadata/id = 1102
 
-[node name="button_SortLock" type="TextureButton" parent="sortMenu" unique_id=1452543438]
+[node name="button_SortLock" type="TextureButton" parent="sortMenu" unique_id=1247688043]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 36.0
 offset_right = 2.0
 offset_bottom = 36.0
 focus_mode = 0
-texture_normal = ExtResource("19_xdjk1")
-texture_pressed = ExtResource("20_bciqr")
-texture_hover = ExtResource("21_ii4ph")
-texture_disabled = ExtResource("22_omday")
+texture_normal = ExtResource("19_xxxfi")
+texture_pressed = ExtResource("20_rfjwo")
+texture_hover = ExtResource("21_qn1wp")
+texture_disabled = ExtResource("22_26fef")
 metadata/id = 1103
 
-[node name="Tab" type="Control" parent="." unique_id=165116524]
+[node name="Tab" type="Control" parent="." unique_id=1988882752]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="enabled" type="Control" parent="Tab" unique_id=1403916525]
+[node name="enabled" type="Control" parent="Tab" unique_id=884173123]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_39")
 
-[node name="disabled" type="Control" parent="Tab" unique_id=124664924]
+[node name="disabled" type="Control" parent="Tab" unique_id=286180353]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_52")
 
-[node name="Quality" type="Control" parent="." unique_id=505399870]
+[node name="Quality" type="Control" parent="." unique_id=92670847]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="0" type="Control" parent="Quality" unique_id=1475983847]
+[node name="0" type="Control" parent="Quality" unique_id=633388890]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_60")
 
-[node name="1" type="Control" parent="Quality" unique_id=1952568548]
+[node name="1" type="Control" parent="Quality" unique_id=975326925]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_63")
 
-[node name="2" type="Control" parent="Quality" unique_id=1327861786]
+[node name="2" type="Control" parent="Quality" unique_id=1602204015]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_66")
 
-[node name="3" type="Control" parent="Quality" unique_id=1666316417]
+[node name="3" type="Control" parent="Quality" unique_id=163849416]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_69")
 
-[node name="4" type="Control" parent="Quality" unique_id=749414345]
+[node name="4" type="Control" parent="Quality" unique_id=903102293]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_72")
 
-[node name="5" type="Control" parent="Quality" unique_id=672701847]
+[node name="5" type="Control" parent="Quality" unique_id=1319021534]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_75")
 
-[node name="New" type="Control" parent="." unique_id=1958419416]
+[node name="New" type="Control" parent="." unique_id=1701399328]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="inventory" type="Control" parent="New" unique_id=1739708806]
+[node name="inventory" type="Control" parent="New" unique_id=650016283]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_81")
 
-[node name="Tab0" type="Control" parent="New" unique_id=145557305]
+[node name="Tab0" type="Control" parent="New" unique_id=1200466967]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_89")
 
-[node name="Tab1" type="Control" parent="New" unique_id=210860052]
+[node name="Tab1" type="Control" parent="New" unique_id=993315636]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_96")
 
-[node name="Barrier" type="Control" parent="." unique_id=1829216664]
+[node name="Barrier" type="Control" parent="." unique_id=1622436073]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_102")
 
-[node name="timeLimit" type="Control" parent="." unique_id=530070381]
+[node name="timeLimit" type="Control" parent="." unique_id=370434656]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_106")
 
-[node name="expired" type="Control" parent="." unique_id=1364541976]
+[node name="expired" type="Control" parent="." unique_id=1743694634]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_109")
 
-[node name="expiredAlert" type="Control" parent="." unique_id=565703510]
+[node name="expiredAlert" type="Control" parent="." unique_id=326826215]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="offset" type="Control" parent="expiredAlert" unique_id=540129463]
+[node name="offset" type="Control" parent="expiredAlert" unique_id=428898238]
 anchors_preset = 0
 offset_left = -3.0
 offset_top = -3.0
@@ -867,135 +862,135 @@ offset_right = -3.0
 offset_bottom = -3.0
 mouse_filter = 2
 
-[node name="0" type="TextureRect" parent="expiredAlert" unique_id=96715043]
+[node name="0" type="TextureRect" parent="expiredAlert" unique_id=70572874]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("58_1hovp")
+texture = ExtResource("58_htmoc")
 
-[node name="1" type="TextureRect" parent="expiredAlert" unique_id=672102071]
+[node name="1" type="TextureRect" parent="expiredAlert" unique_id=199459548]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("59_dyw7o")
+texture = ExtResource("59_s5h03")
 
-[node name="2" type="TextureRect" parent="expiredAlert" unique_id=1138850132]
+[node name="2" type="TextureRect" parent="expiredAlert" unique_id=217087077]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("60_eyjcb")
+texture = ExtResource("60_vgw6c")
 
-[node name="3" type="TextureRect" parent="expiredAlert" unique_id=1277172650]
+[node name="3" type="TextureRect" parent="expiredAlert" unique_id=38681159]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("61_6x2op")
+texture = ExtResource("61_sq8ph")
 
-[node name="4" type="TextureRect" parent="expiredAlert" unique_id=1415101412]
+[node name="4" type="TextureRect" parent="expiredAlert" unique_id=768444720]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("62_idqmi")
+texture = ExtResource("62_1b6ce")
 
-[node name="5" type="TextureRect" parent="expiredAlert" unique_id=1736463464]
+[node name="5" type="TextureRect" parent="expiredAlert" unique_id=1194813257]
 layout_mode = 0
 offset_right = 16.0
 offset_bottom = 16.0
 mouse_filter = 2
-texture = ExtResource("63_rwnl3")
+texture = ExtResource("63_1hovp")
 
-[node name="LukUp" type="Control" parent="." unique_id=1158017015]
+[node name="LukUp" type="Control" parent="." unique_id=1315922405]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_118")
 
-[node name="monsterCollection" type="Control" parent="." unique_id=2032212475]
+[node name="monsterCollection" type="Control" parent="." unique_id=188532244]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_124")
 
-[node name="itemCollection" type="Control" parent="." unique_id=1412368477]
+[node name="itemCollection" type="Control" parent="." unique_id=791442388]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_131")
 
-[node name="releaseKey" type="Control" parent="." unique_id=372006110]
+[node name="releaseKey" type="Control" parent="." unique_id=618525905]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_136")
 
-[node name="Magnifier" type="Control" parent="." unique_id=140189766]
+[node name="Magnifier" type="Control" parent="." unique_id=214029756]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Success" type="Control" parent="Magnifier" unique_id=895587669]
+[node name="Success" type="Control" parent="Magnifier" unique_id=684864508]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
+script = ExtResource("23_dbctt")
 animation = SubResource("Resource_144")
 
-[node name="AutoBuild" type="Control" parent="." unique_id=397460338]
+[node name="AutoBuild" type="Control" parent="." unique_id=267775044]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button_Coin" type="TextureButton" parent="AutoBuild" unique_id=935399372]
+[node name="button_Coin" type="TextureButton" parent="AutoBuild" unique_id=503696310]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 268.0
 offset_right = 8.0
 offset_bottom = 268.0
 focus_mode = 0
-texture_normal = ExtResource("78_52bo0")
-texture_pressed = ExtResource("79_sn5p4")
-texture_hover = ExtResource("80_iqsni")
-texture_disabled = ExtResource("81_gu5ld")
+texture_normal = ExtResource("78_bs0xp")
+texture_pressed = ExtResource("79_u7im6")
+texture_hover = ExtResource("80_bjiuv")
+texture_disabled = ExtResource("81_bqg0c")
 metadata/id = 3000
 
-[node name="button_Gather" type="TextureButton" parent="AutoBuild" unique_id=194118423]
+[node name="button_Gather" type="TextureButton" parent="AutoBuild" unique_id=110755742]
 layout_mode = 0
 offset_left = 164.0
 offset_top = 6.0
 offset_right = 164.0
 offset_bottom = 6.0
 focus_mode = 0
-texture_normal = ExtResource("82_6w28w")
-texture_pressed = ExtResource("83_i6o4u")
-texture_hover = ExtResource("84_8jfxs")
-texture_disabled = ExtResource("85_vwq10")
+texture_normal = ExtResource("82_hvmnr")
+texture_pressed = ExtResource("83_52bo0")
+texture_hover = ExtResource("84_sn5p4")
+texture_disabled = ExtResource("85_iqsni")
 metadata/id = 3200
 
-[node name="button_Sort" type="TextureButton" parent="AutoBuild" unique_id=1825660874]
+[node name="button_Sort" type="TextureButton" parent="AutoBuild" unique_id=602827797]
 layout_mode = 0
 offset_left = 177.0
 offset_top = 6.0
 offset_right = 177.0
 offset_bottom = 6.0
 focus_mode = 0
-texture_normal = ExtResource("86_6dlxe")
-texture_pressed = ExtResource("87_fkge0")
-texture_hover = ExtResource("88_ar4dh")
-texture_disabled = ExtResource("89_hlj46")
+texture_normal = ExtResource("86_gu5ld")
+texture_pressed = ExtResource("87_6w28w")
+texture_hover = ExtResource("88_i6o4u")
+texture_disabled = ExtResource("89_8jfxs")
 metadata/id = 3201
 
-[node name="scroll_slot" type="Control" parent="AutoBuild" unique_id=896976682]
+[node name="scroll_slot" type="Control" parent="AutoBuild" unique_id=1102092821]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="AutoBuild/scroll_slot" unique_id=1953455692]
+[node name="lt" type="Control" parent="AutoBuild/scroll_slot" unique_id=1229952554]
 anchors_preset = 0
 offset_left = 188.0
 offset_top = 50.0
@@ -1003,7 +998,7 @@ offset_right = 188.0
 offset_bottom = 50.0
 mouse_filter = 2
 
-[node name="vector_Meso" type="Control" parent="AutoBuild" unique_id=1347286452]
+[node name="vector_Meso" type="Control" parent="AutoBuild" unique_id=1954193413]
 anchors_preset = 0
 offset_left = 166.0
 offset_top = 268.0
@@ -1011,12 +1006,12 @@ offset_right = 166.0
 offset_bottom = 268.0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="." unique_id=1389126165]
+[node name="pos" type="Control" parent="." unique_id=1408246998]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="slot_pos" type="Control" parent="pos" unique_id=1659585502]
+[node name="slot_pos" type="Control" parent="pos" unique_id=374409313]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 50.0
@@ -1024,47 +1019,7 @@ offset_right = 8.0
 offset_bottom = 50.0
 mouse_filter = 2
 
-[node name="SeedRingSkillLevel" type="Control" parent="." unique_id=1949620651]
-visible = false
-anchors_preset = 0
-mouse_filter = 2
-
-[node name="1" type="TextureRect" parent="SeedRingSkillLevel" unique_id=426623899]
-layout_mode = 0
-offset_top = -10.0
-offset_right = 17.0
-mouse_filter = 2
-texture = ExtResource("90_ybcoc")
-
-[node name="2" type="TextureRect" parent="SeedRingSkillLevel" unique_id=61690355]
-layout_mode = 0
-offset_top = -10.0
-offset_right = 19.0
-mouse_filter = 2
-texture = ExtResource("91_n3ef8")
-
-[node name="3" type="TextureRect" parent="SeedRingSkillLevel" unique_id=2141302232]
-layout_mode = 0
-offset_top = -10.0
-offset_right = 19.0
-mouse_filter = 2
-texture = ExtResource("92_gkmvh")
-
-[node name="4" type="TextureRect" parent="SeedRingSkillLevel" unique_id=1383997712]
-layout_mode = 0
-offset_top = -10.0
-offset_right = 19.0
-mouse_filter = 2
-texture = ExtResource("93_i2e83")
-
-[node name="5" type="TextureRect" parent="SeedRingSkillLevel" unique_id=955683196]
-layout_mode = 0
-offset_top = -10.0
-offset_right = 19.0
-mouse_filter = 2
-texture = ExtResource("94_xiqt0")
-
-[node name="Equipped" type="TextureRect" parent="." unique_id=613514037]
+[node name="Equipped" type="TextureRect" parent="." unique_id=46266153]
 visible = false
 layout_mode = 0
 offset_left = 20.0
@@ -1072,416 +1027,416 @@ offset_top = -30.0
 offset_right = 32.0
 offset_bottom = -18.0
 mouse_filter = 2
-texture = ExtResource("95_oheot")
+texture = ExtResource("90_vwq10")
 
-[node name="Cash" type="TextureRect" parent="." unique_id=1797436371]
+[node name="Cash" type="TextureRect" parent="." unique_id=1634336418]
 visible = false
 layout_mode = 0
 offset_left = -13.0
 offset_top = -13.0
 mouse_filter = 2
-texture = ExtResource("96_0r2wn")
+texture = ExtResource("91_6dlxe")
 
-[node name="BtEnchant3" type="Control" parent="." unique_id=675927540]
+[node name="BtEnchant3" type="Control" parent="." unique_id=1274236081]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="BtEnchant3" unique_id=249976653]
+[node name="normal" type="Control" parent="BtEnchant3" unique_id=1030889631]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_185")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_190")
 
-[node name="pressed" type="Control" parent="BtEnchant3" unique_id=1839000989]
+[node name="pressed" type="Control" parent="BtEnchant3" unique_id=96506934]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_188")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_193")
 
-[node name="disabled" type="Control" parent="BtEnchant3" unique_id=996532140]
+[node name="disabled" type="Control" parent="BtEnchant3" unique_id=1224343493]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_191")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_196")
 
-[node name="mouseOver" type="Control" parent="BtEnchant3" unique_id=627674461]
+[node name="mouseOver" type="Control" parent="BtEnchant3" unique_id=887503333]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_194")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_199")
 
-[node name="BtEnchant4" type="Control" parent="." unique_id=1286441680]
+[node name="BtEnchant4" type="Control" parent="." unique_id=677310646]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="BtEnchant4" unique_id=1554830660]
+[node name="normal" type="Control" parent="BtEnchant4" unique_id=608402253]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_197")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_202")
 
-[node name="pressed" type="Control" parent="BtEnchant4" unique_id=672925426]
+[node name="pressed" type="Control" parent="BtEnchant4" unique_id=2078433863]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_200")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_205")
 
-[node name="disabled" type="Control" parent="BtEnchant4" unique_id=1950314683]
+[node name="disabled" type="Control" parent="BtEnchant4" unique_id=588137278]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_203")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_208")
 
-[node name="mouseOver" type="Control" parent="BtEnchant4" unique_id=387451237]
+[node name="mouseOver" type="Control" parent="BtEnchant4" unique_id=1064671665]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_206")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_211")
 
-[node name="showTooltipHaveMark" type="Control" parent="." unique_id=1679018551]
+[node name="showTooltipHaveMark" type="Control" parent="." unique_id=964088200]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_210")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_215")
 
-[node name="showcaseChair" type="Control" parent="." unique_id=869221049]
+[node name="showcaseChair" type="Control" parent="." unique_id=1519640258]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_214")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_219")
 
-[node name="cooltime" type="Control" parent="." unique_id=1745868613]
+[node name="cooltime" type="Control" parent="." unique_id=853997346]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("23_app1n")
-animation = SubResource("Resource_232")
+script = ExtResource("23_dbctt")
+animation = SubResource("Resource_237")
 
-[node name="AuroraStamp" type="TextureRect" parent="." unique_id=910579136]
+[node name="AuroraStamp" type="TextureRect" parent="." unique_id=821981268]
 visible = false
 layout_mode = 0
 offset_left = -12.0
 offset_top = -12.0
 mouse_filter = 2
-texture = ExtResource("124_dg5vh")
+texture = ExtResource("119_aiggl")
 
-[node name="Slots" type="Control" parent="." unique_id=164417056]
+[node name="Slots" type="Control" parent="." unique_id=1441659482]
 anchors_preset = 0
 offset_right = 209.0
 offset_bottom = 289.0
 mouse_filter = 2
 
-[node name="Slot1" type="Control" parent="Slots" unique_id=1715438276]
+[node name="Slot1" type="Control" parent="Slots" unique_id=50837989]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 50.0
 offset_right = 40.0
 offset_bottom = 82.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot2" type="Control" parent="Slots" unique_id=1399281015]
+[node name="Slot2" type="Control" parent="Slots" unique_id=528896609]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 50.0
 offset_right = 76.0
 offset_bottom = 82.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot3" type="Control" parent="Slots" unique_id=52134848]
+[node name="Slot3" type="Control" parent="Slots" unique_id=947913259]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 50.0
 offset_right = 112.0
 offset_bottom = 82.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot4" type="Control" parent="Slots" unique_id=1090828097]
+[node name="Slot4" type="Control" parent="Slots" unique_id=1171965537]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 50.0
 offset_right = 148.0
 offset_bottom = 82.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot5" type="Control" parent="Slots" unique_id=332750946]
+[node name="Slot5" type="Control" parent="Slots" unique_id=1254928736]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 50.0
 offset_right = 184.0
 offset_bottom = 82.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot6" type="Control" parent="Slots" unique_id=915622572]
+[node name="Slot6" type="Control" parent="Slots" unique_id=1221202602]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 84.0
 offset_right = 40.0
 offset_bottom = 116.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot7" type="Control" parent="Slots" unique_id=1527096269]
+[node name="Slot7" type="Control" parent="Slots" unique_id=1733222440]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 84.0
 offset_right = 76.0
 offset_bottom = 116.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot8" type="Control" parent="Slots" unique_id=1153387552]
+[node name="Slot8" type="Control" parent="Slots" unique_id=21092042]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 84.0
 offset_right = 112.0
 offset_bottom = 116.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot9" type="Control" parent="Slots" unique_id=754013544]
+[node name="Slot9" type="Control" parent="Slots" unique_id=1200423754]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 84.0
 offset_right = 148.0
 offset_bottom = 116.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot10" type="Control" parent="Slots" unique_id=220532306]
+[node name="Slot10" type="Control" parent="Slots" unique_id=1329930889]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 84.0
 offset_right = 184.0
 offset_bottom = 116.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot11" type="Control" parent="Slots" unique_id=1263355353]
+[node name="Slot11" type="Control" parent="Slots" unique_id=93471924]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 118.0
 offset_right = 40.0
 offset_bottom = 150.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot12" type="Control" parent="Slots" unique_id=1404858115]
+[node name="Slot12" type="Control" parent="Slots" unique_id=1985392680]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 118.0
 offset_right = 76.0
 offset_bottom = 150.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot13" type="Control" parent="Slots" unique_id=1007684481]
+[node name="Slot13" type="Control" parent="Slots" unique_id=1244419253]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 118.0
 offset_right = 112.0
 offset_bottom = 150.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot14" type="Control" parent="Slots" unique_id=25348483]
+[node name="Slot14" type="Control" parent="Slots" unique_id=380563114]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 118.0
 offset_right = 148.0
 offset_bottom = 150.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot15" type="Control" parent="Slots" unique_id=403005110]
+[node name="Slot15" type="Control" parent="Slots" unique_id=885372013]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 118.0
 offset_right = 184.0
 offset_bottom = 150.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot16" type="Control" parent="Slots" unique_id=46177932]
+[node name="Slot16" type="Control" parent="Slots" unique_id=1632737264]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 152.0
 offset_right = 40.0
 offset_bottom = 184.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot17" type="Control" parent="Slots" unique_id=961772710]
+[node name="Slot17" type="Control" parent="Slots" unique_id=590165187]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 152.0
 offset_right = 76.0
 offset_bottom = 184.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot18" type="Control" parent="Slots" unique_id=1585616347]
+[node name="Slot18" type="Control" parent="Slots" unique_id=877649967]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 152.0
 offset_right = 112.0
 offset_bottom = 184.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot19" type="Control" parent="Slots" unique_id=1302180349]
+[node name="Slot19" type="Control" parent="Slots" unique_id=1396360131]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 152.0
 offset_right = 148.0
 offset_bottom = 184.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot20" type="Control" parent="Slots" unique_id=1764891111]
+[node name="Slot20" type="Control" parent="Slots" unique_id=1896448102]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 152.0
 offset_right = 184.0
 offset_bottom = 184.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot21" type="Control" parent="Slots" unique_id=7316769]
+[node name="Slot21" type="Control" parent="Slots" unique_id=495777651]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 186.0
 offset_right = 40.0
 offset_bottom = 218.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot22" type="Control" parent="Slots" unique_id=765021178]
+[node name="Slot22" type="Control" parent="Slots" unique_id=1101224718]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 186.0
 offset_right = 76.0
 offset_bottom = 218.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot23" type="Control" parent="Slots" unique_id=770945112]
+[node name="Slot23" type="Control" parent="Slots" unique_id=414630446]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 186.0
 offset_right = 112.0
 offset_bottom = 218.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot24" type="Control" parent="Slots" unique_id=24350387]
+[node name="Slot24" type="Control" parent="Slots" unique_id=1395891794]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 186.0
 offset_right = 148.0
 offset_bottom = 218.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot25" type="Control" parent="Slots" unique_id=1556339476]
+[node name="Slot25" type="Control" parent="Slots" unique_id=1574649120]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 186.0
 offset_right = 184.0
 offset_bottom = 218.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot26" type="Control" parent="Slots" unique_id=92263512]
+[node name="Slot26" type="Control" parent="Slots" unique_id=115700560]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 220.0
 offset_right = 40.0
 offset_bottom = 252.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot27" type="Control" parent="Slots" unique_id=1818197012]
+[node name="Slot27" type="Control" parent="Slots" unique_id=912438683]
 anchors_preset = 0
 offset_left = 44.0
 offset_top = 220.0
 offset_right = 76.0
 offset_bottom = 252.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot28" type="Control" parent="Slots" unique_id=1864646016]
+[node name="Slot28" type="Control" parent="Slots" unique_id=448190064]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 220.0
 offset_right = 112.0
 offset_bottom = 252.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot29" type="Control" parent="Slots" unique_id=197930207]
+[node name="Slot29" type="Control" parent="Slots" unique_id=1547261211]
 anchors_preset = 0
 offset_left = 116.0
 offset_top = 220.0
 offset_right = 148.0
 offset_bottom = 252.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Slot30" type="Control" parent="Slots" unique_id=1019549647]
+[node name="Slot30" type="Control" parent="Slots" unique_id=1814156953]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 220.0
 offset_right = 184.0
 offset_bottom = 252.0
 mouse_filter = 2
-script = ExtResource("125_e0mdj")
-shadow = ExtResource("6_1rehp")
+script = ExtResource("120_v80c1")
+shadow = ExtResource("6_ohbg7")
 
-[node name="Tabs" type="Control" parent="." unique_id=1694733610]
+[node name="Tabs" type="Control" parent="." unique_id=1512904604]
 anchors_preset = 0
 offset_right = 209.0
 offset_bottom = 289.0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=1612405736]
+[node name="Tab1" type="Control" parent="Tabs" unique_id=886164507]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 24.0
@@ -1489,24 +1444,24 @@ offset_right = 38.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab1" unique_id=1155756460]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab1" unique_id=1014723370]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("32_5jt07")
+texture = ExtResource("32_cswf6")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab1" unique_id=894138631]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab1" unique_id=487516442]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("25_xe3v0")
+texture = ExtResource("25_bciqr")
 expand_mode = 1
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=1840298777]
+[node name="Tab2" type="Control" parent="Tabs" unique_id=662411310]
 anchors_preset = 0
 offset_left = 38.0
 offset_top = 24.0
@@ -1514,24 +1469,24 @@ offset_right = 71.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab2" unique_id=901727134]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab2" unique_id=552407581]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("33_bu66w")
+texture = ExtResource("33_fpwyk")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab2" unique_id=986989578]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab2" unique_id=2023646692]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("26_bwfdj")
+texture = ExtResource("26_ii4ph")
 expand_mode = 1
 
-[node name="Tab3" type="Control" parent="Tabs" unique_id=65149144]
+[node name="Tab3" type="Control" parent="Tabs" unique_id=1303916296]
 anchors_preset = 0
 offset_left = 71.0
 offset_top = 24.0
@@ -1539,24 +1494,24 @@ offset_right = 104.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab3" unique_id=955359628]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab3" unique_id=300598074]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("34_64jwg")
+texture = ExtResource("34_phxj2")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab3" unique_id=14913793]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab3" unique_id=383872102]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("27_cswf6")
+texture = ExtResource("27_omday")
 expand_mode = 1
 
-[node name="Tab4" type="Control" parent="Tabs" unique_id=1050217324]
+[node name="Tab4" type="Control" parent="Tabs" unique_id=326708915]
 anchors_preset = 0
 offset_left = 104.0
 offset_top = 24.0
@@ -1564,24 +1519,24 @@ offset_right = 137.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab4" unique_id=42865997]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab4" unique_id=1038691466]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("35_fj8d3")
+texture = ExtResource("35_pgdp3")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab4" unique_id=590364102]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab4" unique_id=413312729]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("28_fpwyk")
+texture = ExtResource("28_app1n")
 expand_mode = 1
 
-[node name="Tab5" type="Control" parent="Tabs" unique_id=676779670]
+[node name="Tab5" type="Control" parent="Tabs" unique_id=1250881024]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 24.0
@@ -1589,24 +1544,24 @@ offset_right = 170.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab5" unique_id=862273168]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab5" unique_id=861494330]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("36_5hg6v")
+texture = ExtResource("36_cbxum")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab5" unique_id=915813427]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab5" unique_id=666087841]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("29_phxj2")
+texture = ExtResource("29_w2hru")
 expand_mode = 1
 
-[node name="Tab6" type="Control" parent="Tabs" unique_id=1919692080]
+[node name="Tab6" type="Control" parent="Tabs" unique_id=177084067]
 anchors_preset = 0
 offset_left = 170.0
 offset_top = 24.0
@@ -1614,57 +1569,57 @@ offset_right = 203.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Disabled" type="TextureRect" parent="Tabs/Tab6" unique_id=1133125108]
+[node name="Disabled" type="TextureRect" parent="Tabs/Tab6" unique_id=878286300]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("37_4vwng")
+texture = ExtResource("37_5jt07")
 expand_mode = 1
 
-[node name="Enabled" type="TextureRect" parent="Tabs/Tab6" unique_id=1785425454]
+[node name="Enabled" type="TextureRect" parent="Tabs/Tab6" unique_id=53142565]
 layout_mode = 0
 offset_top = -1.0
 offset_right = 33.0
 offset_bottom = 18.0
 mouse_filter = 2
-texture = ExtResource("30_pgdp3")
+texture = ExtResource("30_xe3v0")
 expand_mode = 1
 
-[node name="ScrollBar" type="Control" parent="." unique_id=1041896898]
+[node name="ScrollBar" type="Control" parent="." unique_id=1324545659]
 anchors_preset = 0
 offset_left = 188.0
 offset_top = 50.0
 offset_right = 203.0
 offset_bottom = 252.0
-script = ExtResource("126_on2ue")
+script = ExtResource("121_6epa3")
 pieces = "VScr4"
 
-[node name="Meso" type="Control" parent="." unique_id=1167491827]
+[node name="Meso" type="Control" parent="." unique_id=131272557]
 anchors_preset = 0
 offset_top = 268.0
 offset_right = 166.0
 offset_bottom = 279.0
 mouse_filter = 2
-script = ExtResource("127_hbl0m")
-font = ExtResource("128_hrfn7")
+script = ExtResource("122_otonv")
+font = ExtResource("123_f5xcf")
 font_size = 11
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="Close" type="TextureButton" parent="." unique_id=1346235048]
+[node name="Close" type="TextureButton" parent="." unique_id=320662669]
 layout_mode = 0
 offset_left = 190.0
 offset_top = 6.0
 offset_right = 190.0
 offset_bottom = 6.0
 focus_mode = 0
-texture_normal = ExtResource("129_u48xe")
-texture_pressed = ExtResource("130_nhaqe")
-texture_hover = ExtResource("131_emo85")
-texture_disabled = ExtResource("132_1v288")
+texture_normal = ExtResource("124_f0thh")
+texture_pressed = ExtResource("125_j22kq")
+texture_hover = ExtResource("126_h4m01")
+texture_disabled = ExtResource("127_4tkiy")
 
-[node name="Held" type="Control" parent="." unique_id=355897168]
+[node name="Held" type="Control" parent="." unique_id=2086167318]
 top_level = true
 anchors_preset = 0
 mouse_filter = 2
