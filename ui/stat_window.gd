@@ -12,7 +12,10 @@
 ## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
 ## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
 ## follows Main, can't be dragged, is toggled by Main's detail button and closed by its own, and stays open across
-## Main's closes.
+## Main's closes. Hovering STR..LUK (their "TT" vector + 139 × 14) or a Detail field (its "TT" vector + 61 × 14) for
+## 500 ms shows its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*, decomp/notes/stat_tooltips.md) at the mouse +
+## (20, 10), following the mouse; a new field restarts the delay and leaving hides it. Missing: the cut name's own
+## tooltip.
 class_name StatWindow
 extends Control
 
@@ -69,6 +72,33 @@ const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## SID_MSCW_ASK_STATUP_AP_AMOUNT, with the stat's name.
 const AP_PROMPT: String = "How many AP would you like to use for %s?"
+## The tooltips: [vector, hit size, text] (StringTable SID_STAT_TOOL_TIP_*).
+const TOOL_TIPS: Array[Array] = [
+	["Main/vector:strTT", Vector2(139, 14), "The main stat for Warriors. Increases damage dealt by Warriors, and "
+			+ "slightly increases damage dealt by Archers and Thieves. Also increases Weapon Def."],
+	["Main/vector:dexTT", Vector2(139, 14), "The main stat for Archers. Increases damage dealt by Archers, and "
+			+ "slightly increases damage dealt by Warriors and Thieves. Also increases Accuracy for non-Magician classes."],
+	["Main/vector:intTT", Vector2(139, 14), "The main stat for Magicians. Slightly increases damage dealt and "
+			+ "Accuracy for Magicians. Also increases Magic, and slightly increases Magic Def."],
+	["Main/vector:lukTT", Vector2(139, 14), "The main stat for Thieves. Increases damage dealt by Thieves. Also "
+			+ "increases Evasion, slightly increases Accuracy, and reduces EXP lost on death."],
+	["Detail/vector:attackTT", Vector2(61, 14), "The range of possible damage dealt by a basic attack with the "
+			+ "currently equipped weapon. The lower damage range can be increased through Mastery."],
+	["Detail/vector:WepDefTT", Vector2(61, 14), "Reduces damage taken from physical attacks."],
+	["Detail/vector:magicTT", Vector2(61, 14), "Determines the damage dealt by magic attacks."],
+	["Detail/vector:magicDefTT", Vector2(61, 14), "Reduces damage taken from magic attacks."],
+	["Detail/vector:AccTT", Vector2(61, 14), "Determines how often your attacks hit monsters. More Accuracy is "
+			+ "required to successfully hit monsters with higher Evasion."],
+	["Detail/vector:EvaTT", Vector2(61, 14), "Determines how often you evade physical attacks from monsters. More "
+			+ "Evasion is required to successfully evade attacks from monsters with higher Accuracy."],
+	["Detail/vector:CritRateTT", Vector2(61, 14), "Determines how often your attacks critically hit. Critical hits "
+			+ "deal more damage based on Crit. Damage."],
+	["Detail/vector:CritDamTT", Vector2(61, 14), "Determines the increased damage dealt by critical hits."],
+	["Detail/vector:speedTT", Vector2(61, 14), "Determines how quickly your character moves."],
+	["Detail/vector:jumpTT", Vector2(61, 14), "Determines how high your character jumps."],
+]
+const TOOL_TIP_DELAY_MS: int = 500
+const TOOL_TIP_FROM_MOUSE := Vector2(20, 10)
 ## Speed and jump as shown (decomp/spec/characters.md "Stat window display").
 const SHOWN_SPEED_RANGE := Vector2i(30, 140)
 const SHOWN_JUMP_RANGE := Vector2i(80, 120)
@@ -83,6 +113,11 @@ var exp_table: ExpTableData
 var get_weapon_id: Callable = func() -> int: return 0
 var projectile_attack: int = 0
 
+## Where tooltips draw (the HUD's top layer; set by the host), the one shown and the field hovered since when.
+var tool_tip_layer: Control
+var _tool_tip: UiToolTip
+var _hovered: int = -1
+var _hovered_since_ms: int = 0
 var _placed: bool = false
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
@@ -153,6 +188,7 @@ func _ready() -> void:
 	main.gui_input.connect(_on_main_input)
 	(get_node(DETAIL) as Control).mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(_place_first_time)
+	visibility_changed.connect(_hide_tool_tip)
 	_connect(CLOSE_BUTTON, close_requested.emit)
 	_connect(DETAIL_BUTTON, toggle_detail)
 	_connect(HIDE_BUTTON, toggle_detail)
@@ -166,6 +202,46 @@ func _connect(path: String, action: Callable) -> void:
 	var button := get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
 	if button != null:
 		button.pressed.connect(action)
+
+
+func _process(_delta: float) -> void:
+	if not visible or layout == null:
+		return
+	var hovered: int = _get_hovered_tool_tip()
+	var now: int = Time.get_ticks_msec()
+	if hovered != _hovered:
+		_hovered = hovered
+		_hovered_since_ms = now
+		_hide_tool_tip()
+	if _hovered < 0 or now - _hovered_since_ms < TOOL_TIP_DELAY_MS or tool_tip_layer == null:
+		return
+	if _tool_tip == null:
+		_tool_tip = UiToolTip.show_text(TOOL_TIPS[_hovered][2])
+		tool_tip_layer.add_child(_tool_tip)
+	_tool_tip.position = position + get_local_mouse_position() + TOOL_TIP_FROM_MOUSE
+
+
+## The tooltip field under the mouse, -1 for none (or when another window covers this one).
+func _get_hovered_tool_tip() -> int:
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	if hovered == null or not is_ancestor_of(hovered):
+		return -1
+	var mouse: Vector2 = get_local_mouse_position()
+	for index: int in TOOL_TIPS.size():
+		var vector: String = TOOL_TIPS[index][0]
+		var group: Control = get_node(NodePath(vector.get_slice("/", 0)))
+		if not group.visible:
+			continue
+		var rect := Rect2(group.position + Vector2(layout.get_vector(vector)), TOOL_TIPS[index][1])
+		if rect.has_point(mouse):
+			return index
+	return -1
+
+
+func _hide_tool_tip() -> void:
+	if is_instance_valid(_tool_tip):
+		_tool_tip.queue_free()
+	_tool_tip = null
 
 
 ## Centers Main on the screen the first time the window shows.

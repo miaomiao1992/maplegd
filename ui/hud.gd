@@ -78,6 +78,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	stat_window.stats = stats
 	stat_window.exp_table = exp_table
 	stat_window.gate = exclusive_gate
+	stat_window.tool_tip_layer = _popups
 	stat_window.visible = false
 	_root.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
