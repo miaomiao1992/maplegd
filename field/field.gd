@@ -488,6 +488,7 @@ func _enter_server() -> void:
 		session = GameServer.get_local().connect_client(player_stats)
 	session.take_from_server()
 	player.send_message = session.send_to_server
+	Mob.local_character_id = session.character.id
 	# The set is cleared on a map change; the server sends it again (buffs.md 16).
 	player_stats.temporary.clear()
 	player.apply_temporary_change()
@@ -530,12 +531,14 @@ func _handle_message(message: Dictionary) -> void:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
 				_set_stats(mob.temporary, message)
+				mob.refresh_stat_effects()
 		Packet.MOB_STAT_RESET:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
 				for stat: int in message["stats"]:
 					for reason: int in message["stats"][stat]:
 						mob.temporary.reset_stat(stat, reason)
+				mob.refresh_stat_effects()
 		Packet.MOB_HP_INDICATOR:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:

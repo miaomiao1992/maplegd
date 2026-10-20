@@ -71,6 +71,10 @@ const MAX_WEAPON_KEYS: int = 19
 @export var effect: SpriteAnimationData
 ## Played on each mob hit (layers drawn together).
 @export var hits: Array[SpriteAnimationData] = []
+## Drawn on each mob the skill's stat is on while it lasts ("mob"), placed by [member mob_effect_pos]: 1 the mob's
+## position, 2 its head, 3 its body center (decomp/spec/buffs.md "Mob stat effects").
+@export var mob_effect: SpriteAnimationData
+@export var mob_effect_pos: int = 0
 ## The projectile, and per-level ones (Three Snails), by level.
 @export var ball: SpriteAnimationData
 @export var level_balls: Dictionary = {}

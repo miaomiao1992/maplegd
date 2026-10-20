@@ -98,6 +98,10 @@ var action: int = -1
 var attacks := MobAttacks.new()
 ## Buffs and debuffs on the mob, as the server set them (the damage formulas read the indie lists).
 var temporary := TemporaryStats.for_mob()
+## The local character's id (Disorder by it stops this client's mobs chasing it; set by the field).
+static var local_character_id: int = 0
+## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
+var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = {}
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -233,7 +237,51 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 ## Makes the mob chase [param player] (the server lets it attack once the player attacked it, or when it attacks
 ## on sight).
 func provoke(player: Player) -> void:
-	controller.set_target(player.controller)
+	if not is_disordered():
+		controller.set_target(player.controller)
+
+
+## Whether this client controls the mob and the local character put Disorder on it (not a boss): the mob doesn't
+## chase it, so it wanders and picks no attacks; touch damage still applies (buffs.md 24).
+func is_disordered() -> bool:
+	return controlled and int(data.get_info("boss", 0)) == 0 \
+			and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0 \
+			and int(temporary.extras.get(TemporaryStats.MOB_DISORDER, 0)) == local_character_id
+
+
+## Shows a looping effect for each stat reason whose skill has "mob" art and drops the ones that ended. Several
+## overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body center).
+func refresh_stat_effects() -> void:
+	var reasons: Dictionary[int, int] = temporary.get_reasons()
+	for reason: int in _stat_effects.keys():
+		if not reasons.has(reason):
+			_stat_effects[reason].queue_free()
+			_stat_effects.erase(reason)
+	for reason: int in reasons:
+		var skill: SkillData = Assets.skill(reason) if reason > 0 and not _stat_effects.has(reason) else null
+		if skill == null or skill.mob_effect == null:
+			continue
+		var effect := SpriteAnimationPlayer.new()
+		effect.animation = skill.mob_effect
+		effect.set_meta(&"pos", skill.mob_effect_pos)
+		sprite.add_child(effect)
+		_stat_effects[reason] = effect
+	_place_stat_effects()
+
+
+## Puts each stat effect on the current frame (in the sprite's space, so it flips with the mob).
+func _place_stat_effects() -> void:
+	var frame: SpriteData = sprite.get_current_frame() if sprite != null else null
+	for effect: SpriteAnimationPlayer in _stat_effects.values():
+		var at := Vector2i.ZERO
+		match int(effect.get_meta(&"pos", 0)):
+			2:
+				at = _head
+			3:
+				if frame != null and frame.properties.has("lt") and frame.properties.has("rb"):
+					@warning_ignore("integer_division")
+					at = ((frame.get_property("lt") as Vector2i) + (frame.get_property("rb") as Vector2i)) / 2
+		effect.position = Vector2(at)
 
 
 ## The server killed the mob (MOB_LEAVE_FIELD, dead type 1): it dies once the hits still waiting to land have
@@ -293,6 +341,9 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 		_step_frame()
 		_sync_after_tick()
 		return
+	# Disorder drops the chase of its caster every update.
+	if is_disordered():
+		controller.set_target(null)
 	if player != null and controlled:
 		_try_action(now_ms, player)
 	var played: bool = playback.play_path()
@@ -661,7 +712,7 @@ func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knoc
 		var chased: MovementController = controller.target
 		controller.begin_chunk(start.x, start.y, start.vx, start.vy, start.action,
 				playback.space.get_foothold(start.foothold) if start.foothold > 0 else null)
-		controller.set_target(chased if chased != null else player.controller)
+		controller.set_target(chased if chased != null or is_disordered() else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
 		if push != 0.0:
 			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(knockback_type,
@@ -749,6 +800,7 @@ func _show_frame() -> void:
 		if head is Vector2i:
 			_head = head
 	sprite.scale.x = 1.0 if is_facing_left() else -1.0
+	_place_stat_effects()
 
 
 func _move_animation() -> SpriteAnimationData:
