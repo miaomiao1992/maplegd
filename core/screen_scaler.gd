@@ -2,7 +2,8 @@
 ## World above 1366x768 (autoload "ScreenScaler"). The running scene moves into [member world_viewport]; the
 ## window itself keeps its full size, so a UI added to it later is drawn at the full resolution.
 ##
-## The "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS].
+## The "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS]. It also holds the game's
+## cursor ([GameCursor]), drawn above everything.
 extends Node
 
 ## The resolution (and so the world size) changed.
@@ -21,6 +22,9 @@ func _ready() -> void:
 	ScreenResolution.use(ScreenResolution.get_configured())
 	if DisplayServer.get_name() == "headless":
 		return
+	var cursor := GameCursor.new()
+	cursor.name = &"Cursor"
+	add_child(cursor)
 	_take_scene.call_deferred()
 
 
