@@ -36,6 +36,11 @@ const STAT_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incMH
 		"incPDD", "incMDD", "incACC", "incEVA", "incSpeed", "incJump", "incCRT", "incCRD", "incWAT"]
 const UPGRADE_SLOTS: String = "tuc"
 const UPGRADES: String = "upgrades"
+## Drop variance (see [method make_stats]).
+const VARIANCE_RATE: float = 0.1
+const VARIANCE_CAP: int = 5
+const WIDE_VARIANCE_CAP: int = 10
+const WIDE_VARIANCE_KEYS: Array[String] = ["incPDD", "incMDD", "incMHP", "incMMP"]
 
 
 static func get_family(item_id: int) -> int:
@@ -107,11 +112,17 @@ static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
 	return bonus
 
 
-## A new instance's stats from [param info] (the item's "info"): its nonzero stats as they are, its upgrade slots.
-static func make_stats(info: Dictionary) -> Dictionary:
+## A new instance's stats from [param info] (the item's "info"): its nonzero stats, each varied by [param random]
+## when given (a mob's drop) by up to ±10 %, at most [constant VARIANCE_CAP] (defense, HP and MP:
+## [constant WIDE_VARIANCE_CAP]; never below 0; the classic rule, L: CW's server isn't known); its upgrade slots.
+static func make_stats(info: Dictionary, random: RandomNumberGenerator = null) -> Dictionary:
 	var stats: Dictionary = {}
 	for key: String in STAT_KEYS:
 		var value: int = int(info.get(key, 0))
+		if value != 0 and random != null:
+			var cap: int = WIDE_VARIANCE_CAP if key in WIDE_VARIANCE_KEYS else VARIANCE_CAP
+			var reach: int = mini(ceili(value * VARIANCE_RATE), cap)
+			value = maxi(value + random.randi_range(-reach, reach), 0)
 		if value != 0:
 			stats[key] = value
 	stats[UPGRADE_SLOTS] = int(info.get(UPGRADE_SLOTS, 0))

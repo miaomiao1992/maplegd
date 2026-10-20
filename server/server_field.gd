@@ -249,7 +249,8 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	var character: ServerCharacter = session.character
 	var item_id: int = int(character.inventory.tabs.get(tab, {}).get(slot, [0])[0])
 	var item: ItemData = Assets.item(item_id)
-	var refused: bool = item_id == 0 or tab >= ItemData.Tab.CASH or _is_drop_limited() \
+	# Worn equipment (a negative position) can't be dropped.
+	var refused: bool = item_id == 0 or slot < 0 or tab >= ItemData.Tab.CASH or _is_drop_limited() \
 			or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
 	if refused:
 		session.send_to_client(Packet.inventory_operation(tab, {}, true))
@@ -258,10 +259,12 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	@warning_ignore("integer_division")
 	if item_id / 10000 == RECHARGEABLE_PREFIX:
 		count = int(character.inventory.tabs[tab][slot][1])
+	var entry: Array = character.inventory.tabs[tab][slot]
+	var stats: Dictionary = entry[2] if entry.size() > 2 else {}
 	var taken: Array = character.inventory.take(tab, slot, count)
 	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
 	session.send_to_client(Packet.inventory_operation(tab, {slot: left}, true))
-	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y)
+	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)
 
 
 ## A meso drop: [constant MESO_DROP_MIN] .. min(mesos, [constant MESO_DROP_MAX]), not while dead.
@@ -283,11 +286,14 @@ func _is_drop_limited() -> bool:
 
 
 ## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
-func _drop_from_character(character: ServerCharacter, item_id: int, count: int, meso: int, x: int, y: int) -> void:
+## [param stats]: an equip's own stats.
+func _drop_from_character(character: ServerCharacter, item_id: int, count: int, meso: int, x: int, y: int,
+		stats: Dictionary = {}) -> void:
 	var drop := ServerDrop.new()
 	drop.id = _next_object_id
 	_next_object_id += 1
 	drop.item_id = item_id
+	drop.stats = stats
 	drop.count = count
 	drop.meso = meso
 	drop.owner_id = character.id
@@ -331,7 +337,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
-		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max)
+		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max, drop.stats)
 		if changed.is_empty():
 			session.send_to_client(Packet.pickup_result(Packet.PICKUP_INVENTORY_FULL))
 			return
@@ -457,7 +463,7 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
 		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max), 0])
 	for entry: DropEntryData in table.items:
-		if ItemData.get_tab(entry.item_id) == ItemData.Tab.EQUIP or not _can_drop_for(entry.item_id, owner):
+		if not _can_drop_for(entry.item_id, owner):
 			continue
 		if entry.chance > 0.0 and _server.random.randf() < entry.chance:
 			loot.append([entry.item_id, 0, _server.random.randi_range(entry.min_count, entry.max_count)])
@@ -469,6 +475,10 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		_next_object_id += 1
 		drop.item_id = loot[index][0]
 		drop.meso = loot[index][1]
+		# A new equip gets its own stats, varied.
+		var equip: ItemData = Assets.item(drop.item_id) if EquipSlots.get_slot(drop.item_id) != 0 else null
+		if equip != null:
+			drop.stats = EquipSlots.make_stats(equip.info, _server.random)
 		drop.count = maxi(loot[index][2], 1)
 		drop.owner_id = owner.id
 		drop.own_type = Packet.OWN_OWNER
