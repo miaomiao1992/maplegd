@@ -1,14 +1,17 @@
 ## The stat window (decomp/spec/ui-windows.md "Stats", ui-drawing.md "Stats"; UI/CharacterStat.img), on its scene
 ## (res://ui/<client>/CharacterStat.tscn): the image's "Main" and "Detail" groups plus the nodes
-## [method build_extras] adds (a text per field and the two job images). Main shows the name (cut to 112 px), the
-## job ("Main/Job/main/<branch>" at "job", "Main/Job/sub/<branch>/<job>" at "job_sub", raw at the vector), level,
-## HP / MP "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black at their vectors; a stat above
-## its base reads "total (+bonus)" in red, below it "total (−n)" in blue. Detail shows the derived values
-## (ui-windows.md 16) the same way. Every AP button is enabled while AP > 0: + spends one point, "all" asks how
-## many (1 .. AP, AP offered), each through the exclusive request gate (500 ms). The window is dragged by its title
-## bar; Detail follows Main.
-## Assumed until the RE answers: where Detail sits (Main's right edge − 4, its frame bottom-aligned with Main's), the
-## title bar's drag region, the first position and the AP prompt's text.
+## [method build_extras] adds (a text per field and the two job images). Main shows the name (cut to 112 px with
+## "..."), the job ("Main/Job/main/<branch>" at "job", "Main/Job/sub/<branch>/<job>" at "job_sub", raw at the
+## vector), level, HP / MP "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at
+## their vectors. Detail shows the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the
+## unbuffed ones: above in red as "total (+n)", below in blue as "total (−n)", so equipment never colors them;
+## attack is red when it differs and never blue. No buffs exist yet, so every value is black.
+## Every AP button is enabled while AP > 0: + spends one point, "all" asks "How many AP would you like to use for
+## %s?" (1 .. AP, AP offered, not selected), each through the exclusive request gate (500 ms from the last reply);
+## the caps are the server's. Main opens centered the first time, then where it was left, and is dragged by its top
+## 25 rows, snapping to the screen edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout
+## 58 px lower, "backgrnd" unused) follows Main, can't be dragged, is toggled by Main's detail button and closed by
+## its own, and stays open across Main's closes.
 class_name StatWindow
 extends Control
 
@@ -31,6 +34,7 @@ const ABOVE_BASE_COLOR := Color(1, 0, 0)
 const BELOW_BASE_COLOR := Color(0, 0, 1)
 const NAME_WIDTH: int = 112
 const NAME_CUT: String = "..."
+const TEXT_WIDTH: int = 150
 ## Main's text fields: node name → vector.
 const MAIN_FIELDS: Dictionary[String, String] = {"Name": "Main/vector:name", "Level": "Main/vector:level",
 		"Hp": "Main/vector:hp", "Mp": "Main/vector:mp", "Exp": "Main/vector:exp", "Fame": "Main/vector:fame",
@@ -42,25 +46,28 @@ const DETAIL_FIELDS: Dictionary[String, String] = {"Attack": "Detail/vector:atta
 		"Spd": "Detail/vector:spd", "Jmp": "Detail/vector:jmp"}
 const JOB_MAIN_PATH: String = "Main/Job/main"
 const JOB_SUB_PATH: String = "Main/Job/sub"
-## The AP buttons: [+ button, all button, stat].
-const AP_BUTTONS: Array[Array] = [["Main/button:hpup", "Main/button:hpupall", "max_hp"],
-		["Main/button:mpup", "Main/button:mpupall", "max_mp"], ["Main/button:strup", "Main/button:strupall", "strength"],
-		["Main/button:dexup", "Main/button:dexupall", "dexterity"],
-		["Main/button:intup", "Main/button:intupall", "intelligence"],
-		["Main/button:lukup", "Main/button:lukupall", "luck"]]
+## The AP buttons: [+ button, all button, stat, its name in the prompt].
+const AP_BUTTONS: Array[Array] = [["Main/button:hpup", "Main/button:hpupall", "max_hp", "HP"],
+		["Main/button:mpup", "Main/button:mpupall", "max_mp", "MP"],
+		["Main/button:strup", "Main/button:strupall", "strength", "STR"],
+		["Main/button:dexup", "Main/button:dexupall", "dexterity", "DEX"],
+		["Main/button:intup", "Main/button:intupall", "intelligence", "INT"],
+		["Main/button:lukup", "Main/button:lukupall", "luck", "LUK"]]
 const CLOSE_BUTTON: String = "Main/button:close"
 const DETAIL_BUTTON: String = "Main/button:detail"
 const HIDE_BUTTON: String = "Detail/button:hide"
 const MAIN_BACKGROUND: String = "Main/backgrnd"
-const DETAIL_BACKGROUND: String = "Detail/backgrnd"
-const DETAIL_BACKGROUND_TALL: String = "Detail/backgrnd2"
-## Detail's place against Main (assumed: its right edge − 4; its 223 px frame at the bottom of a 281 px window).
-const DETAIL_OVERLAP: int = 4
+const DETAIL_BACKGROUND: String = "Detail/backgrnd2"
+const UNUSED_DETAIL_BACKGROUND: String = "Detail/backgrnd"
+## Detail's place against Main, and its layout's offset inside it.
+const DETAIL_AT := Vector2(181, 0)
 const DETAIL_LAYOUT_OFFSET := Vector2(0, 58)
-const DRAG_REGION := Rect2(0, 0, 185, 20)
-const DEFAULT_POSITION := Vector2(240, 60)
+## Main's drag strip: its top rows (the caption ends at 25).
+const DRAG_HEIGHT: float = 25.0
+const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
-const AP_PROMPT: String = "How many AP would you like to use?"
+## SID_MSCW_ASK_STATUP_AP_AMOUNT, with the stat's name.
+const AP_PROMPT: String = "How many AP would you like to use for %s?"
 ## Speed and jump as shown (decomp/spec/characters.md "Stat window display").
 const SHOWN_SPEED_RANGE := Vector2i(30, 140)
 const SHOWN_JUMP_RANGE := Vector2i(80, 120)
@@ -72,9 +79,10 @@ var gate := ExclusiveGate.new()
 ## The EXP table, for the EXP percent.
 var exp_table: ExpTableData
 ## The worn weapon's item id (0 for none) and its ammo's attack, for the attack range (set by the host).
-var weapon_id: int = 0
+var get_weapon_id: Callable = func() -> int: return 0
 var projectile_attack: int = 0
 
+var _placed: bool = false
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 
@@ -92,7 +100,7 @@ static func create() -> StatWindow:
 
 
 ## Adds the nodes the image doesn't have, so the scene holds them: a text per field, the two job images; the job
-## image sets and Detail's second background are hidden, and Detail is placed beside Main.
+## image sets and Detail's unused background are hidden, and Detail is placed beside Main.
 func build_extras() -> void:
 	var main: Control = get_node(MAIN)
 	var detail: Control = get_node(DETAIL)
@@ -100,12 +108,14 @@ func build_extras() -> void:
 	main.size = main_background.texture.get_size() if main_background != null else Vector2.ZERO
 	size = main.size
 	var detail_background: SpriteData = layout.get_canvas(DETAIL_BACKGROUND)
-	detail.size = detail_background.texture.get_size() if detail_background != null else Vector2.ZERO
-	detail.position = Vector2(main.size.x - DETAIL_OVERLAP, 0) + DETAIL_LAYOUT_OFFSET
+	if detail_background != null:
+		detail.size = detail_background.texture.get_size() - DETAIL_LAYOUT_OFFSET
+	# The pieces sit at −origin: "backgrnd2" (origin (0, 58)) lands at the window's top, the rest 58 px lower.
+	detail.position = DETAIL_AT + DETAIL_LAYOUT_OFFSET
 	detail.visible = false
-	var tall: CanvasItem = get_node_or_null(UiSceneBuilder.get_node_path(DETAIL_BACKGROUND_TALL)) as CanvasItem
-	if tall != null:
-		tall.visible = false
+	var unused: CanvasItem = get_node_or_null(UiSceneBuilder.get_node_path(UNUSED_DETAIL_BACKGROUND)) as CanvasItem
+	if unused != null:
+		unused.visible = false
 	(main.get_node(^"Job") as CanvasItem).visible = false
 	for entry: Array in [[JOB_MAIN, "Main/vector:job"], [JOB_SUB, "Main/vector:job_sub"]]:
 		var rect := TextureRect.new()
@@ -129,7 +139,7 @@ func _add_texts(parent: Control, path: NodePath, fields: Dictionary[String, Stri
 		text.font_size = FONT_SIZE
 		text.color = TEXT_COLOR
 		text.position = Vector2(layout.get_vector(fields[field]))
-		text.size = Vector2(NAME_WIDTH + 40, FONT_SIZE + 2)
+		text.size = Vector2(TEXT_WIDTH, FONT_SIZE + 2)
 		texts.add_child(text)
 
 
@@ -137,16 +147,17 @@ func _ready() -> void:
 	if layout == null:
 		return
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	(get_node(MAIN) as Control).mouse_filter = Control.MOUSE_FILTER_STOP
-	(get_node(MAIN) as Control).gui_input.connect(_on_main_input)
+	var main: Control = get_node(MAIN)
+	main.mouse_filter = Control.MOUSE_FILTER_STOP
+	main.gui_input.connect(_on_main_input)
 	(get_node(DETAIL) as Control).mouse_filter = Control.MOUSE_FILTER_STOP
-	position = DEFAULT_POSITION
+	visibility_changed.connect(_place_first_time)
 	_connect(CLOSE_BUTTON, close_requested.emit)
 	_connect(DETAIL_BUTTON, toggle_detail)
 	_connect(HIDE_BUTTON, toggle_detail)
 	for entry: Array in AP_BUTTONS:
 		_connect(entry[0], _spend.bind(entry[2], 1))
-		_connect(entry[1], _ask_amount.bind(entry[2]))
+		_connect(entry[1], _ask_amount.bind(entry[2], entry[3]))
 	refresh()
 
 
@@ -154,6 +165,15 @@ func _connect(path: String, action: Callable) -> void:
 	var button := get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
 	if button != null:
 		button.pressed.connect(action)
+
+
+## Centers Main on the screen the first time the window shows.
+func _place_first_time() -> void:
+	var parent := get_parent() as Control
+	if _placed or not visible or parent == null:
+		return
+	_placed = true
+	position = ((parent.size - size) / 2.0).floor()
 
 
 ## Shows or hides the Detail page.
@@ -174,10 +194,11 @@ func refresh() -> void:
 	_set_text(main, "Mp", "%d/%d" % [stats.mp, stats.total_max_mp])
 	_set_text(main, "Exp", "%d (%d%%)" % [stats.experience, _get_exp_percent()])
 	_set_text(main, "Fame", str(stats.fame))
-	_set_compared(main, "Str", stats.total_strength, stats.strength)
-	_set_compared(main, "Dex", stats.total_dexterity, stats.dexterity)
-	_set_compared(main, "Int", stats.total_intelligence, stats.intelligence)
-	_set_compared(main, "Luk", stats.total_luck, stats.luck)
+	# Without buffs the shown values are the unbuffed ones.
+	_set_compared(main, "Str", stats.total_strength, stats.total_strength)
+	_set_compared(main, "Dex", stats.total_dexterity, stats.total_dexterity)
+	_set_compared(main, "Int", stats.total_intelligence, stats.total_intelligence)
+	_set_compared(main, "Luk", stats.total_luck, stats.total_luck)
 	_set_text(main, "Ap", str(stats.ap))
 	for entry: Array in AP_BUTTONS:
 		for path: String in [entry[0], entry[1]]:
@@ -193,22 +214,22 @@ func _show_detail() -> void:
 	var detail: Node = get_node(DETAIL_TEXTS)
 	var attack: Vector2i = get_attack_range()
 	_set_text(detail, "Attack", "%d - %d" % [attack.x, attack.y])
-	_set_text(detail, "Pdd", str(stats.physical_defense))
-	_set_text(detail, "Mad", str(stats.magic_attack))
-	_set_text(detail, "Mdd", str(stats.magic_defense))
-	_set_text(detail, "Acc", str(stats.accuracy))
-	_set_text(detail, "Eva", str(stats.avoidability))
-	_set_compared(detail, "Crt", stats.critical_rate, CharacterStats.BASE_CRITICAL_RATE, "%")
-	_set_compared(detail, "Crd", stats.critical_damage + 100, CharacterStats.BASE_CRITICAL_DAMAGE + 100, "%")
-	_set_compared(detail, "Spd", clampi(stats.total_speed, SHOWN_SPEED_RANGE.x, SHOWN_SPEED_RANGE.y),
-			CharacterStats.BASE_SPEED, "%")
-	_set_compared(detail, "Jmp", clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y),
-			CharacterStats.BASE_JUMP, "%")
+	_set_compared(detail, "Pdd", stats.physical_defense, stats.physical_defense)
+	_set_compared(detail, "Mad", stats.magic_attack, stats.magic_attack)
+	_set_compared(detail, "Mdd", stats.magic_defense, stats.magic_defense)
+	_set_compared(detail, "Acc", stats.accuracy, stats.accuracy)
+	_set_compared(detail, "Eva", stats.avoidability, stats.avoidability)
+	_set_compared(detail, "Crt", stats.critical_rate, stats.critical_rate, "%")
+	_set_compared(detail, "Crd", stats.critical_damage + 100, stats.critical_damage + 100, "%")
+	var speed: int = clampi(stats.total_speed, SHOWN_SPEED_RANGE.x, SHOWN_SPEED_RANGE.y)
+	_set_compared(detail, "Spd", speed, speed, "%")
+	var jump: int = clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y)
+	_set_compared(detail, "Jmp", jump, jump, "%")
 
 
 ## The attack range shown (decomp/spec/characters.md "Stat window attack range").
 func get_attack_range() -> Vector2i:
-	return DamageFormulas.get_shown_attack_range(stats, weapon_id, projectile_attack)
+	return DamageFormulas.get_shown_attack_range(stats, get_weapon_id.call(), projectile_attack)
 
 
 func _set_text(texts: Node, field: String, value: String, color: Color = TEXT_COLOR) -> void:
@@ -217,14 +238,15 @@ func _set_text(texts: Node, field: String, value: String, color: Color = TEXT_CO
 	text.color = color
 
 
-## "total" in black at its base, "total (+bonus)" in red above it, "total (−n)" in blue below it.
-func _set_compared(texts: Node, field: String, total: int, base: int, unit: String = "") -> void:
-	if total > base:
-		_set_text(texts, field, "%d%s (+%d%s)" % [total, unit, total - base, unit], ABOVE_BASE_COLOR)
-	elif total < base:
-		_set_text(texts, field, "%d%s (%d%s)" % [total, unit, total - base, unit], BELOW_BASE_COLOR)
+## [param shown] in black when it equals [param unbuffed], "shown (+n)" in red above it, "shown (−n)" in blue
+## below it.
+func _set_compared(texts: Node, field: String, shown: int, unbuffed: int, unit: String = "") -> void:
+	if shown > unbuffed:
+		_set_text(texts, field, "%d%s (+%d%s)" % [shown, unit, shown - unbuffed, unit], ABOVE_BASE_COLOR)
+	elif shown < unbuffed:
+		_set_text(texts, field, "%d%s (%d%s)" % [shown, unit, shown - unbuffed, unit], BELOW_BASE_COLOR)
 	else:
-		_set_text(texts, field, "%d%s" % [total, unit])
+		_set_text(texts, field, "%d%s" % [shown, unit])
 
 
 ## [param text] cut with "..." to [constant NAME_WIDTH] px.
@@ -268,24 +290,42 @@ func _get_frame(path: String, frame_name: String) -> Texture2D:
 
 
 func _spend(stat: String, amount: int) -> void:
-	if stats == null or stats.ap < amount or amount < 1:
+	if stats == null or stats.ap <= 0 or amount < 1:
 		return
 	if not gate.begin(stats.hp > 0, REQUEST_GAP_MS):
 		return
 	ap_requested.emit(stat, amount)
 
 
-func _ask_amount(stat: String) -> void:
+func _ask_amount(stat: String, stat_name: String) -> void:
 	if stats == null or stats.ap <= 0:
 		return
-	number_wanted.emit(AP_PROMPT, stats.ap, 1, stats.ap, true, func(amount: int) -> void: _spend(stat, amount))
+	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap, false,
+			func(amount: int) -> void: _spend(stat, amount))
 
 
 func _on_main_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = button.pressed and DRAG_REGION.has_point(button.position)
+		_dragging = button.pressed and button.position.y < DRAG_HEIGHT
 		_drag_offset = button.position
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = (position + motion.position - _drag_offset).round()
+		_move_to(position + motion.position - _drag_offset)
+
+
+## Moves Main to [param target], kept on screen and snapped to its edges within [constant SNAP_DISTANCE] (Detail
+## isn't counted).
+func _move_to(target: Vector2) -> void:
+	var parent := get_parent() as Control
+	var screen: Vector2 = parent.size if parent != null else get_viewport_rect().size
+	var at := Vector2(clampf(target.x, -5.0, screen.x - 16.0), clampf(target.y, -5.0, screen.y - 16.0)).round()
+	if absf(at.x) <= SNAP_DISTANCE:
+		at.x = 0.0
+	elif absf(screen.x - (at.x + size.x)) <= SNAP_DISTANCE:
+		at.x = screen.x - size.x
+	if absf(at.y) <= SNAP_DISTANCE:
+		at.y = 0.0
+	elif absf(screen.y - (at.y + size.y)) <= SNAP_DISTANCE:
+		at.y = screen.y - size.y
+	position = at

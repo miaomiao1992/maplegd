@@ -397,6 +397,8 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
+	hud.stat_window.get_weapon_id = func() -> int:
+		return player.weapon.id if player != null and player.weapon != null else 0
 	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.ability_up(stat, amount)))
@@ -659,12 +661,10 @@ func _on_meso_drop_requested(amount: int) -> void:
 	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
 
 
-## Shows the stats again in the stat window, with the worn weapon for its attack range.
+## Shows the stats again in the stat window.
 func _refresh_stat_window() -> void:
-	if hud.stat_window == null:
-		return
-	hud.stat_window.weapon_id = player.weapon.id if player != null and player.weapon != null else 0
-	hud.stat_window.refresh()
+	if hud.stat_window != null:
+		hud.stat_window.refresh()
 
 
 ## Sends a line typed in the chat input as map chat.
