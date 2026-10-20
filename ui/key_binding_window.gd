@@ -400,6 +400,17 @@ func _click_palette(index: int) -> void:
 	_after_edit()
 
 
+## Esc: the held binding goes back to the key it came from (any kind; one from the palette just goes back there).
+func put_back_held() -> void:
+	if _held.is_empty():
+		return
+	if _held_from >= 0:
+		get_key_map().bindings[_held_from] = _held.duplicate()
+	_held = []
+	_held_from = -1
+	_after_edit()
+
+
 ## Dropped outside the window: a skill or item is unbound, a function goes back to its key.
 func _drop_held_outside() -> void:
 	if _held.is_empty():

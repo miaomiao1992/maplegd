@@ -326,8 +326,13 @@ func toggle_item_window() -> void:
 		_raise_popups()
 
 
-## Esc: closes the most recently opened window still open, the way its X does; false when none is open.
+## Esc: a carried binding or skill goes back where it came from (live), then the most recently opened window still
+## open closes the way its X does; false when none is open (Esc then runs its own binding).
 func close_top_window() -> bool:
+	if key_binding_window != null:
+		key_binding_window.put_back_held()
+	if KeyDrag.is_carrying():
+		KeyDrag.end()
 	if _escape_stack.is_empty():
 		return false
 	_escape_close[_escape_stack[-1]].call()
