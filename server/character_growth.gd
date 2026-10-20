@@ -2,8 +2,8 @@
 ## from NiaMeowDB's leveling guides (docs/roadmap/cw-systems.md §3), so they are fan-documented, not traced.
 ##
 ## Max HP and MP rise by a fixed amount per level (no variance): Beginner rates up to level 10, then the job
-## branch's. A level gives 5 AP; a Beginner gets 1 SP per level up to level 10 (9 in all), a job 3 per level
-## within its range (1st job up to level 30, 2nd job up to 70).
+## branch's. A level gives 5 AP; a job gets 3 SP per level within its range (1st job up to level 30, 2nd job up
+## to 70). Beginner SP isn't stored: the client computes it from the level ([method get_book_sp]), 9 at level 10.
 class_name CharacterGrowth
 extends RefCounted
 
@@ -18,8 +18,10 @@ const HP_MP_PER_LEVEL: Dictionary = {
 ## Levels up to this use the Beginner rates whatever the job.
 const BEGINNER_RATE_LEVEL: int = 10
 const AP_PER_LEVEL: int = 5
-const BEGINNER_SP_PER_LEVEL: int = 1
+## Beginner SP is computed, not stored (decomp/spec/characters.md "SP spending"): min(level, 10) − 1 less the
+## levels of these three skills.
 const BEGINNER_SP_LAST_LEVEL: int = 10
+const BEGINNER_SKILLS: Array[int] = [1000, 1001, 1002]
 const JOB_SP_PER_LEVEL: int = 3
 ## The last level each job grade gains SP at: 1st job 30, 2nd job 70, 3rd job (unreleased) beyond.
 const JOB_SP_LAST_LEVEL: Dictionary = {1: 30, 2: 70, 3: 200}
@@ -92,6 +94,35 @@ static func get_books(job: int) -> Array[int]:
 	return books
 
 
+## The SP book [param book] has: the beginner's computed from the level and its three skills, the others from the
+## SP list.
+static func get_book_sp(stats: CharacterStats, book: int) -> int:
+	if book != 0:
+		return int(stats.sp.get(book, 0))
+	var spent: int = 0
+	for skill_id: int in BEGINNER_SKILLS:
+		spent += int(stats.skills.get(skill_id, 0))
+	return maxi(mini(stats.level, BEGINNER_SP_LAST_LEVEL) - 1 - spent, 0)
+
+
+## Whether [param skill] can be raised at all (CanRaiseSkill): 1 when its required skills have their (learned)
+## levels and it is below its max level, 0 when a requirement is unmet, −1 when it is maxed. SP doesn't count.
+static func get_raise_state(stats: CharacterStats, skill: SkillData) -> int:
+	for required: int in skill.requirements:
+		if int(stats.skills.get(required, 0)) < int(skill.requirements[required]):
+			return 0
+	return 1 if int(stats.skills.get(skill.id, 0)) < skill.get_max_level() else -1
+
+
+## Whether the skill window lists [param skill]: never with "invisibleEvenSkillLevel"; with "invisible" or
+## "timeLimited" only once learned.
+static func is_listed(stats: CharacterStats, skill: SkillData) -> bool:
+	if int(skill.properties.get("invisibleEvenSkillLevel", 0)):
+		return false
+	var hidden: bool = int(skill.properties.get("invisible", 0)) or int(skill.properties.get("timeLimited", 0))
+	return not hidden or int(stats.skills.get(skill.id, 0)) > 0
+
+
 ## The book skill [param skill_id] belongs to (its job: the id / 10000).
 static func get_book(skill_id: int) -> int:
 	@warning_ignore("integer_division")
@@ -99,16 +130,15 @@ static func get_book(skill_id: int) -> int:
 
 
 ## How many levels [param stats] may raise [param skill] by now (decomp/spec/characters.md "SP spending" 4): 0
-## unless it is in one of the character's books, isn't hidden, its required skills have their levels and it is
-## below its max level; else the book's SP, at most what the max level leaves.
+## unless it is listed in one of the character's books and [method get_raise_state] is 1; else the book's SP, at
+## most what the max level leaves. (The client never checks the book is the job's; the server must.)
 static func get_raisable(stats: CharacterStats, skill: SkillData) -> int:
-	if skill == null or get_book(skill.id) not in get_books(stats.job) or int(skill.properties.get("invisible", 0)):
+	if skill == null or get_book(skill.id) not in get_books(stats.job) or not is_listed(stats, skill):
 		return 0
-	for required: int in skill.requirements:
-		if int(stats.skills.get(required, 0)) < int(skill.requirements[required]):
-			return 0
+	if get_raise_state(stats, skill) != 1:
+		return 0
 	var room: int = skill.get_max_level() - int(stats.skills.get(skill.id, 0))
-	return maxi(mini(int(stats.sp.get(get_book(skill.id), 0)), room), 0)
+	return maxi(mini(get_book_sp(stats, get_book(skill.id)), room), 0)
 
 
 ## Spends [param count] SP of [param skill]'s book on it. Refused (false, nothing changed) unless
@@ -117,7 +147,8 @@ static func spend_sp(stats: CharacterStats, skill: SkillData, count: int) -> boo
 	if count < 1 or count > get_raisable(stats, skill):
 		return false
 	var book: int = get_book(skill.id)
-	stats.sp[book] = int(stats.sp.get(book, 0)) - count
+	if book != 0:
+		stats.sp[book] = int(stats.sp.get(book, 0)) - count
 	stats.skills[skill.id] = int(stats.skills.get(skill.id, 0)) + count
 	return true
 
@@ -125,7 +156,7 @@ static func spend_sp(stats: CharacterStats, skill: SkillData, count: int) -> boo
 ## The SP job [param job] gains on reaching [param level].
 static func get_sp_gain(job: int, level: int) -> int:
 	if job == 0:
-		return BEGINNER_SP_PER_LEVEL if level <= BEGINNER_SP_LAST_LEVEL else 0
+		return 0
 	# 100 is 1st job, 110 2nd, 111 3rd.
 	var grade: int = 1 if job % 100 == 0 else 2 + job % 10
 	return JOB_SP_PER_LEVEL if level <= int(JOB_SP_LAST_LEVEL.get(grade, 0)) else 0

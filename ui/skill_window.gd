@@ -1,16 +1,18 @@
 ## The skill window (decomp/spec/ui-windows.md "Skills", ui-drawing.md "Skills"; UI/Skill.img), on its scene
 ## (res://ui/<client>/Skill.tscn): the image's pieces plus the nodes [method build_extras] adds (a tab per book
 ## grade, the book's icon and name, five entry rows, the SP count and the scroll bar). One tab per book the job has
-## (beginner, 1st job, 2nd job), the last selected on the first open. The book's name is Arial 12 white centered in
-## its 135 px box at "bookName", its icon raw at "bookIcon", its SP in Arial 12 black ending at "sp". Rows of
-## 35 px every 40 from "entryList_lt" show the book's visible skills: "entry/skill1", the icon raw at "posIcon",
-## the name (cut with "..." to 116 px) and level in Arial 12 black, SP+ and SP-all buttons, and "line" under every
-## skill but the book's last (live). Both buttons are enabled while the book's SP can raise the skill
-## ([method CharacterGrowth.get_raisable]); SP+ spends one, SP-all asks "How many SP would you like to use on the
-## skill %s?" (1 .. what it can take, that offered), through the 500 ms exclusive gate.
-## Measured on a live screenshot (2026-10-20, a beginner): the tab at (5, 23) raw, "skill1" for the entries.
-## Assumed until the RE answers: the entry order (the image's), the icon look (always "icon"), unselected tabs 1 px
-## lower, the first position, the drag strip and the K key.
+## (beginner, 1st job, 2nd job; tab i raw at (5 + 33i, 23) selected, a row lower otherwise), opening on the job's
+## own book every time. The book's name is Arial 12 white centered in its 135 px box at "bookName" (cut with "..."
+## beyond it), its icon raw at "bookIcon", its SP (the beginner's computed from the level) in Arial 12 black ending
+## at "sp". Rows of 35 px every 40 from "entryList_lt" show the book's listed skills in the image's order (six rows
+## drawn, the scroll bar paging five): the background, "skill1" unless a requirement is unmet ("skill0"), the icon
+## raw at "posIcon" ("iconDisabled" then, "iconMouseOver" while the row is hovered), the name (cut with "..." to
+## 116 px) and level in Arial 12 black, SP+ and SP-all, and "line" under every skill but the book's last. Both
+## buttons are enabled while the book has SP and the skill can be raised ([method CharacterGrowth.get_raisable]);
+## SP+ spends one, SP-all asks "How many SP would you like to use on the skill %s?" (1 .. what it can take, that
+## offered), through the 500 ms exclusive gate. The window opens centered the first time and drags by its top 25
+## rows. Matches a live screenshot (2026-10-20, a beginner) pixel for pixel. Missing: the skill tooltip (shown at
+## once at the cursor + (0, 20)), the cut book name's tooltip, dragging skills to keys.
 class_name SkillWindow
 extends Control
 
@@ -36,12 +38,15 @@ const TAB_COUNT: int = 5
 ## The unselected tabs sit this much lower (their art is 1 px shorter; assumed, as the inventory's).
 const TAB_DROP: float = 1.0
 const ENTRY_BACKGROUND: String = "entry/skill1"
+const ENTRY_BACKGROUND_UNMET: String = "entry/skill0"
 const ENTRY_LINE: String = "line"
 const ENTRY_AT: String = "vector:entryList_lt"
 const ENTRY_HEIGHT: int = 35
 const ENTRY_PITCH: int = 40
 const ENTRY_MARGIN: int = 3
+## The rows the scroll bar pages by, and the rows drawn (first .. first + 5, inclusive).
 const ROWS: int = 5
+const DRAWN_ROWS: int = 6
 const NAME_AT: String = "entry/posName"
 const LEVEL_AT: String = "entry/posLevel"
 const ICON_AT: String = "entry/posIcon"
@@ -59,7 +64,7 @@ const SCROLL_AT: String = "scroll:entryScroll/lt"
 const SCROLL_LENGTH: int = 236
 const SCROLL_PIECES: String = "VScr4"
 const FONT_SIZE: int = 12
-const DRAG_HEIGHT: float = 20.0
+const DRAG_HEIGHT: float = 25.0
 const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## StringPool 6055.
@@ -72,6 +77,8 @@ var gate := ExclusiveGate.new()
 var book: int = -1
 
 var _skills: Array[SkillData] = []
+## The row under the mouse, -1 for none.
+var _hovered_row: int = -1
 var _placed: bool = false
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
@@ -129,7 +136,7 @@ func build_extras() -> void:
 	add_child(sp)
 	var entries := _add_group(ENTRIES)
 	var entry_at := Vector2(layout.get_vector(ENTRY_AT))
-	for index: int in ROWS:
+	for index: int in DRAWN_ROWS:
 		entries.add_child(_make_entry(index, entry_at + Vector2(0, ENTRY_PITCH * index)))
 	var scroll_bar := UiScrollBar.new()
 	scroll_bar.name = String(SCROLL_BAR)
@@ -147,6 +154,10 @@ func _make_entry(index: int, at: Vector2) -> Control:
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ENTRY_BACKGROUND)
 	background.name = "Background"
 	entry.add_child(background)
+	var unmet: TextureRect = UiSceneBuilder.make_canvas(layout, ENTRY_BACKGROUND_UNMET)
+	unmet.name = "BackgroundUnmet"
+	unmet.visible = false
+	entry.add_child(unmet)
 	entry.size = background.size
 	var line: TextureRect = UiSceneBuilder.make_canvas(layout, ENTRY_LINE)
 	line.name = "Line"
@@ -192,6 +203,10 @@ func _ready() -> void:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(_place_first_time)
+	visibility_changed.connect(func() -> void:
+		# It is recreated on every open, so it starts on the job's own book.
+		if visible:
+			book = -1)
 	var close := get_node_or_null(^"button_close") as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
@@ -228,17 +243,17 @@ func refresh() -> void:
 	var data: SkillBookData = Assets.skill_book(book)
 	(get_node(BOOK_ICON) as TextureRect).texture = data.icon.texture if data != null and data.icon != null else null
 	var book_name: UiText = get_node(BOOK_NAME)
-	book_name.text = data.book_name if data != null else ""
+	book_name.text = _cut(data.book_name if data != null else "", int(BOOK_NAME_SIZE.x))
 	var font: Font = book_name.font
 	var name_width: float = font.get_string_size(book_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			FONT_SIZE).x if font != null else 0.0
 	book_name.position.x = layout.get_vector(BOOK_NAME_AT).x + floorf((BOOK_NAME_SIZE.x - name_width) / 2.0)
-	(get_node(SP) as UiText).text = str(int(stats.sp.get(book, 0)))
+	(get_node(SP) as UiText).text = str(CharacterGrowth.get_book_sp(stats, book))
 	_skills.clear()
 	if data != null:
 		for skill_id: int in data.skill_ids:
 			var skill: SkillData = Assets.skill(skill_id)
-			if skill != null and not int(skill.properties.get("invisible", 0)):
+			if skill != null and CharacterGrowth.is_listed(stats, skill):
 				_skills.append(skill)
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 	scroll_bar.set_range(_skills.size(), ROWS, scroll_bar.first)
@@ -253,23 +268,28 @@ func _show_entries() -> void:
 		(entry as CanvasItem).visible = skill != null
 		if skill == null:
 			continue
+		var unmet: bool = CharacterGrowth.get_raise_state(stats, skill) == 0
+		(entry.get_node(^"Background") as CanvasItem).visible = not unmet
+		(entry.get_node(^"BackgroundUnmet") as CanvasItem).visible = unmet
 		(entry.get_node(^"Line") as CanvasItem).visible = index < _skills.size() - 1
-		(entry.get_node(^"Icon") as TextureRect).texture = skill.icon.texture if skill.icon != null else null
-		(entry.get_node(^"Name") as UiText).text = _cut(skill.skill_name)
+		var icon: SpriteData = skill.icon_disabled if unmet else \
+				(skill.icon_mouse_over if entry.get_index() == _hovered_row else skill.icon)
+		(entry.get_node(^"Icon") as TextureRect).texture = icon.texture if icon != null else null
+		(entry.get_node(^"Name") as UiText).text = _cut(skill.skill_name, NAME_WIDTH)
 		(entry.get_node(^"Level") as UiText).text = str(int(stats.skills.get(skill.id, 0)))
 		var raisable: bool = CharacterGrowth.get_raisable(stats, skill) > 0
 		(entry.get_node(^"SpUp") as TextureButton).disabled = not raisable
 		(entry.get_node(^"SpUpAll") as TextureButton).disabled = not raisable
 
 
-## [param text] cut with "..." to [constant NAME_WIDTH] px.
-func _cut(text: String) -> String:
+## [param text] cut with "..." to [param width] px.
+func _cut(text: String, width: int) -> String:
 	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= NAME_WIDTH:
+	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= width:
 		return text
 	var shown: String = text
 	while shown.length() > 1 and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x > NAME_WIDTH:
+			FONT_SIZE).x > width:
 		shown = shown.left(-1)
 	return shown + NAME_CUT
 
@@ -313,8 +333,30 @@ func _gui_input(event: InputEvent) -> void:
 		scroll_bar.set_range(scroll_bar.total, ROWS, scroll_bar.first + step)
 		_show_entries()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		_move_to(position + motion.position - _drag_offset)
+	if motion != null:
+		_set_hovered_row(_get_row_at(motion.position))
+		if _dragging:
+			_move_to(position + motion.position - _drag_offset)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_set_hovered_row(-1)
+
+
+func _set_hovered_row(row: int) -> void:
+	if row != _hovered_row:
+		_hovered_row = row
+		_show_entries()
+
+
+## The entry row (0-based) under [param at], -1 for none.
+func _get_row_at(at: Vector2) -> int:
+	for entry: Node in get_node(ENTRIES).get_children():
+		var control := entry as Control
+		if control.visible and Rect2(control.position, control.size).has_point(at):
+			return control.get_index()
+	return -1
 
 
 ## The tab (0-based, among the job's books) under [param at], -1 for none.

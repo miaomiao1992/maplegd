@@ -464,8 +464,8 @@ func _refresh() -> void:
 	(get_node(JOB) as UiText).text = JOB_NAMES.get(stats.job, "")
 	(get_node(AP_ALERT) as CanvasItem).visible = stats.ap > 0
 	var unspent: int = 0
-	for points: int in stats.sp.values():
-		unspent += points
+	for book: int in CharacterGrowth.get_books(stats.job):
+		unspent += CharacterGrowth.get_book_sp(stats, book)
 	(get_node(SP_ALERT) as CanvasItem).visible = unspent > 0
 
 

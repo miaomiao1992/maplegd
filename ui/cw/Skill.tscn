@@ -260,7 +260,7 @@ origin = Vector2i(16, 16)
 script = ExtResource("10_4x6h4")
 frames = Array[ExtResource("8_8h8h1")]([SubResource("Resource_59"), SubResource("Resource_60"), SubResource("Resource_61"), SubResource("Resource_62"), SubResource("Resource_63"), SubResource("Resource_64"), SubResource("Resource_65"), SubResource("Resource_66"), SubResource("Resource_67"), SubResource("Resource_68"), SubResource("Resource_69"), SubResource("Resource_70"), SubResource("Resource_71"), SubResource("Resource_72"), SubResource("Resource_73"), SubResource("Resource_74")])
 
-[node name="Skill" type="Control" unique_id=456011383]
+[node name="Skill" type="Control" unique_id=1936410626]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 197.0
@@ -269,14 +269,14 @@ mouse_filter = 2
 script = ExtResource("1_cafac")
 layout = ExtResource("2_2obbl")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=1031986884]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=694345052]
 layout_mode = 0
 offset_right = 197.0
 offset_bottom = 371.0
 mouse_filter = 2
 texture = ExtResource("3_4b2th")
 
-[node name="line" type="TextureRect" parent="." unique_id=1794337744]
+[node name="line" type="TextureRect" parent="." unique_id=2006207993]
 visible = false
 layout_mode = 0
 offset_right = 161.0
@@ -284,82 +284,82 @@ offset_bottom = 1.0
 mouse_filter = 2
 texture = ExtResource("4_586p3")
 
-[node name="entry" type="Control" parent="." unique_id=478325871]
+[node name="entry" type="Control" parent="." unique_id=1545804901]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="skill0" type="TextureRect" parent="entry" unique_id=1954527773]
+[node name="skill0" type="TextureRect" parent="entry" unique_id=2021714217]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
 mouse_filter = 2
 texture = ExtResource("5_rtugr")
 
-[node name="skill1" type="TextureRect" parent="entry" unique_id=1637160030]
+[node name="skill1" type="TextureRect" parent="entry" unique_id=2017944061]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
 mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 
-[node name="BtSpUp" type="Control" parent="entry" unique_id=790466875]
+[node name="BtSpUp" type="Control" parent="entry" unique_id=301493462]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="entry/BtSpUp" unique_id=597711879]
+[node name="normal" type="Control" parent="entry/BtSpUp" unique_id=1821139983]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_6")
 
-[node name="pressed" type="Control" parent="entry/BtSpUp" unique_id=1078798588]
+[node name="pressed" type="Control" parent="entry/BtSpUp" unique_id=800254083]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_9")
 
-[node name="disabled" type="Control" parent="entry/BtSpUp" unique_id=1517117681]
+[node name="disabled" type="Control" parent="entry/BtSpUp" unique_id=565267114]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_12")
 
-[node name="mouseOver" type="Control" parent="entry/BtSpUp" unique_id=1113848571]
+[node name="mouseOver" type="Control" parent="entry/BtSpUp" unique_id=1617645839]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_15")
 
-[node name="BtSpUpAll" type="Control" parent="entry" unique_id=1603250639]
+[node name="BtSpUpAll" type="Control" parent="entry" unique_id=609570974]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="entry/BtSpUpAll" unique_id=2094797130]
+[node name="normal" type="Control" parent="entry/BtSpUpAll" unique_id=1780115128]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_18")
 
-[node name="pressed" type="Control" parent="entry/BtSpUpAll" unique_id=1666818762]
+[node name="pressed" type="Control" parent="entry/BtSpUpAll" unique_id=1932054701]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_21")
 
-[node name="disabled" type="Control" parent="entry/BtSpUpAll" unique_id=1888703145]
+[node name="disabled" type="Control" parent="entry/BtSpUpAll" unique_id=174192330]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_24")
 
-[node name="mouseOver" type="Control" parent="entry/BtSpUpAll" unique_id=1024553034]
+[node name="mouseOver" type="Control" parent="entry/BtSpUpAll" unique_id=448763382]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_27")
 
-[node name="posName" type="Control" parent="entry" unique_id=241546567]
+[node name="posName" type="Control" parent="entry" unique_id=341794226]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -367,7 +367,7 @@ offset_right = 40.0
 offset_bottom = 1.0
 mouse_filter = 2
 
-[node name="posLevel" type="Control" parent="entry" unique_id=83208748]
+[node name="posLevel" type="Control" parent="entry" unique_id=1966184440]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -375,7 +375,7 @@ offset_right = 40.0
 offset_bottom = 19.0
 mouse_filter = 2
 
-[node name="posBtSpUp" type="Control" parent="entry" unique_id=193545514]
+[node name="posBtSpUp" type="Control" parent="entry" unique_id=1283607528]
 anchors_preset = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -383,7 +383,7 @@ offset_right = 133.0
 offset_bottom = 21.0
 mouse_filter = 2
 
-[node name="posIcon" type="Control" parent="entry" unique_id=1284747053]
+[node name="posIcon" type="Control" parent="entry" unique_id=2009650446]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -391,7 +391,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="posBtMultiSpUp" type="Control" parent="entry" unique_id=1658129683]
+[node name="posBtMultiSpUp" type="Control" parent="entry" unique_id=949831733]
 anchors_preset = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -399,7 +399,7 @@ offset_right = 146.0
 offset_bottom = 21.0
 mouse_filter = 2
 
-[node name="button_close" type="TextureButton" parent="." unique_id=1995518477]
+[node name="button_close" type="TextureButton" parent="." unique_id=1650477837]
 layout_mode = 0
 offset_left = 177.0
 offset_top = 6.0
@@ -412,24 +412,24 @@ texture_hover = ExtResource("20_4kjwm")
 texture_disabled = ExtResource("21_qsrhf")
 metadata/id = 1000
 
-[node name="tab_grade" type="Control" parent="." unique_id=1230531917]
+[node name="tab_grade" type="Control" parent="." unique_id=308664406]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="tab_grade" unique_id=1733822846]
+[node name="selected" type="Control" parent="tab_grade" unique_id=1816390294]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_42")
 
-[node name="normal" type="Control" parent="tab_grade" unique_id=1935345813]
+[node name="normal" type="Control" parent="tab_grade" unique_id=1435398793]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_53")
 
-[node name="lt" type="Control" parent="tab_grade" unique_id=1575273291]
+[node name="lt" type="Control" parent="tab_grade" unique_id=300132997]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 23.0
@@ -437,7 +437,7 @@ offset_right = 5.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="tab_grade" unique_id=901216877]
+[node name="rb" type="Control" parent="tab_grade" unique_id=2061649874]
 anchors_preset = 0
 offset_left = 186.0
 offset_top = 42.0
@@ -445,7 +445,7 @@ offset_right = 186.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="vector_bookName" type="Control" parent="." unique_id=1777712760]
+[node name="vector_bookName" type="Control" parent="." unique_id=1424639809]
 anchors_preset = 0
 offset_left = 48.0
 offset_top = 64.0
@@ -453,7 +453,7 @@ offset_right = 48.0
 offset_bottom = 64.0
 mouse_filter = 2
 
-[node name="vector_bookIcon" type="Control" parent="." unique_id=1905351410]
+[node name="vector_bookIcon" type="Control" parent="." unique_id=1569010671]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 56.0
@@ -461,7 +461,7 @@ offset_right = 14.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="vector_sp" type="Control" parent="." unique_id=476987515]
+[node name="vector_sp" type="Control" parent="." unique_id=232974963]
 anchors_preset = 0
 offset_left = 109.0
 offset_top = 349.0
@@ -469,7 +469,7 @@ offset_right = 109.0
 offset_bottom = 349.0
 mouse_filter = 2
 
-[node name="vector_entryList_lt" type="Control" parent="." unique_id=354335189]
+[node name="vector_entryList_lt" type="Control" parent="." unique_id=586345229]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 99.0
@@ -477,7 +477,7 @@ offset_right = 8.0
 offset_bottom = 99.0
 mouse_filter = 2
 
-[node name="vector_entryList_rb" type="Control" parent="." unique_id=406906070]
+[node name="vector_entryList_rb" type="Control" parent="." unique_id=1158801839]
 anchors_preset = 0
 offset_left = 184.0
 offset_top = 334.0
@@ -485,12 +485,12 @@ offset_right = 184.0
 offset_bottom = 334.0
 mouse_filter = 2
 
-[node name="scroll_entryScroll" type="Control" parent="." unique_id=1861572448]
+[node name="scroll_entryScroll" type="Control" parent="." unique_id=523014268]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="scroll_entryScroll" unique_id=629368596]
+[node name="lt" type="Control" parent="scroll_entryScroll" unique_id=343145057]
 anchors_preset = 0
 offset_left = 174.0
 offset_top = 98.0
@@ -498,14 +498,14 @@ offset_right = 174.0
 offset_bottom = 98.0
 mouse_filter = 2
 
-[node name="cooltime" type="Control" parent="." unique_id=1501021325]
+[node name="cooltime" type="Control" parent="." unique_id=1370127327]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_76l3i")
 animation = SubResource("Resource_75")
 
-[node name="tip0" type="TextureRect" parent="." unique_id=2105768352]
+[node name="tip0" type="TextureRect" parent="." unique_id=1485041171]
 visible = false
 layout_mode = 0
 offset_right = 193.0
@@ -513,7 +513,7 @@ offset_bottom = 102.0
 mouse_filter = 2
 texture = ExtResource("48_tv0cu")
 
-[node name="tip1" type="TextureRect" parent="." unique_id=317093466]
+[node name="tip1" type="TextureRect" parent="." unique_id=551696580]
 visible = false
 layout_mode = 0
 offset_right = 193.0
@@ -521,7 +521,7 @@ offset_bottom = 102.0
 mouse_filter = 2
 texture = ExtResource("49_0ewfx")
 
-[node name="tip2" type="TextureRect" parent="." unique_id=24691327]
+[node name="tip2" type="TextureRect" parent="." unique_id=203601649]
 visible = false
 layout_mode = 0
 offset_right = 193.0
@@ -529,11 +529,11 @@ offset_bottom = 102.0
 mouse_filter = 2
 texture = ExtResource("50_kx2dd")
 
-[node name="Tabs" type="Control" parent="." unique_id=1039134874]
+[node name="Tabs" type="Control" parent="." unique_id=2037086152]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=888150516]
+[node name="Tab1" type="Control" parent="Tabs" unique_id=1621543392]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 23.0
@@ -541,7 +541,7 @@ offset_right = 38.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=1226868578]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=418268202]
 layout_mode = 0
 offset_top = 1.0
 offset_right = 33.0
@@ -550,7 +550,7 @@ mouse_filter = 2
 texture = ExtResource("27_5loes")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab1" unique_id=1438094516]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab1" unique_id=1292407931]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 19.0
@@ -558,7 +558,7 @@ mouse_filter = 2
 texture = ExtResource("22_17u5g")
 expand_mode = 1
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=1174024422]
+[node name="Tab2" type="Control" parent="Tabs" unique_id=1242305123]
 anchors_preset = 0
 offset_left = 38.0
 offset_top = 23.0
@@ -566,7 +566,7 @@ offset_right = 71.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=486656684]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=1819247740]
 layout_mode = 0
 offset_top = 1.0
 offset_right = 33.0
@@ -575,7 +575,7 @@ mouse_filter = 2
 texture = ExtResource("28_wq3bk")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab2" unique_id=85119535]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab2" unique_id=652232142]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 19.0
@@ -583,7 +583,7 @@ mouse_filter = 2
 texture = ExtResource("23_vvpp7")
 expand_mode = 1
 
-[node name="Tab3" type="Control" parent="Tabs" unique_id=13017249]
+[node name="Tab3" type="Control" parent="Tabs" unique_id=421442794]
 anchors_preset = 0
 offset_left = 71.0
 offset_top = 23.0
@@ -591,7 +591,7 @@ offset_right = 104.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab3" unique_id=642265085]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab3" unique_id=809253074]
 layout_mode = 0
 offset_top = 1.0
 offset_right = 33.0
@@ -600,7 +600,7 @@ mouse_filter = 2
 texture = ExtResource("29_cn61s")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab3" unique_id=282450815]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab3" unique_id=1342515443]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 19.0
@@ -608,7 +608,7 @@ mouse_filter = 2
 texture = ExtResource("24_4tr8d")
 expand_mode = 1
 
-[node name="Tab4" type="Control" parent="Tabs" unique_id=1059846421]
+[node name="Tab4" type="Control" parent="Tabs" unique_id=147125851]
 anchors_preset = 0
 offset_left = 104.0
 offset_top = 23.0
@@ -616,7 +616,7 @@ offset_right = 137.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab4" unique_id=1546575959]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab4" unique_id=698727981]
 layout_mode = 0
 offset_top = 1.0
 offset_right = 33.0
@@ -625,7 +625,7 @@ mouse_filter = 2
 texture = ExtResource("30_d8rp5")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab4" unique_id=872618899]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab4" unique_id=1662255020]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 19.0
@@ -633,7 +633,7 @@ mouse_filter = 2
 texture = ExtResource("25_mwtrp")
 expand_mode = 1
 
-[node name="Tab5" type="Control" parent="Tabs" unique_id=1423130185]
+[node name="Tab5" type="Control" parent="Tabs" unique_id=1024486282]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 23.0
@@ -641,7 +641,7 @@ offset_right = 170.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab5" unique_id=2033150854]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab5" unique_id=151232193]
 layout_mode = 0
 offset_top = 1.0
 offset_right = 33.0
@@ -650,7 +650,7 @@ mouse_filter = 2
 texture = ExtResource("31_oclxi")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab5" unique_id=1473852174]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab5" unique_id=270604558]
 layout_mode = 0
 offset_right = 33.0
 offset_bottom = 19.0
@@ -658,7 +658,7 @@ mouse_filter = 2
 texture = ExtResource("26_i8dv5")
 expand_mode = 1
 
-[node name="BookIcon" type="TextureRect" parent="." unique_id=220053368]
+[node name="BookIcon" type="TextureRect" parent="." unique_id=1864396997]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 56.0
@@ -666,7 +666,7 @@ offset_right = 14.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="BookName" type="Control" parent="." unique_id=343231855]
+[node name="BookName" type="Control" parent="." unique_id=566697650]
 anchors_preset = 0
 offset_left = 48.0
 offset_top = 64.0
@@ -676,7 +676,7 @@ mouse_filter = 2
 script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 
-[node name="Sp" type="Control" parent="." unique_id=1247911433]
+[node name="Sp" type="Control" parent="." unique_id=793847110]
 anchors_preset = 0
 offset_top = 349.0
 offset_right = 109.0
@@ -687,11 +687,11 @@ font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="Entries" type="Control" parent="." unique_id=1104897942]
+[node name="Entries" type="Control" parent="." unique_id=266792730]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Entry1" type="Control" parent="Entries" unique_id=535282732]
+[node name="Entry1" type="Control" parent="Entries" unique_id=1031400808]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 99.0
@@ -699,7 +699,7 @@ offset_right = 169.0
 offset_bottom = 134.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Entries/Entry1" unique_id=879845422]
+[node name="Background" type="TextureRect" parent="Entries/Entry1" unique_id=1627513274]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
@@ -707,7 +707,16 @@ mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 expand_mode = 1
 
-[node name="Line" type="TextureRect" parent="Entries/Entry1" unique_id=1240004680]
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry1" unique_id=575468081]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry1" unique_id=1526468512]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 161.0
@@ -716,7 +725,7 @@ mouse_filter = 2
 texture = ExtResource("4_586p3")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Entries/Entry1" unique_id=920750996]
+[node name="Icon" type="TextureRect" parent="Entries/Entry1" unique_id=554894445]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -724,7 +733,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Entries/Entry1" unique_id=774632316]
+[node name="Name" type="Control" parent="Entries/Entry1" unique_id=1945152031]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -735,7 +744,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="Level" type="Control" parent="Entries/Entry1" unique_id=345879026]
+[node name="Level" type="Control" parent="Entries/Entry1" unique_id=1999222283]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -746,7 +755,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="SpUp" type="TextureButton" parent="Entries/Entry1" unique_id=662248470]
+[node name="SpUp" type="TextureButton" parent="Entries/Entry1" unique_id=875709865]
 layout_mode = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -758,7 +767,7 @@ texture_pressed = ExtResource("11_pmf3k")
 texture_hover = ExtResource("13_1knco")
 texture_disabled = ExtResource("12_fgchw")
 
-[node name="SpUpAll" type="TextureButton" parent="Entries/Entry1" unique_id=211641777]
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry1" unique_id=944699712]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -770,7 +779,7 @@ texture_pressed = ExtResource("15_tyoh8")
 texture_hover = ExtResource("17_micno")
 texture_disabled = ExtResource("16_7rp65")
 
-[node name="Entry2" type="Control" parent="Entries" unique_id=1978781748]
+[node name="Entry2" type="Control" parent="Entries" unique_id=2007489281]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 139.0
@@ -778,7 +787,7 @@ offset_right = 169.0
 offset_bottom = 174.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Entries/Entry2" unique_id=1689403996]
+[node name="Background" type="TextureRect" parent="Entries/Entry2" unique_id=1276342043]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
@@ -786,7 +795,16 @@ mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 expand_mode = 1
 
-[node name="Line" type="TextureRect" parent="Entries/Entry2" unique_id=1218935109]
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry2" unique_id=1716230125]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry2" unique_id=1422232321]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 161.0
@@ -795,7 +813,7 @@ mouse_filter = 2
 texture = ExtResource("4_586p3")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Entries/Entry2" unique_id=2076497014]
+[node name="Icon" type="TextureRect" parent="Entries/Entry2" unique_id=1325760237]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -803,7 +821,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Entries/Entry2" unique_id=1866261338]
+[node name="Name" type="Control" parent="Entries/Entry2" unique_id=1442579077]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -814,7 +832,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="Level" type="Control" parent="Entries/Entry2" unique_id=1889441468]
+[node name="Level" type="Control" parent="Entries/Entry2" unique_id=2018416043]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -825,7 +843,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="SpUp" type="TextureButton" parent="Entries/Entry2" unique_id=1018586146]
+[node name="SpUp" type="TextureButton" parent="Entries/Entry2" unique_id=1735322877]
 layout_mode = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -837,7 +855,7 @@ texture_pressed = ExtResource("11_pmf3k")
 texture_hover = ExtResource("13_1knco")
 texture_disabled = ExtResource("12_fgchw")
 
-[node name="SpUpAll" type="TextureButton" parent="Entries/Entry2" unique_id=17792977]
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry2" unique_id=596726937]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -849,7 +867,7 @@ texture_pressed = ExtResource("15_tyoh8")
 texture_hover = ExtResource("17_micno")
 texture_disabled = ExtResource("16_7rp65")
 
-[node name="Entry3" type="Control" parent="Entries" unique_id=1329634723]
+[node name="Entry3" type="Control" parent="Entries" unique_id=541080274]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 179.0
@@ -857,7 +875,7 @@ offset_right = 169.0
 offset_bottom = 214.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Entries/Entry3" unique_id=453941577]
+[node name="Background" type="TextureRect" parent="Entries/Entry3" unique_id=400622450]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
@@ -865,7 +883,16 @@ mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 expand_mode = 1
 
-[node name="Line" type="TextureRect" parent="Entries/Entry3" unique_id=1429038243]
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry3" unique_id=1388386823]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry3" unique_id=881332466]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 161.0
@@ -874,7 +901,7 @@ mouse_filter = 2
 texture = ExtResource("4_586p3")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Entries/Entry3" unique_id=688737475]
+[node name="Icon" type="TextureRect" parent="Entries/Entry3" unique_id=1113477061]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -882,7 +909,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Entries/Entry3" unique_id=386986319]
+[node name="Name" type="Control" parent="Entries/Entry3" unique_id=2136249529]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -893,7 +920,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="Level" type="Control" parent="Entries/Entry3" unique_id=1052934868]
+[node name="Level" type="Control" parent="Entries/Entry3" unique_id=233773990]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -904,7 +931,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="SpUp" type="TextureButton" parent="Entries/Entry3" unique_id=1811722822]
+[node name="SpUp" type="TextureButton" parent="Entries/Entry3" unique_id=770260437]
 layout_mode = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -916,7 +943,7 @@ texture_pressed = ExtResource("11_pmf3k")
 texture_hover = ExtResource("13_1knco")
 texture_disabled = ExtResource("12_fgchw")
 
-[node name="SpUpAll" type="TextureButton" parent="Entries/Entry3" unique_id=1266390702]
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry3" unique_id=787725146]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -928,7 +955,7 @@ texture_pressed = ExtResource("15_tyoh8")
 texture_hover = ExtResource("17_micno")
 texture_disabled = ExtResource("16_7rp65")
 
-[node name="Entry4" type="Control" parent="Entries" unique_id=1136606278]
+[node name="Entry4" type="Control" parent="Entries" unique_id=1580167634]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 219.0
@@ -936,7 +963,7 @@ offset_right = 169.0
 offset_bottom = 254.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Entries/Entry4" unique_id=1242209789]
+[node name="Background" type="TextureRect" parent="Entries/Entry4" unique_id=293022015]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
@@ -944,7 +971,16 @@ mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 expand_mode = 1
 
-[node name="Line" type="TextureRect" parent="Entries/Entry4" unique_id=2101861035]
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry4" unique_id=957535160]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry4" unique_id=1855485120]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 161.0
@@ -953,7 +989,7 @@ mouse_filter = 2
 texture = ExtResource("4_586p3")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Entries/Entry4" unique_id=2145571942]
+[node name="Icon" type="TextureRect" parent="Entries/Entry4" unique_id=887115279]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -961,7 +997,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Entries/Entry4" unique_id=1121893277]
+[node name="Name" type="Control" parent="Entries/Entry4" unique_id=1194700942]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -972,7 +1008,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="Level" type="Control" parent="Entries/Entry4" unique_id=1981042415]
+[node name="Level" type="Control" parent="Entries/Entry4" unique_id=1865606186]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -983,7 +1019,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="SpUp" type="TextureButton" parent="Entries/Entry4" unique_id=131329152]
+[node name="SpUp" type="TextureButton" parent="Entries/Entry4" unique_id=265765325]
 layout_mode = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -995,7 +1031,7 @@ texture_pressed = ExtResource("11_pmf3k")
 texture_hover = ExtResource("13_1knco")
 texture_disabled = ExtResource("12_fgchw")
 
-[node name="SpUpAll" type="TextureButton" parent="Entries/Entry4" unique_id=36620048]
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry4" unique_id=409805686]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -1007,7 +1043,7 @@ texture_pressed = ExtResource("15_tyoh8")
 texture_hover = ExtResource("17_micno")
 texture_disabled = ExtResource("16_7rp65")
 
-[node name="Entry5" type="Control" parent="Entries" unique_id=517375548]
+[node name="Entry5" type="Control" parent="Entries" unique_id=1567944508]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 259.0
@@ -1015,7 +1051,7 @@ offset_right = 169.0
 offset_bottom = 294.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Entries/Entry5" unique_id=1806181087]
+[node name="Background" type="TextureRect" parent="Entries/Entry5" unique_id=1982055077]
 layout_mode = 0
 offset_right = 161.0
 offset_bottom = 35.0
@@ -1023,7 +1059,16 @@ mouse_filter = 2
 texture = ExtResource("6_nlqt7")
 expand_mode = 1
 
-[node name="Line" type="TextureRect" parent="Entries/Entry5" unique_id=160982770]
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry5" unique_id=665978212]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry5" unique_id=1732232552]
 layout_mode = 0
 offset_top = 37.0
 offset_right = 161.0
@@ -1032,7 +1077,7 @@ mouse_filter = 2
 texture = ExtResource("4_586p3")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Entries/Entry5" unique_id=1013739164]
+[node name="Icon" type="TextureRect" parent="Entries/Entry5" unique_id=522201303]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
@@ -1040,7 +1085,7 @@ offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Entries/Entry5" unique_id=1395447116]
+[node name="Name" type="Control" parent="Entries/Entry5" unique_id=1211256843]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 1.0
@@ -1051,7 +1096,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="Level" type="Control" parent="Entries/Entry5" unique_id=985789383]
+[node name="Level" type="Control" parent="Entries/Entry5" unique_id=397614706]
 anchors_preset = 0
 offset_left = 40.0
 offset_top = 19.0
@@ -1062,7 +1107,7 @@ script = ExtResource("51_r7fcs")
 font = ExtResource("52_8n1x6")
 color = Color(0, 0, 0, 1)
 
-[node name="SpUp" type="TextureButton" parent="Entries/Entry5" unique_id=614196423]
+[node name="SpUp" type="TextureButton" parent="Entries/Entry5" unique_id=543394800]
 layout_mode = 0
 offset_left = 133.0
 offset_top = 21.0
@@ -1074,7 +1119,7 @@ texture_pressed = ExtResource("11_pmf3k")
 texture_hover = ExtResource("13_1knco")
 texture_disabled = ExtResource("12_fgchw")
 
-[node name="SpUpAll" type="TextureButton" parent="Entries/Entry5" unique_id=262642712]
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry5" unique_id=1538660444]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 21.0
@@ -1086,7 +1131,95 @@ texture_pressed = ExtResource("15_tyoh8")
 texture_hover = ExtResource("17_micno")
 texture_disabled = ExtResource("16_7rp65")
 
-[node name="ScrollBar" type="Control" parent="." unique_id=1084537558]
+[node name="Entry6" type="Control" parent="Entries" unique_id=1997624471]
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 299.0
+offset_right = 169.0
+offset_bottom = 334.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="Entries/Entry6" unique_id=699607628]
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("6_nlqt7")
+expand_mode = 1
+
+[node name="BackgroundUnmet" type="TextureRect" parent="Entries/Entry6" unique_id=1475247724]
+visible = false
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_rtugr")
+expand_mode = 1
+
+[node name="Line" type="TextureRect" parent="Entries/Entry6" unique_id=45665803]
+layout_mode = 0
+offset_top = 37.0
+offset_right = 161.0
+offset_bottom = 38.0
+mouse_filter = 2
+texture = ExtResource("4_586p3")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="Entries/Entry6" unique_id=1351979279]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Entries/Entry6" unique_id=595361222]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 1.0
+offset_right = 160.0
+offset_bottom = 15.0
+mouse_filter = 2
+script = ExtResource("51_r7fcs")
+font = ExtResource("52_8n1x6")
+color = Color(0, 0, 0, 1)
+
+[node name="Level" type="Control" parent="Entries/Entry6" unique_id=1855559486]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 19.0
+offset_right = 160.0
+offset_bottom = 33.0
+mouse_filter = 2
+script = ExtResource("51_r7fcs")
+font = ExtResource("52_8n1x6")
+color = Color(0, 0, 0, 1)
+
+[node name="SpUp" type="TextureButton" parent="Entries/Entry6" unique_id=1722090744]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 21.0
+offset_right = 133.0
+offset_bottom = 21.0
+focus_mode = 0
+texture_normal = ExtResource("9_fgb42")
+texture_pressed = ExtResource("11_pmf3k")
+texture_hover = ExtResource("13_1knco")
+texture_disabled = ExtResource("12_fgchw")
+
+[node name="SpUpAll" type="TextureButton" parent="Entries/Entry6" unique_id=644816417]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 21.0
+offset_right = 146.0
+offset_bottom = 21.0
+focus_mode = 0
+texture_normal = ExtResource("14_muq3b")
+texture_pressed = ExtResource("15_tyoh8")
+texture_hover = ExtResource("17_micno")
+texture_disabled = ExtResource("16_7rp65")
+
+[node name="ScrollBar" type="Control" parent="." unique_id=984887829]
 anchors_preset = 0
 offset_left = 174.0
 offset_top = 98.0
