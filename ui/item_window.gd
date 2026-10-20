@@ -112,6 +112,10 @@ const NOT_YET: String = "You cannot use that item yet."
 const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
+## Equipping refused (StringPool 1254, 1288, 1283; texts to be confirmed by the RE).
+const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item, or you do not meet the job requirement."
+const EQUIP_JOB_FAILED: String = "You do not meet the job requirement."
+const EQUIP_TAB_FULL: String = "Please check if your Equip inventory is full."
 ## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
@@ -369,6 +373,8 @@ func _gui_input(event: InputEvent) -> void:
 						notice_wanted.emit(DEAD)
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
+					elif current_tab == ItemData.Tab.EQUIP:
+						try_equip(held)
 				elif tab != 0:
 					select_tab(tab)
 				elif slot != 0:
@@ -518,6 +524,36 @@ func set_cooldown(item_id: int, removed: bool, duration_ms: int) -> void:
 	else:
 		_cooldowns[item_id] = [Time.get_ticks_msec() + duration_ms, duration_ms]
 	_show_slots()
+
+
+## Equips the item in Equip-tab [param slot] if the client's checks pass (decomp/spec/items.md "Equipment" 3-6): the
+## requirements against the stats without it and without what it would push out (SP 1254, or SP 1288 when only the
+## job fails), a free Equip-tab slot for each pushed-out item beyond the one it swaps with (SP 1283); then the move
+## to its position goes through the exclusive gate.
+func try_equip(slot: int) -> void:
+	var slots: Dictionary = inventory.get(ItemData.Tab.EQUIP, {})
+	var entry: Array = slots.get(slot, [])
+	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
+		return
+	var worn_at: int = EquipSlots.get_position(item.id)
+	var displaced: Array[int] = EquipSlots.get_displaced(slots, item.id)
+	var bonus: Dictionary = EquipSlots.get_bonus(inventory, [worn_at] + displaced)
+	if not stats.meets_requirements(item.info, bonus, item.id):
+		var job_only: bool = stats.meets_stat_requirements(item.info, bonus, item.id)
+		notice_wanted.emit(EQUIP_JOB_FAILED if job_only else EQUIP_STATS_FAILED)
+		return
+	var free: int = 0
+	for index: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+		if not slots.has(index):
+			free += 1
+	if displaced.size() > free:
+		notice_wanted.emit(EQUIP_TAB_FULL)
+		return
+	if not _can_request():
+		return
+	gate.pending = true
+	move_requested.emit(ItemData.Tab.EQUIP, slot, worn_at, 1)
 
 
 ## Uses the item in Use-tab [param slot] if the client's checks pass (decomp/spec/items.md "Using items" 2).

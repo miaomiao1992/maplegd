@@ -45,6 +45,11 @@ const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_
 @export var ap: int = 0
 ## Fame (shown in the stat window; nothing raises it yet).
 @export var fame: int = 0
+## 0 male, 1 female (equipment's gender rule; the clone's characters are male for now).
+@export var gender: int = 0
+## The worn equipment's own stats by item id (item instances: their "inc" values); a part missing here counts
+## its template's "info".
+var equip_stats: Dictionary[int, Dictionary] = {}
 @export var sp: Dictionary[int, int] = {}
 
 ## Current HP and MP; -1 until [method compute] fills them up.
@@ -94,7 +99,7 @@ var weapon_usable: bool = false
 func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: AvatarPartData = null) -> void:
 	var usable: Array[AvatarPartData] = []
 	for part: AvatarPartData in equipment:
-		if meets_requirements(part, _sum_bonus(equipment, part)):
+		if meets_requirements(part.info, _sum_bonus(equipment, part), part.id):
 			usable.append(part)
 	weapon_usable = weapon != null and weapon in usable
 	if shield != null and shield not in usable:
@@ -192,23 +197,44 @@ func get_skill_level(skill_id: int) -> int:
 	return mini(skill_level, skill.get_max_level()) if skill != null and skill.get_max_level() > 0 else skill_level
 
 
-## True when the character, with the stat totals [param bonus] adds (the other equipment's "inc" sums), meets
-## [param part]'s requirements (CItemInfo::IsAbleToEquip 0x1403E1B80): GMs (branch 8 or 9) always do; otherwise
-## the level and STR, DEX, INT and LUK must reach "reqLevel" and "reqSTR"… "reqLUK", and "reqJob" must be 0
-## (anyone), -1 for beginners only, or have the bit of the job's branch (1 << (branch - 1)). Gender and fame
-## aren't modeled.
-func meets_requirements(part: AvatarPartData, bonus: Dictionary = {}) -> bool:
+## True when the character, with the stat totals [param bonus] adds (the other equipment's "inc" sums), meets the
+## requirements in [param info] of item [param item_id] (CItemInfo::IsAbleToEquip 0x1403E1B80; items.md
+## "Equipment" 3): GMs (branch 8 or 9) always do; otherwise the gender from the id ((id / 1000) % 10: 0 / 5 male,
+## 1 / 6 female), the level and STR, DEX, INT and LUK must reach "reqLevel" and "reqSTR"… "reqLUK", fame
+## "reqPOP" when it isn't 0, and "reqJob" must be 0 (anyone), -1 for beginners only, or have the bit of the job's
+## branch (1 << (branch - 1)).
+func meets_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
 	@warning_ignore("integer_division")
 	var branch: int = job % 1000 / 100
 	if branch == 8 or branch == 9:
 		return true
-	if level < int(part.info.get("reqLevel", 0)):
+	return meets_stat_requirements(info, bonus, item_id) and meets_job_requirement(info)
+
+
+## The requirements but the job's (items.md "Equipment" 4 tells a job-only failure apart).
+func meets_stat_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
+	@warning_ignore("integer_division")
+	var gender_digit: int = item_id / 1000 % 10
+	if (gender_digit == 0 or gender_digit == 5) and gender != 0 and item_id > 0:
+		return false
+	if (gender_digit == 1 or gender_digit == 6) and gender != 1:
+		return false
+	if level < int(info.get("reqLevel", 0)):
 		return false
 	for entry: Array in [["reqSTR", strength, "incSTR"], ["reqDEX", dexterity, "incDEX"],
 			["reqINT", intelligence, "incINT"], ["reqLUK", luck, "incLUK"]]:
-		if int(entry[1]) + int(bonus.get(entry[2], 0)) < int(part.info.get(entry[0], 0)):
+		if int(entry[1]) + int(bonus.get(entry[2], 0)) < int(info.get(entry[0], 0)):
 			return false
-	var required_job: int = int(part.info.get("reqJob", 0))
+	return int(info.get("reqPOP", 0)) == 0 or fame >= int(info.get("reqPOP", 0))
+
+
+## The "reqJob" requirement alone.
+func meets_job_requirement(info: Dictionary) -> bool:
+	@warning_ignore("integer_division")
+	var branch: int = job % 1000 / 100
+	if branch == 8 or branch == 9:
+		return true
+	var required_job: int = int(info.get("reqJob", 0))
 	if required_job == -1:
 		return branch == 0
 	return required_job == 0 or (branch > 0 and required_job & (1 << (branch - 1)) != 0)
@@ -230,12 +256,14 @@ func get_base_accuracy() -> int:
 	return int(common / 2.5 + 5.0)
 
 
-## The "inc" stats of [param equipment] summed by key, leaving out [param excluded].
-static func _sum_bonus(equipment: Array[AvatarPartData], excluded: AvatarPartData = null) -> Dictionary:
+## The "inc" stats of [param equipment] summed by key (each item's own from [member equip_stats], else its
+## template's), leaving out [param excluded].
+func _sum_bonus(equipment: Array[AvatarPartData], excluded: AvatarPartData = null) -> Dictionary:
 	var bonus: Dictionary = {}
 	for part: AvatarPartData in equipment:
 		if part == excluded:
 			continue
+		var stats: Dictionary = equip_stats.get(part.id, part.info)
 		for key: String in BONUS_KEYS:
-			bonus[key] = int(bonus.get(key, 0)) + int(part.info.get(key, 0))
+			bonus[key] = int(bonus.get(key, 0)) + int(stats.get(key, 0))
 	return bonus

@@ -230,6 +230,11 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	if destination == 0:
 		_drop_from_inventory(session, tab, source, int(message["count"]), int(message["x"]), int(message["y"]))
 		return
+	if tab == ItemData.Tab.EQUIP and (source < 0 or destination < 0):
+		var moved: Dictionary = ServerEquipment.equip(character, source, destination) if destination < 0 \
+				else ServerEquipment.unequip(character, source, destination)
+		session.send_to_client(Packet.inventory_operation(tab, moved, true))
+		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, {})
 	var changed: Dictionary = {}
 	if slots.has(source):

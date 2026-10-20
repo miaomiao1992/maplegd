@@ -485,7 +485,11 @@ func _add_hud() -> void:
 ## is dropped (it sends the character's stats again on entering).
 func _enter_server() -> void:
 	if session == null:
-		session = GameServer.get_local().connect_client(player_stats)
+		var worn: Array[int] = []
+		for entry: Array in player.look:
+			if EquipSlots.get_slot(int(entry[1])) != 0:
+				worn.append(int(entry[1]))
+		session = GameServer.get_local().connect_client(player_stats, worn)
 	session.take_from_server()
 	player.send_message = session.send_to_server
 	Mob.local_character_id = session.character.id
@@ -580,6 +584,8 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
+				player.refresh_equipment()
 			hud.item_window.refresh()
 			hud.refresh_quick_slot()
 			if message.get("exclusive", false):

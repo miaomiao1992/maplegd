@@ -20,6 +20,8 @@ const DEFAULT_SLOT_MAX: int = 100
 @export var id: int = 0
 ## The item's name (String/<category>.img).
 @export var item_name: String = ""
+## Its String description ("desc"; "\n" breaks the line, "#c…#" highlights).
+@export var description: String = ""
 ## The "info" properties (e.g. "slotMax", "price"), keyed by WZ name.
 @export var info: Dictionary = {}
 ## A consumable's "spec" properties (its effect: "hp", "mp", "hpR", "mpR", "time", …).

@@ -187,22 +187,8 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	_avatar_group.name = &"AvatarGroup"
 	add_child(_avatar_group)
 	_avatar_group.add_child(avatar)
-	var avatar_parts: Array[AvatarPartData] = []
-	barehanded = look.all(func(entry: Array) -> bool: return entry[0] != "Weapon")
-	for entry: Array in look + _get_implicit_parts():
-		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
-		if part != null:
-			avatar_parts.append(part)
-			if entry[0] == "Weapon":
-				weapon = part
-				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
-			elif entry[0] == "Shield":
-				shield = part
-	_equipment = avatar_parts
-	stats.compute(avatar_parts, weapon, shield)
-	_update_shoe()
+	_dress()
 	bullet = Assets.bullet(bullet_id) if bullet_id > 0 else null
-	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	controller.landed_hard.connect(_on_landed_hard)
@@ -793,6 +779,48 @@ func _take_damage(outcome: Array, index: int = 0) -> bool:
 	return hit
 
 
+## Builds the avatar from [member look] (and the parts it implies) and works out the totals with it.
+func _dress() -> void:
+	var avatar_parts: Array[AvatarPartData] = []
+	barehanded = look.all(func(entry: Array) -> bool: return entry[0] != "Weapon")
+	weapon = null
+	shield = null
+	_afterimage = null
+	for entry: Array in look + _get_implicit_parts():
+		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
+		if part != null:
+			avatar_parts.append(part)
+			if entry[0] == "Weapon":
+				weapon = part
+				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
+			elif entry[0] == "Shield":
+				shield = part
+	_equipment = avatar_parts
+	stats.compute(avatar_parts, weapon, shield)
+	_update_shoe()
+	avatar.set_parts(avatar_parts, Assets.avatar_layers())
+
+
+## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,
+## face and hair and takes the worn items; the totals count each item's own stats.
+func refresh_equipment() -> void:
+	var new_look: Array = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
+	stats.equip_stats.clear()
+	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
+		var slots: Dictionary = inventory.get(tab, {})
+		for slot: int in slots:
+			if slot >= 0:
+				continue
+			var item_id: int = int(slots[slot][0])
+			new_look.append([EquipSlots.get_category(item_id), item_id])
+			if slots[slot].size() > 2:
+				stats.equip_stats[item_id] = slots[slot][2]
+	look = new_look
+	if avatar != null:
+		_dress()
+		avatar.show_move_action(controller.move_action)
+
+
 ## Applies a stat change from the server (STAT_CHANGED, stat name → value) and works out the totals again; a
 ## level gained shows the level-up effect.
 func apply_stat_change(changed: Dictionary) -> void:
@@ -814,7 +842,7 @@ static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int,
 	for slot: int in slots:
 		var entry: Array = slots[slot]
 		if int(entry[1]) > 0:
-			tab_items[slot] = entry.duplicate()
+			tab_items[slot] = entry.duplicate(true)
 		else:
 			tab_items.erase(slot)
 
