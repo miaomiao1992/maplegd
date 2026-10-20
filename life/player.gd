@@ -55,9 +55,9 @@ const MESSAGE_GAP_MS: int = 1000
 ## Buff poses on a ladder and on a rope (buffs.md "Using a buff").
 const LADDER_BUFF_ACTION: StringName = &"ladder2"
 const ROPE_BUFF_ACTION: StringName = &"rope2"
-## Skills without effect art that draw an afterimage instead (a snapshot of the character growing to
-## [constant AFTERIMAGE_SCALE] while fading out), and how long it lasts (Iron Body's common "x" 300; Magic Armor's
-## length is assumed the same).
+## Skills without effect art that draw an afterimage instead (a snapshot of the character growing from its feet to
+## [constant AFTERIMAGE_SCALE] while fading out, matching a live v83 Iron Body recording), and how long it lasts (Iron
+## Body's common "x" 300; Magic Armor's length is assumed the same).
 const AFTERIMAGE_SKILLS: Dictionary[int, int] = {1001000: 300, 2001001: 300}
 const AFTERIMAGE_SCALE: float = 3.0
 ## Dark Sight draws the character at this alpha (buffs.md "Using a buff").
@@ -416,13 +416,16 @@ func _play_afterimage(duration_ms: int) -> void:
 	snapshot.set_parts(avatar.parts, Assets.avatar_layers())
 	snapshot.show_action(avatar.action if avatar.action != &"" else &"stand1",
 			MoveAction.is_facing_left(controller.move_action))
-	snapshot.position = position
-	get_parent().add_child(snapshot)
+	# Faded as one picture, over the character (a live v83 recording).
+	var group := CanvasGroup.new()
+	group.position = position
+	group.add_child(snapshot)
+	get_parent().add_child(group)
 	var seconds: float = duration_ms / 1000.0
-	var tween: Tween = snapshot.create_tween().set_parallel()
-	tween.tween_property(snapshot, ^"scale", Vector2(AFTERIMAGE_SCALE, AFTERIMAGE_SCALE), seconds)
-	tween.tween_property(snapshot, ^"modulate:a", 0.0, seconds)
-	tween.chain().tween_callback(snapshot.queue_free)
+	var tween: Tween = group.create_tween().set_parallel()
+	tween.tween_property(group, ^"scale", Vector2(AFTERIMAGE_SCALE, AFTERIMAGE_SCALE), seconds)
+	tween.tween_property(group, ^"modulate:a", 0.0, seconds)
+	tween.chain().tween_callback(group.queue_free)
 
 
 func _show_refusal(text: String, now_ms: int) -> void:
