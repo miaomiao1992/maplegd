@@ -330,7 +330,7 @@ func _exit_tree() -> void:
 ## Returns true when touching this mob hurts: WZ info "bodyAttack", unless it has "notAttack" (Classic World's
 ## touch search 0x141D85960 skips those, template +128).
 func has_body_attack() -> bool:
-	return (not _dead and _fade_in_ms < 0 and int(data.get_info("bodyAttack", 0)) != 0
+	return (not _dead and not _held and _fade_in_ms < 0 and int(data.get_info("bodyAttack", 0)) != 0
 			and int(data.get_info("notAttack", 0)) == 0)
 
 
@@ -351,7 +351,8 @@ func hold() -> void:
 	visible = false
 
 
-## Shows a held summoned mob as it is (mobs.md 3, appear type ≥ 0, once its summon effect's delay is over).
+## Shows a held summoned mob at full opacity at once (mobs.md 3, appear type ≥ 0, once its summon effect's delay is
+## over; no fade).
 func appear() -> void:
 	_held = false
 	visible = true

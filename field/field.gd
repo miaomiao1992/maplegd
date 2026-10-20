@@ -127,7 +127,7 @@ var _mobs_by_id: Dictionary[int, Mob] = {}
 var _dying_mobs: Dictionary[int, Mob] = {}
 ## Revived mobs waiting for their parent's death to end, by the parent's object id.
 var _revive_waiting: Dictionary[int, Array] = {}
-## Summoned mobs waiting for their summon effect's delay: [mob, field time it appears].
+## Summoned mobs waiting: [mob, the effect (null once started), field time the effect starts, time the mob appears].
 var _summon_waiting: Array[Array] = []
 ## When each drop may be asked for again, and when the last pickup request went out.
 var _pickup_retry_ms: Dictionary[int, int] = {}
@@ -535,27 +535,36 @@ func _on_mob_entered(message: Dictionary) -> void:
 		_summon(mob, int(message["appear_type"]), int(message.get("option", 0)))
 
 
-## A summoned mob (appear type ≥ 0, mobs.md 3): Effect/Summon.img/<type> plays at the mob, which stays hidden
-## until option + the effect's "delay" ms have passed (assumed: the effect starts at once, over the mobs, and the
-## mob shows as it is; asked of the decomp).
+## A summoned mob (appear type ≥ 0; mobs.md 3, lifecycle_mob.md): Effect/Summon.img/<type> starts option ms
+## after the spawn, once, unflipped, at the spawn point and just in front of the mob (like its hit effects); the mob
+## stays hidden, harmless, untargetable and still until option + the effect's "delay" ms, then shows at full
+## opacity at once (with no delay it shows as the effect starts). The effect's sound (Sound/Summon.img/<type>) is
+## missing for every live summon type.
 func _summon(mob: Mob, effect_type: int, option: int) -> void:
 	var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
 	var effect: SpriteAnimationData = effects.get_animation(str(effect_type)) if effects != null else null
-	if effect != null:
-		OneShotEffect.play(top_effect_layer, effect, mob.position)
-	var delay: int = option + (int(effect.properties.get("delay", 0)) if effect != null else 0)
-	if delay > 0:
+	var delay: int = int(effect.properties.get("delay", 0)) if effect != null else 0
+	if option + delay > 0:
 		mob.hold()
-		_summon_waiting.append([mob, time_ms + delay])
+	_summon_waiting.append([mob, effect, time_ms + option, time_ms + option + delay])
+	_release_summons()
 
 
-## Shows the summoned mobs whose delay is over.
+## Starts the summon effects and shows the summoned mobs whose time has come.
 func _release_summons() -> void:
 	for entry: Array in _summon_waiting.duplicate():
-		if not is_instance_valid(entry[0]):
+		var mob: Mob = entry[0] if is_instance_valid(entry[0]) else null
+		if mob == null:
 			_summon_waiting.erase(entry)
-		elif time_ms >= int(entry[1]):
-			(entry[0] as Mob).appear()
+			continue
+		if entry[1] != null and time_ms >= int(entry[2]):
+			var effect: OneShotEffect = OneShotEffect.play(mob.get_parent(), entry[1], Vector2(mob.shown_position))
+			if effect != null:
+				mob.get_parent().move_child(effect, mob.get_index() + 1)
+			entry[1] = null
+		if time_ms >= int(entry[3]):
+			mob.appear()
+		if entry[1] == null and time_ms >= int(entry[3]):
 			_summon_waiting.erase(entry)
 
 
