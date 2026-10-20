@@ -40,10 +40,11 @@ func _input(event: InputEvent) -> void:
 		world_viewport.push_input(event)
 
 
-## Adds [param layer] (a HUD) to the window, drawn at the window's own pixels over the world view. Returns false
-## when there is no world view to draw over (headless), so the caller keeps it itself.
+## Adds [param layer] (a HUD) to the window, drawn at the window's own pixels over the world view (which may not
+## exist yet: the main scene's HUD arrives before the deferred take-over). Returns false when there is no world
+## view at all (headless), so the caller keeps it itself.
 func add_ui(layer: CanvasLayer) -> bool:
-	if world_viewport == null:
+	if DisplayServer.get_name() == "headless":
 		return false
 	add_child(layer)
 	return true

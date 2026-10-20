@@ -150,7 +150,11 @@ func _ready() -> void:
 	_add_hud()
 
 
-func _exit_tree() -> void:
+## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
+## world view, which would otherwise free the HUD it already holds and drop the session.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PREDELETE:
+		return
 	GameCursor.world_hover = func(_at: Vector2) -> bool: return false
 	if is_instance_valid(hud) and hud.get_parent() != self:
 		hud.queue_free()
