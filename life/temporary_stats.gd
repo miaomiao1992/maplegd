@@ -1,0 +1,213 @@
+## A character's temporary stats (buffs and debuffs; decomp/spec/buffs.md), kept the same way by the server, which
+## sets and resets them, and by the client, which only reads them. Two kinds, by stat number:
+## - indie stats (below [constant FIRST_REGULAR]): per stat, a list of reason → [value, end ms], summed; a new
+##   entry with the same reason (a recast) replaces the old one (rule 3);
+## - regular stats: one [n, r, end ms] per stat, the last set wins (rule 4).
+## An end of [constant NO_END] never expires (the toggles). Which skill sets which stat is [constant SKILL_STATS]
+## (decomp/spec/skills.md 50).
+class_name TemporaryStats
+extends RefCounted
+
+## The stats' numbers (bits of CW's 992-bit flag; buffs.md "Data").
+const INDIE_PAD: int = 1
+const INDIE_MAD: int = 2
+const INDIE_PDD: int = 3
+const INDIE_MDD: int = 4
+const INDIE_ACC: int = 5
+const INDIE_EVA: int = 6
+const INDIE_PADR: int = 10
+const INDIE_MADR: int = 11
+const INDIE_PDDR: int = 12
+const INDIE_MDDR: int = 13
+const INDIE_ACCR: int = 14
+const INDIE_EVAR: int = 15
+const INDIE_JUMP: int = 22
+const INDIE_SPEED: int = 23
+const FIRST_REGULAR: int = 83
+const PAD: int = 84
+const MAD: int = 85
+const PDD: int = 86
+const MDD: int = 87
+const ACC: int = 88
+const EVA: int = 89
+const SPEED: int = 92
+const JUMP: int = 93
+const BOOSTER: int = 96
+const MAGIC_GUARD: int = 97
+const IRON_WILL: int = 98
+const DARK_SIGHT: int = 99
+const FINAL_ATTACK: int = 101
+const INVINCIBLE: int = 103
+const SOUL_ARROW: int = 104
+const BLESS: int = 115
+## Recovery's stat (buffs.md "Not settled": Regen 131 is a guess; no client reader).
+const REGEN: int = 131
+const NO_END: int = -1
+
+## What a skill sets: stat → where n comes from: a level value's name, [constant FROM_LEVEL] (the skill level) or
+## [constant FROM_ONE] (1). Party buffs, boosters and the 2nd-job rows are here too, so they only need their use
+## path.
+const FROM_LEVEL: String = "#level"
+const FROM_ONE: String = "#one"
+const SKILL_STATS: Dictionary[int, Dictionary] = {
+	1001: {REGEN: "x"},
+	1002: {SPEED: "speed"},
+	1001000: {INDIE_PDDR: "indiePddR"},
+	1101002: {BOOSTER: "x"}, 1101003: {BOOSTER: "x"}, 1201002: {BOOSTER: "x"}, 1201003: {BOOSTER: "x"},
+	1301002: {BOOSTER: "x"}, 1301003: {BOOSTER: "x"}, 3101001: {BOOSTER: "x"}, 3201001: {BOOSTER: "x"},
+	4101000: {BOOSTER: "x"}, 4201000: {BOOSTER: "x"},
+	1101004: {INDIE_PAD: "indiePad", INDIE_PDD: "indiePdd"},
+	1301004: {IRON_WILL: FROM_LEVEL, INDIE_PDD: "indiePdd"},
+	2001000: {MAGIC_GUARD: "x"},
+	2001001: {INDIE_PDD: "indiePdd", INDIE_MDD: "indieMdd"},
+	2101000: {INDIE_MAD: "indieMad"}, 2201000: {INDIE_MAD: "indieMad"},
+	2301002: {INVINCIBLE: FROM_LEVEL},
+	2301003: {BLESS: FROM_LEVEL},
+	3001000: {INDIE_ACC: "indieAcc", INDIE_EVA: "indieEva"},
+	3101003: {SOUL_ARROW: FROM_ONE}, 3201003: {SOUL_ARROW: FROM_ONE},
+	4001001: {DARK_SIGHT: FROM_ONE},
+	4101001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
+	4201001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
+}
+## The toggles: no time, never asked to expire (skills.md 13; buffs.md 12).
+const TOGGLES: Array[int] = [2001000, 4001001]
+const DARK_SIGHT_SKILL: int = 4001001
+
+## Indie stats: stat → {reason → [value, end ms]}.
+var indie: Dictionary[int, Dictionary] = {}
+## Regular stats: stat → [n, r, end ms].
+var regular: Dictionary[int, Array] = {}
+## Extra values some regular stats carry (Dark Sight: its speed penalty).
+var extras: Dictionary[int, int] = {}
+
+
+static func is_indie(stat: int) -> bool:
+	return stat < FIRST_REGULAR
+
+
+## Whether [param skill_id] sets temporary stats on its user.
+static func is_buff_skill(skill_id: int) -> bool:
+	return SKILL_STATS.has(skill_id)
+
+
+## The stats [param skill] sets at [param level]: stat → n.
+static func get_skill_values(skill: SkillData, level: int) -> Dictionary[int, int]:
+	var values: Dictionary[int, int] = {}
+	for stat: int in SKILL_STATS.get(skill.id, {}):
+		var source: String = SKILL_STATS[skill.id][stat]
+		match source:
+			FROM_LEVEL:
+				values[stat] = level
+			FROM_ONE:
+				values[stat] = 1
+			_:
+				values[stat] = skill.get_value(level, source)
+	return values
+
+
+## Sets [param stat] to [param value] for [param reason] (a skill id) until [param end_ms].
+## [param extra] is the regular stat's extra value (kept only when not 0).
+func set_stat(stat: int, value: int, reason: int, end_ms: int, extra: int = 0) -> void:
+	if is_indie(stat):
+		indie.get_or_add(stat, {})[reason] = [value, end_ms]
+		return
+	regular[stat] = [value, reason, end_ms]
+	if extra != 0:
+		extras[stat] = extra
+	else:
+		extras.erase(stat)
+
+
+## Removes [param stat]'s entry for [param reason] (a regular stat only when it holds that reason). True when one
+## was removed.
+func reset_stat(stat: int, reason: int) -> bool:
+	if is_indie(stat):
+		var entries: Dictionary = indie.get(stat, {})
+		if not entries.erase(reason):
+			return false
+		if entries.is_empty():
+			indie.erase(stat)
+		return true
+	if not regular.has(stat) or int(regular[stat][1]) != reason:
+		return false
+	regular.erase(stat)
+	extras.erase(stat)
+	return true
+
+
+func clear() -> void:
+	indie.clear()
+	regular.clear()
+	extras.clear()
+
+
+## The regular stat's n (0 when unset).
+func get_n(stat: int) -> int:
+	return int(regular[stat][0]) if regular.has(stat) else 0
+
+
+## The regular stat's reason (0 when unset).
+func get_reason(stat: int) -> int:
+	return int(regular[stat][1]) if regular.has(stat) else 0
+
+
+func has_stat(stat: int) -> bool:
+	return regular.has(stat) or indie.has(stat)
+
+
+## The indie stat's values summed over its reasons.
+func get_indie_sum(stat: int) -> int:
+	var total: int = 0
+	for entry: Array in indie.get(stat, {}).values():
+		total += int(entry[0])
+	return total
+
+
+## Every [stat, reason] whose time is up at [param now_ms] (within [param margin_ms] of its end).
+func get_expired(now_ms: int, margin_ms: int = 0) -> Array[Array]:
+	var expired: Array[Array] = []
+	for stat: int in indie:
+		for reason: int in indie[stat]:
+			var end: int = int(indie[stat][reason][1])
+			if end != NO_END and now_ms - end > -margin_ms:
+				expired.append([stat, reason])
+	for stat: int in regular:
+		var end: int = int(regular[stat][2])
+		if end != NO_END and now_ms - end > -margin_ms:
+			expired.append([stat, int(regular[stat][1])])
+	return expired
+
+
+## Each reason (skill id) with the latest end among its stats ([constant NO_END] when one never ends), in the
+## order they were set.
+func get_reasons() -> Dictionary[int, int]:
+	var reasons: Dictionary[int, int] = {}
+	for stat: int in regular:
+		_note_end(reasons, int(regular[stat][1]), int(regular[stat][2]))
+	for stat: int in indie:
+		for reason: int in indie[stat]:
+			_note_end(reasons, reason, int(indie[stat][reason][1]))
+	return reasons
+
+
+static func _note_end(reasons: Dictionary[int, int], reason: int, end: int) -> void:
+	var known: int = reasons.get(reason, end)
+	reasons[reason] = NO_END if end == NO_END or known == NO_END else maxi(known, end)
+
+
+## Every stat [param reason] holds.
+func get_stats_of(reason: int) -> Array[int]:
+	var stats: Array[int] = []
+	for stat: int in regular:
+		if int(regular[stat][1]) == reason:
+			stats.append(stat)
+	for stat: int in indie:
+		if indie[stat].has(reason):
+			stats.append(stat)
+	return stats
+
+
+## The combat total of a stat (buffs.md rule 1): (base + regular n) × (1 + Σ percent / 100) + Σ flat.
+func get_total(base: int, regular_stat: int, indie_flat: int, indie_percent: int = -1) -> int:
+	var percent: int = get_indie_sum(indie_percent) if indie_percent >= 0 else 0
+	return int((base + get_n(regular_stat)) * (1.0 + percent / 100.0)) + get_indie_sum(indie_flat)

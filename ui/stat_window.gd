@@ -5,7 +5,7 @@
 ## "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at their vectors. Detail shows
 ## the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the unbuffed ones: above in red as
 ## "total (+n)", below in blue as "total (−n)", so equipment never colors them; attack is red when it differs and never
-## blue. No buffs exist yet, so every value is black. Every AP button is enabled while AP > 0: + spends one point, "all"
+## blue (the detail values; buffs don't touch STR..LUK yet). Every AP button is enabled while AP > 0: + spends one point, "all"
 ## asks "How many AP would you like to use for %s?" (1 .. AP, AP offered), each through the exclusive request gate (500 ms from the last reply);
 ## the caps are the server's. Main and Detail match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel.
 ## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
@@ -290,17 +290,16 @@ func _show_detail() -> void:
 	var detail: Node = get_node(DETAIL_TEXTS)
 	var attack: Vector2i = get_attack_range()
 	_set_text(detail, "Attack", "%d - %d" % [attack.x, attack.y])
-	_set_compared(detail, "Pdd", stats.physical_defense, stats.physical_defense)
-	_set_compared(detail, "Mad", stats.magic_attack, stats.magic_attack)
-	_set_compared(detail, "Mdd", stats.magic_defense, stats.magic_defense)
-	_set_compared(detail, "Acc", stats.accuracy, stats.accuracy)
-	_set_compared(detail, "Eva", stats.avoidability, stats.avoidability)
+	for entry: Array in [["Pdd", "physical_defense"], ["Mad", "magic_attack"], ["Mdd", "magic_defense"],
+			["Acc", "accuracy"], ["Eva", "avoidability"]]:
+		_set_compared(detail, entry[0], int(stats.get(entry[1])), int(stats.unbuffed.get(entry[1], stats.get(entry[1]))))
 	_set_compared(detail, "Crt", stats.critical_rate, stats.critical_rate, "%")
 	_set_compared(detail, "Crd", stats.critical_damage + 100, stats.critical_damage + 100, "%")
-	var speed: int = clampi(stats.total_speed, SHOWN_SPEED_RANGE.x, SHOWN_SPEED_RANGE.y)
-	_set_compared(detail, "Spd", speed, speed, "%")
-	var jump: int = clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y)
-	_set_compared(detail, "Jmp", jump, jump, "%")
+	for entry: Array in [["Spd", "total_speed", SHOWN_SPEED_RANGE], ["Jmp", "total_jump", SHOWN_JUMP_RANGE]]:
+		var shown_range: Vector2i = entry[2]
+		var shown: int = clampi(int(stats.get(entry[1])), shown_range.x, shown_range.y)
+		var unbuffed: int = clampi(int(stats.unbuffed.get(entry[1], stats.get(entry[1]))), shown_range.x, shown_range.y)
+		_set_compared(detail, entry[0], shown, unbuffed, "%")
 
 
 ## The attack range shown (decomp/spec/characters.md "Stat window attack range").

@@ -96,6 +96,20 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Use a buff or toggle skill (decomp/spec/skills.md "Client and server": the skill id and level, the position;
+## the party mask comes with party buffs).
+const SKILL_USE: int = CLONE_OP_BASE + 23
+## Cancel a buff (a toggle's second use, Dark Sight broken by the attack key, a right-clicked buff icon): the skill
+## id.
+const SKILL_CANCEL: int = CLONE_OP_BASE + 24
+## The client's empty "a buff has expired" request (decomp/spec/buffs.md 12).
+const BUFF_EXPIRED: int = CLONE_OP_BASE + 25
+## Server → client: temporary stats set ([method temporary_stat_set]) and reset ([method temporary_stat_reset])
+## (buffs.md "Packets").
+const TEMPORARY_STAT_SET: int = CLONE_OP_BASE + 26
+const TEMPORARY_STAT_RESET: int = CLONE_OP_BASE + 27
+## A skill's server cooldown started (its length) or ended (0) (skills.md 11).
+const SKILL_COOLDOWN: int = CLONE_OP_BASE + 28
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -330,3 +344,31 @@ static func meso_drop(amount: int, x: int, y: int) -> Dictionary:
 
 static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:
 	return {"op": DROP_PICKUP, "id": drop_id, "x": x, "y": y}
+
+
+static func skill_use(skill_id: int, skill_level: int, x: int, y: int) -> Dictionary:
+	return {"op": SKILL_USE, "skill_id": skill_id, "skill_level": skill_level, "x": x, "y": y}
+
+
+static func skill_cancel(skill_id: int) -> Dictionary:
+	return {"op": SKILL_CANCEL, "skill_id": skill_id}
+
+
+static func buff_expired() -> Dictionary:
+	return {"op": BUFF_EXPIRED}
+
+
+## Temporary stats set: [param regular] stat → [n, reason, duration ms (−1 for none)], [param indie] stat →
+## {reason → [value, elapsed ms, duration ms]}, [param extras] regular stat → extra value (Dark Sight's speed
+## penalty).
+static func temporary_stat_set(regular: Dictionary, indie: Dictionary, extras: Dictionary = {}) -> Dictionary:
+	return {"op": TEMPORARY_STAT_SET, "regular": regular, "indie": indie, "extras": extras}
+
+
+## Temporary stats reset: stat → the reasons removed.
+static func temporary_stat_reset(stats: Dictionary) -> Dictionary:
+	return {"op": TEMPORARY_STAT_RESET, "stats": stats}
+
+
+static func skill_cooldown(skill_id: int, duration_ms: int) -> Dictionary:
+	return {"op": SKILL_COOLDOWN, "skill_id": skill_id, "duration_ms": duration_ms}

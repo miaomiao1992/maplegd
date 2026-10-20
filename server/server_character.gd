@@ -9,6 +9,10 @@ var stats: CharacterStats
 var inventory := Inventory.new()
 ## Running item cooldowns: item id (or shared group id) → when it ends (server ms).
 var cooldowns: Dictionary[int, int] = {}
+## Running skill cooldowns: skill id → when it ends (server ms).
+var skill_cooldowns: Dictionary[int, int] = {}
+## When Recovery heals next (server ms).
+var next_recovery_ms: int = 0
 ## A Safety Charm was used for the last death (the revive restores HP and MP fully).
 var charm_used: bool = false
 ## The key settings (a new character gets the classic defaults).
@@ -50,9 +54,16 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 	return changed
 
 
-## Takes [param amount] HP (never below 0); dying isn't handled yet.
-func take_damage(amount: int) -> void:
-	stats.hp = maxi(stats.hp - maxi(amount, 0), 0)
+## Takes [param amount] damage (HP never below 0). Under Magic Guard trunc(amount × n / 100) of it, at most the
+## MP left, comes off MP instead (decomp/spec/buffs.md "Formulas"). Returns the stats it changed.
+func take_damage(amount: int) -> Array[String]:
+	amount = maxi(amount, 0)
+	var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
+	@warning_ignore("integer_division")
+	var mp_loss: int = mini(amount * guard / 100, stats.mp) if guard > 0 else 0
+	stats.hp = maxi(stats.hp - (amount - mp_loss), 0)
+	stats.mp -= mp_loss
+	return ["hp", "mp"] if mp_loss > 0 else ["hp"]
 
 
 ## Spends [param hp_cost] HP and [param mp_cost] MP (a skill's cost; never below 0).

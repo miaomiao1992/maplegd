@@ -18,6 +18,9 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
 const BASE_JUMP: int = 100
+## The totals temporary stats change ([member unbuffed] keeps them without).
+const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_defense", "magic_defense", "accuracy",
+		"avoidability", "total_speed", "total_jump"]
 
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
@@ -67,9 +70,13 @@ var accuracy: int = 0
 var avoidability: int = 0
 var critical_rate: int = BASE_CRITICAL_RATE
 var critical_damage: int = BASE_CRITICAL_DAMAGE
-## Speed and jump with equipment (percent; no buffs or debuffs yet).
+## Speed and jump with equipment and temporary stats (percent).
 var total_speed: int = BASE_SPEED
 var total_jump: int = BASE_JUMP
+## Buffs and debuffs (the server's; [method compute] adds them to the totals).
+var temporary := TemporaryStats.new()
+## The totals without temporary stats (the stat window compares against them), by property name.
+var unbuffed: Dictionary[String, int] = {}
 ## False when no weapon is worn or the character doesn't meet the weapon's requirements (Classic World): basic
 ## attacks are refused and the weapon adds nothing.
 var weapon_usable: bool = false
@@ -113,6 +120,28 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))
 	total_speed = BASE_SPEED + int(bonus.get("incSpeed", 0))
 	total_jump = BASE_JUMP + int(bonus.get("incJump", 0))
+	for key: String in BUFFED_TOTALS:
+		unbuffed[key] = int(get(key))
+	_apply_temporary()
+
+
+## Adds the temporary stats to the totals (decomp/spec/buffs.md "Formulas"): (base + regular n) × (1 + Σ indie
+## percent / 100) + Σ indie flat for the combat totals; speed and jump add the regular bonus (Dash never applies in
+## CW) and the indie sum, minus Dark Sight's speed penalty.
+func _apply_temporary() -> void:
+	var t: TemporaryStats = temporary
+	attack_power = t.get_total(attack_power, TemporaryStats.PAD, TemporaryStats.INDIE_PAD, TemporaryStats.INDIE_PADR)
+	magic_attack = t.get_total(magic_attack, TemporaryStats.MAD, TemporaryStats.INDIE_MAD, TemporaryStats.INDIE_MADR)
+	physical_defense = t.get_total(physical_defense, TemporaryStats.PDD, TemporaryStats.INDIE_PDD,
+			TemporaryStats.INDIE_PDDR)
+	magic_defense = t.get_total(magic_defense, TemporaryStats.MDD, TemporaryStats.INDIE_MDD,
+			TemporaryStats.INDIE_MDDR)
+	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
+	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
+	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
+	if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL:
+		total_speed -= int(t.extras.get(TemporaryStats.DARK_SIGHT, 0))
+	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)
 
 
 ## The level of skill [param skill_id] the character has (0 without it), at most the skill's highest level

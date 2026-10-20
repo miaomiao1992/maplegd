@@ -86,6 +86,8 @@ func tick(elapsed_ms: int) -> void:
 	for field: ServerField in fields.values():
 		field.tick(now_ms)
 	_end_cooldowns()
+	for session: ClientSession in sessions:
+		ServerBuffs.tick(self, session)
 
 
 ## Ends the item cooldowns whose time is up; the client never clears one itself (decomp/spec/items.md 6).
@@ -295,6 +297,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
+			ServerBuffs.send_all(self, session)
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)
@@ -303,8 +306,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_attack(session, message)
 		Packet.USER_HIT:
 			var alive: bool = session.character.stats.hp > 0
-			session.character.take_damage(int(message["damage"]))
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["hp"])))
+			var changed: Array[String] = session.character.take_damage(int(message["damage"]))
+			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
 		Packet.REVIVE_IN_TOWN:
@@ -340,6 +343,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			var keys: Array = message["keys"]
 			if keys.size() == KeyMapData.CLASSIC_QUICK_SLOTS.size():
 				session.character.key_settings.quick_slot_keys.assign(keys)
+		Packet.SKILL_USE:
+			ServerBuffs.use_skill(self, session, message)
+		Packet.SKILL_CANCEL:
+			ServerBuffs.cancel(session, int(message["skill_id"]))
+		Packet.BUFF_EXPIRED:
+			# The update resets what has expired; the request needs no answer of its own.
+			pass
 		Packet.SKILL_UP:
 			_spend_sp(session, int(message["skill_id"]), int(message["count"]))
 		_:

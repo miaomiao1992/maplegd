@@ -44,6 +44,13 @@ const SAME_SPOT_LIMIT: int = 90
 const SAME_SPOT_COOLTIME_LIMIT: int = 50
 const SAME_SPOT_SPECIAL_LIMIT: int = 20
 const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
+## Buffs and toggles go through the exclusive request gate with this gap (decomp/spec/skills.md 5.3).
+const BUFF_REQUEST_GAP_MS: int = 500
+## Refusal messages (skills.md 5): a skill on its server cooldown, a weapon the skill doesn't take. Shown at most
+## every [constant MESSAGE_GAP_MS] (the cost messages' rate; assumed for these, since a held key repeats).
+const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
+const WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon"
+const MESSAGE_GAP_MS: int = 2000
 
 ## One of Classic World's same-spot attack counters (CUserLocal +0x48A0…, SamePosCounter::Check 0x1429B7050),
 ## an anti-macro measure: an attack more than [constant REACH_X] px across or [constant REACH_Y] px up or down
@@ -88,6 +95,16 @@ class SpotCounter:
 @export var bullet_id: int = 0
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
+## The client's exclusive request gate (buffs go through it; set by the field).
+var gate: ExclusiveGate
+## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
+## server's SKILL_COOLDOWN).
+var skill_cooldowns: Dictionary[int, Array] = {}
+## Shows a system line (a refused skill; set by the field).
+var show_message: Callable = func(_text: String) -> void: pass
+var _last_message_ms: int = -MESSAGE_GAP_MS
+## The attack key asked to leave Dark Sight; no more asks until the server answers.
+var _dark_sight_cancel_sent: bool = false
 
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
@@ -222,6 +239,12 @@ func _process(delta: float) -> void:
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if not _can_attack(now_ms):
 		return
+	# In Dark Sight the attack key only asks to leave it (combat.md 1.5).
+	if is_in_dark_sight():
+		if not _dark_sight_cancel_sent:
+			_dark_sight_cancel_sent = true
+			_send(Packet.skill_cancel(TemporaryStats.DARK_SIGHT_SKILL))
+		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 	var swing: CharacterAttack.Swing
@@ -254,6 +277,9 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ## skill engine only checks first and counts a skill that went ahead (steps 10000015 and 50000005). An
 ## unusable weapon ([member CharacterStats.weapon_usable]) counts as none.
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
+	if TemporaryStats.is_buff_skill(skill_id):
+		_try_buff(skill_id, now_ms)
+		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	if skill == null or not _can_attack(now_ms):
@@ -319,6 +345,65 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_skill_reuse_until_ms[skill_id] = (now_ms + avatar.get_action_duration(swing.action_name)
 				+ skill.get_reuse_delay(0) if legacy else now_ms + skill.get_reuse_delay(skill_level))
 	_play_swing(swing, now_ms)
+
+
+## Uses buff or toggle skill [param skill_id] (decomp/spec/skills.md 5, 13, 19-20): the client sets no stat
+## itself; it plays the skill's action (its first "action", none without one) and effect, sends the request through
+## the exclusive gate ([constant BUFF_REQUEST_GAP_MS]) and spends the cost locally; the server's answer sets the
+## stats. Buffs work in the air and on ropes. Refused: while dead or while an action plays; silently within the
+## reuse delay; with a message on the server cooldown or a weapon the skill doesn't take; silently without the HP /
+## MP (CW shows a message there, not known yet). A toggle that is on sends only the cancel, free.
+func _try_buff(skill_id: int, now_ms: int) -> void:
+	var skill_level: int = stats.get_skill_level(skill_id)
+	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
+	if skill == null or gate == null or avatar.is_playing_once() 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+		return
+	if not gate.can_send(true, BUFF_REQUEST_GAP_MS) or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
+		return
+	if skill_cooldowns.has(skill_id):
+		_show_refusal(COOLDOWN_MESSAGE, now_ms)
+		return
+	if weapon != null and not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id)):
+		_show_refusal(WEAPON_MESSAGE, now_ms)
+		return
+	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
+	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
+		_send(Packet.skill_cancel(skill_id))
+		return
+	var hp_cost: int = skill.get_value(skill_level, "hpCon")
+	var mp_cost: int = skill.get_value(skill_level, "mpCon")
+	if (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp:
+		return
+	gate.begin(true, BUFF_REQUEST_GAP_MS)
+	_last_request_ms = now_ms
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	if not skill.actions.is_empty():
+		avatar.play_once(StringName(skill.actions[0]), facing_left)
+	var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
+	if effect != null and skill.effect.frames[0].z < 0:
+		move_child(effect, avatar.get_index())
+	stats.hp -= hp_cost
+	stats.mp -= mp_cost
+	var at: Vector2i = controller.get_position()
+	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+
+
+func _show_refusal(text: String, now_ms: int) -> void:
+	if now_ms - _last_message_ms >= MESSAGE_GAP_MS:
+		_last_message_ms = now_ms
+		show_message.call(text)
+
+
+## Whether the character is in Dark Sight (DarkSight with reason 4001001).
+func is_in_dark_sight() -> bool:
+	return stats.temporary.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL
+
+
+## The temporary stats changed (the server's set or reset): the totals and the shoe follow.
+func apply_temporary_change() -> void:
+	if not is_in_dark_sight():
+		_dark_sight_cancel_sent = false
+	apply_stat_change({})
 
 
 ## Counts an attack (with [param skill] at [param skill_level], or none) on Classic World's same-spot counters
@@ -480,6 +565,9 @@ func check_mob_touch(mobs: Array[Mob]) -> void:
 	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
 		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous)
 		for mob: Mob in mobs:
+			# In Dark Sight touch does nothing (combat.md 27; no live mob ignores it).
+			if is_in_dark_sight() and not mob.data.info.get("ignoreDarksightBodyAttack", false):
+				continue
 			if mob.has_body_attack() and _touches_any(area, mob.get_touch_areas()):
 				_on_mob_touched(mob)
 				break
@@ -542,6 +630,9 @@ func _on_landed_hard(fast_falling_updates: int) -> void:
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
+	# In Dark Sight only magic attacks land (combat.md 44; no live attack has "ignoreDarkSight").
+	if is_in_dark_sight() and not hit.attack.magic:
+		return
 	var counted: bool = hit.attack.type in [MobAttackData.Type.RANGE, MobAttackData.Type.TARGETED]
 	if not counted:
 		if body_attack.is_vulnerable():
@@ -576,8 +667,12 @@ func _take_damage(outcome: Array, index: int = 0) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	body_attack.start_invulnerability(hit)
 	if hit:
-		# Dying at 0 HP isn't modeled yet.
-		stats.hp = maxi(0, stats.hp - int(outcome[1]))
+		# Magic Guard takes trunc(damage × n / 100) of it from MP, at most the MP left (buffs.md "Formulas").
+		var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
+		@warning_ignore("integer_division")
+		var mp_loss: int = mini(int(outcome[1]) * guard / 100, stats.mp) if guard > 0 else 0
+		stats.hp = maxi(0, stats.hp - (int(outcome[1]) - mp_loss))
+		stats.mp -= mp_loss
 		_send(Packet.user_hit(int(outcome[1])))
 	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,

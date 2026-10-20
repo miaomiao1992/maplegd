@@ -38,6 +38,10 @@ const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
 		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
 const CHARM_SAVED: String = "The EXP did not drop after using %s item."
+## The client asks the server about expired buffs at most this often, for stats this close to their end
+## (decomp/spec/buffs.md 12).
+const BUFF_EXPIRED_GAP_MS: int = 200
+const BUFF_EXPIRED_MARGIN_MS: int = 100
 const SAFETY_CHARM_NAME: String = "Safety Charm"
 const REVIVE_PENDING_MS: int = 2000
 ## Map chat logs as "name : text" (decomp/spec/social.md "Receiving map chat").
@@ -73,6 +77,10 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var player_stats: CharacterStats
 ## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
 var inventory: Dictionary[int, Dictionary] = {}
+## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
+var skill_cooldowns: Dictionary[int, Array] = {}
+## When the last "a buff has expired" request went out (field ms).
+var _buff_expired_asked_ms: int = -BUFF_EXPIRED_GAP_MS
 ## Whether [member player_skill_keys] were bound already.
 var _debug_keys_sent: bool = false
 ## The HP / MP regeneration requests' timers (a new map starts them over).
@@ -381,6 +389,7 @@ func _on_tick() -> void:
 		if session != null:
 			for request: Dictionary in regen.tick(time_ms, player):
 				session.send_to_server(request)
+		_ask_buff_expired()
 	_release_summons()
 	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
@@ -473,6 +482,9 @@ func _enter_server() -> void:
 		session = GameServer.get_local().connect_client(player_stats)
 	session.take_from_server()
 	player.send_message = session.send_to_server
+	# The set is cleared on a map change; the server sends it again (buffs.md 16).
+	player_stats.temporary.clear()
+	player.apply_temporary_change()
 	session.send_to_server(Packet.enter_field(map_id))
 
 
@@ -572,9 +584,58 @@ func _handle_message(message: Dictionary) -> void:
 			var charm: ItemData = Assets.item(int(message["item_id"]))
 			hud.chat_log.add_line(CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
 					ChatLog.SYSTEM)
+		Packet.TEMPORARY_STAT_SET:
+			_set_temporary_stats(message)
+		Packet.TEMPORARY_STAT_RESET:
+			for stat: int in message["stats"]:
+				for reason: int in message["stats"][stat]:
+					player_stats.temporary.reset_stat(stat, reason)
+			_on_temporary_changed()
+		Packet.SKILL_COOLDOWN:
+			var length: int = int(message["duration_ms"])
+			if length > 0:
+				skill_cooldowns[int(message["skill_id"])] = [Time.get_ticks_msec() + length, length]
+			else:
+				skill_cooldowns.erase(int(message["skill_id"]))
+			hud.refresh_quick_slot()
 		Packet.ITEM_COOLDOWN:
 			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
 					int(message["duration_ms"]))
+
+
+## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
+func _set_temporary_stats(message: Dictionary) -> void:
+	var temporary: TemporaryStats = player_stats.temporary
+	for stat: int in message["regular"]:
+		var entry: Array = message["regular"][stat]
+		var length: int = int(entry[2])
+		temporary.set_stat(stat, int(entry[0]), int(entry[1]),
+				TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length,
+				int(message["extras"].get(stat, 0)))
+	for stat: int in message["indie"]:
+		for reason: int in message["indie"][stat]:
+			var entry: Array = message["indie"][stat][reason]
+			var length: int = int(entry[2])
+			temporary.set_stat(stat, int(entry[0]), reason,
+					TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]))
+	_on_temporary_changed()
+
+
+func _on_temporary_changed() -> void:
+	if player != null:
+		player.apply_temporary_change()
+	_refresh_stat_window()
+
+
+## Asks the server about expired buffs (buffs.md 12): while a stat (not a toggle) is within
+## [constant BUFF_EXPIRED_MARGIN_MS] of its end, at most every [constant BUFF_EXPIRED_GAP_MS].
+func _ask_buff_expired() -> void:
+	if session == null or time_ms - _buff_expired_asked_ms < BUFF_EXPIRED_GAP_MS:
+		return
+	if player_stats.temporary.get_expired(time_ms, BUFF_EXPIRED_MARGIN_MS).is_empty():
+		return
+	_buff_expired_asked_ms = time_ms
+	session.send_to_server(Packet.buff_expired())
 
 
 ## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.
@@ -838,6 +899,9 @@ func _spawn_player() -> void:
 	player.stats = player_stats
 	player.bullet_id = player_bullet
 	player.get_held_skill = hud.key_router.get_held_skill
+	player.gate = hud.exclusive_gate
+	player.skill_cooldowns = skill_cooldowns
+	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	if not _player_look.is_empty():
 		player.look = _player_look
 	elif player_weapon != 0:

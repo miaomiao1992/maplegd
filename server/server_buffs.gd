@@ -1,0 +1,133 @@
+## The server's half of buffs (decomp/spec/buffs.md, skills.md "Skill → buff mapping"): it checks and applies buff
+## skill uses, keeps every timer, resets stats on expiry and cancel, runs server cooldowns and Recovery's healing.
+## The client never sets or removes a stat itself.
+class_name ServerBuffs
+extends RefCounted
+
+## Recovery: heals its "x" HP every this long while it lasts (assumed from its text, "Recover HP 72 in 30 sec" at
+## x 12: six ticks; the heal is the server's, buffs.md "Not settled").
+const RECOVERY: int = 1001
+const RECOVERY_TICK_MS: int = 5000
+
+
+## A buff or toggle skill use (SKILL_USE): the skill must be a buff the character has at that level, the character
+## alive, the skill off cooldown and the HP / MP cost affordable. A toggle that is on is canceled instead. The cost
+## is spent, the stats set (and sent), the cooldown started, and HP / MP sent back as an exclusive stat change, which
+## frees the client's request either way.
+static func use_skill(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var stats: CharacterStats = character.stats
+	var skill_id: int = int(message["skill_id"])
+	var level: int = stats.get_skill_level(skill_id)
+	var skill: SkillData = Assets.skill(skill_id) if level > 0 else null
+	var refused: bool = skill == null or stats.hp <= 0 or not TemporaryStats.is_buff_skill(skill_id) \
+			or int(message["skill_level"]) != level or character.skill_cooldowns.has(skill_id)
+	var hp_cost: int = skill.get_value(level, "hpCon") if skill != null else 0
+	var mp_cost: int = skill.get_value(level, "mpCon") if skill != null else 0
+	refused = refused or (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp
+	if refused:
+		session.send_to_client(Packet.stat_changed({}, true))
+		return
+	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
+		cancel(session, skill_id)
+		session.send_to_client(Packet.stat_changed({}, true))
+		return
+	character.spend(hp_cost, mp_cost)
+	_set_skill_stats(server, session, skill, level)
+	var cooltime: int = skill.get_value(level, "cooltimeMS")
+	if cooltime > 0:
+		character.skill_cooldowns[skill_id] = server.now_ms + cooltime
+		session.send_to_client(Packet.skill_cooldown(skill_id, cooltime))
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
+
+
+## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
+static func _set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	var duration: int = TemporaryStats.NO_END if skill.id in TemporaryStats.TOGGLES \
+			else skill.get_value(level, "time") * 1000
+	var end: int = TemporaryStats.NO_END if duration == TemporaryStats.NO_END else server.now_ms + duration
+	var regular: Dictionary = {}
+	var indie: Dictionary = {}
+	var extras: Dictionary = {}
+	var values: Dictionary[int, int] = TemporaryStats.get_skill_values(skill, level)
+	for stat: int in values:
+		var extra: int = skill.get_value(level, "speed") if stat == TemporaryStats.DARK_SIGHT else 0
+		temporary.set_stat(stat, values[stat], skill.id, end, extra)
+		if TemporaryStats.is_indie(stat):
+			indie[stat] = {skill.id: [values[stat], 0, duration]}
+		else:
+			regular[stat] = [values[stat], skill.id, duration]
+			if extra != 0:
+				extras[stat] = extra
+	if skill.id == RECOVERY:
+		session.character.next_recovery_ms = server.now_ms + RECOVERY_TICK_MS
+	session.send_to_client(Packet.temporary_stat_set(regular, indie, extras))
+
+
+## Removes every stat [param skill_id] holds (a cancel request or a toggle's second use) and sends the reset;
+## nothing for a stat the character doesn't have (buffs.md "The server must").
+static func cancel(session: ClientSession, skill_id: int) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	var removed: Dictionary = {}
+	for stat: int in temporary.get_stats_of(skill_id):
+		if temporary.reset_stat(stat, skill_id):
+			removed[stat] = [skill_id]
+	if not removed.is_empty():
+		session.send_to_client(Packet.temporary_stat_reset(removed))
+
+
+## Every update: resets the stats whose time is up, heals Recovery's ticks and ends the cooldowns that ran out.
+static func tick(server: GameServer, session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var temporary: TemporaryStats = character.stats.temporary
+	var removed: Dictionary = {}
+	for entry: Array in temporary.get_expired(server.now_ms):
+		if temporary.reset_stat(int(entry[0]), int(entry[1])):
+			removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
+	if not removed.is_empty():
+		session.send_to_client(Packet.temporary_stat_reset(removed))
+	_heal_recovery(server, session)
+	for skill_id: int in character.skill_cooldowns.keys():
+		if server.now_ms >= character.skill_cooldowns[skill_id]:
+			character.skill_cooldowns.erase(skill_id)
+			session.send_to_client(Packet.skill_cooldown(skill_id, 0))
+
+
+## Recovery heals its "x" HP each [constant RECOVERY_TICK_MS] while its stat lasts (alive, up to max HP).
+static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var temporary: TemporaryStats = character.stats.temporary
+	var entry: Array = temporary.regular.get(TemporaryStats.REGEN, [])
+	if entry.is_empty() or int(entry[1]) != RECOVERY or server.now_ms < character.next_recovery_ms:
+		return
+	character.next_recovery_ms += RECOVERY_TICK_MS
+	var stats: CharacterStats = character.stats
+	if stats.hp <= 0 or stats.hp >= stats.max_hp:
+		return
+	stats.hp = mini(stats.hp + int(entry[0]), stats.max_hp)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+
+
+## Sends every stat the character has, with what is left of each (the client clears its set on a map change;
+## buffs.md 16).
+static func send_all(server: GameServer, session: ClientSession) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	if temporary.regular.is_empty() and temporary.indie.is_empty():
+		return
+	var regular: Dictionary = {}
+	for stat: int in temporary.regular:
+		var entry: Array = temporary.regular[stat]
+		regular[stat] = [entry[0], entry[1], _get_left(server, int(entry[2]))]
+	var indie: Dictionary = {}
+	for stat: int in temporary.indie:
+		var entries: Dictionary = {}
+		for reason: int in temporary.indie[stat]:
+			var entry: Array = temporary.indie[stat][reason]
+			entries[reason] = [entry[0], 0, _get_left(server, int(entry[1]))]
+		indie[stat] = entries
+	session.send_to_client(Packet.temporary_stat_set(regular, indie, temporary.extras.duplicate()))
+
+
+static func _get_left(server: GameServer, end: int) -> int:
+	return TemporaryStats.NO_END if end == TemporaryStats.NO_END else maxi(end - server.now_ms, 0)
