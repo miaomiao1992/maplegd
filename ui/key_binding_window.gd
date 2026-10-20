@@ -6,8 +6,8 @@
 ## (Space + (0, 3)). The palette shows "pid/<k>"'s function at (13 + 34(k % 18), 301 + 34(k / 18)) while it isn't
 ## bound in the shown preset.
 ## Editing works on the shown preset, which play reads at once; CONFIRM sends the changed keys and closes, CANCEL
-## asks (SP 1758) and reverts, the close button asks to save (SP 1756: Yes sends, No keeps the edits unsent until the
-## window opens again), CLEAR ALL asks (SP 1757) and unbinds every key. A preset button asks to save first, then asks
+## asks (SP 1758) and reverts, the close button asks to save (SP 1756: Yes sends, No reverts; live CW, where the RE
+## read "keeps them unsent"), CLEAR ALL asks (SP 1757) and unbinds every key. A preset button asks to save first, then asks
 ## the server to make that preset active; the window follows the server's answer.
 ## Binding by drag: a click picks a binding up (from a key, or a function from the palette), drawn at 50 % alpha at
 ## the cursor; a click on a key binds it there (removing it from every other key first; the key's old binding comes
@@ -226,9 +226,6 @@ func _on_visibility_changed() -> void:
 		position = ((parent.size - size) / 2.0).floor()
 	if settings == null:
 		return
-	# Edits kept unsent by "No" on the close question go out now.
-	if _sent != null and shown_preset == settings.active and not _get_changes().is_empty():
-		changes_confirmed.emit(shown_preset, _get_changes())
 	shown_preset = settings.active
 	_sent = settings.presets[shown_preset].copy()
 	refresh()
@@ -482,13 +479,13 @@ func _revert_and_close() -> void:
 	close_requested.emit()
 
 
-## The close X (and the Set Key shortcut while open): asks to save when something changed.
+## The close X (and the Set Key shortcut while open): asks to save when something changed; No reverts (live).
 func ask_close() -> void:
 	_drop_held_outside()
 	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
 		return
-	question_wanted.emit(ASK_SAVE, _confirm, close_requested.emit)
+	question_wanted.emit(ASK_SAVE, _confirm, _revert_and_close)
 
 
 func _ask_clear() -> void:
