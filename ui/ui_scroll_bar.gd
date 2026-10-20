@@ -7,6 +7,10 @@ extends Control
 
 signal scrolled(first: int)
 
+## The image and set its pieces come from (e.g. "Basic", "VScr4"), used when the bar is loaded from a scene.
+@export var pieces_ui: String = "Basic"
+@export var pieces: String = ""
+
 const ENABLED: String = "enabled"
 const DISABLED: String = "disabled"
 
@@ -24,8 +28,16 @@ var _drag_from_y: float = 0.0
 var _drag_from_first: int = 0
 
 
+func _ready() -> void:
+	if _enabled.is_empty() and not pieces.is_empty():
+		var layout: UiLayoutData = Assets.ui_layout(pieces_ui)
+		if layout != null:
+			set_pieces(layout, pieces)
+
+
 ## Uses the pieces of [param path] (e.g. "VScr4") in [param layout].
 func set_pieces(layout: UiLayoutData, path: String) -> void:
+	pieces = path
 	_enabled = layout.get_set("%s/%s" % [path, ENABLED])
 	_disabled = layout.get_set("%s/%s" % [path, DISABLED])
 	var base: SpriteData = _enabled.get("base")

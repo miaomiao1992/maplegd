@@ -1,13 +1,16 @@
 ## Saves converted UI window images as editable scenes (res://ui/<client>/<name>.tscn, see
 ## [method UiSceneBuilder.get_scene_path]), each built by [UiSceneBuilder] under its window's script. A window that
-## already has a scene is kept, since it may have been edited, unless --force is given.
+## already has a scene is kept, since it may have been edited, unless --force is given. A window script's
+## [code]build_extras()[/code] then adds the nodes the image doesn't have (tabs, slots, texts …), saved with the rest.
+## A name without a converted image (e.g. NumberDialog) is built by its script alone.
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_ui_scene.gd -- <asset root>
 ##     <ui name>... [--force]
 extends SceneTree
 
 ## The script each window's root runs, by UI image name (other images get a plain [Control]).
-const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item": "res://ui/item_window.gd"}
+const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item": "res://ui/item_window.gd",
+		"NumberDialog": "res://ui/number_dialog.gd"}
 
 
 func _initialize() -> void:
@@ -29,8 +32,9 @@ func _initialize() -> void:
 
 
 func _import(ui_name: String, force: bool) -> bool:
-	var layout: UiLayoutData = Assets.ui_layout(ui_name)
-	if layout == null:
+	var layout: UiLayoutData = Assets.ui_layout(ui_name) if ResourceLoader.exists(
+			"%s/ui/%s.tres" % [Assets.root, ui_name]) else null
+	if layout == null and not WINDOW_SCRIPTS.has(ui_name):
 		printerr("UI %s has not been converted." % ui_name)
 		return false
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, ui_name)
@@ -42,7 +46,11 @@ func _import(ui_name: String, force: bool) -> bool:
 		root.set_script(load(WINDOW_SCRIPTS[ui_name]))
 		root.set(&"layout", layout)
 	root.name = ui_name
-	UiSceneBuilder.build(layout, root)
+	if layout != null:
+		UiSceneBuilder.build(layout, root)
+	if root.has_method(&"build_extras"):
+		root.call(&"build_extras")
+	UiSceneBuilder.own_all(root)
 	var scene := PackedScene.new()
 	var error: Error = scene.pack(root)
 	if error == OK:

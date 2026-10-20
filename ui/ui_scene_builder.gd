@@ -75,6 +75,41 @@ static func _make_piece(layout: UiLayoutData, path: String) -> Control:
 	return null
 
 
+## A button from a plain state group like Basic's "BtClose" (each state a one-frame animation, not a "button:"
+## widget).
+static func make_state_button(layout: UiLayoutData, path: String) -> TextureButton:
+	var button := TextureButton.new()
+	var normal: SpriteData = _first_frame(layout.get_animation(path + "/normal"))
+	if normal != null:
+		button.texture_normal = normal.texture
+	button.texture_pressed = _texture_of(layout.get_animation(path + "/pressed"))
+	button.texture_hover = _texture_of(layout.get_animation(path + "/mouseOver"))
+	button.texture_disabled = _texture_of(layout.get_animation(path + "/disabled"))
+	button.texture_focused = _texture_of(layout.get_animation(path + "/keyFocused"))
+	return button
+
+
+## A [TextureRect] showing canvas [param path] of [param layout] at its own size (at the origin; callers place it).
+static func make_canvas(layout: UiLayoutData, path: String) -> TextureRect:
+	var rect := TextureRect.new()
+	var canvas: SpriteData = layout.get_canvas(path)
+	if canvas != null:
+		rect.texture = canvas.texture
+		rect.size = canvas.texture.get_size()
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## Makes [param root] the owner of every node under it that has none (so a scene built in code can be saved).
+static func own_all(root: Node, node: Node = null) -> void:
+	for child: Node in (node if node != null else root).get_children():
+		if child.owner == null:
+			child.owner = root
+		own_all(root, child)
+
+
 static func _make_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var states: Dictionary = layout.get_button(path)
 	var button := TextureButton.new()

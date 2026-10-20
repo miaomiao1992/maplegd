@@ -1,13 +1,11 @@
-## The inventory window (decomp/spec/ui-windows.md "Inventory", UI/Item.img), on the scene [UiSceneBuilder] makes
-## from the image (res://ui/<client>/Item.tscn): six tabs, a 5 × 6 grid of the current tab's slots with the Basic
-## "VScr4" scroll bar, the item icons with their shadows and counts, and the mesos. The window is dragged by its
-## title bar and closed with Basic's "BtClose".
-## Measured on live CW screenshots (2026-10-20, UI at 2×): the tabs at (5 + 33 × i, 24), the current one 1 px
-## higher in its "enabled" look; each icon at the slot + (0, 32) − its origin over "canvas:shadow" at the slot +
-## (3, 26); the count in Basic's "ItemNo" digits at the slot + (0, 20), for every item but pets (equipment shows
-## "1"); the mesos in GDI Tahoma 11 black, comma-grouped, ending at "AutoBuild/vector:Meso" x with the cell top at
-## its y; "BtClose" at (190, 6). Assumed: the title bar's drag region, the wheel scrolling one row, and the count's
-## digits touching (no spacing).
+## The inventory window (decomp/spec/ui-windows.md "Inventory", UI/Item.img), on its scene
+## (res://ui/<client>/Item.tscn): the image's pieces plus the nodes [method build_extras] adds (the six tabs, a grid
+## of [ItemSlot]s with the Basic "VScr4" scroll bar, the mesos and Basic's "BtClose"), all editable there. This
+## script fills them in. The window is dragged by its title bar.
+## Measured on live CW screenshots (2026-10-20, UI at 2×): the tabs at (5 + 33 × i, 24), the current one 1 px higher
+## in its "enabled" look; the mesos in GDI Tahoma 11 black, comma-grouped, ending at "AutoBuild/vector:Meso" x with
+## the cell top at its y; "BtClose" at (190, 6). Assumed: the title bar's drag region and the wheel scrolling one
+## row.
 ## Moving items (decomp/spec/items.md 7-9): a left click picks an item up (its icon then follows the cursor, its base
 ## at the cursor + (−16, +16)), a click on another slot of the tab asks the server to move it there (the server
 ## swaps or merges; nothing is predicted), a click on the same slot puts it back and a click outside the window drops
@@ -28,33 +26,34 @@ signal meso_drop_requested(amount: int)
 signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
 
 const UI_NAME: String = "Item"
-## The only image pieces CW draws (the rest are leftovers or drawn by this script).
+## The only image pieces CW draws (the rest are leftovers or drawn by the added nodes).
 const SHOWN: Array[String] = ["backgrnd", "AutoBuild"]
+## The nodes [method build_extras] adds.
+const TABS: NodePath = ^"Tabs"
+const SLOTS: NodePath = ^"Slots"
+const SCROLL_BAR: NodePath = ^"ScrollBar"
+const MESO: NodePath = ^"Meso"
+const CLOSE: NodePath = ^"Close"
+const HELD: NodePath = ^"Held"
+const COIN_BUTTON: String = "AutoBuild/button:Coin"
 const TABS_ENABLED: String = "Tab/enabled"
 const TABS_DISABLED: String = "Tab/disabled"
 const TAB_POSITION := Vector2(5, 24)
-const TAB_PITCH: int = 33
+const TAB_SIZE := Vector2(33, 18)
 const TAB_RAISE: int = 1
-## The grid (decomp/spec/ui-windows.md 2): slot (col, row) at (8 + 36·col, 50 + 34·row), 32 × 32.
+## The grid (decomp/spec/ui-windows.md 2): slot (col, row) at (8 + 36·col, 50 + 34·row).
 const COLUMNS: int = 5
 const ROWS: int = 6
 const SLOT_ORIGIN := Vector2(8, 50)
 const SLOT_PITCH := Vector2(36, 34)
-const SLOT_SIZE := Vector2(32, 32)
-const ICON_BASE := Vector2(0, 32)
 const SHADOW: String = "canvas:shadow"
-const SHADOW_OFFSET := Vector2(3, 26)
-const COUNT_DIGITS: String = "ItemNo"
-const COUNT_OFFSET := Vector2(0, 20)
-## Pets (500xxxx) show no count.
-const PET_PREFIX: int = 500
 const SCROLL_AT: String = "AutoBuild/scroll:slot/lt"
 const SCROLL_LENGTH: int = 202
-const SCROLL_BAR: String = "VScr4"
+const SCROLL_PIECES: String = "VScr4"
 const MESO_AT: String = "AutoBuild/vector:Meso"
 const MESO_FONT_SIZE: int = 11
 const MESO_FONT_FACE: String = "tahoma"
-const MESO_COLOR := Color.BLACK
+const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
 const CLOSE_POSITION := Vector2(190, 6)
 ## The title bar, where a press drags the window (assumed).
@@ -76,7 +75,6 @@ const MESO_DROP_PROMPT: String = \
 ## Meso drops (decomp/spec/items.md 10).
 const MESO_DROP_MIN: int = 10
 const MESO_DROP_MAX: int = 10000
-const COIN_BUTTON: String = "AutoBuild/button:Coin"
 
 @export var layout: UiLayoutData
 ## Tab → slot (1-based) → [item id, count], shared with the field; and the stats holding the mesos.
@@ -84,100 +82,135 @@ var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
 
-var _basic: UiLayoutData
-var _slots := Control.new()
-var _tabs := Control.new()
-var _meso := Control.new()
-var _scroll_bar := UiScrollBar.new()
-var _meso_font: Font
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
-var _held := Control.new()
 var _last_request_ms: int = -REQUEST_GAP_MS
 
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
 static func create() -> ItemWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var window: ItemWindow = load(path).instantiate() as ItemWindow if ResourceLoader.exists(path) \
-			else ItemWindow.new()
-	if window.layout == null:
-		window.layout = Assets.ui_layout(UI_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as ItemWindow
+	var window := ItemWindow.new()
+	window.layout = Assets.ui_layout(UI_NAME)
+	if window.layout != null:
+		UiSceneBuilder.build(window.layout, window)
+		window.build_extras()
 	return window
+
+
+## Adds the nodes the image doesn't have, so the scene holds them: the tabs (each its "enabled" and "disabled"
+## look), the slot grid, the scroll bar, the mesos, the close button and the held-item layer. The image's leftover
+## pieces are hidden.
+func build_extras() -> void:
+	for child: Node in get_children():
+		var piece := child as CanvasItem
+		if piece != null:
+			piece.visible = SHOWN.has(String(child.name))
+	var background: SpriteData = layout.get_canvas("backgrnd")
+	if background != null:
+		size = background.texture.get_size()
+	var slots := _add_group(SLOTS)
+	var shadow: SpriteData = layout.get_canvas(SHADOW)
+	for index: int in COLUMNS * ROWS:
+		var slot := ItemSlot.new()
+		slot.name = "Slot%d" % (index + 1)
+		@warning_ignore("integer_division")
+		slot.position = SLOT_ORIGIN + SLOT_PITCH * Vector2(index % COLUMNS, index / COLUMNS)
+		slot.shadow = shadow.texture if shadow != null else null
+		slots.add_child(slot)
+	var tabs := _add_group(TABS)
+	for index: int in ItemData.Tab.size():
+		var tab := Control.new()
+		tab.name = "Tab%d" % (index + 1)
+		tab.position = TAB_POSITION + Vector2(TAB_SIZE.x * index, 0.0)
+		tab.size = TAB_SIZE
+		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for look: Array in [["Disabled", TABS_DISABLED, 0], ["Enabled", TABS_ENABLED, -TAB_RAISE]]:
+			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%d" % [look[1], index])
+			rect.name = look[0]
+			rect.position = Vector2(0.0, look[2])
+			tab.add_child(rect)
+		tabs.add_child(tab)
+	var scroll_bar := UiScrollBar.new()
+	scroll_bar.name = String(SCROLL_BAR)
+	scroll_bar.pieces = SCROLL_PIECES
+	scroll_bar.position = Vector2(layout.get_vector(SCROLL_AT))
+	scroll_bar.size = Vector2(15, SCROLL_LENGTH)
+	add_child(scroll_bar)
+	var meso := UiText.new()
+	meso.name = String(MESO)
+	meso.font = Assets.ui_font(MESO_FONT_SIZE, false, MESO_FONT_FACE)
+	meso.font_size = MESO_FONT_SIZE
+	meso.color = Color.BLACK
+	meso.align_right = true
+	var meso_at := Vector2(layout.get_vector(MESO_AT))
+	meso.position = Vector2(0.0, meso_at.y)
+	meso.size = Vector2(meso_at.x, MESO_FONT_SIZE)
+	add_child(meso)
+	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
+	if basic != null:
+		var close: TextureButton = UiSceneBuilder.make_state_button(basic, CLOSE_BUTTON)
+		close.name = String(CLOSE)
+		close.position = CLOSE_POSITION
+		add_child(close)
+	var held := Control.new()
+	held.name = String(HELD)
+	held.top_level = true
+	held.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(held)
+
+
+func _add_group(path: NodePath) -> Control:
+	var group := Control.new()
+	group.name = String(path)
+	group.size = size
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(group)
+	return group
 
 
 func _ready() -> void:
 	if layout == null:
 		return
-	if get_child_count() == 0:
-		UiSceneBuilder.build(layout, self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	position = DEFAULT_POSITION
-	var background: SpriteData = layout.get_canvas("backgrnd")
-	if background != null:
-		size = background.texture.get_size()
-	for child: Node in get_children():
-		var item := child as CanvasItem
-		if item != null:
-			item.visible = SHOWN.has(String(child.name))
-	_basic = Assets.ui_layout("Basic")
-	_meso_font = Assets.ui_font(MESO_FONT_SIZE, false, MESO_FONT_FACE)
-	for layer: Control in [_slots, _tabs, _meso]:
-		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.size = size
-		add_child(layer)
-	_slots.draw.connect(_draw_slots)
-	_tabs.draw.connect(_draw_tabs)
-	_meso.draw.connect(_draw_meso)
-	if _basic != null:
-		_scroll_bar.set_pieces(_basic, SCROLL_BAR)
-		_add_close_button()
-	_scroll_bar.position = Vector2(layout.get_vector(SCROLL_AT))
-	_scroll_bar.size.y = SCROLL_LENGTH
-	_scroll_bar.scrolled.connect(func(_first: int) -> void: _slots.queue_redraw())
-	add_child(_scroll_bar)
-	_held.top_level = true
-	_held.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_held.draw.connect(_draw_held)
-	add_child(_held)
+	get_node(HELD).draw.connect(_draw_held)
+	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_slots())
+	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
+	if close != null:
+		close.pressed.connect(close_requested.emit)
 	var coin: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(COIN_BUTTON)) as TextureButton
 	if coin != null:
 		coin.pressed.connect(_ask_meso_drop)
 	refresh()
 
 
-func _add_close_button() -> void:
-	# Basic's buttons are plain state nodes (not "button:" widgets): each state converts as a one-frame animation.
-	var close := TextureButton.new()
-	for entry: Array in [["normal", "texture_normal"], ["pressed", "texture_pressed"],
-			["mouseOver", "texture_hover"], ["disabled", "texture_disabled"]]:
-		var look: SpriteAnimationData = _basic.get_animation("%s/%s" % [CLOSE_BUTTON, entry[0]])
-		if look != null and not look.frames.is_empty():
-			close.set(entry[1], look.frames[0].texture)
-	close.position = CLOSE_POSITION
-	close.pressed.connect(close_requested.emit)
-	add_child(close)
-
-
-## Redraws everything from [member inventory] and [member stats]; a held item that is gone is let go.
+## Shows [member inventory] and [member stats] again; a held item that is gone is let go.
 func refresh() -> void:
+	if not is_node_ready():
+		return
 	if _held_slot != 0 and not inventory.get(current_tab, {}).has(_held_slot):
 		_held_slot = 0
-	_held.queue_redraw()
-	var rows: int = ceili(float(_get_slot_count()) / COLUMNS)
-	_scroll_bar.set_range(rows, ROWS, _scroll_bar.first)
-	_slots.queue_redraw()
-	_tabs.queue_redraw()
-	_meso.queue_redraw()
+	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
+	scroll_bar.set_range(ceili(float(_get_slot_count()) / COLUMNS), ROWS, scroll_bar.first)
+	for tab: Node in get_node(TABS).get_children():
+		var current: bool = tab.get_index() + ItemData.Tab.EQUIP == current_tab
+		(tab.get_node(^"Enabled") as CanvasItem).visible = current
+		(tab.get_node(^"Disabled") as CanvasItem).visible = not current
+	(get_node(MESO) as UiText).text = _group_digits(stats.meso) if stats != null else ""
+	_show_slots()
 
 
 func select_tab(tab: int) -> void:
 	if tab == current_tab or _held_slot != 0:
 		return
 	current_tab = tab
-	_scroll_bar.set_range(_scroll_bar.total, ROWS, 0)
+	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
+	scroll_bar.set_range(scroll_bar.total, ROWS, 0)
 	refresh()
 
 
@@ -186,79 +219,32 @@ func _get_slot_count() -> int:
 	return Inventory.SLOTS_PER_TAB
 
 
-func _draw_tabs() -> void:
-	for tab: int in ItemData.Tab.values():
-		var index: int = tab - ItemData.Tab.EQUIP
-		var current: bool = tab == current_tab
-		var sprite: SpriteData = layout.get_canvas("%s/%d" % [TABS_ENABLED if current else TABS_DISABLED, index])
-		if sprite != null:
-			var raise: int = TAB_RAISE if current else 0
-			_tabs.draw_texture(sprite.texture, TAB_POSITION + Vector2(TAB_PITCH * index, -raise))
-
-
-func _draw_slots() -> void:
-	var slots: Dictionary = inventory.get(current_tab, {})
-	var shadow: SpriteData = layout.get_canvas(SHADOW)
-	var first_slot: int = _scroll_bar.first * COLUMNS + 1
-	for index: int in COLUMNS * ROWS:
-		var slot: int = first_slot + index
-		if not slots.has(slot):
-			continue
-		@warning_ignore("integer_division")
-		var at: Vector2 = SLOT_ORIGIN + SLOT_PITCH * Vector2(index % COLUMNS, index / COLUMNS)
-		var item_id: int = int(slots[slot][0])
-		if shadow != null:
-			_slots.draw_texture(shadow.texture, at + SHADOW_OFFSET)
-		var icon: SpriteData = _get_icon(item_id)
-		# The held item's slot shows only its shadow and count (assumed).
-		if icon != null and slot != _held_slot:
-			_slots.draw_texture(icon.texture, at + ICON_BASE - Vector2(icon.origin))
-		@warning_ignore("integer_division")
-		if item_id / 10000 != PET_PREFIX:
-			_draw_count(str(int(slots[slot][1])), at + COUNT_OFFSET)
-
-
-static func _get_icon(item_id: int) -> SpriteData:
-	var item: ItemData = Assets.item(item_id)
-	if item == null or item.icon == null or item.icon.frames.is_empty():
-		return null
-	return item.icon.frames[0]
+## Fills the grid's slots from the scrolled position.
+func _show_slots() -> void:
+	var items: Dictionary = inventory.get(current_tab, {})
+	var first_slot: int = (get_node(SCROLL_BAR) as UiScrollBar).first * COLUMNS + 1
+	for slot_node: ItemSlot in get_node(SLOTS).get_children():
+		var slot: int = first_slot + slot_node.get_index()
+		var entry: Array = items.get(slot, [0, 0])
+		slot_node.item_id = int(entry[0])
+		slot_node.count = int(entry[1])
+		slot_node.held = slot == _held_slot
+	(get_node(HELD) as CanvasItem).queue_redraw()
 
 
 func _draw_held() -> void:
 	if _held_slot == 0:
 		return
-	var icon: SpriteData = _get_icon(int(inventory[current_tab][_held_slot][0]))
+	var held: Control = get_node(HELD)
+	var icon: SpriteData = ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0]))
 	if icon != null:
-		var base: Vector2 = _held.get_global_mouse_position() + HELD_OFFSET
-		_held.draw_texture(icon.texture, base - Vector2(icon.origin))
+		var base: Vector2 = held.get_global_mouse_position() + HELD_OFFSET
+		held.draw_texture(icon.texture, base - Vector2(icon.origin))
 
 
 func _process(_delta: float) -> void:
 	if _held_slot != 0:
-		_held.queue_redraw()
-
-
-func _draw_count(text: String, at: Vector2) -> void:
-	if _basic == null:
-		return
-	var x: float = at.x
-	for digit: String in text:
-		var sprite: SpriteData = _basic.get_canvas("%s/%s" % [COUNT_DIGITS, digit])
-		if sprite == null:
-			continue
-		_slots.draw_texture(sprite.texture, Vector2(x, at.y) - Vector2(sprite.origin))
-		x += sprite.texture.get_width()
-
-
-func _draw_meso() -> void:
-	if _meso_font == null or stats == null:
-		return
-	var text: String = _group_digits(stats.meso)
-	var at := Vector2(layout.get_vector(MESO_AT))
-	var width: float = _meso_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
-	_meso.draw_string(_meso_font, Vector2(at.x - width, at.y + _meso_font.get_ascent(MESO_FONT_SIZE)), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE, MESO_COLOR)
+		(get_node(HELD) as CanvasItem).queue_redraw()
 
 
 ## [param value] with commas every three digits ("97,097").
@@ -287,8 +273,9 @@ func _gui_input(event: InputEvent) -> void:
 					_drag_offset = button.position
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				var step: int = -1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-				_scroll_bar.set_range(_scroll_bar.total, ROWS, _scroll_bar.first + step)
-				_slots.queue_redraw()
+				var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
+				scroll_bar.set_range(scroll_bar.total, ROWS, scroll_bar.first + step)
+				_show_slots()
 		accept_event()
 	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = false
@@ -333,8 +320,7 @@ func _click_slot(slot: int) -> void:
 	if _held_slot == 0:
 		if inventory.get(current_tab, {}).has(slot) and _can_request():
 			_held_slot = slot
-			_slots.queue_redraw()
-			_held.queue_redraw()
+			_show_slots()
 		return
 	if slot != _held_slot:
 		_request(_held_slot, slot, -1)
@@ -356,22 +342,25 @@ func _can_request() -> bool:
 
 func _let_go() -> void:
 	_held_slot = 0
-	_slots.queue_redraw()
-	_held.queue_redraw()
+	_show_slots()
 
 
 ## The slot (1-based, scrolled) under [param at], 0 for none.
 func _get_slot_at(at: Vector2) -> int:
-	var local: Vector2 = at - SLOT_ORIGIN
-	if local.x < 0.0 or local.y < 0.0:
-		return 0
-	var column: int = int(local.x / SLOT_PITCH.x)
-	var row: int = int(local.y / SLOT_PITCH.y)
-	var in_gap: bool = fmod(local.x, SLOT_PITCH.x) >= SLOT_SIZE.x or fmod(local.y, SLOT_PITCH.y) >= SLOT_SIZE.y
-	if column >= COLUMNS or row >= ROWS or in_gap:
-		return 0
-	var slot: int = (_scroll_bar.first + row) * COLUMNS + column + 1
-	return slot if slot <= _get_slot_count() else 0
+	for slot_node: ItemSlot in get_node(SLOTS).get_children():
+		if Rect2(slot_node.position, ItemSlot.SLOT_SIZE).has_point(at):
+			var slot: int = (get_node(SCROLL_BAR) as UiScrollBar).first * COLUMNS + slot_node.get_index() + 1
+			return slot if slot <= _get_slot_count() else 0
+	return 0
+
+
+## The tab under [param at], 0 for none.
+func _get_tab_at(at: Vector2) -> int:
+	for tab: Control in get_node(TABS).get_children():
+		var rect := Rect2(tab.position - Vector2(0.0, TAB_RAISE), tab.size + Vector2(0.0, TAB_RAISE))
+		if rect.has_point(at):
+			return tab.get_index() + ItemData.Tab.EQUIP
+	return 0
 
 
 ## Moves the window, kept on the screen like the client clamps saved positions (decomp/spec/ui.md 10: x in
@@ -389,13 +378,3 @@ func _move_to(target: Vector2) -> void:
 	elif absf(screen.y - (at.y + size.y)) <= SNAP_DISTANCE:
 		at.y = screen.y - size.y
 	position = at
-
-
-## The tab under [param at], 0 for none.
-func _get_tab_at(at: Vector2) -> int:
-	for tab: int in ItemData.Tab.values():
-		var index: int = tab - ItemData.Tab.EQUIP
-		var rect := Rect2(TAB_POSITION + Vector2(TAB_PITCH * index, -TAB_RAISE), Vector2(TAB_PITCH, 19))
-		if rect.has_point(at):
-			return tab
-	return 0
