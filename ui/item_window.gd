@@ -54,8 +54,9 @@ const MESO: NodePath = ^"Meso"
 const CLOSE: NodePath = ^"Close"
 const HELD: NodePath = ^"Held"
 const COIN_BUTTON: String = "AutoBuild/button:Coin"
-## Gather and Sort act on the current tab (decomp/spec/items.md 11): disabled while dead, sent with the move gates
-## (500 ms, no request pending), then waiting for the server's exclusive inventory operation.
+## Gather and Sort act on the current tab (decomp/spec/items.md 11): disabled only in the dead action, sent through
+## the exclusive gate, then waiting for the server's exclusive inventory operation. Their tooltips ("Consolidate
+## Items", "Sort Items") wait for tooltips.
 const GATHER_BUTTON: String = "AutoBuild/button:Gather"
 const SORT_BUTTON: String = "AutoBuild/button:Sort"
 const TABS_ENABLED: String = "Tab/enabled"
@@ -118,15 +119,17 @@ var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
 ## Whether the character is in the dead action (set by the field; the double-click checks it first).
 var is_dead: Callable = func() -> bool: return false
+## Whether the character stands on a foothold (a meso drop needs it; set by the field).
+var is_on_ground: Callable = func() -> bool: return true
 
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
-var _last_request_ms: int = -REQUEST_GAP_MS
-## An item use waits for the server's exclusive stat change.
-var _use_pending: bool = false
-var _last_use_ms: int = -USE_GAP_MS
+## The exclusive request gate (CanSendExclRequest): a move, drop, use, gather or sort waits for the server's
+## exclusive answer (or a map change), and the next one needs 500 ms (200 for a use) from that answer.
+var _pending: bool = false
+var _last_clear_ms: int = -REQUEST_GAP_MS
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
 var _cooldowns: Dictionary[int, Array] = {}
@@ -255,7 +258,7 @@ func refresh() -> void:
 	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
 		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
 		if button != null:
-			button.disabled = stats != null and stats.hp <= 0
+			button.disabled = is_dead.call()
 	_show_slots()
 
 
@@ -395,23 +398,24 @@ func _ask_meso_drop() -> void:
 		return
 	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
 			func(amount: int) -> void:
-				if _can_request():
-					_last_request_ms = Time.get_ticks_msec()
+				if _can_request() and is_on_ground.call():
+					_pending = true
 					meso_drop_requested.emit(amount))
 
 
 ## The server answered an exclusive request (a stat change or inventory operation with the exclusive flag), or
-## the map changed: uses are allowed again, 200 ms from now.
+## the map changed: requests are allowed again, timed from now.
 func clear_pending() -> void:
-	_use_pending = false
-	_last_use_ms = Time.get_ticks_msec()
+	_pending = false
+	_last_clear_ms = Time.get_ticks_msec()
 
 
+## Gather / Sort: a held item goes back first; refused silently by the gate (decomp/spec/items.md 11).
 func _arrange(sorted: bool) -> void:
-	if _held_slot != 0 or _use_pending or not _can_request():
+	_let_go()
+	if not _can_request():
 		return
-	_last_request_ms = Time.get_ticks_msec()
-	_use_pending = true
+	_pending = true
 	arrange_requested.emit(current_tab, sorted)
 
 
@@ -455,10 +459,9 @@ func _try_use(slot: int) -> void:
 			_last_not_yet_ms = now
 			message_wanted.emit(NOT_YET)
 		return
-	if _use_pending or now - _last_use_ms < USE_GAP_MS:
+	if not _can_request(USE_GAP_MS):
 		return
-	_use_pending = true
-	_last_use_ms = now
+	_pending = true
 	use_requested.emit(slot, item.id)
 
 
@@ -481,13 +484,14 @@ func _click_slot(slot: int) -> void:
 func _request(source: int, destination: int, count: int) -> void:
 	if not _can_request():
 		return
-	_last_request_ms = Time.get_ticks_msec()
+	_pending = true
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
 
 
-func _can_request() -> bool:
-	return Time.get_ticks_msec() - _last_request_ms >= REQUEST_GAP_MS and (stats == null or stats.hp > 0)
+## The exclusive request gate: nothing pending, alive and [param gap_ms] since the server's last answer.
+func _can_request(gap_ms: int = REQUEST_GAP_MS) -> bool:
+	return not _pending and Time.get_ticks_msec() - _last_clear_ms >= gap_ms and (stats == null or stats.hp > 0)
 
 
 func _let_go() -> void:

@@ -197,22 +197,23 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 ## inventory operation.
 func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	if character.stats.hp <= 0:
-		return
 	var tab: int = int(message["tab"])
+	if character.stats.hp <= 0:
+		session.send_to_client(Packet.inventory_operation(tab, {}, true))
+		return
 	var source: int = int(message["source"])
 	var destination: int = int(message["destination"])
 	if destination == 0:
 		_drop_from_inventory(session, tab, source, int(message["count"]), int(message["x"]), int(message["y"]))
 		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, {})
-	if not slots.has(source):
-		return
-	var item: ItemData = Assets.item(int(slots[source][0]))
-	var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
-	var changed: Dictionary = character.inventory.move(tab, source, destination, slot_max)
-	if not changed.is_empty():
-		session.send_to_client(Packet.inventory_operation(tab, changed))
+	var changed: Dictionary = {}
+	if slots.has(source):
+		var item: ItemData = Assets.item(int(slots[source][0]))
+		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
+		changed = character.inventory.move(tab, source, destination, slot_max)
+	# Always answered, exclusively: the client's request stays pending until then.
+	session.send_to_client(Packet.inventory_operation(tab, changed, true))
 
 
 func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: int, x: int, y: int) -> void:
@@ -220,10 +221,11 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	var item_id: int = int(character.inventory.tabs.get(tab, {}).get(slot, [0])[0])
 	var item: ItemData = Assets.item(item_id)
 	if item_id == 0 or item != null and int(item.info.get("noDrop", 0)) != 0:
+		session.send_to_client(Packet.inventory_operation(tab, {}, true))
 		return
 	var taken: Array = character.inventory.take(tab, slot, count)
 	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(tab, {slot: left}))
+	session.send_to_client(Packet.inventory_operation(tab, {slot: left}, true))
 	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y)
 
 
@@ -232,9 +234,10 @@ func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var amount: int = int(message["amount"])
 	if character.stats.hp <= 0 or amount < MESO_DROP_MIN or amount > mini(character.stats.meso, MESO_DROP_MAX):
+		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	character.stats.meso -= amount
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
 	_drop_from_character(character, 0, 1, amount, int(message["x"]), int(message["y"]))
 
 

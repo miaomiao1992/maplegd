@@ -370,6 +370,8 @@ func _add_hud() -> void:
 	hud.item_window.arrange_requested.connect(func(tab: int, sorted: bool) -> void:
 		if session != null:
 			session.send_to_server(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
+	hud.item_window.is_on_ground = func() -> bool:
+		return player != null and player.controller.foothold != null
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
@@ -531,9 +533,9 @@ func _on_item_move_requested(tab: int, source: int, destination: int, count: int
 	session.send_to_server(Packet.item_move(tab, source, destination, count, at.x, at.y))
 
 
-## Sends a meso drop; the character must stand on a foothold (decomp/spec/items.md 10).
+## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
 func _on_meso_drop_requested(amount: int) -> void:
-	if session == null or player == null or player.controller.foothold == null:
+	if session == null or player == null:
 		return
 	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
 
