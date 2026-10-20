@@ -1,18 +1,18 @@
 ## The stat window (decomp/spec/ui-windows.md "Stats", ui-drawing.md "Stats"; UI/CharacterStat.img), on its scene
-## (res://ui/<client>/CharacterStat.tscn): the image's "Main" and "Detail" groups plus the nodes
-## [method build_extras] adds (a text per field and the two job images). Main shows the name (cut to 112 px with
-## "..."), the job ("Main/Job/main/<branch>" at "job", "Main/Job/sub/<branch>/<job>" at "job_sub", raw at the
-## vector), level, HP / MP "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at
-## their vectors. Detail shows the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the
-## unbuffed ones: above in red as "total (+n)", below in blue as "total (−n)", so equipment never colors them;
-## attack is red when it differs and never blue. No buffs exist yet, so every value is black.
-## Every AP button is enabled while AP > 0: + spends one point, "all" asks "How many AP would you like to use for
-## %s?" (1 .. AP, AP offered and selected: a live screenshot shows it selected although the RE read select flag 0),
-## each through the exclusive request gate (500 ms from the last reply); the caps are the server's. Main and Detail
-## match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel. Main opens centered the first time, then where it was left, and is dragged by its top
-## 25 rows, snapping to the screen edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout
-## 58 px lower, "backgrnd" unused) follows Main, can't be dragged, is toggled by Main's detail button and closed by
-## its own, and stays open across Main's closes.
+## (res://ui/<client>/CharacterStat.tscn): the image's "Main" and "Detail" groups plus the nodes [method build_extras]
+## adds (a text per field and the two job images). Main shows the name (cut to 112 px with "..."), the job
+## ("Main/Job/main/<branch>" at "job", "Main/Job/sub/<branch>/<job>" at "job_sub", raw at the vector), level, HP / MP
+## "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at their vectors. Detail shows
+## the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the unbuffed ones: above in red as
+## "total (+n)", below in blue as "total (−n)", so equipment never colors them; attack is red when it differs and never
+## blue. No buffs exist yet, so every value is black. Every AP button is enabled while AP > 0: + spends one point, "all"
+## asks "How many AP would you like to use for %s?" (1 .. AP, AP offered and selected: a live screenshot shows it
+## selected although the RE read select flag 0), each through the exclusive request gate (500 ms from the last reply);
+## the caps are the server's. Main and Detail match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel.
+## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
+## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
+## follows Main, can't be dragged, is toggled by Main's detail button and closed by its own, and stays open across
+## Main's closes.
 class_name StatWindow
 extends Control
 
