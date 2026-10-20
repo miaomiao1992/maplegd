@@ -351,6 +351,12 @@ func hold() -> void:
 	visible = false
 
 
+## Shows a held summoned mob as it is (mobs.md 3, appear type ≥ 0, once its summon effect's delay is over).
+func appear() -> void:
+	_held = false
+	visible = true
+
+
 ## Shows a held revived mob, playing its "revive" action (mobs.md 3, appear type −3).
 func reveal() -> void:
 	_held = false

@@ -27,6 +27,8 @@ const NPC_BALLOON_STYLE: String = "npc"
 ## speak in "dead".
 const USER_BALLOON_STYLE: String = "0"
 const DEAD_BALLOON_STYLE: String = "dead"
+## The summoned mobs' appear effects (Effect/Summon.img).
+const SUMMON_EFFECT: String = "Summon"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
@@ -125,6 +127,8 @@ var _mobs_by_id: Dictionary[int, Mob] = {}
 var _dying_mobs: Dictionary[int, Mob] = {}
 ## Revived mobs waiting for their parent's death to end, by the parent's object id.
 var _revive_waiting: Dictionary[int, Array] = {}
+## Summoned mobs waiting for their summon effect's delay: [mob, field time it appears].
+var _summon_waiting: Array[Array] = []
 ## When each drop may be asked for again, and when the last pickup request went out.
 var _pickup_retry_ms: Dictionary[int, int] = {}
 var _last_pickup_ms: int = -PICKUP_GAP_MS
@@ -313,6 +317,7 @@ func _change_map() -> void:
 	_mobs_by_id.clear()
 	_dying_mobs.clear()
 	_revive_waiting.clear()
+	_summon_waiting.clear()
 	drops.clear()
 	_pickup_retry_ms.clear()
 	npcs.clear()
@@ -367,6 +372,7 @@ func _on_tick() -> void:
 		if session != null:
 			for request: Dictionary in regen.tick(time_ms, player):
 				session.send_to_server(request)
+	_release_summons()
 	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
@@ -525,6 +531,32 @@ func _on_mob_entered(message: Dictionary) -> void:
 	elif int(message["appear_type"]) == Packet.APPEAR_REVIVED and _mobs_by_id.has(parent_id):
 		mob.hold()
 		(_revive_waiting.get_or_add(parent_id, []) as Array).append(mob)
+	elif int(message["appear_type"]) >= 0:
+		_summon(mob, int(message["appear_type"]), int(message.get("option", 0)))
+
+
+## A summoned mob (appear type ≥ 0, mobs.md 3): Effect/Summon.img/<type> plays at the mob, which stays hidden
+## until option + the effect's "delay" ms have passed (assumed: the effect starts at once, over the mobs, and the
+## mob shows as it is; asked of the decomp).
+func _summon(mob: Mob, effect_type: int, option: int) -> void:
+	var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
+	var effect: SpriteAnimationData = effects.get_animation(str(effect_type)) if effects != null else null
+	if effect != null:
+		OneShotEffect.play(top_effect_layer, effect, mob.position)
+	var delay: int = option + (int(effect.properties.get("delay", 0)) if effect != null else 0)
+	if delay > 0:
+		mob.hold()
+		_summon_waiting.append([mob, time_ms + delay])
+
+
+## Shows the summoned mobs whose delay is over.
+func _release_summons() -> void:
+	for entry: Array in _summon_waiting.duplicate():
+		if not is_instance_valid(entry[0]):
+			_summon_waiting.erase(entry)
+		elif time_ms >= int(entry[1]):
+			(entry[0] as Mob).appear()
+			_summon_waiting.erase(entry)
 
 
 ## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs. A new
