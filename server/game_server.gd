@@ -89,6 +89,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.DROP_PICKUP:
 			if session.field != null:
 				session.field.handle_pickup(session, message)
+		Packet.ITEM_MOVE:
+			if session.field != null:
+				session.field.handle_item_move(session, message)
 		Packet.CHAT:
 			if session.field != null:
 				session.field.handle_chat(session, message)

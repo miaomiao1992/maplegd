@@ -49,6 +49,9 @@ const USER_HIT: int = 229
 const DROP_PICKUP: int = CLONE_OP_BASE + 2
 ## The client entered a map (stands in for the login and field-transfer flow).
 const ENTER_FIELD: int = CLONE_OP_BASE + 3
+## Move an item between slots of a tab, or drop it on the field (destination 0) (decomp/spec/items.md "Client and
+## server"; CW's opcode isn't identified). The clone adds the character's position for the drop.
+const ITEM_MOVE: int = CLONE_OP_BASE + 5
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -187,6 +190,13 @@ static func user_chat(character_id: int, name: String, admin: bool, text: String
 
 static func user_hit(damage: int) -> Dictionary:
 	return {"op": USER_HIT, "damage": damage}
+
+
+## Moves the item in [param tab] slot [param source] to [param destination] (0 drops [param count] of it where the
+## character stands at ([param x], [param y]); −1 moves the whole stack).
+static func item_move(tab: int, source: int, destination: int, count: int, x: int = 0, y: int = 0) -> Dictionary:
+	return {"op": ITEM_MOVE, "tab": tab, "source": source, "destination": destination, "count": count, "x": x,
+			"y": y}
 
 
 static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:

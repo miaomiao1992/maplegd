@@ -56,6 +56,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var player_skill_keys: Dictionary[Key, int] = {}
 ## The player's level, job and ability points (a new beginner when not set), kept across map changes.
 @export var player_stats: CharacterStats
+## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
+var inventory: Dictionary[int, Dictionary] = {}
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
@@ -353,6 +355,8 @@ func _add_hud() -> void:
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
+	hud.add_item_window(inventory, player_stats)
+	hud.item_window.move_requested.connect(_on_item_move_requested)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)
@@ -419,9 +423,11 @@ func _handle_message(message: Dictionary) -> void:
 			else:
 				for key: String in message["stats"]:
 					player_stats.set(key, message["stats"][key])
+			if message["stats"].has("meso"):
+				hud.item_window.refresh()
 		Packet.INVENTORY_OPERATION:
-			if player != null:
-				player.apply_inventory_change(int(message["tab"]), message["slots"])
+			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+			hud.item_window.refresh()
 		Packet.MESSAGE:
 			_show_system_message(message)
 		Packet.USER_CHAT:
@@ -491,6 +497,16 @@ func _try_pick_up() -> void:
 		_last_pickup_ms = time_ms
 		session.send_to_server(Packet.drop_pickup(drop.id, feet.x, feet.y))
 		return
+
+
+## Sends an inventory window's move or drop; a drop happens where the character stands.
+func _on_item_move_requested(tab: int, source: int, destination: int, count: int) -> void:
+	if session == null:
+		return
+	var at := Vector2i.ZERO
+	if player != null:
+		at = Vector2i(int(player.controller.x), int(player.controller.y))
+	session.send_to_server(Packet.item_move(tab, source, destination, count, at.x, at.y))
 
 
 ## Sends a line typed in the chat input as map chat.
@@ -564,6 +580,7 @@ func _spawn_player() -> void:
 	var spawn_position := Vector2i(portal.x, portal.y - SPAWN_RAISE) if portal != null else Vector2i.ZERO
 	player = Player.new()
 	player.name = &"Player"
+	player.inventory = inventory
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats

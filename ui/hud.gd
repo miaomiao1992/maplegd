@@ -10,8 +10,11 @@ const UI_SCALE_HEIGHT: int = 1440
 ## The side messages' column ends this far from the right edge and this far above the status bar (not in the
 ## spec; assumed).
 const MESSAGES_MARGIN := Vector2(10, 6)
+## The default key map's Item (inventory) key.
+const ITEM_KEY: Key = KEY_I
 
 var status_bar: StatusBar
+var item_window: ItemWindow
 var side_messages := SideMessages.new()
 ## The chat log, kept from map to map.
 var chat_log := ChatLog.new()
@@ -35,6 +38,44 @@ func add_status_bar() -> void:
 	status_bar.chat_log = chat_log
 	if is_inside_tree():
 		_fit()
+
+
+## Adds the inventory window (hidden) showing [param inventory] and the mesos of [param stats]; the status bar's
+## Inven button, the Shortcut submenu's Item entry and the I key toggle it.
+func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
+	item_window = ItemWindow.create()
+	item_window.inventory = inventory
+	item_window.stats = stats
+	item_window.visible = false
+	_root.add_child(item_window)
+	item_window.close_requested.connect(toggle_item_window)
+	if status_bar != null:
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "Inven":
+				toggle_item_window())
+		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
+			if menu == "shortcut" and entry == "Item":
+				toggle_item_window())
+
+
+## Shows or hides the inventory window, in front of the other windows.
+func toggle_item_window() -> void:
+	if item_window == null:
+		return
+	item_window.visible = not item_window.visible
+	if item_window.visible:
+		item_window.refresh()
+		_root.move_child(item_window, -1)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	# The default key map's Item key (KeyBindings come later).
+	if key.physical_keycode == ITEM_KEY:
+		toggle_item_window()
+		get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:

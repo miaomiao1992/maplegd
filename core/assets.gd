@@ -151,9 +151,10 @@ static func ui_layout(ui_name: String) -> UiLayoutData:
 	return _load("%s/ui/%s.tres" % [root, ui_name]) as UiLayoutData
 
 
-## The UI's Arial at [param size] px ([param bold] or regular), as Windows GDI draws it for the client.
-static func ui_font(size: int, bold: bool = false) -> FontFile:
-	return _load("%s/ui/fonts/arial_%d%s.fnt" % [root, size, "_bold" if bold else ""]) as FontFile
+## The UI's [param face] (Arial unless given, in lower case) at [param size] px ([param bold] or regular), as
+## Windows GDI draws it for the client.
+static func ui_font(size: int, bold: bool = false, face: String = "arial") -> FontFile:
+	return _load("%s/ui/fonts/%s_%d%s.fnt" % [root, face, size, "_bold" if bold else ""]) as FontFile
 
 
 ## Chat balloon style [param style] (e.g. "npc").

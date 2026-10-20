@@ -24,6 +24,56 @@ func has(item_id: int) -> bool:
 	return false
 
 
+## Moves the stack in [param tab] slot [param source] to [param destination] (decomp/spec/items.md 7: the server
+## swaps or merges): onto an empty slot it moves, onto the same item it merges up to [param slot_max] (the rest stays),
+## onto another item they swap. Returns the changed slots (slot → [item id, count], count 0 for emptied ones), or
+## an empty dictionary when nothing moves.
+func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
+	var slots: Dictionary = tabs.get(tab, {})
+	if source == destination or not slots.has(source) or destination < 1 or destination > SLOTS_PER_TAB:
+		return {}
+	var moving: Array = slots[source]
+	var changed: Dictionary = {}
+	if not slots.has(destination):
+		slots[destination] = moving
+		slots.erase(source)
+		changed[source] = [int(moving[0]), 0]
+	elif int(slots[destination][0]) == int(moving[0]) and slot_max > 1:
+		var room: int = maxi(slot_max - int(slots[destination][1]), 0)
+		var added: int = mini(room, int(moving[1]))
+		if added == 0:
+			return {}
+		slots[destination] = [int(moving[0]), int(slots[destination][1]) + added]
+		var left: int = int(moving[1]) - added
+		if left > 0:
+			slots[source] = [int(moving[0]), left]
+		else:
+			slots.erase(source)
+		changed[source] = [int(moving[0]), left]
+	else:
+		slots[source] = slots[destination]
+		slots[destination] = moving
+		changed[source] = slots[source]
+	changed[destination] = slots[destination]
+	return changed
+
+
+## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger). Returns the taken
+## [item id, count], empty when the slot is empty.
+func take(tab: int, slot: int, count: int) -> Array:
+	var slots: Dictionary = tabs.get(tab, {})
+	if not slots.has(slot):
+		return []
+	var item_id: int = int(slots[slot][0])
+	var taken: int = clampi(count, 1, int(slots[slot][1]))
+	var left: int = int(slots[slot][1]) - taken
+	if left > 0:
+		slots[slot] = [item_id, left]
+	else:
+		slots.erase(slot)
+	return [item_id, taken]
+
+
 ## Adds [param count] of item [param item_id], each slot holding at most [param slot_max]: into its partly
 ## filled stacks first, then free slots, lowest first. Returns the slots it changed (slot → [item id, count]),
 ## or an empty dictionary (and adds nothing) when it doesn't fit.

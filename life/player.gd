@@ -94,7 +94,8 @@ var controller: PlayerMovementController
 var send_message: Callable
 ## Where effects drawn above everything else go (set by the field); null draws them on the character.
 var top_layer: Node2D
-## The character's items as the server last reported them: tab → slot → [code][item id, count][/code].
+## The character's items as the server last reported them: tab → slot → [code][item id, count][/code] (the
+## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = {}
 var avatar: Avatar
 var body_attack := BodyAttack.new()
@@ -598,16 +599,16 @@ func apply_stat_change(changed: Dictionary) -> void:
 			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
 
 
-## Applies an inventory change from the server: the changed slots of [param tab] (slot →
+## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
 ## [code][item id, count][/code]; a count of 0 empties the slot).
-func apply_inventory_change(tab: int, slots: Dictionary) -> void:
-	var items: Dictionary = inventory.get_or_add(tab, {})
+static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int, slots: Dictionary) -> void:
+	var tab_items: Dictionary = items.get_or_add(tab, {})
 	for slot: int in slots:
 		var entry: Array = slots[slot]
 		if int(entry[1]) > 0:
-			items[slot] = entry.duplicate()
+			tab_items[slot] = entry.duplicate()
 		else:
-			items.erase(slot)
+			tab_items.erase(slot)
 
 
 ## The parts the look implies: the underwear a character without a coat or pants wears (avatar.md 4: 1040000

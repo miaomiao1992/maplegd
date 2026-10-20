@@ -188,6 +188,55 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 
 
+## An item move or drop (decomp/spec/items.md 7-9): within the tab the inventory swaps or merges; destination 0
+## drops the item where the character stands, free for anyone (a drop with no source mob passes the client's
+## ownership check, decomp/spec/drops.md 14). The dead can't move or drop items. Every change goes back as an
+## inventory operation.
+func handle_item_move(session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	if character.stats.hp <= 0:
+		return
+	var tab: int = int(message["tab"])
+	var source: int = int(message["source"])
+	var destination: int = int(message["destination"])
+	if destination == 0:
+		_drop_from_inventory(session, tab, source, int(message["count"]), int(message["x"]), int(message["y"]))
+		return
+	var slots: Dictionary = character.inventory.tabs.get(tab, {})
+	if not slots.has(source):
+		return
+	var item: ItemData = Assets.item(int(slots[source][0]))
+	var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
+	var changed: Dictionary = character.inventory.move(tab, source, destination, slot_max)
+	if not changed.is_empty():
+		session.send_to_client(Packet.inventory_operation(tab, changed))
+
+
+func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: int, x: int, y: int) -> void:
+	var character: ServerCharacter = session.character
+	var item_id: int = int(character.inventory.tabs.get(tab, {}).get(slot, [0])[0])
+	var item: ItemData = Assets.item(item_id)
+	if item_id == 0 or item != null and int(item.info.get("noDrop", 0)) != 0:
+		return
+	var taken: Array = character.inventory.take(tab, slot, count)
+	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
+	session.send_to_client(Packet.inventory_operation(tab, {slot: left}))
+	var drop := ServerDrop.new()
+	drop.id = _next_object_id
+	_next_object_id += 1
+	drop.item_id = int(taken[0])
+	drop.count = int(taken[1])
+	drop.owner_id = character.id
+	drop.own_type = Packet.OWN_FREE
+	drop.x = x
+	var below: Array = space.find_foothold_below(x, y - DROP_SPACING)
+	drop.y = int(below[1]) if below[0] != null else y
+	drop.ready_ms = _server.now_ms
+	drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
+	drops[drop.id] = drop
+	_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, x, y, 0))
+
+
 ## Map chat: relayed to everyone on the map, the sender included, as a log line and a balloon; empty lines are
 ## dropped.
 func handle_chat(session: ClientSession, message: Dictionary) -> void:
