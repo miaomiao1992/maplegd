@@ -526,6 +526,16 @@ func _handle_message(message: Dictionary) -> void:
 			if mob != null:
 				mob.receive_answer(bool(message["attack_allowed"]), int(message["mp"]), int(message["skill_id"]),
 						int(message["skill_level"]))
+		Packet.MOB_STAT_SET:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob != null:
+				_set_stats(mob.temporary, message)
+		Packet.MOB_STAT_RESET:
+			var mob: Mob = _mobs_by_id.get(int(message["id"]))
+			if mob != null:
+				for stat: int in message["stats"]:
+					for reason: int in message["stats"][stat]:
+						mob.temporary.reset_stat(stat, reason)
 		Packet.MOB_HP_INDICATOR:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
@@ -616,7 +626,20 @@ func _handle_message(message: Dictionary) -> void:
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
 func _set_temporary_stats(message: Dictionary) -> void:
-	var temporary: TemporaryStats = player_stats.temporary
+	_set_stats(player_stats.temporary, message)
+	var lengths: Dictionary[int, int] = {}
+	for stat: int in message["regular"]:
+		var entry: Array = message["regular"][stat]
+		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
+	for stat: int in message["indie"]:
+		for reason: int in message["indie"][stat]:
+			lengths[reason] = maxi(int(lengths.get(reason, TemporaryStats.NO_END)), int(message["indie"][stat][reason][2]))
+	hud.buff_tray.note_set(lengths)
+	_on_temporary_changed()
+
+
+## Stores a set packet's stats in [param temporary], each ending its remaining time from now.
+func _set_stats(temporary: TemporaryStats, message: Dictionary) -> void:
 	for stat: int in message["regular"]:
 		var entry: Array = message["regular"][stat]
 		var length: int = int(entry[2])
@@ -629,15 +652,6 @@ func _set_temporary_stats(message: Dictionary) -> void:
 			var length: int = int(entry[2])
 			temporary.set_stat(stat, int(entry[0]), reason,
 					TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]))
-	var lengths: Dictionary[int, int] = {}
-	for stat: int in message["regular"]:
-		var entry: Array = message["regular"][stat]
-		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
-	for stat: int in message["indie"]:
-		for reason: int in message["indie"][stat]:
-			lengths[reason] = maxi(int(lengths.get(reason, TemporaryStats.NO_END)), int(message["indie"][stat][reason][2]))
-	hud.buff_tray.note_set(lengths)
-	_on_temporary_changed()
 
 
 func _on_temporary_changed() -> void:

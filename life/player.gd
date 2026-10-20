@@ -539,11 +539,11 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		var lines: Array[DamageFormulas.Line]
 		if swing.magic:
 			lines = DamageFormulas.roll_magic(stats, target.mob.data, target.line_ms.size(), ClientRandom.damage,
-					swing.skill, swing.skill_level)
+					swing.skill, swing.skill_level, target.mob.temporary)
 		else:
 			lines = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0, swing.action,
 					target.mob.data, target.line_ms.size(), ClientRandom.damage, swing.projectile_attack,
-					swing.skill, swing.skill_level)
+					swing.skill, swing.skill_level, target.mob.temporary)
 		var knockback_type: int = 1
 		if swing.shots.is_empty() and not swing.magic:
 			if swing.skill != null:
@@ -648,7 +648,8 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 ## Takes a mob's touch (CUserLocal::SetDamaged): it can miss or be guarded
 ## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back.
 func _on_mob_touched(mob: Mob) -> void:
-	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken)
+	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken,
+			mob.temporary)
 	if not _take_damage(outcome):
 		return
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
@@ -708,7 +709,8 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 
 ## Lands hit [param index] of a mob attack: damage, the hit effect, and the knockback (none on a miss or guard).
 func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
-	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken)
+	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken,
+			mob.temporary)
 	if not _take_damage(outcome, index):
 		return
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)

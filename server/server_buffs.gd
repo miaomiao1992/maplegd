@@ -54,7 +54,7 @@ static func _set_skill_stats(server: GameServer, session: ClientSession, skill: 
 	for stat: int in values:
 		var extra: int = skill.get_value(level, "speed") if stat == TemporaryStats.DARK_SIGHT else 0
 		temporary.set_stat(stat, values[stat], skill.id, end, extra)
-		if TemporaryStats.is_indie(stat):
+		if temporary.is_indie(stat):
 			indie[stat] = {skill.id: [values[stat], 0, duration]}
 		else:
 			regular[stat] = [values[stat], skill.id, duration]

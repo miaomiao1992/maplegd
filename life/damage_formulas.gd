@@ -78,7 +78,8 @@ class WeaponFormula:
 ## [param projectile_attack] to the weapon attack (throwing stars' "incWAT"). [param skill] at
 ## [param skill_level] (null for a basic attack) multiplies it by its "damage" / 100.
 static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
-		random: CRand32, projectile_attack: int = 0, skill: SkillData = null, skill_level: int = 0) -> Array[Line]:
+		random: CRand32, projectile_attack: int = 0, skill: SkillData = null, skill_level: int = 0,
+		mob_stats: TemporaryStats = null) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -98,7 +99,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 			formula.primary = stats.total_luck
 			mastery = skill.get_value(skill_level, "z") / LUCKY_SEVEN_MASTERY_DIVISOR
 	var mob_level: int = int(mob.get_info("level", 0))
-	var defense: int = maxi(0, int(mob.get_info("PDDamage", 0)))
+	var defense: int = get_mob_defense(int(mob.get_info("PDDamage", 0)), mob_stats, false)
 	# Spear Mastery: when its check runs, the first draw decides whether this mob's defense is ignored and the lines
 	# start at the second draw (combat.md "Mob defense", "Random numbers").
 	var first_draw: int = 0
@@ -107,7 +108,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		first_draw = 1
 		if ignore_chance / 100.0 > draws[0]:
 			defense = 0
-	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
+	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
@@ -160,7 +161,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 ## [param mob] (CalcDamage::MDamage 0x1402A7450). [param random] supplies the mob's 11 draws, used like
 ## [method roll_attack]'s without the base roll. A spell with "fixdamage" (Three Snails) always hits for it.
 static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: CRand32, skill: SkillData,
-		skill_level: int) -> Array[Line]:
+		skill_level: int, mob_stats: TemporaryStats = null) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -169,8 +170,8 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 	var spell_rate: float = skill.get_value(skill_level, "mad") / 100.0
 	var mastery: float = get_mastery_rate(skill.get_value(skill_level, "mastery"))
 	var mob_level: int = int(mob.get_info("level", 0))
-	var defense: int = maxi(0, int(mob.get_info("MDDamage", 0)))
-	var mob_avoid: int = maxi(0, int(mob.get_info("eva", 0)))
+	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
+	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
@@ -215,7 +216,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 ## MobMDamage 0x1402AD8D0). [param attack] is null for a touch. Returns [code][Result, damage][/code].
 ## [param random] supplies the 8 draws.
 static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttackData,
-		random: CRand32) -> Array:
+		random: CRand32, mob_stats: TemporaryStats = null) -> Array:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_HIT_TAKEN:
 		draws.append(random.next() * DRAW_SCALE)
@@ -229,10 +230,30 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 		attack_value = int(mob.get_info("PADamage", 0))
 	else:
 		attack_value = attack.magic_damage if magic else attack.physical_damage
+	# The mob's attack-up / -down lists (buffs.md 17): × (1 + IndiePADR / 100) + IndiePAD (physical only).
+	if mob_stats != null and not magic:
+		attack_value = int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0)) \
+				+ mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PAD)
 	var defense: int = stats.magic_defense if magic else stats.physical_defense
 	var raw: float = (1.0 + (0.1 + 0.4 * draws[0])) * maxi(attack_value, 0)
 	var taken: float = raw * (1.0 - defense / (defense + 300.0 + raw * 2.0)) - (defense / 25.0 + stats.level / 10.0)
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
+
+
+## A mob's weapon ([param magic] false) or magic defense from its template's [param base] (buffs.md 17):
+## trunc((1 + IndiePDR / 100) × base) + IndiePDD (magic: the MDR / MDD lists), at least 0.
+static func get_mob_defense(base: int, mob_stats: TemporaryStats, magic: bool) -> int:
+	if mob_stats == null:
+		return maxi(0, base)
+	var rate: int = mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_MDR if magic else TemporaryStats.MOB_INDIE_PDR)
+	var flat: int = mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_MDD if magic else TemporaryStats.MOB_INDIE_PDD)
+	return maxi(0, int((1.0 + rate / 100.0) * base) + flat)
+
+
+## A mob's avoid: its template's plus its IndieEVA list (buffs.md 17), at least 0.
+static func get_mob_avoid(mob: MobData, mob_stats: TemporaryStats) -> int:
+	var bonus: int = mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_EVA) if mob_stats != null else 0
+	return maxi(0, int(mob.get_info("eva", 0)) + bonus)
 
 
 ## The avoid roll and the guards against a physical mob attack (0x1402AF400).

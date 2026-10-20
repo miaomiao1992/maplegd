@@ -112,6 +112,13 @@ func tick(now_ms: int) -> void:
 		for skill: MobSkillData in mob.take_due_summons(now_ms):
 			_summon(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
+	for mob: ServerMob in mobs.values():
+		var removed: Dictionary = {}
+		for entry: Array in mob.temporary.get_expired(now_ms):
+			if mob.temporary.reset_stat(int(entry[0]), int(entry[1])):
+				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
+		if not removed.is_empty():
+			_broadcast(Packet.mob_stat_reset(mob.id, removed))
 	for drop: ServerDrop in drops.values():
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
@@ -192,6 +199,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			critical = true
 		if killed:
 			_kill(mob, session, last_delay)
+		elif skill_id > 0 and damages.any(func(value: Variant) -> bool: return int(value) > 0):
+			_debuff(mob, skill_id, int(message.get("skill_level", 0)), character.id)
 		elif not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
@@ -497,6 +506,31 @@ func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
 func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:
 	return Packet.drop_enter_field(enter_type, drop.id, drop.item_id, drop.meso, drop.owner_id, drop.own_type,
 			drop.x, drop.y, drop.source_id, from_x, from_y, delay_ms)
+
+
+## A skill hit [param mob]: sets the stats the skill puts on the mobs it hits for its "time" (Disorder's extra is
+## the caster's character id) and tells the field (skills.md 24, 50).
+func _debuff(mob: ServerMob, skill_id: int, skill_level: int, caster_id: int) -> void:
+	var skill: SkillData = Assets.skill(skill_id)
+	if skill == null or not TemporaryStats.MOB_SKILL_STATS.has(skill_id):
+		return
+	var duration: int = skill.get_value(skill_level, "time") * 1000
+	var end: int = _server.now_ms + duration
+	var regular: Dictionary = {}
+	var indie: Dictionary = {}
+	var extras: Dictionary = {}
+	var values: Dictionary[int, int] = TemporaryStats.get_skill_values(skill, skill_level,
+			TemporaryStats.MOB_SKILL_STATS)
+	for stat: int in values:
+		var extra: int = caster_id if stat == TemporaryStats.MOB_DISORDER else 0
+		mob.temporary.set_stat(stat, values[stat], skill_id, end, extra)
+		if mob.temporary.is_indie(stat):
+			indie[stat] = {skill_id: [values[stat], 0, duration]}
+		else:
+			regular[stat] = [values[stat], skill_id, duration]
+			if extra != 0:
+				extras[stat] = extra
+	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
 
 
 func _broadcast(message: Dictionary) -> void:

@@ -118,6 +118,9 @@ const SKILL_COOLDOWN: int = CLONE_OP_BASE + 28
 ## buff": type 16 with the amount; CW's opcodes are 728 for the user, 694 for others).
 const USER_EFFECT: int = CLONE_OP_BASE + 29
 const USER_EFFECT_HEAL: int = 16
+## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
+const MOB_STAT_SET: int = CLONE_OP_BASE + 30
+const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -378,6 +381,16 @@ static func temporary_stat_set(regular: Dictionary, indie: Dictionary, extras: D
 ## Temporary stats reset: stat → the reasons removed.
 static func temporary_stat_reset(stats: Dictionary) -> Dictionary:
 	return {"op": TEMPORARY_STAT_RESET, "stats": stats}
+
+
+## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
+static func mob_stat_set(mob_id: int, regular: Dictionary, indie: Dictionary, extras: Dictionary = {}) -> Dictionary:
+	return {"op": MOB_STAT_SET, "id": mob_id, "regular": regular, "indie": indie, "extras": extras}
+
+
+## Mob [param mob_id]'s stats reset: stat → the reasons removed.
+static func mob_stat_reset(mob_id: int, stats: Dictionary) -> Dictionary:
+	return {"op": MOB_STAT_RESET, "id": mob_id, "stats": stats}
 
 
 static func user_effect_heal(amount: int) -> Dictionary:

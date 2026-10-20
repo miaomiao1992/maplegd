@@ -96,6 +96,8 @@ var pending_skill: MobSkillData
 ## Current action (CMob +0x3C0): -1 while just moving, attacks from [constant MobAttacks.ATTACK_ACTION].
 var action: int = -1
 var attacks := MobAttacks.new()
+## Buffs and debuffs on the mob, as the server set them (the damage formulas read the indie lists).
+var temporary := TemporaryStats.for_mob()
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.

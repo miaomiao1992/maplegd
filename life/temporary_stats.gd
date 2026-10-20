@@ -1,6 +1,6 @@
-## A character's temporary stats (buffs and debuffs; decomp/spec/buffs.md), kept the same way by the server, which
-## sets and resets them, and by the client, which only reads them. Two kinds, by stat number:
-## - indie stats (below [constant FIRST_REGULAR]): per stat, a list of reason → [value, end ms], summed; a new
+## A character's or a mob's temporary stats (buffs and debuffs; decomp/spec/buffs.md), kept the same way by the
+## server, which sets and resets them, and by the client, which only reads them. Two kinds, by stat number:
+## - indie stats (below [member first_regular]: 83 for characters, 11 for mobs): per stat, a list of reason → [value, end ms], summed; a new
 ##   entry with the same reason (a recast) replaces the old one (rule 3);
 ## - regular stats: one [n, r, end ms] per stat, the last set wins (rule 4).
 ## An end of [constant NO_END] never expires (the toggles). Which skill sets which stat is [constant SKILL_STATS]
@@ -69,10 +69,29 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 	4101001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
 	4201001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
 }
+## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
+const MOB_INDIE_PAD: int = 0
+const MOB_INDIE_PADR: int = 1
+const MOB_INDIE_MADR: int = 2
+const MOB_INDIE_PDD: int = 3
+const MOB_INDIE_PDR: int = 4
+const MOB_INDIE_MDD: int = 5
+const MOB_INDIE_MDR: int = 6
+const MOB_INDIE_EVA: int = 7
+const MOB_INDIE_SLOW: int = 8
+const MOB_FIRST_REGULAR: int = 11
+const MOB_DISORDER: int = 83
+## What a skill's hit sets on the mobs it hits (skills.md 50, mob debuffs): stat → its source as in
+## [constant SKILL_STATS], a leading "-" negating a level value.
+const MOB_SKILL_STATS: Dictionary[int, Dictionary] = {
+	4001000: {MOB_DISORDER: FROM_ONE, MOB_INDIE_PAD: "-x", MOB_INDIE_PDD: "-y"},
+}
 ## The toggles: no time, never asked to expire (skills.md 13; buffs.md 12).
 const TOGGLES: Array[int] = [2001000, 4001001]
 const DARK_SIGHT_SKILL: int = 4001001
 
+## Stats below this number are indie lists.
+var first_regular: int = FIRST_REGULAR
 ## Indie stats: stat → {reason → [value, end ms]}.
 var indie: Dictionary[int, Dictionary] = {}
 ## Regular stats: stat → [n, r, end ms].
@@ -81,8 +100,15 @@ var regular: Dictionary[int, Array] = {}
 var extras: Dictionary[int, int] = {}
 
 
-static func is_indie(stat: int) -> bool:
-	return stat < FIRST_REGULAR
+## Temporary stats of a mob (their own numbering).
+static func for_mob() -> TemporaryStats:
+	var stats := TemporaryStats.new()
+	stats.first_regular = MOB_FIRST_REGULAR
+	return stats
+
+
+func is_indie(stat: int) -> bool:
+	return stat < first_regular
 
 
 ## Whether [param skill_id] sets temporary stats on its user.
@@ -90,18 +116,21 @@ static func is_buff_skill(skill_id: int) -> bool:
 	return SKILL_STATS.has(skill_id)
 
 
-## The stats [param skill] sets at [param level]: stat → n.
-static func get_skill_values(skill: SkillData, level: int) -> Dictionary[int, int]:
+## The stats [param skill] sets at [param level] (from [param table], the user's by default): stat → n.
+static func get_skill_values(skill: SkillData, level: int, table: Dictionary[int, Dictionary] = SKILL_STATS) \
+		-> Dictionary[int, int]:
 	var values: Dictionary[int, int] = {}
-	for stat: int in SKILL_STATS.get(skill.id, {}):
-		var source: String = SKILL_STATS[skill.id][stat]
+	for stat: int in table.get(skill.id, {}):
+		var source: String = table[skill.id][stat]
 		match source:
 			FROM_LEVEL:
 				values[stat] = level
 			FROM_ONE:
 				values[stat] = 1
 			_:
-				values[stat] = skill.get_value(level, source)
+				var negative: bool = source.begins_with("-")
+				var value: int = skill.get_value(level, source.trim_prefix("-"))
+				values[stat] = -value if negative else value
 	return values
 
 

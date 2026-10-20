@@ -37,6 +37,8 @@ var controller: ClientSession
 var aggro: bool = false
 ## Damage dealt to it, by character id.
 var damage_by: Dictionary[int, int] = {}
+## Buffs and debuffs on the mob (decomp/spec/buffs.md "Mob buffs and debuffs").
+var temporary := TemporaryStats.for_mob()
 ## Ids of the mobs it summoned that are still in the field.
 var summoned: Array[int] = []
 ## Summons waiting for the skill animation to end.
