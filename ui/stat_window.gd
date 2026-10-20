@@ -295,11 +295,12 @@ func _show_detail() -> void:
 		_set_compared(detail, entry[0], int(stats.get(entry[1])), int(stats.unbuffed.get(entry[1], stats.get(entry[1]))))
 	_set_compared(detail, "Crt", stats.critical_rate, stats.critical_rate, "%")
 	_set_compared(detail, "Crd", stats.critical_damage + 100, stats.critical_damage + 100, "%")
-	for entry: Array in [["Spd", "total_speed", SHOWN_SPEED_RANGE], ["Jmp", "total_jump", SHOWN_JUMP_RANGE]]:
-		var shown_range: Vector2i = entry[2]
-		var shown: int = clampi(int(stats.get(entry[1])), shown_range.x, shown_range.y)
-		var unbuffed: int = clampi(int(stats.unbuffed.get(entry[1], stats.get(entry[1]))), shown_range.x, shown_range.y)
-		_set_compared(detail, entry[0], shown, unbuffed, "%")
+	# Speed and jump compare the clamped (speed: then less Dark Sight's penalty) value with the unclamped unbuffed one
+	# (characters.md, stat display).
+	_set_compared(detail, "Spd", stats.get_shown_speed(), int(stats.unbuffed.get("total_speed", stats.total_speed)),
+			"%")
+	_set_compared(detail, "Jmp", clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y),
+			int(stats.unbuffed.get("total_jump", stats.total_jump)), "%")
 
 
 ## The attack range shown (decomp/spec/characters.md "Stat window attack range").

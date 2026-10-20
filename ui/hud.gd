@@ -32,6 +32,8 @@ var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
 var side_messages := SideMessages.new()
+## The buff icons (top-right, behind the windows).
+var buff_tray := BuffTray.new()
 ## The chat log, kept from map to map.
 var chat_log := ChatLog.new()
 
@@ -51,6 +53,9 @@ func _init() -> void:
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_root)
 	_root.add_child(side_messages)
+	buff_tray.name = "BuffTray"
+	buff_tray.tool_tip_layer = _popups
+	_root.add_child(buff_tray)
 	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_popups)
 
@@ -418,6 +423,7 @@ func _fit() -> void:
 	var ui_scale: float = 2.0 if window_size.y >= UI_SCALE_HEIGHT else 1.0
 	scale = Vector2(ui_scale, ui_scale)
 	_root.size = window_size / ui_scale
+	buff_tray.size = _root.size
 	var bar_top: float = _root.size.y - StatusBar.SIZE.y
 	if status_bar != null:
 		status_bar.update_resolution()

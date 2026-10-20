@@ -73,6 +73,8 @@ var critical_damage: int = BASE_CRITICAL_DAMAGE
 ## Speed and jump with equipment and temporary stats (percent).
 var total_speed: int = BASE_SPEED
 var total_jump: int = BASE_JUMP
+## Taken off the speed after its 30-140 clamp (Dark Sight; buffs.md "Using a buff").
+var speed_penalty: int = 0
 ## Buffs and debuffs (the server's; [method compute] adds them to the totals).
 var temporary := TemporaryStats.new()
 ## The totals without temporary stats (the stat window compares against them), by property name.
@@ -127,7 +129,8 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 
 ## Adds the temporary stats to the totals (decomp/spec/buffs.md "Formulas"): (base + regular n) × (1 + Σ indie
 ## percent / 100) + Σ indie flat for the combat totals; speed and jump add the regular bonus (Dash never applies in
-## CW) and the indie sum, minus Dark Sight's speed penalty.
+## CW) and the indie sum; Dark Sight's speed penalty is kept apart ([member speed_penalty]): it applies after the
+## clamp.
 func _apply_temporary() -> void:
 	var t: TemporaryStats = temporary
 	attack_power = t.get_total(attack_power, TemporaryStats.PAD, TemporaryStats.INDIE_PAD, TemporaryStats.INDIE_PADR)
@@ -139,9 +142,14 @@ func _apply_temporary() -> void:
 	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
 	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
 	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
-	if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL:
-		total_speed -= int(t.extras.get(TemporaryStats.DARK_SIGHT, 0))
+	speed_penalty = int(t.extras.get(TemporaryStats.DARK_SIGHT, 0)) \
+			if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL else 0
 	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)
+
+
+## The speed shown and used: [member total_speed] clamped to 30-140, less [member speed_penalty], at least 0.
+func get_shown_speed() -> int:
+	return maxi(clampi(total_speed, MovementAttributes.MIN_SPEED, MovementAttributes.MAX_SPEED) - speed_penalty, 0)
 
 
 ## The level of skill [param skill_id] the character has (0 without it), at most the skill's highest level

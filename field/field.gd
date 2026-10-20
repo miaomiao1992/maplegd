@@ -417,6 +417,9 @@ func _add_hud() -> void:
 	hud.add_skill_window(player_stats)
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
+	hud.buff_tray.cancel_requested.connect(func(skill_id: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.skill_cancel(skill_id)))
 	hud.quick_slot.bindings_dropped.connect(func(changes: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(hud.key_router.settings.active, changes)))
@@ -591,12 +594,17 @@ func _handle_message(message: Dictionary) -> void:
 				for reason: int in message["stats"][stat]:
 					player_stats.temporary.reset_stat(stat, reason)
 			_on_temporary_changed()
+		Packet.USER_EFFECT:
+			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
+				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false)
 		Packet.SKILL_COOLDOWN:
 			var length: int = int(message["duration_ms"])
 			if length > 0:
 				skill_cooldowns[int(message["skill_id"])] = [Time.get_ticks_msec() + length, length]
 			else:
 				skill_cooldowns.erase(int(message["skill_id"]))
+				if player != null:
+					player.end_skill_cooldown(int(message["skill_id"]))
 			hud.refresh_quick_slot()
 		Packet.ITEM_COOLDOWN:
 			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
@@ -618,6 +626,14 @@ func _set_temporary_stats(message: Dictionary) -> void:
 			var length: int = int(entry[2])
 			temporary.set_stat(stat, int(entry[0]), reason,
 					TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]))
+	var lengths: Dictionary[int, int] = {}
+	for stat: int in message["regular"]:
+		var entry: Array = message["regular"][stat]
+		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
+	for stat: int in message["indie"]:
+		for reason: int in message["indie"][stat]:
+			lengths[reason] = maxi(int(lengths.get(reason, TemporaryStats.NO_END)), int(message["indie"][stat][reason][2]))
+	hud.buff_tray.note_set(lengths)
 	_on_temporary_changed()
 
 
@@ -899,9 +915,11 @@ func _spawn_player() -> void:
 	player.stats = player_stats
 	player.bullet_id = player_bullet
 	player.get_held_skill = hud.key_router.get_held_skill
-	player.gate = hud.exclusive_gate
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.buff_tray.temporary = player_stats.temporary
+	hud.buff_tray.stats = player_stats
+	hud.buff_tray.get_now = func() -> int: return time_ms
 	if not _player_look.is_empty():
 		player.look = _player_look
 	elif player_weapon != 0:

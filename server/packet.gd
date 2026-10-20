@@ -110,6 +110,10 @@ const TEMPORARY_STAT_SET: int = CLONE_OP_BASE + 26
 const TEMPORARY_STAT_RESET: int = CLONE_OP_BASE + 27
 ## A skill's server cooldown started (its length) or ended (0) (skills.md 11).
 const SKILL_COOLDOWN: int = CLONE_OP_BASE + 28
+## A user effect on the character: [constant USER_EFFECT_HEAL] shows a heal number (decomp/spec/buffs.md "Using a
+## buff": type 16 with the amount; CW's opcodes are 728 for the user, 694 for others).
+const USER_EFFECT: int = CLONE_OP_BASE + 29
+const USER_EFFECT_HEAL: int = 16
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -368,6 +372,10 @@ static func temporary_stat_set(regular: Dictionary, indie: Dictionary, extras: D
 ## Temporary stats reset: stat → the reasons removed.
 static func temporary_stat_reset(stats: Dictionary) -> Dictionary:
 	return {"op": TEMPORARY_STAT_RESET, "stats": stats}
+
+
+static func user_effect_heal(amount: int) -> Dictionary:
+	return {"op": USER_EFFECT, "type": USER_EFFECT_HEAL, "amount": amount}
 
 
 static func skill_cooldown(skill_id: int, duration_ms: int) -> Dictionary:

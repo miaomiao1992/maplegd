@@ -31,7 +31,8 @@ var fly_speed: float = 0.0
 ## "limitSpeedAndJump" is [param field_level] (CUser::UpdateShoeAttr): (clamp(speed, 30, 140) + 20) / 100, 20 %
 ## faster than v83's clamp(speed, 100, 140) / 100. Field level 1 ignores the stats (the defaults), 2 and up give
 ## a fixed fast shoe.
-static func for_character(speed: int, jump: int, field_level: int = 0) -> MovementAttributes:
+## [param speed_penalty] comes off after the clamp, never below 0 (Dark Sight).
+static func for_character(speed: int, jump: int, field_level: int = 0, speed_penalty: int = 0) -> MovementAttributes:
 	var attributes := MovementAttributes.new()
 	if field_level == 1:
 		return attributes
@@ -39,7 +40,7 @@ static func for_character(speed: int, jump: int, field_level: int = 0) -> Moveme
 		attributes.walk_speed = 1.5
 		attributes.walk_jump = 1.2
 		return attributes
-	attributes.walk_speed = (clampi(speed, MIN_SPEED, MAX_SPEED) + SPEED_BONUS) * 0.01
+	attributes.walk_speed = (maxi(clampi(speed, MIN_SPEED, MAX_SPEED) - speed_penalty, 0) + SPEED_BONUS) * 0.01
 	attributes.walk_jump = jump * 0.01
 	return attributes
 

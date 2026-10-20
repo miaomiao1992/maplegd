@@ -94,7 +94,8 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 			session.send_to_client(Packet.skill_cooldown(skill_id, 0))
 
 
-## Recovery heals its "x" HP each [constant RECOVERY_TICK_MS] while its stat lasts (alive, up to max HP).
+## Recovery heals its "x" HP each [constant RECOVERY_TICK_MS] while its stat lasts (alive, up to max HP), with the
+## heal-number effect.
 static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	var temporary: TemporaryStats = character.stats.temporary
@@ -105,7 +106,9 @@ static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 	var stats: CharacterStats = character.stats
 	if stats.hp <= 0 or stats.hp >= stats.max_hp:
 		return
-	stats.hp = mini(stats.hp + int(entry[0]), stats.max_hp)
+	var healed: int = mini(int(entry[0]), stats.max_hp - stats.hp)
+	stats.hp += healed
+	session.send_to_client(Packet.user_effect_heal(healed))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 
 

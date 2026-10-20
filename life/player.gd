@@ -44,13 +44,24 @@ const SAME_SPOT_LIMIT: int = 90
 const SAME_SPOT_COOLTIME_LIMIT: int = 50
 const SAME_SPOT_SPECIAL_LIMIT: int = 20
 const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
-## Buffs and toggles go through the exclusive request gate with this gap (decomp/spec/skills.md 5.3).
+## A buff or toggle request blocks the next one this long from its sending; the client doesn't wait for an answer
+## (decomp/spec/skills.md 5.3, CW's default mode).
 const BUFF_REQUEST_GAP_MS: int = 500
-## Refusal messages (skills.md 5): a skill on its server cooldown, a weapon the skill doesn't take. Shown at most
-## every [constant MESSAGE_GAP_MS] (the cost messages' rate; assumed for these, since a held key repeats).
+## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), a weapon the skill doesn't take. Shown
+## at most every [constant MESSAGE_GAP_MS] (buffs.md "Using a buff"; the weapon message is assumed to share it).
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
 const WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon"
-const MESSAGE_GAP_MS: int = 2000
+const MESSAGE_GAP_MS: int = 1000
+## Buff poses on a ladder and on a rope (buffs.md "Using a buff").
+const LADDER_BUFF_ACTION: StringName = &"ladder2"
+const ROPE_BUFF_ACTION: StringName = &"rope2"
+## Skills without effect art that draw an afterimage instead (a snapshot of the character growing to
+## [constant AFTERIMAGE_SCALE] while fading out), and how long it lasts (Iron Body's common "x" 300; Magic Armor's
+## length is assumed the same).
+const AFTERIMAGE_SKILLS: Dictionary[int, int] = {1001000: 300, 2001001: 300}
+const AFTERIMAGE_SCALE: float = 3.0
+## Dark Sight draws the character at this alpha (buffs.md "Using a buff").
+const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
 
 ## One of Classic World's same-spot attack counters (CUserLocal +0x48A0…, SamePosCounter::Check 0x1429B7050),
 ## an anti-macro measure: an attack more than [constant REACH_X] px across or [constant REACH_Y] px up or down
@@ -95,8 +106,8 @@ class SpotCounter:
 @export var bullet_id: int = 0
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
-## The client's exclusive request gate (buffs go through it; set by the field).
-var gate: ExclusiveGate
+## Until when (field ms) another buff or toggle request is blocked.
+var _buff_request_until_ms: int = 0
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
 ## server's SKILL_COOLDOWN).
 var skill_cooldowns: Dictionary[int, Array] = {}
@@ -115,6 +126,7 @@ var top_layer: Node2D
 ## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = {}
 var avatar: Avatar
+var _avatar_group := CanvasGroup.new()
 var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
@@ -164,7 +176,10 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	var below: Array = space.find_foothold_below(x, y)
 	controller.place(x, below[1] if below[0] != null else y, 0.0, 0.0, 0, below[0])
 	avatar = Avatar.new()
-	add_child(avatar)
+	# The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
+	_avatar_group.name = &"AvatarGroup"
+	add_child(_avatar_group)
+	_avatar_group.add_child(avatar)
 	var avatar_parts: Array[AvatarPartData] = []
 	barehanded = look.all(func(entry: Array) -> bool: return entry[0] != "Weapon")
 	for entry: Array in look + _get_implicit_parts():
@@ -336,7 +351,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
 		# Effect frames with a negative z draw behind the character (animation-and-effects.md 19).
 		if effect != null and skill.effect.frames[0].z < 0:
-			move_child(effect, avatar.get_index())
+			move_child(effect, _avatar_group.get_index())
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -349,16 +364,17 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 
 ## Uses buff or toggle skill [param skill_id] (decomp/spec/skills.md 5, 13, 19-20): the client sets no stat
 ## itself; it plays the skill's action (its first "action", none without one) and effect, sends the request through
-## the exclusive gate ([constant BUFF_REQUEST_GAP_MS]) and spends the cost locally; the server's answer sets the
-## stats. Buffs work in the air and on ropes. Refused: while dead or while an action plays; silently within the
-## reuse delay; with a message on the server cooldown or a weapon the skill doesn't take; silently without the HP /
-## MP (CW shows a message there, not known yet). A toggle that is on sends only the cancel, free.
+## no other buff request for [constant BUFF_REQUEST_GAP_MS] and spends the cost locally; the server's answer sets
+## the stats. Buffs work in the air and on ladders and ropes (posing "ladder2" / "rope2" there). Refused: while dead
+## or while an action plays; silently within the reuse delay; with a message on the server cooldown or a weapon the
+## skill doesn't take; silently without the HP / MP (CW shows a message there, not known yet). A toggle that is on
+## sends only the cancel, free. Iron Body and Magic Armor draw an afterimage instead of an effect.
 func _try_buff(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or gate == null or avatar.is_playing_once() 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	if skill == null or avatar.is_playing_once() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
-	if not gate.can_send(true, BUFF_REQUEST_GAP_MS) or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
+	if now_ms < _buff_request_until_ms or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
 	if skill_cooldowns.has(skill_id):
 		_show_refusal(COOLDOWN_MESSAGE, now_ms)
@@ -374,18 +390,39 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
 	if (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp:
 		return
-	gate.begin(true, BUFF_REQUEST_GAP_MS)
+	_buff_request_until_ms = now_ms + BUFF_REQUEST_GAP_MS
 	_last_request_ms = now_ms
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	if not skill.actions.is_empty():
-		avatar.play_once(StringName(skill.actions[0]), facing_left)
+	if AFTERIMAGE_SKILLS.has(skill_id):
+		_play_afterimage(AFTERIMAGE_SKILLS[skill_id])
+	var action: StringName = StringName(skill.actions[0]) if not skill.actions.is_empty() else &""
+	if action != &"" and controller.ladder_rope != null:
+		action = LADDER_BUFF_ACTION if controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
+	if action != &"":
+		avatar.play_once(action, facing_left)
 	var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
 	if effect != null and skill.effect.frames[0].z < 0:
-		move_child(effect, avatar.get_index())
+		move_child(effect, _avatar_group.get_index())
 	stats.hp -= hp_cost
 	stats.mp -= mp_cost
 	var at: Vector2i = controller.get_position()
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+
+
+## A snapshot of the character in its current pose that grows to [constant AFTERIMAGE_SCALE] times its size and
+## fades out over [param duration_ms], where the character stood.
+func _play_afterimage(duration_ms: int) -> void:
+	var snapshot := Avatar.new()
+	snapshot.set_parts(avatar.parts, Assets.avatar_layers())
+	snapshot.show_action(avatar.action if avatar.action != &"" else &"stand1",
+			MoveAction.is_facing_left(controller.move_action))
+	snapshot.position = position
+	get_parent().add_child(snapshot)
+	var seconds: float = duration_ms / 1000.0
+	var tween: Tween = snapshot.create_tween().set_parallel()
+	tween.tween_property(snapshot, ^"scale", Vector2(AFTERIMAGE_SCALE, AFTERIMAGE_SCALE), seconds)
+	tween.tween_property(snapshot, ^"modulate:a", 0.0, seconds)
+	tween.chain().tween_callback(snapshot.queue_free)
 
 
 func _show_refusal(text: String, now_ms: int) -> void:
@@ -399,11 +436,17 @@ func is_in_dark_sight() -> bool:
 	return stats.temporary.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL
 
 
-## The temporary stats changed (the server's set or reset): the totals and the shoe follow.
+## The temporary stats changed (the server's set or reset): the totals, the shoe and the Dark Sight look follow.
 func apply_temporary_change() -> void:
 	if not is_in_dark_sight():
 		_dark_sight_cancel_sent = false
 	apply_stat_change({})
+	_update_flash()
+
+
+## The server ended skill [param skill_id]'s cooldown, which also ends its reuse delay.
+func end_skill_cooldown(skill_id: int) -> void:
+	_skill_reuse_until_ms.erase(skill_id)
 
 
 ## Counts an attack (with [param skill] at [param skill_level], or none) on Classic World's same-spot counters
@@ -583,7 +626,9 @@ func _update_flash() -> void:
 	if MoveAction.get_action(controller.move_action) != MoveAction.DEAD and body_attack.timer_ms > 0:
 		_flash_ticks += 1
 		dark = BodyAttack.is_flash_dark(_flash_ticks)
-	avatar.modulate = BodyAttack.FLASH_COLOR if dark else Color.WHITE
+	var color: Color = BodyAttack.FLASH_COLOR if dark else Color.WHITE
+	color.a = DARK_SIGHT_ALPHA if is_in_dark_sight() else 1.0
+	_avatar_group.modulate = color
 
 
 func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
@@ -732,8 +777,9 @@ func _get_implicit_parts() -> Array:
 ## assumed).
 func _update_shoe() -> void:
 	var field_level: int = controller.space.speed_jump_limit
-	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level)
-	var pace: int = (stats.total_speed + MovementAttributes.SPEED_BONUS if field_level == 0
+	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level,
+			stats.speed_penalty)
+	var pace: int = (stats.get_shown_speed() + MovementAttributes.SPEED_BONUS if field_level == 0
 			else roundi(controller.attributes.walk_speed * 100.0))
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
 
