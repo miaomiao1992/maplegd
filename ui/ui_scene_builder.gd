@@ -113,6 +113,11 @@ static func own_all(root: Node, node: Node = null) -> void:
 		own_all(root, child)
 
 
+## A "button:" widget of [param layout] at [param path] (its state looks and id), at −(its origin).
+static func make_button(layout: UiLayoutData, path: String) -> TextureButton:
+	return _make_button(layout, path)
+
+
 static func _make_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var states: Dictionary = layout.get_button(path)
 	var button := TextureButton.new()

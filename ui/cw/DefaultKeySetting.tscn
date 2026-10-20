@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/default_key_dialog.gd" id="1_ri8pe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/backgrnd.png" id="2_fw330"]
+[ext_resource type="Script" path="res://ui/ui_check_box.gd" id="3_uxn2a"]
+[ext_resource type="Script" path="res://ui/ui_rich_text.gd" id="4_n3dth"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_unqar"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="6_evqgq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/normal/0.png" id="7_840vj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/pressed/0.png" id="8_xhkwn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/mouseOver/0.png" id="9_8pdxc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/disabled/0.png" id="10_snf0x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/normal/0.png" id="11_j4aoe"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/pressed/0.png" id="12_mtbkx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/mouseOver/0.png" id="13_vwvh7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/disabled/0.png" id="14_06ix4"]
+
+[node name="DefaultKeySetting" type="Control" unique_id=255624394]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 333.0
+offset_bottom = 300.0
+script = ExtResource("1_ri8pe")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1030518293]
+layout_mode = 0
+offset_right = 333.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("2_fw330")
+expand_mode = 1
+
+[node name="Radios" type="Control" parent="." unique_id=1770186083]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Radio1" type="Control" parent="Radios" unique_id=512782201]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 78.0
+offset_right = 34.0
+offset_bottom = 90.0
+script = ExtResource("3_uxn2a")
+
+[node name="Radio2" type="Control" parent="Radios" unique_id=2096308137]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 140.0
+offset_right = 34.0
+offset_bottom = 152.0
+script = ExtResource("3_uxn2a")
+
+[node name="Radio3" type="Control" parent="Radios" unique_id=534540079]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 202.0
+offset_right = 34.0
+offset_bottom = 214.0
+script = ExtResource("3_uxn2a")
+
+[node name="Texts" type="Control" parent="." unique_id=166598477]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="text1_1" type="Control" parent="Texts" unique_id=2147374593]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 31.0
+offset_right = 13.0
+offset_bottom = 31.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Please select the key settings you want.", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text1_2" type="Control" parent="Texts" unique_id=701419305]
+anchors_preset = 0
+offset_left = 13.0
+offset_top = 47.0
+offset_right = 13.0
+offset_bottom = 47.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Each type may have different shortcut keys.", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text2_1" type="Control" parent="Texts" unique_id=2039350897]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 76.0
+offset_right = 41.0
+offset_bottom = 76.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Classic Style", Color(0, 0, 0, 1)]])
+font = ExtResource("6_evqgq")
+
+[node name="text3_1" type="Control" parent="Texts" unique_id=1894641190]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 96.0
+offset_right = 23.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Traditional layout using Arrow keys for movement", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text3_2" type="Control" parent="Texts" unique_id=1349798110]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 112.0
+offset_right = 23.0
+offset_bottom = 112.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["and the Ins/Del/Home cluster for Quickslots.", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text4_1" type="Control" parent="Texts" unique_id=314504345]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 138.0
+offset_right = 41.0
+offset_bottom = 138.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Modern Style", Color(0, 0, 0, 1)]])
+font = ExtResource("6_evqgq")
+
+[node name="text5_1" type="Control" parent="Texts" unique_id=1097605701]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 158.0
+offset_right = 23.0
+offset_bottom = 158.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Action-game layout using WASD for movement and", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text5_2" type="Control" parent="Texts" unique_id=1750138450]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 174.0
+offset_right = 23.0
+offset_bottom = 174.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["QERT / ZXCV for Quickslots.", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text6_1" type="Control" parent="Texts" unique_id=1136942025]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 200.0
+offset_right = 41.0
+offset_bottom = 200.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Compact Classic Style", Color(0, 0, 0, 1)]])
+font = ExtResource("6_evqgq")
+
+[node name="text7_1" type="Control" parent="Texts" unique_id=1339462052]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 220.0
+offset_right = 23.0
+offset_bottom = 220.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["Laptop-friendly layout using Arrow keys for movement", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="text7_2" type="Control" parent="Texts" unique_id=389002339]
+anchors_preset = 0
+offset_left = 23.0
+offset_top = 236.0
+offset_right = 23.0
+offset_bottom = 236.0
+mouse_filter = 2
+script = ExtResource("4_n3dth")
+runs = Array[Array]([["without the Ins/Del/Home cluster.", Color(0.14117648, 0.2784314, 0.41960785, 1)]])
+font = ExtResource("5_unqar")
+
+[node name="Confirm" type="TextureButton" parent="." unique_id=935011873]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 273.0
+offset_right = 189.0
+offset_bottom = 273.0
+focus_mode = 0
+texture_normal = ExtResource("7_840vj")
+texture_pressed = ExtResource("8_xhkwn")
+texture_hover = ExtResource("9_8pdxc")
+texture_disabled = ExtResource("10_snf0x")
+metadata/id = 1
+
+[node name="Cancel" type="TextureButton" parent="." unique_id=435527873]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 273.0
+offset_right = 258.0
+offset_bottom = 273.0
+focus_mode = 0
+texture_normal = ExtResource("11_j4aoe")
+texture_pressed = ExtResource("12_mtbkx")
+texture_hover = ExtResource("13_vwvh7")
+texture_disabled = ExtResource("14_06ix4")
+metadata/id = 0

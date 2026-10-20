@@ -10,13 +10,13 @@ extends Control
 const HIGHLIGHT := Color8(0xFF, 0xCC, 0x00)
 const BREAK_AFTER: String = ",.:;"
 
-## [text, color] runs, left to right.
-var runs: Array[Array] = []:
+## [text, color] runs, left to right (exported, so a scene keeps lines built ahead).
+@export var runs: Array[Array] = []:
 	set(value):
 		runs = value
 		queue_redraw()
-var font: Font
-var font_size: int = 12
+@export var font: Font
+@export var font_size: int = 12
 
 
 func _init() -> void:
@@ -53,12 +53,15 @@ static func parse(text: String, color: Color) -> Array[Array]:
 
 ## [param text] in [param text_font] laid out in lines at most [param width] px wide: each line its runs
 ## ([text, color]).
-static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float) -> Array[Array]:
+## [param reach]: break before the character that would reach past [param width] (dialog texts), instead of once
+## the pen has passed it (tooltips).
+static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float,
+		reach: bool = false) -> Array[Array]:
 	var lines: Array[Array] = []
 	for characters: Array in parse(text, color):
 		var start: int = 0
 		while true:
-			var end: int = _fit(characters, start, text_font, text_size, width)
+			var end: int = _fit(characters, start, text_font, text_size, width, reach)
 			lines.append(_runs(characters.slice(start, end)))
 			if end >= characters.size():
 				break
@@ -70,18 +73,21 @@ static func wrap(text: String, color: Color, text_font: Font, text_size: int, wi
 
 
 ## Where the line starting at [param start] ends: all of it when it fits, else back at the last break.
-static func _fit(characters: Array, start: int, text_font: Font, text_size: int, width: float) -> int:
+static func _fit(characters: Array, start: int, text_font: Font, text_size: int, width: float,
+		reach: bool) -> int:
 	var pen: float = 0.0
 	var last_break: int = -1
 	for index: int in range(start, characters.size()):
 		var character: String = characters[index][0]
-		if pen > width and index > start:
+		var advance: float = 0.0
+		if text_font != null:
+			advance = text_font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		if (pen + advance > width if reach else pen > width) and index > start:
 			# A space right at the limit is the break itself.
 			if character == " ":
 				return index
 			return last_break if last_break > start else index
-		if text_font != null:
-			pen += text_font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		pen += advance
 		if character == " ":
 			last_break = index
 		elif character in BREAK_AFTER:

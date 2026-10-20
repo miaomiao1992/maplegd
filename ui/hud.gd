@@ -6,6 +6,8 @@ extends CanvasLayer
 
 ## A Keyset key asked for key preset [param preset].
 signal preset_wanted(preset: int)
+## The quick slot's keys changed (send them).
+signal quick_slot_keys_changed(keys: Array[int])
 
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
@@ -22,6 +24,7 @@ var stat_window: StatWindow
 var skill_window: SkillWindow
 var key_binding_window: KeyBindingWindow
 var quick_slot: QuickSlotWindow
+var quick_slot_keys_dialog: QuickSlotKeysDialog
 ## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
 var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
@@ -132,6 +135,11 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
 	key_binding_window.bindings_changed.connect(refresh_quick_slot)
+	key_binding_window.default_wanted.connect(func() -> void:
+		var dialog := DefaultKeyDialog.create()
+		dialog.chosen.connect(key_binding_window.apply_default)
+		_show_modal(dialog))
+	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
 	_raise_popups()
 
 
@@ -172,6 +180,29 @@ func _show_quick_slot_buttons(is_shown: bool) -> void:
 		var button: CanvasItem = status_bar.get_piece(entry[0])
 		if button != null:
 			button.visible = entry[1]
+
+
+## Opens the Quick Slot Keys dialog on the current quick-slot keys and the quick slot's row option (only
+## focusing it when open); its Confirm applies them.
+func open_quick_slot_keys() -> void:
+	if quick_slot_keys_dialog == null:
+		quick_slot_keys_dialog = QuickSlotKeysDialog.create()
+		quick_slot_keys_dialog.visible = false
+		_root.add_child(quick_slot_keys_dialog)
+		quick_slot_keys_dialog.question_wanted.connect(ask_yes_no)
+		quick_slot_keys_dialog.close_requested.connect(func() -> void: quick_slot_keys_dialog.visible = false)
+		quick_slot_keys_dialog.confirmed.connect(func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
+			if keys_changed and key_router.settings != null:
+				key_router.settings.quick_slot_keys = keys
+				quick_slot_keys_changed.emit(keys)
+			if quick_slot != null:
+				quick_slot.three_rows = rows
+			refresh_quick_slot())
+	if not quick_slot_keys_dialog.visible and key_router.settings != null:
+		quick_slot_keys_dialog.open(key_router.settings.quick_slot_keys,
+				quick_slot.three_rows if quick_slot != null else false)
+	_root.move_child(quick_slot_keys_dialog, -1)
+	_raise_popups()
 
 
 ## Shows or hides the key binding window, in front of the other windows (on the router's current settings).

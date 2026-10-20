@@ -848,7 +848,7 @@ origin = Vector2i(-100, -105)
 script = ExtResource("11_v3ihu")
 frames = Array[ExtResource("8_e8fqv")]([SubResource("Resource_1074")])
 
-[node name="KeyBindings" type="Control" unique_id=116635756]
+[node name="KeyBindings" type="Control" unique_id=1033660978]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 636.0
@@ -857,14 +857,14 @@ mouse_filter = 2
 script = ExtResource("1_2vc7c")
 layout = ExtResource("2_tv1ko")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=163572550]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=1762361962]
 layout_mode = 0
 offset_right = 636.0
 offset_bottom = 445.0
 mouse_filter = 2
 texture = ExtResource("3_04um7")
 
-[node name="backgrnd_keyboard" type="TextureRect" parent="." unique_id=952484707]
+[node name="backgrnd_keyboard" type="TextureRect" parent="." unique_id=263076248]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 53.0
@@ -873,7 +873,7 @@ offset_bottom = 290.0
 mouse_filter = 2
 texture = ExtResource("4_3cubn")
 
-[node name="backgrnd_keyboardMac" type="TextureRect" parent="." unique_id=485958489]
+[node name="backgrnd_keyboardMac" type="TextureRect" parent="." unique_id=2096499010]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -883,7 +883,7 @@ offset_bottom = 290.0
 mouse_filter = 2
 texture = ExtResource("5_hy7jc")
 
-[node name="backgrnd_controller" type="TextureRect" parent="." unique_id=734088584]
+[node name="backgrnd_controller" type="TextureRect" parent="." unique_id=387228367]
 visible = false
 layout_mode = 0
 offset_left = 9.0
@@ -893,24 +893,24 @@ offset_bottom = 290.0
 mouse_filter = 2
 texture = ExtResource("6_ulpf6")
 
-[node name="tab_kind" type="Control" parent="." unique_id=181210385]
+[node name="tab_kind" type="Control" parent="." unique_id=1068686872]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="tab_kind" unique_id=1487461760]
+[node name="selected" type="Control" parent="tab_kind" unique_id=1159634706]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_7")
 
-[node name="normal" type="Control" parent="tab_kind" unique_id=1449199110]
+[node name="normal" type="Control" parent="tab_kind" unique_id=680706956]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_12")
 
-[node name="lt" type="Control" parent="tab_kind" unique_id=619644339]
+[node name="lt" type="Control" parent="tab_kind" unique_id=59052967]
 anchors_preset = 0
 offset_left = 9.0
 offset_top = 24.0
@@ -918,7 +918,7 @@ offset_right = 9.0
 offset_bottom = 24.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="tab_kind" unique_id=756406343]
+[node name="rb" type="Control" parent="tab_kind" unique_id=617558404]
 anchors_preset = 0
 offset_left = 220.0
 offset_top = 45.0
@@ -926,7 +926,7 @@ offset_right = 220.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="button_Default" type="TextureButton" parent="." unique_id=2030937419]
+[node name="button_Default" type="TextureButton" parent="." unique_id=1402152057]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 421.0
@@ -939,7 +939,7 @@ texture_hover = ExtResource("16_j5shm")
 texture_disabled = ExtResource("17_mo2dy")
 metadata/id = 0
 
-[node name="button_Delete" type="TextureButton" parent="." unique_id=1993184135]
+[node name="button_Delete" type="TextureButton" parent="." unique_id=915192552]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 421.0
@@ -952,7 +952,7 @@ texture_hover = ExtResource("20_faeda")
 texture_disabled = ExtResource("21_w5rdg")
 metadata/id = 1
 
-[node name="button_quickslots" type="TextureButton" parent="." unique_id=2056714290]
+[node name="button_quickslots" type="TextureButton" parent="." unique_id=1740615504]
 layout_mode = 0
 offset_left = 172.0
 offset_top = 59.0
@@ -965,7 +965,7 @@ texture_hover = ExtResource("24_uaujt")
 texture_disabled = ExtResource("25_plyve")
 metadata/id = 1000
 
-[node name="button_presetPage1" type="TextureButton" parent="." unique_id=498646129]
+[node name="button_presetPage1" type="TextureButton" parent="." unique_id=1805260259]
 layout_mode = 0
 offset_left = 74.0
 offset_top = 60.0
@@ -977,7 +977,7 @@ texture_pressed = ExtResource("27_24o7i")
 texture_hover = ExtResource("28_cmprf")
 metadata/id = 1001
 
-[node name="button_presetPage2" type="TextureButton" parent="." unique_id=1721925021]
+[node name="button_presetPage2" type="TextureButton" parent="." unique_id=1980786432]
 layout_mode = 0
 offset_left = 103.0
 offset_top = 60.0
@@ -989,7 +989,7 @@ texture_pressed = ExtResource("30_w3oi7")
 texture_hover = ExtResource("31_iusrj")
 metadata/id = 1002
 
-[node name="button_presetPage3" type="TextureButton" parent="." unique_id=1113694319]
+[node name="button_presetPage3" type="TextureButton" parent="." unique_id=1473036073]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 60.0
@@ -1001,7 +1001,7 @@ texture_pressed = ExtResource("33_08cxt")
 texture_hover = ExtResource("34_n723b")
 metadata/id = 1003
 
-[node name="button_presetSave" type="TextureButton" parent="." unique_id=207721558]
+[node name="button_presetSave" type="TextureButton" parent="." unique_id=398359628]
 layout_mode = 0
 offset_left = 495.0
 offset_top = 419.0
@@ -1014,7 +1014,7 @@ texture_hover = ExtResource("37_nridr")
 texture_disabled = ExtResource("38_2rivv")
 metadata/id = 2
 
-[node name="button_presetUndo" type="TextureButton" parent="." unique_id=1930637573]
+[node name="button_presetUndo" type="TextureButton" parent="." unique_id=406852076]
 layout_mode = 0
 offset_left = 564.0
 offset_top = 419.0
@@ -1027,23 +1027,23 @@ texture_hover = ExtResource("41_llodx")
 texture_disabled = ExtResource("42_kwlxu")
 metadata/id = 3
 
-[node name="defaultKeySettingDlg" type="Control" parent="." unique_id=129831582]
+[node name="defaultKeySettingDlg" type="Control" parent="." unique_id=783271842]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="defaultKeySettingDlg" unique_id=1750887970]
+[node name="backgrnd" type="TextureRect" parent="defaultKeySettingDlg" unique_id=1390623508]
 layout_mode = 0
 offset_right = 333.0
 offset_bottom = 300.0
 mouse_filter = 2
 texture = ExtResource("43_kw0xc")
 
-[node name="radio_classic" type="Control" parent="defaultKeySettingDlg" unique_id=1683558655]
+[node name="radio_classic" type="Control" parent="defaultKeySettingDlg" unique_id=1658645692]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=571387424]
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=113608429]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 77.0
@@ -1051,7 +1051,7 @@ offset_right = 20.0
 offset_bottom = 77.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=2083405767]
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_classic" unique_id=1838786921]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 91.0
@@ -1059,11 +1059,11 @@ offset_right = 137.0
 offset_bottom = 91.0
 mouse_filter = 2
 
-[node name="radio_modern" type="Control" parent="defaultKeySettingDlg" unique_id=1896528342]
+[node name="radio_modern" type="Control" parent="defaultKeySettingDlg" unique_id=370550735]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=1225933273]
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=408840664]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 139.0
@@ -1071,7 +1071,7 @@ offset_right = 20.0
 offset_bottom = 139.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=1327350429]
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_modern" unique_id=91186719]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 153.0
@@ -1079,11 +1079,11 @@ offset_right = 137.0
 offset_bottom = 153.0
 mouse_filter = 2
 
-[node name="radio_compact" type="Control" parent="defaultKeySettingDlg" unique_id=2030136156]
+[node name="radio_compact" type="Control" parent="defaultKeySettingDlg" unique_id=2080167152]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=307761853]
+[node name="lt" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=2045866890]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 201.0
@@ -1091,7 +1091,7 @@ offset_right = 20.0
 offset_bottom = 201.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=1378602834]
+[node name="rb" type="Control" parent="defaultKeySettingDlg/radio_compact" unique_id=1709351018]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 215.0
@@ -1099,7 +1099,7 @@ offset_right = 137.0
 offset_bottom = 215.0
 mouse_filter = 2
 
-[node name="button_confirm" type="TextureButton" parent="defaultKeySettingDlg" unique_id=1854173440]
+[node name="button_confirm" type="TextureButton" parent="defaultKeySettingDlg" unique_id=953068918]
 layout_mode = 0
 offset_left = 189.0
 offset_top = 273.0
@@ -1112,7 +1112,7 @@ texture_hover = ExtResource("46_d5m8g")
 texture_disabled = ExtResource("47_7vnjt")
 metadata/id = 1
 
-[node name="button_cancel" type="TextureButton" parent="defaultKeySettingDlg" unique_id=968080210]
+[node name="button_cancel" type="TextureButton" parent="defaultKeySettingDlg" unique_id=292641615]
 layout_mode = 0
 offset_left = 258.0
 offset_top = 273.0
@@ -1125,7 +1125,7 @@ texture_hover = ExtResource("50_so8i3")
 texture_disabled = ExtResource("51_bqgyh")
 metadata/id = 0
 
-[node name="vector_text1" type="Control" parent="defaultKeySettingDlg" unique_id=561847101]
+[node name="vector_text1" type="Control" parent="defaultKeySettingDlg" unique_id=967878047]
 anchors_preset = 0
 offset_left = 13.0
 offset_top = 31.0
@@ -1133,7 +1133,7 @@ offset_right = 13.0
 offset_bottom = 31.0
 mouse_filter = 2
 
-[node name="vector_text2" type="Control" parent="defaultKeySettingDlg" unique_id=1418344743]
+[node name="vector_text2" type="Control" parent="defaultKeySettingDlg" unique_id=626763338]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 76.0
@@ -1141,7 +1141,7 @@ offset_right = 41.0
 offset_bottom = 76.0
 mouse_filter = 2
 
-[node name="vector_text3" type="Control" parent="defaultKeySettingDlg" unique_id=1462476448]
+[node name="vector_text3" type="Control" parent="defaultKeySettingDlg" unique_id=1642058728]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 96.0
@@ -1149,7 +1149,7 @@ offset_right = 23.0
 offset_bottom = 96.0
 mouse_filter = 2
 
-[node name="vector_text4" type="Control" parent="defaultKeySettingDlg" unique_id=98723150]
+[node name="vector_text4" type="Control" parent="defaultKeySettingDlg" unique_id=1912212693]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 138.0
@@ -1157,7 +1157,7 @@ offset_right = 41.0
 offset_bottom = 138.0
 mouse_filter = 2
 
-[node name="vector_text5" type="Control" parent="defaultKeySettingDlg" unique_id=1736295719]
+[node name="vector_text5" type="Control" parent="defaultKeySettingDlg" unique_id=1923357792]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 158.0
@@ -1165,7 +1165,7 @@ offset_right = 23.0
 offset_bottom = 158.0
 mouse_filter = 2
 
-[node name="vector_text6" type="Control" parent="defaultKeySettingDlg" unique_id=309208552]
+[node name="vector_text6" type="Control" parent="defaultKeySettingDlg" unique_id=490188341]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 200.0
@@ -1173,7 +1173,7 @@ offset_right = 41.0
 offset_bottom = 200.0
 mouse_filter = 2
 
-[node name="vector_text7" type="Control" parent="defaultKeySettingDlg" unique_id=285146034]
+[node name="vector_text7" type="Control" parent="defaultKeySettingDlg" unique_id=657821486]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 220.0
@@ -1181,23 +1181,23 @@ offset_right = 23.0
 offset_bottom = 220.0
 mouse_filter = 2
 
-[node name="accountKeyBindingDefaultDlg" type="Control" parent="." unique_id=495251819]
+[node name="accountKeyBindingDefaultDlg" type="Control" parent="." unique_id=1712170887]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="accountKeyBindingDefaultDlg" unique_id=927914401]
+[node name="backgrnd" type="TextureRect" parent="accountKeyBindingDefaultDlg" unique_id=2139987953]
 layout_mode = 0
 offset_right = 333.0
 offset_bottom = 238.0
 mouse_filter = 2
 texture = ExtResource("52_i3kak")
 
-[node name="radio_platformDefault" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=349072159]
+[node name="radio_platformDefault" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=957549210]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=879113225]
+[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=1637632215]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 77.0
@@ -1205,7 +1205,7 @@ offset_right = 20.0
 offset_bottom = 77.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=461310589]
+[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_platformDefault" unique_id=1285989468]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 91.0
@@ -1213,11 +1213,11 @@ offset_right = 137.0
 offset_bottom = 91.0
 mouse_filter = 2
 
-[node name="radio_modern" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=2146371377]
+[node name="radio_modern" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1948188654]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=110430677]
+[node name="lt" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=299994183]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 139.0
@@ -1225,7 +1225,7 @@ offset_right = 20.0
 offset_bottom = 139.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=1424585512]
+[node name="rb" type="Control" parent="accountKeyBindingDefaultDlg/radio_modern" unique_id=1511067490]
 anchors_preset = 0
 offset_left = 137.0
 offset_top = 153.0
@@ -1233,7 +1233,7 @@ offset_right = 137.0
 offset_bottom = 153.0
 mouse_filter = 2
 
-[node name="button_confirm" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=82302440]
+[node name="button_confirm" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=1130570838]
 layout_mode = 0
 offset_left = 189.0
 offset_top = 212.0
@@ -1246,7 +1246,7 @@ texture_hover = ExtResource("55_7qbu6")
 texture_disabled = ExtResource("56_7tu70")
 metadata/id = 1
 
-[node name="button_cancel" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=1290043867]
+[node name="button_cancel" type="TextureButton" parent="accountKeyBindingDefaultDlg" unique_id=1966497063]
 layout_mode = 0
 offset_left = 258.0
 offset_top = 212.0
@@ -1259,7 +1259,7 @@ texture_hover = ExtResource("59_v65yr")
 texture_disabled = ExtResource("60_r8dmd")
 metadata/id = 0
 
-[node name="vector_text1" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1329345556]
+[node name="vector_text1" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1857165840]
 anchors_preset = 0
 offset_left = 13.0
 offset_top = 31.0
@@ -1267,7 +1267,7 @@ offset_right = 13.0
 offset_bottom = 31.0
 mouse_filter = 2
 
-[node name="vector_text2" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1871984463]
+[node name="vector_text2" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=902457420]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 76.0
@@ -1275,7 +1275,7 @@ offset_right = 41.0
 offset_bottom = 76.0
 mouse_filter = 2
 
-[node name="vector_text3" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1298779171]
+[node name="vector_text3" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1062369615]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 96.0
@@ -1283,7 +1283,7 @@ offset_right = 23.0
 offset_bottom = 96.0
 mouse_filter = 2
 
-[node name="vector_text4" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1491277825]
+[node name="vector_text4" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=998123804]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 138.0
@@ -1291,7 +1291,7 @@ offset_right = 41.0
 offset_bottom = 138.0
 mouse_filter = 2
 
-[node name="vector_text5" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=799946660]
+[node name="vector_text5" type="Control" parent="accountKeyBindingDefaultDlg" unique_id=1243899730]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 158.0
@@ -1299,23 +1299,23 @@ offset_right = 23.0
 offset_bottom = 158.0
 mouse_filter = 2
 
-[node name="quickslot" type="Control" parent="." unique_id=2108242265]
+[node name="quickslot" type="Control" parent="." unique_id=1574923131]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="quickslot" unique_id=828143306]
+[node name="backgrnd" type="TextureRect" parent="quickslot" unique_id=617824159]
 layout_mode = 0
 offset_right = 418.0
 offset_bottom = 157.0
 mouse_filter = 2
 texture = ExtResource("61_guoqc")
 
-[node name="check_enable3Rows" type="Control" parent="quickslot" unique_id=1649228637]
+[node name="check_enable3Rows" type="Control" parent="quickslot" unique_id=700232984]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="quickslot/check_enable3Rows" unique_id=543420704]
+[node name="lt" type="Control" parent="quickslot/check_enable3Rows" unique_id=1145979824]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 34.0
@@ -1323,7 +1323,7 @@ offset_right = 23.0
 offset_bottom = 34.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="quickslot/check_enable3Rows" unique_id=1820417896]
+[node name="rb" type="Control" parent="quickslot/check_enable3Rows" unique_id=1451823120]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 46.0
@@ -1331,11 +1331,11 @@ offset_right = 81.0
 offset_bottom = 46.0
 mouse_filter = 2
 
-[node name="label_check" type="Control" parent="quickslot" unique_id=325549976]
+[node name="label_check" type="Control" parent="quickslot" unique_id=472624045]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="quickslot/label_check" unique_id=111853954]
+[node name="pos" type="Control" parent="quickslot/label_check" unique_id=1481370316]
 anchors_preset = 0
 offset_left = 43.0
 offset_top = 34.0
@@ -1343,7 +1343,7 @@ offset_right = 43.0
 offset_bottom = 34.0
 mouse_filter = 2
 
-[node name="button_slot0" type="TextureButton" parent="quickslot" unique_id=1410326702]
+[node name="button_slot0" type="TextureButton" parent="quickslot" unique_id=1550292808]
 layout_mode = 0
 offset_left = 12.0
 offset_top = 79.0
@@ -1357,7 +1357,7 @@ texture_disabled = ExtResource("65_ytmu6")
 texture_focused = ExtResource("66_xen1c")
 metadata/id = 4000
 
-[node name="button_slot1" type="TextureButton" parent="quickslot" unique_id=1251340095]
+[node name="button_slot1" type="TextureButton" parent="quickslot" unique_id=742726825]
 layout_mode = 0
 offset_left = 111.0
 offset_top = 79.0
@@ -1371,7 +1371,7 @@ texture_disabled = ExtResource("70_tpdj2")
 texture_focused = ExtResource("71_3lt0m")
 metadata/id = 4001
 
-[node name="button_slot2" type="TextureButton" parent="quickslot" unique_id=901404430]
+[node name="button_slot2" type="TextureButton" parent="quickslot" unique_id=1323795629]
 layout_mode = 0
 offset_left = 210.0
 offset_top = 79.0
@@ -1385,7 +1385,7 @@ texture_disabled = ExtResource("75_xj34s")
 texture_focused = ExtResource("76_kb4gu")
 metadata/id = 4002
 
-[node name="button_slot3" type="TextureButton" parent="quickslot" unique_id=1870296982]
+[node name="button_slot3" type="TextureButton" parent="quickslot" unique_id=1653991002]
 layout_mode = 0
 offset_left = 309.0
 offset_top = 79.0
@@ -1399,7 +1399,7 @@ texture_disabled = ExtResource("80_quyot")
 texture_focused = ExtResource("81_ruewj")
 metadata/id = 4003
 
-[node name="button_slot4" type="TextureButton" parent="quickslot" unique_id=1708026108]
+[node name="button_slot4" type="TextureButton" parent="quickslot" unique_id=170081851]
 layout_mode = 0
 offset_left = 12.0
 offset_top = 98.0
@@ -1413,7 +1413,7 @@ texture_disabled = ExtResource("85_gmd4y")
 texture_focused = ExtResource("86_c4pbq")
 metadata/id = 4004
 
-[node name="button_slot5" type="TextureButton" parent="quickslot" unique_id=1769625190]
+[node name="button_slot5" type="TextureButton" parent="quickslot" unique_id=1233380933]
 layout_mode = 0
 offset_left = 111.0
 offset_top = 98.0
@@ -1427,7 +1427,7 @@ texture_disabled = ExtResource("90_0imb8")
 texture_focused = ExtResource("91_ytxrn")
 metadata/id = 4005
 
-[node name="button_slot6" type="TextureButton" parent="quickslot" unique_id=1618326580]
+[node name="button_slot6" type="TextureButton" parent="quickslot" unique_id=1466966723]
 layout_mode = 0
 offset_left = 210.0
 offset_top = 98.0
@@ -1441,7 +1441,7 @@ texture_disabled = ExtResource("95_1xykn")
 texture_focused = ExtResource("96_ut083")
 metadata/id = 4006
 
-[node name="button_slot7" type="TextureButton" parent="quickslot" unique_id=587755990]
+[node name="button_slot7" type="TextureButton" parent="quickslot" unique_id=576472109]
 layout_mode = 0
 offset_left = 309.0
 offset_top = 98.0
@@ -1455,7 +1455,7 @@ texture_disabled = ExtResource("100_nqdtl")
 texture_focused = ExtResource("101_1ll7e")
 metadata/id = 4007
 
-[node name="button_slot8" type="TextureButton" parent="quickslot" unique_id=131293634]
+[node name="button_slot8" type="TextureButton" parent="quickslot" unique_id=1683944573]
 layout_mode = 0
 offset_left = 12.0
 offset_top = 51.0
@@ -1469,7 +1469,7 @@ texture_disabled = ExtResource("105_ldgth")
 texture_focused = ExtResource("106_fds27")
 metadata/id = 4008
 
-[node name="button_slot9" type="TextureButton" parent="quickslot" unique_id=1485153769]
+[node name="button_slot9" type="TextureButton" parent="quickslot" unique_id=527905638]
 layout_mode = 0
 offset_left = 111.0
 offset_top = 51.0
@@ -1483,7 +1483,7 @@ texture_disabled = ExtResource("110_3gcc5")
 texture_focused = ExtResource("111_1pd66")
 metadata/id = 4009
 
-[node name="button_slot10" type="TextureButton" parent="quickslot" unique_id=722593376]
+[node name="button_slot10" type="TextureButton" parent="quickslot" unique_id=83433509]
 layout_mode = 0
 offset_left = 210.0
 offset_top = 51.0
@@ -1497,7 +1497,7 @@ texture_disabled = ExtResource("115_nkdab")
 texture_focused = ExtResource("116_g8gvw")
 metadata/id = 4010
 
-[node name="button_slot11" type="TextureButton" parent="quickslot" unique_id=1610265499]
+[node name="button_slot11" type="TextureButton" parent="quickslot" unique_id=298576293]
 layout_mode = 0
 offset_left = 309.0
 offset_top = 51.0
@@ -1511,7 +1511,7 @@ texture_disabled = ExtResource("120_gji0k")
 texture_focused = ExtResource("121_25csv")
 metadata/id = 4011
 
-[node name="button_confirm" type="TextureButton" parent="quickslot" unique_id=1819634175]
+[node name="button_confirm" type="TextureButton" parent="quickslot" unique_id=1923127564]
 layout_mode = 0
 offset_left = 275.0
 offset_top = 131.0
@@ -1524,7 +1524,7 @@ texture_hover = ExtResource("124_c4iy3")
 texture_disabled = ExtResource("125_ui02b")
 metadata/id = 1001
 
-[node name="button_cancel" type="TextureButton" parent="quickslot" unique_id=1412067794]
+[node name="button_cancel" type="TextureButton" parent="quickslot" unique_id=224228132]
 layout_mode = 0
 offset_left = 344.0
 offset_top = 131.0
@@ -1537,19 +1537,19 @@ texture_hover = ExtResource("128_o6fn4")
 texture_disabled = ExtResource("129_fmtel")
 metadata/id = 1000
 
-[node name="KeyConfig" type="Control" parent="." unique_id=1730070983]
+[node name="KeyConfig" type="Control" parent="." unique_id=548559647]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="KeyConfig" unique_id=829298172]
+[node name="backgrnd" type="TextureRect" parent="KeyConfig" unique_id=1603930396]
 layout_mode = 0
 offset_right = 622.0
 offset_bottom = 374.0
 mouse_filter = 2
 texture = ExtResource("130_b8txe")
 
-[node name="backgrnd2" type="TextureRect" parent="KeyConfig" unique_id=31022324]
+[node name="backgrnd2" type="TextureRect" parent="KeyConfig" unique_id=213389741]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 23.0
@@ -1558,7 +1558,7 @@ offset_bottom = 259.0
 mouse_filter = 2
 texture = ExtResource("131_ays1p")
 
-[node name="backgrnd3" type="TextureRect" parent="KeyConfig" unique_id=222525301]
+[node name="backgrnd3" type="TextureRect" parent="KeyConfig" unique_id=958722362]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 28.0
@@ -1567,462 +1567,462 @@ offset_bottom = 230.0
 mouse_filter = 2
 texture = ExtResource("132_tvn3h")
 
-[node name="BtOK" type="Control" parent="KeyConfig" unique_id=389073598]
+[node name="BtOK" type="Control" parent="KeyConfig" unique_id=508509393]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/BtOK" unique_id=1927510293]
+[node name="normal" type="Control" parent="KeyConfig/BtOK" unique_id=196576596]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_612")
 
-[node name="pressed" type="Control" parent="KeyConfig/BtOK" unique_id=1769292003]
+[node name="pressed" type="Control" parent="KeyConfig/BtOK" unique_id=1586805361]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_615")
 
-[node name="disabled" type="Control" parent="KeyConfig/BtOK" unique_id=1835028569]
+[node name="disabled" type="Control" parent="KeyConfig/BtOK" unique_id=545078733]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_618")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/BtOK" unique_id=114129800]
+[node name="mouseOver" type="Control" parent="KeyConfig/BtOK" unique_id=454961229]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_621")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/BtOK" unique_id=1423544720]
+[node name="keyFocused" type="Control" parent="KeyConfig/BtOK" unique_id=1375548289]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_624")
 
-[node name="BtCancel" type="Control" parent="KeyConfig" unique_id=356081448]
+[node name="BtCancel" type="Control" parent="KeyConfig" unique_id=934712812]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/BtCancel" unique_id=1011197393]
+[node name="normal" type="Control" parent="KeyConfig/BtCancel" unique_id=2040816087]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_627")
 
-[node name="pressed" type="Control" parent="KeyConfig/BtCancel" unique_id=152742556]
+[node name="pressed" type="Control" parent="KeyConfig/BtCancel" unique_id=672339986]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_630")
 
-[node name="disabled" type="Control" parent="KeyConfig/BtCancel" unique_id=766899645]
+[node name="disabled" type="Control" parent="KeyConfig/BtCancel" unique_id=221999475]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_633")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/BtCancel" unique_id=122617968]
+[node name="mouseOver" type="Control" parent="KeyConfig/BtCancel" unique_id=72848493]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_636")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/BtCancel" unique_id=276134434]
+[node name="keyFocused" type="Control" parent="KeyConfig/BtCancel" unique_id=597692670]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_639")
 
-[node name="BtDefault" type="Control" parent="KeyConfig" unique_id=425549976]
+[node name="BtDefault" type="Control" parent="KeyConfig" unique_id=417027843]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/BtDefault" unique_id=1337168881]
+[node name="normal" type="Control" parent="KeyConfig/BtDefault" unique_id=904623572]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_642")
 
-[node name="pressed" type="Control" parent="KeyConfig/BtDefault" unique_id=1160715575]
+[node name="pressed" type="Control" parent="KeyConfig/BtDefault" unique_id=155931451]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_645")
 
-[node name="disabled" type="Control" parent="KeyConfig/BtDefault" unique_id=1896446250]
+[node name="disabled" type="Control" parent="KeyConfig/BtDefault" unique_id=987763769]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_648")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/BtDefault" unique_id=532260974]
+[node name="mouseOver" type="Control" parent="KeyConfig/BtDefault" unique_id=842308482]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_651")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/BtDefault" unique_id=1130820328]
+[node name="keyFocused" type="Control" parent="KeyConfig/BtDefault" unique_id=1924424759]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_654")
 
-[node name="BtDelete" type="Control" parent="KeyConfig" unique_id=832012868]
+[node name="BtDelete" type="Control" parent="KeyConfig" unique_id=1235328707]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/BtDelete" unique_id=1861243606]
+[node name="normal" type="Control" parent="KeyConfig/BtDelete" unique_id=1008412811]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_657")
 
-[node name="pressed" type="Control" parent="KeyConfig/BtDelete" unique_id=2011853567]
+[node name="pressed" type="Control" parent="KeyConfig/BtDelete" unique_id=396255320]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_660")
 
-[node name="disabled" type="Control" parent="KeyConfig/BtDelete" unique_id=482650706]
+[node name="disabled" type="Control" parent="KeyConfig/BtDelete" unique_id=1766360184]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_663")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/BtDelete" unique_id=1561660697]
+[node name="mouseOver" type="Control" parent="KeyConfig/BtDelete" unique_id=826892200]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_666")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/BtDelete" unique_id=1263255279]
+[node name="keyFocused" type="Control" parent="KeyConfig/BtDelete" unique_id=1472294650]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_669")
 
-[node name="BtQuickSlot" type="Control" parent="KeyConfig" unique_id=1337975200]
+[node name="BtQuickSlot" type="Control" parent="KeyConfig" unique_id=1757625409]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=552150532]
+[node name="normal" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1287002361]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_672")
 
-[node name="pressed" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=858729504]
+[node name="pressed" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=2052715464]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_675")
 
-[node name="disabled" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1875768770]
+[node name="disabled" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=275496888]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_678")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1625854611]
+[node name="mouseOver" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1644308378]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_681")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=87451260]
+[node name="keyFocused" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1279777030]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_684")
 
-[node name="ani" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=352804322]
+[node name="ani" type="Control" parent="KeyConfig/BtQuickSlot" unique_id=1005841284]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_690")
 
-[node name="notice" type="Control" parent="KeyConfig" unique_id=1245260574]
+[node name="notice" type="Control" parent="KeyConfig" unique_id=168153153]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_838")
 
-[node name="quickslotConfig" type="Control" parent="KeyConfig" unique_id=823260732]
+[node name="quickslotConfig" type="Control" parent="KeyConfig" unique_id=334091504]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=1501350660]
+[node name="backgrnd" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=2019612555]
 layout_mode = 0
 offset_right = 230.0
 offset_bottom = 210.0
 mouse_filter = 2
 texture = ExtResource("165_cgpax")
 
-[node name="backgrnd2" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=145146509]
+[node name="backgrnd2" type="TextureRect" parent="KeyConfig/quickslotConfig" unique_id=297617754]
 layout_mode = 0
 offset_right = 527.0
 offset_bottom = 200.0
 mouse_filter = 2
 texture = ExtResource("166_vdf5m")
 
-[node name="BtQuickSetting" type="Control" parent="KeyConfig/quickslotConfig" unique_id=851913984]
+[node name="BtQuickSetting" type="Control" parent="KeyConfig/quickslotConfig" unique_id=1095508671]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=166750317]
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=1403701073]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_981")
 
-[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=2012186204]
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=1674095812]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_984")
 
-[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=115529726]
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=1511478440]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_987")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=1798855959]
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=52338650]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_990")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=774821553]
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtQuickSetting" unique_id=6360933]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_993")
 
-[node name="BtOK" type="Control" parent="KeyConfig/quickslotConfig" unique_id=492193105]
+[node name="BtOK" type="Control" parent="KeyConfig/quickslotConfig" unique_id=236982529]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1085623172]
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=782023814]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_996")
 
-[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1410609410]
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=2042747829]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_999")
 
-[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=1078602020]
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=972041063]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1002")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=203785923]
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=101486110]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1005")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=271413519]
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtOK" unique_id=839335750]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1008")
 
-[node name="BtCancel" type="Control" parent="KeyConfig/quickslotConfig" unique_id=1113816709]
+[node name="BtCancel" type="Control" parent="KeyConfig/quickslotConfig" unique_id=1655647736]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=624546743]
+[node name="normal" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=11981814]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1011")
 
-[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=2008902681]
+[node name="pressed" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=141605738]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1014")
 
-[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=624525541]
+[node name="disabled" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=997173645]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1017")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=2142175644]
+[node name="mouseOver" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=1559402347]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1020")
 
-[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=1714021410]
+[node name="keyFocused" type="Control" parent="KeyConfig/quickslotConfig/BtCancel" unique_id=565978550]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1023")
 
-[node name="KeyType" type="Control" parent="KeyConfig" unique_id=300767130]
+[node name="KeyType" type="Control" parent="KeyConfig" unique_id=1875761269]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="KeyConfig/KeyType" unique_id=1862735960]
+[node name="backgrnd" type="TextureRect" parent="KeyConfig/KeyType" unique_id=251417940]
 layout_mode = 0
 offset_right = 439.0
 offset_bottom = 311.0
 mouse_filter = 2
 texture = ExtResource("182_t6bwf")
 
-[node name="btTypeA" type="Control" parent="KeyConfig/KeyType" unique_id=52868080]
+[node name="btTypeA" type="Control" parent="KeyConfig/KeyType" unique_id=923771649]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=1082784283]
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=261370483]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1027")
 
-[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=869557102]
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=151958455]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1030")
 
-[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=389468895]
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=1354319901]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1033")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=1036848792]
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeA" unique_id=947239538]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1036")
 
-[node name="btTypeB" type="Control" parent="KeyConfig/KeyType" unique_id=1364261774]
+[node name="btTypeB" type="Control" parent="KeyConfig/KeyType" unique_id=1125010434]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=340624442]
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=784630512]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1039")
 
-[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=1683590276]
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=291768273]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1042")
 
-[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=665539122]
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=1165435814]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1045")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=283062005]
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btTypeB" unique_id=445074530]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1048")
 
-[node name="btClose" type="Control" parent="KeyConfig/KeyType" unique_id=234191782]
+[node name="btClose" type="Control" parent="KeyConfig/KeyType" unique_id=1058663139]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=630519416]
+[node name="normal" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=1504916997]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1051")
 
-[node name="pressed" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=541386118]
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=166455627]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1054")
 
-[node name="disabled" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=711154967]
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=280212472]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1057")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=1631491323]
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/btClose" unique_id=682774824]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1060")
 
-[node name="alert" type="Control" parent="KeyConfig/KeyType" unique_id=459769790]
+[node name="alert" type="Control" parent="KeyConfig/KeyType" unique_id=174698362]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="default" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=921078217]
+[node name="default" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=1228458836]
 layout_mode = 0
 offset_right = 251.0
 offset_bottom = 144.0
 mouse_filter = 2
 texture = ExtResource("195_15irr")
 
-[node name="alternate" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=353691481]
+[node name="alternate" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=555787966]
 layout_mode = 0
 offset_right = 251.0
 offset_bottom = 144.0
 mouse_filter = 2
 texture = ExtResource("196_oa53t")
 
-[node name="noselect" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=1751478936]
+[node name="noselect" type="TextureRect" parent="KeyConfig/KeyType/alert" unique_id=392150262]
 layout_mode = 0
 offset_right = 251.0
 offset_bottom = 144.0
 mouse_filter = 2
 texture = ExtResource("197_sy63w")
 
-[node name="btOk" type="Control" parent="KeyConfig/KeyType/alert" unique_id=1964351083]
+[node name="btOk" type="Control" parent="KeyConfig/KeyType/alert" unique_id=1808717232]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=245203292]
+[node name="normal" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=535196768]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1066")
 
-[node name="pressed" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1827930445]
+[node name="pressed" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1099188248]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1069")
 
-[node name="disabled" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=2047266440]
+[node name="disabled" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1972477586]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1072")
 
-[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1981150350]
+[node name="mouseOver" type="Control" parent="KeyConfig/KeyType/alert/btOk" unique_id=1832811764]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("7_md501")
 animation = SubResource("Resource_1075")
 
-[node name="combo_dpad" type="Control" parent="." unique_id=1286691126]
+[node name="combo_dpad" type="Control" parent="." unique_id=1382209568]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="combo_dpad" unique_id=1252006963]
+[node name="lt" type="Control" parent="combo_dpad" unique_id=488655135]
 anchors_preset = 0
 offset_left = 289.0
 offset_top = 60.0
@@ -2030,7 +2030,7 @@ offset_right = 289.0
 offset_bottom = 60.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="combo_dpad" unique_id=108590248]
+[node name="rb" type="Control" parent="combo_dpad" unique_id=1316160880]
 anchors_preset = 0
 offset_left = 416.0
 offset_top = 77.0
@@ -2038,12 +2038,12 @@ offset_right = 416.0
 offset_bottom = 77.0
 mouse_filter = 2
 
-[node name="label_controllerLabel1" type="Control" parent="." unique_id=129577925]
+[node name="label_controllerLabel1" type="Control" parent="." unique_id=70140076]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="label_controllerLabel1" unique_id=133890904]
+[node name="pos" type="Control" parent="label_controllerLabel1" unique_id=1015688484]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 59.0
@@ -2051,12 +2051,12 @@ offset_right = 101.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="label_controllerLabel2" type="Control" parent="." unique_id=2134400955]
+[node name="label_controllerLabel2" type="Control" parent="." unique_id=482338727]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="label_controllerLabel2" unique_id=48588534]
+[node name="pos" type="Control" parent="label_controllerLabel2" unique_id=34417160]
 anchors_preset = 0
 offset_left = 473.0
 offset_top = 59.0
@@ -2064,12 +2064,12 @@ offset_right = 473.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="label_controllerLabel3" type="Control" parent="." unique_id=569574951]
+[node name="label_controllerLabel3" type="Control" parent="." unique_id=1633013800]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="label_controllerLabel3" unique_id=33498158]
+[node name="pos" type="Control" parent="label_controllerLabel3" unique_id=384800924]
 anchors_preset = 0
 offset_left = 278.0
 offset_top = 266.0
@@ -2077,12 +2077,12 @@ offset_right = 278.0
 offset_bottom = 266.0
 mouse_filter = 2
 
-[node name="label_controllerLabel4" type="Control" parent="." unique_id=2045049778]
+[node name="label_controllerLabel4" type="Control" parent="." unique_id=214819234]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="label_controllerLabel4" unique_id=389053392]
+[node name="pos" type="Control" parent="label_controllerLabel4" unique_id=1492041140]
 anchors_preset = 0
 offset_left = 329.0
 offset_top = 266.0
@@ -2090,12 +2090,12 @@ offset_right = 329.0
 offset_bottom = 266.0
 mouse_filter = 2
 
-[node name="label_controllerLabel5" type="Control" parent="." unique_id=250385044]
+[node name="label_controllerLabel5" type="Control" parent="." unique_id=45366812]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="pos" type="Control" parent="label_controllerLabel5" unique_id=874652872]
+[node name="pos" type="Control" parent="label_controllerLabel5" unique_id=229127287]
 anchors_preset = 0
 offset_left = 228.0
 offset_top = 62.0
@@ -2103,11 +2103,11 @@ offset_right = 228.0
 offset_bottom = 62.0
 mouse_filter = 2
 
-[node name="Tabs" type="Control" parent="." unique_id=859978678]
+[node name="Tabs" type="Control" parent="." unique_id=2087268310]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=1059255765]
+[node name="Tab1" type="Control" parent="Tabs" unique_id=854715883]
 anchors_preset = 0
 offset_left = 9.0
 offset_top = 24.0
@@ -2115,19 +2115,19 @@ offset_right = 9.0
 offset_bottom = 24.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=446675833]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=595426108]
 layout_mode = 0
 offset_top = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
 texture = ExtResource("12_4tgl3")
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab1" unique_id=355245660]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab1" unique_id=184278246]
 layout_mode = 0
 mouse_filter = 2
 texture = ExtResource("9_n3iaa")
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=1733168347]
+[node name="Tab2" type="Control" parent="Tabs" unique_id=713514815]
 anchors_preset = 0
 offset_left = 119.0
 offset_top = 24.0
@@ -2135,23 +2135,23 @@ offset_right = 119.0
 offset_bottom = 24.0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=1395901782]
+[node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=246873977]
 layout_mode = 0
 offset_top = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
 texture = ExtResource("13_ld0h8")
 
-[node name="Selected" type="TextureRect" parent="Tabs/Tab2" unique_id=1978153103]
+[node name="Selected" type="TextureRect" parent="Tabs/Tab2" unique_id=1199698540]
 layout_mode = 0
 mouse_filter = 2
 texture = ExtResource("10_p4xg6")
 
-[node name="Slots" type="Control" parent="." unique_id=1742203890]
+[node name="Slots" type="Control" parent="." unique_id=1795977032]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Key1" type="Control" parent="Slots" unique_id=1009698787]
+[node name="Key1" type="Control" parent="Slots" unique_id=1193256854]
 anchors_preset = 0
 offset_left = 17.0
 offset_top = 81.0
@@ -2160,7 +2160,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key59" type="Control" parent="Slots" unique_id=1437599297]
+[node name="Key59" type="Control" parent="Slots" unique_id=2124839276]
 anchors_preset = 0
 offset_left = 85.0
 offset_top = 81.0
@@ -2169,7 +2169,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key60" type="Control" parent="Slots" unique_id=1194362681]
+[node name="Key60" type="Control" parent="Slots" unique_id=209339597]
 anchors_preset = 0
 offset_left = 119.0
 offset_top = 81.0
@@ -2178,7 +2178,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key61" type="Control" parent="Slots" unique_id=718667684]
+[node name="Key61" type="Control" parent="Slots" unique_id=281323729]
 anchors_preset = 0
 offset_left = 153.0
 offset_top = 81.0
@@ -2187,7 +2187,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key62" type="Control" parent="Slots" unique_id=1148009819]
+[node name="Key62" type="Control" parent="Slots" unique_id=1648609695]
 anchors_preset = 0
 offset_left = 187.0
 offset_top = 81.0
@@ -2196,7 +2196,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key63" type="Control" parent="Slots" unique_id=1368703710]
+[node name="Key63" type="Control" parent="Slots" unique_id=2142520552]
 anchors_preset = 0
 offset_left = 229.0
 offset_top = 81.0
@@ -2205,7 +2205,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key64" type="Control" parent="Slots" unique_id=1842181832]
+[node name="Key64" type="Control" parent="Slots" unique_id=821587209]
 anchors_preset = 0
 offset_left = 263.0
 offset_top = 81.0
@@ -2214,7 +2214,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key65" type="Control" parent="Slots" unique_id=1877609670]
+[node name="Key65" type="Control" parent="Slots" unique_id=110258290]
 anchors_preset = 0
 offset_left = 297.0
 offset_top = 81.0
@@ -2223,7 +2223,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key66" type="Control" parent="Slots" unique_id=911516783]
+[node name="Key66" type="Control" parent="Slots" unique_id=511917887]
 anchors_preset = 0
 offset_left = 331.0
 offset_top = 81.0
@@ -2232,7 +2232,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key67" type="Control" parent="Slots" unique_id=272098404]
+[node name="Key67" type="Control" parent="Slots" unique_id=563635985]
 anchors_preset = 0
 offset_left = 373.0
 offset_top = 81.0
@@ -2241,7 +2241,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key68" type="Control" parent="Slots" unique_id=1030071975]
+[node name="Key68" type="Control" parent="Slots" unique_id=769452447]
 anchors_preset = 0
 offset_left = 407.0
 offset_top = 81.0
@@ -2250,7 +2250,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key87" type="Control" parent="Slots" unique_id=72880388]
+[node name="Key87" type="Control" parent="Slots" unique_id=897584713]
 anchors_preset = 0
 offset_left = 441.0
 offset_top = 81.0
@@ -2259,7 +2259,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key88" type="Control" parent="Slots" unique_id=1636842167]
+[node name="Key88" type="Control" parent="Slots" unique_id=1624142193]
 anchors_preset = 0
 offset_left = 475.0
 offset_top = 81.0
@@ -2268,7 +2268,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key70" type="Control" parent="Slots" unique_id=1962180514]
+[node name="Key70" type="Control" parent="Slots" unique_id=2129254858]
 anchors_preset = 0
 offset_left = 551.0
 offset_top = 81.0
@@ -2277,7 +2277,7 @@ offset_bottom = 113.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key41" type="Control" parent="Slots" unique_id=382906631]
+[node name="Key41" type="Control" parent="Slots" unique_id=322069611]
 anchors_preset = 0
 offset_left = 17.0
 offset_top = 120.0
@@ -2286,7 +2286,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key2" type="Control" parent="Slots" unique_id=354157809]
+[node name="Key2" type="Control" parent="Slots" unique_id=1778137464]
 anchors_preset = 0
 offset_left = 51.0
 offset_top = 120.0
@@ -2295,7 +2295,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key3" type="Control" parent="Slots" unique_id=185855141]
+[node name="Key3" type="Control" parent="Slots" unique_id=1976052753]
 anchors_preset = 0
 offset_left = 85.0
 offset_top = 120.0
@@ -2304,7 +2304,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key4" type="Control" parent="Slots" unique_id=1607951139]
+[node name="Key4" type="Control" parent="Slots" unique_id=1500462488]
 anchors_preset = 0
 offset_left = 119.0
 offset_top = 120.0
@@ -2313,7 +2313,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key5" type="Control" parent="Slots" unique_id=1209508659]
+[node name="Key5" type="Control" parent="Slots" unique_id=663991151]
 anchors_preset = 0
 offset_left = 153.0
 offset_top = 120.0
@@ -2322,7 +2322,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key6" type="Control" parent="Slots" unique_id=1079122290]
+[node name="Key6" type="Control" parent="Slots" unique_id=115950121]
 anchors_preset = 0
 offset_left = 187.0
 offset_top = 120.0
@@ -2331,7 +2331,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key7" type="Control" parent="Slots" unique_id=20720854]
+[node name="Key7" type="Control" parent="Slots" unique_id=654625257]
 anchors_preset = 0
 offset_left = 221.0
 offset_top = 120.0
@@ -2340,7 +2340,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key8" type="Control" parent="Slots" unique_id=1749648651]
+[node name="Key8" type="Control" parent="Slots" unique_id=828074655]
 anchors_preset = 0
 offset_left = 255.0
 offset_top = 120.0
@@ -2349,7 +2349,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key9" type="Control" parent="Slots" unique_id=1665009862]
+[node name="Key9" type="Control" parent="Slots" unique_id=2105154032]
 anchors_preset = 0
 offset_left = 289.0
 offset_top = 120.0
@@ -2358,7 +2358,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key10" type="Control" parent="Slots" unique_id=1648764703]
+[node name="Key10" type="Control" parent="Slots" unique_id=2117977057]
 anchors_preset = 0
 offset_left = 323.0
 offset_top = 120.0
@@ -2367,7 +2367,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key11" type="Control" parent="Slots" unique_id=730461868]
+[node name="Key11" type="Control" parent="Slots" unique_id=2005641666]
 anchors_preset = 0
 offset_left = 357.0
 offset_top = 120.0
@@ -2376,7 +2376,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key12" type="Control" parent="Slots" unique_id=278803480]
+[node name="Key12" type="Control" parent="Slots" unique_id=1114611321]
 anchors_preset = 0
 offset_left = 391.0
 offset_top = 120.0
@@ -2385,7 +2385,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key13" type="Control" parent="Slots" unique_id=122069859]
+[node name="Key13" type="Control" parent="Slots" unique_id=797490371]
 anchors_preset = 0
 offset_left = 425.0
 offset_top = 120.0
@@ -2394,7 +2394,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key16" type="Control" parent="Slots" unique_id=265997512]
+[node name="Key16" type="Control" parent="Slots" unique_id=201350222]
 anchors_preset = 0
 offset_left = 67.0
 offset_top = 153.0
@@ -2403,7 +2403,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key17" type="Control" parent="Slots" unique_id=1475600642]
+[node name="Key17" type="Control" parent="Slots" unique_id=1110036022]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 153.0
@@ -2412,7 +2412,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key18" type="Control" parent="Slots" unique_id=1737336574]
+[node name="Key18" type="Control" parent="Slots" unique_id=950846208]
 anchors_preset = 0
 offset_left = 135.0
 offset_top = 153.0
@@ -2421,7 +2421,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key19" type="Control" parent="Slots" unique_id=1667949509]
+[node name="Key19" type="Control" parent="Slots" unique_id=1974924326]
 anchors_preset = 0
 offset_left = 169.0
 offset_top = 153.0
@@ -2430,7 +2430,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key20" type="Control" parent="Slots" unique_id=231658879]
+[node name="Key20" type="Control" parent="Slots" unique_id=1888010920]
 anchors_preset = 0
 offset_left = 203.0
 offset_top = 153.0
@@ -2439,7 +2439,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key21" type="Control" parent="Slots" unique_id=1055045073]
+[node name="Key21" type="Control" parent="Slots" unique_id=1741637077]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 153.0
@@ -2448,7 +2448,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key22" type="Control" parent="Slots" unique_id=873279042]
+[node name="Key22" type="Control" parent="Slots" unique_id=1318886883]
 anchors_preset = 0
 offset_left = 271.0
 offset_top = 153.0
@@ -2457,7 +2457,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key23" type="Control" parent="Slots" unique_id=1624683987]
+[node name="Key23" type="Control" parent="Slots" unique_id=553220062]
 anchors_preset = 0
 offset_left = 305.0
 offset_top = 153.0
@@ -2466,7 +2466,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key24" type="Control" parent="Slots" unique_id=839649732]
+[node name="Key24" type="Control" parent="Slots" unique_id=1984878744]
 anchors_preset = 0
 offset_left = 339.0
 offset_top = 153.0
@@ -2475,7 +2475,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key25" type="Control" parent="Slots" unique_id=1470376235]
+[node name="Key25" type="Control" parent="Slots" unique_id=1213023367]
 anchors_preset = 0
 offset_left = 373.0
 offset_top = 153.0
@@ -2484,7 +2484,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key26" type="Control" parent="Slots" unique_id=1476967139]
+[node name="Key26" type="Control" parent="Slots" unique_id=1964017676]
 anchors_preset = 0
 offset_left = 407.0
 offset_top = 153.0
@@ -2493,7 +2493,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key27" type="Control" parent="Slots" unique_id=1686458205]
+[node name="Key27" type="Control" parent="Slots" unique_id=709158990]
 anchors_preset = 0
 offset_left = 441.0
 offset_top = 153.0
@@ -2502,7 +2502,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key43" type="Control" parent="Slots" unique_id=830461619]
+[node name="Key43" type="Control" parent="Slots" unique_id=1431318889]
 anchors_preset = 0
 offset_left = 475.0
 offset_top = 153.0
@@ -2511,7 +2511,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key30" type="Control" parent="Slots" unique_id=1116350131]
+[node name="Key30" type="Control" parent="Slots" unique_id=2035973027]
 anchors_preset = 0
 offset_left = 84.0
 offset_top = 186.0
@@ -2520,7 +2520,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key31" type="Control" parent="Slots" unique_id=1667912393]
+[node name="Key31" type="Control" parent="Slots" unique_id=1031341931]
 anchors_preset = 0
 offset_left = 118.0
 offset_top = 186.0
@@ -2529,7 +2529,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key32" type="Control" parent="Slots" unique_id=1692553416]
+[node name="Key32" type="Control" parent="Slots" unique_id=256933601]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 186.0
@@ -2538,7 +2538,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key33" type="Control" parent="Slots" unique_id=1868072121]
+[node name="Key33" type="Control" parent="Slots" unique_id=93962183]
 anchors_preset = 0
 offset_left = 186.0
 offset_top = 186.0
@@ -2547,7 +2547,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key34" type="Control" parent="Slots" unique_id=519074494]
+[node name="Key34" type="Control" parent="Slots" unique_id=1662697001]
 anchors_preset = 0
 offset_left = 220.0
 offset_top = 186.0
@@ -2556,7 +2556,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key35" type="Control" parent="Slots" unique_id=1898517466]
+[node name="Key35" type="Control" parent="Slots" unique_id=367715702]
 anchors_preset = 0
 offset_left = 254.0
 offset_top = 186.0
@@ -2565,7 +2565,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key36" type="Control" parent="Slots" unique_id=855754616]
+[node name="Key36" type="Control" parent="Slots" unique_id=314455187]
 anchors_preset = 0
 offset_left = 288.0
 offset_top = 186.0
@@ -2574,7 +2574,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key37" type="Control" parent="Slots" unique_id=1664944596]
+[node name="Key37" type="Control" parent="Slots" unique_id=1225805017]
 anchors_preset = 0
 offset_left = 322.0
 offset_top = 186.0
@@ -2583,7 +2583,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key38" type="Control" parent="Slots" unique_id=1448551168]
+[node name="Key38" type="Control" parent="Slots" unique_id=25345529]
 anchors_preset = 0
 offset_left = 356.0
 offset_top = 186.0
@@ -2592,7 +2592,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key39" type="Control" parent="Slots" unique_id=814389384]
+[node name="Key39" type="Control" parent="Slots" unique_id=1584484690]
 anchors_preset = 0
 offset_left = 390.0
 offset_top = 186.0
@@ -2601,7 +2601,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key40" type="Control" parent="Slots" unique_id=2046209104]
+[node name="Key40" type="Control" parent="Slots" unique_id=1716831842]
 anchors_preset = 0
 offset_left = 424.0
 offset_top = 186.0
@@ -2610,7 +2610,7 @@ offset_bottom = 218.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key42" type="Control" parent="Slots" unique_id=2088221594]
+[node name="Key42" type="Control" parent="Slots" unique_id=410141709]
 anchors_preset = 0
 offset_left = 42.0
 offset_top = 219.0
@@ -2619,7 +2619,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key44" type="Control" parent="Slots" unique_id=288750765]
+[node name="Key44" type="Control" parent="Slots" unique_id=2126148325]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 219.0
@@ -2628,7 +2628,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key45" type="Control" parent="Slots" unique_id=1199213324]
+[node name="Key45" type="Control" parent="Slots" unique_id=744697688]
 anchors_preset = 0
 offset_left = 135.0
 offset_top = 219.0
@@ -2637,7 +2637,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key46" type="Control" parent="Slots" unique_id=1627046445]
+[node name="Key46" type="Control" parent="Slots" unique_id=1205270107]
 anchors_preset = 0
 offset_left = 169.0
 offset_top = 219.0
@@ -2646,7 +2646,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key47" type="Control" parent="Slots" unique_id=717661032]
+[node name="Key47" type="Control" parent="Slots" unique_id=1910839235]
 anchors_preset = 0
 offset_left = 203.0
 offset_top = 219.0
@@ -2655,7 +2655,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key48" type="Control" parent="Slots" unique_id=683957806]
+[node name="Key48" type="Control" parent="Slots" unique_id=354623262]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 219.0
@@ -2664,7 +2664,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key49" type="Control" parent="Slots" unique_id=1171449660]
+[node name="Key49" type="Control" parent="Slots" unique_id=1426656739]
 anchors_preset = 0
 offset_left = 271.0
 offset_top = 219.0
@@ -2673,7 +2673,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key50" type="Control" parent="Slots" unique_id=1646304890]
+[node name="Key50" type="Control" parent="Slots" unique_id=671785287]
 anchors_preset = 0
 offset_left = 305.0
 offset_top = 219.0
@@ -2682,7 +2682,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key51" type="Control" parent="Slots" unique_id=1663253365]
+[node name="Key51" type="Control" parent="Slots" unique_id=1235772756]
 anchors_preset = 0
 offset_left = 339.0
 offset_top = 219.0
@@ -2691,7 +2691,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key52" type="Control" parent="Slots" unique_id=640908709]
+[node name="Key52" type="Control" parent="Slots" unique_id=1353346304]
 anchors_preset = 0
 offset_left = 373.0
 offset_top = 219.0
@@ -2700,7 +2700,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key54" type="Control" parent="Slots" unique_id=1421924629]
+[node name="Key54" type="Control" parent="Slots" unique_id=1714192537]
 anchors_preset = 0
 offset_left = 457.0
 offset_top = 219.0
@@ -2709,7 +2709,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key29" type="Control" parent="Slots" unique_id=1857758447]
+[node name="Key29" type="Control" parent="Slots" unique_id=212591444]
 anchors_preset = 0
 offset_left = 24.0
 offset_top = 252.0
@@ -2718,7 +2718,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key56" type="Control" parent="Slots" unique_id=638273193]
+[node name="Key56" type="Control" parent="Slots" unique_id=579991969]
 anchors_preset = 0
 offset_left = 125.0
 offset_top = 252.0
@@ -2727,7 +2727,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key57" type="Control" parent="Slots" unique_id=1485938133]
+[node name="Key57" type="Control" parent="Slots" unique_id=1660621014]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 252.0
@@ -2736,7 +2736,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key90" type="Control" parent="Slots" unique_id=95886123]
+[node name="Key90" type="Control" parent="Slots" unique_id=685649230]
 anchors_preset = 0
 offset_left = 350.0
 offset_top = 252.0
@@ -2745,7 +2745,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key89" type="Control" parent="Slots" unique_id=1418574505]
+[node name="Key89" type="Control" parent="Slots" unique_id=1980338692]
 anchors_preset = 0
 offset_left = 461.0
 offset_top = 252.0
@@ -2754,7 +2754,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key82" type="Control" parent="Slots" unique_id=1204862909]
+[node name="Key82" type="Control" parent="Slots" unique_id=863466679]
 anchors_preset = 0
 offset_left = 517.0
 offset_top = 120.0
@@ -2763,7 +2763,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key71" type="Control" parent="Slots" unique_id=862917981]
+[node name="Key71" type="Control" parent="Slots" unique_id=930294738]
 anchors_preset = 0
 offset_left = 551.0
 offset_top = 120.0
@@ -2772,7 +2772,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key73" type="Control" parent="Slots" unique_id=617975707]
+[node name="Key73" type="Control" parent="Slots" unique_id=449710539]
 anchors_preset = 0
 offset_left = 585.0
 offset_top = 120.0
@@ -2781,7 +2781,7 @@ offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key83" type="Control" parent="Slots" unique_id=1375454337]
+[node name="Key83" type="Control" parent="Slots" unique_id=1558947685]
 anchors_preset = 0
 offset_left = 517.0
 offset_top = 153.0
@@ -2790,7 +2790,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key79" type="Control" parent="Slots" unique_id=2031751531]
+[node name="Key79" type="Control" parent="Slots" unique_id=413764578]
 anchors_preset = 0
 offset_left = 551.0
 offset_top = 153.0
@@ -2799,7 +2799,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key81" type="Control" parent="Slots" unique_id=1013651491]
+[node name="Key81" type="Control" parent="Slots" unique_id=1067018982]
 anchors_preset = 0
 offset_left = 585.0
 offset_top = 153.0
@@ -2808,7 +2808,7 @@ offset_bottom = 185.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key72" type="Control" parent="Slots" unique_id=1106343762]
+[node name="Key72" type="Control" parent="Slots" unique_id=1100215416]
 anchors_preset = 0
 offset_left = 551.0
 offset_top = 219.0
@@ -2817,7 +2817,7 @@ offset_bottom = 251.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key75" type="Control" parent="Slots" unique_id=1182248678]
+[node name="Key75" type="Control" parent="Slots" unique_id=338730954]
 anchors_preset = 0
 offset_left = 517.0
 offset_top = 252.0
@@ -2826,7 +2826,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key80" type="Control" parent="Slots" unique_id=1858959227]
+[node name="Key80" type="Control" parent="Slots" unique_id=1749919657]
 anchors_preset = 0
 offset_left = 551.0
 offset_top = 252.0
@@ -2835,7 +2835,7 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Key77" type="Control" parent="Slots" unique_id=968186819]
+[node name="Key77" type="Control" parent="Slots" unique_id=2071775049]
 anchors_preset = 0
 offset_left = 585.0
 offset_top = 252.0
@@ -2844,11 +2844,11 @@ offset_bottom = 284.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Labels" type="Control" parent="." unique_id=342585035]
+[node name="Labels" type="Control" parent="." unique_id=335480242]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Key1" type="TextureRect" parent="Labels" unique_id=1775077920]
+[node name="Key1" type="TextureRect" parent="Labels" unique_id=1406988872]
 layout_mode = 0
 offset_left = 19.0
 offset_top = 84.0
@@ -2857,7 +2857,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("203_aflw8")
 
-[node name="Key59" type="TextureRect" parent="Labels" unique_id=1078350308]
+[node name="Key59" type="TextureRect" parent="Labels" unique_id=1442897084]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 84.0
@@ -2866,7 +2866,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("204_ahu8g")
 
-[node name="Key60" type="TextureRect" parent="Labels" unique_id=556291193]
+[node name="Key60" type="TextureRect" parent="Labels" unique_id=872892495]
 layout_mode = 0
 offset_left = 121.0
 offset_top = 84.0
@@ -2875,7 +2875,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("205_erodw")
 
-[node name="Key61" type="TextureRect" parent="Labels" unique_id=1638570092]
+[node name="Key61" type="TextureRect" parent="Labels" unique_id=1888510134]
 layout_mode = 0
 offset_left = 155.0
 offset_top = 84.0
@@ -2884,7 +2884,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("206_sjtfc")
 
-[node name="Key62" type="TextureRect" parent="Labels" unique_id=1478496835]
+[node name="Key62" type="TextureRect" parent="Labels" unique_id=939863329]
 layout_mode = 0
 offset_left = 189.0
 offset_top = 84.0
@@ -2893,7 +2893,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("207_otn7h")
 
-[node name="Key63" type="TextureRect" parent="Labels" unique_id=1303749128]
+[node name="Key63" type="TextureRect" parent="Labels" unique_id=1701722126]
 layout_mode = 0
 offset_left = 231.0
 offset_top = 84.0
@@ -2902,7 +2902,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("208_yn4v8")
 
-[node name="Key64" type="TextureRect" parent="Labels" unique_id=1520769297]
+[node name="Key64" type="TextureRect" parent="Labels" unique_id=1426857356]
 layout_mode = 0
 offset_left = 265.0
 offset_top = 84.0
@@ -2911,7 +2911,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("209_60k2b")
 
-[node name="Key65" type="TextureRect" parent="Labels" unique_id=1977989722]
+[node name="Key65" type="TextureRect" parent="Labels" unique_id=974437871]
 layout_mode = 0
 offset_left = 299.0
 offset_top = 84.0
@@ -2920,7 +2920,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("210_63h6s")
 
-[node name="Key66" type="TextureRect" parent="Labels" unique_id=1484002324]
+[node name="Key66" type="TextureRect" parent="Labels" unique_id=295801138]
 layout_mode = 0
 offset_left = 333.0
 offset_top = 84.0
@@ -2929,7 +2929,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("211_0dgjb")
 
-[node name="Key67" type="TextureRect" parent="Labels" unique_id=167136385]
+[node name="Key67" type="TextureRect" parent="Labels" unique_id=1259445859]
 layout_mode = 0
 offset_left = 375.0
 offset_top = 84.0
@@ -2938,7 +2938,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("212_5tcg5")
 
-[node name="Key68" type="TextureRect" parent="Labels" unique_id=1894846073]
+[node name="Key68" type="TextureRect" parent="Labels" unique_id=83910738]
 layout_mode = 0
 offset_left = 409.0
 offset_top = 84.0
@@ -2947,7 +2947,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("213_1n38s")
 
-[node name="Key87" type="TextureRect" parent="Labels" unique_id=743457329]
+[node name="Key87" type="TextureRect" parent="Labels" unique_id=1686030256]
 layout_mode = 0
 offset_left = 443.0
 offset_top = 84.0
@@ -2956,7 +2956,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("214_vc60h")
 
-[node name="Key88" type="TextureRect" parent="Labels" unique_id=379803698]
+[node name="Key88" type="TextureRect" parent="Labels" unique_id=440523469]
 layout_mode = 0
 offset_left = 477.0
 offset_top = 84.0
@@ -2965,7 +2965,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("215_mej4g")
 
-[node name="Key70" type="TextureRect" parent="Labels" unique_id=1895943400]
+[node name="Key70" type="TextureRect" parent="Labels" unique_id=771412174]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 84.0
@@ -2974,7 +2974,7 @@ offset_bottom = 84.0
 mouse_filter = 2
 texture = ExtResource("216_yci6j")
 
-[node name="Key41" type="TextureRect" parent="Labels" unique_id=1817522395]
+[node name="Key41" type="TextureRect" parent="Labels" unique_id=2050053459]
 layout_mode = 0
 offset_left = 19.0
 offset_top = 123.0
@@ -2983,7 +2983,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("217_wuei4")
 
-[node name="Key2" type="TextureRect" parent="Labels" unique_id=938730199]
+[node name="Key2" type="TextureRect" parent="Labels" unique_id=1352825559]
 layout_mode = 0
 offset_left = 53.0
 offset_top = 123.0
@@ -2992,7 +2992,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("218_6q2vf")
 
-[node name="Key3" type="TextureRect" parent="Labels" unique_id=886293551]
+[node name="Key3" type="TextureRect" parent="Labels" unique_id=1964415967]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 123.0
@@ -3001,7 +3001,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("219_yrrnr")
 
-[node name="Key4" type="TextureRect" parent="Labels" unique_id=14904741]
+[node name="Key4" type="TextureRect" parent="Labels" unique_id=1657781943]
 layout_mode = 0
 offset_left = 121.0
 offset_top = 123.0
@@ -3010,7 +3010,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("220_d24qd")
 
-[node name="Key5" type="TextureRect" parent="Labels" unique_id=1876459854]
+[node name="Key5" type="TextureRect" parent="Labels" unique_id=28138157]
 layout_mode = 0
 offset_left = 155.0
 offset_top = 123.0
@@ -3019,7 +3019,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("221_whv6j")
 
-[node name="Key6" type="TextureRect" parent="Labels" unique_id=55712347]
+[node name="Key6" type="TextureRect" parent="Labels" unique_id=1121640608]
 layout_mode = 0
 offset_left = 189.0
 offset_top = 123.0
@@ -3028,7 +3028,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("222_3ygry")
 
-[node name="Key7" type="TextureRect" parent="Labels" unique_id=1816447913]
+[node name="Key7" type="TextureRect" parent="Labels" unique_id=1343523370]
 layout_mode = 0
 offset_left = 223.0
 offset_top = 123.0
@@ -3037,7 +3037,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("223_ftk82")
 
-[node name="Key8" type="TextureRect" parent="Labels" unique_id=938781934]
+[node name="Key8" type="TextureRect" parent="Labels" unique_id=1930847237]
 layout_mode = 0
 offset_left = 257.0
 offset_top = 123.0
@@ -3046,7 +3046,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("224_1r0r5")
 
-[node name="Key9" type="TextureRect" parent="Labels" unique_id=93757907]
+[node name="Key9" type="TextureRect" parent="Labels" unique_id=380628961]
 layout_mode = 0
 offset_left = 291.0
 offset_top = 123.0
@@ -3055,7 +3055,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("225_oyht0")
 
-[node name="Key10" type="TextureRect" parent="Labels" unique_id=1866077888]
+[node name="Key10" type="TextureRect" parent="Labels" unique_id=1186319891]
 layout_mode = 0
 offset_left = 325.0
 offset_top = 123.0
@@ -3064,7 +3064,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("226_whufv")
 
-[node name="Key11" type="TextureRect" parent="Labels" unique_id=719508687]
+[node name="Key11" type="TextureRect" parent="Labels" unique_id=1463452321]
 layout_mode = 0
 offset_left = 359.0
 offset_top = 123.0
@@ -3073,7 +3073,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("227_03ery")
 
-[node name="Key12" type="TextureRect" parent="Labels" unique_id=1630920703]
+[node name="Key12" type="TextureRect" parent="Labels" unique_id=37398498]
 layout_mode = 0
 offset_left = 393.0
 offset_top = 123.0
@@ -3082,7 +3082,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("228_ll76v")
 
-[node name="Key13" type="TextureRect" parent="Labels" unique_id=1696204492]
+[node name="Key13" type="TextureRect" parent="Labels" unique_id=1542458160]
 layout_mode = 0
 offset_left = 427.0
 offset_top = 123.0
@@ -3091,7 +3091,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("229_1vajy")
 
-[node name="Key16" type="TextureRect" parent="Labels" unique_id=179014513]
+[node name="Key16" type="TextureRect" parent="Labels" unique_id=1520253716]
 layout_mode = 0
 offset_left = 69.0
 offset_top = 156.0
@@ -3100,7 +3100,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("230_gbr7h")
 
-[node name="Key17" type="TextureRect" parent="Labels" unique_id=296246507]
+[node name="Key17" type="TextureRect" parent="Labels" unique_id=50632738]
 layout_mode = 0
 offset_left = 103.0
 offset_top = 156.0
@@ -3109,7 +3109,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("231_fldjr")
 
-[node name="Key18" type="TextureRect" parent="Labels" unique_id=1191382021]
+[node name="Key18" type="TextureRect" parent="Labels" unique_id=1308976934]
 layout_mode = 0
 offset_left = 137.0
 offset_top = 156.0
@@ -3118,7 +3118,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("232_esl2v")
 
-[node name="Key19" type="TextureRect" parent="Labels" unique_id=858041583]
+[node name="Key19" type="TextureRect" parent="Labels" unique_id=1619575756]
 layout_mode = 0
 offset_left = 171.0
 offset_top = 156.0
@@ -3127,7 +3127,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("233_rdbak")
 
-[node name="Key20" type="TextureRect" parent="Labels" unique_id=1515972732]
+[node name="Key20" type="TextureRect" parent="Labels" unique_id=255538680]
 layout_mode = 0
 offset_left = 205.0
 offset_top = 156.0
@@ -3136,7 +3136,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("234_i127p")
 
-[node name="Key21" type="TextureRect" parent="Labels" unique_id=1623624033]
+[node name="Key21" type="TextureRect" parent="Labels" unique_id=2053041611]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 156.0
@@ -3145,7 +3145,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("235_p1gy4")
 
-[node name="Key22" type="TextureRect" parent="Labels" unique_id=1124743035]
+[node name="Key22" type="TextureRect" parent="Labels" unique_id=700951883]
 layout_mode = 0
 offset_left = 273.0
 offset_top = 156.0
@@ -3154,7 +3154,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("236_ma4rk")
 
-[node name="Key23" type="TextureRect" parent="Labels" unique_id=374853955]
+[node name="Key23" type="TextureRect" parent="Labels" unique_id=2007120101]
 layout_mode = 0
 offset_left = 307.0
 offset_top = 156.0
@@ -3163,7 +3163,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("237_82vrw")
 
-[node name="Key24" type="TextureRect" parent="Labels" unique_id=402621510]
+[node name="Key24" type="TextureRect" parent="Labels" unique_id=1954644700]
 layout_mode = 0
 offset_left = 341.0
 offset_top = 156.0
@@ -3172,7 +3172,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("238_mtqn7")
 
-[node name="Key25" type="TextureRect" parent="Labels" unique_id=18906365]
+[node name="Key25" type="TextureRect" parent="Labels" unique_id=1758062798]
 layout_mode = 0
 offset_left = 375.0
 offset_top = 156.0
@@ -3181,7 +3181,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("239_0fne0")
 
-[node name="Key26" type="TextureRect" parent="Labels" unique_id=14959662]
+[node name="Key26" type="TextureRect" parent="Labels" unique_id=694838447]
 layout_mode = 0
 offset_left = 409.0
 offset_top = 156.0
@@ -3190,7 +3190,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("240_vwlim")
 
-[node name="Key27" type="TextureRect" parent="Labels" unique_id=1664271652]
+[node name="Key27" type="TextureRect" parent="Labels" unique_id=1582562249]
 layout_mode = 0
 offset_left = 443.0
 offset_top = 156.0
@@ -3199,7 +3199,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("241_gp1eq")
 
-[node name="Key43" type="TextureRect" parent="Labels" unique_id=1682892908]
+[node name="Key43" type="TextureRect" parent="Labels" unique_id=1045053798]
 layout_mode = 0
 offset_left = 477.0
 offset_top = 156.0
@@ -3208,7 +3208,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("242_exmhd")
 
-[node name="Key30" type="TextureRect" parent="Labels" unique_id=1284055781]
+[node name="Key30" type="TextureRect" parent="Labels" unique_id=199279878]
 layout_mode = 0
 offset_left = 86.0
 offset_top = 189.0
@@ -3217,7 +3217,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("243_qfgd6")
 
-[node name="Key31" type="TextureRect" parent="Labels" unique_id=1086973459]
+[node name="Key31" type="TextureRect" parent="Labels" unique_id=1854613114]
 layout_mode = 0
 offset_left = 120.0
 offset_top = 189.0
@@ -3226,7 +3226,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("244_ojmx4")
 
-[node name="Key32" type="TextureRect" parent="Labels" unique_id=248667276]
+[node name="Key32" type="TextureRect" parent="Labels" unique_id=1035031398]
 layout_mode = 0
 offset_left = 154.0
 offset_top = 189.0
@@ -3235,7 +3235,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("245_e0md3")
 
-[node name="Key33" type="TextureRect" parent="Labels" unique_id=1631798852]
+[node name="Key33" type="TextureRect" parent="Labels" unique_id=1609108380]
 layout_mode = 0
 offset_left = 188.0
 offset_top = 189.0
@@ -3244,7 +3244,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("246_y0acy")
 
-[node name="Key34" type="TextureRect" parent="Labels" unique_id=1386047026]
+[node name="Key34" type="TextureRect" parent="Labels" unique_id=2076004361]
 layout_mode = 0
 offset_left = 222.0
 offset_top = 189.0
@@ -3253,7 +3253,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("247_smk41")
 
-[node name="Key35" type="TextureRect" parent="Labels" unique_id=1641137333]
+[node name="Key35" type="TextureRect" parent="Labels" unique_id=1169472227]
 layout_mode = 0
 offset_left = 256.0
 offset_top = 189.0
@@ -3262,7 +3262,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("248_jaoi1")
 
-[node name="Key36" type="TextureRect" parent="Labels" unique_id=780953590]
+[node name="Key36" type="TextureRect" parent="Labels" unique_id=1321761711]
 layout_mode = 0
 offset_left = 290.0
 offset_top = 189.0
@@ -3271,7 +3271,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("249_ktexx")
 
-[node name="Key37" type="TextureRect" parent="Labels" unique_id=656455883]
+[node name="Key37" type="TextureRect" parent="Labels" unique_id=1971299773]
 layout_mode = 0
 offset_left = 324.0
 offset_top = 189.0
@@ -3280,7 +3280,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("250_tcxqe")
 
-[node name="Key38" type="TextureRect" parent="Labels" unique_id=1651799884]
+[node name="Key38" type="TextureRect" parent="Labels" unique_id=1542823623]
 layout_mode = 0
 offset_left = 358.0
 offset_top = 189.0
@@ -3289,7 +3289,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("251_wfbwq")
 
-[node name="Key39" type="TextureRect" parent="Labels" unique_id=841243966]
+[node name="Key39" type="TextureRect" parent="Labels" unique_id=1912543923]
 layout_mode = 0
 offset_left = 392.0
 offset_top = 189.0
@@ -3298,7 +3298,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("252_wiibf")
 
-[node name="Key40" type="TextureRect" parent="Labels" unique_id=1034213583]
+[node name="Key40" type="TextureRect" parent="Labels" unique_id=780738832]
 layout_mode = 0
 offset_left = 426.0
 offset_top = 189.0
@@ -3307,7 +3307,7 @@ offset_bottom = 189.0
 mouse_filter = 2
 texture = ExtResource("253_ifv4o")
 
-[node name="Key42" type="TextureRect" parent="Labels" unique_id=229990802]
+[node name="Key42" type="TextureRect" parent="Labels" unique_id=781874875]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 222.0
@@ -3316,7 +3316,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("254_nfa32")
 
-[node name="Key44" type="TextureRect" parent="Labels" unique_id=1472484540]
+[node name="Key44" type="TextureRect" parent="Labels" unique_id=1312030026]
 layout_mode = 0
 offset_left = 103.0
 offset_top = 222.0
@@ -3325,7 +3325,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("255_ekykb")
 
-[node name="Key45" type="TextureRect" parent="Labels" unique_id=117404161]
+[node name="Key45" type="TextureRect" parent="Labels" unique_id=1243188417]
 layout_mode = 0
 offset_left = 137.0
 offset_top = 222.0
@@ -3334,7 +3334,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("256_hir0l")
 
-[node name="Key46" type="TextureRect" parent="Labels" unique_id=750930475]
+[node name="Key46" type="TextureRect" parent="Labels" unique_id=1402666662]
 layout_mode = 0
 offset_left = 171.0
 offset_top = 222.0
@@ -3343,7 +3343,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("257_67p0x")
 
-[node name="Key47" type="TextureRect" parent="Labels" unique_id=476451483]
+[node name="Key47" type="TextureRect" parent="Labels" unique_id=19568854]
 layout_mode = 0
 offset_left = 205.0
 offset_top = 222.0
@@ -3352,7 +3352,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("258_bbt0v")
 
-[node name="Key48" type="TextureRect" parent="Labels" unique_id=2080905682]
+[node name="Key48" type="TextureRect" parent="Labels" unique_id=1046359358]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 222.0
@@ -3361,7 +3361,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("259_ip7ir")
 
-[node name="Key49" type="TextureRect" parent="Labels" unique_id=263102883]
+[node name="Key49" type="TextureRect" parent="Labels" unique_id=1355450827]
 layout_mode = 0
 offset_left = 273.0
 offset_top = 222.0
@@ -3370,7 +3370,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("260_opskg")
 
-[node name="Key50" type="TextureRect" parent="Labels" unique_id=271154948]
+[node name="Key50" type="TextureRect" parent="Labels" unique_id=1913586521]
 layout_mode = 0
 offset_left = 307.0
 offset_top = 222.0
@@ -3379,7 +3379,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("261_l23i8")
 
-[node name="Key51" type="TextureRect" parent="Labels" unique_id=2126117585]
+[node name="Key51" type="TextureRect" parent="Labels" unique_id=23673523]
 layout_mode = 0
 offset_left = 341.0
 offset_top = 222.0
@@ -3388,7 +3388,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("262_6pgl2")
 
-[node name="Key52" type="TextureRect" parent="Labels" unique_id=45003935]
+[node name="Key52" type="TextureRect" parent="Labels" unique_id=1134199558]
 layout_mode = 0
 offset_left = 375.0
 offset_top = 222.0
@@ -3397,7 +3397,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("263_pl4dn")
 
-[node name="Key54" type="TextureRect" parent="Labels" unique_id=1637958397]
+[node name="Key54" type="TextureRect" parent="Labels" unique_id=895286465]
 layout_mode = 0
 offset_left = 459.0
 offset_top = 222.0
@@ -3406,7 +3406,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("254_nfa32")
 
-[node name="Key29" type="TextureRect" parent="Labels" unique_id=555942263]
+[node name="Key29" type="TextureRect" parent="Labels" unique_id=1831028990]
 layout_mode = 0
 offset_left = 26.0
 offset_top = 255.0
@@ -3415,7 +3415,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("264_7qimn")
 
-[node name="Key56" type="TextureRect" parent="Labels" unique_id=137680655]
+[node name="Key56" type="TextureRect" parent="Labels" unique_id=440545243]
 layout_mode = 0
 offset_left = 127.0
 offset_top = 255.0
@@ -3424,7 +3424,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("265_rkvbd")
 
-[node name="Key57" type="TextureRect" parent="Labels" unique_id=1609286977]
+[node name="Key57" type="TextureRect" parent="Labels" unique_id=1774597090]
 layout_mode = 0
 offset_left = 237.0
 offset_top = 255.0
@@ -3433,7 +3433,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("266_gl1o8")
 
-[node name="Key90" type="TextureRect" parent="Labels" unique_id=1452086014]
+[node name="Key90" type="TextureRect" parent="Labels" unique_id=147422909]
 layout_mode = 0
 offset_left = 352.0
 offset_top = 255.0
@@ -3442,7 +3442,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("265_rkvbd")
 
-[node name="Key89" type="TextureRect" parent="Labels" unique_id=1225959341]
+[node name="Key89" type="TextureRect" parent="Labels" unique_id=293899912]
 layout_mode = 0
 offset_left = 463.0
 offset_top = 255.0
@@ -3451,7 +3451,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("264_7qimn")
 
-[node name="Key82" type="TextureRect" parent="Labels" unique_id=2113634266]
+[node name="Key82" type="TextureRect" parent="Labels" unique_id=2114999969]
 layout_mode = 0
 offset_left = 519.0
 offset_top = 123.0
@@ -3460,7 +3460,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("267_8py04")
 
-[node name="Key71" type="TextureRect" parent="Labels" unique_id=1937712077]
+[node name="Key71" type="TextureRect" parent="Labels" unique_id=429093053]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 123.0
@@ -3469,7 +3469,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("268_ernle")
 
-[node name="Key73" type="TextureRect" parent="Labels" unique_id=9611454]
+[node name="Key73" type="TextureRect" parent="Labels" unique_id=1591292062]
 layout_mode = 0
 offset_left = 587.0
 offset_top = 123.0
@@ -3478,7 +3478,7 @@ offset_bottom = 123.0
 mouse_filter = 2
 texture = ExtResource("269_ftxyv")
 
-[node name="Key83" type="TextureRect" parent="Labels" unique_id=696658347]
+[node name="Key83" type="TextureRect" parent="Labels" unique_id=632544983]
 layout_mode = 0
 offset_left = 519.0
 offset_top = 156.0
@@ -3487,7 +3487,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("270_616m6")
 
-[node name="Key79" type="TextureRect" parent="Labels" unique_id=113329983]
+[node name="Key79" type="TextureRect" parent="Labels" unique_id=536268643]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 156.0
@@ -3496,7 +3496,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("271_jpdqg")
 
-[node name="Key81" type="TextureRect" parent="Labels" unique_id=1904878830]
+[node name="Key81" type="TextureRect" parent="Labels" unique_id=944258203]
 layout_mode = 0
 offset_left = 587.0
 offset_top = 156.0
@@ -3505,7 +3505,7 @@ offset_bottom = 156.0
 mouse_filter = 2
 texture = ExtResource("272_34x2x")
 
-[node name="Key72" type="TextureRect" parent="Labels" unique_id=1663234865]
+[node name="Key72" type="TextureRect" parent="Labels" unique_id=1991176467]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 222.0
@@ -3514,7 +3514,7 @@ offset_bottom = 222.0
 mouse_filter = 2
 texture = ExtResource("273_cf5uh")
 
-[node name="Key75" type="TextureRect" parent="Labels" unique_id=1946065210]
+[node name="Key75" type="TextureRect" parent="Labels" unique_id=335428573]
 layout_mode = 0
 offset_left = 519.0
 offset_top = 255.0
@@ -3523,7 +3523,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("274_lyjq4")
 
-[node name="Key80" type="TextureRect" parent="Labels" unique_id=61534071]
+[node name="Key80" type="TextureRect" parent="Labels" unique_id=1741629545]
 layout_mode = 0
 offset_left = 553.0
 offset_top = 255.0
@@ -3532,7 +3532,7 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("275_a2di4")
 
-[node name="Key77" type="TextureRect" parent="Labels" unique_id=1392487185]
+[node name="Key77" type="TextureRect" parent="Labels" unique_id=532706793]
 layout_mode = 0
 offset_left = 587.0
 offset_top = 255.0
@@ -3541,11 +3541,11 @@ offset_bottom = 255.0
 mouse_filter = 2
 texture = ExtResource("276_wbpnw")
 
-[node name="Palette" type="Control" parent="." unique_id=410899859]
+[node name="Palette" type="Control" parent="." unique_id=7266975]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Slot0" type="Control" parent="Palette" unique_id=497838925]
+[node name="Slot0" type="Control" parent="Palette" unique_id=1035914680]
 anchors_preset = 0
 offset_left = 13.0
 offset_top = 301.0
@@ -3554,7 +3554,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot1" type="Control" parent="Palette" unique_id=316544427]
+[node name="Slot1" type="Control" parent="Palette" unique_id=2022459262]
 anchors_preset = 0
 offset_left = 47.0
 offset_top = 301.0
@@ -3563,7 +3563,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot2" type="Control" parent="Palette" unique_id=1345902116]
+[node name="Slot2" type="Control" parent="Palette" unique_id=1625869451]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 301.0
@@ -3572,7 +3572,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot3" type="Control" parent="Palette" unique_id=779311882]
+[node name="Slot3" type="Control" parent="Palette" unique_id=808052816]
 anchors_preset = 0
 offset_left = 115.0
 offset_top = 301.0
@@ -3581,7 +3581,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot4" type="Control" parent="Palette" unique_id=854291953]
+[node name="Slot4" type="Control" parent="Palette" unique_id=1913737369]
 anchors_preset = 0
 offset_left = 149.0
 offset_top = 301.0
@@ -3590,7 +3590,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot5" type="Control" parent="Palette" unique_id=388349342]
+[node name="Slot5" type="Control" parent="Palette" unique_id=854569492]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 301.0
@@ -3599,7 +3599,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot6" type="Control" parent="Palette" unique_id=1804817850]
+[node name="Slot6" type="Control" parent="Palette" unique_id=1267054081]
 anchors_preset = 0
 offset_left = 217.0
 offset_top = 301.0
@@ -3608,7 +3608,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot7" type="Control" parent="Palette" unique_id=784960303]
+[node name="Slot7" type="Control" parent="Palette" unique_id=1845501090]
 anchors_preset = 0
 offset_left = 251.0
 offset_top = 301.0
@@ -3617,7 +3617,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot8" type="Control" parent="Palette" unique_id=1001334017]
+[node name="Slot8" type="Control" parent="Palette" unique_id=1432584113]
 anchors_preset = 0
 offset_left = 285.0
 offset_top = 301.0
@@ -3626,7 +3626,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot9" type="Control" parent="Palette" unique_id=887843351]
+[node name="Slot9" type="Control" parent="Palette" unique_id=342279532]
 anchors_preset = 0
 offset_left = 319.0
 offset_top = 301.0
@@ -3635,7 +3635,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot10" type="Control" parent="Palette" unique_id=1479061224]
+[node name="Slot10" type="Control" parent="Palette" unique_id=323709057]
 anchors_preset = 0
 offset_left = 353.0
 offset_top = 301.0
@@ -3644,7 +3644,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot11" type="Control" parent="Palette" unique_id=1183010693]
+[node name="Slot11" type="Control" parent="Palette" unique_id=735812407]
 anchors_preset = 0
 offset_left = 387.0
 offset_top = 301.0
@@ -3653,7 +3653,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot12" type="Control" parent="Palette" unique_id=1439346930]
+[node name="Slot12" type="Control" parent="Palette" unique_id=924122389]
 anchors_preset = 0
 offset_left = 421.0
 offset_top = 301.0
@@ -3662,7 +3662,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot13" type="Control" parent="Palette" unique_id=155922171]
+[node name="Slot13" type="Control" parent="Palette" unique_id=418460664]
 anchors_preset = 0
 offset_left = 455.0
 offset_top = 301.0
@@ -3671,7 +3671,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot14" type="Control" parent="Palette" unique_id=129556626]
+[node name="Slot14" type="Control" parent="Palette" unique_id=1484198827]
 anchors_preset = 0
 offset_left = 489.0
 offset_top = 301.0
@@ -3680,7 +3680,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot15" type="Control" parent="Palette" unique_id=926542893]
+[node name="Slot15" type="Control" parent="Palette" unique_id=1984255604]
 anchors_preset = 0
 offset_left = 523.0
 offset_top = 301.0
@@ -3689,7 +3689,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot16" type="Control" parent="Palette" unique_id=643154933]
+[node name="Slot16" type="Control" parent="Palette" unique_id=1253421995]
 anchors_preset = 0
 offset_left = 557.0
 offset_top = 301.0
@@ -3698,7 +3698,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot17" type="Control" parent="Palette" unique_id=775950281]
+[node name="Slot17" type="Control" parent="Palette" unique_id=1806269472]
 anchors_preset = 0
 offset_left = 591.0
 offset_top = 301.0
@@ -3707,7 +3707,7 @@ offset_bottom = 333.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot18" type="Control" parent="Palette" unique_id=1663103186]
+[node name="Slot18" type="Control" parent="Palette" unique_id=834990288]
 anchors_preset = 0
 offset_left = 13.0
 offset_top = 335.0
@@ -3716,7 +3716,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot19" type="Control" parent="Palette" unique_id=1701057737]
+[node name="Slot19" type="Control" parent="Palette" unique_id=1160085216]
 anchors_preset = 0
 offset_left = 47.0
 offset_top = 335.0
@@ -3725,7 +3725,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot20" type="Control" parent="Palette" unique_id=286117005]
+[node name="Slot20" type="Control" parent="Palette" unique_id=1690894189]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 335.0
@@ -3734,7 +3734,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot21" type="Control" parent="Palette" unique_id=2109962017]
+[node name="Slot21" type="Control" parent="Palette" unique_id=1226754233]
 anchors_preset = 0
 offset_left = 115.0
 offset_top = 335.0
@@ -3743,7 +3743,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot22" type="Control" parent="Palette" unique_id=1168621890]
+[node name="Slot22" type="Control" parent="Palette" unique_id=2097001388]
 anchors_preset = 0
 offset_left = 149.0
 offset_top = 335.0
@@ -3752,7 +3752,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot23" type="Control" parent="Palette" unique_id=2128082471]
+[node name="Slot23" type="Control" parent="Palette" unique_id=1900901329]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 335.0
@@ -3761,7 +3761,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot24" type="Control" parent="Palette" unique_id=500083531]
+[node name="Slot24" type="Control" parent="Palette" unique_id=1172587099]
 anchors_preset = 0
 offset_left = 217.0
 offset_top = 335.0
@@ -3770,7 +3770,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot25" type="Control" parent="Palette" unique_id=677345083]
+[node name="Slot25" type="Control" parent="Palette" unique_id=1364878741]
 anchors_preset = 0
 offset_left = 251.0
 offset_top = 335.0
@@ -3779,7 +3779,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot26" type="Control" parent="Palette" unique_id=351565816]
+[node name="Slot26" type="Control" parent="Palette" unique_id=959440984]
 anchors_preset = 0
 offset_left = 285.0
 offset_top = 335.0
@@ -3788,7 +3788,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot27" type="Control" parent="Palette" unique_id=1581259155]
+[node name="Slot27" type="Control" parent="Palette" unique_id=1747937390]
 anchors_preset = 0
 offset_left = 319.0
 offset_top = 335.0
@@ -3797,7 +3797,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot28" type="Control" parent="Palette" unique_id=1341208766]
+[node name="Slot28" type="Control" parent="Palette" unique_id=1901663789]
 anchors_preset = 0
 offset_left = 353.0
 offset_top = 335.0
@@ -3806,7 +3806,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot29" type="Control" parent="Palette" unique_id=444227500]
+[node name="Slot29" type="Control" parent="Palette" unique_id=434484104]
 anchors_preset = 0
 offset_left = 387.0
 offset_top = 335.0
@@ -3815,7 +3815,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot30" type="Control" parent="Palette" unique_id=2065780645]
+[node name="Slot30" type="Control" parent="Palette" unique_id=252589061]
 anchors_preset = 0
 offset_left = 421.0
 offset_top = 335.0
@@ -3824,7 +3824,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot31" type="Control" parent="Palette" unique_id=784688455]
+[node name="Slot31" type="Control" parent="Palette" unique_id=1089801628]
 anchors_preset = 0
 offset_left = 455.0
 offset_top = 335.0
@@ -3833,7 +3833,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot32" type="Control" parent="Palette" unique_id=863956549]
+[node name="Slot32" type="Control" parent="Palette" unique_id=1849335502]
 anchors_preset = 0
 offset_left = 489.0
 offset_top = 335.0
@@ -3842,7 +3842,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot33" type="Control" parent="Palette" unique_id=327123662]
+[node name="Slot33" type="Control" parent="Palette" unique_id=1521364361]
 anchors_preset = 0
 offset_left = 523.0
 offset_top = 335.0
@@ -3851,7 +3851,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot34" type="Control" parent="Palette" unique_id=1556313327]
+[node name="Slot34" type="Control" parent="Palette" unique_id=1139888490]
 anchors_preset = 0
 offset_left = 557.0
 offset_top = 335.0
@@ -3860,7 +3860,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot35" type="Control" parent="Palette" unique_id=1177748593]
+[node name="Slot35" type="Control" parent="Palette" unique_id=62999045]
 anchors_preset = 0
 offset_left = 591.0
 offset_top = 335.0
@@ -3869,7 +3869,7 @@ offset_bottom = 367.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot36" type="Control" parent="Palette" unique_id=1496410569]
+[node name="Slot36" type="Control" parent="Palette" unique_id=1034586320]
 anchors_preset = 0
 offset_left = 13.0
 offset_top = 369.0
@@ -3878,7 +3878,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot37" type="Control" parent="Palette" unique_id=1883730460]
+[node name="Slot37" type="Control" parent="Palette" unique_id=1563113097]
 anchors_preset = 0
 offset_left = 47.0
 offset_top = 369.0
@@ -3887,7 +3887,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot38" type="Control" parent="Palette" unique_id=1460103024]
+[node name="Slot38" type="Control" parent="Palette" unique_id=1454378511]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 369.0
@@ -3896,7 +3896,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot39" type="Control" parent="Palette" unique_id=242187078]
+[node name="Slot39" type="Control" parent="Palette" unique_id=2142975529]
 anchors_preset = 0
 offset_left = 115.0
 offset_top = 369.0
@@ -3905,7 +3905,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot40" type="Control" parent="Palette" unique_id=1462176692]
+[node name="Slot40" type="Control" parent="Palette" unique_id=349979313]
 anchors_preset = 0
 offset_left = 149.0
 offset_top = 369.0
@@ -3914,7 +3914,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot41" type="Control" parent="Palette" unique_id=657130029]
+[node name="Slot41" type="Control" parent="Palette" unique_id=849632204]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 369.0
@@ -3923,7 +3923,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot42" type="Control" parent="Palette" unique_id=1598344690]
+[node name="Slot42" type="Control" parent="Palette" unique_id=580571091]
 anchors_preset = 0
 offset_left = 217.0
 offset_top = 369.0
@@ -3932,7 +3932,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot43" type="Control" parent="Palette" unique_id=570194525]
+[node name="Slot43" type="Control" parent="Palette" unique_id=872560888]
 anchors_preset = 0
 offset_left = 251.0
 offset_top = 369.0
@@ -3941,7 +3941,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot44" type="Control" parent="Palette" unique_id=644005341]
+[node name="Slot44" type="Control" parent="Palette" unique_id=1433961279]
 anchors_preset = 0
 offset_left = 285.0
 offset_top = 369.0
@@ -3950,7 +3950,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot45" type="Control" parent="Palette" unique_id=698234513]
+[node name="Slot45" type="Control" parent="Palette" unique_id=1234387437]
 anchors_preset = 0
 offset_left = 319.0
 offset_top = 369.0
@@ -3959,7 +3959,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot46" type="Control" parent="Palette" unique_id=1006798892]
+[node name="Slot46" type="Control" parent="Palette" unique_id=31508623]
 anchors_preset = 0
 offset_left = 353.0
 offset_top = 369.0
@@ -3968,7 +3968,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot47" type="Control" parent="Palette" unique_id=270671664]
+[node name="Slot47" type="Control" parent="Palette" unique_id=1058472564]
 anchors_preset = 0
 offset_left = 387.0
 offset_top = 369.0
@@ -3977,7 +3977,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot48" type="Control" parent="Palette" unique_id=248619167]
+[node name="Slot48" type="Control" parent="Palette" unique_id=632014815]
 anchors_preset = 0
 offset_left = 421.0
 offset_top = 369.0
@@ -3986,7 +3986,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot49" type="Control" parent="Palette" unique_id=1883633529]
+[node name="Slot49" type="Control" parent="Palette" unique_id=1478424992]
 anchors_preset = 0
 offset_left = 455.0
 offset_top = 369.0
@@ -3995,7 +3995,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot50" type="Control" parent="Palette" unique_id=1746330232]
+[node name="Slot50" type="Control" parent="Palette" unique_id=1569524021]
 anchors_preset = 0
 offset_left = 489.0
 offset_top = 369.0
@@ -4004,7 +4004,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot51" type="Control" parent="Palette" unique_id=573228638]
+[node name="Slot51" type="Control" parent="Palette" unique_id=1615271923]
 anchors_preset = 0
 offset_left = 523.0
 offset_top = 369.0
@@ -4013,7 +4013,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot52" type="Control" parent="Palette" unique_id=756501666]
+[node name="Slot52" type="Control" parent="Palette" unique_id=1769914213]
 anchors_preset = 0
 offset_left = 557.0
 offset_top = 369.0
@@ -4022,7 +4022,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Slot53" type="Control" parent="Palette" unique_id=404850502]
+[node name="Slot53" type="Control" parent="Palette" unique_id=484217962]
 anchors_preset = 0
 offset_left = 591.0
 offset_top = 369.0
@@ -4031,7 +4031,7 @@ offset_bottom = 401.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Held" type="Control" parent="." unique_id=881817616]
+[node name="Held" type="Control" parent="." unique_id=1007705102]
 modulate = Color(1, 1, 1, 0.5)
 top_level = true
 anchors_preset = 0
@@ -4040,7 +4040,7 @@ offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("202_hplxq")
 
-[node name="Close" type="TextureButton" parent="." unique_id=1689062726]
+[node name="Close" type="TextureButton" parent="." unique_id=282174371]
 layout_mode = 0
 offset_left = 617.0
 offset_top = 6.0

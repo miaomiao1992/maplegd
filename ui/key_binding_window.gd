@@ -13,8 +13,9 @@
 ## the cursor; a click on a key binds it there (removing it from every other key first; the key's old binding comes
 ## onto the cursor), a click on the palette unbinds it, a click outside the window unbinds a skill or item and puts a
 ## function back. A right-click or double-click on a key unbinds it.
-## Not done yet: the Default dialog (its texts are asked of the RE), the controller view (the tab stays inert), the
-## Quick Slot Keys dialog, drags from the skill window and the inventory.
+## DEFAULT opens the [DefaultKeyDialog]: the chosen set replaces the shown preset (and the quick-slot keys when it
+## is the active preset), sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog]. The
+## controller view stays inert (the tab shows, but the clone has no gamepad support).
 class_name KeyBindingWindow
 extends Control
 
@@ -26,6 +27,11 @@ signal changes_confirmed(preset: int, changes: Dictionary)
 signal preset_wanted(preset: int)
 ## The bindings changed (play reads them at once).
 signal bindings_changed
+## The Default dialog and the Quick Slot Keys dialog were asked for.
+signal default_wanted
+signal quick_slot_keys_wanted
+## Send these quick-slot keys (a default set replaced them).
+signal quick_slot_keys_confirmed(keys: Array[int])
 signal close_requested
 
 const UI_NAME: String = "KeyBindings"
@@ -93,8 +99,10 @@ var stats: CharacterStats
 ## The preset shown and edited.
 var shown_preset: int = 0
 
-## The shown preset as last sent (the edits are the difference).
+## The shown preset as last sent (the edits are the difference), and the quick-slot keys before a default set
+## replaced them (empty when none did).
 var _sent: KeyMapData
+var _sent_quick_slot_keys: Array[int] = []
 ## The binding on the cursor and the key it came from (−1: the palette or outside).
 var _held: Array = []
 var _held_from: int = -1
@@ -190,7 +198,8 @@ func _ready() -> void:
 	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)]:
 		(slot as KeySlot).layout = layout
 	visibility_changed.connect(_on_visibility_changed)
-	_connect("button:Default", func() -> void: pass)
+	_connect("button:Default", default_wanted.emit)
+	_connect("button:quickslots", quick_slot_keys_wanted.emit)
 	_connect("button:Delete", _ask_clear)
 	_connect("button:presetSave", _confirm)
 	_connect("button:presetUndo", _ask_cancel)
@@ -426,13 +435,27 @@ func _confirm() -> void:
 	var changes: Dictionary = _get_changes()
 	if not changes.is_empty():
 		changes_confirmed.emit(shown_preset, changes)
+	if not _sent_quick_slot_keys.is_empty():
+		quick_slot_keys_confirmed.emit(settings.quick_slot_keys.duplicate())
+		_sent_quick_slot_keys = []
 	_sent = get_key_map().copy()
 	close_requested.emit()
 
 
+## The Default dialog chose [param default_set]: it replaces the shown preset, and the quick-slot keys when the
+## shown preset is the active one.
+func apply_default(default_set: int) -> void:
+	settings.presets[shown_preset] = KeyMapData.make_default(default_set)
+	if shown_preset == settings.active:
+		if _sent_quick_slot_keys.is_empty():
+			_sent_quick_slot_keys = settings.quick_slot_keys.duplicate()
+		settings.quick_slot_keys = KeyMapData.get_default_quick_slots(default_set)
+	_after_edit()
+
+
 func _ask_cancel() -> void:
 	_drop_held_outside()
-	if _get_changes().is_empty():
+	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
 		return
 	question_wanted.emit(ASK_REVERT, _revert_and_close, func() -> void: pass)
@@ -440,13 +463,16 @@ func _ask_cancel() -> void:
 
 func _revert_and_close() -> void:
 	settings.presets[shown_preset] = _sent.copy()
+	if not _sent_quick_slot_keys.is_empty():
+		settings.quick_slot_keys = _sent_quick_slot_keys
+		_sent_quick_slot_keys = []
 	bindings_changed.emit()
 	close_requested.emit()
 
 
 func _ask_close() -> void:
 	_drop_held_outside()
-	if _get_changes().is_empty():
+	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
 		return
 	question_wanted.emit(ASK_SAVE, _confirm, close_requested.emit)
