@@ -253,6 +253,18 @@ func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(keys), true))
 
 
+## An SP request: spent if the character is alive and [method CharacterGrowth.spend_sp] allows it; the SP goes
+## back as a stat change and the skill's level as an exclusive skill change (always sent, so the client's request
+## clears).
+func _spend_sp(session: ClientSession, skill_id: int, count: int) -> void:
+	var stats: CharacterStats = session.character.stats
+	if stats.hp > 0 and CharacterGrowth.spend_sp(stats, Assets.skill(skill_id), count):
+		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["sp"])))
+		session.send_to_client(Packet.skill_changed({skill_id: int(stats.skills[skill_id])}, true))
+	else:
+		session.send_to_client(Packet.skill_changed({}, true))
+
+
 ## The id an item's cooldown is kept under: its shared group, or itself.
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
@@ -300,5 +312,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_chat(session, message)
 		Packet.ABILITY_UP:
 			_spend_ap(session, str(message["stat"]), int(message["amount"]))
+		Packet.SKILL_UP:
+			_spend_sp(session, int(message["skill_id"]), int(message["count"]))
 		_:
 			push_warning("The server can't handle message %s." % message)

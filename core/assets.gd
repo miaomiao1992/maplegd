@@ -78,6 +78,11 @@ static func skill(skill_id: int) -> SkillData:
 	return _load("%s/skill/%07d.tres" % [root, skill_id]) as SkillData
 
 
+## Job [param job]'s skill book, or null when it wasn't converted.
+static func skill_book(job: int) -> SkillBookData:
+	return _load("%s/skill/book_%03d.tres" % [root, job]) as SkillBookData
+
+
 ## Item [param item_id] (Consume, Install, Etc or Special), or null when it wasn't converted.
 static func item(item_id: int) -> ItemData:
 	return _load("%s/item/%08d.tres" % [root, item_id]) as ItemData

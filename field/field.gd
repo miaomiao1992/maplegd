@@ -397,6 +397,10 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
+	hud.add_skill_window(player_stats)
+	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.skill_up(skill_id, count)))
 	hud.stat_window.get_weapon_id = func() -> int:
 		return player.weapon.id if player != null and player.weapon != null else 0
 	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
@@ -491,6 +495,15 @@ func _handle_message(message: Dictionary) -> void:
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
 			_refresh_stat_window()
+			_refresh_skill_window()
+			if message.get("exclusive", false):
+				hud.exclusive_gate.clear()
+		Packet.SKILL_CHANGED:
+			for skill_id: int in message["skills"]:
+				player_stats.skills[skill_id] = int(message["skills"][skill_id])
+			if player != null:
+				player.apply_stat_change({})
+			_refresh_skill_window()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
@@ -659,6 +672,12 @@ func _on_meso_drop_requested(amount: int) -> void:
 	if session == null or player == null:
 		return
 	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
+
+
+## Shows the skills and SP again in the skill window.
+func _refresh_skill_window() -> void:
+	if hud.skill_window != null:
+		hud.skill_window.refresh()
 
 
 ## Shows the stats again in the stat window.

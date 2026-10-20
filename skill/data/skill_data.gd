@@ -73,6 +73,15 @@ const MAX_WEAPON_KEYS: int = 19
 @export var ball: SpriteAnimationData
 @export var level_balls: Dictionary = {}
 @export var level_hits: Dictionary = {}
+## Its name and description (String/Skill.img).
+@export var skill_name: String = ""
+@export var description: String = ""
+## The skills it needs and their levels ("req": skill id → level).
+@export var requirements: Dictionary = {}
+## Its icon looks: normal, hovered and disabled.
+@export var icon: SpriteData
+@export var icon_mouse_over: SpriteData
+@export var icon_disabled: SpriteData
 
 
 ## The skill's highest level: its number of levels.

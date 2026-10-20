@@ -14,9 +14,12 @@ const MESSAGES_FROM_CORNER := Vector2(346, 235)
 const ITEM_KEY: Key = KEY_I
 ## The default key map's Stat key (KeyBindings come later).
 const STAT_KEY: Key = KEY_S
+## The default key map's Skill key (assumed).
+const SKILL_KEY: Key = KEY_K
 
 var status_bar: StatusBar
 var stat_window: StatWindow
+var skill_window: SkillWindow
 var item_window: ItemWindow
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
@@ -91,6 +94,37 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 			if menu == "shortcut" and entry == "Stat":
 				toggle_stat_window())
 	_raise_popups()
+
+
+## Adds the skill window (hidden), opened by the bar's Skill button, the Shortcut menu's Skill entry and the
+## Skill key.
+func add_skill_window(stats: CharacterStats) -> void:
+	skill_window = SkillWindow.create()
+	skill_window.stats = stats
+	skill_window.gate = exclusive_gate
+	skill_window.visible = false
+	_root.add_child(skill_window)
+	skill_window.close_requested.connect(toggle_skill_window)
+	skill_window.number_wanted.connect(ask_number)
+	if status_bar != null:
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "Skill":
+				toggle_skill_window())
+		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
+			if menu == "shortcut" and entry == "Skill":
+				toggle_skill_window())
+	_raise_popups()
+
+
+## Shows or hides the skill window, in front of the other windows.
+func toggle_skill_window() -> void:
+	if skill_window == null:
+		return
+	skill_window.visible = not skill_window.visible
+	if skill_window.visible:
+		skill_window.refresh()
+		_root.move_child(skill_window, -1)
+		_raise_popups()
 
 
 ## Shows or hides the stat window, in front of the other windows.
@@ -188,6 +222,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif key.physical_keycode == STAT_KEY:
 		toggle_stat_window()
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == SKILL_KEY:
+		toggle_skill_window()
 		get_viewport().set_input_as_handled()
 
 

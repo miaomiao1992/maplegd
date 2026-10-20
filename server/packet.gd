@@ -80,6 +80,11 @@ const SORT_ITEMS: int = CLONE_OP_BASE + 10
 ## Spend AP on one stat (decomp/spec/ui-windows.md 15: the stat flag and an amount, 1 for the + button; CW's
 ## opcode isn't identified). The clone names the stat by its [CharacterStats] property.
 const ABILITY_UP: int = CLONE_OP_BASE + 15
+## Spend SP on a skill (decomp/spec/characters.md "SP spending" 5: the skill id and a count; CW's opcode isn't
+## identified).
+const SKILL_UP: int = CLONE_OP_BASE + 16
+## Skill levels changed (ChangeSkillRecordResult: skill id → level), with the exclusive flag.
+const SKILL_CHANGED: int = CLONE_OP_BASE + 17
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -215,6 +220,14 @@ static func revive_in_town() -> Dictionary:
 
 static func ability_up(stat: String, amount: int) -> Dictionary:
 	return {"op": ABILITY_UP, "stat": stat, "amount": amount}
+
+
+static func skill_up(skill_id: int, count: int) -> Dictionary:
+	return {"op": SKILL_UP, "skill_id": skill_id, "count": count}
+
+
+static func skill_changed(skills: Dictionary, exclusive: bool = false) -> Dictionary:
+	return {"op": SKILL_CHANGED, "skills": skills, "exclusive": exclusive}
 
 
 static func use_item(slot: int, item_id: int) -> Dictionary:

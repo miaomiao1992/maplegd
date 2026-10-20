@@ -77,6 +77,51 @@ static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: R
 	return true
 
 
+## The skill books job [param job] has (decomp/spec/ui-windows.md 20): the beginner's, then the 1st job's when
+## the job isn't a beginner, then the 2nd job's when its tens digit isn't 0 (live CW stops at 2nd job).
+static func get_books(job: int) -> Array[int]:
+	var books: Array[int] = [0]
+	@warning_ignore("integer_division")
+	if job % 1000 / 100 != 0:
+		@warning_ignore("integer_division")
+		books.append(job / 100 * 100)
+		@warning_ignore("integer_division")
+		if job % 100 / 10 != 0:
+			@warning_ignore("integer_division")
+			books.append(job / 10 * 10)
+	return books
+
+
+## The book skill [param skill_id] belongs to (its job: the id / 10000).
+static func get_book(skill_id: int) -> int:
+	@warning_ignore("integer_division")
+	return skill_id / 10000
+
+
+## How many levels [param stats] may raise [param skill] by now (decomp/spec/characters.md "SP spending" 4): 0
+## unless it is in one of the character's books, isn't hidden, its required skills have their levels and it is
+## below its max level; else the book's SP, at most what the max level leaves.
+static func get_raisable(stats: CharacterStats, skill: SkillData) -> int:
+	if skill == null or get_book(skill.id) not in get_books(stats.job) or int(skill.properties.get("invisible", 0)):
+		return 0
+	for required: int in skill.requirements:
+		if int(stats.skills.get(required, 0)) < int(skill.requirements[required]):
+			return 0
+	var room: int = skill.get_max_level() - int(stats.skills.get(skill.id, 0))
+	return maxi(mini(int(stats.sp.get(get_book(skill.id), 0)), room), 0)
+
+
+## Spends [param count] SP of [param skill]'s book on it. Refused (false, nothing changed) unless
+## [method get_raisable] allows that many.
+static func spend_sp(stats: CharacterStats, skill: SkillData, count: int) -> bool:
+	if count < 1 or count > get_raisable(stats, skill):
+		return false
+	var book: int = get_book(skill.id)
+	stats.sp[book] = int(stats.sp.get(book, 0)) - count
+	stats.skills[skill.id] = int(stats.skills.get(skill.id, 0)) + count
+	return true
+
+
 ## The SP job [param job] gains on reaching [param level].
 static func get_sp_gain(job: int, level: int) -> int:
 	if job == 0:
