@@ -76,6 +76,8 @@ const MAX_WEAPON_KEYS: int = 19
 ## Its name and description (String/Skill.img).
 @export var skill_name: String = ""
 @export var description: String = ""
+## Its other String/Skill.img texts, e.g. the per-level lines "h1".."hN" (a level's "hs" names its line).
+@export var texts: Dictionary = {}
 ## The skills it needs and their levels ("req": skill id → level).
 @export var requirements: Dictionary = {}
 ## Its icon looks: normal, hovered and disabled.

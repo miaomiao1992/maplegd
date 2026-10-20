@@ -102,6 +102,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	skill_window = SkillWindow.create()
 	skill_window.stats = stats
 	skill_window.gate = exclusive_gate
+	skill_window.tool_tip_layer = _popups
 	skill_window.visible = false
 	_root.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)

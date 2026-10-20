@@ -11,8 +11,9 @@
 ## buttons are enabled while the book has SP and the skill can be raised ([method CharacterGrowth.get_raisable]);
 ## SP+ spends one, SP-all asks "How many SP would you like to use on the skill %s?" (1 .. what it can take, that
 ## offered), through the 500 ms exclusive gate. The window opens centered the first time and drags by its top 25
-## rows. Matches a live screenshot (2026-10-20, a beginner) pixel for pixel. Missing: the skill tooltip (shown at
-## once at the cursor + (0, 20)), the cut book name's tooltip, dragging skills to keys.
+## rows. Matches a live screenshot (2026-10-20, a beginner) pixel for pixel. Hovering an entry shows its
+## [SkillToolTip] at once at the cursor + (0, 20), following the mouse and kept on screen. Missing: the cut book
+## name's tooltip, dragging skills to keys.
 class_name SkillWindow
 extends Control
 
@@ -65,6 +66,7 @@ const SCROLL_LENGTH: int = 236
 const SCROLL_PIECES: String = "VScr4"
 const FONT_SIZE: int = 12
 const DRAG_HEIGHT: float = 25.0
+const TOOL_TIP_FROM_MOUSE := Vector2(0, 20)
 const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## StringPool 6055.
@@ -77,6 +79,9 @@ var gate := ExclusiveGate.new()
 var book: int = -1
 
 var _skills: Array[SkillData] = []
+## Where tooltips draw (the HUD's top layer; set by the host), and the one shown.
+var tool_tip_layer: Control
+var _tool_tip: SkillToolTip
 ## The row under the mouse, -1 for none.
 var _hovered_row: int = -1
 var _placed: bool = false
@@ -206,7 +211,9 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		# It is recreated on every open, so it starts on the job's own book.
 		if visible:
-			book = -1)
+			book = -1
+		else:
+			_set_hovered_row(-1))
 	var close := get_node_or_null(^"button_close") as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
@@ -335,6 +342,7 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		_set_hovered_row(_get_row_at(motion.position))
+		_place_tool_tip()
 		if _dragging:
 			_move_to(position + motion.position - _drag_offset)
 
@@ -348,6 +356,35 @@ func _set_hovered_row(row: int) -> void:
 	if row != _hovered_row:
 		_hovered_row = row
 		_show_entries()
+		_show_tool_tip()
+
+
+## Shows the hovered entry's tooltip (none when no entry is hovered).
+func _show_tool_tip() -> void:
+	if is_instance_valid(_tool_tip):
+		_tool_tip.queue_free()
+	_tool_tip = null
+	var skill: SkillData = _get_row_skill(_hovered_row) if _hovered_row >= 0 else null
+	if skill == null or tool_tip_layer == null or not visible:
+		return
+	_tool_tip = SkillToolTip.show_skill(skill, int(stats.skills.get(skill.id, 0)))
+	tool_tip_layer.add_child(_tool_tip)
+	_place_tool_tip()
+
+
+## Puts the tooltip at the cursor + (0, 20), kept on the screen (CUIToolTip's clamp).
+func _place_tool_tip() -> void:
+	if not is_instance_valid(_tool_tip):
+		return
+	var screen: Vector2 = tool_tip_layer.size if tool_tip_layer.size != Vector2.ZERO else \
+			(get_parent() as Control).size
+	var at: Vector2 = position + get_local_mouse_position() + TOOL_TIP_FROM_MOUSE
+	at = Vector2(maxf(at.x, 0.0), maxf(at.y, 0.0))
+	if at.x + _tool_tip.size.x > screen.x - 1.0:
+		at.x = screen.x - _tool_tip.size.x - 1.0
+	if at.y + _tool_tip.size.y > screen.y - 1.0:
+		at.y = screen.y - _tool_tip.size.y - 1.0
+	_tool_tip.position = at.floor()
 
 
 ## The entry row (0-based) under [param at], -1 for none.

@@ -1,0 +1,100 @@
+## One line of UI text in several colors: [member runs] of [text, color] drawn one after another from the node's
+## top-left. The static helpers read Classic World's tooltip strings (decomp/spec/ui-drawing.md "Skill tooltip"): a
+## literal backslash-n breaks the line and "#c…#" marks a highlight; [method wrap] breaks lines when the pen
+## passes the limit (tested before each character, so the last one may reach past it), back at the last space
+## (dropped) or after the last ", . : ;" (kept), mid-word when there is none.
+class_name UiRichText
+extends Control
+
+## The highlight "#c…#" gives.
+const HIGHLIGHT := Color8(0xFF, 0xCC, 0x00)
+const BREAK_AFTER: String = ",.:;"
+
+## [text, color] runs, left to right.
+var runs: Array[Array] = []:
+	set(value):
+		runs = value
+		queue_redraw()
+var font: Font
+var font_size: int = 12
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _draw() -> void:
+	if font == null:
+		return
+	var pen := Vector2(0.0, font.get_ascent(font_size))
+	for run: Array in runs:
+		draw_string(font, pen, run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, run[1])
+		pen.x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## [param text]'s paragraphs (split at its literal "\n"), each a list of [character, color] in [param color] with
+## "#c…#" in [constant HIGHLIGHT].
+static func parse(text: String, color: Color) -> Array[Array]:
+	var paragraphs: Array[Array] = []
+	for paragraph: String in text.split("\\n"):
+		var characters: Array = []
+		var highlighted: bool = false
+		var index: int = 0
+		while index < paragraph.length():
+			if paragraph[index] == "#":
+				highlighted = index + 1 < paragraph.length() and paragraph[index + 1] == "c" and not highlighted
+				index += 2 if highlighted else 1
+				continue
+			characters.append([paragraph[index], HIGHLIGHT if highlighted else color])
+			index += 1
+		paragraphs.append(characters)
+	return paragraphs
+
+
+## [param text] in [param text_font] laid out in lines at most [param width] px wide: each line its runs
+## ([text, color]).
+static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float) -> Array[Array]:
+	var lines: Array[Array] = []
+	for characters: Array in parse(text, color):
+		var start: int = 0
+		while true:
+			var end: int = _fit(characters, start, text_font, text_size, width)
+			lines.append(_runs(characters.slice(start, end)))
+			if end >= characters.size():
+				break
+			start = end
+			# A break at a space drops it.
+			if characters[start][0] == " ":
+				start += 1
+	return lines
+
+
+## Where the line starting at [param start] ends: all of it when it fits, else back at the last break.
+static func _fit(characters: Array, start: int, text_font: Font, text_size: int, width: float) -> int:
+	var pen: float = 0.0
+	var last_break: int = -1
+	for index: int in range(start, characters.size()):
+		var character: String = characters[index][0]
+		if pen > width and index > start:
+			# A space right at the limit is the break itself.
+			if character == " ":
+				return index
+			return last_break if last_break > start else index
+		if text_font != null:
+			pen += text_font.get_string_size(character, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		if character == " ":
+			last_break = index
+		elif character in BREAK_AFTER:
+			last_break = index + 1
+	return characters.size()
+
+
+## [param characters] ([character, color]) joined into [text, color] runs.
+static func _runs(characters: Array) -> Array[Array]:
+	var joined: Array[Array] = []
+	for entry: Array in characters:
+		if not joined.is_empty() and joined[-1][1] == entry[1]:
+			joined[-1][0] += entry[0]
+		else:
+			joined.append([entry[0], entry[1]])
+	return joined
