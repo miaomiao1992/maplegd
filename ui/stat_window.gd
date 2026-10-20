@@ -7,8 +7,9 @@
 ## unbuffed ones: above in red as "total (+n)", below in blue as "total (−n)", so equipment never colors them;
 ## attack is red when it differs and never blue. No buffs exist yet, so every value is black.
 ## Every AP button is enabled while AP > 0: + spends one point, "all" asks "How many AP would you like to use for
-## %s?" (1 .. AP, AP offered, not selected), each through the exclusive request gate (500 ms from the last reply);
-## the caps are the server's. Main opens centered the first time, then where it was left, and is dragged by its top
+## %s?" (1 .. AP, AP offered and selected: a live screenshot shows it selected although the RE read select flag 0),
+## each through the exclusive request gate (500 ms from the last reply); the caps are the server's. Main and Detail
+## match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel. Main opens centered the first time, then where it was left, and is dragged by its top
 ## 25 rows, snapping to the screen edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout
 ## 58 px lower, "backgrnd" unused) follows Main, can't be dragged, is toggled by Main's detail button and closed by
 ## its own, and stays open across Main's closes.
@@ -300,7 +301,7 @@ func _spend(stat: String, amount: int) -> void:
 func _ask_amount(stat: String, stat_name: String) -> void:
 	if stats == null or stats.ap <= 0:
 		return
-	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap, false,
+	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap, true,
 			func(amount: int) -> void: _spend(stat, amount))
 
 
