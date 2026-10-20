@@ -153,10 +153,12 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 
 ## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
 ## the bar's QuickSlot / QuickSlotD buttons slide it in and out, and the bar shows the button that would change it.
-func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
+func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStats,
+		cooldowns: Dictionary[int, Array] = {}) -> void:
 	quick_slot = QuickSlotWindow.create()
 	quick_slot.inventory = inventory
 	quick_slot.stats = stats
+	quick_slot.cooldowns = cooldowns
 	_root.add_child(quick_slot)
 	if status_bar != null:
 		_root.move_child(quick_slot, status_bar.get_index())

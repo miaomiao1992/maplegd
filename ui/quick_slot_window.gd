@@ -8,7 +8,8 @@
 ## the inventory has none of is grayed, a skill the character can't use shows its disabled icon. It is shown by
 ## default; the Quick Slot function, the bar's QuickSlot button (show) and QuickSlotD button (hide) slide it in and
 ## out over "hideAnimDuration" (200 ms; assumed: down behind the bar), a toggle mid-slide being ignored.
-## Not yet: drops onto it, the skill cooldown sweep and numbers, the trigger effect, the controller layout.
+## Skills on their server cooldown show the sweep and the time left ([KeySlot]). Not yet: the cooldown's ending
+## effect, the trigger effect, the controller layout.
 class_name QuickSlotWindow
 extends Control
 
@@ -41,6 +42,8 @@ const WINDOW_SIZE := Vector2(209, 114)
 var settings: KeySettingsData
 var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
+## Skills on their server cooldown (the field's; see [member KeySlot.cooldowns]).
+var cooldowns: Dictionary[int, Array] = {}
 var three_rows: bool = false
 ## Shown (or sliding in).
 var shown: bool = true
@@ -91,6 +94,8 @@ func _ready() -> void:
 	var key_bindings: UiLayoutData = Assets.ui_layout(KEY_BINDINGS_UI)
 	for slot: Node in get_node(SLOTS).get_children():
 		(slot as KeySlot).layout = key_bindings
+		# Not kept in the scene (a plain property).
+		(slot as KeySlot).quick_slot = true
 	refresh()
 
 
@@ -177,6 +182,7 @@ func refresh() -> void:
 		var scan: int = settings.quick_slot_keys[index]
 		slot.inventory = inventory
 		slot.stats = stats
+		slot.cooldowns = cooldowns
 		slot.binding = key_map.get_binding(scan)
 		var label_frame: SpriteData = layout.get_named_frame(KEY_LABELS, str(LABEL_ALIASES.get(scan, scan)))
 		label.texture = label_frame.texture if label_frame != null else null

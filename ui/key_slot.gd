@@ -2,7 +2,10 @@
 ## "Quick slot"; KeySlotRenderer): a menu / action / face binding draws KeyBindings.img's "icon/<id>" (the key face
 ## with its caption) at the slot; a skill its icon and an item its icon, each at the slot + (0, 32) − its origin,
 ## an item with its total count in Basic's ItemNo digits at (0, 20), capped at 9999. [member quick_slot] draws an
-## unusable skill with its disabled icon and an item the inventory has none of grayed.
+## unusable skill with its disabled icon and an item the inventory has none of grayed, and a skill on its server
+## cooldown with SkillIcon's "CoolTime" sweep (frame (int)((total − left) / total × 15)) and what is left: whole
+## minutes in ItemNo digits from 60 s, else whole seconds in QuickSlot's "skillCooldownNumber" style
+## [constant COOLDOWN_STYLE], both right-aligned to x 31 at y 1 (ui-drawing.md "Quick slot").
 class_name KeySlot
 extends Control
 
@@ -13,6 +16,15 @@ const MAX_COUNT: int = 9999
 const DIGITS_UI: String = "Basic"
 const DIGITS: String = "ItemNo"
 const GRAYED := Color(0.5, 0.5, 0.5)
+const SWEEP_UI: String = "SkillIcon"
+const SWEEP: String = "CoolTime"
+const SWEEP_LAST_FRAME: int = 15
+const COOLDOWN_UI: String = "QuickSlot"
+const COOLDOWN_DIGITS: String = "skillCooldownNumber/%d"
+## The cooldown number style (a client option; style 0, the 8 × 11 digits, is assumed to be the default).
+const COOLDOWN_STYLE: int = 0
+const COOLDOWN_RIGHT: float = 31.0
+const COOLDOWN_TOP: float = 1.0
 
 ## [type, id] ([enum KeyMapData.Type]).
 var binding: Array = [KeyMapData.Type.NONE, 0]:
@@ -25,6 +37,8 @@ var layout: UiLayoutData
 var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
 var quick_slot: bool = false
+## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms].
+var cooldowns: Dictionary[int, Array] = {}
 
 
 func _init() -> void:
@@ -69,6 +83,54 @@ func _draw() -> void:
 	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), tint)
 	if count > 0:
 		_draw_count(mini(count, MAX_COUNT))
+	if quick_slot and type == KeyMapData.Type.SKILL:
+		_draw_cooldown()
+
+
+func _process(_delta: float) -> void:
+	if quick_slot and int(binding[0]) == KeyMapData.Type.SKILL and cooldowns.has(int(binding[1])):
+		queue_redraw()
+
+
+## The sweep and the time left of the skill's cooldown, if it has one running.
+func _draw_cooldown() -> void:
+	var cooldown: Array = cooldowns.get(int(binding[1]), [])
+	if cooldown.is_empty():
+		return
+	var total: int = int(cooldown[1])
+	var left: int = int(cooldown[0]) - Time.get_ticks_msec()
+	if left <= 0 or total <= 0:
+		return
+	var sweep_layout: UiLayoutData = Assets.ui_layout(SWEEP_UI)
+	var frame: int = clampi(int(float(total - left) / total * SWEEP_LAST_FRAME), 0, SWEEP_LAST_FRAME)
+	var sweep: SpriteData = sweep_layout.get_named_frame(SWEEP, str(frame)) if sweep_layout != null else null
+	if sweep != null and sweep.texture != null:
+		draw_texture(sweep.texture, -Vector2(sweep.origin))
+	if left >= 60000:
+		@warning_ignore("integer_division")
+		_draw_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS)
+	elif left >= 1000:
+		@warning_ignore("integer_division")
+		_draw_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE)
+
+
+## [param text]'s digits from [param digits_path] of [param digits], touching, right-aligned to
+## [constant COOLDOWN_RIGHT] at [constant COOLDOWN_TOP].
+func _draw_number(text: String, digits: UiLayoutData, digits_path: String) -> void:
+	if digits == null:
+		return
+	var glyphs: Array[SpriteData] = []
+	var width: float = 0.0
+	for digit: String in text:
+		var glyph: SpriteData = digits.get_named_frame(digits_path, digit)
+		if glyph == null or glyph.texture == null:
+			return
+		glyphs.append(glyph)
+		width += glyph.texture.get_width()
+	var x: float = COOLDOWN_RIGHT - width
+	for glyph: SpriteData in glyphs:
+		draw_texture(glyph.texture, Vector2(x, COOLDOWN_TOP))
+		x += glyph.texture.get_width()
 
 
 ## The item's total across the inventory.
