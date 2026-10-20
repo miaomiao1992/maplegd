@@ -1,9 +1,17 @@
-## The game's mouse cursor (decomp/spec/ui.md 29): UI/Cursor.img's animated states drawn above everything else,
-## each frame at the mouse − its origin, at the HUD's UI scale, with the system cursor hidden. [method set_state]
-## switches the state (restarting its animation) and [method restore] goes back to the previous one. The art is
-## loaded once the client's assets are known (the field sets [member Assets.root]); until then the system cursor
-## shows.
-## Assumed until the RE answers: when each state is used (only the normal one so far), the loop and restart.
+## The game's mouse cursor (decomp/spec/ui.md 29): UI/Cursor.img's animated states drawn above everything else
+## (the held item's icon included), each frame at the mouse − its origin, at the HUD's UI scale, with the system
+## cursor hidden over the window; the hotspot stays at least 5 px inside the right edge. Which state shows:
+## - 12 while the left button is held anywhere; releasing brings back the state from before the press;
+## - 11 while an item is held ([member dragging]);
+## - 4 over an enabled button;
+## - 5 over a filled item slot (a control's [code]get_cursor_state(at)[/code] answers for its own parts);
+## - 1 over an NPC when nothing of the UI is under the mouse ([member world_hover]);
+## - 0 otherwise.
+## A state change restarts its (looping) animation. After 60 s without mouse input it hides until the mouse moves.
+## The art is loaded once the client's assets are known (the field sets [member Assets.root]); until then the
+## system cursor shows. CW sets these on events (entering a control, hovering, pressing); the clone works them out
+## every frame, so leaving a button inside the same window goes back to 0 at once (in CW it waits for the next
+## control; the RE found no reset there, M).
 class_name GameCursor
 extends CanvasLayer
 
@@ -11,12 +19,25 @@ const UI_NAME: String = "Cursor"
 ## Above every other layer.
 const LAYER: int = 128
 const NORMAL: int = 0
+const WORLD_OBJECT: int = 1
+const BUTTON: int = 4
+const ITEM_SLOT: int = 5
+const DRAGGING: int = 11
+const PRESSED: int = 12
+const RIGHT_MARGIN: float = 5.0
+const IDLE_HIDE_MS: int = 60000
+
+## An item (or skill) is held on the cursor (set by the window holding it).
+static var dragging: bool = false
+## Whether an object of the world (an NPC) is under the mouse at [param at] (window pixels); set by the field.
+static var world_hover: Callable = func(_at: Vector2) -> bool: return false
 
 var state: int = NORMAL
 
-var _previous: int = NORMAL
 var _layout: UiLayoutData
 var _sprite := UiAnimation.new()
+var _pressed: bool = false
+var _last_mouse_ms: int = 0
 
 
 func _ready() -> void:
@@ -35,23 +56,25 @@ func _load_layout() -> void:
 		_show(state)
 
 
-## Shows state [param new_state] (a UI/Cursor.img child), remembering the current one for [method restore].
+## Shows state [param new_state] (a UI/Cursor.img child), restarting its animation; the same state is a no-op.
 func set_state(new_state: int) -> void:
 	if new_state == state:
 		return
-	_previous = state
 	state = new_state
 	_show(state)
-
-
-## Goes back to the state before the last [method set_state].
-func restore() -> void:
-	set_state(_previous)
 
 
 func _show(shown: int) -> void:
 	if _layout != null:
 		_sprite.animation = _layout.get_animation(str(shown))
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_last_mouse_ms = Time.get_ticks_msec()
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		_pressed = button.pressed
 
 
 func _process(_delta: float) -> void:
@@ -60,7 +83,29 @@ func _process(_delta: float) -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
 	var ui_scale: float = 2.0 if window_size.y >= Hud.UI_SCALE_HEIGHT else 1.0
 	scale = Vector2(ui_scale, ui_scale)
-	_sprite.position = (get_viewport().get_mouse_position() / ui_scale).floor()
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var at: Vector2 = (mouse / ui_scale).floor()
+	at.x = minf(at.x, window_size.x / ui_scale - RIGHT_MARGIN)
+	_sprite.position = at
+	_sprite.modulate.a = 0.0 if Time.get_ticks_msec() - _last_mouse_ms >= IDLE_HIDE_MS else 1.0
+	set_state(_get_wanted_state(mouse))
+
+
+## The state the mouse at [param mouse] (window pixels) calls for.
+func _get_wanted_state(mouse: Vector2) -> int:
+	if _pressed:
+		return PRESSED
+	if dragging:
+		return DRAGGING
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	if hovered == null:
+		return WORLD_OBJECT if world_hover.call(mouse) else NORMAL
+	var button := hovered as BaseButton
+	if button != null and not button.disabled:
+		return BUTTON
+	if hovered.has_method(&"get_cursor_state"):
+		return int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position()))
+	return NORMAL
 
 
 func _notification(what: int) -> void:

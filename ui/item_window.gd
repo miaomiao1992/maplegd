@@ -275,6 +275,7 @@ func refresh() -> void:
 		return
 	if _held_slot != 0 and not inventory.get(current_tab, {}).has(_held_slot):
 		_held_slot = 0
+		GameCursor.dragging = false
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 	scroll_bar.set_range(ceili(float(_get_slot_count()) / COLUMNS), ROWS, scroll_bar.first)
 	for tab: Node in get_node(TABS).get_children():
@@ -539,6 +540,7 @@ func _click_slot(slot: int) -> void:
 	if _held_slot == 0:
 		if inventory.get(current_tab, {}).has(slot) and _can_request():
 			_held_slot = slot
+			GameCursor.dragging = true
 			_show_slots()
 		return
 	if slot != _held_slot:
@@ -562,7 +564,14 @@ func _can_request(gap_ms: int = REQUEST_GAP_MS) -> bool:
 
 func _let_go() -> void:
 	_held_slot = 0
+	GameCursor.dragging = false
 	_show_slots()
+
+
+## The cursor over this window (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
+func get_cursor_state(at: Vector2) -> int:
+	var slot: int = _get_slot_at(at)
+	return GameCursor.ITEM_SLOT if slot != 0 and inventory.get(current_tab, {}).has(slot) else GameCursor.NORMAL
 
 
 ## The slot (1-based, scrolled) under [param at], 0 for none.

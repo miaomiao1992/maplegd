@@ -125,6 +125,11 @@ func tick(elapsed_ms: int) -> void:
 	_sync_after_tick()
 
 
+## Whether the NPC's current frame covers [param point] (world coordinates); hidden NPCs never do.
+func covers(point: Vector2) -> bool:
+	return visible and not spawn_hidden and _sprite.get_rect().has_point(_sprite.to_local(point))
+
+
 ## How far the current frame reaches above the NPC's feet (its origin's height).
 func get_frame_top() -> int:
 	return roundi(-_sprite.offset.y)

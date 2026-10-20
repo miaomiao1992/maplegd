@@ -151,6 +151,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	GameCursor.world_hover = func(_at: Vector2) -> bool: return false
 	if is_instance_valid(hud) and hud.get_parent() != self:
 		hud.queue_free()
 	if session != null:
@@ -390,6 +391,7 @@ func _on_tick() -> void:
 ## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
 ## The status bar reads the character's stats and the client's EXP table (the same values the server uses).
 func _add_hud() -> void:
+	GameCursor.world_hover = _is_npc_under
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
@@ -672,6 +674,17 @@ func _on_meso_drop_requested(amount: int) -> void:
 	if session == null or player == null:
 		return
 	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
+
+
+## Whether an NPC is under the window pixel [param at] (the world view stretches over the whole window).
+func _is_npc_under(at: Vector2) -> bool:
+	var window_size: Vector2 = get_tree().root.get_visible_rect().size
+	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	var point: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size)
+	for npc: Npc in npcs:
+		if is_instance_valid(npc) and npc.covers(point):
+			return true
+	return false
 
 
 ## Shows the skills and SP again in the skill window.
