@@ -9,8 +9,8 @@
 class_name MovementController
 extends RefCounted
 
-## Emitted when the drawing layer or foothold group of the object changes.
-signal layer_changed
+## Emitted with the new drawing [param layer] when the layer or foothold group of the object changes.
+signal layer_changed(layer: int)
 ## Emitted when the object jumps off a foothold (the client plays the "Jump" sound for the local user).
 signal jumped
 
@@ -353,7 +353,7 @@ func _set_foothold(new_foothold: Foothold, new_ladder: LadderRopeData, elapsed_m
 	if new_layer != layer or new_group != group:
 		group = new_group
 		layer = new_layer
-		layer_changed.emit()
+		layer_changed.emit(layer)
 	foothold = new_foothold
 	ladder_rope = new_ladder
 	move_action = _resolve_move_action(input_x, input_y, move_action)
@@ -987,7 +987,7 @@ func play_path() -> bool:
 			if new_foothold.layer != layer or new_foothold.group != group:
 				layer = new_foothold.layer
 				group = new_foothold.group
-				layer_changed.emit()
+				layer_changed.emit(layer)
 	else:
 		foothold = null
 	var new_ladder: LadderRopeData = space.get_ladder_rope(-on) if on < 0 else null
@@ -998,7 +998,7 @@ func play_path() -> bool:
 			if new_ladder.layer != layer or group != 0:
 				layer = new_ladder.layer
 				group = 0
-				layer_changed.emit()
+				layer_changed.emit(layer)
 	else:
 		ladder_rope = null
 	move_action = state["action"]

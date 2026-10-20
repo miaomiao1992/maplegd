@@ -711,10 +711,11 @@ func _spawn_extra_mobs() -> void:
 			server_field.spawn_mob(extra_mobs[index], x, int(below[1]), below[0], false, -1)
 
 
-## Moves [param node] to the life container of its controller's layer whenever that layer changes.
+## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
+## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
 func _follow_layer(node: Node2D, controller: MovementController) -> void:
-	controller.layer_changed.connect(func() -> void:
-			_move_to_layer.call_deferred(node, get_life_container(controller.layer)))
+	controller.layer_changed.connect(func(layer: int) -> void:
+			_move_to_layer.call_deferred(node, get_life_container(layer)))
 
 
 func _move_to_layer(node: Node2D, container: Node2D) -> void:
