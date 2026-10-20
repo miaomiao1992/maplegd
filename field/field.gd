@@ -424,6 +424,12 @@ func _add_hud() -> void:
 		if player != null:
 			player.avatar.set_expression(expression, -1)
 	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
+		hud.refresh_quick_slot()
+		if session != null:
+			session.send_to_server(Packet.change_quick_slot_keys(keys))
+	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
+	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.preset_wanted.connect(func(preset: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.select_key_preset(preset)))
