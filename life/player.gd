@@ -130,6 +130,8 @@ var _skill_reuse_until_ms: Dictionary[int, int] = {}
 ## When the unusable-weapon message was last shown (CUserLocal +18796).
 ## True when the character holds no weapon (and attacks with [constant BAREHANDS]).
 var barehanded: bool = false
+## While the chat input has the keyboard, the character reads no keys.
+var keys_blocked: bool = false
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -172,21 +174,21 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 ## pending portal teleport, then advances the avatar.
 func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_now_ms = now_ms
-	if Input.is_action_pressed(&"attack"):
+	if _is_held(&"attack"):
 		try_attack(now_ms, mobs)
-	else:
+	elif not keys_blocked:
 		for key: Key in skill_keys:
 			if Input.is_key_pressed(key):
 				try_skill(skill_keys[key], now_ms, mobs)
 				break
-	var vertical: int = int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up"))
+	var vertical: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
 	if avatar.is_playing_once():
 		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.
 		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 		controller.set_input(0, 1 if prone and vertical > 0 else 0)
 	else:
 		controller.set_input(
-				int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")), vertical)
+				int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
 	_enter_touched_portal()
 	_land_teleport()
@@ -702,8 +704,12 @@ func _land_teleport() -> void:
 	_track(controller)
 
 
+func _is_held(action: StringName) -> bool:
+	return not keys_blocked and Input.is_action_pressed(action)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if controller == null:
+	if controller == null or keys_blocked:
 		return
 	if event.is_action_pressed(&"jump", true):
 		controller.press_jump()

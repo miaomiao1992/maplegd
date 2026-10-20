@@ -89,5 +89,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.DROP_PICKUP:
 			if session.field != null:
 				session.field.handle_pickup(session, message)
+		Packet.CHAT:
+			if session.field != null:
+				session.field.handle_chat(session, message)
 		_:
 			push_warning("The server can't handle message %s." % message)

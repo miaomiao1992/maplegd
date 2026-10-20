@@ -31,7 +31,7 @@ const LEVEL_FONT: String = "LevelNo"
 const LEVEL_SPACING: int = 1
 ## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the submenus, the buttons that only show
 ## in some states (Controller with a gamepad, QuickSlotD with the quick slot out) and the chat's own pieces the log
-## window draws or that aren't used yet (the edit box while not typing, the target list, the resize strip and the
+## window draws or that aren't used yet (the edit box until typing starts, the target list, the resize strip and the
 ## strip's scroll bar; live CW screenshots show the log with Basic's "VScr4" and no resize strip).
 ## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
 ## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
@@ -50,6 +50,11 @@ const CHAT_BACKGROUND: String = "chat/canvas:chatbackgrnd1"
 ## left measured on live CW screenshots; the cut is assumed), in its type's text color with no background or time.
 const CHAT_LINE_FROM: String = "chat/vector:chatlog_lt"
 const CHAT_LINE_TO: String = "chat/vector:chatlog_rb"
+## The chat input's box (shown while typing) and its text area, which clips the text at "chatedit_rb" (a live
+## screenshot cuts descenders there).
+const CHAT_EDIT: String = "chat/canvas:chatedit"
+const CHAT_EDIT_FROM: String = "chat/vector:chatedit_lt"
+const CHAT_EDIT_TO: String = "chat/vector:chatedit_rb"
 ## The expanded log window's left edge and bottom on the bar (live CW screenshots).
 const CHAT_LOG_LEFT: int = 4
 const CHAT_LOG_BOTTOM: int = 4
@@ -95,8 +100,10 @@ var chat_log: ChatLog:
 		if chat_log != null:
 			chat_log.changed.connect(_on_chat_log_changed)
 		_chat_view.chat_log = value
+		chat_input.chat_log = value
 		_on_chat_log_changed()
 var chat_expanded: bool = false
+var chat_input := ChatInput.new()
 
 var _since_refresh_ms: float = REDRAW_MS
 ## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide), its back rect and its number text.
@@ -240,6 +247,14 @@ func _set_up_chat() -> void:
 		var button: TextureButton = _piece(path) as TextureButton
 		if button != null:
 			button.pressed.connect(actions[path])
+	chat_input.position = Vector2(layout.get_vector(CHAT_EDIT_FROM))
+	chat_input.size = Vector2(layout.get_vector(CHAT_EDIT_TO)) - chat_input.position
+	var edit: CanvasItem = _piece(CHAT_EDIT)
+	if edit != null:
+		edit.add_sibling(chat_input)
+	else:
+		add_child(chat_input)
+	chat_input.typing_changed.connect(_on_typing_changed)
 	set_chat_expanded(chat_expanded)
 
 
@@ -254,8 +269,16 @@ func set_chat_expanded(expanded: bool) -> void:
 		var piece: CanvasItem = _piece(path)
 		if piece != null:
 			piece.visible = expanded
-	_chat_line.visible = not expanded
+	_chat_line.visible = not expanded and not chat_input.typing
 	_chat_view.visible = expanded
+
+
+## While typing the edit box shows over the strip, hiding the collapsed line (assumed).
+func _on_typing_changed(typing: bool) -> void:
+	var edit: CanvasItem = _piece(CHAT_EDIT)
+	if edit != null:
+		edit.visible = typing
+	_chat_line.visible = not chat_expanded and not typing
 
 
 ## A new line shows in the collapsed strip at once.

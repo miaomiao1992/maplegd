@@ -24,6 +24,8 @@ const MOB_CHANGE_CONTROLLER: int = 978
 const MOB_CTRL_ACK: int = 996
 ## CMob::OnHPIndicator.
 const MOB_HP_INDICATOR: int = 1008
+## CUser::OnChat (UserChat): a user's map chat line, with its log / balloon flags.
+const USER_CHAT: int = 556
 ## CDropPool::OnDropEnterField / OnDropLeaveField.
 const DROP_ENTER_FIELD: int = 1134
 const DROP_LEAVE_FIELD: int = 1135
@@ -39,12 +41,19 @@ const MOB_MOVE: int = 763
 const MELEE_ATTACK: int = 223
 const SHOOT_ATTACK: int = 224
 const MAGIC_ATTACK: int = 225
+## Map chat (CField::SendChatMsg).
+const CHAT: int = 231
 ## The character took damage (CP_UserHit).
 const USER_HIT: int = 229
 ## Pick up a drop (CW's request is virtualized; v83 CP 202).
 const DROP_PICKUP: int = CLONE_OP_BASE + 2
 ## The client entered a map (stands in for the login and field-transfer flow).
 const ENTER_FIELD: int = CLONE_OP_BASE + 3
+
+## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
+## client always sends both; the server sends both for normal chat.
+const CHAT_LOG: int = 1
+const CHAT_BALLOON: int = 2
 
 ## MESSAGE types.
 const MESSAGE_DROP_PICKUP: int = 0
@@ -164,6 +173,16 @@ static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
 ## Array[int] (ms after the attack starts)}; [param skill_id] at [param skill_level] (0 for none).
 static func attack(op: int, skill_id: int, skill_level: int, targets: Array) -> Dictionary:
 	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets}
+
+
+static func chat(text: String) -> Dictionary:
+	return {"op": CHAT, "text": text, "flags": CHAT_LOG | CHAT_BALLOON}
+
+
+## [param name] (character [param character_id]) said [param text] on the map.
+static func user_chat(character_id: int, name: String, admin: bool, text: String, flags: int) -> Dictionary:
+	return {"op": USER_CHAT, "character_id": character_id, "name": name, "admin": admin, "text": text,
+			"flags": flags}
 
 
 static func user_hit(damage: int) -> Dictionary:

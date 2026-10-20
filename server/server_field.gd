@@ -22,6 +22,8 @@ const DROP_SPACING: int = 25
 const REGEN_INTERVAL_MS: int = 10000
 ## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
 const PICKUP_REACH: int = 100
+## Chat lines are cut to the client's limit (decomp/spec/ui.md 44; admins' 256 isn't used, there are none yet).
+const CHAT_MAX_LENGTH: int = 70
 
 
 ## A mob spawn point of the map (its "life" entry).
@@ -184,6 +186,17 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			_kill(mob, session, last_delay)
 		elif not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
+
+
+## Map chat: relayed to everyone on the map, the sender included, as a log line and a balloon; empty lines are
+## dropped.
+func handle_chat(session: ClientSession, message: Dictionary) -> void:
+	var text: String = String(message.get("text", "")).left(CHAT_MAX_LENGTH)
+	if text.strip_edges().is_empty():
+		return
+	var character: ServerCharacter = session.character
+	_broadcast(Packet.user_chat(character.id, character.stats.character_name, false, text,
+			Packet.CHAT_LOG | Packet.CHAT_BALLOON))
 
 
 ## A pickup request: the drop goes to the character when it may have it and it fits; mesos are added at once.

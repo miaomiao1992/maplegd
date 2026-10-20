@@ -23,6 +23,10 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
+## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md).
+const USER_BALLOON_STYLE: String = "0"
+## Map chat logs as "name : text" (decomp/spec/social.md "Receiving map chat").
+const CHAT_LINE: String = "%s : %s"
 ## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
 const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
 ## A drop is asked for again only this long after the last request for it, and requests are this far apart.
@@ -73,6 +77,8 @@ var npcs: Array[Npc] = []
 var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
+## The balloon over the local character, replaced by its next line.
+var player_balloon: ChatBalloon
 var damage_number_layer: Node2D
 ## Effects drawn above everything else (the level-up effect).
 var top_effect_layer: Node2D
@@ -325,6 +331,7 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.chat_input.typing
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 	for mob: Mob in mobs.duplicate():
@@ -334,7 +341,7 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
-	if player != null and Input.is_action_pressed(&"pick_up"):
+	if player != null and not player.keys_blocked and Input.is_action_pressed(&"pick_up"):
 		_try_pick_up()
 	GameServer.get_local().tick(elapsed_ms)
 
@@ -345,6 +352,7 @@ func _add_hud() -> void:
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
+	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	if scaler == null or not scaler.call(&"add_ui", hud):
 		add_child(hud)
@@ -416,6 +424,8 @@ func _handle_message(message: Dictionary) -> void:
 				player.apply_inventory_change(int(message["tab"]), message["slots"])
 		Packet.MESSAGE:
 			_show_system_message(message)
+		Packet.USER_CHAT:
+			_show_user_chat(message)
 
 
 ## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.
@@ -481,6 +491,27 @@ func _try_pick_up() -> void:
 		_last_pickup_ms = time_ms
 		session.send_to_server(Packet.drop_pickup(drop.id, feet.x, feet.y))
 		return
+
+
+## Sends a line typed in the chat input as map chat.
+func _on_chat_submitted(text: String) -> void:
+	if session != null:
+		session.send_to_server(Packet.chat(text))
+
+
+## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
+## is shown so far, so other users' lines are only logged.
+func _show_user_chat(message: Dictionary) -> void:
+	var flags: int = int(message["flags"])
+	var line: String = CHAT_LINE % [message["name"], message["text"]]
+	if flags & Packet.CHAT_LOG:
+		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
+	var own: bool = session != null and int(message["character_id"]) == session.character.id
+	if flags & Packet.CHAT_BALLOON and own and player != null:
+		if is_instance_valid(player_balloon):
+			player_balloon.queue_free()
+		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(USER_BALLOON_STYLE), line,
+				player, Vector2i(0, -player.avatar.get_height()))
 
 
 ## Shows a system message (MESSAGE) as a side message: EXP gained, or a pickup's result.
