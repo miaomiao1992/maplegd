@@ -260,7 +260,9 @@ func refresh() -> void:
 	for slot: Node in get_node(PALETTE).get_children():
 		var index: int = slot.get_index()
 		var function: Array = _get_palette_function(index)
-		var bound: bool = function.is_empty() or not key_map.find(int(function[0]), int(function[1])).is_empty()
+		# A function on the cursor isn't back in the palette until it is dropped.
+		var bound: bool = function.is_empty() or _held == function \
+				or not key_map.find(int(function[0]), int(function[1])).is_empty()
 		(slot as KeySlot).binding = [KeyMapData.Type.NONE, 0] if bound else function
 	for index: int in PRESET_BUTTONS.size():
 		var button := get_node_or_null(UiSceneBuilder.get_node_path(PRESET_BUTTONS[index])) as TextureButton
@@ -335,9 +337,17 @@ func _on_left_click(at: Vector2, scan: int) -> void:
 	var double: bool = scan >= 0 and scan == _last_click_scan and now - _last_click_ms <= DOUBLE_CLICK_MS
 	_last_click_ms = now
 	_last_click_scan = scan
-	if double and _held.is_empty():
-		_unbind(scan)
+	# A double-click on a bound key unbinds it: its first click picked the binding up from this key, so the
+	# second leaves it off instead of putting it back. A click that dropped a binding doesn't start one.
+	var target: int = int(KeyMapData.SHARED_KEYS.get(scan, scan))
+	if double and not _held.is_empty() and _held_from == target:
+		_held = []
+		_held_from = -1
+		_last_click_scan = -1
+		_after_edit()
 		return
+	if scan >= 0 and not _held.is_empty():
+		_last_click_scan = -1
 	if scan >= 0:
 		_click_key(scan)
 		return
