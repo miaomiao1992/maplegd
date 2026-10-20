@@ -4,8 +4,9 @@
 ## an item with its total count in Basic's ItemNo digits at (0, 20), capped at 9999. [member quick_slot] draws an
 ## unusable skill with its disabled icon and an item the inventory has none of grayed, and a skill on its server
 ## cooldown with SkillIcon's "CoolTime" sweep (frame (int)((total − left) / total × 15)) and what is left: whole
-## minutes in ItemNo digits from 60 s, else whole seconds in QuickSlot's "skillCooldownNumber" style
-## [constant COOLDOWN_STYLE], both right-aligned to x 31 at y 1 (ui-drawing.md "Quick slot").
+## minutes in ItemNo digits from 60 s (right-aligned to x 31 at y 1), else whole seconds in QuickSlot's
+## "skillCooldownNumber" style [constant COOLDOWN_STYLE] (centered at (1 + (32 − w) / 2, (32 − h) / 2 + 1), two
+## digits overlapping 2 px; ui-drawing.md "Quick slot").
 class_name KeySlot
 extends Control
 
@@ -21,10 +22,12 @@ const SWEEP: String = "CoolTime"
 const SWEEP_LAST_FRAME: int = 15
 const COOLDOWN_UI: String = "QuickSlot"
 const COOLDOWN_DIGITS: String = "skillCooldownNumber/%d"
-## The cooldown number style (a client option; style 0, the 8 × 11 digits, is assumed to be the default).
-const COOLDOWN_STYLE: int = 0
-const COOLDOWN_RIGHT: float = 31.0
-const COOLDOWN_TOP: float = 1.0
+## The cooldown number style (the client option soQuickSlotNum, default 2: the yellow 10 × 13 digits; the CW
+## Options window has no control for it).
+const COOLDOWN_STYLE: int = 2
+const COOLDOWN_OVERLAP: float = 2.0
+const MINUTES_RIGHT: float = 31.0
+const MINUTES_TOP: float = 1.0
 
 ## [type, id] ([enum KeyMapData.Type]).
 var binding: Array = [KeyMapData.Type.NONE, 0]:
@@ -108,29 +111,36 @@ func _draw_cooldown() -> void:
 		draw_texture(sweep.texture, -Vector2(sweep.origin))
 	if left >= 60000:
 		@warning_ignore("integer_division")
-		_draw_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS)
+		_draw_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
 	elif left >= 1000:
 		@warning_ignore("integer_division")
-		_draw_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE)
+		_draw_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE,
+				COOLDOWN_OVERLAP, true)
 
 
-## [param text]'s digits from [param digits_path] of [param digits], touching, right-aligned to
-## [constant COOLDOWN_RIGHT] at [constant COOLDOWN_TOP].
-func _draw_number(text: String, digits: UiLayoutData, digits_path: String) -> void:
+## [param text]'s digits from [param digits_path] of [param digits], [param overlap] px into each other: centered in
+## the slot ([param centered]: at (1 + (32 − w) / 2, (32 − h) / 2 + 1)), else right-aligned to
+## [constant MINUTES_RIGHT] at [constant MINUTES_TOP].
+func _draw_number(text: String, digits: UiLayoutData, digits_path: String, overlap: float, centered: bool) -> void:
 	if digits == null:
 		return
-	var glyphs: Array[SpriteData] = []
+	var glyphs: Array[Texture2D] = []
 	var width: float = 0.0
+	var height: float = 0.0
 	for digit: String in text:
 		var glyph: SpriteData = digits.get_named_frame(digits_path, digit)
 		if glyph == null or glyph.texture == null:
 			return
-		glyphs.append(glyph)
+		glyphs.append(glyph.texture)
 		width += glyph.texture.get_width()
-	var x: float = COOLDOWN_RIGHT - width
-	for glyph: SpriteData in glyphs:
-		draw_texture(glyph.texture, Vector2(x, COOLDOWN_TOP))
-		x += glyph.texture.get_width()
+		height = maxf(height, glyph.texture.get_height())
+	width -= overlap * (glyphs.size() - 1)
+	var at := Vector2(MINUTES_RIGHT - width, MINUTES_TOP)
+	if centered:
+		at = Vector2(1.0 + floorf((SIZE.x - width) / 2.0), floorf((SIZE.y - height) / 2.0) + 1.0)
+	for glyph: Texture2D in glyphs:
+		draw_texture(glyph, at)
+		at.x += glyph.get_width() - overlap
 
 
 ## The item's total across the inventory.
