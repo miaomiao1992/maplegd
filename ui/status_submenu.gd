@@ -60,8 +60,6 @@ func setup(status_bar: StatusBar) -> void:
 	if _root == null:
 		return
 	_root.visible = false
-	if _layer != null:
-		use_layer(_layer)
 	_top = _root.get_node_or_null(^"Top") as TextureRect
 	_middle = _root.get_node_or_null(^"Middle") as TextureRect
 	_bottom = _root.get_node_or_null(^"Bottom") as TextureRect
@@ -71,7 +69,7 @@ func setup(status_bar: StatusBar) -> void:
 		var buttons: Array[TextureButton] = []
 		for path: String in bar.layout.order:
 			if path.begins_with("%s/%s/button:" % [ROOT, menu]):
-				var button: TextureButton = bar.get_piece(path) as TextureButton
+				var button: TextureButton = _get_piece(path) as TextureButton
 				if button != null:
 					var index: int = buttons.size()
 					button.pressed.connect(_choose.bind(menu, index))
@@ -80,6 +78,15 @@ func setup(status_bar: StatusBar) -> void:
 		var opener: TextureButton = bar.get_piece(OPENERS[menu]) as TextureButton
 		if opener != null:
 			opener.pressed.connect(toggle.bind(menu))
+	if _layer != null:
+		use_layer(_layer)
+
+
+## Image piece [param path] ("submenu/…" ones are found under the popup, wherever it was moved to).
+func _get_piece(path: String) -> Node:
+	if path.begins_with(ROOT + "/") and _root != null:
+		return _root.get_node_or_null(UiSceneBuilder.get_node_path(path.trim_prefix(ROOT + "/")))
+	return bar.get_piece(path)
 
 
 ## A bar button or hotkey: opens [param menu], or closes whichever popup is open (only the popup's own Left / Right
@@ -104,10 +111,10 @@ func open(menu: String) -> void:
 	shown = menu
 	_selected[menu] = 0
 	for other: String in MENUS:
-		var group: CanvasItem = bar.get_piece("%s/%s" % [ROOT, other])
+		var group: CanvasItem = _get_piece("%s/%s" % [ROOT, other])
 		if group != null:
 			group.visible = other == menu
-		var title: CanvasItem = bar.get_piece("%s/canvas:%s" % [ROOT, other])
+		var title: CanvasItem = _get_piece("%s/canvas:%s" % [ROOT, other])
 		if title != null:
 			title.visible = other == menu
 	var height: float = ENTRY_PITCH * _entries[menu].size() + EXTRA_HEIGHT
