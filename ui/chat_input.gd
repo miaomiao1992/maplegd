@@ -1,6 +1,7 @@
 ## The chat input on the status bar's strip (decomp/spec/ui.md 44-47, decomp/spec/social.md "Chat"): Enter opens it,
-## Enter sends the line and keeps it open; an empty line, Esc or a click elsewhere only take the focus away, and
-## Left / Right with nothing typed close it, collapsing a log the opening expanded (live). It holds at most
+## Enter sends the line and keeps it open; Enter on an empty line, Esc, Left / Right with nothing typed and a click
+## elsewhere close it (live; decomp/spec/ui.md 47), and the arrow that closed it doesn't move the character until the
+## key repeats ([signal arrow_closed]). It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
 ## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
 ## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
@@ -18,6 +19,9 @@ signal submitted(text: String)
 signal notice_wanted(text: String)
 ## The box opened or closed.
 signal typing_changed(typing: bool)
+## Left / Right ([param keycode]) closed the empty box: that press doesn't walk (live: walking starts with the key's
+## first repeat).
+signal arrow_closed(keycode: Key)
 
 const MAX_LENGTH: int = 70
 const HISTORY_SIZE: int = 8
@@ -36,9 +40,6 @@ const SLASH: int = 47
 var typing: bool = false
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
 var target: int = 0
-## How the box last closed: true for the arrows on an empty line (a log the opening expanded collapses again), false
-## for Enter on an empty line, Esc and a click elsewhere (they only take the focus away; live).
-var closed_collapsing: bool = true
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
 ## then focuses it.
 var shown_unfocused: bool = false:
@@ -98,12 +99,11 @@ func open() -> void:
 	typing_changed.emit(true)
 
 
-## Closes the box, keeping what was typed; [param collapsing] false only takes the focus away.
-func close(collapsing: bool = true) -> void:
+## Closes the box, keeping what was typed.
+func close() -> void:
 	if not typing:
 		return
 	typing = false
-	closed_collapsing = collapsing
 	visible = shown_unfocused
 	queue_redraw()
 	typing_changed.emit(false)
@@ -121,7 +121,7 @@ func _input(event: InputEvent) -> void:
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var inside: bool = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
 		if typing and not inside:
-			close(false)
+			close()
 		elif not typing and inside and visible and _is_shown():
 			# A click on the shown edit bar focuses it.
 			open()
@@ -162,7 +162,7 @@ func _handle_key(key: InputEventKey) -> void:
 		return
 	match key.keycode:
 		KEY_ESCAPE:
-			close(false)
+			close()
 		KEY_BACKSPACE:
 			if _caret > 0:
 				_text = _text.erase(_caret - 1)
@@ -173,6 +173,7 @@ func _handle_key(key: InputEventKey) -> void:
 			# With nothing typed the arrows give the keys back to the character.
 			if _text.is_empty():
 				close()
+				arrow_closed.emit(key.keycode)
 			elif key.keycode == KEY_LEFT:
 				_caret = maxi(_caret - 1, 0)
 			else:
@@ -226,7 +227,7 @@ func _submit() -> void:
 	_caret = 0
 	_scroll = 0.0
 	if line.is_empty():
-		close(false)
+		close()
 		return
 	if line.begins_with("/"):
 		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the

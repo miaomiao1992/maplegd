@@ -437,6 +437,9 @@ func _add_hud() -> void:
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
+	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
+		if player != null:
+			player.hold_off(&"move_left" if keycode == KEY_LEFT else &"move_right"))
 	hud.key_router.face_handler = func(expression: int) -> void:
 		if player != null:
 			player.avatar.set_expression(expression, -1)

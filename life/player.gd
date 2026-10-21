@@ -47,6 +47,8 @@ const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
 ## A buff or toggle request blocks the next one this long from its sending; the client doesn't wait for an answer
 ## (decomp/spec/skills.md 5.3, CW's default mode).
 const BUFF_REQUEST_GAP_MS: int = 500
+## The Windows key-repeat delay: a key another control used starts acting at its first repeat.
+const KEY_REPEAT_DELAY_MS: int = 500
 ## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), a weapon the skill doesn't take. Shown
 ## at most every [constant MESSAGE_GAP_MS] (buffs.md "Using a buff"; the weapon message is assumed to share it).
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
@@ -169,6 +171,8 @@ var _skill_reuse_until_ms: Dictionary[int, int] = {}
 var barehanded: bool = false
 ## While the chat input has the keyboard, the character reads no keys.
 var keys_blocked: bool = false
+## Held actions ignored until a field time (a press that closed the chat box; [method hold_off]).
+var _held_off: Dictionary[StringName, int] = {}
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -949,7 +953,20 @@ func _land_teleport() -> void:
 
 
 func _is_held(action: StringName) -> bool:
-	return not keys_blocked and Input.is_action_pressed(action)
+	if not keys_blocked and Input.is_action_pressed(action):
+		if not _held_off.has(action):
+			return true
+		if _now_ms >= _held_off[action]:
+			_held_off.erase(action)
+			return true
+		return false
+	_held_off.erase(action)
+	return false
+
+
+## Ignores [param action] while held until [constant KEY_REPEAT_DELAY_MS] from now (a press another control used).
+func hold_off(action: StringName) -> void:
+	_held_off[action] = _now_ms + KEY_REPEAT_DELAY_MS
 
 
 func _unhandled_input(event: InputEvent) -> void:
