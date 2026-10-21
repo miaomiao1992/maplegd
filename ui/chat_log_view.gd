@@ -39,6 +39,9 @@ const SCROLL_BAR: String = "scroll"
 ## Rows a mouse wheel notch scrolls (assumed).
 const WHEEL_ROWS: int = 1
 const HEADER: float = 17.0
+## The log area (background, rows, scroll bar) starts this far down the window; the window ends 2 px below it
+## (ui-drawing.md "Chat log": scroll bar at y 15, row top H + 15 − k·rowH; live: the background from y 15).
+const CONTENT_TOP: int = 15
 const MIN_HEIGHT: int = 26
 const MAX_HEIGHT: int = 325
 const RESIZE_BAND := Vector2(12, 18)
@@ -107,7 +110,7 @@ func set_height(new_height: int) -> void:
 	size = Vector2(WIDTH, height + HEADER)
 	position.y = _bottom - size.y
 	if _scroll_bar != null:
-		_scroll_bar.position = Vector2(SCROLL_BAR_LEFT, HEADER)
+		_scroll_bar.position = Vector2(SCROLL_BAR_LEFT, CONTENT_TOP)
 		_scroll_bar.size = Vector2(15, height)
 	_rebuild()
 
@@ -160,14 +163,15 @@ func _count_fitting(text: String, x: float) -> int:
 
 func _draw() -> void:
 	if background != null:
-		draw_texture_rect(background, Rect2(0, HEADER, size.x, height), false)
+		draw_texture_rect(background, Rect2(0, CONTENT_TOP, size.x, height), false)
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
 	var shown: int = mini(get_visible_rows(), _rows.size() - first)
 	var empty_rows: int = get_visible_rows() - shown
 	for slot: int in shown:
 		var row: Array = _rows[first + slot]
-		var top: float = HEADER + (slot + empty_rows) * ROW_HEIGHT
+		# Rows hang from the bottom: the k-th from the bottom at H + 15 − k·rowH.
+		var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
 			draw_rect(Rect2(BACKGROUND_LEFT, top, BACKGROUND_WIDTH, ROW_HEIGHT), back)

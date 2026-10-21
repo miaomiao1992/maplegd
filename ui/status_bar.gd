@@ -297,6 +297,7 @@ func _ready() -> void:
 		if button != null:
 			button.pressed.connect(actions[path])
 	chat_input.typing_changed.connect(_on_typing_changed)
+	chat_input.keeps_open = [get_node(CHAT_LOG_VIEW) as Control]
 	_add_target_menu()
 	set_chat_expanded(chat_expanded)
 	submenu.setup(self)

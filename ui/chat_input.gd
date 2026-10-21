@@ -38,6 +38,8 @@ const CARET_BLINK_MS: int = 500
 const SLASH: int = 47
 
 var typing: bool = false
+## Controls a click on doesn't close the box (the chat log, so it can be resized or scrolled while typing).
+var keeps_open: Array[Control] = []
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
 var target: int = 0
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
@@ -123,7 +125,7 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var inside: bool = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
-		if typing and not inside:
+		if typing and not inside and not _is_over_kept(button.position):
 			close()
 		elif not typing and inside and visible and _is_shown():
 			# A click on the shown edit bar focuses it.
@@ -146,6 +148,15 @@ func _input(event: InputEvent) -> void:
 		return
 	_handle_key(key)
 	get_viewport().set_input_as_handled()
+
+
+## Whether viewport point [param at] is over one of [member keeps_open] (shown).
+func _is_over_kept(at: Vector2) -> bool:
+	for control: Control in keeps_open:
+		var local: Vector2 = control.get_global_transform_with_canvas().affine_inverse() * at
+		if control.is_visible_in_tree() and Rect2(Vector2.ZERO, control.size).has_point(local):
+			return true
+	return false
 
 
 ## The box can open while the status bar shows.
