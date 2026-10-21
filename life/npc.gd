@@ -15,6 +15,8 @@ extends FieldObject
 ## The NPC says [param text] (the field shows it in a chat balloon).
 signal spoke(text: String)
 
+## The click area without dc* keys: (−22, −65) to (22, 0) around the NPC's feet.
+const DEFAULT_CLICK_AREA := Rect2i(-22, -65, 44, 65)
 ## Action numbers: 0 and 1 are standing and walking, the template's gestures follow.
 const FIRST_GESTURE_ACTION: int = 2
 ## After picking, the next gesture waits this long plus up to [constant GESTURE_WAIT_RANGE_MS] (0x6D20B1),
@@ -125,9 +127,17 @@ func tick(elapsed_ms: int) -> void:
 	_sync_after_tick()
 
 
-## Whether the NPC's current frame covers [param point] (world coordinates); hidden NPCs never do.
+## Whether the NPC's click area covers [param point] (world coordinates; decomp/spec/npcs.md "Talking" 1): the
+## template's dcLeft / dcTop / dcRight / dcBottom around its position (default −22, −65, 22, 0), half-open, not its
+## frame. Hidden NPCs never do.
 func covers(point: Vector2) -> bool:
-	return visible and not spawn_hidden and _sprite.get_rect().has_point(_sprite.to_local(point))
+	if not visible or spawn_hidden:
+		return false
+	var area := Rect2i(Vector2i(int(info.get("dcLeft", DEFAULT_CLICK_AREA.position.x)),
+			int(info.get("dcTop", DEFAULT_CLICK_AREA.position.y))), Vector2i.ZERO)
+	area.end = Vector2i(int(info.get("dcRight", DEFAULT_CLICK_AREA.end.x)),
+			int(info.get("dcBottom", DEFAULT_CLICK_AREA.end.y)))
+	return area.has_point(Vector2i(point.floor() - position))
 
 
 ## How far the current frame reaches above the NPC's feet (its origin's height).

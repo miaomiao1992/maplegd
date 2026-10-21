@@ -4,8 +4,9 @@
 ## ([code]x + runWidth ≤ width − margin[/code], x from margin) is placed whole, a longer one is split at
 ## [code]width − margin − x − 10[/code] px, back to just after its last space, else its last '.', else moved whole to
 ## the next line (at a line start it breaks mid-word). A line is as tall as its tallest piece + 2 (an empty line the
-## font height + 2) and pieces sit on its bottom. Colors and bold follow the style codes; [code]#L<n>#…#l[/code] makes
-## a menu item.
+## font height + 2); a piece more than 5 px shorter than its line is centered on it, others sit on its bottom, and
+## every menu piece sits 10 px lower (the line aligner). Colors and bold follow the style codes; [code]#L<n>#…#l[/code]
+## makes a menu item.
 ## Assumed: a lone LF breaks like CR (the clone's own scripts use it); an image piece is as big as its texture.
 class_name DialogText
 extends RefCounted
@@ -47,6 +48,10 @@ const FONT_HEIGHT: int = 16
 const LINE_GAP: int = 2
 ## How much narrower a split line is than a whole run may be.
 const SPLIT_SLACK: int = 10
+## A piece this much shorter than its line or less sits on the line's bottom; a shorter one is centered.
+const CENTER_SLACK: int = 5
+## Menu pieces sit this much lower than their line.
+const MENU_DROP: int = 10
 ## The "#L" marker's width (its bullet is drawn inside).
 const MARKER_WIDTH: int = 18
 
@@ -278,7 +283,11 @@ class _Layout:
 			return
 		var height: int = _line_height if not _line.is_empty() else FONT_HEIGHT
 		for piece: Piece in _line:
-			piece.rect.position.y = y + height - piece.rect.size.y
+			var room: int = height - piece.rect.size.y
+			@warning_ignore("integer_division")
+			piece.rect.position.y = y + (room / 2 if room > CENTER_SLACK else room)
+			if piece.menu >= 0:
+				piece.rect.position.y += MENU_DROP
 		y += height + LINE_GAP
 		x = margin
 		_line.clear()

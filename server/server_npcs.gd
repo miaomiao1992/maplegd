@@ -7,7 +7,7 @@ extends RefCounted
 
 const SCRIPT_PATH: String = "res://server/scripts/npc/%07d.gd"
 ## The click talk range (√(1166² + 966²)); the NPC Chat key's 200 px is the client's.
-const TALK_RANGE: float = 1514.0
+const TALK_RANGE: int = 1514
 
 
 ## A talk request: NPC template [code]npc_id[/code], the character at [code]x, y[/code].
@@ -59,6 +59,6 @@ static func stop(session: ClientSession) -> void:
 static func _is_placed_near(field: ServerField, npc_id: int, at: Vector2) -> bool:
 	for life: LifeData in field.data.life:
 		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
-				and at.distance_to(Vector2(life.x, life.cy)) <= TALK_RANGE:
+				and int(at.distance_to(Vector2(life.x, life.cy))) < TALK_RANGE:
 			return true
 	return false

@@ -24,10 +24,12 @@ const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
 ## Talking (npcs.md "Talking" 1-2; a single click talks in CW, live): the click reach (√(1166² + 966²)), the NPC
-## Chat key's reach, and the request gap.
-const NPC_CLICK_RANGE: float = 1514.0
+## Chat key's reach, and the throttles.
+const NPC_CLICK_RANGE: int = 1514
 const NPC_KEY_RANGE: float = 200.0
-const NPC_TALK_GAP_MS: int = 500
+## A click talks at most this often; the NPC Chat key at most every [constant NPC_KEY_GAP_MS].
+const NPC_CLICK_GAP_MS: int = 200
+const NPC_KEY_GAP_MS: int = 500
 ## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
 ## speak in "dead".
 const USER_BALLOON_STYLE: String = "0"
@@ -111,8 +113,9 @@ var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
-## When the last NPC talk request went out (field ms).
-var _npc_talk_ms: int = -NPC_TALK_GAP_MS
+## When a click / the NPC Chat key last talked to an NPC (field ms).
+var _npc_click_ms: int = -NPC_CLICK_GAP_MS
+var _npc_key_ms: int = -NPC_KEY_GAP_MS
 var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
@@ -199,11 +202,12 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		# The event is in the world view's pixels already (not the window's): it only needs the camera undone.
+	# A left release on an NPC talks (the press doesn't count). The event is in the world view's pixels already
+	# (not the window's): it only needs the camera undone.
+	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var npc: Npc = _npc_at((make_input_local(click) as InputEventMouseButton).position)
 		if npc != null:
-			_talk_to(npc, NPC_CLICK_RANGE)
+			_click_npc(npc)
 	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
 		hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
 	if event.is_action_pressed(&"toggle_debug"):
@@ -848,25 +852,40 @@ func _is_npc_under(at: Vector2) -> bool:
 	return _npc_under(at) != null
 
 
-## The NPC under the window pixel [param at], or null (the topmost: the last placed).
+## The NPC under the window pixel [param at], or null (the first placed wins).
 func _npc_under(at: Vector2) -> Npc:
 	var window_size: Vector2 = get_tree().root.get_visible_rect().size
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
 	return _npc_at(get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size))
 
 
-## The NPC covering world point [param point], or null (the topmost: the last placed).
+## The NPC covering world point [param point], or null (the first placed wins).
 func _npc_at(point: Vector2) -> Npc:
-	for index: int in range(npcs.size() - 1, -1, -1):
-		var npc: Npc = npcs[index]
+	for npc: Npc in npcs:
 		if is_instance_valid(npc) and npc.covers(point):
 			return npc
 	return null
 
 
-## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while climbing.
+## A click on [param npc] (npcs.md "Talking" 1-2): within reach ((int) distance < [constant NPC_CLICK_RANGE]),
+## not during an attack or skill, at most every [constant NPC_CLICK_GAP_MS] (counted from the last click that
+## talked). Out of reach nothing shows.
+func _click_npc(npc: Npc) -> void:
+	if player == null or player.avatar.is_playing_once() or time_ms - _npc_click_ms < NPC_CLICK_GAP_MS:
+		return
+	var at := Vector2(player.controller.x, player.controller.y)
+	if int(at.distance_to(npc.position)) >= NPC_CLICK_RANGE:
+		return
+	if _talk_to(npc):
+		_npc_click_ms = time_ms
+
+
+## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while climbing,
+## at most every [constant NPC_KEY_GAP_MS].
 func _talk_to_nearest_npc() -> void:
-	if player == null or player.controller.is_climbing():
+	if player == null or player.controller.is_climbing() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS:
+		return
+	if hud.status_bar != null and hud.status_bar.is_capturing_keys():
 		return
 	var at := Vector2(player.controller.x, player.controller.y)
 	var nearest: Npc = null
@@ -875,22 +894,17 @@ func _talk_to_nearest_npc() -> void:
 			continue
 		if nearest == null or at.distance_to(npc.position) < at.distance_to(nearest.position):
 			nearest = npc
-	if nearest != null:
-		_talk_to(nearest, NPC_KEY_RANGE)
+	if nearest != null and Vector2(player.controller.x, player.controller.y).distance_to(nearest.position) \
+			<= NPC_KEY_RANGE and _talk_to(nearest):
+		_npc_key_ms = time_ms
 
 
-## Asks the server to talk to [param npc] when the character is within [param reach], alive, without a dialog open,
-## and the last request is [constant NPC_TALK_GAP_MS] old.
-func _talk_to(npc: Npc, reach: float) -> void:
+## Asks the server to talk to [param npc] (alive, no dialog open); false when it wasn't asked.
+func _talk_to(npc: Npc) -> bool:
 	if player == null or session == null or player.stats.hp <= 0 or hud.is_npc_dialog_open():
-		return
-	if hud.status_bar != null and hud.status_bar.is_capturing_keys() and reach == NPC_KEY_RANGE:
-		return
-	var at := Vector2(player.controller.x, player.controller.y)
-	if at.distance_to(npc.position) > reach or time_ms - _npc_talk_ms < NPC_TALK_GAP_MS:
-		return
-	_npc_talk_ms = time_ms
-	session.send_to_server(Packet.npc_talk(npc.template_id, int(at.x), int(at.y)))
+		return false
+	session.send_to_server(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
+	return true
 
 
 ## Shows the server's script dialog; the answer goes back to the script.

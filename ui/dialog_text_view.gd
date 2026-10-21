@@ -95,7 +95,7 @@ func get_menu_at(at: Vector2) -> int:
 	return hit
 
 
-## A piece's text cell top (pieces sit on their line's bottom).
+## A piece's text cell top.
 static func _cell_top(piece: DialogText.Piece) -> int:
 	return piece.rect.end.y - DialogText.FONT_HEIGHT
 
