@@ -6,7 +6,7 @@
 class_name NpcScript
 extends RefCounted
 
-## The player answered the open dialog (the server's [method answer]).
+## The player answered the open dialog (the server's [method receive_answer]).
 signal replied(answer: Variant)
 
 ## Dialog types (CW numbering; npcs.md 3).
@@ -76,7 +76,9 @@ func ask_text(text: String, default: String = "", min_length: int = 0, max_lengt
 	if answer == null:
 		return null
 	var line: String = str(answer)
-	return line if line.length() >= min_length and line.length() <= max_length else null
+	if line.length() < min_length or line.length() > max_length:
+		return null
+	return line
 
 
 ## Sends a dialog and waits for its answer (null once the conversation has ended).
@@ -94,7 +96,7 @@ func _ask(type: int, text: String, extra: Dictionary = {}) -> Variant:
 
 ## The player's answer to the open dialog of [param type]: a closed dialog ends the conversation. Other types are
 ## ignored (a reply to something not asked).
-func answer(type: int, value: Variant) -> void:
+func receive_answer(type: int, value: Variant) -> void:
 	if pending_type == 0 or type != pending_type:
 		return
 	replied.emit(value)

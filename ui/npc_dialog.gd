@@ -1,0 +1,481 @@
+## The NPC script dialog (CUtilDlgEx style 0, popup flag 0; decomp/spec/ui-drawing.md "The NPC dialog", npcs.md
+## "Script dialogs"): the NPC's portrait and name tag on the left, its rich text ([DialogText], 340 px wide, margin 8;
+## margin 2 for the input kinds) at (158, 23), and the type's buttons. Its scene (res://ui/<client>/NpcDialog.tscn,
+## made by [method build_extras]) holds UI/UtilDlgEx.img "UtilDlgEx": "t" at the top, "c" tiled from y 28, "s" at
+## the bottom, the portrait, the "bar" name tag, the input box and every button (shown per type).
+## Height: the text's height, at least 110, + 106 (Say, YesNo, Accept, Menu: text at y 23); the input kinds take the
+## text's height, at least 110, + 96 and center the text in it. Buttons: Prev (w − 128, h − 77), Next (w − 78,
+## h − 77), OK instead of Next (w − 54, h − 26), End Chat (9, h − 26), Yes / No (w − 108 / w − 54, h − 26), Accept
+## / Decline (w − 130 / w − 65, h − 26), the input kinds' OK (w − 54, h − 26). The portrait is centered on x 80.
+## The input box: the edit at (textX + 2, textY + textH + 5), 211 × 14, in Arial 12 black, starting all selected,
+## inside a black 1-px border with a white fill.
+## Placement (CUtilDlgEx__CreateAndPlace_q 0x142ABF7B0): Say / YesNo / Accept / Menu open where the last of them
+## closed (UI position 1620, kept on screen), else centered; the input kinds always centered (the host does it).
+## It is modal: the mouse and keys go only to it. A press inside it off the buttons reveals the whole text; the top
+## strip (y 0–22) drags it. Keys (they never finish the reveal): Enter presses the focused button, else Say → Next,
+## YesNo / Accept → End Chat, Menu → the selected item, the input kinds → OK; Esc → End Chat; Y / N → Yes / No; the
+## move-left / right keys move the button focus (wrapping), move-up / down the menu selection (stopping at the ends);
+## the NPC Chat key → the focused button or Next in a Say, the selected item in a Menu. Buttons and menu items work
+## while the text is still revealing (1 character per 30-ms update).
+## Answers go out through [signal answered]: Say NEXT / PREV (OK = Next), YesNo and Accept YES / NO, Menu the item,
+## AskNumber / AskText the value, and null when End Chat or Esc closed it.
+class_name NpcDialog
+extends Control
+
+## The player answered (null: the dialog was closed); the dialog then frees itself.
+signal answered(type: int, answer: Variant)
+## The input was refused: the host shows [param text] in a notice and the dialog stays open.
+signal notice_wanted(text: String)
+
+const UI_NAME: String = "NpcDialog"
+const DIALOG_UI: String = "UtilDlgEx"
+const FRAME: String = "UtilDlgEx"
+const TOP: NodePath = ^"Top"
+const CENTER: NodePath = ^"Center"
+const BOTTOM: NodePath = ^"Bottom"
+const PORTRAIT: NodePath = ^"Portrait"
+const NAME_TAG: NodePath = ^"NameTag"
+const NAME: NodePath = ^"NameTag/Name"
+const TEXT: NodePath = ^"Text"
+const INPUT: NodePath = ^"Input"
+## Buttons: node name, UtilDlgEx piece.
+const BUTTONS: Dictionary[String, String] = {"Prev": "BtPrev", "Next": "BtNext", "OK": "BtOK", "Close": "BtClose",
+		"Yes": "BtYes", "No": "BtNo", "Accept": "BtQYes", "Decline": "BtQNo"}
+const WIDTH: int = 529
+const TOP_HEIGHT: int = 28
+const BOTTOM_HEIGHT: int = 58
+const TEXT_AT := Vector2i(158, 23)
+const LAYOUT_WIDTH: int = 340
+const MARGIN: int = 8
+const INPUT_MARGIN: int = 2
+const MIN_TEXT_HEIGHT: int = 110
+## Taller text gets a scroll bar (not in the clone yet: the text is cut).
+const MAX_TEXT_HEIGHT: int = 240
+const HEIGHT_EXTRA: int = 106
+const INPUT_HEIGHT_EXTRA: int = 96
+const MENU_EXTRA: int = 5
+## The drag strip's height.
+const DRAG_HEIGHT: int = 23
+## The portrait's canvas is centered on x 80 with its bottom at y 23 + (visible − (h + 9)) / 2 + h (at h − 52 when
+## that doesn't fit), the name tag's top 4 px above that bottom (live, Heena and Roger: the spec's "+ tag height 23"
+## puts both 7 px too high).
+const PORTRAIT_X: int = 80
+const PORTRAIT_TAG_ALLOWANCE: int = 9
+const NAME_TAG_OVERLAP: int = 4
+const PORTRAIT_FLOOR_FROM_BOTTOM: int = 52
+const NAME_TAG_SIZE := Vector2i(121, 23)
+const NAME_FONT_SIZE: int = 11
+## The name's top inside the tag (live).
+const NAME_TEXT_Y: int = 4
+## Button corners from the window's bottom-right (Close from its bottom-left).
+const PREV_FROM_CORNER := Vector2i(128, 77)
+const NEXT_FROM_CORNER := Vector2i(78, 77)
+const OK_FROM_CORNER := Vector2i(54, 26)
+const CLOSE_AT_FROM_BOTTOM := Vector2i(9, 26)
+const YES_FROM_CORNER := Vector2i(108, 26)
+const NO_FROM_CORNER := Vector2i(54, 26)
+const ACCEPT_FROM_CORNER := Vector2i(130, 26)
+const DECLINE_FROM_CORNER := Vector2i(65, 26)
+## The input box: below the text, 211 × 14 inside its border.
+const INPUT_GAP: int = 5
+const INPUT_SIZE := Vector2i(211, 14)
+const INPUT_TEXT_COLOR := Color.BLACK
+const SELECTION_COLOR := Color8(0, 0, 127)
+const SELECTED_TEXT_COLOR := Color.WHITE
+const CARET_BLINK_MS: int = 300
+## AskNumber holds a 64-bit number: at most 19 digits.
+const MAX_DIGITS: int = 19
+## Refusals (StringPool 1161, 1164, 1165; AskText's minimum from v83's "Please enter at least %d characters.").
+const ONLY_NUMBERS: String = "Only numbers are allowed."
+const TOO_LOW: String = "You may only enter a number \r\nequal to or higher than %d."
+const TOO_HIGH: String = "You may only enter a number \r\nequal to or lower than %d."
+const TOO_SHORT: String = "Please enter at least %d characters."
+## Typewriter: one character per update.
+const REVEAL_INTERVAL_MS: float = 30.0
+
+## Where the last Say / YesNo / Accept / Menu dialog closed (UI position 1620), null before any.
+static var saved_position: Variant = null
+
+## The dialog type (an [NpcScript] constant).
+var type: int = NpcScript.SAY
+## Tells whether a key event is bound to the NPC Chat action (set by the host).
+var is_npc_chat_key: Callable = func(_event: InputEventKey) -> bool: return false
+var _minimum: int = 0
+var _maximum: int = 0
+var _input_text: String = ""
+var _input_selected: bool = true
+var _blink_ms: float = 0.0
+var _reveal_ms: float = 0.0
+var _drag_from: Variant = null
+var _answered: bool = false
+## The keyboard-focused button, or null.
+var _focused: TextureButton
+
+
+## A dialog of [param dialog_type] from NPC [param npc_id] showing [param text]; [param extra] holds the type's
+## fields (Say "prev" / "next", the input kinds "default" / "min" / "max"), [param context] the text's
+## substitutions ([method DialogText.layout]).
+static func create(npc_id: int, dialog_type: int, text: String, extra: Dictionary,
+		context: Dictionary = {}) -> NpcDialog:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
+	var dialog: NpcDialog
+	if ResourceLoader.exists(path):
+		dialog = load(path).instantiate() as NpcDialog
+	else:
+		dialog = NpcDialog.new()
+		dialog.build_extras()
+	dialog._set_up(npc_id, dialog_type, text, extra, context)
+	return dialog
+
+
+## Whether this type opens at the saved position (CreateAndPlace_q: kinds 0, 1 and 6).
+static func is_placed_by_save(dialog_type: int) -> bool:
+	return dialog_type in [NpcScript.SAY, NpcScript.YES_NO, NpcScript.ACCEPT, NpcScript.ASK_MENU]
+
+
+## Adds the dialog's nodes, so its scene holds them.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(DIALOG_UI)
+	if layout == null:
+		return
+	for entry: Array in [[TOP, "t"], [CENTER, "c"], [BOTTOM, "s"]]:
+		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%s" % [FRAME, entry[1]])
+		rect.name = String(entry[0])
+		rect.stretch_mode = TextureRect.STRETCH_TILE
+		add_child(rect)
+	(get_node(CENTER) as Control).position.y = TOP_HEIGHT
+	var portrait := TextureRect.new()
+	portrait.name = String(PORTRAIT)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(portrait)
+	var tag: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/bar" % FRAME)
+	tag.name = String(NAME_TAG)
+	add_child(tag)
+	var label := UiText.new()
+	label.name = String(NAME).get_file()
+	label.font = Assets.ui_font(NAME_FONT_SIZE)
+	label.font_size = NAME_FONT_SIZE
+	label.size = Vector2(NAME_TAG_SIZE)
+	tag.add_child(label)
+	var view := DialogTextView.new()
+	view.name = String(TEXT)
+	view.position = Vector2(TEXT_AT)
+	view.bullet = layout.get_canvas("%s/dot0" % FRAME).texture
+	view.hovered_bullet = layout.get_canvas("%s/dot1" % FRAME).texture
+	add_child(view)
+	var input := Control.new()
+	input.name = String(INPUT)
+	input.visible = false
+	input.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	input.clip_contents = true
+	input.size = Vector2(INPUT_SIZE)
+	add_child(input)
+	for button_name: String in BUTTONS:
+		var button: TextureButton = UiSceneBuilder.make_state_button(layout, "%s/%s" % [FRAME, BUTTONS[button_name]])
+		button.name = button_name
+		button.visible = false
+		add_child(button)
+	size = Vector2(WIDTH, TOP_HEIGHT + BOTTOM_HEIGHT)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_button("Prev").pressed.connect(_reply.bind(NpcScript.PREV))
+	_button("Next").pressed.connect(_reply.bind(NpcScript.NEXT))
+	_button("OK").pressed.connect(_on_ok)
+	_button("Close").pressed.connect(_reply.bind(null))
+	_button("Yes").pressed.connect(_reply.bind(NpcScript.YES))
+	_button("No").pressed.connect(_reply.bind(NpcScript.NO))
+	_button("Accept").pressed.connect(_reply.bind(NpcScript.YES))
+	_button("Decline").pressed.connect(_reply.bind(NpcScript.NO))
+	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
+	(get_node(INPUT) as Control).draw.connect(_draw_input)
+
+
+func _button(button_name: String) -> TextureButton:
+	return get_node(button_name) as TextureButton
+
+
+func _text_view() -> DialogTextView:
+	return get_node(TEXT) as DialogTextView
+
+
+func _is_input() -> bool:
+	return type == NpcScript.ASK_TEXT or type == NpcScript.ASK_NUMBER
+
+
+func _is_yes_no() -> bool:
+	return type == NpcScript.YES_NO or type == NpcScript.ACCEPT
+
+
+func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, context: Dictionary) -> void:
+	type = dialog_type
+	var input_kind: bool = _is_input()
+	var laid: Dictionary = DialogText.layout(text, LAYOUT_WIDTH, INPUT_MARGIN if input_kind else MARGIN,
+			DialogText.DEFAULT_COLOR, context)
+	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcScript.ASK_MENU else 0)
+	var visible_height: int = maxi(text_height, MIN_TEXT_HEIGHT)
+	if not input_kind:
+		visible_height = mini(visible_height, MAX_TEXT_HEIGHT)
+	var height: int = visible_height + (INPUT_HEIGHT_EXTRA if input_kind else HEIGHT_EXTRA)
+	size = Vector2(WIDTH, height)
+	(get_node(CENTER) as Control).size = Vector2(WIDTH, height - BOTTOM_HEIGHT - TOP_HEIGHT)
+	(get_node(BOTTOM) as Control).position.y = height - BOTTOM_HEIGHT
+	var view: DialogTextView = _text_view()
+	@warning_ignore("integer_division")
+	var text_y: int = TEXT_AT.y + ((visible_height - text_height) / 2 if input_kind else 0)
+	view.position = Vector2(TEXT_AT.x, text_y)
+	view.size = Vector2(LAYOUT_WIDTH, visible_height)
+	view.clip_contents = true
+	view.pieces = laid["pieces"]
+	view.revealed = 0
+	_set_speaker(npc_id, visible_height, height)
+	_set_buttons(extra, height)
+	var input: Control = get_node(INPUT)
+	input.visible = input_kind
+	if input_kind:
+		input.position = Vector2(TEXT_AT.x + 2, text_y + text_height + INPUT_GAP)
+		_minimum = int(extra.get("min", 0))
+		_maximum = int(extra.get("max", 0))
+		_input_text = str(extra.get("default", ""))
+		queue_redraw()
+
+
+## The NPC's standing frame and its name tag.
+func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
+	var npc: NpcData = Assets.npc(npc_id)
+	var portrait: TextureRect = get_node(PORTRAIT)
+	var frame: SpriteData = null
+	if npc != null and npc.get_animation(&"stand") != null and not npc.get_animation(&"stand").frames.is_empty():
+		frame = npc.get_animation(&"stand").frames[0]
+	var portrait_size: Vector2i = Vector2i(frame.texture.get_size()) if frame != null else Vector2i.ZERO
+	@warning_ignore("integer_division")
+	var bottom: int = TEXT_AT.y + (visible_height - (portrait_size.y + PORTRAIT_TAG_ALLOWANCE)) / 2 + portrait_size.y
+	if portrait_size.y + PORTRAIT_TAG_ALLOWANCE > visible_height:
+		bottom = height - PORTRAIT_FLOOR_FROM_BOTTOM
+	if frame != null:
+		portrait.texture = frame.texture
+		portrait.size = Vector2(portrait_size)
+		@warning_ignore("integer_division")
+		portrait.position = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y)
+	var tag: Control = get_node(NAME_TAG)
+	tag.position = Vector2(PORTRAIT_X - 60, bottom - NAME_TAG_OVERLAP)
+	var label: UiText = get_node(NAME)
+	label.text = npc.npc_name if npc != null else ""
+	if label.font != null:
+		var text_width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				NAME_FONT_SIZE).x
+		label.position = Vector2(floorf((NAME_TAG_SIZE.x - text_width) / 2.0), NAME_TEXT_Y)
+
+
+func _set_buttons(extra: Dictionary, height: int) -> void:
+	var corner := Vector2(WIDTH, height)
+	var shown: Dictionary[String, Vector2] = {"Close": Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)}
+	match type:
+		NpcScript.SAY:
+			if bool(extra.get("prev", false)):
+				shown["Prev"] = corner - Vector2(PREV_FROM_CORNER)
+			if bool(extra.get("next", false)):
+				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER)
+			else:
+				shown["OK"] = corner - Vector2(OK_FROM_CORNER)
+		NpcScript.YES_NO:
+			shown["Yes"] = corner - Vector2(YES_FROM_CORNER)
+			shown["No"] = corner - Vector2(NO_FROM_CORNER)
+		NpcScript.ACCEPT:
+			shown["Accept"] = corner - Vector2(ACCEPT_FROM_CORNER)
+			shown["Decline"] = corner - Vector2(DECLINE_FROM_CORNER)
+		NpcScript.ASK_TEXT, NpcScript.ASK_NUMBER:
+			shown["OK"] = corner - Vector2(OK_FROM_CORNER)
+	for button_name: String in BUTTONS:
+		var button: TextureButton = _button(button_name)
+		button.visible = shown.has(button_name)
+		if button.visible:
+			button.position = shown[button_name]
+
+
+func _process(delta: float) -> void:
+	if _is_input():
+		_blink_ms += delta * 1000.0
+		(get_node(INPUT) as CanvasItem).queue_redraw()
+	var view: DialogTextView = _text_view()
+	if view.is_fully_revealed():
+		return
+	_reveal_ms += delta * 1000.0
+	while _reveal_ms >= REVEAL_INTERVAL_MS and not view.is_fully_revealed():
+		_reveal_ms -= REVEAL_INTERVAL_MS
+		view.revealed += 1
+
+
+func _draw() -> void:
+	if not _is_input():
+		return
+	# The input box: a black 1-px border around a white fill.
+	var input: Control = get_node(INPUT)
+	var box := Rect2(input.position - Vector2(3, 3), Vector2(INPUT_SIZE.x + 3, 18))
+	draw_rect(box.grow(-0.5), Color.BLACK, false, 1.0)
+	draw_rect(box.grow(-1), Color.WHITE)
+
+
+func _draw_input() -> void:
+	var input: Control = get_node(INPUT)
+	var font: Font = Assets.ui_font(DialogText.FONT_SIZE)
+	if font == null:
+		return
+	var width: float = font.get_string_size(_input_text, HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE).x
+	var ascent: float = font.get_ascent(DialogText.FONT_SIZE)
+	if _input_selected and not _input_text.is_empty():
+		input.draw_rect(Rect2(0.0, 0.0, width, ascent), SELECTION_COLOR)
+	input.draw_string(font, Vector2(0.0, ascent), _input_text, HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE,
+			SELECTED_TEXT_COLOR if _input_selected else INPUT_TEXT_COLOR)
+	if int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
+		input.draw_rect(Rect2(width, 0.0, 1.0, ascent), INPUT_TEXT_COLOR)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			_text_view().reveal_all()
+			_drag_from = null
+			if button.position.y < DRAG_HEIGHT:
+				_drag_from = button.position
+		else:
+			_drag_from = null
+		accept_event()
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null and _drag_from != null:
+		position = (position + motion.position - (_drag_from as Vector2)).round()
+		accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed:
+		return
+	# Modal: every key press is the dialog's.
+	get_viewport().set_input_as_handled()
+	if _is_input():
+		_type_key(key)
+		return
+	if key.echo:
+		return
+	var view: DialogTextView = _text_view()
+	if key.keycode == KEY_ESCAPE:
+		_reply(null)
+	elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
+		if _focused != null:
+			_focused.pressed.emit()
+		elif type == NpcScript.SAY:
+			_reply(NpcScript.NEXT)
+		elif _is_yes_no():
+			_reply(null)
+		elif type == NpcScript.ASK_MENU and view.selected >= 0:
+			_reply(view.selected)
+	elif _is_yes_no() and key.keycode in [KEY_Y, KEY_N]:
+		_reply(NpcScript.YES if key.keycode == KEY_Y else NpcScript.NO)
+	elif is_npc_chat_key.call(key):
+		if type == NpcScript.SAY:
+			if _focused != null:
+				_focused.pressed.emit()
+			else:
+				_reply(NpcScript.NEXT)
+		elif type == NpcScript.ASK_MENU and view.selected >= 0:
+			_reply(view.selected)
+	elif key.is_action(&"move_left") or key.is_action(&"move_right"):
+		_move_focus(1 if key.is_action(&"move_right") else -1)
+	elif key.is_action(&"move_up") or key.is_action(&"move_down"):
+		view.move_selection(1 if key.is_action(&"move_down") else -1)
+
+
+## The input kinds' typing: Enter is OK, Esc closes, Backspace deletes; typing replaces the starting selection.
+## AskNumber takes digits only.
+func _type_key(key: InputEventKey) -> void:
+	_blink_ms = 0.0
+	match key.keycode:
+		KEY_ENTER, KEY_KP_ENTER:
+			if not key.echo:
+				_on_ok()
+			return
+		KEY_ESCAPE:
+			if not key.echo:
+				_reply(null)
+			return
+		KEY_BACKSPACE:
+			_input_text = "" if _input_selected else _input_text.left(-1)
+			_input_selected = false
+			return
+	if key.unicode < 32:
+		return
+	if _input_selected:
+		_input_text = ""
+		_input_selected = false
+	var character: String = char(key.unicode)
+	if type == NpcScript.ASK_NUMBER:
+		if character.is_valid_int() and _input_text.length() < MAX_DIGITS:
+			_input_text += character
+	elif _maximum <= 0 or _input_text.length() < _maximum:
+		_input_text += character
+
+
+## Moves the keyboard focus [param step] buttons along (left to right, wrapping); the focused one shows its
+## "keyFocused" look.
+func _move_focus(step: int) -> void:
+	var buttons: Array[TextureButton] = []
+	for button_name: String in BUTTONS:
+		if _button(button_name).visible:
+			buttons.append(_button(button_name))
+	if buttons.is_empty():
+		return
+	buttons.sort_custom(func(a: TextureButton, b: TextureButton) -> bool: return a.position.x < b.position.x)
+	var index: int = buttons.find(_focused)
+	if index < 0:
+		index = 0 if step > 0 else buttons.size() - 1
+	else:
+		index = posmod(index + step, buttons.size())
+	_set_focused(buttons[index])
+
+
+func _set_focused(button: TextureButton) -> void:
+	if _focused != null:
+		_focused.texture_normal = _focused.get_meta(&"normal")
+	_focused = button
+	if button.texture_focused != null:
+		button.set_meta(&"normal", button.texture_normal)
+		button.texture_normal = button.texture_focused
+	else:
+		button.set_meta(&"normal", button.texture_normal)
+
+
+## OK: Next in a Say; the input kinds check their value first (a refusal asks for a notice and stays open).
+func _on_ok() -> void:
+	match type:
+		NpcScript.ASK_NUMBER:
+			if not _input_text.is_empty() and not _input_text.is_valid_int():
+				notice_wanted.emit(ONLY_NUMBERS)
+				return
+			var value: int = _input_text.to_int()
+			if value < _minimum:
+				notice_wanted.emit(TOO_LOW % _minimum)
+			elif value > _maximum:
+				notice_wanted.emit(TOO_HIGH % _maximum)
+			else:
+				_reply(value)
+		NpcScript.ASK_TEXT:
+			if _input_text.length() < _minimum:
+				notice_wanted.emit(TOO_SHORT % _minimum)
+			else:
+				_reply(_input_text)
+		_:
+			_reply(NpcScript.NEXT)
+
+
+func _reply(answer: Variant) -> void:
+	if _answered:
+		return
+	_answered = true
+	if is_placed_by_save(type):
+		saved_position = position
+	answered.emit(type, answer)
+	queue_free()

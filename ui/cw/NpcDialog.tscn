@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/npc_dialog.gd" id="1_55d6b"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/t.png" id="2_y2scj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/c.png" id="3_0mk31"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/s.png" id="4_k7y50"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/bar.png" id="5_tkgdk"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="6_pwd4c"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="7_8sn5c"]
+[ext_resource type="Script" path="res://ui/dialog_text_view.gd" id="8_u81d1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/dot0.png" id="9_45q4h"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/dot1.png" id="10_xlrqg"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="11_75ee0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtPrev/normal/0.png" id="12_qp3r7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtPrev/pressed/0.png" id="13_u14tq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtPrev/mouseOver/0.png" id="14_jqhti"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtPrev/disabled/0.png" id="15_qoq61"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtPrev/keyFocused/0.png" id="16_12s3f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNext/normal/0.png" id="17_i6oxj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNext/pressed/0.png" id="18_vrt28"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNext/mouseOver/0.png" id="19_3qrkt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNext/disabled/0.png" id="20_12wgt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNext/keyFocused/0.png" id="21_bq6pg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtOK/normal/0.png" id="22_kf1sn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtOK/pressed/0.png" id="23_nsfbu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtOK/mouseOver/0.png" id="24_ydbnn"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtOK/disabled/0.png" id="25_2lwra"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtOK/keyFocused/0.png" id="26_2cp3k"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtClose/normal/0.png" id="27_aisdq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtClose/pressed/0.png" id="28_bnmdv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtClose/mouseOver/0.png" id="29_i21jk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtClose/disabled/0.png" id="30_pyqo8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtClose/keyFocused/0.png" id="31_aroe8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtYes/normal/0.png" id="32_hb7w6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtYes/pressed/0.png" id="33_3kmou"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtYes/mouseOver/0.png" id="34_gwl63"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtYes/disabled/0.png" id="35_h4wmo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtYes/keyFocused/0.png" id="36_sex7w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNo/normal/0.png" id="37_f3aon"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNo/pressed/0.png" id="38_1kted"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNo/mouseOver/0.png" id="39_ia2lt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNo/disabled/0.png" id="40_q8c4m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtNo/keyFocused/0.png" id="41_1qn6c"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQYes/normal/0.png" id="42_mx1a8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQYes/pressed/0.png" id="43_fcj5i"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQYes/mouseOver/0.png" id="44_3hbsk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQYes/disabled/0.png" id="45_y8x6j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQYes/keyFocused/0.png" id="46_rxsra"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQNo/normal/0.png" id="47_ixne0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQNo/pressed/0.png" id="48_hpkse"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQNo/mouseOver/0.png" id="49_mhurh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQNo/disabled/0.png" id="50_o85b6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx/UtilDlgEx/BtQNo/keyFocused/0.png" id="51_lowoa"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mwpvr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_70d5k"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gv4e6"]
+
+[node name="NpcDialog" type="Control" unique_id=1235426464]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 529.0
+offset_bottom = 86.0
+script = ExtResource("1_55d6b")
+
+[node name="Top" type="TextureRect" parent="." unique_id=184545447]
+layout_mode = 0
+offset_right = 529.0
+offset_bottom = 28.0
+mouse_filter = 2
+texture = ExtResource("2_y2scj")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Center" type="TextureRect" parent="." unique_id=987024480]
+layout_mode = 0
+offset_top = 28.0
+offset_right = 529.0
+offset_bottom = 48.0
+mouse_filter = 2
+texture = ExtResource("3_0mk31")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="." unique_id=997397522]
+layout_mode = 0
+offset_right = 529.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture = ExtResource("4_k7y50")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Portrait" type="TextureRect" parent="." unique_id=1691674505]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="NameTag" type="TextureRect" parent="." unique_id=440617005]
+layout_mode = 0
+offset_right = 121.0
+offset_bottom = 19.0
+mouse_filter = 2
+texture = ExtResource("5_tkgdk")
+expand_mode = 1
+
+[node name="Name" type="Control" parent="NameTag" unique_id=813067439]
+anchors_preset = 0
+offset_right = 121.0
+offset_bottom = 23.0
+mouse_filter = 2
+script = ExtResource("6_pwd4c")
+font = ExtResource("7_8sn5c")
+font_size = 11
+
+[node name="Text" type="Control" parent="." unique_id=101302217]
+anchors_preset = 0
+offset_left = 158.0
+offset_top = 23.0
+offset_right = 158.0
+offset_bottom = 23.0
+script = ExtResource("8_u81d1")
+bullet = ExtResource("9_45q4h")
+hovered_bullet = ExtResource("10_xlrqg")
+
+[node name="Input" type="LineEdit" parent="." unique_id=1051592162]
+visible = false
+layout_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_mwpvr")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_70d5k")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_gv4e6")
+theme_override_fonts/font = ExtResource("11_75ee0")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_constants/minimum_character_width = 0
+flat = true
+
+[node name="Prev" type="TextureButton" parent="." unique_id=1985703548]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("12_qp3r7")
+texture_pressed = ExtResource("13_u14tq")
+texture_hover = ExtResource("14_jqhti")
+texture_disabled = ExtResource("15_qoq61")
+texture_focused = ExtResource("16_12s3f")
+
+[node name="Next" type="TextureButton" parent="." unique_id=1246039237]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("17_i6oxj")
+texture_pressed = ExtResource("18_vrt28")
+texture_hover = ExtResource("19_3qrkt")
+texture_disabled = ExtResource("20_12wgt")
+texture_focused = ExtResource("21_bq6pg")
+
+[node name="OK" type="TextureButton" parent="." unique_id=330824627]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("22_kf1sn")
+texture_pressed = ExtResource("23_nsfbu")
+texture_hover = ExtResource("24_ydbnn")
+texture_disabled = ExtResource("25_2lwra")
+texture_focused = ExtResource("26_2cp3k")
+
+[node name="Close" type="TextureButton" parent="." unique_id=1472723090]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("27_aisdq")
+texture_pressed = ExtResource("28_bnmdv")
+texture_hover = ExtResource("29_i21jk")
+texture_disabled = ExtResource("30_pyqo8")
+texture_focused = ExtResource("31_aroe8")
+
+[node name="Yes" type="TextureButton" parent="." unique_id=1731126998]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("32_hb7w6")
+texture_pressed = ExtResource("33_3kmou")
+texture_hover = ExtResource("34_gwl63")
+texture_disabled = ExtResource("35_h4wmo")
+texture_focused = ExtResource("36_sex7w")
+
+[node name="No" type="TextureButton" parent="." unique_id=1358719366]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("37_f3aon")
+texture_pressed = ExtResource("38_1kted")
+texture_hover = ExtResource("39_ia2lt")
+texture_disabled = ExtResource("40_q8c4m")
+texture_focused = ExtResource("41_1qn6c")
+
+[node name="Accept" type="TextureButton" parent="." unique_id=743569935]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("42_mx1a8")
+texture_pressed = ExtResource("43_fcj5i")
+texture_hover = ExtResource("44_3hbsk")
+texture_disabled = ExtResource("45_y8x6j")
+texture_focused = ExtResource("46_rxsra")
+
+[node name="Decline" type="TextureButton" parent="." unique_id=299489454]
+visible = false
+layout_mode = 0
+focus_mode = 0
+texture_normal = ExtResource("47_ixne0")
+texture_pressed = ExtResource("48_hpkse")
+texture_hover = ExtResource("49_mhurh")
+texture_disabled = ExtResource("50_o85b6")
+texture_focused = ExtResource("51_lowoa")

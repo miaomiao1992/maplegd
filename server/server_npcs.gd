@@ -34,6 +34,8 @@ static func talk(server: GameServer, session: ClientSession, message: Dictionary
 
 ## Runs [param script] and lets the character talk again once it returns.
 static func _run(character: ServerCharacter, script: NpcScript) -> void:
+	# The base talk() is empty; every NPC's own is a coroutine.
+	@warning_ignore("redundant_await")
 	await script.talk()
 	if character.conversation == script:
 		character.conversation = null
@@ -43,7 +45,7 @@ static func _run(character: ServerCharacter, script: NpcScript) -> void:
 static func reply(session: ClientSession, message: Dictionary) -> void:
 	var script: NpcScript = session.character.conversation
 	if script != null:
-		script.answer(int(message["type"]), message.get("answer"))
+		script.receive_answer(int(message["type"]), message.get("answer"))
 
 
 ## Ends the character's conversation (a map change, a disconnect).

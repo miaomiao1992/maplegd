@@ -4,6 +4,8 @@ class_name MobData
 extends Resource
 
 @export var id: int
+## The name from String/Mob.img.
+@export var mob_name: String = ""
 ## The template's "info" properties (e.g. "speed", "flySpeed", "level"), keyed by WZ name.
 @export var info: Dictionary = {}
 ## Animations by action name ("stand", "move", "jump", "fly", "hit1", "die1", ...).

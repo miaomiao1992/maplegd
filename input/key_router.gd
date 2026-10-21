@@ -4,7 +4,8 @@
 ## that can't be used alone shows "This skill cannot be used by itself." (SP 3949); item keys use the item
 ## ([member item_handler]); face keys play expression 1-7 once ([member face_handler]), at most every 2 s, and
 ## still work while the chat edit has the keys if bound to F1-F12. It tracks which bound keys are held, by scan
-## code (left and right modifiers apart). Not wired: Sit and NPC Chat (no clone feature), the controller map.
+## code (left and right modifiers apart); the NPC Chat key calls [member npc_chat_handler]. Not wired: Sit (no clone
+## feature), the controller map.
 ## Esc (the physical key, or a key bound to function 401) first closes a window ([member escape_handler]); only when
 ## none is open does it run its own binding, and then only a menu function (decomp/spec/ui.md "Esc").
 class_name KeyRouter
@@ -44,6 +45,8 @@ var item_handler: Callable = func(_id: int) -> void: pass
 var face_handler: Callable = func(_expression: int) -> void: pass
 ## Closes the most recently opened window; false when none is open.
 var escape_handler: Callable = func() -> bool: return false
+## The NPC Chat key was pressed.
+var npc_chat_handler: Callable = func() -> void: pass
 ## Called with a system line to show (a refused key).
 var message_handler: Callable = func(_text: String) -> void: pass
 ## Whether the chat edit has the keys (only faces on F1-F12 fire then).
@@ -79,6 +82,15 @@ func select_preset(preset: int) -> void:
 	settings.active = preset
 	apply_actions()
 	settings_changed.emit()
+
+
+## Whether [param key]'s physical key is bound to [param binding_type] [param id] in the active preset.
+func is_bound_to(key: InputEventKey, binding_type: int, id: int) -> bool:
+	var scan: int = ScanCodes.from_event(key)
+	if scan < 0 or key_map == null:
+		return false
+	var binding: Array = key_map.get_binding(scan)
+	return int(binding[0]) == binding_type and int(binding[1]) == id
 
 
 ## The skill whose key is held (the lowest scan code wins), 0 for none.
@@ -141,3 +153,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KeyMapData.Type.ITEM:
 			item_handler.call(int(binding[1]))
 			get_viewport().set_input_as_handled()
+		KeyMapData.Type.ACTION:
+			if int(binding[1]) == KeyMapData.ACTION_NPC_CHAT:
+				npc_chat_handler.call()
+				get_viewport().set_input_as_handled()

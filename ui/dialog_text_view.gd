@@ -1,0 +1,175 @@
+## Draws [DialogText] pieces (decomp/spec/ui-drawing.md "The NPC dialog"): text in Arial 12 (bold for "#e"), item /
+## skill icons and the menu items. A menu item's text pieces are underlined from their left to their right + 8, 1 px
+## black while the mouse is over it, dashed #919191 (3 px every 6) while it is the keyboard selection; its bullet is
+## UtilDlgEx "dot1" while hovered or selected, else "dot0", at the 18-px marker's x + 10, y − 1 + (16 − 7) / 2. An
+## item is hit by any of its pieces: x strictly between the piece's left and its right + 8, y strictly inside the
+## 16-px text cell (the last hit wins); a press and a release on the same item picks it.
+## The typewriter reveal: [member revealed] counts ticks; a text piece takes its length + 1, icons and markers none.
+## Live (Heena's quest item): the underline row is the text cell's top + 14, 10 px below the bullet's top.
+class_name DialogTextView
+extends Control
+
+## A menu item was picked with the mouse.
+signal menu_chosen(item: int)
+
+const UNDERLINE_COLOR := Color8(0x91, 0x91, 0x91)
+const HOVER_UNDERLINE_COLOR := Color.BLACK
+## Glyphs sit 1 px below the text cell's top (live, as in the number dialog).
+const GLYPH_DROP: int = 1
+const DASH: int = 3
+const DASH_PERIOD: int = 6
+const UNDERLINE_EXTRA: int = 8
+const BULLET_X: int = 10
+## The underline sits this far above the text cell's bottom.
+const UNDERLINE_RISE: int = 2
+
+## The pieces to draw, in order.
+var pieces: Array[DialogText.Piece] = []:
+	set(value):
+		pieces = value
+		_total = 0
+		menu_items.clear()
+		for piece: DialogText.Piece in pieces:
+			_total += _cost(piece)
+			if piece.menu >= 0 and not piece.menu in menu_items:
+				menu_items.append(piece.menu)
+		revealed = _total
+		selected = menu_items[0] if not menu_items.is_empty() else -1
+## The menu items, in reading order.
+var menu_items: Array[int] = []
+## Reveal ticks shown (all by default).
+var revealed: int = 0:
+	set(value):
+		revealed = clampi(value, 0, _total)
+		queue_redraw()
+## The keyboard-selected menu item (the first at the start), −1 for none.
+var selected: int = -1:
+	set(value):
+		selected = value
+		queue_redraw()
+@export var bullet: Texture2D
+@export var hovered_bullet: Texture2D
+
+var _total: int = 0
+var _hovered: int = -1
+var _pressed: int = -1
+var _font: Font
+var _bold_font: Font
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	_font = Assets.ui_font(DialogText.FONT_SIZE)
+	_bold_font = Assets.ui_font(DialogText.FONT_SIZE, true)
+
+
+static func _cost(piece: DialogText.Piece) -> int:
+	return piece.text.length() + 1 if piece.kind == DialogText.Kind.TEXT else 0
+
+
+func is_fully_revealed() -> bool:
+	return revealed >= _total
+
+
+func reveal_all() -> void:
+	revealed = _total
+
+
+## Moves the keyboard selection [param step] items, stopping at the ends.
+func move_selection(step: int) -> void:
+	if menu_items.is_empty():
+		return
+	selected = menu_items[clampi(menu_items.find(selected) + step, 0, menu_items.size() - 1)]
+
+
+## The menu item under [param at] (local), −1 for none.
+func get_menu_at(at: Vector2) -> int:
+	var hit: int = -1
+	for piece: DialogText.Piece in pieces:
+		if piece.menu < 0:
+			continue
+		var top: int = _cell_top(piece)
+		if at.x > piece.rect.position.x and at.x < piece.rect.end.x + UNDERLINE_EXTRA \
+				and at.y > top and at.y < top + DialogText.FONT_HEIGHT:
+			hit = piece.menu
+	return hit
+
+
+## A piece's text cell top (pieces sit on their line's bottom).
+static func _cell_top(piece: DialogText.Piece) -> int:
+	return piece.rect.end.y - DialogText.FONT_HEIGHT
+
+
+func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_set_hovered(get_menu_at(motion.position))
+		return
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var item: int = get_menu_at(button.position)
+	if button.pressed:
+		_pressed = item
+	elif item >= 0 and item == _pressed:
+		_pressed = -1
+		accept_event()
+		menu_chosen.emit(item)
+	else:
+		_pressed = -1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_set_hovered(-1)
+
+
+func _set_hovered(item: int) -> void:
+	if item != _hovered:
+		_hovered = item
+		queue_redraw()
+
+
+func _draw() -> void:
+	var left: int = revealed
+	for piece: DialogText.Piece in pieces:
+		var at := Vector2(piece.rect.position)
+		match piece.kind:
+			DialogText.Kind.TEXT:
+				if left <= 0:
+					break
+				var font: Font = _bold_font if piece.bold else _font
+				var shown: String = piece.text.left(left)
+				left -= _cost(piece)
+				if font != null:
+					draw_string(font, at + Vector2(0, GLYPH_DROP + font.get_ascent(DialogText.FONT_SIZE)), shown,
+							HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE, piece.color)
+				if piece.menu >= 0 and (piece.menu == _hovered or piece.menu == selected):
+					_draw_underline(piece)
+			DialogText.Kind.IMAGE:
+				if left <= 0 and revealed < _total:
+					break
+				draw_texture(piece.texture, at)
+			DialogText.Kind.BULLET:
+				if left <= 0 and revealed < _total:
+					break
+				var lit: bool = piece.menu == _hovered or piece.menu == selected
+				var dot: Texture2D = hovered_bullet if lit and hovered_bullet != null else bullet
+				if dot != null:
+					@warning_ignore("integer_division")
+					var y: int = _cell_top(piece) - 1 + (DialogText.FONT_HEIGHT - int(dot.get_size().y)) / 2
+					draw_texture(dot, Vector2(piece.rect.position.x + BULLET_X, y))
+
+
+## The item's underline under text [param piece]: solid black when hovered, else dashed gray (selected).
+func _draw_underline(piece: DialogText.Piece) -> void:
+	var y: float = piece.rect.end.y - UNDERLINE_RISE + 0.5
+	var start: int = piece.rect.position.x
+	var end: int = piece.rect.end.x + UNDERLINE_EXTRA
+	if piece.menu == _hovered:
+		draw_line(Vector2(start, y), Vector2(end, y), HOVER_UNDERLINE_COLOR)
+		return
+	var x: int = start
+	while x < end:
+		draw_line(Vector2(x, y), Vector2(mini(x + DASH, end), y), UNDERLINE_COLOR)
+		x += DASH_PERIOD

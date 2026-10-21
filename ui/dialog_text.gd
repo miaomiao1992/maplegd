@@ -1,0 +1,285 @@
+## Classic World's dialog rich text (decomp/spec/npcs.md "Dialog text codes", ui-drawing.md "Rich-text layout"):
+## [method tokenize] splits a script string into plain runs, line breaks and "#" codes; [method layout] turns them into
+## [Piece]s placed inside a box [code]width[/code] wide: text starts at (margin, margin), a run that fits
+## ([code]x + runWidth ≤ width − margin[/code], x from margin) is placed whole, a longer one is split at
+## [code]width − margin − x − 10[/code] px, back to just after its last space, else its last '.', else moved whole to
+## the next line (at a line start it breaks mid-word). A line is as tall as its tallest piece + 2 (an empty line the
+## font height + 2) and pieces sit on its bottom. Colors and bold follow the style codes; [code]#L<n>#…#l[/code] makes
+## a menu item.
+## Assumed: a lone LF breaks like CR (the clone's own scripts use it); an image piece is as big as its texture.
+class_name DialogText
+extends RefCounted
+
+enum Kind { TEXT, IMAGE, BULLET }
+
+## One placed piece of laid-out text.
+class Piece:
+	var kind: Kind = Kind.TEXT
+	var text: String = ""
+	var color := Color.BLACK
+	var bold: bool = false
+	var texture: Texture2D
+	var rect := Rect2i()
+	## The menu item it belongs to, −1 for none.
+	var menu: int = -1
+
+
+## The text colors by index (font = bold + 2 × color).
+const COLORS: Array[Color] = [Color8(0x55, 0x55, 0x55), Color8(0xFF, 0, 0), Color8(0, 0xFF, 0), Color8(0, 0, 0xFF),
+		Color8(0xFF, 0xFF, 0xFF), Color8(0x51, 0x37, 0x8C), Color8(0xAA, 0xAA, 0xAA), Color8(0xFF, 0xFF, 0),
+		Color8(0xFF, 0xAA, 0), Color8(0, 0x99, 0xCC)]
+const DEFAULT_COLOR: int = 0
+## The popup dialogs' default color (white).
+const POPUP_COLOR: int = 4
+const COLOR_CODES: Dictionary[String, int] = {"#k": 0, "#r": 1, "#g": 2, "#b": 3, "#d": 5, "#y": 6}
+const NAMED_COLORS: Dictionary[String, int] = {"red": 1, "green": 2, "blue": 3, "violet": 5, "gray": 6,
+		"yellow": 7, "orange": 8, "oceanblue": 9}
+## Codes running to the next '#', CR or '\' (a closing '#' is consumed).
+const RUN_CODES: String = "BCFLMZ_acfhimopqstuvxyz"
+## Codes running up to and including the next '#'.
+const CLOSED_CODES: String = "DHQRWj"
+## Codes that draw nothing in the NPC dialog.
+const SILENT_CODES: PackedStringArray = ["#E", "#I", "#S", "#K", "#w", "#W", "#j", "#Q", "#D"]
+const BREAK: String = "\n"
+const FONT_SIZE: int = 12
+## Arial 12's height in the client's metric (the 18-px pitch less the 2-px gap; M).
+const FONT_HEIGHT: int = 16
+const LINE_GAP: int = 2
+## How much narrower a split line is than a whole run may be.
+const SPLIT_SLACK: int = 10
+## The "#L" marker's width (its bullet is drawn inside).
+const MARKER_WIDTH: int = 18
+
+## Item and skill names, counts and the character's name for the substitution codes ([method layout]'s
+## [code]context[/code]): "name" (String), "count" (Callable(item_id) -> int).
+
+
+## [param text] as tokens: plain runs, [constant BREAK] and "#" codes (a run-to-'#' code without its closing '#').
+static func tokenize(text: String) -> PackedStringArray:
+	var tokens := PackedStringArray()
+	var plain: String = ""
+	var index: int = 0
+	var length: int = text.length()
+	while index < length:
+		var character: String = text[index]
+		if character == "\r" or character == "\n" or (character == "\\" and index + 1 < length
+				and text[index + 1] != "#"):
+			if not plain.is_empty():
+				tokens.append(plain)
+				plain = ""
+			tokens.append(BREAK)
+			if character == "\r" and index + 1 < length and text[index + 1] == "\n":
+				index += 2
+			elif character == "\\":
+				# A literal "\r\n" is one break, like a real CR LF.
+				index += 4 if text.substr(index, 4) == "\\r\\n" else 2
+			else:
+				index += 1
+			continue
+		if character != "#" or index + 1 >= length:
+			plain += character
+			index += 1
+			continue
+		if not plain.is_empty():
+			tokens.append(plain)
+			plain = ""
+		var code: String = text[index + 1]
+		var end: int = index + 2
+		if RUN_CODES.contains(code):
+			while end < length and not text[end] in ["#", "\r", "\\"]:
+				end += 1
+			tokens.append(text.substr(index, end - index))
+			index = end + 1 if end < length and text[end] == "#" else end
+		elif CLOSED_CODES.contains(code):
+			end = text.find("#", index + 2)
+			end = length - 1 if end < 0 else end
+			tokens.append(text.substr(index, end + 1 - index))
+			index = end + 1
+		else:
+			tokens.append(text.substr(index, 2))
+			index += 2
+	if not plain.is_empty():
+		tokens.append(plain)
+	return tokens
+
+
+## Lays [param text] out [param width] px wide with [param margin] around it, in [param default_color] (an index of
+## [constant COLORS]). [param context]: "name" (the character's name) and "count" (Callable(item_id) -> int).
+## Returns {"pieces": Array[Piece], "height": int}.
+static func layout(text: String, width: int, margin: int, default_color: int, context: Dictionary = {}) -> Dictionary:
+	var state := _Layout.new(width, margin)
+	var color: int = default_color
+	var bold: bool = false
+	for token: String in tokenize(text):
+		if token == BREAK:
+			state.end_line(true)
+			continue
+		if not token.begins_with("#") or token.length() < 2:
+			state.add_text(token, COLORS[color], bold)
+			continue
+		if COLOR_CODES.has(token):
+			color = COLOR_CODES[token]
+		elif token.begins_with("#C") and NAMED_COLORS.has(token.substr(2)):
+			color = NAMED_COLORS[token.substr(2)]
+		elif token == "#e" or token == "#n":
+			bold = token == "#e"
+		elif token == "#l":
+			state.menu = -1
+		elif token.begins_with("#L"):
+			state.menu = token.substr(2).to_int()
+			state.add_bullet()
+		elif token in SILENT_CODES or token.begins_with("#questorder"):
+			pass
+		elif token[1] in "iv":
+			var item: ItemData = Assets.item(_id_of(token))
+			var icon: SpriteData = item.icon.frames[0] if item != null and item.icon != null \
+					and not item.icon.frames.is_empty() else null
+			if icon != null:
+				state.add_image(icon.texture)
+		elif token[1] == "s":
+			var skill: SkillData = Assets.skill(_id_of(token))
+			if skill != null and skill.icon != null:
+				state.add_image(skill.icon.texture)
+		else:
+			var shown: Variant = _substitute(token, context)
+			if shown != null:
+				state.add_text(str(shown), COLORS[color], bold)
+	state.end_line(false)
+	return {"pieces": state.pieces, "height": state.y + margin}
+
+
+## The text a substitution code shows, or null for codes that show nothing (an unknown pair shows itself).
+static func _substitute(token: String, context: Dictionary) -> Variant:
+	var id: int = _id_of(token)
+	match token[1]:
+		"h":
+			return context.get("name", "")
+		"p":
+			var npc: NpcData = Assets.npc(id)
+			return npc.npc_name if npc != null else ""
+		"m":
+			return Assets.map(id).map_name if Assets.has_map(id) else ""
+		"o":
+			var mob: MobData = Assets.mob(id)
+			return mob.mob_name if mob != null else ""
+		"t", "z":
+			var item: ItemData = Assets.item(id)
+			return item.item_name if item != null else ""
+		"q":
+			var skill: SkillData = Assets.skill(id)
+			return skill.skill_name if skill != null else ""
+		"c":
+			var count: Callable = context.get("count", Callable())
+			return count.call(id) if count.is_valid() else 0
+		"a", "f", "F", "B", "u", "R", "H", "M", "x", "Z", "_":
+			# Quest progress / records and WZ images: not in the clone yet.
+			return null
+		"#":
+			return "#"
+	return token
+
+
+## The number in a code like "#t2000000" or "#t2000000:" (the part after ':' is a link flag).
+static func _id_of(token: String) -> int:
+	return token.substr(2).get_slice(":", 0).to_int()
+
+
+## The layout's pen and lines.
+class _Layout:
+	var pieces: Array[Piece] = []
+	var width: int
+	var margin: int
+	var x: int
+	var y: int
+	var menu: int = -1
+	var _line: Array[Piece] = []
+	var _line_height: int = 0
+	var _font: Font
+	var _bold_font: Font
+
+	func _init(layout_width: int, layout_margin: int) -> void:
+		width = layout_width
+		margin = layout_margin
+		x = margin
+		y = margin
+		_font = Assets.ui_font(FONT_SIZE)
+		_bold_font = Assets.ui_font(FONT_SIZE, true)
+
+	func measure(text: String, bold: bool) -> int:
+		var font: Font = _bold_font if bold else _font
+		return roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) if font != null else 0
+
+	func add_text(text: String, color: Color, bold: bool) -> void:
+		var rest: String = text
+		while not rest.is_empty():
+			if x + measure(rest, bold) <= width - margin:
+				_place_text(rest, color, bold)
+				return
+			var cut: int = _split(rest, bold, width - margin - x - SPLIT_SLACK)
+			if cut == 0:
+				end_line(true)
+				continue
+			_place_text(rest.left(cut), color, bold)
+			rest = rest.substr(cut)
+			end_line(true)
+
+	## Where [param text] splits to fit [param room] px: after its last space, else its last '.', else nothing (0)
+	## off a line start, else as many characters as fit (at least one).
+	func _split(text: String, bold: bool, room: int) -> int:
+		var fitting: int = 0
+		while fitting < text.length() and measure(text.left(fitting + 1), bold) <= room:
+			fitting += 1
+		var head: String = text.left(fitting)
+		var space: int = head.rfind(" ")
+		if space >= 0:
+			return space + 1
+		var dot: int = head.rfind(".")
+		if dot >= 0:
+			return dot + 1
+		if x > margin:
+			return 0
+		return maxi(fitting, 1)
+
+	func _place_text(text: String, color: Color, bold: bool) -> void:
+		var piece := Piece.new()
+		piece.text = text
+		piece.color = color
+		piece.bold = bold
+		_place(piece, measure(text, bold), FONT_HEIGHT)
+
+	func add_image(texture: Texture2D) -> void:
+		if texture == null:
+			return
+		var size: Vector2i = Vector2i(texture.get_size())
+		if x > margin and x + size.x > width - margin:
+			end_line(true)
+		var piece := Piece.new()
+		piece.kind = Kind.IMAGE
+		piece.texture = texture
+		_place(piece, size.x, size.y)
+
+	## The "#L" marker (its bullet drawn by the view): 18 px wide.
+	func add_bullet() -> void:
+		var piece := Piece.new()
+		piece.kind = Kind.BULLET
+		_place(piece, MARKER_WIDTH, FONT_HEIGHT)
+
+	func _place(piece: Piece, piece_width: int, piece_height: int) -> void:
+		piece.menu = menu
+		piece.rect = Rect2i(x, 0, piece_width, piece_height)
+		x += piece_width
+		_line_height = maxi(_line_height, piece_height)
+		_line.append(piece)
+		pieces.append(piece)
+
+	## Ends the line ([param forced] by a break: an empty line still takes the font height).
+	func end_line(forced: bool) -> void:
+		if _line.is_empty() and not forced:
+			return
+		var height: int = _line_height if not _line.is_empty() else FONT_HEIGHT
+		for piece: Piece in _line:
+			piece.rect.position.y = y + height - piece.rect.size.y
+		y += height + LINE_GAP
+		x = margin
+		_line.clear()
+		_line_height = 0

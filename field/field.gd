@@ -23,6 +23,11 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
+## Talking (npcs.md "Talking" 1-2): double-click reach (√(1166² + 966²)), the NPC Chat key's reach, and the request
+## gap.
+const NPC_CLICK_RANGE: float = 1514.0
+const NPC_KEY_RANGE: float = 200.0
+const NPC_TALK_GAP_MS: int = 500
 ## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
 ## speak in "dead".
 const USER_BALLOON_STYLE: String = "0"
@@ -106,6 +111,8 @@ var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
+## When the last NPC talk request went out (field ms).
+var _npc_talk_ms: int = -NPC_TALK_GAP_MS
 var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
@@ -191,6 +198,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
+		var npc: Npc = _npc_under(click.position)
+		if npc != null:
+			_talk_to(npc, NPC_CLICK_RANGE)
 	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
 		hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
 	if event.is_action_pressed(&"toggle_debug"):
@@ -382,7 +394,7 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 				or hud.is_npc_dialog_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 		_follow_death()
@@ -444,6 +456,7 @@ func _add_hud() -> void:
 		if player != null:
 			player.avatar.set_expression(expression, -1)
 	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
 		if session != null:
@@ -548,6 +561,8 @@ func _handle_message(message: Dictionary) -> void:
 					for reason: int in message["stats"][stat]:
 						mob.temporary.reset_stat(stat, reason)
 				mob.refresh_stat_effects()
+		Packet.NPC_DIALOG:
+			_show_npc_dialog(message)
 		Packet.MOB_HP_INDICATOR:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
@@ -607,6 +622,7 @@ func _handle_message(message: Dictionary) -> void:
 				hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
 		Packet.SET_FIELD:
 			hud.close_revive()
+			hud.close_npc_dialog()
 			transfer_to(int(message["map_id"]), String(message["portal_name"]))
 		Packet.EXP_CHANGED:
 			if int(message["delta"]) < 0:
@@ -828,13 +844,70 @@ func _on_meso_drop_requested(amount: int) -> void:
 
 ## Whether an NPC is under the window pixel [param at] (the world view stretches over the whole window).
 func _is_npc_under(at: Vector2) -> bool:
+	return _npc_under(at) != null
+
+
+## The NPC under the window pixel [param at], or null (the topmost: the last placed).
+func _npc_under(at: Vector2) -> Npc:
 	var window_size: Vector2 = get_tree().root.get_visible_rect().size
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
 	var point: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size)
-	for npc: Npc in npcs:
+	for index: int in range(npcs.size() - 1, -1, -1):
+		var npc: Npc = npcs[index]
 		if is_instance_valid(npc) and npc.covers(point):
-			return true
-	return false
+			return npc
+	return null
+
+
+## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while climbing.
+func _talk_to_nearest_npc() -> void:
+	if player == null or player.controller.is_climbing():
+		return
+	var at := Vector2(player.controller.x, player.controller.y)
+	var nearest: Npc = null
+	for npc: Npc in npcs:
+		if not is_instance_valid(npc) or not npc.visible or npc.spawn_hidden:
+			continue
+		if nearest == null or at.distance_to(npc.position) < at.distance_to(nearest.position):
+			nearest = npc
+	if nearest != null:
+		_talk_to(nearest, NPC_KEY_RANGE)
+
+
+## Asks the server to talk to [param npc] when the character is within [param reach], alive, without a dialog open,
+## and the last request is [constant NPC_TALK_GAP_MS] old.
+func _talk_to(npc: Npc, reach: float) -> void:
+	if player == null or session == null or player.stats.hp <= 0 or hud.is_npc_dialog_open():
+		return
+	if hud.status_bar != null and hud.status_bar.is_capturing_keys() and reach == NPC_KEY_RANGE:
+		return
+	var at := Vector2(player.controller.x, player.controller.y)
+	if at.distance_to(npc.position) > reach or time_ms - _npc_talk_ms < NPC_TALK_GAP_MS:
+		return
+	_npc_talk_ms = time_ms
+	session.send_to_server(Packet.npc_talk(npc.template_id, int(at.x), int(at.y)))
+
+
+## Shows the server's script dialog; the answer goes back to the script.
+func _show_npc_dialog(message: Dictionary) -> void:
+	var context: Dictionary = {
+		"name": player.stats.character_name if player != null else "",
+		"count": _count_item,
+	}
+	var dialog := NpcDialog.create(int(message["npc_id"]), int(message["type"]), String(message["text"]), message,
+			context)
+	hud.show_npc_dialog(dialog, func(type: int, answer: Variant) -> void:
+		if session != null:
+			session.send_to_server(Packet.npc_dialog_reply(type, answer)))
+
+
+## How many of [param item_id] the character holds ("#c").
+func _count_item(item_id: int) -> int:
+	var held: int = 0
+	for entry: Variant in inventory.get(ItemData.get_tab(item_id), {}).values():
+		if entry is Array and int(entry[0]) == item_id:
+			held += int(entry[1])
+	return held
 
 
 ## Takes the server's key settings. The first time, the scene's debug [member player_skill_keys] are bound on top

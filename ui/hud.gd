@@ -40,6 +40,8 @@ var buff_tray := BuffTray.new()
 ## The chat log, kept from map to map.
 var chat_log := ChatLog.new()
 
+## The NPC script dialog showing, if any.
+var npc_dialog: NpcDialog
 var _root := Control.new()
 ## The status bar's Menu / Shortcut popups, kept above every window.
 var _popups := Control.new()
@@ -348,6 +350,51 @@ func ask_yes_no(text: String, on_yes: Callable, on_no: Callable = Callable()) ->
 		elif on_no.is_valid():
 			on_no.call())
 	_show_modal(dialog)
+
+
+## Shows an NPC script dialog over a screen-wide blocker (modal; one at a time: another arriving while one is open
+## is ignored, npcs.md "Script dialogs" 1), letting go of a dragged item. Say / YesNo / Accept / Menu open where the
+## last of them closed, kept on the screen; the rest centered at (W / 2 − ⌊w / 2⌋, H / 2 − ⌊h / 2⌋).
+## [param on_answer] gets (type, answer).
+func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
+	if is_npc_dialog_open():
+		dialog.free()
+		return
+	npc_dialog = dialog
+	dialog.answered.connect(on_answer)
+	dialog.notice_wanted.connect(show_notice)
+	dialog.is_npc_chat_key = func(key: InputEventKey) -> bool:
+		return key_router.is_bound_to(key, KeyMapData.Type.ACTION, KeyMapData.ACTION_NPC_CHAT)
+	if item_window != null:
+		item_window.release_held()
+	if equipment_window != null:
+		equipment_window.release_held()
+	var blocker := Control.new()
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(blocker)
+	blocker.add_child(dialog)
+	var screen: Vector2 = _root.size
+	var centered: Vector2 = (screen / 2.0).floor() - (dialog.size / 2.0).floor()
+	if NpcDialog.is_placed_by_save(dialog.type) and NpcDialog.saved_position != null:
+		var saved: Vector2 = NpcDialog.saved_position
+		dialog.position = Vector2(clampf(saved.x, 0.0, maxf(screen.x - dialog.size.x, 0.0)),
+				clampf(saved.y, 0.0, maxf(screen.y - dialog.size.y, 0.0)))
+	else:
+		dialog.position = centered
+	dialog.tree_exited.connect(blocker.queue_free)
+	_raise_popups()
+
+
+func is_npc_dialog_open() -> bool:
+	return is_instance_valid(npc_dialog) and not npc_dialog.is_queued_for_deletion()
+
+
+## Closes the NPC dialog without answering (a map change).
+func close_npc_dialog() -> void:
+	if is_instance_valid(npc_dialog):
+		npc_dialog.queue_free()
+	npc_dialog = null
 
 
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.

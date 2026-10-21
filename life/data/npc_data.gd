@@ -4,6 +4,10 @@ class_name NpcData
 extends Resource
 
 @export var id: int
+## The name from String/Npc.img (shown in its name tag and dialogs).
+@export var npc_name: String = ""
+## The role tag under the name ("func": Grocer, Storage Keeper, ...), empty for most NPCs.
+@export var role: String = ""
 ## The template's "info" properties, keyed by WZ name.
 @export var info: Dictionary = {}
 ## Animations by action name ("stand", "move", "say", ...).

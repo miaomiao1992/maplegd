@@ -7,6 +7,9 @@ class_name MapData
 extends Resource
 
 @export var id: int
+## The names from String/Map.img ("mapName", "streetName").
+@export var map_name: String = ""
+@export var street_name: String = ""
 @export var info: MapInfoData
 @export var footholds: Array[FootholdData] = []
 @export var ladder_ropes: Array[LadderRopeData] = []
