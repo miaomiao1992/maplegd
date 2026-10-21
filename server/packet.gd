@@ -121,6 +121,13 @@ const USER_EFFECT_HEAL: int = 16
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
+## Talk to an NPC (decomp/spec/npcs.md "Client and server": the clone names the NPC by template id), the character's
+## position.
+const NPC_TALK: int = CLONE_OP_BASE + 32
+## Server → client: a script dialog (npcs.md "Script dialogs": the NPC, the type, the text and the type's fields).
+const NPC_DIALOG: int = CLONE_OP_BASE + 33
+## A dialog reply: its type and the answer (null when the dialog was closed).
+const NPC_DIALOG_REPLY: int = CLONE_OP_BASE + 34
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -391,6 +398,22 @@ static func mob_stat_set(mob_id: int, regular: Dictionary, indie: Dictionary, ex
 ## Mob [param mob_id]'s stats reset: stat → the reasons removed.
 static func mob_stat_reset(mob_id: int, stats: Dictionary) -> Dictionary:
 	return {"op": MOB_STAT_RESET, "id": mob_id, "stats": stats}
+
+
+static func npc_talk(npc_id: int, x: int, y: int) -> Dictionary:
+	return {"op": NPC_TALK, "npc_id": npc_id, "x": x, "y": y}
+
+
+## A script dialog of [param type] ([NpcScript] constants) from [param npc_id]: [param text] and [param extra]
+## (Say: prev / next; AskNumber: default / min / max; AskText: default / min / max; param bits as "param").
+static func npc_dialog(npc_id: int, type: int, text: String, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": NPC_DIALOG, "npc_id": npc_id, "type": type, "text": text}
+	message.merge(extra)
+	return message
+
+
+static func npc_dialog_reply(type: int, answer: Variant) -> Dictionary:
+	return {"op": NPC_DIALOG_REPLY, "type": type, "answer": answer}
 
 
 static func user_effect_heal(amount: int) -> Dictionary:

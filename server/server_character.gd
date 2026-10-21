@@ -11,6 +11,8 @@ var inventory := Inventory.new()
 var cooldowns: Dictionary[int, int] = {}
 ## Running skill cooldowns: skill id → when it ends (server ms).
 var skill_cooldowns: Dictionary[int, int] = {}
+## The NPC conversation going on, or null.
+var conversation: NpcScript
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.

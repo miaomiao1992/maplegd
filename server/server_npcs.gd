@@ -1,0 +1,62 @@
+## The server's half of talking to NPCs (decomp/spec/npcs.md "Talking", "Script dialogs"): a talk request starts
+## the NPC's script ([NpcScript], res://server/scripts/npc/<id>.gd) when the map places that NPC within reach, the
+## character is alive and no conversation is going on; dialog replies go to the running script. An NPC without a
+## script answers nothing.
+class_name ServerNpcs
+extends RefCounted
+
+const SCRIPT_PATH: String = "res://server/scripts/npc/%07d.gd"
+## The double-click talk range (√(1166² + 966²)); the NPC Chat key's 200 px is the client's.
+const TALK_RANGE: float = 1514.0
+
+
+## A talk request: NPC template [code]npc_id[/code], the character at [code]x, y[/code].
+static func talk(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var npc_id: int = int(message["npc_id"])
+	if character.conversation != null or character.stats.hp <= 0 or session.field == null:
+		return
+	var at := Vector2(int(message["x"]), int(message["y"]))
+	if not _is_placed_near(session.field, npc_id, at):
+		return
+	var path: String = SCRIPT_PATH % npc_id
+	if not ResourceLoader.exists(path):
+		return
+	var script: NpcScript = (load(path) as GDScript).new() as NpcScript
+	if script == null:
+		return
+	script.npc_id = npc_id
+	script.session = session
+	script.server = server
+	character.conversation = script
+	_run(character, script)
+
+
+## Runs [param script] and lets the character talk again once it returns.
+static func _run(character: ServerCharacter, script: NpcScript) -> void:
+	await script.talk()
+	if character.conversation == script:
+		character.conversation = null
+
+
+## A dialog reply: the answer to the running script's dialog (null when the player closed it).
+static func reply(session: ClientSession, message: Dictionary) -> void:
+	var script: NpcScript = session.character.conversation
+	if script != null:
+		script.answer(int(message["type"]), message.get("answer"))
+
+
+## Ends the character's conversation (a map change, a disconnect).
+static func stop(session: ClientSession) -> void:
+	var script: NpcScript = session.character.conversation
+	session.character.conversation = null
+	if script != null:
+		script.stop()
+
+
+static func _is_placed_near(field: ServerField, npc_id: int, at: Vector2) -> bool:
+	for life: LifeData in field.data.life:
+		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
+				and at.distance_to(Vector2(life.x, life.cy)) <= TALK_RANGE:
+			return true
+	return false

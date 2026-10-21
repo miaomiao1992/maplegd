@@ -1,0 +1,171 @@
+## A server-side NPC script: one file per NPC at res://server/scripts/npc/<template id, 7 digits>.gd extending this
+## class and overriding [method talk]. Scripts run top to bottom, awaiting each dialog (decomp/spec/npcs.md "Script
+## dialogs"): [code]if await ask_yes_no("…") == YES:[/code]. When the player closes a dialog the conversation
+## ends: every later dialog call returns at once with [constant CLOSED] (or null), and the script should return.
+## The client only shows the dialogs; every check and change (items, mesos, warps) happens here.
+class_name NpcScript
+extends RefCounted
+
+## The player answered the open dialog (the server's [method answer]).
+signal replied(answer: Variant)
+
+## Dialog types (CW numbering; npcs.md 3).
+const SAY: int = 1
+const YES_NO: int = 3
+const ASK_TEXT: int = 4
+const ASK_NUMBER: int = 5
+const ASK_MENU: int = 6
+const ACCEPT: int = 16
+## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
+const NEXT: int = 1
+const PREV: int = 0
+const YES: int = 1
+const NO: int = 0
+const CLOSED: int = -1
+
+var npc_id: int = 0
+var session: ClientSession
+var server: GameServer
+## True once the player closed a dialog (or the conversation was cut short).
+var ended: bool = false
+## The dialog waiting for an answer (its type), 0 for none.
+var pending_type: int = 0
+
+
+## The conversation; override it.
+func talk() -> void:
+	pass
+
+
+## Shows [param text] with Prev / Next buttons as asked (OK when there is no Next). Returns [constant NEXT],
+## [constant PREV] or [constant CLOSED].
+func say(text: String, has_prev: bool = false, has_next: bool = false) -> int:
+	var answer: Variant = await _ask(SAY, text, {"prev": has_prev, "next": has_next})
+	return int(answer) if answer != null else CLOSED
+
+
+## A yes / no question: [constant YES], [constant NO] or [constant CLOSED].
+func ask_yes_no(text: String) -> int:
+	var answer: Variant = await _ask(YES_NO, text)
+	return int(answer) if answer != null else CLOSED
+
+
+## A quest-style Accept / Decline question: [constant YES], [constant NO] or [constant CLOSED].
+func ask_accept(text: String) -> int:
+	var answer: Variant = await _ask(ACCEPT, text)
+	return int(answer) if answer != null else CLOSED
+
+
+## A menu: [param text] with "#L<n>#…#l" items. Returns the chosen n, or [constant CLOSED].
+func ask_menu(text: String) -> int:
+	var answer: Variant = await _ask(ASK_MENU, text)
+	return int(answer) if answer != null else CLOSED
+
+
+## A number between [param low] and [param high] (offered [param default]); null when closed.
+func ask_number(text: String, default: int, low: int, high: int) -> Variant:
+	var answer: Variant = await _ask(ASK_NUMBER, text, {"default": default, "min": low, "max": high})
+	if answer == null:
+		return null
+	return clampi(int(answer), low, high)
+
+
+## A line of text, [param min_length]-[param max_length] long; null when closed.
+func ask_text(text: String, default: String = "", min_length: int = 0, max_length: int = 12) -> Variant:
+	var answer: Variant = await _ask(ASK_TEXT, text, {"default": default, "min": min_length, "max": max_length})
+	if answer == null:
+		return null
+	var line: String = str(answer)
+	return line if line.length() >= min_length and line.length() <= max_length else null
+
+
+## Sends a dialog and waits for its answer (null once the conversation has ended).
+func _ask(type: int, text: String, extra: Dictionary = {}) -> Variant:
+	if ended:
+		return null
+	pending_type = type
+	session.send_to_client(Packet.npc_dialog(npc_id, type, text, extra))
+	var answer: Variant = await replied
+	pending_type = 0
+	if answer == null:
+		ended = true
+	return answer
+
+
+## The player's answer to the open dialog of [param type]: a closed dialog ends the conversation. Other types are
+## ignored (a reply to something not asked).
+func answer(type: int, value: Variant) -> void:
+	if pending_type == 0 or type != pending_type:
+		return
+	replied.emit(value)
+
+
+## Ends the conversation without an answer (the player left the map or disconnected).
+func stop() -> void:
+	if pending_type != 0:
+		replied.emit(null)
+	ended = true
+
+
+# Actions (the server's own checks; npcs.md "Client and server").
+
+func get_character() -> ServerCharacter:
+	return session.character
+
+
+func get_level() -> int:
+	return session.character.stats.level
+
+
+func get_job() -> int:
+	return session.character.stats.job
+
+
+func get_mesos() -> int:
+	return session.character.stats.meso
+
+
+## How many of [param item_id] the character holds.
+func count_item(item_id: int) -> int:
+	var held: int = 0
+	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), {}).values():
+		if int(entry[0]) == item_id:
+			held += int(entry[1])
+	return held
+
+
+## Gives (or, negative, takes) [param amount] mesos; false (and nothing changes) when the character can't pay.
+func gain_mesos(amount: int) -> bool:
+	var stats: CharacterStats = session.character.stats
+	if stats.meso + amount < 0:
+		return false
+	stats.meso += amount
+	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	return true
+
+
+## Gives [param count] of [param item_id] (equipment as new items); false when it doesn't fit.
+func give_item(item_id: int, count: int = 1) -> bool:
+	var item: ItemData = Assets.item(item_id)
+	if item == null:
+		return false
+	var stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item_id) != 0 else {}
+	var changed: Dictionary = session.character.inventory.add(item_id, count, item.get_slot_max(), stats)
+	if changed.is_empty():
+		return false
+	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	return true
+
+
+## Takes [param count] of [param item_id]; false (and nothing taken) when the character has fewer.
+func take_item(item_id: int, count: int = 1) -> bool:
+	var changed: Dictionary = session.character.inventory.take_item(item_id, count)
+	if changed.is_empty():
+		return false
+	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	return true
+
+
+## Sends the character to map [param map_id] (at portal [param portal_name], the map's spawn when empty).
+func warp(map_id: int, portal_name: String = "") -> void:
+	session.send_to_client(Packet.set_field(map_id, portal_name))

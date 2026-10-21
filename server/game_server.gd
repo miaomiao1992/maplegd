@@ -67,6 +67,7 @@ func connect_client(starting_stats: CharacterStats, starting_equipment: Array[in
 
 ## Disconnects [param session]: its character leaves its field.
 func disconnect_client(session: ClientSession) -> void:
+	ServerNpcs.stop(session)
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
@@ -295,6 +296,8 @@ static func _get_cooldown_group(item: ItemData) -> int:
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
 		Packet.ENTER_FIELD:
+			# A map change ends any conversation (its dialog is gone on the client).
+			ServerNpcs.stop(session)
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
@@ -354,6 +357,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			var keys: Array = message["keys"]
 			if keys.size() == KeyMapData.CLASSIC_QUICK_SLOTS.size():
 				session.character.key_settings.quick_slot_keys.assign(keys)
+		Packet.NPC_TALK:
+			ServerNpcs.talk(self, session, message)
+		Packet.NPC_DIALOG_REPLY:
+			ServerNpcs.reply(session, message)
 		Packet.SKILL_USE:
 			ServerBuffs.use_skill(self, session, message)
 		Packet.SKILL_CANCEL:
