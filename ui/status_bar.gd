@@ -330,11 +330,12 @@ func set_chat_expanded(expanded: bool) -> void:
 	_show_edit_bar()
 
 
-## The white edit bar shows while typing and whenever the log is expanded (live), the typed text with it.
+## The edit's bordered backdrop ("chatedit") shows only while focused (live; the bar's own white field shows
+## otherwise); the input stays clickable while the log is expanded.
 func _show_edit_bar() -> void:
 	var edit: CanvasItem = get_piece(CHAT_EDIT)
 	if edit != null:
-		edit.visible = chat_input.typing or chat_expanded
+		edit.visible = chat_input.typing
 	chat_input.shown_unfocused = chat_expanded
 
 

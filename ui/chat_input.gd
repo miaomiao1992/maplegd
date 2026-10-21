@@ -8,7 +8,7 @@
 ## [constant SEND_GAP_MS] apart go back into the box.
 ## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt"; unlike the log and balloons, a glyph
 ## that reaches left of its pen (a negative A width, like "t") is drawn from the pen and advances that much
-## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: Esc keeping the text, the
+## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: the
 ## caret's 500 ms blink and scrolling to keep the caret in view.
 class_name ChatInput
 extends Control
@@ -99,11 +99,14 @@ func open() -> void:
 	typing_changed.emit(true)
 
 
-## Closes the box, keeping what was typed.
+## Closes the box, clearing what was typed (live; decomp/spec/ui.md 47).
 func close() -> void:
 	if not typing:
 		return
 	typing = false
+	_text = ""
+	_caret = 0
+	_scroll = 0.0
 	visible = shown_unfocused
 	queue_redraw()
 	typing_changed.emit(false)
