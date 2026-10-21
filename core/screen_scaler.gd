@@ -68,6 +68,7 @@ func set_resolution(new_resolution: Vector2i) -> void:
 	if world_viewport != null:
 		world_viewport.size = ScreenResolution.world_size
 		_fit_window()
+		_set_view_filter()
 	_fit_screen()
 	print("resolution %dx%d, world %dx%d" % [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x,
 			ScreenResolution.world_size.y])
@@ -92,11 +93,21 @@ func _take_scene() -> void:
 	_view.texture = world_viewport.get_texture()
 	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_view.stretch_mode = TextureRect.STRETCH_SCALE
-	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_set_view_filter()
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_view)
 	_fit_window()
+
+
+## The world view stretches smoothly, except at a whole multiple of its size (2732x1536 shows 1366x768 at exactly
+## 2x), where CW scales its pixels sharply.
+func _set_view_filter() -> void:
+	var resolution: Vector2i = ScreenResolution.resolution
+	var world: Vector2i = ScreenResolution.world_size
+	var whole: bool = resolution.x % world.x == 0 and resolution.y % world.y == 0 \
+			and resolution.x * world.y == resolution.y * world.x
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 ## Fullscreen: the game is drawn at the resolution and stretched over the screen (as CW draws 2732x1536 on a 4K
