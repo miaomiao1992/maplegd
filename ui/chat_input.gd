@@ -1,6 +1,6 @@
 ## The chat input on the status bar's strip (decomp/spec/ui.md 44-47, decomp/spec/social.md "Chat"): Enter opens it,
-## Enter sends the line and keeps it open (an empty line closes it), Esc closes it, and Left / Right with nothing
-## typed close it (live). It holds at most
+## Enter sends the line and keeps it open; an empty line, Esc or a click elsewhere only take the focus away, and
+## Left / Right with nothing typed close it, collapsing a log the opening expanded (live). It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
 ## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
 ## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
@@ -36,8 +36,8 @@ const SLASH: int = 47
 var typing: bool = false
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
 var target: int = 0
-## How the box last closed: true for Enter on an empty line and the arrows (a log the opening expanded collapses
-## again), false for Esc and a click elsewhere (they only take the focus away; live).
+## How the box last closed: true for the arrows on an empty line (a log the opening expanded collapses again), false
+## for Enter on an empty line, Esc and a click elsewhere (they only take the focus away; live).
 var closed_collapsing: bool = true
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
 ## then focuses it.
@@ -226,7 +226,7 @@ func _submit() -> void:
 	_caret = 0
 	_scroll = 0.0
 	if line.is_empty():
-		close()
+		close(false)
 		return
 	if line.begins_with("/"):
 		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the

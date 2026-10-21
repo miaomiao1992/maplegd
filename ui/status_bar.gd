@@ -369,8 +369,8 @@ func _show_target(target: int) -> void:
 
 
 ## While typing the edit box shows over the strip, hiding the collapsed line (assumed). Opening it while the chat
-## is collapsed expands the log (live); closing it with Enter on an empty line or the arrows collapses the log again
-## if the opening expanded it, Esc or a click elsewhere only take the focus away (live).
+## is collapsed expands the log (live); closing it with the arrows on an empty line collapses the log again if the
+## opening expanded it; Enter on an empty line, Esc or a click elsewhere only take the focus away (live).
 func _on_typing_changed(typing: bool) -> void:
 	if typing and not chat_expanded:
 		_expanded_by_typing = true
