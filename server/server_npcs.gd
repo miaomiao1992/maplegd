@@ -6,7 +6,7 @@ class_name ServerNpcs
 extends RefCounted
 
 const SCRIPT_PATH: String = "res://server/scripts/npc/%07d.gd"
-## The double-click talk range (√(1166² + 966²)); the NPC Chat key's 200 px is the client's.
+## The click talk range (√(1166² + 966²)); the NPC Chat key's 200 px is the client's.
 const TALK_RANGE: float = 1514.0
 
 

@@ -23,8 +23,8 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
-## Talking (npcs.md "Talking" 1-2): double-click reach (√(1166² + 966²)), the NPC Chat key's reach, and the request
-## gap.
+## Talking (npcs.md "Talking" 1-2; a single click talks in CW, live): the click reach (√(1166² + 966²)), the NPC
+## Chat key's reach, and the request gap.
 const NPC_CLICK_RANGE: float = 1514.0
 const NPC_KEY_RANGE: float = 200.0
 const NPC_TALK_GAP_MS: int = 500
@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		# The event is in the world view's pixels already (not the window's): it only needs the camera undone.
 		var npc: Npc = _npc_at((make_input_local(click) as InputEventMouseButton).position)
 		if npc != null:
