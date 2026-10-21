@@ -266,7 +266,8 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [maplestory]
 
-display/resolution="1366x768"
+display/resolution="2732x1536"
+display/fullscreen=true
 
 [physics]
 

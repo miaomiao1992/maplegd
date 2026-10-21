@@ -22,6 +22,9 @@ func _ready() -> void:
 	ScreenResolution.use(ScreenResolution.get_configured())
 	if DisplayServer.get_name() == "headless":
 		return
+	if ScreenResolution.is_fullscreen_configured():
+		get_tree().root.mode = Window.MODE_FULLSCREEN
+	_fit_screen()
 	var cursor := GameCursor.new()
 	cursor.name = &"Cursor"
 	add_child(cursor)
@@ -65,6 +68,7 @@ func set_resolution(new_resolution: Vector2i) -> void:
 	if world_viewport != null:
 		world_viewport.size = ScreenResolution.world_size
 		_fit_window()
+	_fit_screen()
 	print("resolution %dx%d, world %dx%d" % [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x,
 			ScreenResolution.world_size.y])
 	resolution_changed.emit()
@@ -93,6 +97,18 @@ func _take_scene() -> void:
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_view)
 	_fit_window()
+
+
+## Fullscreen: the game is drawn at the resolution and stretched over the screen (as CW draws 2732x1536 on a 4K
+## screen), so the HUD and world see the resolution, not the screen's size.
+func _fit_screen() -> void:
+	var window: Window = get_tree().root
+	if window.mode != Window.MODE_FULLSCREEN and window.mode != Window.MODE_EXCLUSIVE_FULLSCREEN:
+		window.content_scale_size = Vector2i.ZERO
+		return
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	window.content_scale_size = ScreenResolution.resolution
 
 
 ## Sizes a windowed game to the resolution, as far as the screen allows, and centers it.

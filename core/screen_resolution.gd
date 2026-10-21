@@ -13,6 +13,8 @@ const RESOLUTIONS: Array[Vector2i] = [Vector2i(800, 600), Vector2i(1024, 768), V
 const MAX_WORLD_SIZE := Vector2i(1366, 768)
 ## Project setting naming the starting resolution ("<width>x<height>").
 const SETTING: String = "maplestory/display/resolution"
+## Project setting: start fullscreen (borderless over the whole screen, as CW runs at the screen's resolution).
+const FULLSCREEN_SETTING: String = "maplestory/display/fullscreen"
 ## Classic World's default: its 16:9 world view (SID_OPTIONS_RESOLUTION).
 const DEFAULT_RESOLUTION := Vector2i(1366, 768)
 ## v83's only resolution.
@@ -52,6 +54,11 @@ static func get_configured() -> Vector2i:
 		if configured in RESOLUTIONS:
 			return configured
 	return DEFAULT_RESOLUTION
+
+
+## Whether the project setting asks for fullscreen.
+static func is_fullscreen_configured() -> bool:
+	return bool(ProjectSettings.get_setting(FULLSCREEN_SETTING, false))
 
 
 ## The resolution after [param current] in [constant RESOLUTIONS], wrapping around.
