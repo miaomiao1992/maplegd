@@ -36,6 +36,15 @@ const SLASH: int = 47
 var typing: bool = false
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
 var target: int = 0
+## How the box last closed: true for Enter on an empty line and the arrows (a log the opening expanded collapses
+## again), false for Esc and a click elsewhere (they only take the focus away; live).
+var closed_collapsing: bool = true
+## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
+## then focuses it.
+var shown_unfocused: bool = false:
+	set(value):
+		shown_unfocused = value
+		visible = typing or value
 
 var _text: String = ""
 var _caret: int = 0
@@ -89,12 +98,14 @@ func open() -> void:
 	typing_changed.emit(true)
 
 
-## Closes the box, keeping what was typed.
-func close() -> void:
+## Closes the box, keeping what was typed; [param collapsing] false only takes the focus away.
+func close(collapsing: bool = true) -> void:
 	if not typing:
 		return
 	typing = false
-	visible = false
+	closed_collapsing = collapsing
+	visible = shown_unfocused
+	queue_redraw()
 	typing_changed.emit(false)
 
 
@@ -107,9 +118,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	# A click elsewhere takes the focus away and closes the box (decomp/spec/ui.md 47).
 	var button := event as InputEventMouseButton
-	if typing and button != null and button.pressed \
-			and not Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
-		close()
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		var inside: bool = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
+		if typing and not inside:
+			close(false)
+		elif not typing and inside and visible and _is_shown():
+			# A click on the shown edit bar focuses it.
+			open()
+			get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or not _is_shown():
@@ -146,7 +162,7 @@ func _handle_key(key: InputEventKey) -> void:
 		return
 	match key.keycode:
 		KEY_ESCAPE:
-			close()
+			close(false)
 		KEY_BACKSPACE:
 			if _caret > 0:
 				_text = _text.erase(_caret - 1)

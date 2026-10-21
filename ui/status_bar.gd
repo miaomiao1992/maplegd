@@ -327,6 +327,15 @@ func set_chat_expanded(expanded: bool) -> void:
 			piece.visible = expanded
 	(get_node(CHAT_LINE) as CanvasItem).visible = not expanded and not chat_input.typing
 	(get_node(CHAT_LOG_VIEW) as CanvasItem).visible = expanded
+	_show_edit_bar()
+
+
+## The white edit bar shows while typing and whenever the log is expanded (live), the typed text with it.
+func _show_edit_bar() -> void:
+	var edit: CanvasItem = get_piece(CHAT_EDIT)
+	if edit != null:
+		edit.visible = chat_input.typing or chat_expanded
+	chat_input.shown_unfocused = chat_expanded
 
 
 ## The chat target dropdown, straight above the target button, which opens it; a pick sets the target and its
@@ -360,17 +369,16 @@ func _show_target(target: int) -> void:
 
 
 ## While typing the edit box shows over the strip, hiding the collapsed line (assumed). Opening it while the chat
-## is collapsed expands the log (live); closing it collapses the log again only if the opening expanded it (assumed).
+## is collapsed expands the log (live); closing it with Enter on an empty line or the arrows collapses the log again
+## if the opening expanded it, Esc or a click elsewhere only take the focus away (live).
 func _on_typing_changed(typing: bool) -> void:
 	if typing and not chat_expanded:
 		_expanded_by_typing = true
 		set_chat_expanded(true)
-	elif not typing and _expanded_by_typing:
+	elif not typing and _expanded_by_typing and chat_input.closed_collapsing:
 		_expanded_by_typing = false
 		set_chat_expanded(false)
-	var edit: CanvasItem = get_piece(CHAT_EDIT)
-	if edit != null:
-		edit.visible = typing
+	_show_edit_bar()
 	(get_node(CHAT_LINE) as CanvasItem).visible = not chat_expanded and not typing
 
 
