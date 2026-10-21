@@ -1,7 +1,7 @@
 ## The chat input on the status bar's strip (decomp/spec/ui.md 44-47, decomp/spec/social.md "Chat"): Enter opens it,
 ## Enter sends the line and keeps it open; Enter on an empty line, Esc, Left / Right with nothing typed and a click
-## elsewhere close it (live; decomp/spec/ui.md 47), and the arrow that closed it doesn't move the character until the
-## key repeats ([signal arrow_closed]). It holds at most
+## on the world (not on a window) close it (live; decomp/spec/ui.md 47), and the arrow that closed it doesn't move
+## the character until the key repeats ([signal arrow_closed]). It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
 ## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
 ## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
@@ -38,8 +38,6 @@ const CARET_BLINK_MS: int = 500
 const SLASH: int = 47
 
 var typing: bool = false
-## Controls a click on doesn't close the box (the chat log, so it can be resized or scrolled while typing).
-var keeps_open: Array[Control] = []
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
 var target: int = 0
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
@@ -121,11 +119,12 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# A click elsewhere takes the focus away and closes the box (decomp/spec/ui.md 47).
+	# A click on the world closes the box (the user's live check); a click on any window (the chat log, the status
+	# bar, the inventory...) keeps it open, as CW's windows never take the focus (decomp/spec/ui.md 47).
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var inside: bool = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
-		if typing and not inside and not _is_over_kept(button.position):
+		if typing and not inside and get_viewport().gui_get_hovered_control() == null:
 			close()
 		elif not typing and inside and visible and _is_shown():
 			# A click on the shown edit bar focuses it.
@@ -148,15 +147,6 @@ func _input(event: InputEvent) -> void:
 		return
 	_handle_key(key)
 	get_viewport().set_input_as_handled()
-
-
-## Whether viewport point [param at] is over one of [member keeps_open] (shown).
-func _is_over_kept(at: Vector2) -> bool:
-	for control: Control in keeps_open:
-		var local: Vector2 = control.get_global_transform_with_canvas().affine_inverse() * at
-		if control.is_visible_in_tree() and Rect2(Vector2.ZERO, control.size).has_point(local):
-			return true
-	return false
 
 
 ## The box can open while the status bar shows.
