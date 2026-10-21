@@ -44,6 +44,8 @@ const DRAG_HEIGHT: float = 25.0
 const ITEM_UI: String = "Item"
 const SHADOW: String = "canvas:shadow"
 const HELD_OFFSET := Vector2(-16, 16)
+## The dragged copy is translucent (live; the exact alpha is assumed).
+const HELD_ALPHA: float = 0.5
 const DOUBLE_CLICK_MS: int = 500
 const DOUBLE_CLICK_BOX: float = 4.0
 ## Slot names → body part (the position is −part, −(100 + part) on the Deco tab).
@@ -226,8 +228,8 @@ func refresh() -> void:
 				continue
 			var position_of: int = get_position_of(String(slot.name), page_tab)
 			var entry: Array = slots.get(position_of, [0, 0])
+			# A dragged item stays drawn in its slot (live).
 			slot.item_id = int(entry[0])
-			slot.held = position_of == _held_position
 			(slot.get_node(^"WearDisabled") as CanvasItem).visible = not _is_wearable(String(slot.name), page_tab,
 					slots, equip_tab)
 	(get_node(HELD) as CanvasItem).queue_redraw()
@@ -296,11 +298,18 @@ func _on_press(at: Vector2) -> void:
 		select_tab(tab)
 		return
 	var slot: ItemSlot = _get_slot_at(at)
+	var position_of: int = get_position_of(String(slot.name), current_tab) if slot != null else 0
+	# A double-click on the held item takes it off; any other click in the window puts it back.
+	if _held_position != 0:
+		var taken_off: bool = double and position_of == _held_position
+		_let_go()
+		if taken_off:
+			_take_off(position_of)
+		return
 	if slot == null:
 		_dragging = at.y < DRAG_HEIGHT
 		_drag_offset = at
 		return
-	var position_of: int = get_position_of(String(slot.name), current_tab)
 	var held: Array = inventory_held.call()
 	if not held.is_empty():
 		# An inventory item put on this slot's part (the server refuses a part that doesn't fit).
@@ -384,4 +393,5 @@ func _draw_held() -> void:
 	var entry: Array = inventory.get(tab, {}).get(_held_position, [])
 	var icon: SpriteData = ItemSlot.get_icon(int(entry[0])) if not entry.is_empty() else null
 	if icon != null:
-		held.draw_texture(icon.texture, held.get_global_mouse_position() + HELD_OFFSET - Vector2(icon.origin))
+		held.draw_texture(icon.texture, held.get_global_mouse_position() + HELD_OFFSET - Vector2(icon.origin),
+				Color(1, 1, 1, HELD_ALPHA))
