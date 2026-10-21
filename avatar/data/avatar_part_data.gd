@@ -7,6 +7,8 @@ extends Resource
 
 ## Item or body id (e.g. 2000 for the default body, 30000 for a hair).
 @export var id: int
+## Its String name ("Toben Hair", "Defiant Face", "Light Skin" on a head; "" for most parts).
+@export var item_name: String = ""
 ## The image's "info" properties (e.g. "islot", "vslot", "cash"), keyed by WZ name.
 @export var info: Dictionary = {}
 ## Frames by action name, each an [Array] of [AvatarFrameData].

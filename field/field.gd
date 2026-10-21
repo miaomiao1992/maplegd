@@ -414,6 +414,7 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.add_equipment_window(inventory)
+	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_key_binding_window(inventory, player_stats)

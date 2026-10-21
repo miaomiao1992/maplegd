@@ -36,6 +36,10 @@ const BEAUTY_LAYERS: Array[String] = ["beauty/slots/layer:hair", "beauty/slots/l
 const BEAUTY_ALBUM_BUTTON: String = "beauty/button:beautyAlbum"
 const WEAR_DISABLED: String = "%s/canvas:wearDisabled"
 const SLOT_SIZE := Vector2(33, 33)
+## The Beauty slots' hover areas ("beauty/slots/vector:<name>", 33 × 33) and the look part each names.
+const BEAUTY_SLOTS: Array[String] = ["hair", "face", "skin"]
+## StringPool 4528, over the empty pants slot while an overall is worn.
+const OVERALL_PANTS: String = "Not usable while equipped with an Overall item."
 const PET_POTION_SLOTS: Array[String] = ["pethp", "petmp"]
 const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
@@ -44,7 +48,7 @@ const DRAG_HEIGHT: float = 25.0
 const ITEM_UI: String = "Item"
 const SHADOW: String = "canvas:shadow"
 const HELD_OFFSET := Vector2(-16, 16)
-## The dragged copy is translucent (live; the exact alpha is assumed).
+## The dragged copy's alpha (put_color 0x80FFFFFF; ui.md "Dragging"), the inventory's too.
 const HELD_ALPHA: float = 0.5
 const DOUBLE_CLICK_MS: int = 500
 const DOUBLE_CLICK_BOX: float = 4.0
@@ -66,6 +70,11 @@ var stats: CharacterStats
 var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
+## The character's look ([member Player.look]; the Beauty slots name its hair, face and skin; set by the HUD).
+var get_look: Callable = func() -> Array: return []
+## The one-line tooltip shown (Beauty slots, the pants slot under an overall) and its text.
+var _line_tip: LineToolTip
+var _line_text: String = ""
 
 var _placed: bool = false
 var _dragging: bool = false
@@ -383,6 +392,50 @@ func _update_tool_tip() -> void:
 	var key: String = "%s:%s" % [String(slot.name) if slot != null else "", str(entry)]
 	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry, inventory, stats,
 			false)
+	var line: String = ""
+	if visible and _held_position == 0 and get_viewport().gui_get_hovered_control() == self:
+		line = _get_line_text(slot)
+	_show_line(line)
+
+
+## The one-line tooltip for the mouse: a Beauty slot's name, or the overall message over the blocked pants slot.
+func _get_line_text(slot: ItemSlot) -> String:
+	if slot != null and slot.item_id == 0 and String(slot.name) == "pants" 			and (slot.get_node(^"WearDisabled") as CanvasItem).visible:
+		return OVERALL_PANTS
+	if current_tab != 2:
+		return ""
+	var at: Vector2 = get_local_mouse_position() - CHILD_AT
+	for slot_name: String in BEAUTY_SLOTS:
+		var vector_path: String = "beauty/slots/vector:%s" % slot_name
+		if layout.vectors.has(vector_path) and Rect2(Vector2(layout.get_vector(vector_path)), SLOT_SIZE).has_point(at):
+			return _get_look_name(slot_name)
+	return ""
+
+
+## The name of the look's hair, face or skin (the head 12000 + skin carries the skin's name).
+func _get_look_name(slot_name: String) -> String:
+	for entry: Array in get_look.call():
+		var category: String = entry[0]
+		var part_id: int = int(entry[1])
+		var wanted: bool = (slot_name == "hair" and category == "Hair") or (slot_name == "face" and category == "Face") 				or (slot_name == "skin" and category == "" and part_id >= 12000 and part_id < 13000)
+		if wanted:
+			var part: AvatarPartData = Assets.avatar_part(category, part_id)
+			return part.item_name if part != null else ""
+	return ""
+
+
+## Shows [param text] in the one-line tooltip at the cursor ("" hides it).
+func _show_line(text: String) -> void:
+	if text != _line_text:
+		_line_text = text
+		if is_instance_valid(_line_tip):
+			_line_tip.queue_free()
+		_line_tip = null
+		if not text.is_empty() and tool_tip_layer != null:
+			_line_tip = LineToolTip.show_text(text)
+			tool_tip_layer.add_child(_line_tip)
+	if is_instance_valid(_line_tip):
+		LineToolTip.place(_line_tip, tool_tip_layer)
 
 
 func _draw_held() -> void:

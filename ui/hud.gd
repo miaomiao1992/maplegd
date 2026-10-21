@@ -29,6 +29,8 @@ var quick_slot_keys_dialog: QuickSlotKeysDialog
 var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var equipment_window: EquipmentWindow
+## The character's look (set by the field; the equipment window's Beauty tab names it).
+var look_source: Callable = func() -> Array: return []
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
@@ -100,6 +102,7 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window = EquipmentWindow.create()
 	equipment_window.inventory = inventory
 	equipment_window.tool_tip_layer = _popups
+	equipment_window.get_look = func() -> Array: return look_source.call()
 	if item_window != null:
 		equipment_window.stats = item_window.stats
 	equipment_window.visible = false

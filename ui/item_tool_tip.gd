@@ -167,6 +167,26 @@ static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: St
 	return key
 
 
+## Draws UIToolTip.img's "Item/Frame2" 9-slice over [param rect] on [param canvas]: corners as they are, edges
+## and center stretched between them.
+static func draw_frame2(canvas: CanvasItem, frame: UiLayoutData, rect: Rect2) -> void:
+	var corner_sprite: SpriteData = frame.get_canvas(FRAME2 + "/nw")
+	if corner_sprite == null:
+		return
+	var corner: Vector2 = corner_sprite.texture.get_size()
+	var columns: Array[float] = [0.0, corner.x, rect.size.x - corner.x]
+	var rows: Array[float] = [0.0, corner.y, rect.size.y - corner.y]
+	var widths: Array[float] = [corner.x, rect.size.x - corner.x * 2.0, corner.x]
+	var heights: Array[float] = [corner.y, rect.size.y - corner.y * 2.0, corner.y]
+	for index: int in NINE_PIECES.size():
+		var piece: SpriteData = frame.get_canvas("%s/%s" % [FRAME2, NINE_PIECES[index]])
+		@warning_ignore("integer_division")
+		var row: int = index / 3
+		if piece != null:
+			canvas.draw_texture_rect(piece.texture, Rect2(rect.position + Vector2(columns[index % 3], rows[row]),
+					Vector2(widths[index % 3], heights[row])), false)
+
+
 func _is_equip() -> bool:
 	return EquipSlots.get_slot(item.id) != 0
 
@@ -333,21 +353,7 @@ func _draw_equip() -> void:
 
 
 func _draw_item() -> void:
-	# The 9-slice: corners as they are, edges and center stretched between them.
-	var corner_sprite: SpriteData = _frame.get_canvas(FRAME2 + "/nw")
-	if corner_sprite != null:
-		var corner: Vector2 = corner_sprite.texture.get_size()
-		var columns: Array[float] = [0.0, corner.x, size.x - corner.x]
-		var rows: Array[float] = [0.0, corner.y, size.y - corner.y]
-		var widths: Array[float] = [corner.x, size.x - corner.x * 2.0, corner.x]
-		var heights: Array[float] = [corner.y, size.y - corner.y * 2.0, corner.y]
-		for index: int in NINE_PIECES.size():
-			var piece: SpriteData = _frame.get_canvas("%s/%s" % [FRAME2, NINE_PIECES[index]])
-			@warning_ignore("integer_division")
-			var row: int = index / 3
-			if piece != null:
-				draw_texture_rect(piece.texture, Rect2(columns[index % 3], rows[row], widths[index % 3], heights[row]),
-						false)
+	draw_frame2(self, _frame, Rect2(Vector2.ZERO, size))
 	_draw_dot(DOT_TITLE, ITEM_DOT_AT)
 	_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
 	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR)

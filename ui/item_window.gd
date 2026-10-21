@@ -324,7 +324,6 @@ func _show_slots() -> void:
 		var entry: Array = items.get(slot, [0, 0])
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
-		slot_node.held = slot == _held_slot
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	(get_node(HELD) as CanvasItem).queue_redraw()
 
@@ -356,7 +355,8 @@ func _draw_held() -> void:
 	var icon: SpriteData = ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0]))
 	if icon != null:
 		var base: Vector2 = held.get_global_mouse_position() + HELD_OFFSET
-		held.draw_texture(icon.texture, base - Vector2(icon.origin))
+		# The dragged copy at 50 % alpha; the slot keeps drawing the item (ui.md "Dragging").
+		held.draw_texture(icon.texture, base - Vector2(icon.origin), Color(1, 1, 1, EquipmentWindow.HELD_ALPHA))
 
 
 func _process(_delta: float) -> void:
