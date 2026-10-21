@@ -78,6 +78,8 @@ const TEXT_OUTLINE := Color8(56, 62, 69)
 ## The chat target shown on its button while the chat is expanded (decomp/spec/ui.md 46: All first): Arial 12
 ## white, centered across the button (rounded down) and 2 px below its top (live CW screenshots).
 const CHAT_TARGET: String = "All"
+## The button's label by target: All, Buddy (SP 5961 "Friend"), Group (the group's name; none yet), Party.
+const TARGET_LABELS: Array[String] = ["All", "Friend", "Group", "Party"]
 const CHAT_TARGET_BUTTON: String = "chat/button:ChatTargetSelect"
 const CHAT_TARGET_TOP: int = 2
 ## The new-mail alert and its unread count (decomp/spec/ui.md 37; ui-drawing.md "Status bar"): the count is in the
@@ -295,6 +297,7 @@ func _ready() -> void:
 		if button != null:
 			button.pressed.connect(actions[path])
 	chat_input.typing_changed.connect(_on_typing_changed)
+	_add_target_menu()
 	set_chat_expanded(chat_expanded)
 	submenu.setup(self)
 	for path: String in layout.buttons:
@@ -324,6 +327,36 @@ func set_chat_expanded(expanded: bool) -> void:
 			piece.visible = expanded
 	(get_node(CHAT_LINE) as CanvasItem).visible = not expanded and not chat_input.typing
 	(get_node(CHAT_LOG_VIEW) as CanvasItem).visible = expanded
+
+
+## The chat target dropdown, straight above the target button, which opens it; a pick sets the target and its
+## label (ui-drawing.md "Chat target dropdown").
+func _add_target_menu() -> void:
+	var button: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
+	if button == null:
+		return
+	var menu := ChatTargetMenu.new()
+	menu.name = "TargetMenu"
+	menu.layout = layout
+	menu.position = button.position - Vector2(0, menu.size.y)
+	button.add_sibling(menu)
+	button.pressed.connect(func() -> void:
+		menu.visible = true
+		menu.queue_redraw())
+	menu.chosen.connect(func(picked: int) -> void:
+		chat_input.select_target(picked)
+		_show_target(picked))
+
+
+## Shows target [param target]'s label on the button, centered.
+func _show_target(target: int) -> void:
+	var label: UiText = get_node_or_null(CHAT_TARGET_LABEL) as UiText
+	var button: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
+	if label == null or button == null or button.texture_normal == null:
+		return
+	label.text = TARGET_LABELS[target]
+	var width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+	label.position = Vector2(floorf((button.texture_normal.get_width() - width) / 2.0), CHAT_TARGET_TOP)
 
 
 ## While typing the edit box shows over the strip, hiding the collapsed line (assumed). Opening it while the chat

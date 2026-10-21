@@ -8,6 +8,12 @@
 ## character that would pass x 538 of the bar (the code's split width (W − 11) − 30 from the time's x; three live
 ## wrapped rows agree). Continuation rows start at the time's x with five spaces (decomp/spec/ui-drawing.md "Chat").
 ## A log shorter than the window sits at its bottom (CUIChatLog__Redraw_q draws upward from the newest row).
+## The window is the log area plus a [constant HEADER] px header above it; its bottom stays put (decomp/spec/ui.md
+## 48). Its top edge resizes it (ui-drawing.md "Chat log resize"): hovering y 12-18 of the window shows
+## UI/ChatLog.img's "resize" at (0, 10) and cursor 7; dragging (cursor 9) previews the new extent in black at
+## α 128 from the mouse down, the new height being the window's bottom minus the mouse, kept within
+## [constant MIN_HEIGHT]-[constant MAX_HEIGHT], applied on release. The height isn't saved yet (CW keeps it in
+## its settings).
 class_name ChatLogView
 extends Control
 
@@ -32,6 +38,15 @@ const SCROLL_BAR_UI: String = "ChatLog"
 const SCROLL_BAR: String = "scroll"
 ## Rows a mouse wheel notch scrolls (assumed).
 const WHEEL_ROWS: int = 1
+const HEADER: float = 17.0
+const MIN_HEIGHT: int = 26
+const MAX_HEIGHT: int = 325
+const RESIZE_BAND := Vector2(12, 18)
+const RESIZE_ART: String = "resize"
+const RESIZE_ART_AT := Vector2(0, 10)
+const PREVIEW_COLOR := Color(0, 0, 0, 0.5)
+const RESIZE_CURSOR: int = 7
+const RESIZING_CURSOR: int = 9
 
 var chat_log: ChatLog:
 	set(value):
@@ -51,6 +66,13 @@ var _scroll_bar: UiScrollBar:
 		return get_node_or_null(^"ScrollBar") as UiScrollBar
 ## [type, text, x, time (on a line's first row)], one per row.
 var _rows: Array[Array] = []
+## The log area's height (the window is [constant HEADER] taller), the window's bottom in the parent, and the
+## resize state: the band hovered, a drag on, its previewed height.
+var height: int = DEFAULT_HEIGHT
+var _bottom: float = 0.0
+var _band_hovered: bool = false
+var _resizing: bool = false
+var _preview_height: int = 0
 
 
 func _init() -> void:
@@ -73,13 +95,27 @@ func build() -> void:
 
 func _ready() -> void:
 	_scroll_bar.scrolled.connect(func(_first: int) -> void: queue_redraw())
+	# The saved scene places the log area; the window adds the header above it.
+	_bottom = position.y + size.y
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_height(height)
+
+
+## Sets the log area's height (kept within the limits), the window growing upward from its bottom.
+func set_height(new_height: int) -> void:
+	height = clampi(new_height, MIN_HEIGHT, MAX_HEIGHT)
+	size = Vector2(WIDTH, height + HEADER)
+	position.y = _bottom - size.y
+	if _scroll_bar != null:
+		_scroll_bar.position = Vector2(SCROLL_BAR_LEFT, HEADER)
+		_scroll_bar.size = Vector2(15, height)
 	_rebuild()
 
 
 ## The rows that fit (decomp/spec/ui.md 48: height / (font height + 2)).
 func get_visible_rows() -> int:
 	@warning_ignore("integer_division")
-	return int(size.y) / ROW_HEIGHT
+	return height / ROW_HEIGHT
 
 
 ## Lays the lines out in rows again, staying at the end if the view was there.
@@ -124,14 +160,14 @@ func _count_fitting(text: String, x: float) -> int:
 
 func _draw() -> void:
 	if background != null:
-		draw_texture_rect(background, Rect2(Vector2.ZERO, size), false)
+		draw_texture_rect(background, Rect2(0, HEADER, size.x, height), false)
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
 	var shown: int = mini(get_visible_rows(), _rows.size() - first)
 	var empty_rows: int = get_visible_rows() - shown
 	for slot: int in shown:
 		var row: Array = _rows[first + slot]
-		var top: float = (slot + empty_rows) * ROW_HEIGHT
+		var top: float = HEADER + (slot + empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
 			draw_rect(Rect2(BACKGROUND_LEFT, top, BACKGROUND_WIDTH, ROW_HEIGHT), back)
@@ -140,10 +176,46 @@ func _draw() -> void:
 		if not row[3].is_empty():
 			draw_string(_font, Vector2(TEXT_LEFT, baseline), row[3], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
 		draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+	if _band_hovered or _resizing:
+		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
+		var art: SpriteData = layout.get_canvas(RESIZE_ART) if layout != null else null
+		if art != null:
+			draw_texture(art.texture, RESIZE_ART_AT)
+	if _resizing:
+		draw_rect(Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
+
+## The cursor over the window: the resize band's (decomp/spec/ui.md 29).
+func get_cursor_state(at: Vector2) -> int:
+	if _resizing:
+		return RESIZING_CURSOR
+	return RESIZE_CURSOR if _in_band(at) else GameCursor.NORMAL
+
+
+func _in_band(at: Vector2) -> bool:
+	return at.y >= RESIZE_BAND.x and at.y <= RESIZE_BAND.y
 
 func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		if _resizing:
+			_preview_height = clampi(int(size.y - motion.position.y), MIN_HEIGHT, MAX_HEIGHT)
+		_band_hovered = _in_band(motion.position)
+		queue_redraw()
 	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed and _in_band(button.position):
+			_resizing = true
+			GameCursor.forced_state = RESIZING_CURSOR
+			_preview_height = height
+			accept_event()
+		elif not button.pressed and _resizing:
+			_resizing = false
+			GameCursor.forced_state = -1
+			set_height(_preview_height)
+			accept_event()
+		queue_redraw()
+		return
 	if button == null or not button.pressed:
 		return
 	var step: int = 0
@@ -155,3 +227,9 @@ func _gui_input(event: InputEvent) -> void:
 		_scroll_bar.set_range(_rows.size(), get_visible_rows(), _scroll_bar.first + step)
 		queue_redraw()
 		accept_event()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _band_hovered:
+		_band_hovered = false
+		queue_redraw()

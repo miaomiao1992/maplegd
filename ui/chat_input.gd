@@ -31,8 +31,11 @@ const TOO_MUCH_CHATTING: String = "Too much chatting can disrupt\r\nother player
 const FONT_SIZE: int = 11
 const TEXT_COLOR := Color.BLACK
 const CARET_BLINK_MS: int = 500
+const SLASH: int = 47
 
 var typing: bool = false
+## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
+var target: int = 0
 
 var _text: String = ""
 var _caret: int = 0
@@ -64,6 +67,16 @@ func get_text() -> String:
 	return _text
 
 
+## Picks chat target [param new_target] (the target dropdown): the box opens empty and focused.
+func select_target(new_target: int) -> void:
+	target = new_target
+	_text = ""
+	_caret = 0
+	_scroll = 0.0
+	open()
+	queue_redraw()
+
+
 ## Opens the box for typing.
 func open() -> void:
 	if typing:
@@ -92,12 +105,21 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# A click elsewhere takes the focus away and closes the box (decomp/spec/ui.md 47).
+	var button := event as InputEventMouseButton
+	if typing and button != null and button.pressed \
+			and not Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
+		close()
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or not _is_shown():
 		return
 	if not typing:
-		if not key.echo and _is_enter(key):
+		# Enter or '/' opens the box ('/' typed into it).
+		if not key.echo and (_is_enter(key) or key.unicode == SLASH):
 			open()
+			if key.unicode == SLASH:
+				_insert(char(SLASH))
 			get_viewport().set_input_as_handled()
 		return
 	# F1-F12 pass through while typing: faces bound to them still play (decomp/spec/ui-windows.md "Keys in play").
@@ -208,6 +230,9 @@ func _submit() -> void:
 	if now - _last_send_ms < SEND_GAP_MS:
 		_text = line
 		_caret = line.length()
+		return
+	# Buddy, group and party chat need those systems (not built yet): the line isn't sent.
+	if target != 0:
 		return
 	_last_send_ms = now
 	# The box stays open for the next line (live).

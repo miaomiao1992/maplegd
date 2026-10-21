@@ -30,6 +30,8 @@ const IDLE_HIDE_MS: int = 60000
 
 ## An item (or skill) is held on the cursor (set by the window holding it).
 static var dragging: bool = false
+## A state a control holds while it captures the mouse (the chat log's resize: 9), over everything else; −1 for none.
+static var forced_state: int = -1
 ## Whether an object of the world (an NPC) is under the mouse at [param at] (window pixels); set by the field.
 static var world_hover: Callable = func(_at: Vector2) -> bool: return false
 
@@ -94,6 +96,8 @@ func _process(_delta: float) -> void:
 
 ## The state the mouse at [param mouse] (window pixels) calls for.
 func _get_wanted_state(mouse: Vector2) -> int:
+	if forced_state >= 0:
+		return forced_state
 	if _pressed:
 		return PRESSED
 	if dragging or KeyDrag.is_carrying():
