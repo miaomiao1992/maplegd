@@ -19,7 +19,11 @@ extends Control
 
 const FONT_SIZE: int = 14
 const ROW_HEIGHT: int = FONT_SIZE + 2
-const TEXT_TOP: int = 1
+## A row's text cell starts 1 px above the row top and its background 1 px above that (fitted to live 2026-10-20
+## 23-15-27 with the window ending on the bar's border row; the spec draws the text at rowTop and the fill at
+## rowTop − 1, so the clone's rows sit 1 px lower than CW's own origin).
+const TEXT_TOP: int = -1
+const BACKGROUND_TOP: int = -2
 const WIDTH: int = 567
 const DEFAULT_HEIGHT: int = 65
 ## From the window's left edge.
@@ -163,7 +167,8 @@ func _count_fitting(text: String, x: float) -> int:
 
 func _draw() -> void:
 	if background != null:
-		draw_texture_rect(background, Rect2(0, CONTENT_TOP, size.x, height), false)
+		# The background runs to the window's bottom (live: it darkens the rows down to the status bar's border).
+		draw_texture_rect(background, Rect2(0, CONTENT_TOP, size.x, size.y - CONTENT_TOP), false)
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
 	var shown: int = mini(get_visible_rows(), _rows.size() - first)
@@ -174,7 +179,7 @@ func _draw() -> void:
 		var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
-			draw_rect(Rect2(BACKGROUND_LEFT, top, BACKGROUND_WIDTH, ROW_HEIGHT), back)
+			draw_rect(Rect2(BACKGROUND_LEFT, top + BACKGROUND_TOP, BACKGROUND_WIDTH, ROW_HEIGHT), back)
 		var color: Color = ChatLog.get_text_color(row[0])
 		var baseline: float = top + TEXT_TOP + ascent
 		if not row[3].is_empty():

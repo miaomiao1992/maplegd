@@ -57,9 +57,11 @@ const CHAT_LINE_TO: String = "chat/vector:chatlog_rb"
 const CHAT_EDIT: String = "chat/canvas:chatedit"
 const CHAT_EDIT_FROM: String = "chat/vector:chatedit_lt"
 const CHAT_EDIT_TO: String = "chat/vector:chatedit_rb"
-## The expanded log window's left edge and bottom on the bar (live CW screenshots).
+## The expanded log window's left edge and bottom on the bar: x + 4 (ui-drawing.md "Chat log resize"); its bottom
+## on the bar's top border row, so its background darkens the bar's light top rows (live 2026-10-20 23-15-27; the
+## spec's "+ 6" counts from CW's bar origin).
 const CHAT_LOG_LEFT: int = 4
-const CHAT_LOG_BOTTOM: int = 4
+const CHAT_LOG_BOTTOM: int = 7
 ## Digit glyphs have no spacing of their own; one pixel between them is assumed.
 const NUMBER_SPACING: int = 1
 ## The EXP text falls back to the bare percent when it would reach past this x (the EXP gauge's right edge).
