@@ -121,6 +121,8 @@ var chat_log: ChatLog:
 		(get_node(CHAT_LOG_VIEW) as ChatLogView).chat_log = value
 		_on_chat_log_changed()
 var chat_expanded: bool = false
+## The chat input's opening expanded the log (closing it collapses it again).
+var _expanded_by_typing: bool = false
 ## The added nodes the field and the HUD use (looked up, so they work before the bar enters the tree).
 var chat_input: ChatInput:
 	get:
@@ -309,6 +311,9 @@ func get_piece(path: String) -> CanvasItem:
 ## Switches the chat strip between its one-line and log-window states (decomp/spec/ui.md 45).
 func set_chat_expanded(expanded: bool) -> void:
 	chat_expanded = expanded
+	# The log buttons decide from now on.
+	if not chat_input.typing:
+		_expanded_by_typing = false
 	for path: String in CHAT_COLLAPSED:
 		var piece: CanvasItem = get_piece(path)
 		if piece != null:
@@ -321,8 +326,15 @@ func set_chat_expanded(expanded: bool) -> void:
 	(get_node(CHAT_LOG_VIEW) as CanvasItem).visible = expanded
 
 
-## While typing the edit box shows over the strip, hiding the collapsed line (assumed).
+## While typing the edit box shows over the strip, hiding the collapsed line (assumed). Opening it while the chat
+## is collapsed expands the log (live); closing it collapses the log again only if the opening expanded it (assumed).
 func _on_typing_changed(typing: bool) -> void:
+	if typing and not chat_expanded:
+		_expanded_by_typing = true
+		set_chat_expanded(true)
+	elif not typing and _expanded_by_typing:
+		_expanded_by_typing = false
+		set_chat_expanded(false)
 	var edit: CanvasItem = get_piece(CHAT_EDIT)
 	if edit != null:
 		edit.visible = typing

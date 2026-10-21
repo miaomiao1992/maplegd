@@ -1,13 +1,14 @@
 ## The chat input on the status bar's strip (decomp/spec/ui.md 44-47, decomp/spec/social.md "Chat"): Enter opens it,
-## Enter sends the line and closes it (an empty line just closes it), Esc closes it. It holds at most
+## Enter sends the line and keeps it open (an empty line closes it), Esc closes it, and Left / Right with nothing
+## typed close it (live). It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
 ## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
 ## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
 ## [constant SEND_GAP_MS] apart go back into the box.
 ## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt"; unlike the log and balloons, a glyph
 ## that reaches left of its pen (a negative A width, like "t") is drawn from the pen and advances that much
-## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: Enter closing the box after
-## a send, Esc keeping the text, the caret's 500 ms blink and scrolling to keep the caret in view.
+## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: Esc keeping the text, the
+## caret's 500 ms blink and scrolling to keep the caret in view.
 class_name ChatInput
 extends Control
 
@@ -130,10 +131,14 @@ func _handle_key(key: InputEventKey) -> void:
 				_caret -= 1
 		KEY_DELETE:
 			_text = _text.erase(_caret)
-		KEY_LEFT:
-			_caret = maxi(_caret - 1, 0)
-		KEY_RIGHT:
-			_caret = mini(_caret + 1, _text.length())
+		KEY_LEFT, KEY_RIGHT:
+			# With nothing typed the arrows give the keys back to the character.
+			if _text.is_empty():
+				close()
+			elif key.keycode == KEY_LEFT:
+				_caret = maxi(_caret - 1, 0)
+			else:
+				_caret = mini(_caret + 1, _text.length())
 		KEY_HOME:
 			_caret = 0
 		KEY_END:
@@ -189,7 +194,6 @@ func _submit() -> void:
 		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the
 		# others need systems the clone doesn't have, and unknown ones are swallowed for non-admins.
 		_remember(line)
-		close()
 		return
 	if now < _locked_until_ms:
 		# The throttle drops a line silently during its lockout.
@@ -206,7 +210,7 @@ func _submit() -> void:
 		_caret = line.length()
 		return
 	_last_send_ms = now
-	close()
+	# The box stays open for the next line (live).
 	submitted.emit(line)
 
 
