@@ -200,7 +200,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
-		var npc: Npc = _npc_under(click.position)
+		# The event is in the world view's pixels already (not the window's): it only needs the camera undone.
+		var npc: Npc = _npc_at((make_input_local(click) as InputEventMouseButton).position)
 		if npc != null:
 			_talk_to(npc, NPC_CLICK_RANGE)
 	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
@@ -851,7 +852,11 @@ func _is_npc_under(at: Vector2) -> bool:
 func _npc_under(at: Vector2) -> Npc:
 	var window_size: Vector2 = get_tree().root.get_visible_rect().size
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
-	var point: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size)
+	return _npc_at(get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size))
+
+
+## The NPC covering world point [param point], or null (the topmost: the last placed).
+func _npc_at(point: Vector2) -> Npc:
 	for index: int in range(npcs.size() - 1, -1, -1):
 		var npc: Npc = npcs[index]
 		if is_instance_valid(npc) and npc.covers(point):

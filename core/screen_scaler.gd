@@ -35,9 +35,17 @@ func _input(event: InputEvent) -> void:
 		set_resolution(ScreenResolution.get_next(ScreenResolution.resolution))
 		get_viewport().set_input_as_handled()
 		return
-	# Mouse events would need their position mapped into the world; only keys are used so far.
+	# Mouse events go to the world only when the UI didn't take them (_unhandled_input).
 	if not event is InputEventMouse:
 		world_viewport.push_input(event)
+
+
+## A mouse event the UI left (a click on an NPC): handed to the world in the world view's pixels.
+func _unhandled_input(event: InputEvent) -> void:
+	if world_viewport == null or not event is InputEventMouse:
+		return
+	var to_world := Vector2(world_viewport.size) / get_viewport().get_visible_rect().size
+	world_viewport.push_input(event.xformed_by(Transform2D.IDENTITY.scaled(to_world)), true)
 
 
 ## Adds [param layer] (a HUD) to the window, drawn at the window's own pixels over the world view (which may not
