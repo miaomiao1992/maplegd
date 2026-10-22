@@ -603,6 +603,12 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.ability_up(stat, amount)))
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
+	hud.item_window.chair_requested.connect(func(item_id: int) -> void:
+		if player != null:
+			player.use_chair(item_id))
+	hud.key_router.sit_handler = func() -> void:
+		if player != null and not player.keys_blocked:
+			player.press_sit()
 	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
 		if session != null:
 			Sfx.play_item_use(self, item_id)
@@ -694,6 +700,9 @@ func _handle_message(message: Dictionary) -> void:
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)
+		Packet.SIT_RESULT:
+			if player != null:
+				player.apply_sit(int(message["seat_id"]), int(message["chair_id"]))
 		Packet.REACTOR_ENTER:
 			_on_reactor_entered(message)
 		Packet.REACTOR_CHANGE:
@@ -801,6 +810,10 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+			# A chair leaving the inventory stands the character up.
+			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP 					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
+						func(entry: Array) -> bool: return int(entry[0]) == player.chair_id):
+				player.stand_up()
 			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
 				player.refresh_equipment()
 				_player_tag.style = player.get_ring_value("nameTag")
@@ -1549,6 +1562,10 @@ func _spawn_player() -> void:
 	player.top_layer = top_effect_layer
 	player.portal_entered.connect(_on_portal_entered)
 	player.swung.connect(_on_swung)
+	player.seats = data.seats
+	player.sit_requested.connect(func(seat: int, chair: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.sit(seat, chair)))
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	# There is no chat window yet to show system messages in.
 	_follow_layer(player, player.controller)

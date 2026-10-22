@@ -17,6 +17,8 @@
 ## can't do it once you're dead." while dead, else asks how many mesos to drop (10 .. min(mesos, 10,000), 10
 ## offered); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
 ## carried ("You don't have enough Mesos." in a notice) and a foothold under the character (else the bit-22 line).
+## A chair (301xxxx) double-clicked in the Set-up tab or used from a hotkey asks the field to sit on it
+## ([signal chair_requested]).
 ## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
 ## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
 ## off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second ago), no
@@ -34,6 +36,8 @@ extends Control
 
 ## The window wants to close (its close button).
 signal close_requested
+## A chair item should be sat on.
+signal chair_requested(item_id: int)
 ## The window asks the server to move [param tab] slot [param source] to [param destination] (0 drops [param count]
 ## of it on the field; −1 moves the whole stack).
 signal move_requested(tab: int, source: int, destination: int, count: int)
@@ -384,6 +388,10 @@ func _gui_input(event: InputEvent) -> void:
 						_try_use(held)
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
 						try_equip(held)
+					elif current_tab == ItemData.Tab.SETUP:
+						var entry: Array = inventory.get(ItemData.Tab.SETUP, {}).get(held, [])
+						if not entry.is_empty() and ItemData.is_chair(int(entry[0])):
+							chair_requested.emit(int(entry[0]))
 				elif tab != 0:
 					select_tab(tab)
 				elif slot != 0:
@@ -607,6 +615,9 @@ func _try_use(slot: int) -> void:
 ## An item key (decomp/spec/items.md "Using items" 1): uses the first Use-tab stack of [param item_id] in
 ## ascending slot order, through the same checks as a double-click; silent when there is none.
 func use_item_id(item_id: int) -> void:
+	if ItemData.is_chair(item_id):
+		chair_requested.emit(item_id)
+		return
 	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
 	var ordered: Array = slots.keys()
 	ordered.sort()

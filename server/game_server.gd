@@ -109,6 +109,24 @@ func tick(elapsed_ms: int) -> void:
 	_end_time_limits()
 
 
+## A sit request (field.md "Seats and chairs" 4, 6): a seat of the map, or a chair the character holds; anything
+## else (or neither) stands the character up.
+func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
+	var seated: bool = false
+	if seat_id >= 0 and session.field != null:
+		seated = seat_id < session.field.data.seats.size()
+		chair_id = 0
+	elif chair_id > 0 and ItemData.is_chair(chair_id):
+		for entry: Variant in session.character.inventory.tabs.get(ItemData.Tab.SETUP, {}).values():
+			if int((entry as Array)[0]) == chair_id:
+				seated = true
+		seat_id = -1
+	if not seated:
+		seat_id = -1
+		chair_id = 0
+	session.send_to_client(Packet.sit_result(seat_id, chair_id))
+
+
 ## The clocks of the map [param session] just entered (field.md "Clocks"): a timeLimit map gets a type-2 timer
 ## (the client never reads timeLimit); a map with a time-of-day clock gets the time (type 1).
 func _start_clocks(session: ClientSession) -> void:
@@ -365,6 +383,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if first_stage:
 				ServerBuffs.send_all(self, session)
 				ServerQuests.send_all(session)
+		Packet.SIT:
+			_sit(session, int(message.get("seat_id", -1)), int(message.get("chair_id", 0)))
 		Packet.REACTOR_HIT:
 			if session.field != null:
 				session.field.handle_reactor_hit(session, message)

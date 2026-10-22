@@ -9,6 +9,8 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 signal portal_entered(portal: PortalData, touched: bool)
 ## An attack played (the field tests reactors with it).
 signal swung(swing: CharacterAttack.Swing)
+## The character asks to sit on seat [param seat_id] or chair [param chair_id] (both none: to stand up).
+signal sit_requested(seat_id: int, chair_id: int)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
@@ -125,6 +127,16 @@ class SpotCounter:
 		return absi(anchor.x - at.x) > REACH_X or absi(anchor.y - at.y) > REACH_Y or count + 1 < limit
 
 
+## Sitting (decomp/spec/field.md "Seats and chairs"): requests at most one at a time, 500 ms apart; a seat is in
+## reach within x [sx − 10, sx + 10) and y [sy − 30, sy + 30) of the character.
+const SIT_GAP_MS: int = 500
+const SEAT_REACH := Rect2i(-10, -30, 20, 60)
+## A chair layer at z −1 draws behind the character, others in front.
+const CHAIR_BEHIND_Z: int = -1
+## SP 4493, 4495.
+const NO_CHAIR: String = "Chairs cannot be used here."
+const WRONG_GENDER: String = "This item can only be used by the opposite gender."
+
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 
@@ -135,8 +147,17 @@ const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 @export var stats := CharacterStats.new()
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
 ## they never run out.
+## Whether the character sits, and on which seat (−1 none) or chair (0 none).
+var sitting: bool = false
+var seat_id: int = -1
+var chair_id: int = 0
+## The map's seats (set by the field).
+var seats: Array[Vector2i] = []
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
+var _sit_pending: bool = false
+var _sit_request_ms: int = -SIT_GAP_MS
+var _chair_layers: Array[Node] = []
 ## Until when (field ms) another buff or toggle request is blocked.
 var _buff_request_until_ms: int = 0
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
@@ -245,6 +266,17 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		if held_skill != 0:
 			try_skill(held_skill, now_ms, mobs)
 	var vertical: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
+	if sitting:
+		# Left / Right stand the character up (500 ms after the last request); Up / Down don't.
+		if (_is_held(&"move_left") or _is_held(&"move_right")) and _can_request_sit():
+			stand_up()
+		else:
+			controller.set_input(0, 0)
+			controller.work(elapsed_ms)
+			avatar.show_action(&"sit", MoveAction.is_facing_left(controller.move_action))
+			avatar.advance(elapsed_ms, false)
+			_sync_after_tick()
+			return
 	if avatar.is_playing_once():
 		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.
 		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
@@ -932,6 +964,9 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 ## for a hit.
 func _take_damage(outcome: Array, index: int = 0) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
+	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
+	if hit and sitting:
+		stand_up()
 	body_attack.start_invulnerability(hit)
 	if hit:
 		# Magic Guard takes trunc(damage × n / 100) of it from MP, at most the MP left (buffs.md "Formulas").
@@ -974,6 +1009,141 @@ func _dress() -> void:
 	stats.compute(avatar_parts, weapon, shield)
 	_update_shoe()
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
+
+
+## The Sit key (field.md "Seats and chairs" 3): stands a sitting character up; otherwise, standing still on a
+## foothold, sits on the first seat in reach, else on the first chair held.
+func press_sit() -> void:
+	if not _can_request_sit():
+		return
+	if sitting:
+		stand_up()
+		return
+	if not _is_still():
+		return
+	var seat: int = find_seat()
+	if seat >= 0:
+		_request_sit(seat, 0)
+		return
+	var chair: int = _get_first_chair()
+	if chair != 0:
+		use_chair(chair)
+
+
+## Sits on chair [param item_id] (field.md "Seats and chairs" 5): refused silently while a request is pending or too
+## soon, at 0 HP, already sitting, not standing still or in Dark Sight; with a notice on noChair maps or for the
+## other gender's chair; silently below its reqLevel.
+func use_chair(item_id: int) -> void:
+	if not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still() \
+			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT):
+		return
+	if map_info != null and int(map_info.properties.get("noChair", 0)) != 0:
+		show_message.call(NO_CHAIR)
+		return
+	var item: ItemData = Assets.item(item_id)
+	if item == null:
+		return
+	var gender: int = int(item.info.get("gender", 2))
+	if gender != 2 and gender != stats.gender:
+		show_message.call(WRONG_GENDER)
+		return
+	if stats.level < int(item.info.get("reqLevel", 0)):
+		return
+	_request_sit(-1, item_id)
+	# The local chair shows at once.
+	_sit_down(-1, item_id)
+
+
+## Stands up at once and tells the server.
+func stand_up() -> void:
+	_request_sit(-1, 0)
+	_stand_local()
+
+
+## The server's answer: seated on [param new_seat] / [param new_chair], or (both none) standing.
+func apply_sit(new_seat: int, new_chair: int) -> void:
+	_sit_pending = false
+	if new_seat < 0 and new_chair == 0:
+		_stand_local()
+		return
+	if new_seat >= 0 and find_seat() != new_seat:
+		# Out of reach by now: stand up instead.
+		stand_up()
+		return
+	_sit_down(new_seat, new_chair)
+
+
+## The first seat in reach (index order), −1 for none.
+func find_seat() -> int:
+	var at := Vector2i(int(controller.x), int(controller.y))
+	for index: int in seats.size():
+		if Rect2i(seats[index] + SEAT_REACH.position, SEAT_REACH.size).has_point(at):
+			return index
+	return -1
+
+
+func _can_request_sit() -> bool:
+	return not _sit_pending and _now_ms - _sit_request_ms >= SIT_GAP_MS
+
+
+func _is_still() -> bool:
+	return controller.foothold != null and controller.vx == 0.0 and controller.vy == 0.0 \
+			and not avatar.is_playing_once() and not controller.dead
+
+
+func _request_sit(new_seat: int, new_chair: int) -> void:
+	_sit_request_ms = _now_ms
+	_sit_pending = new_seat >= 0 or new_chair != 0
+	sit_requested.emit(new_seat, new_chair)
+
+
+## The first chair held: the Set-up tab from slot 1.
+func _get_first_chair() -> int:
+	var slots: Dictionary = inventory.get(ItemData.Tab.SETUP, {})
+	var ordered: Array = slots.keys()
+	ordered.sort()
+	for slot: int in ordered:
+		if slot > 0 and ItemData.is_chair(int(slots[slot][0])):
+			return int(slots[slot][0])
+	return 0
+
+
+func _sit_down(new_seat: int, new_chair: int) -> void:
+	sitting = true
+	seat_id = new_seat
+	if new_chair != chair_id:
+		chair_id = new_chair
+		_show_chair()
+
+
+func _stand_local() -> void:
+	sitting = false
+	seat_id = -1
+	chair_id = 0
+	_show_chair()
+
+
+## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with
+## the character. Assumed: the head point is the top of the sit frame.
+func _show_chair() -> void:
+	for layer: Node in _chair_layers:
+		layer.queue_free()
+	_chair_layers.clear()
+	var item: ItemData = Assets.item(chair_id) if chair_id != 0 else null
+	if item == null:
+		return
+	for index: int in item.effects.size():
+		var setting: Dictionary = item.effect_settings[index] if index < item.effect_settings.size() else {}
+		var layer := SpriteAnimationPlayer.new()
+		layer.animation = item.effects[index]
+		if int(setting.get("pos", 0)) == 1:
+			layer.position = Vector2(0, -avatar.get_height())
+		layer.scale.x = 1.0 if MoveAction.is_facing_left(controller.move_action) else -1.0
+		add_child(layer)
+		# Behind (z −1): right before the avatar among the character's layers; in front: after it.
+		if int(setting.get("z", 0)) == CHAIR_BEHIND_Z:
+			move_child(layer, _avatar_group.get_index())
+		_chair_layers.append(layer)
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
@@ -1187,5 +1357,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if controller == null or keys_blocked:
 		return
 	if event.is_action_pressed(&"jump", true):
-		controller.press_jump()
+		# Jump stands a sitting character up instead (500 ms after the last request).
+		if sitting:
+			if _can_request_sit():
+				stand_up()
+		else:
+			controller.press_jump()
 		get_viewport().set_input_as_handled()

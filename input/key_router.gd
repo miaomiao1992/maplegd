@@ -4,8 +4,8 @@
 ## that can't be used alone shows "This skill cannot be used by itself." (SP 3949); item keys use the item
 ## ([member item_handler]); face keys play expression 1-7 once ([member face_handler]), at most every 2 s, and
 ## still work while the chat edit has the keys if bound to F1-F12. It tracks which bound keys are held, by scan
-## code (left and right modifiers apart); the NPC Chat key calls [member npc_chat_handler]. Not wired: Sit (no clone
-## feature), the controller map.
+## code (left and right modifiers apart); the NPC Chat key calls [member npc_chat_handler]. The Sit key calls
+## [member sit_handler]. Not wired: the controller map.
 ## Esc (the physical key, or a key bound to function 401) first closes a window ([member escape_handler]); only when
 ## none is open does it run its own binding, and then only a menu function (decomp/spec/ui.md "Esc").
 class_name KeyRouter
@@ -47,6 +47,8 @@ var face_handler: Callable = func(_expression: int) -> void: pass
 var escape_handler: Callable = func() -> bool: return false
 ## The NPC Chat key was pressed.
 var npc_chat_handler: Callable = func() -> void: pass
+## The Sit key (function 51).
+var sit_handler: Callable = func() -> void: pass
 ## Called with a system line to show (a refused key).
 var message_handler: Callable = func(_text: String) -> void: pass
 ## Whether the chat edit has the keys (only faces on F1-F12 fire then).
@@ -175,4 +177,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KeyMapData.Type.ACTION:
 			if int(binding[1]) == KeyMapData.ACTION_NPC_CHAT:
 				npc_chat_handler.call()
+				get_viewport().set_input_as_handled()
+			elif int(binding[1]) == KeyMapData.ACTION_SIT:
+				sit_handler.call()
 				get_viewport().set_input_as_handled()

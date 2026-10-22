@@ -16,6 +16,8 @@ extends Resource
 ## Its reactor placements (the server spawns them): {"id", "x", "y", "flipped", "time" (reactorTime, s),
 ## "name"}.
 @export var reactors: Array[Dictionary] = []
+## Its seats ("seat/<i>" points; field.md "Seats and chairs" 1), in index order.
+@export var seats: Array[Vector2i] = []
 ## Its minimap, null for maps without one.
 @export var minimap: MinimapData
 ## Its time-of-day clock's area in map coordinates ("clock"; live only 010002090), empty for none.

@@ -68,8 +68,12 @@ func to_data() -> MapData:
 	data.street_name = street_name
 	data.minimap = minimap
 	data.clock = clock
+	# Seats and reactors aren't edited in scenes: they always come from the converted map.
+	var converted: MapData = Assets.map_data(map_id)
+	if converted != null:
+		data.seats = converted.seats
+		data.reactors = converted.reactors
 	if (map_name.is_empty() and street_name.is_empty()) or minimap == null:
-		var converted: MapData = Assets.map_data(map_id)
 		if converted != null:
 			data.map_name = converted.map_name if data.map_name.is_empty() else data.map_name
 			data.street_name = converted.street_name if data.street_name.is_empty() else data.street_name

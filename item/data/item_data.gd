@@ -29,6 +29,10 @@ const DEFAULT_SLOT_MAX: int = 100
 ## The inventory icon, and the icon drawn on the ground ("iconRaw"; animated for mesos).
 @export var icon: SpriteAnimationData
 @export var icon_raw: SpriteAnimationData
+## A chair's layers ("effect", "effect2") and their {"z" (−1 behind, else in front), "pos" (0 feet, 1 head)}.
+@export var effects: Array[SpriteAnimationData] = []
+## Chairs are Set-up items 301xxxx.
+@export var effect_settings: Array[Dictionary] = []
 
 
 ## The inventory tab item [param item_id] goes in; [param cash] is its "cash" flag (cash equipment goes in
@@ -67,3 +71,9 @@ func get_sell_price(quantity: int) -> int:
 	if ItemData.is_rechargeable(id):
 		return get_price() + ceili(quantity * get_unit_price())
 	return get_price() * quantity
+
+
+## Whether [param item_id] is a chair (Set-up 301xxxx).
+static func is_chair(item_id: int) -> bool:
+	@warning_ignore("integer_division")
+	return item_id / 10000 == 301

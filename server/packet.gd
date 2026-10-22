@@ -210,6 +210,10 @@ const REACTOR_ENTER: int = CLONE_OP_BASE + 48
 const REACTOR_CHANGE: int = CLONE_OP_BASE + 49
 const REACTOR_LEAVE: int = CLONE_OP_BASE + 50
 const REACTOR_HIT: int = CLONE_OP_BASE + 51
+## Sitting (decomp/spec/field.md "Seats and chairs"): the request (a seat, a chair, or neither to stand up) and the
+## server's answer.
+const SIT: int = CLONE_OP_BASE + 52
+const SIT_RESULT: int = CLONE_OP_BASE + 53
 ## QUEST_ACTION actions.
 const QUEST_RESTORE_ITEM: int = 0
 const QUEST_START: int = 1
@@ -458,6 +462,15 @@ static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionar
 ## A quest result [param code]; success carries the NPC and the next quest.
 static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
 	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
+
+
+## Sits on seat [param seat_id] or chair [param chair_id] (both none: stands up).
+static func sit(seat_id: int, chair_id: int) -> Dictionary:
+	return {"op": SIT, "seat_id": seat_id, "chair_id": chair_id}
+
+
+static func sit_result(seat_id: int, chair_id: int) -> Dictionary:
+	return {"op": SIT_RESULT, "seat_id": seat_id, "chair_id": chair_id}
 
 
 static func reactor_enter(object_id: int, template_id: int, state: int, x: int, y: int, flipped: bool) -> Dictionary:
