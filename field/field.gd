@@ -505,6 +505,11 @@ func _add_hud() -> void:
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
+	hud.quest_window.text_context = _get_dialog_context
+	hud.quest_window.forfeit_requested.connect(func(quest_id: int) -> void:
+		hud.ask_yes_no(QuestInfoWindow.FORFEIT_QUESTION, func() -> void:
+			if session != null:
+				session.send_to_server(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id))))
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
 	hud.skill_window.use_requested.connect(func(skill_id: int) -> void:
@@ -1162,6 +1167,7 @@ func _refresh_quest_context() -> void:
 				total += int(slots[slot][1])
 		return total
 	context.now = int(Time.get_unix_time_from_system())
+	context.map_id = map_id
 
 
 ## Re-runs the started quests' complete checks (items or stats changed) and the NPC icons.

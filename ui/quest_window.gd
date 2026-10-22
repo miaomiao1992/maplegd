@@ -1,21 +1,53 @@
-## The quest list window (decomp/spec/ui-drawing.md "Quest window", quests.md "Quest window"; UI/Quest.img/Quest/list):
-## 246 × 397, four tabs (Available, In Progress, Completed, Recommended) at x 6 / 78 / 150 / 222, y 24 (the others 1 px
-## lower), up to 14 rows every 21 px from y 53 with the VScr4 scroll bar at (225, 50), 314 tall. Each tab lists its
-## quests grouped by area (QuestCategory: Event, Job, Content, then the rest), each area a header "%s (%d)" (Arial
-## 12 white on the group's color, a +/- button to collapse it) over its quests (Arial 11 #333333, the selected row
-## white on #336699). Areas follow the group order, then the area list; quests within one by lvmin descending, then
-## id (completion time first in Completed). An empty tab shows its "notice". BtDetail (or double-clicking a row)
-## opens the selected quest's details. Drags by its top 20 px (assumed).
+## The quest list window (decomp/spec/ui-drawing.md "Quest window" and "Quest window behavior", quests.md "Quest
+## window"; UI/Quest.img/Quest/list): 246 × 397, four tabs (Available, In Progress, Completed, Recommended) at x 6 / 78
+## / 150 / 222, y 24 (the others 1 px lower), up to 14 rows every 21 px from y 53 with the VScr4 scroll bar at
+## (225, 50), 314 tall, and Basic's BtClose at (227, 7).
+## - Each tab groups its rows by area (a QuestCategory entry): a header "%s (%d)" (Arial 12 white on the group's
+##   color/sub, a +/- button to collapse it) over its rows (Arial 11 #333333, the selected one white on #336699).
+##   Areas follow the group order, then the group's area list (areas no group lists are Normal's, by title); rows
+##   within one by lvmin descending, then id (completion time first in Completed).
+## - Quests sharing a QuestInfo "parent" are one chain row named after it, standing for its current member.
+## - Available lists the quests whose start check passes (the NPC aside; a level miss hides them) with a start NPC or
+##   selfStart. Maple Island quests (area 1) leave Available and In Progress off the island; disableAt*Tab quests
+##   leave that tab.
+## - Each row's state icon: 0 startable (icon5 animated until its detail was viewed, then icon0), 1 in progress
+##   (icon2), 2 completable (icon3), 3 completed (icon4), 4 timed (icon7), 5 a chain in progress (icon8).
+## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail does the same.
+## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
+## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
+## aren't.
 class_name QuestWindow
 extends Control
 
-## The player wants quest [param quest_id]'s details.
-signal detail_requested(quest_id: int)
+## The close button was pressed.
+signal close_requested
+## The player wants to forfeit [param quest_id].
+signal forfeit_requested(quest_id: int)
 
 enum Tab { AVAILABLE = 0, IN_PROGRESS = 1, COMPLETED = 2, RECOMMENDED = 3 }
+## Row states (the icon).
+enum RowState { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2, COMPLETED = 3, TIMED = 4, CHAIN = 5 }
+
+
+## One row: an area header or a quest (or chain) row.
+class Row:
+	var header: bool = false
+	var area: int = 0
+	var count: int = 0
+	## The quest shown: a chain's current member.
+	var quest_id: int = 0
+	## The chain's name ("parent"), empty for a single quest.
+	var chain: String = ""
+	var state: RowState = RowState.STARTABLE
+
+	## The row's identity across refreshes.
+	func get_key() -> String:
+		return chain if not chain.is_empty() else "#%d" % quest_id
+
 
 const UI_NAME: String = "Quest"
 const ROOT: String = "Quest/list"
+const ICON_ROOT: String = "Quest/icon/"
 const ROWS: int = 14
 const ROW_PITCH: int = 21
 const ROW_TOP: int = 53
@@ -29,7 +61,17 @@ const HEADER_FILL_AT := Vector2(10, 54)
 const HEADER_FILL_SIZE := Vector2(211, 18)
 const HEADER_TEXT_AT := Vector2(27, 55)
 const HEADER_BUTTON_AT := Vector2(13, 57)
-const ICON_AT := Vector2(11, 55)
+const ICON_X: int = 11
+const STATIC_ICON_Y: int = 55
+const ANIMATED_ICON_Y: int = 53
+## The In Progress tab's rows shift right for their extra control.
+const IN_PROGRESS_SHIFT: float = 15.0
+## Per state: the icon and, for animated ones, how far below y 53 it sits.
+const STATE_ICONS: Dictionary[RowState, String] = {RowState.STARTABLE: "icon5", RowState.IN_PROGRESS: "icon2",
+		RowState.COMPLETABLE: "icon3", RowState.COMPLETED: "icon4", RowState.TIMED: "icon7", RowState.CHAIN: "icon8"}
+const VIEWED_ICON: String = "icon0"
+const ANIMATED_DROP: Dictionary[RowState, int] = {RowState.STARTABLE: 2, RowState.COMPLETABLE: 2,
+		RowState.IN_PROGRESS: 4, RowState.TIMED: 4, RowState.CHAIN: 4}
 const SELECT_COLOR := Color8(0x33, 0x66, 0x99)
 const SELECT_AT := Vector2(27, 53)
 const SELECT_WIDTH: float = 194.0
@@ -38,26 +80,37 @@ const NAME_WIDTH: float = 196.0
 const NAME_COLOR := Color8(0x33, 0x33, 0x33)
 const PREFIX_COLOR := Color8(0xFF, 0x20, 0x20)
 const HEADER_FORMAT: String = "%s (%d)"
+const CLOSE_AT := Vector2(227, 7)
+const INFO_AT := Vector2(242, 0)
+const FIRST_POSITION := Vector2(210, 210)
 const DRAG_HEIGHT: float = 20.0
-const DOUBLE_CLICK_MS: int = 500
 ## The Recommended tab lists only quests 1200–1399 (none live).
 const RECOMMENDED_FROM: int = 1200
 const RECOMMENDED_TO: int = 1399
+const MAPLE_ISLAND_AREA: int = 1
+## Maps below this id are Maple Island's.
+const VICTORIA_FIRST_MAP: int = 10000000
+const DISABLE_KEYS: Array[String] = ["disableAtStartTab", "disableAtPerformTab", "disableAtCompleteTab"]
+const NORMAL_GROUP: String = "99"
+
+## Quests whose detail was opened this session (their "new" icon turns static).
+static var _viewed: Dictionary[int, bool] = {}
 
 var quests: ClientQuests
 var layout: UiLayoutData
+## The text substitutions for the detail panel ([method DialogText.layout]'s context).
+var text_context: Callable = func() -> Dictionary: return {}
+var info_window: QuestInfoWindow
 
 var _tab: int = Tab.AVAILABLE
-## The rows shown: [kind ("header" / "quest"), area or quest id].
-var _rows: Array = []
+var _rows: Array[Row] = []
 var _collapsed: Dictionary[int, bool] = {}
-var _selected: int = 0
+var _selected: int = -1
 var _placed: bool = false
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
-var _last_click_ms: int = -DOUBLE_CLICK_MS
-var _last_click_row: int = -1
 var _scroll: UiScrollBar
+var _has_animated_icons: bool = false
 
 
 static func create(client_quests: ClientQuests) -> QuestWindow:
@@ -81,81 +134,208 @@ func _ready() -> void:
 	detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
 	detail.pressed.connect(_open_selected)
 	add_child(detail)
-	visibility_changed.connect(_place_first_time)
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	if basic != null:
+		var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
+		close.position = CLOSE_AT
+		close.pressed.connect(close_requested.emit)
+		add_child(close)
+	info_window = QuestInfoWindow.create(layout)
+	info_window.position = INFO_AT
+	info_window.visible = false
+	info_window.forfeit_requested.connect(forfeit_requested.emit)
+	add_child(info_window)
+	visibility_changed.connect(_on_visibility_changed)
 	refresh()
 
 
-func _place_first_time() -> void:
-	var parent := get_parent() as Control
-	if _placed or not visible or parent == null:
+func _on_visibility_changed() -> void:
+	if not visible:
+		# The panel closes with the list (Esc or the Quest key).
+		info_window.visible = false
 		return
-	_placed = true
-	position = ((parent.size - size) / 2.0).floor()
+	if not _placed:
+		_placed = true
+		position = FIRST_POSITION
 
 
-## Rebuilds the chosen tab's rows from the quest records.
+func _process(_delta: float) -> void:
+	if visible and _has_animated_icons:
+		queue_redraw()
+
+
+## Rebuilds the chosen tab's rows from the quest records, keeping the selection and the open panel's quest.
 func refresh() -> void:
 	if quests == null or not is_node_ready():
 		return
+	var selected_key: String = _rows[_selected].get_key() if _selected >= 0 and _selected < _rows.size() else ""
 	_rows.clear()
-	var by_area: Dictionary = {}
-	for quest_id: int in _get_tab_quests():
-		var quest: QuestData = Assets.quest(quest_id)
-		var area: int = int(quest.info.get("area", 0))
+	var by_area: Dictionary[int, Array] = {}
+	for row: Row in _build_quest_rows():
+		var area: int = int(Assets.quest(row.quest_id).info.get("area", 0))
 		if not by_area.has(area):
 			by_area[area] = []
-		(by_area[area] as Array).append(quest_id)
+		by_area[area].append(row)
 	for area: int in _ordered_areas(by_area.keys()):
-		var ids: Array = by_area[area]
-		ids.sort_custom(_compare_quests)
-		_rows.append(["header", area, ids.size()])
+		var rows: Array = by_area[area]
+		rows.sort_custom(_compare_rows)
+		var header := Row.new()
+		header.header = true
+		header.area = area
+		header.count = rows.size()
+		_rows.append(header)
 		if not _collapsed.get(area, false):
-			for quest_id: int in ids:
-				_rows.append(["quest", quest_id])
-	_selected = clampi(_selected, 0, maxi(_rows.size() - 1, 0))
+			for row: Row in rows:
+				_rows.append(row)
+	_selected = -1
+	for index: int in _rows.size():
+		if not _rows[index].header and _rows[index].get_key() == selected_key:
+			_selected = index
 	_scroll.set_range(_rows.size(), ROWS, mini(_scroll.first, maxi(_rows.size() - ROWS, 0)))
+	if info_window.visible:
+		if _selected >= 0:
+			_show_info(_rows[_selected])
+		else:
+			info_window.visible = false
 	queue_redraw()
 
 
-## The quests the chosen tab lists.
-func _get_tab_quests() -> Array:
-	var found: Array = []
+## The chosen tab's quest and chain rows (unsorted).
+func _build_quest_rows() -> Array[Row]:
+	var rows: Array[Row] = []
 	var index: QuestIndexData = Assets.quest_index()
 	if index == null:
-		return found
-	var records: QuestRecords = quests.records
+		return rows
+	var chains: Dictionary[String, Array] = {}
 	for quest_id: int in index.quest_ids:
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest == null or QuestChecks.is_excluded(quest_id):
+			continue
 		var recommended: bool = quest_id >= RECOMMENDED_FROM and quest_id <= RECOMMENDED_TO
-		match _tab:
-			Tab.RECOMMENDED:
-				if recommended:
-					found.append(quest_id)
-			Tab.IN_PROGRESS:
-				if not recommended and records.get_state(quest_id) == QuestRecords.State.STARTED:
-					found.append(quest_id)
-			Tab.COMPLETED:
-				if not recommended and records.get_state(quest_id) == QuestRecords.State.COMPLETED:
-					found.append(quest_id)
-			Tab.AVAILABLE:
-				var quest: QuestData = Assets.quest(quest_id)
-				# Listed when an NPC starts it or the player does (quests.md "Quest window" 4).
-				var listed: bool = quest.start_check.has("npc") or int(quest.info.get("selfStart", 0)) != 0
-				if not recommended and listed and records.get_state(quest_id) == QuestRecords.State.NOT_STARTED \
-						and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK:
-					found.append(quest_id)
-	return found
+		if (_tab == Tab.RECOMMENDED) != recommended:
+			continue
+		var parent: String = str(quest.info.get("parent", ""))
+		if not parent.is_empty() and _tab != Tab.RECOMMENDED:
+			if not chains.has(parent):
+				chains[parent] = []
+			chains[parent].append(quest_id)
+			continue
+		var row: Row = _quest_row(quest)
+		if row != null:
+			rows.append(row)
+	for parent: String in chains:
+		var row: Row = _chain_row(parent, chains[parent])
+		if row != null:
+			rows.append(row)
+	return rows
 
 
-## Within an area: completion time first (Completed tab), then Check/0 lvmin descending, then id.
-func _compare_quests(a: int, b: int) -> bool:
+## [param quest]'s row in the chosen tab, or null when it isn't listed there.
+func _quest_row(quest: QuestData) -> Row:
+	var row := Row.new()
+	row.quest_id = quest.id
+	match quests.records.get_state(quest.id):
+		QuestRecords.State.STARTED:
+			if _tab != Tab.IN_PROGRESS and _tab != Tab.RECOMMENDED:
+				return null
+			row.state = _started_state(quest)
+		QuestRecords.State.COMPLETED:
+			if _tab == Tab.AVAILABLE and _is_startable(quest):
+				row.state = RowState.STARTABLE
+			elif _tab == Tab.COMPLETED or _tab == Tab.RECOMMENDED:
+				# A repeatable quest that can start again shows as startable.
+				row.state = RowState.STARTABLE if _is_startable(quest) else RowState.COMPLETED
+			else:
+				return null
+		_:
+			if _tab == Tab.AVAILABLE and not _is_startable(quest):
+				return null
+			if _tab != Tab.AVAILABLE and _tab != Tab.RECOMMENDED:
+				return null
+			row.state = RowState.STARTABLE
+	return row if _is_shown_in_tab(quest) else null
+
+
+## A chain's row: In Progress while a member is started (or some are done and none can start), Available while its
+## first startable member can start, Completed once all are done.
+func _chain_row(parent: String, members: Array) -> Row:
+	members.sort()
+	var started: int = 0
+	var startable: int = 0
+	var done: int = 0
+	for quest_id: int in members:
+		var state: QuestRecords.State = quests.records.get_state(quest_id)
+		if state == QuestRecords.State.STARTED and started == 0:
+			started = quest_id
+		elif state == QuestRecords.State.COMPLETED:
+			done += 1
+		elif state == QuestRecords.State.NOT_STARTED and startable == 0 and _is_startable(Assets.quest(quest_id)):
+			startable = quest_id
+	var row := Row.new()
+	row.chain = parent
+	match _tab:
+		Tab.AVAILABLE:
+			if started != 0 or startable == 0:
+				return null
+			row.quest_id = startable
+			row.state = RowState.STARTABLE
+		Tab.IN_PROGRESS:
+			if started != 0:
+				row.quest_id = started
+				var completable: bool = _started_state(Assets.quest(started)) == RowState.COMPLETABLE
+				row.state = RowState.COMPLETABLE if completable else RowState.CHAIN
+			elif done > 0 and done < members.size() and startable == 0:
+				for quest_id: int in members:
+					if quests.records.get_state(quest_id) != QuestRecords.State.COMPLETED:
+						row.quest_id = quest_id
+						break
+				row.state = RowState.CHAIN
+			else:
+				return null
+		Tab.COMPLETED:
+			if done < members.size():
+				return null
+			row.quest_id = members[-1]
+			row.state = RowState.COMPLETED
+		_:
+			return null
+	return row if _is_shown_in_tab(Assets.quest(row.quest_id)) else null
+
+
+## A started quest's state: completable, timed, or in progress.
+func _started_state(quest: QuestData) -> RowState:
+	if QuestChecks.check_complete(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK:
+		return RowState.COMPLETABLE
+	if int(quest.info.get("timeLimit", 0)) > 0:
+		return RowState.TIMED
+	return RowState.IN_PROGRESS
+
+
+## Whether [param quest] can start (any NPC) and has a start NPC or starts by itself.
+func _is_startable(quest: QuestData) -> bool:
+	var listed: bool = quest.start_check.has("npc") or int(quest.info.get("selfStart", 0)) != 0
+	return listed and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK
+
+
+## The tab's own exclusions: disableAt*Tab, and Maple Island quests off the island (Available and In Progress).
+func _is_shown_in_tab(quest: QuestData) -> bool:
+	if _tab < DISABLE_KEYS.size() and int(quest.info.get(DISABLE_KEYS[_tab], 0)) != 0:
+		return false
+	var off_island: bool = quests.context.map_id >= VICTORIA_FIRST_MAP
+	return not (off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA
+			and (_tab == Tab.AVAILABLE or _tab == Tab.IN_PROGRESS))
+
+
+## Within an area: completion time first (Completed tab), then the start lvmin descending, then id.
+func _compare_rows(a: Row, b: Row) -> bool:
 	if _tab == Tab.COMPLETED:
-		var time_a: int = quests.records.completed.get(a, 0)
-		var time_b: int = quests.records.completed.get(b, 0)
+		var time_a: int = quests.records.completed.get(a.quest_id, 0)
+		var time_b: int = quests.records.completed.get(b.quest_id, 0)
 		if time_a != time_b:
 			return time_a < time_b
-	var level_a: int = int(Assets.quest(a).start_check.get("lvmin", 0))
-	var level_b: int = int(Assets.quest(b).start_check.get("lvmin", 0))
-	return level_a > level_b if level_a != level_b else a < b
+	var level_a: int = int(Assets.quest(a.quest_id).start_check.get("lvmin", 0))
+	var level_b: int = int(Assets.quest(b.quest_id).start_check.get("lvmin", 0))
+	return level_a > level_b if level_a != level_b else a.quest_id < b.quest_id
 
 
 ## [param areas] in QuestCategory order: the groups by "sort" (then id), each group's own area list, then the other
@@ -206,14 +386,15 @@ static func get_area_title(area: int) -> String:
 	return str(area)
 
 
-## The header fill of [param area]'s group ("tag" color, ARGB as a signed 32-bit number).
+## The header fill of [param area]: its group's "color/sub" (ARGB as a signed 32-bit number); areas no group lists
+## take Normal's.
 static func get_area_color(area: int) -> Color:
 	var groups: Dictionary = Assets.quest_index().categories.get("group", {})
-	var chosen: Dictionary = groups.get("99", {})
+	var chosen: Dictionary = groups.get(NORMAL_GROUP, {})
 	for group: Variant in groups.values():
 		if area in (group as Dictionary).get("sub", {}).values():
 			chosen = group
-	var argb: int = int(chosen.get("color", {}).get("tag", -1)) & 0xFFFFFFFF
+	var argb: int = int(chosen.get("color", {}).get("sub", -1)) & 0xFFFFFFFF
 	return Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
 
 
@@ -223,57 +404,74 @@ func _draw() -> void:
 	_draw_piece(ROOT + "/backgrnd")
 	for tab: int in TAB_X.size():
 		_draw_piece("%s/Tab/%s/%d" % [ROOT, "enabled" if tab == _tab else "disabled", tab])
+	_has_animated_icons = false
 	if _rows.is_empty():
 		_draw_piece("%s/notice%d" % [ROOT, _tab])
 		return
 	var header_font: Font = Assets.ui_font(12)
 	var font: Font = Assets.ui_font(11)
-	var shift: float = 15.0 if _tab == Tab.IN_PROGRESS else 0.0
-	for row: int in ROWS:
-		var index: int = _scroll.first + row
+	var prefix_font: Font = Assets.ui_font(11, true)
+	var shift: float = IN_PROGRESS_SHIFT if _tab == Tab.IN_PROGRESS else 0.0
+	for line: int in ROWS:
+		var index: int = _scroll.first + line
 		if index >= _rows.size():
 			break
-		var entry: Array = _rows[index]
-		var dy: float = ROW_PITCH * row
-		if entry[0] == "header":
-			var area: int = entry[1]
-			draw_rect(Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(area))
-			var button: String = "BtMax" if _collapsed.get(area, false) else "BtMin"
+		var row: Row = _rows[index]
+		var dy: float = ROW_PITCH * line
+		if row.header:
+			draw_rect(Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
+			var button: String = "BtMax" if _collapsed.get(row.area, false) else "BtMin"
 			var basic: UiLayoutData = Assets.ui_layout("Basic")
 			var animation: SpriteAnimationData = basic.get_animation(button + "/normal") if basic != null else null
 			if animation != null and not animation.frames.is_empty():
 				draw_texture(animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
-			_draw_text(header_font, 12, HEADER_FORMAT % [get_area_title(area), entry[2]], HEADER_TEXT_AT + Vector2(0, dy),
-					Color.WHITE)
+			_draw_text(header_font, 12, HEADER_FORMAT % [get_area_title(row.area), row.count],
+					HEADER_TEXT_AT + Vector2(0, dy), Color.WHITE)
 			continue
-		var quest: QuestData = Assets.quest(entry[1])
+		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
 			draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
-		_draw_state_icon(entry[1], ICON_AT + Vector2(shift, dy))
+		_draw_state_icon(row, shift, dy)
 		var x: float = NAME_AT.x + shift
 		var prefix: String = str(quest.info.get("type", ""))
-		if not prefix.is_empty() and font != null:
-			_draw_text(font, 11, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
-			x += font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 3
+		if not prefix.is_empty() and prefix_font != null:
+			_draw_text(prefix_font, 11, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
+			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 3
 		var room: float = NAME_WIDTH - (x - NAME_AT.x) - shift
-		_draw_text(font, 11, _cut(font, quest.quest_name, room), Vector2(x, NAME_AT.y + dy),
+		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
+		_draw_text(font, 11, cut_text(font, 11, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
 
 
-## The row's state icon (provisional: available icon0, in progress icon2, completable icon3, completed icon1).
-func _draw_state_icon(quest_id: int, at: Vector2) -> void:
-	var path: String = ROOT.get_base_dir() + "/icon/icon0"
-	match quests.records.get_state(quest_id):
-		QuestRecords.State.STARTED:
-			var done: bool = QuestChecks.check_complete(Assets.quest(quest_id), quests.context,
-					QuestChecks.ANY_NPC) == QuestChecks.OK
-			path = ROOT.get_base_dir() + ("/icon/icon3/0" if done else "/icon/icon2/0")
-		QuestRecords.State.COMPLETED:
-			path = ROOT.get_base_dir() + "/icon/icon1"
-	var piece: SpriteData = layout.get_canvas(path)
-	if piece != null:
-		draw_texture(piece.texture, at)
+## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4), both + the In Progress
+## shift.
+func _draw_state_icon(row: Row, shift: float, dy: float) -> void:
+	var icon: String = STATE_ICONS[row.state]
+	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):
+		icon = VIEWED_ICON
+	var animation: SpriteAnimationData = layout.get_animation(ICON_ROOT + icon)
+	if animation == null or animation.frames.is_empty():
+		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
+		if piece != null:
+			draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
+		return
+	_has_animated_icons = true
+	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
+	draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+
+
+## [param animation]'s frame at [param time_ms], looping.
+static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteData:
+	var total: int = 0
+	for frame: SpriteData in animation.frames:
+		total += maxi(frame.delay, 1)
+	var at: int = time_ms % total
+	for frame: SpriteData in animation.frames:
+		at -= maxi(frame.delay, 1)
+		if at < 0:
+			return frame
+	return animation.frames[-1]
 
 
 func _draw_piece(path: String) -> void:
@@ -288,11 +486,12 @@ func _draw_text(font: Font, font_size: int, text: String, at: Vector2, color: Co
 				color)
 
 
-static func _cut(font: Font, text: String, width: float) -> String:
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x <= width:
+## [param text] cut to [param width] px in [param font] ("..." when cut).
+static func cut_text(font: Font, font_size: int, text: String, width: float) -> String:
+	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
 		return text
 	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > width:
+	while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 		shown = shown.left(-1)
 	return shown + "..."
 
@@ -323,7 +522,7 @@ func _gui_input(event: InputEvent) -> void:
 		if Rect2(Vector2(TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
 			if tab != _tab:
 				_tab = tab
-				_selected = 0
+				_selected = -1
 				_scroll.set_range(0, ROWS, 0)
 				refresh()
 			return
@@ -331,28 +530,31 @@ func _gui_input(event: InputEvent) -> void:
 		_dragging = true
 		_drag_offset = click.position
 		return
-	var row: int = int(floorf((click.position.y - ROW_TOP) / ROW_PITCH))
-	if row < 0 or row >= ROWS or click.position.x < 10 or click.position.x > 221:
+	var line: int = int(floorf((click.position.y - ROW_TOP) / ROW_PITCH))
+	if line < 0 or line >= ROWS or click.position.x < 10 or click.position.x > 221:
 		return
-	var index: int = _scroll.first + row
+	var index: int = _scroll.first + line
 	if index >= _rows.size():
 		return
-	var entry: Array = _rows[index]
-	if entry[0] == "header":
-		_collapsed[entry[1]] = not _collapsed.get(entry[1], false)
+	var row: Row = _rows[index]
+	if row.header:
+		_collapsed[row.area] = not _collapsed.get(row.area, false)
 		refresh()
 		return
+	if index == _selected and info_window.visible:
+		return
 	_selected = index
-	var now: int = Time.get_ticks_msec()
-	if index == _last_click_row and now - _last_click_ms < DOUBLE_CLICK_MS:
-		_last_click_row = -1
-		_open_selected()
-	else:
-		_last_click_row = index
-		_last_click_ms = now
+	_open_selected()
+
+
+## Opens (or refreshes) the detail panel on the selected row.
+func _open_selected() -> void:
+	if _selected < 0 or _selected >= _rows.size() or _rows[_selected].header:
+		return
+	_viewed[_rows[_selected].quest_id] = true
+	_show_info(_rows[_selected])
 	queue_redraw()
 
 
-func _open_selected() -> void:
-	if _selected >= 0 and _selected < _rows.size() and _rows[_selected][0] == "quest":
-		detail_requested.emit(int(_rows[_selected][1]))
+func _show_info(row: Row) -> void:
+	info_window.show_quest(Assets.quest(row.quest_id), _tab, quests.records, text_context.call())

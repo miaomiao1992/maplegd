@@ -1,0 +1,221 @@
+## The quest detail panel (decomp/spec/ui-drawing.md "Quest window" detail panel and "Quest window behavior";
+## UI/Quest.img/Quest/quest_info): 305 × 397, a child of the [QuestWindow] at (242, 0) so it moves with the list,
+## opened by a click on a row. The quest name (Arial 11 white bold, cut to 145 px) is at (34, 40), the level
+## ("Level %d+", "No limit") or "Completed on %s" at (24, 68). The sections run from y 111 inside the clip
+## (15, 111, 266, 253), 14 px apart, their text at x 19:
+## - Available, not selfStart: "! Talk to NPC %s" (bold blue), with the start NPC's portrait at (241, 99);
+## - In Progress: a summary box (summary_pattern t / c / b) of "#Wsummary#", the summary, demandSummary and
+##   placeSummary, then "#Wreward#" and the rewardSummary, each line only when present;
+## - the description, QuestInfo "0" / "1" / "2" by tab;
+## - Completed: a box of only the rewardSummary.
+## In Progress shows Close, Forfeit and the helper button; Completed only Close; Available none.
+## Assumed: the text is Arial 11 #333333 (the window's +840 font) on a 14 px line, wrapped 258 px wide, 4 px below a
+## box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the portrait
+## is the NPC's stand frame 0 drawn at its origin. Not drawn yet: "Spawn Location: %s" (where the client finds the
+## NPC's map isn't known) and "Can be done %d time(s) today" (no live daily quests).
+class_name QuestInfoWindow
+extends Control
+
+## The player wants to forfeit [param quest_id] (after a confirmation).
+signal forfeit_requested(quest_id: int)
+## The player wants [param quest_id] on the quest helper.
+signal helper_requested(quest_id: int)
+
+const ROOT: String = "Quest/quest_info"
+const PANEL_SIZE := Vector2(305, 397)
+const NAME_AT := Vector2(34, 40)
+const NAME_WIDTH: float = 145.0
+const LEVEL_AT := Vector2(24, 68)
+const CLIP := Rect2(15, 111, 266, 253)
+## The text's x inside the clip (19 − 15) and its wrap width.
+const TEXT_X: int = 4
+const TEXT_WIDTH: int = 258
+const SECTION_GAP: int = 14
+const BOX_TOP: int = 4
+const BOX_BOTTOM: int = 6
+const PORTRAIT_AT := Vector2(241, 99)
+const DEFAULT_PORTRAIT_NPC: int = 9010000
+const FONT_SIZE: int = 11
+const LINE_HEIGHT: int = 14
+const SCROLL_STEP: int = 14
+const TEXT_COLOR := Color8(0x33, 0x33, 0x33)
+## StringPool 4064, 2225, 2224, 2227, 2229 (Forfeit's confirmation).
+const TALK_TO_NPC: String = "#e#b! Talk to NPC %s#k#n"
+const FORFEIT_QUESTION: String = "Are you sure you want to quit?"
+const LEVEL_TEXT: String = "Level %d+"
+const NO_LIMIT: String = "No limit"
+const COMPLETED_ON: String = "Completed on %s"
+const SUMMARY_HEAD: String = "#Wsummary#"
+const REWARD_HEAD: String = "#Wreward#"
+
+var layout: UiLayoutData
+## The quest shown and the list tab it was opened from ([enum QuestWindow.Tab]).
+var quest: QuestData
+var tab: int = 0
+
+var _header: String = ""
+var _portrait: SpriteData
+## The laid-out sections: {"box": bool, "pieces": Array[DialogText.Piece], "height": int}.
+var _sections: Array[Dictionary] = []
+var _content_height: int = 0
+var _scroll: int = 0
+var _body: Control
+var _buttons: Dictionary[String, TextureButton] = {}
+
+
+static func create(quest_layout: UiLayoutData) -> QuestInfoWindow:
+	var window := QuestInfoWindow.new()
+	window.layout = quest_layout
+	window.size = PANEL_SIZE
+	return window
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_body = Control.new()
+	_body.position = CLIP.position
+	_body.size = CLIP.size
+	_body.clip_contents = true
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.draw.connect(_draw_body)
+	add_child(_body)
+	for button_name: String in ["BtClose", "BtGiveup", "BtArlim"]:
+		var path: String = ROOT + "/" + button_name
+		var button: TextureButton = UiSceneBuilder.make_state_button(layout, path)
+		button.position = -Vector2(layout.get_animation(path + "/normal").frames[0].origin)
+		add_child(button)
+		_buttons[button_name] = button
+	_buttons["BtClose"].pressed.connect(hide)
+	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
+	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
+
+
+## Shows [param shown] as listed in [param list_tab] ([enum QuestWindow.Tab]), its text substituted with
+## [param text_context] ([method DialogText.layout]).
+func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_context: Dictionary) -> void:
+	quest = shown
+	tab = list_tab
+	var state: int = _panel_state(records)
+	var lvmin: int = int(quest.start_check.get("lvmin", 0))
+	_header = LEVEL_TEXT % lvmin if lvmin > 0 else NO_LIMIT
+	if state == 2:
+		var date: Dictionary = Time.get_datetime_dict_from_unix_time(records.completed.get(quest.id, 0))
+		_header = COMPLETED_ON % ("%04d/%02d/%02d" % [date["year"], date["month"], date["day"]])
+	var context: Dictionary = text_context.duplicate()
+	var colors: Array = DialogText.COLORS.duplicate()
+	colors[0] = TEXT_COLOR
+	context["colors"] = colors
+	context["font_size"] = FONT_SIZE
+	context["line_height"] = LINE_HEIGHT
+	context["w_image"] = func(image_name: String) -> Texture2D:
+		var icon: SpriteData = layout.get_canvas(ROOT + "/summary_icon/" + image_name)
+		return icon.texture if icon != null else null
+	_sections.clear()
+	_portrait = null
+	var info: Dictionary = quest.info
+	if state == 0 and int(info.get("selfStart", 0)) == 0:
+		var npc: NpcData = Assets.npc(quest.get_start_npc())
+		_add_section(TALK_TO_NPC % (npc.npc_name if npc != null else ""), false, context)
+		var portrait_npc: NpcData = npc if npc != null else Assets.npc(DEFAULT_PORTRAIT_NPC)
+		var stand: SpriteAnimationData = portrait_npc.get_animation(&"stand") if portrait_npc != null else null
+		_portrait = stand.frames[0] if stand != null and not stand.frames.is_empty() else null
+	if state == 1:
+		var lines: PackedStringArray = []
+		for key: String in ["summary", "demandSummary", "placeSummary"]:
+			if not str(info.get(key, "")).is_empty():
+				lines.append(str(info[key]))
+		if not lines.is_empty():
+			lines.insert(0, SUMMARY_HEAD)
+		if not str(info.get("rewardSummary", "")).is_empty():
+			lines.append_array([REWARD_HEAD, str(info["rewardSummary"])])
+		if not lines.is_empty():
+			_add_section("\n".join(lines), true, context)
+	var description: String = str(info.get(str(state), ""))
+	if not description.is_empty():
+		_add_section(description, false, context)
+	if state == 2 and not str(info.get("rewardSummary", "")).is_empty():
+		_add_section(str(info["rewardSummary"]), true, context)
+	_content_height = 0
+	for section: Dictionary in _sections:
+		_content_height += int(section["height"]) + SECTION_GAP
+	_scroll = 0
+	_buttons["BtClose"].visible = state != 0
+	_buttons["BtGiveup"].visible = state == 1
+	_buttons["BtArlim"].visible = state == 1
+	visible = true
+	queue_redraw()
+	_body.queue_redraw()
+
+
+## 0 Available, 1 In Progress, 2 Completed: the tab, or the record's state in the Recommended tab.
+func _panel_state(records: QuestRecords) -> int:
+	if tab <= QuestWindow.Tab.COMPLETED:
+		return tab
+	return records.get_state(quest.id)
+
+
+func _add_section(text: String, boxed: bool, context: Dictionary) -> void:
+	var laid: Dictionary = DialogText.layout(text, TEXT_WIDTH, 0, DialogText.DEFAULT_COLOR, context)
+	var height: int = int(laid["height"]) + (BOX_TOP + BOX_BOTTOM if boxed else 0)
+	_sections.append({"box": boxed, "pieces": laid["pieces"], "height": height})
+
+
+func _draw() -> void:
+	if layout == null:
+		return
+	var background: SpriteData = layout.get_canvas(ROOT + "/backgrnd")
+	if background != null:
+		draw_texture(background.texture, -Vector2(background.origin))
+	if quest == null:
+		return
+	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	if bold != null:
+		draw_string(bold, NAME_AT + Vector2(0, bold.get_ascent(FONT_SIZE)),
+				QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				FONT_SIZE, Color.WHITE)
+	if font != null:
+		draw_string(font, LEVEL_AT + Vector2(0, font.get_ascent(FONT_SIZE)), _header,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+	if _portrait != null:
+		draw_texture(_portrait.texture, PORTRAIT_AT - Vector2(_portrait.origin))
+
+
+func _draw_body() -> void:
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	var top: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/t")
+	var middle: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/c")
+	var bottom: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/b")
+	var y: int = -_scroll
+	for section: Dictionary in _sections:
+		var height: int = section["height"]
+		var text_top: int = y
+		if section["box"] and top != null and middle != null and bottom != null:
+			_body.draw_texture(top.texture, Vector2(0, y))
+			_body.draw_texture_rect(middle.texture, Rect2(0, y + BOX_TOP, middle.texture.get_width(),
+					height - BOX_TOP - BOX_BOTTOM), false)
+			_body.draw_texture(bottom.texture, Vector2(0, y + height - BOX_BOTTOM))
+			text_top += BOX_TOP
+		for piece: DialogText.Piece in section["pieces"]:
+			var at := Vector2(piece.rect.position) + Vector2(TEXT_X, text_top)
+			if piece.kind == DialogText.Kind.IMAGE:
+				_body.draw_texture(piece.texture, at)
+			elif piece.kind == DialogText.Kind.TEXT:
+				var piece_font: Font = bold if piece.bold else font
+				if piece_font != null:
+					_body.draw_string(piece_font, at + Vector2(0, piece_font.get_ascent(FONT_SIZE)), piece.text,
+							HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
+		y += height + SECTION_GAP
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed:
+		return
+	accept_event()
+	if click.button_index != MOUSE_BUTTON_WHEEL_UP and click.button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		return
+	var step: int = -SCROLL_STEP if click.button_index == MOUSE_BUTTON_WHEEL_UP else SCROLL_STEP
+	_scroll = clampi(_scroll + step, 0, maxi(_content_height - int(CLIP.size.y), 0))
+	_body.queue_redraw()

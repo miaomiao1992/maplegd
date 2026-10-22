@@ -55,10 +55,6 @@ const MENU_DROP: int = 10
 ## The "#L" marker's width (its bullet is drawn inside).
 const MARKER_WIDTH: int = 18
 
-## Item and skill names, counts and the character's name for the substitution codes ([method layout]'s
-## [code]context[/code]): "name" (String), "count" (Callable(item_id) -> int).
-
-
 ## [param text] as tokens: plain runs, [constant BREAK] and "#" codes (a run-to-'#' code without its closing '#').
 static func tokenize(text: String) -> PackedStringArray:
 	var tokens := PackedStringArray()
@@ -109,10 +105,16 @@ static func tokenize(text: String) -> PackedStringArray:
 
 
 ## Lays [param text] out [param width] px wide with [param margin] around it, in [param default_color] (an index of
-## [constant COLORS]). [param context]: "name" (the character's name) and "count" (Callable(item_id) -> int).
+## [constant COLORS]). [param context]: "name" (the character's name), "count" (Callable(item_id) -> int),
+## "quest_progress" (Callable(quest_id, entry) -> String); for other windows' text also "font_size" and
+## "line_height" (Arial 12 and [constant FONT_HEIGHT] by default), "colors" (replacing [constant COLORS]) and
+## "w_image" (Callable(name) -> Texture2D, the picture a "#W<name>#" code shows).
 ## Returns {"pieces": Array[Piece], "height": int}.
 static func layout(text: String, width: int, margin: int, default_color: int, context: Dictionary = {}) -> Dictionary:
-	var state := _Layout.new(width, margin)
+	var state := _Layout.new(width, margin, int(context.get("font_size", FONT_SIZE)),
+			int(context.get("line_height", FONT_HEIGHT)))
+	var colors: Array = context.get("colors", COLORS)
+	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
 	var bold: bool = false
 	for token: String in tokenize(text):
@@ -120,7 +122,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 			state.end_line(true)
 			continue
 		if not token.begins_with("#") or token.length() < 2:
-			state.add_text(token, COLORS[color], bold)
+			state.add_text(token, colors[color], bold)
 			continue
 		if COLOR_CODES.has(token):
 			color = COLOR_CODES[token]
@@ -133,6 +135,8 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 		elif token.begins_with("#L"):
 			state.menu = token.substr(2).to_int()
 			state.add_bullet()
+		elif token.begins_with("#W") and w_image.is_valid():
+			state.add_image(w_image.call(token.substr(2).trim_suffix("#")))
 		elif token in SILENT_CODES or token.begins_with("#questorder"):
 			pass
 		elif token[1] in "iv":
@@ -152,7 +156,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 		else:
 			var shown: Variant = _substitute(token, context)
 			if shown != null:
-				state.add_text(str(shown), COLORS[color], bold)
+				state.add_text(str(shown), colors[color], bold)
 	state.end_line(false)
 	return {"pieces": state.pieces, "height": state.y + margin}
 
@@ -227,18 +231,22 @@ class _Layout:
 	var _line_height: int = 0
 	var _font: Font
 	var _bold_font: Font
+	var _font_size: int
+	var _font_height: int
 
-	func _init(layout_width: int, layout_margin: int) -> void:
+	func _init(layout_width: int, layout_margin: int, font_size: int, font_height: int) -> void:
 		width = layout_width
 		margin = layout_margin
 		x = margin
 		y = margin
-		_font = Assets.ui_font(FONT_SIZE)
-		_bold_font = Assets.ui_font(FONT_SIZE, true)
+		_font_size = font_size
+		_font_height = font_height
+		_font = Assets.ui_font(font_size)
+		_bold_font = Assets.ui_font(font_size, true)
 
 	func measure(text: String, bold: bool) -> int:
 		var font: Font = _bold_font if bold else _font
-		return roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) if font != null else 0
+		return roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size).x) if font != null else 0
 
 	func add_text(text: String, color: Color, bold: bool) -> void:
 		var rest: String = text
@@ -276,7 +284,7 @@ class _Layout:
 		piece.text = text
 		piece.color = color
 		piece.bold = bold
-		_place(piece, measure(text, bold), FONT_HEIGHT)
+		_place(piece, measure(text, bold), _font_height)
 
 	func add_image(texture: Texture2D) -> void:
 		if texture == null:
@@ -293,7 +301,7 @@ class _Layout:
 	func add_bullet() -> void:
 		var piece := Piece.new()
 		piece.kind = Kind.BULLET
-		_place(piece, MARKER_WIDTH, FONT_HEIGHT)
+		_place(piece, MARKER_WIDTH, _font_height)
 
 	func _place(piece: Piece, piece_width: int, piece_height: int) -> void:
 		piece.menu = menu
@@ -307,7 +315,7 @@ class _Layout:
 	func end_line(forced: bool) -> void:
 		if _line.is_empty() and not forced:
 			return
-		var height: int = _line_height if not _line.is_empty() else FONT_HEIGHT
+		var height: int = _line_height if not _line.is_empty() else _font_height
 		for piece: Piece in _line:
 			var room: int = height - piece.rect.size.y
 			@warning_ignore("integer_division")

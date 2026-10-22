@@ -484,6 +484,7 @@ func add_quest_window(quests: ClientQuests) -> void:
 	quest_window = QuestWindow.create(quests)
 	quest_window.visible = false
 	_root.add_child(quest_window)
+	quest_window.close_requested.connect(toggle_quest_window)
 	_track_escape(quest_window, toggle_quest_window)
 
 

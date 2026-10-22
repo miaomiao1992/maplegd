@@ -48,6 +48,8 @@ class Context:
 	## Citizenship town and grade (none yet: 0).
 	var citizenship_town: int = 0
 	var citizenship_grade: int = 0
+	## The map the character is on (the quest window hides Maple Island quests elsewhere).
+	var map_id: int = 0
 
 
 ## Whether [param quest_id] is never offered or completable (1200–1399).
