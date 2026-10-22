@@ -1,22 +1,22 @@
 ## The draw order inside one map layer's life container (decomp/spec/map-rendering.md 13, 13a): by
 ## −10 × zMass + kind, where zMass is the foothold group the thing stands on (0 on a ladder or rope; kept in the
-## air) and kind puts mob < character < NPC < drop. NPCs never get a foothold in the client: they stand in
-## layer 0 with zMass 0 whatever their "fh", so a character on a higher layer is always in front of them. Drops take
-## their landing foothold's group. Equal keys keep their order (insertion order). Nodes pinned to an owner
-## ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1); anything else (effects,
-## projectiles) draws above the layer's life, in its own order.
+## air) and kind puts mob < character < drop. Drops take their landing foothold's group. NPCs stand in their
+## foothold's layer under all other life there: the spec's NPC z (map-rendering.md 13a: page 0, above characters)
+## contradicts live play twice over (NPCs show above layer-1 bushes in Henesys, and the character in front of
+## them), so this is the order checked live (accuracy.md P3-06). Equal keys keep their order (insertion order).
+## Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1);
+## anything else (effects, projectiles) draws above the layer's life, in its own order.
 class_name LifeDrawOrder
 extends RefCounted
 
 ## Kind offsets within a zMass (the client's 29990 + k).
 const KIND_MOB: int = 1
 const KIND_CHARACTER: int = 2
-const KIND_NPC: int = 5
+## NPCs: below every other life key of their layer (see the class notes).
+const KIND_NPC: int = -(1 << 20)
 const KIND_DROP: int = 9
 ## Effects and other nodes without a kind draw above every life key of the layer.
 const KIND_OTHER: int = 1 << 20
-## The layer NPCs always stand in (map-rendering.md 13a).
-const NPC_LAYER: int = 0
 ## Metadata: the node this one is drawn next to, and on which side (−1 before, +1 after).
 const OWNER_META: StringName = &"draw_owner"
 const SIDE_META: StringName = &"draw_side"

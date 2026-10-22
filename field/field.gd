@@ -356,6 +356,9 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 		request_transfer(portal)
 	else:
 		_reserved_portal = portal
+		# The report goes out on the next update, so a character walking through with Up held is still on the
+		# portal when it is checked (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07).
+		player.controller.move_path_elapsed_ms = PlayerMovementController.MOVE_PATH_INTERVAL_MS
 
 
 ## Teleports the character to [param portal]'s target portal in this map, when it has one.
@@ -1112,12 +1115,13 @@ func _spawn_life() -> void:
 		if spawn.hidden or placed is Mob:
 			placed.queue_free()
 			continue
-		# NPCs never get a foothold in the client: they draw in layer 0 at zMass 0 (map-rendering.md 13a).
-		var container: Node2D = get_life_container(LifeDrawOrder.NPC_LAYER)
+		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
+		var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
 		if placed.get_parent() != container:
 			placed.reparent(container, false)
 		var npc: Npc = placed
 		npc.spawn(space)
+		_follow_layer(npc, npc.playback)
 		npc.spoke.connect(_on_npc_spoke.bind(npc))
 		npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:

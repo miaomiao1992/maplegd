@@ -58,11 +58,23 @@ var menus_blocked: Callable = func() -> bool: return false
 
 ## Scan codes held now.
 var _held: Dictionary[int, bool] = {}
+## The action bindings last put in the input map (scan code → action id).
+var _applied_actions: Dictionary = {}
 var _last_face_ms: int = -FACE_GAP_MS
 
 
-## Rebuilds the input map's movement, jump, attack and pick-up actions from [member key_map].
+## Rebuilds the input map's movement, jump, attack and pick-up actions from [member key_map], when their keys
+## changed: rebuilding an action releases it, so a key held across a map change would stop counting.
 func apply_actions() -> void:
+	var wanted: Dictionary = {}
+	if key_map != null:
+		for scan: int in ScanCodes.KEYS:
+			var binding: Array = key_map.get_binding(scan)
+			if int(binding[0]) == KeyMapData.Type.ACTION and ACTIONS.has(int(binding[1])):
+				wanted[scan] = int(binding[1])
+	if wanted == _applied_actions and not _applied_actions.is_empty():
+		return
+	_applied_actions = wanted
 	for action: StringName in ACTIONS.values():
 		if InputMap.has_action(action):
 			InputMap.action_erase_events(action)

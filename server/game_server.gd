@@ -322,7 +322,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			get_field(int(message["map_id"])).add_session(session)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
-			session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
+			# Like CW, the key settings come once, with the first stage (not again on every map change).
+			if first_stage:
+				session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
 			# Every tab, worn equipment included (the clone has no character-data packet yet).
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
