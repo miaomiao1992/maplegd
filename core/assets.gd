@@ -101,6 +101,15 @@ static func mob_skill(skill_id: int, level: int) -> MobSkillData:
 	return _load("%s/mob_skill/%d_%d.tres" % [root, skill_id, level]) as MobSkillData
 
 
+## Sound [param sound_name] ("Bgm00/FloralLife", as a map's info/bgm names it), or null when it isn't converted.
+static func sound(sound_name: String) -> AudioStream:
+	for extension: String in ["mp3", "wav"]:
+		var path: String = "%s/sound/%s.%s" % [root, sound_name, extension]
+		if ResourceLoader.exists(path):
+			return _load(path) as AudioStream
+	return null
+
+
 ## Quest [param quest_id]'s data, or null.
 static func quest(quest_id: int) -> QuestData:
 	var path: String = "%s/quest/%d.tres" % [root, quest_id]

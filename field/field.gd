@@ -101,6 +101,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 var inventory: Dictionary[int, Dictionary] = {}
 ## The character's quests: records, the NPCs' quest lists and icons.
 var quests := ClientQuests.new()
+## The map's background music, kept playing across maps that use the same track.
+var bgm_player := AudioStreamPlayer.new()
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
@@ -182,6 +184,8 @@ func _ready() -> void:
 		Assets.root = asset_root
 	ClientRules.client = client_rules
 	quests.quest_completable.connect(_on_quest_completable)
+	bgm_player.name = "Bgm"
+	add_child(bgm_player)
 	_set_up_quest_dialogs()
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
@@ -260,6 +264,7 @@ func load_map(id: int) -> void:
 		return
 	map_id = id
 	_entered_ms = time_ms
+	_play_bgm(map.info.bgm if map.info != null else "")
 	_reserved_portal = null
 	data = map.to_data()
 	space = PhysicalSpace.new(data, Assets.physics_constants())
@@ -1050,6 +1055,22 @@ func _talk_to(npc: Npc) -> bool:
 	if not quest_dialogs.talk(npc.template_id):
 		session.send_to_server(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
 	return true
+
+
+## Plays the map's BGM, looping; the same track goes on uninterrupted (assumed; BGM switching isn't specced,
+## re-gaps.md A3).
+func _play_bgm(bgm_name: String) -> void:
+	if bgm_player.has_meta(&"track") and bgm_player.get_meta(&"track") == bgm_name and bgm_player.playing:
+		return
+	bgm_player.stop()
+	bgm_player.set_meta(&"track", bgm_name)
+	var stream: AudioStream = Assets.sound(bgm_name) if not bgm_name.is_empty() else null
+	if stream == null:
+		return
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	bgm_player.stream = stream
+	bgm_player.play()
 
 
 ## Hooks the quest dialogs up to the HUD's NPC dialog and the server.
