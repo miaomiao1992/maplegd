@@ -496,6 +496,7 @@ func _add_hud() -> void:
 	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
+	hud.add_quest_window(quests)
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
 	hud.skill_window.use_requested.connect(func(skill_id: int) -> void:
@@ -1144,6 +1145,8 @@ func _refresh_quests() -> void:
 
 func _update_quest_icons() -> void:
 	quests.update_npc_icons(npcs)
+	if hud.quest_window != null and hud.quest_window.visible:
+		hud.quest_window.refresh()
 
 
 ## A started quest just became completable: the fading "Quest Complete!" notice (quests.md 16).

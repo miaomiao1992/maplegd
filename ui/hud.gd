@@ -28,6 +28,7 @@ var quick_slot_keys_dialog: QuickSlotKeysDialog
 ## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
 var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
+var quest_window: QuestWindow
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array: return []
@@ -478,6 +479,25 @@ func _raise_popups() -> void:
 	_root.move_child(_popups, -1)
 
 
+## Adds the quest list window (hidden), opened by the Quest key.
+func add_quest_window(quests: ClientQuests) -> void:
+	quest_window = QuestWindow.create(quests)
+	quest_window.visible = false
+	_root.add_child(quest_window)
+	_track_escape(quest_window, toggle_quest_window)
+
+
+## Shows or hides the quest window, in front of the other windows.
+func toggle_quest_window() -> void:
+	if quest_window == null:
+		return
+	quest_window.visible = not quest_window.visible
+	if quest_window.visible:
+		quest_window.refresh()
+		_root.move_child(quest_window, -1)
+		_raise_popups()
+
+
 ## Shows or hides the inventory window, in front of the other windows.
 func toggle_item_window() -> void:
 	if item_window == null:
@@ -528,6 +548,8 @@ func run_menu_function(id: int) -> void:
 			toggle_skill_window()
 		KeyMapData.MENU_SET_KEY:
 			toggle_key_binding_window()
+		KeyMapData.MENU_QUEST:
+			toggle_quest_window()
 		KeyMapData.MENU_QUICK_SLOT:
 			if quick_slot != null:
 				quick_slot.toggle()

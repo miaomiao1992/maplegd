@@ -21,6 +21,7 @@ const MENU_ITEM: int = 1
 const MENU_ABILITY: int = 2
 const MENU_SKILL: int = 3
 const MENU_SET_KEY: int = 9
+const MENU_QUEST: int = 8
 const MENU_SHORTCUT: int = 14
 const MENU_QUICK_SLOT: int = 15
 const MENU_CHAT_EXPAND: int = 16
