@@ -156,6 +156,8 @@ const SHOP_BUY: int = 0
 const SHOP_SELL: int = 1
 const SHOP_RECHARGE: int = 2
 const SHOP_CLOSE: int = 3
+## Buys back a stack sold to this shop (its index in the shop's buy-back list).
+const SHOP_BUY_BACK: int = 4
 ## SHOP_RESULT codes the clone's server sends (CW numbering).
 const SHOP_OK: int = 0
 const SHOP_NO_STOCK: int = 1
@@ -361,10 +363,16 @@ static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 	return {"op": TRANSFER_IGNORED, "reason": reason, "text": text}
 
 
-## Shop [param npc_id] opens with [param goods]: per row {"item_id", "price", "quantity" (the bundle),
-## "unit_price" (stars and bullets), "max_per_slot", "level_limit"}.
-static func shop_open(npc_id: int, goods: Array) -> Dictionary:
-	return {"op": SHOP_OPEN, "npc_id": npc_id, "goods": goods}
+## Shop [param npc_id] opens (or its lists change) with [param goods]: per row {"item_id", "price", "quantity" (the
+## bundle), "unit_price" (stars and bullets), "max_per_slot", "level_limit"}; and [param buy_back], the stacks sold
+## to it this session: per row {"item_id", "count", "price"} (what selling paid, and what buying back costs).
+static func shop_open(npc_id: int, goods: Array, buy_back: Array = []) -> Dictionary:
+	return {"op": SHOP_OPEN, "npc_id": npc_id, "goods": goods, "buy_back": buy_back}
+
+
+## Buys back row [param index] of the buy-back list.
+static func shop_buy_back(index: int) -> Dictionary:
+	return {"op": SHOP_REQUEST, "type": SHOP_BUY_BACK, "index": index}
 
 
 ## Buys [param quantity] of row [param index] ([param item_id]).

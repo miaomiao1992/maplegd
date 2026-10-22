@@ -253,13 +253,11 @@ func _get_tab_at(control: String, index: int, selected: bool) -> Vector2:
 	return lt + Vector2(first.origin - piece.origin) + Vector2(0, 0 if selected else 1)
 
 
-## The icon at (x, y + 32) − origin and, for non-equipment, the count at (x, y + 20).
+## The icon at (x, y + 32) − origin and the count at (x, y + 20), equipment's "1" too (live screenshots 2026-10-22).
 func _draw_slot(item_id: int, count: int, at: Vector2) -> void:
 	var icon: SpriteData = ItemSlot.get_icon(item_id)
 	if icon != null:
 		_canvas.draw_texture(icon.texture, at + Vector2(0, 32) - Vector2(icon.origin))
-	if ItemData.get_tab(item_id) == ItemData.Tab.EQUIP:
-		return
 	var basic: UiLayoutData = Assets.ui_layout(ItemSlot.BASIC_UI)
 	var x: float = at.x
 	for digit: String in str(count) if basic != null else "":

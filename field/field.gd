@@ -1118,9 +1118,14 @@ func _on_quest_completable(_quest_id: int) -> void:
 
 ## Opens an NPC's shop (SHOP_OPEN): its window's requests go to the server, Exit closes it there too.
 func _open_shop(message: Dictionary) -> void:
+	var open := hud.trade_window as ShopWindow
+	if open != null and open.npc_id == int(message["npc_id"]):
+		open.set_lists(message["goods"], message.get("buy_back", []))
+		return
 	var shop: ShopWindow = ShopWindow.create()
 	shop.npc_id = int(message["npc_id"])
 	shop.goods = message["goods"]
+	shop.buy_back = message.get("buy_back", [])
 	shop.inventory = inventory
 	shop.stats = player_stats
 	shop.avatar_parts = player.avatar.parts if player != null else []
@@ -1129,6 +1134,7 @@ func _open_shop(message: Dictionary) -> void:
 	shop.sell_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
 		session.send_to_server(Packet.shop_sell(tab, slot, item_id, quantity)))
 	shop.recharge_requested.connect(func(slot: int) -> void: session.send_to_server(Packet.shop_recharge(slot)))
+	shop.buy_back_requested.connect(func(index: int) -> void: session.send_to_server(Packet.shop_buy_back(index)))
 	shop.close_requested.connect(func() -> void:
 		session.send_to_server(Packet.shop_close())
 		hud.close_trade_window())

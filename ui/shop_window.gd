@@ -11,13 +11,15 @@
 ## Sell: SP 1188 / SP 1189 likewise; Recharge: SP 1206. One request at a time, until the server's result.
 ## The NPC loops its stand animation at (55, 76) facing right, the character stands at (289, 76) facing left
 ## (ui-drawing.md "Shop behavior"). Double-click buys / sells; the wheel scrolls the pane under the cursor; the
-## window drags by y < 64. Missing: the buy-back tab.
+## window drags by y < 64. After a sale a "Buy Back" tab (x 64) lists the stacks sold this session, each with its
+## count and what it paid, bought back at that price after "Are you sure you want to buy it?" (live 2026-10-22).
 class_name ShopWindow
 extends Control
 
 signal buy_requested(index: int, item_id: int, quantity: int)
 signal sell_requested(tab: int, slot: int, item_id: int, quantity: int)
 signal recharge_requested(slot: int)
+signal buy_back_requested(index: int)
 signal close_requested
 signal notice_wanted(text: String)
 ## A yes / no question: [param on_yes] runs on Yes.
@@ -60,6 +62,10 @@ const SELL_TABS: Array[ItemData.Tab] = [ItemData.Tab.EQUIP, ItemData.Tab.USE, It
 const SELL_TAB_X: Array[int] = [237, 281, 325, 369]
 const TAB_TOP: int = 96
 const TAB_SIZE := Vector2(44, 20)
+## Buy tabs: All and Buy Back (tabs 1-3 aren't created), each 57 wide.
+const BUY_TAB_ALL: int = 0
+const BUY_TAB_BACK: int = 4
+const BUY_TAB_SIZE := Vector2(57, 21)
 const NORMAL_COLOR := Color8(0x33, 0x33, 0x33)
 const SELECTED_COLOR := Color.WHITE
 const FONT_SIZE: int = 12
@@ -93,9 +99,10 @@ const AVATAR_AT := Vector2(289, 76)
 const SHOP_ACTION_NPC: int = 614
 
 @export var layout: UiLayoutData
-## The shop's NPC and goods (rows from SHOP_OPEN).
+## The shop's NPC, goods and buy-back rows (from SHOP_OPEN).
 var npc_id: int = 0
 var goods: Array = []
+var buy_back: Array = []
 ## The character's inventory (tab → slot → entry) and stats (its mesos), read live.
 var inventory: Dictionary[int, Dictionary]
 var stats: CharacterStats
@@ -105,6 +112,8 @@ var tool_tip_layer: Control
 var avatar_parts: Array[AvatarPartData] = []
 
 var _sell_tab: int = 0
+## The buy pane's tab: All (0) or Buy Back (4).
+var _buy_tab: int = 0
 var _buy_selected: int = -1
 var _sell_selected: int = -1
 var _pending: bool = false
@@ -218,8 +227,13 @@ static func add_figures(window: Control, npc: int, action: StringName, npc_at: V
 func refresh() -> void:
 	if not is_node_ready():
 		return
+	if _buy_tab == BUY_TAB_BACK and buy_back.is_empty():
+		_buy_tab = BUY_TAB_ALL
 	var buy_scroll: UiScrollBar = get_node(^"BuyScroll")
-	buy_scroll.set_range(goods.size(), ROWS, buy_scroll.first)
+	var rows: Array = _get_buy_rows()
+	buy_scroll.set_range(rows.size(), ROWS, mini(buy_scroll.first, maxi(rows.size() - ROWS, 0)))
+	if _buy_selected >= rows.size():
+		_buy_selected = -1
 	var sell_scroll: UiScrollBar = get_node(^"SellScroll")
 	var items: Array = _get_sell_items()
 	sell_scroll.set_range(items.size(), ROWS, mini(sell_scroll.first, maxi(items.size() - ROWS, 0)))
@@ -240,6 +254,18 @@ func show_result(code: int, level: int) -> void:
 		return
 	var text: String = RESULT_TEXTS.get(code, UNKNOWN_ERROR)
 	notice_wanted.emit(text % level if text.contains("%d") else text)
+
+
+## The buy pane's rows: the goods, or the buy-back list as rows {"item_id", "price", "count"}.
+func _get_buy_rows() -> Array:
+	return buy_back if _buy_tab == BUY_TAB_BACK else goods
+
+
+## Takes new lists (SHOP_OPEN while the shop is open: after a sale or a buy-back).
+func set_lists(new_goods: Array, new_buy_back: Array) -> void:
+	goods = new_goods
+	buy_back = new_buy_back
+	refresh()
 
 
 func _row_y(row: int) -> int:
@@ -270,22 +296,27 @@ func _get_recharge_cost(entry: Array) -> int:
 func _draw_content() -> void:
 	if layout == null:
 		return
-	_draw_piece(ROOT + "/TabBuy/enabled/0", Vector2.ZERO)
+	_draw_piece("%s/TabBuy/%s/0" % [ROOT, "enabled" if _buy_tab == BUY_TAB_ALL else "disabled"], Vector2.ZERO)
+	if not buy_back.is_empty():
+		_draw_piece("%s/TabBuy/%s/4" % [ROOT, "enabled" if _buy_tab == BUY_TAB_BACK else "disabled"], Vector2.ZERO)
 	for tab: int in SELL_TABS.size():
 		_draw_piece("%s/TabSell/%s/%d" % [ROOT, "enabled" if tab == _sell_tab else "disabled", tab], Vector2.ZERO)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var meso_icon: SpriteData = layout.get_canvas(ROOT + "/meso")
 	var first_buy: int = (get_node(^"BuyScroll") as UiScrollBar).first
+	var buy_rows: Array = _get_buy_rows()
 	for row: int in ROWS:
 		var index: int = first_buy + row
-		if index >= goods.size():
+		if index >= buy_rows.size():
 			break
-		var good: Dictionary = goods[index]
+		var good: Dictionary = buy_rows[index]
 		var y: int = _row_y(row)
 		var selected: bool = index == _buy_selected
 		if selected:
 			_draw_piece(ROOT + "/select", Vector2(BUY_SELECT_X, y), true)
 		_draw_item_icon(int(good["item_id"]), Vector2(BUY_ICON_X, y + 34))
+		if int(good.get("count", 1)) > 1:
+			_draw_count(int(good["count"]), Vector2(BUY_LEFT, y + 20))
 		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
 		_draw_text(font, FONT_SIZE, _cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
 				Vector2(BUY_NAME_X, y + 2), color)
@@ -416,6 +447,16 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
+	for tab: int in [BUY_TAB_ALL, BUY_TAB_BACK]:
+		var piece: SpriteData = layout.get_canvas("%s/TabBuy/enabled/%d" % [ROOT, tab])
+		var shown: bool = tab == BUY_TAB_ALL or not buy_back.is_empty()
+		if shown and piece != null and Rect2(-Vector2(piece.origin), BUY_TAB_SIZE).has_point(click.position):
+			if tab != _buy_tab:
+				_buy_tab = tab
+				_buy_selected = -1
+				(get_node(^"BuyScroll") as UiScrollBar).set_range(0, ROWS, 0)
+				refresh()
+			return
 	for tab: int in SELL_TABS.size():
 		if Rect2(Vector2(SELL_TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
 			if tab != _sell_tab:
@@ -431,7 +472,7 @@ func _gui_input(event: InputEvent) -> void:
 	var now: int = Time.get_ticks_msec()
 	if click.position.x >= BUY_LEFT and click.position.x < BUY_RIGHT:
 		var index: int = (get_node(^"BuyScroll") as UiScrollBar).first + row
-		if index < goods.size():
+		if index < _get_buy_rows().size():
 			_buy_selected = index
 			if _is_double_click("buy%d" % index, now):
 				_buy()
@@ -465,8 +506,9 @@ func _update_tool_tip(at: Vector2) -> void:
 	var key: String = ""
 	if row >= 0 and at.x >= BUY_LEFT and at.x < BUY_ICON_X + 32:
 		var index: int = (get_node(^"BuyScroll") as UiScrollBar).first + row
-		if index < goods.size():
-			entry = [int(goods[index]["item_id"]), 1]
+		var rows: Array = _get_buy_rows()
+		if index < rows.size():
+			entry = [int(rows[index]["item_id"]), int(rows[index].get("count", 1))]
 			key = "buy%d" % index
 	elif row >= 0 and at.x >= SELL_LEFT and at.x < SELL_ICON_X + 32:
 		var items: Array = _get_sell_items()
@@ -489,7 +531,17 @@ func _notification(what: int) -> void:
 
 ## Buys the selected row: a yes / no for equipment, single items and stars, a quantity otherwise.
 func _buy() -> void:
-	if _pending or _buy_selected < 0 or _buy_selected >= goods.size() or stats == null:
+	if _pending or _buy_selected < 0 or _buy_selected >= _get_buy_rows().size() or stats == null:
+		return
+	if _buy_tab == BUY_TAB_BACK:
+		var back_index: int = _buy_selected
+		if int(buy_back[back_index]["price"]) > stats.meso:
+			notice_wanted.emit(NO_MESOS)
+			return
+		confirm_wanted.emit(BUY_CONFIRM, func() -> void:
+			if not _pending:
+				_pending = true
+				buy_back_requested.emit(back_index))
 		return
 	var good: Dictionary = goods[_buy_selected]
 	var index: int = _buy_selected
