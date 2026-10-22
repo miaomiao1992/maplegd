@@ -8,6 +8,8 @@ var character: ServerCharacter
 var field: ServerField
 ## The map the server last sent the client to (SET_FIELD), which its next ENTER_FIELD must name; -1 for none.
 var pending_map_id: int = -1
+## When the map's time limit runs out (server ms), 0 for none.
+var time_limit_end_ms: int = 0
 
 var _to_server: Array[Dictionary] = []
 var _to_client: Array[Dictionary] = []

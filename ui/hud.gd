@@ -30,6 +30,7 @@ var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var quest_window: QuestWindow
 var minimap: MinimapWindow
+var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array: return []
@@ -478,6 +479,22 @@ func _show_modal(dialog: Control) -> void:
 ## Keeps the popup layer above everything else on the HUD.
 func _raise_popups() -> void:
 	_root.move_child(_popups, -1)
+
+
+## Shows the field timer (one at a time), [param seconds] long on the clock [param get_now] (field ms).
+func show_field_timer(seconds: int, get_now: Callable) -> void:
+	remove_field_timer()
+	field_timer = FieldTimer.new()
+	field_timer.get_now = get_now
+	_root.add_child(field_timer)
+	_root.move_child(field_timer, 0)
+	field_timer.start(seconds)
+
+
+func remove_field_timer() -> void:
+	if field_timer != null:
+		field_timer.queue_free()
+		field_timer = null
 
 
 ## Adds the minimap (its map set by the field on each map).

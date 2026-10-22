@@ -106,6 +106,33 @@ func tick(elapsed_ms: int) -> void:
 	_end_cooldowns()
 	for session: ClientSession in sessions:
 		ServerBuffs.tick(self, session)
+	_end_time_limits()
+
+
+## The clocks of the map [param session] just entered (field.md "Clocks"): a timeLimit map gets a type-2 timer
+## (the client never reads timeLimit); a map with a time-of-day clock gets the time (type 1).
+func _start_clocks(session: ClientSession) -> void:
+	var data: MapData = session.field.data
+	var limit: int = int(data.info.properties.get("timeLimit", 0)) if data.info != null else 0
+	session.time_limit_end_ms = now_ms + limit * 1000 if limit > 0 else 0
+	if limit > 0:
+		session.send_to_client(Packet.clock_timer(limit))
+	if data.clock.has_area():
+		var time: Dictionary = Time.get_time_dict_from_system()
+		session.send_to_client(Packet.clock_time_of_day(time["hour"], time["minute"], time["second"]))
+
+
+## Sends whoever's time limit ran out to the map's forced return (else its return map); the timer goes with the
+## map change (the client does nothing at 0).
+func _end_time_limits() -> void:
+	for session: ClientSession in sessions:
+		if session.time_limit_end_ms <= 0 or now_ms < session.time_limit_end_ms or session.field == null:
+			continue
+		session.time_limit_end_ms = 0
+		var info: MapInfoData = session.field.data.info
+		var target: int = info.forced_return if info.forced_return != NO_RETURN_MAP else info.return_map
+		if target != NO_RETURN_MAP:
+			set_field(session, target)
 
 
 ## Ends the item cooldowns whose time is up; the client never clears one itself (decomp/spec/items.md 6).
@@ -324,6 +351,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
+			_start_clocks(session)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			# Like CW, the key settings come once, with the first stage (not again on every map change).

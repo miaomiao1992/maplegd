@@ -13,6 +13,8 @@ extends Resource
 @export var info: MapInfoData
 ## Its minimap, null for maps without one.
 @export var minimap: MinimapData
+## Its time-of-day clock's area in map coordinates ("clock"; live only 010002090), empty for none.
+@export var clock := Rect2i()
 @export var footholds: Array[FootholdData] = []
 @export var ladder_ropes: Array[LadderRopeData] = []
 @export var portals: Array[PortalData] = []

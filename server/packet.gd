@@ -199,6 +199,12 @@ const QUEST_RECORD: int = CLONE_OP_BASE + 43
 const QUEST_RESULT: int = CLONE_OP_BASE + 44
 ## Server → client: every quest record, with the first stage (the character data's quest sections).
 const QUEST_RECORDS: int = CLONE_OP_BASE + 45
+## The field clock (decomp/spec/field.md "Clocks"): type 2 a timer (seconds), type 1 the time of day for the map
+## clock; CLOCK_DESTROY removes the timer.
+const CLOCK: int = CLONE_OP_BASE + 46
+const CLOCK_DESTROY: int = CLONE_OP_BASE + 47
+const CLOCK_TIME_OF_DAY: int = 1
+const CLOCK_TIMER: int = 2
 ## QUEST_ACTION actions.
 const QUEST_RESTORE_ITEM: int = 0
 const QUEST_START: int = 1
@@ -447,6 +453,20 @@ static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionar
 ## A quest result [param code]; success carries the NPC and the next quest.
 static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
 	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
+
+
+## A timer of [param seconds] (clock type 2).
+static func clock_timer(seconds: int) -> Dictionary:
+	return {"op": CLOCK, "type": CLOCK_TIMER, "seconds": seconds}
+
+
+## The time of day for the map clock (clock type 1).
+static func clock_time_of_day(hour: int, minute: int, second: int) -> Dictionary:
+	return {"op": CLOCK, "type": CLOCK_TIME_OF_DAY, "hour": hour, "minute": minute, "second": second}
+
+
+static func clock_destroy() -> Dictionary:
+	return {"op": CLOCK_DESTROY}
 
 
 ## Every quest record: started (id → progress) and completed (id → time).

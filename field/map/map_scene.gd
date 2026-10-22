@@ -21,6 +21,8 @@ const LAYER_COUNT: int = 8
 @export var street_name: String = ""
 ## Its minimap (null without one; scenes saved before it was kept here read the converted map's).
 @export var minimap: MinimapData
+## Its time-of-day clock's area (empty for none).
+@export var clock := Rect2i()
 ## The converted client data the map's sprites come from (e.g. "res://assets_cw"); the editor loads them from
 ## there, the game from the field's asset root.
 @export_dir var asset_root: String
@@ -65,12 +67,14 @@ func to_data() -> MapData:
 	data.map_name = map_name
 	data.street_name = street_name
 	data.minimap = minimap
+	data.clock = clock
 	if (map_name.is_empty() and street_name.is_empty()) or minimap == null:
 		var converted: MapData = Assets.map_data(map_id)
 		if converted != null:
 			data.map_name = converted.map_name if data.map_name.is_empty() else data.map_name
 			data.street_name = converted.street_name if data.street_name.is_empty() else data.street_name
 			data.minimap = converted.minimap if data.minimap == null else data.minimap
+			data.clock = converted.clock if data.clock.has_area() == false else data.clock
 	for node: MapFoothold in _children_of(&"Footholds"):
 		data.footholds.append(node.to_data())
 	for node: MapLadderRope in _children_of(&"LadderRopes"):

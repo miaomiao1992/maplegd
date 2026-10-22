@@ -105,6 +105,8 @@ var quests := ClientQuests.new()
 var bgm_player := AudioStreamPlayer.new()
 ## The local character's name tag.
 var _player_tag: NameTag
+## The map's time-of-day clock, null on maps without one.
+var _map_clock: MapClock
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
@@ -285,6 +287,14 @@ func load_map(id: int) -> void:
 	top_effect_layer = Node2D.new()
 	top_effect_layer.name = &"TopEffects"
 	_content.add_child(top_effect_layer)
+	# A map change ends the field timer; a map with a clock area shows its time-of-day clock.
+	hud.remove_field_timer()
+	_map_clock = null
+	if data.clock.has_area():
+		_map_clock = MapClock.new()
+		_map_clock.area = data.clock
+		_map_clock.get_now = func() -> int: return time_ms
+		_content.add_child(_map_clock)
 	_spawn_life()
 	_spawn_player()
 	_refresh_quests()
@@ -668,6 +678,10 @@ func _handle_message(message: Dictionary) -> void:
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)
+		Packet.CLOCK:
+			_on_clock(message)
+		Packet.CLOCK_DESTROY:
+			hud.remove_field_timer()
 		Packet.QUEST_RECORDS:
 			for quest_id: int in message["started"]:
 				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
@@ -1166,6 +1180,17 @@ func _apply_key_map(message: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
+
+
+## A clock message (decomp/spec/field.md "Clocks"): a type-2 timer, or the time for the map clock (type 1 makes
+## nothing on a map without one).
+func _on_clock(message: Dictionary) -> void:
+	match int(message["type"]):
+		Packet.CLOCK_TIMER:
+			hud.show_field_timer(int(message["seconds"]), func() -> int: return time_ms)
+		Packet.CLOCK_TIME_OF_DAY:
+			if _map_clock != null:
+				_map_clock.set_time(int(message["hour"]), int(message["minute"]), int(message["second"]))
 
 
 ## The field limits that act on entering: close every window, open the minimap in full.

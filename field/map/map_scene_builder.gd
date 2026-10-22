@@ -17,6 +17,7 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 	map.map_name = data.map_name
 	map.street_name = data.street_name
 	map.minimap = data.minimap
+	map.clock = data.clock
 	map.asset_root = Assets.root
 	# Copies, so a saved scene holds them itself instead of pointing into the converted map.
 	map.info = data.info.duplicate() if data.info != null else MapInfoData.new()
