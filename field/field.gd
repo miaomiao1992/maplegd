@@ -70,6 +70,14 @@ const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! 
 const MESO_MESSAGE: String = "You have gained mesos (+%d)"
 const ITEM_MESSAGE: String = "%s x%d earned."
 const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
+## Quest notices (SP 1088; quest results 13, 15, 16, 18, 19, 26).
+const QUEST_COMPLETE_MESSAGE: String = "Quest Complete!"
+const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
+	13: "The quest has ended\r\ndue to an unknown error.", 15: "You don't have enough Mesos.",
+	16: "You've reached your meso cap. Try again.",
+	18: "Unable to retrieve it due to the equipment\r\n currently being worn by the character.",
+	19: "You may not possess more than \r\none of this item.", 26: "Item cannot be obtained when incapacitated.",
+}
 const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
@@ -92,6 +100,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var player_stats: CharacterStats
 ## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
 var inventory: Dictionary[int, Dictionary] = {}
+## The character's quests: records, the NPCs' quest lists and icons.
+var quests := ClientQuests.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
 var skill_cooldowns: Dictionary[int, Array] = {}
 ## When the last "a buff has expired" request went out (field ms).
@@ -170,6 +180,7 @@ func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
 	ClientRules.client = client_rules
+	quests.quest_completable.connect(_on_quest_completable)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
 	_fade_in_window = scaler != null and scaler.call(&"add_ui", _screen_fade)
@@ -264,6 +275,7 @@ func load_map(id: int) -> void:
 	_content.add_child(top_effect_layer)
 	_spawn_life()
 	_spawn_player()
+	_refresh_quests()
 	_enter_server()
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
@@ -620,6 +632,21 @@ func _handle_message(message: Dictionary) -> void:
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)
+		Packet.QUEST_RECORDS:
+			for quest_id: int in message["started"]:
+				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
+			for quest_id: int in message["completed"]:
+				quests.records.apply(quest_id, QuestRecords.State.COMPLETED, message["completed"][quest_id])
+			_refresh_quests()
+		Packet.QUEST_RECORD:
+			_refresh_quest_context()
+			quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
+			_update_quest_icons()
+		Packet.QUEST_RESULT:
+			var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
+			if not text.is_empty():
+				hud.show_notice(text)
+			_update_quest_icons()
 		Packet.SHOP_OPEN:
 			_open_shop(message)
 		Packet.SHOP_RESULT:
@@ -653,6 +680,8 @@ func _handle_message(message: Dictionary) -> void:
 			else:
 				for key: String in message["stats"]:
 					player_stats.set(key, message["stats"][key])
+			if message["stats"].has("level") or message["stats"].has("job"):
+				_refresh_quests()
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
 				_refresh_trade_window()
@@ -688,6 +717,7 @@ func _handle_message(message: Dictionary) -> void:
 				hud.equipment_window.refresh()
 			hud.refresh_quick_slot()
 			_refresh_trade_window()
+			_refresh_quests()
 			# Equipment and ammunition change the stat window's totals.
 			_refresh_stat_window()
 			if message.get("exclusive", false):
@@ -1046,6 +1076,41 @@ func _apply_key_map(message: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
+
+
+## The quest checks' view of the character: its level, job, items, skills and the time.
+func _refresh_quest_context() -> void:
+	if player_stats == null:
+		return
+	var context: QuestChecks.Context = quests.context
+	context.level = player_stats.level
+	context.job = player_stats.job
+	context.get_skill_level = func(skill_id: int) -> int: return int(player_stats.skills.get(skill_id, 0))
+	context.count_item = func(item_id: int) -> int:
+		var total: int = 0
+		var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), {})
+		for slot: int in slots:
+			if slot > 0 and int(slots[slot][0]) == item_id:
+				total += int(slots[slot][1])
+		return total
+	context.now = int(Time.get_unix_time_from_system())
+
+
+## Re-runs the started quests' complete checks (items or stats changed) and the NPC icons.
+func _refresh_quests() -> void:
+	_refresh_quest_context()
+	quests.refresh_completable()
+	_update_quest_icons()
+
+
+func _update_quest_icons() -> void:
+	quests.update_npc_icons(npcs)
+
+
+## A started quest just became completable: "Quest Complete!" (SP 1088) in the chat log (where CW shows it is
+## pending the RE).
+func _on_quest_completable(_quest_id: int) -> void:
+	hud.chat_log.add_line(QUEST_COMPLETE_MESSAGE, ChatLog.SYSTEM)
 
 
 ## Opens an NPC's shop (SHOP_OPEN): its window's requests go to the server, Exit closes it there too.
