@@ -387,13 +387,14 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 ## itself; it plays the skill's action (its first "action", none without one) and effect, sends the request through
 ## no other buff request for [constant BUFF_REQUEST_GAP_MS] and spends the cost locally; the server's answer sets
 ## the stats. Buffs work in the air and on ladders and ropes (posing "ladder2" / "rope2" there). Refused: while dead
-## or while an action plays; silently within the reuse delay; with a message on the server cooldown or a weapon the
+## (not while another action plays: CW has no action gate for buffs); silently within the reuse delay; with a message on the server cooldown or a weapon the
 ## skill doesn't take; with the cost message without the HP / MP ([method _can_pay]). A toggle that is on
 ## sends only the cancel, free. Iron Body and Magic Armor draw an afterimage instead of an effect.
 func _try_buff(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or avatar.is_playing_once() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	# No action gate: only the skill's reuse delay and the request gate limit buffs (skills.md 5, 42).
+	if skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
 	if now_ms < _buff_request_until_ms or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return

@@ -527,8 +527,7 @@ func _enter_server() -> void:
 	session.take_from_server()
 	player.send_message = session.send_to_server
 	Mob.local_character_id = session.character.id
-	# The set is cleared on a map change; the server sends it again (buffs.md 16).
-	player_stats.temporary.clear()
+	# Buffs carry over the map change (buffs.md 16): the new character takes the kept set.
 	player.apply_temporary_change()
 	session.send_to_server(Packet.enter_field(map_id))
 

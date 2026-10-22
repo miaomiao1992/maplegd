@@ -161,7 +161,7 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 ## The character died (HP reached 0): it loses EXP (cw-systems.md §7: floor(EXP to the next level × (5 + 20 / base
 ## LUK) / 100), never below 0) unless the map is a town or has field-limit bit 19, or it carries a Safety Charm (one
 ## is used up and the revive will restore it fully); then the revive dialog opens. Reviving on the spot needs a
-## temporary stat the clone doesn't have yet, so it isn't offered.
+## temporary stat the clone doesn't have yet, so it isn't offered. Every buff ends (skill cooldowns stay).
 func _on_death(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats
@@ -178,6 +178,7 @@ func _on_death(session: ClientSession) -> void:
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["experience"])))
 		if lost > 0:
 			session.send_to_client(Packet.exp_changed(-lost))
+	ServerBuffs.reset_all(session)
 	session.send_to_client(Packet.death_dialog(false))
 
 
@@ -304,6 +305,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.ENTER_FIELD:
 			# A map change ends any conversation (its dialog is gone on the client).
 			ServerNpcs.stop(session)
+			var first_stage: bool = session.field == null
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
@@ -314,7 +316,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
 						session.character.inventory.tabs[tab].duplicate(true)))
-			ServerBuffs.send_all(self, session)
+			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
+			if first_stage:
+				ServerBuffs.send_all(self, session)
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)

@@ -77,6 +77,20 @@ static func cancel(session: ClientSession, skill_id: int) -> void:
 		session.send_to_client(Packet.temporary_stat_reset(removed))
 
 
+## Removes every temporary stat the character has (death: CW clears them while dead, field.md 4-6) and sends the
+## reset. Skill cooldowns stay.
+static func reset_all(session: ClientSession) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	var removed: Dictionary = {}
+	for stat: int in temporary.regular:
+		removed[stat] = [int(temporary.regular[stat][1])]
+	for stat: int in temporary.indie:
+		removed.get_or_add(stat, []).append_array(temporary.indie[stat].keys())
+	temporary.clear()
+	if not removed.is_empty():
+		session.send_to_client(Packet.temporary_stat_reset(removed))
+
+
 ## Every update: resets the stats whose time is up, heals Recovery's ticks and ends the cooldowns that ran out.
 static func tick(server: GameServer, session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
@@ -112,8 +126,8 @@ static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 
 
-## Sends every stat the character has, with what is left of each (the client clears its set on a map change;
-## buffs.md 16).
+## Sends every stat the character has, with what is left of each: on the first map after connecting (buffs.md 16;
+## the set is kept across ordinary map changes).
 static func send_all(server: GameServer, session: ClientSession) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	if temporary.regular.is_empty() and temporary.indie.is_empty():

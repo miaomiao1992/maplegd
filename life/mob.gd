@@ -237,7 +237,7 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 ## Makes the mob chase [param player] (the server lets it attack once the player attacked it, or when it attacks
 ## on sight).
 func provoke(player: Player) -> void:
-	if not is_disordered():
+	if not _drops_chase(player):
 		controller.set_target(player.controller)
 
 
@@ -247,6 +247,13 @@ func is_disordered() -> bool:
 	return controlled and int(data.get_info("boss", 0)) == 0 \
 			and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0 \
 			and int(temporary.extras.get(TemporaryStats.MOB_DISORDER, 0)) == local_character_id
+
+
+## Whether the mob won't chase [param player]: Disorder from the local character, or (controlled here) the player in
+## Dark Sight (combat.md 30: a locally controlled mob drops a player in Dark Sight as its chase target, so it picks
+## no attacks either).
+func _drops_chase(player: Player) -> bool:
+	return is_disordered() or (controlled and player != null and player.is_in_dark_sight())
 
 
 ## Shows a looping effect for each stat reason whose skill has "mob" art and drops the ones that ended. Several
@@ -341,8 +348,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 		_step_frame()
 		_sync_after_tick()
 		return
-	# Disorder drops the chase of its caster every update.
-	if is_disordered():
+	# Disorder and Dark Sight drop the chase every update.
+	if _drops_chase(player):
 		controller.set_target(null)
 	if player != null and controlled:
 		_try_action(now_ms, player)
@@ -712,7 +719,7 @@ func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knoc
 		var chased: MovementController = controller.target
 		controller.begin_chunk(start.x, start.y, start.vx, start.vy, start.action,
 				playback.space.get_foothold(start.foothold) if start.foothold > 0 else null)
-		controller.set_target(chased if chased != null or is_disordered() else player.controller)
+		controller.set_target(chased if chased != null or _drops_chase(player) else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
 		if push != 0.0:
 			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(knockback_type,
