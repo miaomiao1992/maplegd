@@ -19,6 +19,8 @@ const LAYER_COUNT: int = 8
 ## kept here: [method to_data] then reads them from the converted map.
 @export var map_name: String = ""
 @export var street_name: String = ""
+## Its minimap (null without one; scenes saved before it was kept here read the converted map's).
+@export var minimap: MinimapData
 ## The converted client data the map's sprites come from (e.g. "res://assets_cw"); the editor loads them from
 ## there, the game from the field's asset root.
 @export_dir var asset_root: String
@@ -62,11 +64,13 @@ func to_data() -> MapData:
 	data.info = info if info != null else MapInfoData.new()
 	data.map_name = map_name
 	data.street_name = street_name
-	if map_name.is_empty() and street_name.is_empty():
+	data.minimap = minimap
+	if (map_name.is_empty() and street_name.is_empty()) or minimap == null:
 		var converted: MapData = Assets.map_data(map_id)
 		if converted != null:
-			data.map_name = converted.map_name
-			data.street_name = converted.street_name
+			data.map_name = converted.map_name if data.map_name.is_empty() else data.map_name
+			data.street_name = converted.street_name if data.street_name.is_empty() else data.street_name
+			data.minimap = converted.minimap if data.minimap == null else data.minimap
 	for node: MapFoothold in _children_of(&"Footholds"):
 		data.footholds.append(node.to_data())
 	for node: MapLadderRope in _children_of(&"LadderRopes"):

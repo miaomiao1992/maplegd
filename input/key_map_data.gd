@@ -20,6 +20,7 @@ const MENU_EQUIP: int = 0
 const MENU_ITEM: int = 1
 const MENU_ABILITY: int = 2
 const MENU_SKILL: int = 3
+const MENU_MINIMAP: int = 7
 const MENU_SET_KEY: int = 9
 const MENU_QUEST: int = 8
 const MENU_SHORTCUT: int = 14

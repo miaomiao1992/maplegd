@@ -11,6 +11,8 @@ extends Resource
 @export var map_name: String = ""
 @export var street_name: String = ""
 @export var info: MapInfoData
+## Its minimap, null for maps without one.
+@export var minimap: MinimapData
 @export var footholds: Array[FootholdData] = []
 @export var ladder_ropes: Array[LadderRopeData] = []
 @export var portals: Array[PortalData] = []

@@ -288,6 +288,8 @@ func load_map(id: int) -> void:
 	_spawn_life()
 	_spawn_player()
 	_refresh_quests()
+	if hud.minimap != null:
+		hud.minimap.set_map(data)
 	_enter_server()
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
@@ -471,6 +473,8 @@ func _on_tick() -> void:
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		if hud.minimap != null:
+			hud.minimap.tick()
 		_follow_death()
 		if session != null:
 			for request: Dictionary in regen.tick(time_ms, player):
@@ -507,6 +511,14 @@ func _add_hud() -> void:
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
+	hud.add_minimap()
+	hud.minimap.quests = quests
+	hud.minimap.has_shop = ServerShops.has_shop
+	hud.minimap.get_user_position = func() -> Vector2i:
+		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
+	# The first map loads before the HUD exists.
+	if data != null:
+		hud.minimap.set_map(data)
 	hud.quest_window.text_context = _get_dialog_context
 	hud.quest_window.forfeit_requested.connect(func(quest_id: int) -> void:
 		hud.ask_yes_no(QuestInfoWindow.FORFEIT_QUESTION, func() -> void:
@@ -1185,6 +1197,8 @@ func _update_quest_icons() -> void:
 	quests.update_npc_icons(npcs)
 	if hud.quest_window != null and hud.quest_window.visible:
 		hud.quest_window.refresh()
+	if hud.minimap != null:
+		hud.minimap.refresh_npc_markers()
 
 
 ## A started quest just became completable: the fading "Quest Complete!" notice (quests.md 16).

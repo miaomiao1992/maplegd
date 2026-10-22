@@ -29,6 +29,7 @@ var quick_slot_keys_dialog: QuickSlotKeysDialog
 var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var quest_window: QuestWindow
+var minimap: MinimapWindow
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array: return []
@@ -479,6 +480,12 @@ func _raise_popups() -> void:
 	_root.move_child(_popups, -1)
 
 
+## Adds the minimap (its map set by the field on each map).
+func add_minimap() -> void:
+	minimap = MinimapWindow.create()
+	_root.add_child(minimap)
+
+
 ## Adds the quest list window (hidden), opened by the Quest key.
 func add_quest_window(quests: ClientQuests) -> void:
 	quest_window = QuestWindow.create(quests)
@@ -551,6 +558,9 @@ func run_menu_function(id: int) -> void:
 			toggle_key_binding_window()
 		KeyMapData.MENU_QUEST:
 			toggle_quest_window()
+		KeyMapData.MENU_MINIMAP:
+			if minimap != null:
+				minimap.cycle_state()
 		KeyMapData.MENU_QUICK_SLOT:
 			if quick_slot != null:
 				quick_slot.toggle()
