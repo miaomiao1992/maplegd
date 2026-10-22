@@ -22,6 +22,8 @@ extends Resource
 @export var shop_action: int = -1
 ## Lines the NPC says without a gesture ("info/speak").
 @export var speeches: PackedStringArray = []
+## String/Npc.img lines the client shows itself: "d0" (the quest menu's header), "d1" (every quest done).
+@export var dialog_lines: Dictionary = {}
 
 
 ## Returns the info property [param key], or [param default] when the template does not define it.

@@ -541,5 +541,6 @@ func _reply(answer: Variant) -> void:
 	_answered = true
 	if is_placed_by_save(type):
 		saved_position = position
-	answered.emit(type, answer)
+	# Gone before the answer goes out, so a dialog the answer opens (the client-local quest chains) can show.
 	queue_free()
+	answered.emit(type, answer)

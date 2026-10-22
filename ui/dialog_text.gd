@@ -145,6 +145,10 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 			var skill: SkillData = Assets.skill(_id_of(token))
 			if skill != null and skill.icon != null:
 				state.add_image(skill.icon.texture)
+		elif token[1] in "fF":
+			var image: Texture2D = get_ui_image(token.substr(2))
+			if image != null:
+				state.add_image(image)
 		else:
 			var shown: Variant = _substitute(token, context)
 			if shown != null:
@@ -176,12 +180,34 @@ static func _substitute(token: String, context: Dictionary) -> Variant:
 		"c":
 			var count: Callable = context.get("count", Callable())
 			return count.call(id) if count.is_valid() else 0
-		"a", "f", "F", "B", "u", "R", "H", "M", "x", "Z", "_":
-			# Quest progress / records and WZ images: not in the clone yet.
+		"a":
+			# Quest progress: "#a<quest id × 10 + entry>" (entries counted from 1 in the live data) → "count / need".
+			var progress: Callable = context.get("quest_progress", Callable())
+			@warning_ignore("integer_division")
+			return progress.call(id / 10, maxi(id % 10 - 1, 0)) if progress.is_valid() else null
+		"f", "F", "B", "u", "R", "H", "M", "x", "Z", "_":
+			# Records and the other codes: not in the clone yet.
 			return null
 		"#":
 			return "#"
 	return token
+
+
+## The picture a "#f" code names: "UI/<image>.img/<path>" in a converted UI image (a canvas, or an animation's
+## first frame), or null.
+static func get_ui_image(path: String) -> Texture2D:
+	var parts: PackedStringArray = path.split("/", false)
+	if parts.size() < 3 or parts[0] != "UI" or not parts[1].ends_with(".img"):
+		return null
+	var image_layout: UiLayoutData = Assets.ui_layout(parts[1].get_basename())
+	if image_layout == null:
+		return null
+	var inner: String = "/".join(parts.slice(2))
+	var canvas: SpriteData = image_layout.get_canvas(inner)
+	if canvas != null:
+		return canvas.texture
+	var animation: SpriteAnimationData = image_layout.get_animation(inner)
+	return animation.frames[0].texture if animation != null and not animation.frames.is_empty() else null
 
 
 ## The number in a code like "#t2000000" or "#t2000000:" (the part after ':' is a link flag).

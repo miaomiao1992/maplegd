@@ -70,8 +70,7 @@ const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! 
 const MESO_MESSAGE: String = "You have gained mesos (+%d)"
 const ITEM_MESSAGE: String = "%s x%d earned."
 const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
-## Quest notices (SP 1088; quest results 13, 15, 16, 18, 19, 26).
-const QUEST_COMPLETE_MESSAGE: String = "Quest Complete!"
+## Quest result notices (13, 15, 16, 18, 19, 26).
 const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
 	13: "The quest has ended\r\ndue to an unknown error.", 15: "You don't have enough Mesos.",
 	16: "You've reached your meso cap. Try again.",
@@ -102,6 +101,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 var inventory: Dictionary[int, Dictionary] = {}
 ## The character's quests: records, the NPCs' quest lists and icons.
 var quests := ClientQuests.new()
+## Runs the client-local quest dialogs.
+var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
 var skill_cooldowns: Dictionary[int, Array] = {}
 ## When the last "a buff has expired" request went out (field ms).
@@ -181,6 +182,7 @@ func _ready() -> void:
 		Assets.root = asset_root
 	ClientRules.client = client_rules
 	quests.quest_completable.connect(_on_quest_completable)
+	_set_up_quest_dialogs()
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
 	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
 	_fade_in_window = scaler != null and scaler.call(&"add_ui", _screen_fade)
@@ -646,6 +648,8 @@ func _handle_message(message: Dictionary) -> void:
 			quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
 			_update_quest_icons()
 		Packet.QUEST_RESULT:
+			if int(message["code"]) == Packet.QUEST_SUCCESS:
+				quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
 			var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
 			if not text.is_empty():
 				hud.show_notice(text)
@@ -1038,18 +1042,48 @@ func _talk_to_nearest_npc() -> void:
 func _talk_to(npc: Npc) -> bool:
 	if player == null or session == null or player.stats.hp <= 0 or hud.is_npc_dialog_open():
 		return false
-	session.send_to_server(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
+	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
+	_refresh_quest_context()
+	if not quest_dialogs.talk(npc.template_id):
+		session.send_to_server(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
 	return true
+
+
+## Hooks the quest dialogs up to the HUD's NPC dialog and the server.
+func _set_up_quest_dialogs() -> void:
+	quest_dialogs.quests = quests
+	quest_dialogs.show_dialog = func(npc_id: int, type: int, text: String, extra: Dictionary, on_answer: Callable) -> void:
+		var dialog := NpcDialog.create(npc_id, type, text, extra, _get_dialog_context())
+		hud.show_npc_dialog(dialog, on_answer)
+	quest_dialogs.send = func(message: Dictionary) -> void:
+		if session != null:
+			session.send_to_server(message)
+	quest_dialogs.get_position = func() -> Vector2i:
+		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
+	quest_dialogs.talk_to_script = func(npc_id: int) -> void:
+		if session != null and player != null:
+			session.send_to_server(Packet.npc_talk(npc_id, int(player.controller.x), int(player.controller.y)))
+
+
+## The dialog text's substitutions: the character's name, item counts and quest progress ("#a").
+func _get_dialog_context() -> Dictionary:
+	return {
+		"name": player.stats.character_name if player != null else "",
+		"count": _count_item,
+		"quest_progress": func(quest_id: int, entry: int) -> String:
+			var quest: QuestData = Assets.quest(quest_id)
+			var targets: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob") if quest != null else []
+			if entry >= targets.size():
+				return ""
+			var killed: int = QuestRecords.get_mob_count(quests.records.started.get(quest_id, ""), entry)
+			return "%d / %d" % [killed, int(targets[entry].get("count", 1))],
+	}
 
 
 ## Shows the server's script dialog; the answer goes back to the script.
 func _show_npc_dialog(message: Dictionary) -> void:
-	var context: Dictionary = {
-		"name": player.stats.character_name if player != null else "",
-		"count": _count_item,
-	}
 	var dialog := NpcDialog.create(int(message["npc_id"]), int(message["type"]), String(message["text"]), message,
-			context)
+			_get_dialog_context())
 	hud.show_npc_dialog(dialog, func(type: int, answer: Variant) -> void:
 		if session != null:
 			session.send_to_server(Packet.npc_dialog_reply(type, answer)))
@@ -1110,10 +1144,10 @@ func _update_quest_icons() -> void:
 	quests.update_npc_icons(npcs)
 
 
-## A started quest just became completable: "Quest Complete!" (SP 1088) in the chat log (where CW shows it is
-## pending the RE).
-func _on_quest_completable(_quest_id: int) -> void:
-	hud.chat_log.add_line(QUEST_COMPLETE_MESSAGE, ChatLog.SYSTEM)
+## A started quest just became completable: the fading "Quest Complete!" notice (quests.md 16).
+func _on_quest_completable(quest_id: int) -> void:
+	var quest: QuestData = Assets.quest(quest_id)
+	hud.show_quest_complete(quest.quest_name if quest != null else "")
 
 
 ## Opens an NPC's shop (SHOP_OPEN): its window's requests go to the server, Exit closes it there too.

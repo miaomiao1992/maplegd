@@ -430,6 +430,14 @@ func show_trade_window(window: Control) -> void:
 	_raise_popups()
 
 
+## Shows a fading "Quest Complete!" notice for quest [param quest_name], above the ones already showing.
+func show_quest_complete(quest_name: String) -> void:
+	var open: int = _root.get_children().filter(func(node: Node) -> bool:
+		return node is QuestCompleteNotice and not node.is_queued_for_deletion()).size()
+	_root.add_child(QuestCompleteNotice.create(quest_name, _root.size, open))
+	_raise_popups()
+
+
 func is_trade_window_open() -> bool:
 	return is_instance_valid(trade_window) and not trade_window.is_queued_for_deletion()
 
