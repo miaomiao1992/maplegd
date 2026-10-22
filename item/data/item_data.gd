@@ -42,3 +42,28 @@ static func get_tab(item_id: int, cash: bool = false) -> Tab:
 ## How many fit in one slot.
 func get_slot_max() -> int:
 	return int(info.get("slotMax", DEFAULT_SLOT_MAX)) if ItemData.get_tab(id) != Tab.EQUIP else 1
+
+
+## Whether [param item_id] is a rechargeable (throwing stars 207xxxx, bullets 233xxxx): recharged at shops, sold
+## by unit price (decomp/spec/npcs.md "Shops" 3, "Formulas").
+static func is_rechargeable(item_id: int) -> bool:
+	@warning_ignore("integer_division")
+	return item_id / 10000 in [207, 233]
+
+
+## The item's sell price per unit (WZ "price"; 0 when it has none).
+func get_price() -> int:
+	return int(info.get("price", 0))
+
+
+## The item's price per unit of a rechargeable stack (WZ "unitPrice").
+func get_unit_price() -> float:
+	return float(info.get("unitPrice", 0.0))
+
+
+## What selling [param quantity] fetches (npcs.md "Formulas": price + ceil(quantity × unitPrice); normal items
+## have no unit price, so it is the per-unit price times the quantity).
+func get_sell_price(quantity: int) -> int:
+	if ItemData.is_rechargeable(id):
+		return get_price() + ceili(quantity * get_unit_price())
+	return get_price() * quantity

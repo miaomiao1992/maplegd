@@ -13,6 +13,11 @@ var cooldowns: Dictionary[int, int] = {}
 var skill_cooldowns: Dictionary[int, int] = {}
 ## The NPC conversation going on, or null.
 var conversation: NpcScript
+## The NPC whose shop / storage is open (0 for none).
+var shop_npc: int = 0
+var storage_npc: int = 0
+## The character's storage ([method ServerStorage.make_storage]); the account's once accounts exist.
+var storage: Dictionary = ServerStorage.make_storage()
 ## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
 var saved_locations: Dictionary[String, int] = {}
 ## When Recovery heals next (server ms).

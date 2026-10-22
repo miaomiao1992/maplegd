@@ -144,6 +144,51 @@ const TRANSFER_CANNOT_GO: int = 2
 const TRANSFER_TEXT: int = 3
 const TRANSFER_CANNOT_TELEPORT: int = 4
 const TRANSFER_TEXT_2: int = 5
+## Server → client: an NPC shop opens (decomp/spec/npcs.md "Shops" 1-2: the NPC and its goods; CW's opcode isn't
+## identified).
+const SHOP_OPEN: int = CLONE_OP_BASE + 37
+## A shop request (npcs.md "Client and server": buy, sell, recharge or close, by "type").
+const SHOP_REQUEST: int = CLONE_OP_BASE + 38
+## Server → client: a shop request's result (npcs.md "Shops" 8, CW numbering).
+const SHOP_RESULT: int = CLONE_OP_BASE + 39
+## SHOP_REQUEST types.
+const SHOP_BUY: int = 0
+const SHOP_SELL: int = 1
+const SHOP_RECHARGE: int = 2
+const SHOP_CLOSE: int = 3
+## SHOP_RESULT codes the clone's server sends (CW numbering).
+const SHOP_OK: int = 0
+const SHOP_NO_STOCK: int = 1
+const SHOP_NO_MESOS: int = 2
+const SHOP_INVENTORY_FULL: int = 9
+const SHOP_TOO_MANY_MESOS: int = 13
+const SHOP_UNDER_LEVEL: int = 21
+const SHOP_OVER_LEVEL: int = 22
+const SHOP_UNKNOWN_ERROR: int = 28
+## Server → client: storage opens, or a storage request's result with its contents (npcs.md "Storage" 2, 10).
+const STORAGE_RESULT: int = CLONE_OP_BASE + 40
+## A storage request (npcs.md "Client and server": get, put, sort, mesos or close, by "type").
+const STORAGE_REQUEST: int = CLONE_OP_BASE + 41
+## STORAGE_REQUEST types.
+const STORAGE_GET: int = 0
+const STORAGE_PUT: int = 1
+const STORAGE_SORT: int = 2
+const STORAGE_MESOS: int = 3
+const STORAGE_CLOSE: int = 4
+## STORAGE_RESULT codes (CW numbering, npcs.md "Storage" 10).
+const STORAGE_GOT: int = 9
+const STORAGE_INVENTORY_FULL: int = 10
+const STORAGE_NO_MESOS: int = 11
+const STORAGE_ONE_OF_A_KIND: int = 12
+const STORAGE_PUT_DONE: int = 13
+const STORAGE_SORTED: int = 15
+const STORAGE_NO_FEE: int = 16
+const STORAGE_FULL: int = 17
+const STORAGE_MESOS_DONE: int = 19
+const STORAGE_MESO_LIMIT: int = 21
+const STORAGE_CANT_STORE_MESOS: int = 22
+const STORAGE_OPENED: int = 24
+const STORAGE_UNKNOWN_ERROR: int = 14
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -291,6 +336,68 @@ static func script_portal(portal_name: String, x: int, y: int) -> Dictionary:
 ## A refused transfer: [param reason] (TRANSFER_* constants) and, for reasons 3 and 5, [param text].
 static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 	return {"op": TRANSFER_IGNORED, "reason": reason, "text": text}
+
+
+## Shop [param npc_id] opens with [param goods]: per row {"item_id", "price", "quantity" (the bundle),
+## "unit_price" (stars and bullets), "max_per_slot", "level_limit"}.
+static func shop_open(npc_id: int, goods: Array) -> Dictionary:
+	return {"op": SHOP_OPEN, "npc_id": npc_id, "goods": goods}
+
+
+## Buys [param quantity] of row [param index] ([param item_id]).
+static func shop_buy(index: int, item_id: int, quantity: int) -> Dictionary:
+	return {"op": SHOP_REQUEST, "type": SHOP_BUY, "index": index, "item_id": item_id, "quantity": quantity}
+
+
+## Sells [param quantity] from [param tab] slot [param slot] ([param item_id]).
+static func shop_sell(tab: int, slot: int, item_id: int, quantity: int) -> Dictionary:
+	return {"op": SHOP_REQUEST, "type": SHOP_SELL, "tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity}
+
+
+## Recharges the stars or bullets in Use slot [param slot].
+static func shop_recharge(slot: int) -> Dictionary:
+	return {"op": SHOP_REQUEST, "type": SHOP_RECHARGE, "slot": slot}
+
+
+static func shop_close() -> Dictionary:
+	return {"op": SHOP_REQUEST, "type": SHOP_CLOSE}
+
+
+## A shop result [param code] ([param level] for the level-limit codes).
+static func shop_result(code: int, level: int = 0) -> Dictionary:
+	return {"op": SHOP_RESULT, "code": code, "level": level}
+
+
+## A storage result [param code]; with [param contents] (from [method ServerStorage.get_contents]: "npc_id",
+## "slots", "mesos", "items" per tab) for the codes that carry them.
+static func storage_result(code: int, contents: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": STORAGE_RESULT, "code": code}
+	message.merge(contents)
+	return message
+
+
+## Takes the item at [param index] of the stored [param tab] items ([param quantity] of a stack).
+static func storage_get(tab: int, index: int, quantity: int) -> Dictionary:
+	return {"op": STORAGE_REQUEST, "type": STORAGE_GET, "tab": tab, "index": index, "quantity": quantity}
+
+
+## Stores [param quantity] from [param tab] slot [param slot] ([param item_id]).
+static func storage_put(tab: int, slot: int, item_id: int, quantity: int) -> Dictionary:
+	return {"op": STORAGE_REQUEST, "type": STORAGE_PUT, "tab": tab, "slot": slot, "item_id": item_id,
+			"quantity": quantity}
+
+
+static func storage_sort() -> Dictionary:
+	return {"op": STORAGE_REQUEST, "type": STORAGE_SORT}
+
+
+## Moves mesos: [param amount] > 0 withdraws, < 0 deposits.
+static func storage_mesos(amount: int) -> Dictionary:
+	return {"op": STORAGE_REQUEST, "type": STORAGE_MESOS, "amount": amount}
+
+
+static func storage_close() -> Dictionary:
+	return {"op": STORAGE_REQUEST, "type": STORAGE_CLOSE}
 
 
 static func ability_up(stat: String, amount: int) -> Dictionary:

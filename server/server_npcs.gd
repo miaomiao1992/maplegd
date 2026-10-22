@@ -1,7 +1,7 @@
 ## The server's half of talking to NPCs (decomp/spec/npcs.md "Talking", "Script dialogs"): a talk request starts
 ## the NPC's script ([NpcScript], res://server/scripts/npc/<id>.gd) when the map places that NPC within reach, the
-## character is alive and no conversation is going on; dialog replies go to the running script. An NPC without a
-## script answers nothing.
+## character is alive and no conversation, shop or storage is open; dialog replies go to the running script. An
+## NPC without a script opens its shop ([ServerShops]) or storage ([ServerStorage]), or answers nothing.
 class_name ServerNpcs
 extends RefCounted
 
@@ -14,13 +14,18 @@ const TALK_RANGE: int = 1514
 static func talk(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var npc_id: int = int(message["npc_id"])
-	if character.conversation != null or character.stats.hp <= 0 or session.field == null:
+	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0 			or character.stats.hp <= 0 or session.field == null:
 		return
 	var at := Vector2(int(message["x"]), int(message["y"]))
 	if not _is_placed_near(session.field, npc_id, at):
 		return
 	var path: String = SCRIPT_PATH % npc_id
 	if not ResourceLoader.exists(path):
+		# NPCs without a script may run a shop or keep storage.
+		if ServerShops.has_shop(npc_id):
+			ServerShops.open(session, npc_id)
+		elif ServerStorage.is_keeper(npc_id):
+			ServerStorage.open(session, npc_id)
 		return
 	var script: NpcScript = (load(path) as GDScript).new() as NpcScript
 	if script == null:

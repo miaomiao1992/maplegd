@@ -74,12 +74,13 @@ func connect_client(starting_stats: CharacterStats, starting_equipment: Array[in
 ## Disconnects [param session]: its character leaves its field.
 func disconnect_client(session: ClientSession) -> void:
 	ServerNpcs.stop(session)
+	ServerShops.close(session)
+	ServerStorage.close(session)
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
 
 
-## The field of map [param map_id], loaded on first use.
 ## Sends the character to map [param map_id] (at [param portal_name], the spawn point when empty); the client
 ## loads it and enters it with ENTER_FIELD, which the server accepts only for this map.
 func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
@@ -87,6 +88,7 @@ func set_field(session: ClientSession, map_id: int, portal_name: String = "") ->
 	session.send_to_client(Packet.set_field(map_id, portal_name))
 
 
+## The field of map [param map_id], loaded on first use.
 func get_field(map_id: int) -> ServerField:
 	if not fields.has(map_id):
 		fields[map_id] = ServerField.new(self, map_id)
@@ -315,8 +317,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if not first_stage and int(message["map_id"]) != session.pending_map_id:
 				return
 			session.pending_map_id = -1
-			# A map change ends any conversation (its dialog is gone on the client).
+			# A map change ends any conversation, shop or storage (their windows are gone on the client).
 			ServerNpcs.stop(session)
+			ServerShops.close(session)
+			ServerStorage.close(session)
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
@@ -390,6 +394,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerNpcs.talk(self, session, message)
 		Packet.NPC_DIALOG_REPLY:
 			ServerNpcs.reply(session, message)
+		Packet.SHOP_REQUEST:
+			ServerShops.handle(session, message)
+		Packet.STORAGE_REQUEST:
+			ServerStorage.handle(session, message)
 		Packet.SKILL_USE:
 			ServerBuffs.use_skill(self, session, message)
 		Packet.SKILL_CANCEL:

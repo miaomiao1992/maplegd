@@ -1,0 +1,3861 @@
+[gd_resource type="Resource" script_class="ShopTableData" format=3]
+
+[ext_resource type="Script" path="res://server/data/shop_table_data.gd" id="1"]
+[ext_resource type="Script" path="res://server/data/shop_item_data.gd" id="2"]
+
+[sub_resource type="Resource" id="Resource_ujzde"]
+script = ExtResource("2")
+item_id = 1040001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8gxd6"]
+script = ExtResource("2")
+item_id = 1040002
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ncf10"]
+script = ExtResource("2")
+item_id = 1040003
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_epf91"]
+script = ExtResource("2")
+item_id = 1041001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dhodz"]
+script = ExtResource("2")
+item_id = 1041002
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_doc9i"]
+script = ExtResource("2")
+item_id = 1041003
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s0j8h"]
+script = ExtResource("2")
+item_id = 1041004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_t9lgm"]
+script = ExtResource("2")
+item_id = 1060001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xg9ed"]
+script = ExtResource("2")
+item_id = 1060002
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_n581u"]
+script = ExtResource("2")
+item_id = 1061001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_33xtp"]
+script = ExtResource("2")
+item_id = 1061002
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lpft7"]
+script = ExtResource("2")
+item_id = 1072000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5v2se"]
+script = ExtResource("2")
+item_id = 1072001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_h60kv"]
+script = ExtResource("2")
+item_id = 1302000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j50ce"]
+script = ExtResource("2")
+item_id = 1312000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9uvw5"]
+script = ExtResource("2")
+item_id = 1322000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3efr4"]
+script = ExtResource("2")
+item_id = 1332000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_edt2s"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ywb3w"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kh5dn"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sipzz"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5fk2z"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9ri19"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_r0wyo"]
+script = ExtResource("2")
+item_id = 1002000
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jfljo"]
+script = ExtResource("2")
+item_id = 1002003
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_oa5lq"]
+script = ExtResource("2")
+item_id = 1002004
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_saj08"]
+script = ExtResource("2")
+item_id = 1002005
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xui6d"]
+script = ExtResource("2")
+item_id = 1002006
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_39zzz"]
+script = ExtResource("2")
+item_id = 1002007
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zg4zd"]
+script = ExtResource("2")
+item_id = 1002008
+price = 900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_men2k"]
+script = ExtResource("2")
+item_id = 1002009
+price = 900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hvdga"]
+script = ExtResource("2")
+item_id = 1002010
+price = 900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j8gxb"]
+script = ExtResource("2")
+item_id = 1002011
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_enyjq"]
+script = ExtResource("2")
+item_id = 1002032
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wx4hh"]
+script = ExtResource("2")
+item_id = 1040013
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5344t"]
+script = ExtResource("2")
+item_id = 1040014
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fjgvq"]
+script = ExtResource("2")
+item_id = 1041014
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4k7bn"]
+script = ExtResource("2")
+item_id = 1041015
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7xj8b"]
+script = ExtResource("2")
+item_id = 1060003
+price = 800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7tfq7"]
+script = ExtResource("2")
+item_id = 1060011
+price = 1920
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xkwo8"]
+script = ExtResource("2")
+item_id = 1072001
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_86vom"]
+script = ExtResource("2")
+item_id = 1072002
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pzom7"]
+script = ExtResource("2")
+item_id = 1072003
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5wbbr"]
+script = ExtResource("2")
+item_id = 1072000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4qmw2"]
+script = ExtResource("2")
+item_id = 1072025
+price = 1920
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wxfog"]
+script = ExtResource("2")
+item_id = 1072026
+price = 1920
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o4mvn"]
+script = ExtResource("2")
+item_id = 1072027
+price = 1920
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4a4wf"]
+script = ExtResource("2")
+item_id = 1072041
+price = 3780
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hym4l"]
+script = ExtResource("2")
+item_id = 1072042
+price = 3780
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1vfz3"]
+script = ExtResource("2")
+item_id = 1072043
+price = 3780
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zfkki"]
+script = ExtResource("2")
+item_id = 3010003
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bj3j4"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wj99i"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bag7i"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1mnbq"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ns6pu"]
+script = ExtResource("2")
+item_id = 2002000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q80id"]
+script = ExtResource("2")
+item_id = 2002004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_w3706"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_i8j76"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_b2laj"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lj4h9"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_du779"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4g9dp"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mrcg6"]
+script = ExtResource("2")
+item_id = 2030001
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_29be2"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_u66mr"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_26846"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_p7q9m"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2i0hz"]
+script = ExtResource("2")
+item_id = 1092000
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2uep1"]
+script = ExtResource("2")
+item_id = 1092001
+price = 4000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_enthj"]
+script = ExtResource("2")
+item_id = 1302000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xjqi3"]
+script = ExtResource("2")
+item_id = 1302001
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ogz5k"]
+script = ExtResource("2")
+item_id = 1312000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ok16z"]
+script = ExtResource("2")
+item_id = 1312001
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_v0mwu"]
+script = ExtResource("2")
+item_id = 1322000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fxbv9"]
+script = ExtResource("2")
+item_id = 1322001
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_32byv"]
+script = ExtResource("2")
+item_id = 1332001
+price = 1500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7s6eh"]
+script = ExtResource("2")
+item_id = 2120000
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ogfqr"]
+script = ExtResource("2")
+item_id = 1452000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_clri1"]
+script = ExtResource("2")
+item_id = 1452001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qzj86"]
+script = ExtResource("2")
+item_id = 1452002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5ufrd"]
+script = ExtResource("2")
+item_id = 1452003
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_l1erb"]
+script = ExtResource("2")
+item_id = 1462000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fqfoe"]
+script = ExtResource("2")
+item_id = 1462001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qh3av"]
+script = ExtResource("2")
+item_id = 1462002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_90ric"]
+script = ExtResource("2")
+item_id = 1462003
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7phkq"]
+script = ExtResource("2")
+item_id = 1302000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dlmtt"]
+script = ExtResource("2")
+item_id = 1322002
+price = 3800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7ns26"]
+script = ExtResource("2")
+item_id = 1322004
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lrwbq"]
+script = ExtResource("2")
+item_id = 1322007
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cab69"]
+script = ExtResource("2")
+item_id = 1322010
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m64p2"]
+script = ExtResource("2")
+item_id = 1032000
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_g158z"]
+script = ExtResource("2")
+item_id = 1032001
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6tnov"]
+script = ExtResource("2")
+item_id = 1002000
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mizwd"]
+script = ExtResource("2")
+item_id = 1002053
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iaeq1"]
+script = ExtResource("2")
+item_id = 1002073
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kdfy6"]
+script = ExtResource("2")
+item_id = 1002074
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_spsc3"]
+script = ExtResource("2")
+item_id = 1002075
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lkr2a"]
+script = ExtResource("2")
+item_id = 1002076
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qxv9u"]
+script = ExtResource("2")
+item_id = 1002077
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pctnw"]
+script = ExtResource("2")
+item_id = 1002022
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lavyf"]
+script = ExtResource("2")
+item_id = 1002023
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4r6mp"]
+script = ExtResource("2")
+item_id = 1002043
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6afqf"]
+script = ExtResource("2")
+item_id = 1002044
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jzczb"]
+script = ExtResource("2")
+item_id = 1002045
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ttof7"]
+script = ExtResource("2")
+item_id = 1002046
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jyu5j"]
+script = ExtResource("2")
+item_id = 1002047
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sjc61"]
+script = ExtResource("2")
+item_id = 1002063
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6i76b"]
+script = ExtResource("2")
+item_id = 1002064
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ofbci"]
+script = ExtResource("2")
+item_id = 1002065
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xgy29"]
+script = ExtResource("2")
+item_id = 1002066
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_db8p5"]
+script = ExtResource("2")
+item_id = 1002067
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qa3e6"]
+script = ExtResource("2")
+item_id = 1002090
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8f7e4"]
+script = ExtResource("2")
+item_id = 1002091
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qeqpn"]
+script = ExtResource("2")
+item_id = 1002092
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o35ye"]
+script = ExtResource("2")
+item_id = 1002093
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4scme"]
+script = ExtResource("2")
+item_id = 1002094
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jvqti"]
+script = ExtResource("2")
+item_id = 1040008
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_a4d5r"]
+script = ExtResource("2")
+item_id = 1040009
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gn5s7"]
+script = ExtResource("2")
+item_id = 1040017
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s333h"]
+script = ExtResource("2")
+item_id = 1040018
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9mtf4"]
+script = ExtResource("2")
+item_id = 1040026
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bs3e6"]
+script = ExtResource("2")
+item_id = 1040033
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2rynn"]
+script = ExtResource("2")
+item_id = 1040034
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_efj7q"]
+script = ExtResource("2")
+item_id = 1040035
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xi6rh"]
+script = ExtResource("2")
+item_id = 1040036
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xo55z"]
+script = ExtResource("2")
+item_id = 1041009
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bka52"]
+script = ExtResource("2")
+item_id = 1041010
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ztj0w"]
+script = ExtResource("2")
+item_id = 1041020
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yuhva"]
+script = ExtResource("2")
+item_id = 1041021
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_uvzhm"]
+script = ExtResource("2")
+item_id = 1041022
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_asqxe"]
+script = ExtResource("2")
+item_id = 1041031
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zyex1"]
+script = ExtResource("2")
+item_id = 1041032
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rdrgd"]
+script = ExtResource("2")
+item_id = 1041033
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sjpr1"]
+script = ExtResource("2")
+item_id = 1041043
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6umx1"]
+script = ExtResource("2")
+item_id = 1062000
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bz99n"]
+script = ExtResource("2")
+item_id = 1062003
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fd02i"]
+script = ExtResource("2")
+item_id = 1062004
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s5d9i"]
+script = ExtResource("2")
+item_id = 1061007
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k40vs"]
+script = ExtResource("2")
+item_id = 1061008
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tqqzp"]
+script = ExtResource("2")
+item_id = 1061016
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_t49zh"]
+script = ExtResource("2")
+item_id = 1061017
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kken6"]
+script = ExtResource("2")
+item_id = 1061018
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_59o2v"]
+script = ExtResource("2")
+item_id = 1061026
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_21i9m"]
+script = ExtResource("2")
+item_id = 1061027
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pflv9"]
+script = ExtResource("2")
+item_id = 1061028
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fupxq"]
+script = ExtResource("2")
+item_id = 1072007
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mb0y0"]
+script = ExtResource("2")
+item_id = 1072008
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7nyrv"]
+script = ExtResource("2")
+item_id = 1072018
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_d5rxi"]
+script = ExtResource("2")
+item_id = 1072019
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_67nfr"]
+script = ExtResource("2")
+item_id = 1072020
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pyz21"]
+script = ExtResource("2")
+item_id = 1072034
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tbic1"]
+script = ExtResource("2")
+item_id = 1072035
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_45aez"]
+script = ExtResource("2")
+item_id = 1072036
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_732pg"]
+script = ExtResource("2")
+item_id = 1072037
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ojj7g"]
+script = ExtResource("2")
+item_id = 1072058
+price = 4680
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3f9ca"]
+script = ExtResource("2")
+item_id = 1072059
+price = 4680
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iocti"]
+script = ExtResource("2")
+item_id = 1072060
+price = 4680
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q71hg"]
+script = ExtResource("2")
+item_id = 1072061
+price = 4680
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_et7my"]
+script = ExtResource("2")
+item_id = 1041040
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qoaa8"]
+script = ExtResource("2")
+item_id = 1041041
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_t3rup"]
+script = ExtResource("2")
+item_id = 1041042
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_47p9p"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_b0tdb"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m50fq"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o1xo5"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cv0xz"]
+script = ExtResource("2")
+item_id = 2002002
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mas6e"]
+script = ExtResource("2")
+item_id = 2002003
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_n5mtm"]
+script = ExtResource("2")
+item_id = 2002004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o3oqs"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_g5lo5"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0djzd"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nbj0d"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dlz2u"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hfkvm"]
+script = ExtResource("2")
+item_id = 4003010
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_l73ct"]
+script = ExtResource("2")
+item_id = 4003011
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yxv2k"]
+script = ExtResource("2")
+item_id = 4003012
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gafrf"]
+script = ExtResource("2")
+item_id = 4003013
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_w0h9n"]
+script = ExtResource("2")
+item_id = 4003014
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ywt1f"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_d4mx8"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2mux4"]
+script = ExtResource("2")
+item_id = 2030004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_b0pzc"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yc3ed"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qmevx"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rvcqu"]
+script = ExtResource("2")
+item_id = 2060001
+price = 2
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_rtaeb"]
+script = ExtResource("2")
+item_id = 2061001
+price = 2
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_og43y"]
+script = ExtResource("2")
+item_id = 2020001
+price = 60
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q15i5"]
+script = ExtResource("2")
+item_id = 2020005
+price = 180
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_latjp"]
+script = ExtResource("2")
+item_id = 2020000
+price = 220
+citizen_grade = 2
+
+[sub_resource type="Resource" id="Resource_uu3xf"]
+script = ExtResource("2")
+item_id = 2020003
+price = 252
+citizen_grade = 4
+
+[sub_resource type="Resource" id="Resource_6mzkp"]
+script = ExtResource("2")
+item_id = 2020004
+price = 350
+citizen_grade = 5
+
+[sub_resource type="Resource" id="Resource_0ec49"]
+script = ExtResource("2")
+item_id = 2020018
+price = 480
+citizen_grade = 6
+
+[sub_resource type="Resource" id="Resource_8uk1g"]
+script = ExtResource("2")
+item_id = 2210005
+price = 500
+citizen_grade = 10
+
+[sub_resource type="Resource" id="Resource_eqfng"]
+script = ExtResource("2")
+item_id = 2020009
+price = 540
+citizen_grade = 6
+
+[sub_resource type="Resource" id="Resource_052lo"]
+script = ExtResource("2")
+item_id = 2002011
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_i03p8"]
+script = ExtResource("2")
+item_id = 2002013
+price = 750
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_hssrr"]
+script = ExtResource("2")
+item_id = 2020008
+price = 800
+citizen_grade = 7
+
+[sub_resource type="Resource" id="Resource_xqqm2"]
+script = ExtResource("2")
+item_id = 2022003
+price = 1000
+citizen_grade = 8
+
+[sub_resource type="Resource" id="Resource_plppj"]
+script = ExtResource("2")
+item_id = 2020010
+price = 1260
+citizen_grade = 9
+
+[sub_resource type="Resource" id="Resource_smuez"]
+script = ExtResource("2")
+item_id = 2000004
+price = 3000
+citizen_grade = 10
+
+[sub_resource type="Resource" id="Resource_qp67o"]
+script = ExtResource("2")
+item_id = 3010009
+price = 500000
+citizen_grade = 2
+
+[sub_resource type="Resource" id="Resource_g3cga"]
+script = ExtResource("2")
+item_id = 2040400
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4o2xc"]
+script = ExtResource("2")
+item_id = 2040600
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sohdm"]
+script = ExtResource("2")
+item_id = 2040508
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mex6l"]
+script = ExtResource("2")
+item_id = 2040504
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2qagw"]
+script = ExtResource("2")
+item_id = 2040316
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ncxvj"]
+script = ExtResource("2")
+item_id = 2040800
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cnqcn"]
+script = ExtResource("2")
+item_id = 2040804
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_au0xl"]
+script = ExtResource("2")
+item_id = 1372000
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tenc5"]
+script = ExtResource("2")
+item_id = 1372001
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_94e0g"]
+script = ExtResource("2")
+item_id = 1372002
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_z9j8f"]
+script = ExtResource("2")
+item_id = 1372003
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kzr0s"]
+script = ExtResource("2")
+item_id = 1382001
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_t0dtw"]
+script = ExtResource("2")
+item_id = 1382000
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_00bxm"]
+script = ExtResource("2")
+item_id = 1382002
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zzna1"]
+script = ExtResource("2")
+item_id = 1382003
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k1hfz"]
+script = ExtResource("2")
+item_id = 1382004
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_x3kia"]
+script = ExtResource("2")
+item_id = 1322003
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_d9jzf"]
+script = ExtResource("2")
+item_id = 1322008
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_x6kjw"]
+script = ExtResource("2")
+item_id = 1322011
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sk7ke"]
+script = ExtResource("2")
+item_id = 1302007
+price = 14700
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gy5mt"]
+script = ExtResource("2")
+item_id = 1032002
+price = 9000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ic4ud"]
+script = ExtResource("2")
+item_id = 1032003
+price = 9000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yfkoz"]
+script = ExtResource("2")
+item_id = 1032004
+price = 11250
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m4lnc"]
+script = ExtResource("2")
+item_id = 1002019
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_z7kyw"]
+script = ExtResource("2")
+item_id = 1002021
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hjpmc"]
+script = ExtResource("2")
+item_id = 1002020
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9cuhy"]
+script = ExtResource("2")
+item_id = 1002038
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_39t0t"]
+script = ExtResource("2")
+item_id = 1002039
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_p1yx2"]
+script = ExtResource("2")
+item_id = 1002040
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_62lba"]
+script = ExtResource("2")
+item_id = 1002041
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_53p23"]
+script = ExtResource("2")
+item_id = 1002042
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_l4zge"]
+script = ExtResource("2")
+item_id = 1002060
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iw1xf"]
+script = ExtResource("2")
+item_id = 1002061
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_266cc"]
+script = ExtResource("2")
+item_id = 1002062
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ifu6f"]
+script = ExtResource("2")
+item_id = 1040006
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_d6yib"]
+script = ExtResource("2")
+item_id = 1040007
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ehmi5"]
+script = ExtResource("2")
+item_id = 1040023
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_skoew"]
+script = ExtResource("2")
+item_id = 1040024
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qkur3"]
+script = ExtResource("2")
+item_id = 1040025
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jq64n"]
+script = ExtResource("2")
+item_id = 1041007
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q6pux"]
+script = ExtResource("2")
+item_id = 1041008
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cmlzk"]
+script = ExtResource("2")
+item_id = 1041016
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ruykq"]
+script = ExtResource("2")
+item_id = 1041017
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_h7dx2"]
+script = ExtResource("2")
+item_id = 1041018
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_97gq8"]
+script = ExtResource("2")
+item_id = 1041019
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zxqyx"]
+script = ExtResource("2")
+item_id = 1041028
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jxvf2"]
+script = ExtResource("2")
+item_id = 1041029
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_olds7"]
+script = ExtResource("2")
+item_id = 1041030
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qtuac"]
+script = ExtResource("2")
+item_id = 1050000
+price = 5400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ojs10"]
+script = ExtResource("2")
+item_id = 1050001
+price = 5400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6xdi5"]
+script = ExtResource("2")
+item_id = 1050002
+price = 5400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ocbda"]
+script = ExtResource("2")
+item_id = 1050006
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wtg7w"]
+script = ExtResource("2")
+item_id = 1050007
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8o0ti"]
+script = ExtResource("2")
+item_id = 1050008
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nx4ki"]
+script = ExtResource("2")
+item_id = 1050009
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_apj2g"]
+script = ExtResource("2")
+item_id = 1051001
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ejrzq"]
+script = ExtResource("2")
+item_id = 1051002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ad9w2"]
+script = ExtResource("2")
+item_id = 1051003
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_75pka"]
+script = ExtResource("2")
+item_id = 1060006
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cd8bz"]
+script = ExtResource("2")
+item_id = 1060007
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lpkdg"]
+script = ExtResource("2")
+item_id = 1060018
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_a9mj0"]
+script = ExtResource("2")
+item_id = 1060019
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m760l"]
+script = ExtResource("2")
+item_id = 1061005
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6tetd"]
+script = ExtResource("2")
+item_id = 1061006
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_48ay1"]
+script = ExtResource("2")
+item_id = 1061012
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3f2lo"]
+script = ExtResource("2")
+item_id = 1061013
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gqoch"]
+script = ExtResource("2")
+item_id = 1061014
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_vqdr9"]
+script = ExtResource("2")
+item_id = 1061024
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_17qsn"]
+script = ExtResource("2")
+item_id = 1061015
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_f6akq"]
+script = ExtResource("2")
+item_id = 1061025
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pmkum"]
+script = ExtResource("2")
+item_id = 1072004
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yvpy8"]
+script = ExtResource("2")
+item_id = 1072005
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_447ab"]
+script = ExtResource("2")
+item_id = 1072006
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1otnz"]
+script = ExtResource("2")
+item_id = 1072016
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ekjcb"]
+script = ExtResource("2")
+item_id = 1072017
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hgkwj"]
+script = ExtResource("2")
+item_id = 1072031
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bbcic"]
+script = ExtResource("2")
+item_id = 1072032
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ecexm"]
+script = ExtResource("2")
+item_id = 1072033
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8eygp"]
+script = ExtResource("2")
+item_id = 1072048
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nnhcc"]
+script = ExtResource("2")
+item_id = 1072049
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fs4gi"]
+script = ExtResource("2")
+item_id = 1072050
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gnsuv"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1qbwq"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sdxu6"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4sb0b"]
+script = ExtResource("2")
+item_id = 2002001
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_17gw4"]
+script = ExtResource("2")
+item_id = 2002004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_d8nfs"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k1a7m"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sdaw5"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_g5l5w"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6qksn"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o5khf"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_59guw"]
+script = ExtResource("2")
+item_id = 4003010
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gzzf1"]
+script = ExtResource("2")
+item_id = 4003011
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bxntq"]
+script = ExtResource("2")
+item_id = 4003012
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_186ky"]
+script = ExtResource("2")
+item_id = 4003013
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o3i8c"]
+script = ExtResource("2")
+item_id = 4003014
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wu7j2"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9uk32"]
+script = ExtResource("2")
+item_id = 2030002
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qoiv3"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_p6mrt"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jjpu7"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wkpum"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qgkgm"]
+script = ExtResource("2")
+item_id = 2043000
+price = 30000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yjjtt"]
+script = ExtResource("2")
+item_id = 2043100
+price = 30000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1rmgg"]
+script = ExtResource("2")
+item_id = 2043200
+price = 30000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rny3c"]
+script = ExtResource("2")
+item_id = 2043300
+price = 30000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_az1o6"]
+script = ExtResource("2")
+item_id = 2043700
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s3bjq"]
+script = ExtResource("2")
+item_id = 2043800
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zap10"]
+script = ExtResource("2")
+item_id = 2044000
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_oolh3"]
+script = ExtResource("2")
+item_id = 2044100
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1uqg0"]
+script = ExtResource("2")
+item_id = 2044200
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pzkq1"]
+script = ExtResource("2")
+item_id = 2044300
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_43b07"]
+script = ExtResource("2")
+item_id = 2044400
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_luay5"]
+script = ExtResource("2")
+item_id = 2044500
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gcq8n"]
+script = ExtResource("2")
+item_id = 2044600
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_km7wg"]
+script = ExtResource("2")
+item_id = 2044700
+price = 60000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_38n46"]
+script = ExtResource("2")
+item_id = 1302001
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bx7v0"]
+script = ExtResource("2")
+item_id = 1322006
+price = 6200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3nlz6"]
+script = ExtResource("2")
+item_id = 1332002
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hwdqr"]
+script = ExtResource("2")
+item_id = 1332003
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yzdae"]
+script = ExtResource("2")
+item_id = 1332004
+price = 5800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_00wqg"]
+script = ExtResource("2")
+item_id = 1322009
+price = 11700
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_otz7o"]
+script = ExtResource("2")
+item_id = 1332005
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_z3nki"]
+script = ExtResource("2")
+item_id = 1332006
+price = 11700
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_em49o"]
+script = ExtResource("2")
+item_id = 1332007
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jw03s"]
+script = ExtResource("2")
+item_id = 1332008
+price = 14700
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9i4wo"]
+script = ExtResource("2")
+item_id = 1402000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ryq1l"]
+script = ExtResource("2")
+item_id = 1412000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4arwp"]
+script = ExtResource("2")
+item_id = 1422000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tu451"]
+script = ExtResource("2")
+item_id = 1432000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fxjty"]
+script = ExtResource("2")
+item_id = 1432001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dfui7"]
+script = ExtResource("2")
+item_id = 1442000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_waane"]
+script = ExtResource("2")
+item_id = 1472000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sqgjo"]
+script = ExtResource("2")
+item_id = 1472001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_l2wjn"]
+script = ExtResource("2")
+item_id = 1472005
+price = 14100
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_z8kf9"]
+script = ExtResource("2")
+item_id = 1472007
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tm5n7"]
+script = ExtResource("2")
+item_id = 1002012
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_f2h9h"]
+script = ExtResource("2")
+item_id = 1002014
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q0oi4"]
+script = ExtResource("2")
+item_id = 1002015
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_59d43"]
+script = ExtResource("2")
+item_id = 1002024
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j5p5k"]
+script = ExtResource("2")
+item_id = 1002013
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8aku3"]
+script = ExtResource("2")
+item_id = 1002011
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5s3x1"]
+script = ExtResource("2")
+item_id = 1002025
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0elxb"]
+script = ExtResource("2")
+item_id = 1002026
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bcvg6"]
+script = ExtResource("2")
+item_id = 1002027
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_45jcn"]
+script = ExtResource("2")
+item_id = 1002028
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0ivgx"]
+script = ExtResource("2")
+item_id = 1002033
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_v479n"]
+script = ExtResource("2")
+item_id = 1002048
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s1v1q"]
+script = ExtResource("2")
+item_id = 1002049
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9dssw"]
+script = ExtResource("2")
+item_id = 1002050
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5zv6r"]
+script = ExtResource("2")
+item_id = 1002051
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6wn5h"]
+script = ExtResource("2")
+item_id = 1002052
+price = 1900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_vmuti"]
+script = ExtResource("2")
+item_id = 1002068
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fcz9z"]
+script = ExtResource("2")
+item_id = 1002069
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8dztg"]
+script = ExtResource("2")
+item_id = 1002070
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_acm4d"]
+script = ExtResource("2")
+item_id = 1002071
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_68yjf"]
+script = ExtResource("2")
+item_id = 1002072
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nc3lg"]
+script = ExtResource("2")
+item_id = 1002095
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lc0ga"]
+script = ExtResource("2")
+item_id = 1002096
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xit9q"]
+script = ExtResource("2")
+item_id = 1002097
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tl0cu"]
+script = ExtResource("2")
+item_id = 1002098
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_b1d57"]
+script = ExtResource("2")
+item_id = 1002099
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ch0z2"]
+script = ExtResource("2")
+item_id = 1040010
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_eayj4"]
+script = ExtResource("2")
+item_id = 1040011
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_09gf4"]
+script = ExtResource("2")
+item_id = 1040012
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nja1a"]
+script = ExtResource("2")
+item_id = 1040019
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ahfnh"]
+script = ExtResource("2")
+item_id = 1040020
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_i4brp"]
+script = ExtResource("2")
+item_id = 1040027
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2ldxj"]
+script = ExtResource("2")
+item_id = 1040028
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fs953"]
+script = ExtResource("2")
+item_id = 1040029
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qdcad"]
+script = ExtResource("2")
+item_id = 1040037
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_afytt"]
+script = ExtResource("2")
+item_id = 1040038
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k5dux"]
+script = ExtResource("2")
+item_id = 1040039
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_24kjh"]
+script = ExtResource("2")
+item_id = 1041023
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xk04y"]
+script = ExtResource("2")
+item_id = 1041024
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2rvsr"]
+script = ExtResource("2")
+item_id = 1041034
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dvajt"]
+script = ExtResource("2")
+item_id = 1041035
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1pyyy"]
+script = ExtResource("2")
+item_id = 1041044
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o2sau"]
+script = ExtResource("2")
+item_id = 1041045
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qr1kc"]
+script = ExtResource("2")
+item_id = 1041046
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sjjr9"]
+script = ExtResource("2")
+item_id = 1041036
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5w8f8"]
+script = ExtResource("2")
+item_id = 1041047
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_95ymo"]
+script = ExtResource("2")
+item_id = 1060008
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tdz3n"]
+script = ExtResource("2")
+item_id = 1060009
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qay38"]
+script = ExtResource("2")
+item_id = 1060010
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_f8weo"]
+script = ExtResource("2")
+item_id = 1060014
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_z7q7u"]
+script = ExtResource("2")
+item_id = 1060015
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_46mmn"]
+script = ExtResource("2")
+item_id = 1060020
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mflsx"]
+script = ExtResource("2")
+item_id = 1060021
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wz7jp"]
+script = ExtResource("2")
+item_id = 1060022
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_c5xgx"]
+script = ExtResource("2")
+item_id = 1060026
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3fjub"]
+script = ExtResource("2")
+item_id = 1060027
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wr7bg"]
+script = ExtResource("2")
+item_id = 1060028
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cn5nq"]
+script = ExtResource("2")
+item_id = 1060029
+price = 6240
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_r1g2i"]
+script = ExtResource("2")
+item_id = 1061019
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qcvml"]
+script = ExtResource("2")
+item_id = 1061020
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yfbdc"]
+script = ExtResource("2")
+item_id = 1061029
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9x35e"]
+script = ExtResource("2")
+item_id = 1061030
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zhfqu"]
+script = ExtResource("2")
+item_id = 1061031
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_of6zl"]
+script = ExtResource("2")
+item_id = 1061032
+price = 5280
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2kxpo"]
+script = ExtResource("2")
+item_id = 1061033
+price = 5280
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lcqwd"]
+script = ExtResource("2")
+item_id = 1061034
+price = 5280
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9bdq6"]
+script = ExtResource("2")
+item_id = 1061038
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4dgju"]
+script = ExtResource("2")
+item_id = 1061039
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_amt2g"]
+script = ExtResource("2")
+item_id = 1061040
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4uxqy"]
+script = ExtResource("2")
+item_id = 1061041
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hx4yk"]
+script = ExtResource("2")
+item_id = 1072011
+price = 1980
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2pja3"]
+script = ExtResource("2")
+item_id = 1072012
+price = 1980
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mckoe"]
+script = ExtResource("2")
+item_id = 1072013
+price = 1980
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xi2gy"]
+script = ExtResource("2")
+item_id = 1072009
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_be2vu"]
+script = ExtResource("2")
+item_id = 1072010
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o4hxj"]
+script = ExtResource("2")
+item_id = 1072021
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_vodl2"]
+script = ExtResource("2")
+item_id = 1072022
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9j2jr"]
+script = ExtResource("2")
+item_id = 1072023
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_00pjb"]
+script = ExtResource("2")
+item_id = 1072024
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rsvkq"]
+script = ExtResource("2")
+item_id = 1072038
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5gu34"]
+script = ExtResource("2")
+item_id = 1072039
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hj6dn"]
+script = ExtResource("2")
+item_id = 1072040
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_94shq"]
+script = ExtResource("2")
+item_id = 1040010
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mx1qp"]
+script = ExtResource("2")
+item_id = 1040011
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pgys0"]
+script = ExtResource("2")
+item_id = 1040012
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kdsjb"]
+script = ExtResource("2")
+item_id = 1060008
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_26v6i"]
+script = ExtResource("2")
+item_id = 1060009
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2a7sl"]
+script = ExtResource("2")
+item_id = 1060010
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_x1c0n"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rlil7"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_olmff"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5rlni"]
+script = ExtResource("2")
+item_id = 2002000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mtmae"]
+script = ExtResource("2")
+item_id = 2002003
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_70d7w"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_vs5fa"]
+script = ExtResource("2")
+item_id = 2002004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_04irp"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lxckx"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_aw727"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ehwpu"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ydsg5"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_26b78"]
+script = ExtResource("2")
+item_id = 4003010
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ibpfo"]
+script = ExtResource("2")
+item_id = 4003011
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lkgtq"]
+script = ExtResource("2")
+item_id = 4003012
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9bbgm"]
+script = ExtResource("2")
+item_id = 4003013
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qb37p"]
+script = ExtResource("2")
+item_id = 4003014
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2gwgl"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_crh35"]
+script = ExtResource("2")
+item_id = 2030005
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6rhhh"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zi8oo"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j3zkb"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_y07cz"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dxvzp"]
+script = ExtResource("2")
+item_id = 2040000
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_v1uz9"]
+script = ExtResource("2")
+item_id = 2040004
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_du7jw"]
+script = ExtResource("2")
+item_id = 2040008
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_p1axg"]
+script = ExtResource("2")
+item_id = 2040400
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7leu1"]
+script = ExtResource("2")
+item_id = 2040500
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m6boi"]
+script = ExtResource("2")
+item_id = 2040600
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0z3cc"]
+script = ExtResource("2")
+item_id = 2040708
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_crr8c"]
+script = ExtResource("2")
+item_id = 2040900
+price = 20000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gqh7a"]
+script = ExtResource("2")
+item_id = 2041000
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1pcsh"]
+script = ExtResource("2")
+item_id = 2041004
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_twkhd"]
+script = ExtResource("2")
+item_id = 2041024
+price = 40000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6rf38"]
+script = ExtResource("2")
+item_id = 2020001
+price = 60
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j2h6i"]
+script = ExtResource("2")
+item_id = 2020007
+price = 180
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_s0srp"]
+script = ExtResource("2")
+item_id = 2020000
+price = 220
+citizen_grade = 2
+
+[sub_resource type="Resource" id="Resource_f8s3o"]
+script = ExtResource("2")
+item_id = 2020003
+price = 252
+citizen_grade = 4
+
+[sub_resource type="Resource" id="Resource_ym9x3"]
+script = ExtResource("2")
+item_id = 2020004
+price = 350
+citizen_grade = 5
+
+[sub_resource type="Resource" id="Resource_9t44t"]
+script = ExtResource("2")
+item_id = 2020019
+price = 480
+citizen_grade = 6
+
+[sub_resource type="Resource" id="Resource_bpvom"]
+script = ExtResource("2")
+item_id = 2210006
+price = 500
+citizen_grade = 10
+
+[sub_resource type="Resource" id="Resource_68yza"]
+script = ExtResource("2")
+item_id = 2020009
+price = 540
+citizen_grade = 6
+
+[sub_resource type="Resource" id="Resource_wkpu9"]
+script = ExtResource("2")
+item_id = 2002012
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_u5rsn"]
+script = ExtResource("2")
+item_id = 2002014
+price = 750
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_sdbk9"]
+script = ExtResource("2")
+item_id = 2020008
+price = 800
+citizen_grade = 7
+
+[sub_resource type="Resource" id="Resource_ew2d7"]
+script = ExtResource("2")
+item_id = 2070001
+price = 1000
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_y2wg7"]
+script = ExtResource("2")
+item_id = 2022003
+price = 1000
+citizen_grade = 8
+
+[sub_resource type="Resource" id="Resource_oj0vw"]
+script = ExtResource("2")
+item_id = 2020010
+price = 1260
+citizen_grade = 9
+
+[sub_resource type="Resource" id="Resource_imr7g"]
+script = ExtResource("2")
+item_id = 2000004
+price = 3000
+citizen_grade = 10
+
+[sub_resource type="Resource" id="Resource_4ri0g"]
+script = ExtResource("2")
+item_id = 3010010
+price = 500000
+citizen_grade = 2
+
+[sub_resource type="Resource" id="Resource_a09h5"]
+script = ExtResource("2")
+item_id = 2040320
+price = 40000
+citizen_grade = 3
+
+[sub_resource type="Resource" id="Resource_zj0rh"]
+script = ExtResource("2")
+item_id = 2040400
+price = 20000
+citizen_grade = 5
+
+[sub_resource type="Resource" id="Resource_y23sw"]
+script = ExtResource("2")
+item_id = 2040600
+price = 20000
+citizen_grade = 5
+
+[sub_resource type="Resource" id="Resource_swz79"]
+script = ExtResource("2")
+item_id = 2040516
+price = 40000
+citizen_grade = 7
+
+[sub_resource type="Resource" id="Resource_yua5y"]
+script = ExtResource("2")
+item_id = 2040512
+price = 40000
+citizen_grade = 7
+
+[sub_resource type="Resource" id="Resource_2tl8t"]
+script = ExtResource("2")
+item_id = 2040800
+price = 40000
+citizen_grade = 9
+
+[sub_resource type="Resource" id="Resource_j1yof"]
+script = ExtResource("2")
+item_id = 2040804
+price = 40000
+citizen_grade = 9
+
+[sub_resource type="Resource" id="Resource_vupun"]
+script = ExtResource("2")
+item_id = 1302001
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1abdq"]
+script = ExtResource("2")
+item_id = 1302002
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5t8t8"]
+script = ExtResource("2")
+item_id = 1302004
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1771y"]
+script = ExtResource("2")
+item_id = 1302005
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3wcw2"]
+script = ExtResource("2")
+item_id = 1302006
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ae7og"]
+script = ExtResource("2")
+item_id = 1332003
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0x6z9"]
+script = ExtResource("2")
+item_id = 1332005
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jm05z"]
+script = ExtResource("2")
+item_id = 1332007
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2v7fk"]
+script = ExtResource("2")
+item_id = 1312002
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xuxet"]
+script = ExtResource("2")
+item_id = 1312004
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6lhsv"]
+script = ExtResource("2")
+item_id = 1322003
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_60k7s"]
+script = ExtResource("2")
+item_id = 1322008
+price = 10500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6n6m0"]
+script = ExtResource("2")
+item_id = 1322011
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ldgwc"]
+script = ExtResource("2")
+item_id = 1402000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0aat9"]
+script = ExtResource("2")
+item_id = 1402002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_atzga"]
+script = ExtResource("2")
+item_id = 1402003
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_bml59"]
+script = ExtResource("2")
+item_id = 1412000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_r86jm"]
+script = ExtResource("2")
+item_id = 1412001
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0hjk7"]
+script = ExtResource("2")
+item_id = 1412003
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6gbge"]
+script = ExtResource("2")
+item_id = 1422000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k7531"]
+script = ExtResource("2")
+item_id = 1422001
+price = 16500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_daujp"]
+script = ExtResource("2")
+item_id = 1422002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wrkcr"]
+script = ExtResource("2")
+item_id = 1432000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gewm2"]
+script = ExtResource("2")
+item_id = 1432001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ybdoz"]
+script = ExtResource("2")
+item_id = 1442000
+price = 5000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_c2dpp"]
+script = ExtResource("2")
+item_id = 1442001
+price = 7000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ocklu"]
+script = ExtResource("2")
+item_id = 1442002
+price = 13500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_a3t0q"]
+script = ExtResource("2")
+item_id = 1092001
+price = 4000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5epyo"]
+script = ExtResource("2")
+item_id = 1092004
+price = 12000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0tz5b"]
+script = ExtResource("2")
+item_id = 1092003
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pflkw"]
+script = ExtResource("2")
+item_id = 1092009
+price = 15000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ylasz"]
+script = ExtResource("2")
+item_id = 1002016
+price = 1200
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9xhv8"]
+script = ExtResource("2")
+item_id = 1002029
+price = 1400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yvzeh"]
+script = ExtResource("2")
+item_id = 1002035
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1w9py"]
+script = ExtResource("2")
+item_id = 1002054
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m3swp"]
+script = ExtResource("2")
+item_id = 1002057
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_1crbv"]
+script = ExtResource("2")
+item_id = 1002078
+price = 3900
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_jpifm"]
+script = ExtResource("2")
+item_id = 1002087
+price = 4500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_r8i92"]
+script = ExtResource("2")
+item_id = 1040004
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3pkxw"]
+script = ExtResource("2")
+item_id = 1040005
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nzynt"]
+script = ExtResource("2")
+item_id = 1040015
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_46no2"]
+script = ExtResource("2")
+item_id = 1040016
+price = 3000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iq2x8"]
+script = ExtResource("2")
+item_id = 1040021
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pz6ni"]
+script = ExtResource("2")
+item_id = 1040022
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_h6f8r"]
+script = ExtResource("2")
+item_id = 1040030
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ybjta"]
+script = ExtResource("2")
+item_id = 1040031
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yflou"]
+script = ExtResource("2")
+item_id = 1040032
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mge9x"]
+script = ExtResource("2")
+item_id = 1041005
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6tmet"]
+script = ExtResource("2")
+item_id = 1041006
+price = 2000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fosiz"]
+script = ExtResource("2")
+item_id = 1041025
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_swz3i"]
+script = ExtResource("2")
+item_id = 1041026
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_rlbxw"]
+script = ExtResource("2")
+item_id = 1041027
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0b3pz"]
+script = ExtResource("2")
+item_id = 1041037
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wglsh"]
+script = ExtResource("2")
+item_id = 1041038
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_roczc"]
+script = ExtResource("2")
+item_id = 1041039
+price = 7500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k1mtj"]
+script = ExtResource("2")
+item_id = 1050003
+price = 10800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_yc9tl"]
+script = ExtResource("2")
+item_id = 1050004
+price = 10800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o57q1"]
+script = ExtResource("2")
+item_id = 1050005
+price = 10800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wahsc"]
+script = ExtResource("2")
+item_id = 1051000
+price = 5400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dphcu"]
+script = ExtResource("2")
+item_id = 1060004
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_nwf0z"]
+script = ExtResource("2")
+item_id = 1060005
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_or7fw"]
+script = ExtResource("2")
+item_id = 1060012
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_12v62"]
+script = ExtResource("2")
+item_id = 1060013
+price = 2400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6dn16"]
+script = ExtResource("2")
+item_id = 1060016
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_i5mc9"]
+script = ExtResource("2")
+item_id = 1060017
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ql8kp"]
+script = ExtResource("2")
+item_id = 1060023
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8qpdk"]
+script = ExtResource("2")
+item_id = 1060025
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ww0fm"]
+script = ExtResource("2")
+item_id = 1061003
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_tii54"]
+script = ExtResource("2")
+item_id = 1061004
+price = 1600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ppa62"]
+script = ExtResource("2")
+item_id = 1061021
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iwtij"]
+script = ExtResource("2")
+item_id = 1061022
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pvh91"]
+script = ExtResource("2")
+item_id = 1061023
+price = 4800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kj3zn"]
+script = ExtResource("2")
+item_id = 1061035
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_hsax5"]
+script = ExtResource("2")
+item_id = 1061036
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ncdrt"]
+script = ExtResource("2")
+item_id = 1061037
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_mht2h"]
+script = ExtResource("2")
+item_id = 1072014
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ku23x"]
+script = ExtResource("2")
+item_id = 1072015
+price = 1800
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sk9ec"]
+script = ExtResource("2")
+item_id = 1072028
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_a35fv"]
+script = ExtResource("2")
+item_id = 1072029
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qg515"]
+script = ExtResource("2")
+item_id = 1072030
+price = 3600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m8uaw"]
+script = ExtResource("2")
+item_id = 1060024
+price = 6000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fsqpf"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ibbzj"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_sxl7k"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gtuyl"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wuoxi"]
+script = ExtResource("2")
+item_id = 2002000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9xqpd"]
+script = ExtResource("2")
+item_id = 2002002
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cgzdn"]
+script = ExtResource("2")
+item_id = 2002004
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_515kt"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fjoki"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2zfc2"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_4mnxa"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_c61js"]
+script = ExtResource("2")
+item_id = 2120000
+price = 35
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ed60v"]
+script = ExtResource("2")
+item_id = 4003010
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_e2alk"]
+script = ExtResource("2")
+item_id = 4003011
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ysa2w"]
+script = ExtResource("2")
+item_id = 4003012
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m4f8u"]
+script = ExtResource("2")
+item_id = 4003013
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7318j"]
+script = ExtResource("2")
+item_id = 4003014
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zfdvt"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0x4it"]
+script = ExtResource("2")
+item_id = 2030003
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_v7bmo"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2fjx9"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0x7p2"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zqhol"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m9hoq"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_gm7q5"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_o93o8"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_h6f0e"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2i696"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_h6g3z"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_8km4f"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ixdzp"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dxcan"]
+script = ExtResource("2")
+item_id = 2022000
+price = 1120
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3thi1"]
+script = ExtResource("2")
+item_id = 2022003
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fmhwk"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_xvaqh"]
+script = ExtResource("2")
+item_id = 2030006
+price = 600
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_px67w"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_5cwgw"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_9uhcp"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_qwm2b"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_2hb5h"]
+script = ExtResource("2")
+item_id = 2020001
+price = 60
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_eqlj9"]
+script = ExtResource("2")
+item_id = 2020005
+price = 180
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_syjq8"]
+script = ExtResource("2")
+item_id = 2020003
+price = 252
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_r2abv"]
+script = ExtResource("2")
+item_id = 2020004
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_j564c"]
+script = ExtResource("2")
+item_id = 2020006
+price = 480
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_celz4"]
+script = ExtResource("2")
+item_id = 2022003
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_k2zo7"]
+script = ExtResource("2")
+item_id = 2020000
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_exv7n"]
+script = ExtResource("2")
+item_id = 2022000
+price = 1120
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ticnk"]
+script = ExtResource("2")
+item_id = 2030000
+price = 400
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_x3v3y"]
+script = ExtResource("2")
+item_id = 2020002
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wuav4"]
+script = ExtResource("2")
+item_id = 2060000
+price = 2
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_vobp3"]
+script = ExtResource("2")
+item_id = 2061000
+price = 2
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_cjjry"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_re6qw"]
+script = ExtResource("2")
+item_id = 2000000
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_7ic9g"]
+script = ExtResource("2")
+item_id = 2000001
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_m1gxs"]
+script = ExtResource("2")
+item_id = 2000002
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_pjetv"]
+script = ExtResource("2")
+item_id = 2000003
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_x6pw9"]
+script = ExtResource("2")
+item_id = 2010001
+price = 20
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_zvdvu"]
+script = ExtResource("2")
+item_id = 2010002
+price = 30
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_46xpp"]
+script = ExtResource("2")
+item_id = 2020001
+price = 60
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_wjina"]
+script = ExtResource("2")
+item_id = 2010003
+price = 80
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_3z2zt"]
+script = ExtResource("2")
+item_id = 2020005
+price = 180
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_kejtt"]
+script = ExtResource("2")
+item_id = 2020003
+price = 252
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_q9vem"]
+script = ExtResource("2")
+item_id = 2020004
+price = 350
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_fltw3"]
+script = ExtResource("2")
+item_id = 2020006
+price = 480
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_w1e5u"]
+script = ExtResource("2")
+item_id = 2022003
+price = 1000
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_lrq8b"]
+script = ExtResource("2")
+item_id = 2020012
+price = 1500
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_krpbn"]
+script = ExtResource("2")
+item_id = 2010004
+price = 50
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_dz2ms"]
+script = ExtResource("2")
+item_id = 2010005
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_6gmpd"]
+script = ExtResource("2")
+item_id = 2020000
+price = 220
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_idfev"]
+script = ExtResource("2")
+item_id = 2022000
+price = 1120
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_iamr8"]
+script = ExtResource("2")
+item_id = 2020013
+price = 2250
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_aubnu"]
+script = ExtResource("2")
+item_id = 2020002
+price = 150
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ub5zv"]
+script = ExtResource("2")
+item_id = 2010006
+price = 1920
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_ld0cf"]
+script = ExtResource("2")
+item_id = 2120000
+price = 40
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_v5zq3"]
+script = ExtResource("2")
+item_id = 2060000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_abuud"]
+script = ExtResource("2")
+item_id = 2061000
+price = 1
+citizen_grade = 0
+
+[sub_resource type="Resource" id="Resource_0vkfb"]
+script = ExtResource("2")
+item_id = 2070000
+price = 500
+citizen_grade = 0
+
+[resource]
+script = ExtResource("1")
+source = "Classic World's shop lists are server-side. Built by tools/build_shop_table.py from NiaMeowDB's launch shop pages (docs/roadmap/data/meowdb, collected 2026-10-18), item names resolved to the client's ids. The site warned some pages still showed second-test (COT2) prices; the Maple Island shops are COT2 values."
+shops = Dictionary[int, Array]({16: [SubResource("Resource_ujzde"), SubResource("Resource_8gxd6"), SubResource("Resource_ncf10"), SubResource("Resource_epf91"), SubResource("Resource_dhodz"), SubResource("Resource_doc9i"), SubResource("Resource_s0j8h"), SubResource("Resource_t9lgm"), SubResource("Resource_xg9ed"), SubResource("Resource_n581u"), SubResource("Resource_33xtp"), SubResource("Resource_lpft7"), SubResource("Resource_5v2se")], 20: [SubResource("Resource_h60kv"), SubResource("Resource_j50ce"), SubResource("Resource_9uvw5"), SubResource("Resource_3efr4")], 21: [SubResource("Resource_edt2s"), SubResource("Resource_ywb3w"), SubResource("Resource_kh5dn"), SubResource("Resource_sipzz"), SubResource("Resource_5fk2z"), SubResource("Resource_9ri19")], 108: [SubResource("Resource_r0wyo"), SubResource("Resource_jfljo"), SubResource("Resource_oa5lq"), SubResource("Resource_saj08"), SubResource("Resource_xui6d"), SubResource("Resource_39zzz"), SubResource("Resource_zg4zd"), SubResource("Resource_men2k"), SubResource("Resource_hvdga"), SubResource("Resource_j8gxb"), SubResource("Resource_enyjq"), SubResource("Resource_wx4hh"), SubResource("Resource_5344t"), SubResource("Resource_fjgvq"), SubResource("Resource_4k7bn"), SubResource("Resource_7xj8b"), SubResource("Resource_7tfq7"), SubResource("Resource_xkwo8"), SubResource("Resource_86vom"), SubResource("Resource_pzom7"), SubResource("Resource_5wbbr"), SubResource("Resource_4qmw2"), SubResource("Resource_wxfog"), SubResource("Resource_o4mvn"), SubResource("Resource_4a4wf"), SubResource("Resource_hym4l"), SubResource("Resource_1vfz3")], 109: [SubResource("Resource_zfkki"), SubResource("Resource_bj3j4"), SubResource("Resource_wj99i"), SubResource("Resource_bag7i"), SubResource("Resource_1mnbq"), SubResource("Resource_ns6pu"), SubResource("Resource_q80id"), SubResource("Resource_w3706"), SubResource("Resource_i8j76"), SubResource("Resource_b2laj"), SubResource("Resource_lj4h9"), SubResource("Resource_du779"), SubResource("Resource_4g9dp"), SubResource("Resource_mrcg6"), SubResource("Resource_29be2"), SubResource("Resource_u66mr"), SubResource("Resource_26846"), SubResource("Resource_p7q9m")], 110: [SubResource("Resource_2i0hz"), SubResource("Resource_2uep1"), SubResource("Resource_enthj"), SubResource("Resource_xjqi3"), SubResource("Resource_ogz5k"), SubResource("Resource_ok16z"), SubResource("Resource_v0mwu"), SubResource("Resource_fxbv9"), SubResource("Resource_32byv")], 209: [SubResource("Resource_7s6eh")], 210: [SubResource("Resource_ogfqr"), SubResource("Resource_clri1"), SubResource("Resource_qzj86"), SubResource("Resource_5ufrd"), SubResource("Resource_l1erb"), SubResource("Resource_fqfoe"), SubResource("Resource_qh3av"), SubResource("Resource_90ric"), SubResource("Resource_7phkq"), SubResource("Resource_dlmtt"), SubResource("Resource_7ns26"), SubResource("Resource_lrwbq"), SubResource("Resource_cab69")], 211: [SubResource("Resource_m64p2"), SubResource("Resource_g158z"), SubResource("Resource_6tnov"), SubResource("Resource_mizwd"), SubResource("Resource_iaeq1"), SubResource("Resource_kdfy6"), SubResource("Resource_spsc3"), SubResource("Resource_lkr2a"), SubResource("Resource_qxv9u"), SubResource("Resource_pctnw"), SubResource("Resource_lavyf"), SubResource("Resource_4r6mp"), SubResource("Resource_6afqf"), SubResource("Resource_jzczb"), SubResource("Resource_ttof7"), SubResource("Resource_jyu5j"), SubResource("Resource_sjc61"), SubResource("Resource_6i76b"), SubResource("Resource_ofbci"), SubResource("Resource_xgy29"), SubResource("Resource_db8p5"), SubResource("Resource_qa3e6"), SubResource("Resource_8f7e4"), SubResource("Resource_qeqpn"), SubResource("Resource_o35ye"), SubResource("Resource_4scme"), SubResource("Resource_jvqti"), SubResource("Resource_a4d5r"), SubResource("Resource_gn5s7"), SubResource("Resource_s333h"), SubResource("Resource_9mtf4"), SubResource("Resource_bs3e6"), SubResource("Resource_2rynn"), SubResource("Resource_efj7q"), SubResource("Resource_xi6rh"), SubResource("Resource_xo55z"), SubResource("Resource_bka52"), SubResource("Resource_ztj0w"), SubResource("Resource_yuhva"), SubResource("Resource_uvzhm"), SubResource("Resource_asqxe"), SubResource("Resource_zyex1"), SubResource("Resource_rdrgd"), SubResource("Resource_sjpr1"), SubResource("Resource_6umx1"), SubResource("Resource_bz99n"), SubResource("Resource_fd02i"), SubResource("Resource_s5d9i"), SubResource("Resource_k40vs"), SubResource("Resource_tqqzp"), SubResource("Resource_t49zh"), SubResource("Resource_kken6"), SubResource("Resource_59o2v"), SubResource("Resource_21i9m"), SubResource("Resource_pflv9"), SubResource("Resource_fupxq"), SubResource("Resource_mb0y0"), SubResource("Resource_7nyrv"), SubResource("Resource_d5rxi"), SubResource("Resource_67nfr"), SubResource("Resource_pyz21"), SubResource("Resource_tbic1"), SubResource("Resource_45aez"), SubResource("Resource_732pg"), SubResource("Resource_ojj7g"), SubResource("Resource_3f9ca"), SubResource("Resource_iocti"), SubResource("Resource_q71hg"), SubResource("Resource_et7my"), SubResource("Resource_qoaa8"), SubResource("Resource_t3rup")], 212: [SubResource("Resource_47p9p"), SubResource("Resource_b0tdb"), SubResource("Resource_m50fq"), SubResource("Resource_o1xo5"), SubResource("Resource_cv0xz"), SubResource("Resource_mas6e"), SubResource("Resource_n5mtm"), SubResource("Resource_o3oqs"), SubResource("Resource_g5lo5"), SubResource("Resource_0djzd"), SubResource("Resource_nbj0d"), SubResource("Resource_dlz2u"), SubResource("Resource_hfkvm"), SubResource("Resource_l73ct"), SubResource("Resource_yxv2k"), SubResource("Resource_gafrf"), SubResource("Resource_w0h9n"), SubResource("Resource_ywt1f"), SubResource("Resource_d4mx8"), SubResource("Resource_2mux4"), SubResource("Resource_b0pzc"), SubResource("Resource_yc3ed"), SubResource("Resource_qmevx")], 232: [SubResource("Resource_rvcqu"), SubResource("Resource_rtaeb"), SubResource("Resource_og43y"), SubResource("Resource_q15i5"), SubResource("Resource_latjp"), SubResource("Resource_uu3xf"), SubResource("Resource_6mzkp"), SubResource("Resource_0ec49"), SubResource("Resource_8uk1g"), SubResource("Resource_eqfng"), SubResource("Resource_052lo"), SubResource("Resource_i03p8"), SubResource("Resource_hssrr"), SubResource("Resource_xqqm2"), SubResource("Resource_plppj"), SubResource("Resource_smuez")], 233: [SubResource("Resource_qp67o")], 234: [SubResource("Resource_g3cga"), SubResource("Resource_4o2xc"), SubResource("Resource_sohdm"), SubResource("Resource_mex6l"), SubResource("Resource_2qagw"), SubResource("Resource_ncxvj"), SubResource("Resource_cnqcn")], 310: [SubResource("Resource_au0xl"), SubResource("Resource_tenc5"), SubResource("Resource_94e0g"), SubResource("Resource_z9j8f"), SubResource("Resource_kzr0s"), SubResource("Resource_t0dtw"), SubResource("Resource_00bxm"), SubResource("Resource_zzna1"), SubResource("Resource_k1hfz"), SubResource("Resource_x3kia"), SubResource("Resource_d9jzf"), SubResource("Resource_x6kjw"), SubResource("Resource_sk7ke")], 311: [SubResource("Resource_gy5mt"), SubResource("Resource_ic4ud"), SubResource("Resource_yfkoz"), SubResource("Resource_m4lnc"), SubResource("Resource_z7kyw"), SubResource("Resource_hjpmc"), SubResource("Resource_9cuhy"), SubResource("Resource_39t0t"), SubResource("Resource_p1yx2"), SubResource("Resource_62lba"), SubResource("Resource_53p23"), SubResource("Resource_l4zge"), SubResource("Resource_iw1xf"), SubResource("Resource_266cc"), SubResource("Resource_ifu6f"), SubResource("Resource_d6yib"), SubResource("Resource_ehmi5"), SubResource("Resource_skoew"), SubResource("Resource_qkur3"), SubResource("Resource_jq64n"), SubResource("Resource_q6pux"), SubResource("Resource_cmlzk"), SubResource("Resource_ruykq"), SubResource("Resource_h7dx2"), SubResource("Resource_97gq8"), SubResource("Resource_zxqyx"), SubResource("Resource_jxvf2"), SubResource("Resource_olds7"), SubResource("Resource_qtuac"), SubResource("Resource_ojs10"), SubResource("Resource_6xdi5"), SubResource("Resource_ocbda"), SubResource("Resource_wtg7w"), SubResource("Resource_8o0ti"), SubResource("Resource_nx4ki"), SubResource("Resource_apj2g"), SubResource("Resource_ejrzq"), SubResource("Resource_ad9w2"), SubResource("Resource_75pka"), SubResource("Resource_cd8bz"), SubResource("Resource_lpkdg"), SubResource("Resource_a9mj0"), SubResource("Resource_m760l"), SubResource("Resource_6tetd"), SubResource("Resource_48ay1"), SubResource("Resource_3f2lo"), SubResource("Resource_gqoch"), SubResource("Resource_vqdr9"), SubResource("Resource_17qsn"), SubResource("Resource_f6akq"), SubResource("Resource_pmkum"), SubResource("Resource_yvpy8"), SubResource("Resource_447ab"), SubResource("Resource_1otnz"), SubResource("Resource_ekjcb"), SubResource("Resource_hgkwj"), SubResource("Resource_bbcic"), SubResource("Resource_ecexm"), SubResource("Resource_8eygp"), SubResource("Resource_nnhcc"), SubResource("Resource_fs4gi")], 312: [SubResource("Resource_gnsuv"), SubResource("Resource_1qbwq"), SubResource("Resource_sdxu6"), SubResource("Resource_4sb0b"), SubResource("Resource_17gw4"), SubResource("Resource_d8nfs"), SubResource("Resource_k1a7m"), SubResource("Resource_sdaw5"), SubResource("Resource_g5l5w"), SubResource("Resource_6qksn"), SubResource("Resource_o5khf"), SubResource("Resource_59guw"), SubResource("Resource_gzzf1"), SubResource("Resource_bxntq"), SubResource("Resource_186ky"), SubResource("Resource_o3i8c"), SubResource("Resource_wu7j2"), SubResource("Resource_9uk32"), SubResource("Resource_qoiv3"), SubResource("Resource_p6mrt"), SubResource("Resource_jjpu7"), SubResource("Resource_wkpum")], 318: [SubResource("Resource_qgkgm"), SubResource("Resource_yjjtt"), SubResource("Resource_1rmgg"), SubResource("Resource_rny3c"), SubResource("Resource_az1o6"), SubResource("Resource_s3bjq"), SubResource("Resource_zap10"), SubResource("Resource_oolh3"), SubResource("Resource_1uqg0"), SubResource("Resource_pzkq1"), SubResource("Resource_43b07"), SubResource("Resource_luay5"), SubResource("Resource_gcq8n"), SubResource("Resource_km7wg")], 408: [SubResource("Resource_38n46"), SubResource("Resource_bx7v0"), SubResource("Resource_3nlz6"), SubResource("Resource_hwdqr"), SubResource("Resource_yzdae"), SubResource("Resource_00wqg"), SubResource("Resource_otz7o"), SubResource("Resource_z3nki"), SubResource("Resource_em49o"), SubResource("Resource_jw03s"), SubResource("Resource_9i4wo"), SubResource("Resource_ryq1l"), SubResource("Resource_4arwp"), SubResource("Resource_tu451"), SubResource("Resource_fxjty"), SubResource("Resource_dfui7"), SubResource("Resource_waane"), SubResource("Resource_sqgjo"), SubResource("Resource_l2wjn"), SubResource("Resource_z8kf9")], 409: [SubResource("Resource_tm5n7"), SubResource("Resource_f2h9h"), SubResource("Resource_q0oi4"), SubResource("Resource_59d43"), SubResource("Resource_j5p5k"), SubResource("Resource_8aku3"), SubResource("Resource_5s3x1"), SubResource("Resource_0elxb"), SubResource("Resource_bcvg6"), SubResource("Resource_45jcn"), SubResource("Resource_0ivgx"), SubResource("Resource_v479n"), SubResource("Resource_s1v1q"), SubResource("Resource_9dssw"), SubResource("Resource_5zv6r"), SubResource("Resource_6wn5h"), SubResource("Resource_vmuti"), SubResource("Resource_fcz9z"), SubResource("Resource_8dztg"), SubResource("Resource_acm4d"), SubResource("Resource_68yjf"), SubResource("Resource_nc3lg"), SubResource("Resource_lc0ga"), SubResource("Resource_xit9q"), SubResource("Resource_tl0cu"), SubResource("Resource_b1d57"), SubResource("Resource_ch0z2"), SubResource("Resource_eayj4"), SubResource("Resource_09gf4"), SubResource("Resource_nja1a"), SubResource("Resource_ahfnh"), SubResource("Resource_i4brp"), SubResource("Resource_2ldxj"), SubResource("Resource_fs953"), SubResource("Resource_qdcad"), SubResource("Resource_afytt"), SubResource("Resource_k5dux"), SubResource("Resource_24kjh"), SubResource("Resource_xk04y"), SubResource("Resource_2rvsr"), SubResource("Resource_dvajt"), SubResource("Resource_1pyyy"), SubResource("Resource_o2sau"), SubResource("Resource_qr1kc"), SubResource("Resource_sjjr9"), SubResource("Resource_5w8f8"), SubResource("Resource_95ymo"), SubResource("Resource_tdz3n"), SubResource("Resource_qay38"), SubResource("Resource_f8weo"), SubResource("Resource_z7q7u"), SubResource("Resource_46mmn"), SubResource("Resource_mflsx"), SubResource("Resource_wz7jp"), SubResource("Resource_c5xgx"), SubResource("Resource_3fjub"), SubResource("Resource_wr7bg"), SubResource("Resource_cn5nq"), SubResource("Resource_r1g2i"), SubResource("Resource_qcvml"), SubResource("Resource_yfbdc"), SubResource("Resource_9x35e"), SubResource("Resource_zhfqu"), SubResource("Resource_of6zl"), SubResource("Resource_2kxpo"), SubResource("Resource_lcqwd"), SubResource("Resource_9bdq6"), SubResource("Resource_4dgju"), SubResource("Resource_amt2g"), SubResource("Resource_4uxqy"), SubResource("Resource_hx4yk"), SubResource("Resource_2pja3"), SubResource("Resource_mckoe"), SubResource("Resource_xi2gy"), SubResource("Resource_be2vu"), SubResource("Resource_o4hxj"), SubResource("Resource_vodl2"), SubResource("Resource_9j2jr"), SubResource("Resource_00pjb"), SubResource("Resource_rsvkq"), SubResource("Resource_5gu34"), SubResource("Resource_hj6dn"), SubResource("Resource_94shq"), SubResource("Resource_mx1qp"), SubResource("Resource_pgys0"), SubResource("Resource_kdsjb"), SubResource("Resource_26v6i"), SubResource("Resource_2a7sl")], 410: [SubResource("Resource_x1c0n"), SubResource("Resource_rlil7"), SubResource("Resource_olmff"), SubResource("Resource_5rlni"), SubResource("Resource_mtmae"), SubResource("Resource_70d7w"), SubResource("Resource_vs5fa"), SubResource("Resource_04irp"), SubResource("Resource_lxckx"), SubResource("Resource_aw727"), SubResource("Resource_ehwpu"), SubResource("Resource_ydsg5"), SubResource("Resource_26b78"), SubResource("Resource_ibpfo"), SubResource("Resource_lkgtq"), SubResource("Resource_9bbgm"), SubResource("Resource_qb37p"), SubResource("Resource_2gwgl"), SubResource("Resource_crh35"), SubResource("Resource_6rhhh"), SubResource("Resource_zi8oo"), SubResource("Resource_j3zkb"), SubResource("Resource_y07cz")], 416: [SubResource("Resource_dxvzp"), SubResource("Resource_v1uz9"), SubResource("Resource_du7jw"), SubResource("Resource_p1axg"), SubResource("Resource_7leu1"), SubResource("Resource_m6boi"), SubResource("Resource_0z3cc"), SubResource("Resource_crr8c"), SubResource("Resource_gqh7a"), SubResource("Resource_1pcsh"), SubResource("Resource_twkhd")], 428: [SubResource("Resource_6rf38"), SubResource("Resource_j2h6i"), SubResource("Resource_s0srp"), SubResource("Resource_f8s3o"), SubResource("Resource_ym9x3"), SubResource("Resource_9t44t"), SubResource("Resource_bpvom"), SubResource("Resource_68yza"), SubResource("Resource_wkpu9"), SubResource("Resource_u5rsn"), SubResource("Resource_sdbk9"), SubResource("Resource_ew2d7"), SubResource("Resource_y2wg7"), SubResource("Resource_oj0vw"), SubResource("Resource_imr7g")], 429: [SubResource("Resource_4ri0g")], 430: [SubResource("Resource_a09h5"), SubResource("Resource_zj0rh"), SubResource("Resource_y23sw"), SubResource("Resource_swz79"), SubResource("Resource_yua5y"), SubResource("Resource_2tl8t"), SubResource("Resource_j1yof")], 507: [SubResource("Resource_vupun"), SubResource("Resource_1abdq"), SubResource("Resource_5t8t8"), SubResource("Resource_1771y"), SubResource("Resource_3wcw2"), SubResource("Resource_ae7og"), SubResource("Resource_0x6z9"), SubResource("Resource_jm05z"), SubResource("Resource_2v7fk"), SubResource("Resource_xuxet"), SubResource("Resource_6lhsv"), SubResource("Resource_60k7s"), SubResource("Resource_6n6m0"), SubResource("Resource_ldgwc"), SubResource("Resource_0aat9"), SubResource("Resource_atzga"), SubResource("Resource_bml59"), SubResource("Resource_r86jm"), SubResource("Resource_0hjk7"), SubResource("Resource_6gbge"), SubResource("Resource_k7531"), SubResource("Resource_daujp"), SubResource("Resource_wrkcr"), SubResource("Resource_gewm2"), SubResource("Resource_ybdoz"), SubResource("Resource_c2dpp"), SubResource("Resource_ocklu"), SubResource("Resource_a3t0q"), SubResource("Resource_5epyo"), SubResource("Resource_0tz5b"), SubResource("Resource_pflkw")], 508: [SubResource("Resource_ylasz"), SubResource("Resource_9xhv8"), SubResource("Resource_yvzeh"), SubResource("Resource_1w9py"), SubResource("Resource_m3swp"), SubResource("Resource_1crbv"), SubResource("Resource_jpifm"), SubResource("Resource_r8i92"), SubResource("Resource_3pkxw"), SubResource("Resource_nzynt"), SubResource("Resource_46no2"), SubResource("Resource_iq2x8"), SubResource("Resource_pz6ni"), SubResource("Resource_h6f8r"), SubResource("Resource_ybjta"), SubResource("Resource_yflou"), SubResource("Resource_mge9x"), SubResource("Resource_6tmet"), SubResource("Resource_fosiz"), SubResource("Resource_swz3i"), SubResource("Resource_rlbxw"), SubResource("Resource_0b3pz"), SubResource("Resource_wglsh"), SubResource("Resource_roczc"), SubResource("Resource_k1mtj"), SubResource("Resource_yc9tl"), SubResource("Resource_o57q1"), SubResource("Resource_wahsc"), SubResource("Resource_dphcu"), SubResource("Resource_nwf0z"), SubResource("Resource_or7fw"), SubResource("Resource_12v62"), SubResource("Resource_6dn16"), SubResource("Resource_i5mc9"), SubResource("Resource_ql8kp"), SubResource("Resource_8qpdk"), SubResource("Resource_ww0fm"), SubResource("Resource_tii54"), SubResource("Resource_ppa62"), SubResource("Resource_iwtij"), SubResource("Resource_pvh91"), SubResource("Resource_kj3zn"), SubResource("Resource_hsax5"), SubResource("Resource_ncdrt"), SubResource("Resource_mht2h"), SubResource("Resource_ku23x"), SubResource("Resource_sk9ec"), SubResource("Resource_a35fv"), SubResource("Resource_qg515"), SubResource("Resource_m8uaw")], 509: [SubResource("Resource_fsqpf"), SubResource("Resource_ibbzj"), SubResource("Resource_sxl7k"), SubResource("Resource_gtuyl"), SubResource("Resource_wuoxi"), SubResource("Resource_9xqpd"), SubResource("Resource_cgzdn"), SubResource("Resource_515kt"), SubResource("Resource_fjoki"), SubResource("Resource_2zfc2"), SubResource("Resource_4mnxa"), SubResource("Resource_c61js"), SubResource("Resource_ed60v"), SubResource("Resource_e2alk"), SubResource("Resource_ysa2w"), SubResource("Resource_m4f8u"), SubResource("Resource_7318j"), SubResource("Resource_zfdvt"), SubResource("Resource_0x4it"), SubResource("Resource_v7bmo"), SubResource("Resource_2fjx9"), SubResource("Resource_0x7p2"), SubResource("Resource_zqhol")], 607: [SubResource("Resource_m9hoq"), SubResource("Resource_gm7q5"), SubResource("Resource_o93o8"), SubResource("Resource_h6f0e"), SubResource("Resource_2i696"), SubResource("Resource_h6g3z"), SubResource("Resource_8km4f"), SubResource("Resource_ixdzp"), SubResource("Resource_dxcan"), SubResource("Resource_3thi1"), SubResource("Resource_fmhwk"), SubResource("Resource_xvaqh"), SubResource("Resource_px67w"), SubResource("Resource_5cwgw"), SubResource("Resource_9uhcp"), SubResource("Resource_qwm2b")], 614: [SubResource("Resource_2hb5h"), SubResource("Resource_eqlj9"), SubResource("Resource_syjq8"), SubResource("Resource_r2abv"), SubResource("Resource_j564c"), SubResource("Resource_celz4"), SubResource("Resource_k2zo7"), SubResource("Resource_exv7n"), SubResource("Resource_ticnk"), SubResource("Resource_x3v3y"), SubResource("Resource_wuav4"), SubResource("Resource_vobp3"), SubResource("Resource_cjjry")], 800: [SubResource("Resource_re6qw"), SubResource("Resource_7ic9g"), SubResource("Resource_m1gxs"), SubResource("Resource_pjetv"), SubResource("Resource_x6pw9"), SubResource("Resource_zvdvu"), SubResource("Resource_46xpp"), SubResource("Resource_wjina"), SubResource("Resource_3z2zt"), SubResource("Resource_kejtt"), SubResource("Resource_q9vem"), SubResource("Resource_fltw3"), SubResource("Resource_w1e5u"), SubResource("Resource_lrq8b"), SubResource("Resource_krpbn"), SubResource("Resource_dz2ms"), SubResource("Resource_6gmpd"), SubResource("Resource_idfev"), SubResource("Resource_iamr8"), SubResource("Resource_aubnu"), SubResource("Resource_ub5zv"), SubResource("Resource_ld0cf"), SubResource("Resource_v5zq3"), SubResource("Resource_abuud"), SubResource("Resource_0vkfb")]})
