@@ -9,7 +9,8 @@
 ##   placeSummary, then "#Wreward#" and the rewardSummary, each line only when present;
 ## - the description, QuestInfo "0" / "1" / "2" by tab;
 ## - Completed: a box of only the rewardSummary.
-## In Progress shows Close, Forfeit and the helper button; Completed only Close; Available none.
+## In Progress shows Close (Basic's BtHide at (278, 6), as live), Forfeit and the helper button; Completed only
+## Close; Available none.
 ## The text wraps 258 px wide. Assumed: it is Arial 11 #333333 (the window's +840 font) on a 14 px line, 4 px below
 ## a box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the
 ## portrait is the NPC's stand frame 0 drawn at its origin, in every tab (the completing NPC once started). Not
@@ -23,6 +24,8 @@ signal forfeit_requested(quest_id: int)
 signal helper_requested(quest_id: int)
 
 const ROOT: String = "Quest/quest_info"
+const CLOSE_BUTTON: String = "BtHide"
+const CLOSE_AT := Vector2(278, 6)
 const PANEL_SIZE := Vector2(305, 397)
 const NAME_AT := Vector2(34, 40)
 const NAME_WIDTH: float = 145.0
@@ -80,13 +83,18 @@ func _ready() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.draw.connect(_draw_body)
 	add_child(_body)
-	for button_name: String in ["BtClose", "BtGiveup", "BtArlim"]:
+	for button_name: String in ["BtGiveup", "BtArlim"]:
 		var path: String = ROOT + "/" + button_name
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, path)
 		button.position = -Vector2(layout.get_animation(path + "/normal").frames[0].origin)
 		add_child(button)
 		_buttons[button_name] = button
-	_buttons["BtClose"].pressed.connect(hide)
+	# Live CW draws Basic's BtHide (the yellow arrow) where quest_info/BtClose sits.
+	var close: TextureButton = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), CLOSE_BUTTON)
+	close.position = CLOSE_AT
+	add_child(close)
+	_buttons["BtClose"] = close
+	close.pressed.connect(hide)
 	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
 	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
 
