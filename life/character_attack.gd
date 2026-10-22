@@ -355,12 +355,20 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 	# flies 1.5 ms per pixel to its (jittered) end, and the damage lands when it arrives. Other spells' balls are
 	# assumed to arrive as the hit lands.
 	var magic_ball: bool = ball != null and SkillData.MAGIC_BALL_PROCESS in skill.get_process_types()
+	# Three Snails' shell is the legacy magic ball (skills.md 10): from (x ± 50, feet − 28) at the hit time, flying
+	# trunc(distance × 1.5) ms, the damage landing on arrival (one ball: its bulletCount is 1).
+	var legacy_ball: bool = ball != null and skill.id == SkillData.THREE_SNAILS
 	var arrival_ms: int = swing.hit_ms
 	if ball != null:
 		var shot := Shot.new()
 		shot.animation = ball
 		shot.end = end
-		if magic_ball:
+		if legacy_ball:
+			shot.start = Vector2i(start_x, y)
+			shot.start_ms = swing.hit_ms
+			shot.flight_ms = int(Vector2(shot.end - shot.start).length() * SHOT_MS_PER_PIXEL)
+			arrival_ms = shot.start_ms + shot.flight_ms
+		elif magic_ball:
 			shot.end.x += randi_range(-2, 4) if facing_left else randi_range(-4, 2)
 			shot.start = Vector2i(at.x, y)
 			shot.start_ms = swing.hit_ms

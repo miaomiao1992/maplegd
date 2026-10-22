@@ -62,6 +62,8 @@ const WRONG_WEAPON_MESSAGE: String = "This skill cannot be used with the current
 		+ "Equip the proper gear."
 const NO_ARROWS_MESSAGE: String = "You have used up all of your arrows."
 const NO_STARS_MESSAGE: String = "You have used up all of your throwing-stars."
+## A skill that passes the air test used on a rope or ladder (SP 2688; the shared notice throttle).
+const ROPE_MESSAGE: String = "That cannot be used while you're on a rope or ladder."
 ## The shared notice throttle (ShowStringPoolNoticeThrottled_q): the same message again within this long is
 ## dropped; one global last-message slot, so alternating messages always show.
 const NOTICE_GAP_MS: int = 1000
@@ -310,14 +312,19 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or not _can_attack(now_ms):
-		return
-	if controller.foothold == null and not skill.can_use_in_air():
+	if skill == null or not _can_attack(now_ms, true):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
 	if not _fits_skill_weapon(skill, now_ms):
+		return
+	# The air test (skills.md 5.7): off a foothold or with a jump pending (a rope or ladder counts) only skills with
+	# marker 22 / 52 go on, silently refused otherwise; one that passes but is on a rope or ladder shows SP 2688.
+	if (controller.foothold == null or controller.jump_requested) and not skill.can_use_in_air():
+		return
+	if controller.ladder_rope != null:
+		_show_notice(ROPE_MESSAGE, now_ms)
 		return
 	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
@@ -403,6 +410,10 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		return
 	if not _fits_skill_weapon(skill, now_ms):
 		return
+	# Buffs and toggles go through the same-spot limiter like engine skills: pre-checked here, counted when used
+	# (combat.md 24-26).
+	if not _can_count_same_spot(skill):
+		return
 	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
 		_send(Packet.skill_cancel(skill_id))
@@ -427,6 +438,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	stats.hp -= hp_cost
 	stats.mp -= mp_cost
 	var at: Vector2i = controller.get_position()
+	_check_same_spot(skill, skill_level)
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
 
 
@@ -588,11 +600,12 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 
 
 ## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
-## [constant REQUEST_GAP_MS] ago, and it isn't climbing or dead.
-func _can_attack(now_ms: int) -> bool:
+## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
+## after the air test).
+func _can_attack(now_ms: int, rope_allowed: bool = false) -> bool:
 	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
 		return false
-	return not (avatar.is_playing_once() or controller.ladder_rope != null
+	return not (avatar.is_playing_once() or (controller.ladder_rope != null and not rope_allowed)
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
