@@ -78,7 +78,8 @@ const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 @export var show_debug: bool = true
 ## Weapon the player holds (0 for none).
 @export var player_weapon: int = 0
-## Arrows or throwing stars for a ranged [member player_weapon] (an item id; 0 for none).
+## Debug: a full stack of these arrows or throwing stars starts in the Use tab (an item id; 0 for none). Shots take
+## their ammunition from the Use tab like any other.
 @export var player_bullet: int = 0
 ## Debug: skills bound to keys (key → skill id) on top of the character's key map, the first time it arrives.
 @export var player_skill_keys: Dictionary[Key, int] = {}
@@ -478,6 +479,10 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.skill_up(skill_id, count)))
 	hud.stat_window.get_weapon_id = func() -> int:
 		return player.weapon.id if player != null and player.weapon != null else 0
+	hud.stat_window.get_projectile_attack = func() -> int:
+		var found: Array = player.find_bullet(1) if player != null else []
+		var ammo: BulletData = Assets.bullet(int(found[1])) if not found.is_empty() else null
+		return ammo.get_attack() if ammo != null else 0
 	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
 		if session != null:
 			session.send_to_server(Packet.ability_up(stat, amount)))
@@ -514,7 +519,11 @@ func _enter_server() -> void:
 		for entry: Array in player.look:
 			if EquipSlots.get_slot(int(entry[1])) != 0:
 				worn.append(int(entry[1]))
-		session = GameServer.get_local().connect_client(player_stats, worn)
+		var items: Dictionary[int, int] = {}
+		var ammo: ItemData = Assets.item(player_bullet) if player_bullet > 0 else null
+		if ammo != null:
+			items[player_bullet] = ammo.get_slot_max()
+		session = GameServer.get_local().connect_client(player_stats, worn, items)
 	session.take_from_server()
 	player.send_message = session.send_to_server
 	Mob.local_character_id = session.character.id
@@ -1053,7 +1062,6 @@ func _spawn_player() -> void:
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
-	player.bullet_id = player_bullet
 	player.get_held_skill = hud.key_router.get_held_skill
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)

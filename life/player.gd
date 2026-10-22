@@ -50,11 +50,21 @@ const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
 const BUFF_REQUEST_GAP_MS: int = 500
 ## The Windows key-repeat delay: a key another control used starts acting at its first repeat.
 const KEY_REPEAT_DELAY_MS: int = 500
-## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), a weapon the skill doesn't take. Shown
-## at most every [constant MESSAGE_GAP_MS] (buffs.md "Using a buff"; the weapon message is assumed to share it).
+## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), shown at most every
+## [constant MESSAGE_GAP_MS] (buffs.md "Using a buff").
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
-const WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon"
 const MESSAGE_GAP_MS: int = 1000
+## A skill whose weapon list the weapon fails (skills.md 5.5): barehanded (type 0 / 39) SP 2947, otherwise SP 2946
+## (SP 2948, a missing secondary weapon, has no classic skill). Out of ammo on a skill shot (skills.md 5.9): SP 2021
+## (bow, crossbow) or SP 2022 (claw). These go through the shared notice throttle ([method _show_notice]).
+const NO_WEAPON_MESSAGE: String = "Unable to use skill. Weapon not equipped."
+const WRONG_WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon. " \
+		+ "Equip the proper gear."
+const NO_ARROWS_MESSAGE: String = "You have used up all of your arrows."
+const NO_STARS_MESSAGE: String = "You have used up all of your throwing-stars."
+## The shared notice throttle (ShowStringPoolNoticeThrottled_q): the same message again within this long is
+## dropped; one global last-message slot, so alternating messages always show.
+const NOTICE_GAP_MS: int = 1000
 ## A skill's cost the character can't pay (skills.md 8; SP 1999, 2000, 2010): error lines, at most one every
 ## [constant COST_MESSAGE_GAP_MS] across them, for buffs and attacks alike.
 const NO_HP_MESSAGE: String = "You don't have enough HP to use this skill."
@@ -112,7 +122,6 @@ class SpotCounter:
 @export var stats := CharacterStats.new()
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
 ## they never run out.
-@export var bullet_id: int = 0
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
 ## Until when (field ms) another buff or toggle request is blocked.
@@ -123,6 +132,11 @@ var skill_cooldowns: Dictionary[int, Array] = {}
 ## Shows a system line (a refused skill; set by the field).
 var show_message: Callable = func(_text: String) -> void: pass
 var _last_message_ms: int = -MESSAGE_GAP_MS
+## The shared notice throttle's last message and when it showed.
+var _last_notice: String = ""
+var _last_notice_ms: int = -NOTICE_GAP_MS
+## The ammunition the attack being played used: [Use-tab slot, item id, count], empty for none.
+var _bullet_used: Array = []
 var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 ## The attack key asked to leave Dark Sight; no more asks until the server answers.
 var _dark_sight_cancel_sent: bool = false
@@ -143,7 +157,7 @@ var weapon: AvatarPartData
 var shield: AvatarPartData
 ## Everything worn (the totals are worked out from it).
 var _equipment: Array[AvatarPartData] = []
-## The ammunition of [member bullet_id], or null.
+## The ammunition the current shot uses (the first fitting Use-tab stack, [method _find_bullet]), or null.
 var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
@@ -193,7 +207,6 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	add_child(_avatar_group)
 	_avatar_group.add_child(avatar)
 	_dress()
-	bullet = Assets.bullet(bullet_id) if bullet_id > 0 else null
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	controller.landed_hard.connect(_on_landed_hard)
@@ -261,7 +274,9 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 	var swing: CharacterAttack.Swing
-	if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
+	_bullet_used = find_bullet(1) if not prone else []
+	bullet = Assets.bullet(int(_bullet_used[1])) if not _bullet_used.is_empty() else null
+	if bullet != null:
 		var airborne: bool = controller.foothold == null or controller.jump_requested
 		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
 		swing = _shoot_after_melee_try(mobs, facing_left, not (claw and airborne), airborne and not claw)
@@ -302,8 +317,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
-	if (weapon == null or barehanded or not stats.weapon_usable
-			or not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id))):
+	if not _fits_skill_weapon(skill, now_ms):
 		return
 	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
@@ -328,7 +342,15 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
 						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)
 		SkillData.AttackKind.SHOOT:
-			if WeaponAttack.is_shoot_weapon(weapon) and bullet != null and not prone:
+			var needed: int = skill.get_value(skill_level, "bulletConsume")
+			if needed <= 0:
+				needed = maxi(skill.get_value(skill_level, "bulletCount"), 1)
+			_bullet_used = find_bullet(needed) if not prone else []
+			bullet = Assets.bullet(int(_bullet_used[1])) if not _bullet_used.is_empty() else null
+			if bullet == null and not prone and WeaponAttack.is_shoot_weapon(weapon):
+				_show_notice(NO_STARS_MESSAGE if WeaponAttack.get_weapon_type(weapon.id) \
+						== WeaponAttack.WeaponType.CLAW else NO_ARROWS_MESSAGE, now_ms)
+			if bullet != null:
 				var shot_range: int = skill.get_value(skill_level, "range")
 				shot_range = (shot_range + _get_shoot_range_bonus(true) if shot_range > 0
 						else WeaponAttack.get_shoot_range(weapon) + _get_shoot_range_bonus(false))
@@ -378,8 +400,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if skill_cooldowns.has(skill_id):
 		_show_refusal(COOLDOWN_MESSAGE, now_ms)
 		return
-	if weapon != null and not skill.fits_weapon(WeaponAttack.get_weapon_type(weapon.id)):
-		_show_refusal(WEAPON_MESSAGE, now_ms)
+	if not _fits_skill_weapon(skill, now_ms):
 		return
 	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
@@ -425,6 +446,64 @@ func _play_afterimage(duration_ms: int) -> void:
 	tween.tween_property(group, ^"scale", Vector2(AFTERIMAGE_SCALE, AFTERIMAGE_SCALE), seconds)
 	tween.tween_property(group, ^"modulate:a", 0.0, seconds)
 	tween.chain().tween_callback(group.queue_free)
+
+
+## Whether the weapon passes [param skill]'s weapon list (skills.md 5.5): an empty list passes anything, bare hands
+## and weapons the character can't use included; bare hands count as type 39. A failing list shows its message.
+func _fits_skill_weapon(skill: SkillData, now_ms: int) -> bool:
+	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null \
+			else WeaponAttack.get_weapon_type(BAREHANDS)
+	if skill.fits_weapon(weapon_type):
+		return true
+	var bare: bool = weapon == null or weapon.id == BAREHANDS
+	_show_notice(NO_WEAPON_MESSAGE if bare else WRONG_WEAPON_MESSAGE, now_ms)
+	return false
+
+
+## The first Use-tab stack, in slot order, of ammunition for the weapon (bows 2060xxx, crossbows 2061xxx, claws
+## 207xxxx) holding at least [param count] whose level requirement the character meets (items.md "Ammo" 2):
+## [slot, item id, count], empty when there is none or the weapon doesn't shoot.
+func find_bullet(count: int) -> Array:
+	if not WeaponAttack.is_shoot_weapon(weapon):
+		return []
+	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id)
+	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	var order: Array = slots.keys()
+	order.sort()
+	for slot: int in order:
+		var item_id: int = int(slots[slot][0])
+		if not _is_ammo_for(weapon_type, item_id) or int(slots[slot][1]) < count:
+			continue
+		var item: ItemData = Assets.item(item_id)
+		if item != null and stats.level < int(item.info.get("reqLevel", 0)):
+			continue
+		if Assets.bullet(item_id) != null:
+			return [slot, item_id, count]
+	return []
+
+
+static func _is_ammo_for(weapon_type: int, item_id: int) -> bool:
+	@warning_ignore("integer_division")
+	var thousands: int = item_id / 1000
+	match weapon_type:
+		WeaponAttack.WeaponType.BOW:
+			return thousands == 2060
+		WeaponAttack.WeaponType.CROSSBOW:
+			return thousands == 2061
+		WeaponAttack.WeaponType.CLAW:
+			@warning_ignore("integer_division")
+			return thousands / 10 == 207
+	return false
+
+
+## Shows [param text] through the shared notice throttle: dropped when it is the last message shown and that was
+## less than [constant NOTICE_GAP_MS] ago.
+func _show_notice(text: String, now_ms: int) -> void:
+	if text == _last_notice and now_ms - _last_notice_ms < NOTICE_GAP_MS:
+		return
+	_last_notice = text
+	_last_notice_ms = now_ms
+	show_message.call(text)
 
 
 func _show_refusal(text: String, now_ms: int) -> void:
@@ -599,7 +678,9 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		op = Packet.MAGIC_ATTACK
 	elif not swing.shots.is_empty():
 		op = Packet.SHOOT_ATTACK
-	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets))
+	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
+	var used: Array = _bullet_used if not swing.shots.is_empty() else []
+	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones

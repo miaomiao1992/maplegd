@@ -128,6 +128,9 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	@warning_ignore("integer_division")
 	avoidability = total_dexterity / 6 + total_luck / 3 + 5 + int(bonus.get("incEVA", 0))
 	weapon_attack = int(bonus.get("incWAT", 0))
+	# With the weapon slot empty the total gets 5 more, for hits and the stat window alike (combat.md 1.6).
+	if weapon == null or weapon.id == DamageFormulas.BARE_HANDS_WEAPON:
+		weapon_attack += DamageFormulas.BARE_HANDS_ATTACK
 	attack_power = int(bonus.get("incPAD", 0))
 	critical_rate = BASE_CRITICAL_RATE + int(bonus.get("incCRT", 0))
 	critical_damage = BASE_CRITICAL_DAMAGE + int(bonus.get("incCRD", 0))

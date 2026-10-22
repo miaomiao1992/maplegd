@@ -337,8 +337,9 @@ static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
 
 ## An attack: [param targets] holds one entry per mob, {"id", "damage": Array[int] (one per line), "delays":
 ## Array[int] (ms after the attack starts)}; [param skill_id] at [param skill_level] (0 for none).
-static func attack(op: int, skill_id: int, skill_level: int, targets: Array) -> Dictionary:
-	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets}
+## An attack; a shot also names its ammunition, [param bullet] = [Use-tab slot, item id, count] (empty for none).
+static func attack(op: int, skill_id: int, skill_level: int, targets: Array, bullet: Array = []) -> Dictionary:
+	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets, "bullet": bullet}
 
 
 static func chat(text: String) -> Dictionary:

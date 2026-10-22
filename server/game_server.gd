@@ -55,11 +55,17 @@ static func get_local() -> GameServer:
 
 
 ## Connects a client playing a character made from [param starting_stats] (there are no accounts yet).
-## [param starting_equipment]: the item ids it wears, made into new items.
-func connect_client(starting_stats: CharacterStats, starting_equipment: Array[int] = []) -> ClientSession:
+## [param starting_equipment]: the item ids it wears, made into new items; [param starting_items]: item id → count
+## put in its inventory (debug ammunition).
+func connect_client(starting_stats: CharacterStats, starting_equipment: Array[int] = [],
+		starting_items: Dictionary[int, int] = {}) -> ClientSession:
 	var session := ClientSession.new()
 	session.character = ServerCharacter.new(_next_character_id, starting_stats)
 	ServerEquipment.wear_new(session.character, starting_equipment)
+	for item_id: int in starting_items:
+		var item: ItemData = Assets.item(item_id)
+		if item != null:
+			session.character.inventory.add(item_id, starting_items[item_id], item.get_slot_max())
 	_next_character_id += 1
 	sessions.append(session)
 	return session
@@ -304,9 +310,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
-			# The Equip tab, worn equipment included (the clone has no character-data packet yet).
-			session.send_to_client(Packet.inventory_operation(ItemData.Tab.EQUIP,
-					session.character.inventory.tabs[ItemData.Tab.EQUIP].duplicate(true)))
+			# Every tab, worn equipment included (the clone has no character-data packet yet).
+			for tab: int in session.character.inventory.tabs:
+				session.send_to_client(Packet.inventory_operation(tab,
+						session.character.inventory.tabs[tab].duplicate(true)))
 			ServerBuffs.send_all(self, session)
 		Packet.MOB_MOVE:
 			if session.field != null:

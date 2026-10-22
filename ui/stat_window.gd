@@ -115,7 +115,9 @@ var gate := ExclusiveGate.new()
 var exp_table: ExpTableData
 ## The worn weapon's item id (0 for none) and its ammo's attack, for the attack range (set by the host).
 var get_weapon_id: Callable = func() -> int: return 0
-var projectile_attack: int = 0
+## The weapon attack of the ammunition shots would use (the first fitting Use-tab stack; 0 for none), asked on
+## each refresh (CUIStat__CalcDamageRange_q → HasBullet).
+var get_projectile_attack: Callable = func() -> int: return 0
 
 ## Where tooltips draw (the HUD's top layer; set by the host), the one shown and the field hovered since when.
 var tool_tip_layer: Control
@@ -313,7 +315,7 @@ func _show_detail() -> void:
 
 ## The attack range shown (decomp/spec/characters.md "Stat window attack range").
 func get_attack_range() -> Vector2i:
-	return DamageFormulas.get_shown_attack_range(stats, get_weapon_id.call(), projectile_attack)
+	return DamageFormulas.get_shown_attack_range(stats, get_weapon_id.call(), get_projectile_attack.call())
 
 
 func _set_text(texts: Node, field: String, value: String, color: Color = TEXT_COLOR) -> void:

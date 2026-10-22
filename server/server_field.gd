@@ -169,6 +169,20 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
 
 
+## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md
+## "Attack packets") when that slot holds that item; nothing otherwise.
+func _take_ammo(session: ClientSession, bullet: Array) -> void:
+	if bullet.size() < 3:
+		return
+	var slot: int = int(bullet[0])
+	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, {})
+	if not slots.has(slot) or int(slots[slot][0]) != int(bullet[1]):
+		return
+	session.character.inventory.take(ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
+	var left: Array = slots.get(slot, [int(bullet[1]), 0])
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
+
+
 ## An attack by [param session]'s character: its skill's cost is spent, every mob it reaches is provoked and
 ## takes its damage lines at once (Cosmic's model); a killed mob leaves, and its EXP and drops are given out
 ## (the drops appear when the killing hit lands on the client).
@@ -188,6 +202,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 				if not changed.is_empty():
 					@warning_ignore("integer_division")
 					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
+	_take_ammo(session, message.get("bullet", []))
 	var critical: bool = false
 	for target: Dictionary in message.get("targets", []):
 		var mob: ServerMob = mobs.get(int(target["id"]))
@@ -206,9 +221,10 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			critical = true
 		if killed:
 			_kill(mob, session, last_delay)
-		elif skill_id > 0 and damages.any(func(value: Variant) -> bool: return int(value) > 0):
+			continue
+		if skill_id > 0 and damages.any(func(value: Variant) -> bool: return int(value) > 0):
 			_debuff(mob, skill_id, int(message.get("skill_level", 0)), character.id)
-		elif not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
+		if not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:

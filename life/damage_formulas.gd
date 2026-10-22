@@ -381,11 +381,11 @@ static func get_weapon_formula(stats: CharacterStats, weapon_type: WeaponAttack.
 ## "Stat window attack range", CUIStat__CalcDamageRange_q): the damage formula's terms without the mob, the low end
 ## with the smaller of the swing / stab multipliers and the mastery, the high end with the larger and no mastery.
 ## Bows, crossbows and claws use the shot, with [param projectile_attack] added to the weapon attack. Bare hands
-## count as pseudo-weapon 1392000 (type 39) with [constant BARE_HANDS_ATTACK] weapon attack; a weapon the character
-## can't use keeps its own formula but gets that attack too (its own adds nothing; the RE's pick, M). Whether combat
-## does the same isn't settled (combat.md still says 1 damage), so only the window uses it.
+## count as pseudo-weapon 1392000 (type 39); their [constant BARE_HANDS_ATTACK] weapon attack is already in the
+## stats' total (combat uses it too, combat.md 1.6). A weapon the character can't use keeps its own formula and gets
+## that attack in the window (its own adds nothing; the RE's pick, M).
 static func get_shown_attack_range(stats: CharacterStats, weapon_id: int, projectile_attack: int = 0) -> Vector2i:
-	var bare_hands: bool = weapon_id == 0
+	var bare_hands: bool = weapon_id == 0 or weapon_id == BARE_HANDS_WEAPON
 	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(BARE_HANDS_WEAPON if bare_hands \
 			else weapon_id)
 	var shooting: bool = weapon_type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW,
@@ -398,7 +398,7 @@ static func get_shown_attack_range(stats: CharacterStats, weapon_id: int, projec
 		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.STAB))
 	formulas.sort_custom(func(a: WeaponFormula, b: WeaponFormula) -> bool: return a.multiplier < b.multiplier)
 	var attack: int = stats.weapon_attack + (projectile_attack if shooting else 0) \
-			+ (BARE_HANDS_ATTACK if bare_hands or not stats.weapon_usable else 0)
+			+ (BARE_HANDS_ATTACK if not bare_hands and not stats.weapon_usable else 0)
 	var low: WeaponFormula = formulas[0]
 	var high: WeaponFormula = formulas[-1]
 	return Vector2i(int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(stats.weapon_mastery))),
