@@ -218,7 +218,7 @@ func _connect(path: String, action: Callable) -> void:
 
 func _on_visibility_changed() -> void:
 	if not visible:
-		_drop_held_outside()
+		put_back_held()
 		return
 	var parent := get_parent() as Control
 	if not _placed and parent != null:
@@ -400,7 +400,9 @@ func _click_palette(index: int) -> void:
 	_after_edit()
 
 
-## Esc: the held binding goes back to the key it came from (any kind; one from the palette just goes back there).
+## Esc, closing the window, OK, Cancel and a preset switch: the held binding goes back to the key it came from (any
+## kind; one from the palette just goes back there). In CW picking a binding up never unbinds it (ui-windows.md
+## "Binding by drag").
 func put_back_held() -> void:
 	if _held.is_empty():
 		return
@@ -451,7 +453,7 @@ func _get_changes() -> Dictionary:
 
 
 func _confirm() -> void:
-	_drop_held_outside()
+	put_back_held()
 	var changes: Dictionary = _get_changes()
 	if not changes.is_empty():
 		changes_confirmed.emit(shown_preset, changes)
@@ -474,7 +476,7 @@ func apply_default(default_set: int) -> void:
 
 
 func _ask_cancel() -> void:
-	_drop_held_outside()
+	put_back_held()
 	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
 		return
@@ -492,7 +494,7 @@ func _revert_and_close() -> void:
 
 ## The close X (and the Set Key shortcut while open): asks to save when something changed; No reverts (live).
 func ask_close() -> void:
-	_drop_held_outside()
+	put_back_held()
 	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
 		close_requested.emit()
 		return
@@ -509,7 +511,7 @@ func _ask_clear() -> void:
 func _ask_preset(preset: int) -> void:
 	if preset == shown_preset:
 		return
-	_drop_held_outside()
+	put_back_held()
 	if _get_changes().is_empty():
 		preset_wanted.emit(preset)
 		return

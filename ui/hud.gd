@@ -123,6 +123,9 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 		item_window.equipment_held = equipment_window.get_held
 		item_window.release_equipment_held = equipment_window.release_held
 	if status_bar != null:
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "Equip":
+				toggle_equipment_window())
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Equip":
 				toggle_equipment_window())
@@ -201,6 +204,14 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 		dialog.chosen.connect(key_binding_window.apply_default)
 		_show_modal(dialog))
 	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
+	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
+	if status_bar != null:
+		status_bar.button_clicked.connect(func(button_name: String) -> void:
+			if button_name == "Key":
+				toggle_key_binding_window())
+		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
+			if menu == "menu" and entry == "KeyBindings":
+				toggle_key_binding_window())
 	_raise_popups()
 
 

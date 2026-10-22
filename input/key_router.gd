@@ -121,7 +121,9 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or key_map == null:
+	# Held keys repeat at the OS key-repeat rate (a held potion key keeps drinking within the item gates; menu and
+	# face keys repeat too; ui-windows.md "Keys in play").
+	if key == null or not key.pressed or key_map == null:
 		return
 	var scan: int = ScanCodes.from_event(key)
 	if scan < 0:

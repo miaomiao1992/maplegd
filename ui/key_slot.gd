@@ -82,12 +82,20 @@ func _draw() -> void:
 	var sprite: SpriteData = get_icon(binding, layout, unusable)
 	if sprite == null or sprite.texture == null:
 		return
-	var tint: Color = GRAYED if quick_slot and count == 0 else Color.WHITE
-	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), tint)
-	if count > 0:
+	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
+	var grayed: bool = count == 0 and _grays_when_empty(int(binding[1]))
+	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
+	if count >= 0 and not grayed:
 		_draw_count(mini(count, MAX_COUNT))
 	if quick_slot and type == KeyMapData.Type.SKILL:
 		_draw_cooldown()
+
+
+## Chairs (301xxxx) and emotion items (516xxxx) gray out at 0 (KeySlotRenderer__DrawIcon_q).
+static func _grays_when_empty(item_id: int) -> bool:
+	@warning_ignore("integer_division")
+	var group: int = item_id / 10000
+	return group == 301 or group == 516
 
 
 func _process(_delta: float) -> void:
