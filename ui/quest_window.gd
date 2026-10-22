@@ -1,6 +1,6 @@
 ## The quest list window (decomp/spec/ui-drawing.md "Quest window" and "Quest window behavior", quests.md "Quest
-## window"; UI/Quest.img/Quest/list): 246 × 397, four tabs (Available, In Progress, Completed, Recommended) at x 6 / 78
-## / 150 / 222, y 24 (the others 1 px lower), up to 14 rows every 21 px from y 53 with the VScr4 scroll bar at
+## window"; UI/Quest.img/Quest/list): 246 × 397, three tabs (Available, In Progress, Completed; live CW has no
+## Recommended tab) at x 6 / 78 / 150, y 24 (the others 1 px lower), up to 14 rows every 21 px from y 53 with the VScr4 scroll bar at
 ## (225, 50), 314 tall, and Basic's BtClose at (227, 7).
 ## - Each tab groups its rows by area (a QuestCategory entry): a header "%s (%d)" (Arial 12 white on the group's
 ##   color/sub, a +/- button to collapse it) over its rows (Arial 11 #333333, the selected one white on #336699).
@@ -12,7 +12,8 @@
 ##   leave that tab.
 ## - Each row's state icon: 0 startable (icon5 animated until its detail was viewed, then icon0), 1 in progress
 ##   (icon2), 2 completable (icon3), 3 completed (icon4), 4 timed (icon7), 5 a chain in progress (icon8).
-## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail does the same.
+## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail toggles it.
+## - An empty tab shows its notice centered in the list area; In Progress rows aren't shifted (live).
 ## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
 ## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
 ## aren't.
@@ -24,7 +25,7 @@ signal close_requested
 ## The player wants to forfeit [param quest_id].
 signal forfeit_requested(quest_id: int)
 
-enum Tab { AVAILABLE = 0, IN_PROGRESS = 1, COMPLETED = 2, RECOMMENDED = 3 }
+enum Tab { AVAILABLE = 0, IN_PROGRESS = 1, COMPLETED = 2 }
 ## Row states (the icon).
 enum RowState { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2, COMPLETED = 3, TIMED = 4, CHAIN = 5 }
 
@@ -54,7 +55,7 @@ const ROW_TOP: int = 53
 const SCROLL_AT := Vector2(225, 50)
 const SCROLL_LENGTH: int = 314
 const SCROLL_PIECES: String = "VScr4"
-const TAB_X: Array[int] = [6, 78, 150, 222]
+const TAB_X: Array[int] = [6, 78, 150]
 const TAB_TOP: int = 24
 const TAB_SIZE := Vector2(72, 20)
 const HEADER_FILL_AT := Vector2(10, 54)
@@ -64,8 +65,6 @@ const HEADER_BUTTON_AT := Vector2(13, 57)
 const ICON_X: int = 11
 const STATIC_ICON_Y: int = 55
 const ANIMATED_ICON_Y: int = 53
-## The In Progress tab's rows shift right for their extra control.
-const IN_PROGRESS_SHIFT: float = 15.0
 ## Per state: the icon and, for animated ones, how far below y 53 it sits.
 const STATE_ICONS: Dictionary[RowState, String] = {RowState.STARTABLE: "icon5", RowState.IN_PROGRESS: "icon2",
 		RowState.COMPLETABLE: "icon3", RowState.COMPLETED: "icon4", RowState.TIMED: "icon7", RowState.CHAIN: "icon8"}
@@ -84,9 +83,8 @@ const CLOSE_AT := Vector2(227, 7)
 const INFO_AT := Vector2(242, 0)
 const FIRST_POSITION := Vector2(210, 210)
 const DRAG_HEIGHT: float = 20.0
-## The Recommended tab lists only quests 1200–1399 (none live).
-const RECOMMENDED_FROM: int = 1200
-const RECOMMENDED_TO: int = 1399
+## The empty tab's notice is centered in the list area (x 8, 211 wide; y 53, 314 tall).
+const NOTICE_AREA := Rect2(8, 53, 211, 314)
 const MAPLE_ISLAND_AREA: int = 1
 ## Maps below this id are Maple Island's.
 const VICTORIA_FIRST_MAP: int = 10000000
@@ -132,7 +130,7 @@ func _ready() -> void:
 	add_child(_scroll)
 	var detail: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "/BtDetail")
 	detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
-	detail.pressed.connect(_open_selected)
+	detail.pressed.connect(_toggle_details)
 	add_child(detail)
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	if basic != null:
@@ -211,11 +209,8 @@ func _build_quest_rows() -> Array[Row]:
 		var quest: QuestData = Assets.quest(quest_id)
 		if quest == null or QuestChecks.is_excluded(quest_id):
 			continue
-		var recommended: bool = quest_id >= RECOMMENDED_FROM and quest_id <= RECOMMENDED_TO
-		if (_tab == Tab.RECOMMENDED) != recommended:
-			continue
 		var parent: String = str(quest.info.get("parent", ""))
-		if not parent.is_empty() and _tab != Tab.RECOMMENDED:
+		if not parent.is_empty():
 			if not chains.has(parent):
 				chains[parent] = []
 			chains[parent].append(quest_id)
@@ -236,21 +231,19 @@ func _quest_row(quest: QuestData) -> Row:
 	row.quest_id = quest.id
 	match quests.records.get_state(quest.id):
 		QuestRecords.State.STARTED:
-			if _tab != Tab.IN_PROGRESS and _tab != Tab.RECOMMENDED:
+			if _tab != Tab.IN_PROGRESS:
 				return null
 			row.state = _started_state(quest)
 		QuestRecords.State.COMPLETED:
 			if _tab == Tab.AVAILABLE and _is_startable(quest):
 				row.state = RowState.STARTABLE
-			elif _tab == Tab.COMPLETED or _tab == Tab.RECOMMENDED:
+			elif _tab == Tab.COMPLETED:
 				# A repeatable quest that can start again shows as startable.
 				row.state = RowState.STARTABLE if _is_startable(quest) else RowState.COMPLETED
 			else:
 				return null
 		_:
-			if _tab == Tab.AVAILABLE and not _is_startable(quest):
-				return null
-			if _tab != Tab.AVAILABLE and _tab != Tab.RECOMMENDED:
+			if _tab != Tab.AVAILABLE or not _is_startable(quest):
 				return null
 			row.state = RowState.STARTABLE
 	return row if _is_shown_in_tab(quest) else null
@@ -406,12 +399,14 @@ func _draw() -> void:
 		_draw_piece("%s/Tab/%s/%d" % [ROOT, "enabled" if tab == _tab else "disabled", tab])
 	_has_animated_icons = false
 	if _rows.is_empty():
-		_draw_piece("%s/notice%d" % [ROOT, _tab])
+		var notice: SpriteData = layout.get_canvas("%s/notice%d" % [ROOT, _tab])
+		if notice != null:
+			draw_texture(notice.texture, (NOTICE_AREA.position + (NOTICE_AREA.size - notice.texture.get_size()) / 2.0)
+					.floor())
 		return
 	var header_font: Font = Assets.ui_font(12)
 	var font: Font = Assets.ui_font(11)
 	var prefix_font: Font = Assets.ui_font(11, true)
-	var shift: float = IN_PROGRESS_SHIFT if _tab == Tab.IN_PROGRESS else 0.0
 	for line: int in ROWS:
 		var index: int = _scroll.first + line
 		if index >= _rows.size():
@@ -431,22 +426,21 @@ func _draw() -> void:
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
-		_draw_state_icon(row, shift, dy)
-		var x: float = NAME_AT.x + shift
+			draw_rect(Rect2(SELECT_AT + Vector2(0, dy), Vector2(SELECT_WIDTH, 18)), SELECT_COLOR)
+		_draw_state_icon(row, dy)
+		var x: float = NAME_AT.x
 		var prefix: String = str(quest.info.get("type", ""))
 		if not prefix.is_empty() and prefix_font != null:
 			_draw_text(prefix_font, 11, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
 			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 3
-		var room: float = NAME_WIDTH - (x - NAME_AT.x) - shift
+		var room: float = NAME_WIDTH - (x - NAME_AT.x)
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
 		_draw_text(font, 11, cut_text(font, 11, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
 
 
-## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4), both + the In Progress
-## shift.
-func _draw_state_icon(row: Row, shift: float, dy: float) -> void:
+## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
+func _draw_state_icon(row: Row, dy: float) -> void:
 	var icon: String = STATE_ICONS[row.state]
 	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):
 		icon = VIEWED_ICON
@@ -454,11 +448,11 @@ func _draw_state_icon(row: Row, shift: float, dy: float) -> void:
 	if animation == null or animation.frames.is_empty():
 		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
 		if piece != null:
-			draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
+			draw_texture(piece.texture, Vector2(ICON_X, STATIC_ICON_Y + dy))
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	draw_texture(frame.texture, Vector2(ICON_X, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
 
 
 ## [param animation]'s frame at [param time_ms], looping.
@@ -544,6 +538,19 @@ func _gui_input(event: InputEvent) -> void:
 	if index == _selected and info_window.visible:
 		return
 	_selected = index
+	_open_selected()
+
+
+## BtDetail: closes the open panel, else opens it on the selected row (the first quest row when none is).
+func _toggle_details() -> void:
+	if info_window.visible:
+		info_window.visible = false
+		return
+	if _selected < 0:
+		for index: int in _rows.size():
+			if not _rows[index].header:
+				_selected = index
+				break
 	_open_selected()
 
 

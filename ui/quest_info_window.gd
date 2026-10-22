@@ -96,7 +96,8 @@ func _ready() -> void:
 func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_context: Dictionary) -> void:
 	quest = shown
 	tab = list_tab
-	var state: int = _panel_state(records)
+	# 0 Available, 1 In Progress, 2 Completed.
+	var state: int = tab
 	var lvmin: int = int(quest.start_check.get("lvmin", 0))
 	_header = LEVEL_TEXT % lvmin if lvmin > 0 else NO_LIMIT
 	if state == 2:
@@ -146,13 +147,6 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	visible = true
 	queue_redraw()
 	_body.queue_redraw()
-
-
-## 0 Available, 1 In Progress, 2 Completed: the tab, or the record's state in the Recommended tab.
-func _panel_state(records: QuestRecords) -> int:
-	if tab <= QuestWindow.Tab.COMPLETED:
-		return tab
-	return records.get_state(quest.id)
 
 
 func _add_section(text: String, boxed: bool, context: Dictionary) -> void:
