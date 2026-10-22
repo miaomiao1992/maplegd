@@ -264,6 +264,12 @@ func select_tab(tab: int) -> void:
 		refresh()
 
 
+## The cursor over this window (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
+func get_cursor_state(at: Vector2) -> int:
+	var slot: ItemSlot = _get_slot_at(at)
+	return GameCursor.ITEM_SLOT if slot != null and slot.item_id != 0 else GameCursor.NORMAL
+
+
 ## The slot under [param at] (window coordinates) on the shown page, null for none.
 func _get_slot_at(at: Vector2) -> ItemSlot:
 	if current_tab > 1:

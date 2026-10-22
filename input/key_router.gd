@@ -53,6 +53,8 @@ var message_handler: Callable = func(_text: String) -> void: pass
 var typing: Callable = func() -> bool: return false
 ## While true (chat typing, dead), presses aren't dispatched.
 var blocked: Callable = func() -> bool: return false
+## While true (chat typing, an NPC dialog), menu-function presses aren't dispatched.
+var menus_blocked: Callable = func() -> bool: return false
 
 ## Scan codes held now.
 var _held: Dictionary[int, bool] = {}
@@ -137,7 +139,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if not menu:
 			return
 	var face: bool = int(binding[0]) == KeyMapData.Type.FACE
-	if blocked.call() and not (face and typing.call() and scan in FUNCTION_KEYS):
+	# Menu keys only stop for the chat edit or a modal dialog; death doesn't block them (CW's menu dispatch has no
+	# dead check, ui-windows.md "Menu functions").
+	var stopped: bool = menus_blocked.call() if menu else blocked.call()
+	if stopped and not (face and typing.call() and scan in FUNCTION_KEYS):
 		return
 	match int(binding[0]):
 		KeyMapData.Type.FACE:

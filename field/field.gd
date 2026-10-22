@@ -455,6 +455,8 @@ func _add_hud() -> void:
 		if session != null:
 			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
+	hud.key_router.menus_blocked = func() -> bool:
+		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open()
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
 	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
@@ -617,6 +619,8 @@ func _handle_message(message: Dictionary) -> void:
 			if player != null:
 				player.apply_stat_change({})
 			_refresh_skill_window()
+			# CW redraws the stat window from the live stats every frame (passives change its totals).
+			_refresh_stat_window()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
@@ -627,6 +631,8 @@ func _handle_message(message: Dictionary) -> void:
 			if hud.equipment_window != null:
 				hud.equipment_window.refresh()
 			hud.refresh_quick_slot()
+			# Equipment and ammunition change the stat window's totals.
+			_refresh_stat_window()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.MESSAGE:

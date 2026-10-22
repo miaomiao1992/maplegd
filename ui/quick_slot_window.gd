@@ -89,6 +89,16 @@ func build_extras() -> void:
 		labels.add_child(label)
 
 
+## The cursor over the quick slot (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
+func get_cursor_state(at: Vector2) -> int:
+	for node: Node in get_node(SLOTS).get_children():
+		var slot := node as KeySlot
+		if slot != null and slot.is_visible_in_tree() and Rect2(slot.position, KeySlot.SIZE).has_point(at) \
+				and int(slot.binding[0]) != KeyMapData.Type.NONE:
+			return GameCursor.ITEM_SLOT
+	return GameCursor.NORMAL
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var key_bindings: UiLayoutData = Assets.ui_layout(KEY_BINDINGS_UI)

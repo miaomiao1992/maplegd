@@ -236,7 +236,9 @@ func get_stats_of(reason: int) -> Array[int]:
 	return stats
 
 
-## The combat total of a stat (buffs.md rule 1): (base + regular n) × (1 + Σ percent / 100) + Σ flat.
+## The combat total of a stat (buffs.md rule 1): b = base + regular n, then (int)(b × Σ percent / 100.0 + b) + Σ flat,
+## in CW's order (45 at 40 % is 63, not 62).
 func get_total(base: int, regular_stat: int, indie_flat: int, indie_percent: int = -1) -> int:
 	var percent: int = get_indie_sum(indie_percent) if indie_percent >= 0 else 0
-	return int((base + get_n(regular_stat)) * (1.0 + percent / 100.0)) + get_indie_sum(indie_flat)
+	var with_n: int = base + get_n(regular_stat)
+	return int(with_n * percent / 100.0 + with_n) + get_indie_sum(indie_flat)

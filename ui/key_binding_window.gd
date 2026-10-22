@@ -90,6 +90,8 @@ const SLOT_POSITIONS: Dictionary[int, Vector2] = {
 	82: Vector2(517, 120), 71: Vector2(551, 120), 73: Vector2(585, 120), 83: Vector2(517, 153), 79: Vector2(551, 153),
 	81: Vector2(585, 153), 72: Vector2(551, 219), 75: Vector2(517, 252), 80: Vector2(551, 252), 77: Vector2(585, 252),
 }
+## Where the window first opens (ui.md 11: window id 5, k = 12, at (15k, 15k)).
+const DEFAULT_POSITION := Vector2(180, 180)
 
 @export var layout: UiLayoutData
 ## The character's key settings (shared with the key router), items and stats.
@@ -220,10 +222,10 @@ func _on_visibility_changed() -> void:
 	if not visible:
 		put_back_held()
 		return
-	var parent := get_parent() as Control
-	if not _placed and parent != null:
+	# First open at the default table's spot for window id 5 (ui.md 11: k = 12, (15k, 15k)).
+	if not _placed:
 		_placed = true
-		position = ((parent.size - size) / 2.0).floor()
+		position = DEFAULT_POSITION
 	if settings == null:
 		return
 	shown_preset = settings.active

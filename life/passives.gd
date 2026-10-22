@@ -74,13 +74,16 @@ static func get_mastery_row(stats: CharacterStats, weapon_type: int) -> Array:
 
 
 ## The max HP (or MP, [param rate_key] "mmpR") a base of [param base] gives with the passives' percent (and, for HP,
-## their flat "mhpX"): (base + flat) × (1 + rate / 100), HP kept within 50-500000. The server uses it for its caps
+## their flat "mhpX"): b + b × rate / 100 in integers (b = base + flat), HP kept within 50-500000. The server uses it for its caps
 ## (no equipment there yet).
 static func get_boosted_max(stats: CharacterStats, base: int, rate_key: String, totals: Dictionary = {}) -> int:
 	if totals.is_empty():
 		totals = get_totals(stats, WeaponAttack.WeaponType.NONE)
 	var flat: int = int(totals.get("mhpX", 0)) if rate_key == "mhpR" else 0
-	var boosted: int = int((base + flat) * (1.0 + int(totals.get(rate_key, 0)) / 100.0))
+	# Integer math, as CW: b + b × rate / 100.
+	var with_flat: int = base + flat
+	@warning_ignore("integer_division")
+	var boosted: int = with_flat + with_flat * int(totals.get(rate_key, 0)) / 100
 	return clampi(boosted, MIN_MAX_HP, MAX_MAX_HP) if rate_key == "mhpR" else mini(boosted, MAX_MAX_HP)
 
 

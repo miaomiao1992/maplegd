@@ -243,7 +243,8 @@ func _lay_out() -> void:
 		_lines.append([["Attack Speed: ", LABEL, _font], [SPEEDS[speed], WHITE, _bold]])
 	for line: Array in STAT_LINES:
 		var template: int = int(item.info.get(line[0], 0))
-		var total: int = int(instance.get(line[0], template)) if not instance.is_empty() else template
+		# An instance stores only the stats that rolled above 0: a missing one is 0, not the template's.
+		var total: int = int(instance.get(line[0], 0)) if not instance.is_empty() else template
 		if total <= 0:
 			continue
 		var runs: Array = [["%s: " % line[1], LABEL, _font], ["+%d" % total, WHITE, _bold]]
