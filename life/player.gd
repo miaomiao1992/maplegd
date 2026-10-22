@@ -248,6 +248,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	controller.work(elapsed_ms)
 	if not controller.dead:
 		_enter_touched_portal()
+		_enter_key_portal()
 	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
@@ -1099,6 +1100,17 @@ func can_enter_portal() -> bool:
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
+## Uses the portal the character stands on while Up is held, checked every update: key-down events alone miss
+## it, since holding left or right stops the OS from repeating Up (live CW enters a portal walked into with Up
+## held).
+func _enter_key_portal() -> void:
+	if portals == null or not _is_held(&"move_up") or not can_enter_portal():
+		return
+	var portal: PortalData = portals.find_key_portal(int(controller.x), int(controller.y))
+	if portal != null:
+		portal_entered.emit(portal, false)
+
+
 ## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
 func _enter_touched_portal() -> void:
 	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) \
@@ -1141,8 +1153,3 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"jump", true):
 		controller.press_jump()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"move_up", true) and portals != null and can_enter_portal():
-		# The client checks portals on every key-down of up, autorepeat included (0x94C856).
-		var portal: PortalData = portals.find_key_portal(int(controller.x), int(controller.y))
-		if portal != null:
-			portal_entered.emit(portal, false)

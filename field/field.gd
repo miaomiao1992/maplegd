@@ -832,8 +832,8 @@ func _release_summons() -> void:
 			_summon_waiting.erase(entry)
 
 
-## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer and zMass of the ground it lands on, above the
-## life there (map-rendering.md 13). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
+## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs
+## ([LifeDrawOrder]). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
 func _on_drop_entered(message: Dictionary) -> void:
 	var source: Mob = _dying_mobs.get(int(message["source_id"]), _mobs_by_id.get(int(message["source_id"])))
 	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
@@ -845,7 +845,6 @@ func _on_drop_entered(message: Dictionary) -> void:
 	drop.setup(message)
 	var below: Array = space.find_foothold_below(drop.landing.x, drop.landing.y - 1)
 	var container: Node2D = get_life_container(below[0].layer if below[0] != null else 0)
-	drop.set_meta(LifeDrawOrder.Z_MASS_META, below[0].group if below[0] != null else 0)
 	container.add_child(drop)
 	LifeDrawOrder.sort(container)
 	drops[drop.id] = drop

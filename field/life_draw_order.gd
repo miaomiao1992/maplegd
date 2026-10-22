@@ -1,29 +1,28 @@
-## The draw order inside one map layer's life container (decomp/spec/map-rendering.md 13): by
-## −10 × zMass + kind, where zMass is the foothold group the thing stands on (0 on a ladder or rope; in the air it
-## keeps its last one) and kind puts mob < character < drop. Equal keys keep their order (insertion order).
-## NPCs draw under all other life of the layer: the spec's NPC z (above characters) contradicts live play, where
-## the character walks in front of NPCs (accuracy.md P3-06).
-## Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1);
-## anything else (effects, projectiles) draws above the layer's life, in its own order.
+## The draw order inside one map layer's life container, in bands: drops, then mobs (by −10 × zMass, zMass being
+## the foothold group they stand on: 0 on a ladder or rope, kept in the air; decomp/spec/map-rendering.md 13),
+## then other nodes (effects, projectiles) in their own order, then NPCs, then the character on top. Equal keys
+## keep their order. Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it
+## ([constant SIDE_META] −1 / +1).
+##
+## Only the mobs' zMass order follows the spec: its NPC, drop and character z (NPCs and drops above characters)
+## contradict live play, so the bands keep the order checked against the clients before (accuracy.md P3-06).
 class_name LifeDrawOrder
 extends RefCounted
 
-## Kind offsets within a zMass (the client's 29990 + k).
-const KIND_MOB: int = 1
-const KIND_CHARACTER: int = 2
-## NPCs: below every life key of the layer (see the class notes).
-const KIND_NPC: int = -(1 << 20)
-const KIND_DROP: int = 9
-## Effects and other nodes without a kind draw above every life key of the layer.
-const KIND_OTHER: int = 1 << 20
+## Band bases: far apart so a mob's −10 × zMass key stays inside its band.
+const BAND_DROP: int = -(2 << 20)
+const BAND_MOB: int = 0
+const BAND_OTHER: int = 1 << 20
+const BAND_NPC: int = 2 << 20
+const BAND_CHARACTER: int = 3 << 20
 ## Metadata: the node this one is drawn next to, and on which side (−1 before, +1 after).
 const OWNER_META: StringName = &"draw_owner"
 const SIDE_META: StringName = &"draw_side"
-## Metadata: the last zMass a mover stood on, and a drop's (from its landing foothold).
+## Metadata: the last zMass a mover stood on.
 const Z_MASS_META: StringName = &"z_mass"
 
 
-## Reorders [param container]'s children by the client's z rules, moving only what is out of place.
+## Reorders [param container]'s children by their keys, moving only what is out of place.
 static func sort(container: Node) -> void:
 	var children: Array[Node] = container.get_children()
 	var entries: Array = []
@@ -46,35 +45,21 @@ static func sort(container: Node) -> void:
 			container.move_child(node, index)
 
 
-## The draw key of [param node]: −10 × zMass + its kind; [constant KIND_OTHER] for nodes that aren't life.
+## The draw key of [param node]: its band, and for mobs −10 × zMass within it.
 static func get_key(node: Node) -> int:
-	var kind: int = _get_kind(node)
-	if kind == KIND_OTHER or kind == KIND_NPC:
-		return kind
-	return -10 * _get_z_mass(node) + kind
-
-
-static func _get_kind(node: Node) -> int:
 	if node is Mob:
-		return KIND_MOB
+		return BAND_MOB - 10 * _get_z_mass((node as Mob).playback, node)
 	if node is Player:
-		return KIND_CHARACTER
+		return BAND_CHARACTER
 	if node is Npc:
-		return KIND_NPC
+		return BAND_NPC
 	if node is DropView:
-		return KIND_DROP
-	return KIND_OTHER
+		return BAND_DROP
+	return BAND_OTHER
 
 
-## The foothold group [param node] stands on, remembered for when it is in the air.
-static func _get_z_mass(node: Node) -> int:
-	var controller: MovementController = null
-	if node is Player:
-		controller = (node as Player).controller
-	elif node is Mob:
-		controller = (node as Mob).playback
-	elif node is Npc:
-		controller = (node as Npc).playback
+## The foothold group the mover stands on, remembered for when it is in the air.
+static func _get_z_mass(controller: MovementController, node: Node) -> int:
 	if controller != null:
 		if controller.ladder_rope != null:
 			node.set_meta(Z_MASS_META, 0)
