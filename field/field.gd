@@ -439,7 +439,7 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 				or hud.is_npc_dialog_open()
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 		_follow_death()
@@ -620,6 +620,17 @@ func _handle_message(message: Dictionary) -> void:
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)
+		Packet.SHOP_OPEN:
+			_open_shop(message)
+		Packet.SHOP_RESULT:
+			var shop := hud.trade_window as ShopWindow
+			if shop != null:
+				shop.show_result(int(message["code"]), int(message.get("level", 0)))
+		Packet.STORAGE_RESULT:
+			if int(message["code"]) == Packet.STORAGE_OPENED:
+				_open_storage(message)
+			elif hud.trade_window is StorageWindow:
+				(hud.trade_window as StorageWindow).show_result(message)
 		Packet.MOB_HP_INDICATOR:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
@@ -644,6 +655,7 @@ func _handle_message(message: Dictionary) -> void:
 					player_stats.set(key, message["stats"][key])
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
+				_refresh_trade_window()
 			_refresh_stat_window()
 			_refresh_skill_window()
 			# Stats decide which worn items are usable (the wearDisabled overlay).
@@ -675,6 +687,7 @@ func _handle_message(message: Dictionary) -> void:
 			if hud.equipment_window != null:
 				hud.equipment_window.refresh()
 			hud.refresh_quick_slot()
+			_refresh_trade_window()
 			# Equipment and ammunition change the stat window's totals.
 			_refresh_stat_window()
 			if message.get("exclusive", false):
@@ -692,6 +705,7 @@ func _handle_message(message: Dictionary) -> void:
 			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
 		Packet.SET_FIELD:
 			hud.close_revive()
+			hud.close_trade_window()
 			hud.close_npc_dialog()
 			transfer_to(int(message["map_id"]), String(message["portal_name"]))
 		Packet.EXP_CHANGED:
@@ -1032,6 +1046,48 @@ func _apply_key_map(message: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
+
+
+## Opens an NPC's shop (SHOP_OPEN): its window's requests go to the server, Exit closes it there too.
+func _open_shop(message: Dictionary) -> void:
+	var shop: ShopWindow = ShopWindow.create()
+	shop.npc_id = int(message["npc_id"])
+	shop.goods = message["goods"]
+	shop.inventory = inventory
+	shop.stats = player_stats
+	shop.buy_requested.connect(func(index: int, item_id: int, quantity: int) -> void:
+		session.send_to_server(Packet.shop_buy(index, item_id, quantity)))
+	shop.sell_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
+		session.send_to_server(Packet.shop_sell(tab, slot, item_id, quantity)))
+	shop.recharge_requested.connect(func(slot: int) -> void: session.send_to_server(Packet.shop_recharge(slot)))
+	shop.close_requested.connect(func() -> void:
+		session.send_to_server(Packet.shop_close())
+		hud.close_trade_window())
+	hud.show_trade_window(shop)
+
+
+## Opens storage (STORAGE_RESULT "open"): its window's requests go to the server, Exit closes it there too.
+func _open_storage(message: Dictionary) -> void:
+	var storage: StorageWindow = StorageWindow.create()
+	storage.inventory = inventory
+	storage.stats = player_stats
+	storage.avatar_parts = player.avatar.parts if player != null else []
+	storage.set_contents(message)
+	storage.get_requested.connect(func(tab: int, index: int, quantity: int) -> void:
+		session.send_to_server(Packet.storage_get(tab, index, quantity)))
+	storage.put_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
+		session.send_to_server(Packet.storage_put(tab, slot, item_id, quantity)))
+	storage.sort_requested.connect(func() -> void: session.send_to_server(Packet.storage_sort()))
+	storage.mesos_requested.connect(func(amount: int) -> void: session.send_to_server(Packet.storage_mesos(amount)))
+	storage.close_requested.connect(func() -> void:
+		session.send_to_server(Packet.storage_close())
+		hud.close_trade_window())
+	hud.show_trade_window(storage)
+
+
+func _refresh_trade_window() -> void:
+	if hud.is_trade_window_open():
+		hud.trade_window.call(&"refresh")
 
 
 ## Shows the skills and SP again in the skill window.

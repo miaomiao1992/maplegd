@@ -1,0 +1,672 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/shop_window.gd" id="1_jespc"]
+[ext_resource type="Resource" path="res://assets_cw/ui/UIShop.tres" id="2_djq78"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/backgrnd.png" id="3_6sswc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/select.png" id="4_1rf7w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/disabledBack.png" id="5_0rfsa"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="6_04c2v"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="7_5dg4r"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/checkBox/0.png" id="8_yb1v8"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/checkBox/1.png" id="9_bfyt6"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="10_bilae"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/enabled/0.png" id="11_20otm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/enabled/1.png" id="12_4i6jt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/enabled/2.png" id="13_pgjbj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/enabled/3.png" id="14_t8hrj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/disabled/0.png" id="15_sfgpq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/disabled/1.png" id="16_q3ru1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/disabled/2.png" id="17_tlerd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabSell/disabled/3.png" id="18_l2wgk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/enabled/0.png" id="19_dvduc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/enabled/1.png" id="20_q2h1n"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/enabled/2.png" id="21_kmtoi"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/enabled/3.png" id="22_8do0d"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/enabled/4.png" id="23_63d0f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/disabled/0.png" id="24_cf3yq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/disabled/1.png" id="25_vhgdy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/disabled/2.png" id="26_62q41"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/disabled/3.png" id="27_k8set"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/TabBuy/disabled/4.png" id="28_pjpgq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/meso.png" id="29_jujpa"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/arrow.png" id="30_udlif"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtBuy/normal/0.png" id="31_ssu03"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtBuy/pressed/0.png" id="32_kv8tc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtBuy/disabled/0.png" id="33_wuk76"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtBuy/mouseOver/0.png" id="34_tw2ah"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtSell/normal/0.png" id="35_pursk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtSell/pressed/0.png" id="36_wi161"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtSell/disabled/0.png" id="37_mi366"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtSell/mouseOver/0.png" id="38_wdekh"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtExit/normal/0.png" id="39_l82lg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtExit/pressed/0.png" id="40_bd7vu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtExit/disabled/0.png" id="41_h3kn0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtExit/mouseOver/0.png" id="42_7yudr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtRecharge/normal/0.png" id="43_kylpo"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtRecharge/pressed/0.png" id="44_r25cv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtRecharge/disabled/0.png" id="45_gpaki"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/BtRecharge/mouseOver/0.png" id="46_he86m"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/mesoBox.png" id="47_ek2gk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIShop/Shop/mesoBox2.png" id="48_sduqu"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="49_ldvvm"]
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("8_yb1v8")
+origin = Vector2i(-248, -18)
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("9_bfyt6")
+origin = Vector2i(-248, -18)
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_8"), SubResource("Resource_9")])
+
+[sub_resource type="Resource" id="Resource_13"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("11_20otm")
+origin = Vector2i(-237, -96)
+
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("12_4i6jt")
+origin = Vector2i(-281, -96)
+
+[sub_resource type="Resource" id="Resource_15"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("13_pgjbj")
+origin = Vector2i(-325, -96)
+
+[sub_resource type="Resource" id="Resource_16"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("14_t8hrj")
+origin = Vector2i(-369, -96)
+
+[sub_resource type="Resource" id="Resource_17"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_13"), SubResource("Resource_14"), SubResource("Resource_15"), SubResource("Resource_16")])
+
+[sub_resource type="Resource" id="Resource_22"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("15_sfgpq")
+origin = Vector2i(-237, -97)
+
+[sub_resource type="Resource" id="Resource_23"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("16_q3ru1")
+origin = Vector2i(-281, -97)
+
+[sub_resource type="Resource" id="Resource_24"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("17_tlerd")
+origin = Vector2i(-325, -97)
+
+[sub_resource type="Resource" id="Resource_25"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("18_l2wgk")
+origin = Vector2i(-369, -97)
+
+[sub_resource type="Resource" id="Resource_26"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_22"), SubResource("Resource_23"), SubResource("Resource_24"), SubResource("Resource_25")])
+
+[sub_resource type="Resource" id="Resource_31"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("19_dvduc")
+origin = Vector2i(-7, -96)
+
+[sub_resource type="Resource" id="Resource_32"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("20_q2h1n")
+origin = Vector2i(-64, -96)
+
+[sub_resource type="Resource" id="Resource_33"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("21_kmtoi")
+origin = Vector2i(-7, -96)
+
+[sub_resource type="Resource" id="Resource_34"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("22_8do0d")
+origin = Vector2i(-64, -96)
+
+[sub_resource type="Resource" id="Resource_35"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("23_63d0f")
+origin = Vector2i(-64, -96)
+
+[sub_resource type="Resource" id="Resource_36"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_31"), SubResource("Resource_32"), SubResource("Resource_33"), SubResource("Resource_34"), SubResource("Resource_35")])
+
+[sub_resource type="Resource" id="Resource_42"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("24_cf3yq")
+origin = Vector2i(-7, -97)
+
+[sub_resource type="Resource" id="Resource_43"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("25_vhgdy")
+origin = Vector2i(-64, -97)
+
+[sub_resource type="Resource" id="Resource_44"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("26_62q41")
+origin = Vector2i(-7, -97)
+
+[sub_resource type="Resource" id="Resource_45"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("27_k8set")
+origin = Vector2i(-64, -97)
+
+[sub_resource type="Resource" id="Resource_46"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("28_pjpgq")
+origin = Vector2i(-64, -97)
+
+[sub_resource type="Resource" id="Resource_47"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_42"), SubResource("Resource_43"), SubResource("Resource_44"), SubResource("Resource_45"), SubResource("Resource_46")])
+
+[sub_resource type="Resource" id="Resource_55"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("31_ssu03")
+origin = Vector2i(-154, -34)
+
+[sub_resource type="Resource" id="Resource_56"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_55")])
+
+[sub_resource type="Resource" id="Resource_58"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("32_kv8tc")
+origin = Vector2i(-154, -34)
+
+[sub_resource type="Resource" id="Resource_59"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_58")])
+
+[sub_resource type="Resource" id="Resource_61"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("33_wuk76")
+origin = Vector2i(-154, -34)
+
+[sub_resource type="Resource" id="Resource_62"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_61")])
+
+[sub_resource type="Resource" id="Resource_64"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("34_tw2ah")
+origin = Vector2i(-154, -34)
+
+[sub_resource type="Resource" id="Resource_65"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_64")])
+
+[sub_resource type="Resource" id="Resource_67"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("35_pursk")
+origin = Vector2i(-384, -34)
+
+[sub_resource type="Resource" id="Resource_68"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_67")])
+
+[sub_resource type="Resource" id="Resource_70"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("36_wi161")
+origin = Vector2i(-384, -34)
+
+[sub_resource type="Resource" id="Resource_71"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_70")])
+
+[sub_resource type="Resource" id="Resource_73"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("37_mi366")
+origin = Vector2i(-384, -34)
+
+[sub_resource type="Resource" id="Resource_74"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_73")])
+
+[sub_resource type="Resource" id="Resource_76"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("38_wdekh")
+origin = Vector2i(-384, -34)
+
+[sub_resource type="Resource" id="Resource_77"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_76")])
+
+[sub_resource type="Resource" id="Resource_79"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("39_l82lg")
+origin = Vector2i(-154, -14)
+
+[sub_resource type="Resource" id="Resource_80"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_79")])
+
+[sub_resource type="Resource" id="Resource_82"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("40_bd7vu")
+origin = Vector2i(-154, -14)
+
+[sub_resource type="Resource" id="Resource_83"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_82")])
+
+[sub_resource type="Resource" id="Resource_85"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("41_h3kn0")
+origin = Vector2i(-154, -14)
+
+[sub_resource type="Resource" id="Resource_86"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_85")])
+
+[sub_resource type="Resource" id="Resource_88"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("42_7yudr")
+origin = Vector2i(-154, -14)
+
+[sub_resource type="Resource" id="Resource_89"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_88")])
+
+[sub_resource type="Resource" id="Resource_91"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("43_kylpo")
+
+[sub_resource type="Resource" id="Resource_92"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_91")])
+
+[sub_resource type="Resource" id="Resource_94"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("44_r25cv")
+
+[sub_resource type="Resource" id="Resource_95"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_94")])
+
+[sub_resource type="Resource" id="Resource_97"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("45_gpaki")
+
+[sub_resource type="Resource" id="Resource_98"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_97")])
+
+[sub_resource type="Resource" id="Resource_100"]
+script = ExtResource("7_5dg4r")
+texture = ExtResource("46_he86m")
+
+[sub_resource type="Resource" id="Resource_101"]
+script = ExtResource("10_bilae")
+frames = Array[ExtResource("7_5dg4r")]([SubResource("Resource_100")])
+
+[node name="UIShop" type="Control" unique_id=207046393]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 465.0
+offset_bottom = 379.0
+mouse_filter = 2
+script = ExtResource("1_jespc")
+layout = ExtResource("2_djq78")
+
+[node name="Shop" type="Control" parent="." unique_id=141442399]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="Shop" unique_id=1047201760]
+layout_mode = 0
+offset_right = 465.0
+offset_bottom = 379.0
+mouse_filter = 2
+texture = ExtResource("3_6sswc")
+
+[node name="select" type="TextureRect" parent="Shop" unique_id=868270381]
+visible = false
+layout_mode = 0
+offset_right = 162.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("4_1rf7w")
+
+[node name="disabledBack" type="TextureRect" parent="Shop" unique_id=155564267]
+visible = false
+layout_mode = 0
+offset_right = 35.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = ExtResource("5_0rfsa")
+
+[node name="checkBox" type="Control" parent="Shop" unique_id=1217377078]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_10")
+
+[node name="TabSell" type="Control" parent="Shop" unique_id=64433348]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="enabled" type="Control" parent="Shop/TabSell" unique_id=1782400098]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_17")
+
+[node name="disabled" type="Control" parent="Shop/TabSell" unique_id=834101595]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_26")
+
+[node name="TabBuy" type="Control" parent="Shop" unique_id=1169613561]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="enabled" type="Control" parent="Shop/TabBuy" unique_id=32643970]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_36")
+
+[node name="disabled" type="Control" parent="Shop/TabBuy" unique_id=2089880552]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_47")
+
+[node name="meso" type="TextureRect" parent="Shop" unique_id=1887995113]
+visible = false
+layout_mode = 0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("29_jujpa")
+
+[node name="arrow" type="TextureRect" parent="Shop" unique_id=1468817915]
+visible = false
+layout_mode = 0
+offset_top = 4.0
+offset_right = 7.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = ExtResource("30_udlif")
+
+[node name="BtBuy" type="Control" parent="Shop" unique_id=1006682015]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="Shop/BtBuy" unique_id=85092525]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_56")
+
+[node name="pressed" type="Control" parent="Shop/BtBuy" unique_id=1553429764]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_59")
+
+[node name="disabled" type="Control" parent="Shop/BtBuy" unique_id=2066890311]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_62")
+
+[node name="mouseOver" type="Control" parent="Shop/BtBuy" unique_id=1358130595]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_65")
+
+[node name="BtSell" type="Control" parent="Shop" unique_id=667471898]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="Shop/BtSell" unique_id=2036351784]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_68")
+
+[node name="pressed" type="Control" parent="Shop/BtSell" unique_id=817270788]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_71")
+
+[node name="disabled" type="Control" parent="Shop/BtSell" unique_id=1164721944]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_74")
+
+[node name="mouseOver" type="Control" parent="Shop/BtSell" unique_id=418403854]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_77")
+
+[node name="BtExit" type="Control" parent="Shop" unique_id=2033121364]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="Shop/BtExit" unique_id=38145364]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_80")
+
+[node name="pressed" type="Control" parent="Shop/BtExit" unique_id=1514741389]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_83")
+
+[node name="disabled" type="Control" parent="Shop/BtExit" unique_id=1453358395]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_86")
+
+[node name="mouseOver" type="Control" parent="Shop/BtExit" unique_id=1256422405]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_89")
+
+[node name="BtRecharge" type="Control" parent="Shop" unique_id=582025212]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="normal" type="Control" parent="Shop/BtRecharge" unique_id=1358118196]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_92")
+
+[node name="pressed" type="Control" parent="Shop/BtRecharge" unique_id=1232052349]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_95")
+
+[node name="disabled" type="Control" parent="Shop/BtRecharge" unique_id=590531866]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_98")
+
+[node name="mouseOver" type="Control" parent="Shop/BtRecharge" unique_id=1565064556]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("6_04c2v")
+animation = SubResource("Resource_101")
+
+[node name="mesoBox" type="TextureRect" parent="Shop" unique_id=231070946]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 65.0
+offset_right = 453.0
+offset_bottom = 81.0
+mouse_filter = 2
+texture = ExtResource("47_ek2gk")
+
+[node name="mesoBox2" type="TextureRect" parent="Shop" unique_id=605475536]
+visible = false
+layout_mode = 0
+offset_left = 343.0
+offset_top = 16.0
+offset_right = 452.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("48_sduqu")
+
+[node name="Buy" type="TextureButton" parent="." unique_id=1175131285]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 34.0
+offset_right = 154.0
+offset_bottom = 34.0
+focus_mode = 0
+texture_normal = ExtResource("31_ssu03")
+texture_pressed = ExtResource("32_kv8tc")
+texture_hover = ExtResource("34_tw2ah")
+texture_disabled = ExtResource("33_wuk76")
+
+[node name="Sell" type="TextureButton" parent="." unique_id=1182418205]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 34.0
+offset_right = 384.0
+offset_bottom = 34.0
+focus_mode = 0
+texture_normal = ExtResource("35_pursk")
+texture_pressed = ExtResource("36_wi161")
+texture_hover = ExtResource("38_wdekh")
+texture_disabled = ExtResource("37_mi366")
+
+[node name="Exit" type="TextureButton" parent="." unique_id=544818508]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 14.0
+offset_right = 154.0
+offset_bottom = 14.0
+focus_mode = 0
+texture_normal = ExtResource("39_l82lg")
+texture_pressed = ExtResource("40_bd7vu")
+texture_hover = ExtResource("42_7yudr")
+texture_disabled = ExtResource("41_h3kn0")
+
+[node name="Recharge1" type="TextureButton" parent="." unique_id=1666970596]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 129.0
+offset_right = 405.0
+offset_bottom = 129.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="Recharge2" type="TextureButton" parent="." unique_id=871785732]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 169.0
+offset_right = 405.0
+offset_bottom = 169.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="Recharge3" type="TextureButton" parent="." unique_id=1003636359]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 209.0
+offset_right = 405.0
+offset_bottom = 209.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="Recharge4" type="TextureButton" parent="." unique_id=384446701]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 249.0
+offset_right = 405.0
+offset_bottom = 249.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="Recharge5" type="TextureButton" parent="." unique_id=129295535]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 289.0
+offset_right = 405.0
+offset_bottom = 289.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="Recharge6" type="TextureButton" parent="." unique_id=1594920994]
+visible = false
+layout_mode = 0
+offset_left = 405.0
+offset_top = 329.0
+offset_right = 405.0
+offset_bottom = 329.0
+focus_mode = 0
+texture_normal = ExtResource("43_kylpo")
+texture_pressed = ExtResource("44_r25cv")
+texture_hover = ExtResource("46_he86m")
+texture_disabled = ExtResource("45_gpaki")
+
+[node name="BuyScroll" type="Control" parent="." unique_id=1903951296]
+anchors_preset = 0
+offset_left = 212.0
+offset_top = 128.0
+offset_right = 227.0
+offset_bottom = 363.0
+script = ExtResource("49_ldvvm")
+pieces = "VScr4"
+
+[node name="SellScroll" type="Control" parent="." unique_id=1671751207]
+anchors_preset = 0
+offset_left = 443.0
+offset_top = 128.0
+offset_right = 458.0
+offset_bottom = 363.0
+script = ExtResource("49_ldvvm")
+pieces = "VScr4"

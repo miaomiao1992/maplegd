@@ -42,6 +42,8 @@ var chat_log := ChatLog.new()
 
 ## The NPC script dialog showing, if any.
 var npc_dialog: NpcDialog
+## The open NPC shop or storage window, if any (one unique dialog at a time).
+var trade_window: Control
 var _root := Control.new()
 ## The status bar's Menu / Shortcut popups, kept above every window.
 var _popups := Control.new()
@@ -409,6 +411,40 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 	_raise_popups()
 
 
+## Shows an NPC shop or storage window centered over a screen-wide blocker (modal, like the NPC dialog), letting
+## go of a dragged item; its prompts go to the number and yes / no dialogs, its notices to a notice dialog.
+func show_trade_window(window: Control) -> void:
+	close_trade_window()
+	trade_window = window
+	window.set(&"tool_tip_layer", _popups)
+	window.connect(&"notice_wanted", show_notice)
+	window.connect(&"number_wanted", ask_number)
+	window.connect(&"confirm_wanted", func(text: String, on_yes: Callable) -> void: ask_yes_no(text, on_yes))
+	if item_window != null:
+		item_window.release_held()
+	if equipment_window != null:
+		equipment_window.release_held()
+	var blocker := Control.new()
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(blocker)
+	blocker.add_child(window)
+	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
+	window.tree_exited.connect(blocker.queue_free)
+	_raise_popups()
+
+
+func is_trade_window_open() -> bool:
+	return is_instance_valid(trade_window) and not trade_window.is_queued_for_deletion()
+
+
+## Closes the shop or storage window (its Exit, Esc or a map change).
+func close_trade_window() -> void:
+	if is_instance_valid(trade_window):
+		trade_window.queue_free()
+	trade_window = null
+
+
 func is_npc_dialog_open() -> bool:
 	return is_instance_valid(npc_dialog) and not npc_dialog.is_queued_for_deletion()
 
@@ -452,6 +488,10 @@ func toggle_item_window() -> void:
 ## Esc: a carried binding or skill goes back where it came from (live), then the most recently opened window still
 ## open closes the way its X does; false when none is open (Esc then runs its own binding).
 func close_top_window() -> bool:
+	# The shop or storage closes the way its Exit does.
+	if is_trade_window_open():
+		trade_window.emit_signal(&"close_requested")
+		return true
 	if key_binding_window != null:
 		key_binding_window.put_back_held()
 	if KeyDrag.is_carrying():

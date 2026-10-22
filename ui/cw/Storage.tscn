@@ -1,0 +1,373 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/storage_window.gd" id="1_qbcqi"]
+[ext_resource type="Resource" path="res://assets_cw/ui/Storage.tres" id="2_ka2jy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/backgrnd.png" id="3_8sxqb"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/disabled.png" id="4_f538x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tradeBlock.png" id="5_evgbf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_get/normal/0.png" id="6_jxnnt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_get/pressed/0.png" id="7_s67jr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_get/mouseOver/0.png" id="8_t30c1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_get/disabled/0.png" id="9_kybxx"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_put/normal/0.png" id="10_8mql0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_put/pressed/0.png" id="11_vht84"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_put/mouseOver/0.png" id="12_uqbet"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_put/disabled/0.png" id="13_p1sap"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_sort/normal/0.png" id="14_3apwj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_sort/pressed/0.png" id="15_5mmxm"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_sort/mouseOver/0.png" id="16_1gj82"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_sort/disabled/0.png" id="17_voaxl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_exit/normal/0.png" id="18_umr85"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_exit/pressed/0.png" id="19_kb06a"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_exit/mouseOver/0.png" id="20_04f7t"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_exit/disabled/0.png" id="21_6we04"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="22_xquh6"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="23_j78os"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_get/selected/0.png" id="24_wdlqj"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="25_3dps7"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_get/normal/0.png" id="26_82nud"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/selected/0.png" id="27_d1fsf"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/selected/1.png" id="28_5sjvt"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/selected/2.png" id="29_cxym4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/selected/3.png" id="30_a1ub5"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/normal/0.png" id="31_c2twc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/normal/1.png" id="32_0dbed"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/normal/2.png" id="33_x2ng4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/tab_put/normal/3.png" id="34_oyr6s"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_outCoin/normal/0.png" id="35_h04xv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_outCoin/pressed/0.png" id="36_xddur"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_outCoin/mouseOver/0.png" id="37_0ooi0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_outCoin/disabled/0.png" id="38_wrdfk"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_InCoin/normal/0.png" id="39_m7q8r"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_InCoin/pressed/0.png" id="40_luwjc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_InCoin/mouseOver/0.png" id="41_y83w6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Storage/Trunk/button_InCoin/disabled/0.png" id="42_grs4w"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="43_hpvhy"]
+
+[sub_resource type="Resource" id="Resource_36"]
+script = ExtResource("23_j78os")
+texture = ExtResource("24_wdlqj")
+origin = Vector2i(-6, -98)
+
+[sub_resource type="Resource" id="Resource_37"]
+script = ExtResource("25_3dps7")
+frames = Array[ExtResource("23_j78os")]([SubResource("Resource_36")])
+
+[sub_resource type="Resource" id="Resource_39"]
+script = ExtResource("23_j78os")
+texture = ExtResource("26_82nud")
+origin = Vector2i(-6, -99)
+
+[sub_resource type="Resource" id="Resource_40"]
+script = ExtResource("25_3dps7")
+frames = Array[ExtResource("23_j78os")]([SubResource("Resource_39")])
+
+[sub_resource type="Resource" id="Resource_42"]
+script = ExtResource("23_j78os")
+texture = ExtResource("27_d1fsf")
+origin = Vector2i(-178, -98)
+
+[sub_resource type="Resource" id="Resource_43"]
+script = ExtResource("23_j78os")
+texture = ExtResource("28_5sjvt")
+origin = Vector2i(-211, -98)
+
+[sub_resource type="Resource" id="Resource_44"]
+script = ExtResource("23_j78os")
+texture = ExtResource("29_cxym4")
+origin = Vector2i(-244, -98)
+
+[sub_resource type="Resource" id="Resource_45"]
+script = ExtResource("23_j78os")
+texture = ExtResource("30_a1ub5")
+origin = Vector2i(-277, -98)
+
+[sub_resource type="Resource" id="Resource_46"]
+script = ExtResource("25_3dps7")
+frames = Array[ExtResource("23_j78os")]([SubResource("Resource_42"), SubResource("Resource_43"), SubResource("Resource_44"), SubResource("Resource_45")])
+
+[sub_resource type="Resource" id="Resource_51"]
+script = ExtResource("23_j78os")
+texture = ExtResource("31_c2twc")
+origin = Vector2i(-178, -99)
+
+[sub_resource type="Resource" id="Resource_52"]
+script = ExtResource("23_j78os")
+texture = ExtResource("32_0dbed")
+origin = Vector2i(-211, -99)
+
+[sub_resource type="Resource" id="Resource_53"]
+script = ExtResource("23_j78os")
+texture = ExtResource("33_x2ng4")
+origin = Vector2i(-244, -99)
+
+[sub_resource type="Resource" id="Resource_54"]
+script = ExtResource("23_j78os")
+texture = ExtResource("34_oyr6s")
+origin = Vector2i(-277, -99)
+
+[sub_resource type="Resource" id="Resource_55"]
+script = ExtResource("25_3dps7")
+frames = Array[ExtResource("23_j78os")]([SubResource("Resource_51"), SubResource("Resource_52"), SubResource("Resource_53"), SubResource("Resource_54")])
+
+[node name="Storage" type="Control" unique_id=2059486441]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 421.0
+offset_bottom = 366.0
+mouse_filter = 2
+script = ExtResource("1_qbcqi")
+layout = ExtResource("2_ka2jy")
+
+[node name="Trunk" type="Control" parent="." unique_id=2062076302]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="backgrnd" type="TextureRect" parent="Trunk" unique_id=2032244687]
+layout_mode = 0
+offset_right = 421.0
+offset_bottom = 366.0
+mouse_filter = 2
+texture = ExtResource("3_8sxqb")
+
+[node name="disabled" type="TextureRect" parent="Trunk" unique_id=1610465313]
+visible = false
+layout_mode = 0
+offset_right = 33.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("4_f538x")
+
+[node name="tradeBlock" type="TextureRect" parent="Trunk" unique_id=1861971633]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("5_evgbf")
+
+[node name="button_get" type="TextureButton" parent="Trunk" unique_id=838183367]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 31.0
+offset_right = 132.0
+offset_bottom = 31.0
+focus_mode = 0
+texture_normal = ExtResource("6_jxnnt")
+texture_pressed = ExtResource("7_s67jr")
+texture_hover = ExtResource("8_t30c1")
+texture_disabled = ExtResource("9_kybxx")
+metadata/id = 2000
+
+[node name="button_put" type="TextureButton" parent="Trunk" unique_id=1011142510]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 11.0
+offset_right = 340.0
+offset_bottom = 11.0
+focus_mode = 0
+texture_normal = ExtResource("10_8mql0")
+texture_pressed = ExtResource("11_vht84")
+texture_hover = ExtResource("12_uqbet")
+texture_disabled = ExtResource("13_p1sap")
+metadata/id = 2001
+
+[node name="button_sort" type="TextureButton" parent="Trunk" unique_id=10100878]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 51.0
+offset_right = 132.0
+offset_bottom = 51.0
+focus_mode = 0
+texture_normal = ExtResource("14_3apwj")
+texture_pressed = ExtResource("15_5mmxm")
+texture_hover = ExtResource("16_1gj82")
+texture_disabled = ExtResource("17_voaxl")
+metadata/id = 2002
+
+[node name="button_exit" type="TextureButton" parent="Trunk" unique_id=626578485]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 11.0
+offset_right = 132.0
+offset_bottom = 11.0
+focus_mode = 0
+texture_normal = ExtResource("18_umr85")
+texture_pressed = ExtResource("19_kb06a")
+texture_hover = ExtResource("20_04f7t")
+texture_disabled = ExtResource("21_6we04")
+metadata/id = 2003
+
+[node name="tab_get" type="Control" parent="Trunk" unique_id=1400845873]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="selected" type="Control" parent="Trunk/tab_get" unique_id=868718556]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("22_xquh6")
+animation = SubResource("Resource_37")
+
+[node name="normal" type="Control" parent="Trunk/tab_get" unique_id=1886646250]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("22_xquh6")
+animation = SubResource("Resource_40")
+
+[node name="lt" type="Control" parent="Trunk/tab_get" unique_id=1380926063]
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 98.0
+offset_right = 6.0
+offset_bottom = 98.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="Trunk/tab_get" unique_id=1668641153]
+anchors_preset = 0
+offset_left = 171.0
+offset_top = 117.0
+offset_right = 171.0
+offset_bottom = 117.0
+mouse_filter = 2
+
+[node name="tab_put" type="Control" parent="Trunk" unique_id=932958051]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="selected" type="Control" parent="Trunk/tab_put" unique_id=696801095]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("22_xquh6")
+animation = SubResource("Resource_46")
+
+[node name="normal" type="Control" parent="Trunk/tab_put" unique_id=849007063]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("22_xquh6")
+animation = SubResource("Resource_55")
+
+[node name="lt" type="Control" parent="Trunk/tab_put" unique_id=201195804]
+anchors_preset = 0
+offset_left = 214.0
+offset_top = 98.0
+offset_right = 214.0
+offset_bottom = 98.0
+mouse_filter = 2
+
+[node name="rb" type="Control" parent="Trunk/tab_put" unique_id=1278859565]
+anchors_preset = 0
+offset_left = 394.0
+offset_top = 117.0
+offset_right = 394.0
+offset_bottom = 117.0
+mouse_filter = 2
+
+[node name="button_outCoin" type="TextureButton" parent="Trunk" unique_id=321487469]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 341.0
+offset_right = 8.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = ExtResource("35_h04xv")
+texture_pressed = ExtResource("36_xddur")
+texture_hover = ExtResource("37_0ooi0")
+texture_disabled = ExtResource("38_wrdfk")
+metadata/id = 2004
+
+[node name="button_InCoin" type="TextureButton" parent="Trunk" unique_id=1419132786]
+layout_mode = 0
+offset_left = 216.0
+offset_top = 341.0
+offset_right = 216.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = ExtResource("39_m7q8r")
+texture_pressed = ExtResource("40_luwjc")
+texture_hover = ExtResource("41_y83w6")
+texture_disabled = ExtResource("42_grs4w")
+metadata/id = 2005
+
+[node name="vector_npc_cb" type="Control" parent="Trunk" unique_id=1939247568]
+anchors_preset = 0
+offset_left = 42.0
+offset_top = 77.0
+offset_right = 42.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="vector_avatar_cb" type="Control" parent="Trunk" unique_id=1383865126]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 77.0
+offset_right = 258.0
+offset_bottom = 77.0
+mouse_filter = 2
+
+[node name="vector_gridGet_lt" type="Control" parent="Trunk" unique_id=2113866288]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 127.0
+offset_right = 9.0
+offset_bottom = 127.0
+mouse_filter = 2
+
+[node name="vector_gridPut_lt" type="Control" parent="Trunk" unique_id=128619110]
+anchors_preset = 0
+offset_left = 217.0
+offset_top = 127.0
+offset_right = 217.0
+offset_bottom = 127.0
+mouse_filter = 2
+
+[node name="vector_scrollBarGet_lt" type="Control" parent="Trunk" unique_id=1266054880]
+anchors_preset = 0
+offset_left = 191.0
+offset_top = 128.0
+offset_right = 191.0
+offset_bottom = 128.0
+mouse_filter = 2
+
+[node name="vector_scrollBarPut_lt" type="Control" parent="Trunk" unique_id=1409088974]
+anchors_preset = 0
+offset_left = 398.0
+offset_top = 127.0
+offset_right = 398.0
+offset_bottom = 127.0
+mouse_filter = 2
+
+[node name="vector_trunkMeso" type="Control" parent="Trunk" unique_id=818043532]
+anchors_preset = 0
+offset_left = 174.0
+offset_top = 343.0
+offset_right = 174.0
+offset_bottom = 343.0
+mouse_filter = 2
+
+[node name="vector_myMeso" type="Control" parent="Trunk" unique_id=1311765566]
+anchors_preset = 0
+offset_left = 382.0
+offset_top = 343.0
+offset_right = 382.0
+offset_bottom = 343.0
+mouse_filter = 2
+
+[node name="GetScroll" type="Control" parent="." unique_id=1908880731]
+anchors_preset = 0
+offset_left = 191.0
+offset_top = 128.0
+offset_right = 206.0
+offset_bottom = 331.0
+script = ExtResource("43_hpvhy")
+pieces = "VScr4"
+
+[node name="PutScroll" type="Control" parent="." unique_id=355171618]
+anchors_preset = 0
+offset_left = 398.0
+offset_top = 127.0
+offset_right = 413.0
+offset_bottom = 330.0
+script = ExtResource("43_hpvhy")
+pieces = "VScr4"
