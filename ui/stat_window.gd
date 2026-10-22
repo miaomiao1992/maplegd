@@ -11,7 +11,7 @@
 ## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
 ## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
 ## follows Main, can't be dragged, is toggled by Main's detail button and closed by its own, and stays open across
-## Main's closes. Hovering STR..LUK (their "Label_lt" vector + 139 × 14; "strTT"… before the 2026-10-21 data) or
+## Main's closes. Hovering STR..LUK (their label, "Label_lt" to "Label_rb"; 139 × 14 from "strTT"… before 2026-10-21) or
 ## a Detail field (its "TT" vector + 61 × 14) for 500 ms shows its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*,
 ## decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the mouse; a new field restarts the delay and
 ## leaving hides it. Missing: the cut name's own tooltip.
@@ -71,15 +71,20 @@ const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## SID_MSCW_ASK_STATUP_AP_AMOUNT, with the stat's name.
 const AP_PROMPT: String = "How many AP would you like to use for %s?"
-## The tooltips: [vector, hit size, text] (StringTable SID_STAT_TOOL_TIP_*).
+## The tooltips: [top-left vector, hit size or bottom-right vector, text] (StringTable SID_STAT_TOOL_TIP_*). STR..LUK
+## are hit on their label only, from {stat}Label_lt up to (not including) {stat}Label_rb (2026-10-21 client).
 const TOOL_TIPS: Array[Array] = [
-	["Main/vector:strLabel_lt", Vector2(139, 14), "The main stat for Warriors. Increases damage dealt by Warriors, and "
+	["Main/vector:strLabel_lt", "Main/vector:strLabel_rb",
+			"The main stat for Warriors. Increases damage dealt by Warriors, and "
 			+ "slightly increases damage dealt by Archers and Thieves. Also increases Weapon Def."],
-	["Main/vector:dexLabel_lt", Vector2(139, 14), "The main stat for Archers. Increases damage dealt by Archers, and "
+	["Main/vector:dexLabel_lt", "Main/vector:dexLabel_rb",
+			"The main stat for Archers. Increases damage dealt by Archers, and "
 			+ "slightly increases damage dealt by Warriors and Thieves. Also increases Accuracy for non-Magician classes."],
-	["Main/vector:intLabel_lt", Vector2(139, 14), "The main stat for Magicians. Slightly increases damage dealt and "
+	["Main/vector:intLabel_lt", "Main/vector:intLabel_rb",
+			"The main stat for Magicians. Slightly increases damage dealt and "
 			+ "Accuracy for Magicians. Also increases Magic, and slightly increases Magic Def."],
-	["Main/vector:lukLabel_lt", Vector2(139, 14), "The main stat for Thieves. Increases damage dealt by Thieves. Also "
+	["Main/vector:lukLabel_lt", "Main/vector:lukLabel_rb",
+			"The main stat for Thieves. Increases damage dealt by Thieves. Also "
 			+ "increases Evasion, slightly increases Accuracy, and reduces EXP lost on death."],
 	["Detail/vector:attackTT", Vector2(61, 14), "The range of possible damage dealt by a basic attack with the "
 			+ "currently equipped weapon. The lower damage range can be increased through Mastery."],
@@ -231,7 +236,10 @@ func _get_hovered_tool_tip() -> int:
 		var group: Control = get_node(NodePath(vector.get_slice("/", 0)))
 		if not group.visible:
 			continue
-		var rect := Rect2(group.position + Vector2(layout.get_vector(vector)), TOOL_TIPS[index][1])
+		var corner := Vector2(layout.get_vector(vector))
+		var extent: Variant = TOOL_TIPS[index][1]
+		var hit_size: Vector2 = Vector2(layout.get_vector(extent)) - corner if extent is String else extent
+		var rect := Rect2(group.position + corner, hit_size)
 		if rect.has_point(mouse):
 			return index
 	return -1
