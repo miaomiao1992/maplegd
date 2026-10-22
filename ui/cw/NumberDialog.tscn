@@ -1,57 +1,89 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/number_dialog.gd" id="1_nst3j"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/t.png" id="2_w0k0k"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/c.png" id="3_mbjws"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/Notice2/s.png" id="4_t24o2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/normal/0.png" id="5_6efsq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/pressed/0.png" id="6_2pgr8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/mouseOver/0.png" id="7_4qyhh"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtOK/disabled/0.png" id="8_m3ay1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/normal/0.png" id="9_qxqnp"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/pressed/0.png" id="10_cgap6"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/mouseOver/0.png" id="11_xek62"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow/BtCancel/disabled/0.png" id="12_cjk1i"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="13_d34wn"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="14_ghb76"]
+[ext_resource type="Script" path="res://ui/number_dialog.gd" id="1_sabsq"]
+[ext_resource type="Script" path="res://ui/tiled_texture_rect.gd" id="2_cb2x6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow.png" id="3_4twk2"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="4_kaebk"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_q8d4q"]
 
-[node name="NumberDialog" type="Control" unique_id=1090484344]
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(1, 479, 266, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(1, 593, 266, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(1, 186, 266, 78)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(435, 1, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(335, 266, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(433, 266, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(384, 266, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(269, 342, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(318, 342, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(416, 342, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22"]
+atlas = ExtResource("3_4twk2")
+region = Rect2(367, 342, 47, 18)
+
+[node name="NumberDialog" type="Control" unique_id=1444906286]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 266.0
 offset_bottom = 119.0
-script = ExtResource("1_nst3j")
+script = ExtResource("1_sabsq")
 
-[node name="Top" type="TextureRect" parent="." unique_id=1504907193]
-layout_mode = 0
+[node name="Top" type="Control" parent="." unique_id=2086348595]
+anchors_preset = 0
 offset_right = 266.0
 offset_bottom = 21.0
 mouse_filter = 2
-texture = ExtResource("2_w0k0k")
-expand_mode = 1
-stretch_mode = 1
+script = ExtResource("2_cb2x6")
+texture = SubResource("AtlasTexture_4")
 
-[node name="Center" type="TextureRect" parent="." unique_id=2072691857]
-layout_mode = 0
+[node name="Center" type="Control" parent="." unique_id=374380160]
+anchors_preset = 0
 offset_top = 21.0
 offset_right = 266.0
 offset_bottom = 41.0
 mouse_filter = 2
-texture = ExtResource("3_mbjws")
-expand_mode = 1
-stretch_mode = 1
+script = ExtResource("2_cb2x6")
+texture = SubResource("AtlasTexture_5")
 
-[node name="Bottom" type="TextureRect" parent="." unique_id=1750900129]
-layout_mode = 0
+[node name="Bottom" type="Control" parent="." unique_id=635906143]
+anchors_preset = 0
 offset_top = 41.0
 offset_right = 266.0
 offset_bottom = 119.0
 mouse_filter = 2
-texture = ExtResource("4_t24o2")
-expand_mode = 1
-stretch_mode = 1
+script = ExtResource("2_cb2x6")
+texture = SubResource("AtlasTexture_6")
 
-[node name="Field" type="Control" parent="Bottom" unique_id=1161864800]
+[node name="Field" type="Control" parent="Bottom" unique_id=1681162653]
 clip_contents = true
 anchors_preset = 0
 offset_left = 21.0
@@ -60,31 +92,31 @@ offset_right = 244.0
 offset_bottom = 18.0
 mouse_filter = 2
 
-[node name="OK" type="TextureButton" parent="Bottom" unique_id=19493113]
+[node name="OK" type="TextureButton" parent="Bottom" unique_id=1519794894]
 layout_mode = 0
 offset_left = 162.0
 offset_top = 48.0
 offset_right = 162.0
 offset_bottom = 48.0
 focus_mode = 0
-texture_normal = ExtResource("5_6efsq")
-texture_pressed = ExtResource("6_2pgr8")
-texture_hover = ExtResource("7_4qyhh")
-texture_disabled = ExtResource("8_m3ay1")
+texture_normal = SubResource("AtlasTexture_16")
+texture_pressed = SubResource("AtlasTexture_17")
+texture_hover = SubResource("AtlasTexture_19")
+texture_disabled = SubResource("AtlasTexture_18")
 
-[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=1430699152]
+[node name="Cancel" type="TextureButton" parent="Bottom" unique_id=305406798]
 layout_mode = 0
 offset_left = 211.0
 offset_top = 48.0
 offset_right = 211.0
 offset_bottom = 48.0
 focus_mode = 0
-texture_normal = ExtResource("9_qxqnp")
-texture_pressed = ExtResource("10_cgap6")
-texture_hover = ExtResource("11_xek62")
-texture_disabled = ExtResource("12_cjk1i")
+texture_normal = SubResource("AtlasTexture_20")
+texture_pressed = SubResource("AtlasTexture_21")
+texture_hover = SubResource("AtlasTexture_23")
+texture_disabled = SubResource("AtlasTexture_22")
 
-[node name="Prompt" type="Control" parent="." unique_id=904713307]
+[node name="Prompt" type="Control" parent="." unique_id=1390937284]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 22.0
@@ -92,10 +124,10 @@ offset_right = 18.0
 offset_bottom = 22.0
 mouse_filter = 2
 
-[node name="Line" type="Control" parent="Prompt" unique_id=2034136170]
+[node name="Line" type="Control" parent="Prompt" unique_id=1715977942]
 anchors_preset = 0
 offset_right = 222.0
 offset_bottom = 18.0
 mouse_filter = 2
-script = ExtResource("13_d34wn")
-font = ExtResource("14_ghb76")
+script = ExtResource("4_kaebk")
+font = ExtResource("5_q8d4q")

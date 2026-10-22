@@ -191,12 +191,10 @@ func _lay_separator(width: int, y: int) -> void:
 		var to: float = minf(tile_from + 5.0 * index + tile.size.x, gap_to)
 		if to <= from:
 			continue
-		var atlas := AtlasTexture.new()
-		atlas.atlas = tile.texture
-		atlas.region = Rect2(from - (tile_from + 5.0 * index), 0.0, to - from, tile.size.y)
-		tile.texture = atlas
+		var region := Rect2(from - (tile_from + 5.0 * index), 0.0, to - from, tile.size.y)
+		tile.texture = TextureCut.cut(tile.texture, region)
 		tile.position = Vector2(from, y)
-		tile.size = atlas.region.size
+		tile.size = region.size
 		group.add_child(tile)
 
 

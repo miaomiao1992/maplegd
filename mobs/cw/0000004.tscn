@@ -1,18 +1,55 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://life/mob.gd" id="1_uh16m"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/stand/0.png" id="2_5hq1m"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/die1/0.png" id="3_kmtby"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/die1/1.png" id="4_5xy70"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/die1/2.png" id="5_8ynrs"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/die1/3.png" id="6_ef31b"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/hit1/0.png" id="7_jq0sb"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/move/0.png" id="8_o5wt3"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/move/1.png" id="9_cxc1i"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/move/2.png" id="10_me22p"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/move/3.png" id="11_hy0iq"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/stand/1.png" id="12_v0tlx"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004/stand/2.png" id="13_hw04i"]
+[ext_resource type="Texture2D" path="res://assets_cw/mob/0000004.png" id="atlas_1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_5hq1m"]
+atlas = ExtResource("atlas_1")
+region = Rect2(39, 40, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3_kmtby"]
+atlas = ExtResource("atlas_1")
+region = Rect2(41, 116, 41, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4_5xy70"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 116, 38, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5_8ynrs"]
+atlas = ExtResource("atlas_1")
+region = Rect2(38, 1, 34, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6_ef31b"]
+atlas = ExtResource("atlas_1")
+region = Rect2(84, 116, 45, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_jq0sb"]
+atlas = ExtResource("atlas_1")
+region = Rect2(39, 78, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_o5wt3"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 40, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9_cxc1i"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 1, 35, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10_me22p"]
+atlas = ExtResource("atlas_1")
+region = Rect2(77, 78, 35, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11_hy0iq"]
+atlas = ExtResource("atlas_1")
+region = Rect2(74, 1, 37, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12_v0tlx"]
+atlas = ExtResource("atlas_1")
+region = Rect2(77, 40, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13_hw04i"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 78, 36, 36)
 
 [sub_resource type="Animation" id="Animation_2anxj"]
 length = 0.66
@@ -26,7 +63,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.12, 0.24, 0.36),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [ExtResource("3_kmtby"), ExtResource("4_5xy70"), ExtResource("5_8ynrs"), ExtResource("6_ef31b")]
+"values": [SubResource("AtlasTexture_3_kmtby"), SubResource("AtlasTexture_4_5xy70"), SubResource("AtlasTexture_5_8ynrs"), SubResource("AtlasTexture_6_ef31b")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -76,7 +113,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ExtResource("7_jq0sb")]
+"values": [SubResource("AtlasTexture_7_jq0sb")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -120,7 +157,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.18, 0.36, 0.54),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [ExtResource("8_o5wt3"), ExtResource("9_cxc1i"), ExtResource("10_me22p"), ExtResource("11_hy0iq")]
+"values": [SubResource("AtlasTexture_8_o5wt3"), SubResource("AtlasTexture_9_cxc1i"), SubResource("AtlasTexture_10_me22p"), SubResource("AtlasTexture_11_hy0iq")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -176,7 +213,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.18, 0.28),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [ExtResource("2_5hq1m"), ExtResource("12_v0tlx"), ExtResource("13_hw04i")]
+"values": [SubResource("AtlasTexture_2_5hq1m"), SubResource("AtlasTexture_12_v0tlx"), SubResource("AtlasTexture_13_hw04i")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -250,7 +287,7 @@ info = {
 }
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=242872479]
-texture = ExtResource("2_5hq1m")
+texture = SubResource("AtlasTexture_2_5hq1m")
 centered = false
 offset = Vector2(-18, -36)
 

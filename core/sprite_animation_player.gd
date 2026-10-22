@@ -129,8 +129,13 @@ func set_frame_progress(progress: float) -> void:
 ## Shows the current frame: its texture with its origin on the node's position, at its opacity.
 func _update_view() -> void:
 	var shown: SpriteData = get_current_frame()
-	texture = shown.texture if shown != null else null
+	texture = _get_frame_texture(shown) if shown != null else null
 	if shown == null:
 		return
 	offset = -Vector2(shown.origin)
 	self_modulate.a = get_frame_alpha(shown, frame_progress if not autoplay else _elapsed_ms / maxf(shown.delay, 1.0))
+
+
+## The texture [param shown] is drawn with: its own (a subclass may draw it from a copy).
+func _get_frame_texture(shown: SpriteData) -> Texture2D:
+	return shown.texture

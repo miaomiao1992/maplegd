@@ -2,32 +2,63 @@
 
 [ext_resource type="Script" path="res://ui/revive_window.gd" id="1_eyxwi"]
 [ext_resource type="Resource" path="res://assets_cw/ui/Revive.tres" id="2_cttdf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/backgrnd.png" id="3_etqqj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/button_town/normal/0.png" id="4_5j84j"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/button_town/pressed/0.png" id="5_pxlxr"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/button_town/mouseOver/0.png" id="6_42mn4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/button_town/disabled/0.png" id="7_rh8i1"]
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="8_v5q42"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_10.fnt" id="9_o4x4m"]
 [ext_resource type="Script" path="res://ui/ui_animation.gd" id="10_6hw6h"]
 [ext_resource type="Script" path="res://core/sprite_data.gd" id="11_5wtpw"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/anibutton_spot/normal/0.png" id="12_01ytf"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/anibutton_spot/normal/1.png" id="13_jsgjc"]
 [ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="14_s0rmu"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/anibutton_spot/pressed/0.png" id="15_hju50"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/anibutton_spot/disabled/0.png" id="16_n58of"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive/anibutton_spot/mouseOver/0.png" id="17_5icce"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_13_bold.fnt" id="18_3icx6"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Revive.png" id="atlas_1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3_etqqj"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 1, 262, 108)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4_5j84j"]
+atlas = ExtResource("atlas_1")
+region = Rect2(128, 147, 103, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5_pxlxr"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 165, 103, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6_42mn4"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 183, 103, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_rh8i1"]
+atlas = ExtResource("atlas_1")
+region = Rect2(106, 165, 103, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12_01ytf"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 111, 125, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13_jsgjc"]
+atlas = ExtResource("atlas_1")
+region = Rect2(128, 111, 125, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15_hju50"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 129, 125, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16_n58of"]
+atlas = ExtResource("atlas_1")
+region = Rect2(128, 129, 125, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17_5icce"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 147, 125, 16)
 
 [sub_resource type="Resource" id="Resource_10"]
 script = ExtResource("11_5wtpw")
-texture = ExtResource("12_01ytf")
+texture = SubResource("AtlasTexture_12_01ytf")
 origin = Vector2i(-122, -84)
 delay = 300
 
 [sub_resource type="Resource" id="Resource_11"]
 script = ExtResource("11_5wtpw")
-texture = ExtResource("13_jsgjc")
+texture = SubResource("AtlasTexture_13_jsgjc")
 origin = Vector2i(-122, -84)
 delay = 300
 
@@ -37,7 +68,7 @@ frames = Array[ExtResource("11_5wtpw")]([SubResource("Resource_10"), SubResource
 
 [sub_resource type="Resource" id="Resource_15"]
 script = ExtResource("11_5wtpw")
-texture = ExtResource("15_hju50")
+texture = SubResource("AtlasTexture_15_hju50")
 origin = Vector2i(-122, -84)
 
 [sub_resource type="Resource" id="Resource_16"]
@@ -46,7 +77,7 @@ frames = Array[ExtResource("11_5wtpw")]([SubResource("Resource_15")])
 
 [sub_resource type="Resource" id="Resource_18"]
 script = ExtResource("11_5wtpw")
-texture = ExtResource("16_n58of")
+texture = SubResource("AtlasTexture_16_n58of")
 origin = Vector2i(-122, -84)
 
 [sub_resource type="Resource" id="Resource_19"]
@@ -55,7 +86,7 @@ frames = Array[ExtResource("11_5wtpw")]([SubResource("Resource_18")])
 
 [sub_resource type="Resource" id="Resource_21"]
 script = ExtResource("11_5wtpw")
-texture = ExtResource("17_5icce")
+texture = SubResource("AtlasTexture_17_5icce")
 origin = Vector2i(-122, -84)
 
 [sub_resource type="Resource" id="Resource_22"]
@@ -76,7 +107,7 @@ layout_mode = 0
 offset_right = 262.0
 offset_bottom = 108.0
 mouse_filter = 2
-texture = ExtResource("3_etqqj")
+texture = SubResource("AtlasTexture_3_etqqj")
 
 [node name="button_town" type="TextureButton" parent="." unique_id=657309788]
 layout_mode = 0
@@ -85,10 +116,10 @@ offset_top = 84.0
 offset_right = 15.0
 offset_bottom = 84.0
 focus_mode = 0
-texture_normal = ExtResource("4_5j84j")
-texture_pressed = ExtResource("5_pxlxr")
-texture_hover = ExtResource("6_42mn4")
-texture_disabled = ExtResource("7_rh8i1")
+texture_normal = SubResource("AtlasTexture_4_5j84j")
+texture_pressed = SubResource("AtlasTexture_5_pxlxr")
+texture_hover = SubResource("AtlasTexture_6_42mn4")
+texture_disabled = SubResource("AtlasTexture_7_rh8i1")
 metadata/id = 10000
 
 [node name="Label" type="Control" parent="button_town" unique_id=1186002499]
@@ -176,10 +207,10 @@ offset_top = 84.0
 offset_right = 122.0
 offset_bottom = 84.0
 focus_mode = 0
-texture_normal = ExtResource("12_01ytf")
-texture_pressed = ExtResource("15_hju50")
-texture_hover = ExtResource("17_5icce")
-texture_disabled = ExtResource("16_n58of")
+texture_normal = SubResource("AtlasTexture_12_01ytf")
+texture_pressed = SubResource("AtlasTexture_15_hju50")
+texture_hover = SubResource("AtlasTexture_17_5icce")
+texture_disabled = SubResource("AtlasTexture_16_n58of")
 
 [node name="Label" type="Control" parent="Spot" unique_id=105375197]
 anchors_preset = 0

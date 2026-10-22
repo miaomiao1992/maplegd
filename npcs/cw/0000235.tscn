@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://life/npc.gd" id="1_vba3v"]
-[ext_resource type="Texture2D" path="res://assets_cw/npc/0000235/stand/0.png" id="2_5f60y"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000235.png" id="atlas_1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_5f60y"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 1, 126, 161)
 
 [sub_resource type="Animation" id="Animation_mwqoh"]
 length = 0.1
@@ -15,7 +19,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ExtResource("2_5f60y")]
+"values": [SubResource("AtlasTexture_2_5f60y")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -48,7 +52,7 @@ info = {
 }
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=596746477]
-texture = ExtResource("2_5f60y")
+texture = SubResource("AtlasTexture_2_5f60y")
 centered = false
 offset = Vector2(-59, -160)
 

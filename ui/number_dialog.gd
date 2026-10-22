@@ -90,9 +90,8 @@ func build_extras() -> void:
 		return
 	var y: float = 0.0
 	for entry: Array in [[TOP, "t"], [CENTER, "c"], [BOTTOM, "s"]]:
-		var rect: TextureRect = UiSceneBuilder.make_canvas(popup, "%s/%s" % [FRAME, entry[1]])
+		var rect: TiledTextureRect = UiSceneBuilder.make_tiled_canvas(popup, "%s/%s" % [FRAME, entry[1]])
 		rect.name = String(entry[0])
-		rect.stretch_mode = TextureRect.STRETCH_TILE
 		rect.position = Vector2(0.0, y)
 		add_child(rect)
 		y += rect.size.y

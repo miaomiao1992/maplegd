@@ -1,15 +1,43 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://life/mob.gd" id="1_r2x0l"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/stand/0.png" id="2_0uk4t"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/die1/0.png" id="3_pbhgg"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/die1/1.png" id="4_hlhp4"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/die1/2.png" id="5_dbpel"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/hit1/0.png" id="6_1vr5m"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/move/0.png" id="7_yukgd"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/move/1.png" id="8_puvvs"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/move/2.png" id="9_0d0kq"]
-[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005/move/3.png" id="10_e4axp"]
+[ext_resource type="Texture2D" path="res://assets_cw/mob/0000005.png" id="atlas_1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_0uk4t"]
+atlas = ExtResource("atlas_1")
+region = Rect2(79, 42, 35, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3_pbhgg"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 78, 39, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4_hlhp4"]
+atlas = ExtResource("atlas_1")
+region = Rect2(42, 78, 47, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5_dbpel"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 112, 56, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6_1vr5m"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 1, 41, 39)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_yukgd"]
+atlas = ExtResource("atlas_1")
+region = Rect2(42, 42, 35, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_puvvs"]
+atlas = ExtResource("atlas_1")
+region = Rect2(87, 1, 37, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9_0d0kq"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 42, 39, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10_e4axp"]
+atlas = ExtResource("atlas_1")
+region = Rect2(44, 1, 41, 34)
 
 [sub_resource type="Animation" id="Animation_db4r0"]
 length = 0.66
@@ -23,7 +51,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.18, 0.36),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [ExtResource("3_pbhgg"), ExtResource("4_hlhp4"), ExtResource("5_dbpel")]
+"values": [SubResource("AtlasTexture_3_pbhgg"), SubResource("AtlasTexture_4_hlhp4"), SubResource("AtlasTexture_5_dbpel")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -71,7 +99,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ExtResource("6_1vr5m")]
+"values": [SubResource("AtlasTexture_6_1vr5m")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -115,7 +143,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.12, 0.24, 0.36),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [ExtResource("7_yukgd"), ExtResource("8_puvvs"), ExtResource("9_0d0kq"), ExtResource("10_e4axp")]
+"values": [SubResource("AtlasTexture_7_yukgd"), SubResource("AtlasTexture_8_puvvs"), SubResource("AtlasTexture_9_0d0kq"), SubResource("AtlasTexture_10_e4axp")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -173,7 +201,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ExtResource("2_0uk4t")]
+"values": [SubResource("AtlasTexture_2_0uk4t")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -237,7 +265,7 @@ info = {
 }
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=408623685]
-texture = ExtResource("2_0uk4t")
+texture = SubResource("AtlasTexture_2_0uk4t")
 centered = false
 offset = Vector2(-16, -34)
 

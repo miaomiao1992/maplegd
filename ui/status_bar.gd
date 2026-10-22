@@ -140,6 +140,8 @@ var _since_refresh_ms: float = REDRAW_MS
 var _slides: Dictionary = {"hp": [1.0, 1.0, GAUGE_SLIDE_MS], "mp": [1.0, 1.0, GAUGE_SLIDE_MS]}
 var _last_hp: int = -1
 var _last_mp: int = -1
+## Per gauge: the cut of its layer it shows ([method _fill]).
+var _cuts: Dictionary[String, AtlasTexture] = {}
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
 
@@ -494,12 +496,8 @@ func _fill(gauge: String, ratio: float) -> void:
 	rect.visible = ratio > 0.0 and width > 0.0
 	if not rect.visible:
 		return
-	var cut: AtlasTexture = rect.texture as AtlasTexture
-	if cut == null:
-		cut = AtlasTexture.new()
-		cut.atlas = full
-		rect.texture = cut
-	cut.region = Rect2(0.0, 0.0, width, full.get_height())
+	_cuts[gauge] = TextureCut.cut(full, Rect2(0.0, 0.0, width, full.get_height()), _cuts.get(gauge))
+	rect.texture = _cuts[gauge]
 	rect.size = Vector2(width, full.get_height())
 
 

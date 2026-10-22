@@ -105,6 +105,18 @@ static func make_canvas(layout: UiLayoutData, path: String) -> TextureRect:
 	return rect
 
 
+## The canvas of [param layout] at [param path] drawn tiled over the node's size (the texture's size until
+## resized).
+static func make_tiled_canvas(layout: UiLayoutData, path: String) -> TiledTextureRect:
+	var rect := TiledTextureRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var canvas: SpriteData = layout.get_canvas(path)
+	if canvas != null:
+		rect.texture = canvas.texture
+		rect.size = canvas.texture.get_size()
+	return rect
+
+
 ## Makes [param root] the owner of every node under it that has none (so a scene built in code can be saved).
 static func own_all(root: Node, node: Node = null) -> void:
 	for child: Node in (node if node != null else root).get_children():

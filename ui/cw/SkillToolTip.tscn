@@ -1,19 +1,54 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/skill_tool_tip.gd" id="1_wo3vm"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/nw.png" id="2_pkcvy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/n.png" id="3_40o4e"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/ne.png" id="4_xlnxe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/w.png" id="5_cl4o0"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/c.png" id="6_wyoap"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/e.png" id="7_xcwuy"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/sw.png" id="8_jyu4i"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/s.png" id="9_mn8f4"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/se.png" id="10_ctqt8"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Tooltip/Equip/Dot/0.png" id="11_3ns8v"]
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="12_6ibcg"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_14_bold.fnt" id="13_hhwgd"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip/Skill/Frame/iconBackgrnd.png" id="14_j4v71"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UIToolTip.png" id="atlas_1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Tooltip.png" id="atlas_2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_pkcvy"]
+atlas = ExtResource("atlas_1")
+region = Rect2(263, 395, 11, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3_40o4e"]
+atlas = ExtResource("atlas_1")
+region = Rect2(458, 365, 1, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4_xlnxe"]
+atlas = ExtResource("atlas_1")
+region = Rect2(276, 395, 11, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5_cl4o0"]
+atlas = ExtResource("atlas_1")
+region = Rect2(366, 445, 11, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6_wyoap"]
+atlas = ExtResource("atlas_1")
+region = Rect2(10, 449, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_xcwuy"]
+atlas = ExtResource("atlas_1")
+region = Rect2(379, 445, 11, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_jyu4i"]
+atlas = ExtResource("atlas_1")
+region = Rect2(289, 395, 11, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9_mn8f4"]
+atlas = ExtResource("atlas_1")
+region = Rect2(315, 395, 1, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10_ctqt8"]
+atlas = ExtResource("atlas_1")
+region = Rect2(302, 395, 11, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11_3ns8v"]
+atlas = ExtResource("atlas_2")
+region = Rect2(58, 217, 5, 5)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14_j4v71"]
+atlas = ExtResource("atlas_1")
+region = Rect2(261, 88, 72, 72)
 
 [node name="SkillToolTip" type="Control" unique_id=1623132040]
 layout_mode = 3
@@ -26,7 +61,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("2_pkcvy")
+texture = SubResource("AtlasTexture_2_pkcvy")
 expand_mode = 1
 
 [node name="N" type="TextureRect" parent="." unique_id=1998685685]
@@ -34,7 +69,7 @@ layout_mode = 0
 offset_right = 1.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("3_40o4e")
+texture = SubResource("AtlasTexture_3_40o4e")
 expand_mode = 1
 
 [node name="NE" type="TextureRect" parent="." unique_id=1037406212]
@@ -42,7 +77,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("4_xlnxe")
+texture = SubResource("AtlasTexture_4_xlnxe")
 expand_mode = 1
 
 [node name="W" type="TextureRect" parent="." unique_id=585619724]
@@ -50,7 +85,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("5_cl4o0")
+texture = SubResource("AtlasTexture_5_cl4o0")
 expand_mode = 1
 
 [node name="C" type="TextureRect" parent="." unique_id=1292847468]
@@ -58,7 +93,7 @@ layout_mode = 0
 offset_right = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("6_wyoap")
+texture = SubResource("AtlasTexture_6_wyoap")
 expand_mode = 1
 
 [node name="E" type="TextureRect" parent="." unique_id=401700048]
@@ -66,7 +101,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("7_xcwuy")
+texture = SubResource("AtlasTexture_7_xcwuy")
 expand_mode = 1
 
 [node name="SW" type="TextureRect" parent="." unique_id=1451288894]
@@ -74,7 +109,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("8_jyu4i")
+texture = SubResource("AtlasTexture_8_jyu4i")
 expand_mode = 1
 
 [node name="S" type="TextureRect" parent="." unique_id=2139950304]
@@ -82,7 +117,7 @@ layout_mode = 0
 offset_right = 1.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("9_mn8f4")
+texture = SubResource("AtlasTexture_9_mn8f4")
 expand_mode = 1
 
 [node name="SE" type="TextureRect" parent="." unique_id=451709498]
@@ -90,7 +125,7 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 11.0
 mouse_filter = 2
-texture = ExtResource("10_ctqt8")
+texture = SubResource("AtlasTexture_10_ctqt8")
 expand_mode = 1
 
 [node name="Dot" type="TextureRect" parent="." unique_id=995573433]
@@ -100,7 +135,7 @@ offset_top = 15.0
 offset_right = 15.0
 offset_bottom = 20.0
 mouse_filter = 2
-texture = ExtResource("11_3ns8v")
+texture = SubResource("AtlasTexture_11_3ns8v")
 expand_mode = 1
 
 [node name="Title" type="Control" parent="." unique_id=1217932386]
@@ -121,7 +156,7 @@ offset_top = 31.0
 offset_right = 85.0
 offset_bottom = 103.0
 mouse_filter = 2
-texture = ExtResource("14_j4v71")
+texture = SubResource("AtlasTexture_14_j4v71")
 expand_mode = 1
 
 [node name="Icon" type="TextureRect" parent="." unique_id=497590890]

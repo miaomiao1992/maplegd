@@ -13,3 +13,9 @@ func aim(flight: Vector2) -> void:
 	else:
 		scale.x = 1.0
 		rotation = -atan2(flight.y, -flight.x)
+
+
+## Turned to any angle, a frame drawn from its sprite sheet can pick a neighboring texel where the frame alone
+## wouldn't (a rounding tie), so the view draws a standalone copy.
+func _get_frame_texture(shown: SpriteData) -> Texture2D:
+	return TextureCut.standalone(shown.texture)

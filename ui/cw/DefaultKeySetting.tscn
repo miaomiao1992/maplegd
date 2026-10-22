@@ -1,19 +1,47 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/default_key_dialog.gd" id="1_ri8pe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/backgrnd.png" id="2_fw330"]
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="3_uxn2a"]
 [ext_resource type="Script" path="res://ui/ui_rich_text.gd" id="4_n3dth"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_unqar"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="6_evqgq"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/normal/0.png" id="7_840vj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/pressed/0.png" id="8_xhkwn"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/mouseOver/0.png" id="9_8pdxc"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_confirm/disabled/0.png" id="10_snf0x"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/normal/0.png" id="11_j4aoe"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/pressed/0.png" id="12_mtbkx"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/mouseOver/0.png" id="13_vwvh7"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings/defaultKeySettingDlg/button_cancel/disabled/0.png" id="14_06ix4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/KeyBindings.png" id="atlas_1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_fw330"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 448, 333, 300)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_840vj"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1361, 1675, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_xhkwn"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1428, 1675, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9_8pdxc"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1562, 1675, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10_snf0x"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1495, 1675, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11_j4aoe"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1629, 1675, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12_mtbkx"]
+atlas = ExtResource("atlas_1")
+region = Rect2(1, 1697, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13_vwvh7"]
+atlas = ExtResource("atlas_1")
+region = Rect2(135, 1697, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14_06ix4"]
+atlas = ExtResource("atlas_1")
+region = Rect2(68, 1697, 65, 19)
 
 [node name="DefaultKeySetting" type="Control" unique_id=255624394]
 layout_mode = 3
@@ -27,7 +55,7 @@ layout_mode = 0
 offset_right = 333.0
 offset_bottom = 300.0
 mouse_filter = 2
-texture = ExtResource("2_fw330")
+texture = SubResource("AtlasTexture_2_fw330")
 expand_mode = 1
 
 [node name="Radios" type="Control" parent="." unique_id=1770186083]
@@ -190,10 +218,10 @@ offset_top = 273.0
 offset_right = 189.0
 offset_bottom = 273.0
 focus_mode = 0
-texture_normal = ExtResource("7_840vj")
-texture_pressed = ExtResource("8_xhkwn")
-texture_hover = ExtResource("9_8pdxc")
-texture_disabled = ExtResource("10_snf0x")
+texture_normal = SubResource("AtlasTexture_7_840vj")
+texture_pressed = SubResource("AtlasTexture_8_xhkwn")
+texture_hover = SubResource("AtlasTexture_9_8pdxc")
+texture_disabled = SubResource("AtlasTexture_10_snf0x")
 metadata/id = 1
 
 [node name="Cancel" type="TextureButton" parent="." unique_id=435527873]
@@ -203,8 +231,8 @@ offset_top = 273.0
 offset_right = 258.0
 offset_bottom = 273.0
 focus_mode = 0
-texture_normal = ExtResource("11_j4aoe")
-texture_pressed = ExtResource("12_mtbkx")
-texture_hover = ExtResource("13_vwvh7")
-texture_disabled = ExtResource("14_06ix4")
+texture_normal = SubResource("AtlasTexture_11_j4aoe")
+texture_pressed = SubResource("AtlasTexture_12_mtbkx")
+texture_hover = SubResource("AtlasTexture_13_vwvh7")
+texture_disabled = SubResource("AtlasTexture_14_06ix4")
 metadata/id = 0

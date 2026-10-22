@@ -148,9 +148,8 @@ func build_extras() -> void:
 	if layout == null:
 		return
 	for entry: Array in [[TOP, "t"], [CENTER, "c"], [BOTTOM, "s"]]:
-		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%s" % [FRAME, entry[1]])
+		var rect: TiledTextureRect = UiSceneBuilder.make_tiled_canvas(layout, "%s/%s" % [FRAME, entry[1]])
 		rect.name = String(entry[0])
-		rect.stretch_mode = TextureRect.STRETCH_TILE
 		add_child(rect)
 	(get_node(CENTER) as Control).position.y = TOP_HEIGHT
 	var portrait := TextureRect.new()
