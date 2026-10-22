@@ -709,6 +709,10 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
+	# The weapon's swing sound (its info/sfx; barehands without a weapon).
+	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
+	if not sfx.is_empty():
+		Sfx.play(self, "Weapon/%s/Attack" % sfx)
 	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
 	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
 	controller.start_alert()
@@ -1002,13 +1006,15 @@ func apply_stat_change(changed: Dictionary) -> void:
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if effects != null:
 			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
+		Sfx.play(self, "Game/LevelUp")
 	if stats.job != old_job:
 		_play_job_changed()
 
 
 ## The job-change effect (animation-and-effects.md 22): BasicEff "JobChanged" on the character's own layer, just
-## behind it (z −1). Its sound and voice aren't played (no audio yet).
+## behind it (z −1), and the JobChanged sound (CW has no job-change voice, exp.md "Job change assets").
 func _play_job_changed() -> void:
+	Sfx.play(self, "Game/JobChanged")
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects == null:
 		return

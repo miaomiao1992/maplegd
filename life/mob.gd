@@ -642,6 +642,8 @@ func get_damage_number_point(line: int) -> Vector2i:
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
 ## the mob, mirrored when the attacker faced right (0x66936E with no "pos").
 func _show_hit_effect(hit: Hit) -> void:
+	# The mob's hit sound (mobs.md 29: sound slot 0, "Damage").
+	Sfx.play(self, "Mob/%07d/Damage" % data.id)
 	var shown: Array = hit.animations
 	if shown.is_empty():
 		var effects: SpriteAnimationSetData = Assets.hit_effects()
@@ -674,6 +676,7 @@ func _roll_hit_action() -> int:
 ## Starts dying: the AI stops and the death animation plays, after which [signal died] fires. The drawn copy
 ## stops where it is (no longer blending from where it was the tick before).
 func _die() -> void:
+	Sfx.play(self, "Mob/%07d/Die" % data.id)
 	_dead = true
 	_hits.clear()
 	action = -1

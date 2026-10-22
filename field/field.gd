@@ -305,6 +305,9 @@ func load_map(id: int) -> void:
 ## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
 func request_transfer(portal: PortalData) -> void:
 	_send_exclusive(Packet.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y)))
+	# The "Portal" sound follows the request, except for changeable portals (field.md Portals 8).
+	if portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES and portal.type != PortalList.Type.SCRIPT_NEXT_STAGE:
+		Sfx.play(self, "Game/Portal")
 
 
 ## Asks the server to run [param portal]'s script (field.md "Portals and map transfer" 3), locked like a transfer.
@@ -557,6 +560,7 @@ func _add_hud() -> void:
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
 	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
 		if session != null:
+			Sfx.play_item_use(self, item_id)
 			session.send_to_server(Packet.use_item(slot, item_id)))
 	hud.item_window.message_wanted.connect(func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM))
@@ -686,6 +690,8 @@ func _handle_message(message: Dictionary) -> void:
 			if is_instance_valid(drop):
 				# Only the local character is shown, so a picked-up drop flies to it.
 				drop.leave(int(message["type"]), player)
+				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP:
+					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
 			# Only a real job change opens the skill window (entering a map resends every stat).
 			if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
@@ -951,6 +957,7 @@ func _follow_death() -> void:
 	if dead and not is_instance_valid(tombstone):
 		var already: bool = time_ms - _entered_ms < GameClock.TICK_MS * 2
 		tombstone = Tombstone.drop(space, int(player.controller.x), int(player.controller.y), already)
+		Sfx.play(self, "Game/Tombstone")
 		tombstone.set_meta(LifeDrawOrder.OWNER_META, player)
 		tombstone.set_meta(LifeDrawOrder.SIDE_META, -1)
 		var container: Node = player.get_parent()

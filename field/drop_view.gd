@@ -38,6 +38,8 @@ const PICKED_UP_END_ALPHA: float = 63.0 / 255.0
 ## Meso icons are items 9000000 + n, n by the amount (below 50, 100, 1000, or more).
 const MESO_ICON: int = 9000000
 const MESO_ICON_LIMITS: Array[int] = [50, 100, 1000]
+## The drop sound plays at most this often, for every drop (drops.md 6).
+const DROP_SOUND_GAP_MS: int = 300
 
 var id: int = 0
 var item_id: int = 0
@@ -128,6 +130,10 @@ func tick(elapsed_ms: int) -> void:
 				state = State.ARC
 				_elapsed_ms = 0
 				visible = true
+				# The "DropItem" sound as the arc starts, at most every 300 ms (drops.md 6).
+				var item: ItemData = Assets.item(item_id) if meso == 0 else null
+				if item == null or int(item.info.get("noSound", 0)) == 0:
+					Sfx.play(self, "Game/DropItem", DROP_SOUND_GAP_MS)
 		State.ARC:
 			_elapsed_ms += elapsed_ms
 			var arc_ms: int = mini(_elapsed_ms, _arc_ms)
