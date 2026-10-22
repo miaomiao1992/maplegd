@@ -67,4 +67,3 @@ static func to_event(scan: int) -> InputEventKey:
 	event.physical_keycode = KEYS[scan][0]
 	event.location = KEYS[scan][1]
 	return event
-
