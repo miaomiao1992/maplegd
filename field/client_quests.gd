@@ -45,7 +45,8 @@ func get_npc_lists(npc_id: int) -> Dictionary:
 		if QuestChecks.is_excluded(quest_id):
 			continue
 		var quest: QuestData = Assets.quest(quest_id)
-		if quest == null:
+		# disableAtNPC quests stay out of NPC menus and icons (event quests and 7707, which start without an NPC).
+		if quest == null or int(quest.info.get("disableAtNPC", 0)) != 0:
 			continue
 		var state: QuestRecords.State = records.get_state(quest_id)
 		if state == QuestRecords.State.STARTED:

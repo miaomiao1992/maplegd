@@ -24,6 +24,11 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
 const CANNOT_TELEPORT: String = "You cannot teleport from here."
+## Reactor hits (field.md "Reactors"): a skill reaches a reactor whose box widened by this holds the character, and
+## lands this long after; footholds shorter than this don't place reactors.
+const SKILL_REACH := Vector2i(60, 10)
+const SKILL_HIT_DELAY_MS: int = 800
+const MIN_REACTOR_FOOTHOLD: float = 8.0
 ## StringPool 2801.
 const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb icon on your screen."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
@@ -132,6 +137,8 @@ var player: Player
 var mobs: Array[Mob] = []
 ## The drops on the map, by id, in the order they appeared.
 var drops: Dictionary[int, DropView] = {}
+## The map's reactors by object id.
+var reactors: Dictionary[int, ReactorView] = {}
 ## The connection to the server.
 var session: ClientSession
 ## The status bar and side messages, kept across map changes.
@@ -290,6 +297,7 @@ func load_map(id: int) -> void:
 	_content.add_child(top_effect_layer)
 	# A map change ends the field timer; a map with a clock area shows its time-of-day clock.
 	hud.remove_field_timer()
+	reactors.clear()
 	_map_clock = null
 	if data.clock.has_area():
 		_map_clock = MapClock.new()
@@ -486,6 +494,9 @@ func _on_tick() -> void:
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		for view: ReactorView in reactors.values().duplicate():
+			if is_instance_valid(view):
+				view.tick(time_ms)
 		if hud.minimap != null:
 			hud.minimap.tick()
 		_follow_death()
@@ -683,6 +694,19 @@ func _handle_message(message: Dictionary) -> void:
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)
+		Packet.REACTOR_ENTER:
+			_on_reactor_entered(message)
+		Packet.REACTOR_CHANGE:
+			var changed: ReactorView = reactors.get(int(message["object_id"]))
+			if changed != null:
+				var own: bool = session != null and int(message["owner_id"]) == session.character.id
+				changed.change_state(int(message["state"]), int(message["hit_delay"]), int(message["event"]),
+						int(message["next_hit_ms"]), own, time_ms)
+		Packet.REACTOR_LEAVE:
+			var leaving: ReactorView = reactors.get(int(message["object_id"]))
+			if leaving != null:
+				# It stays listed (and ticking) until its last animation ends and it frees itself.
+				leaving.leave(int(message["state"]), time_ms)
 		Packet.CLOCK:
 			_on_clock(message)
 		Packet.CLOCK_DESTROY:
@@ -1204,6 +1228,85 @@ func _on_clock(message: Dictionary) -> void:
 				_map_clock.set_time(int(message["hour"]), int(message["minute"]), int(message["second"]))
 
 
+## A reactor entered: it shows in the layer and zMass of the foothold whose midpoint is nearest it (map-rendering
+## z rules; footholds shorter than 8 px are skipped).
+func _on_reactor_entered(message: Dictionary) -> void:
+	var template: ReactorTemplate = ReactorTemplate.load_template(int(message["template_id"]))
+	if template == null:
+		return
+	var at := Vector2i(int(message["x"]), int(message["y"]))
+	var nearest: Foothold = null
+	var best: float = INF
+	for foothold: Foothold in space.footholds.values():
+		if foothold.length < MIN_REACTOR_FOOTHOLD:
+			continue
+		var distance: float = Vector2(at).distance_squared_to(Vector2(foothold.x1 + foothold.x2, foothold.y1 + foothold.y2) / 2.0)
+		if distance < best:
+			best = distance
+			nearest = foothold
+	var view := ReactorView.new()
+	view.object_id = int(message["object_id"])
+	view.set_meta(LifeDrawOrder.Z_MASS_META, nearest.group if nearest != null else 0)
+	get_life_container(nearest.layer if nearest != null else 0).add_child(view)
+	view.enter(template, at, int(message["state"]), bool(message["flipped"]), time_ms)
+	reactors[view.object_id] = view
+	view.tree_exiting.connect(func() -> void:
+		if reactors.get(view.object_id) == view:
+			reactors.erase(view.object_id))
+
+
+## An attack the character played may hit reactors (field.md "Reactors" 2, 3): a basic melee swing that hit no mob
+## hits one reactor its range overlaps; an attack skill hits every reactor whose widened box holds the character.
+func _on_swung(swing: CharacterAttack.Swing) -> void:
+	if player == null or session == null or reactors.is_empty():
+		return
+	var facing_left: bool = MoveAction.is_facing_left(player.controller.move_action)
+	var option: int = (int(player.controller.foothold != null) << 1) | int(facing_left)
+	var user := Vector2i(int(player.controller.x), int(player.controller.y))
+	if swing.skill == null:
+		if swing.magic or not swing.shots.is_empty() or not swing.targets.is_empty() or not swing.area.has_area():
+			return
+		var hit: ReactorView = _pick_reactor(swing.area, facing_left, user.x)
+		if hit != null:
+			_hit_reactor(hit, option, swing.hit_ms, 0, facing_left)
+		return
+	var type: int = int(swing.skill.info.get("type", 0))
+	var damage: int = swing.skill.get_value(swing.skill_level, "damage") if swing.skill_level > 0 else 2
+	if type < 1 or type > 4 or damage < 2:
+		return
+	for view: ReactorView in reactors.values():
+		if not view.can_be_hit(time_ms):
+			continue
+		var box: Rect2i = view.get_box()
+		var widened := Rect2i(box.position - SKILL_REACH, box.size + SKILL_REACH * 2)
+		if widened.has_point(user):
+			_hit_reactor(view, option, SKILL_HIT_DELAY_MS, swing.skill.id, facing_left)
+
+
+## The reactor a basic swing over [param area] hits: of the ready ones it strictly overlaps, facing right the first
+## whose center is at or right of the character, else the last.
+func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
+	var last: ReactorView = null
+	for view: ReactorView in reactors.values():
+		if not view.can_be_hit(time_ms):
+			continue
+		var box: Rect2i = view.get_box()
+		var overlap: bool = maxi(box.position.x, area.position.x) < mini(box.end.x, area.end.x) \
+				and maxi(box.position.y, area.position.y) < mini(box.end.y, area.end.y)
+		if not overlap:
+			continue
+		@warning_ignore("integer_division")
+		if not facing_left and box.position.x + box.size.x / 2 >= user_x:
+			return view
+		last = view
+	return last
+
+
+func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
+	session.send_to_server(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
+	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, time_ms)
+
+
 ## The field limits that act on entering: close every window, open the minimap in full.
 func _apply_entry_limits() -> void:
 	var limit: int = data.info.field_limit if data.info != null else 0
@@ -1445,6 +1548,7 @@ func _spawn_player() -> void:
 	player.damage_shown.connect(_show_damage)
 	player.top_layer = top_effect_layer
 	player.portal_entered.connect(_on_portal_entered)
+	player.swung.connect(_on_swung)
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	# There is no chat window yet to show system messages in.
 	_follow_layer(player, player.controller)

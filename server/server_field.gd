@@ -58,6 +58,9 @@ var mobs: Dictionary[int, ServerMob] = {}
 var drops: Dictionary[int, ServerDrop] = {}
 var sessions: Array[ClientSession] = []
 
+## The map's reactors by object id: {"object_id", "template", "x", "y", "flipped", "time", "state",
+## "alive", "respawn_ms", "entered_ms", "next_hit_ms"}.
+var reactors: Dictionary[int, Dictionary] = {}
 var _server: GameServer
 var _next_object_id: int = 1
 var _next_wave_ms: int = 0
@@ -73,6 +76,15 @@ func _init(server: GameServer, id: int) -> void:
 			var point := SpawnPoint.new()
 			point.life = life
 			points.append(point)
+	for placed: Dictionary in data.reactors:
+		var template: ReactorTemplate = ReactorTemplate.load_template(int(placed["id"]))
+		if template == null:
+			continue
+		var reactor: Dictionary = {"object_id": _next_object_id, "template": template, "x": int(placed["x"]),
+				"y": int(placed["y"]), "flipped": bool(placed["flipped"]), "time": int(placed["time"]), "state": 0,
+				"alive": true, "respawn_ms": 0, "entered_ms": 0, "next_hit_ms": 0}
+		reactors[_next_object_id] = reactor
+		_next_object_id += 1
 
 
 ## Puts [param session]'s character in the field: it is told about the mobs and drops already there, and
@@ -82,6 +94,9 @@ func add_session(session: ClientSession) -> void:
 	session.field = self
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
+	for reactor: Dictionary in reactors.values():
+		if reactor["alive"]:
+			session.send_to_client(_reactor_enter_packet(reactor))
 	for mob: ServerMob in mobs.values():
 		session.send_to_client(_enter_packet(mob, Packet.APPEAR_NORMAL))
 		if mob.controller == null:
@@ -119,6 +134,12 @@ func tick(now_ms: int) -> void:
 				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 		if not removed.is_empty():
 			_broadcast(Packet.mob_stat_reset(mob.id, removed))
+	for reactor: Dictionary in reactors.values():
+		if not reactor["alive"] and int(reactor["respawn_ms"]) > 0 and now_ms >= int(reactor["respawn_ms"]):
+			reactor["alive"] = true
+			reactor["state"] = 0
+			reactor["entered_ms"] = now_ms
+			_broadcast(_reactor_enter_packet(reactor))
 	for drop: ServerDrop in drops.values():
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
@@ -534,6 +555,41 @@ func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 				below[0], false, -1, skill.summon_effect)
 		if mob != null:
 			summoner.summoned.append(mob.id)
+
+
+## A reactor hit (field.md "Reactors" 2-4): a live reactor past its enter time and next-hit time, and a state
+## event the hit fires, moves to that event's state; a state without events is the last, so the reactor leaves
+## and comes back at state 0 after its reactorTime. Assumed: next-hit 0, respawn after reactorTime, no drops yet
+## (its "action" script is server data).
+func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
+	var reactor: Dictionary = reactors.get(int(message.get("object_id", 0)), {})
+	var now: int = _server.now_ms
+	if reactor.is_empty() or not reactor["alive"] or now < int(reactor["entered_ms"]) + ReactorView.ENTER_FADE_MS \
+			or now < int(reactor["next_hit_ms"]):
+		return
+	var option: int = int(message.get("option", 0))
+	var template: ReactorTemplate = reactor["template"]
+	var old_state: int = reactor["state"]
+	var event: int = template.get_fired_event(old_state, option & 1 != 0, option & 2 != 0)
+	if event < 0:
+		return
+	var next: int = int(template.get_events(old_state)[event]["state"])
+	reactor["state"] = next
+	var delay: int = int(message.get("delay", 0))
+	if template.get_events(next).is_empty():
+		reactor["alive"] = false
+		var time: int = int(reactor["time"])
+		reactor["respawn_ms"] = now + time * 1000 if time > 0 else 0
+		_broadcast(Packet.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
+		return
+	reactor["next_hit_ms"] = now + delay
+	_broadcast(Packet.reactor_change(reactor["object_id"], next, reactor["x"], reactor["y"], delay, event, 0,
+			session.character.id))
+
+
+func _reactor_enter_packet(reactor: Dictionary) -> Dictionary:
+	return Packet.reactor_enter(reactor["object_id"], (reactor["template"] as ReactorTemplate).id, reactor["state"],
+			reactor["x"], reactor["y"], reactor["flipped"])
 
 
 func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:

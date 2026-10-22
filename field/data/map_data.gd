@@ -13,6 +13,9 @@ extends Resource
 ## Its description (String/Map.img "mapDesc", the world map's tooltip), often empty.
 @export var map_desc: String = ""
 @export var info: MapInfoData
+## Its reactor placements (the server spawns them): {"id", "x", "y", "flipped", "time" (reactorTime, s),
+## "name"}.
+@export var reactors: Array[Dictionary] = []
 ## Its minimap, null for maps without one.
 @export var minimap: MinimapData
 ## Its time-of-day clock's area in map coordinates ("clock"; live only 010002090), empty for none.

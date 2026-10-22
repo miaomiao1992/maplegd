@@ -7,6 +7,8 @@ extends FieldObject
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
+## An attack played (the field tests reactors with it).
+signal swung(swing: CharacterAttack.Swing)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
@@ -765,6 +767,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
 	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
+	swung.emit(swing)
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones

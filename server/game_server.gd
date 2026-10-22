@@ -365,6 +365,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if first_stage:
 				ServerBuffs.send_all(self, session)
 				ServerQuests.send_all(session)
+		Packet.REACTOR_HIT:
+			if session.field != null:
+				session.field.handle_reactor_hit(session, message)
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)

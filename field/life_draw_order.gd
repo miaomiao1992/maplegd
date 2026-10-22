@@ -14,6 +14,8 @@ const KIND_CHARACTER: int = 2
 const KIND_NPC: int = 5
 const KIND_LOCAL_CHARACTER: int = 7
 const KIND_DROP: int = 9
+## Reactors draw at 30000 · page − 10 · zMass + 29990: above the rest of their layer's life.
+const KIND_REACTOR: int = 29990
 ## Effects and other nodes without a kind draw above every life key of the layer.
 const KIND_OTHER: int = 1 << 20
 ## Metadata: the node this one is drawn next to, and on which side (−1 before, +1 after).
@@ -57,6 +59,8 @@ static func get_key(node: Node) -> int:
 		return -10 * _get_z_mass((node as Npc).playback, node) + KIND_NPC
 	if node is DropView:
 		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP
+	if node is ReactorView:
+		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_REACTOR
 	return KIND_OTHER
 
 

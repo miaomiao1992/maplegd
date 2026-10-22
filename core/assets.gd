@@ -128,6 +128,11 @@ static func quest_index() -> QuestIndexData:
 	return _load(path) as QuestIndexData if ResourceLoader.exists(path) else null
 
 
+## Reactor [param reactor_id]'s template image (Reactor/<id>.img), or null.
+static func reactor(reactor_id: int) -> UiLayoutData:
+	return _load("%s/reactor/%07d.tres" % [root, reactor_id]) as UiLayoutData
+
+
 static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
 
