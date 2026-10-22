@@ -40,3 +40,9 @@ enum Type {
 @export var front: bool
 ## True when mirrored horizontally (WZ "f").
 @export var flipped: bool
+## Flow mode (WZ "flowX" / "flowY" present, even as 0): the back keeps its type's parallax and also scrolls
+## (decomp/spec/map-rendering.md 9) at [member flow_x] (or [member flow_y] when that is 0), on each axis whose
+## value isn't 0.
+@export var flow: bool
+@export var flow_x: int
+@export var flow_y: int

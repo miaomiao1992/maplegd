@@ -5,8 +5,10 @@
 ## Each axis sits at the background's x/y minus the sprite origin. On a fixed axis it is relative to the screen
 ## center and shifted by rx/ry percent of the center's position (integer division; a Shape2D "ratio" link to
 ## Gr2D's center vector): rx = 0 stays on the screen, rx = -100 moves with the map. A scrolling axis moves by
-## 100 px every 20000 / |r| ms from when the map loaded, fixed to the map. Tiled axes repeat every cx/cy pixels
-## (the sprite size when 0).
+## 100 px every 20000 / |r| ms from when the map loaded, fixed to the map; a flowing back (CW's flowX / flowY)
+## keeps its parallax and scrolls the same way. Tiled axes repeat every cx/cy pixels (the sprite size when 0).
+## CW measures the parallax from the view center the back was built at (decomp/spec/map-rendering.md 8); the
+## clone takes that as 0 (the RE's recommendation, pending a live check), which is v83's absolute form.
 class_name MapBackground
 extends Node2D
 
@@ -58,6 +60,10 @@ func _draw() -> void:
 	var top_left := Vector2i(
 			_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
 			_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()))
+	if data.flow:
+		var speed: int = data.flow_x if data.flow_x != 0 else data.flow_y
+		top_left += Vector2i(_scroll_offset(speed) if data.flow_x != 0 else 0,
+				_scroll_offset(speed) if data.flow_y != 0 else 0)
 	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
 	@warning_ignore("integer_division")
 	var view_start: Vector2i = center - view / 2
@@ -84,17 +90,23 @@ func _axis_position(base: int, center: int, ratio: int, scrolling: bool, other_a
 	return center + base + ratio * center / 100
 
 
-## Offset of a scrolling axis: SCROLL_DISTANCE px every SCROLL_PERIOD_MS / |speed| ms in the speed's direction.
+## Offset of a scrolling axis: SCROLL_DISTANCE px every SCROLL_PERIOD_MS / |speed| ms in the speed's direction,
+## starting SCROLL_DISTANCE behind the base and growing without bound (the tiling wraps it); within a period
+## it truncates (map-rendering.md 8).
 func _scroll_offset(speed: int) -> int:
 	# The editor shows scrolling backgrounds at their base position.
 	if speed == 0 or Engine.is_editor_hint():
 		return 0
 	@warning_ignore("integer_division")
 	var period_ms: int = SCROLL_PERIOD_MS / absi(speed)
+	if period_ms <= 0:
+		return 0
 	var elapsed_ms: int = _get_time_ms() - _start_ms
-	# The client animates from SCROLL_DISTANCE behind the base position to the base over the first period.
-	return signi(speed) * (MovementController.round_half_up(float(SCROLL_DISTANCE * elapsed_ms) / period_ms)
-			- SCROLL_DISTANCE)
+	@warning_ignore("integer_division")
+	var periods: int = elapsed_ms / period_ms
+	var step: int = signi(speed) * SCROLL_DISTANCE
+	@warning_ignore("integer_division")
+	return -step + periods * step + step * (elapsed_ms - periods * period_ms) / period_ms
 
 
 func _tile_positions(start: int, period: int, view_start: int, view_size: int, tiled: bool) -> Array[int]:
