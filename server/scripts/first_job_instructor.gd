@@ -1,8 +1,8 @@
 ## A 1st-job instructor's conversation (docs/roadmap/cw-systems.md §4): a Beginner of level 10 or more is offered the
 ## class; on yes the character advances ([method NpcScript.change_job]) and gets the class's starting item, if any
 ## (refused, with nothing changed, when the Equip tab is full). Characters already of the class get advice, others a
-## short refusal. Each instructor's script extends this with its own lines. The text is the clone's own: CW's server
-## scripts aren't public.
+## short refusal. Each instructor's script extends this with its own lines. CW's server scripts aren't public, so
+## every line is a [method NpcScript.todo] placeholder until the live dialog is transcribed.
 class_name FirstJobInstructor
 extends NpcScript
 
@@ -19,8 +19,6 @@ var advanced: PackedStringArray = []
 var declined: String = ""
 var own_class: String = ""
 var other_class: String = ""
-
-const EQUIP_FULL: String = "Your #bEquip#k inventory is full. Make some room and talk to me again."
 
 
 func talk() -> void:
@@ -41,7 +39,7 @@ func talk() -> void:
 		await say(declined)
 		return
 	if starting_item != 0 and get_character().inventory.get_free_slot(ItemData.Tab.EQUIP) == 0:
-		await say(EQUIP_FULL)
+		await say(todo("Equip tab full: make room and talk again."))
 		return
 	change_job(job)
 	if starting_item != 0:

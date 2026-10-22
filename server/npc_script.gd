@@ -22,6 +22,8 @@ const PREV: int = 0
 const YES: int = 1
 const NO: int = 0
 const CLOSED: int = -1
+## The tag [method todo] puts on lines still missing their real text.
+const TODO_DIALOG: String = "TODO_DIALOG"
 
 var npc_id: int = 0
 var session: ClientSession
@@ -107,6 +109,12 @@ func stop() -> void:
 	if pending_type != 0:
 		replied.emit(null)
 	ended = true
+
+
+## A placeholder for a line whose real CW text isn't known yet (the server scripts aren't public): a red
+## [constant TODO_DIALOG] tag and [param what] the line should say. Search for TODO_DIALOG to find them all.
+static func todo(what: String) -> String:
+	return "#r[%s]#k %s" % [TODO_DIALOG, what]
 
 
 # Actions (the server's own checks; npcs.md "Client and server").

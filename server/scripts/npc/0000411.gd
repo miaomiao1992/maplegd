@@ -1,18 +1,17 @@
-## Dark Lord, the Thief Instructor (Thieves' Hideout, Kerning City; CW script "thief_411").
+## Dark Lord, the Thief Instructor (Thieves' Hideout, Kerning City; CW script "thief_411"). The lines are
+## placeholders until the live dialog is transcribed.
 extends FirstJobInstructor
 
 
 func _init() -> void:
 	job = 400
-	greeting = "You want to become a #bThief#k? Thieves are quick and quiet. They use daggers or throwing stars, " \
-			+ "and they rely on luck and speed more than strength."
-	too_low = "You're not ready to join us. Come back when you've reached #blevel 10#k."
-	offer = "Once you're one of us, there's no going back. Do you want to become a #bThief#k?"
+	greeting = todo("Dark Lord: introduces the Thief class (Next).")
+	too_low = todo("Dark Lord: not ready, come back at level 10.")
+	offer = todo("Dark Lord: asks whether to become a Thief (Yes / No).")
 	advanced = PackedStringArray([
-		"Welcome to the crew. You're a #bThief#k now. Your Max HP and MP have gone up, and you have #bSP#k to " \
-				+ "spend in your #bSkill#k window.",
-		"Keep your blade sharp and your steps quiet. Come back when you've reached #blevel 30#k.",
+		todo("Dark Lord: you are now a Thief (HP / MP raised, SP to spend)."),
+		todo("Dark Lord: closing advice, come back at level 30."),
 	])
-	declined = "Suit yourself. Come back if you change your mind."
-	own_class = "Stay out of sight and keep training, #h0#."
-	other_class = "You've already chosen a different path. We have nothing to discuss."
+	declined = todo("Dark Lord: declined, come back when decided.")
+	own_class = todo("Dark Lord: advice to a Thief.")
+	other_class = todo("Dark Lord: to another class's character.")
