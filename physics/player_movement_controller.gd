@@ -174,9 +174,10 @@ func _send_move_path() -> void:
 		foothold_speed = foothold.project(vx, vy)
 
 
-## Enters the alert stance for [param duration_ms].
+## Enters the alert stance for [param duration_ms] (attacks and hits); a longer time left is kept
+## (decomp/spec/combat.md 52a).
 func start_alert(duration_ms: int = ALERT_MS) -> void:
-	alert_ms = duration_ms
+	alert_ms = maxi(alert_ms, duration_ms)
 
 
 ## Counts the alert stance down by one update; the client does this at the end of the update, after the touch
