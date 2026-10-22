@@ -36,7 +36,8 @@ func _draw() -> void:
 ## "#c…#" in [constant HIGHLIGHT].
 static func parse(text: String, color: Color) -> Array[Array]:
 	var paragraphs: Array[Array] = []
-	for paragraph: String in text.split("\\n"):
+	# WZ strings break lines with a literal "\r\n" or "\n"; the "\r" draws nothing.
+	for paragraph: String in text.replace("\\r", "").split("\\n"):
 		var characters: Array = []
 		var highlighted: bool = false
 		var index: int = 0

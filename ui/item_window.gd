@@ -113,8 +113,9 @@ const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
 ## Equipping refused (StringPool 1254 and 1288 as notices, 1283 as an error chat line).
-const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item or you do not meet the job requirement."
-const EQUIP_JOB_FAILED: String = "Your current job cannot equip the selected item."
+const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item \r\nor you do not meet the job " \
+		+ "requirement."
+const EQUIP_JOB_FAILED: String = "Your current job\r\n cannot equip the selected item."
 const EQUIP_TAB_FULL: String = "The equipped item cannot be removed, as your Equip tab is full."
 ## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."

@@ -43,6 +43,15 @@ const REQ_X: float = 95.0
 const REQ_DIGITS_X: float = 149.0
 const REQ_Y: float = 7.0
 const REQ_PITCH: float = 12.0
+## REQ digits are drawn 1 px apart (live).
+const REQ_DIGIT_GAP: float = 1.0
+## A non-equip item's REQ LEV row: the label at x 90, the digits at x 140, y 32 (19 more per flag line); the
+## description then starts at y 47 instead of 35 (SetToolTip_Item 0x1426C5C40).
+const ITEM_REQ_AT := Vector2(90, 32)
+const ITEM_REQ_DIGITS_X: float = 140.0
+const ITEM_REQ_DESCRIPTION_Y: float = 47.0
+## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
+const COOLDOWN_LINE: String = "Cooldown: %d sec"
 const JOB_ROW: float = 74.0
 const JOB_X: float = 12.0
 const JOB_COUNT: int = 5
@@ -199,6 +208,15 @@ func _lay_out() -> void:
 	_frame = Assets.ui_layout(FRAME_UI)
 	_dots = Assets.ui_layout(DOT_UI)
 	var name_text: String = item.item_name
+	# Gender-locked equipment (id / 1000 % 10: 0 or 5 male, 1 or 6 female) gets "%s (M)" / "%s (F)" (SP 1616, 1353,
+	# 1354), before the upgrade suffix.
+	if _is_equip():
+		@warning_ignore("integer_division")
+		var gender_digit: int = item.id / 1000 % 10
+		if gender_digit in [0, 5]:
+			name_text = "%s (M)" % name_text
+		elif gender_digit in [1, 6]:
+			name_text = "%s (F)" % name_text
 	var upgrades: int = int(instance.get(EquipSlots.UPGRADES, 0))
 	if upgrades > 0:
 		name_text = "%s (+%d)" % [name_text, upgrades]
@@ -290,11 +308,18 @@ func _lay_out_item(name_text: String) -> void:
 	var name_width: float = _title_font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var width: float = ITEM_MIN_WIDTH + maxf(0.0, name_width - ITEM_NAME_ROOM)
 	_description.clear()
-	if not item.description.is_empty():
-		_description = UiRichText.wrap(item.description, WHITE, _font, 12,
-				width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x)
+	var text: String = item.description
+	var cooldown: int = int(item.info.get("useCooldown", 0))
+	if cooldown > 0:
+		text += ("\\n" if not text.is_empty() else "") + COOLDOWN_LINE % cooldown
+	if not text.is_empty():
+		_description = UiRichText.wrap(text, WHITE, _font, 12, width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x)
 	var description_height: float = LINE_PITCH * _description.size()
-	size = Vector2(width, ITEM_HEIGHT + maxf(0.0, description_height - ITEM_DESCRIPTION_ROOM))
+	# With the REQ LEV row the description starts lower, so it has that much less room (assumed).
+	var room: float = ITEM_DESCRIPTION_ROOM
+	if int(item.info.get("reqLevel", 0)) > 0:
+		room -= ITEM_REQ_DESCRIPTION_Y - ITEM_DESCRIPTION.y
+	size = Vector2(width, ITEM_HEIGHT + maxf(0.0, description_height - room))
 	queue_redraw()
 
 
@@ -357,7 +382,17 @@ func _draw_item() -> void:
 	_draw_dot(DOT_TITLE, ITEM_DOT_AT)
 	_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
 	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR)
-	_draw_description(ITEM_DESCRIPTION)
+	var required: int = int(item.info.get("reqLevel", 0))
+	var description_at: Vector2 = ITEM_DESCRIPTION
+	if required > 0:
+		# Red when the character's level is short.
+		var glyph_set: String = "Cannot" if required > _get_have("reqLEV") else "Can"
+		_draw_glyph(glyph_set, "reqLEV", ITEM_REQ_AT)
+		var x: float = ITEM_REQ_DIGITS_X
+		for digit: String in str(required):
+			x += _draw_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y)) + REQ_DIGIT_GAP
+		description_at.y = ITEM_REQ_DESCRIPTION_Y
+	_draw_description(description_at)
 
 
 ## The icon base at [param base_at] and, with [param with_icon], the item's raw icon doubled, its origin at
@@ -386,7 +421,7 @@ func _draw_requirements(y0: float) -> void:
 		_draw_glyph(glyph_set, REQUIREMENTS[index][0], Vector2(REQ_X, y))
 		var x: float = REQ_DIGITS_X
 		for digit: String in str(maxi(required, 0)):
-			x += _draw_glyph(glyph_set, digit, Vector2(x, y))
+			x += _draw_glyph(glyph_set, digit, Vector2(x, y)) + REQ_DIGIT_GAP
 
 
 ## The character's value a requirement is compared with.
