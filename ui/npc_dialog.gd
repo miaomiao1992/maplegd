@@ -313,7 +313,8 @@ static func _cut_name(text: String, font: Font) -> String:
 	while not cut.is_empty() and font.get_string_size(cut + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			NAME_FONT_SIZE).x > NAME_TAG_SIZE.x:
 		cut = cut.left(-1)
-	return cut + ELLIPSIS
+	# Trailing spaces go before the "..." is added (Font__TruncateWithEllipsis_q).
+	return cut.strip_edges(false, true) + ELLIPSIS
 
 
 func _set_buttons(extra: Dictionary, height: int) -> void:
