@@ -513,7 +513,6 @@ func _add_hud() -> void:
 	hud.add_quest_window(quests)
 	hud.add_minimap()
 	hud.minimap.quests = quests
-	hud.minimap.has_shop = ServerShops.has_shop
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
 	# The first map loads before the HUD exists.

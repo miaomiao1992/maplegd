@@ -1,0 +1,71 @@
+## The minimap's hover tooltip (decomp/spec/ui-drawing.md "Minimap" hover): an NPC's name, and its "func" role
+## below a divider when it has one, or a portal's target map name; centered lines in a #0E395A α 0xCC box,
+## W = max(line widths) + 16, the first line at y = p (p = font height / 2), the divider (UI/Tooltip.img
+## "WorldMap/Line", stretched) at (8, p + f + 2) and the second line at y = p + f + 5. Shown at the cursor + (20, 20).
+## Assumed: Arial 12 white text, the box as tall as its last line + p, a plain fill.
+class_name MinimapToolTip
+extends Control
+
+const BOX_COLOR := Color(0x0E / 255.0, 0x39 / 255.0, 0x5A / 255.0, 0xCC / 255.0)
+const FONT_SIZE: int = 12
+const SIDE_ROOM: int = 16
+const LINE_AT_X: int = 8
+const CURSOR_OFFSET := Vector2(20, 20)
+
+var lines: PackedStringArray = []
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_level = true
+	z_index = 100
+
+
+## Shows [param shown] (one or two lines) next to the cursor at [param cursor] (in the canvas, as
+## [member global_position]).
+func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
+	lines = shown
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var width: int = 0
+	for line: String in lines:
+		width = maxi(width, _width(font, line))
+	var font_height: int = roundi(font.get_height(FONT_SIZE)) if font != null else 15
+	@warning_ignore("integer_division")
+	var pad: int = font_height / 2
+	var height: int = pad + font_height + pad
+	if lines.size() > 1:
+		height = pad + font_height + 5 + font_height + pad
+	size = Vector2(width + SIDE_ROOM, height)
+	global_position = (cursor + CURSOR_OFFSET).floor()
+	visible = true
+	queue_redraw()
+
+
+func _draw() -> void:
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	if font == null or lines.is_empty():
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), BOX_COLOR)
+	var font_height: int = roundi(font.get_height(FONT_SIZE))
+	@warning_ignore("integer_division")
+	var pad: int = font_height / 2
+	_draw_centered(font, lines[0], pad)
+	if lines.size() < 2:
+		return
+	var art: UiLayoutData = Assets.ui_layout("Tooltip")
+	var divider: SpriteData = art.get_canvas("WorldMap/Line") if art != null else null
+	if divider != null:
+		draw_texture_rect(divider.texture, Rect2(LINE_AT_X, pad + font_height + 2, size.x - 2 * LINE_AT_X,
+				divider.texture.get_height()), false)
+	_draw_centered(font, lines[1], pad + font_height + 5)
+
+
+func _draw_centered(font: Font, text: String, top: int) -> void:
+	@warning_ignore("integer_division")
+	var x: int = (int(size.x) - _width(font, text)) / 2
+	draw_string(font, Vector2(x, top + font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+			Color.WHITE)
+
+
+static func _width(font: Font, text: String) -> int:
+	return roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) if font != null else 0

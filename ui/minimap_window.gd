@@ -10,14 +10,19 @@
 ##   It scrolls with the character per axis: sx = userX − (viewW << mag) / 2, clamped to ≥ −centerX then to
 ##   ≤ width − centerX − (viewW << mag); scroll = (centerX + sx) >> mag.
 ## - Markers sit bottom-centered on ((world + center) >> mag) − scroll, ignoring their origin: portals (types 2 and
-##   7), then the NPCs (shop, trunk, transport, eventnpc or npc; then the quest-marked ones), then "user". They are
-##   re-placed every 4th logic tick.
+##   7), then the NPCs (trunk, transport, eventnpc or npc; then the quest-marked ones), then "user". They are
+##   re-placed every 4th logic tick. An NPC's quest mark comes from its first non-empty quest list: startable →
+##   startnpc (startnpc2 when every startable quest is 10+ levels below the character), in progress → none (the
+##   plain dot), completable → endnpc; event NPCs use the event versions. No live NPC has info/shop, so no "shop"
+##   dot shows in CW.
 ## - Buttons: BtMap (MiniMap.img) at (W − r, y0), Basic's BtMax at (W − r − 14, y0) (disabled in state 0) and BtMin
 ##   at (W − r − 27, y0) (disabled in state 2); y0 = 6 and r = 42, or 4 and 40 in state 2. Without a minimap both
 ##   are disabled. The minimap function key cycles 2 → 1 → 0 → 2.
-## Assumed: it opens in state 0 at (10, 10); the "MINI MAP" title (8, 10) shows in states 0 and 1; the top bar drags
-## it; the quest NPC markers map startable → startnpc, in progress → startnpc2, completable → endnpc; "shop" means
-## the NPC is in the shop table. Not done: BtMap (no World Map yet), BtNpc, the NPC / portal hover tooltips.
+## It opens in state 0 at (10, 10); the "MINI MAP" title (8, 10) shows in states 0 and 1; the whole window but its
+## buttons drags it (M). Hovering an NPC dot (x ∈ [px − 7, px + 2), y ∈ [py − 11, py + 1) around its point) shows
+## its name and role, a portal dot (x ∈ [px − 8, px + 4), y ∈ [py − 12, py)) its target map's name, except for
+## tm 999999999, hideTooltip and the Free Market entrances ([MinimapToolTip]). Not done: BtMap (no World Map yet),
+## BtNpc.
 class_name MinimapWindow
 extends Control
 
@@ -51,16 +56,21 @@ const MARKED_PORTALS: Array[int] = [2, 7]
 const TRANSPORT_NPC: int = 9010022
 const EVENT_NPC_FROM: int = 9000000
 const EVENT_NPC_TO: int = 9019999
-const QUEST_MARKERS: Array[String] = ["startnpc", "startnpc2", "endnpc"]
-const EVENT_QUEST_MARKERS: Array[String] = ["starteventnpc", "starteventnpc2", "endeventnpc"]
+## A startable quest this many levels below the character is low-level (the startnpc2 mark).
+const LOW_LEVEL_GAP: int = 10
+## The hover boxes around a marker's point: x from, x to, y from, y to.
+const NPC_HOVER := Rect2i(-7, -11, 9, 12)
+const PORTAL_HOVER := Rect2i(-8, -12, 12, 12)
+const NO_TARGET_MAP: int = 999999999
+## Portals whose target never shows: name prefix, or [map id, portal name].
+const UNNAMED_PORTAL_PREFIX: String = "market"
+const UNNAMED_PORTALS: Array = [[130000200, "st00"], [80002000, "out00"]]
 
 var state: State = State.MAX
 var map_data: MapData
 ## The character's world position (Vector2i).
 var get_user_position: Callable = func() -> Vector2i: return Vector2i.ZERO
 var quests: ClientQuests
-## Whether NPC template id → runs a shop.
-var has_shop: Callable = func(_npc_id: int) -> bool: return false
 var layout: UiLayoutData
 var helper: UiLayoutData
 
@@ -72,7 +82,7 @@ var _mark: SpriteData
 var _scroll := Vector2i.ZERO
 var _user := Vector2i.ZERO
 var _ticks: int = 0
-## The NPC markers: [marker name, world position], plain ones first.
+## The NPC markers: [marker name, world position, template id], plain ones first.
 var _npc_markers: Array = []
 var _view: Control
 var _bt_map: TextureButton
@@ -80,6 +90,9 @@ var _bt_max: TextureButton
 var _bt_min: TextureButton
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
+var _tool_tip: MinimapToolTip
+## Target map id → its name, for the portal tooltips.
+var _map_names: Dictionary[int, String] = {}
 
 
 static func create() -> MinimapWindow:
@@ -107,6 +120,9 @@ func _ready() -> void:
 	_bt_min = UiSceneBuilder.make_state_button(basic, "BtMin")
 	_bt_min.pressed.connect(func() -> void: set_state(mini(state + 1, State.TITLE) as State))
 	add_child(_bt_min)
+	_tool_tip = MinimapToolTip.new()
+	_tool_tip.visible = false
+	add_child(_tool_tip)
 	_relayout()
 
 
@@ -145,9 +161,9 @@ func refresh_npc_markers() -> void:
 			continue
 		var marker: String = _get_quest_marker(life.template_id)
 		if marker.is_empty():
-			_npc_markers.append([_get_plain_marker(life.template_id), Vector2i(life.x, life.y)])
+			_npc_markers.append([_get_plain_marker(life.template_id), Vector2i(life.x, life.y), life.template_id])
 		else:
-			marked.append([marker, Vector2i(life.x, life.y)])
+			marked.append([marker, Vector2i(life.x, life.y), life.template_id])
 	_npc_markers.append_array(marked)
 	if _view != null:
 		_view.queue_redraw()
@@ -160,16 +176,26 @@ func tick() -> void:
 		_place_markers()
 
 
+## The quest mark of [param npc_id] (empty for the plain dot): its first non-empty quest list decides.
 func _get_quest_marker(npc_id: int) -> String:
-	var icon: int = quests.get_npc_icon(npc_id) if quests != null else -1
-	if icon < 0 or icon >= QUEST_MARKERS.size():
+	if quests == null:
 		return ""
-	return (EVENT_QUEST_MARKERS if _is_event_npc(npc_id) else QUEST_MARKERS)[icon]
+	var lists: Dictionary = quests.get_npc_lists(npc_id)
+	var event: String = "event" if _is_event_npc(npc_id) else ""
+	var startable: Array = lists[ClientQuests.Kind.STARTABLE]
+	if not startable.is_empty():
+		var level: int = quests.context.level
+		var all_low: bool = startable.all(func(quest_id: int) -> bool:
+			return level >= int(Assets.quest(quest_id).start_check.get("lvmin", 0)) + LOW_LEVEL_GAP)
+		return "start%snpc%s" % [event, "2" if all_low else ""]
+	if not (lists[ClientQuests.Kind.IN_PROGRESS] as Array).is_empty():
+		return ""
+	if not (lists[ClientQuests.Kind.COMPLETABLE] as Array).is_empty():
+		return "end%snpc" % event
+	return ""
 
 
 func _get_plain_marker(npc_id: int) -> String:
-	if has_shop.call(npc_id):
-		return "shop"
 	var npc: NpcData = Assets.npc(npc_id)
 	if npc != null and npc.info.has("trunkPut"):
 		return "trunk"
@@ -368,6 +394,62 @@ func _get_marker(marker_name: String) -> Texture2D:
 	return animation.frames[0].texture if animation != null and not animation.frames.is_empty() else null
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _tool_tip != null:
+		_tool_tip.visible = false
+
+
+## The tooltip of the dot under [param at] (local), shown next to it; hidden over nothing.
+func _update_tool_tip(at: Vector2) -> void:
+	var lines: PackedStringArray = _get_hover_lines(Vector2i(at.floor()))
+	if lines.is_empty():
+		_tool_tip.visible = false
+	else:
+		_tool_tip.show_lines(lines, get_global_transform() * at)
+
+
+func _get_hover_lines(at: Vector2i) -> PackedStringArray:
+	var minimap: MinimapData = map_data.minimap if map_data != null else null
+	if minimap == null or _shown == State.TITLE or not Rect2i(Vector2i(SIDE, _top), Vector2i(_view.size)).has_point(at):
+		return PackedStringArray()
+	var found := PackedStringArray()
+	for marker: Array in _npc_markers:
+		if _hover_box(marker[1], NPC_HOVER, minimap).has_point(at):
+			var npc: NpcData = Assets.npc(int(marker[2]))
+			if npc != null:
+				found = PackedStringArray([npc.npc_name])
+				if not npc.role.is_empty():
+					found.append(npc.role)
+	if not found.is_empty():
+		return found
+	for portal: PortalData in map_data.portals:
+		if portal.type in MARKED_PORTALS and _hover_box(Vector2i(portal.x, portal.y), PORTAL_HOVER, minimap) \
+				.has_point(at):
+			var target: String = _get_portal_target(portal)
+			if not target.is_empty():
+				return PackedStringArray([target])
+	return found
+
+
+## The hover box of a marker at world point [param world], in window coordinates.
+func _hover_box(world: Vector2i, box: Rect2i, minimap: MinimapData) -> Rect2i:
+	var point := Vector2i((world.x + minimap.center_x) >> minimap.mag, (world.y + minimap.center_y) >> minimap.mag) \
+			- _scroll
+	return Rect2i(Vector2i(_canvas_x + point.x, _top + point.y) + box.position, box.size)
+
+
+## The name a portal's tooltip shows, empty when it shows none.
+func _get_portal_target(portal: PortalData) -> String:
+	if portal.target_map == NO_TARGET_MAP or int(portal.properties.get("hideTooltip", 0)) != 0 \
+			or portal.portal_name.begins_with(UNNAMED_PORTAL_PREFIX) \
+			or [map_data.id, portal.portal_name] in UNNAMED_PORTALS:
+		return ""
+	if not _map_names.has(portal.target_map):
+		var target: MapData = Assets.map_data(portal.target_map)
+		_map_names[portal.target_map] = target.map_name if target != null else ""
+	return _map_names[portal.target_map]
+
+
 func _draw_canvas(path: String, at: Vector2, stretch := Vector2.ZERO) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas == null:
@@ -395,12 +477,15 @@ func _gui_input(event: InputEvent) -> void:
 		position = (position + motion.position - _drag_offset).round()
 		accept_event()
 		return
+	if motion != null:
+		_update_tool_tip(motion.position)
+		return
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
 	if not click.pressed:
 		_dragging = false
-	elif click.position.y < (size.y if _shown == State.TITLE else float(_top)):
+	else:
 		_dragging = true
 		_drag_offset = click.position

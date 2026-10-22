@@ -5,6 +5,7 @@
 ## item is hit by any of its pieces: x strictly between the piece's left and its right + 8, y strictly inside the
 ## 16-px text cell (the last hit wins); a press and a release on the same item picks it.
 ## The typewriter reveal: [member revealed] counts ticks; a text piece takes its length + 1, icons and markers none.
+## Only the text before the first menu item or list header types out: the choices and their headers show at once.
 ## Live (Heena's quest item): the underline row is the text cell's top + 14, 10 px below the bullet's top.
 class_name DialogTextView
 extends Control
@@ -29,8 +30,14 @@ var pieces: Array[DialogText.Piece] = []:
 		pieces = value
 		_total = 0
 		menu_items.clear()
-		for piece: DialogText.Piece in pieces:
+		_typed_count = pieces.size()
+		for index: int in pieces.size():
+			if pieces[index].menu >= 0 or pieces[index].header:
+				_typed_count = index
+				break
+		for piece: DialogText.Piece in pieces.slice(0, _typed_count):
 			_total += _cost(piece)
+		for piece: DialogText.Piece in pieces:
 			if piece.menu >= 0 and not piece.menu in menu_items:
 				menu_items.append(piece.menu)
 		revealed = _total
@@ -51,6 +58,8 @@ var selected: int = -1:
 @export var hovered_bullet: Texture2D
 
 var _total: int = 0
+## How many leading pieces type out; the rest (from the first menu item or header) show at once.
+var _typed_count: int = 0
 var _hovered: int = -1
 var _pressed: int = -1
 var _font: Font
@@ -132,12 +141,15 @@ func _set_hovered(item: int) -> void:
 
 func _draw() -> void:
 	var left: int = revealed
-	for piece: DialogText.Piece in pieces:
+	for index: int in pieces.size():
+		var piece: DialogText.Piece = pieces[index]
+		if index >= _typed_count:
+			left = maxi(left, piece.text.length() + 1)
 		var at := Vector2(piece.rect.position)
 		match piece.kind:
 			DialogText.Kind.TEXT:
 				if left <= 0:
-					break
+					continue
 				var font: Font = _bold_font if piece.bold else _font
 				var shown: String = piece.text.left(left)
 				left -= _cost(piece)
@@ -148,11 +160,11 @@ func _draw() -> void:
 					_draw_underline(piece)
 			DialogText.Kind.IMAGE:
 				if left <= 0 and revealed < _total:
-					break
+					continue
 				draw_texture(piece.texture, at)
 			DialogText.Kind.BULLET:
 				if left <= 0 and revealed < _total:
-					break
+					continue
 				var lit: bool = piece.menu == _hovered or piece.menu == selected
 				var dot: Texture2D = hovered_bullet if lit and hovered_bullet != null else bullet
 				if dot != null:

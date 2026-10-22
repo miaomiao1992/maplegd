@@ -23,6 +23,8 @@ class Piece:
 	var rect := Rect2i()
 	## The menu item it belongs to, −1 for none.
 	var menu: int = -1
+	## A "#f" / "#F" picture (a list header such as "QUEST AVAILABLE").
+	var header: bool = false
 
 
 ## The text colors by index (font = bold + 2 × color).
@@ -153,6 +155,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 			var image: Texture2D = get_ui_image(token.substr(2))
 			if image != null:
 				state.add_image(image)
+				state.pieces[-1].header = true
 		else:
 			var shown: Variant = _substitute(token, context)
 			if shown != null:

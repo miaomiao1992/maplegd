@@ -11,6 +11,8 @@ signal quest_completable(quest_id: int)
 enum Kind { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2 }
 
 const ICON_UI: String = "QuestIcon"
+## The kinds that show an icon over the NPC: only in-progress quests show none (live).
+const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.COMPLETABLE]
 ## The icon's anchor relative to the NPC: x + 20, y − 15 − the NPC's height (quests.md 3).
 const ICON_OFFSET := Vector2(20, -15)
 ## The icon numbers of the three kinds (every QuestCategory group uses these).
@@ -48,13 +50,15 @@ func get_npc_lists(npc_id: int) -> Dictionary:
 	return lists
 
 
-## The icon [param npc_id] shows (−1 for none): of the kinds it has, the lowest.
+## The icon [param npc_id] shows (−1 for none): of its startable and completable kinds, the lower; in-progress quests
+## alone show nothing.
 func get_npc_icon(npc_id: int) -> int:
 	var lists: Dictionary = get_npc_lists(npc_id)
-	for kind: Kind in [Kind.STARTABLE, Kind.IN_PROGRESS, Kind.COMPLETABLE]:
+	for kind: Kind in ICON_KINDS:
 		if not (lists[kind] as Array).is_empty():
 			return KIND_ICONS[kind]
 	return -1
+
 
 
 ## Puts the right icon over each of [param npcs] (or none).
