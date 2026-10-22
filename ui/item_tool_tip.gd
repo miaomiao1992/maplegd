@@ -52,6 +52,7 @@ const ITEM_REQ_DIGITS_X: float = 140.0
 const ITEM_REQ_DESCRIPTION_Y: float = 47.0
 ## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
 const COOLDOWN_LINE: String = "Cooldown: %d sec"
+const COOLDOWN_COLOR := Color8(0xFF, 0x99, 0x00)
 const JOB_ROW: float = 74.0
 const JOB_X: float = 12.0
 const JOB_COUNT: int = 5
@@ -268,7 +269,7 @@ func _lay_out() -> void:
 	queue_redraw()
 
 
-## The equip shadow under the doubled icon, smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
+## The shadow under the doubled icon (every item's), smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
 ## shadow doubled at the icon anchor [param anchor] + 2 × (3, −6), its place under a 32 × 32 icon.
 func _add_shadow(anchor: Vector2) -> void:
 	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
@@ -311,17 +312,22 @@ func _lay_out_item(name_text: String) -> void:
 	var width: float = ITEM_MIN_WIDTH + maxf(0.0, name_width - ITEM_NAME_ROOM)
 	_description.clear()
 	var text: String = item.description
+	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
+	if not text.is_empty():
+		_description = UiRichText.wrap(text, WHITE, _font, 12, wrap_width)
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
-		text += ("\\n" if not text.is_empty() else "") + COOLDOWN_LINE % cooldown
-	if not text.is_empty():
-		_description = UiRichText.wrap(text, WHITE, _font, 12, width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x)
+		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
+		_description.append_array(UiRichText.wrap(COOLDOWN_LINE % cooldown, COOLDOWN_COLOR, _font, 12, wrap_width))
 	var description_height: float = LINE_PITCH * _description.size()
 	# With the REQ LEV row the description starts lower, so it has that much less room (assumed).
 	var room: float = ITEM_DESCRIPTION_ROOM
 	if int(item.info.get("reqLevel", 0)) > 0:
 		room -= ITEM_REQ_DESCRIPTION_Y - ITEM_DESCRIPTION.y
 	size = Vector2(width, ITEM_HEIGHT + maxf(0.0, description_height - room))
+	# Every item's doubled icon has the smoothed shadow under it, not only equipment's (live 2026-10-22: Elixir,
+	# Subi Throwing Stars).
+	_add_shadow(ITEM_ICON_ANCHOR)
 	queue_redraw()
 
 
@@ -383,7 +389,7 @@ func _draw_item() -> void:
 	draw_frame2(self, _frame, Rect2(Vector2.ZERO, size))
 	_draw_dot(DOT_TITLE, ITEM_DOT_AT)
 	_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
-	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR)
+	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR, false)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION
 	if required > 0:
