@@ -906,7 +906,8 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 	if _rolls_stance():
 		return
 	if hit.attack.knockback:
-		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null 				else BodyAttack.STRONG_KNOCKBACK_AIR
+		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null \
+				else BodyAttack.STRONG_KNOCKBACK_AIR
 		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
 	else:
 		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)

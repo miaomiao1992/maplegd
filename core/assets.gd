@@ -124,7 +124,8 @@ static func instantiate_npc(npc_id: int, for_saving: bool = false) -> Npc:
 	var scene_path: String = NpcSceneBuilder.get_scene_path(root, npc_id)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = _load(scene_path) as PackedScene
-		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving 				else PackedScene.GEN_EDIT_STATE_DISABLED
+		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving \
+				else PackedScene.GEN_EDIT_STATE_DISABLED
 		return scene.instantiate(edit_state) as Npc if scene != null else null
 	var data: NpcData = npc(npc_id)
 	return NpcSceneBuilder.build(data) if data != null else null

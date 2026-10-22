@@ -129,10 +129,17 @@ func tick(elapsed_ms: int) -> void:
 
 ## Whether the NPC's click area covers [param point] (world coordinates; decomp/spec/npcs.md "Talking" 1): the
 ## template's dcLeft / dcTop / dcRight / dcBottom around its position (default −22, −65, 22, 0), half-open, not its
-## frame. Hidden NPCs never do.
+## frame, and the quest icon over it when it has one. Hidden NPCs never do.
 func covers(point: Vector2) -> bool:
 	if not visible or spawn_hidden:
 		return false
+	var icon := get_node_or_null(^"QuestIcon") as Sprite2D
+	if icon != null and icon.texture != null:
+		var parent := get_parent() as Node2D
+		var parent_transform: Transform2D = parent.global_transform if parent != null else Transform2D.IDENTITY
+		var on_icon: Vector2 = icon.global_transform.affine_inverse() * (parent_transform * point)
+		if icon.get_rect().has_point(on_icon):
+			return true
 	var area := Rect2i(Vector2i(int(info.get("dcLeft", DEFAULT_CLICK_AREA.position.x)),
 			int(info.get("dcTop", DEFAULT_CLICK_AREA.position.y))), Vector2i.ZERO)
 	area.end = Vector2i(int(info.get("dcRight", DEFAULT_CLICK_AREA.end.x)),

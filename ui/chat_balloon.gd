@@ -178,7 +178,8 @@ static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image,
 					var at: Vector2i = origin + Vector2i(gx, gy)
 					var coverage: int = roundi(glyphs.get_pixel(rect.position.x + gx, rect.position.y + gy).a
 							* COVERAGE_LEVELS)
-					if coverage == 0 or at.x < 0 or at.y < 0 or at.x >= image.get_width() 							or at.y >= image.get_height():
+					if coverage == 0 or at.x < 0 or at.y < 0 or at.x >= image.get_width() \
+							or at.y >= image.get_height():
 						continue
 					image.set_pixelv(at, _blend_text(image.get_pixelv(at), style.text_color,
 							float(coverage) / COVERAGE_LEVELS))

@@ -408,7 +408,8 @@ func _update_tool_tip() -> void:
 
 ## The one-line tooltip for the mouse: a Beauty slot's name, or the overall message over the blocked pants slot.
 func _get_line_text(slot: ItemSlot) -> String:
-	if slot != null and slot.item_id == 0 and String(slot.name) == "pants" 			and (slot.get_node(^"WearDisabled") as CanvasItem).visible:
+	if slot != null and slot.item_id == 0 and String(slot.name) == "pants" \
+			and (slot.get_node(^"WearDisabled") as CanvasItem).visible:
 		return OVERALL_PANTS
 	if current_tab != 2:
 		return ""
@@ -425,7 +426,8 @@ func _get_look_name(slot_name: String) -> String:
 	for entry: Array in get_look.call():
 		var category: String = entry[0]
 		var part_id: int = int(entry[1])
-		var wanted: bool = (slot_name == "hair" and category == "Hair") or (slot_name == "face" and category == "Face") 				or (slot_name == "skin" and category == "" and part_id >= 12000 and part_id < 13000)
+		var wanted: bool = (slot_name == "hair" and category == "Hair") or (slot_name == "face" and category == "Face") \
+				or (slot_name == "skin" and category == "" and part_id >= 12000 and part_id < 13000)
 		if wanted:
 			var part: AvatarPartData = Assets.avatar_part(category, part_id)
 			return part.item_name if part != null else ""

@@ -425,7 +425,8 @@ func _change_map() -> void:
 ## Shows [param text] in a balloon over [param npc]'s current frame, unless its last balloon is still up (the
 ## client's balloon ignores new text while it shows, 0x48A935).
 func _on_npc_spoke(text: String, npc: Npc) -> void:
-	if is_instance_valid(npc.chat_balloon):
+	# An NPC with a quest icon over it doesn't speak its idle lines (live).
+	if is_instance_valid(npc.chat_balloon) or npc.has_node(^"QuestIcon"):
 		return
 	npc.chat_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(NPC_BALLOON_STYLE), text,
 			npc, Vector2i(0, -npc.get_frame_top()))
@@ -456,7 +457,8 @@ func _on_tick() -> void:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
+		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
+				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 		_follow_death()

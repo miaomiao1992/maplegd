@@ -14,7 +14,8 @@ const TALK_RANGE: int = 1514
 static func talk(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var npc_id: int = int(message["npc_id"])
-	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0 			or character.stats.hp <= 0 or session.field == null:
+	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0 \
+			or character.stats.hp <= 0 or session.field == null:
 		return
 	var at := Vector2(int(message["x"]), int(message["y"]))
 	if not _is_placed_near(session.field, npc_id, at):
