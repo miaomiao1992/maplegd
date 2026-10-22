@@ -101,6 +101,18 @@ static func mob_skill(skill_id: int, level: int) -> MobSkillData:
 	return _load("%s/mob_skill/%d_%d.tres" % [root, skill_id, level]) as MobSkillData
 
 
+## Quest [param quest_id]'s data, or null.
+static func quest(quest_id: int) -> QuestData:
+	var path: String = "%s/quest/%d.tres" % [root, quest_id]
+	return _load(path) as QuestData if ResourceLoader.exists(path) else null
+
+
+## Every quest's id and the NPCs' quests, or null when quests aren't converted.
+static func quest_index() -> QuestIndexData:
+	var path: String = "%s/quest/index.tres" % root
+	return _load(path) as QuestIndexData if ResourceLoader.exists(path) else null
+
+
 static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
 

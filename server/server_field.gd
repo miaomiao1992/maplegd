@@ -439,6 +439,8 @@ func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 		var cooldown: int = point.life.respawn_time * 1000 if point.is_timed() else POINT_COOLDOWN_MS
 		point.ready_ms = _server.now_ms + cooldown
 	_give_exp(mob)
+	# The killer's quests count the kill (assumed: CW's rule for who gets the credit isn't specified).
+	ServerQuests.count_kill(killer, mob.data.id)
 	_drop_loot(mob, killer.character, delay_ms)
 
 
@@ -468,8 +470,8 @@ func _give_exp(mob: ServerMob) -> void:
 
 ## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
 ## them fall for [param owner], landing on the floor below [constant DROP_SPACING] apart, after [param delay_ms].
-## Equipment is left out until the clone has equipment items. Quest items never drop (there are no quests yet;
-## they need the quest active), nor a one-of-a-kind ("only") item the owner already holds (drops.md 27).
+## Quest items drop only for an owner whose started quest still needs them, and a one-of-a-kind ("only") item not
+## when the owner already holds it (drops.md 27).
 func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
 	if table == null:
@@ -508,12 +510,13 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, mob.x, mob.y, delay_ms))
 
 
-## Whether item [param item_id] may drop for [param owner]: not a quest item, and not an "only" item it holds.
+## Whether item [param item_id] may drop for [param owner]: a quest item only while one of its quests needs it, and
+## not an "only" item it holds.
 func _can_drop_for(item_id: int, owner: ServerCharacter) -> bool:
 	var item: ItemData = Assets.item(item_id)
 	if item == null:
 		return true
-	if int(item.info.get("quest", 0)) != 0:
+	if int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(owner, item_id):
 		return false
 	return int(item.info.get("only", 0)) == 0 or not owner.inventory.has(item_id)
 

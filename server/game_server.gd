@@ -336,6 +336,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 			if first_stage:
 				ServerBuffs.send_all(self, session)
+				ServerQuests.send_all(session)
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)
@@ -396,6 +397,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerNpcs.reply(session, message)
 		Packet.SHOP_REQUEST:
 			ServerShops.handle(session, message)
+		Packet.QUEST_ACTION:
+			ServerQuests.handle(self, session, message)
 		Packet.STORAGE_REQUEST:
 			ServerStorage.handle(session, message)
 		Packet.SKILL_USE:

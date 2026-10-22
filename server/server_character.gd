@@ -13,6 +13,8 @@ var cooldowns: Dictionary[int, int] = {}
 var skill_cooldowns: Dictionary[int, int] = {}
 ## The NPC conversation going on, or null.
 var conversation: NpcScript
+## The quest records (the server's copy).
+var quests := QuestRecords.new()
 ## The NPC whose shop / storage is open (0 for none).
 var shop_npc: int = 0
 var storage_npc: int = 0

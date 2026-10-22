@@ -189,6 +189,29 @@ const STORAGE_MESO_LIMIT: int = 21
 const STORAGE_CANT_STORE_MESOS: int = 22
 const STORAGE_OPENED: int = 24
 const STORAGE_UNKNOWN_ERROR: int = 14
+## A quest request (decomp/spec/quests.md "Actions": the action, the quest, the NPC, the reward selection; CW send 337).
+const QUEST_ACTION: int = CLONE_OP_BASE + 42
+## Server → client: one quest record changed (quests.md "Records" 5: quest, state, progress or completion time).
+const QUEST_RECORD: int = CLONE_OP_BASE + 43
+## Server → client: a quest request's result (quests.md "Results"; CW recv 733).
+const QUEST_RESULT: int = CLONE_OP_BASE + 44
+## Server → client: every quest record, with the first stage (the character data's quest sections).
+const QUEST_RECORDS: int = CLONE_OP_BASE + 45
+## QUEST_ACTION actions.
+const QUEST_RESTORE_ITEM: int = 0
+const QUEST_START: int = 1
+const QUEST_COMPLETE: int = 2
+const QUEST_FORFEIT: int = 3
+const QUEST_SUCCESS_ACK: int = 7
+## QUEST_RESULT codes (CW numbering).
+const QUEST_TIMERS_STARTED: int = 8
+const QUEST_TIMERS_ENDED: int = 9
+const QUEST_SUCCESS: int = 12
+const QUEST_UNKNOWN_ERROR: int = 13
+const QUEST_INVENTORY_FULL: int = 14
+const QUEST_NO_MESOS: int = 15
+const QUEST_MESO_CAP: int = 16
+const QUEST_EXPIRED: int = 20
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -398,6 +421,29 @@ static func storage_mesos(amount: int) -> Dictionary:
 
 static func storage_close() -> Dictionary:
 	return {"op": STORAGE_REQUEST, "type": STORAGE_CLOSE}
+
+
+## A quest request: [param action] (QUEST_* above) on [param quest_id] at NPC [param npc_id] ([param x], [param y] the
+## character), [param selection] the chosen reward item (−1 for none).
+static func quest_action(action: int, quest_id: int, npc_id: int = 0, x: int = 0, y: int = 0,
+		selection: int = -1) -> Dictionary:
+	return {"op": QUEST_ACTION, "action": action, "quest_id": quest_id, "npc_id": npc_id, "x": x, "y": y,
+			"selection": selection}
+
+
+## Quest [param quest_id]'s record became [param state] ([enum QuestRecords.State]) with [param value].
+static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionary:
+	return {"op": QUEST_RECORD, "quest_id": quest_id, "state": state, "value": value}
+
+
+## A quest result [param code]; success carries the NPC and the next quest.
+static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
+	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
+
+
+## Every quest record: started (id → progress) and completed (id → time).
+static func quest_records(started: Dictionary, completed: Dictionary) -> Dictionary:
+	return {"op": QUEST_RECORDS, "started": started.duplicate(), "completed": completed.duplicate()}
 
 
 static func ability_up(stat: String, amount: int) -> Dictionary:

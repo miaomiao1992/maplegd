@@ -1,0 +1,255 @@
+## The server's half of quests (decomp/spec/quests.md): it owns each character's [QuestRecords], re-runs the start
+## and complete checks on every request ([QuestChecks]), applies Act/0 on start and Act/1 on complete (EXP, mesos,
+## items filtered by job and gender then by "prop", the next quest, skills), counts mob kills into the progress
+## strings and answers with record updates and results. Citizenship, fame and quest timers aren't in the clone yet:
+## citizenship-gated quests can't start, "pop" and "citizenshipContr" rewards are left out.
+class_name ServerQuests
+extends RefCounted
+
+## How far (each axis) the character may stand from the quest's NPC: the click talk range.
+const NPC_RANGE: int = ServerNpcs.TALK_RANGE
+## Gender of reward items' "gender" key: 0 male, 1 female, 2 both.
+const ANY_GENDER: int = 2
+
+
+## The checks' view of [param session]'s character.
+static func make_context(session: ClientSession) -> QuestChecks.Context:
+	var character: ServerCharacter = session.character
+	var context := QuestChecks.Context.new()
+	context.level = character.stats.level
+	context.job = character.stats.job
+	context.records = character.quests
+	context.count_item = func(item_id: int) -> int: return _count(character.inventory, item_id)
+	context.get_skill_level = func(skill_id: int) -> int: return int(character.stats.skills.get(skill_id, 0))
+	context.now = int(Time.get_unix_time_from_system())
+	return context
+
+
+## Sends every record (the first stage after connecting).
+static func send_all(session: ClientSession) -> void:
+	var records: QuestRecords = session.character.quests
+	session.send_to_client(Packet.quest_records(records.started, records.completed))
+
+
+## A quest request.
+static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+	var quest: QuestData = Assets.quest(int(message.get("quest_id", 0)))
+	if quest == null or session.field == null:
+		return
+	match int(message.get("action", -1)):
+		Packet.QUEST_START:
+			_start(session, quest, message)
+		Packet.QUEST_COMPLETE:
+			_complete(server, session, quest, message)
+		Packet.QUEST_FORFEIT:
+			if session.character.quests.get_state(quest.id) == QuestRecords.State.STARTED:
+				session.character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
+				session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
+
+
+## Counts a kill of mob template [param mob_id] for [param session]'s started quests that need it (each entry up to
+## its required count), sending the changed progress.
+static func count_kill(session: ClientSession, mob_id: int) -> void:
+	var records: QuestRecords = session.character.quests
+	for quest_id: int in records.started.keys():
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest == null:
+			continue
+		var mobs: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob")
+		var progress: String = records.started[quest_id]
+		var changed: bool = false
+		for index: int in mobs.size():
+			if int(mobs[index].get("id", 0)) != mob_id:
+				continue
+			var count: int = QuestRecords.get_mob_count(progress, index)
+			if count < int(mobs[index].get("count", 1)):
+				progress = QuestRecords.set_mob_count(progress, index, count + 1, mobs.size())
+				changed = true
+		if changed:
+			records.apply(quest_id, QuestRecords.State.STARTED, progress)
+			session.send_to_client(Packet.quest_record(quest_id, QuestRecords.State.STARTED, progress))
+
+
+## Whether the character may get a drop of quest item [param item_id]: one of its started quests asks for it and
+## doesn't have enough yet (drops.md 27; the client hides quest items no quest needs).
+static func wants_item(character: ServerCharacter, item_id: int) -> bool:
+	for quest_id: int in character.quests.started.keys():
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest == null:
+			continue
+		for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
+			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) < int(entry.get("count", 1)):
+				return true
+	return false
+
+
+static func _start(session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+	var npc_id: int = int(message.get("npc_id", 0))
+	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0
+	if not self_started and not _is_npc_near(session, npc_id, message):
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
+	var context: QuestChecks.Context = make_context(session)
+	if QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC if self_started else npc_id) != QuestChecks.OK:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
+	var code: int = _apply_items(session, quest.start_act, -1)
+	if code != Packet.QUEST_SUCCESS:
+		session.send_to_client(Packet.quest_result(code, quest.id))
+		return
+	var mobs: int = QuestData.get_entries(quest.complete_check, "mob").size()
+	var progress: String = "000".repeat(mobs)
+	session.character.quests.apply(quest.id, QuestRecords.State.STARTED, progress)
+	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.STARTED, progress))
+	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, 0))
+
+
+static func _complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+	var npc_id: int = int(message.get("npc_id", 0))
+	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0
+	if not self_completed and not _is_npc_near(session, npc_id, message):
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
+	var context: QuestChecks.Context = make_context(session)
+	if QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC if self_completed else npc_id) != QuestChecks.OK:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
+	var act: Dictionary = quest.complete_act
+	var character: ServerCharacter = session.character
+	var money: int = int(act.get("money", 0))
+	if character.stats.meso + money < 0:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_NO_MESOS))
+		return
+	if character.stats.meso + money > ServerShops.MESO_CAP:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_MESO_CAP))
+		return
+	var code: int = _apply_items(session, act, int(message.get("selection", -1)))
+	if code != Packet.QUEST_SUCCESS:
+		session.send_to_client(Packet.quest_result(code, quest.id))
+		return
+	character.quests.apply(quest.id, QuestRecords.State.COMPLETED, context.now)
+	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
+	if money != 0:
+		character.stats.meso += money
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		if money > 0:
+			session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, money))
+	var reward_exp: int = int(act.get("exp", 0))
+	if reward_exp > 0:
+		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
+		session.send_to_client(Packet.inc_exp(reward_exp, true))
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	_give_skills(session, act)
+	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
+
+
+## Gives and takes [param act]'s items, all or nothing: rows for another job or gender are skipped; "prop" 0 rows
+## always apply, one "prop" > 0 row is picked by weight, and of the "prop" < 0 rows the one at [param selection].
+## Returns QUEST_SUCCESS, or QUEST_INVENTORY_FULL / QUEST_UNKNOWN_ERROR (nothing changed then).
+static func _apply_items(session: ClientSession, act: Dictionary, selection: int) -> int:
+	var character: ServerCharacter = session.character
+	var rows: Array[Dictionary] = []
+	var weighted: Array[Dictionary] = []
+	var chosen: Array[Dictionary] = []
+	for entry: Dictionary in QuestData.get_entries(act, "item"):
+		if not _fits(entry, character):
+			continue
+		var prop: int = int(entry.get("prop", 0))
+		if prop == 0:
+			rows.append(entry)
+		elif prop > 0:
+			weighted.append(entry)
+		else:
+			chosen.append(entry)
+	if not weighted.is_empty():
+		var total: int = 0
+		for entry: Dictionary in weighted:
+			total += int(entry["prop"])
+		var roll: int = randi_range(0, total - 1)
+		for entry: Dictionary in weighted:
+			roll -= int(entry["prop"])
+			if roll < 0:
+				rows.append(entry)
+				break
+	if not chosen.is_empty():
+		if selection < 0 or selection >= chosen.size():
+			return Packet.QUEST_UNKNOWN_ERROR
+		rows.append(chosen[selection])
+	# Try everything on a copy first: either it all fits, or nothing changes.
+	var trial := Inventory.new()
+	trial.tabs = character.inventory.tabs.duplicate(true)
+	for entry: Dictionary in rows:
+		var item_id: int = int(entry.get("id", 0))
+		var count: int = int(entry.get("count", 1))
+		var item: ItemData = Assets.item(item_id)
+		if item == null:
+			continue
+		var changed: Dictionary = trial.take_item(item_id, -count) if count < 0 else \
+				trial.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		if changed.is_empty():
+			return Packet.QUEST_INVENTORY_FULL if count > 0 else Packet.QUEST_UNKNOWN_ERROR
+	for entry: Dictionary in rows:
+		var item_id: int = int(entry.get("id", 0))
+		var count: int = int(entry.get("count", 1))
+		var item: ItemData = Assets.item(item_id)
+		if item == null:
+			continue
+		var changed: Dictionary = character.inventory.take_item(item_id, -count) if count < 0 else \
+				character.inventory.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+		if count > 0:
+			session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, item_id, count))
+	return Packet.QUEST_SUCCESS
+
+
+## Whether reward row [param entry] is for [param character]'s job and gender.
+static func _fits(entry: Dictionary, character: ServerCharacter) -> bool:
+	if entry.has("gender") and int(entry["gender"]) != ANY_GENDER and int(entry["gender"]) != character.stats.gender:
+		return false
+	if entry.has("job"):
+		# A job mask: bit 0 beginner, bit 1 warrior, bit 2 magician, bit 3 bowman, bit 4 thief (v83's meaning,
+		# assumed for CW).
+		@warning_ignore("integer_division")
+		var branch: int = character.stats.job / 100 % 10
+		var mask: int = int(entry["job"])
+		if mask > 0 and mask & (1 << branch) == 0:
+			return false
+	return true
+
+
+static func _make_stats(item: ItemData) -> Dictionary:
+	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else {}
+
+
+## Teaches Act/1's skills ("skill": index → {"id", "skillLevel", "masterLevel", "job" list}).
+static func _give_skills(session: ClientSession, act: Dictionary) -> void:
+	var stats: CharacterStats = session.character.stats
+	var learned: Dictionary = {}
+	for entry: Dictionary in QuestData.get_entries(act, "skill"):
+		var jobs: Variant = entry.get("job", {})
+		if jobs is Dictionary and not (jobs as Dictionary).is_empty() and not QuestChecks._job_allowed(jobs, stats.job):
+			continue
+		var skill_id: int = int(entry.get("id", 0))
+		var level: int = maxi(int(entry.get("skillLevel", 0)), int(stats.skills.get(skill_id, 0)))
+		stats.skills[skill_id] = level
+		learned[skill_id] = level
+	if not learned.is_empty():
+		session.send_to_client(Packet.skill_changed(learned))
+
+
+static func _is_npc_near(session: ClientSession, npc_id: int, message: Dictionary) -> bool:
+	var at := Vector2(int(message.get("x", 0)), int(message.get("y", 0)))
+	for life: LifeData in session.field.data.life:
+		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
+				and int(at.distance_to(Vector2(life.x, life.cy))) < NPC_RANGE:
+			return true
+	return false
+
+
+static func _count(inventory: Inventory, item_id: int) -> int:
+	var total: int = 0
+	for slot: Variant in inventory.tabs.get(ItemData.get_tab(item_id), {}).keys():
+		var entry: Array = inventory.tabs[ItemData.get_tab(item_id)][slot]
+		if int(slot) > 0 and int(entry[0]) == item_id:
+			total += int(entry[1])
+	return total

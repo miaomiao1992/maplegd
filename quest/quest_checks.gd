@@ -1,0 +1,162 @@
+## The quest start and complete checks the client and the server both run (decomp/spec/quests.md "Start check",
+## "Complete check"): 0 when a check passes, else the first failing condition's code. The codes the live data
+## needs are implemented; conditions no live quest uses pass.
+class_name QuestChecks
+extends RefCounted
+
+const OK: int = 0
+## Start codes.
+const START_NO_DATA: int = 4
+const START_BLOCKED: int = 3
+const START_ALREADY_STARTED: int = 5
+const START_NPC: int = 9
+const START_NOT_REPEATABLE: int = 25
+const START_INTERVAL: int = 26
+const START_LEVEL_HIGH: int = 27
+const START_LEVEL_LOW: int = 28
+const START_TIME_WINDOW: int = 41
+const START_JOB: int = 46
+const START_ITEM: int = 47
+const START_SKILL: int = 56
+const START_QUEST: int = 62
+const START_CITIZENSHIP: int = 80
+## Complete codes.
+const COMPLETE_NPC: int = 1
+const COMPLETE_ITEM: int = 2
+const COMPLETE_QUEST: int = 3
+const COMPLETE_MOB: int = 6
+const COMPLETE_LEVEL: int = 17
+const COMPLETE_NOT_STARTED: int = 46
+## Quests 1200–1399 always fail (quests.md "Complete check").
+const EXCLUDED_FROM: int = 1200
+const EXCLUDED_TO: int = 1399
+## Pass as the NPC to skip the NPC condition (the quest window, self-start quests).
+const ANY_NPC: int = -1
+
+
+## What the checks read about a character: level, job, quest records, items held, skills, and the time.
+class Context:
+	var level: int = 1
+	var job: int = 0
+	var records: QuestRecords
+	## item id → count held.
+	var count_item: Callable = func(_item_id: int) -> int: return 0
+	## skill id → level learned.
+	var get_skill_level: Callable = func(_skill_id: int) -> int: return 0
+	## Unix seconds.
+	var now: int = 0
+	## Citizenship town and grade (none yet: 0).
+	var citizenship_town: int = 0
+	var citizenship_grade: int = 0
+
+
+## Whether [param quest_id] is never offered or completable (1200–1399).
+static func is_excluded(quest_id: int) -> bool:
+	return quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO
+
+
+## The start check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
+static func check_start(quest: QuestData, context: Context, npc_id: int) -> int:
+	if quest == null:
+		return START_NO_DATA
+	if int(quest.info.get("blocked", 0)) != 0:
+		return START_BLOCKED
+	var state: QuestRecords.State = context.records.get_state(quest.id)
+	if state == QuestRecords.State.STARTED:
+		return START_ALREADY_STARTED
+	var check: Dictionary = quest.start_check
+	if npc_id != ANY_NPC and check.has("npc") and int(check["npc"]) != npc_id:
+		return START_NPC
+	if state == QuestRecords.State.COMPLETED:
+		var code: int = _check_repeat(quest, context)
+		if code != OK:
+			return code
+	if check.has("lvmax") and context.level > int(check["lvmax"]):
+		return START_LEVEL_HIGH
+	if check.has("lvmin") and context.level < int(check["lvmin"]):
+		return START_LEVEL_LOW
+	if not _in_time_window(check, context.now):
+		return START_TIME_WINDOW
+	if check.has("job") and not _job_allowed(check["job"], context.job):
+		return START_JOB
+	for entry: Dictionary in QuestData.get_entries(check, "item"):
+		if context.count_item.call(int(entry.get("id", 0))) < int(entry.get("count", 1)):
+			return START_ITEM
+	for entry: Dictionary in QuestData.get_entries(check, "skill"):
+		var learned: bool = context.get_skill_level.call(int(entry.get("id", 0))) > 0
+		if learned != (int(entry.get("acquire", 1)) != 0):
+			return START_SKILL
+	for entry: Dictionary in QuestData.get_entries(check, "quest"):
+		if context.records.get_state(int(entry.get("id", 0))) != int(entry.get("state", 2)):
+			return START_QUEST
+	if check.has("citizenshipTown") and (context.citizenship_town != int(check["citizenshipTown"])
+			or context.citizenship_grade < int(check.get("citizenshipGrade", 0))):
+		return START_CITIZENSHIP
+	return OK
+
+
+## The complete check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
+static func check_complete(quest: QuestData, context: Context, npc_id: int) -> int:
+	if quest == null or is_excluded(quest.id):
+		return START_NO_DATA
+	if context.records.get_state(quest.id) != QuestRecords.State.STARTED:
+		return COMPLETE_NOT_STARTED
+	var check: Dictionary = quest.complete_check
+	if npc_id != ANY_NPC and check.has("npc") and int(check["npc"]) != npc_id:
+		return COMPLETE_NPC
+	for entry: Dictionary in QuestData.get_entries(check, "item"):
+		var need: int = int(entry.get("count", 1))
+		var held: int = context.count_item.call(int(entry.get("id", 0)))
+		# A count ≤ 0 asks for at most that many (usually none) held.
+		if (need > 0 and held < need) or (need <= 0 and held > -need):
+			return COMPLETE_ITEM
+	for entry: Dictionary in QuestData.get_entries(check, "quest"):
+		if context.records.get_state(int(entry.get("id", 0))) != int(entry.get("state", 2)):
+			return COMPLETE_QUEST
+	var progress: String = context.records.started.get(quest.id, "")
+	var mobs: Array[Dictionary] = QuestData.get_entries(check, "mob")
+	for index: int in mobs.size():
+		if QuestRecords.get_mob_count(progress, index) < int(mobs[index].get("count", 1)):
+			return COMPLETE_MOB
+	if check.has("lvmin") and context.level < int(check["lvmin"]):
+		return COMPLETE_LEVEL
+	return OK
+
+
+## A completed quest may start again only when it repeats and its wait has passed.
+static func _check_repeat(quest: QuestData, context: Context) -> int:
+	var check: Dictionary = quest.start_check
+	var completed_at: int = context.records.completed.get(quest.id, 0)
+	if check.has("interval"):
+		# Minutes after the last completion.
+		return OK if context.now - completed_at >= int(check["interval"]) * 60 else START_INTERVAL
+	if int(check.get("dayByDay", 0)) != 0:
+		var last: Dictionary = Time.get_date_dict_from_unix_time(completed_at)
+		var today: Dictionary = Time.get_date_dict_from_unix_time(context.now)
+		var same_day: bool = last["year"] == today["year"] and last["month"] == today["month"] and last["day"] == today["day"]
+		return START_INTERVAL if same_day else OK
+	if int(check.get("weeklyRepeat", 0)) != 0:
+		# Again once a week has passed (the weekly reset day isn't specified).
+		return OK if context.now - completed_at >= 7 * 86400 else START_INTERVAL
+	return START_NOT_REPEATABLE
+
+
+## Whether [param now] (Unix seconds) is inside the check's "start" / "end" window ("YYYYMMDDHHmm").
+static func _in_time_window(check: Dictionary, now: int) -> bool:
+	var stamp: String = Time.get_datetime_string_from_unix_time(now).replace("-", "").replace("T", "").replace(":", "")
+	var minute: String = stamp.substr(0, 12)
+	if check.has("start") and minute < str(check["start"]).substr(0, 12):
+		return false
+	if check.has("end") and minute > str(check["end"]).substr(0, 12):
+		return false
+	return true
+
+
+## Whether [param job] is in a "job" list (index → job id).
+static func _job_allowed(jobs: Variant, job: int) -> bool:
+	if jobs is not Dictionary:
+		return true
+	for value: Variant in (jobs as Dictionary).values():
+		if int(value) == job:
+			return true
+	return false
