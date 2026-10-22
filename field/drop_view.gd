@@ -78,7 +78,8 @@ func setup(message: Dictionary) -> void:
 			var size: Vector2i = first.texture.get_size()
 			_icon_height = size.y
 			# The icon stands centered on its point.
-			_sprite.position = Vector2(first.origin) - Vector2(size.x / 2.0, size.y)
+			@warning_ignore("integer_division")
+			_sprite.position = Vector2(first.origin - Vector2i(size.x / 2, size.y))
 	add_child(_sprite)
 	if int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
 		_from = Vector2(int(message["from_x"]), int(message["from_y"]))

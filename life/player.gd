@@ -469,7 +469,8 @@ func _play_afterimage(duration_ms: int) -> void:
 	var seconds: float = duration_ms / 1000.0
 	var tween: Tween = group.create_tween().set_parallel()
 	tween.tween_property(group, ^"scale", Vector2(AFTERIMAGE_SCALE, AFTERIMAGE_SCALE), seconds)
-	tween.tween_property(group, ^"modulate:a", 0.0, seconds)
+	# self_modulate: the group's modulate would also fade each part, squaring the fade.
+	tween.tween_property(group, ^"self_modulate:a", 0.0, seconds)
 	tween.chain().tween_callback(group.queue_free)
 
 
@@ -819,7 +820,8 @@ func _update_flash() -> void:
 		dark = BodyAttack.is_flash_dark(_flash_ticks)
 	var color: Color = BodyAttack.FLASH_COLOR if dark else Color.WHITE
 	color.a = DARK_SIGHT_ALPHA if is_in_dark_sight() else 1.0
-	_avatar_group.modulate = color
+	# self_modulate: a CanvasGroup's modulate also reaches its children, so it would apply twice (0x80 → ¼).
+	_avatar_group.self_modulate = color
 
 
 func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:

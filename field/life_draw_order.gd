@@ -1,9 +1,8 @@
 ## The draw order inside one map layer's life container (decomp/spec/map-rendering.md 13, 13a): by
 ## −10 × zMass + kind, where zMass is the foothold group the thing stands on (0 on a ladder or rope; kept in the
-## air) and kind puts mob < character < drop. Drops take their landing foothold's group. NPCs stand in their
-## foothold's layer under all other life there: the spec's NPC z (map-rendering.md 13a: page 0, above characters)
-## contradicts live play twice over (NPCs show above layer-1 bushes in Henesys, and the character in front of
-## them), so this is the order checked live (accuracy.md P3-06). Equal keys keep their order (insertion order).
+## air) and kind puts mob < other players < NPC < the local character < drop (the local character's movement
+## object is made with the flag that picks +7 over +2). NPCs take their foothold's layer and group; drops their
+## landing foothold's. Equal keys keep their order (insertion order).
 ## Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1);
 ## anything else (effects, projectiles) draws above the layer's life, in its own order.
 class_name LifeDrawOrder
@@ -12,8 +11,8 @@ extends RefCounted
 ## Kind offsets within a zMass (the client's 29990 + k).
 const KIND_MOB: int = 1
 const KIND_CHARACTER: int = 2
-## NPCs: below every other life key of their layer (see the class notes).
-const KIND_NPC: int = -(1 << 20)
+const KIND_NPC: int = 5
+const KIND_LOCAL_CHARACTER: int = 7
 const KIND_DROP: int = 9
 ## Effects and other nodes without a kind draw above every life key of the layer.
 const KIND_OTHER: int = 1 << 20
@@ -52,9 +51,10 @@ static func get_key(node: Node) -> int:
 	if node is Mob:
 		return -10 * _get_z_mass((node as Mob).playback, node) + KIND_MOB
 	if node is Player:
-		return -10 * _get_z_mass((node as Player).controller, node) + KIND_CHARACTER
+		# The clone shows only the local character so far.
+		return -10 * _get_z_mass((node as Player).controller, node) + KIND_LOCAL_CHARACTER
 	if node is Npc:
-		return KIND_NPC
+		return -10 * _get_z_mass((node as Npc).playback, node) + KIND_NPC
 	if node is DropView:
 		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP
 	return KIND_OTHER

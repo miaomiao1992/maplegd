@@ -83,6 +83,8 @@ func _take_scene() -> void:
 	world_viewport.size = ScreenResolution.world_size
 	world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	world_viewport.handle_input_locally = true
+	# A SubViewport filters linearly by default, which blurs sprites at half-pixel positions.
+	world_viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	add_child(world_viewport)
 	if scene != null:
 		scene.reparent(world_viewport)
