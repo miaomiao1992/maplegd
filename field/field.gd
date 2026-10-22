@@ -252,7 +252,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click != null and hud.is_trade_window_open():
 		return
 	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		var npc: Npc = _npc_at((make_input_local(click) as InputEventMouseButton).position)
+		var at: Vector2 = (make_input_local(click) as InputEventMouseButton).position
+		# The head bulb opens its quest menu (quests.md 14a).
+		if player != null and player.get_quest_bulb_rect().has_point(at) and not hud.is_npc_dialog_open():
+			quest_dialogs.talk_self()
+			return
+		var npc: Npc = _npc_at(at)
 		if npc != null:
 			_click_npc(npc)
 	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
@@ -1357,7 +1362,7 @@ func _refresh_quests() -> void:
 
 
 ## autoStart quests that became startable (quests.md 14): autoAccept ones start with no dialog, the others get the
-## gray "A quest has arrived!" line (SP 2801) and the QuestAlert sound (CW draws no bulb).
+## gray "A quest has arrived!" line (SP 2801) and the QuestAlert sound (the head bulb is for selfStart quests).
 func _run_auto_start() -> void:
 	var found: Dictionary = quests.take_auto_start(Time.get_ticks_msec())
 	for quest_id: int in found["accept"]:
@@ -1376,6 +1381,11 @@ func _update_quest_icons() -> void:
 	if hud.quest_helper != null:
 		hud.quest_helper.expire(Time.get_ticks_msec())
 		hud.quest_helper.refresh()
+	# The head bulb: while a selfStart quest can start, except on "No Quest Alert" maps.
+	if player != null:
+		var limit: int = data.info.field_limit if data != null and data.info != null else 0
+		player.set_quest_bulb(not quests.get_self_start_quests().is_empty()
+				and not limit & MapInfoData.FieldLimit.NO_QUEST_ALERT)
 	if hud.minimap != null:
 		hud.minimap.refresh_npc_markers()
 

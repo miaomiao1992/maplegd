@@ -17,6 +17,9 @@ const TALK_LINE: String = "#d#L%d# Talk to %s#l#k\r\n"
 const IN_PROGRESS_SUFFIX: String = " (In Progress)"
 const COMPLETE_SUFFIX: String = " (Complete)"
 const NO_LINES_REWARDS: String = "#b#eYou will receive the following rewards:#k#n"
+## The bulb menu's speaker and header (SP 2822).
+const SELF_MENU_NPC: int = 9010000
+const SELF_MENU_HEADER: String = "I feel this itch... Like there's something calling me. Something I've got to do."
 ## The order of the in-progress stop keys: the first failing check's key wins.
 const STOP_KEYS: Dictionary[int, String] = {QuestChecks.COMPLETE_NPC: "npc", QuestChecks.COMPLETE_ITEM: "item",
 		QuestChecks.COMPLETE_QUEST: "quest", QuestChecks.COMPLETE_MOB: "mob", QuestChecks.COMPLETE_LEVEL: "level"}
@@ -71,6 +74,28 @@ func talk(npc_id: int) -> bool:
 		text += ETC_HEADER + TALK_LINE % [picks.size(), npc.npc_name]
 	_run_menu(npc_id, text, picks)
 	return true
+
+
+## The head bulb's menu (quests.md 15, mode 1): NPC 9010000 says SP 2822 over the startable selfStart quests,
+## then the started ones; a single quest starts without the menu.
+func talk_self() -> void:
+	var startable: Array = _sorted(quests.get_self_start_quests(), true)
+	var in_progress: Array = _sorted(quests.get_self_started_quests(), false)
+	if startable.size() + in_progress.size() == 1:
+		open_quest(int((startable + in_progress)[0]), SELF_MENU_NPC)
+		return
+	if startable.is_empty() and in_progress.is_empty():
+		return
+	var text: String = SELF_MENU_HEADER
+	var picks: Array = []
+	for section: Array in [[startable, AVAILABLE_HEADER, ""], [in_progress, IN_PROGRESS_HEADER, IN_PROGRESS_SUFFIX]]:
+		if (section[0] as Array).is_empty():
+			continue
+		text += section[1]
+		for quest_id: int in section[0]:
+			text += QUEST_LINE % [picks.size(), _quest_label(quest_id) + section[2]]
+			picks.append(quest_id)
+	_run_menu(SELF_MENU_NPC, text, picks)
 
 
 func _run_menu(npc_id: int, text: String, picks: Array) -> void:

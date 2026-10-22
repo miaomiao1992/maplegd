@@ -60,6 +60,34 @@ func get_npc_lists(npc_id: int) -> Dictionary:
 	return lists
 
 
+## The selfStart quests the character can start now (quests.md 14a): they pass the full start check and aren't
+## straightStart or autoAccept. The head bulb shows while there is one.
+func get_self_start_quests() -> Array:
+	var found: Array = []
+	var index: QuestIndexData = Assets.quest_index()
+	if index == null:
+		return found
+	for quest_id: int in index.quest_ids:
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest == null or int(quest.info.get("selfStart", 0)) == 0 or int(quest.info.get("autoAccept", 0)) != 0 \
+				or int(quest.info.get("straightStart", 0)) != 0:
+			continue
+		if records.get_state(quest_id) == QuestRecords.State.NOT_STARTED \
+				and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK:
+			found.append(quest_id)
+	return found
+
+
+## The selfStart quests started and not yet done (the bulb menu's in-progress section).
+func get_self_started_quests() -> Array:
+	var found: Array = []
+	for quest_id: int in records.started:
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest != null and int(quest.info.get("selfStart", 0)) != 0:
+			found.append(quest_id)
+	return found
+
+
 ## The autoStart quests that newly became startable (quests.md 14), as {"accept": ids to start with no dialog,
 ## "announce": ids to announce with a chat line and the QuestAlert sound}. Each is announced once a session (until
 ## it stops being startable), at most one every 3000 ms ([param now_ms], engine ms); selfStart quests get nothing.

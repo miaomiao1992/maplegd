@@ -27,6 +27,8 @@ enum FieldLimit {
 	NO_FALL_DAMAGE = 1 << 20,
 	## Nothing may be dropped: items or mesos ("You cannot drop the item here.").
 	NO_DROP = 1 << 22,
+	## No quest alert: the head bulb isn't shown (quests.md 14a; live only 089000000).
+	NO_QUEST_ALERT = 1 << 25,
 	## The minimap opens in its full state on entry (decomp/spec/field.md "Field limits" 27).
 	EXPAND_MINIMAP = 1 << 27,
 	## Every window closes on entry (field.md "Field limits" 30).

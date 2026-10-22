@@ -137,6 +137,12 @@ const CHAIR_BEHIND_Z: int = -1
 const NO_CHAIR: String = "Chairs cannot be used here."
 const WRONG_GENDER: String = "This item can only be used by the opposite gender."
 
+## The head bulb: its art and how high it hangs (quests.md 14a).
+const QUEST_BULB_UI: String = "QuestIcon"
+const QUEST_BULB: String = "12"
+const QUEST_BULB_TOP: int = -120
+const QUEST_BULB_RISE: int = -20
+
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 
@@ -156,6 +162,7 @@ var seats: Array[Vector2i] = []
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
 var _sit_pending: bool = false
+var _quest_bulb: SpriteAnimationPlayer
 var _sit_request_ms: int = -SIT_GAP_MS
 var _chair_layers: Array[Node] = []
 ## Until when (field ms) another buff or toggle request is blocked.
@@ -291,6 +298,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_land_teleport()
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
+	_place_quest_bulb()
 	_sync_after_tick()
 
 
@@ -1144,6 +1152,38 @@ func _show_chair() -> void:
 		if int(setting.get("z", 0)) == CHAIR_BEHIND_Z:
 			move_child(layer, _avatar_group.get_index())
 		_chair_layers.append(layer)
+
+
+## The head bulb (quests.md 14a): UI/QuestIcon.img "12" centered over the character at
+## y = max(−120, −20 − the avatar's height), shown while a selfStart quest can start.
+func set_quest_bulb(shown: bool) -> void:
+	if shown == (_quest_bulb != null):
+		return
+	if not shown:
+		_quest_bulb.queue_free()
+		_quest_bulb = null
+		return
+	var icons: UiLayoutData = Assets.ui_layout(QUEST_BULB_UI)
+	var animation: SpriteAnimationData = icons.get_animation(QUEST_BULB) if icons != null else null
+	if animation == null:
+		return
+	_quest_bulb = SpriteAnimationPlayer.new()
+	_quest_bulb.animation = animation
+	add_child(_quest_bulb)
+	_place_quest_bulb()
+
+
+## The bulb's current frame bounds in the field (a release inside opens its menu); empty without a bulb.
+func get_quest_bulb_rect() -> Rect2:
+	if _quest_bulb == null or _quest_bulb.animation == null or _quest_bulb.animation.frames.is_empty():
+		return Rect2()
+	var frame: SpriteData = _quest_bulb.animation.frames[0]
+	return Rect2(position + _quest_bulb.position - Vector2(frame.origin), frame.texture.get_size())
+
+
+func _place_quest_bulb() -> void:
+	if _quest_bulb != null:
+		_quest_bulb.position = Vector2(0, maxi(QUEST_BULB_TOP, QUEST_BULB_RISE - avatar.get_height()))
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
