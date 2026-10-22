@@ -9,10 +9,11 @@
 class_name Field
 extends Node2D
 
-## A map change fades out over this long with the field frozen, and the next map fades in over as long
-## (0x776E65 / 0x776B64).
-const FADE_OUT_MS: float = 600.0
-const FADE_IN_MS: float = 600.0
+## A map change fades out to black over this long with the field frozen, and the next map fades in over as long
+## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
+## after the black fade-out is not at all).
+const FADE_OUT_MS: float = 300.0
+const FADE_IN_MS: float = 300.0
 ## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
 ## exclusive request (a transfer); a reserved transfer goes out at the movement flush only
 ## [constant RESERVED_TRANSFER_GAP_MS] after the last one (field.md Entering 6, Portals 2 and 4).
@@ -312,7 +313,7 @@ func add_mob(mob: Mob) -> void:
 	mob.died.connect(_on_mob_died.bind(mob))
 	mob.damage_shown.connect(_show_damage)
 	mobs.append(mob)
-	_order_life(mob.get_parent())
+	LifeDrawOrder.sort(mob.get_parent())
 
 
 func _on_resolution_changed() -> void:
@@ -445,6 +446,9 @@ func _on_tick() -> void:
 			drop.tick(elapsed_ms)
 	if player != null and not player.keys_blocked and Input.is_action_pressed(&"pick_up"):
 		_try_pick_up()
+	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
+	for index: int in MapScene.LAYER_COUNT:
+		LifeDrawOrder.sort(get_life_container(index))
 	GameServer.get_local().tick(elapsed_ms)
 
 
@@ -810,7 +814,8 @@ func _release_summons() -> void:
 		if entry[1] != null and time_ms >= int(entry[2]):
 			var effect: OneShotEffect = OneShotEffect.play(mob.get_parent(), entry[1], Vector2(mob.shown_position))
 			if effect != null:
-				mob.get_parent().move_child(effect, mob.get_index() + 1)
+				effect.set_meta(LifeDrawOrder.OWNER_META, mob)
+				effect.set_meta(LifeDrawOrder.SIDE_META, 1)
 			entry[1] = null
 		if time_ms >= int(entry[3]):
 			mob.appear()
@@ -818,8 +823,8 @@ func _release_summons() -> void:
 			_summon_waiting.erase(entry)
 
 
-## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs. A new
-## drop's arc starts where this client shows its (dying) source mob (drops.md 5).
+## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer and zMass of the ground it lands on, above the
+## life there (map-rendering.md 13). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
 func _on_drop_entered(message: Dictionary) -> void:
 	var source: Mob = _dying_mobs.get(int(message["source_id"]), _mobs_by_id.get(int(message["source_id"])))
 	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
@@ -831,8 +836,9 @@ func _on_drop_entered(message: Dictionary) -> void:
 	drop.setup(message)
 	var below: Array = space.find_foothold_below(drop.landing.x, drop.landing.y - 1)
 	var container: Node2D = get_life_container(below[0].layer if below[0] != null else 0)
+	drop.set_meta(LifeDrawOrder.Z_MASS_META, below[0].group if below[0] != null else 0)
 	container.add_child(drop)
-	container.move_child(drop, 0)
+	LifeDrawOrder.sort(container)
 	drops[drop.id] = drop
 
 
@@ -874,9 +880,11 @@ func _follow_death() -> void:
 	if dead and not is_instance_valid(tombstone):
 		var already: bool = time_ms - _entered_ms < GameClock.TICK_MS * 2
 		tombstone = Tombstone.drop(space, int(player.controller.x), int(player.controller.y), already)
+		tombstone.set_meta(LifeDrawOrder.OWNER_META, player)
+		tombstone.set_meta(LifeDrawOrder.SIDE_META, -1)
 		var container: Node = player.get_parent()
 		container.add_child(tombstone)
-		container.move_child(tombstone, player.get_index())
+		LifeDrawOrder.sort(container)
 	elif not dead and is_instance_valid(tombstone):
 		tombstone.queue_free()
 		tombstone = null
@@ -1105,7 +1113,7 @@ func _spawn_life() -> void:
 		npc.spoke.connect(_on_npc_spoke.bind(npc))
 		npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:
-		_order_life(get_life_container(index))
+		LifeDrawOrder.sort(get_life_container(index))
 
 
 func _spawn_player() -> void:
@@ -1160,14 +1168,4 @@ func _follow_layer(node: Node2D, controller: MovementController) -> void:
 
 func _move_to_layer(node: Node2D, container: Node2D) -> void:
 	node.reparent(container, false)
-	_order_life(container)
-
-
-## Keeps the draw order within a layer's [param container]: mobs (and the effects on them) first, then the
-## NPCs, then the player above them all.
-func _order_life(container: Node) -> void:
-	for node: Node in container.get_children():
-		if node is Npc:
-			container.move_child(node, -1)
-	if player != null and player.get_parent() == container:
-		container.move_child(player, -1)
+	LifeDrawOrder.sort(container)

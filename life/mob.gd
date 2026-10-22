@@ -657,7 +657,9 @@ func _show_hit_effect(hit: Hit) -> void:
 				not hit.attacker_facing_left)
 		# A hit effect is drawn just in front of its mob.
 		if effect != null:
-			get_parent().move_child(effect, get_index() + 1)
+			effect.set_meta(LifeDrawOrder.OWNER_META, self)
+			effect.set_meta(LifeDrawOrder.SIDE_META, 1)
+			LifeDrawOrder.sort(get_parent())
 
 
 ## A random hit reaction of the template ("hit1".."hit3"; 0x668AAD, the C runtime's rand()), or -1 when it

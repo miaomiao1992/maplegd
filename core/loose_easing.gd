@@ -35,7 +35,8 @@ func update(target: Vector2i, time_ms: int) -> Vector2i:
 	_x = _ease_axis(target.x, _x, elapsed_ms)
 	_y = _ease_axis(target.y, _y, elapsed_ms)
 	_time_ms = time_ms
-	return Vector2i(MovementController.round_half_up(_x), MovementController.round_half_up(_y))
+	# Rounded half away from zero (map-rendering.md 18).
+	return Vector2i(roundi(_x), roundi(_y))
 
 
 ## Continues from an exact earlier state: the unrounded position ([param x], [param y]; separate floats

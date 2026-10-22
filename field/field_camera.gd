@@ -18,6 +18,7 @@ func _init() -> void:
 func setup(target_field: Field) -> void:
 	field = target_field
 	view = FieldView.new(field.data.info, field.space)
+	offset = Vector2(0, -FieldView.get_y_shift())
 	_follow()
 	reset_physics_interpolation()
 
@@ -26,6 +27,7 @@ func setup(target_field: Field) -> void:
 func refresh_view() -> void:
 	if view != null:
 		view.view_rect = FieldView.compute_view_rect(field.data.info, field.space)
+		offset = Vector2(0, -FieldView.get_y_shift())
 
 
 func _process(_delta: float) -> void:

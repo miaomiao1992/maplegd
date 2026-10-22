@@ -44,6 +44,7 @@ func _draw() -> void:
 		return
 	var center: Vector2i
 	var view: Vector2i
+	var screen_offset := Vector2i.ZERO
 	if Engine.is_editor_hint():
 		# The editor's view stands in for the camera, so backgrounds follow panning (and zooming) there. The
 		# editor pans with the viewport's global canvas transform, which the viewport transform includes.
@@ -55,6 +56,8 @@ func _draw() -> void:
 		var camera: Camera2D = get_viewport().get_camera_2d()
 		center = Vector2i(camera.position) if camera != null else Vector2i.ZERO
 		view = Vector2i(get_viewport_rect().size)
+		# The screen is centered on the camera's offset point (the center sits below the middle: rule 16).
+		screen_offset = Vector2i(camera.offset) if camera != null else Vector2i.ZERO
 	var size := Vector2i(frame.texture.get_size())
 	var base := Vector2i(data.x, data.y) - frame.origin
 	var top_left := Vector2i(
@@ -66,7 +69,7 @@ func _draw() -> void:
 				_scroll_offset(speed) if data.flow_y != 0 else 0)
 	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
 	@warning_ignore("integer_division")
-	var view_start: Vector2i = center - view / 2
+	var view_start: Vector2i = center + screen_offset - view / 2
 	for row: int in _tile_positions(top_left.y, period.y, view_start.y, view.y, _tiles_vertically()):
 		for column: int in _tile_positions(top_left.x, period.x, view_start.x, view.x, _tiles_horizontally()):
 			if data.flipped:
