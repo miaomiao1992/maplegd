@@ -832,8 +832,8 @@ func _release_summons() -> void:
 			_summon_waiting.erase(entry)
 
 
-## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer of the ground it lands on, behind the mobs
-## ([LifeDrawOrder]). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
+## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer and zMass of the ground it lands on, above the
+## life there ([LifeDrawOrder]). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
 func _on_drop_entered(message: Dictionary) -> void:
 	var source: Mob = _dying_mobs.get(int(message["source_id"]), _mobs_by_id.get(int(message["source_id"])))
 	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
@@ -845,6 +845,7 @@ func _on_drop_entered(message: Dictionary) -> void:
 	drop.setup(message)
 	var below: Array = space.find_foothold_below(drop.landing.x, drop.landing.y - 1)
 	var container: Node2D = get_life_container(below[0].layer if below[0] != null else 0)
+	drop.set_meta(LifeDrawOrder.Z_MASS_META, below[0].group if below[0] != null else 0)
 	container.add_child(drop)
 	LifeDrawOrder.sort(container)
 	drops[drop.id] = drop
@@ -1111,13 +1112,12 @@ func _spawn_life() -> void:
 		if spawn.hidden or placed is Mob:
 			placed.queue_free()
 			continue
-		var foothold: Foothold = space.get_foothold(spawn.foothold_id)
-		var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
+		# NPCs never get a foothold in the client: they draw in layer 0 at zMass 0 (map-rendering.md 13a).
+		var container: Node2D = get_life_container(LifeDrawOrder.NPC_LAYER)
 		if placed.get_parent() != container:
 			placed.reparent(container, false)
 		var npc: Npc = placed
 		npc.spawn(space)
-		_follow_layer(npc, npc.playback)
 		npc.spoke.connect(_on_npc_spoke.bind(npc))
 		npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:

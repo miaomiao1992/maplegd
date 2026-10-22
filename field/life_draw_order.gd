@@ -1,28 +1,30 @@
-## The draw order inside one map layer's life container, in bands: drops, then mobs (by −10 × zMass, zMass being
-## the foothold group they stand on: 0 on a ladder or rope, kept in the air; decomp/spec/map-rendering.md 13),
-## then other nodes (effects, projectiles) in their own order, then NPCs, then the character on top. Equal keys
-## keep their order. Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it
-## ([constant SIDE_META] −1 / +1).
-##
-## Only the mobs' zMass order follows the spec: its NPC, drop and character z (NPCs and drops above characters)
-## contradict live play, so the bands keep the order checked against the clients before (accuracy.md P3-06).
+## The draw order inside one map layer's life container (decomp/spec/map-rendering.md 13, 13a): by
+## −10 × zMass + kind, where zMass is the foothold group the thing stands on (0 on a ladder or rope; kept in the
+## air) and kind puts mob < character < NPC < drop. NPCs never get a foothold in the client: they stand in
+## layer 0 with zMass 0 whatever their "fh", so a character on a higher layer is always in front of them. Drops take
+## their landing foothold's group. Equal keys keep their order (insertion order). Nodes pinned to an owner
+## ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1); anything else (effects,
+## projectiles) draws above the layer's life, in its own order.
 class_name LifeDrawOrder
 extends RefCounted
 
-## Band bases: far apart so a mob's −10 × zMass key stays inside its band.
-const BAND_DROP: int = -(2 << 20)
-const BAND_MOB: int = 0
-const BAND_OTHER: int = 1 << 20
-const BAND_NPC: int = 2 << 20
-const BAND_CHARACTER: int = 3 << 20
+## Kind offsets within a zMass (the client's 29990 + k).
+const KIND_MOB: int = 1
+const KIND_CHARACTER: int = 2
+const KIND_NPC: int = 5
+const KIND_DROP: int = 9
+## Effects and other nodes without a kind draw above every life key of the layer.
+const KIND_OTHER: int = 1 << 20
+## The layer NPCs always stand in (map-rendering.md 13a).
+const NPC_LAYER: int = 0
 ## Metadata: the node this one is drawn next to, and on which side (−1 before, +1 after).
 const OWNER_META: StringName = &"draw_owner"
 const SIDE_META: StringName = &"draw_side"
-## Metadata: the last zMass a mover stood on.
+## Metadata: the last zMass a mover stood on, and a drop's (from its landing foothold).
 const Z_MASS_META: StringName = &"z_mass"
 
 
-## Reorders [param container]'s children by their keys, moving only what is out of place.
+## Reorders [param container]'s children by the client's z rules, moving only what is out of place.
 static func sort(container: Node) -> void:
 	var children: Array[Node] = container.get_children()
 	var entries: Array = []
@@ -45,20 +47,20 @@ static func sort(container: Node) -> void:
 			container.move_child(node, index)
 
 
-## The draw key of [param node]: its band, and for mobs −10 × zMass within it.
+## The draw key of [param node]: −10 × zMass + its kind; [constant KIND_OTHER] for nodes that aren't life.
 static func get_key(node: Node) -> int:
 	if node is Mob:
-		return BAND_MOB - 10 * _get_z_mass((node as Mob).playback, node)
+		return -10 * _get_z_mass((node as Mob).playback, node) + KIND_MOB
 	if node is Player:
-		return BAND_CHARACTER
+		return -10 * _get_z_mass((node as Player).controller, node) + KIND_CHARACTER
 	if node is Npc:
-		return BAND_NPC
+		return KIND_NPC
 	if node is DropView:
-		return BAND_DROP
-	return BAND_OTHER
+		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP
+	return KIND_OTHER
 
 
-## The foothold group the mover stands on, remembered for when it is in the air.
+## The foothold group a mover stands on, remembered for when it is in the air.
 static func _get_z_mass(controller: MovementController, node: Node) -> int:
 	if controller != null:
 		if controller.ladder_rope != null:
