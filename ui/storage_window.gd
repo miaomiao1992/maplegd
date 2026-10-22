@@ -8,7 +8,8 @@
 ## Tahoma 11 black ending at "trunkMeso" / "myMeso". Get asks for a count (SP 1222) for stacks, then SP 1216 (or
 ## SP 1217 with a get fee); Put asks for a count (SP 1221), then SP 1220 with the fee (SP 1218 without); the meso
 ## buttons ask for an amount. One request at a time, until the server's result.
-## Missing: the trade-block marks, dragging, double-click to move.
+## Double-clicking the selected slot gets / puts it; the wheel scrolls the grid under the cursor; the window drags
+## by y < 85 (ui-drawing.md "Storage behavior"). Missing: the trade-block marks.
 class_name StorageWindow
 extends Control
 
@@ -55,6 +56,8 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const CONTENT_CODES: Array[int] = [9, 13, 15, 19, 24]
 const MESO_CAP: int = 499_999_999_999
+const DRAG_HEIGHT: float = 85.0
+const DOUBLE_CLICK_MS: int = 500
 
 @export var layout: UiLayoutData
 ## The keeper (its "trunkPut" / "trunkGet" fees) and the storage: slot count, mesos, tab → stored entries.
@@ -76,6 +79,10 @@ var _pending: bool = false
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
+var _dragging: bool = false
+var _drag_offset := Vector2.ZERO
+var _last_click_ms: int = -DOUBLE_CLICK_MS
+var _last_click: String = ""
 
 
 static func create() -> StorageWindow:
@@ -128,27 +135,10 @@ func _ready() -> void:
 			node.pressed.connect(buttons[button])
 	for bar: StringName in [&"GetScroll", &"PutScroll"]:
 		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _canvas.queue_redraw())
-	_add_figures()
+	# The NPC faces right at "npc_cb", the character left at "avatar_cb" (ui-drawing.md "Storage behavior").
+	ShopWindow.add_figures(self, npc_id, &"stand", Vector2(layout.get_vector(ROOT + "/vector:npc_cb")), avatar_parts,
+			Vector2(layout.get_vector(ROOT + "/vector:avatar_cb")))
 	refresh()
-
-
-## The NPC standing at "npc_cb" and the character at "avatar_cb" (facing the NPC: assumed).
-func _add_figures() -> void:
-	var npc: NpcData = Assets.npc(npc_id)
-	var animation: SpriteAnimationData = npc.get_animation(&"stand") if npc != null else null
-	if animation != null:
-		var figure := SpriteAnimationPlayer.new()
-		figure.name = "Npc"
-		figure.animation = animation
-		figure.position = Vector2(layout.get_vector(ROOT + "/vector:npc_cb"))
-		add_child(figure)
-	if not avatar_parts.is_empty():
-		var avatar := Avatar.new()
-		avatar.name = "Avatar"
-		avatar.position = Vector2(layout.get_vector(ROOT + "/vector:avatar_cb"))
-		add_child(avatar)
-		avatar.set_parts(avatar_parts, Assets.avatar_layers())
-		avatar.show_action(&"stand1", true)
 
 
 ## Takes the storage contents of a result.
@@ -289,10 +279,21 @@ func _draw_right(font: Font, text: String, right_top: Vector2) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
+		if _dragging:
+			position = (position + motion.position - _drag_offset).round()
+			return
 		_update_tool_tip(motion.position)
 		return
 	var click := event as InputEventMouseButton
+	if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		_dragging = false
+		return
 	if click == null or not click.pressed:
+		return
+	if click.button_index == MOUSE_BUTTON_LEFT and click.position.y < DRAG_HEIGHT:
+		_dragging = true
+		_drag_offset = click.position
+		accept_event()
 		return
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		var put_side: bool = click.position.x >= layout.get_vector(ROOT + "/vector:gridPut_lt").x - 4
@@ -312,15 +313,27 @@ func _gui_input(event: InputEvent) -> void:
 			(get_node(^"PutScroll") as UiScrollBar).set_range(0, ROWS, 0)
 			refresh()
 			return
+	var now: int = Time.get_ticks_msec()
 	var get_cell: int = _get_cell_at("gridGet_lt", click.position)
 	if get_cell >= 0:
 		var index: int = (get_node(^"GetScroll") as UiScrollBar).first * COLUMNS + get_cell
 		_get_selected = index if index < _get_stored_list().size() else -1
+		if _get_selected >= 0 and _is_double_click("get%d" % index, now):
+			_get_item()
 	var put_cell: int = _get_cell_at("gridPut_lt", click.position)
 	if put_cell >= 0:
 		var slot: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS + put_cell + 1
 		_put_selected = slot if inventory.get(PUT_TABS[_put_tab], {}).has(slot) else -1
+		if _put_selected >= 0 and _is_double_click("put%d" % slot, now):
+			_put_item()
 	_canvas.queue_redraw()
+
+
+func _is_double_click(key: String, now: int) -> bool:
+	var double: bool = key == _last_click and now - _last_click_ms < DOUBLE_CLICK_MS
+	_last_click = "" if double else key
+	_last_click_ms = now
+	return double
 
 
 ## The grid cell under [param at] (0..29), or −1.
@@ -408,7 +421,7 @@ func _withdraw_mesos() -> void:
 	var most: int = mini(stored_mesos, MESO_CAP - (stats.meso if stats != null else 0))
 	if _pending or most <= 0:
 		return
-	number_wanted.emit(MESOS_OUT, 0, 1, most, func(amount: int) -> void:
+	number_wanted.emit(MESOS_OUT, most, 1, most, func(amount: int) -> void:
 		_send(func() -> void: mesos_requested.emit(amount)))
 
 
@@ -417,7 +430,7 @@ func _deposit_mesos() -> void:
 	var most: int = mini(stats.meso if stats != null else 0, MESO_CAP - stored_mesos)
 	if _pending or most <= 0:
 		return
-	number_wanted.emit(MESOS_IN, 0, 1, most, func(amount: int) -> void:
+	number_wanted.emit(MESOS_IN, most, 1, most, func(amount: int) -> void:
 		_send(func() -> void: mesos_requested.emit(-amount)))
 
 

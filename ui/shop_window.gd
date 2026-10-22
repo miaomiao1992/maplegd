@@ -9,7 +9,9 @@
 ## shows the character's mesos in Tahoma 11 #333333 ending at x = 449, y = 66. Buy: equipment and single items ask
 ## "Are you sure you want to buy it?" (SP 1181), stacks "How many are you willing to buy?" (SP 1187, up to a stack);
 ## Sell: SP 1188 / SP 1189 likewise; Recharge: SP 1206. One request at a time, until the server's result.
-## Missing: the NPC and the character drawn in the top boxes, dragging, the buy-back tab, the mouse wheel.
+## The NPC loops its stand animation at (55, 76) facing right, the character stands at (289, 76) facing left
+## (ui-drawing.md "Shop behavior"). Double-click buys / sells; the wheel scrolls the pane under the cursor; the
+## window drags by y < 64. Missing: the buy-back tab.
 class_name ShopWindow
 extends Control
 
@@ -31,9 +33,9 @@ const ROW_TOP: int = 128
 const ROW_PITCH: int = 40
 const ROW_HEIGHT: int = 35
 const BUY_LEFT: int = 7
-const BUY_RIGHT: int = 207
+const BUY_RIGHT: int = 205
 const SELL_LEFT: int = 237
-const SELL_RIGHT: int = 437
+const SELL_RIGHT: int = 435
 const BUY_SELECT_X: int = 44
 const SELL_SELECT_X: int = 274
 const BUY_ICON_X: int = 9
@@ -83,6 +85,12 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const SILENT_CODES: Array[int] = [0, 10, 16]
 const DOUBLE_CLICK_MS: int = 500
+## The window drags by its top strip.
+const DRAG_HEIGHT: float = 64.0
+## Where the NPC and the character stand in the top boxes; NPC 614 (the 24 Hr Mobile Store) plays "shop".
+const NPC_AT := Vector2(55, 76)
+const AVATAR_AT := Vector2(289, 76)
+const SHOP_ACTION_NPC: int = 614
 
 @export var layout: UiLayoutData
 ## The shop's NPC and goods (rows from SHOP_OPEN).
@@ -93,6 +101,8 @@ var inventory: Dictionary[int, Dictionary]
 var stats: CharacterStats
 ## Where item tooltips go (the HUD's popup layer).
 var tool_tip_layer: Control
+## The character's look, for the figure in the top box.
+var avatar_parts: Array[AvatarPartData] = []
 
 var _sell_tab: int = 0
 var _buy_selected: int = -1
@@ -104,6 +114,8 @@ var _last_click_row: String = ""
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
+var _dragging: bool = false
+var _drag_offset := Vector2.ZERO
 
 
 static func create() -> ShopWindow:
@@ -171,7 +183,35 @@ func _ready() -> void:
 		(get_node("Recharge%d" % (row + 1)) as TextureButton).pressed.connect(func() -> void: _recharge(row))
 	for bar: StringName in [&"BuyScroll", &"SellScroll"]:
 		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: refresh())
+	add_figures(self, npc_id, &"shop" if npc_id == SHOP_ACTION_NPC else &"stand", NPC_AT, avatar_parts, AVATAR_AT)
 	refresh()
+
+
+## Puts the NPC (looping [param action], facing right) at [param npc_at] and the character (standing, facing left) at
+## [param avatar_at] in [param window]'s top boxes, above the image and below the buttons.
+static func add_figures(window: Control, npc: int, action: StringName, npc_at: Vector2, parts: Array[AvatarPartData],
+		avatar_at: Vector2) -> void:
+	var data: NpcData = Assets.npc(npc)
+	var animation: SpriteAnimationData = data.get_animation(action) if data != null else null
+	if animation == null and data != null:
+		animation = data.get_animation(&"stand")
+	var at: int = window.get_node(^"Content").get_index() + 1 if window.has_node(^"Content") else 0
+	if animation != null:
+		var figure := SpriteAnimationPlayer.new()
+		figure.name = "Npc"
+		figure.animation = animation
+		figure.position = npc_at
+		figure.scale.x = -1.0
+		window.add_child(figure)
+		window.move_child(figure, at)
+	if not parts.is_empty():
+		var avatar := Avatar.new()
+		avatar.name = "Avatar"
+		avatar.position = avatar_at
+		window.add_child(avatar)
+		window.move_child(avatar, at)
+		avatar.set_parts(parts, Assets.avatar_layers())
+		avatar.show_action(&"stand1", true)
 
 
 ## Shows the goods, the chosen tab's items and the mesos again (after an inventory or meso change).
@@ -350,10 +390,21 @@ static func format_number(amount: int) -> String:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
+		if _dragging:
+			position = (position + motion.position - _drag_offset).round()
+			return
 		_update_tool_tip(motion.position)
 		return
 	var click := event as InputEventMouseButton
+	if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+		_dragging = false
+		return
 	if click == null or not click.pressed:
+		return
+	if click.button_index == MOUSE_BUTTON_LEFT and click.position.y < DRAG_HEIGHT:
+		_dragging = true
+		_drag_offset = click.position
+		accept_event()
 		return
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		var bar: UiScrollBar = get_node(^"BuyScroll" if click.position.x < SELL_LEFT else ^"SellScroll")
@@ -424,7 +475,7 @@ func _update_tool_tip(at: Vector2) -> void:
 			entry = items[index][1]
 			key = "sell%d" % index
 	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry,
-			inventory if inventory != null else {}, stats, false)
+			inventory if inventory != null else {}, stats, true)
 
 
 func _notification(what: int) -> void:

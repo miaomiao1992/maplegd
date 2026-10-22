@@ -230,6 +230,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	# A left release on an NPC talks (the press doesn't count). The event is in the world view's pixels already
 	# (not the window's): it only needs the camera undone.
+	# An open shop or storage locks the field's clicks (ui-drawing.md "Shop behavior").
+	if click != null and hud.is_trade_window_open():
+		return
 	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var npc: Npc = _npc_at((make_input_local(click) as InputEventMouseButton).position)
 		if npc != null:
@@ -508,7 +511,7 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
-		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open()
+		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open()
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
 	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
@@ -1120,6 +1123,7 @@ func _open_shop(message: Dictionary) -> void:
 	shop.goods = message["goods"]
 	shop.inventory = inventory
 	shop.stats = player_stats
+	shop.avatar_parts = player.avatar.parts if player != null else []
 	shop.buy_requested.connect(func(index: int, item_id: int, quantity: int) -> void:
 		session.send_to_server(Packet.shop_buy(index, item_id, quantity)))
 	shop.sell_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:

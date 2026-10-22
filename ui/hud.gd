@@ -411,8 +411,9 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 	_raise_popups()
 
 
-## Shows an NPC shop or storage window centered over a screen-wide blocker (modal, like the NPC dialog), letting
-## go of a dragged item; its prompts go to the number and yes / no dialogs, its notices to a notice dialog.
+## Shows an NPC shop or storage window centered, in front of the other windows (not modal: the other windows still
+## work, while the field locks the character's keys and clicks; ui-drawing.md "Shop behavior"), letting go of a
+## dragged item; its prompts go to the number and yes / no dialogs, its notices to a notice dialog.
 func show_trade_window(window: Control) -> void:
 	close_trade_window()
 	trade_window = window
@@ -424,13 +425,8 @@ func show_trade_window(window: Control) -> void:
 		item_window.release_held()
 	if equipment_window != null:
 		equipment_window.release_held()
-	var blocker := Control.new()
-	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
-	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(blocker)
-	blocker.add_child(window)
+	_root.add_child(window)
 	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
-	window.tree_exited.connect(blocker.queue_free)
 	_raise_popups()
 
 
