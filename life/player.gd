@@ -709,6 +709,9 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
+	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
+	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
+	controller.start_alert()
 	_last_request_ms = now_ms
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
