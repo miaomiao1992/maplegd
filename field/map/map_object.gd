@@ -1,8 +1,16 @@
 @tool
 ## An object placed in a map layer, playing its animation from a Map/Obj set at the node's position (mirrored
-## when the node's x scale is negative).
+## when the node's x scale is negative). In the game, objects whose art moves (frame 0's "moveType") travel around
+## the node's position, and named objects start shown or hidden by their keys (decomp/spec/map-rendering.md 1-5).
 class_name MapObject
 extends SpriteAnimationPlayer
+
+## Frame motion types (frame 0's "moveType"): none, a horizontal swing, a vertical swing, an ellipse.
+enum Motion { NONE = 0, HORIZONTAL = 1, VERTICAL = 2, ELLIPSE = 3 }
+
+## Motion defaults when frame 0 leaves a key out (map-rendering.md 3).
+const DEFAULT_MOVE_SIZE: int = 100
+const DEFAULT_MOVE_PERIOD_MS: int = 5000
 
 ## Object set (WZ "oS"), i.e. the Map/Obj image the animation lives in.
 @export var object_set_name: String:
@@ -16,14 +24,31 @@ extends SpriteAnimationPlayer
 		_update_animation()
 ## Draw order within the layer (WZ "z").
 @export var z: int
-## Secondary draw order (WZ "zM").
+## Secondary draw order (WZ "zM"); kept for the data, the client doesn't read it for objects.
 @export var z_m: int
-## Every other object property (e.g. "r", "reactor", "name"), keyed by its WZ name.
+## Every other object property (e.g. "name", "showNamedObject", "dynamic"), keyed by its WZ name.
 @export var properties: Dictionary = {}
+
+## The motion read from frame 0: its type, width, height and period (ms).
+var _motion: Motion = Motion.NONE
+var _move_size := Vector2i(DEFAULT_MOVE_SIZE, DEFAULT_MOVE_SIZE)
+var _move_period_ms: int = DEFAULT_MOVE_PERIOD_MS
+## When the object was built (game ms), where the motion's angle starts.
+var _start_ms: int = 0
 
 
 func _ready() -> void:
 	_update_animation()
+	if Engine.is_editor_hint():
+		return
+	_start_ms = GameClockNode.of(self).get_time_ms()
+	_apply_initial_state()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _motion != Motion.NONE and not Engine.is_editor_hint():
+		_apply_motion()
 
 
 func _validate_property(property: Dictionary) -> void:
@@ -47,9 +72,67 @@ func to_data() -> MapObjectData:
 	return data
 
 
+## The offset frame motion adds to the object's position [param elapsed_ms] after it was built: θ = 360° ×
+## (elapsed mod P) / P (a negative P runs backwards, 0 stands still), then W·cos θ across, H·cos θ down, or
+## the ellipse (W·cos θ, H × round(W·sin θ) / W) (map-rendering.md 3).
+static func get_motion_offset(motion: Motion, size: Vector2i, period_ms: int, elapsed_ms: int) -> Vector2i:
+	var angle: float = 0.0
+	if period_ms != 0:
+		angle = TAU * float(elapsed_ms % period_ms) / float(period_ms)
+	match motion:
+		Motion.HORIZONTAL:
+			return Vector2i(roundi(size.x * cos(angle)), 0)
+		Motion.VERTICAL:
+			return Vector2i(0, roundi(size.y * cos(angle)))
+		Motion.ELLIPSE:
+			var across: int = roundi(size.x * sin(angle))
+			@warning_ignore("integer_division")
+			var down: int = size.y * across / size.x if size.x != 0 else 0
+			return Vector2i(roundi(size.x * cos(angle)), down)
+	return Vector2i.ZERO
+
+
+## Moves the drawn frame by the motion offset (in world pixels, so a mirrored object's offset is mirrored back).
+func _apply_motion() -> void:
+	var shown: SpriteData = get_current_frame()
+	if shown == null:
+		return
+	var moved: Vector2i = get_motion_offset(_motion, _move_size, _move_period_ms,
+			GameClockNode.of(self).get_time_ms() - _start_ms)
+	offset = Vector2(moved.x * signf(scale.x), moved.y) - Vector2(shown.origin)
+
+
+## Hides objects marked "hide", and sets named objects' first state: shown and playing with "showNamedObject",
+## else hidden unless "dynamic" (then shown still on frame 0) (map-rendering.md 1, 4).
+func _apply_initial_state() -> void:
+	if int(properties.get("hide", 0)) != 0:
+		visible = false
+		return
+	if str(properties.get("name", "")).is_empty() or int(properties.get("showNamedObject", 0)) != 0:
+		return
+	if int(properties.get("dynamic", 0)) == 0:
+		visible = false
+	else:
+		autoplay = false
+		restart()
+
+
 func _update_animation() -> void:
 	if not is_inside_tree():
 		return
 	MapScene.use_assets_of(self)
 	var object_set: MapObjectSetData = Assets.object_set(object_set_name) if not object_set_name.is_empty() else null
 	animation = object_set.get_animation(animation_path) if object_set != null else null
+	_read_motion()
+
+
+## Reads the motion keys from frame 0 of the art.
+func _read_motion() -> void:
+	_motion = Motion.NONE
+	if animation == null or animation.frames.is_empty():
+		return
+	var first: SpriteData = animation.frames[0]
+	_motion = int(first.get_property("moveType", Motion.NONE)) as Motion
+	_move_size = Vector2i(int(first.get_property("moveW", DEFAULT_MOVE_SIZE)),
+			int(first.get_property("moveH", DEFAULT_MOVE_SIZE)))
+	_move_period_ms = int(first.get_property("moveP", DEFAULT_MOVE_PERIOD_MS))
