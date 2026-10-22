@@ -203,7 +203,8 @@ func _is_equip() -> bool:
 func _lay_out() -> void:
 	_title_font = Assets.ui_font(14, true)
 	_font = Assets.ui_font(12)
-	_bold = Assets.ui_font(12, true)
+	# The stat values are antialiased in grayscale live (EQ-11).
+	_bold = Assets.ui_font(12, true, "arial", true)
 	_small = Assets.ui_font(11)
 	_frame = Assets.ui_layout(FRAME_UI)
 	_dots = Assets.ui_layout(DOT_UI)
