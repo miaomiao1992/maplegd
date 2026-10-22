@@ -104,6 +104,10 @@ func spawn(space: PhysicalSpace) -> void:
 	_roll_gesture_wait()
 	_update_animation()
 	_track(playback)
+	# Its name tag, unless info/hideName (ui-drawing.md "Field name tags").
+	var npc_data: NpcData = Assets.npc(template_id)
+	if npc_data != null and int(info.get("hideName", 0)) == 0:
+		add_child(NameTag.for_npc(npc_data))
 
 
 ## Runs one logic tick (0x6D2918): takes the server's answer, plays the drawn copy's path, then (with no answer

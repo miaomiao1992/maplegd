@@ -103,6 +103,8 @@ var inventory: Dictionary[int, Dictionary] = {}
 var quests := ClientQuests.new()
 ## The map's background music, kept playing across maps that use the same track.
 var bgm_player := AudioStreamPlayer.new()
+## The local character's name tag.
+var _player_tag: NameTag
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
@@ -708,6 +710,8 @@ func _handle_message(message: Dictionary) -> void:
 					player_stats.set(key, message["stats"][key])
 			if message["stats"].has("level") or message["stats"].has("job"):
 				_refresh_quests()
+			if message["stats"].has("character_name") and _player_tag != null:
+				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
 			if message["stats"].has("meso"):
 				hud.item_window.refresh()
 				_refresh_trade_window()
@@ -1353,6 +1357,8 @@ func _spawn_player() -> void:
 		player.look = player.look + [["Weapon", player_weapon]]
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
+	_player_tag = NameTag.for_character(player_stats.character_name)
+	player.add_child(_player_tag)
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
