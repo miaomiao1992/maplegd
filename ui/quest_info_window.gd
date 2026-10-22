@@ -3,16 +3,17 @@
 ## opened by a click on a row. The quest name (Arial 11 white bold, cut to 145 px) is at (34, 40), the level
 ## ("Level %d+", "No limit") or "Completed on %s" at (24, 68). The sections run from y 111 inside the clip
 ## (15, 111, 266, 253), 14 px apart, their text at x 19:
-## - Available, not selfStart: "! Talk to NPC %s" (bold blue), with the start NPC's portrait at (241, 99);
+## - Available, not selfStart: "! Talk to NPC %s" (bold blue), with the start NPC's portrait at (241, 99); never a
+##   "Spawn Location" line (it reads Etc/NpcLocation.img, which CW doesn't have);
 ## - In Progress: a summary box (summary_pattern t / c / b) of "#Wsummary#", the summary, demandSummary and
 ##   placeSummary, then "#Wreward#" and the rewardSummary, each line only when present;
 ## - the description, QuestInfo "0" / "1" / "2" by tab;
 ## - Completed: a box of only the rewardSummary.
 ## In Progress shows Close, Forfeit and the helper button; Completed only Close; Available none.
-## Assumed: the text is Arial 11 #333333 (the window's +840 font) on a 14 px line, wrapped 258 px wide, 4 px below a
-## box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the portrait
-## is the NPC's stand frame 0 drawn at its origin. Not drawn yet: "Spawn Location: %s" (where the client finds the
-## NPC's map isn't known) and "Can be done %d time(s) today" (no live daily quests).
+## The text wraps 258 px wide. Assumed: it is Arial 11 #333333 (the window's +840 font) on a 14 px line, 4 px below
+## a box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the
+## portrait is the NPC's stand frame 0 drawn at its origin. Not drawn yet: "Can be done %d time(s) today" (no live
+## daily quests).
 class_name QuestInfoWindow
 extends Control
 
