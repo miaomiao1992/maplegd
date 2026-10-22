@@ -1,53 +1,57 @@
-## A 1st-job instructor's conversation (docs/roadmap/cw-systems.md §4): a Beginner of level 10 or more is offered the
-## class; on yes the character advances ([method NpcScript.change_job]) and gets the class's starting item, if any
-## (refused, with nothing changed, when the Equip tab is full). Characters already of the class get advice, others a
-## short refusal. Each instructor's script extends this with its own lines. CW's server scripts aren't public, so
-## every line is a [method NpcScript.todo] placeholder until the live dialog is transcribed.
+## A 1st-job instructor's conversation, following the v83 instructors' flow (Cosmic's scripts): the greeting (Next),
+## then for a Beginner below level 10 a refusal (OK), else the confirmation: a Yes / No question, or a "final choice"
+## line where Next accepts and Prev goes back to the greeting. Accepting advances the character
+## ([method NpcScript.change_job]) and gives the class's starting item, if any (refused, with nothing changed, when
+## the Equip tab is full); the closing lines follow. Characters who already have a job get one line. Each instructor's
+## script extends this with its own lines. CW's server scripts aren't public, so every line is a v83 line from Cosmic
+## wrapped in [method NpcScript.todo] until the live dialog is transcribed.
 class_name FirstJobInstructor
 extends NpcScript
 
 ## The job the instructor teaches (100 Warrior, 200 Magician, 300 Bowman, 400 Thief).
 var job: int = 0
-## An item given on advancing (0 for none).
+## An item given on advancing (0 for none; CW gives only the Magician's wand).
 var starting_item: int = 0
-## [Say text] lines: the greeting, too low a level, the offer (yes / no), after advancing, declined, the class's
-## own characters, other classes.
+## Whether the confirmation is a Yes / No question (else a Next / Prev line).
+var confirm_with_yes_no: bool = false
+## The lines: the greeting, too low a level, the confirmation, the Equip tab full, after advancing (paged with Prev /
+## Next), and to characters who already have a job.
 var greeting: String = ""
 var too_low: String = ""
-var offer: String = ""
+var confirm: String = ""
+var inventory_full: String = ""
 var advanced: PackedStringArray = []
-var declined: String = ""
-var own_class: String = ""
-var other_class: String = ""
+var has_job: String = ""
 
 
 func talk() -> void:
-	var current: int = get_job()
-	if current != 0:
-		@warning_ignore("integer_division")
-		await say(own_class if current / 100 == job / 100 else other_class)
+	if get_job() != 0:
+		await say(has_job)
 		return
-	if get_level() < CharacterGrowth.FIRST_JOB_LEVEL:
-		await say(too_low)
-		return
-	if await say(greeting, false, true) != NEXT:
-		return
-	var answer: int = await ask_yes_no(offer)
-	if answer == CLOSED:
-		return
-	if answer == NO:
-		await say(declined)
-		return
+	while true:
+		if await say(greeting, false, true) != NEXT:
+			return
+		if get_level() < CharacterGrowth.FIRST_JOB_LEVEL:
+			await say(too_low)
+			return
+		if confirm_with_yes_no:
+			if await ask_yes_no(confirm) != YES:
+				return
+			break
+		var choice: int = await say(confirm, true, true)
+		if choice == NEXT:
+			break
+		if choice != PREV:
+			return
 	if starting_item != 0 and get_character().inventory.get_free_slot(ItemData.Tab.EQUIP) == 0:
-		await say(todo("Equip tab full: make room and talk again."))
+		await say(inventory_full, false, true)
 		return
 	change_job(job)
 	if starting_item != 0:
 		give_item(starting_item)
-	# The closing lines page back and forth with Prev / Next.
 	var index: int = 0
 	while index < advanced.size():
-		var answer_line: int = await say(advanced[index], index > 0, index < advanced.size() - 1)
+		var answer_line: int = await say(advanced[index], index > 0, true)
 		if answer_line == CLOSED:
 			return
-		index = index - 1 if answer_line == PREV else index + 1
+		index = maxi(index - 1, 0) if answer_line == PREV else index + 1

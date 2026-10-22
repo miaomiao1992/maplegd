@@ -111,10 +111,11 @@ func stop() -> void:
 	ended = true
 
 
-## A placeholder for a line whose real CW text isn't known yet (the server scripts aren't public): a red
-## [constant TODO_DIALOG] tag and [param what] the line should say. Search for TODO_DIALOG to find them all.
-static func todo(what: String) -> String:
-	return "#r[%s]#k %s" % [TODO_DIALOG, what]
+## A line whose real CW text isn't known yet (the server scripts aren't public): a red [constant TODO_DIALOG] tag
+## before [param line], a stand-in (v83's line from Cosmic, or what the line should say). Search for TODO_DIALOG
+## to find them all.
+static func todo(line: String) -> String:
+	return "#r[%s]#k %s" % [TODO_DIALOG, line]
 
 
 # Actions (the server's own checks; npcs.md "Client and server").
