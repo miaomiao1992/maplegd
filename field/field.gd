@@ -138,6 +138,8 @@ var portals: PortalList
 ## Everything built for the current map, replaced on a map change.
 var _content: Node2D
 var _screen_fade := ScreenFade.new()
+## True when the fade lives in the window's UI layers (over the HUD) rather than in the field's view.
+var _fade_in_window: bool = false
 ## A map change in progress: where it leads, and how far the fade out / in has come (negative when not
 ## fading).
 var _transfer_map_id: int = 0
@@ -168,8 +170,11 @@ func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
 	ClientRules.client = client_rules
-	add_child(_screen_fade)
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
+	_fade_in_window = scaler != null and scaler.call(&"add_ui", _screen_fade)
+	if not _fade_in_window:
+		add_child(_screen_fade)
 	if scaler != null:
 		scaler.connect(&"resolution_changed", _on_resolution_changed)
 	if map_id != 0:
@@ -186,6 +191,8 @@ func _notification(what: int) -> void:
 	GameCursor.world_hover = func(_at: Vector2) -> bool: return false
 	if is_instance_valid(hud) and hud.get_parent() != self:
 		hud.queue_free()
+	if is_instance_valid(_screen_fade) and _screen_fade.get_parent() != self:
+		_screen_fade.queue_free()
 	if session != null:
 		GameServer.get_local().disconnect_client(session)
 		session = null
@@ -303,7 +310,8 @@ func transfer_to(target_map: int, portal_name: String) -> void:
 	_fade_in_ms = -1.0
 	# The client only redraws the last frame while fading out: nothing on the map moves or animates.
 	var headless: bool = DisplayServer.get_name() == "headless"
-	_screen_fade.freeze(null if headless else get_viewport().get_texture().get_image())
+	var shown: Viewport = get_tree().root if _fade_in_window else get_viewport()
+	_screen_fade.freeze(null if headless else shown.get_texture().get_image())
 	_content.process_mode = Node.PROCESS_MODE_DISABLED
 
 
@@ -623,7 +631,8 @@ func _handle_message(message: Dictionary) -> void:
 				# Only the local character is shown, so a picked-up drop flies to it.
 				drop.leave(int(message["type"]), player)
 		Packet.STAT_CHANGED:
-			if message["stats"].has("job"):
+			# Only a real job change opens the skill window (entering a map resends every stat).
+			if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
 				hud.open_skill_window_on_job()
 			if player != null:
 				player.apply_stat_change(message["stats"])

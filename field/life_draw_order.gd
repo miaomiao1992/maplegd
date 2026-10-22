@@ -1,6 +1,8 @@
 ## The draw order inside one map layer's life container (decomp/spec/map-rendering.md 13): by
 ## −10 × zMass + kind, where zMass is the foothold group the thing stands on (0 on a ladder or rope; in the air it
-## keeps its last one) and kind puts mob < character < NPC < drop. Equal keys keep their order (insertion order).
+## keeps its last one) and kind puts mob < character < drop. Equal keys keep their order (insertion order).
+## NPCs draw under all other life of the layer: the spec's NPC z (above characters) contradicts live play, where
+## the character walks in front of NPCs (accuracy.md P3-06).
 ## Nodes pinned to an owner ([constant OWNER_META]) draw right before or after it ([constant SIDE_META] −1 / +1);
 ## anything else (effects, projectiles) draws above the layer's life, in its own order.
 class_name LifeDrawOrder
@@ -9,7 +11,8 @@ extends RefCounted
 ## Kind offsets within a zMass (the client's 29990 + k).
 const KIND_MOB: int = 1
 const KIND_CHARACTER: int = 2
-const KIND_NPC: int = 5
+## NPCs: below every life key of the layer (see the class notes).
+const KIND_NPC: int = -(1 << 20)
 const KIND_DROP: int = 9
 ## Effects and other nodes without a kind draw above every life key of the layer.
 const KIND_OTHER: int = 1 << 20
@@ -46,8 +49,8 @@ static func sort(container: Node) -> void:
 ## The draw key of [param node]: −10 × zMass + its kind; [constant KIND_OTHER] for nodes that aren't life.
 static func get_key(node: Node) -> int:
 	var kind: int = _get_kind(node)
-	if kind == KIND_OTHER:
-		return KIND_OTHER
+	if kind == KIND_OTHER or kind == KIND_NPC:
+		return kind
 	return -10 * _get_z_mass(node) + kind
 
 
