@@ -89,10 +89,10 @@ const SELECTED_TEXT_COLOR := Color.WHITE
 const CARET_BLINK_MS: int = 300
 ## AskNumber holds a 64-bit number: at most 19 digits.
 const MAX_DIGITS: int = 19
-## Refusals (StringPool 1161, 1164, 1165; AskText's minimum from v83's "Please enter at least %d characters.").
+## Refusals (StringPool 1161, 1164, 1165 for the 64-bit AskNumber, 1167 for AskText's minimum).
 const ONLY_NUMBERS: String = "Only numbers are allowed."
-const TOO_LOW: String = "You may only enter a number \r\nequal to or higher than %d."
-const TOO_HIGH: String = "You may only enter a number \r\nequal to or lower than %d."
+const TOO_LOW: String = "You must enter a value of\r\n%d higher."
+const TOO_HIGH: String = "You cannot enter a value\r\nhigher than %d."
 const TOO_SHORT: String = "Please enter at least %d characters."
 ## Typewriter: one character per update.
 const REVEAL_INTERVAL_MS: float = 30.0

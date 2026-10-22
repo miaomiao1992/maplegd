@@ -24,7 +24,7 @@ const ROW_HEIGHT: int = FONT_SIZE + 2
 ## rowTop − 1, so the clone's rows sit 1 px lower than CW's own origin).
 const TEXT_TOP: int = -1
 const BACKGROUND_TOP: int = -2
-const WIDTH: int = 567
+const WIDTH: int = 566
 const DEFAULT_HEIGHT: int = 65
 ## From the window's left edge.
 const BACKGROUND_LEFT: int = 7

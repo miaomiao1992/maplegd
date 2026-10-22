@@ -557,7 +557,11 @@ func try_equip(slot: int, destination: int = 0) -> void:
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
 		return
-	var worn_at: int = destination if destination != 0 else EquipSlots.get_position(item.id, tab == ItemData.Tab.DECO)
+	var own_position: int = EquipSlots.get_position(item.id, tab == ItemData.Tab.DECO)
+	# A wrong gender, or a drop on a slot that isn't the item's, is refused silently (items.md "Equipping").
+	if (destination != 0 and destination != own_position) or not stats.fits_gender(item.id):
+		return
+	var worn_at: int = own_position
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item.id)
 	var bonus: Dictionary = EquipSlots.get_bonus(inventory, [worn_at] + displaced)
 	if not stats.meets_requirements(item.info, bonus, item.id):

@@ -39,11 +39,36 @@ var cooldown: SpriteData:
 			queue_redraw()
 ## False in the equipment window, which draws no counts.
 var show_count: bool = true
+## True in the equipment window: CW draws the slot into its 33 × 33 canvas first, so the shadow's alpha applies twice
+## (live: about the square of the inventory's).
+var shadow_alpha_twice: bool = false
+
+## [member shadow] with every pixel's alpha squared, made once per texture.
+static var _faded_shadows: Dictionary[Texture2D, Texture2D] = {}
 
 
 func _init() -> void:
 	size = SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## [param texture] with its alpha applied twice (each pixel's alpha squared).
+static func _get_faded_shadow(texture: Texture2D) -> Texture2D:
+	if _faded_shadows.has(texture):
+		return _faded_shadows[texture]
+	var image: Image = texture.get_image()
+	if image == null:
+		return texture
+	image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var color: Color = image.get_pixel(x, y)
+			color.a = color.a * color.a
+			image.set_pixel(x, y, color)
+	var faded := ImageTexture.create_from_image(image)
+	_faded_shadows[texture] = faded
+	return faded
 
 
 ## The inventory icon of item [param id], or null.
@@ -58,7 +83,7 @@ func _draw() -> void:
 	if item_id == 0:
 		return
 	if shadow != null and ItemData.get_tab(item_id) == ItemData.Tab.EQUIP:
-		draw_texture(shadow, SHADOW_OFFSET)
+		draw_texture(_get_faded_shadow(shadow) if shadow_alpha_twice else shadow, SHADOW_OFFSET)
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))

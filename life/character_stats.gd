@@ -214,13 +214,19 @@ func meets_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int =
 	return meets_stat_requirements(info, bonus, item_id) and meets_job_requirement(info)
 
 
-## The requirements but the job's (items.md "Equipment" 4 tells a job-only failure apart).
-func meets_stat_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
+## Whether the character's gender can wear [param item_id] ((id / 1000) % 10: 0 / 5 male, 1 / 6 female, else
+## either). CW refuses a wrong-gender item silently (items.md "Equipping").
+func fits_gender(item_id: int) -> bool:
 	@warning_ignore("integer_division")
 	var gender_digit: int = item_id / 1000 % 10
 	if (gender_digit == 0 or gender_digit == 5) and gender != 0 and item_id > 0:
 		return false
-	if (gender_digit == 1 or gender_digit == 6) and gender != 1:
+	return not ((gender_digit == 1 or gender_digit == 6) and gender != 1)
+
+
+## The requirements but the job's (items.md "Equipment" 4 tells a job-only failure apart).
+func meets_stat_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
+	if not fits_gender(item_id):
 		return false
 	if level < int(info.get("reqLevel", 0)):
 		return false

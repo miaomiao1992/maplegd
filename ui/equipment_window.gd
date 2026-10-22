@@ -198,6 +198,7 @@ func _ready() -> void:
 			if slot != null:
 				# Not kept in the scene (plain properties).
 				slot.show_count = false
+				slot.shadow_alpha_twice = true
 				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_node(HELD).draw.connect(_draw_held)
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
