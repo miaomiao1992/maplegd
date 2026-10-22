@@ -53,6 +53,12 @@ const KEY_REPEAT_DELAY_MS: int = 500
 ## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), shown at most every
 ## [constant MESSAGE_GAP_MS] (buffs.md "Using a buff").
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
+## Field skill gates (skills.md 5.2): SP 1296 and SP 1297.
+const FIELD_SKILL_MESSAGE: String = "You cannot use that skill on this map."
+const ONLY_MOVE_SKILL_MESSAGE: String = "Only teleport skills can be used on this map."
+## Movement skills (the Teleports, Rushes and process types 8 / 9 / 12; skills.md 5.2).
+const MOVE_SKILL_IDS: Array[int] = [2101001, 2201001, 2301000, 8001002]
+const MOVE_SKILL_PROCESSES: Array[int] = [8, 9, 12]
 const MESSAGE_GAP_MS: int = 1000
 ## A skill whose weapon list the weapon fails (skills.md 5.5): barehanded (type 0 / 39) SP 2947, otherwise SP 2946
 ## (SP 2948, a missing secondary weapon, has no classic skill). Out of ammo on a skill shot (skills.md 5.9): SP 2021
@@ -133,6 +139,8 @@ var _buff_request_until_ms: int = 0
 var skill_cooldowns: Dictionary[int, Array] = {}
 ## Shows a system line (a refused skill; set by the field).
 var show_message: Callable = func(_text: String) -> void: pass
+## The map's info (field limits, "noSkill"), set by the field.
+var map_info: MapInfoData
 var _last_message_ms: int = -MESSAGE_GAP_MS
 ## The shared notice throttle's last message and when it showed.
 var _last_notice: String = ""
@@ -312,7 +320,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or not _can_attack(now_ms, true):
+	if skill == null or not _passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
@@ -402,6 +410,9 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	# No action gate: only the skill's reuse delay and the request gate limit buffs (skills.md 5, 42).
 	if skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+		return
+	# Before the toggle step: a banned Dark Sight can't be recast off here either.
+	if not _passes_field_gate(skill, now_ms):
 		return
 	if now_ms < _buff_request_until_ms or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
@@ -517,6 +528,51 @@ func _show_notice(text: String, now_ms: int) -> void:
 	_last_notice = text
 	_last_notice_ms = now_ms
 	show_message.call(text)
+
+
+## The map's skill gate (skills.md 5.2): movement skills on a "Limit Skill" map, skills the map's "noSkill" bans
+## (by id or the skill's job level) and, on an "only movement skills" map, every other skill are refused with
+## a chat error line.
+func _passes_field_gate(skill: SkillData, now_ms: int) -> bool:
+	var limit: int = map_info.field_limit if map_info != null else 0
+	var moving: bool = is_movement_skill(skill)
+	if moving and limit & MapInfoData.FieldLimit.LIMIT_MOVE_SKILLS:
+		_show_notice(FIELD_SKILL_MESSAGE, now_ms)
+		return false
+	if map_info != null and is_banned_by_no_skill(map_info.properties.get("noSkill", {}), skill.id):
+		_show_notice(FIELD_SKILL_MESSAGE, now_ms)
+		return false
+	if not moving and limit & MapInfoData.FieldLimit.ONLY_MOVE_SKILLS:
+		_show_notice(ONLY_MOVE_SKILL_MESSAGE, now_ms)
+		return false
+	return true
+
+
+## Whether [param skill] is a movement skill (a Teleport or a Rush).
+static func is_movement_skill(skill: SkillData) -> bool:
+	if skill.id in MOVE_SKILL_IDS:
+		return true
+	for process: int in skill.get_process_types():
+		if process in MOVE_SKILL_PROCESSES:
+			return true
+	return false
+
+
+## Whether a map's "noSkill" ([param rules]: "skill" ids, "class" job levels, "classExcept" exempt ids) bans
+## skill [param skill_id]. Job levels count 1 for a 1st-job skill, 2 for a 2nd-job one, …; beginner and
+## profession skills never match a level.
+static func is_banned_by_no_skill(rules: Dictionary, skill_id: int) -> bool:
+	if rules.is_empty() or skill_id in rules.get("classExcept", []):
+		return false
+	if skill_id in rules.get("skill", []):
+		return true
+	@warning_ignore("integer_division")
+	var job: int = skill_id / 10000
+	@warning_ignore("integer_division")
+	if job % 1000 == 0 or job / 100 == 92:
+		return false
+	var level: int = 1 if job % 100 == 0 else job % 10 + 2
+	return level in rules.get("class", [])
 
 
 func _show_refusal(text: String, now_ms: int) -> void:

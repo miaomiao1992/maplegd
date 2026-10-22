@@ -15,6 +15,10 @@ enum ViewRangeEdge {
 enum FieldLimit {
 	## "Limit Jump": the jump key doesn't jump (Classic World 0x141891A60).
 	LIMIT_JUMP = 1 << 0,
+	## "Limit Skill": only blocks movement skills (Teleports, Rushes; decomp/spec/skills.md 5.2).
+	LIMIT_MOVE_SKILLS = 1 << 1,
+	## Only movement skills (and the map's "allowedMoveSkill") may be used (skills.md 5.2).
+	ONLY_MOVE_SKILLS = 1 << 28,
 	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).
 	LIMIT_FALL_DOWN = 1 << 17,
 	## No EXP lost on death, and no Safety Charm used (decomp/spec/field.md 140).

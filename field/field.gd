@@ -1138,6 +1138,7 @@ func _spawn_player() -> void:
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	player.portals = portals
+	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
 	player.top_layer = top_effect_layer
 	player.portal_entered.connect(_on_portal_entered)
