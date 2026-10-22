@@ -5,3 +5,4 @@
 [node name="MovementTest" type="Node2D" unique_id=1838226643]
 script = ExtResource("1")
 map_id = 104040000
+asset_root = "res://assets_v83"
