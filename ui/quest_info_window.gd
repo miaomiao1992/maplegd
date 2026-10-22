@@ -53,6 +53,8 @@ const SUMMARY_HEAD: String = "#Wsummary#"
 const REWARD_HEAD: String = "#Wreward#"
 
 var layout: UiLayoutData
+## Whether a quest may go on the quest helper now (its "add to helper" button is disabled otherwise).
+var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
 ## The quest shown and the list tab it was opened from ([enum QuestWindow.Tab]).
 var quest: QuestData
 var tab: int = 0
@@ -150,6 +152,7 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	_buttons["BtClose"].visible = state != 0
 	_buttons["BtGiveup"].visible = state == 1
 	_buttons["BtArlim"].visible = state == 1
+	_buttons["BtArlim"].disabled = not can_add_to_helper.call(quest.id)
 	visible = true
 	queue_redraw()
 	_body.queue_redraw()

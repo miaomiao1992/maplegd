@@ -1,0 +1,366 @@
+## The quest helper (decomp/spec/ui-drawing.md "Quest helper"; UI/Quest.img/QuestAlarm): up to 5 quests with their
+## item and mob requirements. 223 wide; expanded it is backgrndmax (25 tall), backgrndcenter every 16 px for the
+## lines and backgrndbottom, Hc + 30 tall with Hc = Σ 16 · (lines + 2) − 16; collapsed or empty it is backgrndmin
+## (20 tall). Title "Quest Helper (%d/5)" (Arial 11 black) at (5, 3), BtAuto (172, 4), Basic's BtMax / BtMin (194, 4),
+## BtClose (207, 4). Each quest: its name (Arial 11 bold black, cut to 193 px) at (10, y) from y 23 with BtDelete at
+## (208, y + 1), then its item lines (held / needed) and mob lines (killed / needed), "%d / %d " then the name cut to
+## 198 − the count's width, 16 px apart, then a blank line. Counts aren't clamped; met lines look the same.
+## - Adding: refused silently for an auto add with AUTO off, Maple Island quests off the island (unless done),
+##   quests with no requirement, listed ones, auto adds of excluded ones, and at 5. Auto adds (any started or
+##   progressed record of a quest that isn't completable, with an item or mob requirement) go at the end with their
+##   add time; manual ones (the detail panel's helper button) go before the first auto-added one. Adding expands it.
+## - Removing: a record that isn't started any more; BtDelete (excludes the quest from auto adds this session, with
+##   SP 2819 in gray); an auto-added quest not done 10 minutes after its last record update (a click on its name
+##   keeps it). The X clears the list and closes it.
+## - BtMax on an empty list posts SP 2820; a double-click on a quest opens its detail.
+## Assumed: AUTO's on state uses BtAuto's pressed art; it opens at its default spot ((1142, 50) at 1366 × 768, else
+## (W − 224, H − 718)); nothing is saved across sessions; no hover tooltips yet (the full name, "Register").
+class_name QuestHelper
+extends Control
+
+## The player double-clicked [param quest_id].
+signal detail_requested(quest_id: int)
+## A chat line to post: [param text] in log type [param type].
+signal message_posted(text: String, type: int)
+
+const ROOT: String = "QuestAlarm/"
+const WIDTH: int = 223
+const MAX_QUESTS: int = 5
+const TOP_HEIGHT: int = 25
+const MIN_HEIGHT: int = 20
+const LINE: int = 16
+const FIRST_LINE: int = 23
+const TEXT_X: int = 10
+const NAME_WIDTH: float = 193.0
+const REQUIREMENT_RIGHT: float = 198.0
+const DELETE_X: int = 208
+const TITLE_AT := Vector2(5, 3)
+const AUTO_AT := Vector2(172, 4)
+const SIZE_AT := Vector2(194, 4)
+const CLOSE_AT := Vector2(207, 4)
+const FONT_SIZE: int = 11
+const EXPIRE_MS: int = 600000
+const DOUBLE_CLICK_MS: int = 500
+const MAPLE_ISLAND_AREA: int = 1
+const VICTORIA_FIRST_MAP: int = 10000000
+## StringPool 2540, 2819, 2820.
+const TITLE: String = "Quest Helper (%d/5)"
+const EXCLUDED: String = "[%s] It has been excluded from the auto alarm and it will not be automatically registered until you re-log-on."
+const EMPTY: String = "There are no quests in the quest helper."
+## The default spots by screen size (else (W − 224, H − 718)).
+const DEFAULT_SPOTS: Dictionary[Vector2i, Vector2i] = {Vector2i(1366, 768): Vector2i(1142, 50),
+		Vector2i(1024, 768): Vector2i(800, 50), Vector2i(800, 600): Vector2i(600, 35)}
+
+var quests: ClientQuests
+var layout: UiLayoutData
+## AUTO (default on).
+var auto: bool = true
+var collapsed: bool = false
+## The listed quests in order.
+var listed: Array[int] = []
+## Auto-added quests → their add time (engine ms); quests not in here are kept for good.
+var added_ms: Dictionary[int, int] = {}
+## Quests BtDelete excluded from auto adds this session.
+var excluded: Dictionary[int, bool] = {}
+
+var _placed: bool = false
+var _dragging: bool = false
+var _drag_offset := Vector2.ZERO
+var _last_click_ms: int = -DOUBLE_CLICK_MS
+var _last_click_quest: int = -1
+var _bt_auto: TextureButton
+var _bt_max: TextureButton
+var _bt_min: TextureButton
+var _deletes: Array[TextureButton] = []
+
+
+static func create(client_quests: ClientQuests) -> QuestHelper:
+	var helper := QuestHelper.new()
+	helper.quests = client_quests
+	helper.layout = Assets.ui_layout("Quest")
+	return helper
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	_bt_auto = UiSceneBuilder.make_state_button(layout, ROOT + "BtAuto")
+	_bt_auto.toggle_mode = true
+	_bt_auto.button_pressed = auto
+	_bt_auto.position = AUTO_AT
+	_bt_auto.toggled.connect(func(on: bool) -> void: auto = on)
+	add_child(_bt_auto)
+	_bt_max = UiSceneBuilder.make_state_button(basic, "BtMax")
+	_bt_max.position = SIZE_AT
+	_bt_max.pressed.connect(_on_max)
+	add_child(_bt_max)
+	_bt_min = UiSceneBuilder.make_state_button(basic, "BtMin")
+	_bt_min.position = SIZE_AT
+	_bt_min.pressed.connect(func() -> void:
+		collapsed = true
+		refresh())
+	add_child(_bt_min)
+	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
+	close.position = CLOSE_AT
+	close.pressed.connect(func() -> void:
+		listed.clear()
+		added_ms.clear()
+		visible = false)
+	add_child(close)
+	refresh()
+
+
+## Whether [param quest_id] can be added now (the manual rules; the detail panel's button uses it).
+func can_add(quest_id: int) -> bool:
+	return _refusal(quest_id, false).is_empty()
+
+
+## Adds [param quest_id] ([param automatic]: an auto add); false when refused (silently).
+func add_quest(quest_id: int, automatic: bool) -> bool:
+	if not _refusal(quest_id, automatic).is_empty():
+		return false
+	if automatic:
+		listed.append(quest_id)
+		added_ms[quest_id] = Time.get_ticks_msec()
+	else:
+		var at: int = listed.size()
+		for index: int in listed.size():
+			if added_ms.has(listed[index]):
+				at = index
+				break
+		listed.insert(mini(at, MAX_QUESTS - 1), quest_id)
+	collapsed = false
+	visible = true
+	refresh()
+	return true
+
+
+## Why [param quest_id] can't be added (empty when it can).
+func _refusal(quest_id: int, automatic: bool) -> String:
+	var quest: QuestData = Assets.quest(quest_id)
+	if quest == null:
+		return "no data"
+	if automatic and not auto:
+		return "auto off"
+	var off_island: bool = quests.context.map_id >= VICTORIA_FIRST_MAP
+	if off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA \
+			and quests.records.get_state(quest_id) != QuestRecords.State.COMPLETED:
+		return "maple island"
+	if _get_requirements(quest).is_empty():
+		return "no requirements"
+	if quest_id in listed:
+		return "listed"
+	if automatic and excluded.has(quest_id):
+		return "excluded"
+	if listed.size() >= MAX_QUESTS:
+		return "full"
+	return ""
+
+
+## A quest record changed: started or progressed quests that aren't completable are added (or their time
+## refreshed); others leave.
+func on_record(quest_id: int, state: QuestRecords.State) -> void:
+	if state != QuestRecords.State.STARTED:
+		_remove(quest_id)
+		return
+	var quest: QuestData = Assets.quest(quest_id)
+	if quest == null or QuestChecks.check_complete(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK:
+		refresh()
+		return
+	if quest_id in listed:
+		if added_ms.has(quest_id):
+			added_ms[quest_id] = Time.get_ticks_msec()
+		refresh()
+	else:
+		add_quest(quest_id, true)
+
+
+## Drops auto-added quests that are 10 minutes old and not done.
+func expire(now_ms: int) -> void:
+	for quest_id: int in added_ms.keys():
+		if now_ms - added_ms[quest_id] > EXPIRE_MS and not _is_done(Assets.quest(quest_id)):
+			_remove(quest_id)
+
+
+func _remove(quest_id: int) -> void:
+	listed.erase(quest_id)
+	added_ms.erase(quest_id)
+	refresh()
+
+
+func _is_done(quest: QuestData) -> bool:
+	for requirement: Array in _get_requirements(quest):
+		if int(requirement[0]) < int(requirement[1]):
+			return false
+	return true
+
+
+## [param quest]'s requirement lines: [count, needed, name] for its items, then its mobs.
+func _get_requirements(quest: QuestData) -> Array:
+	var lines: Array = []
+	if quest == null:
+		return lines
+	var check: Dictionary = quest.complete_check
+	for entry: Dictionary in QuestData.get_entries(check, "item"):
+		var item_id: int = int(entry.get("id", 0))
+		var need: int = int(entry.get("count", 1))
+		if need <= 0:
+			continue
+		var item: ItemData = Assets.item(item_id)
+		lines.append([int(quests.context.count_item.call(item_id)), need, item.item_name if item != null else ""])
+	var mobs: Array[Dictionary] = QuestData.get_entries(check, "mob")
+	var progress: String = quests.records.started.get(quest.id, "")
+	for index: int in mobs.size():
+		var need: int = int(mobs[index].get("count", 1))
+		if need <= 0:
+			continue
+		var mob: MobData = Assets.mob(int(mobs[index].get("id", 0)))
+		lines.append([QuestRecords.get_mob_count(progress, index), need, mob.mob_name if mob != null else ""])
+	return lines
+
+
+## Rebuilds the size, the buttons and the drawing.
+func refresh() -> void:
+	if not is_node_ready():
+		return
+	var shown: bool = not collapsed and not listed.is_empty()
+	var height: int = MIN_HEIGHT
+	if shown:
+		height = _content_height() + 30
+	size = Vector2(WIDTH, height)
+	_bt_max.visible = not shown
+	_bt_min.visible = shown
+	for button: TextureButton in _deletes:
+		button.queue_free()
+	_deletes.clear()
+	if shown:
+		var y: int = FIRST_LINE
+		for quest_id: int in listed:
+			var delete: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "BtDelete")
+			delete.position = Vector2(DELETE_X, y + 1)
+			delete.pressed.connect(_on_delete.bind(quest_id))
+			add_child(delete)
+			_deletes.append(delete)
+			y += LINE * (_get_requirements(Assets.quest(quest_id)).size() + 2)
+	_place_first_time()
+	queue_redraw()
+
+
+func _content_height() -> int:
+	var total: int = 0
+	for quest_id: int in listed:
+		total += LINE * (_get_requirements(Assets.quest(quest_id)).size() + 2)
+	return total - LINE
+
+
+func _place_first_time() -> void:
+	var parent := get_parent() as Control
+	if _placed or parent == null or parent.size == Vector2.ZERO:
+		return
+	_placed = true
+	var screen := Vector2i(parent.size)
+	position = Vector2(DEFAULT_SPOTS.get(screen, Vector2i(screen.x - 224, screen.y - 718)))
+
+
+func _on_max() -> void:
+	if listed.is_empty():
+		message_posted.emit(EMPTY, ChatLog.SYSTEM)
+		return
+	collapsed = false
+	refresh()
+
+
+func _on_delete(quest_id: int) -> void:
+	var quest: QuestData = Assets.quest(quest_id)
+	excluded[quest_id] = true
+	_remove(quest_id)
+	message_posted.emit(EXCLUDED % (quest.quest_name if quest != null else ""), ChatLog.GRAY)
+
+
+func _draw() -> void:
+	if layout == null:
+		return
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	if size.y <= MIN_HEIGHT:
+		_draw_piece("backgrndmin", Vector2.ZERO)
+	else:
+		var content: int = _content_height()
+		_draw_piece("backgrndmax", Vector2.ZERO)
+		@warning_ignore("integer_division")
+		var rows: int = content / LINE
+		for row: int in rows:
+			_draw_piece("backgrndcenter", Vector2(0, TOP_HEIGHT + LINE * row))
+		_draw_piece("backgrndbottom", Vector2(0, TOP_HEIGHT + LINE * rows))
+	_draw_text(font, TITLE % listed.size(), TITLE_AT)
+	if size.y <= MIN_HEIGHT:
+		return
+	var y: int = FIRST_LINE
+	for quest_id: int in listed:
+		var quest: QuestData = Assets.quest(quest_id)
+		_draw_text(bold, QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), Vector2(TEXT_X, y))
+		var line_y: int = y + LINE
+		for requirement: Array in _get_requirements(quest):
+			var count: String = "%d / %d " % [requirement[0], requirement[1]]
+			var count_width: float = font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+			_draw_text(font, count, Vector2(TEXT_X, line_y))
+			_draw_text(font, QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
+					Vector2(TEXT_X + count_width, line_y))
+			line_y += LINE
+		y = line_y + LINE
+
+
+func _draw_piece(piece: String, at: Vector2) -> void:
+	var canvas: SpriteData = layout.get_canvas(ROOT + piece)
+	if canvas != null:
+		draw_texture(canvas.texture, at)
+
+
+func _draw_text(font: Font, text: String, at: Vector2) -> void:
+	if font != null:
+		draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+				Color.BLACK)
+
+
+## The quest whose lines are under local y [param y], or 0.
+func _quest_at(y: float) -> int:
+	if size.y <= MIN_HEIGHT:
+		return 0
+	var top: int = FIRST_LINE
+	for quest_id: int in listed:
+		var rows: int = _get_requirements(Assets.quest(quest_id)).size() + 1
+		if y >= top and y < top + LINE * rows:
+			return quest_id
+		top += LINE * (rows + 1)
+	return 0
+
+
+func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and _dragging:
+		position = (position + motion.position - _drag_offset).round()
+		accept_event()
+		return
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	accept_event()
+	if not click.pressed:
+		_dragging = false
+		return
+	if click.position.y < (MIN_HEIGHT if size.y <= MIN_HEIGHT else TOP_HEIGHT):
+		_dragging = true
+		_drag_offset = click.position
+		return
+	var quest_id: int = _quest_at(click.position.y)
+	if quest_id == 0:
+		return
+	# A click keeps an auto-added quest for good; a double-click opens its detail.
+	added_ms.erase(quest_id)
+	var now: int = Time.get_ticks_msec()
+	if quest_id == _last_click_quest and now - _last_click_ms < DOUBLE_CLICK_MS:
+		_last_click_quest = -1
+		detail_requested.emit(quest_id)
+	else:
+		_last_click_quest = quest_id
+		_last_click_ms = now

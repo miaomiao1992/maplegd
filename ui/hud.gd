@@ -30,6 +30,7 @@ var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var quest_window: QuestWindow
 var minimap: MinimapWindow
+var quest_helper: QuestHelper
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
@@ -495,6 +496,31 @@ func remove_field_timer() -> void:
 	if field_timer != null:
 		field_timer.queue_free()
 		field_timer = null
+
+
+## Adds the quest helper (open, collapsed while empty).
+func add_quest_helper(quests: ClientQuests) -> void:
+	quest_helper = QuestHelper.create(quests)
+	_root.add_child(quest_helper)
+	quest_helper.message_posted.connect(func(text: String, type: int) -> void: chat_log.add_line(text, type))
+	quest_helper.detail_requested.connect(open_quest_detail)
+	if quest_window != null:
+		quest_window.info_window.can_add_to_helper = quest_helper.can_add
+		quest_window.info_window.helper_requested.connect(func(quest_id: int) -> void:
+			quest_helper.add_quest(quest_id, false))
+
+
+## Opens quest [param quest_id]'s detail in the quest window; when it already shows, closes the quest window.
+func open_quest_detail(quest_id: int) -> void:
+	if quest_window == null:
+		return
+	var info: QuestInfoWindow = quest_window.info_window
+	if quest_window.visible and info.visible and info.quest != null and info.quest.id == quest_id:
+		toggle_quest_window()
+		return
+	if not quest_window.visible:
+		toggle_quest_window()
+	quest_window.show_quest_detail(quest_id)
 
 
 ## Adds the minimap (its map set by the field on each map).

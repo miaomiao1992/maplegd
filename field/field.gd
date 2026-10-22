@@ -24,6 +24,8 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
 const CANNOT_TELEPORT: String = "You cannot teleport from here."
+## StringPool 2801.
+const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb icon on your screen."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
@@ -523,6 +525,7 @@ func _add_hud() -> void:
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
 	hud.add_minimap()
+	hud.add_quest_helper(quests)
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
@@ -692,6 +695,8 @@ func _handle_message(message: Dictionary) -> void:
 			_refresh_quest_context()
 			quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
 			_update_quest_icons()
+			if hud.quest_helper != null:
+				hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
 		Packet.QUEST_RESULT:
 			if int(message["code"]) == Packet.QUEST_SUCCESS:
 				quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
@@ -729,11 +734,15 @@ func _handle_message(message: Dictionary) -> void:
 			# Only a real job change opens the skill window (entering a map resends every stat).
 			if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
 				hud.open_skill_window_on_job()
+			var old_level: int = player_stats.level
 			if player != null:
 				player.apply_stat_change(message["stats"])
 			else:
 				for key: String in message["stats"]:
 					player_stats.set(key, message["stats"][key])
+			# The quest helper opens on reaching level 2.
+			if int(message["stats"].get("level", 0)) == 2 and old_level < 2 and hud.quest_helper != null:
+				hud.quest_helper.visible = true
 			if message["stats"].has("level") or message["stats"].has("job"):
 				_refresh_quests()
 			if message["stats"].has("character_name") and _player_tag != null:
@@ -1226,12 +1235,29 @@ func _refresh_quests() -> void:
 	_refresh_quest_context()
 	quests.refresh_completable()
 	_update_quest_icons()
+	_run_auto_start()
+
+
+## autoStart quests that became startable (quests.md 14): autoAccept ones start with no dialog, the others get the
+## gray "A quest has arrived!" line (SP 2801) and the QuestAlert sound (CW draws no bulb).
+func _run_auto_start() -> void:
+	var found: Dictionary = quests.take_auto_start(Time.get_ticks_msec())
+	for quest_id: int in found["accept"]:
+		if session != null and player != null:
+			session.send_to_server(Packet.quest_action(Packet.QUEST_START, quest_id, 0, int(player.controller.x),
+					int(player.controller.y)))
+	if not (found["announce"] as Array).is_empty():
+		hud.chat_log.add_line(QUEST_ARRIVED, ChatLog.GRAY)
+		Sfx.play(self, "Game/QuestAlert")
 
 
 func _update_quest_icons() -> void:
 	quests.update_npc_icons(npcs)
 	if hud.quest_window != null and hud.quest_window.visible:
 		hud.quest_window.refresh()
+	if hud.quest_helper != null:
+		hud.quest_helper.expire(Time.get_ticks_msec())
+		hud.quest_helper.refresh()
 	if hud.minimap != null:
 		hud.minimap.refresh_npc_markers()
 

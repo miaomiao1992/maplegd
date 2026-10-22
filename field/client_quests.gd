@@ -17,12 +17,18 @@ const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.COMPLETABLE]
 const ICON_OFFSET := Vector2(20, -15)
 ## The icon numbers of the three kinds (every QuestCategory group uses these).
 const KIND_ICONS: Array[int] = [0, 1, 2]
+## autoStart announcements are at most this often (quests.md 14).
+const ANNOUNCE_GAP_MS: int = 3000
 
 var records := QuestRecords.new()
 ## The checks' view of the character, refreshed before each use.
 var context := QuestChecks.Context.new()
 ## Quests that passed their complete check at the last look.
 var _completable: Dictionary[int, bool] = {}
+## autoStart quests already announced this session (until they stop being startable).
+var _announced: Dictionary[int, bool] = {}
+## When the last announcement played (engine ms).
+var _last_announced_ms: int = -ANNOUNCE_GAP_MS
 
 
 func _init() -> void:
@@ -51,6 +57,35 @@ func get_npc_lists(npc_id: int) -> Dictionary:
 		elif quest.get_start_npc() == npc_id and QuestChecks.check_start(quest, context, npc_id) == QuestChecks.OK:
 			(lists[Kind.STARTABLE] as Array).append(quest_id)
 	return lists
+
+
+## The autoStart quests that newly became startable (quests.md 14), as {"accept": ids to start with no dialog,
+## "announce": ids to announce with a chat line and the QuestAlert sound}. Each is announced once a session (until
+## it stops being startable), at most one every 3000 ms ([param now_ms], engine ms); selfStart quests get nothing.
+func take_auto_start(now_ms: int) -> Dictionary:
+	var found: Dictionary = {"accept": [], "announce": []}
+	var index: QuestIndexData = Assets.quest_index()
+	if index == null:
+		return found
+	for quest_id: int in index.quest_ids:
+		var quest: QuestData = Assets.quest(quest_id)
+		if quest == null or int(quest.info.get("autoStart", 0)) == 0:
+			continue
+		var startable: bool = records.get_state(quest_id) == QuestRecords.State.NOT_STARTED \
+				and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		if not startable:
+			_announced.erase(quest_id)
+			continue
+		if _announced.has(quest_id):
+			continue
+		if int(quest.info.get("autoAccept", 0)) != 0:
+			_announced[quest_id] = true
+			(found["accept"] as Array).append(quest_id)
+		elif now_ms - _last_announced_ms >= ANNOUNCE_GAP_MS:
+			_announced[quest_id] = true
+			_last_announced_ms = now_ms
+			(found["announce"] as Array).append(quest_id)
+	return found
 
 
 ## The icon [param npc_id] shows (−1 for none): of its startable and completable kinds, the lower; in-progress quests

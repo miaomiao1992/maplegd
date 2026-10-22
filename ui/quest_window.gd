@@ -118,6 +118,10 @@ static func create(client_quests: ClientQuests) -> QuestWindow:
 	window.layout = Assets.ui_layout(UI_NAME)
 	var background: SpriteData = window.layout.get_canvas(ROOT + "/backgrnd") if window.layout != null else null
 	window.size = background.texture.get_size() if background != null else Vector2(246, 397)
+	# Made with the window so the HUD can wire it before it enters the tree.
+	window.info_window = QuestInfoWindow.create(window.layout)
+	window.info_window.position = INFO_AT
+	window.info_window.visible = false
 	return window
 
 
@@ -139,9 +143,6 @@ func _ready() -> void:
 		close.position = CLOSE_AT
 		close.pressed.connect(close_requested.emit)
 		add_child(close)
-	info_window = QuestInfoWindow.create(layout)
-	info_window.position = INFO_AT
-	info_window.visible = false
 	info_window.forfeit_requested.connect(forfeit_requested.emit)
 	add_child(info_window)
 	visibility_changed.connect(_on_visibility_changed)
@@ -547,6 +548,27 @@ func _close_details() -> void:
 	info_window.visible = false
 	_selected = -1
 	queue_redraw()
+
+
+## Shows [param quest_id]'s detail: the tab its state lists it in, its row selected.
+func show_quest_detail(quest_id: int) -> void:
+	match quests.records.get_state(quest_id):
+		QuestRecords.State.STARTED:
+			_tab = Tab.IN_PROGRESS
+		QuestRecords.State.COMPLETED:
+			_tab = Tab.COMPLETED
+		_:
+			_tab = Tab.AVAILABLE
+	_selected = -1
+	refresh()
+	for index: int in _rows.size():
+		if not _rows[index].header and _rows[index].quest_id == quest_id:
+			_selected = index
+			@warning_ignore("integer_division")
+			_scroll.set_range(_rows.size(), ROWS, clampi(index - ROWS / 2, 0, maxi(_rows.size() - ROWS, 0)))
+			_open_selected()
+			return
+	info_window.show_quest(Assets.quest(quest_id), _tab, quests.records, text_context.call())
 
 
 ## Opens (or refreshes) the detail panel on the selected row.
