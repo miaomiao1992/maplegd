@@ -9,7 +9,7 @@
 ##   placeSummary, then "#Wreward#" and the rewardSummary, each line only when present;
 ## - the description, QuestInfo "0" / "1" / "2" by tab;
 ## - Completed: a box of only the rewardSummary.
-## In Progress shows Close (Basic's BtHide at (278, 6), as live), Forfeit and the helper button; Completed only
+## In Progress shows Close (Basic's BtHide at (285, 7), as live), Forfeit and the helper button; Completed only
 ## Close; Available none.
 ## The text wraps 258 px wide. Assumed: it is Arial 11 #333333 (the window's +840 font) on a 14 px line, 4 px below
 ## a box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the
@@ -25,7 +25,7 @@ signal helper_requested(quest_id: int)
 
 const ROOT: String = "Quest/quest_info"
 const CLOSE_BUTTON: String = "BtHide"
-const CLOSE_AT := Vector2(278, 6)
+const CLOSE_AT := Vector2(285, 7)
 const PANEL_SIZE := Vector2(305, 397)
 const NAME_AT := Vector2(34, 40)
 const NAME_WIDTH: float = 145.0

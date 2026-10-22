@@ -517,6 +517,14 @@ func toggle_item_window() -> void:
 		_raise_popups()
 
 
+## Closes every window that Esc would close, one after another (a map's "close all windows on entry" limit).
+func close_all_windows() -> void:
+	while not _escape_stack.is_empty():
+		var top: Control = _escape_stack[-1]
+		_escape_close[top].call()
+		_escape_stack.erase(top)
+
+
 ## Esc: a carried binding or skill goes back where it came from (live), then the most recently opened window still
 ## open closes the way its X does; false when none is open (Esc then runs its own binding).
 func close_top_window() -> bool:

@@ -290,6 +290,7 @@ func load_map(id: int) -> void:
 	_refresh_quests()
 	if hud.minimap != null:
 		hud.minimap.set_map(data)
+	_apply_entry_limits()
 	_enter_server()
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
@@ -1165,6 +1166,15 @@ func _apply_key_map(message: Dictionary) -> void:
 		if session != null:
 			session.send_to_server(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
+
+
+## The field limits that act on entering: close every window, open the minimap in full.
+func _apply_entry_limits() -> void:
+	var limit: int = data.info.field_limit if data.info != null else 0
+	if limit & MapInfoData.FieldLimit.CLOSE_WINDOWS:
+		hud.close_all_windows()
+	if limit & MapInfoData.FieldLimit.EXPAND_MINIMAP and hud.minimap != null:
+		hud.minimap.set_state(MinimapWindow.State.MAX)
 
 
 ## The quest checks' view of the character: its level, job, items, skills and the time.
