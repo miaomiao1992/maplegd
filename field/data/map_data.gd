@@ -10,6 +10,8 @@ extends Resource
 ## The names from String/Map.img ("mapName", "streetName").
 @export var map_name: String = ""
 @export var street_name: String = ""
+## Its description (String/Map.img "mapDesc", the world map's tooltip), often empty.
+@export var map_desc: String = ""
 @export var info: MapInfoData
 ## Its minimap, null for maps without one.
 @export var minimap: MinimapData

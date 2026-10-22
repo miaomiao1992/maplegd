@@ -301,6 +301,7 @@ func load_map(id: int) -> void:
 	_refresh_quests()
 	if hud.minimap != null:
 		hud.minimap.set_map(data)
+	hud.refresh_world_map()
 	_apply_entry_limits()
 	_enter_server()
 	_spawn_extra_mobs()
@@ -524,6 +525,8 @@ func _add_hud() -> void:
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
 	hud.add_minimap()
+	hud.get_map_id = func() -> int: return map_id
+	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
 	hud.add_quest_helper(quests)
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:

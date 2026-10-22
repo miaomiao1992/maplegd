@@ -30,6 +30,9 @@ var _carried_icon := KeySlot.new()
 var item_window: ItemWindow
 var quest_window: QuestWindow
 var minimap: MinimapWindow
+var world_map: WorldMapWindow
+## The current map (for the world map), set by the field.
+var get_map_id: Callable = func() -> int: return 0
 var quest_helper: QuestHelper
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
@@ -49,6 +52,8 @@ var npc_dialog: NpcDialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
 var _root := Control.new()
+## StringPool 170.
+const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups, kept above every window.
 var _popups := Control.new()
 ## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
@@ -523,6 +528,39 @@ func open_quest_detail(quest_id: int) -> void:
 	quest_window.show_quest_detail(quest_id)
 
 
+## Opens the world map on the current map's image (or closes it). A map on no image shows SP 170 instead
+## (ui-windows.md "World map" 39); opening plays MenuUp and WorldmapOpen, closing MenuDown and WorldmapClose.
+func toggle_world_map() -> void:
+	if world_map != null and world_map.visible:
+		world_map.visible = false
+		Sfx.play(_root, "UI/MenuDown")
+		Sfx.play(_root, "UI/WorldmapClose")
+		return
+	var image: String = WorldMapWindow.find_image(int(get_map_id.call()))
+	if image.is_empty():
+		show_notice(NOT_ON_WORLD_MAP)
+		return
+	if world_map == null:
+		world_map = WorldMapWindow.create()
+		_root.add_child(world_map)
+		_track_escape(world_map, toggle_world_map)
+	world_map.show_map(image, int(get_map_id.call()))
+	_root.move_child(world_map, -1)
+	Sfx.play(_root, "UI/MenuUp")
+	Sfx.play(_root, "UI/WorldmapOpen")
+
+
+## An open world map follows a map change.
+func refresh_world_map() -> void:
+	if world_map == null or not world_map.visible:
+		return
+	var image: String = WorldMapWindow.find_image(int(get_map_id.call()))
+	if image.is_empty():
+		world_map.visible = false
+	else:
+		world_map.show_map(image, int(get_map_id.call()))
+
+
 ## Adds the minimap (its map set by the field on each map).
 func add_minimap() -> void:
 	minimap = MinimapWindow.create()
@@ -609,6 +647,8 @@ func run_menu_function(id: int) -> void:
 			toggle_key_binding_window()
 		KeyMapData.MENU_QUEST:
 			toggle_quest_window()
+		KeyMapData.MENU_WORLD_MAP:
+			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:
 			if minimap != null:
 				minimap.cycle_state()
