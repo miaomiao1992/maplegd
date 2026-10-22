@@ -60,6 +60,8 @@ const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 ## System message texts (StringPool 191, 223, 234, 240, 2118).
 const EXP_MESSAGE: String = "You received EXP (+%d)"
+## The SP gained message (decomp/spec/exp.md 16: CW always uses this text).
+const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! (+%d)"
 const MESO_MESSAGE: String = "You have gained mesos (+%d)"
 const ITEM_MESSAGE: String = "%s x%d earned."
 const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
@@ -582,6 +584,8 @@ func _handle_message(message: Dictionary) -> void:
 				# Only the local character is shown, so a picked-up drop flies to it.
 				drop.leave(int(message["type"]), player)
 		Packet.STAT_CHANGED:
+			if message["stats"].has("job"):
+				hud.open_skill_window_on_job()
 			if player != null:
 				player.apply_stat_change(message["stats"])
 			else:
@@ -1004,8 +1008,19 @@ func _show_system_message(message: Dictionary) -> void:
 					text = INVENTORY_FULL_MESSAGE
 				Packet.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
+		Packet.MESSAGE_INC_SP:
+			# The chat log, gray; the level is the job's grade (exp.md 16).
+			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])],
+					ChatLog.GRAY)
 	if not text.is_empty():
 		hud.side_messages.add_line(text, color)
+
+
+## A job's grade for the SP message: 0 for a Beginner, 1 for a 1st job, then the 2nd job onward.
+static func _get_job_grade(job: int) -> int:
+	if job % 1000 == 0:
+		return 0
+	return 1 if job % 100 == 0 else job % 10 + 2
 
 
 ## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left

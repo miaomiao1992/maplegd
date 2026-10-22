@@ -25,6 +25,12 @@ const BEGINNER_SKILLS: Array[int] = [1000, 1001, 1002]
 const JOB_SP_PER_LEVEL: int = 3
 ## The last level each job grade gains SP at: 1st job 30, 2nd job 70, 3rd job (unreleased) beyond.
 const JOB_SP_LAST_LEVEL: Dictionary = {1: 30, 2: 70, 3: 200}
+## Max HP / MP a job advancement adds by job branch (500 points split by class; docs/roadmap/cw-systems.md §3).
+const ADVANCEMENT_HP_MP: Dictionary = {1: [350, 150], 2: [150, 350], 3: [250, 250], 4: [250, 250]}
+## The level a 1st-job advancement needs (every class in CW, no stat requirement).
+const FIRST_JOB_LEVEL: int = 10
+## SP a job advancement grants.
+const ADVANCEMENT_SP: int = 1
 ## The stats AP can go into (decomp/spec/characters.md "AP spending" 3).
 const AP_STATS: Array[String] = ["strength", "dexterity", "intelligence", "luck", "max_hp", "max_mp"]
 ## Max HP / MP one AP gives by job branch, [low, high] inclusive. CW's server doesn't publish them
@@ -52,6 +58,27 @@ static func level_up(stats: CharacterStats) -> Array[String]:
 		stats.sp[stats.job] = stats.sp.get(stats.job, 0) + sp
 		changed.append("sp")
 	return changed
+
+
+## Advances [param stats] to [param job] (a 1st-job advance from Beginner): the class's max HP / MP grant, plus
+## for a Beginner past level 10 the difference between the job's and the Beginner's per-level rates for those
+## levels (CW's max HP counts job rates from level 11 whenever the job came: a level 11 Warrior has 572 HP); the
+## advancement SP plus the job SP of the levels past 10. HP / MP don't refill. Returns the changed stat names.
+## Assumed (not traced): the catch-up for late advances, which follows the community HP formula; v83 servers did
+## the same for SP.
+static func advance_job(stats: CharacterStats, job: int) -> Array[String]:
+	@warning_ignore("integer_division")
+	var branch: int = job % 1000 / 100
+	var levels_past: int = maxi(stats.level - BEGINNER_RATE_LEVEL, 0)
+	var grant: Array = ADVANCEMENT_HP_MP.get(branch, [0, 0])
+	var rates: Array = HP_MP_PER_LEVEL.get(branch, HP_MP_PER_LEVEL[0])
+	var beginner: Array = HP_MP_PER_LEVEL[0]
+	stats.max_hp = mini(stats.max_hp + int(grant[0]) + (int(rates[0]) - int(beginner[0])) * levels_past, MAX_HP_MP)
+	stats.max_mp = mini(stats.max_mp + int(grant[1]) + (int(rates[1]) - int(beginner[1])) * levels_past, MAX_HP_MP)
+	stats.job = job
+	var job_levels: int = maxi(mini(stats.level, int(JOB_SP_LAST_LEVEL[1])) - BEGINNER_RATE_LEVEL, 0)
+	stats.sp[job] = stats.sp.get(job, 0) + ADVANCEMENT_SP + JOB_SP_PER_LEVEL * job_levels
+	return ["job", "max_hp", "max_mp", "sp"]
 
 
 ## Spends [param amount] AP of [param stats] on [param stat] (one of [constant AP_STATS]). Refused (false, nothing

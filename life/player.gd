@@ -18,6 +18,7 @@ const TELEPORT_COOLDOWN_MS: int = 120
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
 const LEVEL_UP_EFFECT: String = "LevelUp"
+const JOB_CHANGED_EFFECT: String = "JobChanged"
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
@@ -831,9 +832,10 @@ func refresh_equipment() -> void:
 
 
 ## Applies a stat change from the server (STAT_CHANGED, stat name → value) and works out the totals again; a
-## level gained shows the level-up effect.
+## level gained shows the level-up effect, a new job the JobChanged one.
 func apply_stat_change(changed: Dictionary) -> void:
 	var old_level: int = stats.level
+	var old_job: int = stats.job
 	for key: String in changed:
 		stats.set(key, changed[key])
 	stats.compute(_equipment, weapon, shield)
@@ -842,6 +844,19 @@ func apply_stat_change(changed: Dictionary) -> void:
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if effects != null:
 			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
+	if stats.job != old_job:
+		_play_job_changed()
+
+
+## The job-change effect (animation-and-effects.md 22): BasicEff "JobChanged" on the character's own layer, just
+## behind it (z −1). Its sound and voice aren't played (no audio yet).
+func _play_job_changed() -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects == null:
+		return
+	var effect: OneShotEffect = OneShotEffect.play(self, effects.get_animation(JOB_CHANGED_EFFECT), Vector2.ZERO)
+	if effect != null:
+		move_child(effect, _avatar_group.get_index())
 
 
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →

@@ -127,6 +127,16 @@ func get_mesos() -> int:
 	return session.character.stats.meso
 
 
+## Advances the character to [param job] ([method CharacterGrowth.advance_job]) and tells the client (a job change
+## plays the JobChanged effect and opens the skill window on the new book there).
+func change_job(job: int) -> void:
+	var stats: CharacterStats = session.character.stats
+	var sp_before: int = int(stats.sp.get(job, 0))
+	var changed: Array[String] = CharacterGrowth.advance_job(stats, job)
+	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+	session.send_to_client(Packet.inc_sp(job, int(stats.sp.get(job, 0)) - sp_before))
+
+
 ## How many of [param item_id] the character holds.
 func count_item(item_id: int) -> int:
 	var held: int = 0

@@ -137,6 +137,8 @@ const CHAT_BALLOON: int = 2
 ## MESSAGE types.
 const MESSAGE_DROP_PICKUP: int = 0
 const MESSAGE_INC_EXP: int = 3
+## SP gained ("job" and "sp"; decomp/spec/exp.md 16).
+const MESSAGE_INC_SP: int = 4
 
 ## MOB_ENTER_FIELD appear types: placed or respawned normally, or summoned by a mob skill (its effect number,
 ## ≥ 0, is sent instead).
@@ -299,6 +301,10 @@ static func use_item(slot: int, item_id: int) -> Dictionary:
 
 static func inc_exp(amount: int, white: bool) -> Dictionary:
 	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white}
+
+
+static func inc_sp(job: int, sp: int) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_SP, "job": job, "sp": sp}
 
 
 static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dictionary:

@@ -283,6 +283,18 @@ func toggle_key_binding_window() -> void:
 	_raise_popups()
 
 
+## A job change opens the skill window on the new job's book (ui-drawing.md "Skills": on stat flag 0x20), in
+## front of the other windows.
+func open_skill_window_on_job() -> void:
+	if skill_window == null:
+		return
+	skill_window.book = -1
+	skill_window.visible = true
+	skill_window.refresh.call_deferred()
+	_root.move_child(skill_window, -1)
+	_raise_popups()
+
+
 ## Shows or hides the skill window, in front of the other windows.
 func toggle_skill_window() -> void:
 	if skill_window == null:
