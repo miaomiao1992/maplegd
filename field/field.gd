@@ -605,6 +605,9 @@ func _handle_message(message: Dictionary) -> void:
 				hud.item_window.refresh()
 			_refresh_stat_window()
 			_refresh_skill_window()
+			# Stats decide which worn items are usable (the wearDisabled overlay).
+			if hud.equipment_window != null and hud.equipment_window.visible:
+				hud.equipment_window.refresh()
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:

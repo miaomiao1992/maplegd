@@ -65,6 +65,8 @@ var total_intelligence: int = 0
 var total_luck: int = 0
 ## Weapon attack ("TotalWATK", the damage multiplier) and attack power (added to the stat term).
 var weapon_attack: int = 0
+## Worn items whose requirements fail (they add nothing; [method compute]).
+var unusable_ids: Array[int] = []
 var attack_power: int = 0
 var magic_attack: int = 0
 ## Defense: all equipment's, and the shield's own (for guarding).
@@ -94,13 +96,21 @@ var weapon_usable: bool = false
 ## Works out the totals with [param equipment] worn (avatar parts; body, head, face and hair add nothing).
 ## [param shield] is the worn shield, if any. Equipment the character doesn't meet the requirements of
 ## ([method meets_requirements], against the totals without it) adds nothing, a weapon included: it still swings
-## but adds no weapon attack ([member weapon_usable]). Weapon attack comes only from equipment, so with none
-## every hit deals 1 (combat.md 1.6).
+## but adds no weapon attack ([member weapon_usable]). The usable list is CW's fixpoint (items.md "Equipment" 8):
+## the first failing item is dropped and the rest re-checked without its bonuses, until every item left passes; the
+## dropped ones are [member unusable_ids] (the equipment window's wearDisabled overlay).
 func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: AvatarPartData = null) -> void:
-	var usable: Array[AvatarPartData] = []
-	for part: AvatarPartData in equipment:
-		if meets_requirements(part.info, _sum_bonus(equipment, part), part.id):
-			usable.append(part)
+	var usable: Array[AvatarPartData] = equipment.duplicate()
+	unusable_ids.clear()
+	var dropped: bool = true
+	while dropped:
+		dropped = false
+		for part: AvatarPartData in usable:
+			if not meets_requirements(part.info, _sum_bonus(usable, part), part.id):
+				usable.erase(part)
+				unusable_ids.append(part.id)
+				dropped = true
+				break
 	weapon_usable = weapon != null and weapon in usable
 	if shield != null and shield not in usable:
 		shield = null
