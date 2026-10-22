@@ -56,13 +56,17 @@ const INPUT_HEIGHT_EXTRA: int = 96
 const MENU_EXTRA: int = 5
 ## The drag strip's height.
 const DRAG_HEIGHT: int = 23
-## The portrait's canvas is centered on x 80 with its bottom at y 23 + (visible − (h + 9)) / 2 + h (at h − 52 when
-## that doesn't fit), the name tag's top 4 px above that bottom (live, Heena and Roger: the spec's "+ tag height 23"
-## puts both 7 px too high).
+## The portrait's first frame is centered on x 80 with its bottom at y 23 + (visible − (h + 9)) / 2 + h, the name
+## tag's top 4 px above that bottom (live, Heena and Roger; the RE confirmed it as 23 + (visible − (h + 23)) / 2 + 7).
 const PORTRAIT_X: int = 80
 const PORTRAIT_TAG_ALLOWANCE: int = 9
 const NAME_TAG_OVERLAP: int = 4
-const PORTRAIT_FLOOR_FROM_BOTTOM: int = 52
+## The tall case (h + 23 > visible): the portrait's bottom at H − 71, the bar's top 1 px above it (RE 2026-10-22).
+const TALL_PORTRAIT_BOTTOM_FROM_BOTTOM: int = 71
+const TALL_NAME_TAG_OVERLAP: int = 1
+## The portrait plays the first special action only when the NPC has more than this many.
+const PORTRAIT_SPECIALS: int = 2
+const ELLIPSIS: String = "..."
 const NAME_TAG_SIZE := Vector2i(121, 23)
 const NAME_FONT_SIZE: int = 11
 ## The name's top inside the tag (live).
@@ -110,6 +114,11 @@ var _drag_from: Variant = null
 var _answered: bool = false
 ## The keyboard-focused button, or null.
 var _focused: TextureButton
+## The portrait's looping animation, the point its frames' origins sit on, the frame shown and the time into it.
+var _portrait_animation: SpriteAnimationData
+var _portrait_anchor := Vector2.ZERO
+var _portrait_frame: int = -1
+var _portrait_ms: float = 0.0
 
 
 ## A dialog of [param dialog_type] from NPC [param npc_id] showing [param text]; [param extra] holds the type's
@@ -244,28 +253,67 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 ## The NPC's standing frame and its name tag.
 func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 	var npc: NpcData = Assets.npc(npc_id)
-	var portrait: TextureRect = get_node(PORTRAIT)
-	var frame: SpriteData = null
-	if npc != null and npc.get_animation(&"stand") != null and not npc.get_animation(&"stand").frames.is_empty():
-		frame = npc.get_animation(&"stand").frames[0]
+	_portrait_animation = _get_portrait_animation(npc)
+	var frame: SpriteData = _portrait_animation.frames[0] if _portrait_animation != null else null
 	var portrait_size: Vector2i = Vector2i(frame.texture.get_size()) if frame != null else Vector2i.ZERO
 	@warning_ignore("integer_division")
 	var bottom: int = TEXT_AT.y + (visible_height - (portrait_size.y + PORTRAIT_TAG_ALLOWANCE)) / 2 + portrait_size.y
-	if portrait_size.y + PORTRAIT_TAG_ALLOWANCE > visible_height:
-		bottom = height - PORTRAIT_FLOOR_FROM_BOTTOM
+	var tag_top: int = bottom - NAME_TAG_OVERLAP
+	# Taller than the text area with its tag: the portrait sits on H − 71 and the bar 1 px above that.
+	if portrait_size.y + NAME_TAG_SIZE.y > visible_height:
+		bottom = height - TALL_PORTRAIT_BOTTOM_FROM_BOTTOM
+		tag_top = bottom - TALL_NAME_TAG_OVERLAP
 	if frame != null:
-		portrait.texture = frame.texture
-		portrait.size = Vector2(portrait_size)
 		@warning_ignore("integer_division")
-		portrait.position = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y)
+		_portrait_anchor = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y) + Vector2(frame.origin)
+		_portrait_frame = -1
+		_portrait_ms = 0.0
+		_show_portrait_frame(0)
 	var tag: Control = get_node(NAME_TAG)
-	tag.position = Vector2(PORTRAIT_X - 60, bottom - NAME_TAG_OVERLAP)
+	tag.position = Vector2(PORTRAIT_X - 60, tag_top)
 	var label: UiText = get_node(NAME)
-	label.text = npc.npc_name if npc != null else ""
+	label.text = _cut_name(npc.npc_name if npc != null else "", label.font)
 	if label.font != null:
 		var text_width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				NAME_FONT_SIZE).x
 		label.position = Vector2(floorf((NAME_TAG_SIZE.x - text_width) / 2.0), NAME_TEXT_Y)
+
+
+## The portrait's animation (RE 2026-10-22): the NPC's first special action (its image's first child that isn't
+## info, stand, move or condition*) when it has more than [constant PORTRAIT_SPECIALS] of them, else "stand",
+## looped with every frame's delay.
+static func _get_portrait_animation(npc: NpcData) -> SpriteAnimationData:
+	if npc == null:
+		return null
+	var shown: SpriteAnimationData = null
+	if npc.actions.size() > PORTRAIT_SPECIALS:
+		shown = npc.get_animation(npc.actions[0])
+	if shown == null or shown.frames.is_empty():
+		shown = npc.get_animation(&"stand")
+	return shown if shown != null and not shown.frames.is_empty() else null
+
+
+## Shows portrait frame [param index], placed by its origin so the frames stay aligned.
+func _show_portrait_frame(index: int) -> void:
+	if _portrait_animation == null or index == _portrait_frame:
+		return
+	_portrait_frame = index
+	var frame: SpriteData = _portrait_animation.frames[index]
+	var portrait: TextureRect = get_node(PORTRAIT)
+	portrait.texture = frame.texture
+	portrait.size = frame.texture.get_size() if frame.texture != null else Vector2.ZERO
+	portrait.position = _portrait_anchor - Vector2(frame.origin)
+
+
+## [param text] cut to the 121-px name tag with "..." (Font__TruncateWithEllipsis_q).
+static func _cut_name(text: String, font: Font) -> String:
+	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x <= NAME_TAG_SIZE.x:
+		return text
+	var cut: String = text
+	while not cut.is_empty() and font.get_string_size(cut + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			NAME_FONT_SIZE).x > NAME_TAG_SIZE.x:
+		cut = cut.left(-1)
+	return cut + ELLIPSIS
 
 
 func _set_buttons(extra: Dictionary, height: int) -> void:
@@ -295,6 +343,7 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_step_portrait(delta)
 	if _is_input():
 		_blink_ms += delta * 1000.0
 		(get_node(INPUT) as CanvasItem).queue_redraw()
@@ -305,6 +354,20 @@ func _process(delta: float) -> void:
 	while _reveal_ms >= REVEAL_INTERVAL_MS and not view.is_fully_revealed():
 		_reveal_ms -= REVEAL_INTERVAL_MS
 		view.revealed += 1
+
+
+## Advances the portrait's loop by [param delta] seconds.
+func _step_portrait(delta: float) -> void:
+	if _portrait_animation == null or _portrait_animation.frames.size() < 2:
+		return
+	_portrait_ms += delta * 1000.0
+	var index: int = maxi(_portrait_frame, 0)
+	var delay: int = maxi(_portrait_animation.frames[index].delay, 1)
+	while _portrait_ms >= delay:
+		_portrait_ms -= delay
+		index = (index + 1) % _portrait_animation.frames.size()
+		delay = maxi(_portrait_animation.frames[index].delay, 1)
+	_show_portrait_frame(index)
 
 
 func _draw() -> void:
