@@ -32,6 +32,9 @@ const DRAWS_PER_MOB: int = 11
 const DRAWS_PER_HIT_TAKEN: int = 8
 const MAX_DAMAGE: int = 99999
 const MAX_DAMAGE_TAKEN: int = 50000000
+## A mob hit's raw damage is attack × (x + y·u), u in [0, 1): CW since 2026-10-21, and v83 (CW before the patch).
+const MOB_DAMAGE_SPREAD := Vector2(1.2, 0.2)
+const V83_MOB_DAMAGE_SPREAD := Vector2(1.1, 0.4)
 ## One draw as a fraction: 2^-32.
 const DRAW_SCALE: float = 1.0 / 4294967296.0
 ## Lucky Seven: thrown with a claw, it uses LUK × 3.0 and its "z" / 1000 as the mastery rate (0x1402A5440,
@@ -235,7 +238,10 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 		attack_value = int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0)) \
 				+ mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PAD)
 	var defense: int = stats.magic_defense if magic else stats.physical_defense
-	var raw: float = (1.0 + (0.1 + 0.4 * draws[0])) * maxi(attack_value, 0)
+	# Raw = attack × (1.2 + 0.2u) in CW since the 2026-10-21 patch (decomp/spec/combat.md "Damage"); v83 and CW
+	# before it: × (1.1 + 0.4u). Same mean, narrower range.
+	var spread: Vector2 = MOB_DAMAGE_SPREAD if ClientRules.classic_world else V83_MOB_DAMAGE_SPREAD
+	var raw: float = (spread.x + spread.y * draws[0]) * maxi(attack_value, 0)
 	var taken: float = raw * (1.0 - defense / (defense + 300.0 + raw * 2.0)) - (defense / 25.0 + stats.level / 10.0)
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
 

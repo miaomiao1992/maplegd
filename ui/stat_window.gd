@@ -11,10 +11,10 @@
 ## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
 ## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
 ## follows Main, can't be dragged, is toggled by Main's detail button and closed by its own, and stays open across
-## Main's closes. Hovering STR..LUK (their "TT" vector + 139 × 14) or a Detail field (its "TT" vector + 61 × 14) for
-## 500 ms shows its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*, decomp/notes/stat_tooltips.md) at the mouse +
-## (20, 10), following the mouse; a new field restarts the delay and leaving hides it. Missing: the cut name's own
-## tooltip.
+## Main's closes. Hovering STR..LUK (their "Label_lt" vector + 139 × 14; "strTT"… before the 2026-10-21 data) or
+## a Detail field (its "TT" vector + 61 × 14) for 500 ms shows its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*,
+## decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the mouse; a new field restarts the delay and
+## leaving hides it. Missing: the cut name's own tooltip.
 class_name StatWindow
 extends Control
 
@@ -41,8 +41,8 @@ const TEXT_WIDTH: int = 150
 ## Main's text fields: node name → vector.
 const MAIN_FIELDS: Dictionary[String, String] = {"Name": "Main/vector:name", "Level": "Main/vector:level",
 		"Hp": "Main/vector:hp", "Mp": "Main/vector:mp", "Exp": "Main/vector:exp", "Fame": "Main/vector:fame",
-		"Str": "Main/vector:str", "Dex": "Main/vector:dex", "Int": "Main/vector:int", "Luk": "Main/vector:luk",
-		"Ap": "Main/vector:ap"}
+		"Str": "Main/vector:strValue_lt", "Dex": "Main/vector:dexValue_lt", "Int": "Main/vector:intValue_lt",
+		"Luk": "Main/vector:lukValue_lt", "Ap": "Main/vector:ap"}
 const DETAIL_FIELDS: Dictionary[String, String] = {"Attack": "Detail/vector:attack", "Pdd": "Detail/vector:pdd",
 		"Mad": "Detail/vector:mad", "Mdd": "Detail/vector:mdd", "Acc": "Detail/vector:acc",
 		"Eva": "Detail/vector:eva", "Crt": "Detail/vector:crt", "Crd": "Detail/vector:crd",
@@ -73,13 +73,13 @@ const REQUEST_GAP_MS: int = 500
 const AP_PROMPT: String = "How many AP would you like to use for %s?"
 ## The tooltips: [vector, hit size, text] (StringTable SID_STAT_TOOL_TIP_*).
 const TOOL_TIPS: Array[Array] = [
-	["Main/vector:strTT", Vector2(139, 14), "The main stat for Warriors. Increases damage dealt by Warriors, and "
+	["Main/vector:strLabel_lt", Vector2(139, 14), "The main stat for Warriors. Increases damage dealt by Warriors, and "
 			+ "slightly increases damage dealt by Archers and Thieves. Also increases Weapon Def."],
-	["Main/vector:dexTT", Vector2(139, 14), "The main stat for Archers. Increases damage dealt by Archers, and "
+	["Main/vector:dexLabel_lt", Vector2(139, 14), "The main stat for Archers. Increases damage dealt by Archers, and "
 			+ "slightly increases damage dealt by Warriors and Thieves. Also increases Accuracy for non-Magician classes."],
-	["Main/vector:intTT", Vector2(139, 14), "The main stat for Magicians. Slightly increases damage dealt and "
+	["Main/vector:intLabel_lt", Vector2(139, 14), "The main stat for Magicians. Slightly increases damage dealt and "
 			+ "Accuracy for Magicians. Also increases Magic, and slightly increases Magic Def."],
-	["Main/vector:lukTT", Vector2(139, 14), "The main stat for Thieves. Increases damage dealt by Thieves. Also "
+	["Main/vector:lukLabel_lt", Vector2(139, 14), "The main stat for Thieves. Increases damage dealt by Thieves. Also "
 			+ "increases Evasion, slightly increases Accuracy, and reduces EXP lost on death."],
 	["Detail/vector:attackTT", Vector2(61, 14), "The range of possible damage dealt by a basic attack with the "
 			+ "currently equipped weapon. The lower damage range can be increased through Mastery."],
