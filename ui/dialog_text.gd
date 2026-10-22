@@ -25,6 +25,8 @@ class Piece:
 	var menu: int = -1
 	## A "#f" / "#F" picture (a list header such as "QUEST AVAILABLE").
 	var header: bool = false
+	## After a "#w": shown at once, not typed out.
+	var instant: bool = false
 
 
 ## The text colors by index (font = bold + 2 × color).
@@ -137,6 +139,8 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 		elif token.begins_with("#L"):
 			state.menu = token.substr(2).to_int()
 			state.add_bullet()
+		elif token == "#w":
+			state.instant = true
 		elif token.begins_with("#W") and w_image.is_valid():
 			state.add_image(w_image.call(token.substr(2).trim_suffix("#")))
 		elif token in SILENT_CODES or token.begins_with("#questorder"):
@@ -230,6 +234,8 @@ class _Layout:
 	var x: int
 	var y: int
 	var menu: int = -1
+	## Set by "#w": the pieces from here on show at once.
+	var instant: bool = false
 	var _line: Array[Piece] = []
 	var _line_height: int = 0
 	var _font: Font
@@ -308,6 +314,7 @@ class _Layout:
 
 	func _place(piece: Piece, piece_width: int, piece_height: int) -> void:
 		piece.menu = menu
+		piece.instant = instant
 		piece.rect = Rect2i(x, 0, piece_width, piece_height)
 		x += piece_width
 		_line_height = maxi(_line_height, piece_height)

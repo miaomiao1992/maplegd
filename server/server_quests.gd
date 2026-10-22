@@ -41,6 +41,8 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_start(session, quest, message)
 		Packet.QUEST_COMPLETE:
 			_complete(server, session, quest, message)
+		Packet.QUEST_RESTORE_ITEM:
+			_restore(session, quest, message)
 		Packet.QUEST_FORFEIT:
 			if session.character.quests.get_state(quest.id) == QuestRecords.State.STARTED:
 				session.character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
@@ -146,6 +148,28 @@ static func _complete(server: GameServer, session: ClientSession, quest: QuestDa
 ## Gives and takes [param act]'s items, all or nothing: rows for another job or gender are skipped; "prop" 0 rows
 ## always apply, one "prop" > 0 row is picked by weight, and of the "prop" < 0 rows the one at [param selection].
 ## Returns QUEST_SUCCESS, or QUEST_INVENTORY_FULL / QUEST_UNKNOWN_ERROR (nothing changed then).
+## The lost-items request (quests.md 13): for a started quest, near the NPC, the start's plain item rows the
+## character no longer holds in full come back (the shortfall).
+static func _restore(session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	if character.quests.get_state(quest.id) != QuestRecords.State.STARTED \
+			or not _is_npc_near(session, int(message.get("npc_id", 0)), message):
+		return
+	var missing: Dictionary = {}
+	for entry: Dictionary in QuestData.get_entries(quest.start_act, "item"):
+		var item_id: int = int(entry.get("id", 0))
+		var need: int = int(entry.get("count", 1))
+		if need <= 0 or int(entry.get("prop", 0)) != 0 or not _fits(entry, character):
+			continue
+		var short: int = need - _count(character.inventory, item_id)
+		if short > 0:
+			missing[str(missing.size())] = {"id": item_id, "count": short}
+	if not missing.is_empty():
+		var code: int = _apply_items(session, {"item": missing}, -1)
+		if code != Packet.QUEST_SUCCESS:
+			session.send_to_client(Packet.quest_result(code, quest.id))
+
+
 static func _apply_items(session: ClientSession, act: Dictionary, selection: int) -> int:
 	var character: ServerCharacter = session.character
 	var rows: Array[Dictionary] = []

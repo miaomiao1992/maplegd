@@ -5,7 +5,7 @@
 ## item is hit by any of its pieces: x strictly between the piece's left and its right + 8, y strictly inside the
 ## 16-px text cell (the last hit wins); a press and a release on the same item picks it.
 ## The typewriter reveal: [member revealed] counts ticks; a text piece takes its length + 1, icons and markers none.
-## Only the text before the first menu item or list header types out: the choices and their headers show at once.
+## Only the text before the first menu item, list header or "#w" types out: the rest shows at once.
 ## Live (Heena's quest item): the underline row is the text cell's top + 14, 10 px below the bullet's top.
 class_name DialogTextView
 extends Control
@@ -32,7 +32,7 @@ var pieces: Array[DialogText.Piece] = []:
 		menu_items.clear()
 		_typed_count = pieces.size()
 		for index: int in pieces.size():
-			if pieces[index].menu >= 0 or pieces[index].header:
+			if pieces[index].menu >= 0 or pieces[index].header or pieces[index].instant:
 				_typed_count = index
 				break
 		for piece: DialogText.Piece in pieces.slice(0, _typed_count):

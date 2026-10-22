@@ -107,7 +107,7 @@ func _start(quest: QuestData, npc_id: int) -> void:
 	if lines.is_empty():
 		_send_action(Packet.QUEST_START, quest, npc_id, -1)
 		return
-	if not await _say_lines(npc_id, lines.slice(0, lines.size() - 1)):
+	if not await _say_or_quiz(npc_id, quest.say["0"], lines.slice(0, lines.size() - 1)):
 		return
 	var answer: Variant = await _ask(npc_id, NpcScript.ACCEPT, lines[lines.size() - 1], {})
 	if answer == null or int(answer) == NpcScript.CLOSED:
@@ -132,7 +132,7 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 	if lines.is_empty() and not has_rewards:
 		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
 		return
-	if not await _say_lines(npc_id, lines.slice(0, maxi(lines.size() - 1, 0))):
+	if not await _say_or_quiz(npc_id, quest.say.get("1", {}), lines.slice(0, maxi(lines.size() - 1, 0))):
 		return
 	var last: String = lines[lines.size() - 1] if not lines.is_empty() else NO_LINES_REWARDS
 	if not choices.is_empty():
@@ -150,6 +150,14 @@ func _show_in_progress(quest: QuestData, npc_id: int) -> void:
 	var code: int = QuestChecks.check_complete(quest, quests.context, npc_id)
 	var stops: Dictionary = (quest.say.get("1", {}) as Dictionary).get("stop", {}) if quest.say.get("1") is Dictionary \
 			else {}
+	# Rule 13: at the start NPC, with a start item lost, the "lost" lines, then the lost-items request.
+	var lost := QuestData.get_lines((quest.say.get("1", {}) as Dictionary).get("lost", {})) \
+			if quest.say.get("1") is Dictionary else PackedStringArray()
+	if code == QuestChecks.COMPLETE_NPC and not lost.is_empty() and _is_start_item_lost(quest):
+		if await _say_chain(npc_id, lost):
+			send.call(Packet.quest_action(Packet.QUEST_RESTORE_ITEM, quest.id, npc_id, get_position.call().x,
+					get_position.call().y))
+		return
 	var lines := QuestData.get_lines(stops.get(STOP_KEYS.get(code, "default"), {}))
 	if lines.is_empty():
 		lines = QuestData.get_lines(stops.get("default", {}))
@@ -183,6 +191,33 @@ func _send_action(action: int, quest: QuestData, npc_id: int, selection: int) ->
 	var at: Vector2i = get_position.call()
 	_pending = [quest.id, npc_id, "0" if action == Packet.QUEST_START else "1"]
 	send.call(Packet.quest_action(action, quest.id, npc_id, at.x, at.y, selection))
+
+
+## Whether a quest item [param quest]'s start gave is no longer held (quests.md 13).
+func _is_start_item_lost(quest: QuestData) -> bool:
+	for entry: Dictionary in QuestData.get_entries(quest.start_act, "item"):
+		var need: int = int(entry.get("count", 1))
+		if need > 0 and int(entry.get("prop", 0)) == 0 and quests.context.count_item.call(int(entry.get("id", 0))) < need:
+			return true
+	return false
+
+
+## The Says before the last line, or for a quiz ([param node] "ask" = 1; quests.md 7) AskMenus of each line's own
+## options: a pick with a stop/<line>/<pick> text shows it and ends the flow. False when closed or stopped.
+func _say_or_quiz(npc_id: int, node: Variant, lines: PackedStringArray) -> bool:
+	if node is not Dictionary or int((node as Dictionary).get("ask", 0)) != 1:
+		return await _say_lines(npc_id, lines)
+	var stops: Dictionary = (node as Dictionary).get("stop", {})
+	for index: int in lines.size():
+		var pick: Variant = await _ask(npc_id, NpcScript.ASK_MENU, lines[index], {})
+		if pick == null or int(pick) < 0:
+			return false
+		var wrong: Dictionary = stops.get(str(index), {}) if stops.get(str(index)) is Dictionary else {}
+		var text: String = str(wrong.get(str(int(pick)), ""))
+		if not text.is_empty():
+			await _say_chain(npc_id, PackedStringArray([text]))
+			return false
+	return true
 
 
 ## Shows [param lines] as Says with Prev from the second on and always Next; false when closed (Prev is treated

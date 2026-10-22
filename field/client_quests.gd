@@ -42,9 +42,12 @@ func get_npc_lists(npc_id: int) -> Dictionary:
 		if quest == null:
 			continue
 		var state: QuestRecords.State = records.get_state(quest_id)
-		if state == QuestRecords.State.STARTED and quest.get_complete_npc() == npc_id:
+		if state == QuestRecords.State.STARTED:
+			# Every started quest of the NPC: completable here, else in progress (at its start NPC the npc check
+			# fails); selfComplete quests aren't listed in progress.
 			var done: bool = QuestChecks.check_complete(quest, context, npc_id) == QuestChecks.OK
-			(lists[Kind.COMPLETABLE if done else Kind.IN_PROGRESS] as Array).append(quest_id)
+			if done or int(quest.info.get("selfComplete", 0)) == 0:
+				(lists[Kind.COMPLETABLE if done else Kind.IN_PROGRESS] as Array).append(quest_id)
 		elif quest.get_start_npc() == npc_id and QuestChecks.check_start(quest, context, npc_id) == QuestChecks.OK:
 			(lists[Kind.STARTABLE] as Array).append(quest_id)
 	return lists
