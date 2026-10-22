@@ -80,6 +80,13 @@ func disconnect_client(session: ClientSession) -> void:
 
 
 ## The field of map [param map_id], loaded on first use.
+## Sends the character to map [param map_id] (at [param portal_name], the spawn point when empty); the client
+## loads it and enters it with ENTER_FIELD, which the server accepts only for this map.
+func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
+	session.pending_map_id = map_id
+	session.send_to_client(Packet.set_field(map_id, portal_name))
+
+
 func get_field(map_id: int) -> ServerField:
 	if not fields.has(map_id):
 		fields[map_id] = ServerField.new(self, map_id)
@@ -211,7 +218,7 @@ func _revive_in_town(session: ClientSession) -> void:
 	character.charm_used = false
 	# HP first: a character still at 0 HP on arrival would die again (decomp death.md 6).
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
-	session.send_to_client(Packet.set_field(target))
+	set_field(session, target)
 
 
 ## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
@@ -303,9 +310,13 @@ static func _get_cooldown_group(item: ItemData) -> int:
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
 		Packet.ENTER_FIELD:
+			var first_stage: bool = session.field == null
+			# After the first stage a client only enters the map the server sent it to.
+			if not first_stage and int(message["map_id"]) != session.pending_map_id:
+				return
+			session.pending_map_id = -1
 			# A map change ends any conversation (its dialog is gone on the client).
 			ServerNpcs.stop(session)
-			var first_stage: bool = session.field == null
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
@@ -335,8 +346,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
-		Packet.REVIVE_IN_TOWN:
-			_revive_in_town(session)
+		Packet.TRANSFER_FIELD:
+			if int(message.get("target", Packet.TRANSFER_BY_PORTAL)) == Packet.TRANSFER_REVIVE:
+				_revive_in_town(session)
+			else:
+				ServerPortals.transfer(self, session, message)
+		Packet.SCRIPT_PORTAL:
+			ServerPortals.run_script(self, session, message)
 		Packet.DROP_PICKUP:
 			if session.field != null:
 				session.field.handle_pickup(session, message)

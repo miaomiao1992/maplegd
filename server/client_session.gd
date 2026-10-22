@@ -6,6 +6,8 @@ extends RefCounted
 var character: ServerCharacter
 ## The field the character is in, or null.
 var field: ServerField
+## The map the server last sent the client to (SET_FIELD), which its next ENTER_FIELD must name; -1 for none.
+var pending_map_id: int = -1
 
 var _to_server: Array[Dictionary] = []
 var _to_client: Array[Dictionary] = []

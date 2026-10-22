@@ -55,9 +55,13 @@ const SHOOT_ATTACK: int = 224
 const MAGIC_ATTACK: int = 225
 ## Map chat (CField::SendChatMsg).
 const CHAT: int = 231
-## Revive in town: CW's transfer request with target 0 and no portal (op 209; decomp/spec/field.md "Death and
-## revive" 2).
-const REVIVE_IN_TOWN: int = 209
+## CW's transfer request (op 209; decomp/spec/field.md "Portals and map transfer" 3-4, "Death and revive" 2):
+## a portal transfer names the portal (target -1); revive in town sends target 0 and no portal. The clone adds
+## the character's position.
+const TRANSFER_FIELD: int = 209
+## The transfer request's target for a portal transfer, and for reviving in town.
+const TRANSFER_BY_PORTAL: int = -1
+const TRANSFER_REVIVE: int = 0
 ## The HP and MP regeneration requests (decomp/spec/characters.md "Regeneration": the action and position; empty).
 const HP_REGEN: int = 749
 const MP_REGEN: int = 750
@@ -128,6 +132,18 @@ const NPC_TALK: int = CLONE_OP_BASE + 32
 const NPC_DIALOG: int = CLONE_OP_BASE + 33
 ## A dialog reply: its type and the answer (null when the dialog was closed).
 const NPC_DIALOG_REPLY: int = CLONE_OP_BASE + 34
+## A script portal request (field.md "Portals and map transfer" 3: the portal name and the character's position;
+## CW's opcode isn't identified).
+const SCRIPT_PORTAL: int = CLONE_OP_BASE + 35
+## Server → client: a transfer request was refused (field.md "Portals and map transfer" 10: the reason, and the
+## text for reasons 3 and 5); the client unlocks.
+const TRANSFER_IGNORED: int = CLONE_OP_BASE + 36
+## TRANSFER_IGNORED reasons.
+const TRANSFER_CLOSED: int = 1
+const TRANSFER_CANNOT_GO: int = 2
+const TRANSFER_TEXT: int = 3
+const TRANSFER_CANNOT_TELEPORT: int = 4
+const TRANSFER_TEXT_2: int = 5
 
 ## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
 ## client always sends both; the server sends both for normal chat.
@@ -260,7 +276,21 @@ static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
 
 
 static func revive_in_town() -> Dictionary:
-	return {"op": REVIVE_IN_TOWN}
+	return {"op": TRANSFER_FIELD, "target": TRANSFER_REVIVE, "portal_name": ""}
+
+
+## Uses portal [param portal_name] of the current map, the character at ([param x], [param y]).
+static func transfer_field(portal_name: String, x: int, y: int) -> Dictionary:
+	return {"op": TRANSFER_FIELD, "target": TRANSFER_BY_PORTAL, "portal_name": portal_name, "x": x, "y": y}
+
+
+static func script_portal(portal_name: String, x: int, y: int) -> Dictionary:
+	return {"op": SCRIPT_PORTAL, "portal_name": portal_name, "x": x, "y": y}
+
+
+## A refused transfer: [param reason] (TRANSFER_* constants) and, for reasons 3 and 5, [param text].
+static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
+	return {"op": TRANSFER_IGNORED, "reason": reason, "text": text}
 
 
 static func ability_up(stat: String, amount: int) -> Dictionary:

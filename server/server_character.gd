@@ -13,6 +13,8 @@ var cooldowns: Dictionary[int, int] = {}
 var skill_cooldowns: Dictionary[int, int] = {}
 ## The NPC conversation going on, or null.
 var conversation: NpcScript
+## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
+var saved_locations: Dictionary[String, int] = {}
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.

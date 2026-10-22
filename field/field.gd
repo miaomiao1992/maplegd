@@ -19,6 +19,10 @@ const FADE_IN_MS: float = 600.0
 const ENTER_GRACE_MS: int = 750
 const EXCLUSIVE_GAP_MS: int = 500
 const RESERVED_TRANSFER_GAP_MS: int = 200
+## Transfer refusals (field.md "Portals and map transfer" 10).
+const PORTAL_CLOSED: String = "The portal is closed for now."
+const CANNOT_GO_THERE: String = "You cannot go to that place."
+const CANNOT_TELEPORT: String = "You cannot teleport from here."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
@@ -267,14 +271,23 @@ func load_map(id: int) -> void:
 	_content.add_child(overlay)
 
 
-## Leaves through [param portal] to its map, arriving at its target portal: the screen fades out with the
-## field frozen, then the map changes. Ignored while a change is under way (the exclusive request is pending).
-func transfer(portal: PortalData) -> void:
-	if portal.target_map == PortalList.NO_MAP or not Assets.has_map(portal.target_map):
-		push_warning("Portal %s leads to map %d, which has not been converted." % [portal.portal_name,
-				portal.target_map])
+## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,
+## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
+func request_transfer(portal: PortalData) -> void:
+	_send_exclusive(Packet.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y)))
+
+
+## Asks the server to run [param portal]'s script (field.md "Portals and map transfer" 3), locked like a transfer.
+func request_script_portal(portal: PortalData) -> void:
+	_send_exclusive(Packet.script_portal(portal.portal_name, int(player.controller.x), int(player.controller.y)))
+
+
+## Sends an exclusive request unless one is pending: the client waits for the answer before sending another.
+func _send_exclusive(message: Dictionary) -> void:
+	if session == null or player == null or not hud.exclusive_gate.begin(player.stats.hp > 0, 0):
 		return
-	transfer_to(portal.target_map, portal.target_portal_name)
+	_last_exclusive_ms = time_ms
+	session.send_to_server(message)
 
 
 ## Fades out and moves to map [param target_map], arriving at [param portal_name] (the spawn point when the map has
@@ -312,23 +325,35 @@ func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical:
 	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical, guard, delay_ms)
 
 
-## Uses [param portal] (field.md Portals 2-5): within this map the character teleports to its target portal
-## (pressing up doesn't work on changeable portals); otherwise a touched portal transfers at once and one pressed
-## with up is reserved until the next movement flush (changeable portals transfer at once). Pressing up does
-## nothing within [constant ENTER_GRACE_MS] of entering the map or [constant EXCLUSIVE_GAP_MS] of the last
-## transfer request. Script portals (leading nowhere) do nothing yet.
+## Uses [param portal] (field.md "Portals and map transfer" 2-6): script portals leading nowhere ask the server
+## to run their script; changeable portals (pt 4 / 5) always ask for a transfer, even to this map; other portals
+## to this map (or a hidden / touch portal leading nowhere) teleport within it; a touched portal to another map
+## transfers at once and one pressed with up is reserved until the next movement flush. Pressing up does nothing
+## within [constant ENTER_GRACE_MS] of entering the map or [constant EXCLUSIVE_GAP_MS] of the last exclusive
+## request.
 func _on_portal_entered(portal: PortalData, touched: bool) -> void:
-	if portal.target_map == PortalList.NO_MAP:
-		return
 	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS or time_ms - _last_exclusive_ms < EXCLUSIVE_GAP_MS):
 		return
-	if portal.target_map != map_id:
-		if touched or portal.type in PortalList.NO_LOCAL_TELEPORT_TYPES:
-			transfer(portal)
-		else:
-			_reserved_portal = portal
-	elif touched or portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES:
-		player.teleport_to(portals.find_named(portal.target_portal_name))
+	if portal.target_map == PortalList.NO_MAP:
+		if portal.type in PortalList.SCRIPT_TYPES:
+			request_script_portal(portal)
+		elif portal.type in [PortalList.Type.HIDDEN_ANIMATED, PortalList.Type.TOUCH]:
+			_teleport_within(portal)
+	elif portal.type in PortalList.NO_LOCAL_TELEPORT_TYPES:
+		request_transfer(portal)
+	elif portal.target_map == map_id:
+		_teleport_within(portal)
+	elif touched:
+		request_transfer(portal)
+	else:
+		_reserved_portal = portal
+
+
+## Teleports the character to [param portal]'s target portal in this map, when it has one.
+func _teleport_within(portal: PortalData) -> void:
+	var target: PortalData = portals.find_named(portal.target_portal_name)
+	if target != null:
+		player.teleport_to(target)
 
 
 ## Sends a reserved transfer at the movement flush when the character still stands on its portal and
@@ -339,7 +364,7 @@ func _on_move_path_sent() -> void:
 	if reserved == null or time_ms - _last_exclusive_ms < RESERVED_TRANSFER_GAP_MS:
 		return
 	if portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == reserved:
-		transfer(reserved)
+		request_transfer(reserved)
 
 
 ## Replaces the current map with the transfer's target, the character arriving at the target portal (or the
@@ -646,6 +671,9 @@ func _handle_message(message: Dictionary) -> void:
 			# Ignored while alive, or while a revive request is pending.
 			if player != null and player.stats.hp <= 0 and time_ms >= _revive_pending_until_ms:
 				hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
+		Packet.TRANSFER_IGNORED:
+			hud.exclusive_gate.clear()
+			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
 		Packet.SET_FIELD:
 			hud.close_revive()
 			hud.close_npc_dialog()
@@ -852,6 +880,25 @@ func _follow_death() -> void:
 	elif not dead and is_instance_valid(tombstone):
 		tombstone.queue_free()
 		tombstone = null
+
+
+## Shows why a transfer was refused (field.md "Portals and map transfer" 10): reason 4 in a dialog, the others
+## in the chat log.
+func _show_transfer_refusal(reason: int, text: String) -> void:
+	match reason:
+		Packet.TRANSFER_CLOSED:
+			text = PORTAL_CLOSED
+		Packet.TRANSFER_CANNOT_GO:
+			text = CANNOT_GO_THERE
+		Packet.TRANSFER_CANNOT_TELEPORT:
+			hud.show_notice(CANNOT_TELEPORT)
+			return
+		Packet.TRANSFER_TEXT, Packet.TRANSFER_TEXT_2:
+			pass
+		_:
+			return
+	if not text.is_empty():
+		hud.chat_log.add_line(text, ChatLog.SYSTEM)
 
 
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.

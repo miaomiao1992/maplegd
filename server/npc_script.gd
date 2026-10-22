@@ -189,4 +189,4 @@ func take_item(item_id: int, count: int = 1) -> bool:
 
 ## Sends the character to map [param map_id] (at portal [param portal_name], the map's spawn when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
-	session.send_to_client(Packet.set_field(map_id, portal_name))
+	server.set_field(session, map_id, portal_name)

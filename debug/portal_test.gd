@@ -26,7 +26,8 @@ func _process(delta: float) -> void:
 	var since_ms: float = _elapsed_ms - _step_started_ms
 	match _step:
 		0:
-			if since_ms > 300.0:
+			# Up does nothing for the first 750 ms (game time) in a map.
+			if _field.time_ms > Field.ENTER_GRACE_MS + 50:
 				_enter("h_west", false)
 				_next()
 		1:
@@ -38,7 +39,7 @@ func _process(delta: float) -> void:
 			var brightness: float = (_field.get(&"_screen_fade") as ScreenFade).get_brightness() / 255.0
 			if int(since_ms) % 150 < 20:
 				print("  %4d ms: map %d, brightness %.2f" % [since_ms, _field.map_id, brightness])
-			if _field.map_id == HUNTING_GROUND and since_ms > 1400.0:
+			if _field.map_id == HUNTING_GROUND and since_ms > 1400.0 					and _field.time_ms - _field.get(&"_entered_ms") > Field.ENTER_GRACE_MS + 50:
 				_log("after the map change")
 				_enter("east00", false)
 				_next()

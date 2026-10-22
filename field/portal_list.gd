@@ -20,6 +20,8 @@ enum Type {
 	SCRIPT_HIDDEN_ANIMATED = 11,
 	SPRING_1 = 12,
 	SPRING_2 = 13,
+	## A script portal to a party quest's next stage (field.md Data, pt 14).
+	SCRIPT_NEXT_STAGE = 14,
 }
 
 ## Target map of portals that lead nowhere (WZ "tm").
@@ -30,6 +32,9 @@ const VISIBLE_TYPES: Array[int] = [Type.VISIBLE, Type.CHANGEABLE, Type.SCRIPT]
 const TOUCH_TYPES: Array[int] = [Type.TOUCH, Type.SCRIPT_TOUCH, Type.SPRING_1, Type.SPRING_2]
 ## Types that never teleport within their own map (0x94DF9B).
 const NO_LOCAL_TELEPORT_TYPES: Array[int] = [Type.CHANGEABLE, Type.CHANGEABLE_HIDDEN]
+## Types that run a server script when they lead nowhere (field.md "Portals and map transfer" 3).
+const SCRIPT_TYPES: Array[int] = [Type.SCRIPT, Type.SCRIPT_HIDDEN, Type.SCRIPT_HIDDEN_ANIMATED,
+		Type.SCRIPT_NEXT_STAGE]
 ## Pressing up enters a portal within this many pixels of it horizontally (0x94DF9B passes 20) and
 ## vertically (0x712AB1).
 const KEY_HALF_WIDTH: int = 20
