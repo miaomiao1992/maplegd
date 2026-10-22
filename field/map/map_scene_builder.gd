@@ -14,6 +14,8 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 	var map := MapScene.new()
 	map.name = &"Map%09d" % data.id
 	map.map_id = data.id
+	map.map_name = data.map_name
+	map.street_name = data.street_name
 	map.asset_root = Assets.root
 	# Copies, so a saved scene holds them itself instead of pointing into the converted map.
 	map.info = data.info.duplicate() if data.info != null else MapInfoData.new()

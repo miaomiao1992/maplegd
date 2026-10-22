@@ -31,6 +31,12 @@ static func map(map_id: int) -> MapData:
 	return _cache[key]
 
 
+## Map [param map_id]'s converted data as the converter wrote it (its scene ignored), or null.
+static func map_data(map_id: int) -> MapData:
+	var path: String = _map_data_path(map_id)
+	return _load(path) as MapData if ResourceLoader.exists(path) else null
+
+
 ## Returns true when map [param map_id] has a scene or converted data.
 static func has_map(map_id: int) -> bool:
 	return (ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id))

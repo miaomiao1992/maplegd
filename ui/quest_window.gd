@@ -12,7 +12,8 @@
 ##   leave that tab.
 ## - Each row's state icon: 0 startable (icon5 animated until its detail was viewed, then icon0), 1 in progress
 ##   (icon2), 2 completable (icon3), 3 completed (icon4), 4 timed (icon7), 5 a chain in progress (icon8).
-## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail toggles it.
+## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail closes the
+##   panel and clears the selection (it never opens one).
 ## - An empty tab shows its notice centered in the list area; In Progress rows aren't shifted (live).
 ## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
 ## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
@@ -130,7 +131,7 @@ func _ready() -> void:
 	add_child(_scroll)
 	var detail: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "/BtDetail")
 	detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
-	detail.pressed.connect(_toggle_details)
+	detail.pressed.connect(_close_details)
 	add_child(detail)
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	if basic != null:
@@ -541,17 +542,11 @@ func _gui_input(event: InputEvent) -> void:
 	_open_selected()
 
 
-## BtDetail: closes the open panel, else opens it on the selected row (the first quest row when none is).
-func _toggle_details() -> void:
-	if info_window.visible:
-		info_window.visible = false
-		return
-	if _selected < 0:
-		for index: int in _rows.size():
-			if not _rows[index].header:
-				_selected = index
-				break
-	_open_selected()
+## BtDetail: closes the panel and clears the selection.
+func _close_details() -> void:
+	info_window.visible = false
+	_selected = -1
+	queue_redraw()
 
 
 ## Opens (or refreshes) the detail panel on the selected row.

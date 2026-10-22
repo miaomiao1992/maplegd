@@ -12,8 +12,8 @@
 ## In Progress shows Close, Forfeit and the helper button; Completed only Close; Available none.
 ## The text wraps 258 px wide. Assumed: it is Arial 11 #333333 (the window's +840 font) on a 14 px line, 4 px below
 ## a box's top; the wheel scrolls the sections 14 px a notch; "Completed on" shows the date as YYYY/MM/DD; the
-## portrait is the NPC's stand frame 0 drawn at its origin. Not drawn yet: "Can be done %d time(s) today" (no live
-## daily quests).
+## portrait is the NPC's stand frame 0 drawn at its origin, in every tab (the completing NPC once started). Not
+## drawn yet: "Can be done %d time(s) today" (no live daily quests).
 class_name QuestInfoWindow
 extends Control
 
@@ -118,9 +118,7 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	if state == 0 and int(info.get("selfStart", 0)) == 0:
 		var npc: NpcData = Assets.npc(quest.get_start_npc())
 		_add_section(TALK_TO_NPC % (npc.npc_name if npc != null else ""), false, context)
-		var portrait_npc: NpcData = npc if npc != null else Assets.npc(DEFAULT_PORTRAIT_NPC)
-		var stand: SpriteAnimationData = portrait_npc.get_animation(&"stand") if portrait_npc != null else null
-		_portrait = stand.frames[0] if stand != null and not stand.frames.is_empty() else null
+	_portrait = _get_portrait(state)
 	if state == 1:
 		var lines: PackedStringArray = []
 		for key: String in ["summary", "demandSummary", "placeSummary"]:
@@ -147,6 +145,17 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	visible = true
 	queue_redraw()
 	_body.queue_redraw()
+
+
+## The NPC portrait: the start NPC while startable, else the completing NPC (then the start NPC); 9010000 when
+## neither is set.
+func _get_portrait(state: int) -> SpriteData:
+	var npc_id: int = quest.get_start_npc()
+	if state != 0 and quest.get_complete_npc() != 0:
+		npc_id = quest.get_complete_npc()
+	var npc: NpcData = Assets.npc(npc_id if npc_id != 0 else DEFAULT_PORTRAIT_NPC)
+	var stand: SpriteAnimationData = npc.get_animation(&"stand") if npc != null else null
+	return stand.frames[0] if stand != null and not stand.frames.is_empty() else null
 
 
 func _add_section(text: String, boxed: bool, context: Dictionary) -> void:

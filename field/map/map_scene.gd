@@ -15,6 +15,10 @@ const LAYER_COUNT: int = 8
 @export var map_id: int
 ## General settings: view range, field limits, music, ...
 @export var info: MapInfoData
+## The map's names (String/Map.img), e.g. "Henesys" on "Victoria Road". Empty in scenes saved before they were
+## kept here: [method to_data] then reads them from the converted map.
+@export var map_name: String = ""
+@export var street_name: String = ""
 ## The converted client data the map's sprites come from (e.g. "res://assets_cw"); the editor loads them from
 ## there, the game from the field's asset root.
 @export_dir var asset_root: String
@@ -56,6 +60,13 @@ func to_data() -> MapData:
 	var data := MapData.new()
 	data.id = map_id
 	data.info = info if info != null else MapInfoData.new()
+	data.map_name = map_name
+	data.street_name = street_name
+	if map_name.is_empty() and street_name.is_empty():
+		var converted: MapData = Assets.map_data(map_id)
+		if converted != null:
+			data.map_name = converted.map_name
+			data.street_name = converted.street_name
 	for node: MapFoothold in _children_of(&"Footholds"):
 		data.footholds.append(node.to_data())
 	for node: MapLadderRope in _children_of(&"LadderRopes"):
