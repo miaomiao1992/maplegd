@@ -192,6 +192,11 @@ static func ui_font(size: int, bold: bool = false, face: String = "arial", antia
 
 
 ## Chat balloon style [param style] (e.g. "npc").
+## Whether chat balloon [param style] was converted (the client shows no balloon for a style without art).
+static func has_chat_balloon(style: String) -> bool:
+	return ResourceLoader.exists("%s/ui/chat_balloon/%s.tres" % [root, style])
+
+
 static func chat_balloon(style: String) -> ChatBalloonStyleData:
 	return _load("%s/ui/chat_balloon/%s.tres" % [root, style]) as ChatBalloonStyleData
 

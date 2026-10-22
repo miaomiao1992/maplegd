@@ -123,6 +123,9 @@ class SpotCounter:
 		return absi(anchor.x - at.x) > REACH_X or absi(anchor.y - at.y) > REACH_Y or count + 1 < limit
 
 
+## The ring slots, in the order their styles are read.
+const RING_SLOTS: Array[int] = [12, 13, 15, 16]
+
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
@@ -968,6 +971,22 @@ func _dress() -> void:
 	stats.compute(avatar_parts, weapon, shield)
 	_update_shoe()
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
+
+
+## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
+## 12, 13, 15 and 16, each slot's shown ring (its cash one first), the last that has the key wins; 0 for none.
+func get_ring_value(key: String) -> int:
+	var found: int = 0
+	for slot: int in RING_SLOTS:
+		for place: Array in [[ItemData.Tab.DECO, -(EquipSlots.CASH_OFFSET + slot)], [ItemData.Tab.EQUIP, -slot]]:
+			var slots: Dictionary = inventory.get(place[0], {})
+			if not slots.has(place[1]):
+				continue
+			var item: ItemData = Assets.item(int(slots[place[1]][0]))
+			if item != null and item.info.has(key):
+				found = int(item.info[key])
+			break
+	return found
 
 
 ## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,

@@ -39,7 +39,6 @@ const NPC_CLICK_GAP_MS: int = 200
 const NPC_KEY_GAP_MS: int = 500
 ## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
 ## speak in "dead".
-const USER_BALLOON_STYLE: String = "0"
 const DEAD_BALLOON_STYLE: String = "dead"
 ## A meso drop needs a foothold this far above the character's feet or lower.
 const MESO_DROP_FLOOR_RISE: int = 10
@@ -777,7 +776,7 @@ func _handle_message(message: Dictionary) -> void:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
 				player.refresh_equipment()
-				_player_tag.style = NameTag.get_look_style(player.look)
+				_player_tag.style = player.get_ring_value("nameTag")
 			hud.item_window.refresh()
 			if hud.equipment_window != null:
 				hud.equipment_window.refresh()
@@ -1346,7 +1345,10 @@ func _show_user_chat(message: Dictionary) -> void:
 	if flags & Packet.CHAT_BALLOON and own and player != null:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
-		var style: String = DEAD_BALLOON_STYLE if player.controller.dead else USER_BALLOON_STYLE
+		# A worn Chat Ring's style; a style without art shows no balloon at all (social.md "Balloon styles").
+		var style: String = DEAD_BALLOON_STYLE if player.controller.dead else str(player.get_ring_value("chatBalloon"))
+		if not Assets.has_chat_balloon(style):
+			return
 		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(style), line,
 				player, Vector2i(0, -player.avatar.get_height()))
 
@@ -1433,7 +1435,7 @@ func _spawn_player() -> void:
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	_player_tag = NameTag.for_character(player_stats.character_name)
-	_player_tag.style = NameTag.get_look_style(player.look)
+	_player_tag.style = player.get_ring_value("nameTag")
 	player.add_child(_player_tag)
 	player.portals = portals
 	player.map_info = data.info

@@ -57,15 +57,6 @@ static func for_npc(data: NpcData) -> NameTag:
 	return tag
 
 
-## The name tag style of a look ([code][category, item id][/code] pairs): the first worn item's info/nameTag.
-static func get_look_style(look: Array) -> int:
-	for entry: Array in look:
-		var item: ItemData = Assets.item(int(entry[1]))
-		if item != null and int(item.info.get("nameTag", 0)) > 0:
-			return int(item.info["nameTag"])
-	return 0
-
-
 func _ready() -> void:
 	z_index = 2
 
