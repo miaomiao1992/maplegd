@@ -754,6 +754,7 @@ func _handle_message(message: Dictionary) -> void:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
 				player.refresh_equipment()
+				_player_tag.style = NameTag.get_look_style(player.look)
 			hud.item_window.refresh()
 			if hud.equipment_window != null:
 				hud.equipment_window.refresh()
@@ -1372,6 +1373,7 @@ func _spawn_player() -> void:
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	_player_tag = NameTag.for_character(player_stats.character_name)
+	_player_tag.style = NameTag.get_look_style(player.look)
 	player.add_child(_player_tag)
 	player.portals = portals
 	player.map_info = data.info
