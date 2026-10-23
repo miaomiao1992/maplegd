@@ -26,6 +26,8 @@ enum ActionType {
 	MIXED = 6,
 }
 
+## Iron Arrow's damage falloff per target along the arrow (combat.md "Physical damage").
+const IRON_ARROW_FALLOFF: float = 0.8
 ## Draws a character's attack takes per mob, used round-robin by its damage lines.
 const DRAWS_PER_MOB: int = 11
 ## Draws a mob attack (or touch) on the character takes.
@@ -82,7 +84,7 @@ class WeaponFormula:
 ## [param skill_level] (null for a basic attack) multiplies it by its "damage" / 100.
 static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
 		random: CRand32, projectile_attack: int = 0, skill: SkillData = null, skill_level: int = 0,
-		mob_stats: TemporaryStats = null) -> Array[Line]:
+		mob_stats: TemporaryStats = null, target_index: int = 0) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -158,6 +160,9 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		line.critical = line.critical or always_critical
 		if line.critical:
 			damage = damage * ((stats.critical_damage + 100.0) / 100.0)
+		# Iron Arrow's falloff: × 0.8^i for the i-th target along the arrow, after the crit (combat.md).
+		if skill != null and skill.id == SkillData.IRON_ARROW:
+			damage = damage * pow(IRON_ARROW_FALLOFF, target_index)
 		line.damage = clampi(int(damage), 1, MAX_DAMAGE)
 	return result
 

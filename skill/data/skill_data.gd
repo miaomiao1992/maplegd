@@ -31,6 +31,8 @@ const REACH_PROCESS: int = 118
 ## starts the balls 30 px further forward).
 const SPREAD_PROCESS: int = 117
 const BAND_LINE_PROCESS: int = 119
+## Iron Arrow: one piercing arrow with a damage falloff per target (skills.md 37).
+const IRON_ARROW: int = 3201004
 ## A Final Attack (marker 110; skills.md 40-43): cast only on the server's request, while CTS 101 names it.
 const FINAL_ATTACK_PROCESS: int = 110
 ## The main hit's damage is cleared: the sub-skill carries it (Arrow Bomb, Poison Breath; skills.md, marker 48).

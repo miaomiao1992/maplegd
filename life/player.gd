@@ -917,7 +917,8 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 	var cleared: bool = swing.skill != null \
 			and SkillData.CLEARED_DAMAGE_PROCESS in swing.skill.get_process_types()
 	var sent_targets: Array = []
-	for target: CharacterAttack.Target in swing.targets:
+	for target_index: int in swing.targets.size():
+		var target: CharacterAttack.Target = swing.targets[target_index]
 		var lines: Array[DamageFormulas.Line]
 		if swing.magic:
 			lines = DamageFormulas.roll_magic(stats, target.mob.data, target.line_ms.size(), ClientRandom.damage,
@@ -925,7 +926,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		else:
 			lines = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0, swing.action,
 					target.mob.data, target.line_ms.size(), ClientRandom.damage, swing.projectile_attack,
-					swing.skill, swing.skill_level, target.mob.temporary)
+					swing.skill, swing.skill_level, target.mob.temporary, target_index)
 		var knockback_type: int = 1
 		if swing.shots.is_empty() and not swing.magic:
 			if swing.skill != null:

@@ -287,8 +287,12 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 		else:
 			delay = index * (STAR_INTERVAL_MS if star else 0)
 		var aimed: int = -1
-		if not found.is_empty():
-			aimed = index % found.size() if spread_targets else found.size() - 1
+		if spread_targets and not found.is_empty():
+			aimed = index % found.size()
+		elif not spread_targets and found.size() >= count:
+			# A piercing arrow (Iron Arrow) ends at target number mobCount when that many were chosen, else flies
+			# on to the wall or its full range (skills.md 37).
+			aimed = count - 1
 		var end: Vector2i = ends[aimed] if aimed >= 0 else miss_end
 		end.x += randi_range(-2, 4) if facing_left else randi_range(-4, 2)
 		var spread := Vector2i(0, spread_unit * (2 * index - bullets + 1) if bullets > 1 else 0)
@@ -299,7 +303,7 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 		shot.start_ms = swing.hit_ms + delay
 		shot.flight_ms = int(Vector2(shot.end - shot.start).length() * SHOT_MS_PER_PIXEL)
 		swing.shots.append(shot)
-		if aimed >= 0:
+		if aimed >= 0 and spread_targets:
 			(slots[aimed] as Array).append(shot)
 	var line_delay: int = 0 if SkillData.PROJECTILE_TIMING_PROCESS in processes else LINE_DELAY_MS
 	for index: int in found.size():
