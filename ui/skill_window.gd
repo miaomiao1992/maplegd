@@ -70,7 +70,6 @@ const SCROLL_PIECES: String = "VScr4"
 const FONT_SIZE: int = 12
 const DRAG_HEIGHT: float = 25.0
 const TOOL_TIP_FROM_MOUSE := Vector2(0, 20)
-const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## StringPool 6055.
 const SP_PROMPT: String = "How many SP would you like to use on the skill %s?"
@@ -443,17 +442,6 @@ func _get_tab_at(at: Vector2) -> int:
 	return -1
 
 
-## Moves the window to [param target], kept on screen and snapped to its edges within [constant SNAP_DISTANCE].
+## Moves the window to [param target], kept on screen and snapped to its edges within [constant WindowPlacement.SNAP_DISTANCE].
 func _move_to(target: Vector2) -> void:
-	var parent := get_parent() as Control
-	var screen: Vector2 = parent.size if parent != null else get_viewport_rect().size
-	var at := Vector2(clampf(target.x, -5.0, screen.x - 16.0), clampf(target.y, -5.0, screen.y - 16.0)).round()
-	if absf(at.x) <= SNAP_DISTANCE:
-		at.x = 0.0
-	elif absf(screen.x - (at.x + size.x)) <= SNAP_DISTANCE:
-		at.x = screen.x - size.x
-	if absf(at.y) <= SNAP_DISTANCE:
-		at.y = 0.0
-	elif absf(screen.y - (at.y + size.y)) <= SNAP_DISTANCE:
-		at.y = screen.y - size.y
-	position = at
+	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))

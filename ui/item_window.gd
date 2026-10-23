@@ -102,8 +102,6 @@ const HELD_OFFSET := Vector2(-16, 16)
 const REQUEST_GAP_MS: int = 500
 ## Rechargeable items (stars) drop as one unit (decomp/spec/items.md "Rechargeables" 4).
 const RECHARGEABLE_PREFIX: int = 207
-## A window edge this close to a screen edge snaps to it after a drag (decomp/spec/ui.md 9).
-const SNAP_DISTANCE: float = 10.0
 ## StringPool 1315 and 1102.
 const DROP_COUNT_PROMPT: String = "How many will you drop?"
 const MESO_DROP_PROMPT: String = \
@@ -786,17 +784,6 @@ func _get_tab_at(at: Vector2) -> int:
 
 
 ## Moves the window, kept on the screen like the client clamps saved positions (decomp/spec/ui.md 10: x in
-## −5..W − 16, y in −5..H − 16), with an edge within [constant SNAP_DISTANCE] of a screen edge snapped to it.
+## −5..W − 16, y in −5..H − 16), with an edge within [constant WindowPlacement.SNAP_DISTANCE] of a screen edge snapped to it.
 func _move_to(target: Vector2) -> void:
-	var parent := get_parent() as Control
-	var screen: Vector2 = parent.size if parent != null else get_viewport_rect().size
-	var at := Vector2(clampf(target.x, -5.0, screen.x - 16.0), clampf(target.y, -5.0, screen.y - 16.0)).round()
-	if absf(at.x) <= SNAP_DISTANCE:
-		at.x = 0.0
-	elif absf(screen.x - (at.x + size.x)) <= SNAP_DISTANCE:
-		at.x = screen.x - size.x
-	if absf(at.y) <= SNAP_DISTANCE:
-		at.y = 0.0
-	elif absf(screen.y - (at.y + size.y)) <= SNAP_DISTANCE:
-		at.y = screen.y - size.y
-	position = at
+	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))

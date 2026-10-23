@@ -303,7 +303,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = (position + motion.position - _drag_offset).floor()
+		position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
+				WindowPlacement.get_screen(self))
 
 
 func _on_press(at: Vector2) -> void:

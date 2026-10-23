@@ -67,7 +67,6 @@ const DETAIL_AT := Vector2(181, 0)
 const DETAIL_LAYOUT_OFFSET := Vector2(0, 58)
 ## Main's drag strip: its top rows (the caption ends at 25).
 const DRAG_HEIGHT: float = 25.0
-const SNAP_DISTANCE: float = 10.0
 const REQUEST_GAP_MS: int = 500
 ## SID_MSCW_ASK_STATUP_AP_AMOUNT, with the stat's name.
 const AP_PROMPT: String = "How many AP would you like to use for %s?"
@@ -392,18 +391,7 @@ func _on_main_input(event: InputEvent) -> void:
 		_move_to(position + motion.position - _drag_offset)
 
 
-## Moves Main to [param target], kept on screen and snapped to its edges within [constant SNAP_DISTANCE] (Detail
+## Moves Main to [param target], kept on screen and snapped to its edges within [constant WindowPlacement.SNAP_DISTANCE] (Detail
 ## isn't counted).
 func _move_to(target: Vector2) -> void:
-	var parent := get_parent() as Control
-	var screen: Vector2 = parent.size if parent != null else get_viewport_rect().size
-	var at := Vector2(clampf(target.x, -5.0, screen.x - 16.0), clampf(target.y, -5.0, screen.y - 16.0)).round()
-	if absf(at.x) <= SNAP_DISTANCE:
-		at.x = 0.0
-	elif absf(screen.x - (at.x + size.x)) <= SNAP_DISTANCE:
-		at.x = screen.x - size.x
-	if absf(at.y) <= SNAP_DISTANCE:
-		at.y = 0.0
-	elif absf(screen.y - (at.y + size.y)) <= SNAP_DISTANCE:
-		at.y = screen.y - size.y
-	position = at
+	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))

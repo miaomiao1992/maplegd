@@ -69,6 +69,11 @@ var _modals: Array = []
 ## same path as its X). Clicking a window doesn't reorder it.
 var _escape_stack: Array[Control] = []
 var _escape_close: Dictionary[Control, Callable] = {}
+## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution
+## (→ the position last placed or saved, so a resize alone isn't a move); the ones moved since their last save.
+var _placement_ids: Dictionary[Control, int] = {}
+var _restored: Dictionary[Control, Vector2] = {}
+var _moved: Dictionary[Control, bool] = {}
 
 
 func _init() -> void:
@@ -109,6 +114,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.visible = false
 	_root.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
+	_track_placement(item_window, WindowPlacement.Id.ITEM)
 	_track_escape(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -132,6 +138,7 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window.visible = false
 	_root.add_child(equipment_window)
 	equipment_window.close_requested.connect(toggle_equipment_window)
+	_track_placement(equipment_window, WindowPlacement.Id.EQUIPMENT)
 	_track_escape(equipment_window, toggle_equipment_window)
 	equipment_window.move_requested.connect(func(tab: int, source: int, destination: int) -> void:
 		if exclusive_gate.begin(true):
@@ -175,6 +182,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	stat_window.visible = false
 	_root.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
+	_track_placement(stat_window, WindowPlacement.Id.STATS)
 	_track_escape(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -197,6 +205,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	skill_window.visible = false
 	_root.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)
+	_track_placement(skill_window, WindowPlacement.Id.SKILLS)
 	_track_escape(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -217,6 +226,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.visible = false
 	_root.add_child(key_binding_window)
 	key_binding_window.close_requested.connect(func() -> void: key_binding_window.visible = false)
+	_track_placement(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
 	_track_escape(key_binding_window, key_binding_window.ask_close)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
@@ -543,6 +553,7 @@ func remove_field_timer() -> void:
 func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper = QuestHelper.create(quests)
 	_root.add_child(quest_helper)
+	_track_placement(quest_helper, WindowPlacement.Id.QUEST_HELPER)
 	quest_helper.message_posted.connect(func(text: String, type: int) -> void: chat_log.add_line(text, type))
 	quest_helper.detail_requested.connect(open_quest_detail)
 	if quest_window != null:
@@ -593,6 +604,7 @@ func toggle_world_map() -> void:
 		_root.add_child(world_map)
 		_track_escape(world_map, toggle_world_map)
 		world_map.close_requested.connect(toggle_world_map)
+		_track_placement(world_map, WindowPlacement.Id.WORLD_MAP)
 	world_map.show_map(image, int(get_map_id.call()))
 	_root.move_child(world_map, -1)
 	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02).
@@ -615,6 +627,7 @@ func refresh_world_map() -> void:
 func add_minimap() -> void:
 	minimap = MinimapWindow.create()
 	_root.add_child(minimap)
+	_track_placement(minimap, WindowPlacement.Id.MINIMAP)
 
 
 ## Adds the quest list window (hidden), opened by the Quest key.
@@ -623,6 +636,7 @@ func add_quest_window(quests: ClientQuests) -> void:
 	quest_window.visible = false
 	_root.add_child(quest_window)
 	quest_window.close_requested.connect(toggle_quest_window)
+	_track_placement(quest_window, WindowPlacement.Id.QUEST)
 	_track_escape(quest_window, toggle_quest_window)
 
 
@@ -735,6 +749,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	# A moved window's position is saved once the mouse lets go (not on every drag step).
+	if not _moved.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		for window: Control in _moved:
+			if is_instance_valid(window):
+				WindowPlacement.save(_placement_ids[window], window.position, _root.size)
+				_restored[window] = window.position
+		_moved.clear()
 	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
@@ -790,6 +811,35 @@ func _add_button_sounds(node: Node) -> void:
 	button.pressed.connect(func() -> void: Sfx.play(button, "UI/BtMouseClick"))
 
 
+## Saves [param window]'s position as window [param id]'s for each resolution and puts it at the saved one when it
+## is first shown at a resolution (after its own first placement; ui.md 10-11).
+func _track_placement(window: Control, id: int) -> void:
+	_placement_ids[window] = id
+	window.visibility_changed.connect(func() -> void:
+		if window.visible and not _restored.has(window):
+			_restore_placement.call_deferred(window))
+	# Only a drag (the left button held) moves it for saving: code placing it, or a resize, doesn't.
+	window.item_rect_changed.connect(func() -> void:
+		if window.visible and _restored.has(window) and window.position != _restored[window] \
+				and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_moved[window] = true)
+	if window.visible:
+		_restore_placement.call_deferred(window)
+
+
+## Puts [param window] at its saved position for the current resolution, if it has one (else it keeps its own).
+func _restore_placement(window: Control) -> void:
+	if not is_instance_valid(window) or _restored.has(window):
+		return
+	var saved: Variant = WindowPlacement.load_saved(_placement_ids[window], _root.size)
+	if saved != null:
+		# The window's own first placement must not run again over it.
+		if "_placed" in window:
+			window.set("_placed", true)
+		window.position = saved
+	_restored[window] = window.position
+
+
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
 func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
@@ -806,3 +856,10 @@ func _fit() -> void:
 		if quick_slot != null:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
+	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
+	var old_restored: Array[Control] = _restored.keys()
+	_restored.clear()
+	_moved.clear()
+	for window: Control in old_restored:
+		if is_instance_valid(window) and window.visible:
+			_restore_placement.call_deferred(window)

@@ -529,7 +529,8 @@ static func cut_text(font: Font, font_size: int, text: String, width: float) -> 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = (position + motion.position - _drag_offset).round()
+		position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
+				WindowPlacement.get_screen(self))
 		return
 	var click := event as InputEventMouseButton
 	if click == null:
