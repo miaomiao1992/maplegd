@@ -153,6 +153,8 @@ const CHAIR_BEHIND_Z: int = -1
 ## SP 4493, 4495.
 const NO_CHAIR: String = "Chairs cannot be used here."
 const WRONG_GENDER: String = "The selected item is not usable by your gender."
+## SP 132: a chair while some dialogs are open (field.md "Seats and chairs" 5).
+const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
 
 ## The head bulb: its art and how high it hangs (quests.md 14a).
 const QUEST_BULB_UI: String = "QuestIcon"
@@ -192,6 +194,8 @@ var _buff_request_until_ms: int = 0
 var skill_cooldowns: Dictionary[int, Array] = {}
 ## Shows a system line (a refused skill; set by the field).
 var show_message: Callable = func(_text: String) -> void: pass
+## Whether a dialog that blocks sitting is open (an NPC dialog, a shop or storage, a notice; set by the field).
+var is_dialog_open: Callable = func() -> bool: return false
 ## The map's info (field limits, "noSkill"), set by the field.
 var map_info: MapInfoData
 var _last_message_ms: int = -MESSAGE_GAP_MS
@@ -1182,7 +1186,7 @@ func press_sit() -> void:
 
 ## Sits on chair [param item_id] (field.md "Seats and chairs" 5): refused silently while a request is pending or too
 ## soon, at 0 HP, already sitting, not standing still or in Dark Sight; with a notice on noChair maps or for the
-## other gender's chair; silently below its reqLevel.
+## other gender's chair; silently below its reqLevel; SP 132 while a dialog is open.
 func use_chair(item_id: int) -> void:
 	if not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still() \
 			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or is_stunned() or refuse_while_morphed():
@@ -1198,6 +1202,9 @@ func use_chair(item_id: int) -> void:
 		show_message.call(WRONG_GENDER)
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
+		return
+	if is_dialog_open.call():
+		show_message.call(BUSY_ELSEWHERE)
 		return
 	_request_sit(-1, item_id)
 	# The local chair shows at once.

@@ -121,6 +121,8 @@ static func sound(sound_name: String) -> AudioStream:
 static func has_exact_sound(sound_name: String) -> bool:
 	var path: String = "%s/sound/%s" % [root, sound_name]
 	var file_name: String = path.get_file()
+	if not DirAccess.dir_exists_absolute(path.get_base_dir()):
+		return false
 	for name: String in DirAccess.get_files_at(path.get_base_dir()):
 		if name.get_basename() == file_name or name.get_basename().get_basename() == file_name:
 			return true

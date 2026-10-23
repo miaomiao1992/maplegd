@@ -221,7 +221,9 @@ func on_success(quest_id: int, next_quest: int) -> void:
 
 func _send_action(action: int, quest: QuestData, npc_id: int, selection: int) -> void:
 	var at: Vector2i = get_position.call()
-	_pending = [quest.id, npc_id, "0" if action == Packet.QUEST_START else "1"]
+	# Starts (plain or scripted) say Say/0's lines on success, completions Say/1's.
+	var starting: bool = action == Packet.QUEST_START or action == Packet.QUEST_START_SCRIPT
+	_pending = [quest.id, npc_id, "0" if starting else "1"]
 	send.call(Packet.quest_action(action, quest.id, npc_id, at.x, at.y, selection))
 
 
@@ -303,7 +305,8 @@ static func _sorted(ids: Array, _startable: bool) -> Array:
 func _get_choice_items(quest: QuestData) -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
 	for entry: Dictionary in QuestData.get_entries(quest.complete_act, "item"):
-		if int(entry.get("prop", 0)) < 0 and int(entry.get("count", 1)) > 0 				and QuestData.fits_entry(entry, quests.context.job, quests.context.gender):
+		if int(entry.get("prop", 0)) < 0 and int(entry.get("count", 1)) > 0 \
+				and QuestData.fits_entry(entry, quests.context.job, quests.context.gender):
 			choices.append(entry)
 	return choices
 

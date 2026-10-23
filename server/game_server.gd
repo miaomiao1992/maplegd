@@ -317,7 +317,8 @@ static func _get_chair_recovery(character: ServerCharacter, key: String) -> int:
 
 
 ## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
-## HP or MP back by the regen amounts, answered with an ordinary stat change (no heal number is sent).
+## HP or MP back by the regen amounts (× the map's "recovery", plus a chair's recoveryHP for HP), answered with a stat
+## change. HP also sends the heal number; MP regenerates only at full HP and shows none.
 func _regenerate(session: ClientSession, hp: bool) -> void:
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats

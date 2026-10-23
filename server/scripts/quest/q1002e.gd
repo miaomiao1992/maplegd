@@ -23,7 +23,9 @@ func talk() -> void:
 		return
 	await say(todo("That's all I can teach you. It's sad, but I have to say goodbye. Take care out there. See you..."),
 			true, false)
-	complete_quest()
+	# The rewards only once the completion went through.
+	if not complete_quest():
+		return
 	gain_exp(REWARD_EXP)
 	give_quest_item(RED_POTION, POTIONS)
 	give_quest_item(BLUE_POTION, POTIONS)

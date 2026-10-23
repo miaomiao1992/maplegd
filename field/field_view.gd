@@ -40,7 +40,7 @@ static func get_y_shift() -> int:
 
 
 ## Returns the range the screen center may take in a map (map-rendering.md 17): its view range ([param info];
-## a missing edge reads as 0, with no fallback to the footholds) shrunk by half the world view
+## a missing edge defaults to the foothold box's, a present 0 stays 0) shrunk by half the world view
 ## ([member ScreenResolution.world_size]); an axis narrower than the screen collapses onto its midpoint; then
 ## both vertical ends move down by [method get_y_shift].
 static func compute_view_rect(info: MapInfoData, space: PhysicalSpace) -> Rect2i:

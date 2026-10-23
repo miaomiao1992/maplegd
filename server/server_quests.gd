@@ -1,8 +1,8 @@
 ## The server's half of quests (decomp/spec/quests.md): it owns each character's [QuestRecords], re-runs the start
 ## and complete checks on every request ([QuestChecks]), applies Act/0 on start and Act/1 on complete (EXP, mesos,
 ## items filtered by job and gender then by "prop", the next quest, skills), counts mob kills into the progress
-## strings and answers with record updates and results. Citizenship, fame and quest timers aren't in the clone yet:
-## citizenship-gated quests can't start, "pop" and "citizenshipContr" rewards are left out.
+## strings and answers with record updates and results. Fame ("pop") rewards apply; citizenship and quest timers
+## aren't in the clone yet: citizenship-gated quests can't start and "citizenshipContr" rewards are left out.
 class_name ServerQuests
 extends RefCounted
 
@@ -123,68 +123,70 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 		if quest == null:
 			continue
 		for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
-			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) 					< int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT)):
+			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) \
+					< int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT)):
 				return true
 	return false
 
 
 ## Starts [param quest] (a start request, or its start script with [param scripted]): the NPC near, the start check,
-## Act/0. A quest with a start script only starts from it.
-static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false) -> void:
+## Act/0. A quest with a start script only starts from it. True when it started.
+static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false) -> bool:
 	if quest.start_check.has("startscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0
 	if not self_started and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var context: QuestChecks.Context = make_context(session)
 	if QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC if self_started else npc_id) != QuestChecks.OK:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var start_money: int = int(quest.start_act.get("money", 0))
 	if not _can_pay(session, start_money):
-		return
+		return false
 	var lines: Array = []
 	var code: int = _apply_items(session, quest.start_act, -1, lines)
 	if code != Packet.QUEST_SUCCESS:
 		session.send_to_client(Packet.quest_result(code, quest.id))
-		return
+		return false
 	_send_gains(session, 0, lines, start_money, 0)
 	var mobs: int = QuestData.get_entries(quest.complete_check, "mob").size()
 	var progress: String = "000".repeat(mobs)
 	session.character.quests.apply(quest.id, QuestRecords.State.STARTED, progress)
 	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.STARTED, progress))
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, 0))
+	return true
 
 
 ## Completes [param quest] (a complete request, or its end script with [param scripted]): the NPC near, the complete
-## check, Act/1. A quest with an end script only completes from it.
+## check, Act/1. A quest with an end script only completes from it. True when it completed.
 static func complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
-		scripted: bool = false) -> void:
+		scripted: bool = false) -> bool:
 	if quest.complete_check.has("endscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0
 	if not self_completed and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var context: QuestChecks.Context = make_context(session)
 	if QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC if self_completed else npc_id) != QuestChecks.OK:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
-		return
+		return false
 	var act: Dictionary = quest.complete_act
 	var character: ServerCharacter = session.character
 	var money: int = int(act.get("money", 0))
 	if not _can_pay(session, money):
-		return
+		return false
 	var lines: Array = []
 	var code: int = _apply_items(session, act, int(message.get("selection", -1)), lines)
 	if code != Packet.QUEST_SUCCESS:
 		session.send_to_client(Packet.quest_result(code, quest.id))
-		return
+		return false
 	character.quests.apply(quest.id, QuestRecords.State.COMPLETED, context.now)
 	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
 	var reward_exp: int = int(act.get("exp", 0))
@@ -194,6 +196,7 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	_give_skills(session, act)
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
+	return true
 
 
 ## Whether the character can pay (or take) [param money] mesos; else the quest result says why.

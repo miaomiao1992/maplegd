@@ -30,7 +30,6 @@ func talk() -> void:
 		return
 	await say(todo("You'll have to eat every #t2010000# I gave you, but you can also recover HP by standing still, "
 			+ "so come talk to me once you've fully recovered your HP."), true, false)
-	if not give_quest_item(ROGERS_APPLE):
+	# The apple only once the start went through (a refused start gives nothing).
+	if start_quest() and not give_quest_item(ROGERS_APPLE):
 		await say(todo("Didn't you eat a little too much?"))
-		return
-	start_quest()

@@ -135,7 +135,8 @@ func get_obstacle_box() -> Rect2i:
 	var moved: Vector2i = get_motion_offset(_motion, _move_size, _move_period_ms,
 			GameClockNode.of(self).get_time_ms() - _start_ms)
 	var flipped: bool = scale.x < 0.0
-	var at := Vector2i(roundi(position.x) + (-moved.x if flipped else moved.x), roundi(position.y) + moved.y)
+	# The art's motion offset is mirrored inside the flipped node, so on screen it moves by +moved.x either way.
+	var at := Vector2i(roundi(position.x) + moved.x, roundi(position.y) + moved.y)
 	var left: int = at.x - rb.x if flipped else at.x + lt.x
 	var right: int = at.x - lt.x if flipped else at.x + rb.x
 	return Rect2i(left, at.y + lt.y, right - left, rb.y - lt.y)

@@ -15,12 +15,12 @@ var request: Dictionary = {}
 
 
 ## Starts the quest as an ordinary start would (its checks, Act/0 items and mesos).
-func start_quest() -> void:
-	ServerQuests.start(session, quest, request, true)
+func start_quest() -> bool:
+	return ServerQuests.start(session, quest, request, true)
 
 
 ## Completes the quest as an ordinary completion would (its checks and Act/1), with reward choice [param selection].
-func complete_quest(selection: int = -1) -> void:
+func complete_quest(selection: int = -1) -> bool:
 	var completion: Dictionary = request.duplicate()
 	completion["selection"] = selection
-	ServerQuests.complete(server, session, quest, completion, true)
+	return ServerQuests.complete(server, session, quest, completion, true)

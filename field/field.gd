@@ -70,7 +70,7 @@ const FAME_LOST: String = "You have lost fame (%d)"
 const ITEM_EARNED: String = "%s x%d earned. (%s)"
 const ITEM_LOST: String = "%s x%d has been lost. (%s)"
 const TAB_NAMES: Dictionary = {ItemData.Tab.EQUIP: "Equip", ItemData.Tab.USE: "Use", ItemData.Tab.SETUP: "Setup",
-		ItemData.Tab.ETC: "Etc"}
+		ItemData.Tab.ETC: "Etc", ItemData.Tab.DECO: "Dec.", ItemData.Tab.CASH: "Cash"}
 ## The field effect screens (Map/Effect.img).
 const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
@@ -946,7 +946,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			# A chair leaving the inventory stands the character up.
-			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP 					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
+			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP \
+					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
 						func(entry: Array) -> bool: return int(entry[0]) == player.chair_id):
 				player.stand_up()
 			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
@@ -1595,7 +1596,8 @@ func _run_auto_start() -> void:
 	for quest_id: int in found["accept"]:
 		if session != null and player != null:
 			var quest: QuestData = Assets.quest(quest_id)
-			var action: int = Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") 					else Packet.QUEST_START
+			var action: int = Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") \
+					else Packet.QUEST_START
 			session.send_to_server(Packet.quest_action(action, quest_id, 0, int(player.controller.x),
 					int(player.controller.y)))
 	if not (found["announce"] as Array).is_empty():
@@ -1723,7 +1725,7 @@ func _get_quest_full_text(quest_id: int) -> String:
 	for entry: Dictionary in QuestData.get_entries(act, "item"):
 		if int(entry.get("count", 1)) <= 0 or not QuestData.fits_entry(entry, player_stats.job, player_stats.gender):
 			continue
-		var tab: String = TAB_NAMES.get(ItemData.get_tab(int(entry.get("id", 0))), "Cash")
+		var tab: String = TAB_NAMES.get(ItemData.get_tab(int(entry.get("id", 0))), "")
 		if not tab in tabs:
 			tabs.append(tab)
 	var text: String = QUEST_INVENTORY_FULL % QUEST_OR.join(tabs)
@@ -1773,14 +1775,14 @@ func _show_system_message(message: Dictionary) -> void:
 
 
 ## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
-## with the item's tab (SP 234 / 237, the tab names SP 26-29; Cash and Deco assumed "Cash").
+## with the item's tab (SP 234 / 237; the tab names Equip / Use / Setup / Etc / Dec. / Cash, quests.md 1a).
 func _show_quest_items(entries: Array) -> void:
 	for entry: Array in entries:
 		var item_id: int = int(entry[0])
 		var count: int = int(entry[1])
 		var item: ItemData = Assets.item(item_id)
 		var item_name: String = item.item_name if item != null else str(item_id)
-		var tab: String = TAB_NAMES.get(ItemData.get_tab(item_id), "Cash")
+		var tab: String = TAB_NAMES.get(ItemData.get_tab(item_id), "")
 		var line: String = (ITEM_EARNED % [item_name, count, tab]) if count > 0 \
 				else (ITEM_LOST % [item_name, -count, tab])
 		hud.chat_log.add_line(line, ChatLog.GRAY)
@@ -1846,6 +1848,8 @@ func _spawn_player() -> void:
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
 	player.top_layer = hud.world_overlay
+	player.is_dialog_open = func() -> bool:
+		return hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
 	player.frozen_field = data.info != null and int(data.info.properties.get("fieldType", 0)) == TRUTH_BOOTH_FIELD_TYPE
 	player.portal_entered.connect(_on_portal_entered)
 	player.swung.connect(_on_swung)

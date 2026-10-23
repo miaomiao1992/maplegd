@@ -144,7 +144,7 @@ static func _add_layer(map: MapScene, data: MapLayerData, index: int) -> void:
 
 
 ## Puts the tiles of [param data] into [TileMapLayer]s under [param tiles], keeping the client's draw order
-## (sprite z, then zM, then map order). Layers are drawn in order, each with one grid offset (on the grid or
+## (sprite z − 10 · zM, then map order; map-rendering.md 13). Layers are drawn in order, each with one grid offset (on the grid or
 ## half a cell off, [method MapTileSetBuilder.get_grid_offset]) and its cells by [method _is_drawn_before]; a
 ## tile goes to the first layer of its offset where its cell is free and every tile it overlaps is drawn before
 ## it. Returns false, adding nothing, when a tile is off the grid or the tile set can't be had (the tiles stay

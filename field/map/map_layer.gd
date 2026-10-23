@@ -3,7 +3,7 @@
 ## then the characters, mobs and NPCs standing in it ([code]Life[/code], filled by the field).
 ##
 ## Tiles are [TileMapLayer]s using the layer's Godot tile set (drawn in order, each by cell), or [MapTile] nodes
-## where tiles are off the grid. Objects draw in object z order, tile nodes in sprite z, then map zM order;
+## where tiles are off the grid. Objects draw in object z order, tile nodes by sprite z − 10 · zM, then map order;
 ## nodes of equal order keep their order in the scene. The order is applied when the layer enters the tree.
 class_name MapLayer
 extends Node2D
