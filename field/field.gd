@@ -18,6 +18,8 @@ const TRUTH_BOOTH_FIELD_TYPE: int = 218
 const RECORD_FLUSH_MS: int = 1000
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
+## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms).
+const LOGIN_FADE_IN_MS: float = 150.0
 ## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
 ## exclusive request (a transfer); a reserved transfer goes out at the movement flush only
 ## [constant RESERVED_TRANSFER_GAP_MS] after the last one (field.md Entering 6, Portals 2 and 4).
@@ -227,6 +229,8 @@ var _transfer_map_id: int = 0
 var _transfer_portal_name: String = ""
 var _fade_out_ms: float = -1.0
 var _fade_in_ms: float = -1.0
+## How long the running fade-in lasts.
+var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered and the last exclusive request (a transfer) was sent.
 var _entered_ms: int = 0
 var _last_exclusive_ms: int = -EXCLUSIVE_GAP_MS
@@ -275,6 +279,7 @@ func _ready() -> void:
 		if fade_in_on_start:
 			_screen_fade.set_brightness(0)
 			_fade_in_ms = 0.0
+			_fade_in_length_ms = LOGIN_FADE_IN_MS
 	GameClock.ticked.connect(_on_tick)
 	_add_hud()
 
@@ -306,9 +311,11 @@ func _process(delta: float) -> void:
 			_change_map()
 	elif _fade_in_ms >= 0.0:
 		_fade_in_ms += delta * 1000.0
-		_screen_fade.set_brightness(int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, FADE_IN_MS) / FADE_IN_MS))
-		if _fade_in_ms >= FADE_IN_MS:
+		_screen_fade.set_brightness(int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, _fade_in_length_ms)
+				/ _fade_in_length_ms))
+		if _fade_in_ms >= _fade_in_length_ms:
 			_fade_in_ms = -1.0
+			_fade_in_length_ms = FADE_IN_MS
 
 
 func _unhandled_input(event: InputEvent) -> void:
