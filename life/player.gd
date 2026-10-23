@@ -246,7 +246,7 @@ var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
-## Everything worn (the totals are worked out from it).
+## Everything the avatar wears (the totals' stand-in without an inventory, [method _compute_stats]).
 var _equipment: Array[AvatarPartData] = []
 ## The ammunition the current shot uses (the first fitting Use-tab stack, [method find_bullet]; Soul Arrow's
 ## stand-in, [method get_bullet]), or null.
@@ -1399,9 +1399,19 @@ func _dress() -> void:
 			elif entry[0] == "Shield":
 				shield = part
 	_equipment = avatar_parts
-	stats.compute(avatar_parts, weapon, shield)
+	_compute_stats()
 	_update_shoe()
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
+
+
+## Works out the totals from the worn Equip-tab items, as the server does ([method CharacterStats.compute_worn]):
+## a normal item under a cash cover still counts. Without an Equip tab (debug harnesses that set [member look]
+## directly, or before the server has sent the inventory) the look's parts stand in.
+func _compute_stats() -> void:
+	if not inventory.has(ItemData.Tab.EQUIP):
+		stats.compute(_equipment, weapon, shield)
+	else:
+		stats.compute_worn(inventory)
 
 
 ## The Sit key (field.md "Seats and chairs" 3): stands a sitting character up; otherwise, standing still on a
@@ -1643,11 +1653,10 @@ func get_ring_value(key: String) -> int:
 
 
 ## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,
-## face and hair and takes the worn items, a cash item hiding the normal one of its slot; the totals count each
-## normal item's own stats.
+## face and hair and takes the worn items, a cash item hiding the normal one of its slot; the totals count every
+## worn normal item, hidden or not ([method _compute_stats]).
 func refresh_equipment() -> void:
 	var new_look: Array = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
-	stats.equip_stats.clear()
 	var cash_slots: Dictionary = inventory.get(ItemData.Tab.DECO, {})
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
 		var slots: Dictionary = inventory.get(tab, {})
@@ -1655,11 +1664,8 @@ func refresh_equipment() -> void:
 			if slot >= 0:
 				continue
 			var item_id: int = int(slots[slot][0])
-			if tab == ItemData.Tab.EQUIP:
-				if slots[slot].size() > 2:
-					stats.equip_stats[item_id] = slots[slot][2]
-				if cash_slots.has(slot - EquipSlots.CASH_OFFSET):
-					continue
+			if tab == ItemData.Tab.EQUIP and cash_slots.has(slot - EquipSlots.CASH_OFFSET):
+				continue
 			new_look.append([EquipSlots.get_category(item_id), item_id])
 	look = new_look
 	if avatar != null:
@@ -1674,7 +1680,7 @@ func apply_stat_change(changed: Dictionary) -> void:
 	var old_job: int = stats.job
 	for key: String in changed:
 		stats.set(key, changed[key])
-	stats.compute(_equipment, weapon, shield)
+	_compute_stats()
 	_update_shoe()
 	if stats.level > old_level:
 		var effects: SpriteAnimationSetData = Assets.basic_effects()

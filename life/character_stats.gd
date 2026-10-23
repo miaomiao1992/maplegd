@@ -98,8 +98,8 @@ var weapon_usable: bool = false
 
 
 ## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative
-## slots, each with its own stats when it has them), bare hands when no weapon is worn. The server's way to keep
-## its totals current; the client's goes through its avatar ([method compute]).
+## slots, each with its own stats when it has them), bare hands when no weapon is worn. Both the server and the
+## client keep their totals current this way, so a normal item hidden under a cash cover still counts.
 func compute_worn(tabs: Dictionary) -> void:
 	equip_stats.clear()
 	var parts: Array[AvatarPartData] = []
