@@ -1404,11 +1404,10 @@ func teleport_to(target: PortalData) -> bool:
 	return true
 
 
-## Whether pressing up may enter a portal: alive, not attacking and not on a ladder or rope; no foothold is needed
-## (field.md Portals 1-2).
+## Whether pressing up may enter a portal: alive and no attack or skill animation playing (field.md Portals 1-2;
+## the old "on a ladder or rope" check was a misnamed one-time-action check); no foothold is needed.
 func can_enter_portal() -> bool:
-	return not (avatar.is_playing_once() or controller.ladder_rope != null
-			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
+	return not (avatar.is_playing_once() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
 ## Uses the portal the character stands on while Up is held, checked every update: key-down events alone miss
@@ -1468,5 +1467,5 @@ func _unhandled_input(event: InputEvent) -> void:
 				stand_up()
 		elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
 			# Weakness: no jump or down-jump (buffs.md 9).
-			controller.press_jump()
+			controller.press_jump(avatar.is_playing_once())
 		get_viewport().set_input_as_handled()

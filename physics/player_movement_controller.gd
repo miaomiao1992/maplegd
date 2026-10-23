@@ -73,12 +73,13 @@ func set_input(horizontal: int, vertical: int) -> void:
 ## Handles the jump key: a down-jump when holding down on a foothold, otherwise a jump (or a paddle while
 ## swimming). Maps with [constant MapInfoData.FieldLimit.LIMIT_FALL_DOWN] forbid the down-jump and maps with
 ## [constant MapInfoData.FieldLimit.LIMIT_JUMP] the rest (Classic World 0x141891C60 / 0x141891A60; v83 checks
-## both too). Classic World never falls through to a jump with down held, even off a foothold (on a ladder).
-func press_jump() -> void:
+## both too). Classic World never falls through to a jump with down held, even off a foothold (on a ladder), and
+## refuses the down-jump while [param action_playing] (an attack or skill animation; movement.md "The down-jump" 7).
+func press_jump(action_playing: bool = false) -> void:
 	if dead:
 		return
 	if ClientRules.classic_world and input_y > 0:
-		if (foothold != null and not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN
+		if (foothold != null and not action_playing and not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN
 				and _can_down_jump()):
 			_armed_down_jump = foothold
 		return

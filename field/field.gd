@@ -1181,10 +1181,10 @@ func _click_npc(npc: Npc) -> void:
 		_npc_click_ms = time_ms
 
 
-## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while climbing,
-## at most every [constant NPC_KEY_GAP_MS].
+## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while an attack or
+## skill animation plays (climbing is fine), at most every [constant NPC_KEY_GAP_MS].
 func _talk_to_nearest_npc() -> void:
-	if player == null or player.controller.is_climbing() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS:
+	if player == null or player.avatar.is_playing_once() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS:
 		return
 	if hud.status_bar != null and hud.status_bar.is_capturing_keys():
 		return
