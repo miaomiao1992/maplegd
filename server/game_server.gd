@@ -70,6 +70,7 @@ func connect_client(starting_stats: CharacterStats, starting_equipment: Array[in
 		var item: ItemData = Assets.item(item_id)
 		if item != null:
 			session.character.inventory.add(item_id, starting_items[item_id], item.get_slot_max())
+	session.character.refresh_stats()
 	_next_character_id += 1
 	sessions.append(session)
 	return session
@@ -143,6 +144,8 @@ func tick(elapsed_ms: int) -> void:
 	now_ms += elapsed_ms
 	for session: ClientSession in sessions.duplicate():
 		for message: Dictionary in session.take_from_client():
+			# Every handler sees the totals of what is worn, learned and buffed now (Phase 4 audit P4-01).
+			session.character.refresh_stats()
 			_handle(session, message)
 	_tick_fields()
 	_end_cooldowns()

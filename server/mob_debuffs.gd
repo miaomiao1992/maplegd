@@ -2,7 +2,10 @@
 ## server's half. Each entry lists the mob stats a skill sets and their values (a skill level key, "-key" negated,
 ## or a number); "prop" skills land only when the level's prop passes; stuns last `subTime` ms (Steal) or `time`
 ## (Thunder Bolt's 2000 is already in ms), the rest `time` s. DoT skills fill the mob's DoT list (bit 94; buffs.md
-## 26) and the server deals their ticks. Assumed (M): bosses take only the stat cuts (no stun, slow or DoT).
+## 26) on their level's prop and the server deals their ticks. A mob that resists the skill's element takes none
+## of it (CW's skill text: no burn, poison, ice slow or lightning stun). Slow doesn't land on a mob Slow already
+## holds; Steal lands once per mob, its Attack Power even on a boss. Assumed (M): bosses take only the stat cuts
+## (no stun, slow or DoT).
 class_name MobDebuffs
 extends RefCounted
 
@@ -27,6 +30,8 @@ const STEAL: int = 4201002
 const STEAL_BUFF_MS: int = 60000
 ## The stats bosses ignore (assumed).
 const BOSS_IGNORED: Array[int] = [TemporaryStats.MOB_STUN, TemporaryStats.MOB_INDIE_SLOW]
+## The Slow skills: one doesn't land again on a mob either holds (CW's skill text).
+const SLOW_SKILLS: Array[int] = [2101002, 2201002]
 
 
 ## Puts [param skill_id]'s debuff on [param mob], hit by [param session]'s character at [param now_ms]: returns
@@ -39,8 +44,15 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 	var skill: SkillData = Assets.skill(skill_id)
 	if skill == null:
 		return [regular, indie, extras, dots]
+	# A resisted (or immune) element blocks the whole debuff (P4-07).
+	if DamageFormulas.get_element_rate(skill, mob.data, mob.temporary) < 1.0:
+		return [regular, indie, extras, dots]
 	var boss: bool = int(mob.data.get_info("boss", 0)) != 0
 	var entry: Dictionary = DEBUFFS.get(skill_id, {})
+	if skill_id in SLOW_SKILLS and _is_slowed_by_slow(mob):
+		entry = {}
+	if skill_id == STEAL and mob.stolen:
+		entry = {}
 	if not entry.is_empty() and (not entry.get("prop", false) or randi() % 100 < skill.get_value(level, "prop")):
 		var duration: int = _get_duration(skill, level, str(entry.get("duration", "time")))
 		for stat_value: Array in entry["stats"]:
@@ -53,9 +65,10 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 				indie[stat] = {skill_id: [value, 0, duration]}
 			else:
 				regular[stat] = [value, skill_id, duration]
-		if skill_id == STEAL and not regular.is_empty():
+		if skill_id == STEAL:
+			mob.stolen = true
 			_steal_buff(session, skill, level, now_ms)
-	if skill_id in DOT_SKILLS and not boss:
+	if skill_id in DOT_SKILLS and not boss and randi() % 100 < skill.get_value(level, "prop", 100):
 		var dot: Dictionary = make_dot(session.character.stats, skill, level, mob)
 		if not dot.is_empty():
 			mob.set_dot(skill_id, session, dot, now_ms)
@@ -75,6 +88,12 @@ static func make_dot(stats: CharacterStats, skill: SkillData, level: int, mob: S
 	if damage <= 0 or ticks <= 0:
 		return {}
 	return {"damage": damage, "interval_ms": interval * 1000, "ticks": ticks}
+
+
+## Whether one of the Slow skills already slows [param mob].
+static func _is_slowed_by_slow(mob: ServerMob) -> bool:
+	var slows: Dictionary = mob.temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {})
+	return SLOW_SKILLS.any(func(slow: int) -> bool: return slows.has(slow))
 
 
 ## The value [param spec] asks for: a skill level key, "-key" negated, or a number.

@@ -97,6 +97,36 @@ var unbuffed: Dictionary[String, int] = {}
 var weapon_usable: bool = false
 
 
+## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative
+## slots, each with its own stats when it has them), bare hands when no weapon is worn. The server's way to keep
+## its totals current; the client's goes through its avatar ([method compute]).
+func compute_worn(tabs: Dictionary) -> void:
+	equip_stats.clear()
+	var parts: Array[AvatarPartData] = []
+	var weapon: AvatarPartData
+	var shield: AvatarPartData
+	var slots: Dictionary = tabs.get(ItemData.Tab.EQUIP, {})
+	for slot: int in slots:
+		if slot >= 0:
+			continue
+		var item_id: int = int(slots[slot][0])
+		if slots[slot].size() > 2:
+			equip_stats[item_id] = slots[slot][2]
+		var part: AvatarPartData = Assets.avatar_part(EquipSlots.get_category(item_id), item_id)
+		if part == null:
+			continue
+		parts.append(part)
+		if slot == -EquipSlots.WEAPON:
+			weapon = part
+		elif slot == -EquipSlots.SHIELD:
+			shield = part
+	if weapon == null:
+		weapon = Assets.avatar_part("Weapon", DamageFormulas.BARE_HANDS_WEAPON)
+		if weapon != null:
+			parts.append(weapon)
+	compute(parts, weapon, shield)
+
+
 ## Works out the totals with [param equipment] worn (avatar parts; body, head, face and hair add nothing).
 ## [param shield] is the worn shield, if any. Equipment the character doesn't meet the requirements of
 ## ([method meets_requirements], against the totals without it) adds nothing, a weapon included: it still swings

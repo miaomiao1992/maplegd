@@ -266,7 +266,7 @@ var _casting_final_attack: bool = false
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_target := Vector2i.ZERO
 var _dash_until_ms: int = -1
-## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left].
+## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
 var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
@@ -1083,7 +1083,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 						ClientRandom.attacks)
 		if sub[0] != 0 and lines.any(func(line: DamageFormulas.Line) -> bool: return line.damage > 0):
 			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
-					facing_left])
+					facing_left, swing.action])
 			sub = [0, 0]
 		if cleared:
 			for line: DamageFormulas.Line in lines:
@@ -1094,7 +1094,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
-					target.hit_animations, index, hit_sound)
+					target.hit_animations, index, hit_sound, cleared)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,
@@ -1106,7 +1106,8 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		op = Packet.SHOOT_ATTACK
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
-	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
+	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used,
+			avatar.get_action_duration(swing.action_name, swing.delay_scale)))
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
@@ -1122,6 +1123,8 @@ func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
 			continue
 		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(weapon, mob.shown_position, bool(entry[4]),
 				mobs, skill, int(entry[2]))
+		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05).
+		swing.action = int(entry[5])
 		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
 
 

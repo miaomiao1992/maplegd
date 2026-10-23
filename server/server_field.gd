@@ -143,6 +143,7 @@ func tick(now_ms: int) -> void:
 			_summon(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
 	_tick_dots(now_ms)
+	_send_final_attacks(now_ms)
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = {}
 		for entry: Array in mob.temporary.get_expired(now_ms):
@@ -235,7 +236,8 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var skill_id: int = int(message.get("skill_id", 0))
-	if skill_id > 0:
+	# Heal's cost comes with its skill-use request; its undead hits don't charge again (Phase 4 audit P4-03).
+	if skill_id > 0 and skill_id != SkillData.HEAL:
 		var skill: SkillData = Assets.skill(skill_id)
 		var skill_level: int = int(message.get("skill_level", 0))
 		if skill != null:
@@ -274,8 +276,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		# A skill without damage (marker 48: Slow, Threaten) debuffs every mob it reaches.
 		if skill_id > 0 and (landed or no_damage):
 			_debuff(mob, skill_id, int(message.get("skill_level", 0)), session)
-		if landed:
-			# Amazon's Judgement slows what the bowman hits (skills.md 50).
+		if landed and true in target.get("critical", []):
+			# Amazon's Judgement slows what the bowman hits with a critical (skills.md 50; CW's skill text).
 			for passive: int in MobDebuffs.ON_HIT_PASSIVES:
 				if character.stats.get_skill_level(passive) > 0:
 					_debuff(mob, passive, character.stats.get_skill_level(passive), session)
@@ -288,9 +290,10 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 
 
 ## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack that reached a mob, other than a
-## Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop": CTS 101 is set to its id
-## for its "time", then the Final Attack request is sent. Assumed (M): one roll per attack, the first fitting skill
-## in id order, only when a target was sent.
+## Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop"; once the triggering
+## action has played (its "action_ms"; skills.md "Server duties") CTS 101 is set to its id for its "time", then the
+## Final Attack request is sent ([method _send_final_attacks]). Assumed (M): one roll per attack, the first fitting
+## skill in id order, only when a target was sent.
 func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: int) -> void:
 	if int(message.get("op", 0)) == Packet.MAGIC_ATTACK or (message.get("targets", []) as Array).is_empty():
 		return
@@ -309,13 +312,24 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 			continue
 		if randi() % 100 >= skill.get_value(level, "prop"):
 			return
-		var duration: int = skill.get_value(level, "time") * 1000
-		character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, learned_id, learned_id,
-				_server.now_ms + duration)
-		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [learned_id, learned_id,
-				duration]}, {}))
-		session.send_to_client(Packet.final_attack(learned_id))
+		character.pending_final_attack = [_server.now_ms + maxi(int(message.get("action_ms", 0)), 0), learned_id,
+				skill.get_value(level, "time") * 1000]
 		return
+
+
+## Sends the Final Attack procs whose triggering action has ended: CTS 101, then the request (skills.md 41).
+func _send_final_attacks(now_ms: int) -> void:
+	for session: ClientSession in sessions:
+		var pending: Array = session.character.pending_final_attack
+		if pending.is_empty() or now_ms - int(pending[0]) < 0:
+			continue
+		session.character.pending_final_attack = []
+		var skill_id: int = int(pending[1])
+		var duration: int = int(pending[2])
+		session.character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, skill_id, skill_id, now_ms + duration)
+		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [skill_id, skill_id, duration]},
+				{}))
+		session.send_to_client(Packet.final_attack(skill_id))
 
 
 ## An item move or drop (decomp/spec/items.md 7-9): within the tab the inventory swaps or merges; destination 0

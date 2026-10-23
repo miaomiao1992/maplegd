@@ -93,6 +93,8 @@ const MAX_WEAPON_KEYS: int = 19
 ## position, 2 its head, 3 its body center (decomp/spec/buffs.md "Mob stat effects").
 @export var mob_effect: SpriteAnimationData
 @export var mob_effect_pos: int = 0
+## Played once before [member mob_effect] loops ("mob/pre"; Amazon's Judgement), or null.
+@export var mob_effect_pre: SpriteAnimationData
 ## The projectile, and per-level ones (Three Snails), by level.
 @export var ball: SpriteAnimationData
 @export var level_balls: Dictionary = {}

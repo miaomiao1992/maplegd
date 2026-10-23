@@ -30,6 +30,9 @@ var storage_npc: int = 0
 var storage: Dictionary = ServerStorage.make_storage()
 ## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
 var saved_locations: Dictionary[String, int] = {}
+## A rolled Final Attack proc waiting for the triggering action to end: [due server ms, skill id, duration ms], or
+## empty.
+var pending_final_attack: Array = []
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.
@@ -79,13 +82,22 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 	return changed
 
 
-## The max HP and MP the server caps at: the base with the passives (equipment isn't counted yet).
+## Works out the stats' totals again from what the character wears, its level, skills and buffs
+## ([method CharacterStats.compute_worn]).
+func refresh_stats() -> void:
+	stats.compute_worn(inventory.tabs)
+
+
+## The max HP and MP the server caps at: the totals with equipment, passives and buffs, worked out afresh (a level
+## or AP may have just raised the base).
 func get_max_hp() -> int:
-	return Passives.get_boosted_max(stats, stats.max_hp, "mhpR")
+	refresh_stats()
+	return stats.total_max_hp
 
 
 func get_max_mp() -> int:
-	return Passives.get_boosted_max(stats, stats.max_mp, "mmpR")
+	refresh_stats()
+	return stats.total_max_mp
 
 
 ## Takes [param amount] damage (HP never below 0). Under Magic Guard trunc(amount × n / 100) of it, at most the

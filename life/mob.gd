@@ -160,6 +160,8 @@ class Hit:
 	var critical: bool = false
 	## The hit's sound: the skill's "Hit", else (empty) the mob's "Damage" (audio.md 14).
 	var sound: String = ""
+	## A marker-48 skill's hit shows no number, not even "Miss" (0x141D15320 tests process 48).
+	var no_number: bool = false
 
 
 ## Forgets the built templates (at a field change, with the asset cache's field entries).
@@ -325,7 +327,8 @@ func refresh_stat_effects() -> void:
 		controller.attributes.fly_speed = attributes.fly_speed
 	var iced: bool = (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary).has(COLD_BEAM)
 	if sprite != null:
-		sprite.modulate = ICE_TINT if iced else Color.WHITE
+		# Only the mob's own frame takes the tint, not the stat art drawn as its children (P4-09).
+		sprite.self_modulate = ICE_TINT if iced else Color.WHITE
 	for reason: int in _stat_effects.keys():
 		if not reasons.has(reason):
 			_stat_effects[reason].queue_free()
@@ -336,6 +339,14 @@ func refresh_stat_effects() -> void:
 			continue
 		var effect := SpriteAnimationPlayer.new()
 		effect.animation = skill.mob_effect
+		# A "pre" part plays once first, then the loop (P4-08).
+		if skill.mob_effect_pre != null:
+			effect.animation = skill.mob_effect_pre
+			effect.looping = false
+			effect.finished.connect(func() -> void:
+				effect.looping = true
+				effect.animation = skill.mob_effect
+				effect.restart(), CONNECT_ONE_SHOT)
 		effect.set_meta(&"pos", skill.mob_effect_pos)
 		sprite.add_child(effect)
 		_stat_effects[reason] = effect
@@ -503,9 +514,10 @@ func reveal() -> void:
 ## damage.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
 		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1, animations: Array = [],
-		line: int = 0, sound: String = "") -> void:
+		line: int = 0, sound: String = "", no_number: bool = false) -> void:
 	var hit := Hit.new()
 	hit.sound = sound
+	hit.no_number = no_number
 	hit.knockback_type = knockback_type
 	hit.animations = animations
 	hit.line = line
@@ -693,8 +705,10 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			continue
 		_hits.erase(hit)
 		if hit.damage <= 0:
-			# A miss shows "Miss" and provokes the mob, but neither hurts it nor makes it react.
-			damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
+			# A miss shows "Miss" (a marker-48 hit nothing) and provokes the mob, but neither hurts it nor makes it
+			# react.
+			if not hit.no_number:
+				damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
 			provoke(player)
 			continue
 		_show_hit_effect(hit)

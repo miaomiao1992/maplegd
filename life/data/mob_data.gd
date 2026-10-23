@@ -49,6 +49,8 @@ const HIT_ACTION: int = 6
 const MAX_HIT_ACTIONS: int = 3
 ## Highest walk / fly speed, in percent.
 const SPEED_CAP: int = 140
+## The slowest a slowed mob gets, in % (mobs.md).
+const SLOW_FLOOR: int = 10
 
 
 ## Returns the movement stats of this template: walk and fly speed (speed + [param speed_change] + 100)% clamped to
@@ -56,14 +58,22 @@ const SPEED_CAP: int = 140
 ## and drag.
 func create_movement_attributes(speed_change: int = 0) -> MovementAttributes:
 	var attributes := MovementAttributes.new()
-	attributes.walk_speed = clampi(int(get_info("speed", 0)) + speed_change + 100, 0, SPEED_CAP) * 0.01
+	attributes.walk_speed = _clamp_speed(int(get_info("speed", 0)) + 100, speed_change) * 0.01
 	attributes.walk_acceleration = WALK_FORCE_SCALE
 	attributes.walk_drag = WALK_FORCE_SCALE
 	if get_animation(&"fly") != null:
 		attributes.fly_acceleration = 1.0
-		var fly_speed: int = int(get_info("flySpeed", 0)) + speed_change + 100
-		attributes.fly_speed = clampi(fly_speed, 0, SPEED_CAP) * 0.01
+		attributes.fly_speed = _clamp_speed(int(get_info("flySpeed", 0)) + 100, speed_change) * 0.01
 	return attributes
+
+
+## A speed of [param base] % changed by [param speed_change], in 0..140 %; a slow stops at 10 % (or the base,
+## when that is lower: a mob that doesn't move stays still; mobs.md 10-140 %, dec6.c:890).
+static func _clamp_speed(base: int, speed_change: int) -> int:
+	var speed: int = clampi(base + speed_change, 0, SPEED_CAP)
+	if speed_change < 0:
+		speed = maxi(speed, mini(clampi(base, 0, SPEED_CAP), SLOW_FLOOR))
+	return speed
 
 
 ## Returns how long the animation of [param action] takes to play once, in ms (CMob 0x664DA5), or 0.
