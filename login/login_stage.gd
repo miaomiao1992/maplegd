@@ -19,6 +19,8 @@ const CREATION_MOVE_MS: float = 495.0
 const BGM: String = "BgmUI/TitleClassic"
 ## Entering the game fades the stage to black linearly (live recording 2026-10-24: ~300 ms), then the field fades in.
 const ENTER_FADE_MS: float = 300.0
+## The login music fades out over this long when the character is accepted.
+const BGM_FADE_OUT_MS: int = 1000
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
 
@@ -377,10 +379,12 @@ func _enter_game(character_id: int, map_id: int) -> void:
 		return
 	_entering = true
 	_set_locked(true)
-	# The server accepted the character: Game/GameIn plays now, on character select (live recording 2026-10-24), and
-	# the login music fades out with the screen.
+	# The server accepted the character: Game/GameIn plays now, on character select, and the login music fades out
+	# over 1 s, outliving the stage (live recording 2026-10-24; audio.md 6).
 	Sfx.play(self, "Game/GameIn")
-	_bgm.play("", int(ENTER_FADE_MS))
+	_bgm.reparent(get_tree().root)
+	_bgm.play("", BGM_FADE_OUT_MS)
+	get_tree().create_timer(BGM_FADE_OUT_MS / 1000.0).timeout.connect(_bgm.queue_free)
 	_fade.name = &"Fade"
 	add_child(_fade)
 	var tween: Tween = create_tween()
