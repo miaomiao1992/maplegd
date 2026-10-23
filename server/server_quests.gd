@@ -50,9 +50,29 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Packet.QUEST_RESTORE_ITEM:
 			_restore(session, quest, message)
 		Packet.QUEST_FORFEIT:
-			if session.character.quests.get_state(quest.id) == QuestRecords.State.STARTED:
-				session.character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
-				session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
+			_forfeit(server, session, quest, message)
+
+
+## Forfeits a started [param quest] (quests.md 4, the resign keys): Act/0's items flagged "resignRemove" are taken
+## back (as many as it gave, up to what is held), the record goes back to not started, then the quest's
+## "resignScript" (info) runs. Not modeled: which quests refuse with SP 2230.
+static func _forfeit(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	if character.quests.get_state(quest.id) != QuestRecords.State.STARTED:
+		return
+	for entry: Dictionary in QuestData.get_entries(quest.start_act, "item"):
+		var item_id: int = int(entry.get("id", 0))
+		var count: int = mini(int(entry.get("count", 1)), _count(character.inventory, item_id))
+		if int(entry.get("resignRemove", 0)) == 0 or count <= 0:
+			continue
+		var changed: Dictionary = character.inventory.take_item(item_id, count)
+		if not changed.is_empty():
+			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
+	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
+	var script_name: String = str(quest.info.get("resignScript", ""))
+	if not script_name.is_empty() and character.conversation == null:
+		_launch_script(server, session, quest, message, script_name)
 
 
 ## Runs [param check]'s script [param key] for [param quest] (quests.md 4-6) as a conversation with the request's NPC:
@@ -74,6 +94,15 @@ static func _run_script(server: GameServer, session: ClientSession, quest: Quest
 		return
 	elif needs_complete and QuestChecks.check_complete(quest, context, npc_id) != QuestChecks.OK:
 		return
+	_launch_script(server, session, quest, message, script_name)
+
+
+## Starts quest script [param script_name] for [param quest] as a conversation with the request's NPC (a script not
+## written yet says so).
+static func _launch_script(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
+		script_name: String) -> void:
+	var character: ServerCharacter = session.character
+	var npc_id: int = int(message.get("npc_id", 0))
 	var path: String = QuestScript.SCRIPT_PATH % script_name
 	var script: QuestScript = (load(path) as GDScript).new() as QuestScript if ResourceLoader.exists(path) \
 			else TodoQuestScript.new()
@@ -182,13 +211,16 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 	var money: int = int(act.get("money", 0))
 	if not _can_pay(session, money):
 		return false
-	var lines: Array = []
-	var code: int = _apply_items(session, act, int(message.get("selection", -1)), lines)
+	var rows: Array[Dictionary] = []
+	var code: int = _plan_items(session, act, int(message.get("selection", -1)), rows)
 	if code != Packet.QUEST_SUCCESS:
 		session.send_to_client(Packet.quest_result(code, quest.id))
 		return false
+	# CW's order: the record update, then the inventory and stat changes, then the result (quests.md Rewards 3).
 	character.quests.apply(quest.id, QuestRecords.State.COMPLETED, context.now)
 	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
+	var lines: Array = []
+	_give_items(session, rows, lines)
 	var reward_exp: int = int(act.get("exp", 0))
 	if reward_exp > 0:
 		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
@@ -256,9 +288,20 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 			session.send_to_client(Packet.quest_result(code, quest.id))
 
 
+## Plans and gives [param act]'s items in one go (a start's Act/0): the result code, success when all fit.
 static func _apply_items(session: ClientSession, act: Dictionary, selection: int, lines: Array = []) -> int:
-	var character: ServerCharacter = session.character
 	var rows: Array[Dictionary] = []
+	var code: int = _plan_items(session, act, selection, rows)
+	if code == Packet.QUEST_SUCCESS:
+		_give_items(session, rows, lines)
+	return code
+
+
+## Picks [param act]'s item rows for the character (job / gender, one "prop" row by weight, the chosen one) into
+## [param rows] and tests them on a copy of the inventory: success when they all fit, else the result code; nothing
+## changes.
+static func _plan_items(session: ClientSession, act: Dictionary, selection: int, rows: Array[Dictionary]) -> int:
+	var character: ServerCharacter = session.character
 	var weighted: Array[Dictionary] = []
 	var chosen: Array[Dictionary] = []
 	for entry: Dictionary in QuestData.get_entries(act, "item"):
@@ -298,6 +341,13 @@ static func _apply_items(session: ClientSession, act: Dictionary, selection: int
 				trial.add(item_id, count, item.get_slot_max(), _make_stats(item))
 		if changed.is_empty():
 			return Packet.QUEST_INVENTORY_FULL if count > 0 else Packet.QUEST_UNKNOWN_ERROR
+	return Packet.QUEST_SUCCESS
+
+
+## Gives and takes [param rows] (planned by [method _plan_items]), sending each inventory change; [param lines]
+## gets [item id, count] each for the chat lines.
+static func _give_items(session: ClientSession, rows: Array[Dictionary], lines: Array) -> void:
+	var character: ServerCharacter = session.character
 	for entry: Dictionary in rows:
 		var item_id: int = int(entry.get("id", 0))
 		var count: int = int(entry.get("count", 1))
@@ -308,7 +358,6 @@ static func _apply_items(session: ClientSession, act: Dictionary, selection: int
 				character.inventory.add(item_id, count, item.get_slot_max(), _make_stats(item))
 		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
 		lines.append([item_id, count])
-	return Packet.QUEST_SUCCESS
 
 
 ## Whether reward row [param entry] is for [param character]'s job and gender.
