@@ -370,8 +370,7 @@ func _quest_at(y: float) -> int:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
-				WindowPlacement.get_screen(self))
+		position = WindowPlacement.drag(self, motion, _drag_offset)
 		accept_event()
 		return
 	var click := event as InputEventMouseButton

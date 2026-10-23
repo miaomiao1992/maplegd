@@ -279,8 +279,7 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		if _dragging:
-			position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
-					WindowPlacement.get_screen(self))
+			position = WindowPlacement.drag(self, motion, _drag_offset)
 			return
 		_update_tool_tip(motion.position)
 		return

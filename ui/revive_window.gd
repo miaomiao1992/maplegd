@@ -158,7 +158,4 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		var parent := get_parent() as Control
-		var screen: Vector2 = parent.size if parent != null else get_viewport_rect().size
-		var target: Vector2 = position + motion.position - _drag_offset
-		position = Vector2(clampf(target.x, 0.0, screen.x - size.x), clampf(target.y, 0.0, screen.y - size.y)).round()
+		position = WindowPlacement.drag(self, motion, _drag_offset)

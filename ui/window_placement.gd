@@ -1,8 +1,8 @@
-## Where the HUD's windows go (decomp/spec/ui.md 9-12): dragged windows are clamped to the screen and snap to its
-## edges, and each window with an id has its position saved per resolution (the client's uiWnd keys) and restored
-## when it is next shown, at that resolution.
-## Assumed: the keys live in a ConfigFile of their own ([constant CONFIG_PATH]); the window z (uiWndZ<id>) isn't
-## saved.
+## Where the HUD's windows go (decomp/spec/ui.md 9-12). Every window's drag snaps on each mouse move: to the other
+## open windows, then to the screen edges, and lets go once the cursor drifts more than [constant RELEASE_DISTANCE]
+## from where it grabbed. Each window with an id has its position (and an option such as the minimap's state) saved
+## per resolution under the client's keys (subkey ui\<W>x<H>, values <id>x / <id>y / uiOpt<id>), in a ConfigFile of
+## the clone's own ([constant CONFIG_PATH]).
 class_name WindowPlacement
 extends RefCounted
 
@@ -20,35 +20,48 @@ enum Id {
 }
 
 const CONFIG_PATH: String = "user://ui_windows.cfg"
-const SECTION: String = "windows"
-## After a move an edge this close to a screen edge snaps to it (ui.md 9).
+## An edge this close to another window's or the screen's snaps to it (ui.md 9).
 const SNAP_DISTANCE: float = 10.0
-## A position is kept within −5 .. W − 16 and −5 .. H − 16 (ui.md 10).
-const CLAMP_LOW: float = -5.0
-const CLAMP_HIGH_INSET: float = 16.0
+## A snapped axis goes back under the cursor once the cursor is this far from where it grabbed (ui.md 9c).
+const RELEASE_DISTANCE: float = 15.0
+## Edge alignment with another window applies only outside it shrunk by this much (ui.md 9a).
+const ALIGN_INSET: float = 5.0
 ## A saved position this far outside the screen is ignored (ui.md 11).
 const OFF_SCREEN_MARGIN: float = 5.0
-## The client's two named resolutions; any other uses the custom keys.
-const SMALL := Vector2i(800, 600)
-const LARGE := Vector2i(1024, 768)
 
+## The open windows others snap to (registered by the HUD).
+static var _windows: Array[Control] = []
 static var _config: ConfigFile
 
 
-## Where a window dragged to [param target] goes on a [param screen]-sized screen: clamped (ui.md 10), then an edge
-## within [constant SNAP_DISTANCE] of a screen edge snapped to it (ui.md 9).
-static func dragged(window: Control, target: Vector2, screen: Vector2) -> Vector2:
-	var at := Vector2(clampf(target.x, CLAMP_LOW, screen.x - CLAMP_HIGH_INSET),
-			clampf(target.y, CLAMP_LOW, screen.y - CLAMP_HIGH_INSET)).round()
-	if absf(at.x) <= SNAP_DISTANCE:
-		at.x = 0.0
-	elif absf(screen.x - (at.x + window.size.x)) <= SNAP_DISTANCE:
-		at.x = screen.x - window.size.x
-	if absf(at.y) <= SNAP_DISTANCE:
-		at.y = 0.0
-	elif absf(screen.y - (at.y + window.size.y)) <= SNAP_DISTANCE:
-		at.y = screen.y - window.size.y
-	return at
+## Lets other windows snap to [param window] while it is shown.
+static func register(window: Control) -> void:
+	_windows = _windows.filter(func(known: Control) -> bool: return is_instance_valid(known))
+	if not _windows.has(window):
+		_windows.append(window)
+
+
+## Where [param window] goes for drag step [param motion], grabbed at [param grab] (the cursor's offset in it when
+## the drag began; ui.md 9): moved by the cursor's step, snapped to the other open windows (each other open window
+## whose rect grown by 10 px it overlaps: outside edges, then edge alignment unless it overlaps the other shrunk by
+## 5 px), then to the screen edges, each axis on its own; an axis more than [constant RELEASE_DISTANCE] from under
+## the cursor goes back there.
+static func drag(window: Control, motion: InputEventMouseMotion, grab: Vector2) -> Vector2:
+	var target: Vector2 = window.position + motion.position - grab
+	var at: Vector2 = (window.position + motion.relative).round()
+	var size: Vector2 = window.size
+	for other: Control in _windows:
+		if other == window or not is_instance_valid(other) or not other.is_visible_in_tree():
+			continue
+		at = _snap_to_window(at, size, Rect2(other.position, other.size))
+	var screen: Vector2 = get_screen(window)
+	at.x = _snap_to_line(at.x, size.x, 0.0, screen.x)
+	at.y = _snap_to_line(at.y, size.y, 0.0, screen.y)
+	if absf(at.x - target.x) > RELEASE_DISTANCE:
+		at.x = target.x
+	if absf(at.y - target.y) > RELEASE_DISTANCE:
+		at.y = target.y
+	return at.round()
 
 
 ## The size of the screen [param window] is placed on (its parent's, else the viewport's).
@@ -57,37 +70,78 @@ static func get_screen(window: Control) -> Vector2:
 	return parent.size if parent != null else window.get_viewport_rect().size
 
 
-## Saves [param window]'s position as window [param id]'s for the [param screen] resolution.
-static func save(id: int, at: Vector2, screen: Vector2) -> void:
-	var keys: Array[String] = _keys(id, Vector2i(screen))
+## Records window [param id]'s position (and [param option] unless null) for the [param screen] resolution.
+static func save(id: int, at: Vector2, screen: Vector2, option: Variant = null) -> void:
+	var section: String = _section(screen)
 	var config: ConfigFile = _get_config()
-	config.set_value(SECTION, keys[0], int(at.x))
-	config.set_value(SECTION, keys[1], int(at.y))
+	config.set_value(section, "%dx" % id, int(at.x))
+	config.set_value(section, "%dy" % id, int(at.y))
+	if option != null:
+		config.set_value(section, "uiOpt%d" % id, option)
 	config.save(CONFIG_PATH)
 
 
-## Window [param id]'s saved position at the [param screen] resolution, clamped like the client reads it (ui.md 10),
-## or null when there is none or it lies off the screen.
-static func load_saved(id: int, screen: Vector2) -> Variant:
-	var keys: Array[String] = _keys(id, Vector2i(screen))
+## Records window [param id]'s option ([param value]) for the [param screen] resolution.
+static func save_option(id: int, value: Variant, screen: Vector2) -> void:
 	var config: ConfigFile = _get_config()
-	if not config.has_section_key(SECTION, keys[0]) or not config.has_section_key(SECTION, keys[1]):
+	config.set_value(_section(screen), "uiOpt%d" % id, value)
+	config.save(CONFIG_PATH)
+
+
+## Window [param id]'s saved option at the [param screen] resolution, or [param default].
+static func load_option(id: int, screen: Vector2, default: Variant) -> Variant:
+	return _get_config().get_value(_section(screen), "uiOpt%d" % id, default)
+
+
+## Window [param id]'s saved position at the [param screen] resolution, or null when there is none or it lies off
+## the screen (ui.md 11).
+static func load_saved(id: int, screen: Vector2) -> Variant:
+	var section: String = _section(screen)
+	var config: ConfigFile = _get_config()
+	if not config.has_section_key(section, "%dx" % id) or not config.has_section_key(section, "%dy" % id):
 		return null
-	var at := Vector2(int(config.get_value(SECTION, keys[0])), int(config.get_value(SECTION, keys[1])))
+	var at := Vector2(int(config.get_value(section, "%dx" % id)), int(config.get_value(section, "%dy" % id)))
 	if at.x < -OFF_SCREEN_MARGIN or at.y < -OFF_SCREEN_MARGIN or at.x > screen.x - OFF_SCREEN_MARGIN \
 			or at.y > screen.y - OFF_SCREEN_MARGIN:
 		return null
-	return Vector2(clampf(at.x, CLAMP_LOW, screen.x - CLAMP_HIGH_INSET),
-			clampf(at.y, CLAMP_LOW, screen.y - CLAMP_HIGH_INSET))
+	return at
 
 
-## The client's key names for window [param id] at [param screen] (ui.md 10).
-static func _keys(id: int, screen: Vector2i) -> Array[String]:
-	if screen == SMALL:
-		return ["uiWndX%d" % id, "uiWndY%d" % id]
-	if screen == LARGE:
-		return ["uiWndLargeX%d" % id, "uiWndLargeY%d" % id]
-	return ["uiWndCustomX%d_%dx%d" % [id, screen.x, screen.y], "uiWndCustomY%d_%dx%d" % [id, screen.x, screen.y]]
+## Snaps a window at [param at] sized [param size] to [param other] when it comes within 10 px of it (ui.md 9a).
+static func _snap_to_window(at: Vector2, size: Vector2, other: Rect2) -> Vector2:
+	if not Rect2(at, size).intersects(other.grow(SNAP_DISTANCE)):
+		return at
+	# Outside: against the other's far edge, else its near edge.
+	at.x = _snap_outside(at.x, size.x, other.position.x, other.size.x)
+	at.y = _snap_outside(at.y, size.y, other.position.y, other.size.y)
+	# Edge alignment, unless it overlaps the other's inner part.
+	if not Rect2(at, size).intersects(other.grow(-ALIGN_INSET)):
+		at.x = _snap_to_line(at.x, size.x, other.position.x, other.end.x)
+		at.y = _snap_to_line(at.y, size.y, other.position.y, other.end.y)
+	return at
+
+
+## One axis outside another window: the start onto its end, else the end onto its start.
+static func _snap_outside(start: float, length: float, other_start: float, other_length: float) -> float:
+	if absf(start - (other_start + other_length)) <= SNAP_DISTANCE:
+		return other_start + other_length
+	if absf(start + length - other_start) <= SNAP_DISTANCE:
+		return other_start - length
+	return start
+
+
+## One axis onto a span's lines: the start onto [param low], else the end onto [param high] (ui.md 9b, 9a's
+## alignment).
+static func _snap_to_line(start: float, length: float, low: float, high: float) -> float:
+	if absf(start - low) <= SNAP_DISTANCE:
+		return low
+	if absf(start + length - high) <= SNAP_DISTANCE:
+		return high - length
+	return start
+
+
+static func _section(screen: Vector2) -> String:
+	return "ui\\%dx%d" % [int(screen.x), int(screen.y)]
 
 
 static func _get_config() -> ConfigFile:

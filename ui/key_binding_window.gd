@@ -317,8 +317,7 @@ func _gui_input(event: InputEvent) -> void:
 		_dragging = false
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
-				WindowPlacement.get_screen(self))
+		position = WindowPlacement.drag(self, motion, _drag_offset)
 
 
 ## A click outside the window while a binding is held drops it there.

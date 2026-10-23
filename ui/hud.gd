@@ -70,7 +70,8 @@ var _modals: Array = []
 var _escape_stack: Array[Control] = []
 var _escape_close: Dictionary[Control, Callable] = {}
 ## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution
-## (→ the position last placed or saved, so a resize alone isn't a move); the ones moved since their last save.
+## (→ the position last placed or saved, so a resize alone isn't a move); the ones moved since their last save (one
+## never moved stays at its default and isn't saved; ui.md 10).
 var _placement_ids: Dictionary[Control, int] = {}
 var _restored: Dictionary[Control, Vector2] = {}
 var _moved: Dictionary[Control, bool] = {}
@@ -377,6 +378,7 @@ func show_revive(on_the_spot: bool, on_town: Callable) -> void:
 		return
 	revive_window = ReviveWindow.create(on_the_spot)
 	_root.add_child(revive_window)
+	WindowPlacement.register(revive_window)
 	var center: Callable = func() -> void:
 		revive_window.position = ((_root.size - revive_window.size) / 2.0).floor()
 	center.call()
@@ -457,6 +459,7 @@ func show_trade_window(window: Control) -> void:
 	if equipment_window != null:
 		equipment_window.release_held()
 	_root.add_child(window)
+	WindowPlacement.register(window)
 	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
 	_raise_popups()
 
@@ -749,13 +752,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	# A moved window's position is saved once the mouse lets go (not on every drag step).
-	if not _moved.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		for window: Control in _moved:
-			if is_instance_valid(window):
-				WindowPlacement.save(_placement_ids[window], window.position, _root.size)
-				_restored[window] = window.position
-		_moved.clear()
 	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
@@ -811,12 +807,16 @@ func _add_button_sounds(node: Node) -> void:
 	button.pressed.connect(func() -> void: Sfx.play(button, "UI/BtMouseClick"))
 
 
-## Saves [param window]'s position as window [param id]'s for each resolution and puts it at the saved one when it
-## is first shown at a resolution (after its own first placement; ui.md 10-11).
+## Saves [param window]'s position as window [param id]'s for each resolution when it closes (and on exit and
+## before a resolution change), and puts it at the saved one when it is first shown at a resolution (after its own
+## first placement; ui.md 10-11). Other windows snap to it.
 func _track_placement(window: Control, id: int) -> void:
 	_placement_ids[window] = id
+	WindowPlacement.register(window)
 	window.visibility_changed.connect(func() -> void:
-		if window.visible and not _restored.has(window):
+		if not window.visible:
+			_save_placement(window, _root.size)
+		elif not _restored.has(window):
 			_restore_placement.call_deferred(window))
 	# Only a drag (the left button held) moves it for saving: code placing it, or a resize, doesn't.
 	window.item_rect_changed.connect(func() -> void:
@@ -837,7 +837,29 @@ func _restore_placement(window: Control) -> void:
 		if "_placed" in window:
 			window.set("_placed", true)
 		window.position = saved
+	# The minimap's state is its saved option (uiOpt4).
+	if window is MinimapWindow:
+		var minimap_window := window as MinimapWindow
+		var saved_state: int = int(WindowPlacement.load_option(_placement_ids[window], _root.size, minimap_window.state))
+		if saved_state != minimap_window.state:
+			minimap_window.set_state(saved_state as MinimapWindow.State)
 	_restored[window] = window.position
+
+
+## Saves [param window]'s position for the [param screen] resolution if it was moved since its last save.
+func _save_placement(window: Control, screen: Vector2) -> void:
+	if not is_instance_valid(window) or not _moved.has(window):
+		return
+	_moved.erase(window)
+	WindowPlacement.save(_placement_ids[window], window.position, screen)
+	_restored[window] = window.position
+
+
+## The open windows' moved positions are saved when the game closes (the client writes them on exit).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		for window: Control in _moved.keys():
+			_save_placement(window, _root.size)
 
 
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
@@ -845,6 +867,11 @@ func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
 	var ui_scale: float = 2.0 if window_size.y >= UI_SCALE_HEIGHT else 1.0
 	scale = Vector2(ui_scale, ui_scale)
+	var old_screen: Vector2 = _root.size
+	# Moved windows are saved for the old resolution before it changes (ui.md 10).
+	if old_screen != window_size / ui_scale and old_screen != Vector2.ZERO:
+		for window: Control in _moved.keys():
+			_save_placement(window, old_screen)
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
 	# The popups layer spans the HUD, so tooltips placed in it can be kept on screen.
@@ -857,6 +884,8 @@ func _fit() -> void:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
+	if old_screen == _root.size:
+		return
 	var old_restored: Array[Control] = _restored.keys()
 	_restored.clear()
 	_moved.clear()

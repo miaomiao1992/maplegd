@@ -432,7 +432,7 @@ func _gui_input(event: InputEvent) -> void:
 		_dragging = false
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		_move_to(position + motion.position - _drag_offset)
+		position = WindowPlacement.drag(self, motion, _drag_offset)
 
 
 ## A click outside the window while holding an item drops it on the field (a click on another window would hand it
@@ -782,8 +782,3 @@ func _get_tab_at(at: Vector2) -> int:
 			return tab.get_index() + ItemData.Tab.EQUIP
 	return 0
 
-
-## Moves the window, kept on the screen like the client clamps saved positions (decomp/spec/ui.md 10: x in
-## −5..W − 16, y in −5..H − 16), with an edge within [constant WindowPlacement.SNAP_DISTANCE] of a screen edge snapped to it.
-func _move_to(target: Vector2) -> void:
-	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))

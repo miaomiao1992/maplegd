@@ -141,9 +141,18 @@ func set_map(data: MapData) -> void:
 	_place_markers()
 
 
-## Changes to [param new_state] (State).
+## Keeps [param at] on the screen: the minimap is the only window clamped so (x in 0 .. W − w, y in 0 .. H − h;
+## ui.md 9).
+func _clamp_to_screen(at: Vector2) -> Vector2:
+	var screen: Vector2 = WindowPlacement.get_screen(self)
+	return Vector2(clampf(at.x, 0.0, maxf(screen.x - size.x, 0.0)), clampf(at.y, 0.0, maxf(screen.y - size.y, 0.0)))
+
+
+## Changes to [param new_state] (State), saved as the window's uiOpt4 for this resolution.
 func set_state(new_state: State) -> void:
 	state = new_state
+	if get_parent() != null:
+		WindowPlacement.save_option(WindowPlacement.Id.MINIMAP, int(state), WindowPlacement.get_screen(self))
 	_relayout()
 	_place_markers()
 
@@ -249,6 +258,9 @@ func _relayout() -> void:
 	@warning_ignore("integer_division")
 	_canvas_x = (window_size.x - _view_size.x) / 2
 	size = window_size
+	# The rebuild keeps the top-left, then the minimap's clamp (ui.md 9: growing at an edge pushes it in).
+	if get_parent() != null:
+		position = _clamp_to_screen(position)
 	_view.visible = _shown != State.TITLE
 	_view.position = Vector2(SIDE, _top)
 	_view.size = Vector2(window_size.x - 2 * SIDE, _view_size.y)
@@ -478,8 +490,7 @@ func _draw_text(font: Font, text: String, at: Vector2, color: Color) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
-				WindowPlacement.get_screen(self))
+		position = _clamp_to_screen(WindowPlacement.drag(self, motion, _drag_offset))
 		accept_event()
 		return
 	if motion != null:

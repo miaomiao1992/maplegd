@@ -358,7 +358,7 @@ func _gui_input(event: InputEvent) -> void:
 		_set_hovered_row(_get_row_at(motion.position))
 		_place_tool_tip()
 		if _dragging:
-			_move_to(position + motion.position - _drag_offset)
+			position = WindowPlacement.drag(self, motion, _drag_offset)
 
 
 func _notification(what: int) -> void:
@@ -441,7 +441,3 @@ func _get_tab_at(at: Vector2) -> int:
 			return control.get_index()
 	return -1
 
-
-## Moves the window to [param target], kept on screen and snapped to its edges within [constant WindowPlacement.SNAP_DISTANCE].
-func _move_to(target: Vector2) -> void:
-	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))

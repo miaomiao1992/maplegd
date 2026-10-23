@@ -22,7 +22,8 @@ const IMAGES: Array[String] = ["WorldMap001", "WorldMap000"]
 const IMAGE_AT := Vector2(7, 33)
 const TITLE_AT := Vector2(8, 10)
 const EXTRA := Vector2(14, 51)
-const FIRST_POSITION := Vector2(283, 84)
+## The box the default position centers.
+const DEFAULT_BOX := Vector2(800, 600)
 const DRAG_HEIGHT: float = 25.0
 const MAX_SPOTS: int = 200
 
@@ -109,7 +110,9 @@ func show_map(shown_image: String, map_id: int) -> void:
 				"title": str(_image.values.get(key + "title", ""))})
 	if not _placed:
 		_placed = true
-		position = FIRST_POSITION
+		# Centered by default at every resolution (ui.md 11): the client centers an 800 × 600 box, giving (283, 84) at
+		# 1366 × 768 whatever the art's size (M).
+		position = ((WindowPlacement.get_screen(self) - DEFAULT_BOX) / 2.0).floor()
 	visible = true
 	queue_redraw()
 
@@ -187,8 +190,7 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		if _dragging:
-			position = WindowPlacement.dragged(self, position + motion.position - _drag_offset,
-					WindowPlacement.get_screen(self))
+			position = WindowPlacement.drag(self, motion, _drag_offset)
 		else:
 			_update_tool_tip(motion.position)
 		accept_event()

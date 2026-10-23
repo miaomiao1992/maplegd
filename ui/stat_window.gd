@@ -388,10 +388,5 @@ func _on_main_input(event: InputEvent) -> void:
 		_drag_offset = button.position
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
-		_move_to(position + motion.position - _drag_offset)
+		position = WindowPlacement.drag(self, motion, _drag_offset)
 
-
-## Moves Main to [param target], kept on screen and snapped to its edges within [constant WindowPlacement.SNAP_DISTANCE] (Detail
-## isn't counted).
-func _move_to(target: Vector2) -> void:
-	position = WindowPlacement.dragged(self, target, WindowPlacement.get_screen(self))
