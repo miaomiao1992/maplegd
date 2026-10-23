@@ -69,12 +69,9 @@ var _modals: Array = []
 ## same path as its X). Clicking a window doesn't reorder it.
 var _escape_stack: Array[Control] = []
 var _escape_close: Dictionary[Control, Callable] = {}
-## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution
-## (→ the position last placed or saved, so a resize alone isn't a move); the ones moved since their last save (one
-## never moved stays at its default and isn't saved; ui.md 10).
+## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution.
 var _placement_ids: Dictionary[Control, int] = {}
-var _restored: Dictionary[Control, Vector2] = {}
-var _moved: Dictionary[Control, bool] = {}
+var _restored: Dictionary[Control, bool] = {}
 
 
 func _init() -> void:
@@ -818,11 +815,6 @@ func _track_placement(window: Control, id: int) -> void:
 			_save_placement(window, _root.size)
 		elif not _restored.has(window):
 			_restore_placement.call_deferred(window))
-	# Only a drag (the left button held) moves it for saving: code placing it, or a resize, doesn't.
-	window.item_rect_changed.connect(func() -> void:
-		if window.visible and _restored.has(window) and window.position != _restored[window] \
-				and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			_moved[window] = true)
 	if window.visible:
 		_restore_placement.call_deferred(window)
 
@@ -843,23 +835,25 @@ func _restore_placement(window: Control) -> void:
 		var saved_state: int = int(WindowPlacement.load_option(_placement_ids[window], _root.size, minimap_window.state))
 		if saved_state != minimap_window.state:
 			minimap_window.set_state(saved_state as MinimapWindow.State)
-	_restored[window] = window.position
+	_restored[window] = true
 
 
-## Saves [param window]'s position for the [param screen] resolution if it was moved since its last save.
+## Saves [param window]'s position for the [param screen] resolution as it closes (ui.md 10): every window shown at
+## this resolution, except one still at its cascade default (rule 11's table).
 func _save_placement(window: Control, screen: Vector2) -> void:
-	if not is_instance_valid(window) or not _moved.has(window):
+	if not is_instance_valid(window) or not _restored.has(window):
 		return
-	_moved.erase(window)
-	WindowPlacement.save(_placement_ids[window], window.position, screen)
-	_restored[window] = window.position
+	var id: int = _placement_ids[window]
+	if window.position != WindowPlacement.get_cascade_default(id, screen):
+		WindowPlacement.save(id, window.position, screen)
 
 
-## The open windows' moved positions are saved when the game closes (the client writes them on exit).
+## The open windows' positions are saved when the game closes (the client writes them on exit).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
-		for window: Control in _moved.keys():
-			_save_placement(window, _root.size)
+		for window: Control in _restored.keys():
+			if is_instance_valid(window) and window.visible:
+				_save_placement(window, _root.size)
 
 
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
@@ -868,10 +862,11 @@ func _fit() -> void:
 	var ui_scale: float = 2.0 if window_size.y >= UI_SCALE_HEIGHT else 1.0
 	scale = Vector2(ui_scale, ui_scale)
 	var old_screen: Vector2 = _root.size
-	# Moved windows are saved for the old resolution before it changes (ui.md 10).
+	# Open windows are saved for the old resolution before it changes (ui.md 10).
 	if old_screen != window_size / ui_scale and old_screen != Vector2.ZERO:
-		for window: Control in _moved.keys():
-			_save_placement(window, old_screen)
+		for window: Control in _restored.keys():
+			if is_instance_valid(window) and window.visible:
+				_save_placement(window, old_screen)
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
 	# The popups layer spans the HUD, so tooltips placed in it can be kept on screen.
@@ -888,7 +883,6 @@ func _fit() -> void:
 		return
 	var old_restored: Array[Control] = _restored.keys()
 	_restored.clear()
-	_moved.clear()
 	for window: Control in old_restored:
 		if is_instance_valid(window) and window.visible:
 			_restore_placement.call_deferred(window)

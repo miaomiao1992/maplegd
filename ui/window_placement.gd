@@ -26,8 +26,13 @@ const SNAP_DISTANCE: float = 10.0
 const RELEASE_DISTANCE: float = 15.0
 ## Edge alignment with another window applies only outside it shrunk by this much (ui.md 9a).
 const ALIGN_INSET: float = 5.0
-## A saved position this far outside the screen is ignored (ui.md 11).
-const OFF_SCREEN_MARGIN: float = 5.0
+## Saved positions are read clamped into −5 .. W − 16 and −5 .. H − 16 (ui.md 10's range; M that it clamps).
+const CLAMP_LOW: float = -5.0
+const CLAMP_HIGH_INSET: float = 16.0
+## The cascade default table (ui.md 11): k = 2·id − 39·⌊id / 20⌋ + 2, at (15k, 15k), (12k, 12k) at 800 × 600.
+const CASCADE_STEP: float = 15.0
+const CASCADE_STEP_SMALL: float = 12.0
+const SMALL_SCREEN := Vector2(800, 600)
 
 ## The open windows others snap to (registered by the HUD).
 static var _windows: Array[Control] = []
@@ -93,18 +98,24 @@ static func load_option(id: int, screen: Vector2, default: Variant) -> Variant:
 	return _get_config().get_value(_section(screen), "uiOpt%d" % id, default)
 
 
-## Window [param id]'s saved position at the [param screen] resolution, or null when there is none or it lies off
-## the screen (ui.md 11).
+## Window [param id]'s saved position at the [param screen] resolution, clamped into ui.md 10's range, or null
+## when there is none.
 static func load_saved(id: int, screen: Vector2) -> Variant:
 	var section: String = _section(screen)
 	var config: ConfigFile = _get_config()
 	if not config.has_section_key(section, "%dx" % id) or not config.has_section_key(section, "%dy" % id):
 		return null
 	var at := Vector2(int(config.get_value(section, "%dx" % id)), int(config.get_value(section, "%dy" % id)))
-	if at.x < -OFF_SCREEN_MARGIN or at.y < -OFF_SCREEN_MARGIN or at.x > screen.x - OFF_SCREEN_MARGIN \
-			or at.y > screen.y - OFF_SCREEN_MARGIN:
-		return null
-	return at
+	return Vector2(clampf(at.x, CLAMP_LOW, screen.x - CLAMP_HIGH_INSET),
+			clampf(at.y, CLAMP_LOW, screen.y - CLAMP_HIGH_INSET))
+
+
+## Window [param id]'s cascade default position at [param screen] (ui.md 11): a window still there isn't saved.
+static func get_cascade_default(id: int, screen: Vector2) -> Vector2:
+	@warning_ignore("integer_division")
+	var k: int = 2 * id - 39 * (id / 20) + 2
+	var step: float = CASCADE_STEP_SMALL if screen == SMALL_SCREEN else CASCADE_STEP
+	return Vector2(step * k, step * k)
 
 
 ## Snaps a window at [param at] sized [param size] to [param other] when it comes within 10 px of it (ui.md 9a).
