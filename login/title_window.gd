@@ -48,8 +48,6 @@ static func create() -> TitleWindow:
 func _build() -> void:
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for index: int in EFFECT_COUNT:
-		add_child(LoginArt.animation(_art, ART + "animation:effect%d" % index, Vector2.ZERO))
 	var login: TextureButton = LoginArt.widget_button(_art, ART + "button:login")
 	login.pressed.connect(_on_login)
 	add_child(login)
@@ -70,7 +68,14 @@ func _build() -> void:
 	_check.mouse_filter = Control.MOUSE_FILTER_STOP
 	_check.gui_input.connect(_on_check_input)
 	add_child(_check)
+	# The "Save login ID" label is a button of its own; it toggles the check too.
+	var label: TextureButton = LoginArt.widget_button(_art, ART + "button:login_saved")
+	label.pressed.connect(_toggle_save_id)
+	add_child(label)
 	_refresh_check()
+	# The ambient light rays draw over the board's controls (live screenshots).
+	for index: int in EFFECT_COUNT:
+		add_child(LoginArt.animation(_art, ART + "animation:effect%d" % index, Vector2.ZERO))
 
 
 ## Focuses the ID box, or the password box when an ID is saved.
@@ -79,8 +84,6 @@ func focus_first() -> void:
 
 
 func _set_up_edit(edit: LineEdit, at: Vector2, max_length: int) -> void:
-	edit.position = at - Vector2(EDIT_INSET, EDIT_INSET)
-	edit.size = EDIT_SIZE
 	edit.max_length = max_length
 	edit.flat = true
 	edit.add_theme_font_override(&"font", Assets.ui_font(EDIT_FONT_SIZE))
@@ -93,11 +96,23 @@ func _set_up_edit(edit: LineEdit, at: Vector2, max_length: int) -> void:
 		edit.add_theme_stylebox_override(box, style)
 	edit.text_submitted.connect(func(_text: String) -> void: _on_login())
 	add_child(edit)
+	edit.position = at - Vector2(EDIT_INSET, EDIT_INSET)
+
+
+# Sized once in the tree with their overrides, or the default theme's minimum height sticks.
+func _ready() -> void:
+	_account.size = EDIT_SIZE
+	_password.size = EDIT_SIZE
 
 
 func _on_check_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not locked:
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_toggle_save_id()
+
+
+func _toggle_save_id() -> void:
+	if not locked:
 		_save_id = not _save_id
 		_refresh_check()
 

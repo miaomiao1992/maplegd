@@ -24,8 +24,9 @@ const VALUE_SIZE: int = 12
 const VALUE_COLOR := Color.BLACK
 const AP_SIZE: int = 24
 const GENDER_NAMES: Array[String] = ["Male", "Female"]
-const NAME_HINT: String = "Character"
 const NAME_SIZE: int = 12
+const NAME_INSET: int = 0
+const NAME_BASELINE: int = 11
 
 var _art: UiLayoutData
 var _rules: CreationRules
@@ -125,24 +126,33 @@ func _build_row(index: int) -> void:
 	_row_nodes[row] = {"plain": plain, "selected": selected, "previous": previous, "next": next, "value": value}
 
 
-## The name box (white text on the board, at most 12 characters; cleared on every opening).
+## The name box (white text on the board, at most 12 characters, no hint; cleared on every opening). The text
+## starts 1 px in (the glyphs' own bearing), its baseline 11 px below the box's top (measured live).
 func _build_name_edit() -> void:
 	var top_left := Vector2(_art.get_vector(ART + "edit:edit_name/lt"))
 	var bottom_right := Vector2(_art.get_vector(ART + "edit:edit_name/rb"))
-	_name_edit.position = top_left
-	_name_edit.size = bottom_right - top_left
+	var font: Font = Assets.ui_font(NAME_SIZE)
+	var ascent: float = font.get_ascent(NAME_SIZE) if font != null else float(NAME_BASELINE)
 	_name_edit.max_length = int(_art.get_value(ART + "edit:edit_name/maxlen", CreationRules.NAME_MAX_LENGTH))
-	_name_edit.placeholder_text = NAME_HINT
 	_name_edit.flat = true
-	_name_edit.add_theme_font_override(&"font", Assets.ui_font(NAME_SIZE))
+	_name_edit.add_theme_font_override(&"font", font)
 	_name_edit.add_theme_font_size_override(&"font_size", NAME_SIZE)
 	_name_edit.add_theme_color_override(&"font_color", Color.WHITE)
 	_name_edit.add_theme_constant_override(&"minimum_character_width", 0)
 	var empty := StyleBoxEmpty.new()
+	empty.set_content_margin_all(0)
 	for style: StringName in [&"normal", &"focus", &"read_only"]:
 		_name_edit.add_theme_stylebox_override(style, empty)
 	_name_edit.text_submitted.connect(func(_text: String) -> void: _on_ok())
 	add_child(_name_edit)
+	_name_edit.position = Vector2(top_left.x + NAME_INSET, top_left.y + NAME_BASELINE - ascent)
+	_name_edit.set_meta(&"size", Vector2(bottom_right.x - top_left.x - NAME_INSET,
+			font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y))
+
+
+# Sized once in the tree with its overrides, or the default theme's minimum height sticks.
+func _ready() -> void:
+	_name_edit.size = _name_edit.get_meta(&"size")
 
 
 ## Empties the name box (the "available" box's No).
