@@ -13,7 +13,8 @@
 ##   SP 2819 in gray); an auto-added quest not done 10 minutes after its last record update (a click on its name
 ##   keeps it). The X clears the list and closes it.
 ## - BtMax on an empty list posts SP 2820; a double-click on a quest opens its detail.
-## Assumed: AUTO's on state uses BtAuto's pressed art; it opens at its default spot ((1142, 50) at 1366 × 768, else
+## AUTO on shows BtAuto's normal (orange) art, off its disabled (gray) art while staying clickable (live screenshots,
+## 2026-10-23). Assumed: it opens at its default spot ((1142, 50) at 1366 × 768, else
 ## (W − 224, H − 718)); nothing is saved across sessions; no hover tooltips yet (the full name, "Register").
 class_name QuestHelper
 extends Control
@@ -71,6 +72,8 @@ var _drag_offset := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click_quest: int = -1
 var _bt_auto: TextureButton
+var _auto_on_art: Texture2D
+var _auto_off_art: Texture2D
 var _bt_max: TextureButton
 var _bt_min: TextureButton
 var _deletes: Array[TextureButton] = []
@@ -87,11 +90,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	_bt_auto = UiSceneBuilder.make_state_button(layout, ROOT + "BtAuto")
-	_bt_auto.toggle_mode = true
-	_bt_auto.button_pressed = auto
+	_auto_on_art = _bt_auto.texture_normal
+	_auto_off_art = _bt_auto.texture_disabled
 	_bt_auto.position = AUTO_AT
-	_bt_auto.toggled.connect(func(on: bool) -> void: auto = on)
+	_bt_auto.pressed.connect(func() -> void:
+		auto = not auto
+		_show_auto())
 	add_child(_bt_auto)
+	_show_auto()
 	_bt_max = UiSceneBuilder.make_state_button(basic, "BtMax")
 	_bt_max.position = SIZE_AT
 	_bt_max.pressed.connect(_on_max)
@@ -110,6 +116,11 @@ func _ready() -> void:
 		visible = false)
 	add_child(close)
 	refresh()
+
+
+## AUTO's look: the normal art while on, the disabled art while off.
+func _show_auto() -> void:
+	_bt_auto.texture_normal = _auto_on_art if auto else _auto_off_art
 
 
 ## Whether [param quest_id]'s quest-window checkbox is enabled: it has requirements and the helper has room or
