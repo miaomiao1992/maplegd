@@ -1009,6 +1009,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.USER_EFFECT:
 			if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
 				_show_quest_items(message["entries"])
+			if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
+				player.play_quest_clear()
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
 				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false)
 		Packet.SKILL_COOLDOWN:

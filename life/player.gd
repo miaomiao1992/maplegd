@@ -40,6 +40,7 @@ const OBSTACLE_ATTACK_INDEX: int = -3
 const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 const JOB_CHANGED_EFFECT: String = "JobChanged"
+const QUEST_CLEAR_EFFECT: String = "QuestClear"
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
@@ -1436,6 +1437,15 @@ func apply_stat_change(changed: Dictionary) -> void:
 		Sfx.play(self, "Game/LevelUp")
 	if stats.job != old_job:
 		_play_job_changed()
+
+
+## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
+## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
+func play_quest_clear() -> void:
+	Sfx.play(self, "Game/QuestClear")
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null and effects.animations.has(QUEST_CLEAR_EFFECT):
+		_play_owned_effect(effects.get_animation(QUEST_CLEAR_EFFECT), false, JOB_CHANGED_Z)
 
 
 ## The job-change effect (animation-and-effects.md 22): BasicEff "JobChanged" on the character's own layer, just

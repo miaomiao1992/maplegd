@@ -124,6 +124,8 @@ const USER_EFFECT: int = CLONE_OP_BASE + 29
 const USER_EFFECT_HEAL: int = 16
 ## The items a quest gave and took (CW user effect 8): "entries" = [item id, count] each.
 const USER_EFFECT_QUEST_ITEMS: int = 8
+## The quest-clear user effect: its art and the QuestClear sound on the character (live: every completion; audio.md 12).
+const USER_EFFECT_QUEST_CLEAR: int = 9
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -744,6 +746,10 @@ static func field_effect(subtype: int, fields: Dictionary = {}) -> Dictionary:
 
 static func npc_dialog_reply(type: int, answer: Variant) -> Dictionary:
 	return {"op": NPC_DIALOG_REPLY, "type": type, "answer": answer}
+
+
+static func quest_clear_effect() -> Dictionary:
+	return {"op": USER_EFFECT, "type": USER_EFFECT_QUEST_CLEAR}
 
 
 static func user_effect_heal(amount: int) -> Dictionary:

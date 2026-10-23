@@ -195,6 +195,8 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	_give_skills(session, act)
+	# Every completion plays the quest-clear effect and sound (live, the user 2026-10-23).
+	session.send_to_client(Packet.quest_clear_effect())
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
 	return true
 
