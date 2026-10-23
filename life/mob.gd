@@ -464,6 +464,15 @@ func get_body_area() -> Rect2i:
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_position)
 
 
+## Where a mob action's sound plays (audio.md 15): a random point in the current body area, the mob's position
+## when the frame has none.
+func _get_sound_point() -> Vector2:
+	var area: Rect2i = get_body_area()
+	if area.size.x <= 0 or area.size.y <= 0:
+		return position
+	return Vector2(area.position.x + randi() % area.size.x, area.position.y + randi() % area.size.y)
+
+
 ## Returns the frame bounds swept from the previous shown position to the current one, not shrunk (v83's
 ## attack test, 0x678476 → 0x664559, and where hit effects are kept). Empty when the frame has none.
 func get_hit_area() -> Rect2i:
@@ -684,7 +693,7 @@ func _roll_hit_action() -> int:
 ## Starts dying: the AI stops and the death animation plays, after which [signal died] fires. The drawn copy
 ## stops where it is (no longer blending from where it was the tick before).
 func _die() -> void:
-	Sfx.play(self, "Mob/%07d/Die" % data.id, 0, position)
+	Sfx.play(self, "Mob/%07d/Die" % data.id, 0, _get_sound_point())
 	_dead = true
 	_hits.clear()
 	action = -1
@@ -713,7 +722,8 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 	# An attack or skill action plays Attack<n> / Skill<n> as it starts (audio.md 15).
 	var action_name: String = MobData.get_action_name(new_action)
 	if action_name.begins_with("attack") or action_name.begins_with("skill"):
-		Sfx.play(self, "Mob/%07d/%s" % [data.id, action_name.capitalize().replace(" ", "")], 0, position)
+		Sfx.play(self, "Mob/%07d/%s" % [data.id, action_name.capitalize().replace(" ", "")], 0,
+				_get_sound_point())
 
 
 ## Sends a move carrying [param sent_action] (the current action by default; 0x66B6FC): the drawn copy is cut

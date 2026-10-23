@@ -1025,7 +1025,12 @@ func _show_field_effect(message: Dictionary) -> void:
 			if screens != null:
 				hud.play_screen_effect(screens.get_animation(str(message.get("path", ""))))
 		Packet.FIELD_EFFECT_SOUND:
-			Sfx.play(self, "Field/" + str(message.get("name", "")))
+			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5).
+			var sound_name: String = str(message.get("name", ""))
+			if sound_name.contains(".img"):
+				Sfx.play(self, sound_name.trim_prefix("Sound/").replace(".img", ""))
+			else:
+				Sfx.play(self, "Field/" + sound_name)
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
