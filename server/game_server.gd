@@ -19,8 +19,8 @@ var now_ms: int = 0
 const HP_RECOVERY_SKILL: int = 1000000
 const MP_RECOVERY_SKILL: int = 2000000
 ## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones;
-## the MP base is assumed): HP per request while standing still, MP per request plus Improved MP Recovery's "x"
-## percent of max MP, both times the map's info "recovery" rate. Requests closer than [constant REGEN_MIN_GAP_MS]
+## the MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full)
+## plus Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than [constant REGEN_MIN_GAP_MS]
 ## are ignored (the client sends after more than 10 s; some slack for timing).
 ## Death (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and
 ## revive" 7); a Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town
@@ -311,7 +311,9 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
 		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
 		return
-	if stats.mp >= character.get_max_mp():
+	# MP regenerates only once HP is full (live, user 2026-10-23: while both are short, only HP recovers; then +3 MP
+	# every 10 s, with no number shown).
+	if stats.mp >= character.get_max_mp() or stats.hp < character.get_max_hp():
 		return
 	character.last_mp_regen_ms = now_ms
 	var amount: int = MP_REGEN_AMOUNT
