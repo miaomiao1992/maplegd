@@ -45,9 +45,9 @@ func _draw() -> void:
 			Color.WHITE)
 
 
-## Puts [param tool_tip] at [param layer]'s cursor + (0, 20), kept on the screen.
-static func place(tool_tip: Control, layer: Control) -> void:
-	var at: Vector2 = layer.get_local_mouse_position() + ItemToolTip.CURSOR_OFFSET
+## Puts [param tool_tip] at [param layer]'s cursor + [param offset], kept on the screen.
+static func place(tool_tip: Control, layer: Control, offset: Vector2 = ItemToolTip.CURSOR_OFFSET) -> void:
+	var at: Vector2 = layer.get_local_mouse_position() + offset
 	at.x = maxf(minf(at.x, layer.size.x - tool_tip.size.x), 0.0)
 	at.y = maxf(minf(at.y, layer.size.y - tool_tip.size.y), 0.0)
 	tool_tip.position = at.floor()

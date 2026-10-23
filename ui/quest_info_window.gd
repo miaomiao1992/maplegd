@@ -5,18 +5,21 @@
 ## (15, 111, 266, 253), 14 px apart, their text at x 19:
 ## - Available, not selfStart: "! Talk to NPC %s" (bold blue), with the start NPC's portrait at (241, 99); never a
 ##   "Spawn Location" line (it reads Etc/NpcLocation.img, which CW doesn't have);
-## - In Progress: a summary box (summary_pattern t / c / b) of "#Wsummary#", the summary, demandSummary and
-##   placeSummary, then "#Wreward#" and the rewardSummary, each line only when present;
-## - the description, QuestInfo "0" / "1" / "2" by tab;
+## - In Progress: a summary box (summary_pattern t / c / b) of "#Wsummary#", the summary and demandSummary, " ",
+##   "#Wmap#" and the placeSummary, " ", "#Wreward#" and the rewardSummary, each only when present;
+## - the description, QuestInfo "0" / "1" / "2" by tab (#333333 on In Progress, #666666 elsewhere);
 ## - Completed: a box of only the rewardSummary.
-## In Progress shows Close (Basic's BtHide at (285, 7), as live), Forfeit and the helper button; Completed only
-## Close; Available none.
-## The text wraps 258 px wide in Arial 12 on 18 px lines (like the NPC dialog; matched to live), a lone LF doesn't
-## break and a literal "\r\n" is two breaks (live). A VScr4 scroll bar at (281, 111), 253 tall, scrolls it a line a
-## step. The portrait loops the NPC's stand animation at (241, 99). Hovering a chain quest's text shows
-## "Chain Quest ( %d / %d )" (SP 3048; the chain's quests done / all) in a one-line tooltip.
-## Assumed: #333333 text 5 px below a box's top (matched to live); "Completed on" as YYYY/MM/DD; the portrait anchored at its origin
-## (the completing NPC once started). Not drawn yet: "Can be done %d time(s) today" (no live daily quests).
+## Each string is its own entry with a 1-px margin (none for the start guide); a box's text starts 4 px below its
+## top and its bottom piece follows the last entry. In Progress shows Close (Basic's BtHide at (285, 7), as live),
+## Forfeit and the helper button; Completed only Close; Available none.
+## The text wraps 258 px wide in Arial 12 on 18 px lines; a lone LF doesn't break and a literal "\r\n" is two
+## breaks. A VScr4 scroll bar at (281, 111) (live; the code says 284), 253 tall, scrolls 8 px a position. The
+## portrait loops the NPC dialog's portrait animation at (241, 99); hovering it shows the NPC's name. Hovering an In
+## Progress chain quest's text shows "Chain Quest ( %d / %d )" (SP 3048; the chain's quests done / all). Both
+## tooltips are one-line ones at the cursor + (20, 20).
+## Assumed: the chain tooltip's hover area (not found in the code); "Completed on" as YYYY/MM/DD; the portrait
+## anchored at its origin (the completing NPC once started). Not drawn yet: "Can be done %d time(s) today" (no live
+## daily quests).
 class_name QuestInfoWindow
 extends Control
 
@@ -36,23 +39,31 @@ const CLIP := Rect2(15, 111, 266, 253)
 ## The text's x inside the clip (19 − 15) and its wrap width.
 const TEXT_X: int = 4
 const TEXT_WIDTH: int = 258
-const SECTION_GAP: int = 15
-const BOX_TOP: int = 5
-const EMPTY_LINE_HEIGHT: int = 13
+const SECTION_GAP: int = 14
+## Each string is its own entry, padded by this margin on every side (the start guide has none).
+const ENTRY_MARGIN: int = 1
+## The summary box: its text starts below the 4-px top piece; the bottom piece follows the last entry.
+const BOX_TEXT_TOP: int = 4
+const EMPTY_LINE_HEIGHT: int = 12
 ## Glyphs sit 1 px below their cell's top (live, as in the NPC dialog).
 const GLYPH_DROP: int = 1
-const BOX_BOTTOM: int = 8
 const PORTRAIT_AT := Vector2(241, 99)
 const DEFAULT_PORTRAIT_NPC: int = 9010000
 const FONT_SIZE: int = 12
 ## A text line's pitch (DialogText's 16 px cells + 2), the scroll step.
-const SCROLL_STEP: int = 18
+const SCROLL_STEP: int = 8
 const SCROLL_AT := Vector2(281, 111)
 const SCROLL_LENGTH: int = 253
 const SCROLL_PIECES: String = "VScr4"
 ## StringPool 3048 and the chain position.
 const CHAIN_TIP: String = "Chain Quest ( %d / %d )"
+## The In Progress description and every box are #333333; the other tabs' descriptions #666666.
 const TEXT_COLOR := Color8(0x33, 0x33, 0x33)
+const FADED_TEXT_COLOR := Color8(0x66, 0x66, 0x66)
+## The hover tooltips sit at the cursor + (20, 20).
+const TOOL_TIP_OFFSET := Vector2(20, 20)
+## The portrait's hover area is centered on x 231 and ends at y 110.
+const PORTRAIT_HOVER_BOTTOM := Vector2(231, 110)
 ## StringPool 4064, 2225, 2224, 2227, 2229 (Forfeit's confirmation).
 const TALK_TO_NPC: String = "#e#b! Talk to NPC %s#k#n"
 const FORFEIT_QUESTION: String = "Are you sure you want to quit?"
@@ -62,6 +73,7 @@ const LEVEL_TEXT: String = "Level %d+"
 const NO_LIMIT: String = "No limit"
 const COMPLETED_ON: String = "Completed on %s"
 const SUMMARY_HEAD: String = "#Wsummary#"
+const MAP_HEAD: String = "#Wmap#"
 const REWARD_HEAD: String = "#Wreward#"
 
 var layout: UiLayoutData
@@ -78,7 +90,8 @@ var _portrait: SpriteAnimationData
 var _portrait_player := SpriteAnimationPlayer.new()
 var _scroll_bar: UiScrollBar
 var _chain_tip: String = ""
-var _chain_tool_tip: LineToolTip
+var _tool_tip: LineToolTip
+var _portrait_npc: NpcData
 ## The laid-out sections: {"box": bool, "pieces": Array[DialogText.Piece], "height": int}.
 var _sections: Array[Dictionary] = []
 var _content_height: int = 0
@@ -149,41 +162,54 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	context["colors"] = colors
 	context["lone_lf_breaks"] = false
 	context["split_literal_crlf"] = true
-	# An empty line is 13 px + the 2-px gap here (live), not the dialog's 16.
+	# An empty line is 12 px + the 2-px gap here (live 2026-10-23_09-24-04; the spec says 13), not the dialog's 16.
 	context["empty_line_height"] = EMPTY_LINE_HEIGHT
 	context["w_image"] = func(image_name: String) -> Texture2D:
 		var icon: SpriteData = layout.get_canvas(ROOT + "/summary_icon/" + image_name)
 		return icon.texture if icon != null else null
+	var description_context: Dictionary = context.duplicate()
+	if state != 1:
+		var faded: Array = colors.duplicate()
+		faded[0] = FADED_TEXT_COLOR
+		description_context["colors"] = faded
 	_sections.clear()
 	_portrait = null
 	var info: Dictionary = quest.info
 	if state == 0 and int(info.get("selfStart", 0)) == 0:
 		var npc: NpcData = Assets.npc(quest.get_start_npc())
-		_add_section(TALK_TO_NPC % (npc.npc_name if npc != null else ""), false, context)
+		_add_section([TALK_TO_NPC % (npc.npc_name if npc != null else "")], false, context, 0)
 	_portrait = _get_portrait(state)
 	_chain_tip = _get_chain_tip(records)
 	if state == 1:
-		var lines: PackedStringArray = []
-		for key: String in ["summary", "demandSummary", "placeSummary"]:
+		# "#Wsummary#", summary, demandSummary, " ", "#Wmap#", placeSummary, " ", "#Wreward#", rewardSummary; each
+		# only when present.
+		var lines: Array[String] = []
+		for key: String in ["summary", "demandSummary"]:
 			if not str(info.get(key, "")).is_empty():
 				lines.append(str(info[key]))
 		if not lines.is_empty():
 			lines.insert(0, SUMMARY_HEAD)
+		if not str(info.get("placeSummary", "")).is_empty():
+			lines.append_array([" ", MAP_HEAD, str(info["placeSummary"])])
 		if not str(info.get("rewardSummary", "")).is_empty():
-			lines.append_array([REWARD_HEAD, str(info["rewardSummary"])])
+			lines.append_array([" ", REWARD_HEAD, str(info["rewardSummary"])])
 		if not lines.is_empty():
-			_add_section("\r".join(lines), true, context)
+			_add_section(lines, true, context, ENTRY_MARGIN)
 	var description: String = str(info.get(str(state), ""))
 	if not description.is_empty():
-		_add_section(description, false, context)
+		_add_section([description], false, description_context, ENTRY_MARGIN)
 	if state == 2 and not str(info.get("rewardSummary", "")).is_empty():
-		_add_section(str(info["rewardSummary"]), true, context)
+		_add_section([str(info["rewardSummary"])], true, context, ENTRY_MARGIN)
 	_content_height = 0
 	for section: Dictionary in _sections:
-		_content_height += int(section["height"]) + SECTION_GAP
+		_content_height += int(section["height"]) + (SECTION_GAP if _content_height > 0 else 0)
 	_scroll = 0
+	# Positions: 0 when it fits, else ceil((H - 253) / 8) + 1; a track click moves max(positions / 16, 2).
+	var overflow: int = _content_height - int(CLIP.size.y)
+	var positions: int = ceili(overflow / float(SCROLL_STEP)) + 1 if overflow > 0 else 0
 	@warning_ignore("integer_division")
-	_scroll_bar.set_range(ceili(_content_height / float(SCROLL_STEP)), int(CLIP.size.y) / SCROLL_STEP, 0)
+	var track_step: int = maxi(positions / 16, 2)
+	_scroll_bar.set_range(maxi(positions - 1, 0) + track_step, track_step, 0)
 	_show_portrait()
 	_buttons["BtClose"].visible = state != 0
 	_buttons["BtGiveup"].visible = state == 1
@@ -195,13 +221,13 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 
 
 ## The NPC portrait's animation: the start NPC's while startable, else the completing NPC's (then the start NPC's);
-## 9010000's when neither is set. Its stand animation, looping.
+## 9010000's when neither is set. It loops the same animation as the NPC dialog's portrait.
 func _get_portrait(state: int) -> SpriteAnimationData:
 	var npc_id: int = quest.get_start_npc()
 	if state != 0 and quest.get_complete_npc() != 0:
 		npc_id = quest.get_complete_npc()
-	var npc: NpcData = Assets.npc(npc_id if npc_id != 0 else DEFAULT_PORTRAIT_NPC)
-	return npc.get_animation(&"stand") if npc != null else null
+	_portrait_npc = Assets.npc(npc_id if npc_id != 0 else DEFAULT_PORTRAIT_NPC)
+	return NpcDialog._get_portrait_animation(_portrait_npc)
 
 
 func _show_portrait() -> void:
@@ -214,7 +240,8 @@ func _show_portrait() -> void:
 func _get_chain_tip(records: QuestRecords) -> String:
 	var parent: String = str(quest.info.get("parent", ""))
 	var index: QuestIndexData = Assets.quest_index()
-	if parent.is_empty() or index == null:
+	# Only In Progress rows have a chain position.
+	if parent.is_empty() or index == null or tab != 1:
 		return ""
 	var members: Array[int] = []
 	for quest_id: int in index.quest_ids:
@@ -232,10 +259,19 @@ func refresh_buttons() -> void:
 		_buttons["BtArlim"].disabled = not can_add_to_helper.call(quest.id)
 
 
-func _add_section(text: String, boxed: bool, context: Dictionary) -> void:
-	var laid: Dictionary = DialogText.layout(text, TEXT_WIDTH, 0, DialogText.DEFAULT_COLOR, context)
-	var height: int = int(laid["height"]) + (BOX_TOP + BOX_BOTTOM if boxed else 0)
-	_sections.append({"box": boxed, "pieces": laid["pieces"], "height": height})
+## Adds a section of [param texts], each its own entry padded by [param margin].
+func _add_section(texts: Array, boxed: bool, context: Dictionary, margin: int) -> void:
+	var entries: Array[Dictionary] = []
+	var height: int = 0
+	for text: String in texts:
+		var laid: Dictionary = DialogText.layout(text, TEXT_WIDTH, 0, DialogText.DEFAULT_COLOR, context)
+		var entry_height: int = int(laid["height"]) + 2 * margin
+		entries.append({"pieces": laid["pieces"], "top": height, "margin": margin})
+		height += entry_height
+	if boxed:
+		var bottom: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/b")
+		height += BOX_TEXT_TOP + (bottom.texture.get_height() if bottom != null else 0)
+	_sections.append({"box": boxed, "entries": entries, "height": height})
 
 
 func _draw() -> void:
@@ -268,41 +304,58 @@ func _draw_body() -> void:
 		var height: int = section["height"]
 		var text_top: int = y
 		if section["box"] and top != null and middle != null and bottom != null:
+			var bottom_y: int = y + height - bottom.texture.get_height()
 			_body.draw_texture(top.texture, Vector2(0, y))
-			_body.draw_texture_rect(middle.texture, Rect2(0, y + BOX_TOP, middle.texture.get_width(),
-					height - BOX_TOP - BOX_BOTTOM), false)
-			_body.draw_texture(bottom.texture, Vector2(0, y + height - BOX_BOTTOM))
-			text_top += BOX_TOP
-		for piece: DialogText.Piece in section["pieces"]:
-			var at := Vector2(piece.rect.position) + Vector2(TEXT_X, text_top)
-			if piece.kind == DialogText.Kind.IMAGE:
-				_body.draw_texture(piece.texture, at)
-			elif piece.kind == DialogText.Kind.TEXT:
-				var piece_font: Font = bold if piece.bold else font
-				if piece_font != null:
-					_body.draw_string(piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)), piece.text,
-							HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
+			_body.draw_texture_rect(middle.texture, Rect2(0, y + BOX_TEXT_TOP, middle.texture.get_width(),
+					bottom_y - y - BOX_TEXT_TOP), true)
+			_body.draw_texture(bottom.texture, Vector2(0, bottom_y))
+			text_top += BOX_TEXT_TOP
+		for entry: Dictionary in section["entries"]:
+			var margin: int = entry["margin"]
+			var origin := Vector2(TEXT_X + margin, text_top + int(entry["top"]) + margin)
+			for piece: DialogText.Piece in entry["pieces"]:
+				var at := Vector2(piece.rect.position) + origin
+				if piece.kind == DialogText.Kind.IMAGE:
+					_body.draw_texture(piece.texture, at)
+				elif piece.kind == DialogText.Kind.TEXT:
+					var piece_font: Font = bold if piece.bold else font
+					if piece_font != null:
+						_body.draw_string(piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)),
+								piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
 		y += height + SECTION_GAP
 
 
 func _process(_delta: float) -> void:
-	_update_chain_tool_tip()
+	_update_tool_tip()
 
 
-## The chain tooltip while the mouse is over a chain quest's text.
-func _update_chain_tool_tip() -> void:
-	var over: bool = visible and not _chain_tip.is_empty() and tool_tip_layer != null \
-			and Rect2(CLIP.position, CLIP.size - Vector2(15, 0)).has_point(get_local_mouse_position()) \
-			and get_viewport().gui_get_hovered_control() == self
-	if not over:
-		if _chain_tool_tip != null:
-			_chain_tool_tip.queue_free()
-			_chain_tool_tip = null
+## The one-line hover tooltip: the NPC's name over the portrait, the chain position over a chain quest's text.
+func _update_tool_tip() -> void:
+	var shown: String = ""
+	if visible and tool_tip_layer != null and get_viewport().gui_get_hovered_control() == self:
+		var mouse: Vector2 = get_local_mouse_position()
+		if _get_portrait_rect().has_point(mouse):
+			shown = _portrait_npc.npc_name
+		elif not _chain_tip.is_empty() and Rect2(CLIP.position, CLIP.size - Vector2(15, 0)).has_point(mouse):
+			shown = _chain_tip
+	if _tool_tip != null and _tool_tip.text != shown:
+		_tool_tip.queue_free()
+		_tool_tip = null
+	if shown.is_empty():
 		return
-	if _chain_tool_tip == null:
-		_chain_tool_tip = LineToolTip.show_text(_chain_tip)
-		tool_tip_layer.add_child(_chain_tool_tip)
-	LineToolTip.place(_chain_tool_tip, tool_tip_layer)
+	if _tool_tip == null:
+		_tool_tip = LineToolTip.show_text(shown)
+		tool_tip_layer.add_child(_tool_tip)
+	LineToolTip.place(_tool_tip, tool_tip_layer, TOOL_TIP_OFFSET)
+
+
+## The portrait's hover area: x in [231 - w / 2, 231 + w / 2), y in [110 - h, 110), w × h its first frame.
+func _get_portrait_rect() -> Rect2:
+	if _portrait == null or _portrait_npc == null or _portrait.frames.is_empty():
+		return Rect2()
+	var frame_size: Vector2 = _portrait.frames[0].texture.get_size()
+	return Rect2(PORTRAIT_HOVER_BOTTOM.x - floorf(frame_size.x / 2.0), PORTRAIT_HOVER_BOTTOM.y - frame_size.y,
+			frame_size.x, frame_size.y)
 
 
 func _gui_input(event: InputEvent) -> void:
