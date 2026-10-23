@@ -35,6 +35,8 @@ const HP_REGEN_AMOUNT: int = 10
 const MP_REGEN_AMOUNT: int = 3
 const REGEN_MIN_GAP_MS: int = 9000
 var fields: Dictionary[int, ServerField] = {}
+## The timed spawn points' respawn times of unloaded fields: map id → {point index: server ms}.
+var spawn_timers: Dictionary[int, Dictionary] = {}
 ## When each empty field emptied (server ms).
 var _empty_since_ms: Dictionary[int, int] = {}
 var sessions: Array[ClientSession] = []
@@ -105,6 +107,7 @@ func _tick_fields() -> void:
 			continue
 		var since: int = _empty_since_ms.get_or_add(map_id, now_ms)
 		if now_ms - since >= EMPTY_FIELD_KEEP_MS:
+			spawn_timers[map_id] = field.get_spawn_timers()
 			fields.erase(map_id)
 			_empty_since_ms.erase(map_id)
 

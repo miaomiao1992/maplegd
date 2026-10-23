@@ -86,6 +86,11 @@ func _init(server: GameServer, id: int) -> void:
 			var point := SpawnPoint.new()
 			point.life = life
 			points.append(point)
+	# A timed point (a boss) keeps its respawn time while the field is unloaded (assumed: a server keeps its maps).
+	var kept: Dictionary = server.spawn_timers.get(id, {})
+	for index: int in kept:
+		if index < points.size() and points[index].is_timed():
+			points[index].ready_ms = int(kept[index])
 	for placed: Dictionary in data.reactors:
 		var template: ReactorTemplate = ReactorTemplate.load_template(int(placed["id"]))
 		if template == null:
@@ -95,6 +100,17 @@ func _init(server: GameServer, id: int) -> void:
 				"alive": true, "respawn_ms": 0, "entered_ms": 0, "next_hit_ms": 0}
 		reactors[_next_object_id] = reactor
 		_next_object_id += 1
+
+
+## The respawn times of the timed points waiting for their mob (point index → server ms), kept by the server when
+## the field unloads so a boss doesn't come back early.
+func get_spawn_timers() -> Dictionary:
+	var timers: Dictionary = {}
+	for index: int in points.size():
+		var point: SpawnPoint = points[index]
+		if point.is_timed() and point.mob_id == 0 and _server.now_ms - point.ready_ms < 0:
+			timers[index] = point.ready_ms
+	return timers
 
 
 ## Whether the map has a portal named [param portal_name].
@@ -142,6 +158,7 @@ func tick(now_ms: int) -> void:
 		for skill: MobSkillData in mob.take_due_summons(now_ms):
 			_summon(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
+	_remove_timed_out(now_ms)
 	_tick_dots(now_ms)
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = {}
@@ -185,6 +202,9 @@ func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_righ
 	mob.facing_right = facing_right
 	mob.appear_type = appear_type
 	mob.appear_option = option
+	var remove_after: int = int(template.get_info("removeAfter", 0))
+	if remove_after > 0:
+		mob.remove_at_ms = _server.now_ms + remove_after * 1000
 	mobs[mob.id] = mob
 	_broadcast(_enter_packet(mob, appear_type))
 	_assign_controller(mob)
@@ -541,11 +561,7 @@ func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 						Packet.APPEAR_REVIVED, mob.id)
 	mobs.erase(mob.id)
 	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED))
-	if mob.spawn_point >= 0:
-		var point: SpawnPoint = points[mob.spawn_point]
-		point.mob_id = 0
-		var cooldown: int = point.life.respawn_time * 1000 if point.is_timed() else POINT_COOLDOWN_MS
-		point.ready_ms = _server.now_ms + cooldown
+	_free_point(mob)
 	_give_exp(mob)
 	# The killer's quests count the kill (assumed: CW's rule for who gets the credit isn't specified).
 	ServerQuests.count_kill(killer, mob.data.id)
@@ -872,6 +888,31 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSes
 			if extra != 0:
 				extras[stat] = extra
 	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
+
+
+## Removes the mobs whose "removeAfter" ran out (mobs.md Data: Orange Slime's 180 s): they leave with the removal
+## type (0), without EXP or drops, and free their spawn point like a death.
+func _remove_timed_out(now_ms: int) -> void:
+	for mob: ServerMob in mobs.values().duplicate():
+		if mob.remove_at_ms < 0 or now_ms - mob.remove_at_ms < 0:
+			continue
+		mobs.erase(mob.id)
+		# A quiet removal keeps a controlled mob until its control is released (mobs.md 25): release it first.
+		if mob.controller != null:
+			mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+		_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
+		_free_point(mob)
+
+
+## Frees [param mob]'s spawn point (if it had one): it refills after its "mobTime" (a timed point) or the ordinary
+## cooldown.
+func _free_point(mob: ServerMob) -> void:
+	if mob.spawn_point < 0:
+		return
+	var point: SpawnPoint = points[mob.spawn_point]
+	point.mob_id = 0
+	var cooldown: int = point.life.respawn_time * 1000 if point.is_timed() else POINT_COOLDOWN_MS
+	point.ready_ms = _server.now_ms + cooldown
 
 
 ## Deals the DoT ticks that are due (buffs.md 26): each its damage, credited to its caster; a mob it kills dies.

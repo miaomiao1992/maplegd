@@ -48,6 +48,8 @@ var pending_summons: Array[Summon] = []
 var _cooldowns: Dictionary = {}
 ## When the mob next regains its "hpRecovery" / "mpRecovery".
 var _next_regen_ms: int = -1
+## When (server ms) a mob with "removeAfter" leaves on its own (mobs.md Data; −1 for never).
+var remove_at_ms: int = -1
 ## A thief's Steal landed on this mob: it doesn't land again (CW's skill text).
 var stolen: bool = false
 ## The DoT list (bit 94; buffs.md 26): skill id → {"session", "damage", "interval_ms", "ticks", "next_ms"}.
