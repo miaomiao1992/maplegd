@@ -14,7 +14,7 @@ var part: String = ""
 
 
 func talk() -> void:
-	var path: Dictionary = SecondJob.get_path(class_job)
+	var path: Dictionary = SecondJob.get_class_path(class_job)
 	if path.is_empty():
 		return
 	var collect: String = todo("You will have to collect me #b%d #t%d##k. Good luck." % [SecondJob.MARBLES,

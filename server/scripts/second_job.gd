@@ -22,5 +22,5 @@ const PATHS: Dictionary = {
 
 
 ## The path of [param class_job] (100, 200, 300 or 400), empty for any other job.
-static func get_path(class_job: int) -> Dictionary:
+static func get_class_path(class_job: int) -> Dictionary:
 	return PATHS.get(class_job, {})

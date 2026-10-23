@@ -9,7 +9,7 @@ var class_job: int = 0
 
 
 func talk() -> void:
-	var path: Dictionary = SecondJob.get_path(class_job)
+	var path: Dictionary = SecondJob.get_class_path(class_job)
 	if path.is_empty() or get_job() != class_job:
 		return
 	var branches: Array = path["branches"]
