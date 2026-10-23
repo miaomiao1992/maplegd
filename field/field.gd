@@ -104,6 +104,11 @@ const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
 	19: "You may not possess more than \r\none of this item.", 26: "Item cannot be obtained when incapacitated.",
 }
 const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
+## Quest results 14 and 20 (SP 2231, 2232, 3076, 2812).
+const QUEST_INVENTORY_FULL: String = "%s item inventory is full."
+const QUEST_OR: String = " or "
+const QUEST_MONEY_OR: String = "Either you don't have enough Mesos or %s"
+const QUEST_EXPIRED: String = "The [%s] quest expired because the time limit ended"
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
 ## the clients differ); both are set on ready.
@@ -805,6 +810,8 @@ func _handle_message(message: Dictionary) -> void:
 				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
 			for quest_id: int in message["completed"]:
 				quests.records.apply(quest_id, QuestRecords.State.COMPLETED, message["completed"][quest_id])
+			_refresh_quest_context()
+			quests.refresh_completable([], true)
 			_refresh_quests()
 		Packet.QUEST_RECORD:
 			_refresh_quest_context()
@@ -816,6 +823,12 @@ func _handle_message(message: Dictionary) -> void:
 			if int(message["code"]) == Packet.QUEST_SUCCESS:
 				quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
 			var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
+			match int(message["code"]):
+				Packet.QUEST_INVENTORY_FULL:
+					text = _get_quest_full_text(int(message["quest_id"]))
+				Packet.QUEST_EXPIRED:
+					var expired: QuestData = Assets.quest(int(message["quest_id"]))
+					hud.chat_log.add_line(QUEST_EXPIRED % (expired.quest_name if expired != null else ""), ChatLog.GRAY)
 			if not text.is_empty():
 				hud.show_notice(text)
 			_update_quest_icons()
@@ -1626,6 +1639,25 @@ func _show_user_chat(message: Dictionary) -> void:
 			return
 		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(style), line,
 				player, Vector2i(0, -player.avatar.get_height()))
+
+
+## Result 14's notice (quests.md result 14; Phase 3 audit QST-07): "%s item inventory is full." with the tabs of the
+## act's items for the character joined with " or " (SP 2231 / 2232), wrapped in SP 3076 when the act takes mesos.
+func _get_quest_full_text(quest_id: int) -> String:
+	var quest: QuestData = Assets.quest(quest_id)
+	if quest == null:
+		return ""
+	var started: bool = quests.records.get_state(quest_id) == QuestRecords.State.STARTED
+	var act: Dictionary = quest.complete_act if started else quest.start_act
+	var tabs: PackedStringArray = []
+	for entry: Dictionary in QuestData.get_entries(act, "item"):
+		if int(entry.get("count", 1)) <= 0 or not QuestData.fits_entry(entry, player_stats.job, player_stats.gender):
+			continue
+		var tab: String = TAB_NAMES.get(ItemData.get_tab(int(entry.get("id", 0))), "Cash")
+		if not tab in tabs:
+			tabs.append(tab)
+	var text: String = QUEST_INVENTORY_FULL % QUEST_OR.join(tabs)
+	return QUEST_MONEY_OR % text if int(act.get("money", 0)) < 0 else text
 
 
 ## Shows a system message (MESSAGE) as a side message: EXP gained, or a pickup's result.

@@ -164,10 +164,12 @@ func apply_record(quest_id: int, state: QuestRecords.State, value: Variant) -> v
 
 
 ## Re-runs the complete check of [param quest_ids] (every started quest when empty), noting the newly completable.
-func refresh_completable(quest_ids: Array = []) -> void:
+## [param silent]: take the current state without announcing anything (the records arriving at login: quests already
+## completable then don't pop "Quest Complete!"; Phase 3 audit QST-07).
+func refresh_completable(quest_ids: Array = [], silent: bool = false) -> void:
 	for quest_id: int in quest_ids if not quest_ids.is_empty() else records.started.keys():
 		var quest: QuestData = Assets.quest(quest_id)
 		var done: bool = quest != null and QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
-		if done and not _completable.get(quest_id, false):
+		if done and not _completable.get(quest_id, false) and not silent:
 			quest_completable.emit(quest_id)
 		_completable[quest_id] = done

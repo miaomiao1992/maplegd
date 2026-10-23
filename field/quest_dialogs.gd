@@ -156,7 +156,8 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 	var rewards: String = reward_text(quest, choices, quests.context.job, quests.context.gender)
 	var act: Dictionary = quest.complete_act
 	var has_rewards: bool = not QuestData.get_entries(act, "item").is_empty() or int(act.get("exp", 0)) > 0 \
-			or int(act.get("money", 0)) > 0 or not QuestData.get_entries(act, "skill").is_empty()
+			or int(act.get("money", 0)) > 0 or int(act.get("pop", 0)) > 0 \
+			or not QuestData.get_entries(act, "skill").is_empty()
 	if lines.is_empty() and not has_rewards:
 		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
 		return
