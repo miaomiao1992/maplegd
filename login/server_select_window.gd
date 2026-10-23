@@ -1,8 +1,9 @@
 ## The server select step (decomp/spec/login-screens.md "Server select"; UI/Login.img/ServerSelect): one 800 × 600
 ## window with the worlds as planks (5 per row) and a scroll that rolls open with the picked world's channels
 ## (8 per row, each with a load gauge). The channel list opens only when the server sends the world's channel
-## status; a click (or double-click) picks a channel and Go sends it. Its scene (res://ui/<client>/LoginServerSelect.tscn,
-## made by [method build_extras]) holds the fixed parts; the planks and cells come from the server's lists.
+## status; a click (or double-click) picks a channel and Go sends it. Its scene
+## (res://ui/<client>/LoginServerSelect.tscn, made by [method build_extras]) holds the fixed parts; the planks and
+## cells come from the server's lists.
 class_name ServerSelectWindow
 extends Control
 
