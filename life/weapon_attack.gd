@@ -267,7 +267,8 @@ static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_dur
 		negative += -frame.delay if frame.delay < 0 else 0
 	if duration <= 0:
 		return DEFAULT_HIT_MS
-	var hit_time: int = negative if is_pieced(get_action_id(action_name)) 			else duration - absi((frames[-1] as AvatarFrameData).delay)
+	var hit_time: int = negative if is_pieced(get_action_id(action_name)) \
+			else duration - absi((frames[-1] as AvatarFrameData).delay)
 	@warning_ignore("integer_division")
 	return hit_time * scaled_duration / duration
 

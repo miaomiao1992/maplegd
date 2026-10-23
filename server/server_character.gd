@@ -53,8 +53,10 @@ var last_mp_regen_ms: int = -(1 << 30)
 func _init(character_id: int, starting_stats: CharacterStats) -> void:
 	id = character_id
 	stats = starting_stats.duplicate(true)
-	stats.hp = stats.max_hp if starting_stats.hp < 0 else starting_stats.hp
-	stats.mp = stats.max_mp if starting_stats.mp < 0 else starting_stats.mp
+	# Left at -1, HP and MP start full at the totals (equipment and passives) the first [method refresh_stats]
+	# works out, once the starting equipment is worn (P4-14).
+	stats.hp = starting_stats.hp
+	stats.mp = starting_stats.mp
 
 
 ## Adds [param amount] EXP and raises the level for every full level's worth (the rest carries over; nothing

@@ -67,13 +67,10 @@ func create_movement_attributes(speed_change: int = 0) -> MovementAttributes:
 	return attributes
 
 
-## A speed of [param base] % changed by [param speed_change], in 0..140 %; a slow stops at 10 % (or the base,
-## when that is lower: a mob that doesn't move stays still; mobs.md 10-140 %, dec6.c:890).
+## A speed of [param base] % changed by [param speed_change], in 0..140 %; a slowed mob's in 10..140 % (mobs.md,
+## dec6.c:890).
 static func _clamp_speed(base: int, speed_change: int) -> int:
-	var speed: int = clampi(base + speed_change, 0, SPEED_CAP)
-	if speed_change < 0:
-		speed = maxi(speed, mini(clampi(base, 0, SPEED_CAP), SLOW_FLOOR))
-	return speed
+	return clampi(base + speed_change, SLOW_FLOOR if speed_change < 0 else 0, SPEED_CAP)
 
 
 ## Returns how long the animation of [param action] takes to play once, in ms (CMob 0x664DA5), or 0.

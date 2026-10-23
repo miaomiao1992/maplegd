@@ -268,7 +268,7 @@ var _casting_final_attack: bool = false
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_target := Vector2i.ZERO
 var _dash_until_ms: int = -1
-## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
+## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action, when it ends].
 var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
@@ -687,7 +687,7 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 		while true:
 			tx -= step * dx
 			step += TELEPORT_STEP
-			if (tx - x) * dx <= 0:
+			if (tx - x) * dx < 0:
 				return null
 			below = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
 			if below[0] == null:
@@ -697,7 +697,13 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 				tx -= TELEPORT_NUDGE
 			elif dx < 0 and tx - foothold.x1 <= TELEPORT_EDGE:
 				tx += TELEPORT_NUDGE
-			return Vector2i(tx, foothold.height_at(tx) - 1)
+			else:
+				return Vector2i(tx, int(below[1]) - 1)
+			# The nudged x searches again for the foothold below it (P4-14).
+			below = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
+			if below[0] == null:
+				return null
+			return Vector2i(tx, int(below[1]) - 1)
 	if dy < 0:
 		var up: Array = space.find_foothold_below(x, y - distance)
 		if up[0] != null and up[0] != current and int(up[1]) < y:
@@ -1058,7 +1064,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 ## (melee, magic or shoot). A skill with "extraSkillInfo" schedules its sub-skill on the first mob actually hit, at
 ## that mob's first hit time + the delay (skills.md 26); marker 48 then clears the main hit's damage.
 func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bool, pushed: bool,
-		hit_sound: String) -> void:
+		hit_sound: String, action_ms: int = -1) -> void:
 	var sub: Array[int] = [0, 0]
 	if swing.skill != null:
 		sub = swing.skill.get_sub_skill()
@@ -1089,7 +1095,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 						ClientRandom.attacks)
 		if sub[0] != 0 and lines.any(func(line: DamageFormulas.Line) -> bool: return line.damage > 0):
 			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
-					facing_left, swing.action])
+					facing_left, swing.action, now_ms + avatar.get_action_duration(swing.action_name, swing.delay_scale)])
 			sub = [0, 0]
 		if cleared:
 			for line: DamageFormulas.Line in lines:
@@ -1112,8 +1118,10 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		op = Packet.SHOOT_ATTACK
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
+	if action_ms < 0:
+		action_ms = avatar.get_action_duration(swing.action_name, swing.delay_scale)
 	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used,
-			avatar.get_action_duration(swing.action_name, swing.delay_scale)))
+			action_ms))
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
@@ -1129,9 +1137,10 @@ func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
 			continue
 		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(weapon, mob.shown_position, bool(entry[4]),
 				mobs, skill, int(entry[2]))
-		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05).
+		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05); its
+		# packet reports the rest of that action, so a Final Attack off it still waits for it (P4-14).
 		swing.action = int(entry[5])
-		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
+		_resolve_targets(swing, now_ms, bool(entry[4]), false, "", maxi(int(entry[6]) - now_ms, 0))
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
