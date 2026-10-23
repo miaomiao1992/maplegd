@@ -792,14 +792,14 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
-	get_tree().node_added.connect(_add_button_sounds)
+	get_tree().node_added.connect(add_button_sounds)
 	# Buttons already built before the HUD entered the tree (the status bar's).
 	for button: Node in find_children("*", "BaseButton", true, false):
-		_add_button_sounds(button)
+		add_button_sounds(button)
 
 
 ## Gives [param node], when it's a button, the UI sounds (once per button).
-func _add_button_sounds(node: Node) -> void:
+static func add_button_sounds(node: Node) -> void:
 	var button := node as BaseButton
 	if button == null or button.has_meta(&"ui_sounds"):
 		return

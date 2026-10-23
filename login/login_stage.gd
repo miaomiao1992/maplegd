@@ -21,9 +21,12 @@ const SCREEN_CENTER := Vector2(683, 384)
 const BGM: String = "BgmUI/TitleClassic"
 const VERSION: String = "Ver. 1.0.1"
 const VERSION_RIGHT: int = 70
-const VERSION_TOP: int = 7
+const VERSION_TOP: int = 6
+## The version text: bold, alpha 0xB2 as Login.img's LoginStart/version says, but its face (MD모리스9) isn't in the
+## client and live draws it as Arial 11 bold in #9A9A9A (solved from the 2026-10-23 screenshots' blend over the
+## frame), not the image's 12 px #CCCCCC.
 const VERSION_SIZE: int = 11
-const VERSION_COLOR := Color(0.8, 0.8, 0.8, 0.698)
+const VERSION_COLOR := Color(0x9A9A9AB2)
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
 
@@ -98,10 +101,22 @@ func _build_frame() -> void:
 	_world_select.pressed.connect(_on_world_select)
 	for button: TextureButton in [_exit, _back, _world_select]:
 		_frame.add_child(button)
-	var version: UiText = LoginArt.text(VERSION, VERSION_SIZE, false, VERSION_COLOR)
+	var version: UiText = LoginArt.text(VERSION, VERSION_SIZE, true, VERSION_COLOR)
 	version.position = Vector2(SCREEN_CENTER.x * 2.0 - VERSION_RIGHT - ceilf(LoginArt.text_width(version, VERSION)),
 			VERSION_TOP)
 	_frame.add_child(version)
+
+
+## Every button sounds, as in the game (audio.md 10). The screen scaler moves the stage into its world view, so this
+## follows the stage in and out of the tree.
+func _enter_tree() -> void:
+	if not get_tree().node_added.is_connected(Hud.add_button_sounds):
+		get_tree().node_added.connect(Hud.add_button_sounds)
+
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(Hud.add_button_sounds):
+		get_tree().node_added.disconnect(Hud.add_button_sounds)
 
 
 ## A stage left without entering the game ends its connection.
