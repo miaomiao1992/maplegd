@@ -44,9 +44,11 @@ const STAR_LAST_ID: int = 2079999
 ## Spells start this far in front of the character and reach the skill's "range", or this far without one
 ## (0x14292F930 / 0x1429323F0).
 const MAGIC_START: int = 50
+const MAGIC_RANGE: int = 300
+## Legacy magic areas (Heal) space their targets this far apart (combat.md 21).
+const LEGACY_AREA_DELAY_MS: int = 50
 ## Rush's target box at its starting position, facing left (skills.md 25).
 const RUSH_BOX := Rect2i(-220, -50, 220, 50)
-const MAGIC_RANGE: int = 300
 ## Power Knockback: when its "prop" passes for an attack, every mob it hits that isn't a boss is pushed its "x"
 ## (200 px) the way the character faces (Classic World QueueDamage step 0x142A00F30).
 const POWER_KNOCKBACK: int = 3001003
@@ -402,6 +404,36 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 				else LINE_DELAY_MS)
 		for line_index: int in skill.get_attack_count(skill_level):
 			target.line_ms.append(arrival_ms + line_index * line_delay)
+		swing.targets.append(target)
+	return swing
+
+
+## Heal's attack (skills.md 28; combat.md 15): the legacy magic origin (x ± 50, y − 28), the skill's lt / rb box
+## around it, the undead mobs in it up to min(mobCount, 15) nearest first, then shuffled with [param random]; 50 ms
+## × index after the hit; at the base speed. Returns null when the weapon can't cast it.
+static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
+		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
+	if action < 0:
+		return null
+	var direction: int = -1 if facing_left else 1
+	var origin := Vector2i(at.x + direction * MAGIC_START, at.y - SHOT_HEIGHT)
+	var area: Rect2i = _get_skill_box(skill, skill_level, origin, facing_left)
+	var undead: Array[Mob] = mobs.filter(func(mob: Mob) -> bool: return int(mob.data.get_info("undead", 0)) != 0)
+	var found: Array[Mob] = _find_nearest(undead, area, origin, mini(skill.get_mob_count(skill_level),
+			MAX_CANDIDATES)) if area.has_area() else []
+	for index: int in found.size():
+		var other: int = random.next() % found.size()
+		var kept: Mob = found[index]
+		found[index] = found[other]
+		found[other] = kept
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level, WeaponAttack.DEFAULT_SPEED)
+	swing.magic = true
+	swing.area = area
+	for index: int in found.size():
+		var target: Target = _target(found[index], weapon, action, skill, skill_level)
+		target.hit_offset = WeaponAttack.get_hit_point(area, found[index].get_body_area()) - found[index].shown_position
+		target.line_ms.append(swing.hit_ms + LEGACY_AREA_DELAY_MS * index)
 		swing.targets.append(target)
 	return swing
 

@@ -445,6 +445,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if skill_id in SkillData.TELEPORT_SKILLS:
 		_try_teleport_skill(skill_id, now_ms)
 		return
+	if skill_id == SkillData.HEAL:
+		_try_heal(now_ms, mobs)
+		return
 	# Teleport's 120 ms lockout also blocks the engine skills (skills.md 49).
 	if _now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending:
 		return
@@ -595,6 +598,28 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	_check_same_spot(skill, skill_level)
 	_play_skill_use(skill_id, skill_level)
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+
+
+## Heal (skills.md 28): the request gap, no one-time action, not on a rope or ladder, not dead (all silent); MP short
+## shows its message. It casts a magic attack on the undead in its box ([method CharacterAttack.cast_heal], the pool
+## damage of [method DamageFormulas.roll_heal]), then sends the skill-use request (party mask 0 alone); the healing
+## is the server's. No reuse delay.
+func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
+	var skill_level: int = stats.get_skill_level(SkillData.HEAL)
+	var skill: SkillData = Assets.skill(SkillData.HEAL) if skill_level > 0 else null
+	if skill == null or not _can_attack(now_ms) or not _passes_field_gate(skill, now_ms) \
+			or not _fits_skill_weapon(skill, now_ms) or not _can_pay(skill, skill_level, now_ms):
+		return
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	var swing: CharacterAttack.Swing = CharacterAttack.cast_heal(weapon, avatar, shown_position, facing_left, mobs,
+			ClientRandom.character, skill, skill_level, stats.job)
+	if swing == null:
+		return
+	stats.mp -= skill.get_value(skill_level, "mpCon")
+	_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
+	_play_swing(swing, now_ms)
+	var at: Vector2i = controller.get_position()
+	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y))
 
 
 ## Teleport (skills.md 44-49): the arrow keys give the direction (none: it fails); the target is found by
@@ -1007,7 +1032,11 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 	for target_index: int in swing.targets.size():
 		var target: CharacterAttack.Target = swing.targets[target_index]
 		var lines: Array[DamageFormulas.Line]
-		if swing.magic:
+		if swing.skill != null and swing.skill.id == SkillData.HEAL:
+			# t = the party members healed (the character alone) + the undead hit (combat.md "Heal vs undead").
+			lines = DamageFormulas.roll_heal(stats, target.mob.data, ClientRandom.damage, swing.skill, swing.skill_level,
+					1 + mini(swing.targets.size(), CharacterAttack.MAX_CANDIDATES), target.mob.temporary)
+		elif swing.magic:
 			lines = DamageFormulas.roll_magic(stats, target.mob.data, target.line_ms.size(), ClientRandom.damage,
 					swing.skill, swing.skill_level, target.mob.temporary)
 		else:

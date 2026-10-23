@@ -15,6 +15,24 @@ const POISON_TICK_MS: int = 1000
 ## alive, the skill off cooldown and the HP / MP cost affordable. A toggle that is on is canceled instead. The cost
 ## is spent, the stats set (and sent), the cooldown started, and HP / MP sent back as an exclusive stat change, which
 ## frees the client's request either way.
+## Heal on the caster (skills.md 28; the amount is CW's server's and unpublished): assumed (M) its pool alone,
+## t = 1 (no party yet), raised by Bless's x / 100 (buffs.md, Bless 115), with the heal number.
+static func _heal(session: ClientSession, skill: SkillData, level: int) -> void:
+	var character: ServerCharacter = session.character
+	var stats: CharacterStats = character.stats
+	var amount: float = DamageFormulas.get_heal_pool(stats, skill, level, 1,
+			randf_range(DamageFormulas.HEAL_ROLL_LOW, DamageFormulas.HEAL_ROLL_HIGH))
+	if stats.temporary.has_stat(TemporaryStats.BLESS):
+		var bless: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.BLESS))
+		if bless != null:
+			amount *= 1.0 + bless.get_value(stats.get_skill_level(bless.id), "x") / 100.0
+	var before: int = stats.hp
+	stats.hp = mini(stats.hp + int(amount), character.get_max_hp())
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+	if stats.hp > before:
+		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
+
+
 static func use_skill(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats
@@ -22,7 +40,7 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	var level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if level > 0 else null
 	# Teleport goes through the skill-use request too: its MP is spent, nothing is set (skills.md 49).
-	var movement: bool = skill_id in SkillData.TELEPORT_SKILLS
+	var movement: bool = skill_id in SkillData.TELEPORT_SKILLS or skill_id == SkillData.HEAL
 	var refused: bool = skill == null or stats.hp <= 0 or not (TemporaryStats.is_buff_skill(skill_id) or movement) \
 			or int(message["skill_level"]) != level or character.skill_cooldowns.has(skill_id)
 	var hp_cost: int = skill.get_value(level, "hpCon") if skill != null else 0
@@ -36,7 +54,9 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	character.spend(hp_cost, mp_cost)
-	if not movement:
+	if skill_id == SkillData.HEAL:
+		_heal(session, skill, level)
+	elif not movement:
 		_set_skill_stats(server, session, skill, level)
 	var cooltime: int = skill.get_value(level, "cooltimeMS")
 	if cooltime > 0:

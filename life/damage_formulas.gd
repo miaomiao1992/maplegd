@@ -26,6 +26,11 @@ enum ActionType {
 	MIXED = 6,
 }
 
+## Heal's pool terms (combat.md "Heal vs undead"): the base, r's range and the per-target divisor.
+const HEAL_BASE: float = 2.5
+const HEAL_ROLL_LOW: float = 0.1
+const HEAL_ROLL_HIGH: float = 1.2
+const HEAL_DIVISOR: float = 1.5
 ## Iron Arrow's damage falloff per target along the arrow (combat.md "Physical damage").
 const IRON_ARROW_FALLOFF: float = 0.8
 ## Draws a character's attack takes per mob, used round-robin by its damage lines.
@@ -254,6 +259,31 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 	var raw: float = (spread.x + spread.y * draws[0]) * maxi(attack_value, 0)
 	var taken: float = raw * (1.0 - defense / (defense + 300.0 + raw * 2.0)) - (defense / 25.0 + stats.level / 10.0)
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
+
+
+## Heal's pool (combat.md "Heal vs undead"): trunc(((INT · r + LUK) / 1000 + 2.5) × MAD × x / 100 × ((t − 1) · 0.5 +
+## 1)), with [param t] = the party members healed (1-6) + the undead mobs hit (0-15) and [param r] in 0.1 .. 1.2.
+static func get_heal_pool(stats: CharacterStats, skill: SkillData, skill_level: int, t: int, r: float) -> int:
+	return int(((stats.total_intelligence * r + stats.total_luck) / 1000.0 + HEAL_BASE) * stats.magic_attack
+			* skill.get_value(skill_level, "x") / 100.0 * ((t - 1) * 0.5 + 1.0))
+
+
+## Heal's damage on an undead [param mob] (combat.md "Heal vs undead"): Raw = pool / t / 1.5, then the magic defense,
+## the level scale and the crit as in [method roll_magic]; one line, no hit roll (assumed).
+static func roll_heal(stats: CharacterStats, mob: MobData, random: CRand32, skill: SkillData, skill_level: int,
+		t: int, mob_stats: TemporaryStats = null) -> Array[Line]:
+	var r: float = _between(random.next() * DRAW_SCALE, HEAL_ROLL_LOW, HEAL_ROLL_HIGH)
+	var damage: float = get_heal_pool(stats, skill, skill_level, t, r) / float(maxi(t, 1)) / HEAL_DIVISOR
+	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
+	damage = damage * 100.0 / (defense + 100.0)
+	damage = damage / get_level_scale(int(mob.get_info("level", 0)), stats.level)
+	var line := Line.new()
+	if stats.critical_rate > 0:
+		line.critical = int(random.next() * DRAW_SCALE * 100.0) < stats.critical_rate
+	if line.critical:
+		damage = damage * ((stats.critical_damage + 100.0) / 100.0)
+	line.damage = clampi(int(damage), 1, MAX_DAMAGE)
+	return [line]
 
 
 ## The hit roll's Darkness check (combat.md "Hit roll (player → mob)"): with Darkness n on the character, the line
