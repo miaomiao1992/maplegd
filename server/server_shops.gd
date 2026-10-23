@@ -117,7 +117,7 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	if slot <= 0 or held.is_empty() or int(held[0]) != int(message.get("item_id", 0)):
 		return Packet.SHOP_UNKNOWN_ERROR
 	var item: ItemData = Assets.item(int(held[0]))
-	if item == null:
+	if item == null or not ItemData.is_sellable(item.id):
 		return Packet.SHOP_UNKNOWN_ERROR
 	var quantity: int = int(held[1]) if ItemData.is_rechargeable(item.id) \
 			else clampi(int(message.get("quantity", 1)), 1, int(held[1]))

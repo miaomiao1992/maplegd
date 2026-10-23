@@ -272,10 +272,12 @@ func _row_y(row: int) -> int:
 	return ROW_TOP + ROW_PITCH * row
 
 
-## The sell pane's rows: [slot, entry] of the chosen tab, in slot order (worn equipment left out).
+## The sell pane's rows: [slot, entry] of the chosen tab, in slot order (worn equipment and items shops don't take
+## left out: [method ItemData.is_sellable]).
 func _get_sell_items() -> Array:
 	var slots: Dictionary = inventory.get(SELL_TABS[_sell_tab], {}) if inventory != null else {}
-	var keys: Array = slots.keys().filter(func(slot: int) -> bool: return slot > 0)
+	var keys: Array = slots.keys().filter(func(slot: int) -> bool:
+			return slot > 0 and ItemData.is_sellable(int(slots[slot][0])))
 	keys.sort()
 	return keys.map(func(slot: int) -> Array: return [slot, slots[slot]])
 
