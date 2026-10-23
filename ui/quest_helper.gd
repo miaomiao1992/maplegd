@@ -43,6 +43,10 @@ const SIZE_AT := Vector2(194, 4)
 const CLOSE_AT := Vector2(207, 4)
 const FONT_SIZE: int = 11
 const EXPIRE_MS: int = 600000
+## The per-character save (the client's registry key g0_<world>_<character id %08X>; ui-drawing.md "Quest helper"):
+## QuestAlarm_cnt and QuestAlarm_0.. (the ids in display order), QuestAlarm_autoregister, QuestAlarm_opened.
+const SAVE_PATH: String = "user://quest_helper.cfg"
+const SAVE_KEY: String = "g0_%d_%08X"
 const DOUBLE_CLICK_MS: int = 500
 const MAPLE_ISLAND_AREA: int = 1
 const VICTORIA_FIRST_MAP: int = 10000000
@@ -58,6 +62,10 @@ var quests: ClientQuests
 var layout: UiLayoutData
 ## AUTO (default on).
 var auto: bool = true
+## Whether the X hasn't closed it (QuestAlarm_opened).
+var opened: bool = true
+## The character's save section, set once per login by [method restore] (empty: nothing is saved).
+var save_key: String = ""
 var collapsed: bool = false
 ## The listed quests in order.
 var listed: Array[int] = []
@@ -95,7 +103,8 @@ func _ready() -> void:
 	_bt_auto.position = AUTO_AT
 	_bt_auto.pressed.connect(func() -> void:
 		auto = not auto
-		_show_auto())
+		_show_auto()
+		save())
 	add_child(_bt_auto)
 	_show_auto()
 	_bt_max = UiSceneBuilder.make_state_button(basic, "BtMax")
@@ -106,14 +115,17 @@ func _ready() -> void:
 	_bt_min.position = SIZE_AT
 	_bt_min.pressed.connect(func() -> void:
 		collapsed = true
-		refresh())
+		refresh()
+		_save_collapsed())
 	add_child(_bt_min)
 	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
 	close.position = CLOSE_AT
 	close.pressed.connect(func() -> void:
 		listed.clear()
 		added_ms.clear()
-		visible = false)
+		opened = false
+		visible = false
+		save())
 	add_child(close)
 	refresh()
 
@@ -151,8 +163,11 @@ func add_quest(quest_id: int, automatic: bool) -> bool:
 				break
 		listed.insert(mini(at, MAX_QUESTS - 1), quest_id)
 	collapsed = false
+	opened = true
 	visible = true
 	refresh()
+	save()
+	_save_collapsed()
 	return true
 
 
@@ -212,6 +227,52 @@ func _remove(quest_id: int) -> void:
 	listed.erase(quest_id)
 	added_ms.erase(quest_id)
 	refresh()
+	save()
+
+
+## Loads world [param world_id] character [param character_id]'s saved list once per login (the first field): the
+## saved ids become manual entries (no add times, so they never expire), with the AUTO and opened flags.
+func restore(world_id: int, character_id: int) -> void:
+	if not save_key.is_empty():
+		return
+	save_key = SAVE_KEY % [world_id, character_id]
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+	listed.clear()
+	added_ms.clear()
+	for index: int in int(config.get_value(save_key, "QuestAlarm_cnt", 0)):
+		var quest_id: int = int(config.get_value(save_key, "QuestAlarm_%d" % index, 0))
+		if quest_id > 0 and listed.size() < MAX_QUESTS:
+			listed.append(quest_id)
+	auto = int(config.get_value(save_key, "QuestAlarm_autoregister", 1)) != 0
+	opened = int(config.get_value(save_key, "QuestAlarm_opened", 1)) != 0
+	if not opened:
+		visible = false
+	if _bt_auto != null:
+		_show_auto()
+	refresh()
+
+
+## Writes the list and flags (every change, and at logout with [param logging_out]: unfinished automatic entries are
+## left out then, as the client drops them).
+func save(logging_out: bool = false) -> void:
+	if save_key.is_empty():
+		return
+	var kept: Array[int] = []
+	for quest_id: int in listed:
+		if not logging_out or not added_ms.has(quest_id) or _is_done(Assets.quest(quest_id)):
+			kept.append(quest_id)
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)
+	if config.has_section(save_key):
+		config.erase_section(save_key)
+	config.set_value(save_key, "QuestAlarm_cnt", kept.size())
+	for index: int in kept.size():
+		config.set_value(save_key, "QuestAlarm_%d" % index, kept[index])
+	config.set_value(save_key, "QuestAlarm_autoregister", int(auto))
+	config.set_value(save_key, "QuestAlarm_opened", int(opened))
+	config.save(SAVE_PATH)
 
 
 func _is_done(quest: QuestData) -> bool:
@@ -295,6 +356,13 @@ func _on_max() -> void:
 		return
 	collapsed = false
 	refresh()
+	_save_collapsed()
+
+
+## Saves the collapsed state as window 13's option (uiOpt13: per machine, ui.md 10).
+func _save_collapsed() -> void:
+	if get_parent() != null:
+		WindowPlacement.save_option(WindowPlacement.Id.QUEST_HELPER, int(collapsed), WindowPlacement.get_screen(self))
 
 
 func _on_delete(quest_id: int) -> void:

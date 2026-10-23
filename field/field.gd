@@ -658,6 +658,9 @@ func _add_hud() -> void:
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
 	hud.get_world_transform = _get_world_transform
 	hud.add_quest_helper(quests)
+	# The first map connects before the HUD exists: the helper's saved list loads here then.
+	if session != null:
+		hud.quest_helper.restore(0, session.character.id)
 	quests.linked_alarm.connect(func(quest_id: int) -> void:
 		if hud.quest_helper != null:
 			hud.quest_helper.add_quest(quest_id, true))
@@ -783,6 +786,9 @@ func _enter_server() -> void:
 	session.take_from_server()
 	player.send_message = session.send_to_server
 	Mob.local_character_id = session.character.id
+	# The quest helper's saved list, once per login (the first field; world 0).
+	if hud.quest_helper != null:
+		hud.quest_helper.restore(0, session.character.id)
 	# Buffs carry over the map change (buffs.md 16): the new character takes the kept set.
 	player.apply_temporary_change()
 	session.send_to_server(Packet.enter_field(map_id))

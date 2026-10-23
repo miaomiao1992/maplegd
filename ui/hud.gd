@@ -831,6 +831,13 @@ func _restore_placement(window: Control) -> void:
 		if "_placed" in window:
 			window.set("_placed", true)
 		window.position = saved
+	# The quest helper's collapsed state is its option (uiOpt13; missing = collapsed).
+	if window is QuestHelper:
+		var helper := window as QuestHelper
+		var saved_collapsed: bool = int(WindowPlacement.load_option(_placement_ids[window], _root.size, 1)) != 0
+		if saved_collapsed != helper.collapsed:
+			helper.collapsed = saved_collapsed
+			helper.refresh()
 	# The minimap's state is its saved option (uiOpt4).
 	if window is MinimapWindow:
 		var minimap_window := window as MinimapWindow
@@ -853,6 +860,9 @@ func _save_placement(window: Control, screen: Vector2) -> void:
 ## The open windows' positions are saved when the game closes (the client writes them on exit).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		# Logging out writes the quest helper once more, without its unfinished automatic entries.
+		if is_instance_valid(quest_helper):
+			quest_helper.save(true)
 		for window: Control in _restored.keys():
 			if is_instance_valid(window) and window.visible:
 				_save_placement(window, _root.size)
