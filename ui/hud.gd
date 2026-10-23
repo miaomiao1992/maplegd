@@ -595,6 +595,8 @@ func toggle_world_map() -> void:
 		world_map.close_requested.connect(toggle_world_map)
 	world_map.show_map(image, int(get_map_id.call()))
 	_root.move_child(world_map, -1)
+	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02).
+	_raise_popups()
 	Sfx.play(_root, "UI/WorldmapOpen")
 
 
