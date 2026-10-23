@@ -108,6 +108,29 @@ func _tick_fields() -> void:
 			_empty_since_ms.erase(map_id)
 
 
+## A free copy of the instanced map based at [param base_map_id] (decomp/spec/field.md "Ships and instanced maps"
+## 1): the first id base + term · i nobody is in or on the way to, reset (an empty one still loaded is dropped, so
+## entering rebuilds it); 0 when every copy is taken or the map isn't instanced.
+func allocate_instance(base_map_id: int) -> int:
+	var generator: FieldGeneratorData = Assets.field_generator()
+	var entry: Dictionary = generator.get_entry(base_map_id) if generator != null else {}
+	if entry.is_empty():
+		return 0
+	var taken: Dictionary[int, bool] = {}
+	for session: ClientSession in sessions:
+		taken[session.pending_map_id] = true
+		if session.field != null:
+			taken[session.field.map_id] = true
+	for index: int in int(entry["count"]):
+		var map_id: int = int(entry["base"]) + maxi(int(entry["term"]), 1) * index
+		if taken.has(map_id):
+			continue
+		fields.erase(map_id)
+		_empty_since_ms.erase(map_id)
+		return map_id
+	return 0
+
+
 ## The field of map [param map_id], loaded on first use.
 func get_field(map_id: int) -> ServerField:
 	if not fields.has(map_id):

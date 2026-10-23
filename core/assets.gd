@@ -28,8 +28,22 @@ static func physics_constants() -> PhysicsConstants:
 	return constants if constants != null else PhysicsConstants.new()
 
 
-## The rules of map [param map_id]: read from its scene when it has one, else its converted data.
+## The template map an instanced map id copies (FieldGeneratorData), or [param map_id] itself: every map lookup
+## reads the template (decomp/spec/field.md "Ships and instanced maps" 1).
+static func get_map_template(map_id: int) -> int:
+	var generator: FieldGeneratorData = field_generator()
+	return generator.get_template(map_id) if generator != null else map_id
+
+
+## The instanced maps (Map/Map/FieldGenerator.img), or null when not converted.
+static func field_generator() -> FieldGeneratorData:
+	return _load_quiet("%s/map/field_generator.tres" % root) as FieldGeneratorData
+
+
+## The rules of map [param map_id] (an instance reads its template's): read from its scene when it has one, else its
+## converted data.
 static func map(map_id: int) -> MapData:
+	map_id = get_map_template(map_id)
 	var scene_path: String = MapSceneBuilder.get_scene_path(root, map_id)
 	if not ResourceLoader.exists(scene_path):
 		return _load(_map_data_path(map_id)) as MapData
@@ -44,12 +58,14 @@ static func map(map_id: int) -> MapData:
 
 ## Map [param map_id]'s converted data as the converter wrote it (its scene ignored), or null.
 static func map_data(map_id: int) -> MapData:
+	map_id = get_map_template(map_id)
 	var path: String = _map_data_path(map_id)
 	return _load(path) as MapData if ResourceLoader.exists(path) else null
 
 
 ## Returns true when map [param map_id] has a scene or converted data.
 static func has_map(map_id: int) -> bool:
+	map_id = get_map_template(map_id)
 	return (ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id))
 			or ResourceLoader.exists(_map_data_path(map_id)))
 
@@ -57,6 +73,7 @@ static func has_map(map_id: int) -> bool:
 ## A new instance of map [param map_id]'s scene, built from its converted data when it has no scene; null when
 ## it has neither.
 static func instantiate_map(map_id: int) -> MapScene:
+	map_id = get_map_template(map_id)
 	var scene_path: String = MapSceneBuilder.get_scene_path(root, map_id)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = _load(scene_path) as PackedScene
@@ -292,6 +309,14 @@ static func _is_field_scoped(path: String) -> bool:
 		if path.begins_with(prefix):
 			return true
 	return false
+
+
+## [method _load] without the missing-asset warning (optional data).
+static func _load_quiet(path: String) -> Resource:
+	_used[path] = _generation
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
 
 
 static func _load(path: String) -> Resource:

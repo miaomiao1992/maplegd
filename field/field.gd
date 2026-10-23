@@ -1597,7 +1597,8 @@ func _refresh_quest_context() -> void:
 				total += int(slots[slot][1])
 		return total
 	context.now = int(Time.get_unix_time_from_system())
-	context.map_id = map_id
+	# An instanced map counts as its template for quest map checks (field.md "Ships and instanced maps" 1).
+	context.map_id = Assets.get_map_template(map_id)
 
 
 ## Applies one quest record update: the records, the complete checks, the NPC icons and the quest helper.

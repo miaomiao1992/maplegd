@@ -29,6 +29,8 @@ const JOB_SP_LAST_LEVEL: Dictionary = {1: 30, 2: 70, 3: 200}
 const ADVANCEMENT_HP_MP: Dictionary = {1: [350, 150], 2: [150, 350], 3: [250, 250], 4: [250, 250]}
 ## The level a 1st-job advancement needs (every class in CW, no stat requirement).
 const FIRST_JOB_LEVEL: int = 10
+## The level each job grade's SP counts from (its advancement level): 1st job 10, 2nd job 30.
+const JOB_FIRST_LEVEL: Dictionary = {1: 10, 2: 30}
 ## SP a job advancement grants.
 const ADVANCEMENT_SP: int = 1
 ## The stats AP can go into (decomp/spec/characters.md "AP spending" 3).
@@ -60,25 +62,41 @@ static func level_up(stats: CharacterStats) -> Array[String]:
 	return changed
 
 
-## Advances [param stats] to [param job] (a 1st-job advance from Beginner): the class's max HP / MP grant, plus
-## for a Beginner past level 10 the difference between the job's and the Beginner's per-level rates for those
-## levels (CW's max HP counts job rates from level 11 whenever the job came: a level 11 Warrior has 572 HP); the
-## advancement SP plus the job SP of the levels past 10. HP / MP don't refill. Returns the changed stat names.
-## Assumed (not traced): the catch-up for late advances, which follows the community HP formula; v83 servers did
-## the same for SP.
+## Advances [param stats] to [param job], a 1st-job advance from Beginner or a 2nd-job one from the 1st job: the
+## class's max HP / MP grant (500 points split by class, each advancement); from Beginner past level 10 also the
+## difference between the job's and the Beginner's per-level rates for those levels (CW's max HP counts job rates
+## from level 11 whenever the job came: a level 11 Warrior has 572 HP; 2nd-job branches keep their class's rates);
+## the advancement SP plus the new job's SP for the levels it's late by (1st job from 10, 2nd from 30;
+## cw-systems.md §3). HP / MP don't refill. Returns the changed stat names.
+## Assumed (not traced): the catch-up for late advances, which follows the community formulas; v83 servers did the
+## same for SP.
 static func advance_job(stats: CharacterStats, job: int) -> Array[String]:
 	@warning_ignore("integer_division")
 	var branch: int = job % 1000 / 100
-	var levels_past: int = maxi(stats.level - BEGINNER_RATE_LEVEL, 0)
 	var grant: Array = ADVANCEMENT_HP_MP.get(branch, [0, 0])
-	var rates: Array = HP_MP_PER_LEVEL.get(branch, HP_MP_PER_LEVEL[0])
-	var beginner: Array = HP_MP_PER_LEVEL[0]
-	stats.max_hp = mini(stats.max_hp + int(grant[0]) + (int(rates[0]) - int(beginner[0])) * levels_past, MAX_HP_MP)
-	stats.max_mp = mini(stats.max_mp + int(grant[1]) + (int(rates[1]) - int(beginner[1])) * levels_past, MAX_HP_MP)
+	var hp_gain: int = int(grant[0])
+	var mp_gain: int = int(grant[1])
+	if stats.job % 1000 == 0:
+		var levels_past: int = maxi(stats.level - BEGINNER_RATE_LEVEL, 0)
+		var rates: Array = HP_MP_PER_LEVEL.get(branch, HP_MP_PER_LEVEL[0])
+		var beginner: Array = HP_MP_PER_LEVEL[0]
+		hp_gain += (int(rates[0]) - int(beginner[0])) * levels_past
+		mp_gain += (int(rates[1]) - int(beginner[1])) * levels_past
+	stats.max_hp = mini(stats.max_hp + hp_gain, MAX_HP_MP)
+	stats.max_mp = mini(stats.max_mp + mp_gain, MAX_HP_MP)
 	stats.job = job
-	var job_levels: int = maxi(mini(stats.level, int(JOB_SP_LAST_LEVEL[1])) - BEGINNER_RATE_LEVEL, 0)
+	var grade: int = get_job_grade(job)
+	var first_level: int = int(JOB_FIRST_LEVEL.get(grade, BEGINNER_RATE_LEVEL))
+	var job_levels: int = maxi(mini(stats.level, int(JOB_SP_LAST_LEVEL.get(grade, 0))) - first_level, 0)
 	stats.sp[job] = stats.sp.get(job, 0) + ADVANCEMENT_SP + JOB_SP_PER_LEVEL * job_levels
 	return ["job", "max_hp", "max_mp", "sp"]
+
+
+## [param job]'s grade: 0 for a Beginner, 1 for a 1st job (x00), 2 + job % 10 from the 2nd job (x10 → 2).
+static func get_job_grade(job: int) -> int:
+	if job % 1000 == 0:
+		return 0
+	return 1 if job % 100 == 0 else 2 + job % 10
 
 
 ## Spends [param amount] AP of [param stats] on [param stat] (one of [constant AP_STATS]). Refused (false, nothing
@@ -182,8 +200,7 @@ static func spend_sp(stats: CharacterStats, skill: SkillData, count: int) -> boo
 
 ## The SP job [param job] gains on reaching [param level].
 static func get_sp_gain(job: int, level: int) -> int:
-	if job == 0:
+	var grade: int = get_job_grade(job)
+	if grade == 0:
 		return 0
-	# 100 is 1st job, 110 2nd, 111 3rd.
-	var grade: int = 1 if job % 100 == 0 else 2 + job % 10
 	return JOB_SP_PER_LEVEL if level <= int(JOB_SP_LAST_LEVEL.get(grade, 0)) else 0

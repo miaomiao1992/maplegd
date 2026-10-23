@@ -234,3 +234,19 @@ func field_effect(subtype: int, fields: Dictionary = {}) -> void:
 ## Sends the character to map [param map_id] (at portal [param portal_name], the map's spawn when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
 	server.set_field(session, map_id, portal_name)
+
+
+## Sends the character into a free copy of instanced map [param base_map_id] ([method GameServer.allocate_instance]);
+## false when every copy is taken.
+func warp_to_instance(base_map_id: int) -> bool:
+	var map_id: int = server.allocate_instance(base_map_id)
+	if map_id == 0:
+		return false
+	warp(map_id)
+	return true
+
+
+## The current map's return map (info "returnMap"), or 0.
+func get_return_map() -> int:
+	var info: MapInfoData = session.field.data.info if session.field != null else null
+	return info.return_map if info != null else 0
