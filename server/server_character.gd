@@ -33,6 +33,8 @@ var next_recovery_ms: int = 0
 var recovery_until_ms: Dictionary[int, int] = {}
 ## A Safety Charm was used for the last death (the revive restores HP and MP fully).
 var charm_used: bool = false
+## The chair the character sits on (0 for none or a map seat): its recoveryHP / recoveryMP add to the regen.
+var chair_id: int = 0
 ## The key settings (a new character gets the classic defaults).
 var key_settings: KeySettingsData = KeySettingsData.classic()
 ## When HP / MP regeneration was last granted (server ms), to refuse requests coming too fast.

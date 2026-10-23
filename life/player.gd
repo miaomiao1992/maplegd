@@ -141,7 +141,7 @@ const SEAT_REACH := Rect2i(-10, -30, 20, 60)
 const CHAIR_BEHIND_Z: int = -1
 ## SP 4493, 4495.
 const NO_CHAIR: String = "Chairs cannot be used here."
-const WRONG_GENDER: String = "This item can only be used by the opposite gender."
+const WRONG_GENDER: String = "The selected item is not usable by your gender."
 
 ## The head bulb: its art and how high it hangs (quests.md 14a).
 const QUEST_BULB_UI: String = "QuestIcon"
@@ -1121,8 +1121,8 @@ func press_sit() -> void:
 		return
 	if not _is_still():
 		return
-	# Only transformations with sit art may sit (assumed: on seats, never on chairs).
-	if is_morphed() and (avatar.morph == null or avatar.morph.get_animation(&"sit") == null):
+	# Transformed: the transform notice (field.md "Seats and chairs" 3; Phase 3 audit LIF-06).
+	if is_morphed():
 		show_message.call(MORPH_BLOCKED)
 		return
 	var seat: int = find_seat()
@@ -1139,7 +1139,7 @@ func press_sit() -> void:
 ## other gender's chair; silently below its reqLevel.
 func use_chair(item_id: int) -> void:
 	if not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still() \
-			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or refuse_while_morphed():
+			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or is_stunned() or refuse_while_morphed():
 		return
 	if map_info != null and int(map_info.properties.get("noChair", 0)) != 0:
 		show_message.call(NO_CHAIR)

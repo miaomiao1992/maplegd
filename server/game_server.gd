@@ -85,6 +85,7 @@ func disconnect_client(session: ClientSession) -> void:
 ## loads it and enters it with ENTER_FIELD, which the server accepts only for this map.
 func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
 	session.pending_map_id = map_id
+	session.character.chair_id = 0
 	session.send_to_client(Packet.set_field(map_id, portal_name))
 
 
@@ -124,6 +125,7 @@ func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
 	if not seated:
 		seat_id = -1
 		chair_id = 0
+	session.character.chair_id = chair_id
 	session.send_to_client(Packet.sit_result(seat_id, chair_id))
 
 
@@ -290,6 +292,12 @@ func _revive_in_town(session: ClientSession) -> void:
 	set_field(session, target)
 
 
+## The chair [param character] sits on's [param key] ("recoveryHP" / "recoveryMP"), 0 off a chair.
+static func _get_chair_recovery(character: ServerCharacter, key: String) -> int:
+	var chair: ItemData = Assets.item(character.chair_id) if character.chair_id != 0 else null
+	return int(chair.info.get(key, 0)) if chair != null else 0
+
+
 ## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
 ## HP or MP back by the regen amounts, answered with an ordinary stat change (no heal number is sent).
 func _regenerate(session: ClientSession, hp: bool) -> void:
@@ -306,7 +314,9 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 			return
 		character.last_hp_regen_ms = now_ms
 		var before: int = stats.hp
-		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate), character.get_max_hp())
+		# A chair's recoveryHP adds to the tick while sitting on it (characters.md "Not settled"; Phase 3 audit LIF-06).
+		var chair_hp: int = _get_chair_recovery(character, "recoveryHP")
+		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate) + chair_hp, character.get_max_hp())
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
 		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
@@ -322,7 +332,7 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 	if skill != null:
 		@warning_ignore("integer_division")
 		amount += character.get_max_mp() * skill.get_value(level, "x") / 100
-	stats.mp = mini(stats.mp + int(amount * rate), character.get_max_mp())
+	stats.mp = mini(stats.mp + int(amount * rate) + _get_chair_recovery(character, "recoveryMP"), character.get_max_mp())
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["mp"])))
 
 
