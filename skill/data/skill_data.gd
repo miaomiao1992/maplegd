@@ -49,6 +49,8 @@ const AIR_PROCESSES: Array[int] = [22, 52]
 const THREE_SNAILS: int = 1000
 ## Heal: no reuse delay (get_skill_reuse_delay 0x140990B90).
 const HEAL: int = 2301001
+## Teleport (F/P, I/L, Cleric; skills.md 44-49): a legacy movement skill, no attack.
+const TELEPORT_SKILLS: Array[int] = [2101001, 2201001, 2301000]
 ## Skills whose reuse delay without a cooltime is [constant LONG_REUSE_DELAY_MS] (Dark Sight 4001001; the other
 ## two are unreleased).
 const LONG_REUSE_SKILLS: Array[int] = [1111005, 1211005, 4001001]

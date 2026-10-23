@@ -20,6 +20,10 @@ const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 120
 ## How long a Final Attack request stays open (skills.md 42).
 const FINAL_ATTACK_WINDOW_MS: int = 1500
+## Teleport's search reach above / below, its foothold-end margin and nudge (skills.md 46).
+const TELEPORT_SEARCH: int = 80
+const TELEPORT_EDGE: int = 5
+const TELEPORT_NUDGE: int = 10
 ## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
 const RUSH_DASH_MS: int = 270
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
@@ -437,6 +441,12 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
 		return
+	if skill_id in SkillData.TELEPORT_SKILLS:
+		_try_teleport_skill(skill_id, now_ms)
+		return
+	# Teleport's 120 ms lockout also blocks the engine skills (skills.md 49).
+	if _now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending:
+		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	# Attack skills may cut a playing attack short; Three Snails can't (skills.md 5.7 table; Phase 3 audit LIF-07).
@@ -583,6 +593,81 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	_check_same_spot(skill, skill_level)
 	_play_skill_use(skill_id, skill_level)
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+
+
+## Teleport (skills.md 44-49): the arrow keys give the direction (none: it fails); the target is found by
+## [method _find_teleport_target]; then the Teleport effect plays at the origin, the skill-use request goes out with
+## the position before the jump, a 120 ms lockout starts, and the character moves there on the next frame. No
+## exclusive-request gap and no reuse delay.
+func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
+	var skill_level: int = stats.get_skill_level(skill_id)
+	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
+	if skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD or _teleport_pending \
+			or _now_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms):
+		return
+	var dx: int = int(_is_held(&"move_right")) - int(_is_held(&"move_left"))
+	var dy: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
+	if controller.reversed_controls:
+		dx = -dx
+		dy = -dy
+	if dx == 0 and dy == 0:
+		return
+	if not _can_pay(skill, skill_level, now_ms):
+		return
+	var target: Variant = _find_teleport_target(skill.get_value(skill_level, "range"), dx, dy)
+	if target == null:
+		return
+	var at: Vector2i = controller.get_position()
+	stats.mp -= skill.get_value(skill_level, "mpCon")
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null:
+		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
+	_play_skill_use(skill_id, skill_level)
+	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+	_teleport_cooldown_until_ms = now_ms + TELEPORT_COOLDOWN_MS
+	_teleport_pending = true
+	_teleport_target = target
+
+
+## Where Teleport lands (skills.md 46-48), or null: horizontally range px along [param dx] on the nearer foothold
+## within 80 px below or above (ties below), walking back toward the character by 2 px steps for one below when
+## neither is there (failing past the character), nudged 10 px in when within 5 px of a foothold's end; up, the
+## foothold below (x, y − range), different from the current one and above it; down, the floor at or above
+## (x, y + range), different and not above it. The landing is the foothold's height − 1.
+func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
+	var space: PhysicalSpace = controller.space
+	var x: int = int(controller.x)
+	var y: int = int(controller.y)
+	var current: Foothold = controller.foothold
+	if dx != 0:
+		var tx: int = x + distance * dx
+		while true:
+			var below: Array = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
+			var above: Array = space.find_floor_at_or_above(tx, y, y - TELEPORT_SEARCH)
+			var chosen: Array = []
+			if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
+				chosen = below
+			elif above[0] != null:
+				chosen = above
+			if not chosen.is_empty():
+				var foothold: Foothold = chosen[0]
+				if tx - foothold.x1 <= TELEPORT_EDGE:
+					tx += TELEPORT_NUDGE
+				elif foothold.x2 - tx <= TELEPORT_EDGE:
+					tx -= TELEPORT_NUDGE
+				return Vector2i(tx, foothold.height_at(tx) - 1)
+			tx -= 2 * dx
+			if (tx - x) * dx <= 0:
+				return null
+	if dy < 0:
+		var up: Array = space.find_foothold_below(x, y - distance)
+		if up[0] != null and up[0] != current and int(up[1]) < y:
+			return Vector2i(x, int(up[1]) - 1)
+		return null
+	var down: Array = space.find_floor_at_or_above(x, y + distance)
+	if down[0] != null and down[0] != current and int(down[1]) >= y:
+		return Vector2i(x, int(down[1]) - 1)
+	return null
 
 
 ## A snapshot of the character in its current pose that grows to [constant AFTERIMAGE_SCALE] times its size and

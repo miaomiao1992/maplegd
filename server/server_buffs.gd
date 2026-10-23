@@ -21,7 +21,9 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	var skill_id: int = int(message["skill_id"])
 	var level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if level > 0 else null
-	var refused: bool = skill == null or stats.hp <= 0 or not TemporaryStats.is_buff_skill(skill_id) \
+	# Teleport goes through the skill-use request too: its MP is spent, nothing is set (skills.md 49).
+	var movement: bool = skill_id in SkillData.TELEPORT_SKILLS
+	var refused: bool = skill == null or stats.hp <= 0 or not (TemporaryStats.is_buff_skill(skill_id) or movement) \
 			or int(message["skill_level"]) != level or character.skill_cooldowns.has(skill_id)
 	var hp_cost: int = skill.get_value(level, "hpCon") if skill != null else 0
 	var mp_cost: int = skill.get_value(level, "mpCon") if skill != null else 0
@@ -34,7 +36,8 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	character.spend(hp_cost, mp_cost)
-	_set_skill_stats(server, session, skill, level)
+	if not movement:
+		_set_skill_stats(server, session, skill, level)
 	var cooltime: int = skill.get_value(level, "cooltimeMS")
 	if cooltime > 0:
 		character.skill_cooldowns[skill_id] = server.now_ms + cooltime
