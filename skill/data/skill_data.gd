@@ -31,6 +31,8 @@ const REACH_PROCESS: int = 118
 ## starts the balls 30 px further forward).
 const SPREAD_PROCESS: int = 117
 const BAND_LINE_PROCESS: int = 119
+## A Final Attack (marker 110; skills.md 40-43): cast only on the server's request, while CTS 101 names it.
+const FINAL_ATTACK_PROCESS: int = 110
 ## The main hit's damage is cleared: the sub-skill carries it (Arrow Bomb, Poison Breath; skills.md, marker 48).
 const CLEARED_DAMAGE_PROCESS: int = 48
 ## Always hits: no hit roll, bosses too (Threaten, Slow, the damageless debuffs; combat.md 17).
@@ -141,6 +143,12 @@ func get_sub_skill() -> Array[int]:
 	return [int(str(entry.get("skill", "0"))), int(entry.get("delay", 0))]
 
 
+## The main process type (WZ "processtype" alone; 0 without one). The box kinds 1 and 2 are read from it only:
+## "additional_process" lists can hold a 1 that isn't a box (the Final Attacks).
+func get_process_type() -> int:
+	return int(properties.get("processtype", 0))
+
+
 ## The process types (WZ "processtype" plus "additional_process").
 func get_process_types() -> Array[int]:
 	var result: Array[int] = []
@@ -163,9 +171,14 @@ func get_attack_kind() -> AttackKind:
 			return AttackKind.MAGIC
 	if SHOOT_PROCESS in processes:
 		return AttackKind.SHOOT
-	if MELEE_PROCESS in processes or BOX_MELEE_PROCESS in processes or is_rush():
+	if MELEE_PROCESS in processes or get_process_type() == BOX_MELEE_PROCESS or is_rush():
 		return AttackKind.MELEE
 	return AttackKind.NONE
+
+
+## Whether this is a Final Attack skill (marker 110).
+func is_final_attack() -> bool:
+	return FINAL_ATTACK_PROCESS in get_process_types()
 
 
 ## Whether this is a Rush (process −1, its own step list; skills.md 25).

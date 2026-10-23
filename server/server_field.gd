@@ -273,6 +273,38 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:
 		ServerPassives.on_critical(_server, session)
+	_roll_final_attack(session, message, skill_id)
+
+
+## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack that reached a mob, other than a
+## Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop": CTS 101 is set to its id
+## for its "time", then the Final Attack request is sent. Assumed (M): one roll per attack, the first fitting skill
+## in id order, only when a target was sent.
+func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: int) -> void:
+	if int(message.get("op", 0)) == Packet.MAGIC_ATTACK or (message.get("targets", []) as Array).is_empty():
+		return
+	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
+	if used != null and used.is_final_attack():
+		return
+	var character: ServerCharacter = session.character
+	var worn: Array = character.inventory.tabs.get(ItemData.Tab.EQUIP, {}).get(-EquipSlots.WEAPON, [])
+	var weapon_type: int = WeaponAttack.get_weapon_type(int(worn[0])) if not worn.is_empty() else 0
+	var learned: Array = character.stats.skills.keys()
+	learned.sort()
+	for learned_id: int in learned:
+		var skill: SkillData = Assets.skill(learned_id)
+		var level: int = character.stats.get_skill_level(learned_id)
+		if skill == null or level <= 0 or not skill.is_final_attack() or not skill.fits_weapon(weapon_type):
+			continue
+		if randi() % 100 >= skill.get_value(level, "prop"):
+			return
+		var duration: int = skill.get_value(level, "time") * 1000
+		character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, learned_id, learned_id,
+				_server.now_ms + duration)
+		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [learned_id, learned_id,
+				duration]}, {}))
+		session.send_to_client(Packet.final_attack(learned_id))
+		return
 
 
 ## An item move or drop (decomp/spec/items.md 7-9): within the tab the inventory swaps or merges; destination 0

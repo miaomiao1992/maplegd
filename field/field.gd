@@ -1047,6 +1047,9 @@ func _handle_message(message: Dictionary) -> void:
 					int(message["duration_ms"]))
 		Packet.FIELD_EFFECT:
 			_show_field_effect(message)
+		Packet.FINAL_ATTACK:
+			if player != null:
+				player.request_final_attack(int(message["skill_id"]), time_ms)
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).

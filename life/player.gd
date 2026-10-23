@@ -18,6 +18,8 @@ const HIT_EXPRESSION_MS: int = 1500
 ## it (field.md Portals 6).
 const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 120
+## How long a Final Attack request stays open (skills.md 42).
+const FINAL_ATTACK_WINDOW_MS: int = 1500
 ## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
 const RUSH_DASH_MS: int = 270
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
@@ -246,6 +248,11 @@ var _flash_ticks: int = 0
 var _afterimage: AfterimageData
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
+## A pending Final Attack request: its skill (0: none) and when its window ends.
+var _final_attack_id: int = 0
+var _final_attack_until_ms: int = 0
+## True while the server's Final Attack request is being cast.
+var _casting_final_attack: bool = false
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_target := Vector2i.ZERO
 var _dash_until_ms: int = -1
@@ -314,6 +321,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
 	_land_dash()
+	_try_final_attack(now_ms, mobs)
 	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif not keys_blocked and not frozen_field:
@@ -438,6 +446,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
+	# A Final Attack goes only while CTS 101 names it: by hand it fails silently (skills.md 43).
+	if skill.is_final_attack() and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
+		return
 	if not _fits_skill_weapon(skill, now_ms):
 		return
 	# The air test (skills.md 5.7): off a foothold or with a jump pending (a rope or ladder counts) only skills with
@@ -466,7 +477,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 			if skill.id == SkillData.THREE_SNAILS and prone:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, true, mobs,
 						ClientRandom.character, stats)
-			elif SkillData.BOX_MAGIC_PROCESS in skill.get_process_types():
+			elif skill.get_process_type() == SkillData.BOX_MAGIC_PROCESS:
 				swing = CharacterAttack.cast_area(weapon, avatar, shown_position, facing_left, mobs,
 						ClientRandom.character, skill, skill_level, stats.job)
 			else:
@@ -506,6 +517,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.skill != null:
 		stats.hp -= hp_cost
 		stats.mp -= mp_cost
+		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
+		if skill.is_final_attack():
+			stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
 		_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
 		if not legacy:
 			_check_same_spot(skill, skill_level)
@@ -814,7 +828,8 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 ## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
 ## after the air test).
 func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
-	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
+	# A server-requested Final Attack isn't held back by the attack that triggered it (skills.md 42).
+	if not _casting_final_attack and _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
 		return false
 	return not ((avatar.is_playing_once() and not during_action) or (controller.ladder_rope != null and not rope_allowed)
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
@@ -896,7 +911,9 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 ## that mob's first hit time + the delay (skills.md 26); marker 48 then clears the main hit's damage.
 func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bool, pushed: bool,
 		hit_sound: String) -> void:
-	var sub: Array[int] = swing.skill.get_sub_skill() if swing.skill != null else [0, 0]
+	var sub: Array[int] = [0, 0]
+	if swing.skill != null:
+		sub = swing.skill.get_sub_skill()
 	var cleared: bool = swing.skill != null \
 			and SkillData.CLEARED_DAMAGE_PROCESS in swing.skill.get_process_types()
 	var sent_targets: Array = []
@@ -1624,6 +1641,30 @@ func teleport_to(target: PortalData) -> bool:
 	if effects != null:
 		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
 	return true
+
+
+## The server's Final Attack request (skills.md 42): [param skill_id] is cast within
+## [constant FINAL_ATTACK_WINDOW_MS] from [param now_ms].
+func request_final_attack(skill_id: int, now_ms: int) -> void:
+	_final_attack_id = skill_id
+	_final_attack_until_ms = now_ms + FINAL_ATTACK_WINDOW_MS
+
+
+## A pending Final Attack: on a rope or ladder it waits (retrying until the window ends); otherwise one attempt, then
+## it is dropped.
+func _try_final_attack(now_ms: int, mobs: Array[Mob]) -> void:
+	if _final_attack_id == 0:
+		return
+	if now_ms > _final_attack_until_ms:
+		_final_attack_id = 0
+		return
+	if controller.ladder_rope != null:
+		return
+	var skill_id: int = _final_attack_id
+	_final_attack_id = 0
+	_casting_final_attack = true
+	try_skill(skill_id, now_ms, mobs)
+	_casting_final_attack = false
 
 
 ## Rush's dash (skills.md 25): [param distance] px forward in two path elements (about 90 + 180 ms). Assumed (M):

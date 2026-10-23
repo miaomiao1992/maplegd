@@ -231,6 +231,8 @@ const FIELD_EFFECT: int = CLONE_OP_BASE + 58
 ## The client's in-map teleport report (field.md "In-map teleport report"): the source and target portal names and
 ## positions, and the collision flag. The client already moved; the server checks and takes the position.
 const TELEPORT_REPORT: int = CLONE_OP_BASE + 59
+## The server's Final Attack request (skills.md 41): "skill_id", after setting CTS 101 to it.
+const FINAL_ATTACK: int = CLONE_OP_BASE + 60
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -498,6 +500,10 @@ static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_que
 
 static func user_position(x: int, y: int) -> Dictionary:
 	return {"op": USER_POSITION, "x": x, "y": y}
+
+
+static func final_attack(skill_id: int) -> Dictionary:
+	return {"op": FINAL_ATTACK, "skill_id": skill_id}
 
 
 static func teleport_report(from: PortalData, to: PortalData, collision: bool) -> Dictionary:

@@ -120,8 +120,11 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 		keep_without_target: bool = true, skill: SkillData = null, skill_level: int = 0) -> Swing:
 	var job: int = stats.job if stats != null else 0
 	var roll: int = random.next()
-	var action: int = (WeaponAttack.choose_skill_action(weapon, skill, roll) if skill != null
-			else WeaponAttack.choose_action(weapon, prone, roll))
+	var action: int = WeaponAttack.choose_action(weapon, prone, roll)
+	if skill != null:
+		# A Final Attack swings with the weapon's alternate row (combat.md 6).
+		action = (WeaponAttack.choose_final_attack_action(weapon, false, roll) if skill.is_final_attack()
+				else WeaponAttack.choose_skill_action(weapon, skill, roll))
 	if action < 0:
 		return null
 	var count: int = skill.get_mob_count(skill_level) if skill != null else MAX_TARGETS
@@ -225,6 +228,8 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 	var roll: int = random.next()
 	var action: int = (WeaponAttack.choose_skill_action(weapon, skill, roll) if not skill.actions.is_empty()
 			else WeaponAttack.choose_shoot_action(weapon, roll))
+	if skill.is_final_attack():
+		action = WeaponAttack.choose_final_attack_action(weapon, true, roll)
 	if action < 0:
 		return null
 	var processes: Array[int] = skill.get_process_types()
