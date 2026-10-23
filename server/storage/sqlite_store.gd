@@ -1,0 +1,134 @@
+## The [CharacterStore] in a SQLite file (the godot-sqlite extension; Phase 5 step 3). Characters and accounts keep
+## their data as an encoded blob ([MessageCodec]: plain values only) beside the columns a listing or a lookup needs.
+class_name SqliteStore
+extends CharacterStore
+
+## The schema version this code writes; an older file is upgraded on open.
+const SCHEMA_VERSION: int = 1
+const SCHEMA: Array[String] = [
+	"CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER)",
+	"CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE"
+			+ " NOCASE, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at INTEGER NOT NULL, data BLOB)",
+	"CREATE TABLE IF NOT EXISTS characters (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL,"
+			+ " world INTEGER NOT NULL, name TEXT NOT NULL UNIQUE COLLATE NOCASE, level INTEGER NOT NULL DEFAULT 1,"
+			+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,"
+			+ " data BLOB)",
+	"CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id, world)",
+]
+
+var _db: Object
+
+
+## Opens (or creates) the database at [param path] (a res://, user:// or file path); false when it can't.
+func open(path: String) -> bool:
+	_db = ClassDB.instantiate("SQLite")
+	if _db == null:
+		push_error("The SQLite extension isn't loaded.")
+		return false
+	_db.set("path", ProjectSettings.globalize_path(path))
+	_db.set("verbosity_level", 0)
+	if not _db.call("open_db"):
+		push_error("Couldn't open the database at %s." % path)
+		return false
+	for statement: String in SCHEMA:
+		if not _db.call("query", statement):
+			push_error("Couldn't set up the database: %s" % _db.get("error_message"))
+			return false
+	_query("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [SCHEMA_VERSION])
+	return true
+
+
+func find_character(character_name: String) -> Dictionary:
+	return _character_row(_select("SELECT * FROM characters WHERE name = ? COLLATE NOCASE", [character_name]))
+
+
+func get_character(character_id: int) -> Dictionary:
+	return _character_row(_select("SELECT * FROM characters WHERE id = ?", [character_id]))
+
+
+func list_characters(account_id: int, world: int) -> Array[Dictionary]:
+	var characters: Array[Dictionary] = []
+	if _query("SELECT * FROM characters WHERE account_id = ? AND world = ? ORDER BY id", [account_id, world]):
+		for row: Dictionary in _db.get("query_result"):
+			characters.append(_character_row([row]))
+	return characters
+
+
+func create_character(account_id: int, world: int, character_name: String, data: Dictionary) -> int:
+	if not find_character(character_name).is_empty():
+		return 0
+	var stats: Dictionary = data.get("stats", {})
+	if not _query("INSERT INTO characters (account_id, world, name, level, job, map_id, created_at, data) VALUES"
+			+ " (?, ?, ?, ?, ?, ?, ?, ?)", [account_id, world, character_name, int(stats.get("level", 1)),
+			int(stats.get("job", 0)), int(data.get("map_id", 0)), int(Time.get_unix_time_from_system()),
+			MessageCodec.encode(data)]):
+		return 0
+	return int(_db.get("last_insert_rowid"))
+
+
+func save_character(character_id: int, data: Dictionary) -> bool:
+	var stats: Dictionary = data.get("stats", {})
+	return _query("UPDATE characters SET level = ?, job = ?, map_id = ?, data = ? WHERE id = ?",
+			[int(stats.get("level", 1)), int(stats.get("job", 0)), int(data.get("map_id", 0)),
+			MessageCodec.encode(data), character_id])
+
+
+func delete_character(character_id: int) -> bool:
+	return _query("DELETE FROM characters WHERE id = ?", [character_id])
+
+
+func find_account(account_name: String) -> Dictionary:
+	var rows: Array = _select("SELECT * FROM accounts WHERE name = ? COLLATE NOCASE", [account_name])
+	if rows.is_empty():
+		return {}
+	var row: Dictionary = rows[0]
+	return {"id": int(row["id"]), "name": str(row["name"]), "password_hash": str(row["password_hash"]),
+		"salt": str(row["salt"]), "data": _decode(row.get("data"))}
+
+
+func create_account(account_name: String, password_hash: String, salt: String) -> int:
+	if not find_account(account_name).is_empty():
+		return 0
+	if not _query("INSERT INTO accounts (name, password_hash, salt, created_at, data) VALUES (?, ?, ?, ?, ?)",
+			[account_name, password_hash, salt, int(Time.get_unix_time_from_system()), MessageCodec.encode({})]):
+		return 0
+	return int(_db.get("last_insert_rowid"))
+
+
+func save_account(account_id: int, data: Dictionary) -> bool:
+	return _query("UPDATE accounts SET data = ? WHERE id = ?", [MessageCodec.encode(data), account_id])
+
+
+func close() -> void:
+	if _db != null:
+		_db.call("close_db")
+		_db = null
+
+
+## Runs [param statement] with [param bindings]; false (and an error) when it fails.
+func _query(statement: String, bindings: Array = []) -> bool:
+	if _db == null:
+		return false
+	if not _db.call("query_with_bindings", statement, bindings):
+		push_error("Database error: %s" % _db.get("error_message"))
+		return false
+	return true
+
+
+## The rows [param statement] selects (empty when none or on an error).
+func _select(statement: String, bindings: Array = []) -> Array:
+	return (_db.get("query_result") as Array).duplicate() if _query(statement, bindings) else []
+
+
+## A character record from the first of [param rows], or an empty dictionary.
+func _character_row(rows: Array) -> Dictionary:
+	if rows.is_empty():
+		return {}
+	var row: Dictionary = rows[0]
+	return {"id": int(row["id"]), "account_id": int(row["account_id"]), "world": int(row["world"]),
+		"name": str(row["name"]), "level": int(row["level"]), "job": int(row["job"]), "map_id": int(row["map_id"]),
+		"data": _decode(row.get("data"))}
+
+
+func _decode(blob: Variant) -> Dictionary:
+	return MessageCodec.decode(PackedByteArray(blob)) if blob is PackedByteArray else {}

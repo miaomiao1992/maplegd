@@ -1,9 +1,12 @@
-## The headless server process (Phase 5): a [GameServer] behind a [NetworkHost], run every 30 ms tick of real time.
-## Start it with: Godot --headless --path . res://net/server_main.tscn -- --port=8484
+## The headless server process (Phase 5): a [GameServer] behind a [NetworkHost], run every 30 ms tick of real time,
+## keeping its characters in a SQLite file. Start it with:
+## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db
 extends Node
 
 ## The game data the server reads.
 const ASSET_ROOT: String = "res://assets_cw"
+## The database file when --db isn't given.
+const DEFAULT_DATABASE: String = "user://maplestory.db"
 
 var _server := GameServer.new()
 var _host: NetworkHost
@@ -14,9 +17,18 @@ var _carry_ms: int = 0
 func _ready() -> void:
 	Assets.root = ASSET_ROOT
 	var port: int = NetworkConnection.DEFAULT_PORT
+	var database: String = DEFAULT_DATABASE
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--port="):
 			port = int(argument.trim_prefix("--port="))
+		elif argument.begins_with("--db="):
+			database = argument.trim_prefix("--db=")
+	var store := SqliteStore.new()
+	if not store.open(database):
+		get_tree().quit(1)
+		return
+	_server.store = store
+	print("Database: %s" % ProjectSettings.globalize_path(database))
 	_host = NetworkHost.new(_server)
 	if not _host.start(port):
 		push_error("Couldn't listen on port %d." % port)
@@ -35,3 +47,12 @@ func _process(_delta: float) -> void:
 		_host.receive()
 		_server.tick(GameClock.TICK_MS)
 		_host.flush()
+
+
+## Saves everyone before the process ends.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		for session: ClientSession in _server.sessions:
+			_server.save_character(session)
+		if _server.store != null:
+			_server.store.close()

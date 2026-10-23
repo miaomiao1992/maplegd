@@ -45,6 +45,11 @@ var drop_table: DropTableData
 var random := RandomNumberGenerator.new()
 
 var _next_character_id: int = 1
+## Where characters are kept between sessions (Phase 5 step 3); null: nothing is kept (the in-process server).
+var store: CharacterStore
+## How often every connected character is saved (server ms), besides on leaving.
+const AUTOSAVE_MS: int = 300000
+var _next_autosave_ms: int = AUTOSAVE_MS
 
 
 func _init() -> void:
@@ -60,26 +65,61 @@ static func get_local() -> GameServer:
 	return _local
 
 
-## Connects a client playing a character made from [param starting_stats] (there are no accounts yet).
-## [param starting_equipment]: the item ids it wears, made into new items; [param starting_items]: item id → count
-## put in its inventory (debug ammunition).
+## Connects a client playing a character made from [param starting_stats] (a stand-in for logging in, Phase 5
+## step 4). With a [member store], a character of that name is loaded when it exists, else made and saved.
+## [param starting_equipment]: the item ids a new character wears, made into new items; [param starting_items]:
+## item id → count put in its inventory (debug ammunition).
 func connect_client(starting_stats: CharacterStats, starting_equipment: Array[int] = [],
 		starting_items: Dictionary[int, int] = {}) -> ClientSession:
 	var session := ClientSession.new()
-	session.character = ServerCharacter.new(_next_character_id, starting_stats)
-	ServerEquipment.wear_new(session.character, starting_equipment)
-	for item_id: int in starting_items:
-		var item: ItemData = Assets.item(item_id)
-		if item != null:
-			session.character.inventory.add(item_id, starting_items[item_id], item.get_slot_max())
+	var record: Dictionary = store.find_character(starting_stats.character_name) \
+			if store != null and not starting_stats.character_name.is_empty() else {}
+	if not record.is_empty():
+		session.character = ServerCharacter.from_data(int(record["id"]), record["data"])
+	else:
+		session.character = ServerCharacter.new(_make_character_id(starting_stats.character_name), starting_stats)
+		ServerEquipment.wear_new(session.character, starting_equipment)
+		for item_id: int in starting_items:
+			var item: ItemData = Assets.item(item_id)
+			if item != null:
+				session.character.inventory.add(item_id, starting_items[item_id], item.get_slot_max())
 	session.character.refresh_stats()
-	_next_character_id += 1
 	sessions.append(session)
+	save_character(session)
 	return session
 
 
-## Disconnects [param session]: its character leaves its field.
+## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
+## generated name), else the next in-process number.
+func _make_character_id(character_name: String) -> int:
+	if store == null:
+		_next_character_id += 1
+		return _next_character_id - 1
+	var made_name: String = character_name if not character_name.is_empty() else "Guest%d" % Time.get_ticks_usec()
+	var character_id: int = store.create_character(0, 0, made_name, {})
+	if character_id == 0:
+		push_error("Couldn't make a database record for %s." % made_name)
+		_next_character_id += 1
+		return -_next_character_id
+	return character_id
+
+
+## Saves [param session]'s character to the [member store] (nothing without one): where it would log back in is its
+## map's forcedReturn when the map sets one, else the map itself.
+func save_character(session: ClientSession) -> void:
+	if store == null or session.character.id <= 0:
+		return
+	var map_id: int = session.field.map_id if session.field != null else session.character.map_id
+	var info: MapInfoData = Assets.map_data(map_id).info if map_id > 0 and Assets.has_map(map_id) else null
+	if info != null and info.forced_return > 0 and info.forced_return != PortalList.NO_MAP:
+		map_id = info.forced_return
+	if not store.save_character(session.character.id, session.character.to_data(map_id)):
+		push_error("Couldn't save character %d." % session.character.id)
+
+
+## Disconnects [param session]: its character is saved and leaves its field.
 func disconnect_client(session: ClientSession) -> void:
+	save_character(session)
 	ServerNpcs.stop(session)
 	ServerShops.close(session)
 	ServerStorage.close(session)
@@ -155,6 +195,10 @@ func tick(elapsed_ms: int) -> void:
 	for session: ClientSession in sessions:
 		ServerBuffs.tick(self, session)
 	_end_time_limits()
+	if store != null and now_ms >= _next_autosave_ms:
+		_next_autosave_ms = now_ms + AUTOSAVE_MS
+		for session: ClientSession in sessions:
+			save_character(session)
 
 
 ## A sit request (field.md "Seats and chairs" 4, 6): a seat of the map, or a chair the character holds; anything
@@ -459,6 +503,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# After the first stage a client only enters the map the server sent it to.
 			if not first_stage and int(message["map_id"]) != session.pending_map_id:
 				return
+			# A loaded character starts in the map it was saved in: the client is sent there first.
+			var saved_map: int = session.character.map_id
+			if first_stage and saved_map > 0 and saved_map != int(message["map_id"]) and Assets.has_map(saved_map):
+				set_field(session, saved_map)
+				return
 			session.pending_map_id = -1
 			# A map change ends any conversation, shop or storage (their windows are gone on the client).
 			ServerNpcs.stop(session)
@@ -467,7 +516,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.remove_session(session)
 			get_field(int(message["map_id"])).add_session(session)
+			session.character.map_id = int(message["map_id"])
 			_start_clocks(session)
+			# The first stage brings the whole character (a loaded one replaces what the client started with).
+			if first_stage:
+				session.send_to_client(Packet.character_data(session.character.stats.to_data()))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			# Like CW, the key settings come once, with the first stage (not again on every map change).

@@ -1,0 +1,47 @@
+## Where the server keeps accounts and characters between sessions (Phase 5 step 3). [SqliteStore] is the one
+## implementation (a single SQLite file; PostgreSQL could replace it behind this interface). A character's record is
+## {"id", "account_id", "world", "name", "data"}: "data" is [method ServerCharacter.to_data]'s plain dictionary.
+## Accounts are {"id", "name", "password_hash", "salt", "data"} (their own data: storage, Maple Points; step 4).
+@abstract
+class_name CharacterStore
+extends RefCounted
+
+
+## The character named [param character_name] (any case), or an empty dictionary.
+@abstract func find_character(character_name: String) -> Dictionary
+
+
+## The character with id [param character_id], or an empty dictionary.
+@abstract func get_character(character_id: int) -> Dictionary
+
+
+## The characters of [param account_id] in [param world], oldest first.
+@abstract func list_characters(account_id: int, world: int) -> Array[Dictionary]
+
+
+## Makes a character record and returns its id (0 when the name is taken or the write fails).
+@abstract func create_character(account_id: int, world: int, character_name: String, data: Dictionary) -> int
+
+
+## Saves character [param character_id]'s [param data] (also its level, job and map for listings).
+@abstract func save_character(character_id: int, data: Dictionary) -> bool
+
+
+## Deletes character [param character_id].
+@abstract func delete_character(character_id: int) -> bool
+
+
+## The account named [param account_name] (any case), or an empty dictionary.
+@abstract func find_account(account_name: String) -> Dictionary
+
+
+## Makes an account and returns its id (0 when the name is taken or the write fails).
+@abstract func create_account(account_name: String, password_hash: String, salt: String) -> int
+
+
+## Saves account [param account_id]'s own [param data].
+@abstract func save_account(account_id: int, data: Dictionary) -> bool
+
+
+## Closes the store.
+@abstract func close() -> void

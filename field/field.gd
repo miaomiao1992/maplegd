@@ -1039,6 +1039,13 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.TRANSFER_IGNORED:
 			hud.exclusive_gate.clear()
 			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
+		Packet.CHARACTER_DATA:
+			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
+			player_stats.apply_data(message["stats"])
+			if player != null:
+				player.apply_stat_change({})
+			if _player_tag != null:
+				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
 		Packet.SET_FIELD:
 			hud.close_revive()
 			hud.close_trade_window()

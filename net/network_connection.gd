@@ -59,10 +59,13 @@ func tick(_elapsed_ms: int) -> void:
 
 
 func close() -> void:
+	if _host == null:
+		return
 	if _peer != null:
 		_peer.peer_disconnect()
 		_host.flush()
 	_host.destroy()
+	_host = null
 	_peer = null
 	_connected = false
 	character_id = 0

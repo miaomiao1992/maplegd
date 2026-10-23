@@ -114,17 +114,22 @@ func to_data() -> Dictionary:
 ## A character's stats from [param data] ([method to_data]'s form); missing keys keep their defaults.
 static func from_data(data: Dictionary) -> CharacterStats:
 	var stats := CharacterStats.new()
+	stats.apply_data(data)
+	return stats
+
+
+## Takes the values in [param data] ([method to_data]'s form) over these; missing keys stay as they are.
+func apply_data(data: Dictionary) -> void:
 	for key: String in DATA_KEYS:
 		if not data.has(key):
 			continue
-		var current: Variant = stats.get(key)
+		var current: Variant = get(key)
 		if current is Dictionary:
 			(current as Dictionary).assign(data[key])
 		else:
-			stats.set(key, data[key])
-	stats.hp = int(data.get("hp", -1))
-	stats.mp = int(data.get("mp", -1))
-	return stats
+			set(key, data[key])
+	hp = int(data.get("hp", hp))
+	mp = int(data.get("mp", mp))
 
 
 ## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative

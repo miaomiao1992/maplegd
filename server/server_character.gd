@@ -20,6 +20,8 @@ var quests := QuestRecords.new()
 var buy_back: Array[Dictionary] = []
 ## The UTC day [member buy_back] belongs to: it empties when the day ends (live, the user 2026-10-23).
 var buy_back_day: int = 0
+## The map the character is in, or was saved in (0: none yet; a loaded character starts there).
+var map_id: int = 0
 ## The NPC whose shop / storage is open (0 for none).
 ## Where the character is (the client reports it with each movement flush).
 var x: int = 0
@@ -54,6 +56,47 @@ func _init(character_id: int, starting_stats: CharacterStats) -> void:
 	# works out, once the starting equipment is worn (P4-14).
 	stats.hp = starting_stats.hp
 	stats.mp = starting_stats.mp
+
+
+## What the database keeps of the character (Phase 5 step 3), as plain data: its stats, inventory, quest records,
+## key settings, storage, saved locations, the day's buy-back list and the map to log back into ([param saved_map];
+## the caller picks it, e.g. a map's forcedReturn). Temporary stats and timers aren't kept (CW drops buffs on logout).
+func to_data(saved_map: int) -> Dictionary:
+	return {
+		"stats": stats.to_data(),
+		"inventory": inventory.tabs.duplicate(true),
+		"quests": {"started": quests.started.duplicate(), "completed": quests.completed.duplicate(),
+			"ex": quests.ex.duplicate()},
+		"keys": key_settings.to_data(),
+		"storage": storage.duplicate(true),
+		"saved_locations": saved_locations.duplicate(),
+		"buy_back": buy_back.duplicate(true),
+		"buy_back_day": buy_back_day,
+		"map_id": saved_map,
+	}
+
+
+## A character [param character_id] made from [param data] ([method to_data]'s form).
+static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
+	var character := ServerCharacter.new(character_id, CharacterStats.from_data(data.get("stats", {})))
+	for tab: Variant in data.get("inventory", {}):
+		var slots: Dictionary = {}
+		for slot: Variant in data["inventory"][tab]:
+			slots[int(slot)] = data["inventory"][tab][slot]
+		character.inventory.tabs[int(tab)] = slots
+	var quest_data: Dictionary = data.get("quests", {})
+	character.quests.started.assign(quest_data.get("started", {}))
+	character.quests.completed.assign(quest_data.get("completed", {}))
+	character.quests.ex.assign(quest_data.get("ex", {}))
+	if data.has("keys"):
+		character.key_settings = KeySettingsData.from_data(data["keys"])
+	if data.has("storage"):
+		character.storage = data["storage"]
+	character.saved_locations.assign(data.get("saved_locations", {}))
+	character.buy_back.assign(data.get("buy_back", []))
+	character.buy_back_day = int(data.get("buy_back_day", 0))
+	character.map_id = int(data.get("map_id", 0))
+	return character
 
 
 ## Adds [param amount] EXP and raises the level for every full level's worth (the rest carries over; nothing

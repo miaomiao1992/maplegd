@@ -244,6 +244,8 @@ const DEBUG_SPAWN_MOB: int = CLONE_OP_BASE + 64
 ## and the server's answer ("character_id").
 const JOIN: int = CLONE_OP_BASE + 65
 const JOINED: int = CLONE_OP_BASE + 66
+## The whole character on the first stage ("stats": CharacterStats.to_data()); the client takes it over its own.
+const CHARACTER_DATA: int = CLONE_OP_BASE + 67
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -345,6 +347,10 @@ static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: i
 
 static func join(stats: Dictionary, equipment: Array[int], items: Dictionary[int, int]) -> Dictionary:
 	return {"op": JOIN, "stats": stats, "equipment": equipment, "items": items}
+
+
+static func character_data(stats: Dictionary) -> Dictionary:
+	return {"op": CHARACTER_DATA, "stats": stats}
 
 
 static func joined(character_id: int) -> Dictionary:
