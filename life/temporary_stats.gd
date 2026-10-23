@@ -103,6 +103,10 @@ const MOB_INDIE_MDR: int = 6
 const MOB_INDIE_EVA: int = 7
 const MOB_INDIE_SLOW: int = 8
 const MOB_FIRST_REGULAR: int = 11
+## Mob Speed (n < 0 slows), Stun and Freeze (buffs.md, mob bits 18, 20, 21).
+const MOB_SPEED: int = 18
+const MOB_STUN: int = 20
+const MOB_FREEZE: int = 21
 const MOB_DISORDER: int = 83
 ## What a skill's hit sets on the mobs it hits (skills.md 50, mob debuffs): stat → its source as in
 ## [constant SKILL_STATS], a leading "-" negating a level value.

@@ -51,16 +51,17 @@ const MAX_HIT_ACTIONS: int = 3
 const SPEED_CAP: int = 140
 
 
-## Returns the movement stats of this template: walk and fly speed (speed + 100)% clamped to 0..140% (v83
-## CMobTemplate 0x67CF06), and ten times the walking force and drag.
-func create_movement_attributes() -> MovementAttributes:
+## Returns the movement stats of this template: walk and fly speed (speed + [param speed_change] + 100)% clamped to
+## 0..140% (v83 CMobTemplate 0x67CF06; a slow lowers the speed term, buffs.md 17), and ten times the walking force
+## and drag.
+func create_movement_attributes(speed_change: int = 0) -> MovementAttributes:
 	var attributes := MovementAttributes.new()
-	attributes.walk_speed = clampi(int(get_info("speed", 0)) + 100, 0, SPEED_CAP) * 0.01
+	attributes.walk_speed = clampi(int(get_info("speed", 0)) + speed_change + 100, 0, SPEED_CAP) * 0.01
 	attributes.walk_acceleration = WALK_FORCE_SCALE
 	attributes.walk_drag = WALK_FORCE_SCALE
 	if get_animation(&"fly") != null:
 		attributes.fly_acceleration = 1.0
-		var fly_speed: int = int(get_info("flySpeed", 0)) + 100
+		var fly_speed: int = int(get_info("flySpeed", 0)) + speed_change + 100
 		attributes.fly_speed = clampi(fly_speed, 0, SPEED_CAP) * 0.01
 	return attributes
 

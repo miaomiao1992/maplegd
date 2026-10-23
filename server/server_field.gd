@@ -142,6 +142,7 @@ func tick(now_ms: int) -> void:
 		for skill: MobSkillData in mob.take_due_summons(now_ms):
 			_summon(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
+	_tick_dots(now_ms)
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = {}
 		for entry: Array in mob.temporary.get_expired(now_ms):
@@ -247,6 +248,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 					@warning_ignore("integer_division")
 					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
 	_take_ammo(session, message.get("bullet", []))
+	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
+	var no_damage: bool = used != null and SkillData.CLEARED_DAMAGE_PROCESS in used.get_process_types()
 	var critical: bool = false
 	for target: Dictionary in message.get("targets", []):
 		var mob: ServerMob = mobs.get(int(target["id"]))
@@ -266,8 +269,15 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if killed:
 			_kill(mob, session, last_delay)
 			continue
-		if skill_id > 0 and damages.any(func(value: Variant) -> bool: return int(value) > 0):
-			_debuff(mob, skill_id, int(message.get("skill_level", 0)), character.id)
+		var landed: bool = damages.any(func(value: Variant) -> bool: return int(value) > 0)
+		# A skill without damage (marker 48: Slow, Threaten) debuffs every mob it reaches.
+		if skill_id > 0 and (landed or no_damage):
+			_debuff(mob, skill_id, int(message.get("skill_level", 0)), session)
+		if landed:
+			# Amazon's Judgement slows what the bowman hits (skills.md 50).
+			for passive: int in MobDebuffs.ON_HIT_PASSIVES:
+				if character.stats.get_skill_level(passive) > 0:
+					_debuff(mob, passive, character.stats.get_skill_level(passive), session)
 		if not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
@@ -788,8 +798,13 @@ func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, d
 
 ## A skill hit [param mob]: sets the stats the skill puts on the mobs it hits for its "time" (Disorder's extra is
 ## the caster's character id) and tells the field (skills.md 24, 50).
-func _debuff(mob: ServerMob, skill_id: int, skill_level: int, caster_id: int) -> void:
+func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSession) -> void:
+	var landed: Array = MobDebuffs.apply(mob, skill_id, skill_level, session, _server.now_ms)
+	if not (landed[0] as Dictionary).is_empty() or not (landed[1] as Dictionary).is_empty() \
+			or not (landed[3] as Array).is_empty():
+		_broadcast(Packet.mob_stat_set(mob.id, landed[0], landed[1], landed[2], landed[3]))
 	var skill: SkillData = Assets.skill(skill_id)
+	var caster_id: int = session.character.id
 	if skill == null or not TemporaryStats.MOB_SKILL_STATS.has(skill_id):
 		return
 	var duration: int = skill.get_value(skill_level, "time") * 1000
@@ -809,6 +824,27 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, caster_id: int) ->
 			if extra != 0:
 				extras[stat] = extra
 	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
+
+
+## Deals the DoT ticks that are due (buffs.md 26): each its damage, credited to its caster; a mob it kills dies.
+func _tick_dots(now_ms: int) -> void:
+	for mob: ServerMob in mobs.values().duplicate():
+		for skill_id: int in mob.dots.keys():
+			var dot: Dictionary = mob.dots[skill_id]
+			if now_ms < int(dot["next_ms"]):
+				continue
+			var caster: ClientSession = dot["session"]
+			# A caster who left the map takes the DoT along (assumed).
+			if not caster in sessions:
+				mob.dots.erase(skill_id)
+				continue
+			dot["ticks"] = int(dot["ticks"]) - 1
+			dot["next_ms"] = int(dot["next_ms"]) + int(dot["interval_ms"])
+			if int(dot["ticks"]) <= 0:
+				mob.dots.erase(skill_id)
+			if mob.damage(int(dot["damage"]), caster.character.id) and mobs.has(mob.id):
+				_kill(mob, caster, 0)
+				break
 
 
 ## Shows field effect [param subtype] ([constant Packet.FIELD_EFFECT_SUMMON] …) with [param fields] to everyone in

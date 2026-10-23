@@ -48,6 +48,8 @@ var pending_summons: Array[Summon] = []
 var _cooldowns: Dictionary = {}
 ## When the mob next regains its "hpRecovery" / "mpRecovery".
 var _next_regen_ms: int = -1
+## The DoT list (bit 94; buffs.md 26): skill id → {"session", "damage", "interval_ms", "ticks", "next_ms"}.
+var dots: Dictionary[int, Dictionary] = {}
 
 
 func _init(object_id: int, mob_data: MobData) -> void:
@@ -61,6 +63,15 @@ func _init(object_id: int, mob_data: MobData) -> void:
 ## Regains the template's "hpRecovery" HP and "mpRecovery" MP every [param interval_ms] from [param now_ms] on
 ## (a server rule CW doesn't publish; [constant ServerField.REGEN_INTERVAL_MS] is assumed). Returns true when it
 ## regained any.
+## Sets (or replaces) [param skill_id]'s DoT from [param session]'s character: [param dot] holds its "damage",
+## "interval_ms" and "ticks"; the first tick comes one interval after [param now_ms].
+func set_dot(skill_id: int, session: ClientSession, dot: Dictionary, now_ms: int) -> void:
+	var entry: Dictionary = dot.duplicate()
+	entry["session"] = session
+	entry["next_ms"] = now_ms + int(dot["interval_ms"])
+	dots[skill_id] = entry
+
+
 func regenerate(now_ms: int, interval_ms: int) -> bool:
 	if _next_regen_ms < 0:
 		_next_regen_ms = now_ms + interval_ms

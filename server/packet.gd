@@ -728,8 +728,10 @@ static func temporary_stat_reset(stats: Dictionary) -> Dictionary:
 
 
 ## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
-static func mob_stat_set(mob_id: int, regular: Dictionary, indie: Dictionary, extras: Dictionary = {}) -> Dictionary:
-	return {"op": MOB_STAT_SET, "id": mob_id, "regular": regular, "indie": indie, "extras": extras}
+## [param dots]: the DoT entries set ({"skill_id", "damage", "interval_ms", "ticks"}; buffs.md 26).
+static func mob_stat_set(mob_id: int, regular: Dictionary, indie: Dictionary, extras: Dictionary = {},
+		dots: Array = []) -> Dictionary:
+	return {"op": MOB_STAT_SET, "id": mob_id, "regular": regular, "indie": indie, "extras": extras, "dots": dots}
 
 
 ## Mob [param mob_id]'s stats reset: stat → the reasons removed.

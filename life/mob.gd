@@ -21,6 +21,9 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 ## refuses an attack next.
 enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
 
+## Cold Beam: its slow tints the mob ice-blue (#0AA8FF; buffs.md 20, how it blends is assumed).
+const COLD_BEAM: int = 2201003
+const ICE_TINT := Color8(10, 168, 255)
 ## A move asks to be allowed to attack next this often (in percent) while chasing (0x66B6FC).
 const ATTACK_REQUEST_CHANCE: int = 70
 
@@ -102,6 +105,8 @@ var temporary := TemporaryStats.for_mob()
 static var local_character_id: int = 0
 ## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
 var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = {}
+## Running DoTs: skill id → [next tick ms, interval ms, ticks left, damage].
+var _dots: Dictionary[int, Array] = {}
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -265,10 +270,62 @@ func _drops_chase(player: Player) -> bool:
 	return is_disordered() or (controlled and player != null and player.is_in_dark_sight())
 
 
-## Shows a looping effect for each stat reason whose skill has "mob" art and drops the ones that ended. Several
-## overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body center).
+## Whether a Stun or Freeze holds the mob (buffs.md 21).
+func is_stunned() -> bool:
+	return temporary.has_stat(TemporaryStats.MOB_STUN) or temporary.has_stat(TemporaryStats.MOB_FREEZE)
+
+
+## The mob's speed change from its slows (buffs.md 17, 22): Speed 18's n, or −max(IndieSlow) when that is stronger.
+func get_speed_change() -> int:
+	var change: int = temporary.get_n(TemporaryStats.MOB_SPEED) if temporary.has_stat(TemporaryStats.MOB_SPEED) else 0
+	var slow: int = 0
+	for entry: Variant in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary).values():
+		slow = maxi(slow, int((entry as Array)[0]))
+	return mini(change, -slow)
+
+
+## Takes the DoT entries the server set ([param entries]: {"skill_id", "damage", "interval_ms", "ticks"}; buffs.md
+## 26): each replaces that skill's, its first number one interval after [param now_ms].
+func add_dots(entries: Array, now_ms: int) -> void:
+	for entry: Dictionary in entries:
+		_dots[int(entry["skill_id"])] = [now_ms + int(entry["interval_ms"]), int(entry["interval_ms"]),
+				int(entry["ticks"]), int(entry["damage"])]
+	refresh_stat_effects()
+
+
+## Shows each due DoT tick's damage as a number, counting its ticks down; at 0 the entry and its art go.
+func _tick_dots(now_ms: int) -> void:
+	if _dots.is_empty():
+		return
+	var ended: bool = false
+	for skill_id: int in _dots.keys():
+		var dot: Array = _dots[skill_id]
+		if now_ms < int(dot[0]):
+			continue
+		damage_shown.emit(int(dot[3]), DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+		dot[0] = int(dot[0]) + int(dot[1])
+		dot[2] = int(dot[2]) - 1
+		if int(dot[2]) <= 0:
+			_dots.erase(skill_id)
+			ended = true
+	if ended:
+		refresh_stat_effects()
+
+
+## Shows a looping effect for each stat reason (and running DoT) whose skill has "mob" art and drops the ones that
+## ended. Several overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body
+## center). The slows set the walk speed, and Cold Beam's slow tints the mob ice-blue (buffs.md 20).
 func refresh_stat_effects() -> void:
 	var reasons: Dictionary[int, int] = temporary.get_reasons()
+	for skill_id: int in _dots:
+		reasons[skill_id] = 0
+	if controller != null:
+		var attributes: MovementAttributes = data.create_movement_attributes(get_speed_change())
+		controller.attributes.walk_speed = attributes.walk_speed
+		controller.attributes.fly_speed = attributes.fly_speed
+	var iced: bool = (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary).has(COLD_BEAM)
+	if sprite != null:
+		sprite.modulate = ICE_TINT if iced else Color.WHITE
 	for reason: int in _stat_effects.keys():
 		if not reasons.has(reason):
 			_stat_effects[reason].queue_free()
@@ -362,8 +419,11 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	# Disorder and Dark Sight drop the chase every update.
 	if _drops_chase(player):
 		controller.set_target(null)
-	if player != null and controlled:
+	# Stun and Freeze lock every action: no attack or skill choice, no walking (it still falls; buffs.md 21).
+	controller.stunned = is_stunned()
+	if player != null and controlled and not controller.stunned:
 		_try_action(now_ms, player)
+	_tick_dots(now_ms)
 	var played: bool = playback.play_path()
 	if action < 0:
 		_follow_movement()

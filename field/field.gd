@@ -831,6 +831,7 @@ func _handle_message(message: Dictionary) -> void:
 			if mob != null:
 				_set_stats(mob.temporary, message)
 				mob.refresh_stat_effects()
+				mob.add_dots(message.get("dots", []), time_ms)
 		Packet.MOB_STAT_RESET:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
