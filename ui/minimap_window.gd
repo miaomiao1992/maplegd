@@ -21,7 +21,7 @@
 ## It opens in state 0 at (10, 10); the "MINI MAP" title (8, 10) shows in states 0 and 1; the whole window but its
 ## buttons drags it (M). Hovering an NPC dot (x ∈ [px − 7, px + 2), y ∈ [py − 11, py + 1) around its point) shows
 ## its name and role, a portal dot (x ∈ [px − 8, px + 4), y ∈ [py − 12, py)) its target map's name, except for
-## tm 999999999, hideTooltip and the Free Market entrances ([MinimapToolTip]). Not done: BtMap (no World Map yet),
+## tm 999999999, hideTooltip and the Free Market entrances ([MinimapToolTip]). Not done:
 ## BtNpc.
 class_name MinimapWindow
 extends Control
