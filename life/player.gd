@@ -24,6 +24,8 @@ const TELEPORT_EFFECT: String = "Teleport"
 const LEVEL_UP_EFFECT: String = "LevelUp"
 ## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
 const TRANSFORM_EFFECT: String = "Transform"
+## Metadata on disease art: whether it sits on the head's brow point (else the feet).
+const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = \
@@ -316,6 +318,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
 	_place_quest_bulb()
+	_place_disease_art()
 	_sync_after_tick()
 
 
@@ -1038,7 +1041,7 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken,
 			mob.temporary)
-	if not _take_damage(outcome, index):
+	if not _take_damage(outcome, index, [mob.object_id, hit.attack.index]):
 		return
 	# The mob's CharDam<attack + 1>, unless the attack has its own hit effect (audio.md 15).
 	if hit.attack.hit == null:
@@ -1059,7 +1062,7 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 ## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
 ## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
 ## for a hit.
-func _take_damage(outcome: Array, index: int = 0) -> bool:
+func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1]) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
 	if hit and sitting:
@@ -1072,7 +1075,7 @@ func _take_damage(outcome: Array, index: int = 0) -> bool:
 		var mp_loss: int = mini(int(outcome[1]) * guard / 100, stats.mp) if guard > 0 else 0
 		stats.hp = maxi(0, stats.hp - (int(outcome[1]) - mp_loss))
 		stats.mp -= mp_loss
-		_send(Packet.user_hit(int(outcome[1])))
+		_send(Packet.user_hit(int(outcome[1]), Packet.HIT_RESULT_HIT, int(source[0]), int(source[1])))
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
@@ -1308,11 +1311,24 @@ func set_disease_art(reason: int, shown: bool) -> void:
 	var art := SpriteAnimationPlayer.new()
 	art.name = key
 	art.animation = skill.affected
-	if reason & 0xFFFF != CURSE_SKILL:
-		var head := Vector2(avatar.get_anchor("brow"))
-		art.position = Vector2(head.x if MoveAction.is_facing_left(controller.move_action) else -head.x, head.y)
-	art.scale.x = 1.0 if MoveAction.is_facing_left(controller.move_action) else -1.0
+	# Curse sits at the feet; the others on the head's brow point (pos 1).
+	art.set_meta(HEAD_ANCHORED_META, reason & 0xFFFF != CURSE_SKILL)
 	add_child(art)
+	_place_disease_art()
+
+
+## Keeps the disease art on the head and flipped with facing as the character turns and its frames change
+## (buffs.md 9; Phase 3 audit LIF-05).
+func _place_disease_art() -> void:
+	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
+	var head := Vector2(avatar.get_anchor("brow"))
+	for child: Node in get_children():
+		if not child.has_meta(HEAD_ANCHORED_META):
+			continue
+		var art := child as SpriteAnimationPlayer
+		var on_head: bool = bool(child.get_meta(HEAD_ANCHORED_META))
+		art.position = Vector2(head.x if facing_left else -head.x, head.y) if on_head else Vector2.ZERO
+		art.scale.x = 1.0 if facing_left else -1.0
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots

@@ -8,6 +8,7 @@ extends RefCounted
 ## x 12: six ticks; the heal is the server's, buffs.md "Not settled").
 const RECOVERY: int = 1001
 const RECOVERY_TICK_MS: int = 5000
+const POISON_TICK_MS: int = 1000
 
 
 ## A buff or toggle skill use (SKILL_USE): the skill must be a buff the character has at that level, the character
@@ -115,10 +116,26 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	if not removed.is_empty():
 		session.send_to_client(Packet.temporary_stat_reset(removed))
 	_heal_recovery(server, session)
+	_drain_poison(server, session)
 	for skill_id: int in character.skill_cooldowns.keys():
 		if server.now_ms >= character.skill_cooldowns[skill_id]:
 			character.skill_cooldowns.erase(skill_id)
 			session.send_to_client(Packet.skill_cooldown(skill_id, 0))
+
+
+## Poison drains its n HP every [constant POISON_TICK_MS] while it lasts, never below 1 HP (buffs.md 9: "the server
+## drains HP with ordinary HP updates"; the rate and the floor are the classic servers', assumed).
+static func _drain_poison(server: GameServer, session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var temporary: TemporaryStats = character.stats.temporary
+	if not temporary.has_stat(TemporaryStats.POISON) or character.stats.hp <= 1:
+		character.next_poison_ms = server.now_ms + POISON_TICK_MS
+		return
+	if server.now_ms < character.next_poison_ms:
+		return
+	character.next_poison_ms = server.now_ms + POISON_TICK_MS
+	character.stats.hp = maxi(character.stats.hp - temporary.get_n(TemporaryStats.POISON), 1)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 
 
 ## Recovery heals its "x" HP each [constant RECOVERY_TICK_MS] while its stat lasts (alive, up to max HP), with the

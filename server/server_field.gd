@@ -648,25 +648,46 @@ func summon_from_sack(character: ServerCharacter, item: ItemData) -> void:
 		spawn_mob(entry.x, character.x, int(below[1]) if below[0] != null else character.y, below[0], false, -1)
 
 
+## A mob attack that hit [param session]'s character: an attack with a "disease" (and "level") gives it that
+## disease when its prop passes (buffs.md 9: Rotten Mushmom's Poison 125; Phase 3 audit LIF-05).
+func apply_attack_disease(session: ClientSession, mob_id: int, attack: int) -> void:
+	var mob: ServerMob = mobs.get(mob_id)
+	if mob == null or attack < 0:
+		return
+	var entry: Dictionary = (mob.data.info.get("attack", {}) as Dictionary).get(str(attack), {})
+	var skill_id: int = int(entry.get("disease", 0))
+	if not TemporaryStats.DISEASES.has(skill_id):
+		return
+	var skill: MobSkillData = Assets.mob_skill(skill_id, int(entry.get("level", 1)))
+	if skill == null or randi() % 100 >= skill.prop:
+		return
+	_give_disease(session, skill)
+
+
+## Gives [param session]'s character the disease of [param skill] for its time, reason = skill id | level << 16.
+func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
+	var stat: int = TemporaryStats.DISEASES[skill.skill_id]
+	var reason: int = skill.skill_id | (skill.level << 16)
+	var value: int = skill.x if stat in [TemporaryStats.DARKNESS, TemporaryStats.POISON, TemporaryStats.SLOW] else 1
+	var duration: int = skill.time * 1000
+	session.character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
+	session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
+
+
 ## A disease skill (buffs.md 9) the mob used: every character in its box (mirrored by the mob's facing) that passes
 ## its prop gets the disease for its time, reason = skill id | level << 16.
 func _spread_disease(mob: ServerMob, skill: MobSkillData) -> void:
-	var stat: int = TemporaryStats.DISEASES[skill.skill_id]
 	var area: Rect2i = skill.area if skill.has_area else Rect2i(-300, -120, 600, 240)
 	if mob.facing_right:
 		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
 	area.position += Vector2i(mob.x, mob.y)
-	var reason: int = skill.skill_id | (skill.level << 16)
-	var value: int = skill.x if stat in [TemporaryStats.DARKNESS, TemporaryStats.POISON, TemporaryStats.SLOW] else 1
-	var duration: int = skill.time * 1000
 	for session: ClientSession in sessions:
 		var character: ServerCharacter = session.character
 		if character.stats.hp <= 0 or not area.has_point(Vector2i(character.x, character.y)):
 			continue
 		if randi() % 100 >= skill.prop:
 			continue
-		character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
-		session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
+		_give_disease(session, skill)
 
 
 ## The ship's schedule (assumed; live CW has no ride map): docked for the first 10 minutes of every 15.

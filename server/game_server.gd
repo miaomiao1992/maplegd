@@ -467,6 +467,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
+			elif session.field != null:
+				session.field.apply_attack_disease(session, int(message.get("mob_id", 0)), int(message.get("attack", -1)))
 		Packet.TRANSFER_FIELD:
 			if int(message.get("target", Packet.TRANSFER_BY_PORTAL)) == Packet.TRANSFER_REVIVE:
 				_revive_in_town(session)

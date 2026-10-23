@@ -1013,6 +1013,9 @@ func _set_temporary_stats(message: Dictionary) -> void:
 				hud.chat_log.add_line(DISEASE_LINES[stat], ChatLog.GRAY)
 	var lengths: Dictionary[int, int] = {}
 	for stat: int in message["regular"]:
+		# Diseases have no tray icon (buffs.md 9; Phase 3 audit LIF-05).
+		if stat in TemporaryStats.DISEASES.values() or stat == TemporaryStats.SLOW:
+			continue
 		var entry: Array = message["regular"][stat]
 		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
 	for stat: int in message["indie"]:
@@ -1730,6 +1733,10 @@ func _spawn_player() -> void:
 		player.look = player.look + [["Weapon", player_weapon]]
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
+	# Diseases carry over a map change: their art comes back on the new character (Phase 3 audit LIF-05).
+	for stat: int in TemporaryStats.DISEASES.values() + [TemporaryStats.SLOW]:
+		if player_stats.temporary.regular.has(stat):
+			player.set_disease_art(player_stats.temporary.get_reason(stat), true)
 	_player_tag = NameTag.for_character(player_stats.character_name)
 	_player_tag.style = player.get_ring_value("nameTag")
 	player.add_child(_player_tag)
