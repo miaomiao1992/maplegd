@@ -37,6 +37,8 @@ const ROW_HEIGHT: int = 35
 const BUY_LEFT: int = 7
 const BUY_RIGHT: int = 205
 const SELL_LEFT: int = 237
+## The mouse wheel scrolls the buy pane left of this x, the sell pane from it (Phase 3 audit SHP-06).
+const WHEEL_SPLIT_X: int = 227
 const SELL_RIGHT: int = 435
 const BUY_SELECT_X: int = 44
 const SELL_SELECT_X: int = 274
@@ -78,6 +80,8 @@ const SELL_CONFIRM: String = "Are you sure you want to sell it?"
 const SELL_COUNT: String = "How many are you willing to sell?"
 const RECHARGE_CONFIRM: String = "Are you sure you want to recharge it?"
 const NO_MESOS: String = "You don't have enough Mesos."
+## SP 1207: selling a one-of-a-kind item.
+const ONE_OF_A_KIND_SALE: String = "One-of-a-kind items cannot be \nrepurchased when sold."
 ## Result messages by code (npcs.md "Shops" 8).
 const RESULT_TEXTS: Dictionary[int, String] = {
 	1: "The vendor doesn't have enough in stock.", 11: "The vendor doesn't have enough in stock.",
@@ -440,7 +444,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		var bar: UiScrollBar = get_node(^"BuyScroll" if click.position.x < SELL_LEFT else ^"SellScroll")
+		var bar: UiScrollBar = get_node(^"BuyScroll" if click.position.x < WHEEL_SPLIT_X else ^"SellScroll")
 		var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 		bar.set_range(bar.total, bar.page, clampi(bar.first + step, 0, bar.get_last_first()))
 		refresh()
@@ -540,11 +544,10 @@ func _buy() -> void:
 		return
 	if _buy_tab == BUY_TAB_BACK:
 		var back_index: int = _buy_selected
-		if int(buy_back[back_index]["price"]) > stats.meso:
-			notice_wanted.emit(NO_MESOS)
-			return
 		confirm_wanted.emit(BUY_CONFIRM, func() -> void:
-			if not _pending:
+			if int(buy_back[back_index]["price"]) > stats.meso:
+				notice_wanted.emit(NO_MESOS)
+			elif not _pending:
 				_pending = true
 				buy_back_requested.emit(back_index))
 		return
@@ -552,21 +555,21 @@ func _buy() -> void:
 	var index: int = _buy_selected
 	var item_id: int = int(good["item_id"])
 	var price: int = int(good["price"])
-	if price > stats.meso:
-		notice_wanted.emit(NO_MESOS)
-		return
 	var single: bool = ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or int(good["max_per_slot"]) <= 1 \
 			or ItemData.is_rechargeable(item_id)
 	if single:
-		confirm_wanted.emit(BUY_CONFIRM, func() -> void: _send_buy(index, item_id, 1))
+		confirm_wanted.emit(BUY_CONFIRM, func() -> void: _buy_if_affordable(index, item_id, price, 1))
 		return
-	@warning_ignore("integer_division")
-	var most: int = mini(int(good["max_per_slot"]), stats.meso / maxi(price, 1))
-	number_wanted.emit(BUY_COUNT, 1, 1, maxi(most, 1), func(quantity: int) -> void:
-		if price * quantity > stats.meso:
-			notice_wanted.emit(NO_MESOS)
-		else:
-			_send_buy(index, item_id, quantity))
+	number_wanted.emit(BUY_COUNT, 1, 1, maxi(int(good["max_per_slot"]), 1), func(quantity: int) -> void:
+		_buy_if_affordable(index, item_id, price, quantity))
+
+
+## After the answer: price × [param quantity] must be within the mesos, else SP 155 (npcs.md 5).
+func _buy_if_affordable(index: int, item_id: int, price: int, quantity: int) -> void:
+	if price * quantity > stats.meso:
+		notice_wanted.emit(NO_MESOS)
+	else:
+		_send_buy(index, item_id, quantity)
 
 
 func _send_buy(index: int, item_id: int, quantity: int) -> void:
@@ -587,6 +590,10 @@ func _sell() -> void:
 	var item_id: int = int(entry[0])
 	var count: int = int(entry[1])
 	var tab: int = SELL_TABS[_sell_tab]
+	# A one-of-a-kind item: a yes / no warning (SP 1207), quantity 1 (npcs.md 6).
+	if ItemData.is_one_of_a_kind(item_id):
+		confirm_wanted.emit(ONE_OF_A_KIND_SALE, func() -> void: _send_sell(tab, slot, item_id, 1))
+		return
 	if ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or ItemData.is_rechargeable(item_id):
 		confirm_wanted.emit(SELL_CONFIRM, func() -> void: _send_sell(tab, slot, item_id, count))
 		return

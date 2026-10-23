@@ -734,6 +734,10 @@ func _add_hud() -> void:
 	hud.item_window.get_field_limit = func() -> int:
 		return player.controller.space.field_limit if player != null else 0
 	hud.item_window.get_map_id = func() -> int: return map_id
+	hud.item_window.get_morph_refusal = func() -> int:
+		if player == null or player.is_morphed() or player.controller.ladder_rope != null:
+			return ItemWindow.MORPH_SILENT
+		return ItemWindow.MORPH_BUSY if player.avatar.is_playing_once() else ItemWindow.MORPH_OK
 	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD

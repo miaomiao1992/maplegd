@@ -23,6 +23,8 @@ const AREA_CODES: String = "AreaCode"
 
 ## Stack size when the item doesn't say (Classic World's default, as v83's).
 const DEFAULT_SLOT_MAX: int = 100
+## Morph potions' id prefix (221xxxx).
+const MORPH_PREFIX: int = 221
 
 @export var id: int = 0
 ## The item's name (String/<category>.img).
@@ -127,6 +129,18 @@ static func is_sellable(item_id: int) -> bool:
 		if int(item.info.get(key, 0)) != 0:
 			return false
 	return true
+
+
+## Whether [param item_id] is one of a kind (info "only"): it can't be bought back once sold (npcs.md 6, SP 1207).
+static func is_one_of_a_kind(item_id: int) -> bool:
+	var item: ItemData = Assets.item(item_id)
+	return item != null and int(item.info.get("only", 0)) != 0
+
+
+## Whether [param item] is a morph item: 221xxxx, or info "morphItem" (items.md "Using items" 2.3).
+static func is_morph_item(item: ItemData) -> bool:
+	@warning_ignore("integer_division")
+	return item.id / 10000 == MORPH_PREFIX or int(item.info.get("morphItem", 0)) != 0
 
 
 static func is_chair(item_id: int) -> bool:

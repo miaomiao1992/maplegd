@@ -33,6 +33,8 @@ const CANCEL: NodePath = ^"Bottom/Cancel"
 const OK_BUTTON: String = "BtOK"
 const CANCEL_BUTTON: String = "BtCancel"
 const MAX_DIGITS: int = 10
+## The 64-bit dialog's digit limit (storage mesos; npcs.md "Storage").
+const LONG_DIGITS: int = 12
 const FONT_SIZE: int = 12
 const PROMPT_AT := Vector2(18, 22)
 const LINE_HEIGHT: int = 18
@@ -59,6 +61,8 @@ var minimum: int = 0
 var maximum: int = 0
 ## The fewest digits accepted (0 for every classic caller).
 var min_length: int = 0
+## The most digits that can be typed.
+var max_digits: int = MAX_DIGITS
 
 var _text: String = ""
 var _selected: bool = true
@@ -66,8 +70,8 @@ var _blink_ms: float = 0.0
 
 
 ## A dialog asking [param prompt], starting at [param default] (selected, as every edit starts) and kept within
-## [param low] .. [param high].
-static func ask(prompt: String, default: int, low: int, high: int) -> NumberDialog:
+## [param low] .. [param high], taking at most [param digits] digits.
+static func ask(prompt: String, default: int, low: int, high: int, digits: int = MAX_DIGITS) -> NumberDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	var dialog: NumberDialog
 	if ResourceLoader.exists(path):
@@ -77,6 +81,7 @@ static func ask(prompt: String, default: int, low: int, high: int) -> NumberDial
 		dialog.build_extras()
 	dialog.minimum = low
 	dialog.maximum = high
+	dialog.max_digits = digits
 	dialog._text = str(maxi(default, 0))
 	dialog._set_prompt(prompt)
 	return dialog
@@ -216,7 +221,7 @@ func _input(event: InputEvent) -> void:
 		_text = ""
 		_selected = false
 	if key.unicode >= 48 and key.unicode <= 57:
-		if _text.length() < MAX_DIGITS:
+		if _text.length() < max_digits:
 			_text += char(key.unicode)
 
 

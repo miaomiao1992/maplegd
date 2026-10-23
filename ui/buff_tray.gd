@@ -50,6 +50,8 @@ var get_now: Callable = func() -> int: return 0
 ## Where the tooltip goes.
 var tool_tip_layer: Control
 
+## Composed item-buff icons by item id (null: no art).
+var _item_icons: Dictionary[int, Texture2D] = {}
 ## Reasons, oldest first (icon n counts from the right), and each one's full length (ms; [constant TemporaryStats.NO_END] for toggles).
 var _order: Array[int] = []
 var _lengths: Dictionary[int, int] = {}
@@ -166,19 +168,35 @@ func _draw_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 		_draw_seconds(str(left / 1000), at)
 
 
-## An item buff's icon: IconBase/0, then the item's iconRaw centered on it. False when there is no art.
+## An item buff's icon (ui-drawing.md "Buff icon tray"): a 32 × 32 canvas of IconBase/0 with the item's iconRaw
+## copied over it centered (a copy: the icon's own pixels, transparent ones too, replace the base's), the whole canvas
+## at [param alpha]. False when there is no art.
 func _draw_item_icon(at: Vector2, item_id: int, alpha: float) -> bool:
-	var item: ItemData = Assets.item(item_id)
-	var base: SpriteData = Assets.ui_layout(ITEM_BASE_UI).get_canvas(ITEM_BASE) \
-			if Assets.ui_layout(ITEM_BASE_UI) != null else null
-	if item == null or item.icon_raw == null or item.icon_raw.frames.is_empty() or base == null:
+	if not _item_icons.has(item_id):
+		_item_icons[item_id] = _compose_item_icon(item_id)
+	var icon: Texture2D = _item_icons[item_id]
+	if icon == null:
 		return false
-	var icon: Texture2D = item.icon_raw.frames[0].texture
-	draw_texture(base.texture, at, Color(1, 1, 1, alpha))
-	var offset := Vector2(maxf(0.0, floorf((ICON_SIZE - icon.get_width()) / 2.0)),
-			maxf(0.0, floorf((ICON_SIZE - icon.get_height()) / 2.0)))
-	draw_texture(icon, at + offset, Color(1, 1, 1, alpha))
+	draw_texture(icon, at, Color(1, 1, 1, alpha))
 	return true
+
+
+## Builds [method _draw_item_icon]'s canvas once per item; null without art.
+static func _compose_item_icon(item_id: int) -> Texture2D:
+	var item: ItemData = Assets.item(item_id)
+	var layout: UiLayoutData = Assets.ui_layout(ITEM_BASE_UI)
+	var base: SpriteData = layout.get_canvas(ITEM_BASE) if layout != null else null
+	if item == null or item.icon_raw == null or item.icon_raw.frames.is_empty() or base == null:
+		return null
+	var canvas: Image = base.texture.get_image()
+	canvas.convert(Image.FORMAT_RGBA8)
+	var icon: Image = item.icon_raw.frames[0].texture.get_image()
+	icon.convert(Image.FORMAT_RGBA8)
+	var icon_size: int = int(ICON_SIZE)
+	@warning_ignore("integer_division")
+	var offset := Vector2i(maxi(0, (icon_size - icon.get_width()) / 2), maxi(0, (icon_size - icon.get_height()) / 2))
+	canvas.blit_rect(icon, Rect2i(Vector2i.ZERO, icon.get_size()), offset)
+	return ImageTexture.create_from_image(canvas)
 
 
 ## Minutes in ItemNo digits from [param at], touching.

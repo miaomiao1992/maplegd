@@ -115,6 +115,11 @@ const LEVEL_TOO_LOW: String = "Your level is too low to use the selected item."
 const NOT_YET: String = "You cannot use that item yet."
 ## Special consumables (items.md "Special consumables"): SP 182, 187, 4738 and 5889.
 const NOT_ON_THIS_MAP: String = "You can't use that on this map."
+## SP 166: a morph item during an attack or skill.
+const BUSY: String = "You can't do that right now.\nPlease try again later."
+## Morph item checks (items.md "Using items" 2.3): usable; an attack or skill playing (SP 166); silently refused
+## (already transformed, or on a rope or ladder: every live morph has climbing frames).
+enum { MORPH_OK, MORPH_BUSY, MORPH_SILENT }
 const SUMMON_QUESTION: String = "Opening this item may hinder \r\nyour process of gaining EXP. \r\n\r\nWill you summon the monster?"
 const EXP_COUPON_QUESTION: String = \
 		"Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
@@ -174,6 +179,9 @@ var get_field_limit: Callable = func() -> int: return 0
 ## The current map's id and info, for return scrolls.
 var get_map_id: Callable = func() -> int: return 0
 var get_map_info: Callable = func() -> MapInfoData: return null
+## The character's refusal of a morph item (set by the field): [constant MORPH_OK], [constant MORPH_BUSY] or
+## [constant MORPH_SILENT].
+var get_morph_refusal: Callable = func() -> int: return MORPH_OK
 ## Where the item tooltips go (set by the HUD), the ones shown and what they show.
 var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
@@ -635,6 +643,13 @@ func _try_use(slot: int) -> void:
 			return
 		_send_use(slot, item.id)
 		return
+	if ItemData.is_morph_item(item):
+		match int(get_morph_refusal.call()):
+			MORPH_BUSY:
+				notice_wanted.emit(BUSY)
+				return
+			MORPH_SILENT:
+				return
 	if not _can_request(USE_GAP_MS):
 		return
 	# Summoning sacks: not on field-limit bit 2 maps, then a Yes / No (map allowedItem lists aren't converted).

@@ -352,8 +352,9 @@ func toggle_stat_window() -> void:
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
 ## when canceled).
-func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable) -> void:
-	var dialog := NumberDialog.ask(prompt, default, low, high)
+func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable,
+		digits: int = NumberDialog.MAX_DIGITS) -> void:
+	var dialog := NumberDialog.ask(prompt, default, low, high, digits)
 	dialog.confirmed.connect(on_value)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)

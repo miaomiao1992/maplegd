@@ -131,7 +131,9 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	var taken: Array = inventory.take(tab, slot, quantity)
 	if taken.is_empty():
 		return Packet.SHOP_UNKNOWN_ERROR
-	session.character.buy_back.append({"entry": sold, "price": gain})
+	# One-of-a-kind items can't be bought back (SP 1207).
+	if not ItemData.is_one_of_a_kind(int(sold[0])):
+		session.character.buy_back.append({"entry": sold, "price": gain})
 	stats.meso += gain
 	var left: Array = inventory.tabs.get(tab, {}).get(slot, [])
 	session.send_to_client(Packet.inventory_operation(tab, {slot: left if not left.is_empty() else [int(held[0]), 0]}))

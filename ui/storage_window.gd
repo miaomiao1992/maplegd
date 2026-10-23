@@ -20,7 +20,7 @@ signal mesos_requested(amount: int)
 signal close_requested
 signal notice_wanted(text: String)
 signal confirm_wanted(text: String, on_yes: Callable)
-signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable)
+signal number_wanted(prompt: String, default: int, low: int, high: int, on_value: Callable, digits: int)
 
 const UI_NAME: String = "Storage"
 const ROOT: String = "Trunk"
@@ -55,7 +55,6 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 }
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const CONTENT_CODES: Array[int] = [9, 13, 15, 19, 24]
-const MESO_CAP: int = 499_999_999_999
 const DRAG_HEIGHT: float = 85.0
 const DOUBLE_CLICK_MS: int = 500
 
@@ -417,22 +416,21 @@ func _sort() -> void:
 	_send(sort_requested.emit)
 
 
-## Withdraws mesos: up to what's stored and what can still be carried.
+## Withdraws mesos: the 64-bit dialog (12 digits) up to what's stored; the server checks the carrying cap.
 func _withdraw_mesos() -> void:
-	var most: int = mini(stored_mesos, MESO_CAP - (stats.meso if stats != null else 0))
-	if _pending or most <= 0:
+	if _pending or stored_mesos <= 0:
 		return
-	number_wanted.emit(MESOS_OUT, most, 1, most, func(amount: int) -> void:
-		_send(func() -> void: mesos_requested.emit(amount)))
+	number_wanted.emit(MESOS_OUT, stored_mesos, 1, stored_mesos, func(amount: int) -> void:
+		_send(func() -> void: mesos_requested.emit(amount)), NumberDialog.LONG_DIGITS)
 
 
-## Deposits mesos: up to what's carried and what storage can still hold.
+## Deposits mesos: the 64-bit dialog (12 digits) up to what's carried; the server checks the storage cap.
 func _deposit_mesos() -> void:
-	var most: int = mini(stats.meso if stats != null else 0, MESO_CAP - stored_mesos)
-	if _pending or most <= 0:
+	var carried: int = stats.meso if stats != null else 0
+	if _pending or carried <= 0:
 		return
-	number_wanted.emit(MESOS_IN, most, 1, most, func(amount: int) -> void:
-		_send(func() -> void: mesos_requested.emit(-amount)))
+	number_wanted.emit(MESOS_IN, carried, 1, carried, func(amount: int) -> void:
+		_send(func() -> void: mesos_requested.emit(-amount)), NumberDialog.LONG_DIGITS)
 
 
 func _send(request: Callable) -> void:
