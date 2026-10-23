@@ -107,6 +107,8 @@ const MOB_FIRST_REGULAR: int = 11
 const MOB_SPEED: int = 18
 const MOB_STUN: int = 20
 const MOB_FREEZE: int = 21
+## Weapon Immunity (mob skill 140; combat.md "Physical immunity"): every physical line deals PImmuneDamage.
+const MOB_PIMMUNE: int = 27
 const MOB_DISORDER: int = 83
 ## What a skill's hit sets on the mobs it hits (skills.md 50, mob debuffs): stat → its source as in
 ## [constant SKILL_STATS], a leading "-" negating a level value.

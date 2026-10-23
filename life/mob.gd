@@ -21,6 +21,10 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 ## refuses an attack next.
 enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
 
+## Mob stat reasons from this value up are mob skills (id | level << 16); their art sits at this pos (3: body
+## center; assumed until the RE pins it).
+const MOB_SKILL_REASON: int = 1 << 16
+const MOB_SKILL_ART_POS: int = 3
 ## Cold Beam: its slow tints the mob ice-blue (#0AA8FF; buffs.md 20, how it blends is assumed).
 const COLD_BEAM: int = 2201003
 const ICE_TINT := Color8(10, 168, 255)
@@ -336,7 +340,19 @@ func refresh_stat_effects() -> void:
 			_stat_effects[reason].queue_free()
 			_stat_effects.erase(reason)
 	for reason: int in reasons:
-		var skill: SkillData = Assets.skill(reason) if reason > 0 and not _stat_effects.has(reason) else null
+		if reason <= 0 or _stat_effects.has(reason):
+			continue
+		# A mob skill's stat (reason id | level << 16: the buffs 160-167, Weapon Immunity) loops its "mob" art.
+		if reason >= MOB_SKILL_REASON:
+			var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
+			if mob_skill != null and mob_skill.mob_effect != null:
+				var looped := SpriteAnimationPlayer.new()
+				looped.animation = mob_skill.mob_effect
+				looped.set_meta(&"pos", MOB_SKILL_ART_POS)
+				sprite.add_child(looped)
+				_stat_effects[reason] = looped
+			continue
+		var skill: SkillData = Assets.skill(reason)
 		if skill == null or skill.mob_effect == null:
 			continue
 		var effect := SpriteAnimationPlayer.new()

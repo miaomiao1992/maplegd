@@ -133,6 +133,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		if ignore_chance / 100.0 > draws[0]:
 			defense = 0
 	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
+	var immune: bool = is_physically_immune(mob, mob_stats)
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
 	var always_hits: bool = skill != null and SkillData.ALWAYS_HIT_PROCESS in skill.get_process_types()
 	var gap: int = maxi(0, mob_level - stats.level)
@@ -156,6 +157,12 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		# Marker 128 always hits, bosses too (combat.md 17); its draws are still taken.
 		hits = hits or always_hits
 		if not hits:
+			continue
+		# A physically immune mob: the line takes a draw (immune while it % 100 ≥ RespectPImmune, 0 in CW, so
+		# always) and deals PImmuneDamage instead of the formula; it counts as a hit (combat.md "Physical immunity").
+		if immune:
+			at += 1
+			line.damage = maxi(int(mob.get_info("PImmuneDamage", 1)), 1)
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
 		var base_roll: float = _between(draws[(darkness_draw + 2) % DRAWS_PER_MOB], formula.base_min,
@@ -184,6 +191,13 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 			damage = damage * pow(IRON_ARROW_FALLOFF, target_index)
 		line.damage = clampi(int(damage), 1, MAX_DAMAGE)
 	return result
+
+
+## Whether physical lines on [param mob] are immune (combat.md "Physical immunity"): its template's "PImmune" or the
+## Weapon Immunity stat (mob skill 140). Nothing classic gives the attacker RespectPImmune or IgnoreAllImmune.
+static func is_physically_immune(mob: MobData, mob_stats: TemporaryStats) -> bool:
+	return int(mob.get_info("PImmune", 0)) != 0 \
+			or (mob_stats != null and mob_stats.has_stat(TemporaryStats.MOB_PIMMUNE))
 
 
 ## The damage lines of spell [param skill] at [param skill_level] cast by [param stats] on a mob of

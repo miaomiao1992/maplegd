@@ -209,6 +209,8 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	var used: MobSkillData = answer.get("used")
 	if used != null and TemporaryStats.DISEASES.has(used.skill_id):
 		_spread_disease(mob, used)
+	elif used != null and MobSkills.handles(used.skill_id):
+		_use_mob_skill(mob, used)
 	var skill: MobSkillData = answer["skill"]
 	session.send_to_client(Packet.mob_ctrl_ack(mob.id, answer["attack_allowed"], answer["mp"],
 			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
@@ -758,6 +760,18 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 	var duration: int = skill.time * 1000
 	session.character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
 	session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
+
+
+## A buff, Weapon Immunity or heal skill [param skill] the mob used ([MobSkills]): each mob it reaches gets the stat
+## (told to everyone) or the HP (with an HP-bar update to everyone).
+func _use_mob_skill(mob: ServerMob, skill: MobSkillData) -> void:
+	for target: ServerMob in MobSkills.get_targets(mob, skill, mobs.values()):
+		if skill.skill_id == MobSkills.HEAL:
+			if MobSkills.heal(target, skill) > 0 and int(target.data.get_info("boss", 0)) == 0:
+				_broadcast(Packet.mob_hp_indicator(target.id, target.get_hp_percent()))
+			continue
+		var landed: Array = MobSkills.apply_buff(target, skill, _server.now_ms)
+		_broadcast(Packet.mob_stat_set(target.id, landed[0], landed[1]))
 
 
 ## A disease skill (buffs.md 9) the mob used: every character in its box (mirrored by the mob's facing) that passes
