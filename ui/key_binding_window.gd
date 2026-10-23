@@ -374,6 +374,8 @@ func _click_key(scan: int) -> void:
 		_held = current.duplicate()
 		_held_from = target
 		key_map.bindings.erase(target)
+		# Picking a binding up plays DragStart (ui-drawing.md "Key bindings": drag icon).
+		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 	else:
 		# One key per binding: it leaves every other key first.
 		for other: int in key_map.find(int(_held[0]), int(_held[1])):
@@ -399,6 +401,7 @@ func _click_palette(index: int) -> void:
 		return
 	_held = slot.binding.duplicate()
 	_held_from = -1
+	Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 	_after_edit()
 
 

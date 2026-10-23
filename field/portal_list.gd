@@ -57,7 +57,7 @@ func _init(map_portals: Array[PortalData]) -> void:
 func find_key_portal(x: int, y: int) -> PortalData:
 	for index: int in range(portals.size() - 1, -1, -1):
 		var portal: PortalData = portals[index]
-		if portal.type != Type.SPAWN and _box_has(portal.x - KEY_HALF_WIDTH, portal.y - KEY_HALF_HEIGHT,
+		if portal.type != Type.SPAWN and box_has(portal.x - KEY_HALF_WIDTH, portal.y - KEY_HALF_HEIGHT,
 				portal.x + KEY_HALF_WIDTH, portal.y + KEY_HALF_HEIGHT, x, y):
 			return portal
 	return null
@@ -74,7 +74,7 @@ func find_touch_portal(x: int, y: int) -> PortalData:
 		var half_width: int = int(portal.properties.get("hRange", DEFAULT_RANGE)) / 2
 		@warning_ignore("integer_division")
 		var half_height: int = int(portal.properties.get("vRange", DEFAULT_RANGE)) / 2
-		if _box_has(portal.x - half_width, portal.y - half_height, portal.x + half_width, portal.y + half_height,
+		if box_has(portal.x - half_width, portal.y - half_height, portal.x + half_width, portal.y + half_height,
 				x, y):
 			return portal
 	return null
@@ -90,5 +90,5 @@ func find_named(portal_name: String) -> PortalData:
 
 ## Whether ([param x], [param y]) lies in the box from ([param left], [param top]) up to but not including
 ## ([param right], [param bottom]) (PtInRect).
-static func _box_has(left: int, top: int, right: int, bottom: int, x: int, y: int) -> bool:
+static func box_has(left: int, top: int, right: int, bottom: int, x: int, y: int) -> bool:
 	return x >= left and x < right and y >= top and y < bottom

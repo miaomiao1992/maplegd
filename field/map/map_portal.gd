@@ -44,7 +44,9 @@ func update_reveal(character: Vector2i) -> void:
 	if not HIDDEN_SETS.has(type):
 		return
 	var at := Vector2i(roundi(position.x), roundi(position.y))
-	var near: bool = absi(character.x - at.x) <= REVEAL_RANGE.x and absi(character.y - at.y) <= REVEAL_RANGE.y
+	# Half-open: [x − 100, x + 100) × [y − 50, y + 50) (CPortalList::FindPortal_Hidden, RE 2026-10-23).
+	var near: bool = PortalList.box_has(at.x - REVEAL_RANGE.x, at.y - REVEAL_RANGE.y, at.x + REVEAL_RANGE.x,
+			at.y + REVEAL_RANGE.y, character.x, character.y)
 	if near == _revealed:
 		return
 	_revealed = near

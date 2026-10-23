@@ -70,8 +70,8 @@ func tremble(heavy: bool, delay_ms: int) -> void:
 	_shake_until_ms = _shake_from_ms + (SHAKE_MS_HEAVY if heavy else SHAKE_MS)
 
 
-## The view's jump this frame: (j, j) with j = rand % trunc(2F) − trunc(F) (map-rendering.md 13b, the same j on both
-## axes), the force F decaying every 30 ms.
+## The view's jump this frame: (jx, jy), each its own draw of rand % trunc(2F) − trunc(F), x first (RE 2026-10-23,
+## Tremble__Update), the force F decaying every 30 ms.
 func _get_shake(now: int) -> Vector2:
 	if _shake_force < 1.0 or now < _shake_from_ms:
 		return Vector2.ZERO
@@ -84,5 +84,6 @@ func _get_shake(now: int) -> Vector2:
 	if _shake_force < 1.0:
 		return Vector2.ZERO
 	var span: int = int(2.0 * _shake_force)
-	var jump: int = randi() % span - int(_shake_force)
-	return Vector2(jump, jump)
+	var jump_x: int = randi() % span - int(_shake_force)
+	var jump_y: int = randi() % span - int(_shake_force)
+	return Vector2(jump_x, jump_y)
