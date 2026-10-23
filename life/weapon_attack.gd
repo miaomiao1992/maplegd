@@ -36,9 +36,14 @@ const SWING_STAB_ACTIONS: Dictionary = {
 }
 ## The other attack actions by client. v83 registers its actions in this order (0x4A38E7), with copies of
 ## swingO1-3 for claws (24-26) and of swingO1, swingO3 and stabO1 (28-30); Classic World drops the copies
-## (claws throw with swingO1-3 themselves), so its shootF and proneStab move to 24 and 25.
+## (claws throw with swingO1-3 themselves), so its shootF and proneStab move to 24 and 25, and its table goes on to
+## the 2nd-job actions (combat.md 6: 26-34, 35-50, rushT 61, rushO 62; v83's numbers differ after 23).
 const CLIENT_ACTIONS: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: {22: &"shoot1", 23: &"shoot2", 24: &"shootF", 25: &"proneStab"},
+	ClientRules.Client.CLASSIC_WORLD: {22: &"shoot1", 23: &"shoot2", 24: &"shootF", 25: &"proneStab", 26: &"prone",
+		27: &"heal", 28: &"fly", 29: &"jump", 30: &"sit", 31: &"ladder", 32: &"rope", 33: &"dead", 34: &"blink",
+		35: &"alert2", 36: &"alert3", 37: &"alert4", 38: &"alert5", 39: &"ladder2", 40: &"rope2", 41: &"shoot6",
+		42: &"magic1", 43: &"magic2", 44: &"magic3", 45: &"burster1", 46: &"burster2", 47: &"savage",
+		48: &"avenger", 49: &"assaulter", 50: &"prone2", 61: &"rushT", 62: &"rushO"},
 	ClientRules.Client.V83: {22: &"shoot1", 23: &"shoot2", 24: &"swingO1", 25: &"swingO2", 26: &"swingO3",
 			27: &"shootF", 28: &"swingO1", 29: &"swingO3", 30: &"stabO1", 32: &"proneStab"},
 }
@@ -59,6 +64,14 @@ const MELEE_CHOICES: Dictionary = {
 		7: [16, 17], 8: [16, 17], 9: [9, 10, 10],
 	},
 }
+## The alternate (Final Attack) melee rows by the weapon's "attack" type (combat.md 6); a bow's alternate shot is
+## shootF.
+const FINAL_ATTACK_CHOICES: Dictionary = {1: [8, 18], 2: [15, 21], 3: [24], 5: [12, 18], 8: [16]}
+const FINAL_ATTACK_SHOT: int = 24
+## Rush (Fighter, Page, Spearman) picks its action by weapon, not at random: entry 0 with a two-handed weapon
+## (types 40-59), else entry 1 (combat.md 6).
+const RUSH_SKILLS: Array[int] = [1101005, 1201005, 1301005]
+const TWO_HANDED_TYPES := Vector2i(40, 59)
 ## Shot actions by the weapon's "attack" type (v83 0xBDB188, Classic World 0x143AE48A0, same rows): bows
 ## shoot1, crossbows shoot2, claws throw with a swing. Guns (pirates) are left out.
 const SHOOT_CHOICES: Dictionary = {
@@ -136,7 +149,23 @@ static func choose_shoot_action(weapon: AvatarPartData, roll: int) -> int:
 static func choose_skill_action(weapon: AvatarPartData, skill: SkillData, roll: int) -> int:
 	if skill.actions.is_empty():
 		return choose_action(weapon, false, roll)
+	if skill.id in RUSH_SKILLS:
+		var type: int = get_weapon_type(weapon.id) if weapon != null else 0
+		var two_handed: bool = type >= TWO_HANDED_TYPES.x and type <= TWO_HANDED_TYPES.y
+		return get_action_id(StringName(skill.actions[0 if two_handed or skill.actions.size() < 2 else 1]))
 	return get_action_id(StringName(skill.actions[roll % skill.actions.size()]))
+
+
+## The action a Final Attack swings with: one of the weapon's alternate row picked by [param roll], shootF for a
+## bow's shot ([param shooting]); the normal choice when the weapon has no alternate row.
+static func choose_final_attack_action(weapon: AvatarPartData, shooting: bool, roll: int) -> int:
+	if weapon == null:
+		return -1
+	var type: int = int(weapon.info.get("attack", 0))
+	if shooting:
+		return FINAL_ATTACK_SHOT if type == 3 else choose_shoot_action(weapon, roll)
+	var choices: Array = FINAL_ATTACK_CHOICES.get(type, [])
+	return int(choices[roll % choices.size()]) if not choices.is_empty() else choose_action(weapon, false, roll)
 
 
 ## The client's number for attack action [param action_name] (-1 for none).

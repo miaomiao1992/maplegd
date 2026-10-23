@@ -300,9 +300,10 @@ static func get_action_type(action: int, weapon_type: WeaponAttack.WeaponType) -
 		return ActionType.CROUCH
 	if action_name.begins_with("swing"):
 		return ActionType.SHOOT if weapon_type == WeaponAttack.WeaponType.CLAW else ActionType.SWING
-	if action_name.begins_with("stab"):
+	# savage counts as a stab, avenger as a shot (combat.md 6).
+	if action_name.begins_with("stab") or action_name == "savage":
 		return ActionType.STAB
-	if action_name.begins_with("shoot"):
+	if action_name.begins_with("shoot") or action_name == "avenger":
 		return ActionType.SHOOT
 	return ActionType.MIXED
 
