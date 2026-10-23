@@ -271,6 +271,8 @@ var _swing_sfx: String = ""
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_steps: Array[Vector2i] = []
 var _dashing: bool = false
+## The map's obstacles, as the field last passed them ([method check_obstacles]); a Rush dash stops on one.
+var _obstacles: Array[MapObject] = []
 ## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
 var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
@@ -1217,6 +1219,7 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 ## character's movement, and the common hit tail (invincibility, blink, hit face, alert) with hit report index −3.
 ## Ignored while invincible or dead; no roll, defense or stance.
 func check_obstacles(obstacles: Array[MapObject]) -> void:
+	_obstacles = obstacles
 	if obstacles.is_empty() or not body_attack.is_vulnerable() or is_dashing() \
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
@@ -1919,9 +1922,10 @@ func is_dashing() -> bool:
 
 
 ## Plays one step of a running Rush dash (skills.md 25): x moves by the step's vx and y follows the nearer floor below
-## or above within the step's band (a tie goes below), 1 px over it; without a floor there (an edge, a gap, a step
-## higher than the band) the dash ends without moving. Walls aren't tested. The tick after the last step ends it.
-## The character is attached to the floor it found (M: CW's foothold resync after the dash isn't traced).
+## or above within the step's band (a tie goes below), 1 px over it, x exactly on a foothold chain's end nudged 1 px
+## inward; without a floor there (an edge, a gap, a step higher than the band), on an obstacle's rect (the new point,
+## M) or at a collision portal the dash ends without moving. Walls aren't tested. The tick after the last step ends
+## it. The character is attached to the floor it found (M: CW's foothold resync after the dash isn't traced).
 func _step_dash() -> void:
 	if not _dashing:
 		return
@@ -1939,11 +1943,27 @@ func _step_dash() -> void:
 		chosen = below
 	elif above[0] != null:
 		chosen = above
-	if chosen.is_empty():
+	if chosen.is_empty() or _blocks_dash(x, int(chosen[1])):
 		_dash_steps.clear()
 		return
-	controller.place(x, int(chosen[1]), 0.0, 0.0, controller.move_action, chosen[0])
+	var landing: Foothold = chosen[0]
+	if landing.prev == null and x == mini(landing.x1, landing.x2):
+		x += 1
+	elif landing.next == null and x == maxi(landing.x1, landing.x2):
+		x -= 1
+	controller.place(x, int(chosen[1]), 0.0, 0.0, controller.move_action, landing)
 	_track(controller)
+
+
+## Whether a Rush dash step to ([param x], [param y]) stops: on a field obstacle's rect or a collision (touch)
+## portal (skills.md 25).
+func _blocks_dash(x: int, y: int) -> bool:
+	if portals != null and portals.find_touch_portal(x, y) != null:
+		return true
+	for obstacle: MapObject in _obstacles:
+		if is_instance_valid(obstacle) and obstacle.get_obstacle_box().has_point(Vector2i(x, y - 1)):
+			return true
+	return false
 
 
 ## Whether pressing up may enter a portal: alive and no attack or skill animation playing (field.md Portals 1-2;

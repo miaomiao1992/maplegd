@@ -344,7 +344,9 @@ func refresh_stat_effects() -> void:
 		var attributes: MovementAttributes = data.create_movement_attributes(get_speed_change())
 		controller.attributes.walk_speed = attributes.walk_speed
 		controller.attributes.fly_speed = attributes.fly_speed
-	var iced: bool = (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary).has(COLD_BEAM)
+	# Cold Beam's IndieSlow entry tints the mob only with a value above 0 (buffs.md 20).
+	var slows: Dictionary = temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {})
+	var iced: bool = slows.has(COLD_BEAM) and int((slows[COLD_BEAM] as Array)[0]) > 0
 	if sprite != null:
 		# Only the mob's own frame takes the tint, not the stat art drawn as its children (P4-09).
 		sprite.self_modulate = ICE_TINT if iced else Color.WHITE
