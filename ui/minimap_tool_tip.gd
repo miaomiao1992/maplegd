@@ -1,12 +1,13 @@
 ## The minimap's hover tooltip (decomp/spec/ui-drawing.md "Minimap" hover): an NPC's name, and its "func" role
-## below a divider when it has one, or a portal's target map name; centered lines in a #0E395A α 0xCC box,
+## below a divider when it has one, or a portal's target map name; centered lines in a UIToolTip.img Item/Frame2 box
+## (the RE, M, 2026-10-23: as the world map's tooltip; the fill color argument is ignored),
 ## W = max(line widths) + 16, the first line at y = p (p = font height / 2), the divider (UI/Tooltip.img
 ## "WorldMap/Line", stretched) at (8, p + f + 2) and the second line at y = p + f + 5. Shown at the cursor + (20, 20).
-## Assumed: Arial 12 white text, the box as tall as its last line + p, a plain fill.
+## Assumed: Arial 12 white text, the box as tall as its last line + p.
 class_name MinimapToolTip
 extends Control
 
-const BOX_COLOR := Color(0x0E / 255.0, 0x39 / 255.0, 0x5A / 255.0, 0xCC / 255.0)
+const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
 const SIDE_ROOM: int = 16
 const LINE_AT_X: int = 8
@@ -45,7 +46,9 @@ func _draw() -> void:
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or lines.is_empty():
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BOX_COLOR)
+	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
+	if frame != null:
+		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
 	var font_height: int = roundi(font.get_height(FONT_SIZE))
 	@warning_ignore("integer_division")
 	var pad: int = font_height / 2

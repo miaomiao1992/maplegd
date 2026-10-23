@@ -1,21 +1,33 @@
-## The world map's spot tooltip (decomp/spec/ui-drawing.md "World map"): a #0E395A α 0xCC box at the cursor +
-## (20, 20), 180 wide without a description, 250 with one (or the title + 20 when wider); the title at y 10, the
-## description (rich text) from y 10 + title height + 8, x 9, wrapped W − 21. Assumed: the title in Arial 12 bold
-## white at x 9, the description in Arial 12 white, the box as tall as the text + 8.
+## The world map's spot tooltip (decomp/spec/ui-drawing.md "World map" Tooltip, re-traced 2026-10-23 and matched to
+## live screenshots): UIToolTip.img Item/Frame2 9-slice over the W × H layer at the cursor + (20, 20), kept on the
+## screen. The title is centered at y 10: Arial 14 bold with a description, Arial 12 regular without. W = max(250 with
+## a description / 180 without, title width + 20); the description (Arial 12 white rich text, 16-px lines) is at x 9
+## from y 10 + the title's font height + 8, wrapping at W − 30. H = the title's font height + 20, plus the
+## description's height + 8. Not drawn yet: party member rows.
 class_name WorldMapToolTip
 extends Control
 
-const BOX_COLOR := Color(0x0E / 255.0, 0x39 / 255.0, 0x5A / 255.0, 0xCC / 255.0)
+const FRAME_UI: String = "UIToolTip"
+const TITLE_SIZE: int = 14
+const PLAIN_TITLE_SIZE: int = 12
 const FONT_SIZE: int = 12
+## The fonts' cell heights (the client's layout heights).
+const TITLE_HEIGHT: int = 14
+const PLAIN_TITLE_HEIGHT: int = 12
+const DESC_LINE_HEIGHT: int = 14
 const TEXT_X: int = 9
 const TOP: int = 10
 const DESC_GAP: int = 8
+const TITLE_ROOM: int = 20
+const WRAP_ROOM: int = 30
 const NARROW: int = 180
 const WIDE: int = 250
 const CURSOR_OFFSET := Vector2(20, 20)
 
 var title: String = ""
 var _desc_pieces: Array = []
+var _bold_title: bool = false
+var _title_width: int = 0
 
 
 func _init() -> void:
@@ -27,35 +39,47 @@ func _init() -> void:
 ## Shows [param shown_title] and [param description] next to the cursor at [param cursor] (canvas).
 func show_text(shown_title: String, description: String, cursor: Vector2) -> void:
 	title = shown_title
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
-	var title_width: int = roundi(bold.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) \
-			if bold != null else 0
-	var width: int = maxi(WIDE if not description.is_empty() else NARROW, title_width + 20)
-	var title_height: int = roundi(bold.get_height(FONT_SIZE)) if bold != null else 15
-	var height: int = TOP + title_height + DESC_GAP
+	_bold_title = not description.is_empty()
+	var title_size: int = TITLE_SIZE if _bold_title else PLAIN_TITLE_SIZE
+	var title_font: Font = Assets.ui_font(title_size, _bold_title)
+	_title_width = roundi(title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x) \
+			if title_font != null else 0
+	var width: int = maxi(WIDE if _bold_title else NARROW, _title_width + TITLE_ROOM)
+	var title_height: int = TITLE_HEIGHT if _bold_title else PLAIN_TITLE_HEIGHT
+	var height: int = title_height + 2 * TOP
 	_desc_pieces = []
-	if not description.is_empty():
+	if _bold_title:
 		var colors: Array = DialogText.COLORS.duplicate()
 		colors[0] = Color.WHITE
-		var laid: Dictionary = DialogText.layout(description, width - 21, 0, DialogText.DEFAULT_COLOR,
-				{"colors": colors, "line_height": title_height})
+		var laid: Dictionary = DialogText.layout(description, width - WRAP_ROOM + DialogText.SPLIT_SLACK, 0,
+				DialogText.DEFAULT_COLOR, {"colors": colors, "line_height": DESC_LINE_HEIGHT})
 		_desc_pieces = laid["pieces"]
 		height += int(laid["height"]) + DESC_GAP
 	size = Vector2(width, height)
-	global_position = (cursor + CURSOR_OFFSET).floor()
+	# Kept on the screen: x in [0, screen − W − 1], the same for y.
+	var screen: Vector2 = get_viewport_rect().size / get_canvas_transform().get_scale()
+	var at: Vector2 = (cursor + CURSOR_OFFSET).floor()
+	at.x = clampf(at.x, 0.0, maxf(screen.x - width - 1, 0.0))
+	at.y = clampf(at.y, 0.0, maxf(screen.y - height - 1, 0.0))
+	global_position = at
 	visible = true
 	queue_redraw()
 
 
 func _draw() -> void:
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
+	if frame != null:
+		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
+	var title_size: int = TITLE_SIZE if _bold_title else PLAIN_TITLE_SIZE
+	var title_font: Font = Assets.ui_font(title_size, _bold_title)
 	var font: Font = Assets.ui_font(FONT_SIZE)
-	if bold == null or font == null:
+	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	if title_font == null or font == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BOX_COLOR)
-	draw_string(bold, Vector2(TEXT_X, TOP + bold.get_ascent(FONT_SIZE)), title, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-			Color.WHITE)
-	var desc_top: float = TOP + bold.get_height(FONT_SIZE) + DESC_GAP
+	@warning_ignore("integer_division")
+	draw_string(title_font, Vector2((int(size.x) - _title_width) / 2, TOP + title_font.get_ascent(title_size)), title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, Color.WHITE)
+	var desc_top: float = TOP + TITLE_HEIGHT + DESC_GAP
 	for piece: DialogText.Piece in _desc_pieces:
 		var at := Vector2(piece.rect.position) + Vector2(TEXT_X, desc_top)
 		if piece.kind == DialogText.Kind.TEXT:

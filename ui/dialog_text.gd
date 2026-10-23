@@ -288,6 +288,9 @@ class _Layout:
 		var fitting: int = 0
 		while fitting < text.length() and measure(text.left(fitting + 1), bold) <= room:
 			fitting += 1
+		# A word ending right at the edge stays when a space follows it (live world map tooltip, 2026-10-23).
+		if fitting < text.length() and text[fitting] == " ":
+			return fitting + 1
 		var head: String = text.left(fitting)
 		var space: int = head.rfind(" ")
 		if space >= 0:
