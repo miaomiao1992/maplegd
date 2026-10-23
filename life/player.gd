@@ -885,14 +885,6 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 			else:
 				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
 						ClientRandom.attacks)
-		# Darkness: an extra n % chance that each line misses (buffs.md 9).
-		var darkness: int = stats.temporary.get_n(TemporaryStats.DARKNESS) \
-				if stats.temporary.has_stat(TemporaryStats.DARKNESS) else 0
-		if darkness > 0:
-			for line: DamageFormulas.Line in lines:
-				if randi() % 100 < darkness:
-					line.damage = 0
-					line.critical = false
 		var damages: Array[int] = []
 		var criticals: Array[bool] = []
 		for index: int in lines.size():

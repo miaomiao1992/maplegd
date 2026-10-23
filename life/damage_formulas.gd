@@ -130,8 +130,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		var darkness_draw: int = at + 1
 		at += 2
 		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
-		# No darkness on the character, so the darkness check (its draw) always passes.
-		var _darkness: float = draws[darkness_draw % DRAWS_PER_MOB]
+		hits = hits and _passes_darkness(stats, draws[darkness_draw % DRAWS_PER_MOB])
 		if not hits:
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
@@ -192,9 +191,10 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 		var wrapped: bool = used.has(at % DRAWS_PER_MOB)
 		used[at % DRAWS_PER_MOB] = true
 		var roll: float = _between(draws[at % DRAWS_PER_MOB], 1.0 - spread, 1.0 + spread)
-		# No darkness on the character, so the darkness check (its draw, at + 1) always passes.
+		var darkness_draw: float = draws[(at + 1) % DRAWS_PER_MOB]
 		at += 2
 		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
+		hits = hits and _passes_darkness(stats, darkness_draw)
 		if not hits:
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], stats.total_intelligence * mastery,
@@ -248,6 +248,15 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 
 ## A mob's weapon ([param magic] false) or magic defense from its template's [param base] (buffs.md 17):
 ## trunc((1 + IndiePDR / 100) × base) + IndiePDD (magic: the MDR / MDD lists), at least 0.
+## The hit roll's Darkness check (combat.md "Hit roll (player → mob)"): with Darkness n on the character, the line
+## hits only when its draw [param u] > d = clamp(n / 100, 0, 1); without it there is no check.
+static func _passes_darkness(stats: CharacterStats, u: float) -> bool:
+	if stats.temporary == null or not stats.temporary.has_stat(TemporaryStats.DARKNESS):
+		return true
+	var d: float = clampf(stats.temporary.get_n(TemporaryStats.DARKNESS) / 100.0, 0.0, 1.0)
+	return d <= 0.0 or u > d
+
+
 static func get_mob_defense(base: int, mob_stats: TemporaryStats, magic: bool) -> int:
 	if mob_stats == null:
 		return maxi(0, base)
