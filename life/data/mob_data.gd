@@ -49,7 +49,7 @@ const HIT_ACTION: int = 6
 const MAX_HIT_ACTIONS: int = 3
 ## Highest walk / fly speed, in percent.
 const SPEED_CAP: int = 140
-## The slowest a slowed mob gets, in % (mobs.md).
+## The slowest a mob gets, in % (mobs.md 34).
 const SLOW_FLOOR: int = 10
 
 
@@ -67,10 +67,9 @@ func create_movement_attributes(speed_change: int = 0) -> MovementAttributes:
 	return attributes
 
 
-## A speed of [param base] % changed by [param speed_change], in 0..140 %; a slowed mob's in 10..140 % (mobs.md,
-## dec6.c:890).
+## A speed of [param base] % changed by [param speed_change], always in 10..140 % (mobs.md 34, dec6.c:890).
 static func _clamp_speed(base: int, speed_change: int) -> int:
-	return clampi(base + speed_change, SLOW_FLOOR if speed_change < 0 else 0, SPEED_CAP)
+	return clampi(base + speed_change, SLOW_FLOOR, SPEED_CAP)
 
 
 ## Returns how long the animation of [param action] takes to play once, in ms (CMob 0x664DA5), or 0.

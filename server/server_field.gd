@@ -240,6 +240,13 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	if skill_id > 0 and skill_id != SkillData.HEAL:
 		var skill: SkillData = Assets.skill(skill_id)
 		var skill_level: int = int(message.get("skill_level", 0))
+		# A skill with a cooltime (Rush's 2 s) is refused while it runs, else its cooldown starts (skills.md 11).
+		var cooltime: int = skill.get_value(skill_level, "cooltimeMS") if skill != null else 0
+		if cooltime > 0:
+			if character.skill_cooldowns.has(skill_id):
+				return
+			character.skill_cooldowns[skill_id] = _server.now_ms + cooltime
+			session.send_to_client(Packet.skill_cooldown(skill_id, cooltime))
 		if skill != null:
 			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
@@ -289,8 +296,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	_roll_final_attack(session, message, skill_id)
 
 
-## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack that reached a mob, other than a
-## Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop"; once the triggering
+## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack skill that reached a mob (never a
+## basic attack, live: the user 2026-10-23), other than a Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop"; once the triggering
 ## action has played (its "action_ms"; skills.md "Server duties") CTS 101 is set to its id for its "time", then the
 ## Final Attack request is sent ([method _send_final_attacks]). Assumed (M): one roll per attack, the first fitting
 ## skill in id order, only when a target was sent.
@@ -298,7 +305,7 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 	if int(message.get("op", 0)) == Packet.MAGIC_ATTACK or (message.get("targets", []) as Array).is_empty():
 		return
 	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
-	if used != null and used.is_final_attack():
+	if used == null or used.is_final_attack():
 		return
 	var character: ServerCharacter = session.character
 	var worn: Array = character.inventory.tabs.get(ItemData.Tab.EQUIP, {}).get(-EquipSlots.WEAPON, [])

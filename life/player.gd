@@ -26,6 +26,8 @@ const TELEPORT_SEARCH: int = 80
 const TELEPORT_EDGE: int = 5
 const TELEPORT_NUDGE: int = 10
 const TELEPORT_STEP: int = 2
+## The process Teleport's lockout blocks (none live; skills.md 5.4).
+const TELEPORT_LOCKOUT_PROCESS: int = 8
 ## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
 const RUSH_DASH_MS: int = 270
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
@@ -456,9 +458,6 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if skill_id == SkillData.HEAL:
 		_try_heal(now_ms, mobs)
 		return
-	# Teleport's 120 ms lockout also blocks the engine skills (skills.md 49).
-	if _now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending:
-		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	# Attack skills may cut a playing attack short; Three Snails can't (skills.md 5.7 table; Phase 3 audit LIF-07).
@@ -482,6 +481,14 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_show_notice(ROPE_MESSAGE, now_ms)
 		return
 	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
+		return
+	# Then the server cooldown (Rush's 2 s; skills.md 5.4, 11).
+	if skill_cooldowns.has(skill_id):
+		_show_refusal(COOLDOWN_MESSAGE, now_ms)
+		return
+	# Teleport's 120 ms lockout blocks only process-8 skills (skills.md 5.4; none live).
+	if TELEPORT_LOCKOUT_PROCESS in skill.get_process_types() \
+			and (_now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending):
 		return
 	var legacy: bool = skill.id == SkillData.THREE_SNAILS
 	if legacy and not _check_same_spot(skill, skill_level):
@@ -707,6 +714,10 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 	if dy < 0:
 		var up: Array = space.find_foothold_below(x, y - distance)
 		if up[0] != null and up[0] != current and int(up[1]) < y:
+			# CW cancels the vertical move when nothing blocks the line from the landing down to the character
+			# (IsLineClear; skills.md 47): it lands where it stands.
+			if space.find_line_block(x, int(up[1]) - 1, x, y - 1, controller.group).is_empty():
+				return Vector2i(x, y - 1)
 			return Vector2i(x, int(up[1]) - 1)
 		return null
 	var down: Array = space.find_floor_at_or_above(x, y + distance)
@@ -1097,8 +1108,11 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
 					facing_left, swing.action, now_ms + avatar.get_action_duration(swing.action_name, swing.delay_scale)])
 			sub = [0, 0]
-		if cleared:
-			for line: DamageFormulas.Line in lines:
+		# Marker 48 clears the damage and draws no number, except "Miss" for a line that missed (P4-15).
+		var numberless: Array[bool] = []
+		for line: DamageFormulas.Line in lines:
+			numberless.append(cleared and line.damage > 0)
+			if cleared:
 				line.damage = 0
 				line.critical = false
 		var damages: Array[int] = []
@@ -1106,7 +1120,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
-					target.hit_animations, index, hit_sound, cleared)
+					target.hit_animations, index, hit_sound, numberless[index], target.push_to_x)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,

@@ -160,8 +160,10 @@ class Hit:
 	var critical: bool = false
 	## The hit's sound: the skill's "Hit", else (empty) the mob's "Damage" (audio.md 14).
 	var sound: String = ""
-	## A marker-48 skill's hit shows no number, not even "Miss" (0x141D15320 tests process 48).
+	## A marker-48 skill's hit that didn't miss shows no number (animation-and-effects.md 18a).
 	var no_number: bool = false
+	## A Rush push's goal x ([constant CharacterAttack.NO_PUSH_TARGET] for none).
+	var push_to_x: int = CharacterAttack.NO_PUSH_TARGET
 
 
 ## Forgets the built templates (at a field change, with the asset cache's field entries).
@@ -514,10 +516,12 @@ func reveal() -> void:
 ## damage.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
 		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1, animations: Array = [],
-		line: int = 0, sound: String = "", no_number: bool = false) -> void:
+		line: int = 0, sound: String = "", no_number: bool = false,
+		push_to_x: int = CharacterAttack.NO_PUSH_TARGET) -> void:
 	var hit := Hit.new()
 	hit.sound = sound
 	hit.no_number = no_number
+	hit.push_to_x = push_to_x
 	hit.knockback_type = knockback_type
 	hit.animations = animations
 	hit.line = line
@@ -705,8 +709,8 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			continue
 		_hits.erase(hit)
 		if hit.damage <= 0:
-			# A miss shows "Miss" (a marker-48 hit nothing) and provokes the mob, but neither hurts it nor makes it
-			# react.
+			# A miss shows "Miss" and provokes the mob, but neither hurts it nor makes it react; a cleared marker-48
+			# line shows nothing.
 			if not hit.no_number:
 				damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
 			provoke(player)
@@ -716,8 +720,13 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if not killed:
 			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
 			if hit_action >= 0:
-				var hold_ms: int = _send_action(player, hit_action, -1.0 if hit.attacker_facing_left else 1.0,
-						hit.knockback_type)
+				var push: float = -1.0 if hit.attacker_facing_left else 1.0
+				# Type 1 is dropped for a boss (unless "pushableBoss") and for a line below the mob's "pushed"
+				# (combat.md 18).
+				if hit.knockback_type == 1 and ((int(data.get_info("boss", 0)) != 0
+						and int(data.get_info("pushableBoss", 0)) == 0) or hit.damage < int(data.get_info("pushed", 0))):
+					push = 0.0
+				var hold_ms: int = _send_action(player, hit_action, push, hit.knockback_type, hit.push_to_x)
 				_hit_until_ms = now_ms + maxi(hold_ms, 1)
 		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), hit.critical)
 		if killed:
@@ -810,7 +819,8 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 ## chunk. A hit action ([param push] the way the attacker faced, -1 or 1) starts the action unless the mob is
 ## attacking or using a skill, and the hold becomes a knockback of [param knockback_type]. Returns how long the
 ## AI copy is held, in ms.
-func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knockback_type: int = 1) -> int:
+func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knockback_type: int = 1,
+		push_to_x: int = CharacterAttack.NO_PUSH_TARGET) -> int:
 	if sent_action == -2:
 		sent_action = action
 	elif MobData.is_hit_action(sent_action) and action < MobAttacks.ATTACK_ACTION:
@@ -827,10 +837,12 @@ func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knoc
 				playback.space.get_foothold(start.foothold) if start.foothold > 0 else null)
 		controller.set_target(chased if chased != null or _drops_chase(player) else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
-		if push != 0.0:
+		# A mob that can't move (moveAbility 0) is never pushed (combat.md 18).
+		if push != 0.0 and ability != MobMovementController.MoveAbility.STOP:
 			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(knockback_type,
 					MobMovementController.HIT_KNOCKBACKS[1])
-			controller.knock_back(hold_ms, push * float(knockback[0]), float(knockback[1]))
+			var stop_x: float = NAN if push_to_x == CharacterAttack.NO_PUSH_TARGET else float(push_to_x)
+			controller.knock_back(hold_ms, push * float(knockback[0]), float(knockback[1]), stop_x)
 		else:
 			controller.hold_still(hold_ms)
 	controller.simulate_chunk()

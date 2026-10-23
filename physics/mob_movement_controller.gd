@@ -57,6 +57,8 @@ const MIN_HOLD_MS: int = 90
 const HIT_KNOCKBACKS: Dictionary = {
 	1: [130.0, 40000.0],
 	2: [300.0, 20000.0],
+	# Rush's push toward a goal x (combat.md 18; both constants M).
+	5: [600.0, 20000.0],
 }
 
 var move_ability: MoveAbility = MoveAbility.STOP

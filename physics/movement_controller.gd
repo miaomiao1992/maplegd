@@ -16,6 +16,8 @@ signal jumped
 
 ## Layer used before the object has ever stood on a foothold.
 const TOP_LAYER: int = 7
+## A push with a goal x stops this close to it (combat.md 18).
+const PUSH_STOP_MARGIN: float = 10.0
 ## Fraction of the jump speed used for the small hop of a down-jump (v83).
 const DOWN_JUMP_FACTOR: float = 0.35355339
 ## Horizontal ladder-jump speed relative to the walking speed (v83; 162.5 px/s at 100% speed).
@@ -915,8 +917,13 @@ func hold_still(duration_ms: int) -> void:
 ## Pushes the object along its foothold for [param duration_ms] after a hit (v83 0x9BBDFD on the ground): it
 ## starts at [param speed] (px/s along the foothold, positive rightwards) slowing by [param deceleration] /
 ## mass px/s² to a stop, and slides on to the next or previous foothold unless that is a wall, where it stops
-## with a third of its speed. In the air it only takes the speed and waits. Recorded in 30 ms steps.
-func knock_back(duration_ms: int, speed: float, deceleration: float) -> void:
+## with a third of its speed. In the air it only takes the speed and waits. Recorded in 30 ms steps. With a
+## [param stop_x] (Rush's type 5; combat.md 18) it stops within [constant PUSH_STOP_MARGIN] px of that x or once
+## past it, and doesn't start when already beyond.
+func knock_back(duration_ms: int, speed: float, deceleration: float, stop_x: float = NAN) -> void:
+	var goal: bool = not is_nan(stop_x)
+	if goal and (stop_x - x) * signf(speed) <= 0.0:
+		speed = 0.0
 	if foothold != null:
 		foothold_speed = speed
 		_snap_to_foothold(foothold)
@@ -959,6 +966,8 @@ func knock_back(duration_ms: int, speed: float, deceleration: float) -> void:
 				_set_foothold(previous, null, step)
 				continue
 		_snap_to_foothold(foothold)
+		if goal and foothold_speed != 0.0 and (stop_x - x) * signf(foothold_speed) <= PUSH_STOP_MARGIN:
+			foothold_speed = 0.0
 		_record_path(step)
 
 

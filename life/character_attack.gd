@@ -47,8 +47,13 @@ const MAGIC_START: int = 50
 const MAGIC_RANGE: int = 300
 ## Legacy magic areas (Heal) space their targets this far apart (combat.md 21).
 const LEGACY_AREA_DELAY_MS: int = 50
-## Rush's target box at its starting position, facing left (skills.md 25).
-const RUSH_BOX := Rect2i(-220, -50, 220, 50)
+## A target without a push goal; how far past Rush's box edge its push goes (combat.md 18).
+const NO_PUSH_TARGET: int = -(1 << 30)
+const RUSH_PUSH_PAST: int = 30
+## The mob templates no push beyond type 1 reaches (combat.md 18).
+const PUSH_IMMUNE_KEYS: Array[String] = ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]
+## A skill with both of these processes rolls no knockback (Poison Breath's cloud, Arrow Bomb's explosion).
+const NO_ROLL_PROCESSES: Array[int] = [19, 27]
 ## Power Knockback: when its "prop" passes for an attack, every mob it hits that isn't a boss is pushed its "x"
 ## (200 px) the way the character faces (Classic World QueueDamage step 0x142A00F30).
 const POWER_KNOCKBACK: int = 3001003
@@ -65,6 +70,8 @@ class Target:
 	var hit_animations: Array = []
 	var hit_offset := Vector2i.ZERO
 	var line_ms: Array[int] = []
+	## A Rush push's goal x (knockback type 5; combat.md 18), or [constant NO_PUSH_TARGET].
+	var push_to_x: int = NO_PUSH_TARGET
 
 
 ## A started attack: the action, its name and frame scale, when its hit lands, the mobs it reaches and the
@@ -436,22 +443,24 @@ static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, faci
 	return swing
 
 
-## Rush (skills.md 25): its action by weapon, its targets up to mobCount nearest first in the box
-## [constant RUSH_BOX] (mirrored when facing right) at the starting position; a melee attack. The dash itself is
-## the player's.
+## Rush (skills.md 25): its action by weapon, its targets up to mobCount nearest first in its level's lt / rb box
+## (mirrored when facing right) at the starting position; a melee attack whose targets are pushed (type 5) to
+## [constant RUSH_PUSH_PAST] px past the box edge on the facing side (combat.md 18). The dash itself is the
+## player's.
 static func rush(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
 		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
-	var box: Rect2i = RUSH_BOX
-	if not facing_left:
-		box = Rect2i(-box.end.x, box.position.y, box.size.x, box.size.y)
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
-	swing.area = Rect2i(box.position + at, box.size)
-	var found: Array[Mob] = _find_nearest(mobs, swing.area, at, skill.get_mob_count(skill_level))
+	swing.area = _get_skill_box(skill, skill_level, at, facing_left)
+	var found: Array[Mob] = _find_nearest(mobs, swing.area, at, skill.get_mob_count(skill_level)) \
+			if swing.area.has_area() else []
+	var push_to_x: int = swing.area.position.x - RUSH_PUSH_PAST if facing_left \
+			else swing.area.end.x + RUSH_PUSH_PAST
 	for index: int in found.size():
 		var target: Target = _target(found[index], weapon, action, skill, skill_level)
+		target.push_to_x = push_to_x
 		target.hit_offset = WeaponAttack.get_hit_point(swing.area, found[index].get_body_area()) \
 				- found[index].shown_position
 		for line: int in skill.get_attack_count(skill_level):
@@ -625,25 +634,33 @@ static func get_mob_delay(index: int) -> int:
 ## nothing.
 static func roll_knockback(weapon: AvatarPartData, mob: MobData, random: CRand32) -> int:
 	var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
-	for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
-		if int(mob.get_info(key, 0)) != 0:
-			return 1
+	if is_push_immune(mob):
+		return 1
 	return 2 if random.next() % 100 < chance else 1
 
 
+## Whether [param mob]'s template takes no push beyond type 1 (boss, defenseMob, ignoreMoveImpact, invincible).
+static func is_push_immune(mob: MobData) -> bool:
+	return PUSH_IMMUNE_KEYS.any(func(key: String) -> bool: return int(mob.get_info(key, 0)) != 0)
+
+
 ## The knockback type a hit of melee skill [param skill] gives [param mob] (Classic World QueueDamage step
-## 0x142A00F30): none beyond type 1 for mobs with "defenseMob", "ignoreMoveImpact", "boss" or "invincible";
-## else type 2 for Power Knockback when its "prop" passed for the attack ([param pushed]), and for process-type-1
-## skills when [param random] rolls under [param weapon]'s chance, neither for bosses; type 1 otherwise, with
-## no roll.
+## 0x142A00F30; combat.md 18): none beyond type 1 for mobs with "defenseMob", "ignoreMoveImpact", "boss" or
+## "invincible"; else type 5 for Rush; type 2 for Power Knockback when its "prop" passed for the attack
+## ([param pushed]), and for process-type-1 skills without both 19 and 27 when [param random] rolls under
+## [param weapon]'s chance; type 1 otherwise, with no roll.
 static func get_skill_knockback(skill: SkillData, weapon: AvatarPartData, mob: MobData, pushed: bool,
 		random: CRand32) -> int:
-	for key: String in ["defenseMob", "ignoreMoveImpact", "boss", "invincible"]:
-		if int(mob.get_info(key, 0)) != 0:
-			return 1
+	if is_push_immune(mob):
+		return 1
+	if skill.is_rush():
+		return 5
 	if pushed:
 		return 2
-	if KNOCKBACK_ROLL_PROCESS in skill.get_process_types():
+	var processes: Array[int] = skill.get_process_types()
+	if NO_ROLL_PROCESSES.all(func(process: int) -> bool: return process in processes):
+		return 1
+	if KNOCKBACK_ROLL_PROCESS in processes:
 		var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
 		return 2 if random.next() % 100 < chance else 1
 	return 1
