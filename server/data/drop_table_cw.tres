@@ -16676,9 +16676,137 @@ meso_max = 1500
 meso_source = "osmlib"
 items = Array[ExtResource("1_entry")]([SubResource("Resource_k2mqs"), SubResource("Resource_o7muu"), SubResource("Resource_8hv7t"), SubResource("Resource_wqoyn"), SubResource("Resource_nei3x"), SubResource("Resource_cs4yd"), SubResource("Resource_q5h3n"), SubResource("Resource_xec41"), SubResource("Resource_8nt7j"), SubResource("Resource_uvbpt"), SubResource("Resource_len4a"), SubResource("Resource_msf1d"), SubResource("Resource_h3c78"), SubResource("Resource_1cvjl"), SubResource("Resource_nvbew"), SubResource("Resource_2rx9v"), SubResource("Resource_z1xye"), SubResource("Resource_sjr3a"), SubResource("Resource_v8pti"), SubResource("Resource_qwu9y"), SubResource("Resource_3lgqu"), SubResource("Resource_fpdf5"), SubResource("Resource_ux4zo"), SubResource("Resource_onc5o"), SubResource("Resource_nn8bm"), SubResource("Resource_jbm6i"), SubResource("Resource_zum5s"), SubResource("Resource_cny43"), SubResource("Resource_a98zg"), SubResource("Resource_xxqtz"), SubResource("Resource_eac0m"), SubResource("Resource_gghn1"), SubResource("Resource_ndsrv")])
 
+[sub_resource type="Resource" id="Resource_8457m"]
+script = ExtResource("1_entry")
+item_id = 4031004
+chance = 1
+gms_item = 4031162
+item_map = "name"
+community_up = 4
+
+[sub_resource type="Resource" id="Resource_gceu3"]
+script = ExtResource("1_entry")
+item_id = 4031003
+chance = 1
+gms_item = 4031161
+item_map = "name"
+community_up = 2
+
+[sub_resource type="Resource" id="Resource_fozg8"]
+script = ExtResource("1_entry")
+item_id = 2010001
+chance = 0.25
+gms_item = 2010000
+item_map = "name"
+community_up = 3
+
+[sub_resource type="Resource" id="Resource_sycfb"]
+script = ExtResource("1_entry")
+item_id = 2010002
+chance = 0.5
+gms_item = 2010002
+item_map = "name"
+community_up = 3
+
+[sub_resource type="Resource" id="Resource_ih3q5"]
+script = ExtResource("2_mob")
+mob_id = 1
+meso_chance = 0.5
+meso_min = 8
+meso_max = 15
+meso_source = "cosmic"
+min_items = 1
+items = Array[ExtResource("1_entry")]([SubResource("Resource_8457m"), SubResource("Resource_gceu3"), SubResource("Resource_fozg8"), SubResource("Resource_sycfb")])
+
+[sub_resource type="Resource" id="Resource_nntob"]
+script = ExtResource("1_entry")
+item_id = 4031072
+chance = 0.333333
+gms_item = 4031150
+item_map = "name"
+community_up = 6
+
+[sub_resource type="Resource" id="Resource_slflt"]
+script = ExtResource("1_entry")
+item_id = 4000005
+chance = 0.166667
+gms_item = 4000003
+item_map = "name"
+community_up = 4
+
+[sub_resource type="Resource" id="Resource_q73hf"]
+script = ExtResource("1_entry")
+item_id = 2000000
+chance = 0.166667
+gms_item = 2000000
+item_map = "name"
+community_up = 4
+community_down = 1
+
+[sub_resource type="Resource" id="Resource_sx26u"]
+script = ExtResource("2_mob")
+mob_id = 3
+meso_chance = 0.5
+meso_min = 20
+meso_max = 40
+meso_source = "cosmic"
+items = Array[ExtResource("1_entry")]([SubResource("Resource_nntob"), SubResource("Resource_slflt"), SubResource("Resource_q73hf")])
+
+[sub_resource type="Resource" id="Resource_ropt4"]
+script = ExtResource("1_entry")
+item_id = 4031012
+chance = 0.25
+gms_item = 4031165
+item_map = "name"
+community_up = 2
+
+[sub_resource type="Resource" id="Resource_ymify"]
+script = ExtResource("2_mob")
+mob_id = 4
+items = Array[ExtResource("1_entry")]([SubResource("Resource_ropt4")])
+
+[sub_resource type="Resource" id="Resource_sdkj5"]
+script = ExtResource("1_entry")
+item_id = 4000061
+chance = 1
+gms_item = 4000136
+item_map = "name"
+community_up = 2
+
+[sub_resource type="Resource" id="Resource_w0g9y"]
+script = ExtResource("2_mob")
+mob_id = 5
+items = Array[ExtResource("1_entry")]([SubResource("Resource_sdkj5")])
+
+[sub_resource type="Resource" id="Resource_fn5sj"]
+script = ExtResource("1_entry")
+item_id = 4000061
+chance = 1
+gms_item = 4000136
+item_map = "name"
+community_up = 1
+
+[sub_resource type="Resource" id="Resource_wtmae"]
+script = ExtResource("2_mob")
+mob_id = 6
+items = Array[ExtResource("1_entry")]([SubResource("Resource_fn5sj")])
+
+[sub_resource type="Resource" id="Resource_mqr7a"]
+script = ExtResource("1_entry")
+item_id = 4000061
+chance = 1
+gms_item = 4000136
+item_map = "name"
+community_up = 1
+
+[sub_resource type="Resource" id="Resource_v21ey"]
+script = ExtResource("2_mob")
+mob_id = 7
+items = Array[ExtResource("1_entry")]([SubResource("Resource_mqr7a")])
+
 [resource]
 script = ExtResource("3_table")
-source = "Classic World's drop tables are server-side and unpublished. Built by tools/build_drop_table.py from docs/roadmap/data/drops (collected 2026-10-19): OSMLib's old-GMS rates and quantities mapped to CW item ids, with NiaMeowDB community votes and the pre-Big Bang MSEA reference list as flags on each row. Community-only items have no rate (chance 0). Meso amounts are the CW players' reported range where reports exist, else OSMLib's amount. None of this is CW's real table."
+source = "Classic World's drop tables are server-side and unpublished. Built by tools/build_drop_table.py from docs/roadmap/data/drops (collected 2026-10-19): OSMLib's old-GMS rates and quantities mapped to CW item ids, with NiaMeowDB community votes and the pre-Big Bang MSEA reference list as flags on each row. Community-only items have no rate (chance 0). Meso amounts are the CW players' reported range where reports exist, else OSMLib's amount. Reactors: NiaMeowDB's CW breakable drop lists with Cosmic's v83 reactor rates (each item 1 / chance on its own; mesos and a minimum item count as Cosmic's reactor scripts). None of this is CW's real table."
 mobs = Dictionary[int, ExtResource("2_mob")]({
 1: SubResource("Resource_cdnml"),
 2: SubResource("Resource_00ge9"),
@@ -16765,4 +16893,12 @@ mobs = Dictionary[int, ExtResource("2_mob")]({
 810002: SubResource("Resource_uypsr"),
 810003: SubResource("Resource_ij4gj"),
 810005: SubResource("Resource_cgqsp")
+})
+reactors = Dictionary[int, ExtResource("2_mob")]({
+1: SubResource("Resource_ih3q5"),
+3: SubResource("Resource_sx26u"),
+4: SubResource("Resource_ymify"),
+5: SubResource("Resource_w0g9y"),
+6: SubResource("Resource_wtmae"),
+7: SubResource("Resource_v21ey")
 })

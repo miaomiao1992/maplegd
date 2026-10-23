@@ -11,3 +11,5 @@ extends Resource
 ## the range CW players reported), "community" (the reported range, always dropping), or "observed".
 @export var meso_source: String = ""
 @export var items: Array[DropEntryData] = []
+## Reactors: at least this many drops, the missing ones mesos (Cosmic's reactor scripts; 0 for mobs).
+@export var min_items: int = 0

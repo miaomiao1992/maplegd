@@ -18,6 +18,10 @@ const CAPACITY_PER_PLAYER: float = 0.05
 const DROP_EXPIRE_MS: int = 180000
 ## Drops of one kill land this far apart, alternating right and left of the mob (Cosmic dropFromMonster).
 const DROP_SPACING: int = 25
+## Reactor drops (Cosmic ReactorActionManager.dropItems): 25 px apart from x − 12 per drop, 200 ms after each other.
+const REACTOR_DROP_SPACING: int = 25
+const REACTOR_DROP_SPACING_HALF: int = 12
+const REACTOR_DROP_GAP_MS: int = 200
 ## Mobs regain their "hpRecovery" / "mpRecovery" this often (Cosmic-style model; CW's cadence is unknown).
 const REGEN_INTERVAL_MS: int = 10000
 ## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
@@ -554,6 +558,60 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, mob.x, mob.y, delay_ms))
 
 
+## Drops a broken reactor's loot for [param owner] (the drop table's reactor rows: NiaMeowDB's lists with Cosmic's
+## v83 rates; ReactorActionManager.dropItems): each item on its own chance (quest items only while needed), mesos
+## on theirs, and mesos up to the minimum count. Ordinary items come first, then quest items, each group shuffled,
+## spread out from the middle; they land 25 px apart from x − 12 × count, 200 ms after each other.
+func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
+	var template: ReactorTemplate = reactor["template"]
+	var table: MobDropsData = _server.drop_table.get_reactor_drops(template.id) if _server.drop_table != null else null
+	if table == null:
+		return
+	# [item id, mesos] per drop.
+	var plain: Array[Array] = []
+	var quest: Array[Array] = []
+	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
+		plain.append([0, _server.random.randi_range(table.meso_min, table.meso_max)])
+	for entry: DropEntryData in table.items:
+		if not _can_drop_for(entry.item_id, owner) or _server.random.randf() >= entry.chance:
+			continue
+		var item: ItemData = Assets.item(entry.item_id)
+		(quest if item != null and int(item.info.get("quest", 0)) != 0 else plain).append([entry.item_id, 0])
+	while plain.size() + quest.size() < table.min_items:
+		plain.append([0, _server.random.randi_range(table.meso_min, table.meso_max)])
+	plain.shuffle()
+	quest.shuffle()
+	var ordered: Array[Array] = plain + quest
+	# Every other drop, the even ones reversed, then the odd ones: the first picks land in the middle.
+	var evens: Array[Array] = []
+	var odds: Array[Array] = []
+	for index: int in ordered.size():
+		(evens if index % 2 == 0 else odds).append(ordered[index])
+	evens.reverse()
+	var loot: Array[Array] = evens + odds
+	var x: int = int(reactor["x"]) - REACTOR_DROP_SPACING_HALF * loot.size()
+	var delay_ms: int = 0
+	for entry: Array in loot:
+		var drop := ServerDrop.new()
+		drop.id = _next_object_id
+		_next_object_id += 1
+		drop.item_id = entry[0]
+		drop.meso = entry[1]
+		drop.count = 1
+		drop.owner_id = owner.id
+		drop.own_type = Packet.OWN_OWNER
+		drop.source_id = int(reactor["object_id"])
+		drop.x = x
+		var below: Array = space.find_foothold_below(drop.x, int(reactor["y"]) - DROP_SPACING)
+		drop.y = int(below[1]) if below[0] != null else int(reactor["y"])
+		drop.ready_ms = _server.now_ms + delay_ms
+		drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
+		drops[drop.id] = drop
+		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, int(reactor["x"]), int(reactor["y"]), delay_ms))
+		x += REACTOR_DROP_SPACING
+		delay_ms += REACTOR_DROP_GAP_MS
+
+
 ## Whether item [param item_id] may drop for [param owner]: a quest item only while one of its quests needs it, and
 ## not an "only" item it holds.
 func _can_drop_for(item_id: int, owner: ServerCharacter) -> bool:
@@ -640,6 +698,7 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 		var time: int = int(reactor["time"])
 		reactor["respawn_ms"] = now + time * 1000 if time > 0 else 0
 		_broadcast(Packet.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
+		_drop_reactor_loot(reactor, session.character)
 		return
 	reactor["next_hit_ms"] = now + delay
 	_broadcast(Packet.reactor_change(reactor["object_id"], next, reactor["x"], reactor["y"], delay, event, 0,
