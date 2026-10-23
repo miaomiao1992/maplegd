@@ -159,28 +159,43 @@ func update_npc_icons(npcs: Array[Npc]) -> void:
 ## [signal quest_completable].
 func apply_record(quest_id: int, state: QuestRecords.State, value: Variant) -> void:
 	records.apply(quest_id, state, value)
-	# A progress change re-checks the quest and the started quests linked to it (quests.md 7; the client's
-	# ApplyQuestRecord); a completion puts the linked ones in the quest helper (M; Phase 3 check VER-05).
-	if state != QuestRecords.State.STARTED:
-		_completable.erase(quest_id)
-		if state == QuestRecords.State.COMPLETED:
-			for linked_id: int in get_linked(quest_id):
-				linked_alarm.emit(linked_id)
+	# The client's ApplyQuestRecord (quests.md 7) has two kinds of link, chosen by the state.
+	if state == QuestRecords.State.STARTED:
+		# Progress: the quest and the started quests whose Check infoNumber is it.
+		refresh_completable([quest_id] + get_info_linked(quest_id))
 		return
-	refresh_completable([quest_id] + get_linked(quest_id))
+	_completable.erase(quest_id)
+	if state == QuestRecords.State.COMPLETED:
+		# Completion: the started quests whose complete check needs it, re-checked and put in the quest helper (M).
+		var linked: Array = get_quest_linked(quest_id)
+		if not linked.is_empty():
+			refresh_completable(linked)
+		for linked_id: int in linked:
+			linked_alarm.emit(linked_id)
 
 
-## The started quests linked to [param quest_id]: their Check "infoNumber" is it (live only 500011 → 510006).
-func get_linked(quest_id: int) -> Array:
-	var linked: Array = []
+## The started quests whose Check "infoNumber" is [param quest_id] (live only 500011 → 510006).
+func get_info_linked(quest_id: int) -> Array:
+	return _started_where(quest_id, func(quest: QuestData) -> bool:
+			return int(quest.complete_check.get("infoNumber", 0)) == quest_id \
+					or int(quest.start_check.get("infoNumber", 0)) == quest_id)
+
+
+## The started quests whose complete check names [param quest_id] in its "quest" entries.
+func get_quest_linked(quest_id: int) -> Array:
+	return _started_where(quest_id, func(quest: QuestData) -> bool:
+			return QuestData.get_entries(quest.complete_check, "quest").any(func(entry: Dictionary) -> bool:
+					return int(entry.get("id", 0)) == quest_id))
+
+
+## The started quests other than [param quest_id] for which [param linked] is true.
+func _started_where(quest_id: int, linked: Callable) -> Array:
+	var found: Array = []
 	for started_id: int in records.started:
 		var quest: QuestData = Assets.quest(started_id)
-		if started_id == quest_id or quest == null:
-			continue
-		if int(quest.complete_check.get("infoNumber", 0)) == quest_id \
-				or int(quest.start_check.get("infoNumber", 0)) == quest_id:
-			linked.append(started_id)
-	return linked
+		if started_id != quest_id and quest != null and linked.call(quest):
+			found.append(started_id)
+	return found
 
 
 ## Re-runs the complete check of [param quest_ids] (every started quest when empty), noting the newly completable.
