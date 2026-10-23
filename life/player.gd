@@ -27,6 +27,8 @@ const TRANSFORM_EFFECT: String = "Transform"
 ## Metadata on disease art: whether it sits on the head's brow point (else the feet).
 const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
+const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"attack"]
 ## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
 const SKILL_EFFECT_Z: int = 3
 const JOB_CHANGED_Z: int = -1
@@ -255,6 +257,9 @@ var _skill_reuse_until_ms: Dictionary[int, int] = {}
 var barehanded: bool = false
 ## While the chat input has the keyboard, the character reads no keys.
 var keys_blocked: bool = false
+## On a field of type 218 (the Truth Booth, field.md "Field types"): no moving, jumping, attacking, skills, portals or
+## pickups; items and NPCs still work.
+var frozen_field: bool = false
 ## Held actions ignored until a field time (a press that closed the chat box; [method hold_off]).
 var _held_off: Dictionary[StringName, int] = {}
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
@@ -294,7 +299,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	controller.dead = stats.hp <= 0
 	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
-	elif not keys_blocked:
+	elif not keys_blocked and not frozen_field:
 		var held_skill: int = get_held_skill.call()
 		if held_skill != 0:
 			try_skill(held_skill, now_ms, mobs)
@@ -1477,8 +1482,9 @@ func _update_shoe() -> void:
 	var field_level: int = controller.space.speed_jump_limit
 	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level,
 			stats.speed_penalty)
-	# A transformation's "fs" sets the walk acceleration and drag (near-instant starts and stops at 10).
-	if avatar != null and avatar.morph != null:
+	# A transformation's "fs" sets the walk acceleration and drag (near-instant starts and stops at 10); a
+	# limitSpeedAndJump map's fixed attributes win (Phase 3 audit FLD-06).
+	if avatar != null and avatar.morph != null and field_level == 0:
 		var force: float = float(avatar.morph.get_info("fs", 0.0))
 		if force > 0.0:
 			controller.attributes.walk_acceleration = force
@@ -1592,6 +1598,8 @@ func _land_teleport() -> void:
 
 
 func _is_held(action: StringName) -> bool:
+	if frozen_field and FROZEN_ACTIONS.has(action):
+		return false
 	if not keys_blocked and Input.is_action_pressed(action):
 		if not _held_off.has(action):
 			return true
@@ -1611,7 +1619,7 @@ func hold_off(action: StringName) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if controller == null or keys_blocked:
 		return
-	if event.is_action_pressed(&"jump", true):
+	if event.is_action_pressed(&"jump", true) and not frozen_field:
 		# Jump stands a sitting character up instead (500 ms after the last request).
 		if sitting:
 			if _can_request_sit():

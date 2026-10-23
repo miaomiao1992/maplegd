@@ -97,6 +97,11 @@ func _init(server: GameServer, id: int) -> void:
 		_next_object_id += 1
 
 
+## Whether the map has a portal named [param portal_name].
+func has_portal(portal_name: String) -> bool:
+	return data.portals.any(func(portal: PortalData) -> bool: return portal.portal_name == portal_name)
+
+
 ## Puts [param session]'s character in the field: it is told about the mobs and drops already there, and
 ## controls the mobs nobody controls. The first character fills the spawn points.
 func add_session(session: ClientSession) -> void:

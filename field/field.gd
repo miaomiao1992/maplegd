@@ -13,6 +13,8 @@ extends Node2D
 ## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
 ## after the black fade-out is not at all).
 ## How often record updates held back outside towns are applied (quests.md 6).
+## The Truth Booth's field type (field.md "Field types": no moving, jumping, attacking, skills, portals or pickups).
+const TRUTH_BOOTH_FIELD_TYPE: int = 218
 const RECORD_FLUSH_MS: int = 1000
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
@@ -471,40 +473,51 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 		if portal.type in PortalList.SCRIPT_TYPES:
 			request_script_portal(portal)
 		elif portal.type in [PortalList.Type.HIDDEN_ANIMATED, PortalList.Type.TOUCH]:
-			_teleport_within(portal)
+			_teleport_within(portal, touched)
 	elif portal.type in PortalList.NO_LOCAL_TELEPORT_TYPES:
 		request_transfer(portal)
 	elif portal.target_map == map_id:
-		_teleport_within(portal)
+		_teleport_within(portal, touched)
 	elif touched:
 		request_transfer(portal)
 	else:
+		# Checked on the next update (field.md Portals 4), so a character walking through with Up held is still on
+		# the portal (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07).
 		_reserved_portal = portal
-		# The report goes out on the next update, so a character walking through with Up held is still on the
-		# portal when it is checked (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07).
-		player.controller.move_path_elapsed_ms = PlayerMovementController.MOVE_PATH_INTERVAL_MS
 
 
 ## Teleports the character to [param portal]'s target portal in this map, when it has one.
-func _teleport_within(portal: PortalData) -> void:
+## [param collision]: a touched (pt 3) portal; reported with the teleport.
+func _teleport_within(portal: PortalData, collision: bool) -> void:
 	var target: PortalData = portals.find_named(portal.target_portal_name)
-	if target != null:
-		player.teleport_to(target)
-		# An in-map teleport plays the Portal sound too (RE, 2026-10-23).
+	if target != null and player.teleport_to(target):
+		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
+		if session != null:
+			session.send_to_server(Packet.teleport_report(portal, target, collision))
 
 
-## Sends a reserved transfer at the movement flush when the character still stands on its portal and
-## [constant RESERVED_TRANSFER_GAP_MS] passed since the last exclusive request; walking off cancels it.
+## The movement sender's check on every update (field.md Portals 4): a reserved transfer is ready when the
+## character still stands on its portal and [constant RESERVED_TRANSFER_GAP_MS] passed since the last exclusive
+## request, forcing the flush now; otherwise the reservation is dropped.
+func _is_reserved_transfer_ready() -> bool:
+	if _reserved_portal == null or player == null:
+		return false
+	var on_portal: bool = portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == _reserved_portal
+	if time_ms - _last_exclusive_ms >= RESERVED_TRANSFER_GAP_MS and on_portal:
+		return true
+	_reserved_portal = null
+	return false
+
+
+## After the movement flush: the position report, then a ready reserved transfer.
 func _on_move_path_sent() -> void:
 	# The server keeps where the character is (mob skill boxes); the clone has no full movement relay yet.
 	if session != null and player != null:
 		session.send_to_server(Packet.user_position(int(player.controller.x), int(player.controller.y)))
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
-	if reserved == null or time_ms - _last_exclusive_ms < RESERVED_TRANSFER_GAP_MS:
-		return
-	if portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == reserved:
+	if reserved != null:
 		request_transfer(reserved)
 
 
@@ -560,8 +573,9 @@ func get_life_container(layer: int) -> Node2D:
 
 
 func _on_tick() -> void:
-	# The client draws the fade out without updating anything.
+	# The client draws the fade out without updating anything; the server (another process in CW) keeps going.
 	if _fade_out_ms >= 0.0 or data == null:
+		GameServer.get_local().tick(GameClock.TICK_MS)
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
@@ -595,7 +609,8 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
-	if player != null and not player.keys_blocked and not player.is_stunned() and Input.is_action_pressed(&"pick_up"):
+	if player != null and not player.keys_blocked and not player.is_stunned() and not player.frozen_field \
+			and Input.is_action_pressed(&"pick_up"):
 		_try_pick_up()
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
@@ -1298,9 +1313,11 @@ func _click_npc(npc: Npc) -> void:
 
 
 ## The NPC Chat key (npcs.md "Talking" 1): the nearest NPC within [constant NPC_KEY_RANGE], not while an attack or
-## skill animation plays (climbing is fine), at most every [constant NPC_KEY_GAP_MS].
+## skill animation plays (climbing is fine), at most every [constant NPC_KEY_GAP_MS], and not while an exclusive
+## request is pending.
 func _talk_to_nearest_npc() -> void:
-	if player == null or player.avatar.is_playing_once() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS:
+	if player == null or player.avatar.is_playing_once() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS \
+			or hud.exclusive_gate.pending:
 		return
 	if hud.status_bar != null and hud.status_bar.is_capturing_keys():
 		return
@@ -1316,9 +1333,10 @@ func _talk_to_nearest_npc() -> void:
 		_npc_key_ms = time_ms
 
 
-## Asks the server to talk to [param npc] (alive, no dialog open); false when it wasn't asked.
+## Asks the server to talk to [param npc] (no dialog open); false when it wasn't asked. No dead check: the click path
+## has none in CW, and the server refuses a dead character (npcs.md "Talking" 1).
 func _talk_to(npc: Npc) -> bool:
-	if player == null or session == null or player.stats.hp <= 0 or hud.is_npc_dialog_open():
+	if player == null or session == null or hud.is_npc_dialog_open():
 		return false
 	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
 	_refresh_quest_context()
@@ -1824,6 +1842,7 @@ func _spawn_player() -> void:
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
 	player.top_layer = hud.world_overlay
+	player.frozen_field = data.info != null and int(data.info.properties.get("fieldType", 0)) == TRUTH_BOOTH_FIELD_TYPE
 	player.portal_entered.connect(_on_portal_entered)
 	player.swung.connect(_on_swung)
 	player.seats = data.seats
@@ -1831,6 +1850,7 @@ func _spawn_player() -> void:
 		if session != null:
 			session.send_to_server(Packet.sit(seat, chair)))
 	player.controller.move_path_sent.connect(_on_move_path_sent)
+	player.controller.force_flush_check = _is_reserved_transfer_ready
 	# There is no chat window yet to show system messages in.
 	_follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)

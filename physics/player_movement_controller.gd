@@ -50,6 +50,9 @@ var reversed_controls: bool = false
 
 ## Movement-path time since the last send; the client adds each tick's length.
 var move_path_elapsed_ms: int = 0
+## Asked on every update: true forces the movement flush now (a reserved portal transfer that is ready, field.md
+## Portals 4).
+var force_flush_check: Callable
 ## Updates in a row that started falling at [constant FAST_FALL_SPEED] or faster (CVecCtrlUser +0x84C), the
 ## landing one included; landing after more than [constant FALL_DAMAGE_UPDATES] of them hurts.
 var fall_updates: int = 0
@@ -155,7 +158,8 @@ func work(elapsed_ms: int) -> void:
 		request_down_jump(_armed_down_jump)
 		_armed_down_jump = null
 	move_path_elapsed_ms += elapsed_ms
-	if move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
+	var forced: bool = force_flush_check.is_valid() and bool(force_flush_check.call())
+	if forced or move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
 		move_path_elapsed_ms = 0
 		_send_move_path()
 		move_path_sent.emit()

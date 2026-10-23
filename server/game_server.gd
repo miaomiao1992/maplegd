@@ -441,6 +441,12 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.USER_POSITION:
 			session.character.x = int(message["x"])
 			session.character.y = int(message["y"])
+		Packet.TELEPORT_REPORT:
+			# Both portals must be in the map; the target becomes the character's position.
+			if session.field != null and session.field.has_portal(str(message["from"])) \
+					and session.field.has_portal(str(message["to"])):
+				session.character.x = int(message["to_x"])
+				session.character.y = int(message["to_y"])
 		Packet.SHIP_REQUEST:
 			if session.field != null and not session.field.data.ship.is_empty():
 				var docked: bool = session.field.is_ship_docked()
