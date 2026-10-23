@@ -14,7 +14,9 @@
 ##   (icon2), 2 completable (icon3), 3 completed (icon4), 4 timed (icon7), 5 a chain in progress (icon8).
 ## - A click on a row selects it and opens or refreshes the [QuestInfoWindow] at (242, 0); BtDetail closes the
 ##   panel and clears the selection (it never opens one).
-## - An empty tab shows its notice centered in the list area; In Progress rows aren't shifted (live).
+## - An empty tab shows its notice centered in the list area. In Progress rows start with a quest-helper
+##   checkbox at (11, 55 + 21i) and shift their icon and name 15 px right (live); BtDetail is grayed while no
+##   detail shows.
 ## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
 ## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
 ## aren't.
@@ -23,6 +25,8 @@ extends Control
 
 ## The close button was pressed.
 signal close_requested
+## The player ticked or unticked [param quest_id]'s quest-helper checkbox.
+signal helper_toggled(quest_id: int)
 ## The player wants to forfeit [param quest_id].
 signal forfeit_requested(quest_id: int)
 
@@ -64,6 +68,9 @@ const HEADER_FILL_SIZE := Vector2(211, 18)
 const HEADER_TEXT_AT := Vector2(27, 55)
 const HEADER_BUTTON_AT := Vector2(13, 57)
 const ICON_X: int = 11
+## In Progress rows start with the quest-helper checkbox; their icon and name shift right by this much.
+const IN_PROGRESS_SHIFT: float = 15.0
+const CHECK_BOX: String = "CheckBox/0"
 const STATIC_ICON_Y: int = 55
 const ANIMATED_ICON_Y: int = 53
 ## Per state: the icon and, for animated ones, how far below y 53 it sits.
@@ -97,6 +104,9 @@ static var _viewed: Dictionary[int, bool] = {}
 
 var quests: ClientQuests
 var layout: UiLayoutData
+## Whether a quest is on the quest helper, and whether it could be added (the checkboxes).
+var in_helper: Callable = func(_quest_id: int) -> bool: return false
+var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
 ## The text substitutions for the detail panel ([method DialogText.layout]'s context).
 var text_context: Callable = func() -> Dictionary: return {}
 var info_window: QuestInfoWindow
@@ -109,6 +119,7 @@ var _placed: bool = false
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 var _scroll: UiScrollBar
+var _detail: TextureButton
 var _has_animated_icons: bool = false
 
 
@@ -133,10 +144,10 @@ func _ready() -> void:
 	_scroll.size = Vector2(15, SCROLL_LENGTH)
 	_scroll.scrolled.connect(func(_first: int) -> void: queue_redraw())
 	add_child(_scroll)
-	var detail: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "/BtDetail")
-	detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
-	detail.pressed.connect(_close_details)
-	add_child(detail)
+	_detail = UiSceneBuilder.make_state_button(layout, ROOT + "/BtDetail")
+	_detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
+	_detail.pressed.connect(_close_details)
+	add_child(_detail)
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	if basic != null:
 		var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
@@ -160,6 +171,9 @@ func _on_visibility_changed() -> void:
 
 
 func _process(_delta: float) -> void:
+	# BtDetail is grayed while no quest's detail shows (live).
+	if _detail != null:
+		_detail.disabled = not info_window.visible
 	if visible and _has_animated_icons:
 		queue_redraw()
 
@@ -409,6 +423,7 @@ func _draw() -> void:
 	var header_font: Font = Assets.ui_font(12)
 	var font: Font = Assets.ui_font(11)
 	var prefix_font: Font = Assets.ui_font(11, true)
+	var shift: float = IN_PROGRESS_SHIFT if _tab == Tab.IN_PROGRESS else 0.0
 	for line: int in ROWS:
 		var index: int = _scroll.first + line
 		if index >= _rows.size():
@@ -428,21 +443,36 @@ func _draw() -> void:
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			draw_rect(Rect2(SELECT_AT + Vector2(0, dy), Vector2(SELECT_WIDTH, 18)), SELECT_COLOR)
-		_draw_state_icon(row, dy)
-		var x: float = NAME_AT.x
+			draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
+		if _tab == Tab.IN_PROGRESS:
+			_draw_helper_check(row.quest_id, dy)
+		_draw_state_icon(row, dy, shift)
+		var x: float = NAME_AT.x + shift
 		var prefix: String = str(quest.info.get("type", ""))
 		if not prefix.is_empty() and prefix_font != null:
 			_draw_text(prefix_font, 11, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
 			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 3
-		var room: float = NAME_WIDTH - (x - NAME_AT.x)
+		var room: float = NAME_WIDTH - (x - NAME_AT.x) - shift
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
 		_draw_text(font, 11, cut_text(font, 11, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
 
 
 ## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
-func _draw_state_icon(row: Row, dy: float) -> void:
+## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled; the frame
+## meanings are assumed) at (11, 55 + 21i).
+func _draw_helper_check(quest_id: int, dy: float) -> void:
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	var boxes: SpriteAnimationData = basic.get_animation(CHECK_BOX) if basic != null else null
+	if boxes == null or boxes.frames.size() < 4:
+		return
+	var on: bool = in_helper.call(quest_id)
+	var enabled: bool = on or can_add_to_helper.call(quest_id)
+	var frame: SpriteData = boxes.frames[(1 if on else 0) + (0 if enabled else 2)]
+	draw_texture(frame.texture, Vector2(ICON_X, STATIC_ICON_Y + dy))
+
+
+func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
 	var icon: String = STATE_ICONS[row.state]
 	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):
 		icon = VIEWED_ICON
@@ -450,11 +480,11 @@ func _draw_state_icon(row: Row, dy: float) -> void:
 	if animation == null or animation.frames.is_empty():
 		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
 		if piece != null:
-			draw_texture(piece.texture, Vector2(ICON_X, STATIC_ICON_Y + dy))
+			draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	draw_texture(frame.texture, Vector2(ICON_X, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
 
 
 ## [param animation]'s frame at [param time_ms], looping.
@@ -536,6 +566,11 @@ func _gui_input(event: InputEvent) -> void:
 	if row.header:
 		_collapsed[row.area] = not _collapsed.get(row.area, false)
 		refresh()
+		return
+	# The In Progress row's checkbox puts the quest on the quest helper or takes it off.
+	if _tab == Tab.IN_PROGRESS and click.position.x < ICON_X + IN_PROGRESS_SHIFT:
+		helper_toggled.emit(row.quest_id)
+		queue_redraw()
 		return
 	if index == _selected and info_window.visible:
 		return

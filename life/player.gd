@@ -1132,7 +1132,7 @@ func _stand_local() -> void:
 
 
 ## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with
-## the character. Assumed: the head point is the top of the sit frame.
+## the character. The head point is the sit pose's "brow" map point (matched to a live chair).
 func _show_chair() -> void:
 	for layer: Node in _chair_layers:
 		layer.queue_free()
@@ -1145,7 +1145,10 @@ func _show_chair() -> void:
 		var layer := SpriteAnimationPlayer.new()
 		layer.animation = item.effects[index]
 		if int(setting.get("pos", 0)) == 1:
-			layer.position = Vector2(0, -avatar.get_height())
+			# The sit pose's head point: the "brow" map point (matches a live chair; M).
+			avatar.show_action(&"sit", MoveAction.is_facing_left(controller.move_action))
+			var head := Vector2(avatar.get_anchor("brow"))
+			layer.position = Vector2(head.x if MoveAction.is_facing_left(controller.move_action) else -head.x, head.y)
 		layer.scale.x = 1.0 if MoveAction.is_facing_left(controller.move_action) else -1.0
 		add_child(layer)
 		# Behind (z −1): right before the avatar among the character's layers; in front: after it.

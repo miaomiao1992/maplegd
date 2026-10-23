@@ -65,6 +65,8 @@ var ear: StringName = &"humanEar"
 var stand_action: StringName = &"stand1"
 var walk_action: StringName = &"walk1"
 
+## The last composed frame's map points ([method get_anchor]).
+var _anchors: Dictionary = {}
 ## Position in the action's frame order (back and forth for [constant PINGPONG_ACTIONS]).
 var _step: int = 0
 var _elapsed_ms: float = 0.0
@@ -238,9 +240,15 @@ func _body_frames() -> Array:
 	return parts[0].get_frames(action) if not parts.is_empty() else []
 
 
+## The current frame's map points (navel, neck, brow, hand…) relative to the feet, unflipped.
+func get_anchor(point: String) -> Vector2i:
+	return _anchors.get(point, Vector2i.ZERO)
+
+
 func _rebuild() -> void:
 	_draw_list.clear()
 	var anchors: Dictionary = {}
+	_anchors = anchors
 	var show_face: bool = true
 	var shown_action: StringName = action
 	var shown_index: int = frame_index

@@ -23,8 +23,9 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.finished.connect(player.queue_free)
-	node.get_tree().root.add_child(player)
-	player.play()
+	# Deferred, with autoplay: the root may be busy adding children (a sound asked for while a map loads).
+	player.autoplay = true
+	node.get_tree().root.add_child.call_deferred(player)
 
 
 ## The use sound of item [param item_id]: "Item/<8 digits>/Use", falling back to id / 10000 × 10000 for Use items

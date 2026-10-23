@@ -283,8 +283,11 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		if stats.hp >= character.get_max_hp():
 			return
 		character.last_hp_regen_ms = now_ms
+		var before: int = stats.hp
 		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate), character.get_max_hp())
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
+		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
 		return
 	if stats.mp >= character.get_max_mp():
 		return

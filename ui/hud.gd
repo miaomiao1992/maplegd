@@ -510,6 +510,13 @@ func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper.message_posted.connect(func(text: String, type: int) -> void: chat_log.add_line(text, type))
 	quest_helper.detail_requested.connect(open_quest_detail)
 	if quest_window != null:
+		quest_window.in_helper = func(quest_id: int) -> bool: return quest_id in quest_helper.listed
+		quest_window.can_add_to_helper = quest_helper.can_add
+		quest_window.helper_toggled.connect(func(quest_id: int) -> void:
+			if quest_id in quest_helper.listed:
+				quest_helper.remove_quest(quest_id)
+			else:
+				quest_helper.add_quest(quest_id, false))
 		quest_window.info_window.can_add_to_helper = quest_helper.can_add
 		quest_window.info_window.helper_requested.connect(func(quest_id: int) -> void:
 			quest_helper.add_quest(quest_id, false))

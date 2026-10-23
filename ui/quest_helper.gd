@@ -175,6 +175,11 @@ func on_record(quest_id: int, state: QuestRecords.State) -> void:
 		add_quest(quest_id, true)
 
 
+## Takes [param quest_id] off the list (the quest window's checkbox).
+func remove_quest(quest_id: int) -> void:
+	_remove(quest_id)
+
+
 ## Drops auto-added quests that are 10 minutes old and not done.
 func expire(now_ms: int) -> void:
 	for quest_id: int in added_ms.keys():
