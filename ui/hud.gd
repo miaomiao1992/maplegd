@@ -735,13 +735,29 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if get_world_transform.is_valid():
-		world_overlay.transform = _root.get_global_transform_with_canvas().affine_inverse() * get_world_transform.call()
 	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
 		_carried_icon.binding = KeyDrag.binding
 		_carried_icon.position = _root.get_local_mouse_position() - KeySlot.SIZE / 2.0
+
+
+## Places [member world_overlay] by this frame's world transform.
+func _update_world_overlay() -> void:
+	if get_world_transform.is_valid() and is_inside_tree():
+		world_overlay.transform = _root.get_global_transform_with_canvas().affine_inverse() * get_world_transform.call()
+
+
+# The overlay updates after every node's _process (the camera's too), right before drawing, so it follows this
+# frame's camera (Phase 3 check VER-05).
+func _enter_tree() -> void:
+	if not RenderingServer.frame_pre_draw.is_connected(_update_world_overlay):
+		RenderingServer.frame_pre_draw.connect(_update_world_overlay)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_update_world_overlay):
+		RenderingServer.frame_pre_draw.disconnect(_update_world_overlay)
 
 
 func _ready() -> void:

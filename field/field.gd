@@ -499,25 +499,24 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 
 ## The movement sender's check on every update (field.md Portals 4): a reserved transfer is ready when the
 ## character still stands on its portal and [constant RESERVED_TRANSFER_GAP_MS] passed since the last exclusive
-## request, forcing the flush now; otherwise the reservation is dropped.
+## request, forcing the flush now; otherwise it waits, checked again each update until the flush.
 func _is_reserved_transfer_ready() -> bool:
 	if _reserved_portal == null or player == null:
 		return false
 	var on_portal: bool = portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == _reserved_portal
-	if time_ms - _last_exclusive_ms >= RESERVED_TRANSFER_GAP_MS and on_portal:
-		return true
-	_reserved_portal = null
-	return false
+	return time_ms - _last_exclusive_ms >= RESERVED_TRANSFER_GAP_MS and on_portal
 
 
-## After the movement flush: the position report, then a ready reserved transfer.
+## After the movement flush: the position report, then the reserved transfer if it is ready; a flush that finds it
+## not ready drops it.
 func _on_move_path_sent() -> void:
 	# The server keeps where the character is (mob skill boxes); the clone has no full movement relay yet.
 	if session != null and player != null:
 		session.send_to_server(Packet.user_position(int(player.controller.x), int(player.controller.y)))
+	var transfer_ready: bool = _is_reserved_transfer_ready()
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
-	if reserved != null:
+	if transfer_ready:
 		request_transfer(reserved)
 
 
@@ -645,6 +644,9 @@ func _add_hud() -> void:
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
 	hud.get_world_transform = _get_world_transform
 	hud.add_quest_helper(quests)
+	quests.linked_alarm.connect(func(quest_id: int) -> void:
+		if hud.quest_helper != null:
+			hud.quest_helper.add_quest(quest_id, true))
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
@@ -734,10 +736,15 @@ func _add_hud() -> void:
 	hud.item_window.get_field_limit = func() -> int:
 		return player.controller.space.field_limit if player != null else 0
 	hud.item_window.get_map_id = func() -> int: return map_id
+	# In the client's order: an attack or skill playing (SP 166), then already transformed or climbing (silent).
 	hud.item_window.get_morph_refusal = func() -> int:
-		if player == null or player.is_morphed() or player.controller.ladder_rope != null:
+		if player == null:
 			return ItemWindow.MORPH_SILENT
-		return ItemWindow.MORPH_BUSY if player.avatar.is_playing_once() else ItemWindow.MORPH_OK
+		if player.avatar.is_playing_once():
+			return ItemWindow.MORPH_BUSY
+		if player.is_morphed() or player.controller.ladder_rope != null:
+			return ItemWindow.MORPH_SILENT
+		return ItemWindow.MORPH_OK
 	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
@@ -1021,10 +1028,15 @@ func _handle_message(message: Dictionary) -> void:
 func _reveal_hidden_portals() -> void:
 	if _hidden_portals.is_empty():
 		return
+	# Only the portal the finder returns shows: the first in range, in placement order (M; Phase 3 check VER-05).
 	var at := Vector2i(int(player.controller.x), int(player.controller.y))
+	var found: MapPortal = null
+	for portal: MapPortal in _hidden_portals:
+		if is_instance_valid(portal) and found == null and portal.is_near(at):
+			found = portal
 	for portal: MapPortal in _hidden_portals:
 		if is_instance_valid(portal):
-			portal.update_reveal(at)
+			portal.set_revealed(portal == found)
 
 
 ## A field effect (FIELD_EFFECT; field.md "Field effects and KPQ" 1): a summon animation at a point, a screen shake,
@@ -1828,6 +1840,7 @@ func _spawn_player() -> void:
 	player.get_held_skill = hud.key_router.get_held_skill
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	player.show_notice = hud.show_notice
 	hud.buff_tray.temporary = player_stats.temporary
 	hud.buff_tray.stats = player_stats
 	hud.buff_tray.get_now = func() -> int: return time_ms

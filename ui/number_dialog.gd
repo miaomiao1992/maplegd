@@ -45,6 +45,9 @@ const LAST_LINE_WIDTH: int = 232
 const ONLY_NUMBERS: String = "Only numbers are allowed."
 const TOO_LOW: String = "You may only enter a number \r\nequal to or higher than %d."
 const TOO_HIGH: String = "You may only enter a number \r\nequal to or lower than %d."
+## The 64-bit dialog's range notices (StringPool 1164, 1165).
+const TOO_LOW_LONG: String = "You must enter a value of\r\n%d higher."
+const TOO_HIGH_LONG: String = "You cannot enter a value\r\nhigher than %d."
 const TOO_SHORT: String = "Please enter more than %d digits."
 ## The center piece is this much taller than the lines it holds.
 const CENTER_EXTRA: int = 2
@@ -231,12 +234,12 @@ func _confirm() -> void:
 	var notice: String = ""
 	if not _text.is_empty() and not _text.is_valid_int():
 		notice = ONLY_NUMBERS
-	elif _text.length() > 9 and int(_text) > 2147483647:
+	elif max_digits <= MAX_DIGITS and _text.length() > 9 and int(_text) > 2147483647:
 		notice = TOO_HIGH % maximum
 	elif value < minimum:
-		notice = TOO_LOW % minimum
+		notice = (TOO_LOW_LONG if max_digits > MAX_DIGITS else TOO_LOW) % minimum
 	elif value > maximum:
-		notice = TOO_HIGH % maximum
+		notice = (TOO_HIGH_LONG if max_digits > MAX_DIGITS else TOO_HIGH) % maximum
 	elif _text.length() < min_length:
 		notice = TOO_SHORT % min_length
 	if not notice.is_empty():

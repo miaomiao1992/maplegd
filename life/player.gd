@@ -194,6 +194,8 @@ var _buff_request_until_ms: int = 0
 var skill_cooldowns: Dictionary[int, Array] = {}
 ## Shows a system line (a refused skill; set by the field).
 var show_message: Callable = func(_text: String) -> void: pass
+## Shows a notice dialog (set by the field).
+var show_notice: Callable = func(_text: String) -> void: pass
 ## Whether a dialog that blocks sitting is open (an NPC dialog, a shop or storage, a notice; set by the field).
 var is_dialog_open: Callable = func() -> bool: return false
 ## The map's info (field limits, "noSkill"), set by the field.
@@ -408,8 +410,10 @@ func is_stunned() -> bool:
 
 
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
-	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6).
-	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or refuse_while_morphed():
+	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6); so is any use on a
+	# Truth Booth field, whatever path it comes from (key or skill window).
+	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or frozen_field \
+			or refuse_while_morphed():
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
@@ -1199,12 +1203,12 @@ func use_chair(item_id: int) -> void:
 		return
 	var gender: int = int(item.info.get("gender", 2))
 	if gender != 2 and gender != stats.gender:
-		show_message.call(WRONG_GENDER)
+		show_notice.call(WRONG_GENDER)
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
 		return
 	if is_dialog_open.call():
-		show_message.call(BUSY_ELSEWHERE)
+		show_notice.call(BUSY_ELSEWHERE)
 		return
 	_request_sit(-1, item_id)
 	# The local chair shows at once.

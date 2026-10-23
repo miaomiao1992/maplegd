@@ -55,6 +55,8 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 }
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const CONTENT_CODES: Array[int] = [9, 13, 15, 19, 24]
+## The most mesos a character or a storage holds.
+const MESO_CAP: int = 499_999_999_999
 const DRAG_HEIGHT: float = 85.0
 const DOUBLE_CLICK_MS: int = 500
 
@@ -416,20 +418,24 @@ func _sort() -> void:
 	_send(sort_requested.emit)
 
 
-## Withdraws mesos: the 64-bit dialog (12 digits) up to what's stored; the server checks the carrying cap.
+## Withdraws mesos: the 64-bit dialog (12 digits) up to what's stored, starting at what can still be carried; the
+## server checks the carrying cap.
 func _withdraw_mesos() -> void:
 	if _pending or stored_mesos <= 0:
 		return
-	number_wanted.emit(MESOS_OUT, stored_mesos, 1, stored_mesos, func(amount: int) -> void:
+	var allowed: int = maxi(mini(stored_mesos, MESO_CAP - (stats.meso if stats != null else 0)), 0)
+	number_wanted.emit(MESOS_OUT, allowed, 1, stored_mesos, func(amount: int) -> void:
 		_send(func() -> void: mesos_requested.emit(amount)), NumberDialog.LONG_DIGITS)
 
 
-## Deposits mesos: the 64-bit dialog (12 digits) up to what's carried; the server checks the storage cap.
+## Deposits mesos: the 64-bit dialog (12 digits) up to what's carried, starting at what storage can still hold;
+## the server checks the storage cap.
 func _deposit_mesos() -> void:
 	var carried: int = stats.meso if stats != null else 0
 	if _pending or carried <= 0:
 		return
-	number_wanted.emit(MESOS_IN, carried, 1, carried, func(amount: int) -> void:
+	var allowed: int = maxi(mini(carried, MESO_CAP - stored_mesos), 0)
+	number_wanted.emit(MESOS_IN, allowed, 1, carried, func(amount: int) -> void:
 		_send(func() -> void: mesos_requested.emit(-amount)), NumberDialog.LONG_DIGITS)
 
 

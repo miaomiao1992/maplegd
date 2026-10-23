@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Emitted when a started quest newly passes its complete check (quests.md "Records" 7).
 signal quest_completable(quest_id: int)
+## A completed quest's linked quest goes to the quest helper (quests.md 7).
+signal linked_alarm(quest_id: int)
 
 ## NPC list kinds, also the icon order: the lowest kind present wins.
 enum Kind { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2 }
@@ -157,31 +159,27 @@ func update_npc_icons(npcs: Array[Npc]) -> void:
 ## [signal quest_completable].
 func apply_record(quest_id: int, state: QuestRecords.State, value: Variant) -> void:
 	records.apply(quest_id, state, value)
-	# A progress change re-checks the quest and the started quests linked to it; a completion the linked ones
-	# (quests.md 7; the client's ApplyQuestRecord).
-	var linked: Array = get_linked(quest_id)
+	# A progress change re-checks the quest and the started quests linked to it (quests.md 7; the client's
+	# ApplyQuestRecord); a completion puts the linked ones in the quest helper (M; Phase 3 check VER-05).
 	if state != QuestRecords.State.STARTED:
 		_completable.erase(quest_id)
-		if state == QuestRecords.State.COMPLETED and not linked.is_empty():
-			refresh_completable(linked)
+		if state == QuestRecords.State.COMPLETED:
+			for linked_id: int in get_linked(quest_id):
+				linked_alarm.emit(linked_id)
 		return
-	refresh_completable([quest_id] + linked)
+	refresh_completable([quest_id] + get_linked(quest_id))
 
 
-## The started quests linked to [param quest_id]: their complete check names it in its "quest" entries. Assumed
-## (M): the RE names the link but not its source; this is the data that ties one quest's end to another.
+## The started quests linked to [param quest_id]: their Check "infoNumber" is it (live only 500011 → 510006).
 func get_linked(quest_id: int) -> Array:
 	var linked: Array = []
 	for started_id: int in records.started:
-		if started_id == quest_id:
-			continue
 		var quest: QuestData = Assets.quest(started_id)
-		if quest == null:
+		if started_id == quest_id or quest == null:
 			continue
-		for entry: Dictionary in QuestData.get_entries(quest.complete_check, "quest"):
-			if int(entry.get("id", 0)) == quest_id:
-				linked.append(started_id)
-				break
+		if int(quest.complete_check.get("infoNumber", 0)) == quest_id \
+				or int(quest.start_check.get("infoNumber", 0)) == quest_id:
+			linked.append(started_id)
 	return linked
 
 

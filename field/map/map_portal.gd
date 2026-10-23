@@ -39,18 +39,22 @@ func _ready() -> void:
 	finished.connect(_on_phase_finished)
 
 
-## Shows or hides a hidden portal for the character at [param character] (each update).
-func update_reveal(character: Vector2i) -> void:
+## Whether the character at [param character] is in this hidden portal's reveal range: half-open,
+## [x − 100, x + 100) × [y − 50, y + 50) (CPortalList::FindPortal_Hidden, RE 2026-10-23).
+func is_near(character: Vector2i) -> bool:
 	if not HIDDEN_SETS.has(type):
-		return
+		return false
 	var at := Vector2i(roundi(position.x), roundi(position.y))
-	# Half-open: [x − 100, x + 100) × [y − 50, y + 50) (CPortalList::FindPortal_Hidden, RE 2026-10-23).
-	var near: bool = PortalList.box_has(at.x - REVEAL_RANGE.x, at.y - REVEAL_RANGE.y, at.x + REVEAL_RANGE.x,
+	return PortalList.box_has(at.x - REVEAL_RANGE.x, at.y - REVEAL_RANGE.y, at.x + REVEAL_RANGE.x,
 			at.y + REVEAL_RANGE.y, character.x, character.y)
-	if near == _revealed:
+
+
+## Shows ([param shown]) or hides a hidden portal, playing its start or exit phase on a change.
+func set_revealed(shown: bool) -> void:
+	if shown == _revealed or not HIDDEN_SETS.has(type):
 		return
-	_revealed = near
-	_play_phase("portalStart" if near else "portalExit", false)
+	_revealed = shown
+	_play_phase("portalStart" if shown else "portalExit", false)
 
 
 func _play_phase(phase: String, loop: bool) -> void:

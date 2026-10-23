@@ -169,8 +169,8 @@ func _draw_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 
 
 ## An item buff's icon (ui-drawing.md "Buff icon tray"): a 32 × 32 canvas of IconBase/0 with the item's iconRaw
-## copied over it centered (a copy: the icon's own pixels, transparent ones too, replace the base's), the whole canvas
-## at [param alpha]. False when there is no art.
+## drawn over it centered (Canvas.dll's copy at alpha 255 is source-over: the base shows through the icon's transparent
+## pixels; RE 2026-10-23, VER-04), the whole canvas at [param alpha]. False when there is no art.
 func _draw_item_icon(at: Vector2, item_id: int, alpha: float) -> bool:
 	if not _item_icons.has(item_id):
 		_item_icons[item_id] = _compose_item_icon(item_id)
@@ -195,7 +195,7 @@ static func _compose_item_icon(item_id: int) -> Texture2D:
 	var icon_size: int = int(ICON_SIZE)
 	@warning_ignore("integer_division")
 	var offset := Vector2i(maxi(0, (icon_size - icon.get_width()) / 2), maxi(0, (icon_size - icon.get_height()) / 2))
-	canvas.blit_rect(icon, Rect2i(Vector2i.ZERO, icon.get_size()), offset)
+	canvas.blend_rect(icon, Rect2i(Vector2i.ZERO, icon.get_size()), offset)
 	return ImageTexture.create_from_image(canvas)
 
 
