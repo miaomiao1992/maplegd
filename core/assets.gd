@@ -137,6 +137,11 @@ static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
 
 
+## Transformation [param morph_id] (Morph/<id>.img), or null when it isn't converted.
+static func morph(morph_id: int) -> MorphData:
+	return _load("%s/morph/%04d.tres" % [root, morph_id]) as MorphData
+
+
 ## A new instance of NPC [param npc_id]'s scene, built from its converted data when it has no scene; null when
 ## it has neither. [param for_saving] keeps the scene's own state with the instance, so a scene saved with it
 ## stores only what was changed on the instance.

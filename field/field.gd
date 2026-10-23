@@ -616,7 +616,7 @@ func _add_hud() -> void:
 		if player != null:
 			player.hold_off(&"move_left" if keycode == KEY_LEFT else &"move_right"))
 	hud.key_router.face_handler = func(expression: int) -> void:
-		if player != null:
+		if player != null and not player.refuse_while_morphed():
 			player.avatar.set_expression(expression, -1)
 	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc

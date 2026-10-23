@@ -169,7 +169,7 @@ func _end_cooldowns() -> void:
 ## capped; decomp/notes/research_passes/items_use_followup.md 6: the client never computes it, and whether the
 ## passive raises the total or only the flat part isn't known, so the total), and its cooldown started. Every
 ## answer clears the client's pending request. Buff items ("time" with stat keys) set their temporary stats
-## (ServerBuffs.use_item); morph items aren't supported yet and are refused.
+## (ServerBuffs.use_item), morph items too (the Morph stat, items.md "Special consumables" 1).
 func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var slot: int = int(message["slot"])
@@ -178,7 +178,7 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var item: ItemData = Assets.item(item_id)
 	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
-			or character.cooldowns.has(_get_cooldown_group(item)) or item.spec.has("morph") \
+			or character.cooldowns.has(_get_cooldown_group(item)) \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
 				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp")
 				or not item.summons.is_empty()) \

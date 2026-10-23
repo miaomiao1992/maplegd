@@ -50,6 +50,8 @@ const DARKNESS: int = 119
 const WEAKNESS: int = 127
 const CURSE: int = 128
 const SLOW: int = 129
+## Morph items: n = the transformation (Morph/<n>.img).
+const MORPH: int = 130
 ## EXP coupons: n = the EXP rate in percent (150 = ×1.5).
 const EXP_BUFF_RATE: int = 160
 ## Mob skill id → the disease it gives.
@@ -88,7 +90,7 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 ## reason.
 const ITEM_STATS: Dictionary[String, int] = {
 	"pad": PAD, "mad": MAD, "pdd": PDD, "mdd": MDD, "acc": ACC, "eva": EVA, "crt": CRT, "crd": CRD,
-	"speed": SPEED, "jump": JUMP, "expBuff": EXP_BUFF_RATE,
+	"speed": SPEED, "jump": JUMP, "expBuff": EXP_BUFF_RATE, "morph": MORPH,
 }
 ## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
 const MOB_INDIE_PAD: int = 0

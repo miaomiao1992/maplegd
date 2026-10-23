@@ -22,6 +22,12 @@ const TELEPORT_COOLDOWN_MS: int = 120
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
 const LEVEL_UP_EFFECT: String = "LevelUp"
+## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
+const TRANSFORM_EFFECT: String = "Transform"
+const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+## SP 2464: what a transformed character can't do.
+const MORPH_BLOCKED: String = \
+		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 const JOB_CHANGED_EFFECT: String = "JobChanged"
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
@@ -326,7 +332,7 @@ func _process(delta: float) -> void:
 ## weapon whose requirements aren't met still swings, adding no weapon attack. Each melee try and shot counts on
 ## the same-spot limiter ([method _check_same_spot]).
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
-	if not _can_attack(now_ms):
+	if not _can_attack(now_ms) or refuse_while_morphed():
 		return
 	# In Dark Sight the attack key only asks to leave it (combat.md 1.5).
 	if is_in_dark_sight():
@@ -374,7 +380,7 @@ func is_stunned() -> bool:
 
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Sealed or stunned: every skill use is refused silently (buffs.md 9).
-	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned():
+	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or refuse_while_morphed():
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
@@ -689,6 +695,33 @@ func apply_temporary_change() -> void:
 		_dark_sight_cancel_sent = false
 	apply_stat_change({})
 	_update_flash()
+	_update_morph()
+
+
+## Whether a morph item's transformation is on.
+func is_morphed() -> bool:
+	return stats.temporary.has_stat(TemporaryStats.MORPH)
+
+
+## Shows the Morph stat's transformation (or the character again), with the transformation puff on a change.
+func _update_morph() -> void:
+	var shown: MorphData = Assets.morph(stats.temporary.get_n(TemporaryStats.MORPH)) if is_morphed() else null
+	if shown == avatar.morph:
+		return
+	avatar.set_morph(shown)
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null:
+		var effect: String = TRANSFORM_ON_LADDER_EFFECT if controller.ladder_rope != null else TRANSFORM_EFFECT
+		OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO,
+				not MoveAction.is_facing_left(controller.move_action))
+
+
+## Refuses an action while transformed, with SP 2464 in the chat; true when refused.
+func refuse_while_morphed() -> bool:
+	if not is_morphed():
+		return false
+	show_message.call(MORPH_BLOCKED)
+	return true
 
 
 ## The server ended skill [param skill_id]'s cooldown, which also ends its reuse delay.
@@ -1061,6 +1094,10 @@ func press_sit() -> void:
 		return
 	if not _is_still():
 		return
+	# Only transformations with sit art may sit (assumed: on seats, never on chairs).
+	if is_morphed() and (avatar.morph == null or avatar.morph.get_animation(&"sit") == null):
+		show_message.call(MORPH_BLOCKED)
+		return
 	var seat: int = find_seat()
 	if seat >= 0:
 		_request_sit(seat, 0)
@@ -1075,7 +1112,7 @@ func press_sit() -> void:
 ## other gender's chair; silently below its reqLevel.
 func use_chair(item_id: int) -> void:
 	if not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still() \
-			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT):
+			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or refuse_while_morphed():
 		return
 	if map_info != null and int(map_info.properties.get("noChair", 0)) != 0:
 		show_message.call(NO_CHAIR)

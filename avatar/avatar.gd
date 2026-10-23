@@ -26,6 +26,13 @@ const ACTION_NAMES: Dictionary = {
 	MoveAction.ROPE: &"rope",
 	MoveAction.DEAD: &"dead",
 }
+## Avatar actions to a transformation's actions (assumed until the RE's answer; "stand" when the morph lacks
+## one).
+const MORPH_ACTIONS: Dictionary[StringName, StringName] = {
+	&"stand1": &"stand", &"stand2": &"stand", &"alert": &"stand", &"walk1": &"walk", &"walk2": &"walk",
+	&"jump": &"jump", &"prone": &"prone", &"proneStab": &"prone", &"ladder": &"ladder", &"rope": &"rope",
+	&"fly": &"fly", &"sit": &"sit", &"dead": &"stand",
+}
 ## Climbing actions: their frames only advance while moving and they are never mirrored.
 const CLIMBING_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
 ## Actions that play back and forth (0, 1, 2, 1, 0, ...) instead of looping: flagged "zigzag" in the client's
@@ -85,6 +92,8 @@ var _draw_list: Array = []
 ## The current body frame's "move" offset and "rotate" angle (degrees), applied to the whole character.
 var _frame_move := Vector2i.ZERO
 var _frame_rotate: float = 0.0
+## The transformation drawn instead of the parts (null when not transformed).
+var morph: MorphData
 
 
 func _draw() -> void:
@@ -117,6 +126,23 @@ func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) ->
 			stand_action = _body_action("stand%d" % int(part.info.get("stand", 1)), stand_action)
 			walk_action = _body_action("walk%d" % int(part.info.get("walk", 1)), walk_action)
 	_rebuild()
+
+
+## Draws [param new_morph] instead of the parts (null to show the character again).
+func set_morph(new_morph: MorphData) -> void:
+	if new_morph == morph:
+		return
+	morph = new_morph
+	frame_index = 0
+	_step = 0
+	_elapsed_ms = 0.0
+	_rebuild()
+
+
+## The transformation's animation for the current action, "stand" when it lacks one.
+func _get_morph_animation() -> SpriteAnimationData:
+	var shown: SpriteAnimationData = morph.get_animation(MORPH_ACTIONS.get(action, &"stand"))
+	return shown if shown != null and not shown.frames.is_empty() else morph.get_animation(&"stand")
 
 
 ## Shows expression [param expression] (a [FaceExpression] number, e.g. [constant FaceExpression.HIT]) for
@@ -222,11 +248,13 @@ static func get_step_frame(step: int, frame_count: int) -> int:
 
 ## How long [param frame] of the current action lasts: walking frames by [member walk_delay_speed], others by
 ## the attack speed's scale.
-func _frame_delay(frame: AvatarFrameData) -> int:
+func _frame_delay(frame: Resource) -> int:
+	if frame is SpriteData:
+		return maxi((frame as SpriteData).delay, 1)
 	if action == walk_action and not _playing_once and walk_delay_speed != 100:
 		@warning_ignore("integer_division")
 		return maxi(100 * absi(frame.delay) / walk_delay_speed, 1)
-	return _scaled_delay(frame, _delay_scale)
+	return _scaled_delay(frame as AvatarFrameData, _delay_scale)
 
 
 ## A frame's delay at [param delay_scale]. Pieced actions' frames have negative delays: they play for the
@@ -237,6 +265,9 @@ static func _scaled_delay(frame: AvatarFrameData, delay_scale: float) -> int:
 
 
 func _body_frames() -> Array:
+	if morph != null:
+		var shown: SpriteAnimationData = _get_morph_animation()
+		return shown.frames if shown != null else []
 	return parts[0].get_frames(action) if not parts.is_empty() else []
 
 
@@ -249,6 +280,9 @@ func _rebuild() -> void:
 	_draw_list.clear()
 	var anchors: Dictionary = {}
 	_anchors = anchors
+	if morph != null:
+		_rebuild_morph()
+		return
 	var show_face: bool = true
 	var shown_action: StringName = action
 	var shown_index: int = frame_index
@@ -291,6 +325,18 @@ func _rebuild() -> void:
 	# Back to front; a sprite loaded later draws over one on the same layer.
 	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[3] < b[3]))
 	_cover(cap != null)
+	queue_redraw()
+
+
+## The transformation's current frame, placed at the feet by its origin; its "head" point is the "head" anchor.
+func _rebuild_morph() -> void:
+	_frame_move = Vector2i.ZERO
+	_frame_rotate = 0.0
+	var frames: Array = _body_frames()
+	if not frames.is_empty():
+		var sprite: SpriteData = frames[mini(frame_index, frames.size() - 1)]
+		_draw_list.append([0, sprite.texture, -Vector2(sprite.origin), 0])
+		_anchors["head"] = sprite.get_property("head", Vector2i.ZERO)
 	queue_redraw()
 
 

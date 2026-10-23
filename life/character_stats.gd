@@ -190,6 +190,10 @@ func _apply_temporary() -> void:
 	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
 	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
 	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
+	# A transformation's speed and jump replace the character's (items.md "Special consumables" 1).
+	var morph: MorphData = Assets.morph(t.get_n(TemporaryStats.MORPH)) if t.has_stat(TemporaryStats.MORPH) else null
+	if morph != null:
+		total_speed = int(morph.get_info("speed", total_speed))
 	# Slow (buffs.md 9): the speed becomes n; a negative n is added instead.
 	if t.has_stat(TemporaryStats.SLOW):
 		var slow: int = t.get_n(TemporaryStats.SLOW)
@@ -197,6 +201,8 @@ func _apply_temporary() -> void:
 	speed_penalty = int(t.extras.get(TemporaryStats.DARK_SIGHT, 0)) \
 			if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL else 0
 	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)
+	if morph != null:
+		total_jump = int(morph.get_info("jump", total_jump))
 
 
 ## The speed shown and used: [member total_speed] clamped to 30-140, less [member speed_penalty], at least 0.
