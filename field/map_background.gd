@@ -67,6 +67,10 @@ func _draw() -> void:
 		var speed: int = data.flow_x if data.flow_x != 0 else data.flow_y
 		top_left += Vector2i(_scroll_offset(speed) if data.flow_x != 0 else 0,
 				_scroll_offset(speed) if data.flow_y != 0 else 0)
+	# The frame's a0 / a1 fade, lowered by 255 − the back's own "a" (map-rendering.md 7), under the whole back's alpha.
+	var lowered: int = 255 - data.alpha
+	var fade := Color(1, 1, 1, player.get_current_alpha(lowered) if player != null
+			else SpriteAnimationPlayer.get_frame_alpha(frame, 0.0, lowered))
 	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
 	@warning_ignore("integer_division")
 	var view_start: Vector2i = center + screen_offset - view / 2
@@ -74,10 +78,10 @@ func _draw() -> void:
 		for column: int in _tile_positions(top_left.x, period.x, view_start.x, view.x, _tiles_horizontally()):
 			if data.flipped:
 				draw_set_transform(Vector2(column + size.x, row), 0.0, Vector2(-1.0, 1.0))
-				draw_texture(frame.texture, Vector2.ZERO)
+				draw_texture(frame.texture, Vector2.ZERO, fade)
 				draw_set_transform(Vector2.ZERO)
 			else:
-				draw_texture(frame.texture, Vector2(column, row))
+				draw_texture(frame.texture, Vector2(column, row), fade)
 
 
 ## Returns the world position of one axis: [param base] is the background's coordinate minus the sprite

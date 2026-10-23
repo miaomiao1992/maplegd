@@ -44,11 +44,22 @@ func _validate_property(property: Dictionary) -> void:
 
 
 ## Returns the opacity of [param sprite] at [param progress] (0 to 1) through it: its WZ "a0" (start) fading
-## to "a1" (end), both 0-255; a1 defaults to a0, a0 to fully opaque.
-static func get_frame_alpha(sprite: SpriteData, progress: float) -> float:
-	var start: float = float(sprite.get_property("a0", 255))
-	var end: float = float(sprite.get_property("a1", start))
+## to "a1" (end), both 0-255, each first lowered by [param lowered] (floored at 0); a1 defaults to a0, a0 to fully
+## opaque. A frame without a0 / a1 stays opaque (assumed: the lowering only touches the fade values it has).
+static func get_frame_alpha(sprite: SpriteData, progress: float, lowered: int = 0) -> float:
+	if not sprite.properties.has("a0") and not sprite.properties.has("a1"):
+		return 1.0
+	var start: float = maxf(float(sprite.get_property("a0", 255)) - lowered, 0.0)
+	var end: float = maxf(float(sprite.get_property("a1", sprite.get_property("a0", 255))) - lowered, 0.0)
 	return clampf(lerpf(start, end, clampf(progress, 0.0, 1.0)) / 255.0, 0.0, 1.0)
+
+
+## The current frame's opacity now ([method get_frame_alpha]; 1 without a frame).
+func get_current_alpha(lowered: int = 0) -> float:
+	var shown: SpriteData = get_current_frame()
+	if shown == null:
+		return 1.0
+	return get_frame_alpha(shown, frame_progress if not autoplay else _elapsed_ms / maxf(shown.delay, 1.0), lowered)
 
 
 ## Returns the frame being shown, or null.
