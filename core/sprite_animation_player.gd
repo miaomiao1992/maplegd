@@ -16,6 +16,8 @@ signal finished
 ## Plays the frames forwards then backwards (WZ "zigzag").
 @export var zigzag: bool = false
 @export var looping: bool = true
+## The frame a looping, non-zigzag animation goes back to after its last (an object's "repeat", map-rendering.md 5a).
+@export var loop_from: int = 0
 ## When false, frames only advance through [method advance] (e.g. from logic ticks).
 @export var autoplay: bool = true
 
@@ -113,7 +115,7 @@ func _step_frame() -> bool:
 			_step = -_step
 			next_index = frame_index + _step
 		else:
-			next_index = 0
+			next_index = clampi(loop_from, 0, count - 1)
 	frame_index = next_index
 	return true
 

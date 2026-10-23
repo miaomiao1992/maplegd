@@ -185,7 +185,17 @@ func _update_animation() -> void:
 	var object_set: MapObjectSetData = Assets.object_set(object_set_name) if not object_set_name.is_empty() else null
 	animation = object_set.get_animation(animation_path) if object_set != null else null
 	material = MapBlend.material_for(animation.properties if animation != null else {})
+	_read_repeat()
 	_read_motion()
+
+
+## The art's "repeat" (map-rendering.md 5a), with more than one frame: ≥ 0 loops from that frame, −1 plays once
+## (holding the last frame); absent or −2 (nothing else is ever pending on an object) loops plainly.
+func _read_repeat() -> void:
+	var repeat: int = int(animation.properties.get("repeat", -2)) if animation != null else -2
+	var counts: bool = animation != null and animation.frames.size() > 1
+	looping = not (counts and repeat == -1)
+	loop_from = repeat if counts and repeat >= 0 else 0
 
 
 ## Reads the motion keys from frame 0 of the art.

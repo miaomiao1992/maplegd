@@ -1,5 +1,5 @@
 ## The cloud overlay of maps with info "cloud" = 1 (decomp/spec/field.md "Weather" 6; Perion's maps): at entry,
-## 10–29 + 30 · min(1, map area / 9,000,000) Map/MapHelper.img "weather/cloud/<0..6>" sprites at random over the map
+## 10–29 + 30 · min(1, area of the bounds ± 200 / 9,000,000) Map/MapHelper.img "weather/cloud/<0..6>" sprites at random over the map
 ## bounds ± 200, alpha 140–219, each drifting by (500 + 10r, (r − 60) / 4) px every 30 s (r random 0–99), wrapping
 ## inside the bounds. Assumed: drawn over the map, linear drift.
 class_name CloudOverlay
@@ -22,7 +22,7 @@ func setup(map_bounds: Rect2i) -> void:
 	var art: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if art == null:
 		return
-	var count: int = 10 + randi() % 20 + int(30.0 * minf(1.0, map_bounds.get_area() / FULL_AREA))
+	var count: int = 10 + randi() % 20 + int(30.0 * minf(1.0, _bounds.get_area() / FULL_AREA))
 	for index: int in count:
 		var piece: SpriteData = art.get_canvas("weather/cloud/%d" % (randi() % PIECES))
 		if piece == null:
