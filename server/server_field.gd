@@ -196,6 +196,9 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 			other.send_to_client(relayed)
 	var answer: Dictionary = mob.handle_move(int(message["action"]), int(message["skill_id"]),
 			bool(message["wants_attack"]), _server.now_ms)
+	var used: MobSkillData = answer.get("used")
+	if used != null and TemporaryStats.DISEASES.has(used.skill_id):
+		_spread_disease(mob, used)
 	var skill: MobSkillData = answer["skill"]
 	session.send_to_client(Packet.mob_ctrl_ack(mob.id, answer["attack_allowed"], answer["mp"],
 			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
@@ -493,6 +496,10 @@ func _give_exp(mob: ServerMob) -> void:
 		if not mob.damage_by.has(character.id):
 			continue
 		var share: int = int(mob_exp * float(mob.damage_by[character.id]) / total)
+		# Curse halves the EXP (buffs.md 9).
+		if character.stats.temporary.has_stat(TemporaryStats.CURSE):
+			@warning_ignore("integer_division")
+			share /= 2
 		if share <= 0:
 			continue
 		var changed: Array[String] = character.gain_exp(share, _server.exp_table)
@@ -566,6 +573,27 @@ func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 				below[0], false, -1, skill.summon_effect)
 		if mob != null:
 			summoner.summoned.append(mob.id)
+
+
+## A disease skill (buffs.md 9) the mob used: every character in its box (mirrored by the mob's facing) that passes
+## its prop gets the disease for its time, reason = skill id | level << 16.
+func _spread_disease(mob: ServerMob, skill: MobSkillData) -> void:
+	var stat: int = TemporaryStats.DISEASES[skill.skill_id]
+	var area: Rect2i = skill.area if skill.has_area else Rect2i(-300, -120, 600, 240)
+	if mob.facing_right:
+		area = Rect2i(-area.end.x, area.position.y, area.size.x, area.size.y)
+	area.position += Vector2i(mob.x, mob.y)
+	var reason: int = skill.skill_id | (skill.level << 16)
+	var value: int = skill.x if stat in [TemporaryStats.DARKNESS, TemporaryStats.POISON, TemporaryStats.SLOW] else 1
+	var duration: int = skill.time * 1000
+	for session: ClientSession in sessions:
+		var character: ServerCharacter = session.character
+		if character.stats.hp <= 0 or not area.has_point(Vector2i(character.x, character.y)):
+			continue
+		if randi() % 100 >= skill.prop:
+			continue
+		character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
+		session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
 
 
 ## The ship's schedule (assumed; live CW has no ride map): docked for the first 10 minutes of every 15.

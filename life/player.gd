@@ -143,6 +143,9 @@ const QUEST_BULB: String = "12"
 const QUEST_BULB_TOP: int = -120
 const QUEST_BULB_RISE: int = -20
 
+## Curse's art hangs from the character's position (its frames are drawn high), the others' from the brow.
+const CURSE_SKILL: int = 124
+
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 
@@ -266,7 +269,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	# At 0 HP the move action turns dead (immediately, even in the air: physics goes on) and back to standing once
 	# HP returns (decomp/spec/field.md "Death and revive" 1).
 	controller.dead = stats.hp <= 0
-	if _is_held(&"attack"):
+	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif not keys_blocked:
 		var held_skill: int = get_held_skill.call()
@@ -284,7 +287,9 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 			avatar.advance(elapsed_ms, false)
 			_sync_after_tick()
 			return
-	if avatar.is_playing_once():
+	if is_stunned():
+		controller.set_input(0, 0)
+	elif avatar.is_playing_once():
 		# Holding down keeps a prone stab prone, so the next swing is a prone stab again.
 		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 		controller.set_input(0, 1 if prone and vertical > 0 else 0)
@@ -292,7 +297,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		controller.set_input(
 				int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
-	if not controller.dead:
+	if not controller.dead and not is_stunned():
 		_enter_touched_portal()
 		_enter_key_portal()
 	_land_teleport()
@@ -362,7 +367,15 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ## same-spot limiter refuses ([method _check_same_spot]): Three Snails' old magic path counts the attempt, the
 ## skill engine only checks first and counts a skill that went ahead (steps 10000015 and 50000005). An
 ## unusable weapon ([member CharacterStats.weapon_usable]) counts as none.
+## Stunned (buffs.md 9): no moving, jumping, attacking, skills, portals, sitting or pickup, all silent.
+func is_stunned() -> bool:
+	return stats.temporary.has_stat(TemporaryStats.STUN)
+
+
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
+	# Sealed or stunned: every skill use is refused silently (buffs.md 9).
+	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned():
+		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
 		return
@@ -797,6 +810,14 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 			else:
 				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
 						ClientRandom.attacks)
+		# Darkness: an extra n % chance that each line misses (buffs.md 9).
+		var darkness: int = stats.temporary.get_n(TemporaryStats.DARKNESS) \
+				if stats.temporary.has_stat(TemporaryStats.DARKNESS) else 0
+		if darkness > 0:
+			for line: DamageFormulas.Line in lines:
+				if randi() % 100 < darkness:
+					line.damage = 0
+					line.critical = false
 		var damages: Array[int] = []
 		var criticals: Array[bool] = []
 		for index: int in lines.size():
@@ -1033,7 +1054,7 @@ func _dress() -> void:
 ## The Sit key (field.md "Seats and chairs" 3): stands a sitting character up; otherwise, standing still on a
 ## foothold, sits on the first seat in reach, else on the first chair held.
 func press_sit() -> void:
-	if not _can_request_sit():
+	if not _can_request_sit() or is_stunned():
 		return
 	if sitting:
 		stand_up()
@@ -1204,6 +1225,30 @@ func _place_quest_bulb() -> void:
 func _play_skill_use(skill_id: int, skill_level: int) -> void:
 	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
 	Sfx.play(self, leveled if Assets.sound(leveled) != null else "Skill/%07d/Use" % skill_id)
+
+
+## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
+## front of the character, at the brow point (pos 1) or, for Curse (124), its position.
+func set_disease_art(reason: int, shown: bool) -> void:
+	var key: StringName = StringName("Disease%d" % reason)
+	var old: Node = get_node_or_null(NodePath(key))
+	if not shown:
+		if old != null:
+			old.queue_free()
+		return
+	if old != null:
+		return
+	var skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
+	if skill == null or skill.affected == null:
+		return
+	var art := SpriteAnimationPlayer.new()
+	art.name = key
+	art.animation = skill.affected
+	if reason & 0xFFFF != CURSE_SKILL:
+		var head := Vector2(avatar.get_anchor("brow"))
+		art.position = Vector2(head.x if MoveAction.is_facing_left(controller.move_action) else -head.x, head.y)
+	art.scale.x = 1.0 if MoveAction.is_facing_left(controller.move_action) else -1.0
+	add_child(art)
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
@@ -1421,6 +1466,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if sitting:
 			if _can_request_sit():
 				stand_up()
-		else:
+		elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
+			# Weakness: no jump or down-jump (buffs.md 9).
 			controller.press_jump()
 		get_viewport().set_input_as_handled()

@@ -190,6 +190,10 @@ func _apply_temporary() -> void:
 	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
 	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
 	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
+	# Slow (buffs.md 9): the speed becomes n; a negative n is added instead.
+	if t.has_stat(TemporaryStats.SLOW):
+		var slow: int = t.get_n(TemporaryStats.SLOW)
+		total_speed = slow if slow >= 0 else total_speed + slow
 	speed_penalty = int(t.extras.get(TemporaryStats.DARK_SIGHT, 0)) \
 			if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL else 0
 	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)

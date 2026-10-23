@@ -35,3 +35,5 @@ enum Kind {
 ## Shown on the mob using the skill, and on the mobs it affects.
 @export var effect: SpriteAnimationData
 @export var mob_effect: SpriteAnimationData
+## The art a disease loops on the character it hits ("affected"; buffs.md 9).
+@export var affected: SpriteAnimationData

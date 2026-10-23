@@ -18,6 +18,9 @@ var quests := QuestRecords.new()
 ## Stacks sold to shops this session, newest last: {"entry": the inventory entry sold, "price": what it paid}.
 var buy_back: Array[Dictionary] = []
 ## The NPC whose shop / storage is open (0 for none).
+## Where the character is (the client reports it with each movement flush).
+var x: int = 0
+var y: int = 0
 var shop_npc: int = 0
 var storage_npc: int = 0
 ## The character's storage ([method ServerStorage.make_storage]); the account's once accounts exist.

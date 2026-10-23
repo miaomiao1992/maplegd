@@ -219,6 +219,8 @@ const SIT_RESULT: int = CLONE_OP_BASE + 53
 const SHIP_REQUEST: int = CLONE_OP_BASE + 54
 const SHIP_STATE: int = CLONE_OP_BASE + 55
 const SHIP_MOVE: int = CLONE_OP_BASE + 56
+## Where the character is (client → server, on each movement flush).
+const USER_POSITION: int = CLONE_OP_BASE + 57
 const SHIP_DOCKED: int = 0
 const SHIP_AWAY: int = 2
 ## QUEST_ACTION actions.
@@ -469,6 +471,10 @@ static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionar
 ## A quest result [param code]; success carries the NPC and the next quest.
 static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
 	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
+
+
+static func user_position(x: int, y: int) -> Dictionary:
+	return {"op": USER_POSITION, "x": x, "y": y}
 
 
 static func ship_request() -> Dictionary:

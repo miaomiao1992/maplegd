@@ -40,6 +40,17 @@ const FINAL_ATTACK: int = 101
 const INVINCIBLE: int = 103
 const SOUL_ARROW: int = 104
 const BLESS: int = 115
+## Player diseases from mob skills 120-126 (buffs.md 9): reason = mob skill id | level << 16.
+const STUN: int = 116
+const POISON: int = 117
+const SEAL: int = 118
+const DARKNESS: int = 119
+const WEAKNESS: int = 127
+const CURSE: int = 128
+const SLOW: int = 129
+## Mob skill id → the disease it gives.
+const DISEASES: Dictionary[int, int] = {120: SEAL, 121: DARKNESS, 122: WEAKNESS, 123: STUN, 124: CURSE, 125: POISON,
+		126: SLOW}
 ## Recovery's stat (buffs.md "Not settled": Regen 131 is a guess; no client reader).
 const REGEN: int = 131
 const NO_END: int = -1

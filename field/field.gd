@@ -24,6 +24,15 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
 const CANNOT_TELEPORT: String = "You cannot teleport from here."
+## The disease chat lines (StringPool 2062, 2070, 2063, 2065, 2069, 2071; Slow has none).
+const DISEASE_LINES: Dictionary[int, String] = {
+	TemporaryStats.SEAL: "You skill has been sealed up, making you unable to use it.",
+	TemporaryStats.DARKNESS: "You have been cursed, so your attack misses.",
+	TemporaryStats.WEAKNESS: "You've been weakened, making you unable to jump.",
+	TemporaryStats.STUN: "You've been stunned and are temporarily unable to move.",
+	TemporaryStats.CURSE: "You've been cursed, so the amount of EXP you'll receive will decrease.",
+	TemporaryStats.POISON: "You have been poisoned, so your HP will slowly decrease.",
+}
 ## Reactor hits (field.md "Reactors"): a skill reaches a reactor whose box widened by this holds the character, and
 ## lands this long after; footholds shorter than this don't place reactors.
 const SKILL_REACH := Vector2i(60, 10)
@@ -443,6 +452,9 @@ func _teleport_within(portal: PortalData) -> void:
 ## Sends a reserved transfer at the movement flush when the character still stands on its portal and
 ## [constant RESERVED_TRANSFER_GAP_MS] passed since the last exclusive request; walking off cancels it.
 func _on_move_path_sent() -> void:
+	# The server keeps where the character is (mob skill boxes); the clone has no full movement relay yet.
+	if session != null and player != null:
+		session.send_to_server(Packet.user_position(int(player.controller.x), int(player.controller.y)))
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
 	if reserved == null or time_ms - _last_exclusive_ms < RESERVED_TRANSFER_GAP_MS:
@@ -892,6 +904,8 @@ func _handle_message(message: Dictionary) -> void:
 			for stat: int in message["stats"]:
 				for reason: int in message["stats"][stat]:
 					player_stats.temporary.reset_stat(stat, reason)
+					if player != null and stat in TemporaryStats.DISEASES.values():
+						player.set_disease_art(reason, false)
 			_on_temporary_changed()
 		Packet.USER_EFFECT:
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
@@ -913,6 +927,14 @@ func _handle_message(message: Dictionary) -> void:
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
 func _set_temporary_stats(message: Dictionary) -> void:
 	_set_stats(player_stats.temporary, message)
+	# Diseases: their art, and their chat line on the local player (buffs.md 9).
+	for stat: int in message["regular"]:
+		if stat in DISEASE_LINES or stat == TemporaryStats.SLOW:
+			var reason: int = int(message["regular"][stat][1])
+			if player != null:
+				player.set_disease_art(reason, true)
+			if DISEASE_LINES.has(stat):
+				hud.chat_log.add_line(DISEASE_LINES[stat], ChatLog.GRAY)
 	var lengths: Dictionary[int, int] = {}
 	for stat: int in message["regular"]:
 		var entry: Array = message["regular"][stat]

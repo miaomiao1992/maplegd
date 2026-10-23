@@ -103,12 +103,14 @@ func damage(amount: int, character_id: int) -> bool:
 ## {"attack_allowed": bool, "mp": int, "skill": MobSkillData or null}.
 func handle_move(action: int, skill_id: int, wants_attack: bool, now_ms: int) -> Dictionary:
 	var is_skill: bool = action >= MobData.SKILL_ACTION
+	var used_skill: MobSkillData = null
 	var used: MobSkillEntry = _find_skill_entry(skill_id) if is_skill else null
 	if used != null:
 		var skill: MobSkillData = Assets.mob_skill(used.skill_id, used.level)
 		if skill != null and _can_use(skill, now_ms):
 			_use(skill, now_ms)
 			_apply(skill, used, now_ms)
+			used_skill = skill
 	elif action >= MobAttacks.ATTACK_ACTION:
 		var index: int = action - MobAttacks.ATTACK_ACTION
 		if index < data.attacks.size() and mp >= data.attacks[index].mp_cost:
@@ -120,7 +122,7 @@ func handle_move(action: int, skill_id: int, wants_attack: bool, now_ms: int) ->
 		if (candidate != null and _can_use(candidate, now_ms) and candidate.hp >= get_hp_percent()
 				and mp >= candidate.mp_cost):
 			offer = candidate
-	return {"attack_allowed": aggro, "mp": mp, "skill": offer}
+	return {"attack_allowed": aggro, "mp": mp, "skill": offer, "used": used_skill}
 
 
 ## Returns the summon skills due at [param now_ms], removing them.
