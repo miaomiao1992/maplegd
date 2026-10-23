@@ -222,6 +222,8 @@ var last_attack_ms: int = -1
 var _flash_ticks: int = 0
 ## The weapon's afterimage (trails and ranges), or null.
 var _afterimage: AfterimageData
+## The swing sound waiting for its afterimage ("" when none).
+var _swing_sfx: String = ""
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
 var _shots: Array[Array] = []
@@ -818,10 +820,13 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
-	# The weapon's swing sound (its info/sfx; barehands without a weapon).
+	# The weapon's swing sound (its info/sfx; barehands without a weapon) plays when the afterimage does (audio.md 12;
+	# Phase 3 audit AUD-03), at once for a weapon without one.
 	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
-	if not sfx.is_empty():
-		Sfx.play(self, "Weapon/%s/Attack" % sfx)
+	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
+	if _afterimage == null and not _swing_sfx.is_empty():
+		Sfx.play(self, _swing_sfx)
+		_swing_sfx = ""
 	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
 	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
 	controller.start_alert()
@@ -924,6 +929,9 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
 	if trail != null:
 		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
+		if not _swing_sfx.is_empty():
+			Sfx.play(self, _swing_sfx)
+			_swing_sfx = ""
 
 
 ## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the
@@ -1069,6 +1077,9 @@ func _take_damage(outcome: Array, index: int = 0) -> bool:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
 				else Packet.HIT_RESULT_MISS))
+		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
+		if outcome[0] == DamageFormulas.Result.GUARD:
+			Sfx.play(self, "Game/Guard")
 	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
 			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)

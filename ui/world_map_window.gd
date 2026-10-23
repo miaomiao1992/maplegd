@@ -10,6 +10,9 @@
 class_name WorldMapWindow
 extends Control
 
+## The close button was pressed.
+signal close_requested
+
 ## The current spot's ring (npcPos) is animated at this delay rate: 7× slower than its data.
 const RING_DELAY_RATE: int = 7000
 const FRAME_UI: String = "WorldMap"
@@ -68,7 +71,8 @@ static func find_image(map_id: int) -> String:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_close = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), "BtClose")
-	_close.pressed.connect(hide)
+	# Closed through the HUD, which plays WorldmapClose.
+	_close.pressed.connect(close_requested.emit)
 	add_child(_close)
 	_tool_tip = WorldMapToolTip.new()
 	_tool_tip.visible = false

@@ -133,7 +133,8 @@ func tick(elapsed_ms: int) -> void:
 				# The "DropItem" sound as the arc starts, at most every 300 ms (drops.md 6).
 				var item: ItemData = Assets.item(item_id) if meso == 0 else null
 				if item == null or int(item.info.get("noSound", 0)) == 0:
-					Sfx.play(self, "Game/DropItem", DROP_SOUND_GAP_MS)
+					# At the distance volume (audio.md 9; Phase 3 audit AUD-04).
+					Sfx.play(self, "Game/DropItem", DROP_SOUND_GAP_MS, position)
 		State.ARC:
 			_elapsed_ms += elapsed_ms
 			var arc_ms: int = mini(_elapsed_ms, _arc_ms)

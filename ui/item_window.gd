@@ -142,6 +142,9 @@ const TRADE_BLOCK_QUESTION: String = "This item can't be taken back once thrown 
 const UNDROPPABLE_ITEMS: Array[int] = [4032832, 4032833, 4032834, 2430559]
 ## Set-up items asking SETUP_ITEM_QUESTION: item id / 10000.
 const SETUP_ITEM_PREFIX: int = 301
+## Picking an item up and equipping or dropping it (items.md "Equipping": DragStart / DragEnd).
+const DRAG_START_SOUND: String = "UI/DragStart"
+const DRAG_END_SOUND: String = "UI/DragEnd"
 ## Families a double-click uses: item id / 10000. The stat-change items (200-202, 205), return scrolls (203),
 ## summoning sacks (210), morph potions (221), the EXP book (237) and EXP coupons (245) (Phase 3 audit SHP-01; the
 ## RE is checking the full dispatch list).
@@ -600,6 +603,8 @@ func try_equip(slot: int, destination: int = 0) -> void:
 	if not _can_request():
 		return
 	gate.pending = true
+	# Equipping plays DragEnd (items.md "Equipping"; Phase 3 audit AUD-02).
+	Sfx.play(self, DRAG_END_SOUND)
 	move_requested.emit(tab, slot, worn_at, 1)
 
 
@@ -693,6 +698,7 @@ func _click_slot(slot: int) -> void:
 		if inventory.get(current_tab, {}).has(slot) and _can_request():
 			_held_slot = slot
 			GameCursor.dragging = true
+			Sfx.play(self, DRAG_START_SOUND)
 			# A bindable item can go onto a key while held.
 			var carried: Array = KeyDrag.item_binding(int(inventory[current_tab][slot][0]))
 			if not carried.is_empty():
@@ -709,6 +715,9 @@ func _request(source: int, destination: int, count: int) -> void:
 	if not _can_request():
 		return
 	gate.pending = true
+	# A drop on the field plays DragEnd.
+	if destination == 0:
+		Sfx.play(self, DRAG_END_SOUND)
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
 

@@ -13,6 +13,9 @@ signal scrolled(first: int)
 
 const ENABLED: String = "enabled"
 const DISABLED: String = "disabled"
+## The thumb's button sounds: over on hover, click on press and release (audio.md 10).
+const OVER_SOUND: String = "UI/BtMouseOver"
+const CLICK_SOUND: String = "UI/BtMouseClick"
 
 ## The rows there are, how many show at once and the first one shown.
 var total: int = 0
@@ -138,6 +141,8 @@ func _gui_input(event: InputEvent) -> void:
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not button.pressed:
+		if _held == "thumb":
+			Sfx.play(self, CLICK_SOUND)
 		_held = ""
 		queue_redraw()
 		return
@@ -154,6 +159,7 @@ func _gui_input(event: InputEvent) -> void:
 		"thumb":
 			_drag_from_y = button.position.y
 			_drag_from_first = first
+			Sfx.play(self, CLICK_SOUND)
 	_held = piece
 	queue_redraw()
 	accept_event()
@@ -179,6 +185,9 @@ func _scroll_to(row: int) -> void:
 
 func _set_hovered(piece: String) -> void:
 	if piece != _hovered:
+		# The thumb sounds like a button: over on entering it (audio.md 10; Phase 3 audit AUD-04).
+		if piece == "thumb":
+			Sfx.play(self, OVER_SOUND)
 		_hovered = piece
 		queue_redraw()
 

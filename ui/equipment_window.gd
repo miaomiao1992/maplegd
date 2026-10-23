@@ -341,6 +341,7 @@ func _on_press(at: Vector2) -> void:
 	if slot.item_id != 0:
 		_held_position = position_of
 		GameCursor.dragging = true
+		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 		refresh()
 
 

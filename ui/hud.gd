@@ -580,8 +580,11 @@ func toggle_world_map() -> void:
 		return
 	if world_map == null:
 		world_map = WorldMapWindow.create()
+		# Made hidden, so its first open counts as one (MenuUp, the Esc stack; Phase 3 audit AUD-04).
+		world_map.visible = false
 		_root.add_child(world_map)
 		_track_escape(world_map, toggle_world_map)
+		world_map.close_requested.connect(toggle_world_map)
 	world_map.show_map(image, int(get_map_id.call()))
 	_root.move_child(world_map, -1)
 	Sfx.play(_root, "UI/WorldmapOpen")

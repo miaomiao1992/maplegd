@@ -416,6 +416,7 @@ func _start_skill_drag(at: Vector2) -> void:
 	var skill: SkillData = _get_icon_skill(at)
 	if skill != null and KeyDrag.is_bindable_skill(skill.id):
 		KeyDrag.start([KeyMapData.Type.SKILL, skill.id])
+		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 
 
 ## The learned skill whose icon is under [param at], null for none.
