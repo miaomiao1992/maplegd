@@ -22,6 +22,8 @@ const DROP_SPACING: int = 25
 const REACTOR_DROP_SPACING: int = 25
 const REACTOR_DROP_SPACING_HALF: int = 12
 const REACTOR_DROP_GAP_MS: int = 200
+## How far apart a touching mob and character may be for a reflect to count (assumed: a generous body reach).
+const REFLECT_REACH := Vector2i(200, 150)
 ## Mobs regain their "hpRecovery" / "mpRecovery" this often (Cosmic-style model; CW's cadence is unknown).
 const REGEN_INTERVAL_MS: int = 10000
 ## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
@@ -754,6 +756,10 @@ func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	var mob: ServerMob = mobs.get(int(message.get("mob_id", 0)))
 	var stats: CharacterStats = session.character.stats
 	if mob == null or int(message.get("attack", 0)) != -1 or DamageFormulas.get_invincible_rate(stats) <= 0.0:
+		return
+	# A touch needs the mob close to the character (assumed reach).
+	var character: ServerCharacter = session.character
+	if absi(mob.x - character.x) > REFLECT_REACH.x or absi(mob.y - character.y) > REFLECT_REACH.y:
 		return
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
 	var most: int = int(DamageFormulas.roll_dot(stats, skill, stats.temporary.get_n(TemporaryStats.INVINCIBLE),

@@ -463,18 +463,8 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if kind == SkillData.AttackKind.NONE:
 		return
 	CharacterAttack.speed_bonus = _get_booster_bonus()
-	# A Final Attack goes only while CTS 101 names it: by hand it fails silently (skills.md 43).
-	if skill.is_final_attack() and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
-		return
-	if not _fits_skill_weapon(skill, now_ms):
-		return
-	# The air test (skills.md 5.7): off a foothold or with a jump pending (a rope or ladder counts) only skills with
-	# marker 22 / 52 go on, silently refused otherwise; one that passes but is on a rope or ladder shows SP 2688.
-	if (controller.foothold == null or controller.jump_requested) and not skill.can_use_in_air():
-		return
-	if controller.ladder_rope != null:
-		_show_notice(ROPE_MESSAGE, now_ms)
-		return
+	# CW's order (skills.md 5): the cooldowns, the weapon, the state, the air and rope test, the cost, then the Final
+	# Attack check.
 	if now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
 	# Then the server cooldown (Rush's 2 s; skills.md 5.4, 11).
@@ -485,12 +475,24 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if TELEPORT_LOCKOUT_PROCESS in skill.get_process_types() \
 			and (_now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending):
 		return
+	if not _fits_skill_weapon(skill, now_ms):
+		return
+	# The air test (skills.md 5.7): off a foothold or with a jump pending (a rope or ladder counts) only skills with
+	# marker 22 / 52 go on, silently refused otherwise; one that passes but is on a rope or ladder shows SP 2688.
+	if (controller.foothold == null or controller.jump_requested) and not skill.can_use_in_air():
+		return
+	if controller.ladder_rope != null:
+		_show_notice(ROPE_MESSAGE, now_ms)
+		return
 	var legacy: bool = skill.id == SkillData.THREE_SNAILS
 	if legacy and not _check_same_spot(skill, skill_level):
 		return
 	if not legacy and not _can_count_same_spot(skill):
 		return
 	if not _can_pay(skill, skill_level, now_ms):
+		return
+	# A Final Attack goes only while CTS 101 names it: by hand it fails silently (skills.md 5.10, 43).
+	if skill.is_final_attack() and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
 		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
@@ -1126,7 +1128,11 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		op = Packet.SHOOT_ATTACK
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
-	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
+	# A shot under Soul Arrow also names the Soul Arrow skill (items.md "Ammo" 5).
+	var soul_arrow: int = stats.temporary.get_reason(TemporaryStats.SOUL_ARROW) \
+			if op == Packet.SHOOT_ATTACK and is_soul_arrow_on() else 0
+	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used,
+			soul_arrow))
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
@@ -1268,9 +1274,10 @@ func _on_mob_touched(mob: Mob) -> void:
 	var reflect: Array = _roll_reflect(mob) if outcome[0] == DamageFormulas.Result.HIT else [0, false]
 	if not _take_damage(outcome, 0, [mob.object_id, -1], int(reflect[0])):
 		return
+	# The reflect is queued on the mob like a hit, 100 ms later: its number and its hit reaction (combat.md 47).
 	if int(reflect[0]) > 0:
-		damage_shown.emit(int(reflect[0]), DamageNumber.Style.DEALT, mob.get_damage_number_point(0), bool(reflect[1]),
-				false, REFLECT_DELAY_MS)
+		mob.queue_hit(_now_ms + REFLECT_DELAY_MS, int(reflect[0]), MoveAction.is_facing_left(controller.move_action),
+				"", Vector2i.ZERO, bool(reflect[1]))
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
 			mob.shown_previous, controller.ladder_rope != null)
 	if knockback != Vector2.ZERO and not _rolls_stance():

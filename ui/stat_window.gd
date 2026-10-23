@@ -298,7 +298,9 @@ func refresh() -> void:
 func _show_detail() -> void:
 	var detail: Node = get_node(DETAIL_TEXTS)
 	var attack: Vector2i = get_attack_range()
-	_set_text(detail, "Attack", "%d - %d" % [attack.x, attack.y])
+	# Red while a buff changes the attack (Rage's IndiePAD …), never blue (ui-drawing.md "Stats"; Phase 4 audit STAT-04).
+	var buffed: bool = stats.attack_power != int(stats.unbuffed.get("attack_power", stats.attack_power))
+	_set_text(detail, "Attack", "%d - %d" % [attack.x, attack.y], ABOVE_BASE_COLOR if buffed else TEXT_COLOR)
 	for entry: Array in [["Pdd", "physical_defense"], ["Mad", "magic_attack"], ["Mdd", "magic_defense"],
 			["Acc", "accuracy"], ["Eva", "avoidability"]]:
 		_set_compared(detail, entry[0], int(stats.get(entry[1])), int(stats.unbuffed.get(entry[1], stats.get(entry[1]))))

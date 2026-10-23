@@ -107,6 +107,8 @@ var temporary := TemporaryStats.for_mob()
 static var local_character_id: int = 0
 ## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
 var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = {}
+## Mob skill once-art still playing ([method play_mob_skill_once]).
+var _once_effects: Array[SpriteAnimationPlayer] = []
 ## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → [next tick ms, interval ms, ticks left,
 ## damage].
 var _dots: Dictionary[Vector2i, Array] = {}
@@ -331,6 +333,10 @@ func _tick_dots(now_ms: int) -> void:
 ## ended. Several overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body
 ## center). The slows set the walk speed, and Cold Beam's slow tints the mob ice-blue (buffs.md 20).
 func refresh_stat_effects() -> void:
+	# The once-art playing (the heal's sparkle) ends at the next stat set or reset (buffs.md "Mob stat effects").
+	for once: SpriteAnimationPlayer in _once_effects:
+		once.queue_free()
+	_once_effects.clear()
 	var reasons: Dictionary[int, int] = _get_art_reasons()
 	for key: Vector2i in _dots:
 		reasons[key.y] = 0
@@ -406,9 +412,12 @@ func play_mob_skill_once(reason: int) -> void:
 		var once := SpriteAnimationPlayer.new()
 		once.animation = mob_skill.mob_effects_once[index]
 		once.looping = false
-		once.finished.connect(once.queue_free)
+		once.finished.connect(func() -> void:
+			_once_effects.erase(once)
+			once.queue_free())
 		once.position = Vector2(_get_pos_point(mob_skill.mob_effects_once_pos[index]))
 		sprite.add_child(once)
+		_once_effects.append(once)
 
 
 ## The server's damage on the mob (MOB_DAMAGED): a negative one is a heal, its amount in blue; 0 shows "Miss".
