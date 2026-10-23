@@ -15,6 +15,10 @@ enum AttackKind {
 ## Process types that make a skill an attack of each kind: 108 swings or stabs, 115 shoots, 2 and 116 are
 ## spells (the process set Classic World's Element Amplification also tests).
 const MELEE_PROCESS: int = 108
+## Box attacks / debuffs that send the melee packet (Threaten, Steal, Savage Blow) and the magic one (Magic Claw,
+## Slow, Cold Beam, Thunder Bolt; skills.md process types, 21-22).
+const BOX_MELEE_PROCESS: int = 1
+const BOX_MAGIC_PROCESS: int = 2
 const SHOOT_PROCESS: int = 115
 const MAGIC_PROCESSES: Array[int] = [2, 116]
 ## A magic ball (116) is stopped by the terrain (step 30000063).
@@ -27,6 +31,8 @@ const REACH_PROCESS: int = 118
 ## starts the balls 30 px further forward).
 const SPREAD_PROCESS: int = 117
 const BAND_LINE_PROCESS: int = 119
+## Always hits: no hit roll, bosses too (Threaten, Slow, the damageless debuffs; combat.md 17).
+const ALWAYS_HIT_PROCESS: int = 128
 const PROJECTILE_TIMING_PROCESS: int = 134
 ## Skills whose balls start 30 px in front of the character: Double Shot and Lucky Seven only (by id; FA: Bow, Drain
 ## and Iron Arrow share their process type 134 but not the offset; skills.md "Projectile timing").
@@ -144,7 +150,7 @@ func get_attack_kind() -> AttackKind:
 			return AttackKind.MAGIC
 	if SHOOT_PROCESS in processes:
 		return AttackKind.SHOOT
-	if MELEE_PROCESS in processes:
+	if MELEE_PROCESS in processes or BOX_MELEE_PROCESS in processes:
 		return AttackKind.MELEE
 	return AttackKind.NONE
 

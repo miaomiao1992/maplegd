@@ -390,6 +390,53 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 	return swing
 
 
+## A process-2 spell (Magic Claw, Slow, Cold Beam, Thunder Bolt; skills.md 22, combat.md 16, 20-21): its targets
+## from a band-line search (marker 119) or its own lt / rb box, nearest first, up to mobCount, then shuffled with
+## [param random]; no terrain check; per-mob delay 90 ms × index after the hit, lines [constant LINE_DELAY_MS]
+## apart. Cast at the base speed like every spell. Returns null when the weapon can't cast it.
+static func cast_area(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
+		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
+	if action < 0:
+		return null
+	var count: int = skill.get_mob_count(skill_level)
+	var found: Array[Mob] = []
+	var area: Rect2i
+	if SkillData.BAND_LINE_PROCESS in skill.get_process_types():
+		var direction: int = -1 if facing_left else 1
+		var magic_range: int = skill.get_value(skill_level, "range")
+		if magic_range <= 0:
+			magic_range = MAGIC_RANGE
+		var y: int = at.y - SHOT_HEIGHT
+		var start_x: int = at.x + direction * MAGIC_START
+		var end_x: int = at.x + direction * magic_range
+		found = find_all_in_bands(mobs, at.x, start_x, end_x, y, mini(count, MAX_CANDIDATES))
+		_sort_by_distance(found, at)
+		@warning_ignore("integer_division")
+		area = Rect2i(mini(start_x, end_x), y - magic_range / SHOT_BAND_SLOPE, absi(end_x - start_x),
+				magic_range / SHOT_BAND_SLOPE * 2)
+	else:
+		area = _get_skill_box(skill, skill_level, at, facing_left)
+		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
+	# The client's shuffle isn't traced: a Fisher-Yates over the generator (M).
+	for index: int in range(found.size() - 1, 0, -1):
+		var other: int = random.next() % (index + 1)
+		var kept: Mob = found[index]
+		found[index] = found[other]
+		found[other] = kept
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level, WeaponAttack.DEFAULT_SPEED)
+	swing.magic = true
+	swing.area = area
+	var lines: int = skill.get_attack_count(skill_level)
+	for index: int in found.size():
+		var target: Target = _target(found[index], weapon, action, skill, skill_level)
+		target.hit_offset = WeaponAttack.get_hit_point(area, found[index].get_body_area()) - found[index].shown_position
+		for line: int in lines:
+			target.line_ms.append(swing.hit_ms + get_mob_delay(index) + line * LINE_DELAY_MS)
+		swing.targets.append(target)
+	return swing
+
+
 ## The first of [param mobs] (in spawn order) in the bands from [param start_x] to [param end_x] at height
 ## [param y], each [constant SHOT_BAND_WIDTH] wide and reaching up and down its distance from [param from_x]
 ## / [constant SHOT_BAND_SLOPE] (0x141D81B00); null when none.

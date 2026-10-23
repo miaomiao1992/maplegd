@@ -456,6 +456,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 			if skill.id == SkillData.THREE_SNAILS and prone:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, true, mobs,
 						ClientRandom.character, stats)
+			elif SkillData.BOX_MAGIC_PROCESS in skill.get_process_types():
+				swing = CharacterAttack.cast_area(weapon, avatar, shown_position, facing_left, mobs,
+						ClientRandom.character, skill, skill_level, stats.job)
 			else:
 				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
 						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)

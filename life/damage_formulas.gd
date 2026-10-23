@@ -113,6 +113,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 			defense = 0
 	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var always_hits: bool = skill != null and SkillData.ALWAYS_HIT_PROCESS in skill.get_process_types()
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
 	var margin: float = accuracy - mob_avoid
@@ -131,6 +132,8 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		at += 2
 		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
 		hits = hits and _passes_darkness(stats, draws[darkness_draw % DRAWS_PER_MOB])
+		# Marker 128 always hits, bosses too (combat.md 17); its draws are still taken.
+		hits = hits or always_hits
 		if not hits:
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
@@ -175,6 +178,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
 	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
 	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var always_hits: bool = skill != null and SkillData.ALWAYS_HIT_PROCESS in skill.get_process_types()
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
 	var margin: float = accuracy - mob_avoid
@@ -195,6 +199,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 		at += 2
 		var hits: bool = (not no_auto_hit and margin >= auto_hit_margin) or accuracy * roll >= mob_avoid
 		hits = hits and _passes_darkness(stats, darkness_draw)
+		hits = hits or always_hits
 		if not hits:
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], stats.total_intelligence * mastery,
