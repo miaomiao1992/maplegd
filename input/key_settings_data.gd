@@ -32,7 +32,29 @@ func get_active() -> KeyMapData:
 	return presets[clampi(active, 0, presets.size() - 1)]
 
 
-## A deep copy (for messages).
+## The settings as plain data (each preset's bindings, the active preset, the quick slot keys): what a message or
+## the database carries.
+func to_data() -> Dictionary:
+	var preset_data: Array = []
+	for preset: KeyMapData in presets:
+		preset_data.append(preset.bindings.duplicate(true))
+	return {"presets": preset_data, "active": active, "quick_slot_keys": quick_slot_keys.duplicate()}
+
+
+## Settings from [param data] ([method to_data]'s form).
+static func from_data(data: Dictionary) -> KeySettingsData:
+	var settings := KeySettingsData.new()
+	for bindings: Dictionary in data.get("presets", []):
+		var preset := KeyMapData.new()
+		for scan: Variant in bindings:
+			preset.bindings[int(scan)] = (bindings[scan] as Array).duplicate()
+		settings.presets.append(preset)
+	settings.active = int(data.get("active", 0))
+	settings.quick_slot_keys.assign(data.get("quick_slot_keys", []))
+	return settings
+
+
+## A deep copy.
 func copy() -> KeySettingsData:
 	var settings := KeySettingsData.new()
 	for preset: KeyMapData in presets:

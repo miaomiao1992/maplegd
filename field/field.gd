@@ -191,8 +191,10 @@ var mobs: Array[Mob] = []
 var drops: Dictionary[int, DropView] = {}
 ## The map's reactors by object id.
 var reactors: Dictionary[int, ReactorView] = {}
-## The connection to the server.
-var session: ClientSession
+## The connection to the server (in this process unless [member server_address] names one).
+var connection: ServerConnection
+## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
+static var server_address: String = ""
 ## The status bar and side messages, kept across map changes.
 var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
@@ -272,7 +274,7 @@ func _ready() -> void:
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
-## world view, which would otherwise free the HUD it already holds and drop the session.
+## world view, which would otherwise free the HUD it already holds and drop the connection.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
@@ -281,9 +283,9 @@ func _notification(what: int) -> void:
 		hud.queue_free()
 	if is_instance_valid(_screen_fade) and _screen_fade.get_parent() != self:
 		_screen_fade.queue_free()
-	if session != null:
-		GameServer.get_local().disconnect_client(session)
-		session = null
+	if connection != null:
+		connection.close()
+		connection = null
 
 
 func _process(delta: float) -> void:
@@ -403,8 +405,8 @@ func load_map(id: int) -> void:
 	hud.refresh_world_map()
 	_apply_entry_limits()
 	_enter_server()
-	if _ship != null and session != null:
-		session.send_to_server(Packet.ship_request())
+	if _ship != null and connection != null:
+		connection.send(Packet.ship_request())
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
@@ -439,10 +441,10 @@ func request_script_portal(portal: PortalData) -> void:
 
 ## Sends an exclusive request unless one is pending: the client waits for the answer before sending another.
 func _send_exclusive(message: Dictionary) -> bool:
-	if session == null or player == null or not hud.exclusive_gate.begin(player.stats.hp > 0, 0):
+	if connection == null or player == null or not hud.exclusive_gate.begin(player.stats.hp > 0, 0):
 		return false
 	_last_exclusive_ms = time_ms
-	session.send_to_server(message)
+	connection.send(message)
 	return true
 
 
@@ -515,8 +517,8 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 	if target != null and player.teleport_to(target):
 		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
-		if session != null:
-			session.send_to_server(Packet.teleport_report(portal, target, collision))
+		if connection != null:
+			connection.send(Packet.teleport_report(portal, target, collision))
 
 
 ## The movement sender's check on every update (field.md Portals 4): a reserved transfer is ready when the
@@ -533,8 +535,8 @@ func _is_reserved_transfer_ready() -> bool:
 ## not ready drops it.
 func _on_move_path_sent() -> void:
 	# The server keeps where the character is (mob skill boxes); the clone has no full movement relay yet.
-	if session != null and player != null:
-		session.send_to_server(Packet.user_position(int(player.controller.x), int(player.controller.y)))
+	if connection != null and player != null:
+		connection.send(Packet.user_position(int(player.controller.x), int(player.controller.y)))
 	var transfer_ready: bool = _is_reserved_transfer_ready()
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
@@ -596,7 +598,8 @@ func get_life_container(layer: int) -> Node2D:
 func _on_tick() -> void:
 	# The client draws the fade out without updating anything; the server (another process in CW) keeps going.
 	if _fade_out_ms >= 0.0 or data == null:
-		GameServer.get_local().tick(GameClock.TICK_MS)
+		if connection != null:
+			connection.tick(GameClock.TICK_MS)
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
@@ -605,8 +608,8 @@ func _on_tick() -> void:
 	# Automatically added helper quests expire on their own clock, not only when records change (Phase 3 audit QST-08).
 	if hud.quest_helper != null and not hud.quest_helper.added_ms.is_empty():
 		hud.quest_helper.expire(Time.get_ticks_msec())
-	if session != null:
-		for message: Dictionary in session.take_from_server():
+	if connection != null:
+		for message: Dictionary in connection.receive():
 			_handle_message(message)
 	if player != null:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
@@ -621,9 +624,9 @@ func _on_tick() -> void:
 		if hud.minimap != null:
 			hud.minimap.tick()
 		_follow_death()
-		if session != null:
+		if connection != null:
 			for request: Dictionary in regen.tick(time_ms, player):
-				session.send_to_server(request)
+				connection.send(request)
 		_ask_buff_expired()
 	_release_summons()
 	for mob: Mob in mobs.duplicate():
@@ -639,7 +642,8 @@ func _on_tick() -> void:
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
 		LifeDrawOrder.sort(get_life_container(index))
-	GameServer.get_local().tick(elapsed_ms)
+	if connection != null:
+		connection.tick(elapsed_ms)
 
 
 ## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
@@ -670,8 +674,8 @@ func _add_hud() -> void:
 	hud.get_world_transform = _get_world_transform
 	hud.add_quest_helper(quests)
 	# The first map connects before the HUD exists: the helper's saved list loads here then.
-	if session != null:
-		hud.quest_helper.restore(0, session.character.id)
+	if connection != null:
+		hud.quest_helper.restore(0, connection.character_id)
 	quests.linked_alarm.connect(func(quest_id: int) -> void:
 		if hud.quest_helper != null:
 			hud.quest_helper.add_quest(quest_id, true))
@@ -684,25 +688,25 @@ func _add_hud() -> void:
 	hud.quest_window.text_context = _get_dialog_context
 	hud.quest_window.forfeit_requested.connect(func(quest_id: int) -> void:
 		hud.ask_yes_no(QuestInfoWindow.FORFEIT_QUESTION, func() -> void:
-			if session != null:
-				session.send_to_server(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id))))
+			if connection != null:
+				connection.send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id))))
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
 	hud.skill_window.use_requested.connect(func(skill_id: int) -> void:
 		if player != null and not player.keys_blocked:
 			player.try_skill(skill_id, time_ms, mobs))
 	hud.buff_tray.cancel_requested.connect(func(skill_id: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.skill_cancel(skill_id)))
+		if connection != null:
+			connection.send(Packet.skill_cancel(skill_id)))
 	hud.quick_slot.bindings_dropped.connect(func(changes: Dictionary) -> void:
-		if session != null:
-			session.send_to_server(Packet.change_key_map(hud.key_router.settings.active, changes)))
+		if connection != null:
+			connection.send(Packet.change_key_map(hud.key_router.settings.active, changes)))
 	hud.key_binding_window.changes_confirmed.connect(func(preset: int, changes: Dictionary) -> void:
-		if session != null:
-			session.send_to_server(Packet.change_key_map(preset, changes)))
+		if connection != null:
+			connection.send(Packet.change_key_map(preset, changes)))
 	hud.key_binding_window.preset_wanted.connect(func(preset: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.select_key_preset(preset)))
+		if connection != null:
+			connection.send(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
 		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open() \
@@ -719,16 +723,16 @@ func _add_hud() -> void:
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
-		if session != null:
-			session.send_to_server(Packet.change_quick_slot_keys(keys))
+		if connection != null:
+			connection.send(Packet.change_quick_slot_keys(keys))
 	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
 	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.preset_wanted.connect(func(preset: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.select_key_preset(preset)))
+		if connection != null:
+			connection.send(Packet.select_key_preset(preset)))
 	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.skill_up(skill_id, count)))
+		if connection != null:
+			connection.send(Packet.skill_up(skill_id, count)))
 	hud.stat_window.get_weapon_id = func() -> int:
 		return player.weapon.id if player != null and player.weapon != null else 0
 	hud.stat_window.get_projectile_attack = func() -> int:
@@ -736,8 +740,8 @@ func _add_hud() -> void:
 		var ammo: BulletData = player.get_bullet(found) if player != null else null
 		return ammo.get_attack() if ammo != null else 0
 	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.ability_up(stat, amount)))
+		if connection != null:
+			connection.send(Packet.ability_up(stat, amount)))
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
 	hud.item_window.chair_requested.connect(func(item_id: int) -> void:
@@ -747,18 +751,18 @@ func _add_hud() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
 	hud.item_window.scroll_requested.connect(func(scroll_slot: int, tab: int, equip_position: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.scroll(scroll_slot, tab, equip_position)))
+		if connection != null:
+			connection.send(Packet.scroll(scroll_slot, tab, equip_position)))
 	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
-		if session != null:
+		if connection != null:
 			Sfx.play_item_use(self, item_id)
-			session.send_to_server(Packet.use_item(slot, item_id)))
+			connection.send(Packet.use_item(slot, item_id)))
 	hud.item_window.message_wanted.connect(func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM))
 	hud.item_window.notice_wanted.connect(hud.show_notice)
 	hud.item_window.arrange_requested.connect(func(tab: int, sorted: bool) -> void:
-		if session != null:
-			session.send_to_server(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
+		if connection != null:
+			connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:
@@ -784,10 +788,17 @@ func _add_hud() -> void:
 		add_child(hud)
 
 
+## The connection to make: over the network to [member server_address], else the in-process server.
+func _make_connection() -> ServerConnection:
+	if server_address.is_empty():
+		return LocalConnection.new()
+	return NetworkConnection.new(server_address)
+
+
 ## Connects to the server (once) and enters this map on it. What the server still had to say about the last map
 ## is dropped (it sends the character's stats again on entering).
 func _enter_server() -> void:
-	if session == null:
+	if connection == null:
 		var worn: Array[int] = []
 		for entry: Array in player.look:
 			if EquipSlots.get_slot(int(entry[1])) != 0:
@@ -796,16 +807,17 @@ func _enter_server() -> void:
 		var ammo: ItemData = Assets.item(player_bullet) if player_bullet > 0 else null
 		if ammo != null:
 			items[player_bullet] = ammo.get_slot_max()
-		session = GameServer.get_local().connect_client(player_stats, worn, items)
-	session.take_from_server()
-	player.send_message = session.send_to_server
-	Mob.local_character_id = session.character.id
+		connection = _make_connection()
+		connection.join(player_stats, worn, items)
+	connection.receive()
+	player.send_message = connection.send
+	Mob.local_character_id = connection.character_id
 	# The quest helper's saved list, once per login (the first field; world 0).
 	if hud.quest_helper != null:
-		hud.quest_helper.restore(0, session.character.id)
+		hud.quest_helper.restore(0, connection.character_id)
 	# Buffs carry over the map change (buffs.md 16): the new character takes the kept set.
 	player.apply_temporary_change()
-	session.send_to_server(Packet.enter_field(map_id))
+	connection.send(Packet.enter_field(map_id))
 
 
 ## Handles a [param message] from the server.
@@ -874,7 +886,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.REACTOR_CHANGE:
 			var changed: ReactorView = reactors.get(int(message["object_id"]))
 			if changed != null:
-				var own: bool = session != null and int(message["owner_id"]) == session.character.id
+				var own: bool = connection != null and int(message["owner_id"]) == connection.character_id
 				changed.change_state(int(message["state"]), int(message["hit_delay"]), int(message["event"]),
 						int(message["next_hit_ms"]), own, time_ms)
 		Packet.REACTOR_LEAVE:
@@ -1128,7 +1140,7 @@ func _show_field_effect(message: Dictionary) -> void:
 ## Enchant/Success or Enchant/Failure (everyone sees it; only the local one hears it), and the local character gets
 ## the light-red line, naming both items when both ids are known (the 3540 form names the equip, then the scroll).
 func _show_scroll_result(message: Dictionary) -> void:
-	if session == null or int(message["character_id"]) != session.character.id:
+	if connection == null or int(message["character_id"]) != connection.character_id:
 		return
 	var result: int = int(message["result"])
 	if player != null:
@@ -1197,12 +1209,12 @@ func _on_temporary_changed() -> void:
 ## Asks the server about expired buffs (buffs.md 12): while a stat (not a toggle) is within
 ## [constant BUFF_EXPIRED_MARGIN_MS] of its end, at most every [constant BUFF_EXPIRED_GAP_MS].
 func _ask_buff_expired() -> void:
-	if session == null or time_ms - _buff_expired_asked_ms < BUFF_EXPIRED_GAP_MS:
+	if connection == null or time_ms - _buff_expired_asked_ms < BUFF_EXPIRED_GAP_MS:
 		return
 	if player_stats.temporary.get_expired(time_ms, BUFF_EXPIRED_MARGIN_MS).is_empty():
 		return
 	_buff_expired_asked_ms = time_ms
-	session.send_to_server(Packet.buff_expired())
+	connection.send(Packet.buff_expired())
 
 
 ## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.
@@ -1214,7 +1226,7 @@ func _on_mob_entered(message: Dictionary) -> void:
 	var foothold: Foothold = space.get_foothold(int(message["foothold_id"]))
 	get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
 	mob.object_id = int(message["id"])
-	mob.send_message = session.send_to_server
+	mob.send_message = connection.send
 	# The server says separately whether this client controls it.
 	mob.controlled = false
 	mob.spawn(mob.get_template(), space, int(message["x"]), foothold, bool(message["facing_right"]),
@@ -1303,18 +1315,18 @@ func _try_pick_up() -> void:
 			continue
 		_pickup_retry_ms[drop.id] = time_ms + PICKUP_RETRY_MS
 		_last_pickup_ms = time_ms
-		session.send_to_server(Packet.drop_pickup(drop.id, feet.x, feet.y))
+		connection.send(Packet.drop_pickup(drop.id, feet.x, feet.y))
 		return
 
 
 ## Sends an inventory window's move or drop; a drop happens where the character stands.
 func _on_item_move_requested(tab: int, source: int, destination: int, count: int) -> void:
-	if session == null:
+	if connection == null:
 		return
 	var at := Vector2i.ZERO
 	if player != null:
 		at = Vector2i(int(player.controller.x), int(player.controller.y))
-	session.send_to_server(Packet.item_move(tab, source, destination, count, at.x, at.y))
+	connection.send(Packet.item_move(tab, source, destination, count, at.x, at.y))
 
 
 ## Drops the tombstone when the character turns dead and takes it away when it revives (a character already dead
@@ -1359,15 +1371,15 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
 func _revive_in_town() -> void:
 	_revive_pending_until_ms = time_ms + REVIVE_PENDING_MS
-	if session != null:
-		session.send_to_server(Packet.revive_in_town())
+	if connection != null:
+		connection.send(Packet.revive_in_town())
 
 
 ## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
 func _on_meso_drop_requested(amount: int) -> void:
-	if session == null or player == null:
+	if connection == null or player == null:
 		return
-	session.send_to_server(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
+	connection.send(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
 
 
 ## Whether an NPC is under the window pixel [param at] (the world view stretches over the whole window).
@@ -1427,12 +1439,12 @@ func _talk_to_nearest_npc() -> void:
 ## Asks the server to talk to [param npc] (no dialog open); false when it wasn't asked. No dead check: the click path
 ## has none in CW, and the server refuses a dead character (npcs.md "Talking" 1).
 func _talk_to(npc: Npc) -> bool:
-	if player == null or session == null or hud.is_npc_dialog_open():
+	if player == null or connection == null or hud.is_npc_dialog_open():
 		return false
 	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
 	_refresh_quest_context()
 	if not quest_dialogs.talk(npc.template_id):
-		session.send_to_server(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
+		connection.send(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
 	return true
 
 
@@ -1449,13 +1461,13 @@ func _set_up_quest_dialogs() -> void:
 		var dialog := NpcDialog.create(npc_id, type, text, extra, _get_dialog_context())
 		hud.show_npc_dialog(dialog, on_answer)
 	quest_dialogs.send = func(message: Dictionary) -> void:
-		if session != null:
-			session.send_to_server(message)
+		if connection != null:
+			connection.send(message)
 	quest_dialogs.get_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
 	quest_dialogs.talk_to_script = func(npc_id: int) -> void:
-		if session != null and player != null:
-			session.send_to_server(Packet.npc_talk(npc_id, int(player.controller.x), int(player.controller.y)))
+		if connection != null and player != null:
+			connection.send(Packet.npc_talk(npc_id, int(player.controller.x), int(player.controller.y)))
 
 
 ## The dialog text's substitutions: the character's name, item counts and quest progress ("#a").
@@ -1478,8 +1490,8 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	var dialog := NpcDialog.create(int(message["npc_id"]), int(message["type"]), String(message["text"]), message,
 			_get_dialog_context())
 	hud.show_npc_dialog(dialog, func(type: int, answer: Variant) -> void:
-		if session != null:
-			session.send_to_server(Packet.npc_dialog_reply(type, answer)))
+		if connection != null:
+			connection.send(Packet.npc_dialog_reply(type, answer)))
 
 
 ## How many of [param item_id] the character holds ("#c").
@@ -1494,7 +1506,7 @@ func _count_item(item_id: int) -> int:
 ## Takes the server's key settings. The first time, the scene's debug [member player_skill_keys] are bound on top
 ## in the active preset (and sent to the server like any key change).
 func _apply_key_map(message: Dictionary) -> void:
-	var settings: KeySettingsData = (message["settings"] as KeySettingsData).copy()
+	var settings: KeySettingsData = KeySettingsData.from_data(message["settings"])
 	if not _debug_keys_sent and not player_skill_keys.is_empty():
 		_debug_keys_sent = true
 		var changes: Dictionary = {}
@@ -1503,8 +1515,8 @@ func _apply_key_map(message: Dictionary) -> void:
 				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
 					changes[scan] = [KeyMapData.Type.SKILL, player_skill_keys[key]]
 					settings.get_active().bindings[scan] = changes[scan]
-		if session != null:
-			session.send_to_server(Packet.change_key_map(settings.active, changes))
+		if connection != null:
+			connection.send(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
 
 
@@ -1549,7 +1561,7 @@ func _on_reactor_entered(message: Dictionary) -> void:
 ## An attack the character played may hit reactors (field.md "Reactors" 2, 3): a basic melee swing that hit no mob
 ## hits one reactor its range overlaps; an attack skill hits every reactor whose widened box holds the character.
 func _on_swung(swing: CharacterAttack.Swing) -> void:
-	if player == null or session == null or reactors.is_empty():
+	if player == null or connection == null or reactors.is_empty():
 		return
 	var facing_left: bool = MoveAction.is_facing_left(player.controller.move_action)
 	var option: int = (int(player.controller.foothold != null) << 1) | int(facing_left)
@@ -1594,7 +1606,7 @@ func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
 
 
 func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
-	session.send_to_server(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
+	connection.send(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
 	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, time_ms)
 
 
@@ -1681,11 +1693,11 @@ func _refresh_quests() -> void:
 func _run_auto_start() -> void:
 	var found: Dictionary = quests.take_auto_start(Time.get_ticks_msec())
 	for quest_id: int in found["accept"]:
-		if session != null and player != null:
+		if connection != null and player != null:
 			var quest: QuestData = Assets.quest(quest_id)
 			var action: int = Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") \
 					else Packet.QUEST_START
-			session.send_to_server(Packet.quest_action(action, quest_id, 0, int(player.controller.x),
+			connection.send(Packet.quest_action(action, quest_id, 0, int(player.controller.x),
 					int(player.controller.y)))
 	if not (found["announce"] as Array).is_empty():
 		hud.chat_log.add_line(QUEST_ARRIVED, ChatLog.GRAY)
@@ -1728,13 +1740,13 @@ func _open_shop(message: Dictionary) -> void:
 	shop.stats = player_stats
 	shop.avatar_parts = player.avatar.parts if player != null else []
 	shop.buy_requested.connect(func(index: int, item_id: int, quantity: int) -> void:
-		session.send_to_server(Packet.shop_buy(index, item_id, quantity)))
+		connection.send(Packet.shop_buy(index, item_id, quantity)))
 	shop.sell_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-		session.send_to_server(Packet.shop_sell(tab, slot, item_id, quantity)))
-	shop.recharge_requested.connect(func(slot: int) -> void: session.send_to_server(Packet.shop_recharge(slot)))
-	shop.buy_back_requested.connect(func(index: int) -> void: session.send_to_server(Packet.shop_buy_back(index)))
+		connection.send(Packet.shop_sell(tab, slot, item_id, quantity)))
+	shop.recharge_requested.connect(func(slot: int) -> void: connection.send(Packet.shop_recharge(slot)))
+	shop.buy_back_requested.connect(func(index: int) -> void: connection.send(Packet.shop_buy_back(index)))
 	shop.close_requested.connect(func() -> void:
-		session.send_to_server(Packet.shop_close())
+		connection.send(Packet.shop_close())
 		hud.close_trade_window())
 	hud.show_trade_window(shop)
 
@@ -1747,13 +1759,13 @@ func _open_storage(message: Dictionary) -> void:
 	storage.avatar_parts = player.avatar.parts if player != null else []
 	storage.set_contents(message)
 	storage.get_requested.connect(func(tab: int, index: int, quantity: int) -> void:
-		session.send_to_server(Packet.storage_get(tab, index, quantity)))
+		connection.send(Packet.storage_get(tab, index, quantity)))
 	storage.put_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-		session.send_to_server(Packet.storage_put(tab, slot, item_id, quantity)))
-	storage.sort_requested.connect(func() -> void: session.send_to_server(Packet.storage_sort()))
-	storage.mesos_requested.connect(func(amount: int) -> void: session.send_to_server(Packet.storage_mesos(amount)))
+		connection.send(Packet.storage_put(tab, slot, item_id, quantity)))
+	storage.sort_requested.connect(func() -> void: connection.send(Packet.storage_sort()))
+	storage.mesos_requested.connect(func(amount: int) -> void: connection.send(Packet.storage_mesos(amount)))
 	storage.close_requested.connect(func() -> void:
-		session.send_to_server(Packet.storage_close())
+		connection.send(Packet.storage_close())
 		hud.close_trade_window())
 	hud.show_trade_window(storage)
 
@@ -1777,8 +1789,8 @@ func _refresh_stat_window() -> void:
 
 ## Sends a line typed in the chat input as map chat.
 func _on_chat_submitted(text: String) -> void:
-	if session != null:
-		session.send_to_server(Packet.chat(text))
+	if connection != null:
+		connection.send(Packet.chat(text))
 
 
 ## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
@@ -1788,7 +1800,7 @@ func _show_user_chat(message: Dictionary) -> void:
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
 	if flags & Packet.CHAT_LOG:
 		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
-	var own: bool = session != null and int(message["character_id"]) == session.character.id
+	var own: bool = connection != null and int(message["character_id"]) == connection.character_id
 	if flags & Packet.CHAT_BALLOON and own and player != null:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
@@ -1965,8 +1977,8 @@ func _spawn_player() -> void:
 	player.swung.connect(_on_swung)
 	player.seats = data.seats
 	player.sit_requested.connect(func(seat: int, chair: int) -> void:
-		if session != null:
-			session.send_to_server(Packet.sit(seat, chair)))
+		if connection != null:
+			connection.send(Packet.sit(seat, chair)))
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	player.controller.force_flush_check = _is_reserved_transfer_ready
 	# There is no chat window yet to show system messages in.
@@ -1976,14 +1988,15 @@ func _spawn_player() -> void:
 
 ## Has the server spawn [member extra_mobs] on the ground near the player, alternating sides, 120 px apart.
 func _spawn_extra_mobs() -> void:
-	var server_field: ServerField = GameServer.get_local().get_field(map_id)
+	if connection == null:
+		return
 	for index: int in extra_mobs.size():
 		@warning_ignore("integer_division")
 		var offset: int = (index / 2 + 1) * 120 * (1 if index % 2 == 0 else -1)
 		var x: int = int(player.controller.x) + offset
 		var below: Array = space.find_foothold_below(x, int(player.controller.y) - 60)
 		if below[0] != null:
-			server_field.spawn_mob(extra_mobs[index], x, int(below[1]), below[0], false, -1)
+			connection.send(Packet.debug_spawn_mob(extra_mobs[index], x, int(below[1]), (below[0] as Foothold).id))
 
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler

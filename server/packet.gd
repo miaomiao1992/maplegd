@@ -238,6 +238,12 @@ const MOB_AFFECTED: int = CLONE_OP_BASE + 61
 ## ("character_id", "result" (ServerScrolls.Result), "scroll_id", "equip_id").
 const SCROLL: int = CLONE_OP_BASE + 62
 const SCROLL_RESULT: int = CLONE_OP_BASE + 63
+## A debug scene's extra mob ("template_id", "x", "y", "foothold_id"); debug builds only.
+const DEBUG_SPAWN_MOB: int = CLONE_OP_BASE + 64
+## A network client's first message ("stats": CharacterStats.to_data(), "equipment", "items"; a stand-in for logging in)
+## and the server's answer ("character_id").
+const JOIN: int = CLONE_OP_BASE + 65
+const JOINED: int = CLONE_OP_BASE + 66
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -335,6 +341,18 @@ static func mob_change_controller(mob_id: int, level: int) -> Dictionary:
 static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: int, skill_level: int) -> Dictionary:
 	return {"op": MOB_CTRL_ACK, "id": mob_id, "attack_allowed": attack_allowed, "mp": mp, "skill_id": skill_id,
 			"skill_level": skill_level}
+
+
+static func join(stats: Dictionary, equipment: Array[int], items: Dictionary[int, int]) -> Dictionary:
+	return {"op": JOIN, "stats": stats, "equipment": equipment, "items": items}
+
+
+static func joined(character_id: int) -> Dictionary:
+	return {"op": JOINED, "character_id": character_id}
+
+
+static func debug_spawn_mob(template_id: int, x: int, y: int, foothold_id: int) -> Dictionary:
+	return {"op": DEBUG_SPAWN_MOB, "template_id": template_id, "x": x, "y": y, "foothold_id": foothold_id}
 
 
 static func scroll(scroll_slot: int, tab: int, position: int) -> Dictionary:
@@ -597,8 +615,9 @@ static func ability_up(stat: String, amount: int) -> Dictionary:
 	return {"op": ABILITY_UP, "stat": stat, "amount": amount}
 
 
+## [param settings] travel as plain data ([method KeySettingsData.to_data]).
 static func key_map(settings: KeySettingsData) -> Dictionary:
-	return {"op": KEY_MAP, "settings": settings}
+	return {"op": KEY_MAP, "settings": settings.to_data()}
 
 
 static func change_key_map(preset: int, changes: Dictionary) -> Dictionary:

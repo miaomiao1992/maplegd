@@ -448,6 +448,12 @@ static func _get_cooldown_group(item: ItemData) -> int:
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
+		Packet.DEBUG_SPAWN_MOB:
+			# A debug scene's extra mobs (debug builds only).
+			if OS.is_debug_build() and session.field != null:
+				var field: ServerField = session.field
+				field.spawn_mob(int(message["template_id"]), int(message["x"]), int(message["y"]),
+						field.space.get_foothold(int(message["foothold_id"])), false, -1)
 		Packet.ENTER_FIELD:
 			var first_stage: bool = session.field == null
 			# After the first stage a client only enters the map the server sent it to.

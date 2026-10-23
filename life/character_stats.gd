@@ -26,6 +26,10 @@ const BASE_JUMP: int = 100
 const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_attack", "physical_defense",
 		"magic_defense", "accuracy", "avoidability", "total_speed", "total_jump"]
 
+## The character's own values ([method to_data]): the exported base stats, skills and SP.
+const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", "dexterity", "intelligence", "luck",
+		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp"]
+
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
 @export var level: int = 1
@@ -95,6 +99,32 @@ var unbuffed: Dictionary[String, int] = {}
 ## False when no weapon is worn or the character doesn't meet the weapon's requirements (Classic World): basic
 ## attacks are refused and the weapon adds nothing.
 var weapon_usable: bool = false
+
+
+## The character's own values as plain data (the exported base stats, skills, SP, HP and MP): what a message or
+## the database carries. The totals are worked out again from them ([method compute_worn]).
+func to_data() -> Dictionary:
+	var data: Dictionary = {"hp": hp, "mp": mp}
+	for key: String in DATA_KEYS:
+		var value: Variant = get(key)
+		data[key] = value.duplicate() if value is Dictionary else value
+	return data
+
+
+## A character's stats from [param data] ([method to_data]'s form); missing keys keep their defaults.
+static func from_data(data: Dictionary) -> CharacterStats:
+	var stats := CharacterStats.new()
+	for key: String in DATA_KEYS:
+		if not data.has(key):
+			continue
+		var current: Variant = stats.get(key)
+		if current is Dictionary:
+			(current as Dictionary).assign(data[key])
+		else:
+			stats.set(key, data[key])
+	stats.hp = int(data.get("hp", -1))
+	stats.mp = int(data.get("mp", -1))
+	return stats
 
 
 ## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative
