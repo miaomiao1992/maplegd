@@ -1485,7 +1485,9 @@ func _run_auto_start() -> void:
 	var found: Dictionary = quests.take_auto_start(Time.get_ticks_msec())
 	for quest_id: int in found["accept"]:
 		if session != null and player != null:
-			session.send_to_server(Packet.quest_action(Packet.QUEST_START, quest_id, 0, int(player.controller.x),
+			var quest: QuestData = Assets.quest(quest_id)
+			var action: int = Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") 					else Packet.QUEST_START
+			session.send_to_server(Packet.quest_action(action, quest_id, 0, int(player.controller.x),
 					int(player.controller.y)))
 	if not (found["announce"] as Array).is_empty():
 		hud.chat_log.add_line(QUEST_ARRIVED, ChatLog.GRAY)

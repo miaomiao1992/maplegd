@@ -38,15 +38,58 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		return
 	match int(message.get("action", -1)):
 		Packet.QUEST_START:
-			_start(session, quest, message)
+			start(session, quest, message)
 		Packet.QUEST_COMPLETE:
-			_complete(server, session, quest, message)
+			complete(server, session, quest, message)
+		Packet.QUEST_START_SCRIPT:
+			_run_script(server, session, quest, message, quest.start_check, "startscript", false)
+		Packet.QUEST_END_SCRIPT:
+			_run_script(server, session, quest, message, quest.complete_check, "endscript", true)
+		Packet.QUEST_FAIL_SCRIPT:
+			_run_script(server, session, quest, message, quest.complete_check, "failscript", false)
 		Packet.QUEST_RESTORE_ITEM:
 			_restore(session, quest, message)
 		Packet.QUEST_FORFEIT:
 			if session.character.quests.get_state(quest.id) == QuestRecords.State.STARTED:
 				session.character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
 				session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
+
+
+## Runs [param check]'s script [param key] for [param quest] (quests.md 4-6) as a conversation with the request's NPC:
+## the start script when the start check passes (but for the script), the end script when the complete check passes
+## ([param needs_complete]), the fail script when the quest is started. A script not written yet says so.
+static func _run_script(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
+		check: Dictionary, key: String, needs_complete: bool) -> void:
+	var character: ServerCharacter = session.character
+	var script_name: String = str(check.get(key, ""))
+	if script_name.is_empty() or character.conversation != null:
+		return
+	var npc_id: int = int(message.get("npc_id", 0))
+	var context: QuestChecks.Context = make_context(session)
+	var records: QuestRecords = character.quests
+	if key == "startscript":
+		if QuestChecks.check_start(quest, context, npc_id if _needs_npc(quest) else QuestChecks.ANY_NPC) != QuestChecks.OK:
+			return
+	elif records.get_state(quest.id) != QuestRecords.State.STARTED:
+		return
+	elif needs_complete and QuestChecks.check_complete(quest, context, npc_id) != QuestChecks.OK:
+		return
+	var path: String = QuestScript.SCRIPT_PATH % script_name
+	var script: QuestScript = (load(path) as GDScript).new() as QuestScript if ResourceLoader.exists(path) \
+			else TodoQuestScript.new()
+	if script is TodoQuestScript:
+		(script as TodoQuestScript).script_name = script_name
+	script.npc_id = npc_id if npc_id != 0 else QuestScript.DEFAULT_SPEAKER
+	script.session = session
+	script.server = server
+	script.quest = quest
+	script.request = message
+	character.conversation = script
+	ServerNpcs.run(character, script)
+
+
+static func _needs_npc(quest: QuestData) -> bool:
+	return int(quest.info.get("selfStart", 0)) == 0 and int(quest.info.get("autoStart", 0)) == 0
 
 
 ## Counts a kill of mob template [param mob_id] for [param session]'s started quests that need it (each entry up to
@@ -85,7 +128,12 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 	return false
 
 
-static func _start(session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+## Starts [param quest] (a start request, or its start script with [param scripted]): the NPC near, the start check,
+## Act/0. A quest with a start script only starts from it.
+static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false) -> void:
+	if quest.start_check.has("startscript") and not scripted:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0
 	if not self_started and not _is_npc_near(session, npc_id, message):
@@ -111,7 +159,13 @@ static func _start(session: ClientSession, quest: QuestData, message: Dictionary
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, 0))
 
 
-static func _complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary) -> void:
+## Completes [param quest] (a complete request, or its end script with [param scripted]): the NPC near, the complete
+## check, Act/1. A quest with an end script only completes from it.
+static func complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
+		scripted: bool = false) -> void:
+	if quest.complete_check.has("endscript") and not scripted:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		return
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0
 	if not self_completed and not _is_npc_near(session, npc_id, message):

@@ -123,7 +123,10 @@ func open_quest(quest_id: int, npc_id: int) -> void:
 
 ## Rule 6: Say/0's lines as Says, the last an Accept / Decline; Accept sends the start, Decline shows Say/0/no.
 func _start(quest: QuestData, npc_id: int) -> void:
-	if quest.start_check.has("startscript") or int(quest.info.get("autoAccept", 0)) != 0:
+	if quest.start_check.has("startscript"):
+		_send_action(Packet.QUEST_START_SCRIPT, quest, npc_id, -1)
+		return
+	if int(quest.info.get("autoAccept", 0)) != 0:
 		_send_action(Packet.QUEST_START, quest, npc_id, -1)
 		return
 	if not quest.say.has("0"):
@@ -146,7 +149,7 @@ func _start(quest: QuestData, npc_id: int) -> void:
 ## Rule 10: Say/1's lines, the last with the reward blocks (an AskMenu when an item is to be chosen).
 func _complete(quest: QuestData, npc_id: int) -> void:
 	if quest.complete_check.has("endscript"):
-		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
+		_send_action(Packet.QUEST_END_SCRIPT, quest, npc_id, -1)
 		return
 	var lines: PackedStringArray = QuestData.get_lines(quest.say.get("1", {}))
 	var choices: Array[Dictionary] = _get_choice_items(quest)
@@ -172,6 +175,9 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 
 ## Rule 12: only the first failing check's stop line (stop/<key>, then stop/default, then the NPC's d0).
 func _show_in_progress(quest: QuestData, npc_id: int) -> void:
+	if quest.complete_check.has("failscript"):
+		_send_action(Packet.QUEST_FAIL_SCRIPT, quest, npc_id, -1)
+		return
 	var code: int = QuestChecks.check_complete(quest, quests.context, npc_id)
 	var stops: Dictionary = (quest.say.get("1", {}) as Dictionary).get("stop", {}) if quest.say.get("1") is Dictionary \
 			else {}

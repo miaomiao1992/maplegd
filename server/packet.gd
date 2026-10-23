@@ -238,6 +238,10 @@ const QUEST_RESTORE_ITEM: int = 0
 const QUEST_START: int = 1
 const QUEST_COMPLETE: int = 2
 const QUEST_FORFEIT: int = 3
+## A quest's start, end or fail script (quests.md 4-6).
+const QUEST_START_SCRIPT: int = 4
+const QUEST_END_SCRIPT: int = 5
+const QUEST_FAIL_SCRIPT: int = 6
 const QUEST_SUCCESS_ACK: int = 7
 ## QUEST_RESULT codes (CW numbering).
 const QUEST_TIMERS_STARTED: int = 8

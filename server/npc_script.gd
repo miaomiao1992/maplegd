@@ -155,6 +155,39 @@ func count_item(item_id: int) -> int:
 	return held
 
 
+## The character's HP and maximum HP.
+func get_hp() -> int:
+	return session.character.stats.hp
+
+
+func get_max_hp() -> int:
+	return session.character.get_max_hp()
+
+
+## Changes the character's HP by [param amount] (kept between 0 and the maximum) and sends it.
+func change_hp(amount: int) -> void:
+	var character: ServerCharacter = session.character
+	character.stats.hp = clampi(character.stats.hp + amount, 0, character.get_max_hp())
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+
+
+## Gives [param amount] EXP with the quest-style gray chat line ("You received EXP (+n)").
+func gain_exp(amount: int) -> void:
+	var character: ServerCharacter = session.character
+	var changed: Array[String] = character.gain_exp(amount, server.exp_table)
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	session.send_to_client(Packet.inc_exp(amount, true, true))
+
+
+## Gives [param count] of [param item_id] like [method give_item], with the quest-style gray chat line
+## ("X xN earned. (Tab)"); false when it doesn't fit.
+func give_quest_item(item_id: int, count: int = 1) -> bool:
+	if not give_item(item_id, count):
+		return false
+	session.send_to_client(Packet.quest_items_effect([[item_id, count]]))
+	return true
+
+
 ## Gives (or, negative, takes) [param amount] mesos; false (and nothing changes) when the character can't pay.
 func gain_mesos(amount: int) -> bool:
 	var stats: CharacterStats = session.character.stats
