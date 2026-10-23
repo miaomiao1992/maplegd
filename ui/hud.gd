@@ -514,7 +514,11 @@ func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper.detail_requested.connect(open_quest_detail)
 	if quest_window != null:
 		quest_window.in_helper = func(quest_id: int) -> bool: return quest_id in quest_helper.listed
-		quest_window.can_add_to_helper = quest_helper.can_add
+		quest_window.can_add_to_helper = quest_helper.is_checkable
+		quest_window.info_window.tool_tip_layer = _popups
+		quest_helper.changed.connect(func() -> void:
+			quest_window.queue_redraw()
+			quest_window.info_window.refresh_buttons())
 		quest_window.helper_toggled.connect(func(quest_id: int) -> void:
 			if quest_id in quest_helper.listed:
 				quest_helper.remove_quest(quest_id)
@@ -713,6 +717,9 @@ func _ready() -> void:
 	_fit()
 	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
 	get_tree().node_added.connect(_add_button_sounds)
+	# Buttons already built before the HUD entered the tree (the status bar's).
+	for button: Node in find_children("*", "BaseButton", true, false):
+		_add_button_sounds(button)
 
 
 ## Gives [param node], when it's a button, the UI sounds (once per button).

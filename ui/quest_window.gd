@@ -71,6 +71,8 @@ const ICON_X: int = 11
 ## In Progress rows start with the quest-helper checkbox; their icon and name shift right by this much.
 const IN_PROGRESS_SHIFT: float = 15.0
 const CHECK_BOX: String = "CheckBox/0"
+const CHECK_AT := Vector2(13, 56)
+const CHECK_SIZE := Vector2(12, 12)
 const STATIC_ICON_Y: int = 55
 const ANIMATED_ICON_Y: int = 53
 ## Per state: the icon and, for animated ones, how far below y 53 it sits.
@@ -459,8 +461,8 @@ func _draw() -> void:
 
 
 ## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
-## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled; the frame
-## meanings are assumed) at (11, 55 + 21i).
+## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled), a control at
+## (11, 55 + 21i) drawing its 12 × 12 art at + (2, 1).
 func _draw_helper_check(quest_id: int, dy: float) -> void:
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	var boxes: SpriteAnimationData = basic.get_animation(CHECK_BOX) if basic != null else null
@@ -469,7 +471,7 @@ func _draw_helper_check(quest_id: int, dy: float) -> void:
 	var on: bool = in_helper.call(quest_id)
 	var enabled: bool = on or can_add_to_helper.call(quest_id)
 	var frame: SpriteData = boxes.frames[(1 if on else 0) + (0 if enabled else 2)]
-	draw_texture(frame.texture, Vector2(ICON_X, STATIC_ICON_Y + dy))
+	draw_texture(frame.texture, CHECK_AT + Vector2(0, dy))
 
 
 func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
@@ -569,8 +571,9 @@ func _gui_input(event: InputEvent) -> void:
 		refresh()
 		return
 	# The In Progress row's checkbox puts the quest on the quest helper or takes it off.
-	if _tab == Tab.IN_PROGRESS and click.position.x < ICON_X + IN_PROGRESS_SHIFT:
-		helper_toggled.emit(row.quest_id)
+	if _tab == Tab.IN_PROGRESS and Rect2(CHECK_AT + Vector2(0, ROW_PITCH * line), CHECK_SIZE).has_point(click.position):
+		if can_add_to_helper.call(row.quest_id) or in_helper.call(row.quest_id):
+			helper_toggled.emit(row.quest_id)
 		queue_redraw()
 		return
 	if index == _selected and info_window.visible:

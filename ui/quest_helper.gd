@@ -18,6 +18,8 @@
 class_name QuestHelper
 extends Control
 
+## The list changed (the quest window's checkboxes and the detail's helper button follow it).
+signal changed
 ## The player double-clicked [param quest_id].
 signal detail_requested(quest_id: int)
 ## A chat line to post: [param text] in log type [param type].
@@ -108,6 +110,14 @@ func _ready() -> void:
 		visible = false)
 	add_child(close)
 	refresh()
+
+
+## Whether [param quest_id]'s quest-window checkbox is enabled: it has requirements and the helper has room or
+## already lists it.
+func is_checkable(quest_id: int) -> bool:
+	var quest: QuestData = Assets.quest(quest_id)
+	return quest != null and not _get_requirements(quest).is_empty() \
+			and (listed.size() < MAX_QUESTS or quest_id in listed)
 
 
 ## Whether [param quest_id] can be added now (the manual rules; the detail panel's button uses it).
@@ -249,6 +259,7 @@ func refresh() -> void:
 			y += LINE * (_get_requirements(Assets.quest(quest_id)).size() + 2)
 	_place_first_time()
 	queue_redraw()
+	changed.emit()
 
 
 func _content_height() -> int:
@@ -294,8 +305,13 @@ func _draw() -> void:
 		_draw_piece("backgrndmax", Vector2.ZERO)
 		@warning_ignore("integer_division")
 		var rows: int = content / LINE
+		# The client copies pieces onto its window canvas (no blending), so the 18-px strips spaced 16 px apart
+		# don't stack their alpha where they overlap: each draws only its 16 px here.
+		var center: SpriteData = layout.get_canvas(ROOT + "backgrndcenter")
 		for row: int in rows:
-			_draw_piece("backgrndcenter", Vector2(0, TOP_HEIGHT + LINE * row))
+			if center != null:
+				draw_texture_rect_region(center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
+						Rect2(0, 0, WIDTH, LINE))
 		_draw_piece("backgrndbottom", Vector2(0, TOP_HEIGHT + LINE * rows))
 	_draw_text(font, TITLE % listed.size(), TITLE_AT)
 	if size.y <= MIN_HEIGHT:

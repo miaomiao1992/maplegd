@@ -46,6 +46,12 @@ const TEXT_COLOR := Color8(0x33, 0x33, 0x33)
 ## StringPool 4064, 2225, 2224, 2227, 2229 (Forfeit's confirmation).
 const TALK_TO_NPC: String = "#e#b! Talk to NPC %s#k#n"
 const FORFEIT_QUESTION: String = "Are you sure you want to quit?"
+## The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc); its box width is estimated from a
+## live screenshot.
+const HELPER_TIP: String = "Click the Quest Helper button to track the currently selected quest. Up to 5 quests can be tracked at once."
+const HELPER_TIP_WIDTH: int = 265
+const TOOL_TIP_DELAY_MS: int = 500
+const TOOL_TIP_FROM_MOUSE := Vector2(20, 10)
 const LEVEL_TEXT: String = "Level %d+"
 const NO_LIMIT: String = "No limit"
 const COMPLETED_ON: String = "Completed on %s"
@@ -53,12 +59,16 @@ const SUMMARY_HEAD: String = "#Wsummary#"
 const REWARD_HEAD: String = "#Wreward#"
 
 var layout: UiLayoutData
+## Where the helper button's tooltip shows (set by the HUD).
+var tool_tip_layer: Control
 ## Whether a quest may go on the quest helper now (its "add to helper" button is disabled otherwise).
 var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
 ## The quest shown and the list tab it was opened from ([enum QuestWindow.Tab]).
 var quest: QuestData
 var tab: int = 0
 
+var _hover_ms: int = 0
+var _tool_tip: UiToolTip
 var _header: String = ""
 var _portrait: SpriteData
 ## The laid-out sections: {"box": bool, "pieces": Array[DialogText.Piece], "height": int}.
@@ -99,6 +109,9 @@ func _ready() -> void:
 	close.pressed.connect(hide)
 	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
 	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
+	# The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc) after a short hover.
+	_buttons["BtArlim"].mouse_entered.connect(func() -> void: _hover_ms = Time.get_ticks_msec())
+	_buttons["BtArlim"].mouse_exited.connect(_hide_tool_tip)
 
 
 ## Shows [param shown] as listed in [param list_tab] ([enum QuestWindow.Tab]), its text substituted with
@@ -152,7 +165,7 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	_buttons["BtClose"].visible = state != 0
 	_buttons["BtGiveup"].visible = state == 1
 	_buttons["BtArlim"].visible = state == 1
-	_buttons["BtArlim"].disabled = not can_add_to_helper.call(quest.id)
+	refresh_buttons()
 	visible = true
 	queue_redraw()
 	_body.queue_redraw()
@@ -167,6 +180,12 @@ func _get_portrait(state: int) -> SpriteData:
 	var npc: NpcData = Assets.npc(npc_id if npc_id != 0 else DEFAULT_PORTRAIT_NPC)
 	var stand: SpriteAnimationData = npc.get_animation(&"stand") if npc != null else null
 	return stand.frames[0] if stand != null and not stand.frames.is_empty() else null
+
+
+## Re-checks the helper button against the helper's list (it changes while the panel shows).
+func refresh_buttons() -> void:
+	if quest != null and _buttons.has("BtArlim"):
+		_buttons["BtArlim"].disabled = not can_add_to_helper.call(quest.id)
 
 
 func _add_section(text: String, boxed: bool, context: Dictionary) -> void:
@@ -222,6 +241,26 @@ func _draw_body() -> void:
 					_body.draw_string(piece_font, at + Vector2(0, piece_font.get_ascent(FONT_SIZE)), piece.text,
 							HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
 		y += height + SECTION_GAP
+
+
+func _process(_delta: float) -> void:
+	var button: TextureButton = _buttons.get("BtArlim")
+	var hovering: bool = button != null and button.visible and button.is_hovered()
+	if not hovering:
+		_hide_tool_tip()
+		return
+	if tool_tip_layer == null or Time.get_ticks_msec() - _hover_ms < TOOL_TIP_DELAY_MS:
+		return
+	if _tool_tip == null:
+		_tool_tip = UiToolTip.show_text(HELPER_TIP, HELPER_TIP_WIDTH)
+		tool_tip_layer.add_child(_tool_tip)
+	_tool_tip.global_position = (get_global_mouse_position() + TOOL_TIP_FROM_MOUSE).floor()
+
+
+func _hide_tool_tip() -> void:
+	if _tool_tip != null:
+		_tool_tip.queue_free()
+		_tool_tip = null
 
 
 func _gui_input(event: InputEvent) -> void:
