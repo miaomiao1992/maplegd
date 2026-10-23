@@ -6,6 +6,8 @@
 class_name GameServer
 extends RefCounted
 
+## An empty field is unloaded after this long (keeping its spawns for a quick return).
+const EMPTY_FIELD_KEEP_MS: int = 300000
 const EXP_TABLE_PATH: String = "res://server/data/exp_table_cw.tres"
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
 
@@ -33,6 +35,8 @@ const HP_REGEN_AMOUNT: int = 10
 const MP_REGEN_AMOUNT: int = 3
 const REGEN_MIN_GAP_MS: int = 9000
 var fields: Dictionary[int, ServerField] = {}
+## When each empty field emptied (server ms).
+var _empty_since_ms: Dictionary[int, int] = {}
 var sessions: Array[ClientSession] = []
 var exp_table: ExpTableData
 var drop_table: DropTableData
@@ -89,6 +93,21 @@ func set_field(session: ClientSession, map_id: int, portal_name: String = "") ->
 	session.send_to_client(Packet.set_field(map_id, portal_name))
 
 
+## Runs the fields with someone in them; an empty field stops (its timers are absolute, so it catches up when
+## someone returns) and is unloaded after [constant EMPTY_FIELD_KEEP_MS] (Phase 3 audit HLT-03).
+func _tick_fields() -> void:
+	for map_id: int in fields.keys():
+		var field: ServerField = fields[map_id]
+		if not field.sessions.is_empty():
+			_empty_since_ms.erase(map_id)
+			field.tick(now_ms)
+			continue
+		var since: int = _empty_since_ms.get_or_add(map_id, now_ms)
+		if now_ms - since >= EMPTY_FIELD_KEEP_MS:
+			fields.erase(map_id)
+			_empty_since_ms.erase(map_id)
+
+
 ## The field of map [param map_id], loaded on first use.
 func get_field(map_id: int) -> ServerField:
 	if not fields.has(map_id):
@@ -102,8 +121,7 @@ func tick(elapsed_ms: int) -> void:
 	for session: ClientSession in sessions.duplicate():
 		for message: Dictionary in session.take_from_client():
 			_handle(session, message)
-	for field: ServerField in fields.values():
-		field.tick(now_ms)
+	_tick_fields()
 	_end_cooldowns()
 	for session: ClientSession in sessions:
 		ServerBuffs.tick(self, session)
