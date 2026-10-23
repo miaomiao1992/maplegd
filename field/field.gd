@@ -187,8 +187,6 @@ var chat_balloon_layer: Node2D
 ## The balloon over the local character, replaced by its next line.
 var player_balloon: ChatBalloon
 var damage_number_layer: Node2D
-## Effects drawn above everything else (the level-up effect).
-var top_effect_layer: Node2D
 ## The map's portals.
 var portals: PortalList
 
@@ -345,9 +343,6 @@ func load_map(id: int) -> void:
 	damage_number_layer = Node2D.new()
 	damage_number_layer.name = &"DamageNumbers"
 	_content.add_child(damage_number_layer)
-	top_effect_layer = Node2D.new()
-	top_effect_layer.name = &"TopEffects"
-	_content.add_child(top_effect_layer)
 	# A map change ends the field timer; a map with a clock area shows its time-of-day clock.
 	hud.remove_field_timer()
 	reactors.clear()
@@ -358,8 +353,6 @@ func load_map(id: int) -> void:
 		clouds.name = &"Clouds"
 		clouds.setup(_get_map_bounds())
 		_content.add_child(clouds)
-		# Under the top effects: live shows LEVEL UP over a cloud (Phase 3 audit RND-05).
-		_content.move_child(clouds, top_effect_layer.get_index())
 	# A map with a ship shows it away and asks the server where it is.
 	_ship = null
 	if not data.ship.is_empty():
@@ -605,6 +598,13 @@ func _on_tick() -> void:
 
 ## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
 ## The status bar reads the character's stats and the client's EXP table (the same values the server uses).
+## World canvas coordinates to the HUD's window pixels: the camera, then the world view's stretch over the window.
+func _get_world_transform() -> Transform2D:
+	var world: Viewport = get_viewport()
+	var stretch: Vector2 = hud.get_viewport().get_visible_rect().size / world.get_visible_rect().size
+	return Transform2D.IDENTITY.scaled(stretch) * world.canvas_transform
+
+
 func _add_hud() -> void:
 	GameCursor.world_hover = _is_npc_under
 	hud.add_status_bar()
@@ -621,6 +621,7 @@ func _add_hud() -> void:
 	hud.add_minimap()
 	hud.get_map_id = func() -> int: return map_id
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
+	hud.get_world_transform = _get_world_transform
 	hud.add_quest_helper(quests)
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
@@ -1791,7 +1792,7 @@ func _spawn_player() -> void:
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
-	player.top_layer = top_effect_layer
+	player.top_layer = hud.world_overlay
 	player.portal_entered.connect(_on_portal_entered)
 	player.swung.connect(_on_swung)
 	player.seats = data.seats

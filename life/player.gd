@@ -211,6 +211,8 @@ var controller: PlayerMovementController
 var send_message: Callable
 ## Where effects drawn above everything else go (set by the field); null draws them on the character.
 var top_layer: Node2D
+## The node in [member top_layer] that follows the character.
+var _top_anchor: Node2D
 ## The character's items as the server last reported them: tab → slot → [code][item id, count][/code] (the
 ## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = {}
@@ -334,6 +336,8 @@ func _process(delta: float) -> void:
 	# Shots are drawn at the frame's time, which trails the last tick like the rest of the field.
 	if _clock != null:
 		_update_shots(_now_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS))
+	if is_instance_valid(_top_anchor):
+		_top_anchor.position = global_position
 
 
 ## Starts a basic attack at [param now_ms] unless one is playing or the character is climbing or dead
@@ -1514,22 +1518,17 @@ func _play_owned_effect(shown: SpriteAnimationData, mirrored: bool, default_z: i
 	return owned
 
 
-## A node in [member top_layer] that follows the character (animation-and-effects.md 21: the level-up effect is
-## at the absolute top z), or the character itself without one.
+## A node in [member top_layer] that follows the character (map-rendering.md 13b: your own level-up draws at raw z 0,
+## above the world and the buff icons), or the character itself without one.
 func _get_top_anchor() -> Node2D:
 	if top_layer == null:
 		return self
-	var anchor: Node2D = top_layer.get_node_or_null(NodePath(str(get_instance_id())))
-	if anchor == null:
-		anchor = Node2D.new()
-		anchor.name = str(get_instance_id())
-		top_layer.add_child(anchor)
-		var follow := RemoteTransform2D.new()
-		follow.update_rotation = false
-		follow.update_scale = false
-		add_child(follow)
-		follow.remote_path = anchor.get_path()
-	return anchor
+	if not is_instance_valid(_top_anchor):
+		_top_anchor = Node2D.new()
+		top_layer.add_child(_top_anchor)
+		tree_exiting.connect(_top_anchor.queue_free)
+	_top_anchor.position = global_position
+	return _top_anchor
 
 
 func _send(message: Dictionary) -> void:

@@ -54,6 +54,11 @@ var npc_dialog: NpcDialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
 var _root := Control.new()
+## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
+## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
+var world_overlay := Node2D.new()
+## Maps world canvas coordinates to window pixels (the camera and the world view's stretch); set by the field.
+var get_world_transform: Callable
 ## StringPool 170.
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups, kept above every window.
@@ -76,6 +81,8 @@ func _init() -> void:
 	buff_tray.name = "BuffTray"
 	buff_tray.tool_tip_layer = _popups
 	_root.add_child(buff_tray)
+	world_overlay.name = "WorldOverlay"
+	_root.add_child(world_overlay)
 	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_popups)
 
@@ -725,6 +732,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if get_world_transform.is_valid():
+		world_overlay.transform = _root.get_global_transform_with_canvas().affine_inverse() * get_world_transform.call()
 	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
