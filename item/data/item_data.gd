@@ -16,6 +16,8 @@ enum Tab {
 
 ## A return scroll's "moveTo" meaning the current map's return map (items.md "Return scrolls").
 const NEAREST_TOWN: int = 999999999
+## The map areas' continents (Map/Map/AreaCode.img).
+const AREA_CODES: String = "AreaCode"
 
 ## Stack size when the item doesn't say (Classic World's default, as v83's).
 const DEFAULT_SLOT_MAX: int = 100
@@ -81,8 +83,8 @@ func get_sell_price(quantity: int) -> int:
 ## Whether [param item_id] is a chair (Set-up 301xxxx).
 ## Where return scroll [param item] used on [param map_id] leads, or why it can't go: [target map, refusal],
 ## the refusal "" when allowed, else "map" (SP 182: field limit bits 5 / 8, the current map, no return map) or
-## "place" (SP 2119: another continent without ignoreContinent, an unknown map). A map's continent is assumed to
-## be its id / 100,000,000 (not in the spec).
+## "place" (SP 2119: another continent without ignoreContinent, an unknown map). Continents: [method
+## get_continent].
 static func get_scroll_target(item: ItemData, map_id: int, map_info: MapInfoData) -> Array:
 	var move_to: int = int(item.spec.get("moveTo", 0))
 	var limit: int = map_info.field_limit if map_info != null else 0
@@ -95,11 +97,22 @@ static func get_scroll_target(item: ItemData, map_id: int, map_info: MapInfoData
 		return [target, ""] if Assets.has_map(target) else [0, "place"]
 	if limit & MapInfoData.FieldLimit.NO_TOWN_SCROLL or move_to == map_id:
 		return [0, "map"]
-	@warning_ignore("integer_division")
-	var other_continent: bool = move_to / 100000000 != map_id / 100000000
-	if (other_continent and int(item.info.get("ignoreContinent", 0)) == 0) or not Assets.has_map(move_to):
+	var continent: int = get_continent(map_id)
+	var same_continent: bool = continent >= 0 and continent == get_continent(move_to)
+	if (not same_continent and int(item.info.get("ignoreContinent", 0)) == 0) or not Assets.has_map(move_to):
 		return [0, "place"]
 	return [move_to, ""]
+
+
+## [param map_id]'s continent (items.md "Return scrolls" 2): its area (id / 10,000,000) looked up in
+## Map/Map/AreaCode.img; −1 for an area missing from it, area 9 and maps 200090000–200099999 (never the same).
+static func get_continent(map_id: int) -> int:
+	@warning_ignore("integer_division")
+	var area: int = map_id / 10000000
+	var codes: UiLayoutData = Assets.ui_layout(AREA_CODES)
+	if area == 9 or (map_id >= 200090000 and map_id <= 200099999) or codes == null:
+		return -1
+	return int(codes.get_value("%02d" % area, -1))
 
 
 static func is_chair(item_id: int) -> bool:
