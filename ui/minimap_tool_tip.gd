@@ -3,12 +3,14 @@
 ## (the RE, M, 2026-10-23: as the world map's tooltip; the fill color argument is ignored),
 ## W = max(line widths) + 16, the first line at y = p (p = font height / 2), the divider (UI/Tooltip.img
 ## "WorldMap/Line", stretched) at (8, p + f + 2) and the second line at y = p + f + 5. Shown at the cursor + (20, 20).
-## Assumed: Arial 12 white text, the box as tall as its last line + p.
+## Assumed: Arial 12 white text, the box as tall as its last line + p, f = 12.
 class_name MinimapToolTip
 extends Control
 
 const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
+## The client font's height f (Godot's Arial 12 reports 15; Phase 3 audit WUI-02).
+const FONT_HEIGHT: int = 12
 const SIDE_ROOM: int = 16
 const LINE_AT_X: int = 8
 const CURSOR_OFFSET := Vector2(20, 20)
@@ -30,7 +32,7 @@ func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 	var width: int = 0
 	for line: String in lines:
 		width = maxi(width, _width(font, line))
-	var font_height: int = roundi(font.get_height(FONT_SIZE)) if font != null else 15
+	var font_height: int = FONT_HEIGHT
 	@warning_ignore("integer_division")
 	var pad: int = font_height / 2
 	var height: int = pad + font_height + pad
@@ -49,7 +51,7 @@ func _draw() -> void:
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:
 		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
-	var font_height: int = roundi(font.get_height(FONT_SIZE))
+	var font_height: int = FONT_HEIGHT
 	@warning_ignore("integer_division")
 	var pad: int = font_height / 2
 	_draw_centered(font, lines[0], pad)

@@ -56,6 +56,9 @@ const MARKED_PORTALS: Array[int] = [2, 7]
 const TRANSPORT_NPC: int = 9010022
 const EVENT_NPC_FROM: int = 9000000
 const EVENT_NPC_TO: int = 9019999
+## Ids in the event range that still show the plain npc mark (ui-drawing.md "Minimap").
+const EVENT_NPC_EXCEPTIONS: Array[int] = [9010009, 9000040, 9000041, 9000072, 9000073, 9000074, 9000075, 9000076,
+		9000077, 9000078, 9000079, 9000080, 9000082]
 ## A startable quest this many levels below the character is low-level (the startnpc2 mark).
 const LOW_LEVEL_GAP: int = 10
 ## The hover boxes around a marker's point: x from, x to, y from, y to.
@@ -205,7 +208,7 @@ func _get_plain_marker(npc_id: int) -> String:
 
 
 static func _is_event_npc(npc_id: int) -> bool:
-	return npc_id >= EVENT_NPC_FROM and npc_id <= EVENT_NPC_TO
+	return npc_id >= EVENT_NPC_FROM and npc_id <= EVENT_NPC_TO and not EVENT_NPC_EXCEPTIONS.has(npc_id)
 
 
 func _has_npcs() -> bool:
