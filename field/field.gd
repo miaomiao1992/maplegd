@@ -148,6 +148,8 @@ var _debug_keys_sent: bool = false
 var regen := RegenRequests.new()
 ## The tombstone on the dead character, and until when a revive request blocks a new death dialog.
 var tombstone: Tombstone
+## The map's hidden portals (pt 10 / 11), revealed near the character.
+var _hidden_portals: Array[MapPortal] = []
 var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
@@ -319,6 +321,10 @@ func load_map(id: int) -> void:
 	add_child(_content)
 	map.name = &"Map"
 	_content.add_child(map)
+	_hidden_portals.clear()
+	for portal: MapPortal in map.find_children("*", "MapPortal", true, false):
+		if MapPortal.HIDDEN_SETS.has(portal.type):
+			_hidden_portals.append(portal)
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
 	_content.add_child(chat_balloon_layer)
@@ -551,6 +557,7 @@ func _on_tick() -> void:
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		_reveal_hidden_portals()
 		for view: ReactorView in reactors.values().duplicate():
 			if is_instance_valid(view):
 				view.tick(time_ms)
@@ -952,6 +959,16 @@ func _handle_message(message: Dictionary) -> void:
 					int(message["duration_ms"]))
 		Packet.FIELD_EFFECT:
 			_show_field_effect(message)
+
+
+## Shows the hidden portals the character is near (field.md Portals 7).
+func _reveal_hidden_portals() -> void:
+	if _hidden_portals.is_empty():
+		return
+	var at := Vector2i(int(player.controller.x), int(player.controller.y))
+	for portal: MapPortal in _hidden_portals:
+		if is_instance_valid(portal):
+			portal.update_reveal(at)
 
 
 ## A field effect (FIELD_EFFECT; field.md "Field effects and KPQ" 1): a summon animation at a point, a screen shake,

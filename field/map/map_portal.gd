@@ -7,6 +7,10 @@ extends SpriteAnimationPlayer
 ## Animation of visible portals without an "image" of their own.
 const DEFAULT_IMAGE: String = "default"
 const EDITOR_COLOR := Color(1.0, 0.5, 0.0)
+## Hidden portals (pt 10 "ph", pt 11 "psh") appear while the character is within this of them (field.md Portals 7):
+## portalStart once, portalContinue looping, and portalExit once on leaving (Phase 3 audit FLD-03).
+const REVEAL_RANGE := Vector2i(100, 50)
+const HIDDEN_SETS: Dictionary = {PortalList.Type.HIDDEN_ANIMATED: "ph", PortalList.Type.SCRIPT_HIDDEN_ANIMATED: "psh"}
 
 ## Index of the portal within its map.
 @export var id: int
@@ -26,9 +30,50 @@ const EDITOR_COLOR := Color(1.0, 0.5, 0.0)
 ## Every other portal property (e.g. "image", "hRange"), keyed by its WZ name.
 @export var properties: Dictionary = {}
 
+## Whether a hidden portal is shown (the character in range).
+var _revealed: bool = false
+
 
 func _ready() -> void:
 	_update_animation()
+	finished.connect(_on_phase_finished)
+
+
+## Shows or hides a hidden portal for the character at [param character] (each update).
+func update_reveal(character: Vector2i) -> void:
+	if not HIDDEN_SETS.has(type):
+		return
+	var at := Vector2i(roundi(position.x), roundi(position.y))
+	var near: bool = absi(character.x - at.x) <= REVEAL_RANGE.x and absi(character.y - at.y) <= REVEAL_RANGE.y
+	if near == _revealed:
+		return
+	_revealed = near
+	_play_phase("portalStart" if near else "portalExit", false)
+
+
+func _play_phase(phase: String, loop: bool) -> void:
+	var sprites: SpriteAnimationSetData = Assets.portal_sprites()
+	var image: String = str(properties.get("image", DEFAULT_IMAGE))
+	var key: String = "%s/%s/%s" % [HIDDEN_SETS[type], image, phase]
+	var shown: SpriteAnimationData = sprites.get_animation(key) if sprites != null else null
+	if shown == null and sprites != null:
+		shown = sprites.get_animation("%s/%s/%s" % [HIDDEN_SETS[type], DEFAULT_IMAGE, phase])
+	looping = loop
+	animation = shown
+	visible = shown != null
+	if shown != null:
+		restart()
+
+
+## A hidden portal's start goes on into its loop; its exit leaves it hidden.
+func _on_phase_finished() -> void:
+	if not HIDDEN_SETS.has(type):
+		return
+	if _revealed:
+		_play_phase("portalContinue", true)
+	else:
+		animation = null
+		visible = false
 
 
 func _validate_property(property: Dictionary) -> void:
