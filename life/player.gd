@@ -26,8 +26,13 @@ const TELEPORT_NUDGE: int = 10
 const TELEPORT_STEP: int = 2
 ## The process Teleport's lockout blocks (none live; skills.md 5.4).
 const TELEPORT_LOCKOUT_PROCESS: int = 8
-## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
-const RUSH_DASH_MS: int = 270
+## Rush's dash (skills.md 25): vx = range / this, px per tick; this many full-speed steps, each finding the floor
+## within this band; then this many steps slowing by this factor (each band |vx|).
+const RUSH_SPEED_DIVISOR: int = 6
+const RUSH_FIRST_STEPS: int = 3
+const RUSH_FIRST_BAND: int = 30
+const RUSH_SLOW_STEPS: int = 6
+const RUSH_SLOWDOWN: float = 0.8
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
@@ -264,8 +269,8 @@ var _afterimage: AfterimageData
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
 ## A Rush dash: where it lands and when (−1: none).
-var _dash_target := Vector2i.ZERO
-var _dash_until_ms: int = -1
+var _dash_steps: Array[Vector2i] = []
+var _dashing: bool = false
 ## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
 var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
@@ -330,7 +335,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	controller.dead = stats.hp <= 0
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
-	_land_dash()
+	_step_dash()
 	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif not keys_blocked and not frozen_field:
@@ -461,6 +466,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
+		return
+	# Rush can't be used again while its dash runs (skills.md 25).
+	if skill.is_rush() and is_dashing():
 		return
 	CharacterAttack.speed_bonus = _get_booster_bonus()
 	# CW's order (skills.md 5): the cooldowns, the weapon, the state, the air and rope test, the cost, then the Final
@@ -1209,7 +1217,7 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 ## character's movement, and the common hit tail (invincibility, blink, hit face, alert) with hit report index −3.
 ## Ignored while invincible or dead; no roll, defense or stance.
 func check_obstacles(obstacles: Array[MapObject]) -> void:
-	if obstacles.is_empty() or not body_attack.is_vulnerable() \
+	if obstacles.is_empty() or not body_attack.is_vulnerable() or is_dashing() \
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
 	var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous,
@@ -1278,6 +1286,8 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 ## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back. Under a Cleric's
 ## Invincible a hit also reflects damage to the mob ([method _roll_reflect]).
 func _on_mob_touched(mob: Mob) -> void:
+	if is_dashing():
+		return
 	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken,
 			mob.temporary)
 	var reflect: Array = _roll_reflect(mob) if outcome[0] == DamageFormulas.Result.HIT else [0, false]
@@ -1336,7 +1346,7 @@ func _on_landed_hard(fast_falling_updates: int) -> void:
 ## Rect and targeted attacks land while the hit timer is at or below zero, so a miss's timer doesn't protect, and
 ## deal each of the attack's hits, clearing the timer before each one (CMob 0x141CC8390 / 0x141CC7410).
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
-	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD or is_dashing():
 		return
 	# In Dark Sight only magic attacks land (combat.md 44; no live attack has "ignoreDarkSight").
 	if is_in_dark_sight() and not hit.attack.magic:
@@ -1887,27 +1897,52 @@ func _get_booster_bonus() -> int:
 			else 0
 
 
-## Rush's dash (skills.md 25): [param distance] px forward in two path elements (about 90 + 180 ms). Assumed (M):
-## the character lands at the end, short of the first wall, on the ground below that point (no move without one).
+## Rush's dash (skills.md 25): a dash queue played one step per 30 ms tick. vx = ±trunc(range / 6) px per tick:
+## three steps of vx (a floor band of 30 px), then six of vx = trunc(vx × 0.8) (a band of |vx|): ±116 px at range 130,
+## ±144 at 150. Every hit is ignored while it runs ([method is_dashing]).
 func _start_rush_dash(distance: int, facing_left: bool) -> void:
-	var direction: int = -1 if facing_left else 1
-	var from := Vector2i(int(controller.x), int(controller.y))
-	var to := Vector2i(from.x + direction * distance, from.y)
-	var blocked: Array = controller.space.find_line_block(from.x, from.y - 1, to.x, to.y - 1, controller.group)
-	if not blocked.is_empty():
-		to.x = int((blocked[0] as Vector2i).x) - direction
-	if controller.space.find_foothold_below(to.x, to.y - TELEPORT_DROP)[0] == null:
-		return
-	_dash_target = Vector2i(to.x, to.y - TELEPORT_DROP)
-	_dash_until_ms = _now_ms + RUSH_DASH_MS
+	@warning_ignore("integer_division")
+	var vx: int = (-1 if facing_left else 1) * (distance / RUSH_SPEED_DIVISOR)
+	_dash_steps.clear()
+	for index: int in RUSH_FIRST_STEPS:
+		_dash_steps.append(Vector2i(vx, RUSH_FIRST_BAND))
+	for index: int in RUSH_SLOW_STEPS:
+		vx = int(vx * RUSH_SLOWDOWN)
+		_dash_steps.append(Vector2i(vx, absi(vx)))
+	_dashing = true
 
 
-## Ends a Rush dash whose time is up.
-func _land_dash() -> void:
-	if _dash_until_ms < 0 or _now_ms < _dash_until_ms:
+## Whether a Rush dash runs (its steps, and the tick after the last): hits are ignored meanwhile (SetDamaged's
+## exit; skills.md 25).
+func is_dashing() -> bool:
+	return _dashing
+
+
+## Plays one step of a running Rush dash (skills.md 25): x moves by the step's vx and y follows the nearer floor below
+## or above within the step's band (a tie goes below), 1 px over it; without a floor there (an edge, a gap, a step
+## higher than the band) the dash ends without moving. Walls aren't tested. The tick after the last step ends it.
+## The character is attached to the floor it found (M: CW's foothold resync after the dash isn't traced).
+func _step_dash() -> void:
+	if not _dashing:
 		return
-	_dash_until_ms = -1
-	controller.move_to(_dash_target.x, _dash_target.y)
+	if _dash_steps.is_empty():
+		_dashing = false
+		return
+	var step: Vector2i = _dash_steps.pop_front()
+	var space: PhysicalSpace = controller.space
+	var x: int = int(controller.x) + step.x
+	var y: int = int(controller.y)
+	var below: Array = space.find_foothold_below(x, y, y + step.y)
+	var above: Array = space.find_floor_at_or_above(x, y, y - step.y)
+	var chosen: Array = []
+	if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
+		chosen = below
+	elif above[0] != null:
+		chosen = above
+	if chosen.is_empty():
+		_dash_steps.clear()
+		return
+	controller.place(x, int(chosen[1]), 0.0, 0.0, controller.move_action, chosen[0])
 	_track(controller)
 
 
