@@ -321,6 +321,12 @@ func load_map(id: int) -> void:
 	hud.remove_field_timer()
 	reactors.clear()
 	_map_clock = null
+	# Maps with info "cloud" get the drifting cloud overlay (field.md "Weather" 6).
+	if data.info != null and int(data.info.properties.get("cloud", 0)) != 0:
+		var clouds := CloudOverlay.new()
+		clouds.name = &"Clouds"
+		clouds.setup(_get_map_bounds())
+		_content.add_child(clouds)
 	# A map with a ship shows it away and asks the server where it is.
 	_ship = null
 	if not data.ship.is_empty():
@@ -1365,6 +1371,27 @@ func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
 func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
 	session.send_to_server(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
 	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, time_ms)
+
+
+## The map's bounds: its view range where set, else its footholds' extent.
+func _get_map_bounds() -> Rect2i:
+	var low := Vector2i(1 << 30, 1 << 30)
+	var high := Vector2i(-(1 << 30), -(1 << 30))
+	for foothold: Foothold in space.footholds.values():
+		low = Vector2i(mini(low.x, mini(foothold.x1, foothold.x2)), mini(low.y, mini(foothold.y1, foothold.y2)))
+		high = Vector2i(maxi(high.x, maxi(foothold.x1, foothold.x2)), maxi(high.y, maxi(foothold.y1, foothold.y2)))
+	var info: MapInfoData = data.info
+	if info != null:
+		var edges: int = info.view_range_edges
+		if edges & MapInfoData.ViewRangeEdge.LEFT:
+			low.x = info.view_range_left
+		if edges & MapInfoData.ViewRangeEdge.TOP:
+			low.y = info.view_range_top
+		if edges & MapInfoData.ViewRangeEdge.RIGHT:
+			high.x = info.view_range_right
+		if edges & MapInfoData.ViewRangeEdge.BOTTOM:
+			high.y = info.view_range_bottom
+	return Rect2i(low, (high - low).max(Vector2i.ONE))
 
 
 ## The field limits that act on entering: close every window, open the minimap in full.
