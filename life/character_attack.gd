@@ -648,21 +648,22 @@ static func is_push_immune(mob: MobData) -> bool:
 ## 0x142A00F30; combat.md 18): none beyond type 1 for mobs with "defenseMob", "ignoreMoveImpact", "boss" or
 ## "invincible"; else type 5 for Rush; type 2 for Power Knockback when its "prop" passed for the attack
 ## ([param pushed]), and for process-type-1 skills without both 19 and 27 when [param random] rolls under
-## [param weapon]'s chance; type 1 otherwise, with no roll.
+## [param weapon]'s chance; type 1 otherwise, with no roll. For an immune mob a process-1 skill still draws its roll
+## (using up a random number) and gives type 1.
 static func get_skill_knockback(skill: SkillData, weapon: AvatarPartData, mob: MobData, pushed: bool,
 		random: CRand32) -> int:
-	if is_push_immune(mob):
-		return 1
+	var immune: bool = is_push_immune(mob)
 	if skill.is_rush():
-		return 5
+		return 1 if immune else 5
 	if pushed:
-		return 2
+		return 1 if immune else 2
 	var processes: Array[int] = skill.get_process_types()
 	if NO_ROLL_PROCESSES.all(func(process: int) -> bool: return process in processes):
 		return 1
 	if KNOCKBACK_ROLL_PROCESS in processes:
 		var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
-		return 2 if random.next() % 100 < chance else 1
+		var rolled: bool = random.next() % 100 < chance
+		return 2 if rolled and not immune else 1
 	return 1
 
 
