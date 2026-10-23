@@ -5,8 +5,8 @@
 ## minutes from 60 s (Basic's ItemNo digits from (0, 20)), whole seconds from 5 s (QuickSlot's yellow
 ## "skillCooldownNumber/2" digits centered, overlapping 2 px), nothing under 5 s; once it drops to 3 s the icon fades 210 → 64
 ## every 500 ms. Hovering shows the skill tooltip at the cursor (kept on screen); right-clicking asks to cancel the
-## buff (at most every 200 ms). Redrawn every 90 ms. Item buffs (IconBase/0 under the item's icon) come with buff
-## items.
+## buff (at most every 200 ms). Redrawn every 90 ms. An item buff (reason −item id) draws BuffIcon.img IconBase/0
+## with the item's iconRaw centered on it (ignoring origins) and shows the item tooltip.
 class_name BuffTray
 extends Control
 
@@ -39,6 +39,8 @@ const SECONDS: String = "skillCooldownNumber/2"
 const SECONDS_OVERLAP: int = 2
 const MAX_MINUTES: int = 9998
 const CANCEL_GAP_MS: int = 200
+const ITEM_BASE_UI: String = "BuffIcon"
+const ITEM_BASE: String = "IconBase/0"
 
 ## The character's temporary stats and skill levels (the tooltip's level).
 var temporary: TemporaryStats
@@ -52,7 +54,7 @@ var tool_tip_layer: Control
 var _order: Array[int] = []
 var _lengths: Dictionary[int, int] = {}
 var _since_update_ms: float = 0.0
-var _tool_tip: SkillToolTip
+var _tool_tip: Control
 var _tool_tip_reason: int = 0
 var _last_cancel_ms: int = -CANCEL_GAP_MS
 ## Each reason's time left at the last update, and when its blink started.
@@ -134,14 +136,18 @@ func _update_blink(reason: int, left: int) -> void:
 ## One buff's icon at [param at]: [param left] ms of [param length] (−1 / [constant TemporaryStats.NO_END] for a
 ## toggle: no shade, no time).
 func _draw_icon(at: Vector2, reason: int, left: int, length: int) -> void:
-	var skill: SkillData = Assets.skill(reason)
-	if skill == null or skill.icon == null or skill.icon.texture == null:
-		return
 	var alpha: float = ICON_ALPHA
 	if _blink_start.has(reason):
 		var phase: float = float((Time.get_ticks_msec() - int(_blink_start[reason])) % BLINK_PERIOD_MS) / BLINK_PERIOD_MS
 		alpha = lerpf(ICON_ALPHA, BLINK_ALPHA, phase)
-	draw_texture(skill.icon.texture, at, Color(1, 1, 1, alpha))
+	if reason < 0:
+		if not _draw_item_icon(at, -reason, alpha):
+			return
+	else:
+		var skill: SkillData = Assets.skill(reason)
+		if skill == null or skill.icon == null or skill.icon.texture == null:
+			return
+		draw_texture(skill.icon.texture, at, Color(1, 1, 1, alpha))
 	if left < 0 or length <= 0:
 		return
 	@warning_ignore("integer_division")
@@ -158,6 +164,21 @@ func _draw_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 	elif left >= TEXT_FROM_MS:
 		@warning_ignore("integer_division")
 		_draw_seconds(str(left / 1000), at)
+
+
+## An item buff's icon: IconBase/0, then the item's iconRaw centered on it. False when there is no art.
+func _draw_item_icon(at: Vector2, item_id: int, alpha: float) -> bool:
+	var item: ItemData = Assets.item(item_id)
+	var base: SpriteData = Assets.ui_layout(ITEM_BASE_UI).get_canvas(ITEM_BASE) \
+			if Assets.ui_layout(ITEM_BASE_UI) != null else null
+	if item == null or item.icon_raw == null or item.icon_raw.frames.is_empty() or base == null:
+		return false
+	var icon: Texture2D = item.icon_raw.frames[0].texture
+	draw_texture(base.texture, at, Color(1, 1, 1, alpha))
+	var offset := Vector2(maxf(0.0, floorf((ICON_SIZE - icon.get_width()) / 2.0)),
+			maxf(0.0, floorf((ICON_SIZE - icon.get_height()) / 2.0)))
+	draw_texture(icon, at + offset, Color(1, 1, 1, alpha))
+	return true
 
 
 ## Minutes in ItemNo digits from [param at], touching.
@@ -235,9 +256,13 @@ func _update_tool_tip() -> void:
 		if is_instance_valid(_tool_tip):
 			_tool_tip.queue_free()
 		_tool_tip = null
-		var skill: SkillData = Assets.skill(reason) if reason != 0 else null
+		var skill: SkillData = Assets.skill(reason) if reason > 0 else null
+		var item: ItemData = Assets.item(-reason) if reason < 0 else null
 		if skill != null and tool_tip_layer != null:
 			_tool_tip = SkillToolTip.show_skill(skill, stats.get_skill_level(reason) if stats != null else 1)
+			tool_tip_layer.add_child(_tool_tip)
+		elif item != null and tool_tip_layer != null:
+			_tool_tip = ItemToolTip.show_item(item)
 			tool_tip_layer.add_child(_tool_tip)
 	if not is_instance_valid(_tool_tip):
 		return

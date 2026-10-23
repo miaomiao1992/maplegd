@@ -30,6 +30,8 @@ const PDD: int = 86
 const MDD: int = 87
 const ACC: int = 88
 const EVA: int = 89
+const CRT: int = 90
+const CRD: int = 91
 const SPEED: int = 92
 const JUMP: int = 93
 const BOOSTER: int = 96
@@ -80,6 +82,12 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 	4101001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
 	4201001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
 }
+## What a buff item's `spec` keys set (items.md "Using items" 5): key → regular stat, with the item's −id as the
+## reason.
+const ITEM_STATS: Dictionary[String, int] = {
+	"pad": PAD, "mad": MAD, "pdd": PDD, "mdd": MDD, "acc": ACC, "eva": EVA, "crt": CRT, "crd": CRD,
+	"speed": SPEED, "jump": JUMP,
+}
 ## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
 const MOB_INDIE_PAD: int = 0
 const MOB_INDIE_PADR: int = 1
@@ -125,6 +133,17 @@ func is_indie(stat: int) -> bool:
 ## Whether [param skill_id] sets temporary stats on its user.
 static func is_buff_skill(skill_id: int) -> bool:
 	return SKILL_STATS.has(skill_id)
+
+
+## The stats a buff item sets: stat → n (empty for an item without a "time" or stat keys).
+static func get_item_values(item: ItemData) -> Dictionary[int, int]:
+	var values: Dictionary[int, int] = {}
+	if int(item.spec.get("time", 0)) <= 0:
+		return values
+	for key: String in ITEM_STATS:
+		if int(item.spec.get(key, 0)) != 0:
+			values[ITEM_STATS[key]] = int(item.spec[key])
+	return values
 
 
 ## The stats [param skill] sets at [param level] (from [param table], the user's by default): stat → n.

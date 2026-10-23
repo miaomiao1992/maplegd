@@ -168,8 +168,8 @@ func _end_cooldowns() -> void:
 ## "hp" / "mp" plus "hpR" / "mpR" percent of the maximum, raised by Improved HP / MP Recovery's "y" percent,
 ## capped; decomp/notes/research_passes/items_use_followup.md 6: the client never computes it, and whether the
 ## passive raises the total or only the flat part isn't known, so the total), and its cooldown started. Every
-## answer clears the client's pending request. Buff items ("time") aren't supported yet (there are no temporary
-## stats) and are refused.
+## answer clears the client's pending request. Buff items ("time" with stat keys) set their temporary stats
+## (ServerBuffs.use_item); morph items aren't supported yet and are refused.
 func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var slot: int = int(message["slot"])
@@ -178,8 +178,9 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var item: ItemData = Assets.item(item_id)
 	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
-			or character.cooldowns.has(_get_cooldown_group(item)) or int(item.spec.get("time", 0)) > 0 \
-			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR"))
+			or character.cooldowns.has(_get_cooldown_group(item)) or item.spec.has("morph") \
+			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
+				or not TemporaryStats.get_item_values(item).is_empty())
 	if refused:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
@@ -191,6 +192,8 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var max_mp: int = character.get_max_mp()
 	stats.hp = mini(stats.hp + _get_recovery(stats, item, "hp", max_hp, HP_RECOVERY_SKILL), max_hp)
 	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", max_mp, MP_RECOVERY_SKILL), max_mp)
+	if not TemporaryStats.get_item_values(item).is_empty():
+		ServerBuffs.use_item(self, session, item)
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:

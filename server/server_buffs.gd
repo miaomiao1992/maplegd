@@ -65,6 +65,19 @@ static func _set_skill_stats(server: GameServer, session: ClientSession, skill: 
 	session.send_to_client(Packet.temporary_stat_set(regular, indie, extras))
 
 
+## A buff item was used: its stats for its "time" (ms), the reason −item id, replacing the same stats' older
+## values (items.md "Using items" 5).
+static func use_item(server: GameServer, session: ClientSession, item: ItemData) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	var duration: int = int(item.spec["time"])
+	var regular: Dictionary = {}
+	var values: Dictionary[int, int] = TemporaryStats.get_item_values(item)
+	for stat: int in values:
+		temporary.set_stat(stat, values[stat], -item.id, server.now_ms + duration)
+		regular[stat] = [values[stat], -item.id, duration]
+	session.send_to_client(Packet.temporary_stat_set(regular, {}, {}))
+
+
 ## Removes every stat [param skill_id] holds (a cancel request or a toggle's second use) and sends the reset;
 ## nothing for a stat the character doesn't have (buffs.md "The server must").
 static func cancel(session: ClientSession, skill_id: int) -> void:
