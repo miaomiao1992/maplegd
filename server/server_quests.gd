@@ -6,6 +6,9 @@
 class_name ServerQuests
 extends RefCounted
 
+## The Effect/Quest.img art sent on every completion (0 or 1; the live choice isn't known, M).
+const QUEST_CLEAR_ART: int = 0
+
 ## How far (each axis) the character may stand from the quest's NPC: the click talk range.
 const NPC_RANGE: int = ServerNpcs.TALK_RANGE
 
@@ -227,8 +230,10 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	_give_skills(session, act)
-	# Every completion plays the quest-clear effect and sound (live, the user 2026-10-23).
+	# Every completion plays the quest-clear sound and art (live, the user 2026-10-23): type 15 for the sound, type 8's
+	# effect form for Effect/Quest.img (quests.md 1c; which n CW sends is unknown, [R]).
 	session.send_to_client(Packet.quest_clear_effect())
+	session.send_to_client(Packet.quest_effect("", QUEST_CLEAR_ART))
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
 	return true
 

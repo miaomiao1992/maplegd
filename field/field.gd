@@ -71,6 +71,8 @@ const ITEM_EARNED: String = "%s x%d earned. (%s)"
 const ITEM_LOST: String = "%s x%d has been lost. (%s)"
 const TAB_NAMES: Dictionary = {ItemData.Tab.EQUIP: "Equip", ItemData.Tab.USE: "Use", ItemData.Tab.SETUP: "Setup",
 		ItemData.Tab.ETC: "Etc", ItemData.Tab.DECO: "Dec.", ItemData.Tab.CASH: "Cash"}
+## Effect/Quest.img: the quest effect art (user effect 8's effect form).
+const QUEST_EFFECT: String = "quest"
 ## The field effect screens (Map/Effect.img).
 const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
@@ -194,6 +196,8 @@ var chat_balloon_layer: Node2D
 ## The balloon over the local character, replaced by its next line.
 var player_balloon: ChatBalloon
 var damage_number_layer: Node2D
+## Effects with no owner, at absolute z 398500 (map-rendering.md 13b).
+var free_effect_layer: Node2D
 ## The map's portals.
 var portals: PortalList
 
@@ -349,6 +353,10 @@ func load_map(id: int) -> void:
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
 	_content.add_child(chat_balloon_layer)
+	# Free effects (map-rendering.md 13b, z 398500): above the balloons, under the damage numbers.
+	free_effect_layer = Node2D.new()
+	free_effect_layer.name = &"FreeEffects"
+	_content.add_child(free_effect_layer)
 	damage_number_layer = Node2D.new()
 	damage_number_layer.name = &"DamageNumbers"
 	_content.add_child(damage_number_layer)
@@ -1011,7 +1019,10 @@ func _handle_message(message: Dictionary) -> void:
 			_on_temporary_changed()
 		Packet.USER_EFFECT:
 			if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
-				_show_quest_items(message["entries"])
+				if (message["entries"] as Array).is_empty():
+					_show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
+				else:
+					_show_quest_items(message["entries"])
 			if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
 				player.play_quest_clear()
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
@@ -1796,6 +1807,16 @@ func _show_system_message(message: Dictionary) -> void:
 
 ## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
 ## with the item's tab (SP 234 / 237; the tab names Equip / Use / Setup / Etc / Dec. / Cash, quests.md 1a).
+## User effect 8's effect form (quests.md 1c): [param text] in the side messages, Effect/Quest.img/[param effect] as a
+## free effect at the character's position (z 398500: above balloons, under damage numbers; no sound).
+func _show_quest_effect(text: String, effect: int) -> void:
+	if not text.is_empty():
+		hud.side_messages.add_line(text)
+	var art: SpriteAnimationSetData = Assets.effect(QUEST_EFFECT) if effect >= 0 else null
+	if art != null and player != null:
+		OneShotEffect.play(free_effect_layer, art.get_animation(str(effect)), Vector2(player.shown_position))
+
+
 func _show_quest_items(entries: Array) -> void:
 	for entry: Array in entries:
 		var item_id: int = int(entry[0])

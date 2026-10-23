@@ -124,8 +124,9 @@ const USER_EFFECT: int = CLONE_OP_BASE + 29
 const USER_EFFECT_HEAL: int = 16
 ## The items a quest gave and took (CW user effect 8): "entries" = [item id, count] each.
 const USER_EFFECT_QUEST_ITEMS: int = 8
-## The quest-clear user effect: its art and the QuestClear sound on the character (live: every completion; audio.md 12).
-const USER_EFFECT_QUEST_CLEAR: int = 9
+## The quest-clear user effect (CW type 15, no payload; quests.md 1c): Game/QuestClear and BasicEff's QuestClear art
+## (none live).
+const USER_EFFECT_QUEST_CLEAR: int = 15
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -616,6 +617,12 @@ static func inc_fame(amount: int) -> Dictionary:
 
 static func quest_items_effect(entries: Array) -> Dictionary:
 	return {"op": USER_EFFECT, "type": USER_EFFECT_QUEST_ITEMS, "entries": entries}
+
+
+## User effect 8 with no items (quests.md 1c): [param message] for the side messages when not empty, and
+## Effect/Quest.img/[param effect] as a free effect on the character when ≥ 0 (no sound).
+static func quest_effect(message: String, effect: int) -> Dictionary:
+	return {"op": USER_EFFECT, "type": USER_EFFECT_QUEST_ITEMS, "entries": [], "message": message, "effect": effect}
 
 
 static func inc_sp(job: int, sp: int) -> Dictionary:
