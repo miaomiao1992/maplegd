@@ -444,6 +444,8 @@ func show_quest_complete(quest_name: String) -> void:
 	var open: int = _root.get_children().filter(func(node: Node) -> bool:
 		return node is QuestCompleteNotice and not node.is_queued_for_deletion()).size()
 	_root.add_child(QuestCompleteNotice.create(quest_name, _root.size, open))
+	# Every fading request notice plays Invite as it's made (quests.md 16; audio.md 11).
+	Sfx.play(_root, "UI/Invite")
 	_raise_popups()
 
 

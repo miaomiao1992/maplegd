@@ -56,12 +56,8 @@ const TEXT_COLOR := Color8(0x33, 0x33, 0x33)
 ## StringPool 4064, 2225, 2224, 2227, 2229 (Forfeit's confirmation).
 const TALK_TO_NPC: String = "#e#b! Talk to NPC %s#k#n"
 const FORFEIT_QUESTION: String = "Are you sure you want to quit?"
-## The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc); its box width is estimated from a
-## live screenshot.
+## The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc).
 const HELPER_TIP: String = "Click the Quest Helper button to track the currently selected quest. Up to 5 quests can be tracked at once."
-const HELPER_TIP_WIDTH: int = 265
-const TOOL_TIP_DELAY_MS: int = 500
-const TOOL_TIP_FROM_MOUSE := Vector2(20, 10)
 const LEVEL_TEXT: String = "Level %d+"
 const NO_LIMIT: String = "No limit"
 const COMPLETED_ON: String = "Completed on %s"
@@ -77,8 +73,6 @@ var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
 var quest: QuestData
 var tab: int = 0
 
-var _hover_ms: int = 0
-var _tool_tip: UiToolTip
 var _header: String = ""
 var _portrait: SpriteAnimationData
 var _portrait_player := SpriteAnimationPlayer.new()
@@ -133,9 +127,8 @@ func _ready() -> void:
 	close.pressed.connect(hide)
 	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
 	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
-	# The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc) after a short hover.
-	_buttons["BtArlim"].mouse_entered.connect(func() -> void: _hover_ms = Time.get_ticks_msec())
-	_buttons["BtArlim"].mouse_exited.connect(_hide_tool_tip)
+	# The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc; ui.md 24a).
+	ButtonToolTip.attach(_buttons["BtArlim"], HELPER_TIP, func() -> Control: return tool_tip_layer)
 
 
 ## Shows [param shown] as listed in [param list_tab] ([enum QuestWindow.Tab]), its text substituted with
@@ -294,17 +287,6 @@ func _draw_body() -> void:
 
 func _process(_delta: float) -> void:
 	_update_chain_tool_tip()
-	var button: TextureButton = _buttons.get("BtArlim")
-	var hovering: bool = button != null and button.visible and button.is_hovered()
-	if not hovering:
-		_hide_tool_tip()
-		return
-	if tool_tip_layer == null or Time.get_ticks_msec() - _hover_ms < TOOL_TIP_DELAY_MS:
-		return
-	if _tool_tip == null:
-		_tool_tip = UiToolTip.show_text(HELPER_TIP, HELPER_TIP_WIDTH)
-		tool_tip_layer.add_child(_tool_tip)
-	_tool_tip.global_position = (get_global_mouse_position() + TOOL_TIP_FROM_MOUSE).floor()
 
 
 ## The chain tooltip while the mouse is over a chain quest's text.
@@ -321,12 +303,6 @@ func _update_chain_tool_tip() -> void:
 		_chain_tool_tip = LineToolTip.show_text(_chain_tip)
 		tool_tip_layer.add_child(_chain_tool_tip)
 	LineToolTip.place(_chain_tool_tip, tool_tip_layer)
-
-
-func _hide_tool_tip() -> void:
-	if _tool_tip != null:
-		_tool_tip.queue_free()
-		_tool_tip = null
 
 
 func _gui_input(event: InputEvent) -> void:

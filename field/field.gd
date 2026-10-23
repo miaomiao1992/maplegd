@@ -546,7 +546,7 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
-	if player != null and not player.keys_blocked and Input.is_action_pressed(&"pick_up"):
+	if player != null and not player.keys_blocked and not player.is_stunned() and Input.is_action_pressed(&"pick_up"):
 		_try_pick_up()
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
