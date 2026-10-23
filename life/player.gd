@@ -192,6 +192,8 @@ var _bullet_used: Array = []
 var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 ## The attack key asked to leave Dark Sight; no more asks until the server answers.
 var _dark_sight_cancel_sent: bool = false
+## Whether the transformation state was seen once (the first one, on map entry, shows without the puff or fade).
+var _morph_known: bool = false
 
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
@@ -703,12 +705,21 @@ func is_morphed() -> bool:
 	return stats.temporary.has_stat(TemporaryStats.MORPH)
 
 
-## Shows the Morph stat's transformation (or the character again), with the transformation puff on a change.
+## Shows the Morph stat's transformation (or the character again): on a change the character stands up, fades in
+## and plays the transformation puff (no sound); not on map entry (avatar.md "Transformed characters").
 func _update_morph() -> void:
 	var shown: MorphData = Assets.morph(stats.temporary.get_n(TemporaryStats.MORPH)) if is_morphed() else null
 	if shown == avatar.morph:
+		_morph_known = true
 		return
-	avatar.set_morph(shown)
+	var entering: bool = not _morph_known
+	_morph_known = true
+	avatar.set_morph(shown, not entering)
+	_update_shoe()
+	if entering:
+		return
+	if sitting:
+		stand_up()
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		var effect: String = TRANSFORM_ON_LADDER_EFFECT if controller.ladder_rope != null else TRANSFORM_EFFECT
@@ -915,7 +926,8 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 ## invulnerability down; call after [method tick].
 func check_mob_touch(mobs: Array[Mob]) -> void:
 	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
-		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous)
+		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous,
+				avatar.get_morph_box())
 		for mob: Mob in mobs:
 			# In Dark Sight touch does nothing (combat.md 27; no live mob ignores it).
 			if is_in_dark_sight() and not mob.data.info.get("ignoreDarksightBodyAttack", false):
@@ -1396,6 +1408,12 @@ func _update_shoe() -> void:
 	var field_level: int = controller.space.speed_jump_limit
 	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level,
 			stats.speed_penalty)
+	# A transformation's "fs" sets the walk acceleration and drag (near-instant starts and stops at 10).
+	if avatar != null and avatar.morph != null:
+		var force: float = float(avatar.morph.get_info("fs", 0.0))
+		if force > 0.0:
+			controller.attributes.walk_acceleration = force
+			controller.attributes.walk_drag = force
 	var pace: int = (stats.get_shown_speed() + MovementAttributes.SPEED_BONUS if field_level == 0
 			else roundi(controller.attributes.walk_speed * 100.0))
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)

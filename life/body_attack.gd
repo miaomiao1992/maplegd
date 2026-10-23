@@ -63,9 +63,12 @@ func update() -> void:
 
 
 ## Returns the character's touch area for [param move_action], swept from [param shown_previous] to
-## [param shown].
-static func get_character_area(move_action: int, shown: Vector2i, shown_previous: Vector2i) -> Rect2i:
+## [param shown]; a transformation's frame box ([param morph_box], unflipped) replaces the standard body.
+static func get_character_area(move_action: int, shown: Vector2i, shown_previous: Vector2i,
+		morph_box: Rect2i = Rect2i()) -> Rect2i:
 	var body: Rect2i = PRONE_BODY if MoveAction.get_action(move_action) == MoveAction.PRONE else STAND_BODY
+	if morph_box.size != Vector2i.ZERO:
+		body = morph_box
 	if not MoveAction.is_facing_left(move_action):
 		body = _mirror(body)
 	return Rect2i(body.position + shown, body.size).merge(Rect2i(body.position + shown_previous, body.size))

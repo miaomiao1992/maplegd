@@ -26,13 +26,16 @@ const ACTION_NAMES: Dictionary = {
 	MoveAction.ROPE: &"rope",
 	MoveAction.DEAD: &"dead",
 }
-## Avatar actions to a transformation's actions (assumed until the RE's answer; "stand" when the morph lacks
-## one).
+## Avatar actions to a transformation's actions (avatar.md "Transformed characters" 1): sitting and alert show
+## stand (live morphs never use their "sit"), swimming and flying fly; "stand" when the morph lacks one. Dead asks
+## for "dead", which no live morph has, so the normal avatar shows.
 const MORPH_ACTIONS: Dictionary[StringName, StringName] = {
 	&"stand1": &"stand", &"stand2": &"stand", &"alert": &"stand", &"walk1": &"walk", &"walk2": &"walk",
 	&"jump": &"jump", &"prone": &"prone", &"proneStab": &"prone", &"ladder": &"ladder", &"rope": &"rope",
-	&"fly": &"fly", &"sit": &"sit", &"dead": &"stand",
+	&"fly": &"fly", &"sit": &"stand", &"dead": &"dead",
 }
+## A transformation change fades the character in from alpha 0 over this long.
+const MORPH_FADE_S: float = 0.5
 ## Climbing actions: their frames only advance while moving and they are never mirrored.
 const CLIMBING_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
 ## Actions that play back and forth (0, 1, 2, 1, 0, ...) instead of looping: flagged "zigzag" in the client's
@@ -94,6 +97,10 @@ var _frame_move := Vector2i.ZERO
 var _frame_rotate: float = 0.0
 ## The transformation drawn instead of the parts (null when not transformed).
 var morph: MorphData
+## The shown transformation frame's body box (its "lt" / "rb", unflipped), and the height of its action's first
+## frame (its origin y).
+var _morph_box := Rect2i()
+var _morph_height: int = 0
 
 
 func _draw() -> void:
@@ -105,6 +112,9 @@ func _draw() -> void:
 ## How far the current frame reaches above the character's feet (the composed image's origin height, as the
 ## client measures it for damage numbers, 0x4519AA).
 func get_height() -> int:
+	# Transformed: the origin y of the action's first frame (avatar.md "Transformed characters" 3).
+	if is_morph_shown():
+		return _morph_height
 	var top: float = 0.0
 	for entry: Array in _draw_list:
 		top = minf(top, (entry[2] as Vector2).y)
@@ -128,8 +138,8 @@ func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) ->
 	_rebuild()
 
 
-## Draws [param new_morph] instead of the parts (null to show the character again).
-func set_morph(new_morph: MorphData) -> void:
+## Draws [param new_morph] instead of the parts (null to show the character again), fading in when [param fade].
+func set_morph(new_morph: MorphData, fade: bool = true) -> void:
 	if new_morph == morph:
 		return
 	morph = new_morph
@@ -137,12 +147,28 @@ func set_morph(new_morph: MorphData) -> void:
 	_step = 0
 	_elapsed_ms = 0.0
 	_rebuild()
+	if fade:
+		modulate.a = 0.0
+		create_tween().tween_property(self, ^"modulate:a", 1.0, MORPH_FADE_S)
 
 
-## The transformation's animation for the current action, "stand" when it lacks one.
+## Whether the transformation is drawn now (dead shows the normal avatar: no live morph has "dead").
+func is_morph_shown() -> bool:
+	return morph != null and _get_morph_animation() != null
+
+
+## The shown transformation frame's body box (unflipped), or an empty rect when none is drawn.
+func get_morph_box() -> Rect2i:
+	return _morph_box if is_morph_shown() else Rect2i()
+
+
+## The transformation's animation for the current action ("stand" when it lacks one, none for dead).
 func _get_morph_animation() -> SpriteAnimationData:
-	var shown: SpriteAnimationData = morph.get_animation(MORPH_ACTIONS.get(action, &"stand"))
-	return shown if shown != null and not shown.frames.is_empty() else morph.get_animation(&"stand")
+	var wanted: StringName = MORPH_ACTIONS.get(action, &"stand")
+	var shown: SpriteAnimationData = morph.get_animation(wanted)
+	if shown != null and not shown.frames.is_empty():
+		return shown
+	return null if wanted == DEAD_ACTION else morph.get_animation(&"stand")
 
 
 ## Shows expression [param expression] (a [FaceExpression] number, e.g. [constant FaceExpression.HIT]) for
@@ -250,7 +276,9 @@ static func get_step_frame(step: int, frame_count: int) -> int:
 ## the attack speed's scale.
 func _frame_delay(frame: Resource) -> int:
 	if frame is SpriteData:
-		return maxi((frame as SpriteData).delay, 1)
+		# A morph frame without a delay advances every tick.
+		var delay: int = (frame as SpriteData).delay
+		return delay if delay > 0 else GameClock.TICK_MS
 	if action == walk_action and not _playing_once and walk_delay_speed != 100:
 		@warning_ignore("integer_division")
 		return maxi(100 * absi(frame.delay) / walk_delay_speed, 1)
@@ -265,7 +293,7 @@ static func _scaled_delay(frame: AvatarFrameData, delay_scale: float) -> int:
 
 
 func _body_frames() -> Array:
-	if morph != null:
+	if is_morph_shown():
 		var shown: SpriteAnimationData = _get_morph_animation()
 		return shown.frames if shown != null else []
 	return parts[0].get_frames(action) if not parts.is_empty() else []
@@ -280,7 +308,7 @@ func _rebuild() -> void:
 	_draw_list.clear()
 	var anchors: Dictionary = {}
 	_anchors = anchors
-	if morph != null:
+	if is_morph_shown():
 		_rebuild_morph()
 		return
 	var show_face: bool = true
@@ -328,7 +356,8 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
-## The transformation's current frame, placed at the feet by its origin; its "head" point is the "head" anchor.
+## The transformation's current frame, placed at the feet by its origin (its z ignored); its "head" point is the
+## brow anchor and its lt / rb the body box.
 func _rebuild_morph() -> void:
 	_frame_move = Vector2i.ZERO
 	_frame_rotate = 0.0
@@ -336,7 +365,10 @@ func _rebuild_morph() -> void:
 	if not frames.is_empty():
 		var sprite: SpriteData = frames[mini(frame_index, frames.size() - 1)]
 		_draw_list.append([0, sprite.texture, -Vector2(sprite.origin), 0])
-		_anchors["head"] = sprite.get_property("head", Vector2i.ZERO)
+		_anchors["brow"] = sprite.get_property("head", Vector2i.ZERO)
+		var top_left: Vector2i = sprite.get_property("lt", Vector2i.ZERO)
+		_morph_box = Rect2i(top_left, sprite.get_property("rb", Vector2i.ZERO) - top_left)
+		_morph_height = (frames[0] as SpriteData).origin.y
 	queue_redraw()
 
 

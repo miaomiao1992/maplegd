@@ -540,7 +540,8 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	# Mobs update after the character, which has already moved this tick.
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
-	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at)
+	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at,
+			player.avatar.get_morph_box())
 	var choice: Dictionary = MobAttacks.choose(data.attacks, shown_position, is_facing_left(),
 			not _cannot_turn(), mp, body, ClientRandom.attacks, now_ms, attacks.last_area_ms, playback.space,
 			_cooltimes)
@@ -695,7 +696,7 @@ func _die() -> void:
 ## Lands queued attacks on [param player] (0x666362).
 func _land_attacks(now_ms: int, player: Player) -> void:
 	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action,
-			player.controller.get_snapshot(0.0), player.shown_position)
+			player.controller.get_snapshot(0.0), player.shown_position, player.avatar.get_morph_box())
 	for hit: MobAttacks.Hit in attacks.process(now_ms, body, player.controller.foothold != null):
 		player.take_mob_attack(self, hit)
 

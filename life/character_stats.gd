@@ -17,6 +17,10 @@ const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incW
 		"incMDD", "incACC", "incEVA", "incMHP", "incMMP", "incSpeed", "incJump", "incCRT", "incCRD"]
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
+## A transformation's speed and jump limits (avatar.md "Transformed characters" 7).
+const MORPH_MIN_SPEED: int = 80
+const MORPH_MAX_SPEED: int = 140
+const MORPH_MAX_JUMP: int = 120
 const BASE_JUMP: int = 100
 ## The totals temporary stats change ([member unbuffed] keeps them without).
 const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_defense", "magic_defense", "accuracy",
@@ -190,10 +194,11 @@ func _apply_temporary() -> void:
 	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
 	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
 	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
-	# A transformation's speed and jump replace the character's (items.md "Special consumables" 1).
+	# A transformation's speed (80-140) and jump (up to 120) replace the character's, equipment and buffs ignored;
+	# Slow still applies (avatar.md "Transformed characters" 7).
 	var morph: MorphData = Assets.morph(t.get_n(TemporaryStats.MORPH)) if t.has_stat(TemporaryStats.MORPH) else null
 	if morph != null:
-		total_speed = int(morph.get_info("speed", total_speed))
+		total_speed = clampi(int(morph.get_info("speed", 100)), MORPH_MIN_SPEED, MORPH_MAX_SPEED)
 	# Slow (buffs.md 9): the speed becomes n; a negative n is added instead.
 	if t.has_stat(TemporaryStats.SLOW):
 		var slow: int = t.get_n(TemporaryStats.SLOW)
@@ -202,7 +207,7 @@ func _apply_temporary() -> void:
 			if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL else 0
 	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)
 	if morph != null:
-		total_jump = int(morph.get_info("jump", total_jump))
+		total_jump = mini(int(morph.get_info("jump", 100)), MORPH_MAX_JUMP)
 
 
 ## The speed shown and used: [member total_speed] clamped to 30-140, less [member speed_penalty], at least 0.
