@@ -3,8 +3,7 @@
 ## mobs (basic attacks and attack skills), and mob attacks and touches on the character.
 ##
 ## Random draws become u = (uint32) r × 2^-32, and a value between a and b is a + (b - a) × u (the two swapped
-## first when a > b). Buffs, mob status effects and elements aren't modeled yet: every attack here is without
-## an element.
+## first when a > b). Spell elements apply through [method get_element_rate] (no live physical skill has one).
 class_name DamageFormulas
 extends RefCounted
 
@@ -26,6 +25,15 @@ enum ActionType {
 	MIXED = 6,
 }
 
+## Element codes in a mob's "elemAttr" (a letter, then 1 immune, 2 resist, 3 weak) and their rates; a letter
+## with no digit counts as neutral (assumed: 9 live mobs have one). Two elements average their 0-3 codes:
+## 0.25 × (code1 + code2) with immune 0, resist 1, neutral 2, weak 3 (combat.md "Element rate").
+const ELEMENT_CODES: Dictionary = {1: 0, 2: 1, 3: 3}
+const NEUTRAL_ELEMENT_CODE: int = 2
+const ELEMENT_RATES: Array[float] = [0.0, 0.75, 1.0, 1.25]
+## ElementalCrash (mob stat 85) makes immune and resist neutral for these elements only.
+const CRASHABLE_ELEMENTS: String = "IFL"
+const ELEMENTAL_CRASH: int = 85
 ## Heal's pool terms (combat.md "Heal vs undead"): the base, r's range and the per-target divisor.
 const HEAL_BASE: float = 2.5
 const HEAL_ROLL_LOW: float = 0.1
@@ -182,6 +190,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 		draws.append(random.next() * DRAW_SCALE)
 	var result: Array[Line] = []
 	var fixed: int = skill.get_value(skill_level, "fixdamage")
+	var element_rate: float = get_element_rate(skill, mob, mob_stats)
 	var spell_rate: float = skill.get_value(skill_level, "mad") / 100.0
 	var mastery: float = get_mastery_rate(skill.get_value(skill_level, "mastery"))
 	var mob_level: int = int(mob.get_info("level", 0))
@@ -217,6 +226,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 		at += 1
 		var damage: float = spell_rate * stats.magic_attack * (stat_roll / MAGIC_STAT_DIVISOR + 1.0)
 		damage = damage * 100.0 / (defense + 100.0)
+		damage = damage * element_rate
 		damage = damage / get_level_scale(mob_level, stats.level)
 		if wrapped:
 			at += int(draws[(line_index + at) % DRAWS_PER_MOB] * 9.0)
@@ -276,6 +286,7 @@ static func roll_heal(stats: CharacterStats, mob: MobData, random: CRand32, skil
 	var damage: float = get_heal_pool(stats, skill, skill_level, t, r) / float(maxi(t, 1)) / HEAL_DIVISOR
 	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
 	damage = damage * 100.0 / (defense + 100.0)
+	damage = damage * get_element_rate(skill, mob, mob_stats)
 	damage = damage / get_level_scale(int(mob.get_info("level", 0)), stats.level)
 	var line := Line.new()
 	if stats.critical_rate > 0:
@@ -284,6 +295,28 @@ static func roll_heal(stats: CharacterStats, mob: MobData, random: CRand32, skil
 		damage = damage * ((stats.critical_damage + 100.0) / 100.0)
 	line.damage = clampi(int(damage), 1, MAX_DAMAGE)
 	return [line]
+
+
+## The rate [param skill]'s element (its "elemAttr", one or two letters) deals to [param mob] (combat.md "Element
+## rate"): 1 without an element; else by the mob's code for it, averaged over two elements.
+static func get_element_rate(skill: SkillData, mob: MobData, mob_stats: TemporaryStats = null) -> float:
+	var elements: String = str(skill.properties.get("elemAttr", "")).to_upper() if skill != null else ""
+	if elements.is_empty():
+		return 1.0
+	var mob_elements: String = str(mob.get_info("elemAttr", ""))
+	var crashed: bool = mob_stats != null and mob_stats.has_stat(ELEMENTAL_CRASH)
+	var codes: Array[int] = []
+	for element: String in elements.left(2):
+		var code: int = NEUTRAL_ELEMENT_CODE
+		var at: int = mob_elements.find(element)
+		if at >= 0 and at + 1 < mob_elements.length() and mob_elements[at + 1].is_valid_int():
+			code = int(ELEMENT_CODES.get(int(mob_elements[at + 1]), NEUTRAL_ELEMENT_CODE))
+		if crashed and code < NEUTRAL_ELEMENT_CODE and CRASHABLE_ELEMENTS.contains(element):
+			code = NEUTRAL_ELEMENT_CODE
+		codes.append(code)
+	if codes.size() == 1:
+		return ELEMENT_RATES[codes[0]]
+	return 0.25 * (codes[0] + codes[1])
 
 
 ## The hit roll's Darkness check (combat.md "Hit roll (player → mob)"): with Darkness n on the character, the line
