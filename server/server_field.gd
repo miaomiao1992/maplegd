@@ -143,7 +143,6 @@ func tick(now_ms: int) -> void:
 			_summon(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
 	_tick_dots(now_ms)
-	_send_final_attacks(now_ms)
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = {}
 		for entry: Array in mob.temporary.get_expired(now_ms):
@@ -240,6 +239,11 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	if skill_id > 0 and skill_id != SkillData.HEAL:
 		var skill: SkillData = Assets.skill(skill_id)
 		var skill_level: int = int(message.get("skill_level", 0))
+		# A Final Attack needs CTS 101 set to it, and its cast uses it up (skills.md 42-43).
+		if skill != null and skill.is_final_attack():
+			if character.stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
+				return
+			character.stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
 		# A skill with a cooltime (Rush's 2 s) is refused while it runs, else its cooldown starts (skills.md 11).
 		var cooltime: int = skill.get_value(skill_level, "cooltimeMS") if skill != null else 0
 		if cooltime > 0:
@@ -297,10 +301,10 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 
 
 ## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack skill that reached a mob (never a
-## basic attack, live: the user 2026-10-23), other than a Final Attack itself, a learned Final Attack fitting the worn weapon procs on its "prop"; once the triggering
-## action has played (its "action_ms"; skills.md "Server duties") CTS 101 is set to its id for its "time", then the
-## Final Attack request is sent ([method _send_final_attacks]). Assumed (M): one roll per attack, the first fitting
-## skill in id order, only when a target was sent.
+## basic attack), other than a Final Attack itself, a learned Final Attack fitting the worn weapon procs on its
+## "prop" and CTS 101 is set to its id for its "time" (60 s) at once; a proc while it runs starts it again. The
+## character then casts the skill by hand while it lasts, which uses it up (live: the user's recording 2026-10-23;
+## no auto-cast). Assumed (M): one roll per attack, the first fitting skill in id order, only when a target was sent.
 func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: int) -> void:
 	if int(message.get("op", 0)) == Packet.MAGIC_ATTACK or (message.get("targets", []) as Array).is_empty():
 		return
@@ -319,24 +323,12 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 			continue
 		if randi() % 100 >= skill.get_value(level, "prop"):
 			return
-		character.pending_final_attack = [_server.now_ms + maxi(int(message.get("action_ms", 0)), 0), learned_id,
-				skill.get_value(level, "time") * 1000]
+		var duration: int = skill.get_value(level, "time") * 1000
+		character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, learned_id, learned_id,
+				_server.now_ms + duration)
+		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [learned_id, learned_id,
+				duration]}, {}))
 		return
-
-
-## Sends the Final Attack procs whose triggering action has ended: CTS 101, then the request (skills.md 41).
-func _send_final_attacks(now_ms: int) -> void:
-	for session: ClientSession in sessions:
-		var pending: Array = session.character.pending_final_attack
-		if pending.is_empty() or now_ms - int(pending[0]) < 0:
-			continue
-		session.character.pending_final_attack = []
-		var skill_id: int = int(pending[1])
-		var duration: int = int(pending[2])
-		session.character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, skill_id, skill_id, now_ms + duration)
-		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [skill_id, skill_id, duration]},
-				{}))
-		session.send_to_client(Packet.final_attack(skill_id))
 
 
 ## An item move or drop (decomp/spec/items.md 7-9): within the tab the inventory swaps or merges; destination 0

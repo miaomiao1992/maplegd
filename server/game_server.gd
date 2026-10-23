@@ -91,8 +91,6 @@ func disconnect_client(session: ClientSession) -> void:
 func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
 	session.pending_map_id = map_id
 	session.character.chair_id = 0
-	# A Final Attack proc doesn't follow the character to another map (P4-14).
-	session.character.pending_final_attack = []
 	session.send_to_client(Packet.set_field(map_id, portal_name))
 
 
@@ -295,7 +293,6 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 ## temporary stat the clone doesn't have yet, so it isn't offered. Every buff ends (skill cooldowns stay).
 func _on_death(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
-	character.pending_final_attack = []
 	var stats: CharacterStats = character.stats
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	var protected: bool = info != null and (info.town or info.field_limit & MapInfoData.FieldLimit.NO_EXP_LOSS != 0)

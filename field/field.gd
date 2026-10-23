@@ -1048,9 +1048,6 @@ func _handle_message(message: Dictionary) -> void:
 					int(message["duration_ms"]))
 		Packet.FIELD_EFFECT:
 			_show_field_effect(message)
-		Packet.FINAL_ATTACK:
-			if player != null:
-				player.request_final_attack(int(message["skill_id"]), time_ms)
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).
@@ -1105,6 +1102,9 @@ func _show_field_effect(message: Dictionary) -> void:
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
 func _set_temporary_stats(message: Dictionary) -> void:
 	_set_stats(player_stats.temporary, message)
+	# A Final Attack proc plays its Use2 and effect (audio.md 13).
+	if message["regular"].has(TemporaryStats.FINAL_ATTACK) and player != null:
+		player.play_final_attack_ready(int(message["regular"][TemporaryStats.FINAL_ATTACK][0]))
 	# Diseases: their art, and their chat line on the local player (buffs.md 9).
 	for stat: int in message["regular"]:
 		if stat in DISEASE_LINES or stat == TemporaryStats.SLOW:

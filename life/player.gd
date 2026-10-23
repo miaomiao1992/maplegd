@@ -18,8 +18,6 @@ const HIT_EXPRESSION_MS: int = 1500
 ## it (field.md Portals 6).
 const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 120
-## How long a Final Attack request stays open (skills.md 42).
-const FINAL_ATTACK_WINDOW_MS: int = 1500
 ## Teleport's search reach above / below, its foothold-end margin and nudge, and how much each walk-back step grows
 ## (skills.md 46).
 const TELEPORT_SEARCH: int = 80
@@ -262,15 +260,10 @@ var _flash_ticks: int = 0
 var _afterimage: AfterimageData
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
-## A pending Final Attack request: its skill (0: none) and when its window ends.
-var _final_attack_id: int = 0
-var _final_attack_until_ms: int = 0
-## True while the server's Final Attack request is being cast.
-var _casting_final_attack: bool = false
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_target := Vector2i.ZERO
 var _dash_until_ms: int = -1
-## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action, when it ends].
+## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
 var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
@@ -335,7 +328,6 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
 	_land_dash()
-	_try_final_attack(now_ms, mobs)
 	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif not keys_blocked and not frozen_field:
@@ -993,8 +985,7 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 ## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
 ## after the air test).
 func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
-	# A server-requested Final Attack isn't held back by the attack that triggered it (skills.md 42).
-	if not _casting_final_attack and _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
+	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
 		return false
 	return not ((avatar.is_playing_once() and not during_action) or (controller.ladder_rope != null and not rope_allowed)
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
@@ -1075,7 +1066,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 ## (melee, magic or shoot). A skill with "extraSkillInfo" schedules its sub-skill on the first mob actually hit, at
 ## that mob's first hit time + the delay (skills.md 26); marker 48 then clears the main hit's damage.
 func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bool, pushed: bool,
-		hit_sound: String, action_ms: int = -1) -> void:
+		hit_sound: String) -> void:
 	var sub: Array[int] = [0, 0]
 	if swing.skill != null:
 		sub = swing.skill.get_sub_skill()
@@ -1106,7 +1097,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 						ClientRandom.attacks)
 		if sub[0] != 0 and lines.any(func(line: DamageFormulas.Line) -> bool: return line.damage > 0):
 			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
-					facing_left, swing.action, now_ms + avatar.get_action_duration(swing.action_name, swing.delay_scale)])
+					facing_left, swing.action])
 			sub = [0, 0]
 		# Marker 48 clears the damage and draws no number, except "Miss" for a line that missed (P4-15).
 		var numberless: Array[bool] = []
@@ -1132,10 +1123,7 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		op = Packet.SHOOT_ATTACK
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
-	if action_ms < 0:
-		action_ms = avatar.get_action_duration(swing.action_name, swing.delay_scale)
-	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used,
-			action_ms))
+	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
@@ -1151,10 +1139,9 @@ func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
 			continue
 		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(weapon, mob.shown_position, bool(entry[4]),
 				mobs, skill, int(entry[2]))
-		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05); its
-		# packet reports the rest of that action, so a Final Attack off it still waits for it (P4-14).
+		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05).
 		swing.action = int(entry[5])
-		_resolve_targets(swing, now_ms, bool(entry[4]), false, "", maxi(int(entry[6]) - now_ms, 0))
+		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
@@ -1847,28 +1834,16 @@ func teleport_to(target: PortalData) -> bool:
 	return true
 
 
-## The server's Final Attack request (skills.md 42): [param skill_id] is cast within
-## [constant FINAL_ATTACK_WINDOW_MS] from [param now_ms].
-func request_final_attack(skill_id: int, now_ms: int) -> void:
-	_final_attack_id = skill_id
-	_final_attack_until_ms = now_ms + FINAL_ATTACK_WINDOW_MS
-
-
-## A pending Final Attack: on a rope or ladder it waits (retrying until the window ends); otherwise one attempt, then
-## it is dropped.
-func _try_final_attack(now_ms: int, mobs: Array[Mob]) -> void:
-	if _final_attack_id == 0:
-		return
-	if now_ms > _final_attack_until_ms:
-		_final_attack_id = 0
-		return
-	if controller.ladder_rope != null:
-		return
-	var skill_id: int = _final_attack_id
-	_final_attack_id = 0
-	_casting_final_attack = true
-	try_skill(skill_id, now_ms, mobs)
-	_casting_final_attack = false
+## The server set FinalAttack (CTS 101) to [param skill_id]: the skill's "Use2" at level 1 (else its own) and its
+## effect play on the character (audio.md 13); the skill can then be cast by hand while the stat lasts.
+func play_final_attack_ready(skill_id: int) -> void:
+	var leveled: String = "Skill/%07d/skillLevel/1/Use2" % skill_id
+	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use2" % skill_id
+	if Assets.has_exact_sound(shown):
+		Sfx.play(self, shown)
+	var skill: SkillData = Assets.skill(skill_id)
+	if skill != null and skill.effect != null:
+		_play_owned_effect(skill.effect, not MoveAction.is_facing_left(controller.move_action), SKILL_EFFECT_Z)
 
 
 ## A Booster's x (−2) while its weapon list holds the worn weapon, else 0 (combat.md 7).

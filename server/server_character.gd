@@ -30,9 +30,6 @@ var storage_npc: int = 0
 var storage: Dictionary = ServerStorage.make_storage()
 ## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
 var saved_locations: Dictionary[String, int] = {}
-## A rolled Final Attack proc waiting for the triggering action to end: [due server ms, skill id, duration ms], or
-## empty.
-var pending_final_attack: Array = []
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.

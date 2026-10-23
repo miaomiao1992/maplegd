@@ -231,8 +231,6 @@ const FIELD_EFFECT: int = CLONE_OP_BASE + 58
 ## The client's in-map teleport report (field.md "In-map teleport report"): the source and target portal names and
 ## positions, and the collision flag. The client already moved; the server checks and takes the position.
 const TELEPORT_REPORT: int = CLONE_OP_BASE + 59
-## The server's Final Attack request (skills.md 41): "skill_id", after setting CTS 101 to it.
-const FINAL_ATTACK: int = CLONE_OP_BASE + 60
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -502,9 +500,6 @@ static func user_position(x: int, y: int) -> Dictionary:
 	return {"op": USER_POSITION, "x": x, "y": y}
 
 
-static func final_attack(skill_id: int) -> Dictionary:
-	return {"op": FINAL_ATTACK, "skill_id": skill_id}
-
 
 static func teleport_report(from: PortalData, to: PortalData, collision: bool) -> Dictionary:
 	return {"op": TELEPORT_REPORT, "from": from.portal_name, "to": to.portal_name, "from_x": from.x, "from_y": from.y,
@@ -666,11 +661,8 @@ static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
 ## An attack: [param targets] holds one entry per mob, {"id", "damage": Array[int] (one per line), "delays":
 ## Array[int] (ms after the attack starts)}; [param skill_id] at [param skill_level] (0 for none).
 ## An attack; a shot also names its ammunition, [param bullet] = [Use-tab slot, item id, count] (empty for none).
-## [param action_ms]: how long the attack's action plays (the server sends a Final Attack proc after it).
-static func attack(op: int, skill_id: int, skill_level: int, targets: Array, bullet: Array = [],
-		action_ms: int = 0) -> Dictionary:
-	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets, "bullet": bullet,
-		"action_ms": action_ms}
+static func attack(op: int, skill_id: int, skill_level: int, targets: Array, bullet: Array = []) -> Dictionary:
+	return {"op": op, "skill_id": skill_id, "skill_level": skill_level, "targets": targets, "bullet": bullet}
 
 
 static func chat(text: String) -> Dictionary:
