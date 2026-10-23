@@ -111,8 +111,11 @@ func spawn(space: PhysicalSpace) -> void:
 
 
 ## Runs one logic tick (0x6D2918): takes the server's answer, plays the drawn copy's path, then (with no answer
-## pending) sends a gesture when one is picked, or for a walking NPC another chunk once the path ran out.
+## pending) sends a gesture when one is picked, or for a walking NPC another chunk once the path ran out. A hidden
+## NPC does nothing: no animation, AI or balloons (npcs.md "Placement and movement" 1).
 func tick(elapsed_ms: int) -> void:
+	if not visible or spawn_hidden:
+		return
 	if _answer_pending:
 		_receive_answer()
 	var played: bool = playback.play_path()
@@ -179,12 +182,12 @@ func is_gesturing() -> bool:
 	return action > -1
 
 
-## Picks what to send (0x6D2C8C) as (action, line): nothing (-1, -1) while waiting or gesturing; otherwise a new
-## wait starts and one of the gestures that aren't special (with one of its lines, if any) or one of the plain
+## Picks what to send (0x6D2C8C) as (action, line): nothing (-1, -1) while the wait runs or its balloon shows
+## (npcs.md "Placement and movement" 4); otherwise a new wait starts and one of the gestures that aren't special (with one of its lines, if any) or one of the plain
 ## lines is picked. The pick skips the gesture whose action number equals the shop gesture's index, as the
 ## client compares them.
 func _pick_gesture() -> Vector2i:
-	if _gesture_wait_ms > 0 or is_gesturing():
+	if _gesture_wait_ms > 0 or is_instance_valid(chat_balloon):
 		return Vector2i(-1, -1)
 	_roll_gesture_wait()
 	var gestures: int = actions.size() - special_action_count
