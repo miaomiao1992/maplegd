@@ -5,6 +5,7 @@
 class_name ServerShops
 extends RefCounted
 
+const SECONDS_PER_DAY: int = 86400
 const TABLE_PATH: String = "res://server/data/shop_table_cw.tres"
 ## The most mesos a character may carry (npcs.md "Storage" 8; the same 64-bit cap).
 const MESO_CAP: int = 499_999_999_999
@@ -35,7 +36,7 @@ static func open(session: ClientSession, npc_id: int) -> void:
 				"unit_price": item.get_unit_price() if item != null and rechargeable else 0.0,
 				"max_per_slot": item.get_slot_max() if item != null else 1, "level_limit": 0})
 	session.character.shop_npc = npc_id
-	var buy_back: Array = session.character.buy_back.map(func(sold: Dictionary) -> Dictionary:
+	var buy_back: Array = get_buy_back(session.character).map(func(sold: Dictionary) -> Dictionary:
 		return {"item_id": int(sold["entry"][0]), "count": int(sold["entry"][1]), "price": int(sold["price"])})
 	session.send_to_client(Packet.shop_open(npc_id, goods, buy_back))
 
@@ -133,7 +134,7 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	# One-of-a-kind items can't be bought back (SP 1207).
 	if not ItemData.is_one_of_a_kind(int(sold[0])):
-		session.character.buy_back.append({"entry": sold, "price": gain})
+		get_buy_back(session.character).append({"entry": sold, "price": gain})
 	stats.meso += gain
 	var left: Array = inventory.tabs.get(tab, {}).get(slot, [])
 	session.send_to_client(Packet.inventory_operation(tab, {slot: left if not left.is_empty() else [int(held[0]), 0]}))
@@ -141,9 +142,20 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	return Packet.SHOP_OK
 
 
+## [param character]'s buy-back list, emptied first when its day has ended (it resets at the end of the day, UTC;
+## live, the user 2026-10-23).
+static func get_buy_back(character: ServerCharacter) -> Array[Dictionary]:
+	@warning_ignore("integer_division")
+	var today: int = int(Time.get_unix_time_from_system()) / SECONDS_PER_DAY
+	if character.buy_back_day != today:
+		character.buy_back.clear()
+		character.buy_back_day = today
+	return character.buy_back
+
+
 ## Buys back stack [param index] of the buy-back list for what selling it paid.
 static func _buy_back(session: ClientSession, index: int) -> int:
-	var buy_back: Array[Dictionary] = session.character.buy_back
+	var buy_back: Array[Dictionary] = get_buy_back(session.character)
 	if index < 0 or index >= buy_back.size():
 		return Packet.SHOP_UNKNOWN_ERROR
 	var entry: Array = buy_back[index]["entry"]

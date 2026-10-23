@@ -15,8 +15,11 @@ var skill_cooldowns: Dictionary[int, int] = {}
 var conversation: NpcScript
 ## The quest records (the server's copy).
 var quests := QuestRecords.new()
-## Stacks sold to shops this session, newest last: {"entry": the inventory entry sold, "price": what it paid}.
+## Stacks sold to shops today (see [member buy_back_day]), newest last: {"entry": the inventory entry sold, "price":
+## what it paid}.
 var buy_back: Array[Dictionary] = []
+## The UTC day [member buy_back] belongs to: it empties when the day ends (live, the user 2026-10-23).
+var buy_back_day: int = 0
 ## The NPC whose shop / storage is open (0 for none).
 ## Where the character is (the client reports it with each movement flush).
 var x: int = 0
