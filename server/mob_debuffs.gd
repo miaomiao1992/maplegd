@@ -72,7 +72,8 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 		var dot: Dictionary = make_dot(session.character.stats, skill, level, mob)
 		if not dot.is_empty():
 			mob.set_dot(skill_id, session, dot, now_ms)
-			dots.append({"skill_id": skill_id, "damage": dot["damage"], "interval_ms": dot["interval_ms"],
+			dots.append({"caster_id": session.character.id, "skill_id": skill_id, "damage": dot["damage"],
+					"interval_ms": dot["interval_ms"],
 					"ticks": dot["ticks"]})
 	return [regular, indie, extras, dots]
 

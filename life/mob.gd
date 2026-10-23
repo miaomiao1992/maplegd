@@ -21,8 +21,8 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 ## refuses an attack next.
 enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
 
-## Mob stat reasons from this value up are mob skills (id | level << 16).
-const MOB_SKILL_REASON: int = 1 << 16
+## A mob skill's stat reason is its id | level << 16 with ids below this (100-299 live); player skill ids are larger.
+const MOB_SKILL_ID_LIMIT: int = 1000
 ## Cold Beam: its slow tints the mob ice-blue (#0AA8FF; buffs.md 20, how it blends is assumed).
 const COLD_BEAM: int = 2201003
 const ICE_TINT := Color8(10, 168, 255)
@@ -107,8 +107,9 @@ var temporary := TemporaryStats.for_mob()
 static var local_character_id: int = 0
 ## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
 var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = {}
-## Running DoTs: skill id → [next tick ms, interval ms, ticks left, damage].
-var _dots: Dictionary[int, Array] = {}
+## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → [next tick ms, interval ms, ticks left,
+## damage].
+var _dots: Dictionary[Vector2i, Array] = {}
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -290,13 +291,20 @@ func get_speed_change() -> int:
 	return mini(change, -slow)
 
 
-## Takes the DoT entries the server set ([param entries]: {"skill_id", "damage", "interval_ms", "ticks"}; buffs.md
-## 26): each replaces that skill's, its first number one interval after [param now_ms].
+## Takes the DoT entries the server set ([param entries]: {"caster_id", "skill_id", "damage", "interval_ms",
+## "ticks"}; buffs.md 26): each replaces that caster's DoT of that skill, its first number one interval after
+## [param now_ms].
 func add_dots(entries: Array, now_ms: int) -> void:
 	for entry: Dictionary in entries:
-		_dots[int(entry["skill_id"])] = [now_ms + int(entry["interval_ms"]), int(entry["interval_ms"]),
-				int(entry["ticks"]), int(entry["damage"])]
+		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = [now_ms + int(entry["interval_ms"]),
+				int(entry["interval_ms"]), int(entry["ticks"]), int(entry["damage"])]
 	refresh_stat_effects()
+
+
+## Drops the DoTs the server ended early ([param pairs]: [caster id, skill id] each).
+func remove_dots(pairs: Array) -> void:
+	for pair: Array in pairs:
+		_dots.erase(Vector2i(int(pair[0]), int(pair[1])))
 
 
 ## Shows each due DoT tick's damage as a number, counting its ticks down; at 0 the entry and its art go.
@@ -304,15 +312,15 @@ func _tick_dots(now_ms: int) -> void:
 	if _dots.is_empty():
 		return
 	var ended: bool = false
-	for skill_id: int in _dots.keys():
-		var dot: Array = _dots[skill_id]
+	for key: Vector2i in _dots.keys():
+		var dot: Array = _dots[key]
 		if now_ms < int(dot[0]):
 			continue
 		damage_shown.emit(int(dot[3]), DamageNumber.Style.DEALT, get_damage_number_point(0), false)
 		dot[0] = int(dot[0]) + int(dot[1])
 		dot[2] = int(dot[2]) - 1
 		if int(dot[2]) <= 0:
-			_dots.erase(skill_id)
+			_dots.erase(key)
 			ended = true
 	if ended:
 		refresh_stat_effects()
@@ -323,8 +331,8 @@ func _tick_dots(now_ms: int) -> void:
 ## center). The slows set the walk speed, and Cold Beam's slow tints the mob ice-blue (buffs.md 20).
 func refresh_stat_effects() -> void:
 	var reasons: Dictionary[int, int] = _get_art_reasons()
-	for skill_id: int in _dots:
-		reasons[skill_id] = 0
+	for key: Vector2i in _dots:
+		reasons[key.y] = 0
 	if controller != null:
 		var attributes: MovementAttributes = data.create_movement_attributes(get_speed_change())
 		controller.attributes.walk_speed = attributes.walk_speed
@@ -342,7 +350,7 @@ func refresh_stat_effects() -> void:
 			continue
 		# A mob skill's stat (reason id | level << 16: the buffs 160-167, Weapon Immunity) loops its "mob" art and
 		# plays its "mob0"… once (buffs.md 19).
-		if reason >= MOB_SKILL_REASON:
+		if is_mob_skill_reason(reason):
 			var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
 			if mob_skill != null and mob_skill.mob_effect != null:
 				var looped := SpriteAnimationPlayer.new()
@@ -380,6 +388,11 @@ func _get_art_reasons() -> Dictionary[int, int]:
 	for reason: int in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary):
 		reasons[reason] = 0
 	return reasons
+
+
+## Whether stat reason [param reason] is a mob skill's (id | level << 16) rather than a player skill's id.
+static func is_mob_skill_reason(reason: int) -> bool:
+	return reason >> 16 > 0 and reason & 0xFFFF < MOB_SKILL_ID_LIMIT
 
 
 ## Plays mob skill [param reason]'s once-art ("mob0", "mob1" …; reason id | level << 16) on the mob, each at its
@@ -457,6 +470,9 @@ func set_controlled(value: bool) -> void:
 ## Plays a move the server relayed from the mob's controller: its path, and the action it carries.
 func receive_move(sent_action: int, path: Array) -> void:
 	playback.path.queue(path)
+	# A stunned or frozen mob's attack and skill actions are dropped (buffs.md 21).
+	if is_stunned() and sent_action >= MobAttacks.ATTACK_ACTION:
+		return
 	if sent_action >= 0 and not _dead:
 		_start_action(sent_action, is_facing_left())
 

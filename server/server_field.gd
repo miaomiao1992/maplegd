@@ -44,6 +44,8 @@ class SpawnPoint:
 	var ready_ms: int = 0
 	## A once-only point has spawned its mob.
 	var spent: bool = false
+	## The HP a timed point's mob had when its field unloaded (0: full); its next spawn takes it.
+	var kept_hp: int = 0
 
 	## A timed point ("mobTime" > 0) ignores the capacity and refills after its own delay.
 	func is_timed() -> bool:
@@ -86,11 +88,14 @@ func _init(server: GameServer, id: int) -> void:
 			var point := SpawnPoint.new()
 			point.life = life
 			points.append(point)
-	# A timed point (a boss) keeps its respawn time while the field is unloaded (assumed: a server keeps its maps).
+	# A timed point (a boss) keeps its respawn time, or its living mob's HP, while the field is unloaded (assumed: a
+	# server keeps its maps running).
 	var kept: Dictionary = server.spawn_timers.get(id, {})
 	for index: int in kept:
 		if index < points.size() and points[index].is_timed():
-			points[index].ready_ms = int(kept[index])
+			var saved: Dictionary = kept[index]
+			points[index].ready_ms = int(saved.get("ready_ms", 0))
+			points[index].kept_hp = int(saved.get("hp", 0))
 	for placed: Dictionary in data.reactors:
 		var template: ReactorTemplate = ReactorTemplate.load_template(int(placed["id"]))
 		if template == null:
@@ -102,14 +107,18 @@ func _init(server: GameServer, id: int) -> void:
 		_next_object_id += 1
 
 
-## The respawn times of the timed points waiting for their mob (point index → server ms), kept by the server when
-## the field unloads so a boss doesn't come back early.
+## The timed points' state the server keeps when the field unloads (point index → {"ready_ms"} while waiting for
+## their mob, {"hp"} while it lives), so a boss neither comes back early nor heals by being left alone.
 func get_spawn_timers() -> Dictionary:
 	var timers: Dictionary = {}
 	for index: int in points.size():
 		var point: SpawnPoint = points[index]
-		if point.is_timed() and point.mob_id == 0 and _server.now_ms - point.ready_ms < 0:
-			timers[index] = point.ready_ms
+		if not point.is_timed():
+			continue
+		if point.mob_id == 0 and _server.now_ms - point.ready_ms < 0:
+			timers[index] = {"ready_ms": point.ready_ms}
+		elif mobs.has(point.mob_id):
+			timers[index] = {"hp": mobs[point.mob_id].hp}
 	return timers
 
 
@@ -156,8 +165,11 @@ func tick(now_ms: int) -> void:
 		_fill_points(now_ms)
 		_next_wave_ms += WAVE_MS
 	for mob: ServerMob in mobs.values():
-		for skill: MobSkillData in mob.take_due_summons(now_ms):
-			_summon(mob, skill)
+		for skill: MobSkillData in mob.take_due_effects(now_ms):
+			if skill.skill_id == MobSkillData.Kind.SUMMON:
+				_summon(mob, skill)
+			else:
+				_use_mob_skill(mob, skill)
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
 	_remove_timed_out(now_ms)
 	_tick_dots(now_ms)
@@ -230,8 +242,6 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	var used: MobSkillData = answer.get("used")
 	if used != null and TemporaryStats.DISEASES.has(used.skill_id):
 		_spread_disease(mob, used)
-	elif used != null and MobSkills.handles(used.skill_id):
-		_use_mob_skill(mob, used)
 	var skill: MobSkillData = answer["skill"]
 	session.send_to_client(Packet.mob_ctrl_ack(mob.id, answer["attack_allowed"], answer["mp"],
 			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
@@ -535,6 +545,9 @@ func _spawn_at(point: SpawnPoint, appear_type: int = Packet.APPEAR_REGEN) -> voi
 			point.life.flipped, points.find(point), appear_type)
 	if mob != null:
 		point.mob_id = mob.id
+		if point.kept_hp > 0:
+			mob.hp = mini(point.kept_hp, mob.max_hp)
+			point.kept_hp = 0
 
 
 ## Gives [param mob]'s control to the first character in the field: to chase them at once when it attacks on
@@ -926,19 +939,20 @@ func _free_point(mob: ServerMob) -> void:
 ## Deals the DoT ticks that are due (buffs.md 26): each its damage, credited to its caster; a mob it kills dies.
 func _tick_dots(now_ms: int) -> void:
 	for mob: ServerMob in mobs.values().duplicate():
-		for skill_id: int in mob.dots.keys():
-			var dot: Dictionary = mob.dots[skill_id]
+		for key: Vector2i in mob.dots.keys():
+			var dot: Dictionary = mob.dots[key]
 			if now_ms < int(dot["next_ms"]):
 				continue
 			var caster: ClientSession = dot["session"]
-			# A caster who left the map takes the DoT along (assumed).
+			# A caster who left the map takes the DoT along (assumed); the clients stop showing it.
 			if not caster in sessions:
-				mob.dots.erase(skill_id)
+				mob.dots.erase(key)
+				_broadcast(Packet.mob_stat_reset(mob.id, {}, [[key.x, key.y]]))
 				continue
 			dot["ticks"] = int(dot["ticks"]) - 1
 			dot["next_ms"] = int(dot["next_ms"]) + int(dot["interval_ms"])
 			if int(dot["ticks"]) <= 0:
-				mob.dots.erase(skill_id)
+				mob.dots.erase(key)
 			if mob.damage(int(dot["damage"]), caster.character.id) and mobs.has(mob.id):
 				_kill(mob, caster, 0)
 				break

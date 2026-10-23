@@ -417,9 +417,11 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 
 ## Heal's attack (skills.md 28; combat.md 15): the skill's lt / rb box centered on the character (0x1429323F0;
 ## Phase 4 audit P4-11), the undead mobs in it up to min(mobCount, 15) nearest first, then shuffled with
-## [param random]; 50 ms × index after the hit; at the base speed. Returns null when the weapon can't cast it.
+## [param shuffle_random] (the attack generator: each i swaps with a drawn index); 50 ms × index after the hit; at
+## the base speed. [param random] picks the action. Returns null when the weapon can't cast it.
 static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+		random: CRand32, skill: SkillData, skill_level: int, job: int = 0,
+		shuffle_random: CRand32 = null) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
@@ -427,8 +429,10 @@ static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, faci
 	var undead: Array[Mob] = mobs.filter(func(mob: Mob) -> bool: return int(mob.data.get_info("undead", 0)) != 0)
 	var found: Array[Mob] = _find_nearest(undead, area, at, mini(skill.get_mob_count(skill_level),
 			MAX_CANDIDATES)) if area.has_area() else []
+	if shuffle_random == null:
+		shuffle_random = random
 	for index: int in found.size():
-		var other: int = random.next() % found.size()
+		var other: int = shuffle_random.next() % found.size()
 		var kept: Mob = found[index]
 		found[index] = found[other]
 		found[other] = kept
@@ -520,12 +524,9 @@ static func cast_area(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, faci
 	else:
 		area = _get_skill_box(skill, skill_level, at, facing_left)
 		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
-	# The client's shuffle isn't traced: a Fisher-Yates over the generator (M).
-	for index: int in range(found.size() - 1, 0, -1):
-		var other: int = random.next() % (index + 1)
-		var kept: Mob = found[index]
-		found[index] = found[other]
-		found[other] = kept
+	# Shuffled with its own generator (CW: an mt19937 seeded per call from the OS, std::shuffle): it draws nothing
+	# from the client's generators (combat.md 16).
+	found.shuffle()
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level, WeaponAttack.DEFAULT_SPEED)
 	swing.magic = true
 	swing.area = area

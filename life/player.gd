@@ -622,7 +622,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var swing: CharacterAttack.Swing = CharacterAttack.cast_heal(weapon, avatar, shown_position, facing_left, mobs,
-			ClientRandom.character, skill, skill_level, stats.job)
+			ClientRandom.character, skill, skill_level, stats.job, ClientRandom.attacks)
 	if swing == null:
 		return
 	stats.mp -= skill.get_value(skill_level, "mpCon")

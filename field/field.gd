@@ -862,6 +862,7 @@ func _handle_message(message: Dictionary) -> void:
 				for stat: int in message["stats"]:
 					for reason: int in message["stats"][stat]:
 						mob.temporary.reset_stat(stat, reason)
+				mob.remove_dots(message.get("dots", []))
 				mob.refresh_stat_effects()
 		Packet.NPC_DIALOG:
 			_show_npc_dialog(message)

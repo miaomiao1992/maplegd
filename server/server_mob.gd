@@ -8,8 +8,8 @@ extends RefCounted
 const MAX_MAP_MOBS: int = 80
 
 
-## A summon to carry out at [member time_ms].
-class Summon:
+## A skill effect (a summon, a buff, a heal) to carry out at [member time_ms].
+class DelayedEffect:
 	var time_ms: int = 0
 	var skill: MobSkillData
 
@@ -41,8 +41,8 @@ var damage_by: Dictionary[int, int] = {}
 var temporary := TemporaryStats.for_mob()
 ## Ids of the mobs it summoned that are still in the field.
 var summoned: Array[int] = []
-## Summons waiting for the skill animation to end.
-var pending_summons: Array[Summon] = []
+## Skill effects (summons, buffs, heals) waiting for the skill animation to end.
+var pending_effects: Array[DelayedEffect] = []
 
 ## Ready time of each skill on cooldown, by "<id>_<level>".
 var _cooldowns: Dictionary = {}
@@ -52,8 +52,9 @@ var _next_regen_ms: int = -1
 var remove_at_ms: int = -1
 ## A thief's Steal landed on this mob: it doesn't land again (CW's skill text).
 var stolen: bool = false
-## The DoT list (bit 94; buffs.md 26): skill id → {"session", "damage", "interval_ms", "ticks", "next_ms"}.
-var dots: Dictionary[int, Dictionary] = {}
+## The DoT list (bit 94; buffs.md 26), one entry per caster and skill: Vector2i(caster character id, skill id) →
+## {"session", "damage", "interval_ms", "ticks", "next_ms"}.
+var dots: Dictionary[Vector2i, Dictionary] = {}
 
 
 func _init(object_id: int, mob_data: MobData) -> void:
@@ -64,13 +65,14 @@ func _init(object_id: int, mob_data: MobData) -> void:
 	mp = int(data.get_info("maxMP", 0))
 
 
-## Sets (or replaces) [param skill_id]'s DoT from [param session]'s character: [param dot] holds its "damage",
-## "interval_ms" and "ticks"; the first tick comes one interval after [param now_ms].
+## Sets (or replaces) [param session]'s character's DoT of [param skill_id]: [param dot] holds its "damage",
+## "interval_ms" and "ticks"; the first tick comes one interval after [param now_ms]. Another caster's DoT of the
+## same skill runs beside it.
 func set_dot(skill_id: int, session: ClientSession, dot: Dictionary, now_ms: int) -> void:
 	var entry: Dictionary = dot.duplicate()
 	entry["session"] = session
 	entry["next_ms"] = now_ms + int(dot["interval_ms"])
-	dots[skill_id] = entry
+	dots[Vector2i(session.character.id, skill_id)] = entry
 
 
 ## Regains the template's "hpRecovery" HP and "mpRecovery" MP every [param interval_ms] from [param now_ms] on
@@ -140,13 +142,13 @@ func handle_move(action: int, skill_id: int, wants_attack: bool, now_ms: int) ->
 	return {"attack_allowed": aggro, "mp": mp, "skill": offer, "used": used_skill}
 
 
-## Returns the summon skills due at [param now_ms], removing them.
-func take_due_summons(now_ms: int) -> Array[MobSkillData]:
+## Returns the skills whose effects are due at [param now_ms], removing them.
+func take_due_effects(now_ms: int) -> Array[MobSkillData]:
 	var due: Array[MobSkillData] = []
-	for summon: Summon in pending_summons.duplicate():
-		if now_ms - summon.time_ms >= 0:
-			pending_summons.erase(summon)
-			due.append(summon.skill)
+	for delayed: DelayedEffect in pending_effects.duplicate():
+		if now_ms - delayed.time_ms >= 0:
+			pending_effects.erase(delayed)
+			due.append(delayed.skill)
 	return due
 
 
@@ -178,10 +180,11 @@ func _use(skill: MobSkillData, now_ms: int) -> void:
 	_cooldowns["%d_%d" % [skill.skill_id, skill.level]] = now_ms + skill.interval * 1000
 
 
-## Carries out a used skill; effects wait for the skill's animation (MobSkill.applyDelayedEffect).
+## Carries out a used skill: a summon, buff or heal waits for the skill's animation (Cosmic's
+## MobSkill.applyDelayedEffect; CW's timing is unknown, assumed alike).
 func _apply(skill: MobSkillData, entry: MobSkillEntry, now_ms: int) -> void:
-	if skill.skill_id == MobSkillData.Kind.SUMMON:
-		var summon := Summon.new()
-		summon.time_ms = now_ms + data.get_action_duration(StringName("skill%d" % entry.action))
-		summon.skill = skill
-		pending_summons.append(summon)
+	if skill.skill_id == MobSkillData.Kind.SUMMON or MobSkills.handles(skill.skill_id):
+		var delayed := DelayedEffect.new()
+		delayed.time_ms = now_ms + data.get_action_duration(StringName("skill%d" % entry.action))
+		delayed.skill = skill
+		pending_effects.append(delayed)

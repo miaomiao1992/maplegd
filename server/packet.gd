@@ -752,15 +752,16 @@ static func temporary_stat_reset(stats: Dictionary) -> Dictionary:
 
 
 ## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
-## [param dots]: the DoT entries set ({"skill_id", "damage", "interval_ms", "ticks"}; buffs.md 26).
+## [param dots]: the DoT entries set ({"caster_id", "skill_id", "damage", "interval_ms", "ticks"}; buffs.md 26).
 static func mob_stat_set(mob_id: int, regular: Dictionary, indie: Dictionary, extras: Dictionary = {},
 		dots: Array = []) -> Dictionary:
 	return {"op": MOB_STAT_SET, "id": mob_id, "regular": regular, "indie": indie, "extras": extras, "dots": dots}
 
 
 ## Mob [param mob_id]'s stats reset: stat → the reasons removed.
-static func mob_stat_reset(mob_id: int, stats: Dictionary) -> Dictionary:
-	return {"op": MOB_STAT_RESET, "id": mob_id, "stats": stats}
+## [param dots]: the DoTs that ended early, as [caster id, skill id] pairs.
+static func mob_stat_reset(mob_id: int, stats: Dictionary, dots: Array = []) -> Dictionary:
+	return {"op": MOB_STAT_RESET, "id": mob_id, "stats": stats, "dots": dots}
 
 
 static func npc_talk(npc_id: int, x: int, y: int) -> Dictionary:
