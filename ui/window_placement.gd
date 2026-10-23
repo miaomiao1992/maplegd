@@ -1,8 +1,8 @@
 ## Where the HUD's windows go (decomp/spec/ui.md 9-12). Every window's drag snaps on each mouse move: to the other
 ## open windows, then to the screen edges, and lets go once the cursor drifts more than [constant RELEASE_DISTANCE]
-## from where it grabbed. Each window with an id has its position (and an option such as the minimap's state) saved
-## per resolution under the client's keys (subkey ui\<W>x<H>, values <id>x / <id>y / uiOpt<id>), in a ConfigFile of
-## the clone's own ([constant CONFIG_PATH]).
+## from where it grabbed. Each window with an id has its position saved per resolution under the client's keys
+## (subkey ui\<W>x<H>, values <id>x / <id>y), and an option such as the minimap's state once for every resolution
+## (uiOpt<id> at the root), in a ConfigFile of the clone's own ([constant CONFIG_PATH]).
 class_name WindowPlacement
 extends RefCounted
 
@@ -20,6 +20,8 @@ enum Id {
 }
 
 const CONFIG_PATH: String = "user://ui_windows.cfg"
+## The registry root's values (uiOpt<id>), shared by every resolution.
+const ROOT_SECTION: String = "ui"
 ## An edge this close to another window's or the screen's snaps to it (ui.md 9).
 const SNAP_DISTANCE: float = 10.0
 ## A snapped axis goes back under the cursor once the cursor is this far from where it grabbed (ui.md 9c).
@@ -75,27 +77,26 @@ static func get_screen(window: Control) -> Vector2:
 	return parent.size if parent != null else window.get_viewport_rect().size
 
 
-## Records window [param id]'s position (and [param option] unless null) for the [param screen] resolution.
-static func save(id: int, at: Vector2, screen: Vector2, option: Variant = null) -> void:
+## Records window [param id]'s position for the [param screen] resolution.
+static func save(id: int, at: Vector2, screen: Vector2) -> void:
 	var section: String = _section(screen)
 	var config: ConfigFile = _get_config()
 	config.set_value(section, "%dx" % id, int(at.x))
 	config.set_value(section, "%dy" % id, int(at.y))
-	if option != null:
-		config.set_value(section, "uiOpt%d" % id, option)
 	config.save(CONFIG_PATH)
 
 
-## Records window [param id]'s option ([param value]) for the [param screen] resolution.
-static func save_option(id: int, value: Variant, screen: Vector2) -> void:
+## Records window [param id]'s option ([param value]): uiOpt<id> at the root, one value for every resolution
+## (ui.md 10). [param _screen] is unused.
+static func save_option(id: int, value: Variant, _screen: Vector2) -> void:
 	var config: ConfigFile = _get_config()
-	config.set_value(_section(screen), "uiOpt%d" % id, value)
+	config.set_value(ROOT_SECTION, "uiOpt%d" % id, value)
 	config.save(CONFIG_PATH)
 
 
-## Window [param id]'s saved option at the [param screen] resolution, or [param default].
-static func load_option(id: int, screen: Vector2, default: Variant) -> Variant:
-	return _get_config().get_value(_section(screen), "uiOpt%d" % id, default)
+## Window [param id]'s saved option (uiOpt<id>, at the root), or [param default]. [param _screen] is unused.
+static func load_option(id: int, _screen: Vector2, default: Variant) -> Variant:
+	return _get_config().get_value(ROOT_SECTION, "uiOpt%d" % id, default)
 
 
 ## Window [param id]'s saved position at the [param screen] resolution, clamped into ui.md 10's range, or null

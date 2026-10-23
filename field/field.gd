@@ -1812,18 +1812,29 @@ func _show_system_message(message: Dictionary) -> void:
 		hud.side_messages.add_line(text, color)
 
 
-## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
-## with the item's tab (SP 234 / 237; the tab names Equip / Use / Setup / Etc / Dec. / Cash, quests.md 1a).
 ## User effect 8's effect form (quests.md 1c): [param text] in the side messages, Effect/Quest.img/[param effect] as a
-## free effect at the character's position (z 398500: above balloons, under damage numbers; no sound).
+## free effect on the character (z 398500: above balloons, under damage numbers; no sound). It follows the character:
+## the client hands Effect_General the user's own position vector (Phase 3 check VER-08, L-M).
 func _show_quest_effect(text: String, effect: int) -> void:
 	if not text.is_empty():
 		hud.side_messages.add_line(text)
 	var art: SpriteAnimationSetData = Assets.effect(QUEST_EFFECT) if effect >= 0 else null
-	if art != null and player != null:
-		OneShotEffect.play(free_effect_layer, art.get_animation(str(effect)), Vector2(player.shown_position))
+	if art == null or player == null:
+		return
+	var shown: OneShotEffect = OneShotEffect.play(free_effect_layer, art.get_animation(str(effect)),
+			Vector2(player.shown_position))
+	if shown == null:
+		return
+	var follow := RemoteTransform2D.new()
+	follow.update_rotation = false
+	follow.update_scale = false
+	player.add_child(follow)
+	follow.remote_path = follow.get_path_to(shown)
+	shown.tree_exiting.connect(follow.queue_free)
 
 
+## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
+## with the item's tab (SP 234 / 237; the tab names Equip / Use / Setup / Etc / Dec. / Cash, quests.md 1a).
 func _show_quest_items(entries: Array) -> void:
 	for entry: Array in entries:
 		var item_id: int = int(entry[0])

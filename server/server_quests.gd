@@ -268,9 +268,6 @@ static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, m
 		session.send_to_client(Packet.inc_fame(fame))
 
 
-## Gives and takes [param act]'s items, all or nothing: rows for another job or gender are skipped; "prop" 0 rows
-## always apply, one "prop" > 0 row is picked by weight, and of the "prop" < 0 rows the one at [param selection].
-## Returns QUEST_SUCCESS, or QUEST_INVENTORY_FULL / QUEST_UNKNOWN_ERROR (nothing changed then).
 ## The lost-items request (quests.md 13): for a started quest, near the NPC, the start's plain item rows the
 ## character no longer holds in full come back (the shortfall).
 static func _restore(session: ClientSession, quest: QuestData, message: Dictionary) -> void:
@@ -293,7 +290,10 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 			session.send_to_client(Packet.quest_result(code, quest.id))
 
 
-## Plans and gives [param act]'s items in one go (a start's Act/0): the result code, success when all fit.
+## Gives and takes [param act]'s items, all or nothing ([method _plan_items], then [method _give_items]): rows for
+## another job or gender are skipped; "prop" 0 rows always apply, one "prop" > 0 row is picked by weight, and of the
+## "prop" < 0 rows the one at [param selection]. Returns QUEST_SUCCESS, or QUEST_INVENTORY_FULL / QUEST_UNKNOWN_ERROR
+## (nothing changed then).
 static func _apply_items(session: ClientSession, act: Dictionary, selection: int, lines: Array = []) -> int:
 	var rows: Array[Dictionary] = []
 	var code: int = _plan_items(session, act, selection, rows)

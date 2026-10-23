@@ -246,8 +246,6 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
 
 
-## A mob's weapon ([param magic] false) or magic defense from its template's [param base] (buffs.md 17):
-## trunc((1 + IndiePDR / 100) × base) + IndiePDD (magic: the MDR / MDD lists), at least 0.
 ## The hit roll's Darkness check (combat.md "Hit roll (player → mob)"): with Darkness n on the character, the line
 ## hits only when its draw [param u] > d = clamp(n / 100, 0, 1); without it there is no check.
 static func _passes_darkness(stats: CharacterStats, u: float) -> bool:
@@ -257,6 +255,8 @@ static func _passes_darkness(stats: CharacterStats, u: float) -> bool:
 	return d <= 0.0 or u > d
 
 
+## A mob's weapon ([param magic] false) or magic defense from its template's [param base] (buffs.md 17):
+## trunc((1 + IndiePDR / 100) × base) + IndiePDD (magic: the MDR / MDD lists), at least 0.
 static func get_mob_defense(base: int, mob_stats: TemporaryStats, magic: bool) -> int:
 	if mob_stats == null:
 		return maxi(0, base)
