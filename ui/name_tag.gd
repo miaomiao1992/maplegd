@@ -3,7 +3,8 @@
 ## out, the text centered in it (x = ⌊W / 2⌋ − ⌊textW / 2⌋, 0 px on top). The first box is centered on the owner's x
 ## (left = −⌊W / 2⌋) with its top 2 px below the feet; each further box sits 1 px below the one above. Lines with
 ## empty text are skipped. A child of its owner (which flips its sprite, not itself), so it never flips; it keeps
-## its alpha under Dark Sight.
+## its alpha under Dark Sight. It draws just above its owner by child order (map-rendering.md 14: relative z 2), so
+## characters in front of the owner and the owner's later children (its quest icon) draw over it.
 ## A worn Label Ring's [member style] (its info/nameTag) draws the name line as UI/NameTag.img/<style> instead: w,
 ## the c piece tiled under the text and e, each at −its origin from the text's top-left, the text in the style's
 ## "clr"; the whole plaque centered like the box, its top 2 px below the feet. Style 1 is the White Label (Arial
@@ -55,10 +56,6 @@ static func for_npc(data: NpcData) -> NameTag:
 	var tag := NameTag.new()
 	tag.lines = [[data.npc_name, NPC_NAME_STYLE], [data.role, NPC_ROLE_STYLE]]
 	return tag
-
-
-func _ready() -> void:
-	z_index = 2
 
 
 func _draw() -> void:
