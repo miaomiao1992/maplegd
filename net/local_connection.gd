@@ -4,12 +4,40 @@
 class_name LocalConnection
 extends ServerConnection
 
+## The database of the in-process login (the login screen offline; unknown accounts are registered).
+const LOCAL_DATABASE: String = "user://local.db"
+
+static var _local_login: LoginServer
+
 var _server: GameServer
 var _session: ClientSession
+## The login server this connection started at (null for a direct join).
+var _login: LoginServer
 
 
 func _init(server: GameServer = null) -> void:
 	_server = server if server != null else GameServer.get_local()
+
+
+## A connection that starts at the in-process login server, like a network client at the login screen.
+static func open_login() -> LocalConnection:
+	var connection := LocalConnection.new()
+	connection._login = get_local_login()
+	connection._session = connection._login.connect_client()
+	return connection
+
+
+## The in-process login server, made on first use with its database ([constant LOCAL_DATABASE]).
+static func get_local_login() -> LoginServer:
+	if _local_login == null:
+		var server: GameServer = GameServer.get_local()
+		if server.store == null:
+			var store := SqliteStore.new()
+			if store.open(LOCAL_DATABASE):
+				server.store = store
+		_local_login = LoginServer.new(server)
+		_local_login.auto_register = true
+	return _local_login
 
 
 func join(starting_stats: CharacterStats, equipment: Array[int], items: Dictionary[int, int]) -> void:
@@ -34,11 +62,15 @@ func receive() -> Array[Dictionary]:
 
 
 func tick(elapsed_ms: int) -> void:
+	if _login != null:
+		_login.tick()
 	_server.tick(elapsed_ms)
 
 
 func close() -> void:
-	if _session != null:
+	if _session != null and _login != null:
+		_login.disconnect_client(_session)
+	elif _session != null:
 		_server.disconnect_client(_session)
 		_session = null
 		character_id = 0

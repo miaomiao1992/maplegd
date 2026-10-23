@@ -97,7 +97,8 @@ func make_entry(record: Dictionary) -> Dictionary:
 	var worn: Dictionary = (data.get("inventory", {}) as Dictionary).get(ItemData.Tab.EQUIP, {})
 	for slot: Variant in worn:
 		if int(slot) < 0:
-			look.append(["", int((worn[slot] as Array)[0])])
+			var item_id: int = int((worn[slot] as Array)[0])
+			look.append([EquipSlots.get_category(item_id), item_id])
 	return {"id": record["id"], "name": record["name"], "level": int(stats.get("level", 1)),
 		"job": int(stats.get("job", 0)), "gender": int(stats.get("gender", 0)), "stats": stats, "look": look,
 		"map_id": record["map_id"], "reserved_at": int(data.get("delete_reserved_at", 0))}

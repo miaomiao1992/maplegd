@@ -13,6 +13,8 @@ signal finished
 		restart()
 @export var looping: bool = true
 @export var playing: bool = true
+## Played once, it stays on its last frame instead of hiding (an opening roll that rests open).
+@export var keep_last: bool = false
 
 var _elapsed_ms: float = 0.0
 
@@ -41,7 +43,7 @@ func _process(delta: float) -> void:
 	_elapsed_ms += delta * 1000.0
 	if not looping and _elapsed_ms >= animation.get_duration():
 		playing = false
-		visible = false
+		visible = keep_last
 		finished.emit()
 	queue_redraw()
 
