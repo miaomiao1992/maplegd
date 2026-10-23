@@ -526,7 +526,7 @@ func _update_tool_tip(at: Vector2) -> void:
 			entry = items[index][1]
 			key = "sell%d" % index
 	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry,
-			inventory if inventory != null else {}, stats, true)
+			inventory if inventory != null else {}, stats, true, ItemToolTip.CURSOR_OFFSET, Vector2.ZERO)
 
 
 func _notification(what: int) -> void:

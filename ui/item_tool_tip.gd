@@ -145,10 +145,11 @@ static func show_item(item_data: ItemData, equip_stats: Dictionary = {}, charact
 ## [param compare], the worn item in its body slot to the right (the inventory's comparison). [param tips] holds the
 ## shown ones; they are rebuilt when [param key] changes and placed at the cursor + (0, 20), the pair clamped to
 ## [param layer] as one block. An empty [param entry] hides them. Returns the key now shown.
-## [param offset] places a single tooltip from the cursor; a compare pair always sits at the cursor (ui-drawing.md
-## "Shop behavior"; Phase 3 audit SHP-05).
+## [param offset] places a single tooltip from the cursor, [param pair_offset] a compare pair (the shop's pair sits
+## at the raw cursor: ui-drawing.md "Shop behavior"; Phase 3 audit SHP-05, VER-01).
 static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: String, key: String, entry: Array,
-		inventory: Dictionary, character: CharacterStats, compare: bool, offset: Vector2 = CURSOR_OFFSET) -> String:
+		inventory: Dictionary, character: CharacterStats, compare: bool, offset: Vector2 = CURSOR_OFFSET,
+		pair_offset: Vector2 = CURSOR_OFFSET) -> String:
 	if key != shown_key:
 		for tip: ItemToolTip in tips:
 			tip.queue_free()
@@ -170,7 +171,8 @@ static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: St
 	for tip: ItemToolTip in tips:
 		width += tip.size.x
 		height = maxf(height, tip.size.y)
-	var at: Vector2 = layer.get_local_mouse_position() + (offset if tips.size() == 1 else Vector2.ZERO)
+	# A compare pair sits at the cursor + (0, 20) too (ui-drawing.md 6); the shop's at the raw cursor.
+	var at: Vector2 = layer.get_local_mouse_position() + (offset if tips.size() == 1 else pair_offset)
 	at.x = maxf(minf(at.x, layer.size.x - width), 0.0)
 	at.y = maxf(minf(at.y, layer.size.y - height), 0.0)
 	for tip: ItemToolTip in tips:
