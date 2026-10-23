@@ -23,8 +23,8 @@ const MORPH_MAX_SPEED: int = 140
 const MORPH_MAX_JUMP: int = 120
 const BASE_JUMP: int = 100
 ## The totals temporary stats change ([member unbuffed] keeps them without).
-const BUFFED_TOTALS: Array[String] = ["attack_power", "magic_attack", "physical_defense", "magic_defense", "accuracy",
-		"avoidability", "total_speed", "total_jump"]
+const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_attack", "physical_defense",
+		"magic_defense", "accuracy", "avoidability", "total_speed", "total_jump"]
 
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
