@@ -27,6 +27,9 @@ const TRANSFORM_EFFECT: String = "Transform"
 ## Metadata on disease art: whether it sits on the head's brow point (else the feet).
 const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
+const OBSTACLE_SPEED: int = 270
+const OBSTACLE_ATTACK_INDEX: int = -3
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
@@ -935,6 +938,38 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 		if not _swing_sfx.is_empty():
 			Sfx.play(self, _swing_sfx)
 			_swing_sfx = ""
+
+
+## Tests the map's obstacles (field.md "Obstacles" 4-7): the swept body against their boxes, last to first, the
+## first strict overlap hitting: damage d (± d div 10 when d > 10), the obstacle's impulse or ±270 / −270 by the
+## character's movement, and the common hit tail (invincibility, blink, hit face, alert) with hit report index −3.
+## Ignored while invincible or dead; no roll, defense or stance.
+func check_obstacles(obstacles: Array[MapObject]) -> void:
+	if obstacles.is_empty() or not body_attack.is_vulnerable() \
+			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+		return
+	var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous,
+			avatar.get_morph_box())
+	for index: int in range(obstacles.size() - 1, -1, -1):
+		var obstacle: MapObject = obstacles[index]
+		if not is_instance_valid(obstacle):
+			continue
+		var box: Rect2i = obstacle.get_obstacle_box()
+		if box.size == Vector2i.ZERO or not area.intersects(box):
+			continue
+		var damage: int = obstacle.get_obstacle_damage()
+		if damage > 10:
+			@warning_ignore("integer_division")
+			damage = randi_range(damage - damage / 10, damage + damage / 10)
+		if damage <= 0:
+			return
+		var impulse: Variant = obstacle.get_obstacle_impulse()
+		if impulse == null:
+			var moved: Vector2i = shown_position - shown_previous
+			impulse = Vector2i(signi(moved.x) * OBSTACLE_SPEED, -OBSTACLE_SPEED if moved.y <= 0 else 0)
+		_take_damage([DamageFormulas.Result.HIT, damage], 0, [0, OBSTACLE_ATTACK_INDEX])
+		controller.add_impact(float((impulse as Vector2i).x), float((impulse as Vector2i).y))
+		return
 
 
 ## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the

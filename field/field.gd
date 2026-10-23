@@ -155,6 +155,8 @@ var regen := RegenRequests.new()
 var tombstone: Tombstone
 ## The map's hidden portals (pt 10 / 11), revealed near the character.
 var _hidden_portals: Array[MapPortal] = []
+## The map's objects that hurt on contact.
+var _obstacles: Array[MapObject] = []
 var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
@@ -326,6 +328,11 @@ func load_map(id: int) -> void:
 	add_child(_content)
 	map.name = &"Map"
 	_content.add_child(map)
+	# The objects that hurt on contact (field.md "Obstacles"), in placement order.
+	_obstacles.clear()
+	for object: MapObject in map.find_children("*", "MapObject", true, false):
+		if object.is_obstacle():
+			_obstacles.append(object)
 	_hidden_portals.clear()
 	for portal: MapPortal in map.find_children("*", "MapPortal", true, false):
 		if MapPortal.HIDDEN_SETS.has(portal.type):
@@ -566,6 +573,7 @@ func _on_tick() -> void:
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
+		player.check_obstacles(_obstacles)
 		_reveal_hidden_portals()
 		for view: ReactorView in reactors.values().duplicate():
 			if is_instance_valid(view):

@@ -9,6 +9,9 @@ extends SpriteAnimationPlayer
 enum Motion { NONE = 0, HORIZONTAL = 1, VERTICAL = 2, ELLIPSE = 3 }
 
 ## Motion defaults when frame 0 leaves a key out (map-rendering.md 3).
+## Obstacle boxes under this size on both axes don't count; the dir impulse's strength (field.md "Obstacles").
+const OBSTACLE_MIN_SIZE: int = 5
+const OBSTACLE_IMPULSE: float = 400.0
 const DEFAULT_MOVE_SIZE: int = 100
 const DEFAULT_MOVE_PERIOD_MS: int = 5000
 
@@ -109,6 +112,55 @@ func set_named_shown(shown: bool) -> void:
 	if shown:
 		autoplay = true
 		restart()
+
+
+## Whether this object hurts the local character on contact (field.md "Obstacles": its art has "obstacle" ≠ 0).
+func is_obstacle() -> bool:
+	return animation != null and int(animation.properties.get("obstacle", 0)) != 0
+
+
+## The obstacle's hit box in the map (field.md "Obstacles" 2): frame 0's lt / rb only, around the object's current
+## position (it follows its frame motion), mirrored for a flipped placement; empty when it's hidden, either point is
+## missing, or the box is under 5 px both ways.
+func get_obstacle_box() -> Rect2i:
+	if not is_visible_in_tree() or animation == null or animation.frames.is_empty():
+		return Rect2i()
+	var first: SpriteData = animation.frames[0]
+	if not first.properties.has("lt") or not first.properties.has("rb"):
+		return Rect2i()
+	var lt: Vector2i = first.properties["lt"]
+	var rb: Vector2i = first.properties["rb"]
+	if rb.x - lt.x < OBSTACLE_MIN_SIZE and rb.y - lt.y < OBSTACLE_MIN_SIZE:
+		return Rect2i()
+	var moved: Vector2i = get_motion_offset(_motion, _move_size, _move_period_ms,
+			GameClockNode.of(self).get_time_ms() - _start_ms)
+	var flipped: bool = scale.x < 0.0
+	var at := Vector2i(roundi(position.x) + (-moved.x if flipped else moved.x), roundi(position.y) + moved.y)
+	var left: int = at.x - rb.x if flipped else at.x + lt.x
+	var right: int = at.x - lt.x if flipped else at.x + rb.x
+	return Rect2i(left, at.y + lt.y, right - left, rb.y - lt.y)
+
+
+## The obstacle's damage (its art's "damage").
+func get_obstacle_damage() -> int:
+	return int(animation.properties.get("damage", 0)) if animation != null else 0
+
+
+## The obstacle's knockback from its "dir" (the art node's, else frame 0's; field.md "Obstacles" 3), or null for none:
+## θ = 90 − 30 · dir taken as radians (a client quirk), (trunc(400 cos θ), trunc(−400 sin θ)), x negated when flipped.
+func get_obstacle_impulse() -> Variant:
+	if animation == null:
+		return null
+	var dir: Variant = animation.properties.get("dir")
+	if dir == null and not animation.frames.is_empty():
+		dir = (animation.frames[0] as SpriteData).properties.get("dir")
+	if dir == null:
+		return null
+	var theta: float = 90.0 - 30.0 * float(dir)
+	var impulse := Vector2i(int(OBSTACLE_IMPULSE * cos(theta)), int(-OBSTACLE_IMPULSE * sin(theta)))
+	if scale.x < 0.0:
+		impulse.x = -impulse.x
+	return impulse
 
 
 ## Hides objects marked "hide", and sets named objects' first state: shown and playing with "showNamedObject",
