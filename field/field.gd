@@ -12,6 +12,8 @@ extends Node2D
 ## A map change fades out to black over this long with the field frozen, and the next map fades in over as long
 ## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
 ## after the black fade-out is not at all).
+## How often record updates held back outside towns are applied (quests.md 6).
+const RECORD_FLUSH_MS: int = 1000
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
 ## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
@@ -157,6 +159,9 @@ var tombstone: Tombstone
 var _hidden_portals: Array[MapPortal] = []
 ## The map's objects that hurt on contact.
 var _obstacles: Array[MapObject] = []
+## Quest record updates held back outside towns (quests.md 6), and when they were last applied.
+var _deferred_records: Array[Dictionary] = []
+var _records_flushed_ms: int = 0
 var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
@@ -560,6 +565,8 @@ func _on_tick() -> void:
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
+	if time_ms - _records_flushed_ms >= RECORD_FLUSH_MS:
+		_flush_quest_records()
 	if session != null:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)
@@ -829,12 +836,13 @@ func _handle_message(message: Dictionary) -> void:
 			quests.refresh_completable([], true)
 			_refresh_quests()
 		Packet.QUEST_RECORD:
-			_refresh_quest_context()
-			quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
-			_update_quest_icons()
-			if hud.quest_helper != null:
-				hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
+			# Outside towns updates wait for the next 1000 ms flush or quest result (quests.md 6).
+			if data.info != null and data.info.town:
+				_apply_quest_record(message)
+			else:
+				_deferred_records.append(message)
 		Packet.QUEST_RESULT:
+			_flush_quest_records()
 			if int(message["code"]) == Packet.QUEST_SUCCESS:
 				quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
 			var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
@@ -1530,6 +1538,24 @@ func _refresh_quest_context() -> void:
 		return total
 	context.now = int(Time.get_unix_time_from_system())
 	context.map_id = map_id
+
+
+## Applies one quest record update: the records, the complete checks, the NPC icons and the quest helper.
+func _apply_quest_record(message: Dictionary) -> void:
+	_refresh_quest_context()
+	quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
+	_update_quest_icons()
+	if hud.quest_helper != null:
+		hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
+
+
+## Applies the record updates held back outside towns, in arrival order.
+func _flush_quest_records() -> void:
+	_records_flushed_ms = time_ms
+	var waiting: Array[Dictionary] = _deferred_records
+	_deferred_records = []
+	for message: Dictionary in waiting:
+		_apply_quest_record(message)
 
 
 ## Re-runs the started quests' complete checks (items or stats changed) and the NPC icons.
