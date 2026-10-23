@@ -245,6 +245,8 @@ func _ready() -> void:
 		scaler.connect(&"resolution_changed", _on_resolution_changed)
 	if map_id != 0:
 		load_map(map_id)
+		# Entering the game plays Game/GameIn (audio.md 6).
+		Sfx.play(self, "Game/GameIn")
 	GameClock.ticked.connect(_on_tick)
 	_add_hud()
 
@@ -1202,7 +1204,9 @@ func _follow_death() -> void:
 	if dead and not is_instance_valid(tombstone):
 		var already: bool = time_ms - _entered_ms < GameClock.TICK_MS * 2
 		tombstone = Tombstone.drop(space, int(player.controller.x), int(player.controller.y), already)
-		Sfx.play(self, "Game/Tombstone")
+		# Only a fresh death plays the sound; one already lying there on entry is silent (Phase 3 audit AUD-06).
+		if not already:
+			Sfx.play(self, "Game/Tombstone")
 		tombstone.set_meta(LifeDrawOrder.OWNER_META, player)
 		tombstone.set_meta(LifeDrawOrder.SIDE_META, -1)
 		var container: Node = player.get_parent()
