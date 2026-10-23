@@ -132,8 +132,9 @@ func add_session(session: ClientSession) -> void:
 		session.send_to_client(_enter_packet(mob, Packet.APPEAR_NORMAL))
 		if mob.controller == null:
 			_assign_controller(mob)
+	# The first character's arrival fills the points at once: the map was running all along (P4-19).
 	if sessions.size() == 1:
-		_fill_points(_server.now_ms)
+		_fill_points(_server.now_ms, Packet.APPEAR_NORMAL)
 		_next_wave_ms = _server.now_ms + WAVE_MS
 
 
@@ -493,17 +494,17 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 
 ## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in random order, once their
 ## cooldown is over) up to the capacity for the characters in the field.
-func _fill_points(now_ms: int) -> void:
+func _fill_points(now_ms: int, appear_type: int = Packet.APPEAR_REGEN) -> void:
 	var ordinary: Array[SpawnPoint] = []
 	var alive: int = 0
 	for point: SpawnPoint in points:
 		if point.is_once():
 			if not point.spent:
 				point.spent = true
-				_spawn_at(point)
+				_spawn_at(point, appear_type)
 		elif point.is_timed():
 			if point.mob_id == 0 and now_ms - point.ready_ms >= 0:
-				_spawn_at(point)
+				_spawn_at(point, appear_type)
 		elif point.mob_id != 0:
 			alive += 1
 		elif now_ms - point.ready_ms >= 0:
@@ -514,7 +515,7 @@ func _fill_points(now_ms: int) -> void:
 	for point: SpawnPoint in ordinary:
 		if alive >= capacity:
 			break
-		_spawn_at(point)
+		_spawn_at(point, appear_type)
 		alive += 1
 
 
@@ -526,11 +527,12 @@ func _count_ordinary_points() -> int:
 	return count
 
 
-func _spawn_at(point: SpawnPoint) -> void:
+## Spawns [param point]'s mob with [param appear_type]: a refill regenerates (fades in); the fill on a character's
+## arrival shows at once.
+func _spawn_at(point: SpawnPoint, appear_type: int = Packet.APPEAR_REGEN) -> void:
 	var foothold: Foothold = space.get_foothold(point.life.foothold_id)
-	# A spawn point's mob regenerates (fades in); mobs already in the map show at once to a character entering it.
 	var mob: ServerMob = spawn_mob(point.life.template_id, point.life.x, point.life.cy, foothold,
-			point.life.flipped, points.find(point), Packet.APPEAR_REGEN)
+			point.life.flipped, points.find(point), appear_type)
 	if mob != null:
 		point.mob_id = mob.id
 

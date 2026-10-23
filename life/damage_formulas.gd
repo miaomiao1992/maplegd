@@ -147,6 +147,13 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 	for line_index: int in lines:
 		var line := Line.new()
 		result.append(line)
+		# A physically immune mob, before the hit roll: the line takes its first draw (immune while it % 100 ≥
+		# RespectPImmune, 0 in CW, so always), skips the hit, Darkness and crit rolls and deals PImmuneDamage; it
+		# never misses (combat.md "Physical immunity"; Phase 4 audit P4-17).
+		if immune:
+			at += 1
+			line.damage = maxi(int(mob.get_info("PImmuneDamage", 1)), 1)
+			continue
 		var wrapped: bool = used.has(at % DRAWS_PER_MOB)
 		used[at % DRAWS_PER_MOB] = true
 		var roll: float = _between(draws[at % DRAWS_PER_MOB], 1.0 - spread, 1.0 + spread)
@@ -157,12 +164,6 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		# Marker 128 always hits, bosses too (combat.md 17); its draws are still taken.
 		hits = hits or always_hits
 		if not hits:
-			continue
-		# A physically immune mob: the line takes a draw (immune while it % 100 ≥ RespectPImmune, 0 in CW, so
-		# always) and deals PImmuneDamage instead of the formula; it counts as a hit (combat.md "Physical immunity").
-		if immune:
-			at += 1
-			line.damage = maxi(int(mob.get_info("PImmuneDamage", 1)), 1)
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
 		var base_roll: float = _between(draws[(darkness_draw + 2) % DRAWS_PER_MOB], formula.base_min,

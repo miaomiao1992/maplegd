@@ -65,9 +65,9 @@ static func apply_buff(mob: ServerMob, skill: MobSkillData, now_ms: int) -> Arra
 	return [{bit: [skill.x, reason, duration]}, {stat: {reason: [skill.x, 0, duration]}}]
 
 
-## Heals [param mob] by heal [param skill]'s amount (x + rand(0..y), up to its max HP); returns the HP it gained.
+## Heals [param mob] by heal [param skill]'s amount (x + rand(0..y), up to its max HP); returns the rolled amount,
+## which the blue number shows even when the HP was already full (Cosmic-style; P4-18).
 static func heal(mob: ServerMob, skill: MobSkillData) -> int:
 	var amount: int = skill.x + (randi() % (skill.y + 1) if skill.y > 0 else 0)
-	var before: int = mob.hp
 	mob.hp = mini(mob.hp + amount, mob.max_hp)
-	return mob.hp - before
+	return amount
