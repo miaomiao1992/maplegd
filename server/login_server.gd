@@ -28,10 +28,10 @@ const DELETE_WAIT_LOW_S: int = 5 * 60
 const DELETE_WAIT_LEVEL: int = 10
 ## Where a new character starts (assumed: Mushroom Town's west entrance; not in the client data).
 const START_MAP: int = 1
-## The worlds this server offers: one world with one channel until channels come (Phase 5 step 5). The name is a
-## placeholder.
+## The worlds this server offers: live CW's one world, Windia (id 80: the only world with its own button art; the
+## user's screenshots 2026-10-23), with one channel until channels come (Phase 5 step 5; live has 40).
 const WORLDS: Array[Dictionary] = [
-	{"id": 0, "name": "Scania", "flag": 0, "event_message": "", "channels": [{"id": 0, "name": "Scania-1"}]},
+	{"id": 80, "name": "Windia", "flag": 0, "event_message": "", "channels": [{"id": 0, "name": "Windia-1"}]},
 ]
 ## A channel's load is drawn as a gauge fill of up to this many pixels (login-screens.md "Server select" 8).
 const LOAD_GAUGE_PX: int = 58
@@ -135,7 +135,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				for channel: Dictionary in entry["channels"]:
 					channel["load"] = get_load(int(world["id"]), int(channel["id"]))
 				worlds.append(entry)
-			session.send_to_client(Packet.world_list(worlds, int(session.account_data.get("last_world", 0))))
+			var last_world: int = int(session.account_data.get("last_world", WORLDS[0]["id"]))
+			session.send_to_client(Packet.world_list(worlds, last_world))
 		Packet.WORLD_SELECT:
 			_send_channel_status(session, int(message.get("world", -1)))
 		Packet.CHANNEL_SELECT:
