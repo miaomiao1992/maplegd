@@ -51,6 +51,8 @@ signal question_wanted(text: String, on_yes: Callable)
 signal arrange_requested(tab: int, sorted: bool)
 ## The window asks the server to use the item in Use-tab [param slot].
 signal use_requested(slot: int, item_id: int)
+## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
+signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
 ## A refusal to show the player in the chat log.
 signal message_wanted(text: String)
 ## A refusal to show in a notice popup.
@@ -132,6 +134,8 @@ const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item \r
 		+ "requirement."
 const EQUIP_JOB_FAILED: String = "Your current job\r\n cannot equip the selected item."
 const EQUIP_TAB_FULL: String = "The equipped item cannot be removed, as your Equip tab is full."
+## A scroll that doesn't fit the equip (SP 2977).
+const SCROLL_REFUSED: String = "You cannot use that item on this equipment."
 ## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
@@ -733,6 +737,37 @@ func _request(source: int, destination: int, count: int) -> void:
 		Sfx.play(self, DRAG_END_SOUND)
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
+
+
+## Uses the scroll in Use-tab [param scroll_slot] on the equip at [param tab] / [param equip_position] (items.md
+## "Scrolling" 2): only a scroll (204xxxx) on an equip of its category ((scroll id % 10000) / 100 = (equip id /
+## 10000) % 100) whose reqLevel is within the scroll's range, else SP 2977; the upgrade slots left are the
+## server's to check. Then the exclusive gate.
+func try_scroll(scroll_slot: int, tab: int, equip_position: int) -> void:
+	var scroll_entry: Array = inventory.get(ItemData.Tab.USE, {}).get(scroll_slot, [])
+	var equip_entry: Array = inventory.get(tab, {}).get(equip_position, [])
+	if scroll_entry.is_empty() or equip_entry.is_empty():
+		return
+	var scroll_id: int = int(scroll_entry[0])
+	var equip_id: int = int(equip_entry[0])
+	@warning_ignore("integer_division")
+	if scroll_id / 10000 != ServerScrolls.SCROLL_PREFIX:
+		return
+	var scroll: ItemData = Assets.item(scroll_id)
+	var equip: ItemData = Assets.item(equip_id)
+	var required: int = int(equip.info.get("reqLevel", 0)) if equip != null else 0
+	var low: int = int(scroll.info.get("reqEquipLevelMin", 0)) if scroll != null else 0
+	var high: int = int(scroll.info.get("reqEquipLevelMax", 0)) if scroll != null else 0
+	@warning_ignore("integer_division")
+	var fits: bool = (scroll_id % 10000) / 100 == (equip_id / 10000) % 100 \
+			and (low <= 0 or required >= low) and (high <= 0 or required <= high)
+	if not fits:
+		notice_wanted.emit(SCROLL_REFUSED)
+		return
+	if not _can_request():
+		return
+	gate.pending = true
+	scroll_requested.emit(scroll_slot, tab, equip_position)
 
 
 ## The exclusive request gate: nothing pending, alive and [param gap_ms] since the server's last answer.

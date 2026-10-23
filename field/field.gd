@@ -82,6 +82,11 @@ const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
 		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
 const CHARM_SAVED: String = "The EXP did not drop after using %s item."
+## Scroll results naming the scroll and the equip (SP 438, 440, 442) and the "can't use" line (SP 3539).
+const SCROLL_SUCCEEDED: String = "The %s lights up, and its mysterious energies transfer to %s."
+const SCROLL_FAILED: String = "The %s lights up, but nothing happens to %s."
+const SCROLL_DESTROYED: String = "The power of %s has destroyed %s."
+const SCROLL_CANNOT_USE: String = "Cannot be used on this item."
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
@@ -735,6 +740,9 @@ func _add_hud() -> void:
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
+	hud.item_window.scroll_requested.connect(func(scroll_slot: int, tab: int, equip_position: int) -> void:
+		if session != null:
+			session.send_to_server(Packet.scroll(scroll_slot, tab, equip_position)))
 	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
 		if session != null:
 			Sfx.play_item_use(self, item_id)
@@ -809,6 +817,8 @@ func _handle_message(message: Dictionary) -> void:
 				mob.kill()
 			else:
 				_on_mob_died(mob)
+		Packet.SCROLL_RESULT:
+			_show_scroll_result(message)
 		Packet.MOB_DAMAGED:
 			var damaged: Mob = _mobs_by_id.get(int(message["id"]))
 			if damaged != null:
@@ -1105,6 +1115,26 @@ func _show_field_effect(message: Dictionary) -> void:
 				Sfx.play(self, sound_name.trim_prefix("Sound/").replace(".img", ""))
 			else:
 				Sfx.play(self, "Field/" + sound_name)
+
+
+## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4): the local character's line names both items (SP 438,
+## 440, 442; 3539 when it can't be used). The chat type and the effect on the character are assumed until the RE's
+## trace lands.
+func _show_scroll_result(message: Dictionary) -> void:
+	if session == null or int(message["character_id"]) != session.character.id:
+		return
+	var scroll: ItemData = Assets.item(int(message["scroll_id"]))
+	var equip: ItemData = Assets.item(int(message["equip_id"]))
+	var names: Array = [scroll.item_name if scroll != null else "", equip.item_name if equip != null else ""]
+	match int(message["result"]):
+		ServerScrolls.Result.SUCCEEDED:
+			hud.chat_log.add_line(SCROLL_SUCCEEDED % names, ChatLog.SYSTEM)
+		ServerScrolls.Result.FAILED:
+			hud.chat_log.add_line(SCROLL_FAILED % names, ChatLog.SYSTEM)
+		ServerScrolls.Result.DESTROYED:
+			hud.chat_log.add_line(SCROLL_DESTROYED % names, ChatLog.SYSTEM)
+		_:
+			hud.chat_log.add_line(SCROLL_CANNOT_USE, ChatLog.SYSTEM)
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.

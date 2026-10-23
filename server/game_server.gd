@@ -527,6 +527,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)
+		Packet.SCROLL:
+			if session.field != null:
+				ServerScrolls.use(session.field, session, message)
 		Packet.USE_ITEM:
 			_use_item(session, message)
 		Packet.HP_REGEN, Packet.MP_REGEN:

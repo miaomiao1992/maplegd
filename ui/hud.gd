@@ -146,7 +146,9 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 		equipment_window.release_inventory_held = item_window.release_held
 		equipment_window.equip_requested.connect(func(_tab: int, slot: int, destination: int) -> void:
 			if _tab == ItemData.Tab.EQUIP:
-				item_window.try_equip(slot, destination))
+				item_window.try_equip(slot, destination)
+			elif _tab == ItemData.Tab.USE:
+				item_window.try_scroll(slot, ItemData.Tab.EQUIP, destination))
 		item_window.equipment_held = equipment_window.get_held
 		item_window.release_equipment_held = equipment_window.release_held
 	if status_bar != null:

@@ -780,6 +780,11 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 	session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
 
 
+## Tells everyone in the field [param character_id]'s scroll result (items.md "Scrolling" 4).
+func broadcast_scroll_result(character_id: int, result: int, scroll_id: int, equip_id: int) -> void:
+	_broadcast(Packet.scroll_result(character_id, result, scroll_id, equip_id))
+
+
 ## A buff, Weapon Immunity or heal skill [param skill] the mob used ([MobSkills]): each mob it reaches gets the stat
 ## (told to everyone) or the HP: a negative damage message (the blue number) and the affected message (its art).
 func _use_mob_skill(mob: ServerMob, skill: MobSkillData) -> void:

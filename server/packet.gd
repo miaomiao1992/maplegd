@@ -234,6 +234,10 @@ const TELEPORT_REPORT: int = CLONE_OP_BASE + 59
 ## The server's damage on a mob ("id", "damage"; negative heals) and a mob skill's once-art on a mob ("id", "reason").
 const MOB_DAMAGED: int = CLONE_OP_BASE + 60
 const MOB_AFFECTED: int = CLONE_OP_BASE + 61
+## A scroll used on an equip ("scroll_slot", "tab", "position"; items.md "Scrolling" 1) and its result to the map
+## ("character_id", "result" (ServerScrolls.Result), "scroll_id", "equip_id").
+const SCROLL: int = CLONE_OP_BASE + 62
+const SCROLL_RESULT: int = CLONE_OP_BASE + 63
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -331,6 +335,15 @@ static func mob_change_controller(mob_id: int, level: int) -> Dictionary:
 static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: int, skill_level: int) -> Dictionary:
 	return {"op": MOB_CTRL_ACK, "id": mob_id, "attack_allowed": attack_allowed, "mp": mp, "skill_id": skill_id,
 			"skill_level": skill_level}
+
+
+static func scroll(scroll_slot: int, tab: int, position: int) -> Dictionary:
+	return {"op": SCROLL, "scroll_slot": scroll_slot, "tab": tab, "position": position}
+
+
+static func scroll_result(character_id: int, result: int, scroll_id: int, equip_id: int) -> Dictionary:
+	return {"op": SCROLL_RESULT, "character_id": character_id, "result": result, "scroll_id": scroll_id,
+		"equip_id": equip_id}
 
 
 ## The server's damage on a mob (mobs.md 12): a negative [param damage] is a heal, shown as a blue number.
