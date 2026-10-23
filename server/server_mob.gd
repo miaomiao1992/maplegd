@@ -62,9 +62,6 @@ func _init(object_id: int, mob_data: MobData) -> void:
 	mp = int(data.get_info("maxMP", 0))
 
 
-## Regains the template's "hpRecovery" HP and "mpRecovery" MP every [param interval_ms] from [param now_ms] on
-## (a server rule CW doesn't publish; [constant ServerField.REGEN_INTERVAL_MS] is assumed). Returns true when it
-## regained any.
 ## Sets (or replaces) [param skill_id]'s DoT from [param session]'s character: [param dot] holds its "damage",
 ## "interval_ms" and "ticks"; the first tick comes one interval after [param now_ms].
 func set_dot(skill_id: int, session: ClientSession, dot: Dictionary, now_ms: int) -> void:
@@ -74,6 +71,9 @@ func set_dot(skill_id: int, session: ClientSession, dot: Dictionary, now_ms: int
 	dots[skill_id] = entry
 
 
+## Regains the template's "hpRecovery" HP and "mpRecovery" MP every [param interval_ms] from [param now_ms] on
+## (a server rule CW doesn't publish; [constant ServerField.REGEN_INTERVAL_MS] is assumed). Returns true when it
+## regained any.
 func regenerate(now_ms: int, interval_ms: int) -> bool:
 	if _next_regen_ms < 0:
 		_next_regen_ms = now_ms + interval_ms

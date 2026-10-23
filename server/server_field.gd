@@ -715,22 +715,28 @@ func summon_from_sack(character: ServerCharacter, item: ItemData) -> void:
 		spawn_mob(entry.x, character.x, int(below[1]) if below[0] != null else character.y, below[0], false, -1)
 
 
-## A mob attack that hit [param session]'s character: an attack with a "disease" (and "level") gives it that
-## disease when its prop passes (buffs.md 9: Rotten Mushmom's Poison 125; Phase 3 audit LIF-05).
 ## Invincible's reflect from a touch hit report (combat.md 47): the client computed it; it lands only for a touch
-## (attack −1) on a Cleric under Invincible, capped at the damage limit, and can kill the mob.
+## (attack −1) on a Cleric under Invincible, capped at the most the server's own roll could give (a critical), and
+## can kill the mob.
 func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	var mob: ServerMob = mobs.get(int(message.get("mob_id", 0)))
 	var stats: CharacterStats = session.character.stats
 	if mob == null or int(message.get("attack", 0)) != -1 or DamageFormulas.get_invincible_rate(stats) <= 0.0:
 		return
-	var damage: int = clampi(int(message["reflect"]), 1, DamageFormulas.MAX_DAMAGE)
+	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
+	var most: int = int(DamageFormulas.roll_dot(stats, skill, stats.temporary.get_n(TemporaryStats.INVINCIBLE),
+			mob.data, mob.temporary, -1)[0])
+	if most <= 0:
+		return
+	var damage: int = clampi(int(message["reflect"]), 1, most)
 	if mob.damage(damage, session.character.id):
 		_kill(mob, session, 0)
 	elif int(mob.data.get_info("boss", 0)) == 0:
 		session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 
 
+## A mob attack that hit [param session]'s character: an attack with a "disease" (and "level") gives it that
+## disease when its prop passes (buffs.md 9: Rotten Mushmom's Poison 125; Phase 3 audit LIF-05).
 func apply_attack_disease(session: ClientSession, mob_id: int, attack: int) -> void:
 	var mob: ServerMob = mobs.get(mob_id)
 	if mob == null or attack < 0:

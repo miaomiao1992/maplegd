@@ -279,8 +279,8 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
 
 
-## The share of a touch Invincible takes off (combat.md 47; buffs.md "Formulas"): its level's x / 100, 0..0.5, for
-## Clerics (jobs 230-232) only; 0 without it.
+## The share of a touch Invincible takes off (combat.md 47; buffs.md "Formulas"): its level's x / 100 for Clerics
+## (jobs 230-232) only; 0 without it, or when x / 100 falls outside 0..0.5 (skipped, not clamped).
 static func get_invincible_rate(stats: CharacterStats) -> float:
 	if not stats.temporary.has_stat(TemporaryStats.INVINCIBLE) or stats.job < INVINCIBLE_JOBS.x \
 			or stats.job > INVINCIBLE_JOBS.y:
@@ -288,8 +288,8 @@ static func get_invincible_rate(stats: CharacterStats) -> float:
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
 	if skill == null:
 		return 0.0
-	return clampf(skill.get_value(stats.temporary.get_n(TemporaryStats.INVINCIBLE), "x") / 100.0, 0.0,
-			INVINCIBLE_CAP)
+	var rate: float = skill.get_value(stats.temporary.get_n(TemporaryStats.INVINCIBLE), "x") / 100.0
+	return rate if rate >= 0.0 and rate <= INVINCIBLE_CAP else 0.0
 
 
 ## A DoT-formula hit of [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"; also Invincible's
