@@ -356,8 +356,10 @@ func load_map(id: int) -> void:
 	if not data.ship.is_empty():
 		_ship = ShipView.new()
 		_ship.setup(data.ship)
-		map.add_child(_ship)
-		map.move_child(_ship, map.get_node(^"Backgrounds").get_index() + 1)
+		# z 398200: above the map, characters, portals and front backs, under the chat balloons (398400; RE
+		# 2026-10-23, Phase 3 audit FLD-02).
+		_content.add_child(_ship)
+		_content.move_child(_ship, chat_balloon_layer.get_index())
 	if data.clock.has_area():
 		_map_clock = MapClock.new()
 		_map_clock.area = data.clock
@@ -481,6 +483,8 @@ func _teleport_within(portal: PortalData) -> void:
 	var target: PortalData = portals.find_named(portal.target_portal_name)
 	if target != null:
 		player.teleport_to(target)
+		# An in-map teleport plays the Portal sound too (RE, 2026-10-23).
+		Sfx.play(self, "Game/Portal")
 
 
 ## Sends a reserved transfer at the movement flush when the character still stands on its portal and

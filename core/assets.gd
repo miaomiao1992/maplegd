@@ -116,6 +116,17 @@ static func sound(sound_name: String) -> AudioStream:
 	return null
 
 
+## Whether sound [param sound_name] exists with exactly this letter case (the client's WZ lookups are case-sensitive;
+## Windows' file system isn't): Drain's "use" never plays as "Use" (Phase 3 audit AUD-06).
+static func has_exact_sound(sound_name: String) -> bool:
+	var path: String = "%s/sound/%s" % [root, sound_name]
+	var file_name: String = path.get_file()
+	for name: String in DirAccess.get_files_at(path.get_base_dir()):
+		if name.get_basename() == file_name or name.get_basename().get_basename() == file_name:
+			return true
+	return false
+
+
 ## Quest [param quest_id]'s data, or null.
 static func quest(quest_id: int) -> QuestData:
 	var path: String = "%s/quest/%d.tres" % [root, quest_id]

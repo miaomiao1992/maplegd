@@ -43,9 +43,12 @@ static func get_y_shift() -> int:
 ## a missing edge reads as 0, with no fallback to the footholds) shrunk by half the world view
 ## ([member ScreenResolution.world_size]); an axis narrower than the screen collapses onto its midpoint; then
 ## both vertical ends move down by [method get_y_shift].
-static func compute_view_rect(info: MapInfoData, _space: PhysicalSpace) -> Rect2i:
-	var range_min := Vector2i.ZERO
-	var range_max := Vector2i.ZERO
+static func compute_view_rect(info: MapInfoData, space: PhysicalSpace) -> Rect2i:
+	# A missing VR key takes the foothold box's edge (a key present with 0 stays 0; RE 2026-10-23, Phase 3 audit
+	# RND-08): VRLeft l − 20, VRTop t − 60, VRRight r + 20, VRBottom b + 190.
+	var box: Rect2i = get_foothold_box(space)
+	var range_min := Vector2i(box.position.x - 20, box.position.y - 60)
+	var range_max := Vector2i(box.end.x + 20, box.end.y + 190)
 	if info != null:
 		var edges: int = info.view_range_edges
 		if edges & MapInfoData.ViewRangeEdge.LEFT:
@@ -67,3 +70,21 @@ static func compute_view_rect(info: MapInfoData, _space: PhysicalSpace) -> Rect2
 			high[axis] = low[axis]
 	var shift := Vector2i(0, get_y_shift())
 	return Rect2i(low + shift, high - low)
+
+
+## The footholds' box (left = min x + 30, right = max x − 30, top = min y − 300, bottom = max y + 10), vertical
+## footholds left out; empty without footholds.
+static func get_foothold_box(space: PhysicalSpace) -> Rect2i:
+	if space == null or space.footholds.is_empty():
+		return Rect2i()
+	var low := Vector2i(1 << 30, 1 << 30)
+	var high := Vector2i(-(1 << 30), -(1 << 30))
+	for foothold: Foothold in space.footholds.values():
+		if foothold.x1 == foothold.x2:
+			continue
+		low = Vector2i(mini(low.x, mini(foothold.x1, foothold.x2)), mini(low.y, mini(foothold.y1, foothold.y2)))
+		high = Vector2i(maxi(high.x, maxi(foothold.x1, foothold.x2)), maxi(high.y, maxi(foothold.y1, foothold.y2)))
+	if low.x > high.x:
+		return Rect2i()
+	var top_left := Vector2i(low.x + 30, low.y - 300)
+	return Rect2i(top_left, Vector2i(high.x - 30, high.y + 10) - top_left)

@@ -508,13 +508,14 @@ func _update_tool_tip(at: Vector2) -> void:
 	var row: int = _get_row_at(at.y)
 	var entry: Array = []
 	var key: String = ""
-	if row >= 0 and at.x >= BUY_LEFT and at.x < BUY_ICON_X + 32:
+	# The whole row hovers (buy x 7-205, sell x 237-435; RE 2026-10-23, Phase 3 audit SHP-07).
+	if row >= 0 and at.x >= BUY_LEFT and at.x < BUY_RIGHT:
 		var index: int = (get_node(^"BuyScroll") as UiScrollBar).first + row
 		var rows: Array = _get_buy_rows()
 		if index < rows.size():
 			entry = [int(rows[index]["item_id"]), int(rows[index].get("count", 1))]
 			key = "buy%d" % index
-	elif row >= 0 and at.x >= SELL_LEFT and at.x < SELL_ICON_X + 32:
+	elif row >= 0 and at.x >= SELL_LEFT and at.x < SELL_RIGHT:
 		var items: Array = _get_sell_items()
 		var index: int = (get_node(^"SellScroll") as UiScrollBar).first + row
 		if index < items.size():

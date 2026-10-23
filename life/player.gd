@@ -1291,7 +1291,9 @@ func _place_quest_bulb() -> void:
 ## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume.
 func _play_skill_use(skill_id: int, skill_level: int) -> void:
 	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
-	Sfx.play(self, leveled if Assets.sound(leveled) != null else "Skill/%07d/Use" % skill_id)
+	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use" % skill_id
+	if Assets.has_exact_sound(shown):
+		Sfx.play(self, shown)
 
 
 ## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
