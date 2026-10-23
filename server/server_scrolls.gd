@@ -22,9 +22,10 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	var equips: Dictionary = character.inventory.tabs.get(tab, {})
 	var scroll_entry: Array = use_slots.get(scroll_slot, [])
 	var equip_entry: Array = equips.get(position, [])
-	if not _can_use(character, tab, scroll_entry, equip_entry):
+	# A worn equip only (items.md "Scrolling" 0); a refusal goes to the requester alone.
+	if position >= 0 or not _can_use(character, tab, scroll_entry, equip_entry):
 		session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {}, true))
-		field.broadcast_scroll_result(character.id, Result.CANNOT_USE, 0, 0)
+		session.send_to_client(Packet.scroll_result(character.id, Result.CANNOT_USE, 0, 0))
 		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])

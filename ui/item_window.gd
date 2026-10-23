@@ -134,8 +134,10 @@ const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item \r
 		+ "requirement."
 const EQUIP_JOB_FAILED: String = "Your current job\r\n cannot equip the selected item."
 const EQUIP_TAB_FULL: String = "The equipped item cannot be removed, as your Equip tab is full."
-## A scroll that doesn't fit the equip (SP 3539, in a notice box).
-const SCROLL_REFUSED: String = "Cannot be used on this item."
+## Refusals of an item dropped on a worn slot (items.md "Scrolling" 2): not a scroll for it (SP 3960), the
+## equip's level outside the scroll's range (SP 4142).
+const SCROLL_REFUSED: String = "You cannot use %s on equipped equipment."
+const SCROLL_LEVEL_REFUSED: String = "Equipment level does not meet scroll requirements."
 ## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
@@ -739,13 +741,14 @@ func _request(source: int, destination: int, count: int) -> void:
 	_let_go()
 
 
-## Uses the scroll in Use-tab [param scroll_slot] on the worn equip at [param tab] / [param equip_position] (items.md
-## "Scrolling" 0-2; the equipment window's slots are CW's only target): the drop plays DragEnd, an empty slot does
-## nothing, the dead get SP 93; only a scroll (204xxxx) on an equip of its category ((scroll id % 10000) / 100 =
-## (equip id / 10000) % 100) whose reqLevel is within the scroll's range, else SP 3539; the upgrade slots left are
-## the server's to check. Then the exclusive gate (silent).
-func try_scroll(scroll_slot: int, tab: int, equip_position: int) -> void:
-	var scroll_entry: Array = inventory.get(ItemData.Tab.USE, {}).get(scroll_slot, [])
+## Uses the item in [param source_tab] (Use or Cash) [param scroll_slot] on the worn equip at [param tab] /
+## [param equip_position] (items.md "Scrolling" 0-2; the equipment window's slots are CW's only target), in CW's
+## order: the drop plays DragEnd, an empty slot does nothing, the dead get SP 93, the exclusive gate refuses
+## silently; then anything but a scroll (204xxxx) of the equip's category ((scroll id % 10000) / 100 = (equip id /
+## 10000) % 100) gets SP 3960, and an equip level outside the scroll's range SP 4142. The upgrade slots left are the
+## server's to check.
+func try_scroll(scroll_slot: int, tab: int, equip_position: int, source_tab: int = ItemData.Tab.USE) -> void:
+	var scroll_entry: Array = inventory.get(source_tab, {}).get(scroll_slot, [])
 	var equip_entry: Array = inventory.get(tab, {}).get(equip_position, [])
 	Sfx.play(self, DRAG_END_SOUND)
 	if scroll_entry.is_empty() or equip_entry.is_empty():
@@ -753,23 +756,23 @@ func try_scroll(scroll_slot: int, tab: int, equip_position: int) -> void:
 	if is_dead.call():
 		notice_wanted.emit(DEAD)
 		return
+	if not _can_request():
+		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])
-	@warning_ignore("integer_division")
-	if scroll_id / 10000 != ServerScrolls.SCROLL_PREFIX:
-		return
 	var scroll: ItemData = Assets.item(scroll_id)
 	var equip: ItemData = Assets.item(equip_id)
+	@warning_ignore("integer_division")
+	var fits: bool = source_tab == ItemData.Tab.USE and scroll_id / 10000 == ServerScrolls.SCROLL_PREFIX \
+			and (scroll_id % 10000) / 100 == (equip_id / 10000) % 100
+	if not fits:
+		notice_wanted.emit(SCROLL_REFUSED % (scroll.item_name if scroll != null else ""))
+		return
 	var required: int = int(equip.info.get("reqLevel", 0)) if equip != null else 0
 	var low: int = int(scroll.info.get("reqEquipLevelMin", 0)) if scroll != null else 0
 	var high: int = int(scroll.info.get("reqEquipLevelMax", 0)) if scroll != null else 0
-	@warning_ignore("integer_division")
-	var fits: bool = (scroll_id % 10000) / 100 == (equip_id / 10000) % 100 \
-			and (low <= 0 or required >= low) and (high <= 0 or required <= high)
-	if not fits:
-		notice_wanted.emit(SCROLL_REFUSED)
-		return
-	if not _can_request():
+	if (low > 0 and required < low) or (high > 0 and required > high):
+		notice_wanted.emit(SCROLL_LEVEL_REFUSED)
 		return
 	gate.pending = true
 	scroll_requested.emit(scroll_slot, tab, equip_position)

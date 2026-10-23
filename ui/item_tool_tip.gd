@@ -260,7 +260,8 @@ func _lay_out() -> void:
 			runs.append([" %+d" % own, PLUS if own > 0 else MINUS, _small if own > 0 else _font])
 			runs.append([")", LABEL, _font])
 		_lines.append(runs)
-	if item.info.has(EquipSlots.UPGRADE_SLOTS):
+	# Shown only when the template has upgrade slots (tuc ≠ 0; ui-drawing.md).
+	if int(item.info.get(EquipSlots.UPGRADE_SLOTS, 0)) != 0 and int(item.info.get("exceptUpgrade", 0)) == 0:
 		var left: int = int(instance.get(EquipSlots.UPGRADE_SLOTS, item.info[EquipSlots.UPGRADE_SLOTS]))
 		_lines.append([["Remaining Enhancements: ", LABEL, _font], [str(left), WHITE, _bold]])
 	_description.clear()
