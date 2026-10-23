@@ -56,6 +56,8 @@ var _root := Control.new()
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups, kept above every window.
 var _popups := Control.new()
+## The open modal dialogs' blockers (notices, Yes / No): while any is up the character takes no keys.
+var _modals: Array = []
 ## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
 ## same path as its X). Clicking a window doesn't reorder it.
 var _escape_stack: Array[Control] = []
@@ -460,6 +462,14 @@ func close_trade_window() -> void:
 	trade_window = null
 
 
+## Whether a notice or Yes / No dialog is open (they run modally, so the field gets no keys).
+func is_modal_open() -> bool:
+	for index: int in range(_modals.size() - 1, -1, -1):
+		if not is_instance_valid(_modals[index]) or _modals[index].is_queued_for_deletion():
+			_modals.remove_at(index)
+	return not _modals.is_empty()
+
+
 func is_npc_dialog_open() -> bool:
 	return is_instance_valid(npc_dialog) and not npc_dialog.is_queued_for_deletion()
 
@@ -480,6 +490,7 @@ func _show_modal(dialog: Control) -> void:
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(blocker)
+	_modals.append(blocker)
 	blocker.add_child(dialog)
 	var center: Callable = func() -> void: dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
 	blocker.resized.connect(center)

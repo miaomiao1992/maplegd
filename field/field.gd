@@ -531,7 +531,7 @@ func _on_tick() -> void:
 			_handle_message(message)
 	if player != null:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
-				or hud.is_npc_dialog_open() or hud.is_trade_window_open()
+				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 		for view: ReactorView in reactors.values().duplicate():
@@ -609,7 +609,8 @@ func _add_hud() -> void:
 			session.send_to_server(Packet.select_key_preset(preset)))
 	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
-		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open()
+		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open() \
+				or hud.is_modal_open()
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
 	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
@@ -666,6 +667,8 @@ func _add_hud() -> void:
 				int(player.controller.y) - MESO_DROP_FLOOR_RISE)[0] != null
 	hud.item_window.get_field_limit = func() -> int:
 		return player.controller.space.field_limit if player != null else 0
+	hud.item_window.get_map_id = func() -> int: return map_id
+	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
