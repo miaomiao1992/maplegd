@@ -224,11 +224,12 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	data = mob_data
 	_placed_facing_right = is_placed_facing_right()
 	scale.x = 1.0
-	# The scene's preview sprite and animations step aside for the frames the mob shows itself.
+	# The scene's preview sprite and animations step aside for the frames the mob shows itself; out of the tree and
+	# unused, they're freed at once (queued, they lingered as orphans until the frame ended; P4-25).
 	for child: Node in get_children():
 		if child.name == StringName(SpriteAnimationBaker.SPRITE_PATH) or child.name == ANIMATION_PLAYER_NAME:
 			remove_child(child)
-			child.queue_free()
+			child.free()
 	mp = int(data.get_info("maxMP", 0))
 	controller = MobMovementController.new(space)
 	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
