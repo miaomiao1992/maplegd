@@ -8,8 +8,6 @@ extends RefCounted
 
 ## How far (each axis) the character may stand from the quest's NPC: the click talk range.
 const NPC_RANGE: int = ServerNpcs.TALK_RANGE
-## Gender of reward items' "gender" key: 0 male, 1 female, 2 both.
-const ANY_GENDER: int = 2
 
 
 ## The checks' view of [param session]'s character.
@@ -18,6 +16,8 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 	var context := QuestChecks.Context.new()
 	context.level = character.stats.level
 	context.job = character.stats.job
+	context.fame = character.stats.fame
+	context.gender = character.stats.gender
 	context.records = character.quests
 	context.count_item = func(item_id: int) -> int: return _count(character.inventory, item_id)
 	context.get_skill_level = func(skill_id: int) -> int: return int(character.stats.skills.get(skill_id, 0))
@@ -95,10 +95,15 @@ static func _start(session: ClientSession, quest: QuestData, message: Dictionary
 	if QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC if self_started else npc_id) != QuestChecks.OK:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return
-	var code: int = _apply_items(session, quest.start_act, -1)
+	var start_money: int = int(quest.start_act.get("money", 0))
+	if not _can_pay(session, start_money):
+		return
+	var lines: Array = []
+	var code: int = _apply_items(session, quest.start_act, -1, lines)
 	if code != Packet.QUEST_SUCCESS:
 		session.send_to_client(Packet.quest_result(code, quest.id))
 		return
+	_send_gains(session, 0, lines, start_money, 0)
 	var mobs: int = QuestData.get_entries(quest.complete_check, "mob").size()
 	var progress: String = "000".repeat(mobs)
 	session.character.quests.apply(quest.id, QuestRecords.State.STARTED, progress)
@@ -119,30 +124,52 @@ static func _complete(server: GameServer, session: ClientSession, quest: QuestDa
 	var act: Dictionary = quest.complete_act
 	var character: ServerCharacter = session.character
 	var money: int = int(act.get("money", 0))
-	if character.stats.meso + money < 0:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_NO_MESOS))
+	if not _can_pay(session, money):
 		return
-	if character.stats.meso + money > ServerShops.MESO_CAP:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_MESO_CAP))
-		return
-	var code: int = _apply_items(session, act, int(message.get("selection", -1)))
+	var lines: Array = []
+	var code: int = _apply_items(session, act, int(message.get("selection", -1)), lines)
 	if code != Packet.QUEST_SUCCESS:
 		session.send_to_client(Packet.quest_result(code, quest.id))
 		return
 	character.quests.apply(quest.id, QuestRecords.State.COMPLETED, context.now)
 	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
-	if money != 0:
-		character.stats.meso += money
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
-		if money > 0:
-			session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, money))
 	var reward_exp: int = int(act.get("exp", 0))
 	if reward_exp > 0:
 		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
-		session.send_to_client(Packet.inc_exp(reward_exp, true))
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	_give_skills(session, act)
 	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
+
+
+## Whether the character can pay (or take) [param money] mesos; else the quest result says why.
+static func _can_pay(session: ClientSession, money: int) -> bool:
+	var meso: int = session.character.stats.meso
+	if meso + money < 0:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_NO_MESOS))
+		return false
+	if meso + money > ServerShops.MESO_CAP:
+		session.send_to_client(Packet.quest_result(Packet.QUEST_MESO_CAP))
+		return false
+	return true
+
+
+## Applies a quest's mesos and fame and sends the gray chat lines in the live order (Phase 3 audit QST-01): the
+## in-chat EXP line, the items given and taken ([param lines]: [item id, count] each), then the mesos and fame.
+static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, money: int, fame: int) -> void:
+	var character: ServerCharacter = session.character
+	if gained_exp > 0:
+		session.send_to_client(Packet.inc_exp(gained_exp, true, true))
+	if not lines.is_empty():
+		session.send_to_client(Packet.quest_items_effect(lines))
+	if money != 0:
+		character.stats.meso += money
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		session.send_to_client(Packet.inc_meso(money))
+	if fame != 0:
+		character.stats.fame += fame
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["fame"])))
+		session.send_to_client(Packet.inc_fame(fame))
 
 
 ## Gives and takes [param act]'s items, all or nothing: rows for another job or gender are skipped; "prop" 0 rows
@@ -170,7 +197,7 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 			session.send_to_client(Packet.quest_result(code, quest.id))
 
 
-static func _apply_items(session: ClientSession, act: Dictionary, selection: int) -> int:
+static func _apply_items(session: ClientSession, act: Dictionary, selection: int, lines: Array = []) -> int:
 	var character: ServerCharacter = session.character
 	var rows: Array[Dictionary] = []
 	var weighted: Array[Dictionary] = []
@@ -221,24 +248,13 @@ static func _apply_items(session: ClientSession, act: Dictionary, selection: int
 		var changed: Dictionary = character.inventory.take_item(item_id, -count) if count < 0 else \
 				character.inventory.add(item_id, count, item.get_slot_max(), _make_stats(item))
 		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
-		if count > 0:
-			session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, item_id, count))
+		lines.append([item_id, count])
 	return Packet.QUEST_SUCCESS
 
 
 ## Whether reward row [param entry] is for [param character]'s job and gender.
 static func _fits(entry: Dictionary, character: ServerCharacter) -> bool:
-	if entry.has("gender") and int(entry["gender"]) != ANY_GENDER and int(entry["gender"]) != character.stats.gender:
-		return false
-	if entry.has("job"):
-		# A job mask: bit 0 beginner, bit 1 warrior, bit 2 magician, bit 3 bowman, bit 4 thief (v83's meaning,
-		# assumed for CW).
-		@warning_ignore("integer_division")
-		var branch: int = character.stats.job / 100 % 10
-		var mask: int = int(entry["job"])
-		if mask > 0 and mask & (1 << branch) == 0:
-			return false
-	return true
+	return QuestData.fits_entry(entry, character.stats.job, character.stats.gender)
 
 
 static func _make_stats(item: ItemData) -> Dictionary:

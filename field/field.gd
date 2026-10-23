@@ -58,6 +58,15 @@ const DEAD_BALLOON_STYLE: String = "dead"
 const MESO_DROP_FLOOR_RISE: int = 10
 ## The summoned mobs' appear effects (Effect/Summon.img).
 const SUMMON_EFFECT: String = "Summon"
+## Quest gain lines (SP 223 / 228 mesos, 221 / 222 fame, 234 / 237 items, 26-29 tab names).
+const MESO_GAINED: String = "You have gained mesos (+%d)"
+const MESO_LOST: String = "You have lost mesos (%d)"
+const FAME_GAINED: String = "You have gained fame. (+%d)"
+const FAME_LOST: String = "You have lost fame (%d)"
+const ITEM_EARNED: String = "%s x%d earned. (%s)"
+const ITEM_LOST: String = "%s x%d has been lost. (%s)"
+const TAB_NAMES: Dictionary = {ItemData.Tab.EQUIP: "Equip", ItemData.Tab.USE: "Use", ItemData.Tab.SETUP: "Setup",
+		ItemData.Tab.ETC: "Etc"}
 ## The field effect screens (Map/Effect.img).
 const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
@@ -919,6 +928,8 @@ func _handle_message(message: Dictionary) -> void:
 						player.set_disease_art(reason, false)
 			_on_temporary_changed()
 		Packet.USER_EFFECT:
+			if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
+				_show_quest_items(message["entries"])
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
 				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false)
 		Packet.SKILL_COOLDOWN:
@@ -1445,6 +1456,8 @@ func _refresh_quest_context() -> void:
 		return
 	var context: QuestChecks.Context = quests.context
 	context.level = player_stats.level
+	context.fame = player_stats.fame
+	context.gender = player_stats.gender
 	context.job = player_stats.job
 	context.get_skill_level = func(skill_id: int) -> int: return int(player_stats.skills.get(skill_id, 0))
 	context.count_item = func(item_id: int) -> int:
@@ -1595,10 +1608,20 @@ func _show_system_message(message: Dictionary) -> void:
 	var color := Color.WHITE
 	match int(message["type"]):
 		Packet.MESSAGE_INC_EXP:
+			# In chat (quest rewards): the base line goes to the chat log, gray (exp.md 4; Phase 3 audit QST-01).
+			if bool(message.get("in_chat", false)):
+				hud.chat_log.add_line(EXP_MESSAGE % int(message["exp"]), ChatLog.GRAY)
+				return
 			text = EXP_MESSAGE % int(message["exp"])
 			# Yellow unless the white flag is set (exp.md 4).
 			if not bool(message.get("white", false)):
 				color = SideMessages.EXP_COLOR
+		Packet.MESSAGE_INC_MESO:
+			var mesos: int = int(message["amount"])
+			hud.chat_log.add_line((MESO_GAINED % mesos) if mesos > 0 else (MESO_LOST % mesos), ChatLog.GRAY)
+		Packet.MESSAGE_INC_FAME:
+			var fame: int = int(message["amount"])
+			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatLog.GRAY)
 		Packet.MESSAGE_DROP_PICKUP:
 			match int(message["result"]):
 				Packet.PICKUP_MESOS:
@@ -1617,6 +1640,20 @@ func _show_system_message(message: Dictionary) -> void:
 					ChatLog.GRAY)
 	if not text.is_empty():
 		hud.side_messages.add_line(text, color)
+
+
+## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
+## with the item's tab (SP 234 / 237, the tab names SP 26-29; Cash and Deco assumed "Cash").
+func _show_quest_items(entries: Array) -> void:
+	for entry: Array in entries:
+		var item_id: int = int(entry[0])
+		var count: int = int(entry[1])
+		var item: ItemData = Assets.item(item_id)
+		var item_name: String = item.item_name if item != null else str(item_id)
+		var tab: String = TAB_NAMES.get(ItemData.get_tab(item_id), "Cash")
+		var line: String = (ITEM_EARNED % [item_name, count, tab]) if count > 0 \
+				else (ITEM_LOST % [item_name, -count, tab])
+		hud.chat_log.add_line(line, ChatLog.GRAY)
 
 
 ## A job's grade for the SP message: 0 for a Beginner, 1 for a 1st job, then the 2nd job onward.

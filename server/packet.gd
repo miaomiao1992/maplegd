@@ -122,6 +122,8 @@ const SKILL_COOLDOWN: int = CLONE_OP_BASE + 28
 ## buff": type 16 with the amount; CW's opcodes are 728 for the user, 694 for others).
 const USER_EFFECT: int = CLONE_OP_BASE + 29
 const USER_EFFECT_HEAL: int = 16
+## The items a quest gave and took (CW user effect 8): "entries" = [item id, count] each.
+const USER_EFFECT_QUEST_ITEMS: int = 8
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -257,6 +259,9 @@ const MESSAGE_DROP_PICKUP: int = 0
 const MESSAGE_INC_EXP: int = 3
 ## SP gained ("job" and "sp"; decomp/spec/exp.md 16).
 const MESSAGE_INC_SP: int = 4
+## Fame and mesos gained or lost (quest rewards and costs; the chat log, gray).
+const MESSAGE_INC_FAME: int = 5
+const MESSAGE_INC_MESO: int = 6
 
 ## MOB_ENTER_FIELD appear types: placed or respawned normally, or summoned by a mob skill (its effect number,
 ## ≥ 0, is sent instead).
@@ -582,8 +587,21 @@ static func use_item(slot: int, item_id: int) -> Dictionary:
 	return {"op": USE_ITEM, "slot": slot, "item_id": item_id}
 
 
-static func inc_exp(amount: int, white: bool) -> Dictionary:
-	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white}
+## [param in_chat]: the base line goes to the chat log instead of the side messages (quest rewards; exp.md 4).
+static func inc_exp(amount: int, white: bool, in_chat: bool = false) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white, "in_chat": in_chat}
+
+
+static func inc_meso(amount: int) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_MESO, "amount": amount}
+
+
+static func inc_fame(amount: int) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_FAME, "amount": amount}
+
+
+static func quest_items_effect(entries: Array) -> Dictionary:
+	return {"op": USER_EFFECT, "type": USER_EFFECT_QUEST_ITEMS, "entries": entries}
 
 
 static func inc_sp(job: int, sp: int) -> Dictionary:

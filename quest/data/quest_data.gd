@@ -4,6 +4,9 @@
 class_name QuestData
 extends Resource
 
+## A reward row's "gender" for either gender.
+const ANY_GENDER: int = 2
+
 @export var id: int
 @export var quest_name: String = ""
 ## QuestInfo: "area", "parent", "selfStart", "autoStart", "timeLimit", "demandSummary", the "0" / "1" / "2"
@@ -29,6 +32,20 @@ func get_start_npc() -> int:
 ## The NPC that completes it (0 for none).
 func get_complete_npc() -> int:
 	return int(complete_check.get("npc", 0))
+
+
+## Whether a reward row [param entry] is for a character of [param job] and [param gender] ("gender" 2 = any; "job" a
+## mask: bit 0 beginner, 1 warrior, 2 magician, 3 bowman, 4 thief, v83's meaning, assumed for CW).
+static func fits_entry(entry: Dictionary, job: int, gender: int) -> bool:
+	if entry.has("gender") and int(entry["gender"]) != ANY_GENDER and int(entry["gender"]) != gender:
+		return false
+	if entry.has("job"):
+		@warning_ignore("integer_division")
+		var branch: int = job / 100 % 10
+		var mask: int = int(entry["job"])
+		if mask > 0 and mask & (1 << branch) == 0:
+			return false
+	return true
 
 
 ## [param check]'s entries of [param key] (e.g. "item", "mob", "quest") as an Array of Dictionaries in index order.

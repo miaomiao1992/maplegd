@@ -16,6 +16,7 @@ const START_NOT_REPEATABLE: int = 25
 const START_INTERVAL: int = 26
 const START_LEVEL_HIGH: int = 27
 const START_LEVEL_LOW: int = 28
+const START_FAME: int = 30
 const START_TIME_WINDOW: int = 41
 const START_JOB: int = 46
 const START_ITEM: int = 47
@@ -40,6 +41,8 @@ const ANY_NPC: int = -1
 class Context:
 	var level: int = 1
 	var job: int = 0
+	var fame: int = 0
+	var gender: int = 0
 	var records: QuestRecords
 	## item id → count held.
 	var count_item: Callable = func(_item_id: int) -> int: return 0
@@ -79,6 +82,9 @@ static func check_start(quest: QuestData, context: Context, npc_id: int) -> int:
 		return START_LEVEL_HIGH
 	if check.has("lvmin") and context.level < int(check["lvmin"]):
 		return START_LEVEL_LOW
+	# Fame ("pop"): at least that much (Phase 3 audit QST-04).
+	if check.has("pop") and context.fame < int(check["pop"]):
+		return START_FAME
 	if not _in_time_window(check, context.now):
 		return START_TIME_WINDOW
 	if check.has("job") and not _job_allowed(check["job"], context.job):

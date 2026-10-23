@@ -150,7 +150,7 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 		return
 	var lines: PackedStringArray = QuestData.get_lines(quest.say.get("1", {}))
 	var choices: Array[Dictionary] = _get_choice_items(quest)
-	var rewards: String = reward_text(quest, choices)
+	var rewards: String = reward_text(quest, choices, quests.context.job, quests.context.gender)
 	var act: Dictionary = quest.complete_act
 	var has_rewards: bool = not QuestData.get_entries(act, "item").is_empty() or int(act.get("exp", 0)) > 0 \
 			or int(act.get("money", 0)) > 0 or not QuestData.get_entries(act, "skill").is_empty()
@@ -291,20 +291,21 @@ static func _sorted(ids: Array, _startable: bool) -> Array:
 	return sorted
 
 
-## Act/1's items to choose from ("prop" < 0) that fit the character (job / gender filtering is the server's; all
-## shown for now).
+## Act/1's items to choose from ("prop" < 0) that fit the character's job and gender, as the server filters them
+## (Phase 3 audit QST-02).
 func _get_choice_items(quest: QuestData) -> Array[Dictionary]:
 	var choices: Array[Dictionary] = []
 	for entry: Dictionary in QuestData.get_entries(quest.complete_act, "item"):
-		if int(entry.get("prop", 0)) < 0 and int(entry.get("count", 1)) > 0:
+		if int(entry.get("prop", 0)) < 0 and int(entry.get("count", 1)) > 0 				and QuestData.fits_entry(entry, quests.context.job, quests.context.gender):
 			choices.append(entry)
 	return choices
 
 
 ## The reward text after the last line (quests.md 10a): "#w" (no drawing; it ends the typewriter reveal), the
 ## choice items (an AskMenu) or the item block (random items under "5/0", given items, skills), then EXP, mesos and
-## fame lines, and a closing "#w". [param choices] are the "prop" < 0 items, listed as menu entries.
-static func reward_text(quest: QuestData, choices: Array[Dictionary]) -> String:
+## fame lines, and a closing "#w". [param choices] are the "prop" < 0 items, listed as menu entries; item rows for
+## another job or gender than [param job] / [param gender] are left out.
+static func reward_text(quest: QuestData, choices: Array[Dictionary], job: int, gender: int) -> String:
 	var act: Dictionary = quest.complete_act
 	var text: String = "#w"
 	if not choices.is_empty():
@@ -316,7 +317,7 @@ static func reward_text(quest: QuestData, choices: Array[Dictionary]) -> String:
 	var random: Array[Dictionary] = []
 	var given: Array[Dictionary] = []
 	for entry: Dictionary in QuestData.get_entries(act, "item"):
-		if int(entry.get("count", 1)) <= 0:
+		if int(entry.get("count", 1)) <= 0 or not QuestData.fits_entry(entry, job, gender):
 			continue
 		var prop: int = int(entry.get("prop", 0))
 		if prop > 0:
