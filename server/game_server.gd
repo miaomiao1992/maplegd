@@ -209,6 +209,13 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 		var checked: Array = ItemData.get_scroll_target(item, session.field.map_id if session.field != null else 0, info)
 		scroll_target = int(checked[0])
 		refused = not str(checked[1]).is_empty()
+	# The client's own refusals re-checked (Phase 3 audit SHP-06): no sack on a field-limit bit 2 map, no morph item
+	# while already transformed.
+	if not refused and not item.summons.is_empty() and session.field != null and session.field.data.info != null \
+			and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_SUMMON_SACK:
+		refused = true
+	if not refused and ItemData.is_morph_item(item) and character.stats.temporary.has_stat(TemporaryStats.MORPH):
+		refused = true
 	if refused:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return

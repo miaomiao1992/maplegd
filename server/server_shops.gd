@@ -97,6 +97,9 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 	var count: int = item.get_slot_max() if rechargeable else quantity
 	var cost: int = row.price * quantity
 	var stats: CharacterStats = session.character.stats
+	# The cost must lie in 1 .. 499,999,999,999 (npcs.md Shops 5).
+	if cost < 1 or cost > MESO_CAP:
+		return Packet.SHOP_UNKNOWN_ERROR
 	if cost > stats.meso:
 		return Packet.SHOP_NO_MESOS
 	var item_stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(row.item_id) != 0 else {}

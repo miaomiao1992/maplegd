@@ -16,6 +16,8 @@ enum Tab {
 
 ## Item info keys that keep an item out of shops' sell panes.
 const SELL_BLOCKING_KEYS: Array[String] = ["quest", "notSale", "cash", "timeLimited"]
+## A family shops never take, whatever its keys (npcs.md Shops 6: 223xxxx).
+const UNSELLABLE_PREFIX: int = 223
 ## A return scroll's "moveTo" meaning the current map's return map (items.md "Return scrolls").
 const NEAREST_TOWN: int = 999999999
 ## The map areas' continents (Map/Map/AreaCode.img).
@@ -123,7 +125,8 @@ static func get_continent(map_id: int) -> int:
 ## (EXP coupons, meso pouches), cash or expiring ("timeLimited") ones. The NPC's own sell-limit list isn't modeled.
 static func is_sellable(item_id: int) -> bool:
 	var item: ItemData = Assets.item(item_id)
-	if item == null:
+	@warning_ignore("integer_division")
+	if item == null or item_id / 10000 == UNSELLABLE_PREFIX:
 		return false
 	for key: String in SELL_BLOCKING_KEYS:
 		if int(item.info.get(key, 0)) != 0:
