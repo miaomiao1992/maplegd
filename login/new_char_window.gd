@@ -1,7 +1,8 @@
 ## The character creation step (decomp/spec/login-screens.md "Character creation"; UI/Login.img/NewChar): nine look
 ## rows (only the selected one shows its ◀ ▶), a standing preview, the four stats with their 9 free points rolled
 ## on every opening, the name box with its check, and OK / Cancel. The looks come from [CreationRules]; every list
-## starts random and the gender arrows toggle the gender and roll every list again.
+## starts random and the gender arrows toggle the gender and roll every list again. Its scene
+## (res://ui/<client>/LoginNewChar.tscn, made by [method build_extras]) holds every part but the preview avatar.
 class_name NewCharWindow
 extends Control
 
@@ -14,12 +15,23 @@ signal cancel_pressed
 ## A notice to show (a Notice/text key).
 signal notice_requested(key: String)
 
+const UI_NAME: String = "LoginNewChar"
 const ART: String = "NewChar/"
 const WINDOW_SIZE := Vector2(800, 600)
 const ROWS: Array[String] = ["gender", "face", "hairstyle", "haircolor", "skincolor", "top", "bottom", "shoes",
 	"weapon"]
+## Each row's nodes under "Rows/<row>".
+const ROW_PARTS: Array[String] = ["Plain", "Selected", "Hit", "Value", "Previous", "Next"]
 const STATS: Array[String] = ["str", "dex", "int", "luk"]
 const STAT_KEYS: Array[String] = ["strength", "dexterity", "intelligence", "luck"]
+const OPENING: NodePath = ^"Opening"
+const ROWS_NODE: NodePath = ^"Rows"
+const AP: NodePath = ^"AP"
+const NAME: NodePath = ^"Name"
+const CHECK: NodePath = ^"Check"
+const OK_BUTTON: NodePath = ^"OK"
+const CANCEL: NodePath = ^"Cancel"
+const AVATAR_SPOT: NodePath = ^"AvatarSpot"
 const VALUE_SIZE: int = 12
 const VALUE_COLOR := Color.BLACK
 const AP_SIZE: int = 24
@@ -35,69 +47,130 @@ var _gender: int = 0
 var _choice: Dictionary[String, int] = {}
 var _stats: Array[int] = [4, 4, 4, 4]
 var _selected_row: int = 0
-var _rows := Control.new()
 var _row_nodes: Dictionary[String, Dictionary] = {}
 var _stat_labels: Array[UiText] = []
 var _stat_buttons: Array[TextureButton] = []
 var _ap_label: UiText
 var _avatar: Avatar
-var _name_edit := LineEdit.new()
+var _avatar_spot: Control
+var _name_edit: LineEdit
 ## Input is ignored while the step's camera moves.
 var locked: bool = false
 
 
 static func create() -> NewCharWindow:
-	var window := NewCharWindow.new()
-	window._art = LoginArt.layout()
-	window._rules = Assets.creation_rules()
-	window._build()
+	var window := LoginArt.instantiate(UI_NAME) as NewCharWindow
+	if window == null:
+		window = NewCharWindow.new()
+		window.build_extras()
 	return window
 
 
-func _build() -> void:
+## Adds the window's nodes (saved with its scene): the opening roll, the rows ("Rows/<row>/Plain", "Selected", "Hit",
+## "Value", "Previous", "Next"), the stat board ("Stats/<stat>/Minus", "Plus", "Value"), the AP left, the name box,
+## Check / OK / Cancel and the preview's spot.
+func build_extras() -> void:
+	_art = LoginArt.layout()
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rows.visible = false
 	# The scroll rolls open behind the rows, which show once it is open.
 	var opening: UiAnimation = LoginArt.animation(_art, ART + "customize/animOpen",
 			Vector2(_art.get_vector(ART + "vector:customize")), false)
 	opening.keep_last = true
-	add_child(opening)
-	add_child(_rows)
-	opening.play_once()
-	opening.finished.connect(func() -> void: _rows.visible = true)
+	opening.playing = false
+	_add(self, opening, String(OPENING))
+	var rows: Control = _add(self, _group(), String(ROWS_NODE))
+	rows.visible = false
+	for row: String in ROWS:
+		var group: Control = _add(rows, _group(), row)
+		var plain: TextureRect = LoginArt.canvas(_art, ART + "customize/canvas:" + row, Vector2.ZERO)
+		_add(group, plain, "Plain")
+		_add(group, LoginArt.canvas(_art, ART + "customize/canvas:%s_selected" % row, Vector2.ZERO), "Selected")
+		var hit := Control.new()
+		hit.mouse_filter = Control.MOUSE_FILTER_STOP
+		hit.position = plain.position
+		hit.size = plain.size
+		_add(group, hit, "Hit")
+		_add(group, LoginArt.text("", VALUE_SIZE, false, VALUE_COLOR), "Value")
+		_add(group, LoginArt.widget_button(_art, ART + "customize/button:%s_prev" % row), "Previous")
+		_add(group, LoginArt.widget_button(_art, ART + "customize/button:%s_next" % row), "Next")
+	_add(self, LoginArt.canvas(_art, ART + "stat/canvas:statback", Vector2.ZERO), "Statback")
+	var stats: Control = _add(self, _group(), "Stats")
+	for stat: String in STATS:
+		var group: Control = _add(stats, _group(), stat)
+		_add(group, LoginArt.widget_button(_art, ART + "stat/button:%s_prev" % stat), "Minus")
+		_add(group, LoginArt.widget_button(_art, ART + "stat/button:%s_next" % stat), "Plus")
+		_add(group, LoginArt.text("", VALUE_SIZE, false, VALUE_COLOR), "Value")
+	_add(self, LoginArt.text("", AP_SIZE, false, VALUE_COLOR), String(AP))
+	_add(self, _make_name_edit(), String(NAME))
+	_add(self, LoginArt.widget_button(_art, ART + "button:check_name"), String(CHECK))
+	_add(self, LoginArt.widget_button(_art, ART + "button:ok"), String(OK_BUTTON))
+	_add(self, LoginArt.widget_button(_art, ART + "button:cancel"), String(CANCEL))
+	var spot: Control = _add(self, _group(), String(AVATAR_SPOT))
+	spot.position = Vector2(_art.get_vector(ART + "vector:avatar_pos"))
+
+
+func _group() -> Control:
+	var group := Control.new()
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return group
+
+
+func _add(parent: Node, node: Control, node_name: String) -> Control:
+	node.name = node_name
+	parent.add_child(node)
+	return node
+
+
+## The name box (white text on the board, at most 12 characters, no hint; cleared on every opening). The text
+## starts 1 px in (the glyphs' own bearing), its baseline 11 px below the box's top (measured live).
+func _make_name_edit() -> LineEdit:
+	var edit := LineEdit.new()
+	var font: Font = Assets.ui_font(NAME_SIZE)
+	edit.max_length = int(_art.get_value(ART + "edit:edit_name/maxlen", CreationRules.NAME_MAX_LENGTH))
+	edit.flat = true
+	edit.add_theme_font_override(&"font", font)
+	edit.add_theme_font_size_override(&"font_size", NAME_SIZE)
+	edit.add_theme_color_override(&"font_color", Color.WHITE)
+	edit.add_theme_constant_override(&"minimum_character_width", 0)
+	var empty := StyleBoxEmpty.new()
+	empty.set_content_margin_all(0)
+	for style: StringName in [&"normal", &"focus", &"read_only"]:
+		edit.add_theme_stylebox_override(style, empty)
+	return edit
+
+
+func _ready() -> void:
+	_art = LoginArt.layout()
+	_rules = Assets.creation_rules()
 	for index: int in ROWS.size():
-		_build_row(index)
-	var statback: TextureRect = LoginArt.canvas(_art, ART + "stat/canvas:statback", Vector2.ZERO)
-	if statback != null:
-		add_child(statback)
+		var row: String = ROWS[index]
+		var nodes: Dictionary = {}
+		for part: String in ROW_PARTS:
+			nodes[part] = get_node("%s/%s/%s" % [ROWS_NODE, row, part])
+		_row_nodes[row] = nodes
+		(nodes["Hit"] as Control).gui_input.connect(_on_row_input.bind(index))
+		(nodes["Previous"] as TextureButton).pressed.connect(_cycle.bind(row, -1))
+		(nodes["Next"] as TextureButton).pressed.connect(_cycle.bind(row, 1))
 	for index: int in STATS.size():
-		var minus: TextureButton = LoginArt.widget_button(_art, ART + "stat/button:%s_prev" % STATS[index])
-		var plus: TextureButton = LoginArt.widget_button(_art, ART + "stat/button:%s_next" % STATS[index])
+		var minus: TextureButton = get_node("Stats/%s/Minus" % STATS[index])
+		var plus: TextureButton = get_node("Stats/%s/Plus" % STATS[index])
 		minus.pressed.connect(_change_stat.bind(index, -1))
 		plus.pressed.connect(_change_stat.bind(index, 1))
-		add_child(minus)
-		add_child(plus)
 		_stat_buttons.append_array([minus, plus])
-		var label: UiText = LoginArt.text("", VALUE_SIZE, false, VALUE_COLOR)
-		add_child(label)
-		_stat_labels.append(label)
-	_ap_label = LoginArt.text("", AP_SIZE, false, VALUE_COLOR)
-	add_child(_ap_label)
-	_build_name_edit()
-	var check: TextureButton = LoginArt.widget_button(_art, ART + "button:check_name")
-	check.pressed.connect(_on_check)
-	add_child(check)
-	var ok: TextureButton = LoginArt.widget_button(_art, ART + "button:ok")
-	ok.pressed.connect(_on_ok)
-	add_child(ok)
-	var cancel: TextureButton = LoginArt.widget_button(_art, ART + "button:cancel")
-	cancel.pressed.connect(func() -> void: if not locked: cancel_pressed.emit())
-	add_child(cancel)
-	_avatar = Avatar.new()
-	_avatar.position = Vector2(_art.get_vector(ART + "vector:avatar_pos"))
-	add_child(_avatar)
+		_stat_labels.append(get_node("Stats/%s/Value" % STATS[index]))
+	_ap_label = get_node(AP)
+	_avatar_spot = get_node(AVATAR_SPOT)
+	_name_edit = get_node(NAME)
+	_size_name_edit()
+	LoginArt.ascii_only(_name_edit)
+	_name_edit.text_submitted.connect(func(_text: String) -> void: _on_ok())
+	(get_node(CHECK) as TextureButton).pressed.connect(_on_check)
+	(get_node(OK_BUTTON) as TextureButton).pressed.connect(_on_ok)
+	(get_node(CANCEL) as TextureButton).pressed.connect(func() -> void: if not locked: cancel_pressed.emit())
+	var opening: UiAnimation = get_node(OPENING)
+	opening.finished.connect(func() -> void: (get_node(ROWS_NODE) as Control).visible = true)
+	opening.play_once()
 	if _rules != null:
 		_gender = 1 if _rules.choosable_gender == 3 else 0
 	_roll_looks()
@@ -105,54 +178,16 @@ func _build() -> void:
 	_refresh()
 
 
-func _build_row(index: int) -> void:
-	var row: String = ROWS[index]
-	var plain: TextureRect = LoginArt.canvas(_art, ART + "customize/canvas:" + row, Vector2.ZERO)
-	var selected: TextureRect = LoginArt.canvas(_art, ART + "customize/canvas:%s_selected" % row, Vector2.ZERO)
-	var previous: TextureButton = LoginArt.widget_button(_art, ART + "customize/button:%s_prev" % row)
-	var next: TextureButton = LoginArt.widget_button(_art, ART + "customize/button:%s_next" % row)
-	var value: UiText = LoginArt.text("", VALUE_SIZE, false, VALUE_COLOR)
-	var hit := Control.new()
-	hit.mouse_filter = Control.MOUSE_FILTER_STOP
-	if plain != null:
-		hit.position = plain.position
-		hit.size = plain.size
-	hit.gui_input.connect(_on_row_input.bind(index))
-	for node: Control in [plain, selected, hit, value, previous, next]:
-		if node != null:
-			_rows.add_child(node)
-	previous.pressed.connect(_cycle.bind(row, -1))
-	next.pressed.connect(_cycle.bind(row, 1))
-	_row_nodes[row] = {"plain": plain, "selected": selected, "previous": previous, "next": next, "value": value}
-
-
-## The name box (white text on the board, at most 12 characters, no hint; cleared on every opening). The text
-## starts 1 px in (the glyphs' own bearing), its baseline 11 px below the box's top (measured live).
-func _build_name_edit() -> void:
+## Places and sizes the name box here, in the tree with its overrides (the default theme's minimum height would stick
+## otherwise).
+func _size_name_edit() -> void:
 	var top_left := Vector2(_art.get_vector(ART + "edit:edit_name/lt"))
 	var bottom_right := Vector2(_art.get_vector(ART + "edit:edit_name/rb"))
-	var font: Font = Assets.ui_font(NAME_SIZE)
+	var font: Font = _name_edit.get_theme_font(&"font")
 	var ascent: float = font.get_ascent(NAME_SIZE) if font != null else float(NAME_BASELINE)
-	_name_edit.max_length = int(_art.get_value(ART + "edit:edit_name/maxlen", CreationRules.NAME_MAX_LENGTH))
-	_name_edit.flat = true
-	_name_edit.add_theme_font_override(&"font", font)
-	_name_edit.add_theme_font_size_override(&"font_size", NAME_SIZE)
-	_name_edit.add_theme_color_override(&"font_color", Color.WHITE)
-	_name_edit.add_theme_constant_override(&"minimum_character_width", 0)
-	var empty := StyleBoxEmpty.new()
-	empty.set_content_margin_all(0)
-	for style: StringName in [&"normal", &"focus", &"read_only"]:
-		_name_edit.add_theme_stylebox_override(style, empty)
-	_name_edit.text_submitted.connect(func(_text: String) -> void: _on_ok())
-	add_child(_name_edit)
 	_name_edit.position = Vector2(top_left.x + NAME_INSET, top_left.y + NAME_BASELINE - ascent)
-	_name_edit.set_meta(&"size", Vector2(bottom_right.x - top_left.x - NAME_INSET,
-			font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y))
-
-
-# Sized once in the tree with its overrides, or the default theme's minimum height sticks.
-func _ready() -> void:
-	_name_edit.size = _name_edit.get_meta(&"size")
+	_name_edit.size = Vector2(bottom_right.x - top_left.x - NAME_INSET,
+			font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y)
 
 
 ## Empties the name box (the "available" box's No).
@@ -161,7 +196,9 @@ func clear_name() -> void:
 
 
 func _process(delta: float) -> void:
-	_avatar.advance(delta * 1000.0)
+	if _avatar != null:
+		_avatar.advance(delta * 1000.0)
+
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:
@@ -267,10 +304,9 @@ func _refresh() -> void:
 		var row: String = ROWS[index]
 		var nodes: Dictionary = _row_nodes[row]
 		var selected: bool = index == _selected_row
-		for key: String in ["previous", "next", "selected"]:
-			if nodes[key] != null:
-				(nodes[key] as Control).visible = selected
-		var value: UiText = nodes["value"]
+		for key: String in ["Previous", "Next", "Selected"]:
+			(nodes[key] as Control).visible = selected
+		var value: UiText = nodes["Value"]
 		value.text = _row_text(row, choice)
 		var at := Vector2(_art.get_vector(ART + "customize/vector:%s_text" % row))
 		LoginArt.center_text(value, at.x, at.y)
@@ -284,12 +320,11 @@ func _refresh() -> void:
 	_ap_label.text = str(_get_ap_left())
 	var ap_at := Vector2(_art.get_vector(ART + "stat/vector:ap_text"))
 	LoginArt.center_text(_ap_label, ap_at.x, ap_at.y)
-	_avatar.queue_free()
-	var position_of: Vector2 = _avatar.position
+	if _avatar != null:
+		_avatar.queue_free()
 	_avatar = LoginArt.avatar(LoginArt.make_look(choice["skin"], choice["face"], choice["hair"],
 			[choice["top"], choice["bottom"], choice["shoes"], choice["weapon"]]))
-	_avatar.position = position_of
-	add_child(_avatar)
+	_avatar_spot.add_child(_avatar)
 
 
 func _row_text(row: String, choice: Dictionary) -> String:

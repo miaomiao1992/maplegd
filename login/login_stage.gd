@@ -16,18 +16,7 @@ const WINDOW_SIZE := Vector2(800, 600)
 const MOVE_MS: Dictionary[Step, float] = {Step.TITLE: 600.0, Step.SERVER_SELECT: 600.0, Step.CHAR_SELECT: 450.0,
 	Step.NEW_CHAR: 495.0}
 const CREATION_MOVE_MS: float = 495.0
-## The screen is 1366 × 768; the stage-level controls are placed in its pixels.
-const SCREEN_CENTER := Vector2(683, 384)
 const BGM: String = "BgmUI/TitleClassic"
-## The version text ("Ver. " + the project's application/config/version): Arial 11 bold, antialiased, in the
-## client's own opaque #8B8172 (login-screens.md; Login.img's LoginStart/version node is never read). Its glyph tops
-## sit at y 6 (the spec's y 7 is the client's text origin).
-const VERSION_FORMAT: String = "Ver. %s"
-const VERSION_SETTING: String = "application/config/version"
-const VERSION_RIGHT: int = 70
-const VERSION_TOP: int = 6
-const VERSION_SIZE: int = 11
-const VERSION_COLOR := Color(0x8B8172FF)
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
 
@@ -48,10 +37,7 @@ var _move_from := Vector2.ZERO
 var _move_to := Vector2.ZERO
 var _move_ms: float = 0.0
 var _move_elapsed_ms: float = -1.0
-var _banner: TextureRect
-var _exit: TextureButton
-var _back: TextureButton
-var _world_select: TextureButton
+var _frame_ui: LoginFrame
 var _entries: Array = []
 var _last_selected: int = 0
 var _entering: bool = false
@@ -86,28 +72,11 @@ func _ready() -> void:
 func _build_frame() -> void:
 	_frame.layer = FRAME_LAYER
 	add_child(_frame)
-	var frame_art: TextureRect = LoginArt.canvas(_art, "Common/classicFrame", SCREEN_CENTER)
-	if frame_art != null:
-		_frame.add_child(frame_art)
-	_banner = TextureRect.new()
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.position = Vector2(_art.get_vector("LoginStart/StepBanner/pos"))
-	_frame.add_child(_banner)
-	_exit = LoginArt.state_button(_art, "LoginStart/BtExit", Vector2(_art.get_vector("LoginStart/BtExit/pos")))
-	_back = LoginArt.state_button(_art, "LoginStart/BtPrev", Vector2(_art.get_vector("LoginStart/BtPrev/pos")))
-	_world_select = LoginArt.state_button(_art, "LoginStart/BtWorldSelect",
-			Vector2(_art.get_vector("LoginStart/BtWorldSelect/pos")))
-	_exit.pressed.connect(_ask_quit)
-	_back.pressed.connect(_on_back)
-	_world_select.pressed.connect(_on_world_select)
-	for button: TextureButton in [_exit, _back, _world_select]:
-		_frame.add_child(button)
-	var version_text: String = VERSION_FORMAT % str(ProjectSettings.get_setting(VERSION_SETTING, ""))
-	var version: UiText = LoginArt.text(version_text, VERSION_SIZE, true, VERSION_COLOR)
-	version.font = Assets.ui_font(VERSION_SIZE, true, "arial", true)
-	version.position = Vector2(
-			SCREEN_CENTER.x * 2.0 - VERSION_RIGHT - ceilf(LoginArt.text_width(version, version_text)), VERSION_TOP)
-	_frame.add_child(version)
+	_frame_ui = LoginFrame.create()
+	_frame_ui.exit_pressed.connect(_ask_quit)
+	_frame_ui.back_pressed.connect(_on_back)
+	_frame_ui.world_select_pressed.connect(_on_world_select)
+	_frame.add_child(_frame_ui)
 
 
 ## Every button sounds, as in the game (audio.md 10). The screen scaler moves the stage into its world view, so this
@@ -173,13 +142,7 @@ func _enter_step(step: Step, move_ms: float) -> void:
 	_window.position = center - WINDOW_SIZE / 2.0
 	_steps.add_child(_window)
 	var target := Vector2(_art.get_vector("CameraPos/" + step_name))
-	var banner: SpriteData = _art.get_canvas("LoginStart/StepBanner/" + step_name)
-	if banner != null:
-		_banner.texture = banner.texture
-		_banner.size = banner.texture.get_size()
-	_exit.visible = step == Step.TITLE
-	_back.visible = step != Step.TITLE
-	_world_select.visible = step == Step.CHAR_SELECT or step == Step.NEW_CHAR
+	_frame_ui.set_step(step_name)
 	if move_ms <= 0.0:
 		_camera.position = target
 		_move_elapsed_ms = -1.0
@@ -239,8 +202,7 @@ func _set_locked(locked: bool) -> void:
 	for window: Control in [_window, _old_window]:
 		if window != null and "locked" in window:
 			window.set(&"locked", locked)
-	for button: TextureButton in [_exit, _back, _world_select]:
-		button.disabled = locked
+	_frame_ui.set_locked(locked)
 
 
 ## Shows notice [param key] (OK, or Yes / No when [param question]); [param on_answer] gets the answer.

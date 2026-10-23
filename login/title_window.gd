@@ -1,7 +1,8 @@
-## The title step (decomp/spec/login-screens.md "Title"; UI/Login.img/ClassicIntro): the login signboard's ID and
-## password boxes (the board itself is part of the stage map), Login, the "Save login ID" check, Quit and the
-## ambient effects. Find ID / Find PW / Register / Homepage are shown but do nothing. Enter logs in, Tab moves
-## between the boxes.
+## The title step (decomp/spec/login-screens.md "Title"; UI/Login.img/ClassicIntro), on its scene
+## (res://ui/<client>/LoginTitle.tscn, made by [method build_extras]): the login signboard's ID and password boxes
+## (the board itself is part of the stage map), Login, the "Save login ID" check and its label button, Quit and the
+## ambient light rays over them. Find ID / Find PW / Register / Homepage are shown but do nothing. Enter logs in, Tab
+## moves between the boxes; both boxes take printable ASCII only and the password shows asterisks.
 class_name TitleWindow
 extends Control
 
@@ -12,15 +13,24 @@ signal quit_pressed
 ## A notice to show (a Notice/text key).
 signal notice_requested(key: String)
 
+const UI_NAME: String = "LoginTitle"
 const ART: String = "ClassicIntro/"
 const WINDOW_SIZE := Vector2(800, 600)
 const EFFECT_COUNT: int = 6
 const IDLE_BUTTONS: Array[String] = ["find_id", "find_pw", "register", "homepage"]
+const LOGIN: NodePath = ^"Login"
+const QUIT: NodePath = ^"Quit"
+const ACCOUNT: NodePath = ^"Account"
+const PASSWORD: NodePath = ^"Password"
+const CHECK: NodePath = ^"Check"
+const SAVE_LABEL: NodePath = ^"SaveLabel"
 const EDIT_SIZE := Vector2(186, 28)
 const EDIT_INSET: int = 6
 const EDIT_FONT_SIZE: int = 12
 const ACCOUNT_MAX: int = 64
 const PASSWORD_MAX: int = 16
+## The password mask ([S] in the spec; asterisks as v83 and the launcher's masked ID show).
+const PASSWORD_MASK: String = "*"
 ## The validation limits (login-screens.md "Title").
 const ACCOUNT_LIMIT: int = 50
 const PASSWORD_MIN: int = 5
@@ -30,60 +40,54 @@ const SETTINGS_PATH: String = "user://login.cfg"
 const SETTINGS_SECTION: String = "login"
 
 var _art: UiLayoutData
-var _account := LineEdit.new()
-var _password := LineEdit.new()
-var _save_id: bool = false
+var _account: LineEdit
+var _password: LineEdit
 var _check: TextureRect
+var _save_id: bool = false
 ## Input is ignored while the step's camera moves.
 var locked: bool = false
 
 
 static func create() -> TitleWindow:
-	var window := TitleWindow.new()
-	window._art = LoginArt.layout()
-	window._build()
+	var window := LoginArt.instantiate(UI_NAME) as TitleWindow
+	if window == null:
+		window = TitleWindow.new()
+		window.build_extras()
 	return window
 
 
-func _build() -> void:
+## Adds the window's nodes (saved with its scene): the buttons, the two boxes, the check and the light rays.
+func build_extras() -> void:
+	_art = LoginArt.layout()
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var login: TextureButton = LoginArt.widget_button(_art, ART + "button:login")
-	login.pressed.connect(_on_login)
-	add_child(login)
-	var quit: TextureButton = LoginArt.widget_button(_art, ART + "button:quit")
-	quit.pressed.connect(func() -> void: if not locked: quit_pressed.emit())
-	add_child(quit)
+	_add(LoginArt.widget_button(_art, ART + "button:login"), String(LOGIN))
+	_add(LoginArt.widget_button(_art, ART + "button:quit"), String(QUIT))
 	for button_name: String in IDLE_BUTTONS:
-		add_child(LoginArt.widget_button(_art, ART + "button:" + button_name))
-	_set_up_edit(_account, Vector2(_art.get_vector(ART + "vector:textAccount")), ACCOUNT_MAX)
-	_set_up_edit(_password, Vector2(_art.get_vector(ART + "vector:textPassword")), PASSWORD_MAX)
-	_password.secret = true
-	var settings := ConfigFile.new()
-	if settings.load(SETTINGS_PATH) == OK:
-		_account.text = str(settings.get_value(SETTINGS_SECTION, "account", ""))
-		_save_id = not _account.text.is_empty()
-	_check = TextureRect.new()
-	_check.position = Vector2(_art.get_vector(ART + "check:check_saved/lt"))
-	_check.mouse_filter = Control.MOUSE_FILTER_STOP
-	_check.gui_input.connect(_on_check_input)
-	add_child(_check)
-	# The "Save login ID" label is a button of its own; it toggles the check too.
-	var label: TextureButton = LoginArt.widget_button(_art, ART + "button:login_saved")
-	label.pressed.connect(_toggle_save_id)
-	add_child(label)
-	_refresh_check()
+		_add(LoginArt.widget_button(_art, ART + "button:" + button_name), button_name)
+	_add(_make_edit(Vector2(_art.get_vector(ART + "vector:textAccount")), ACCOUNT_MAX), String(ACCOUNT))
+	var password: LineEdit = _make_edit(Vector2(_art.get_vector(ART + "vector:textPassword")), PASSWORD_MAX)
+	password.secret = true
+	password.secret_character = PASSWORD_MASK
+	_add(password, String(PASSWORD))
+	var check := TextureRect.new()
+	check.position = Vector2(_art.get_vector(ART + "check:check_saved/lt"))
+	check.mouse_filter = Control.MOUSE_FILTER_STOP
+	_add(check, String(CHECK))
+	_add(LoginArt.widget_button(_art, ART + "button:login_saved"), String(SAVE_LABEL))
 	# The ambient light rays draw over the board's controls (live screenshots).
 	for index: int in EFFECT_COUNT:
-		add_child(LoginArt.animation(_art, ART + "animation:effect%d" % index, Vector2.ZERO))
+		_add(LoginArt.animation(_art, ART + "animation:effect%d" % index, Vector2.ZERO), "Effect%d" % index)
 
 
-## Focuses the ID box, or the password box when an ID is saved.
-func focus_first() -> void:
-	(_password if not _account.text.is_empty() else _account).grab_focus()
+func _add(node: Control, node_name: String) -> void:
+	node.name = node_name
+	add_child(node)
 
 
-func _set_up_edit(edit: LineEdit, at: Vector2, max_length: int) -> void:
+func _make_edit(at: Vector2, max_length: int) -> LineEdit:
+	var edit := LineEdit.new()
+	edit.position = at - Vector2(EDIT_INSET, EDIT_INSET)
 	edit.max_length = max_length
 	edit.flat = true
 	edit.add_theme_font_override(&"font", Assets.ui_font(EDIT_FONT_SIZE))
@@ -94,15 +98,33 @@ func _set_up_edit(edit: LineEdit, at: Vector2, max_length: int) -> void:
 	style.content_margin_left = EDIT_INSET
 	for box: StringName in [&"normal", &"focus", &"read_only"]:
 		edit.add_theme_stylebox_override(box, style)
-	edit.text_submitted.connect(func(_text: String) -> void: _on_login())
-	add_child(edit)
-	edit.position = at - Vector2(EDIT_INSET, EDIT_INSET)
+	return edit
 
 
-# Sized once in the tree with their overrides, or the default theme's minimum height sticks.
 func _ready() -> void:
-	_account.size = EDIT_SIZE
-	_password.size = EDIT_SIZE
+	_art = LoginArt.layout()
+	_account = get_node(ACCOUNT)
+	_password = get_node(PASSWORD)
+	_check = get_node(CHECK)
+	# Sized here, in the tree with their overrides, or the default theme's minimum height sticks.
+	for edit: LineEdit in [_account, _password]:
+		edit.size = EDIT_SIZE
+		LoginArt.ascii_only(edit)
+		edit.text_submitted.connect(func(_text: String) -> void: _on_login())
+	(get_node(LOGIN) as TextureButton).pressed.connect(_on_login)
+	(get_node(QUIT) as TextureButton).pressed.connect(func() -> void: if not locked: quit_pressed.emit())
+	(get_node(SAVE_LABEL) as TextureButton).pressed.connect(_toggle_save_id)
+	_check.gui_input.connect(_on_check_input)
+	var settings := ConfigFile.new()
+	if settings.load(SETTINGS_PATH) == OK:
+		_account.text = str(settings.get_value(SETTINGS_SECTION, "account", ""))
+		_save_id = not _account.text.is_empty()
+	_refresh_check()
+
+
+## Focuses the ID box, or the password box when an ID is saved.
+func focus_first() -> void:
+	(_password if not _account.text.is_empty() else _account).grab_focus()
 
 
 func _on_check_input(event: InputEvent) -> void:

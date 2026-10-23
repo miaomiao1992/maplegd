@@ -17,7 +17,10 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"QuickSlot": "res://ui/quick_slot_window.gd", "DefaultKeySetting": "res://ui/default_key_dialog.gd",
 		"QuickSlotKeys": "res://ui/quick_slot_keys_dialog.gd", "Equipment": "res://ui/equipment_window.gd",
 		"NpcDialog": "res://ui/npc_dialog.gd", "UIShop": "res://ui/shop_window.gd",
-		"Storage": "res://ui/storage_window.gd"}
+		"Storage": "res://ui/storage_window.gd", "LoginFrame": "res://login/login_frame.gd",
+		"LoginTitle": "res://login/title_window.gd", "LoginServerSelect": "res://login/server_select_window.gd",
+		"LoginCharSelect": "res://login/char_select_window.gd", "LoginNewChar": "res://login/new_char_window.gd",
+		"LoginNotice": "res://login/login_notice.gd"}
 
 
 func _initialize() -> void:

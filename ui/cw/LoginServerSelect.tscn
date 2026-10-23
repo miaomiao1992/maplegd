@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://login/server_select_window.gd" id="1_6i060"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login.png" id="2_kae8a"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="3_ao6sy"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login_1.png" id="4_gq0vk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_892"]
+atlas = ExtResource("2_kae8a")
+region = Rect2(3051, 3287, 659, 189)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_931"]
+atlas = ExtResource("4_gq0vk")
+region = Rect2(3454, 1058, 75, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_928"]
+atlas = ExtResource("4_gq0vk")
+region = Rect2(1085, 1104, 148, 38)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_929"]
+atlas = ExtResource("4_gq0vk")
+region = Rect2(1235, 1104, 148, 38)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_930"]
+atlas = ExtResource("4_gq0vk")
+region = Rect2(1385, 1104, 148, 38)
+
+[node name="LoginServerSelect" type="Control" unique_id=1615200973]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 800.0
+offset_bottom = 600.0
+mouse_filter = 2
+script = ExtResource("1_6i060")
+
+[node name="Scroll" type="TextureRect" parent="." unique_id=1028553813]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 186.0
+offset_right = 733.0
+offset_bottom = 375.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_892")
+expand_mode = 1
+
+[node name="ScrollRoll" type="Control" parent="." unique_id=1378206194]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_ao6sy")
+
+[node name="Worlds" type="Control" parent="." unique_id=1880389181]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Expanded" type="Control" parent="." unique_id=905797655]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Channels" type="Control" parent="Expanded" unique_id=1510640604]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Ring" type="TextureRect" parent="Expanded" unique_id=1946653579]
+visible = false
+layout_mode = 0
+offset_right = 75.0
+offset_bottom = 42.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_931")
+expand_mode = 1
+
+[node name="Go" type="TextureButton" parent="Expanded" unique_id=592581753]
+layout_mode = 0
+offset_left = 533.0
+offset_top = 385.0
+offset_right = 681.0
+offset_bottom = 423.0
+focus_mode = 0
+disabled = true
+texture_normal = SubResource("AtlasTexture_928")
+texture_pressed = SubResource("AtlasTexture_929")
+texture_hover = SubResource("AtlasTexture_930")
+texture_disabled = SubResource("AtlasTexture_928")
+texture_focused = SubResource("AtlasTexture_930")
+metadata/id = 0

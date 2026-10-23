@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://login/login_frame.gd" id="1_7bjsd"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login.png" id="2_t0lab"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login_1.png" id="3_v362l"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="4_3x4fr"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11_bold_aa.fnt" id="5_qlchl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_t0lab")
+region = Rect2(1, 1, 1366, 768)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1129"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1040, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1131"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1366, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1130"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1203, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1132"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1529, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1133"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1692, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1135"]
+atlas = ExtResource("3_v362l")
+region = Rect2(2018, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1134"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1855, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1136"]
+atlas = ExtResource("3_v362l")
+region = Rect2(2181, 705, 161, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1137"]
+atlas = ExtResource("3_v362l")
+region = Rect2(2378, 854, 147, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1138"]
+atlas = ExtResource("3_v362l")
+region = Rect2(379, 793, 159, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1140"]
+atlas = ExtResource("3_v362l")
+region = Rect2(540, 793, 159, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1139"]
+atlas = ExtResource("3_v362l")
+region = Rect2(3927, 705, 160, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1141"]
+atlas = ExtResource("3_v362l")
+region = Rect2(701, 793, 159, 59)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1142"]
+atlas = ExtResource("3_v362l")
+region = Rect2(1535, 1104, 142, 36)
+
+[node name="LoginFrame" type="Control" unique_id=639027111]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1366.0
+offset_bottom = 768.0
+mouse_filter = 2
+script = ExtResource("1_7bjsd")
+
+[node name="Frame" type="TextureRect" parent="." unique_id=900373715]
+layout_mode = 0
+offset_right = 1366.0
+offset_bottom = 768.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Banner" type="TextureRect" parent="." unique_id=1865117333]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 85.0
+offset_right = 168.0
+offset_bottom = 85.0
+mouse_filter = 2
+
+[node name="Exit" type="TextureButton" parent="." unique_id=1681168699]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 580.0
+offset_right = 168.0
+offset_bottom = 580.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_1129")
+texture_pressed = SubResource("AtlasTexture_1131")
+texture_hover = SubResource("AtlasTexture_1130")
+texture_disabled = SubResource("AtlasTexture_1132")
+texture_focused = SubResource("AtlasTexture_1130")
+
+[node name="Back" type="TextureButton" parent="." unique_id=1089419529]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 580.0
+offset_right = 168.0
+offset_bottom = 580.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_1133")
+texture_pressed = SubResource("AtlasTexture_1135")
+texture_hover = SubResource("AtlasTexture_1134")
+texture_disabled = SubResource("AtlasTexture_1136")
+texture_focused = SubResource("AtlasTexture_1137")
+
+[node name="WorldSelect" type="TextureButton" parent="." unique_id=1316345903]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 535.0
+offset_right = 168.0
+offset_bottom = 535.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_1138")
+texture_pressed = SubResource("AtlasTexture_1140")
+texture_hover = SubResource("AtlasTexture_1139")
+texture_disabled = SubResource("AtlasTexture_1141")
+texture_focused = SubResource("AtlasTexture_1142")
+
+[node name="Version" type="Control" parent="." unique_id=1015872121]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_3x4fr")
+font = ExtResource("5_qlchl")
+font_size = 11
+color = Color(0.54509807, 0.5058824, 0.44705883, 1)

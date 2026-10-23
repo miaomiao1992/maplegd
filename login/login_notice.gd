@@ -1,13 +1,19 @@
-## A login-stage notice (decomp/spec/login-screens.md "Notices"): Notice/backgrnd/1 at (558, 293) on screen with
-## the baked text Notice/text/<key> at (17, 13), and an OK (BtYes) or Yes / No row centered 13 px above the bottom.
-## It slides in from (+20, −20) over 100 ms and fades out over 300 ms; everything behind it is blocked. Enter
-## answers yes, Esc no.
+## A login-stage notice (decomp/spec/login-screens.md "Notices"), on its scene (res://ui/<client>/LoginNotice.tscn,
+## made by [method build_extras]): Notice/backgrnd/1 at (558, 293) on screen with the baked text Notice/text/<key>
+## at (17, 13), and an OK (BtYes) or Yes / No row centered 13 px above the bottom. It slides in from (+20, −20) over
+## 100 ms and fades out over 300 ms; everything behind it is blocked. Enter answers yes, Esc no.
 class_name LoginNotice
 extends Control
 
 ## The player answered (OK counts as yes).
 signal answered(yes: bool)
 
+const UI_NAME: String = "LoginNotice"
+const BOX: NodePath = ^"Box"
+const BACKGROUND: NodePath = ^"Box/Background"
+const TEXT: NodePath = ^"Box/Text"
+const YES: NodePath = ^"Box/Yes"
+const NO: NodePath = ^"Box/No"
 const AT := Vector2(558, 293)
 const TEXT_AT := Vector2(17, 13)
 const BUTTON_BOTTOM: int = 13
@@ -16,51 +22,71 @@ const SLIDE_FROM := Vector2(20, -20)
 const SLIDE_MS: float = 100.0
 const FADE_MS: float = 300.0
 
-var _box := Control.new()
+var _box: Control
 var _elapsed_ms: float = 0.0
 var _closing_ms: float = -1.0
 
 
 ## A notice showing text [param key]; Yes / No when [param question], else OK.
 static func create(key: String, question: bool = false) -> LoginNotice:
-	var notice := LoginNotice.new()
-	notice._build(LoginArt.layout(), key, question)
+	var notice := LoginArt.instantiate(UI_NAME) as LoginNotice
+	if notice == null:
+		notice = LoginNotice.new()
+		notice.build_extras()
+	notice._show(key, question)
 	return notice
 
 
-func _build(art: UiLayoutData, key: String, question: bool) -> void:
+## Adds the notice's nodes (saved with its scene): the box, its text and the Yes (OK) and No buttons.
+func build_extras() -> void:
+	var art: UiLayoutData = LoginArt.layout()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_box)
+	var box := Control.new()
+	box.name = String(BOX)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
 	var background: TextureRect = LoginArt.canvas(art, "Notice/backgrnd/1", Vector2.ZERO)
-	if background == null:
-		push_warning("Login notice art is missing.")
-		return
-	background.position = Vector2.ZERO
-	_box.add_child(background)
-	var height: float = background.size.y
-	var label: TextureRect = LoginArt.canvas(art, "Notice/text/" + key, Vector2.ZERO)
-	if label != null:
-		label.position = TEXT_AT
-		_box.add_child(label)
+	background.name = "Background"
+	box.add_child(background)
+	var text := TextureRect.new()
+	text.name = "Text"
+	text.position = TEXT_AT
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(text)
+	for entry: Array in [["Yes", "Notice/BtYes"], ["No", "Notice/BtNo"]]:
+		var button: TextureButton = LoginArt.state_button(art, entry[1], Vector2.ZERO)
+		button.name = entry[0]
+		box.add_child(button)
+
+
+## Shows text [param key] and lays out OK, or Yes / No for a [param question].
+func _show(key: String, question: bool) -> void:
+	_box = get_node(BOX)
+	var sprite: SpriteData = LoginArt.layout().get_canvas("Notice/text/" + key)
+	var text: TextureRect = get_node(TEXT)
+	if sprite != null:
+		text.texture = sprite.texture
+		text.size = sprite.texture.get_size()
 	else:
 		push_warning("No login notice text %s." % key)
-	var buttons: Array[TextureButton] = [LoginArt.state_button(art, "Notice/BtYes", Vector2.ZERO)]
+	var height: float = (get_node(BACKGROUND) as Control).size.y
+	var width: float = (get_node(BACKGROUND) as Control).size.x
+	var buttons: Array[TextureButton] = [get_node(YES)]
+	var no: TextureButton = get_node(NO)
+	no.visible = question
 	if question:
-		buttons.append(LoginArt.state_button(art, "Notice/BtNo", Vector2.ZERO))
+		buttons.append(no)
 	var row_width: float = -BUTTON_GAP
 	for button: TextureButton in buttons:
 		row_width += button.texture_normal.get_size().x + BUTTON_GAP
-	var x: float = floorf((background.size.x - row_width) / 2.0)
-	for index: int in buttons.size():
-		var button: TextureButton = buttons[index]
-		var size_of: Vector2 = button.texture_normal.get_size()
-		button.position = Vector2(x, height - BUTTON_BOTTOM - size_of.y)
-		x += size_of.x + BUTTON_GAP
-		var yes: bool = index == 0
-		button.pressed.connect(func() -> void: _close(yes))
-		_box.add_child(button)
+	var x: float = floorf((width - row_width) / 2.0)
+	for button: TextureButton in buttons:
+		var face: Vector2 = button.texture_normal.get_size()
+		button.position = Vector2(x, height - BUTTON_BOTTOM - face.y)
+		x += face.x + BUTTON_GAP
+	(get_node(YES) as TextureButton).pressed.connect(_close.bind(true))
+	no.pressed.connect(_close.bind(false))
 	_box.position = AT + SLIDE_FROM
 
 

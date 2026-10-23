@@ -8,11 +8,36 @@ const UI_NAME: String = "Login"
 const IMPLICIT_COAT: int = 1040000
 const IMPLICIT_PANTS: int = 1060000
 const BAREHANDS: int = 1392000
+## Printable ASCII, all the edits accept.
+const ASCII_FIRST: int = 0x20
+const ASCII_LAST: int = 0x7E
 
 
 ## The converted Login.img (null when it isn't converted).
 static func layout() -> UiLayoutData:
 	return Assets.ui_layout(UI_NAME)
+
+
+## Login window [param ui_name]'s saved scene (res://ui/<client>/<name>.tscn, made by the importer), or null when it
+## hasn't been saved (the caller builds the window itself then).
+static func instantiate(ui_name: String) -> Control:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, ui_name)
+	return (load(path) as PackedScene).instantiate() as Control if ResourceLoader.exists(path) else null
+
+
+## Keeps [param edit] to printable ASCII (the client's font has nothing else): other characters are dropped as they
+## are typed or pasted.
+static func ascii_only(edit: LineEdit) -> void:
+	edit.text_changed.connect(func(typed: String) -> void:
+		var kept: String = ""
+		for character: String in typed:
+			var code: int = character.unicode_at(0)
+			if code >= ASCII_FIRST and code <= ASCII_LAST:
+				kept += character
+		if kept != typed:
+			var caret: int = edit.caret_column - (typed.length() - kept.length())
+			edit.text = kept
+			edit.caret_column = clampi(caret, 0, kept.length()))
 
 
 ## Canvas [param path] drawn with its origin at [param at] (null when missing).

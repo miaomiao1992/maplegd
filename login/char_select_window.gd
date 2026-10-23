@@ -1,6 +1,7 @@
 ## The character select step (decomp/spec/login-screens.md "Character select"; UI/Login.img/CharSelect): up to three
 ## characters standing on the stage, their name tags, the select effects and stat board of the selected one, the
-## Select / New / Delete signposts and, under a character waiting to be deleted, its countdown box.
+## Select / New / Delete signposts and, under a character waiting to be deleted, its countdown box. Its scene
+## (res://ui/<client>/LoginCharSelect.tscn, made by [method build_extras]) holds the fixed parts.
 class_name CharSelectWindow
 extends Control
 
@@ -15,7 +16,13 @@ signal delete_pressed(character_id: int)
 ## Esc: back to the server select.
 signal back_pressed
 
+const UI_NAME: String = "LoginCharSelect"
 const ART: String = "CharSelect/"
+const SELECT: NodePath = ^"Select"
+const NEW: NodePath = ^"New"
+const DELETE: NodePath = ^"Delete"
+const EFFECT0: NodePath = ^"SelectEffect0"
+const EFFECT1: NodePath = ^"SelectEffect1"
 const WINDOW_SIZE := Vector2(800, 600)
 const SLOTS: int = 3
 const TAG_SIZE: int = 12
@@ -37,6 +44,7 @@ const DEAD_ACTION: StringName = &"dead"
 
 var _art: UiLayoutData
 var _entries: Array = []
+var _last_selected: int = 0
 var _selected: int = -1
 var _avatars: Array[Avatar] = []
 var _tags: Array[Control] = []
@@ -52,36 +60,55 @@ var locked: bool = false
 
 
 static func create() -> CharSelectWindow:
-	var window := CharSelectWindow.new()
-	window._art = LoginArt.layout()
-	window._build()
+	var window := LoginArt.instantiate(UI_NAME) as CharSelectWindow
+	if window == null:
+		window = CharSelectWindow.new()
+		window.build_extras()
 	return window
 
 
-func _build() -> void:
+## Adds the window's nodes (saved with its scene): the three signposts and the two select effects. The characters,
+## tags, stat board and countdowns come from the server's list.
+func build_extras() -> void:
+	_art = LoginArt.layout()
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_select = LoginArt.widget_button(_art, ART + "button:select")
-	_new = LoginArt.widget_button(_art, ART + "button:new")
-	_delete = LoginArt.widget_button(_art, ART + "button:delete")
+	for entry: Array in [[SELECT, "button:select"], [NEW, "button:new"], [DELETE, "button:delete"]]:
+		var button: TextureButton = LoginArt.widget_button(_art, ART + entry[1])
+		button.name = String(entry[0])
+		add_child(button)
+	var effect0: UiAnimation = LoginArt.animation(_art, ART + "animation:selectEffect0", Vector2.ZERO)
+	var effect1: UiAnimation = LoginArt.animation(_art, ART + "animation:selectEffect1", Vector2.ZERO, false)
+	effect0.name = String(EFFECT0)
+	effect1.name = String(EFFECT1)
+	for effect: UiAnimation in [effect0, effect1]:
+		effect.visible = false
+		add_child(effect)
+
+
+func _ready() -> void:
+	_art = LoginArt.layout()
+	_select = get_node(SELECT)
+	_new = get_node(NEW)
+	_delete = get_node(DELETE)
+	_effect0 = get_node(EFFECT0)
+	_effect1 = get_node(EFFECT1)
 	_select.pressed.connect(_on_select)
 	_new.pressed.connect(func() -> void: if not locked: new_pressed.emit())
 	_delete.pressed.connect(_on_delete)
-	for button: TextureButton in [_select, _new, _delete]:
-		add_child(button)
-	_effect0 = LoginArt.animation(_art, ART + "animation:selectEffect0", Vector2.ZERO)
-	_effect1 = LoginArt.animation(_art, ART + "animation:selectEffect1", Vector2.ZERO, false)
-	_effect0.visible = false
-	_effect1.visible = false
-	add_child(_effect0)
-	add_child(_effect1)
+	set_characters(_entries, _last_selected)
 
 
 ## Shows [param entries] (the server's list entries, display order) and preselects [param last_selected].
 func set_characters(entries: Array, last_selected: int) -> void:
 	_entries = entries
+	_last_selected = last_selected
+	# Before the scene's nodes are ready the list waits for [method _ready].
+	if not is_node_ready():
+		return
 	for node: Node in _avatars + _tags:
-		node.queue_free()
+		if node != null:
+			node.queue_free()
 	_avatars.clear()
 	_tags.clear()
 	for box: Control in _countdowns.values():

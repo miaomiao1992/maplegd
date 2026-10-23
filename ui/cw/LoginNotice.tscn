@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://login/login_notice.gd" id="1_y4u3j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login.png" id="2_uix58"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login_1.png" id="3_3u5l5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_uix58")
+region = Rect2(2458, 3702, 249, 142)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_203"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2425, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_205"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2529, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_204"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2477, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_206"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2581, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_207"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2633, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_209"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2737, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_208"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2685, 1380, 50, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_210"]
+atlas = ExtResource("3_3u5l5")
+region = Rect2(2789, 1380, 50, 23)
+
+[node name="LoginNotice" type="Control" unique_id=1786187044]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_y4u3j")
+
+[node name="Box" type="Control" parent="." unique_id=1570440258]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="Box" unique_id=1609881811]
+layout_mode = 0
+offset_right = 249.0
+offset_bottom = 142.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="Text" type="TextureRect" parent="Box" unique_id=1363434484]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 13.0
+offset_right = 17.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="Yes" type="TextureButton" parent="Box" unique_id=1388524107]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_203")
+texture_pressed = SubResource("AtlasTexture_205")
+texture_hover = SubResource("AtlasTexture_204")
+texture_disabled = SubResource("AtlasTexture_206")
+
+[node name="No" type="TextureButton" parent="Box" unique_id=79788304]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_207")
+texture_pressed = SubResource("AtlasTexture_209")
+texture_hover = SubResource("AtlasTexture_208")
+texture_disabled = SubResource("AtlasTexture_210")

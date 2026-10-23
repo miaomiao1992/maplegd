@@ -1,7 +1,8 @@
 ## The server select step (decomp/spec/login-screens.md "Server select"; UI/Login.img/ServerSelect): one 800 × 600
 ## window with the worlds as planks (5 per row) and a scroll that rolls open with the picked world's channels
 ## (8 per row, each with a load gauge). The channel list opens only when the server sends the world's channel
-## status; a click (or double-click) picks a channel and Go sends it.
+## status; a click (or double-click) picks a channel and Go sends it. Its scene (res://ui/<client>/LoginServerSelect.tscn,
+## made by [method build_extras]) holds the fixed parts; the planks and cells come from the server's lists.
 class_name ServerSelectWindow
 extends Control
 
@@ -12,7 +13,15 @@ signal channel_chosen(world: int, channel: int)
 
 enum ListState { COLLAPSED, EXPANDING, EXPANDED, COLLAPSING }
 
+const UI_NAME: String = "LoginServerSelect"
 const ART: String = "ServerSelect/"
+const SCROLL: NodePath = ^"Scroll"
+const SCROLL_ROLL: NodePath = ^"ScrollRoll"
+const WORLDS: NodePath = ^"Worlds"
+const EXPANDED: NodePath = ^"Expanded"
+const CHANNELS: NodePath = ^"Expanded/Channels"
+const RING: NodePath = ^"Expanded/Ring"
+const GO: NodePath = ^"Expanded/Go"
 const WINDOW_SIZE := Vector2(800, 600)
 const WORLD_COLUMNS: int = 5
 const CHANNEL_COLUMNS: int = 8
@@ -42,32 +51,66 @@ var _selected_channel: int = -1
 var _list_short: bool = true
 var _scroll_static: TextureRect
 var _scroll_animation: UiAnimation
-var _expanded_nodes := Control.new()
+var _expanded_nodes: Control
+var _channel_nodes: Control
 var _ring: TextureRect
 var _go: TextureButton
-var _world_buttons := Control.new()
+var _world_buttons: Control
 
 
 static func create() -> ServerSelectWindow:
-	var window := ServerSelectWindow.new()
-	window._art = LoginArt.layout()
-	window._build()
+	var window := LoginArt.instantiate(UI_NAME) as ServerSelectWindow
+	if window == null:
+		window = ServerSelectWindow.new()
+		window.build_extras()
 	return window
 
 
-func _build() -> void:
+## Adds the window's nodes (saved with its scene): the resting scroll and its roll, the world planks' row, and the
+## open list's parts (the channel cells, made per world, go into "Expanded/Channels"; the selection ring; Go).
+func build_extras() -> void:
+	_art = LoginArt.layout()
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_expanded_nodes.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scroll_animation = UiAnimation.new()
-	_scroll_animation.visible = false
+	var scroll: TextureRect = LoginArt.canvas(_art, ART + "animation:channellist_expanded_short/0", Vector2.ZERO)
+	scroll.name = String(SCROLL)
+	add_child(scroll)
+	var roll := UiAnimation.new()
+	roll.name = String(SCROLL_ROLL)
+	roll.visible = false
+	add_child(roll)
+	for group_name: NodePath in [WORLDS, EXPANDED]:
+		var group := Control.new()
+		group.name = String(group_name)
+		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(group)
+	var expanded: Control = get_node(EXPANDED)
+	expanded.visible = false
+	var channels := Control.new()
+	channels.name = "Channels"
+	channels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	expanded.add_child(channels)
+	var ring: TextureRect = LoginArt.canvas(_art, ART + "layer:channelSelected", Vector2.ZERO)
+	ring.name = "Ring"
+	ring.visible = false
+	expanded.add_child(ring)
+	var go: TextureButton = LoginArt.widget_button(_art, ART + "button:selectchannel")
+	go.name = "Go"
+	go.disabled = true
+	expanded.add_child(go)
+
+
+func _ready() -> void:
+	_art = LoginArt.layout()
+	_scroll_static = get_node(SCROLL)
+	_scroll_animation = get_node(SCROLL_ROLL)
+	_world_buttons = get_node(WORLDS)
+	_expanded_nodes = get_node(EXPANDED)
+	_channel_nodes = get_node(CHANNELS)
+	_ring = get_node(RING)
+	_go = get_node(GO)
 	_scroll_animation.finished.connect(_on_scroll_finished)
-	_set_static_scroll(false)
-	add_child(_scroll_animation)
-	add_child(_world_buttons)
-	add_child(_expanded_nodes)
-	_expanded_nodes.visible = false
+	_go.pressed.connect(_choose)
 
 
 ## Shows the server's worlds as planks; the rest of the last row is blank, disabled planks.
@@ -159,24 +202,24 @@ func _on_scroll_finished() -> void:
 
 ## The resting scroll: closed (frame 0 of the expand roll) or open (frame 0 of the collapse roll).
 func _set_static_scroll(open: bool) -> void:
-	if _scroll_static != null:
-		_scroll_static.queue_free()
 	var path: String = ART + "animation:%s%s/0" % ["channellist_collapsed" if open else "channellist_expanded",
 		"_short" if _list_short else ""]
-	_scroll_static = LoginArt.canvas(_art, path, Vector2.ZERO)
-	if _scroll_static != null:
-		add_child(_scroll_static)
-		move_child(_scroll_static, 0)
+	var sprite: SpriteData = _art.get_canvas(path)
+	_scroll_static.visible = sprite != null
+	if sprite != null:
+		_scroll_static.texture = sprite.texture
+		_scroll_static.position = -Vector2(sprite.origin)
+		_scroll_static.size = sprite.texture.get_size()
 
 
 func _build_channels() -> void:
-	for child: Node in _expanded_nodes.get_children():
+	for child: Node in _channel_nodes.get_children():
 		child.queue_free()
 	_selected_channel = -1
 	var label_art: TextureRect = LoginArt.canvas(_art, ART + "WorldLabel/%d" % _current_world,
 			Vector2(_art.get_vector(ART + "vector:channellist_label")))
 	if label_art != null:
-		_expanded_nodes.add_child(label_art)
+		_channel_nodes.add_child(label_art)
 	var origin := Vector2(_art.get_vector(ART + "vector:channellist_lt"))
 	var step := Vector2(int(_art.get_value(ART + "channelmargin_x", 68)),
 			int(_art.get_value(ART + "channelmargin_y", 32)))
@@ -184,15 +227,9 @@ func _build_channels() -> void:
 		var channel: Dictionary = _channels[index]
 		@warning_ignore("integer_division")
 		var cell := origin + Vector2(index % CHANNEL_COLUMNS * step.x, index / CHANNEL_COLUMNS * step.y)
-		_expanded_nodes.add_child(_make_channel(channel, cell))
-	_ring = LoginArt.canvas(_art, ART + "layer:channelSelected", Vector2.ZERO)
-	if _ring != null:
-		_ring.visible = false
-		_expanded_nodes.add_child(_ring)
-	_go = LoginArt.widget_button(_art, ART + "button:selectchannel")
+		_channel_nodes.add_child(_make_channel(channel, cell))
+	_ring.visible = false
 	_go.disabled = true
-	_go.pressed.connect(_choose)
-	_expanded_nodes.add_child(_go)
 
 
 ## One channel cell: the button, "CH.n" and the load gauge (the gradient revealed up to the load, in pixels).
