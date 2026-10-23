@@ -50,6 +50,8 @@ const DARKNESS: int = 119
 const WEAKNESS: int = 127
 const CURSE: int = 128
 const SLOW: int = 129
+## EXP coupons: n = the EXP rate in percent (150 = ×1.5).
+const EXP_BUFF_RATE: int = 160
 ## Mob skill id → the disease it gives.
 const DISEASES: Dictionary[int, int] = {120: SEAL, 121: DARKNESS, 122: WEAKNESS, 123: STUN, 124: CURSE, 125: POISON,
 		126: SLOW}
@@ -86,7 +88,7 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 ## reason.
 const ITEM_STATS: Dictionary[String, int] = {
 	"pad": PAD, "mad": MAD, "pdd": PDD, "mdd": MDD, "acc": ACC, "eva": EVA, "crt": CRT, "crd": CRD,
-	"speed": SPEED, "jump": JUMP,
+	"speed": SPEED, "jump": JUMP, "expBuff": EXP_BUFF_RATE,
 }
 ## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
 const MOB_INDIE_PAD: int = 0

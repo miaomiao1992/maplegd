@@ -113,6 +113,12 @@ const MESO_DROP_PROMPT: String = \
 const USE_GAP_MS: int = 200
 const LEVEL_TOO_LOW: String = "Your level is too low to use the selected item."
 const NOT_YET: String = "You cannot use that item yet."
+## Special consumables (items.md "Special consumables"): SP 182, 187, 4738 and 5889.
+const NOT_ON_THIS_MAP: String = "You can't use that on this map."
+const SUMMON_QUESTION: String = "Opening this item may hinder \r\nyour process of gaining EXP. \r\n\r\nWill you summon the monster?"
+const EXP_COUPON_QUESTION: String = \
+		"Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
+const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
 const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
@@ -609,8 +615,30 @@ func _try_use(slot: int) -> void:
 		return
 	if not _can_request(USE_GAP_MS):
 		return
+	# Summoning sacks: not on field-limit bit 2 maps, then a Yes / No (map allowedItem lists aren't converted).
+	if not item.summons.is_empty():
+		if get_field_limit.call() & MapInfoData.FieldLimit.NO_SUMMON_SACK:
+			notice_wanted.emit(NOT_ON_THIS_MAP)
+			return
+		question_wanted.emit(SUMMON_QUESTION, func() -> void: _send_use(slot, item.id))
+		return
+	# The EXP book: up to its maxLevel (a chat line).
+	if item.spec.has("exp") and stats.level > int(item.info.get("maxLevel", stats.level)):
+		message_wanted.emit(LEVEL_TOO_HIGH)
+		return
+	# An EXP coupon over a running one asks first (they don't stack).
+	if item.spec.has("expBuff") and stats.temporary.has_stat(TemporaryStats.EXP_BUFF_RATE):
+		question_wanted.emit(EXP_COUPON_QUESTION, func() -> void: _send_use(slot, item.id))
+		return
+	_send_use(slot, item.id)
+
+
+## Sends the use of the item in [param slot] when the request gate still allows it.
+func _send_use(slot: int, item_id: int) -> void:
+	if not _can_request(USE_GAP_MS) or int(inventory.get(ItemData.Tab.USE, {}).get(slot, [0])[0]) != item_id:
+		return
 	gate.pending = true
-	use_requested.emit(slot, item.id)
+	use_requested.emit(slot, item_id)
 
 
 ## An item key (decomp/spec/items.md "Using items" 1): uses the first Use-tab stack of [param item_id] in

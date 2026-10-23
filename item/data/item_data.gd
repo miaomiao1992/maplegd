@@ -33,6 +33,8 @@ const DEFAULT_SLOT_MAX: int = 100
 @export var effects: Array[SpriteAnimationData] = []
 ## Chairs are Set-up items 301xxxx.
 @export var effect_settings: Array[Dictionary] = []
+## A summoning sack's monsters ("mob"): [mob id, prob (percent)] each (items.md "Special consumables" 2).
+@export var summons: Array[Vector2i] = []
 
 
 ## The inventory tab item [param item_id] goes in; [param cash] is its "cash" flag (cash equipment goes in

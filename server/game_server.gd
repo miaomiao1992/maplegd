@@ -180,7 +180,9 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
 			or character.cooldowns.has(_get_cooldown_group(item)) or item.spec.has("morph") \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
-				or not TemporaryStats.get_item_values(item).is_empty())
+				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp")
+				or not item.summons.is_empty()) \
+			or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
 	if refused:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
@@ -194,7 +196,14 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", max_mp, MP_RECOVERY_SKILL), max_mp)
 	if not TemporaryStats.get_item_values(item).is_empty():
 		ServerBuffs.use_item(self, session, item)
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
+	if not item.summons.is_empty() and session.field != null:
+		session.field.summon_from_sack(character, item)
+	var changed: Array[String] = ["hp", "mp"]
+	var book_exp: int = int(item.spec.get("exp", 0))
+	if book_exp > 0:
+		changed.append_array(character.gain_exp(book_exp, exp_table))
+		session.send_to_client(Packet.inc_exp(book_exp, true))
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:
 		var group: int = _get_cooldown_group(item)

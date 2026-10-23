@@ -496,10 +496,14 @@ func _give_exp(mob: ServerMob) -> void:
 		if not mob.damage_by.has(character.id):
 			continue
 		var share: int = int(mob_exp * float(mob.damage_by[character.id]) / total)
-		# Curse halves the EXP (buffs.md 9).
+		# Curse halves the EXP (buffs.md 9); an EXP coupon multiplies it by its rate.
 		if character.stats.temporary.has_stat(TemporaryStats.CURSE):
 			@warning_ignore("integer_division")
 			share /= 2
+		var rate: int = character.stats.temporary.get_n(TemporaryStats.EXP_BUFF_RATE)
+		if rate > 0:
+			@warning_ignore("integer_division")
+			share = share * rate / 100
 		if share <= 0:
 			continue
 		var changed: Array[String] = character.gain_exp(share, _server.exp_table)
@@ -573,6 +577,16 @@ func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 				below[0], false, -1, skill.summon_effect)
 		if mob != null:
 			summoner.summoned.append(mob.id)
+
+
+## A summoning sack [param item] was used by [param character]: each of its monsters that passes its prob appears
+## on the ground below the character (the spawn rules are the server's; items.md "Special consumables" 2).
+func summon_from_sack(character: ServerCharacter, item: ItemData) -> void:
+	for entry: Vector2i in item.summons:
+		if _server.random.randi_range(0, 99) >= entry.y:
+			continue
+		var below: Array = space.find_foothold_below(character.x, character.y - 1)
+		spawn_mob(entry.x, character.x, int(below[1]) if below[0] != null else character.y, below[0], false, -1)
 
 
 ## A disease skill (buffs.md 9) the mob used: every character in its box (mirrored by the mob's facing) that passes

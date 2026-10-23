@@ -17,6 +17,8 @@ enum FieldLimit {
 	LIMIT_JUMP = 1 << 0,
 	## "Limit Skill": only blocks movement skills (Teleports, Rushes; decomp/spec/skills.md 5.2).
 	LIMIT_MOVE_SKILLS = 1 << 1,
+	## No summoning sacks ("You can't use that on this map."; items.md "Special consumables" 2).
+	NO_SUMMON_SACK = 1 << 2,
 	## Only movement skills (and the map's "allowedMoveSkill") may be used (skills.md 5.2).
 	ONLY_MOVE_SKILLS = 1 << 28,
 	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).
