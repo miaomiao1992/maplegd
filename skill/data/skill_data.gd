@@ -31,6 +31,8 @@ const REACH_PROCESS: int = 118
 ## starts the balls 30 px further forward).
 const SPREAD_PROCESS: int = 117
 const BAND_LINE_PROCESS: int = 119
+## The main hit's damage is cleared: the sub-skill carries it (Arrow Bomb, Poison Breath; skills.md, marker 48).
+const CLEARED_DAMAGE_PROCESS: int = 48
 ## Always hits: no hit roll, bosses too (Threaten, Slow, the damageless debuffs; combat.md 17).
 const ALWAYS_HIT_PROCESS: int = 128
 const PROJECTILE_TIMING_PROCESS: int = 134
@@ -46,6 +48,8 @@ const HEAL: int = 2301001
 ## Skills whose reuse delay without a cooltime is [constant LONG_REUSE_DELAY_MS] (Dark Sight 4001001; the other
 ## two are unreleased).
 const LONG_REUSE_SKILLS: Array[int] = [1111005, 1211005, 4001001]
+## Rush's reuse delay (skills.md 25).
+const RUSH_REUSE_MS: int = 1700
 ## Reuse delays without a cooltime (ms): the long one, buffs and toggles (process types 6, 17 and 113), type 27,
 ## and every other skill. A cooltime gives cooltimeMS − [constant COOLTIME_REUSE_MARGIN_MS], at least
 ## [constant MIN_COOLTIME_REUSE_MS].
@@ -128,6 +132,15 @@ func get_attack_count(level: int) -> int:
 	return maxi(1, get_value(level, "attackCount", 1))
 
 
+## The triggered sub-skill (skills.md 26: "extraSkillInfo" → its hidden skill id and delay), or [0, 0].
+func get_sub_skill() -> Array[int]:
+	var extra: Variant = properties.get("extraSkillInfo", {})
+	if not extra is Dictionary or (extra as Dictionary).is_empty():
+		return [0, 0]
+	var entry: Dictionary = (extra as Dictionary).values()[0]
+	return [int(str(entry.get("skill", "0"))), int(entry.get("delay", 0))]
+
+
 ## The process types (WZ "processtype" plus "additional_process").
 func get_process_types() -> Array[int]:
 	var result: Array[int] = []
@@ -150,9 +163,14 @@ func get_attack_kind() -> AttackKind:
 			return AttackKind.MAGIC
 	if SHOOT_PROCESS in processes:
 		return AttackKind.SHOOT
-	if MELEE_PROCESS in processes or BOX_MELEE_PROCESS in processes:
+	if MELEE_PROCESS in processes or BOX_MELEE_PROCESS in processes or is_rush():
 		return AttackKind.MELEE
 	return AttackKind.NONE
+
+
+## Whether this is a Rush (process −1, its own step list; skills.md 25).
+func is_rush() -> bool:
+	return id in WeaponAttack.RUSH_SKILLS
 
 
 ## True when the skill can be used in the air (step 10000009). Three Snails takes the old magic path, which
@@ -179,6 +197,8 @@ func get_reuse_delay(level: int) -> int:
 		return maxi(cooltime - COOLTIME_REUSE_MARGIN_MS, MIN_COOLTIME_REUSE_MS)
 	if id in LONG_REUSE_SKILLS:
 		return LONG_REUSE_DELAY_MS
+	if is_rush():
+		return RUSH_REUSE_MS
 	var processes: Array[int] = get_process_types()
 	for process: int in BUFF_REUSE_PROCESSES:
 		if process in processes:

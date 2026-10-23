@@ -18,6 +18,8 @@ const HIT_EXPRESSION_MS: int = 1500
 ## it (field.md Portals 6).
 const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 120
+## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
+const RUSH_DASH_MS: int = 270
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
@@ -244,6 +246,11 @@ var _flash_ticks: int = 0
 var _afterimage: AfterimageData
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
+## A Rush dash: where it lands and when (−1: none).
+var _dash_target := Vector2i.ZERO
+var _dash_until_ms: int = -1
+## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left].
+var _sub_skills: Array = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
 var _shots: Array[Array] = []
@@ -304,6 +311,9 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	# At 0 HP the move action turns dead (immediately, even in the air: physics goes on) and back to standing once
 	# HP returns (decomp/spec/field.md "Death and revive" 1).
 	controller.dead = stats.hp <= 0
+	if not _sub_skills.is_empty():
+		_fire_sub_skills(now_ms, mobs)
+	_land_dash()
 	if _is_held(&"attack") and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif not keys_blocked and not frozen_field:
@@ -483,8 +493,14 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
 						ClientRandom.character, stats)
 		_:
-			swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
-					ClientRandom.character, stats, -1, true, skill, skill_level)
+			if skill.is_rush():
+				swing = CharacterAttack.rush(weapon, avatar, shown_position, facing_left, mobs,
+						ClientRandom.character, skill, skill_level, stats.job)
+				if swing != null:
+					_start_rush_dash(skill.get_value(skill_level, "range"), facing_left)
+			else:
+				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
+						ClientRandom.character, stats, -1, true, skill, skill_level)
 	if swing == null:
 		return
 	if swing.skill != null:
@@ -871,6 +887,18 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		var skill_hit: String = "Skill/%07d/Hit" % swing.skill.id
 		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
 			hit_sound = skill_hit
+	_resolve_targets(swing, now_ms, facing_left, pushed, hit_sound)
+	swung.emit(swing)
+
+
+## Rolls [param swing]'s damage on each target, queues the hits from [param now_ms] and sends the attack packet
+## (melee, magic or shoot). A skill with "extraSkillInfo" schedules its sub-skill on the first mob actually hit, at
+## that mob's first hit time + the delay (skills.md 26); marker 48 then clears the main hit's damage.
+func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bool, pushed: bool,
+		hit_sound: String) -> void:
+	var sub: Array[int] = swing.skill.get_sub_skill() if swing.skill != null else [0, 0]
+	var cleared: bool = swing.skill != null \
+			and SkillData.CLEARED_DAMAGE_PROCESS in swing.skill.get_process_types()
 	var sent_targets: Array = []
 	for target: CharacterAttack.Target in swing.targets:
 		var lines: Array[DamageFormulas.Line]
@@ -889,6 +917,14 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 			else:
 				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
 						ClientRandom.attacks)
+		if sub[0] != 0 and lines.any(func(line: DamageFormulas.Line) -> bool: return line.damage > 0):
+			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
+					facing_left])
+			sub = [0, 0]
+		if cleared:
+			for line: DamageFormulas.Line in lines:
+				line.damage = 0
+				line.critical = false
 		var damages: Array[int] = []
 		var criticals: Array[bool] = []
 		for index: int in lines.size():
@@ -907,7 +943,22 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
 	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used))
-	swung.emit(swing)
+
+
+## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
+## there.
+func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
+	for entry: Array in _sub_skills.duplicate():
+		if now_ms < int(entry[0]):
+			continue
+		_sub_skills.erase(entry)
+		var mob: Mob = entry[3]
+		var skill: SkillData = Assets.skill(int(entry[1]))
+		if skill == null or not is_instance_valid(mob):
+			continue
+		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(weapon, mob.shown_position, bool(entry[4]),
+				mobs, skill, int(entry[2]))
+		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
@@ -1573,6 +1624,30 @@ func teleport_to(target: PortalData) -> bool:
 	if effects != null:
 		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
 	return true
+
+
+## Rush's dash (skills.md 25): [param distance] px forward in two path elements (about 90 + 180 ms). Assumed (M):
+## the character lands at the end, short of the first wall, on the ground below that point (no move without one).
+func _start_rush_dash(distance: int, facing_left: bool) -> void:
+	var direction: int = -1 if facing_left else 1
+	var from := Vector2i(int(controller.x), int(controller.y))
+	var to := Vector2i(from.x + direction * distance, from.y)
+	var blocked: Array = controller.space.find_line_block(from.x, from.y - 1, to.x, to.y - 1, controller.group)
+	if not blocked.is_empty():
+		to.x = int((blocked[0] as Vector2i).x) - direction
+	if controller.space.find_foothold_below(to.x, to.y - TELEPORT_DROP)[0] == null:
+		return
+	_dash_target = Vector2i(to.x, to.y - TELEPORT_DROP)
+	_dash_until_ms = _now_ms + RUSH_DASH_MS
+
+
+## Ends a Rush dash whose time is up.
+func _land_dash() -> void:
+	if _dash_until_ms < 0 or _now_ms < _dash_until_ms:
+		return
+	_dash_until_ms = -1
+	controller.move_to(_dash_target.x, _dash_target.y)
+	_track(controller)
 
 
 ## Whether pressing up may enter a portal: alive and no attack or skill animation playing (field.md Portals 1-2;

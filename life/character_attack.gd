@@ -44,6 +44,8 @@ const STAR_LAST_ID: int = 2079999
 ## Spells start this far in front of the character and reach the skill's "range", or this far without one
 ## (0x14292F930 / 0x1429323F0).
 const MAGIC_START: int = 50
+## Rush's target box at its starting position, facing left (skills.md 25).
+const RUSH_BOX := Rect2i(-220, -50, 220, 50)
 const MAGIC_RANGE: int = 300
 ## Power Knockback: when its "prop" passes for an attack, every mob it hits that isn't a boss is pushed its "x"
 ## (200 px) the way the character faces (Classic World QueueDamage step 0x142A00F30).
@@ -386,6 +388,53 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 				else LINE_DELAY_MS)
 		for line_index: int in skill.get_attack_count(skill_level):
 			target.line_ms.append(arrival_ms + line_index * line_delay)
+		swing.targets.append(target)
+	return swing
+
+
+## Rush (skills.md 25): its action by weapon, its targets up to mobCount nearest first in the box
+## [constant RUSH_BOX] (mirrored when facing right) at the starting position; a melee attack. The dash itself is
+## the player's.
+static func rush(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
+		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
+	if action < 0:
+		return null
+	var box: Rect2i = RUSH_BOX
+	if not facing_left:
+		box = Rect2i(-box.end.x, box.position.y, box.size.x, box.size.y)
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
+	swing.area = Rect2i(box.position + at, box.size)
+	var found: Array[Mob] = _find_nearest(mobs, swing.area, at, skill.get_mob_count(skill_level))
+	for index: int in found.size():
+		var target: Target = _target(found[index], weapon, action, skill, skill_level)
+		target.hit_offset = WeaponAttack.get_hit_point(swing.area, found[index].get_body_area()) \
+				- found[index].shown_position
+		for line: int in skill.get_attack_count(skill_level):
+			target.line_ms.append(swing.hit_ms + get_mob_delay(index) + line * LINE_DELAY_MS)
+		swing.targets.append(target)
+	return swing
+
+
+## A triggered sub-skill (skills.md 26: Poison Breath's cloud, Arrow Bomb's explosion) fired on the mob at
+## [param center]: its own lt / rb box around that mob (facing as the character), up to mobCount nearest the mob
+## first, its lines from now [constant LINE_DELAY_MS] apart; the magic packet when its processes include 2 or 116.
+## No action plays.
+static func sub_skill(weapon: AvatarPartData, center: Vector2i, facing_left: bool, mobs: Array[Mob],
+		skill: SkillData, skill_level: int) -> Swing:
+	var swing := Swing.new()
+	swing.action = -1
+	swing.skill = skill
+	swing.skill_level = skill_level
+	var processes: Array[int] = skill.get_process_types()
+	swing.magic = SkillData.BOX_MAGIC_PROCESS in processes or SkillData.MAGIC_BALL_PROCESS in processes
+	swing.area = _get_skill_box(skill, skill_level, center, facing_left)
+	var found: Array[Mob] = _find_nearest(mobs, swing.area, center, skill.get_mob_count(skill_level)) \
+			if swing.area.has_area() else []
+	for index: int in found.size():
+		var target: Target = _target(found[index], weapon, -1, skill, skill_level)
+		for line: int in skill.get_attack_count(skill_level):
+			target.line_ms.append(get_mob_delay(index) + line * LINE_DELAY_MS)
 		swing.targets.append(target)
 	return swing
 
