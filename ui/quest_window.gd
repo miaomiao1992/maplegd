@@ -85,7 +85,8 @@ const SELECT_COLOR := Color8(0x33, 0x66, 0x99)
 const SELECT_AT := Vector2(27, 53)
 const SELECT_WIDTH: float = 194.0
 const NAME_AT := Vector2(30, 55)
-const NAME_WIDTH: float = 196.0
+const NAME_WIDTH: float = 191.0
+const NAME_WIDTH_IN_PROGRESS: float = 171.0
 const NAME_COLOR := Color8(0x33, 0x33, 0x33)
 ## The rows' text size (Arial 12, matched to live; the spec's fType says 11).
 const ROW_FONT_SIZE: int = 12
@@ -120,6 +121,8 @@ var _rows: Array[Row] = []
 var _collapsed: Dictionary[int, bool] = {}
 var _selected: int = -1
 var _placed: bool = false
+## The checkbox row a press began on (−1: none), toggled when the release lands on it too.
+var _pressed_check: int = -1
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 var _scroll: UiScrollBar
@@ -456,7 +459,10 @@ func _draw() -> void:
 		if not prefix.is_empty() and prefix_font != null:
 			_draw_text(prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
 			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW_FONT_SIZE).x + 3
-		var room: float = NAME_WIDTH - (x - NAME_AT.x) - shift
+		# 191 − p on Available / Completed, 171 − s − p on In Progress (ui-drawing.md quest list; p = the prefix's
+		# width + 3, s = the checkbox shift).
+		var prefix_room: float = x - NAME_AT.x - shift
+		var room: float = (NAME_WIDTH_IN_PROGRESS - shift if _tab == Tab.IN_PROGRESS else NAME_WIDTH) - prefix_room
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
 		_draw_text(font, ROW_FONT_SIZE, cut_text(font, ROW_FONT_SIZE, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
@@ -536,6 +542,15 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
 		_dragging = false
+		# The In Progress checkbox toggles on the button's release over the checkbox it was pressed on.
+		if _pressed_check >= 0 and _check_line_at(click.position) == _pressed_check:
+			var checked: Row = _rows[_scroll.first + _pressed_check] \
+					if _scroll.first + _pressed_check < _rows.size() else null
+			if checked != null and not checked.header \
+					and (can_add_to_helper.call(checked.quest_id) or in_helper.call(checked.quest_id)):
+				helper_toggled.emit(checked.quest_id)
+			queue_redraw()
+		_pressed_check = -1
 		return
 	if not click.pressed:
 		return
@@ -572,16 +587,25 @@ func _gui_input(event: InputEvent) -> void:
 		_collapsed[row.area] = not _collapsed.get(row.area, false)
 		refresh()
 		return
-	# The In Progress row's checkbox puts the quest on the quest helper or takes it off.
-	if _tab == Tab.IN_PROGRESS and Rect2(CHECK_AT + Vector2(0, ROW_PITCH * line), CHECK_SIZE).has_point(click.position):
-		if can_add_to_helper.call(row.quest_id) or in_helper.call(row.quest_id):
-			helper_toggled.emit(row.quest_id)
-		queue_redraw()
+	# The In Progress row's checkbox puts the quest on the quest helper or takes it off, on the release
+	# (ui-drawing.md quest list).
+	if _check_line_at(click.position) == line:
+		_pressed_check = line
 		return
 	if index == _selected and info_window.visible:
 		return
 	_selected = index
 	_open_selected()
+
+
+## The visible row whose In Progress checkbox is under [param at], or −1.
+func _check_line_at(at: Vector2) -> int:
+	if _tab != Tab.IN_PROGRESS:
+		return -1
+	var line: int = int(floorf((at.y - ROW_TOP) / ROW_PITCH))
+	if line < 0 or line >= ROWS:
+		return -1
+	return line if Rect2(CHECK_AT + Vector2(0, ROW_PITCH * line), CHECK_SIZE).has_point(at) else -1
 
 
 ## BtDetail: closes the panel and clears the selection.

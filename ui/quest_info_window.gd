@@ -81,6 +81,8 @@ var layout: UiLayoutData
 var tool_tip_layer: Control
 ## Whether a quest may go on the quest helper now (its "add to helper" button is disabled otherwise).
 var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
+## Whether the quest helper is full (set by the HUD): the add button isn't made then.
+var helper_full: Callable = func() -> bool: return false
 ## The quest shown and the list tab it was opened from ([enum QuestWindow.Tab]).
 var quest: QuestData
 var tab: int = 0
@@ -213,7 +215,8 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	_show_portrait()
 	_buttons["BtClose"].visible = state != 0
 	_buttons["BtGiveup"].visible = state == 1
-	_buttons["BtArlim"].visible = state == 1
+	# The "add to helper" button exists only while the helper holds fewer than 5 quests (ui-drawing.md, 2003).
+	_buttons["BtArlim"].visible = state == 1 and not helper_full.call()
 	refresh_buttons()
 	visible = true
 	queue_redraw()

@@ -569,6 +569,8 @@ func add_quest_helper(quests: ClientQuests) -> void:
 			else:
 				quest_helper.add_quest(quest_id, false))
 		quest_window.info_window.can_add_to_helper = quest_helper.can_add
+		quest_window.info_window.helper_full = func() -> bool:
+			return quest_helper.listed.size() >= QuestHelper.MAX_QUESTS
 		quest_window.info_window.helper_requested.connect(func(quest_id: int) -> void:
 			quest_helper.add_quest(quest_id, false))
 

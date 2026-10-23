@@ -583,6 +583,9 @@ func _on_tick() -> void:
 	time_ms += elapsed_ms
 	if time_ms - _records_flushed_ms >= RECORD_FLUSH_MS:
 		_flush_quest_records()
+	# Automatically added helper quests expire on their own clock, not only when records change (Phase 3 audit QST-08).
+	if hud.quest_helper != null and not hud.quest_helper.added_ms.is_empty():
+		hud.quest_helper.expire(Time.get_ticks_msec())
 	if session != null:
 		for message: Dictionary in session.take_from_server():
 			_handle_message(message)

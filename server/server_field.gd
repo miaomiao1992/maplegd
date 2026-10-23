@@ -397,6 +397,11 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
+		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
+		# code is assumed).
+		if item != null and int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(character, item.id):
+			session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+			return
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
 		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max, drop.stats)
 		if changed.is_empty():
