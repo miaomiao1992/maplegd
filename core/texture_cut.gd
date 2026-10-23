@@ -9,6 +9,11 @@ extends RefCounted
 static var _standalone: Dictionary[Texture2D, Texture2D] = {}
 
 
+## Forgets the copies (at a field change: the textures they came from may be freed).
+static func clear() -> void:
+	_standalone.clear()
+
+
 ## [param texture] as a texture of its own (not a sprite sheet region), for drawing turned to any angle: a region
 ## of a sheet can then round a sample on a texel edge differently. Copies are made once and kept.
 static func standalone(texture: Texture2D) -> Texture2D:

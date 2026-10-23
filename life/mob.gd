@@ -157,6 +157,11 @@ class Hit:
 	var sound: String = ""
 
 
+## Forgets the built templates (at a field change, with the asset cache's field entries).
+static func clear_templates() -> void:
+	_templates.clear()
+
+
 ## The template this mob scene holds, with its animations read back from the AnimationPlayer (built once per
 ## scene file).
 func get_template() -> MobData:

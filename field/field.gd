@@ -319,6 +319,8 @@ func load_map(id: int) -> void:
 	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
 	hud.exclusive_gate.clear()
 	regen = RegenRequests.new()
+	# The new field's assets count as its own; what only the old one used is dropped at the end (HLT-02).
+	Assets.begin_field()
 	map = Assets.instantiate_map(id)
 	if map == null:
 		push_error("Map %d has not been converted." % id)
@@ -396,6 +398,7 @@ func load_map(id: int) -> void:
 	overlay.field = self
 	overlay.visible = show_debug
 	_content.add_child(overlay)
+	Assets.evict_unused()
 
 
 ## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,

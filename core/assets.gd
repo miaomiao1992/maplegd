@@ -10,6 +10,16 @@ const ASSET_ROOT_PREFIX: String = "assets_"
 static var root: String = "res://assets"
 
 static var _cache: Dictionary = {}
+## The field generation each cache entry was last used in (see [method begin_field]).
+static var _used: Dictionary[String, int] = {}
+static var _generation: int = 0
+
+## Cache entries under these folders (relative to [member root]) or paths belong to the field that uses them:
+## [method evict_unused] drops them once a new field no longer does. CW streams per field the same way (Phase 3 audit
+## HLT-02). Items, skills, characters, UI and effects stay (small, and used everywhere).
+const FIELD_FOLDERS: Array[String] = ["map/", "mob/", "npc/", "reactor/", "sound/Bgm", "sound/Mob/", "sound/Reactor/",
+		"mob_skill/"]
+const FIELD_PATHS: Array[String] = ["res://maps/", "res://mobs/", "res://npcs/", "res://tilesets/"]
 
 
 ## Returns the physics constants, or the built-in client defaults when none were converted.
@@ -24,6 +34,7 @@ static func map(map_id: int) -> MapData:
 	if not ResourceLoader.exists(scene_path):
 		return _load(_map_data_path(map_id)) as MapData
 	var key: String = scene_path + "#data"
+	_used[key] = _generation
 	if not _cache.has(key):
 		var scene: MapScene = instantiate_map(map_id)
 		_cache[key] = scene.to_data()
@@ -65,6 +76,7 @@ static func tile_map_set(set_name: String) -> TileSet:
 	if ResourceLoader.exists(path):
 		return _load(path) as TileSet
 	var key: String = path + "#built"
+	_used[key] = _generation
 	if not _cache.has(key):
 		var data: MapTileSetData = tile_set(set_name)
 		_cache[key] = MapTileSetBuilder.build(data) if data != null else null
@@ -251,7 +263,39 @@ static func _map_data_path(map_id: int) -> String:
 	return "%s/map/map/%09d.tres" % [root, map_id]
 
 
+## Starts a new field: from now on, the entries it loads or reads count as its own (call before loading the map).
+static func begin_field() -> void:
+	_generation += 1
+
+
+## Drops the field-scoped cache entries ([constant FIELD_FOLDERS], [constant FIELD_PATHS]) the current field hasn't
+## used, and the other per-field caches, so their resources are freed once no node or server field holds them.
+## Returns how many entries went.
+static func evict_unused() -> int:
+	var dropped: int = 0
+	for key: Variant in _cache.keys():
+		var path: String = str(key)
+		if int(_used.get(path, -1)) < _generation and _is_field_scoped(path):
+			_cache.erase(key)
+			_used.erase(path)
+			dropped += 1
+	Mob.clear_templates()
+	TextureCut.clear()
+	return dropped
+
+
+static func _is_field_scoped(path: String) -> bool:
+	for folder: String in FIELD_FOLDERS:
+		if path.begins_with("%s/%s" % [root, folder]):
+			return true
+	for prefix: String in FIELD_PATHS:
+		if path.begins_with(prefix):
+			return true
+	return false
+
+
 static func _load(path: String) -> Resource:
+	_used[path] = _generation
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
 		# The editor shows a missing sprite as such (e.g. while a template id is being typed).
