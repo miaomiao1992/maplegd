@@ -231,6 +231,9 @@ const FIELD_EFFECT: int = CLONE_OP_BASE + 58
 ## The client's in-map teleport report (field.md "In-map teleport report"): the source and target portal names and
 ## positions, and the collision flag. The client already moved; the server checks and takes the position.
 const TELEPORT_REPORT: int = CLONE_OP_BASE + 59
+## The server's damage on a mob ("id", "damage"; negative heals) and a mob skill's once-art on a mob ("id", "reason").
+const MOB_DAMAGED: int = CLONE_OP_BASE + 60
+const MOB_AFFECTED: int = CLONE_OP_BASE + 61
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -328,6 +331,16 @@ static func mob_change_controller(mob_id: int, level: int) -> Dictionary:
 static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: int, skill_level: int) -> Dictionary:
 	return {"op": MOB_CTRL_ACK, "id": mob_id, "attack_allowed": attack_allowed, "mp": mp, "skill_id": skill_id,
 			"skill_level": skill_level}
+
+
+## The server's damage on a mob (mobs.md 12): a negative [param damage] is a heal, shown as a blue number.
+static func mob_damaged(mob_id: int, damage: int) -> Dictionary:
+	return {"op": MOB_DAMAGED, "id": mob_id, "damage": damage}
+
+
+## A mob skill's art played once on a mob (mobs.md 12): [param reason] = the skill id | level << 16.
+static func mob_affected(mob_id: int, reason: int) -> Dictionary:
+	return {"op": MOB_AFFECTED, "id": mob_id, "reason": reason}
 
 
 static func mob_hp_indicator(mob_id: int, percent: int) -> Dictionary:

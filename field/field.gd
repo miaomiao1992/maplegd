@@ -809,6 +809,14 @@ func _handle_message(message: Dictionary) -> void:
 				mob.kill()
 			else:
 				_on_mob_died(mob)
+		Packet.MOB_DAMAGED:
+			var damaged: Mob = _mobs_by_id.get(int(message["id"]))
+			if damaged != null:
+				damaged.show_server_damage(int(message["damage"]))
+		Packet.MOB_AFFECTED:
+			var affected: Mob = _mobs_by_id.get(int(message["id"]))
+			if affected != null:
+				affected.play_mob_skill_once(int(message["reason"]))
 		Packet.MOB_CHANGE_CONTROLLER:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob == null:

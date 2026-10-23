@@ -1,11 +1,18 @@
 ## The server's half of the mob skills a mob uses on itself and its kind (buffs.md 10, 19; combat.md "Physical
 ## immunity"): the attack / defense buffs 160-167 (the mob % indie lists, x %), Weapon Immunity 140 (PImmune) and the
-## heal 114. Area skills reach the mobs in the level's lt / rb box, mirrored by the caster's facing. Assumed (M): the
-## reason is the skill id | level << 16 as for the player diseases, the area versions include the caster, and the
-## heal gives x + rand(0..y) HP (Cosmic).
+## heal 114. Area skills reach the mobs in the level's lt / rb box, mirrored by the caster's facing. The reason is
+## the skill id | level << 16; a buff also sets its regular bit with that reason, since only regular stats (and
+## IndieSlow) draw a mob's art (buffs.md 19). A heal shows as a negative damage (the blue number) and the level's
+## once-art through the affected message (mobs.md 12). Assumed ([V]): the area versions include the caster, and
+## the heal gives x + rand(0..y) HP (Cosmic).
 class_name MobSkills
 extends RefCounted
 
+## A buff's indie % stat → the regular bit set beside it for the art.
+const ART_BITS: Dictionary[int, int] = {
+	TemporaryStats.MOB_INDIE_PADR: TemporaryStats.MOB_PAD, TemporaryStats.MOB_INDIE_PDR: TemporaryStats.MOB_PDR,
+	TemporaryStats.MOB_INDIE_MADR: TemporaryStats.MOB_MAD, TemporaryStats.MOB_INDIE_MDR: TemporaryStats.MOB_MDR,
+}
 ## Buff skill → the mob stat it sets; the area versions are listed in [constant AREA_SKILLS].
 const BUFF_STATS: Dictionary[int, int] = {
 	160: TemporaryStats.MOB_INDIE_PADR, 164: TemporaryStats.MOB_INDIE_PADR,
@@ -51,9 +58,11 @@ static func apply_buff(mob: ServerMob, skill: MobSkillData, now_ms: int) -> Arra
 	var reason: int = get_reason(skill)
 	var duration: int = skill.time * 1000
 	mob.temporary.set_stat(stat, skill.x, reason, now_ms + duration)
-	if mob.temporary.is_indie(stat):
-		return [{}, {stat: {reason: [skill.x, 0, duration]}}]
-	return [{stat: [skill.x, reason, duration]}, {}]
+	if not mob.temporary.is_indie(stat):
+		return [{stat: [skill.x, reason, duration]}, {}]
+	var bit: int = ART_BITS[stat]
+	mob.temporary.set_stat(bit, skill.x, reason, now_ms + duration)
+	return [{bit: [skill.x, reason, duration]}, {stat: {reason: [skill.x, 0, duration]}}]
 
 
 ## Heals [param mob] by heal [param skill]'s amount (x + rand(0..y), up to its max HP); returns the HP it gained.

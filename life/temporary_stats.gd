@@ -103,6 +103,11 @@ const MOB_INDIE_MDR: int = 6
 const MOB_INDIE_EVA: int = 7
 const MOB_INDIE_SLOW: int = 8
 const MOB_FIRST_REGULAR: int = 11
+## The regular mob attack / defense bits a mob buff also sets, so its art shows (buffs.md 19): PAD, PDR, MAD, MDR.
+const MOB_PAD: int = 12
+const MOB_PDR: int = 13
+const MOB_MAD: int = 14
+const MOB_MDR: int = 15
 ## Mob Speed (n < 0 slows), Stun and Freeze (buffs.md, mob bits 18, 20, 21).
 const MOB_SPEED: int = 18
 const MOB_STUN: int = 20

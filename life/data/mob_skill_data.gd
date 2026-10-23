@@ -35,5 +35,11 @@ enum Kind {
 ## Shown on the mob using the skill, and on the mobs it affects.
 @export var effect: SpriteAnimationData
 @export var mob_effect: SpriteAnimationData
+## Where [member mob_effect] sits on the mob ("pos": 0 its position, bottom-anchored; 1 position; 2 head; 3 body
+## center).
+@export var mob_effect_pos: int = 0
+## Played once on the affected mob ("mob0", "mob1" …; the heal's sparkles, the area buffs' burst), each at its pos.
+@export var mob_effects_once: Array[SpriteAnimationData] = []
+@export var mob_effects_once_pos: Array[int] = []
 ## The art a disease loops on the character it hits ("affected"; buffs.md 9).
 @export var affected: SpriteAnimationData

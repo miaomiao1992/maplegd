@@ -779,12 +779,13 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 
 
 ## A buff, Weapon Immunity or heal skill [param skill] the mob used ([MobSkills]): each mob it reaches gets the stat
-## (told to everyone) or the HP (with an HP-bar update to everyone).
+## (told to everyone) or the HP: a negative damage message (the blue number) and the affected message (its art).
 func _use_mob_skill(mob: ServerMob, skill: MobSkillData) -> void:
 	for target: ServerMob in MobSkills.get_targets(mob, skill, mobs.values()):
 		if skill.skill_id == MobSkills.HEAL:
-			if MobSkills.heal(target, skill) > 0 and int(target.data.get_info("boss", 0)) == 0:
-				_broadcast(Packet.mob_hp_indicator(target.id, target.get_hp_percent()))
+			var healed: int = MobSkills.heal(target, skill)
+			_broadcast(Packet.mob_damaged(target.id, -healed))
+			_broadcast(Packet.mob_affected(target.id, MobSkills.get_reason(skill)))
 			continue
 		var landed: Array = MobSkills.apply_buff(target, skill, _server.now_ms)
 		_broadcast(Packet.mob_stat_set(target.id, landed[0], landed[1]))

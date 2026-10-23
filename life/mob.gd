@@ -21,10 +21,8 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 ## refuses an attack next.
 enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
 
-## Mob stat reasons from this value up are mob skills (id | level << 16); their art sits at this pos (3: body
-## center; assumed until the RE pins it).
+## Mob stat reasons from this value up are mob skills (id | level << 16).
 const MOB_SKILL_REASON: int = 1 << 16
-const MOB_SKILL_ART_POS: int = 3
 ## Cold Beam: its slow tints the mob ice-blue (#0AA8FF; buffs.md 20, how it blends is assumed).
 const COLD_BEAM: int = 2201003
 const ICE_TINT := Color8(10, 168, 255)
@@ -324,7 +322,7 @@ func _tick_dots(now_ms: int) -> void:
 ## ended. Several overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body
 ## center). The slows set the walk speed, and Cold Beam's slow tints the mob ice-blue (buffs.md 20).
 func refresh_stat_effects() -> void:
-	var reasons: Dictionary[int, int] = temporary.get_reasons()
+	var reasons: Dictionary[int, int] = _get_art_reasons()
 	for skill_id: int in _dots:
 		reasons[skill_id] = 0
 	if controller != null:
@@ -342,15 +340,17 @@ func refresh_stat_effects() -> void:
 	for reason: int in reasons:
 		if reason <= 0 or _stat_effects.has(reason):
 			continue
-		# A mob skill's stat (reason id | level << 16: the buffs 160-167, Weapon Immunity) loops its "mob" art.
+		# A mob skill's stat (reason id | level << 16: the buffs 160-167, Weapon Immunity) loops its "mob" art and
+		# plays its "mob0"… once (buffs.md 19).
 		if reason >= MOB_SKILL_REASON:
 			var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
 			if mob_skill != null and mob_skill.mob_effect != null:
 				var looped := SpriteAnimationPlayer.new()
 				looped.animation = mob_skill.mob_effect
-				looped.set_meta(&"pos", MOB_SKILL_ART_POS)
+				looped.set_meta(&"pos", mob_skill.mob_effect_pos)
 				sprite.add_child(looped)
 				_stat_effects[reason] = looped
+			play_mob_skill_once(reason)
 			continue
 		var skill: SkillData = Assets.skill(reason)
 		if skill == null or skill.mob_effect == null:
@@ -371,19 +371,57 @@ func refresh_stat_effects() -> void:
 	_place_stat_effects()
 
 
+## The reasons whose art the mob shows: its regular stats' and IndieSlow's (the other indie lists draw none;
+## buffs.md 19).
+func _get_art_reasons() -> Dictionary[int, int]:
+	var reasons: Dictionary[int, int] = {}
+	for stat: int in temporary.regular:
+		reasons[int(temporary.regular[stat][1])] = 0
+	for reason: int in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary):
+		reasons[reason] = 0
+	return reasons
+
+
+## Plays mob skill [param reason]'s once-art ("mob0", "mob1" …; reason id | level << 16) on the mob, each at its
+## pos (the heal's sparkles, the area buffs' burst; mobs.md 12).
+func play_mob_skill_once(reason: int) -> void:
+	var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
+	if mob_skill == null or sprite == null:
+		return
+	for index: int in mob_skill.mob_effects_once.size():
+		var once := SpriteAnimationPlayer.new()
+		once.animation = mob_skill.mob_effects_once[index]
+		once.looping = false
+		once.finished.connect(once.queue_free)
+		once.position = Vector2(_get_pos_point(mob_skill.mob_effects_once_pos[index]))
+		sprite.add_child(once)
+
+
+## The server's damage on the mob (MOB_DAMAGED): a negative one is a heal, its amount in blue; 0 shows "Miss".
+func show_server_damage(damage: int) -> void:
+	if damage < 0:
+		damage_shown.emit(-damage, DamageNumber.Style.HEALED, get_damage_number_point(0), false)
+	else:
+		damage_shown.emit(damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+
+
 ## Puts each stat effect on the current frame (in the sprite's space, so it flips with the mob).
 func _place_stat_effects() -> void:
-	var frame: SpriteData = sprite.get_current_frame() if sprite != null else null
 	for effect: SpriteAnimationPlayer in _stat_effects.values():
-		var at := Vector2i.ZERO
-		match int(effect.get_meta(&"pos", 0)):
-			2:
-				at = _head
-			3:
-				if frame != null and frame.properties.has("lt") and frame.properties.has("rb"):
-					@warning_ignore("integer_division")
-					at = ((frame.get_property("lt") as Vector2i) + (frame.get_property("rb") as Vector2i)) / 2
-		effect.position = Vector2(at)
+		effect.position = Vector2(_get_pos_point(int(effect.get_meta(&"pos", 0))))
+
+
+## Where art of [param pos] sits on the current frame: 0 / 1 the mob's position, 2 its head, 3 its body center.
+func _get_pos_point(pos: int) -> Vector2i:
+	var frame: SpriteData = sprite.get_current_frame() if sprite != null else null
+	match pos:
+		2:
+			return _head
+		3:
+			if frame != null and frame.properties.has("lt") and frame.properties.has("rb"):
+				@warning_ignore("integer_division")
+				return ((frame.get_property("lt") as Vector2i) + (frame.get_property("rb") as Vector2i)) / 2
+	return Vector2i.ZERO
 
 
 ## The server killed the mob (MOB_LEAVE_FIELD, dead type 1): it dies once the hits still waiting to land have
