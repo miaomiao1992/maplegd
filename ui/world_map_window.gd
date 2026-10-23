@@ -5,8 +5,8 @@
 ## drawn as Map/MapHelper.img "worldMap/mapImage/<type>" with its origin on (7 + origin.x + spot.x,
 ## 33 + origin.y + spot.y), the image's origin added; the current spot gets the "npcPos<type>" ring and the bobbing
 ## "curPos" above it. Hovering a spot (±⌊iconW / 3⌋) shows "street : map" (a type-2 spot's title) and the map's
-## description. It opens at (283, 84) and drags by its top 25 px; it has no region switching. Assumed: the
-## tooltip's title in Arial 12 bold white and its description in Arial 12 white, both from x 9; no party rows yet.
+## description. It opens at (283, 84) and drags by its top 25 px; it has no region switching. The tooltip is
+## [WorldMapToolTip]; no party rows yet.
 class_name WorldMapWindow
 extends Control
 
