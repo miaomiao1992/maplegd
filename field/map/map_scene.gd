@@ -73,6 +73,7 @@ func to_data() -> MapData:
 	if converted != null:
 		data.seats = converted.seats
 		data.reactors = converted.reactors
+		data.ship = converted.ship
 	if (map_name.is_empty() and street_name.is_empty()) or minimap == null:
 		if converted != null:
 			data.map_name = converted.map_name if data.map_name.is_empty() else data.map_name

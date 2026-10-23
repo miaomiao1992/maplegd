@@ -50,6 +50,10 @@ class SpawnPoint:
 		return life.respawn_time < 0
 
 
+## The assumed ship schedule (see [method is_ship_docked]).
+const SHIP_CYCLE_MINUTES: int = 15
+const SHIP_DOCKED_MINUTES: int = 10
+
 var map_id: int = 0
 var data: MapData
 var space: PhysicalSpace
@@ -58,6 +62,8 @@ var mobs: Dictionary[int, ServerMob] = {}
 var drops: Dictionary[int, ServerDrop] = {}
 var sessions: Array[ClientSession] = []
 
+## Whether the map's ship is docked (none: always false), and its schedule.
+var ship_docked: bool = false
 ## The map's reactors by object id: {"object_id", "template", "x", "y", "flipped", "time", "state",
 ## "alive", "respawn_ms", "entered_ms", "next_hit_ms"}.
 var reactors: Dictionary[int, Dictionary] = {}
@@ -134,6 +140,11 @@ func tick(now_ms: int) -> void:
 				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 		if not removed.is_empty():
 			_broadcast(Packet.mob_stat_reset(mob.id, removed))
+	if not data.ship.is_empty():
+		var docked: bool = is_ship_docked()
+		if docked != ship_docked:
+			ship_docked = docked
+			_broadcast(Packet.ship_move(docked))
 	for reactor: Dictionary in reactors.values():
 		if not reactor["alive"] and int(reactor["respawn_ms"]) > 0 and now_ms >= int(reactor["respawn_ms"]):
 			reactor["alive"] = true
@@ -555,6 +566,11 @@ func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 				below[0], false, -1, skill.summon_effect)
 		if mob != null:
 			summoner.summoned.append(mob.id)
+
+
+## The ship's schedule (assumed; live CW has no ride map): docked for the first 10 minutes of every 15.
+func is_ship_docked() -> bool:
+	return Time.get_time_dict_from_system()["minute"] % SHIP_CYCLE_MINUTES < SHIP_DOCKED_MINUTES
 
 
 ## A reactor hit (field.md "Reactors" 2-4): a live reactor past its enter time and next-hit time, and a state

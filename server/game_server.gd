@@ -386,6 +386,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if first_stage:
 				ServerBuffs.send_all(self, session)
 				ServerQuests.send_all(session)
+		Packet.SHIP_REQUEST:
+			if session.field != null and not session.field.data.ship.is_empty():
+				var docked: bool = session.field.is_ship_docked()
+				session.field.ship_docked = docked
+				session.send_to_client(Packet.ship_state(Packet.SHIP_DOCKED if docked else Packet.SHIP_AWAY))
 		Packet.SIT:
 			_sit(session, int(message.get("seat_id", -1)), int(message.get("chair_id", 0)))
 		Packet.REACTOR_HIT:

@@ -114,6 +114,8 @@ var bgm := Bgm.new()
 var _player_tag: NameTag
 ## The map's time-of-day clock, null on maps without one.
 var _map_clock: MapClock
+## The map's ship, null on maps without one.
+var _ship: ShipView
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
@@ -310,6 +312,13 @@ func load_map(id: int) -> void:
 	hud.remove_field_timer()
 	reactors.clear()
 	_map_clock = null
+	# A map with a ship shows it away and asks the server where it is.
+	_ship = null
+	if not data.ship.is_empty():
+		_ship = ShipView.new()
+		_ship.setup(data.ship)
+		map.add_child(_ship)
+		map.move_child(_ship, map.get_node(^"Backgrounds").get_index() + 1)
 	if data.clock.has_area():
 		_map_clock = MapClock.new()
 		_map_clock.area = data.clock
@@ -323,6 +332,8 @@ func load_map(id: int) -> void:
 	hud.refresh_world_map()
 	_apply_entry_limits()
 	_enter_server()
+	if _ship != null and session != null:
+		session.send_to_server(Packet.ship_request())
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
@@ -727,6 +738,19 @@ func _handle_message(message: Dictionary) -> void:
 			if leaving != null:
 				# It stays listed (and ticking) until its last animation ends and it frees itself.
 				leaving.leave(int(message["state"]), time_ms)
+		Packet.SHIP_STATE:
+			if _ship != null:
+				var state: int = int(message["state"])
+				if state in [0, 1, 6]:
+					_ship.arrive()
+				elif state in [2, 5]:
+					_ship.leave()
+		Packet.SHIP_MOVE:
+			if _ship != null:
+				if [int(message["target"]), int(message["value"])] == [12, 6]:
+					_ship.arrive()
+				elif [int(message["target"]), int(message["value"])] == [8, 2]:
+					_ship.leave()
 		Packet.CLOCK:
 			_on_clock(message)
 		Packet.CLOCK_DESTROY:

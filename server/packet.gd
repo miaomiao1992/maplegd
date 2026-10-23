@@ -214,6 +214,13 @@ const REACTOR_HIT: int = CLONE_OP_BASE + 51
 ## server's answer.
 const SIT: int = CLONE_OP_BASE + 52
 const SIT_RESULT: int = CLONE_OP_BASE + 53
+## The ship (field.md "Ships and instanced maps" 3): the client's state request on entry, the state answer
+## (0 / 1 / 6 arrive, 2 / 5 leave) and the move broadcast ((12, 6) arrive, (8, 2) leave).
+const SHIP_REQUEST: int = CLONE_OP_BASE + 54
+const SHIP_STATE: int = CLONE_OP_BASE + 55
+const SHIP_MOVE: int = CLONE_OP_BASE + 56
+const SHIP_DOCKED: int = 0
+const SHIP_AWAY: int = 2
 ## QUEST_ACTION actions.
 const QUEST_RESTORE_ITEM: int = 0
 const QUEST_START: int = 1
@@ -462,6 +469,19 @@ static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionar
 ## A quest result [param code]; success carries the NPC and the next quest.
 static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
 	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
+
+
+static func ship_request() -> Dictionary:
+	return {"op": SHIP_REQUEST}
+
+
+static func ship_state(state: int) -> Dictionary:
+	return {"op": SHIP_STATE, "state": state, "value": 0}
+
+
+## The ship arriving (12, 6) or leaving (8, 2).
+static func ship_move(arriving: bool) -> Dictionary:
+	return {"op": SHIP_MOVE, "target": 12 if arriving else 8, "value": 6 if arriving else 2}
 
 
 ## Sits on seat [param seat_id] or chair [param chair_id] (both none: stands up).
