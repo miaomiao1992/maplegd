@@ -97,6 +97,11 @@ class Shot:
 	var flight_ms: int = 0
 
 
+## A speed bonus for the next attacks built (a Booster's x; combat.md 7), set by the character before it attacks:
+## the builders pass only the job down.
+static var speed_bonus: int = 0
+
+
 ## Starts a melee attack with [param weapon] by a character at [param at] (its shown position) facing
 ## [param facing_left], lying down when [param prone], against [param mobs] (in spawn order).
 ## [param avatar] gives the action's frames and [param random] is the character's own generator
@@ -622,7 +627,7 @@ static func _begin(weapon: AvatarPartData, avatar: Avatar, action: int, job: int
 	swing.action = action
 	swing.action_name = WeaponAttack.get_action_name(action)
 	swing.delay_scale = (WeaponAttack.get_speed_scale(speed) if speed >= 0
-			else WeaponAttack.get_delay_scale(weapon, job))
+			else WeaponAttack.get_delay_scale(weapon, job, speed_bonus))
 	swing.hit_ms = WeaponAttack.get_hit_ms(avatar.parts[0] if not avatar.parts.is_empty() else null,
 			swing.action_name, avatar.get_action_duration(swing.action_name, swing.delay_scale))
 	swing.skill = skill

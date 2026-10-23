@@ -388,6 +388,7 @@ func _process(delta: float) -> void:
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if not _can_attack(now_ms) or refuse_while_morphed():
 		return
+	CharacterAttack.speed_bonus = _get_booster_bonus()
 	# In Dark Sight the attack key only asks to leave it (combat.md 1.5).
 	if is_in_dark_sight():
 		if not _dark_sight_cancel_sent:
@@ -456,6 +457,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
 		return
+	CharacterAttack.speed_bonus = _get_booster_bonus()
 	# A Final Attack goes only while CTS 101 names it: by hand it fails silently (skills.md 43).
 	if skill.is_final_attack() and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
 		return
@@ -1751,6 +1753,16 @@ func _try_final_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	_casting_final_attack = true
 	try_skill(skill_id, now_ms, mobs)
 	_casting_final_attack = false
+
+
+## A Booster's x (−2) while its weapon list holds the worn weapon, else 0 (combat.md 7).
+func _get_booster_bonus() -> int:
+	if not stats.temporary.has_stat(TemporaryStats.BOOSTER):
+		return 0
+	var booster: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.BOOSTER))
+	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null else 0
+	return stats.temporary.get_n(TemporaryStats.BOOSTER) if booster != null and booster.fits_weapon(weapon_type) \
+			else 0
 
 
 ## Rush's dash (skills.md 25): [param distance] px forward in two path elements (about 90 + 180 ms). Assumed (M):

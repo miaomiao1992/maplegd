@@ -182,11 +182,13 @@ static func get_action_name(action: int) -> StringName:
 	return SWING_STAB_ACTIONS.get(action, CLIENT_ACTIONS[ClientRules.client].get(action, &""))
 
 
-## How much longer than normal [param weapon]'s attack frames last.
-static func get_delay_scale(weapon: AvatarPartData, job: int = 0) -> float:
+## How much longer than normal [param weapon]'s attack frames last, with [param bonus] (a Booster's x) added to the
+## speed before the clamp (combat.md 7).
+static func get_delay_scale(weapon: AvatarPartData, job: int = 0, bonus: int = 0) -> float:
 	# Magicians attack at the default speed whatever they hold.
 	@warning_ignore("integer_division")
 	var speed: int = DEFAULT_SPEED if job % 1000 / 100 == 2 else int(weapon.info.get("attackSpeed", DEFAULT_SPEED))
+	speed += bonus
 	if ClientRules.classic_world:
 		speed = clampi(speed, CLASSIC_WORLD_MIN_SPEED, CLASSIC_WORLD_MAX_SPEED)
 	else:
