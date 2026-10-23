@@ -165,6 +165,11 @@ func gain_mesos(amount: int) -> bool:
 	return true
 
 
+## Quest [param quest_id]'s state for the character ([enum QuestRecords.State]).
+func get_quest_state(quest_id: int) -> QuestRecords.State:
+	return session.character.quests.get_state(quest_id)
+
+
 ## Gives [param count] of [param item_id] (equipment as new items); false when it doesn't fit.
 func give_item(item_id: int, count: int = 1) -> bool:
 	var item: ItemData = Assets.item(item_id)
