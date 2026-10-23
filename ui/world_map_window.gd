@@ -10,6 +10,8 @@
 class_name WorldMapWindow
 extends Control
 
+## The current spot's ring (npcPos) is animated at this delay rate: 7× slower than its data.
+const RING_DELAY_RATE: int = 7000
 const FRAME_UI: String = "WorldMap"
 const HELPER_UI: String = "MapHelper"
 ## The images searched for the current map, the deepest first.
@@ -136,15 +138,18 @@ func _draw() -> void:
 		return
 	var at: Vector2 = _spots[_current_spot]["at"]
 	var now: int = Time.get_ticks_msec()
-	_draw_frame(_helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]), at, now)
+	# The ring plays at delay rate 7000: 7× its data delays (ui-drawing.md "World map" markers).
+	_draw_frame(_helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]), at, now, RING_DELAY_RATE)
 	_draw_frame(_helper.get_animation("worldMap/curPos"), at, now)
 
 
-## [param animation]'s frame at [param now_ms] with its origin on [param at].
-func _draw_frame(animation: SpriteAnimationData, at: Vector2, now_ms: int) -> void:
+## [param animation]'s frame at [param now_ms] with its origin on [param at], its frame times scaled by
+## [param delay_rate] / 1000 (Gr2D's Animate delay rate; 1000 plays the data delays).
+func _draw_frame(animation: SpriteAnimationData, at: Vector2, now_ms: int, delay_rate: int = 1000) -> void:
 	if animation == null or animation.frames.is_empty():
 		return
-	var frame: SpriteData = QuestWindow._get_frame(animation, now_ms)
+	@warning_ignore("integer_division")
+	var frame: SpriteData = QuestWindow._get_frame(animation, now_ms * 1000 / delay_rate)
 	draw_texture(frame.texture, at - Vector2(frame.origin))
 
 
