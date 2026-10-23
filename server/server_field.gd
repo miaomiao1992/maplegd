@@ -217,7 +217,8 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 ## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md
 ## "Attack packets") when that slot holds that item; nothing otherwise.
 func _take_ammo(session: ClientSession, bullet: Array) -> void:
-	if bullet.size() < 3:
+	# Soul Arrow shots use no ammo (buffs.md 6).
+	if bullet.size() < 3 or session.character.stats.temporary.has_stat(TemporaryStats.SOUL_ARROW):
 		return
 	var slot: int = int(bullet[0])
 	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, {})

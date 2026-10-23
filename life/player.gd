@@ -49,6 +49,11 @@ const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 const JOB_CHANGED_EFFECT: String = "JobChanged"
 const QUEST_CLEAR_EFFECT: String = "QuestClear"
+## The arrow drawn under Soul Arrow with no ammo, by weapon type (assumed: the basic arrows).
+const SOUL_ARROW_ART: Dictionary = {
+	WeaponAttack.WeaponType.BOW: 2060000,
+	WeaponAttack.WeaponType.CROSSBOW: 2061000,
+}
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
@@ -731,23 +736,28 @@ func _fits_skill_weapon(skill: SkillData, now_ms: int) -> bool:
 
 ## The first Use-tab stack, in slot order, of ammunition for the weapon (bows 2060xxx, crossbows 2061xxx, claws
 ## 207xxxx) holding at least [param count] whose level requirement the character meets (items.md "Ammo" 2):
-## [slot, item id, count], empty when there is none or the weapon doesn't shoot.
+## [slot, item id, count], empty when there is none or the weapon doesn't shoot. Under Soul Arrow a bow or
+## crossbow needs no ammo and uses none (buffs.md 6): the first fitting stack only lends its art, else the
+## weapon's basic arrow, with count 0 (which art CW draws is with the RE, assumed).
 func find_bullet(count: int) -> Array:
 	if not WeaponAttack.is_shoot_weapon(weapon):
 		return []
 	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id)
+	var soul_arrow: bool = stats.temporary.has_stat(TemporaryStats.SOUL_ARROW) and SOUL_ARROW_ART.has(weapon_type)
 	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
 	var order: Array = slots.keys()
 	order.sort()
 	for slot: int in order:
 		var item_id: int = int(slots[slot][0])
-		if not _is_ammo_for(weapon_type, item_id) or int(slots[slot][1]) < count:
+		if not _is_ammo_for(weapon_type, item_id) or int(slots[slot][1]) < (1 if soul_arrow else count):
 			continue
 		var item: ItemData = Assets.item(item_id)
 		if item != null and stats.level < int(item.info.get("reqLevel", 0)):
 			continue
 		if Assets.bullet(item_id) != null:
-			return [slot, item_id, count]
+			return [slot, item_id, 0 if soul_arrow else count]
+	if soul_arrow:
+		return [0, SOUL_ARROW_ART[weapon_type], 0]
 	return []
 
 
@@ -1300,14 +1310,17 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1]) -> bo
 	if hit and sitting:
 		stand_up()
 	body_attack.start_invulnerability(hit)
+	var damage: int = int(outcome[1])
 	if hit:
+		# Bless absorbs its share first; a hit still deals at least 1 (combat.md 46).
+		damage = maxi(damage - DamageFormulas.get_bless_absorbed(stats, damage), 1)
 		# Magic Guard takes trunc(damage × n / 100) of it from MP, at most the MP left (buffs.md "Formulas").
 		var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
 		@warning_ignore("integer_division")
-		var mp_loss: int = mini(int(outcome[1]) * guard / 100, stats.mp) if guard > 0 else 0
-		stats.hp = maxi(0, stats.hp - (int(outcome[1]) - mp_loss))
+		var mp_loss: int = mini(damage * guard / 100, stats.mp) if guard > 0 else 0
+		stats.hp = maxi(0, stats.hp - (damage - mp_loss))
 		stats.mp -= mp_loss
-		_send(Packet.user_hit(int(outcome[1]), Packet.HIT_RESULT_HIT, int(source[0]), int(source[1])))
+		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1])))
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
@@ -1315,7 +1328,7 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1]) -> bo
 		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
 		if outcome[0] == DamageFormulas.Result.GUARD:
 			Sfx.play(self, "Game/Guard")
-	damage_shown.emit(outcome[1] if hit else 0, DamageNumber.Style.TAKEN,
+	damage_shown.emit(damage if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
 			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)
 	if hit:

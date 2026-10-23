@@ -22,10 +22,10 @@ static func _heal(session: ClientSession, skill: SkillData, level: int) -> void:
 	var stats: CharacterStats = character.stats
 	var amount: float = DamageFormulas.get_heal_pool(stats, skill, level, 1,
 			randf_range(DamageFormulas.HEAL_ROLL_LOW, DamageFormulas.HEAL_ROLL_HIGH))
-	if stats.temporary.has_stat(TemporaryStats.BLESS):
-		var bless: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.BLESS))
-		if bless != null:
-			amount *= 1.0 + bless.get_value(stats.get_skill_level(bless.id), "x") / 100.0
+	# Bless's heal bonus: x / 100 of the stat's level, when its reason is Bless (buffs.md 6).
+	if stats.temporary.get_reason(TemporaryStats.BLESS) == SkillData.BLESS:
+		var bless: SkillData = Assets.skill(SkillData.BLESS)
+		amount *= 1.0 + bless.get_value(stats.temporary.get_n(TemporaryStats.BLESS), "x") / 100.0
 	var before: int = stats.hp
 	stats.hp = mini(stats.hp + int(amount), character.get_max_hp())
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))

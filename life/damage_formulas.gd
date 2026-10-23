@@ -39,6 +39,9 @@ const HEAL_BASE: float = 2.5
 const HEAL_ROLL_LOW: float = 0.1
 const HEAL_ROLL_HIGH: float = 1.2
 const HEAL_DIVISOR: float = 1.5
+## Invincible's jobs (Cleric 230-232) and the most it takes off a touch (combat.md 47).
+const INVINCIBLE_JOBS := Vector2i(230, 232)
+const INVINCIBLE_CAP: float = 0.5
 ## Iron Arrow's damage falloff per target along the arrow (combat.md "Physical damage").
 const IRON_ARROW_FALLOFF: float = 0.8
 ## Draws a character's attack takes per mob, used round-robin by its damage lines.
@@ -268,7 +271,32 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 	var spread: Vector2 = MOB_DAMAGE_SPREAD if ClientRules.classic_world else V83_MOB_DAMAGE_SPREAD
 	var raw: float = (spread.x + spread.y * draws[0]) * maxi(attack_value, 0)
 	var taken: float = raw * (1.0 - defense / (defense + 300.0 + raw * 2.0)) - (defense / 25.0 + stats.level / 10.0)
+	if attack == null:
+		taken *= 1.0 - get_invincible_rate(stats)
 	return [Result.HIT, int(clampf(taken, 1.0, MAX_DAMAGE_TAKEN))]
+
+
+## The share of a touch Invincible takes off (combat.md 47; buffs.md "Formulas"): its level's x / 100, 0..0.5, for
+## Clerics (jobs 230-232) only; 0 without it.
+static func get_invincible_rate(stats: CharacterStats) -> float:
+	if not stats.temporary.has_stat(TemporaryStats.INVINCIBLE) or stats.job < INVINCIBLE_JOBS.x \
+			or stats.job > INVINCIBLE_JOBS.y:
+		return 0.0
+	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
+	if skill == null:
+		return 0.0
+	return clampf(skill.get_value(stats.temporary.get_n(TemporaryStats.INVINCIBLE), "x") / 100.0, 0.0,
+			INVINCIBLE_CAP)
+
+
+## What Bless absorbs of [param damage] (combat.md 46.1): trunc(damage × y / 100) of its level, when the stat's
+## reason is Bless itself; 0 otherwise.
+static func get_bless_absorbed(stats: CharacterStats, damage: int) -> int:
+	if stats.temporary.get_reason(TemporaryStats.BLESS) != SkillData.BLESS:
+		return 0
+	var skill: SkillData = Assets.skill(SkillData.BLESS)
+	@warning_ignore("integer_division")
+	return damage * skill.get_value(stats.temporary.get_n(TemporaryStats.BLESS), "y") / 100 if skill != null else 0
 
 
 ## Heal's pool (combat.md "Heal vs undead"): trunc(((INT · r + LUK) / 1000 + 2.5) × MAD × x / 100 × ((t − 1) · 0.5 +
