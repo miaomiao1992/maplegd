@@ -119,6 +119,8 @@ const SUMMON_QUESTION: String = "Opening this item may hinder \r\nyour process o
 const EXP_COUPON_QUESTION: String = \
 		"Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
 const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
+## Return scroll refusals, in a notice box (SP 2119; SP 182 is [constant NOT_ON_THIS_MAP]).
+const CANNOT_GO_THERE: String = "You cannot go to that place."
 const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
@@ -164,6 +166,9 @@ var is_dead: Callable = func() -> bool: return false
 var has_floor_below: Callable = func() -> bool: return true
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int: return 0
+## The current map's id and info, for return scrolls.
+var get_map_id: Callable = func() -> int: return 0
+var get_map_info: Callable = func() -> MapInfoData: return null
 ## Where the item tooltips go (set by the HUD), the ones shown and what they show.
 var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
@@ -613,6 +618,16 @@ func _try_use(slot: int) -> void:
 			_last_not_yet_ms = now
 			message_wanted.emit(NOT_YET)
 		return
+	# Return scrolls: a 500 ms gate, then the map checks (items.md "Return scrolls").
+	if item.spec.has("moveTo"):
+		if not _can_request(REQUEST_GAP_MS):
+			return
+		var refusal: String = ItemData.get_scroll_target(item, get_map_id.call(), get_map_info.call())[1]
+		if not refusal.is_empty():
+			notice_wanted.emit(NOT_ON_THIS_MAP if refusal == "map" else CANNOT_GO_THERE)
+			return
+		_send_use(slot, item.id)
+		return
 	if not _can_request(USE_GAP_MS):
 		return
 	# Summoning sacks: not on field-limit bit 2 maps, then a Yes / No (map allowedItem lists aren't converted).
@@ -635,7 +650,9 @@ func _try_use(slot: int) -> void:
 
 ## Sends the use of the item in [param slot] when the request gate still allows it.
 func _send_use(slot: int, item_id: int) -> void:
-	if not _can_request(USE_GAP_MS) or int(inventory.get(ItemData.Tab.USE, {}).get(slot, [0])[0]) != item_id:
+	var gap: int = REQUEST_GAP_MS if Assets.item(item_id) != null and Assets.item(item_id).spec.has("moveTo") \
+			else USE_GAP_MS
+	if not _can_request(gap) or int(inventory.get(ItemData.Tab.USE, {}).get(slot, [0])[0]) != item_id:
 		return
 	gate.pending = true
 	use_requested.emit(slot, item_id)

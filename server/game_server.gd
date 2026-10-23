@@ -180,9 +180,15 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
 			or character.cooldowns.has(_get_cooldown_group(item)) \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
-				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp")
+				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp") or item.spec.has("moveTo")
 				or not item.summons.is_empty()) \
 			or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
+	var scroll_target: int = 0
+	if not refused and item.spec.has("moveTo"):
+		var info: MapInfoData = session.field.data.info if session.field != null else null
+		var checked: Array = ItemData.get_scroll_target(item, session.field.map_id if session.field != null else 0, info)
+		scroll_target = int(checked[0])
+		refused = not str(checked[1]).is_empty()
 	if refused:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
@@ -196,6 +202,10 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", max_mp, MP_RECOVERY_SKILL), max_mp)
 	if not TemporaryStats.get_item_values(item).is_empty():
 		ServerBuffs.use_item(self, session, item)
+	if scroll_target != 0:
+		# A return scroll: to the target's start (no portal named), which also frees the client.
+		set_field(session, scroll_target)
+		return
 	if not item.summons.is_empty() and session.field != null:
 		session.field.summon_from_sack(character, item)
 	var changed: Array[String] = ["hp", "mp"]

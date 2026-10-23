@@ -14,6 +14,9 @@ enum Tab {
 	DECO = 6,
 }
 
+## A return scroll's "moveTo" meaning the current map's return map (items.md "Return scrolls").
+const NEAREST_TOWN: int = 999999999
+
 ## Stack size when the item doesn't say (Classic World's default, as v83's).
 const DEFAULT_SLOT_MAX: int = 100
 
@@ -76,6 +79,29 @@ func get_sell_price(quantity: int) -> int:
 
 
 ## Whether [param item_id] is a chair (Set-up 301xxxx).
+## Where return scroll [param item] used on [param map_id] leads, or why it can't go: [target map, refusal],
+## the refusal "" when allowed, else "map" (SP 182: field limit bits 5 / 8, the current map, no return map) or
+## "place" (SP 2119: another continent without ignoreContinent, an unknown map). A map's continent is assumed to
+## be its id / 100,000,000 (not in the spec).
+static func get_scroll_target(item: ItemData, map_id: int, map_info: MapInfoData) -> Array:
+	var move_to: int = int(item.spec.get("moveTo", 0))
+	var limit: int = map_info.field_limit if map_info != null else 0
+	if limit & MapInfoData.FieldLimit.NO_RETURN_SCROLL:
+		return [0, "map"]
+	if move_to == NEAREST_TOWN:
+		var target: int = map_info.return_map if map_info != null else NEAREST_TOWN
+		if target == NEAREST_TOWN or target == map_id:
+			return [0, "map"]
+		return [target, ""] if Assets.has_map(target) else [0, "place"]
+	if limit & MapInfoData.FieldLimit.NO_TOWN_SCROLL or move_to == map_id:
+		return [0, "map"]
+	@warning_ignore("integer_division")
+	var other_continent: bool = move_to / 100000000 != map_id / 100000000
+	if (other_continent and int(item.info.get("ignoreContinent", 0)) == 0) or not Assets.has_map(move_to):
+		return [0, "place"]
+	return [move_to, ""]
+
+
 static func is_chair(item_id: int) -> bool:
 	@warning_ignore("integer_division")
 	return item_id / 10000 == 301
