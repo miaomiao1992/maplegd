@@ -80,7 +80,7 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 		if quest == null:
 			continue
 		for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
-			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) < int(entry.get("count", 1)):
+			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) 					< int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT)):
 				return true
 	return false
 

@@ -142,8 +142,10 @@ const TRADE_BLOCK_QUESTION: String = "This item can't be taken back once thrown 
 const UNDROPPABLE_ITEMS: Array[int] = [4032832, 4032833, 4032834, 2430559]
 ## Set-up items asking SETUP_ITEM_QUESTION: item id / 10000.
 const SETUP_ITEM_PREFIX: int = 301
-## Families a double-click uses (stat-change items): item id / 10000.
-const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 205]
+## Families a double-click uses: item id / 10000. The stat-change items (200-202, 205), return scrolls (203),
+## summoning sacks (210), morph potions (221), the EXP book (237) and EXP coupons (245) (Phase 3 audit SHP-01; the
+## RE is checking the full dispatch list).
+const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]
 ## The meso drop's request gap, checked on OK.
 const MESO_GAP_MS: int = 200
 ## A second press this soon and this close (the system double-click time and box) is a double-click.

@@ -229,7 +229,7 @@ func _get_requirements(quest: QuestData) -> Array:
 	var check: Dictionary = quest.complete_check
 	for entry: Dictionary in QuestData.get_entries(check, "item"):
 		var item_id: int = int(entry.get("id", 0))
-		var need: int = int(entry.get("count", 1))
+		var need: int = int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT))
 		if need <= 0:
 			continue
 		var item: ItemData = Assets.item(item_id)

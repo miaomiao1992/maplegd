@@ -4,6 +4,8 @@
 class_name QuestChecks
 extends RefCounted
 
+## A check item without a count: 0, "hold none".
+const CHECK_ITEM_DEFAULT_COUNT: int = 0
 const OK: int = 0
 ## Start codes.
 const START_NO_DATA: int = 4
@@ -82,7 +84,7 @@ static func check_start(quest: QuestData, context: Context, npc_id: int) -> int:
 	if check.has("job") and not _job_allowed(check["job"], context.job):
 		return START_JOB
 	for entry: Dictionary in QuestData.get_entries(check, "item"):
-		if context.count_item.call(int(entry.get("id", 0))) < int(entry.get("count", 1)):
+		if not _holds(context, entry):
 			return START_ITEM
 	for entry: Dictionary in QuestData.get_entries(check, "skill"):
 		var learned: bool = context.get_skill_level.call(int(entry.get("id", 0))) > 0
@@ -97,6 +99,15 @@ static func check_start(quest: QuestData, context: Context, npc_id: int) -> int:
 	return OK
 
 
+## Whether the character's count of a check item [param entry] passes (quests.md check 2): at least its count, or
+## for a count ≤ 0 at most −count held. A missing count reads as 0, "hold none" (Phase 3 audit QST-05, M: the RE
+## is confirming).
+static func _holds(context: Context, entry: Dictionary) -> bool:
+	var need: int = int(entry.get("count", CHECK_ITEM_DEFAULT_COUNT))
+	var held: int = context.count_item.call(int(entry.get("id", 0)))
+	return held >= need if need > 0 else held <= -need
+
+
 ## The complete check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
 static func check_complete(quest: QuestData, context: Context, npc_id: int) -> int:
 	if quest == null or is_excluded(quest.id):
@@ -107,10 +118,7 @@ static func check_complete(quest: QuestData, context: Context, npc_id: int) -> i
 	if npc_id != ANY_NPC and check.has("npc") and int(check["npc"]) != npc_id:
 		return COMPLETE_NPC
 	for entry: Dictionary in QuestData.get_entries(check, "item"):
-		var need: int = int(entry.get("count", 1))
-		var held: int = context.count_item.call(int(entry.get("id", 0)))
-		# A count ≤ 0 asks for at most that many (usually none) held.
-		if (need > 0 and held < need) or (need <= 0 and held > -need):
+		if not _holds(context, entry):
 			return COMPLETE_ITEM
 	for entry: Dictionary in QuestData.get_entries(check, "quest"):
 		if context.records.get_state(int(entry.get("id", 0))) != int(entry.get("state", 2)):

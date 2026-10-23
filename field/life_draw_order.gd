@@ -14,8 +14,9 @@ const KIND_CHARACTER: int = 2
 const KIND_NPC: int = 5
 const KIND_LOCAL_CHARACTER: int = 7
 const KIND_DROP: int = 9
-## Reactors draw at 30000 · page − 10 · zMass + 29990: above the rest of their layer's life.
-const KIND_REACTOR: int = 29990
+## Reactors draw at 30000 · page − 10 · zMass + 29990 (map-rendering.md 13): kind 0, under the mobs of their zMass
+## (the life keys above already leave out the client's shared 29990 base).
+const KIND_REACTOR: int = 0
 ## Effects and other nodes without a kind draw above every life key of the layer.
 const KIND_OTHER: int = 1 << 20
 ## Metadata: the node this one is drawn next to, and on which side (−1 before, +1 after).

@@ -17,6 +17,8 @@ var flipped: bool = false
 var next_hit_ms: int = 0
 ## True while a hit (ours or the server's) is playing or pending.
 var busy: bool = false
+## A sent hit that fired no event keeps it busy until this field ms (its hit timer), then it is idle again.
+var _busy_until_ms: int = -1
 
 var _entered_ms: int = 0
 ## The frames playing and when they started; [member _hold] keeps the last one.
@@ -59,6 +61,8 @@ func get_box() -> Rect2i:
 func predict_hit(event: int, delay_ms: int, now_ms: int) -> void:
 	busy = true
 	if event < 0:
+		# No event fires: back to idle when the hit timer runs out (Phase 3 audit LIF-01).
+		_busy_until_ms = now_ms + delay_ms
 		return
 	var next: int = int(template.get_events(state)[event]["state"])
 	_queue_hit(event, next, now_ms + delay_ms, false)
@@ -96,6 +100,9 @@ func _queue_hit(event: int, next: int, start_ms: int, then_leave: bool) -> void:
 func tick(now_ms: int) -> void:
 	_now_ms = now_ms
 	modulate.a = clampf(float(now_ms - _entered_ms) / ENTER_FADE_MS, 0.0, 1.0)
+	if _busy_until_ms >= 0 and now_ms >= _busy_until_ms and _pending.is_empty():
+		_busy_until_ms = -1
+		busy = false
 	if not _pending.is_empty() and int(_pending[0]) >= 0 and now_ms >= int(_pending[0]):
 		var frames: Array[SpriteData] = []
 		frames.assign(_pending[1])
@@ -128,6 +135,17 @@ static func _total_ms(frames: Array[SpriteData]) -> int:
 	return total
 
 
+## How far (0 to 1) into the showing frame playback is (1 on the held last frame).
+func _current_frame_progress() -> float:
+	var at: int = _now_ms - _frames_ms
+	for frame: SpriteData in _frames:
+		var delay: int = maxi(frame.delay, 1)
+		if at < delay:
+			return float(at) / delay
+		at -= delay
+	return 1.0
+
+
 ## The frame showing: the frames play once and hold the last.
 func _current_frame() -> SpriteData:
 	if _frames.is_empty():
@@ -146,4 +164,6 @@ func _draw() -> void:
 		return
 	if flipped:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
-	draw_texture(frame.texture, -Vector2(frame.origin))
+	# The frame's a0 / a1 fade (flower and herb breaks fade out; Phase 3 audit LIF-02).
+	draw_texture(frame.texture, -Vector2(frame.origin),
+			Color(1, 1, 1, SpriteAnimationPlayer.get_frame_alpha(frame, _current_frame_progress())))

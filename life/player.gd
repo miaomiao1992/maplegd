@@ -381,8 +381,8 @@ func is_stunned() -> bool:
 
 
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
-	# Sealed or stunned: every skill use is refused silently (buffs.md 9).
-	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or refuse_while_morphed():
+	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6).
+	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or refuse_while_morphed():
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)

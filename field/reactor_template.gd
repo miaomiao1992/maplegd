@@ -21,6 +21,11 @@ static func load_template(reactor_id: int) -> ReactorTemplate:
 	var image: UiLayoutData = Assets.reactor(reactor_id)
 	if image == null:
 		return null
+	# A template with info/link takes the linked one's states and art (the Magic Library's maple codex 0000002 →
+	# the wooden box 0000001; Phase 3 audit LIF-03).
+	var link: int = int(str(image.values.get("info/link", "0")))
+	if link > 0 and link != reactor_id and Assets.reactor(link) != null:
+		image = Assets.reactor(link)
 	var template := ReactorTemplate.new()
 	template.id = reactor_id
 	template.layout = image
