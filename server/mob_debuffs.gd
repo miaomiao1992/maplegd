@@ -25,9 +25,6 @@ const ON_HIT_PASSIVES: Array[int] = [3100001, 3200001]
 ## Steal's IndiePAD on the thief, for this long (buffs.md 27).
 const STEAL: int = 4201002
 const STEAL_BUFF_MS: int = 60000
-## The DoT formula's INT divisor and per-level-gap reduction (combat.md "DoT and bleed").
-const DOT_INT_DIVISOR: float = 125.0
-const DOT_GAP_RATE: float = 0.05
 ## The stats bosses ignore (assumed).
 const BOSS_IGNORED: Array[int] = [TemporaryStats.MOB_STUN, TemporaryStats.MOB_INDIE_SLOW]
 
@@ -67,26 +64,17 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 	return [regular, indie, extras, dots]
 
 
-## A DoT entry for [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"; buffs.md 26): the damage
-## per tick dot / 100 × MAD × (INT / 125 + 1) × the element rate, ÷ (1 + 0.05 · level gap) when the mob is
-## higher, a crit roll, 1-99,999; interval dotInterval s, ticks dotTime / dotInterval. Empty when the mob is immune.
+## A DoT entry for [param skill] at [param level] on [param mob] (buffs.md 26): the damage per tick by
+## [method DamageFormulas.roll_dot], interval dotInterval s, ticks dotTime / dotInterval. Empty when the mob is
+## immune.
 static func make_dot(stats: CharacterStats, skill: SkillData, level: int, mob: ServerMob) -> Dictionary:
-	var rate: float = DamageFormulas.get_element_rate(skill, mob.data, mob.temporary)
 	var interval: int = maxi(skill.get_value(level, "dotInterval", 1), 1)
 	@warning_ignore("integer_division")
 	var ticks: int = skill.get_value(level, "dotTime") / interval
-	if rate <= 0.0 or ticks <= 0:
+	var damage: int = int(DamageFormulas.roll_dot(stats, skill, level, mob.data, mob.temporary, randi() % 100)[0])
+	if damage <= 0 or ticks <= 0:
 		return {}
-	var damage: float = skill.get_value(level, "dot") / 100.0 * stats.magic_attack \
-			* (stats.total_intelligence / DOT_INT_DIVISOR + 1.0) * rate
-	var gap: int = int(mob.data.get_info("level", 0)) - stats.level
-	if gap > 0:
-		damage /= 1.0 + DOT_GAP_RATE * gap
-	if stats.critical_rate > 0 and randi() % 100 < stats.critical_rate:
-		damage *= (stats.critical_damage + 100.0) / 100.0
-	return {"damage": clampi(int(damage), 1, DamageFormulas.MAX_DAMAGE), "interval_ms": interval * 1000,
-			"ticks": ticks}
-
+	return {"damage": damage, "interval_ms": interval * 1000, "ticks": ticks}
 
 
 ## The value [param spec] asks for: a skill level key, "-key" negated, or a number.

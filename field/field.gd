@@ -722,7 +722,7 @@ func _add_hud() -> void:
 		return player.weapon.id if player != null and player.weapon != null else 0
 	hud.stat_window.get_projectile_attack = func() -> int:
 		var found: Array = player.find_bullet(1) if player != null else []
-		var ammo: BulletData = Assets.bullet(int(found[1])) if not found.is_empty() else null
+		var ammo: BulletData = player.get_bullet(found) if player != null else null
 		return ammo.get_attack() if ammo != null else 0
 	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
 		if session != null:

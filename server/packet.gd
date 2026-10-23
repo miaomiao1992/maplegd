@@ -684,8 +684,11 @@ static func user_chat(character_id: int, name: String, admin: bool, text: String
 ## (damage 0 for the last two).
 ## [param mob_id] / [param attack_index]: the mob object and its attack index (−1 for a touch), so the server can apply
 ## the attack's disease (buffs.md 9).
-static func user_hit(damage: int, result: int = HIT_RESULT_HIT, mob_id: int = 0, attack_index: int = -1) -> Dictionary:
-	return {"op": USER_HIT, "damage": damage, "result": result, "mob_id": mob_id, "attack": attack_index}
+## [param reflect]: Invincible's reflected damage on the touching mob (combat.md 47; 0 without it).
+static func user_hit(damage: int, result: int = HIT_RESULT_HIT, mob_id: int = 0, attack_index: int = -1,
+		reflect: int = 0) -> Dictionary:
+	return {"op": USER_HIT, "damage": damage, "result": result, "mob_id": mob_id, "attack": attack_index,
+		"reflect": reflect}
 
 
 ## Moves the item in [param tab] slot [param source] to [param destination] (0 drops [param count] of it where the

@@ -49,11 +49,9 @@ const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 const JOB_CHANGED_EFFECT: String = "JobChanged"
 const QUEST_CLEAR_EFFECT: String = "QuestClear"
-## The arrow drawn under Soul Arrow with no ammo, by weapon type (assumed: the basic arrows).
-const SOUL_ARROW_ART: Dictionary = {
-	WeaponAttack.WeaponType.BOW: 2060000,
-	WeaponAttack.WeaponType.CROSSBOW: 2061000,
-}
+## The weapons Soul Arrow shoots for (bows and crossbows).
+const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [WeaponAttack.WeaponType.BOW,
+		WeaponAttack.WeaponType.CROSSBOW]
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
@@ -63,6 +61,8 @@ const PANTS_CATEGORY: int = 106
 const DEFAULT_COAT: int = 1040000
 const DEFAULT_PANTS: int = 1060000
 const DAMAGE_STAGGER_MS: int = 200
+## Invincible's reflected number shows on the mob this much after the touch (combat.md 47).
+const REFLECT_DELAY_MS: int = 100
 ## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
 const WALK_DELAY_MIN_SPEED: int = 70
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
@@ -246,7 +246,8 @@ var weapon: AvatarPartData
 var shield: AvatarPartData
 ## Everything worn (the totals are worked out from it).
 var _equipment: Array[AvatarPartData] = []
-## The ammunition the current shot uses (the first fitting Use-tab stack, [method _find_bullet]), or null.
+## The ammunition the current shot uses (the first fitting Use-tab stack, [method find_bullet]; Soul Arrow's
+## stand-in, [method get_bullet]), or null.
 var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
@@ -404,7 +405,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 	var swing: CharacterAttack.Swing
 	_bullet_used = find_bullet(1) if not prone else []
-	bullet = Assets.bullet(int(_bullet_used[1])) if not _bullet_used.is_empty() else null
+	bullet = get_bullet(_bullet_used)
 	if bullet != null:
 		var airborne: bool = controller.foothold == null or controller.jump_requested
 		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
@@ -508,7 +509,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 			if needed <= 0:
 				needed = maxi(skill.get_value(skill_level, "bulletCount"), 1)
 			_bullet_used = find_bullet(needed) if not prone else []
-			bullet = Assets.bullet(int(_bullet_used[1])) if not _bullet_used.is_empty() else null
+			bullet = get_bullet(_bullet_used)
 			if bullet == null and not prone and WeaponAttack.is_shoot_weapon(weapon):
 				_show_notice(NO_STARS_MESSAGE if WeaponAttack.get_weapon_type(weapon.id) \
 						== WeaponAttack.WeaponType.CLAW else NO_ARROWS_MESSAGE, now_ms)
@@ -737,28 +738,47 @@ func _fits_skill_weapon(skill: SkillData, now_ms: int) -> bool:
 ## The first Use-tab stack, in slot order, of ammunition for the weapon (bows 2060xxx, crossbows 2061xxx, claws
 ## 207xxxx) holding at least [param count] whose level requirement the character meets (items.md "Ammo" 2):
 ## [slot, item id, count], empty when there is none or the weapon doesn't shoot. Under Soul Arrow a bow or
-## crossbow needs no ammo and uses none (buffs.md 6): the first fitting stack only lends its art, else the
-## weapon's basic arrow, with count 0 (which art CW draws is with the RE, assumed).
+## crossbow looks for no ammo at all: slot, id and count are 0 (items.md "Ammo" 5).
 func find_bullet(count: int) -> Array:
 	if not WeaponAttack.is_shoot_weapon(weapon):
 		return []
 	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id)
-	var soul_arrow: bool = stats.temporary.has_stat(TemporaryStats.SOUL_ARROW) and SOUL_ARROW_ART.has(weapon_type)
+	if is_soul_arrow_on():
+		return [0, 0, 0]
 	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
 	var order: Array = slots.keys()
 	order.sort()
 	for slot: int in order:
 		var item_id: int = int(slots[slot][0])
-		if not _is_ammo_for(weapon_type, item_id) or int(slots[slot][1]) < (1 if soul_arrow else count):
+		if not _is_ammo_for(weapon_type, item_id) or int(slots[slot][1]) < count:
 			continue
 		var item: ItemData = Assets.item(item_id)
 		if item != null and stats.level < int(item.info.get("reqLevel", 0)):
 			continue
 		if Assets.bullet(item_id) != null:
-			return [slot, item_id, 0 if soul_arrow else count]
-	if soul_arrow:
-		return [0, SOUL_ARROW_ART[weapon_type], 0]
+			return [slot, item_id, count]
 	return []
+
+
+## Whether Soul Arrow is on for the worn bow or crossbow.
+func is_soul_arrow_on() -> bool:
+	return stats.temporary.has_stat(TemporaryStats.SOUL_ARROW) and weapon != null \
+			and WeaponAttack.get_weapon_type(weapon.id) in SOUL_ARROW_WEAPONS
+
+
+## The projectile [param used] ([method find_bullet]'s answer) shoots, or null. Under Soul Arrow it is a stand-in
+## with no attack that flies Soul Arrow's own "ball" (a shooting skill's ball still wins; items.md "Ammo" 6).
+func get_bullet(used: Array) -> BulletData:
+	if used.is_empty():
+		return null
+	if int(used[1]) != 0:
+		return Assets.bullet(int(used[1]))
+	var soul_arrow: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.SOUL_ARROW))
+	if soul_arrow == null:
+		return null
+	var stand_in := BulletData.new()
+	stand_in.animation = soul_arrow.get_ball(stats.get_skill_level(soul_arrow.id))
+	return stand_in
 
 
 static func _is_ammo_for(weapon_type: int, item_id: int) -> bool:
@@ -1218,16 +1238,32 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 
 
 ## Takes a mob's touch (CUserLocal::SetDamaged): it can miss or be guarded
-## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back.
+## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back. Under a Cleric's
+## Invincible a hit also reflects damage to the mob ([method _roll_reflect]).
 func _on_mob_touched(mob: Mob) -> void:
 	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken,
 			mob.temporary)
-	if not _take_damage(outcome):
+	var reflect: Array = _roll_reflect(mob) if outcome[0] == DamageFormulas.Result.HIT else [0, false]
+	if not _take_damage(outcome, 0, [mob.object_id, -1], int(reflect[0])):
 		return
+	if int(reflect[0]) > 0:
+		damage_shown.emit(int(reflect[0]), DamageNumber.Style.DEALT, mob.get_damage_number_point(0), bool(reflect[1]),
+				false, REFLECT_DELAY_MS)
 	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
 			mob.shown_previous, controller.ladder_rope != null)
 	if knockback != Vector2.ZERO and not _rolls_stance():
 		controller.add_impact(knockback.x, knockback.y)
+
+
+## Invincible's reflect on a touch (combat.md 47): the DoT formula with Invincible's own dot at its level
+## ([method DamageFormulas.roll_dot]), for Clerics only; [damage, critical], damage 0 without it. The crit draw
+## takes the hit generator's next value (which generator CW uses is assumed).
+func _roll_reflect(mob: Mob) -> Array:
+	if DamageFormulas.get_invincible_rate(stats) <= 0.0:
+		return [0, false]
+	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
+	return DamageFormulas.roll_dot(stats, skill, stats.temporary.get_n(TemporaryStats.INVINCIBLE), mob.data,
+			mob.temporary, ClientRandom.damage_taken.next() % 100)
 
 
 ## Whether a hit's knockback is cancelled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
@@ -1304,7 +1340,7 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 ## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
 ## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
 ## for a hit.
-func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1]) -> bool:
+func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], reflect: int = 0) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
 	if hit and sitting:
@@ -1320,7 +1356,7 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1]) -> bo
 		var mp_loss: int = mini(damage * guard / 100, stats.mp) if guard > 0 else 0
 		stats.hp = maxi(0, stats.hp - (damage - mp_loss))
 		stats.mp -= mp_loss
-		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1])))
+		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD

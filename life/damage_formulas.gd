@@ -42,6 +42,9 @@ const HEAL_DIVISOR: float = 1.5
 ## Invincible's jobs (Cleric 230-232) and the most it takes off a touch (combat.md 47).
 const INVINCIBLE_JOBS := Vector2i(230, 232)
 const INVINCIBLE_CAP: float = 0.5
+## The DoT formula's INT divisor and per-level-gap reduction (combat.md "DoT and bleed").
+const DOT_INT_DIVISOR: float = 125.0
+const DOT_GAP_RATE: float = 0.05
 ## Iron Arrow's damage falloff per target along the arrow (combat.md "Physical damage").
 const IRON_ARROW_FALLOFF: float = 0.8
 ## Draws a character's attack takes per mob, used round-robin by its damage lines.
@@ -287,6 +290,26 @@ static func get_invincible_rate(stats: CharacterStats) -> float:
 		return 0.0
 	return clampf(skill.get_value(stats.temporary.get_n(TemporaryStats.INVINCIBLE), "x") / 100.0, 0.0,
 			INVINCIBLE_CAP)
+
+
+## A DoT-formula hit of [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"; also Invincible's
+## reflect, combat.md 47): dot / 100 × MAD × (INT / 125 + 1) × the element rate, ÷ (1 + 0.05 · level gap) when the
+## mob is higher, × (100 + CRD) / 100 when [param crit_draw] (0-99) is below the critical rate; 1-99,999. Returns
+## [damage, critical]; damage 0 when the element rate is 0. Element Amp isn't added (no 2nd-job source).
+static func roll_dot(stats: CharacterStats, skill: SkillData, level: int, mob: MobData, mob_stats: TemporaryStats,
+		crit_draw: int) -> Array:
+	var rate: float = get_element_rate(skill, mob, mob_stats)
+	if rate <= 0.0:
+		return [0, false]
+	var damage: float = skill.get_value(level, "dot") / 100.0 * stats.magic_attack \
+			* (stats.total_intelligence / DOT_INT_DIVISOR + 1.0) * rate
+	var gap: int = int(mob.get_info("level", 0)) - stats.level
+	if gap > 0:
+		damage /= 1.0 + DOT_GAP_RATE * gap
+	var critical: bool = stats.critical_rate > 0 and crit_draw < stats.critical_rate
+	if critical:
+		damage *= (stats.critical_damage + 100.0) / 100.0
+	return [clampi(int(damage), 1, MAX_DAMAGE), critical]
 
 
 ## What Bless absorbs of [param damage] (combat.md 46.1): trunc(damage × y / 100) of its level, when the stat's
