@@ -19,8 +19,9 @@ var life: Node2D:
 
 func _ready() -> void:
 	_sort(get_node_or_null(^"Objects"), func(node: MapObject) -> Array: return [node.z])
+	# Tiles: canvas z − 10 · zM (map-rendering.md 13).
 	_sort(get_node_or_null(^"Tiles"), func(node: Node) -> Array:
-			return [node.get_sprite_z(), node.z_m] if node is MapTile else [0, 0])
+			return [node.get_sprite_z() - 10 * node.z_m] if node is MapTile else [0])
 
 
 ## The layer's tile set, or null.

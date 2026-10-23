@@ -169,11 +169,13 @@ static func _add_tile_map_layers(tiles: Node2D, data: MapLayerData, map: MapScen
 		var cell: Vector2i = (Vector2i(tile.x, tile.y) - offset) / MapTileSetBuilder.CELL_SIZE
 		var rect := Rect2i(Vector2i(tile.x, tile.y) - sprite.origin, Vector2i(sprite.texture.get_size()))
 		entries.append([sprite.z, tile.z_m, index, offset, cell, sources.get([tile.variant, tile.number], -1), rect])
+	# Draw order: canvas z − 10 · zM (map-rendering.md 13: 30000·p − 10·zM + z + 19990), then file order (Phase 3
+	# audit RND-03; a higher zM draws lower).
 	entries.sort_custom(func(a: Array, b: Array) -> bool:
-			if a[0] != b[0]:
-				return a[0] < b[0]
-			if a[1] != b[1]:
-				return a[1] < b[1]
+			var a_key: int = int(a[0]) - 10 * int(a[1])
+			var b_key: int = int(b[0]) - 10 * int(b[1])
+			if a_key != b_key:
+				return a_key < b_key
 			return a[2] < b[2])
 	# Per layer: its offset and its occupied cells; per tile: its layer.
 	var layer_offsets: Array[Vector2i] = []
