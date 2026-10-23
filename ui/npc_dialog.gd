@@ -482,7 +482,7 @@ func _type_key(key: InputEventKey) -> void:
 			_input_text = "" if _input_selected else _input_text.left(-1)
 			_input_selected = false
 			return
-	if key.unicode < 32:
+	if not TextFilter.is_typable(key.unicode):
 		return
 	if _input_selected:
 		_input_text = ""

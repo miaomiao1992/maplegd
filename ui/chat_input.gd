@@ -202,7 +202,9 @@ func _handle_key(key: InputEventKey) -> void:
 	queue_redraw()
 
 
+## Inserts [param typed] at the caret, keeping only what can be typed ([TextFilter]).
 func _insert(typed: String) -> void:
+	typed = TextFilter.keep_typable(typed)
 	var room: int = MAX_LENGTH - _text.length()
 	if room <= 0:
 		return

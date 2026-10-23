@@ -362,7 +362,8 @@ func _drop_from_character(character: ServerCharacter, item_id: int, count: int, 
 ## dropped.
 func handle_chat(session: ClientSession, message: Dictionary) -> void:
 	var text: String = String(message.get("text", "")).left(CHAT_MAX_LENGTH)
-	if text.strip_edges().is_empty():
+	# Only printable ASCII can be typed; a line with anything else isn't from a real client.
+	if text.strip_edges().is_empty() or not TextFilter.is_all_typable(text):
 		return
 	var character: ServerCharacter = session.character
 	_broadcast(Packet.user_chat(character.id, character.stats.character_name, false, text,
