@@ -17,6 +17,8 @@ const MOVE_MS: Dictionary[Step, float] = {Step.TITLE: 600.0, Step.SERVER_SELECT:
 	Step.NEW_CHAR: 495.0}
 const CREATION_MOVE_MS: float = 495.0
 const BGM: String = "BgmUI/TitleClassic"
+## Entering the game fades the stage to black linearly (live recording 2026-10-24: ~300 ms), then the field fades in.
+const ENTER_FADE_MS: float = 300.0
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
 
@@ -41,6 +43,7 @@ var _frame_ui: LoginFrame
 var _entries: Array = []
 var _last_selected: int = 0
 var _entering: bool = false
+var _fade := ScreenFade.new()
 
 
 func _ready() -> void:
@@ -191,8 +194,6 @@ func _make_window(step: Step) -> Control:
 	var creation: NewCharWindow = NewCharWindow.create()
 	creation.check_requested.connect(func(character_name: String) -> void:
 		connection.send(Packet.name_check(character_name)))
-	creation.create_requested.connect(func(choice: Dictionary) -> void:
-		connection.send(Packet.create_character(choice)))
 	creation.cancel_pressed.connect(func() -> void: _enter_step(Step.CHAR_SELECT, CREATION_MOVE_MS))
 	creation.notice_requested.connect(show_notice)
 	return creation
@@ -224,9 +225,8 @@ func _handle(message: Dictionary) -> void:
 				show_notice(_login_notice(result))
 		Packet.WORLD_LIST:
 			if _window is ServerSelectWindow:
+				# The list stays rolled up until a world is clicked (live 2026-10-23 screenshots and recording).
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
-				# The last-connected world opens by itself (login-screens.md "Server select" 5).
-				connection.send(Packet.world_select(int(message["last_world"])))
 		Packet.CHANNEL_STATUS:
 			if _window is ServerSelectWindow and not (message["channels"] as Array).is_empty():
 				(_window as ServerSelectWindow).show_channels(int(message["world"]), message["channels"])
@@ -278,9 +278,10 @@ func _on_new() -> void:
 func _on_name_checked(result: int) -> void:
 	match result:
 		LoginServer.NameResult.AVAILABLE:
+			# "This name is available. Would you like to create a character?": OK creates it, Cancel keeps the name.
 			show_notice("availableName", true, func(yes: bool) -> void:
-				if not yes and _window is NewCharWindow:
-					(_window as NewCharWindow).clear_name())
+				if yes and _window is NewCharWindow:
+					connection.send(Packet.create_character((_window as NewCharWindow).get_choice())))
 		LoginServer.NameResult.IN_USE:
 			show_notice("alreadyUsedName")
 		LoginServer.NameResult.CANNOT_USE:
@@ -370,10 +371,21 @@ func _ask_quit() -> void:
 
 
 ## The selected character enters the game: a [Field] on its map takes over this connection.
+## Fades the stage out (300 ms, linear, as live), then enters the game.
 func _enter_game(character_id: int, map_id: int) -> void:
 	if _entering:
 		return
 	_entering = true
+	_set_locked(true)
+	_fade.name = &"Fade"
+	add_child(_fade)
+	var tween: Tween = create_tween()
+	tween.tween_method(func(brightness: float) -> void: _fade.set_brightness(int(brightness)),
+			float(ScreenFade.MAX_BRIGHTNESS), 0.0, ENTER_FADE_MS / 1000.0)
+	tween.tween_callback(_start_field.bind(character_id, map_id))
+
+
+func _start_field(character_id: int, map_id: int) -> void:
 	connection.character_id = character_id
 	var field := Field.new()
 	field.name = &"Field"
@@ -385,6 +397,7 @@ func _enter_game(character_id: int, map_id: int) -> void:
 		if int(entry["id"]) == character_id:
 			field.player_stats.character_name = str(entry["name"])
 	field.connection = connection
+	field.fade_in_on_start = true
 	connection = null
 	var parent: Node = get_parent()
 	parent.add_child(field)

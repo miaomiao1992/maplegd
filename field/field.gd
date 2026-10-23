@@ -136,6 +136,8 @@ const QUEST_EXPIRED: String = "The [%s] quest expired because the time limit end
 ## Name of the portal the player appears at.
 @export var spawn_portal: String = "sp"
 @export var show_debug: bool = true
+## The first map fades in from black (entering from the login screen).
+@export var fade_in_on_start: bool = false
 ## Weapon the player holds (0 for none).
 @export var player_weapon: int = 0
 ## Debug: a full stack of these arrows or throwing stars starts in the Use tab (an item id; 0 for none). Shots take
@@ -269,6 +271,10 @@ func _ready() -> void:
 		load_map(map_id)
 		# Entering the game plays Game/GameIn (audio.md 6).
 		Sfx.play(self, "Game/GameIn")
+		# From the login screen the first map fades in from black, like a map change.
+		if fade_in_on_start:
+			_screen_fade.set_brightness(0)
+			_fade_in_ms = 0.0
 	GameClock.ticked.connect(_on_tick)
 	_add_hud()
 

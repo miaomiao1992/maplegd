@@ -52,6 +52,10 @@ func _draw() -> void:
 	var frame: SpriteData = _current_frame()
 	if frame != null and frame.texture != null:
 		draw_texture(frame.texture, -Vector2(frame.origin))
+		# The node has no size and draws at −origin, so the renderer is told where the frame really is; otherwise a
+		# camera culls it whenever the node's own position is off screen (e.g. a login window's corner).
+		RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true,
+				Rect2(-Vector2(frame.origin), frame.texture.get_size()))
 
 
 func _current_frame() -> SpriteData:

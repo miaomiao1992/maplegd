@@ -248,13 +248,21 @@ func _select_slot(index: int, with_sound: bool) -> void:
 		if with_sound:
 			Sfx.play(self, "UI/CharSelect")
 		_avatars[index].show_action(_avatars[index].walk_action, false)
-		_effect0.position = _slot(index) + Vector2(_art.get_vector(ART + "vector:offsetSelectEffect0"))
+		_effect0.position = _effect_anchor(index, _effect0, "vector:offsetSelectEffect0")
 		_effect0.restart()
-		_effect1.position = _slot(index) + Vector2(_art.get_vector(ART + "vector:offsetSelectEffect1"))
+		_effect1.position = _effect_anchor(index, _effect1, "vector:offsetSelectEffect1")
 		_effect1.play_once()
 		_open_board(_entries[index], _slot(index))
 	_refresh_tags()
 	_refresh_buttons()
+
+
+## Where select effect [param effect] sits for slot [param index]: its first frame's top-left at the slot + the offset
+## [param vector] names; the later frames' origins move it from there (the sparkles rise; live 2026-10-24 screenshot).
+func _effect_anchor(index: int, effect: UiAnimation, vector: String) -> Vector2:
+	var first: Vector2 = Vector2(effect.animation.frames[0].origin) if not effect.animation.frames.is_empty() \
+			else Vector2.ZERO
+	return _slot(index) + Vector2(_art.get_vector(ART + vector)) + first
 
 
 ## The stat board above the selected character: the open roll, then the panel with its texts fading in.

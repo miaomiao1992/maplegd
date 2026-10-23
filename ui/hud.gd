@@ -792,7 +792,9 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
-	get_tree().node_added.connect(add_button_sounds)
+	# The login stage may still be connected (it hands over to the field in the same frame).
+	if not get_tree().node_added.is_connected(add_button_sounds):
+		get_tree().node_added.connect(add_button_sounds)
 	# Buttons already built before the HUD entered the tree (the status bar's).
 	for button: Node in find_children("*", "BaseButton", true, false):
 		add_button_sounds(button)

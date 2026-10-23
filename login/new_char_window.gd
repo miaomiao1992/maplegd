@@ -6,10 +6,8 @@
 class_name NewCharWindow
 extends Control
 
-## Check the name with the server.
+## Check the name with the server (Check and OK both; the "available" box's OK creates the character).
 signal check_requested(character_name: String)
-## Create the character ([param choice]: [method Packet.create_character]'s keys).
-signal create_requested(choice: Dictionary)
 ## Cancel: back to character select.
 signal cancel_pressed
 ## A notice to show (a Notice/text key).
@@ -53,6 +51,8 @@ var _stat_buttons: Array[TextureButton] = []
 var _ap_label: UiText
 var _avatar: Avatar
 var _avatar_spot: Control
+## The look the preview wears.
+var _look: Array = []
 var _name_edit: LineEdit
 ## Input is ignored while the step's camera moves.
 var locked: bool = false
@@ -190,11 +190,6 @@ func _size_name_edit() -> void:
 			font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y)
 
 
-## Empties the name box (the "available" box's No).
-func clear_name() -> void:
-	_name_edit.text = ""
-
-
 func _process(delta: float) -> void:
 	if _avatar != null:
 		_avatar.advance(delta * 1000.0)
@@ -285,7 +280,8 @@ func _get_hair() -> int:
 	return int(colors[_choice["haircolor"]]) if _choice["haircolor"] < colors.size() else int(styles[0])
 
 
-func _get_choice() -> Dictionary:
+## The character as chosen (a create request's keys).
+func get_choice() -> Dictionary:
 	var choice: Dictionary = {"name": _name_edit.text, "gender": _gender,
 		"skin": int(_list("skincolor")[_choice["skincolor"]]), "face": int(_list("face")[_choice["face"]]),
 		"hair": _get_hair(), "top": int(_list("top")[_choice["top"]]),
@@ -299,7 +295,7 @@ func _get_choice() -> Dictionary:
 func _refresh() -> void:
 	if _rules == null:
 		return
-	var choice: Dictionary = _get_choice()
+	var choice: Dictionary = get_choice()
 	for index: int in ROWS.size():
 		var row: String = ROWS[index]
 		var nodes: Dictionary = _row_nodes[row]
@@ -320,10 +316,15 @@ func _refresh() -> void:
 	_ap_label.text = str(_get_ap_left())
 	var ap_at := Vector2(_art.get_vector(ART + "stat/vector:ap_text"))
 	LoginArt.center_text(_ap_label, ap_at.x, ap_at.y)
+	# The preview restarts its animation only when the look changes (an arrow), not on a row click.
+	var look: Array = LoginArt.make_look(choice["skin"], choice["face"], choice["hair"],
+			[choice["top"], choice["bottom"], choice["shoes"], choice["weapon"]])
+	if look == _look:
+		return
+	_look = look
 	if _avatar != null:
 		_avatar.queue_free()
-	_avatar = LoginArt.avatar(LoginArt.make_look(choice["skin"], choice["face"], choice["hair"],
-			[choice["top"], choice["bottom"], choice["shoes"], choice["weapon"]]))
+	_avatar = LoginArt.avatar(look)
 	_avatar_spot.add_child(_avatar)
 
 
@@ -368,6 +369,6 @@ func _on_check() -> void:
 		check_requested.emit(_name_edit.text)
 
 
+## OK runs the same check as Check: the "available" box's OK then creates the character.
 func _on_ok() -> void:
-	if not locked and _check_locally():
-		create_requested.emit(_get_choice())
+	_on_check()
