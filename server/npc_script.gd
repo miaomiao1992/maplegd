@@ -192,6 +192,12 @@ func take_item(item_id: int, count: int = 1) -> bool:
 	return true
 
 
+## Shows field effect [param subtype] with [param fields] to everyone in the character's map.
+func field_effect(subtype: int, fields: Dictionary = {}) -> void:
+	if session.field != null:
+		session.field.field_effect(subtype, fields)
+
+
 ## Sends the character to map [param map_id] (at portal [param portal_name], the map's spawn when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
 	server.set_field(session, map_id, portal_name)

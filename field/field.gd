@@ -58,6 +58,8 @@ const DEAD_BALLOON_STYLE: String = "dead"
 const MESO_DROP_FLOOR_RISE: int = 10
 ## The summoned mobs' appear effects (Effect/Summon.img).
 const SUMMON_EFFECT: String = "Summon"
+## The field effect screens (Map/Effect.img).
+const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
@@ -931,6 +933,37 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.ITEM_COOLDOWN:
 			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
 					int(message["duration_ms"]))
+		Packet.FIELD_EFFECT:
+			_show_field_effect(message)
+
+
+## A field effect (FIELD_EFFECT; field.md "Field effects and KPQ" 1): a summon animation at a point, a screen shake,
+## named objects shown or hidden, a Map/Effect.img screen, or a Sound/Field.img sound. Assumed: the sound's volume
+## and delay fields are ignored.
+func _show_field_effect(message: Dictionary) -> void:
+	match int(message["subtype"]):
+		Packet.FIELD_EFFECT_SUMMON:
+			var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
+			if effects != null:
+				OneShotEffect.play(map.get_layer(MapScene.LAYER_COUNT - 1).life,
+						effects.get_animation(str(message.get("n", 0))), Vector2(int(message["x"]), int(message["y"])))
+		Packet.FIELD_EFFECT_TREMBLE:
+			if camera != null:
+				camera.tremble(bool(message.get("heavy", false)), int(message.get("delay_ms", 0)))
+		Packet.FIELD_EFFECT_OBJECT_SHOW, Packet.FIELD_EFFECT_OBJECT_HIDE:
+			var shown: bool = int(message["subtype"]) == Packet.FIELD_EFFECT_OBJECT_SHOW
+			var object_name: String = str(message.get("name", ""))
+			var prefix: bool = bool(message.get("prefix", false))
+			for object: MapObject in map.find_children("*", "MapObject", true, false):
+				var own_name: String = str(object.properties.get("name", ""))
+				if not own_name.is_empty() and (own_name == object_name or (prefix and own_name.begins_with(object_name))):
+					object.set_named_shown(shown)
+		Packet.FIELD_EFFECT_SCREEN:
+			var screens: SpriteAnimationSetData = Assets.effect(MAP_EFFECT)
+			if screens != null:
+				hud.play_screen_effect(screens.get_animation(str(message.get("path", ""))))
+		Packet.FIELD_EFFECT_SOUND:
+			Sfx.play(self, "Field/" + str(message.get("name", "")))
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.

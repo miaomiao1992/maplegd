@@ -102,6 +102,15 @@ func _apply_motion() -> void:
 	offset = Vector2(moved.x * signf(scale.x), moved.y) - Vector2(shown.origin)
 
 
+## Shows (field effect 2: visible and looping from its first frame) or hides (3) this named object
+## (map-rendering.md 4). Assumed: every shown object loops (the art's "repeat" and its "sfx" aren't read yet).
+func set_named_shown(shown: bool) -> void:
+	visible = shown
+	if shown:
+		autoplay = true
+		restart()
+
+
 ## Hides objects marked "hide", and sets named objects' first state: shown and playing with "showNamedObject",
 ## else hidden unless "dynamic" (then shown still on frame 0) (map-rendering.md 1, 4).
 func _apply_initial_state() -> void:

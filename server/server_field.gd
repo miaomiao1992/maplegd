@@ -748,6 +748,12 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, caster_id: int) ->
 	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
 
 
+## Shows field effect [param subtype] ([constant Packet.FIELD_EFFECT_SUMMON] …) with [param fields] to everyone in
+## the map (scripts call this; field.md "Field effects and KPQ" 1).
+func field_effect(subtype: int, fields: Dictionary = {}) -> void:
+	_broadcast(Packet.field_effect(subtype, fields))
+
+
 func _broadcast(message: Dictionary) -> void:
 	for session: ClientSession in sessions:
 		session.send_to_client(message)

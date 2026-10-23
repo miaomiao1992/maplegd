@@ -221,6 +221,14 @@ const SHIP_STATE: int = CLONE_OP_BASE + 55
 const SHIP_MOVE: int = CLONE_OP_BASE + 56
 ## Where the character is (client → server, on each movement flush).
 const USER_POSITION: int = CLONE_OP_BASE + 57
+## A field effect for the whole map (decomp/spec/field.md "Field effects and KPQ" 1): "subtype" plus its fields.
+const FIELD_EFFECT: int = CLONE_OP_BASE + 58
+const FIELD_EFFECT_SUMMON: int = 0
+const FIELD_EFFECT_TREMBLE: int = 1
+const FIELD_EFFECT_OBJECT_SHOW: int = 2
+const FIELD_EFFECT_OBJECT_HIDE: int = 3
+const FIELD_EFFECT_SCREEN: int = 4
+const FIELD_EFFECT_SOUND: int = 7
 const SHIP_DOCKED: int = 0
 const SHIP_AWAY: int = 2
 ## QUEST_ACTION actions.
@@ -691,6 +699,14 @@ static func npc_talk(npc_id: int, x: int, y: int) -> Dictionary:
 static func npc_dialog(npc_id: int, type: int, text: String, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": NPC_DIALOG, "npc_id": npc_id, "type": type, "text": text}
 	message.merge(extra)
+	return message
+
+
+## Field effect [param subtype] with its [param fields] (summon: n, x, y; tremble: heavy, delay_ms; object show /
+## hide: name (and prefix); screen: path; sound: name, volume, delay_ms).
+static func field_effect(subtype: int, fields: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": FIELD_EFFECT, "subtype": subtype}
+	message.merge(fields)
 	return message
 
 

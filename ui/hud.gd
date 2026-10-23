@@ -9,6 +9,8 @@ signal preset_wanted(preset: int)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
+## Field effect screens play this far from the screen center.
+const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
 const UI_SCALE_HEIGHT: int = 1440
@@ -479,6 +481,16 @@ func close_npc_dialog() -> void:
 	if is_instance_valid(npc_dialog):
 		npc_dialog.queue_free()
 	npc_dialog = null
+
+
+## Plays a field effect screen ([param shown], Map/Effect.img) once at the screen center + (0, −40), under the buff
+## icons (field.md "Field effects and KPQ" 1).
+func play_screen_effect(shown: SpriteAnimationData) -> void:
+	if shown == null:
+		return
+	var effect: OneShotEffect = OneShotEffect.play(_root, shown, (_root.size / 2.0).floor() + SCREEN_EFFECT_SHIFT)
+	if effect != null:
+		_root.move_child(effect, buff_tray.get_index())
 
 
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
