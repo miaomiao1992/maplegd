@@ -152,6 +152,8 @@ class Hit:
 	var effect: String = ""
 	var offset := Vector2i.ZERO
 	var critical: bool = false
+	## The hit's sound: the skill's "Hit", else (empty) the mob's "Damage" (audio.md 14).
+	var sound: String = ""
 
 
 ## The template this mob scene holds, with its animations read back from the AnimationPlayer (built once per
@@ -432,8 +434,9 @@ func reveal() -> void:
 ## damage.
 func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
 		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1, animations: Array = [],
-		line: int = 0) -> void:
+		line: int = 0, sound: String = "") -> void:
 	var hit := Hit.new()
+	hit.sound = sound
 	hit.knockback_type = knockback_type
 	hit.animations = animations
 	hit.line = line
@@ -642,8 +645,8 @@ func get_damage_number_point(line: int) -> Vector2i:
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
 ## the mob, mirrored when the attacker faced right (0x66936E with no "pos").
 func _show_hit_effect(hit: Hit) -> void:
-	# The mob's hit sound (mobs.md 29: sound slot 0, "Damage").
-	Sfx.play(self, "Mob/%07d/Damage" % data.id)
+	# The skill's Hit sound, else the mob's "Damage" (mobs.md 29; audio.md 14), at the distance volume.
+	Sfx.play(self, hit.sound if not hit.sound.is_empty() else "Mob/%07d/Damage" % data.id, 0, position)
 	var shown: Array = hit.animations
 	if shown.is_empty():
 		var effects: SpriteAnimationSetData = Assets.hit_effects()
@@ -676,7 +679,7 @@ func _roll_hit_action() -> int:
 ## Starts dying: the AI stops and the death animation plays, after which [signal died] fires. The drawn copy
 ## stops where it is (no longer blending from where it was the tick before).
 func _die() -> void:
-	Sfx.play(self, "Mob/%07d/Die" % data.id)
+	Sfx.play(self, "Mob/%07d/Die" % data.id, 0, position)
 	_dead = true
 	_hits.clear()
 	action = -1
@@ -702,6 +705,10 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 	action = new_action
 	_facing_left = facing_left
 	_set_animation(_action_animation(new_action))
+	# An attack or skill action plays Attack<n> / Skill<n> as it starts (audio.md 15).
+	var action_name: String = MobData.get_action_name(new_action)
+	if action_name.begins_with("attack") or action_name.begins_with("skill"):
+		Sfx.play(self, "Mob/%07d/%s" % [data.id, action_name.capitalize().replace(" ", "")], 0, position)
 
 
 ## Sends a move carrying [param sent_action] (the current action by default; 0x66B6FC): the drawn copy is cut

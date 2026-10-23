@@ -547,6 +547,7 @@ func _gui_input(event: InputEvent) -> void:
 	for tab: int in TAB_X.size():
 		if Rect2(Vector2(TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
 			if tab != _tab:
+				Sfx.play(self, "UI/Tab")
 				_tab = tab
 				_selected = -1
 				_scroll.set_range(0, ROWS, 0)

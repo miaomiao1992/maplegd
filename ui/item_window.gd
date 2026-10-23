@@ -309,6 +309,7 @@ func refresh() -> void:
 func select_tab(tab: int) -> void:
 	if tab == current_tab or _held_slot != 0:
 		return
+	Sfx.play(self, "UI/Tab")
 	current_tab = tab
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 	scroll_bar.set_range(scroll_bar.total, ROWS, 0)

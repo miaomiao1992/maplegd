@@ -498,6 +498,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	stats.mp -= mp_cost
 	var at: Vector2i = controller.get_position()
 	_check_same_spot(skill, skill_level)
+	_play_skill_use(skill_id, skill_level)
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
 
 
@@ -771,6 +772,13 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	# Classic World rolls Power Knockback's "prop" once per attack (QueueDamage step 0x142A00F30).
 	var pushed: bool = (swing.skill != null and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
 			and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop"))
+	# An attack skill plays its Use as it starts, and its Hit on each mob it hits (else the mob's Damage).
+	var hit_sound: String = ""
+	if swing.skill != null:
+		_play_skill_use(swing.skill.id, swing.skill_level)
+		var skill_hit: String = "Skill/%07d/Hit" % swing.skill.id
+		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
+			hit_sound = skill_hit
 	var sent_targets: Array = []
 	for target: CharacterAttack.Target in swing.targets:
 		var lines: Array[DamageFormulas.Line]
@@ -794,7 +802,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 		for index: int in lines.size():
 			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
 					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
-					target.hit_animations, index)
+					target.hit_animations, index, hit_sound)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,
@@ -954,6 +962,9 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 			mob.temporary)
 	if not _take_damage(outcome, index):
 		return
+	# The mob's CharDam<attack + 1>, unless the attack has its own hit effect (audio.md 15).
+	if hit.attack.hit == null:
+		Sfx.play(self, "Mob/%07d/CharDam%d" % [mob.data.id, hit.attack.index + 1], 0, mob.position)
 	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
 	if _rolls_stance():
 		return
@@ -1187,6 +1198,12 @@ func get_quest_bulb_rect() -> Rect2:
 func _place_quest_bulb() -> void:
 	if _quest_bulb != null:
 		_quest_bulb.position = Vector2(0, maxi(QUEST_BULB_TOP, QUEST_BULB_RISE - avatar.get_height()))
+
+
+## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume.
+func _play_skill_use(skill_id: int, skill_level: int) -> void:
+	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
+	Sfx.play(self, leveled if Assets.sound(leveled) != null else "Skill/%07d/Use" % skill_id)
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots

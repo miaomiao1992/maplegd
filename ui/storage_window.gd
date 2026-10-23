@@ -306,6 +306,8 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	for tab: int in PUT_TABS.size():
 		if Rect2(_get_tab_at("put", tab, true), TAB_SIZE).has_point(click.position):
+			if tab != _put_tab:
+				Sfx.play(self, "UI/Tab")
 			_put_tab = tab
 			_put_selected = -1
 			(get_node(^"PutScroll") as UiScrollBar).set_range(0, ROWS, 0)

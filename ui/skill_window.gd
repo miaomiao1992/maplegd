@@ -340,6 +340,8 @@ func _gui_input(event: InputEvent) -> void:
 		_start_skill_drag(button.position)
 		var tab: int = _get_tab_at(button.position)
 		if tab >= 0:
+			if CharacterGrowth.get_books(stats.job)[tab] != book:
+				Sfx.play(self, "UI/Tab")
 			book = CharacterGrowth.get_books(stats.job)[tab]
 			(get_node(SCROLL_BAR) as UiScrollBar).set_range(0, ROWS, 0)
 			refresh()

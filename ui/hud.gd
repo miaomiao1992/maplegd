@@ -471,6 +471,9 @@ func close_npc_dialog() -> void:
 
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
 func _show_modal(dialog: Control) -> void:
+	# A notice or yes / no dialog plays DlgNotice (audio.md 11).
+	if dialog is NoticeDialog:
+		Sfx.play(_root, "UI/DlgNotice")
 	var blocker := Control.new()
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -540,7 +543,6 @@ func open_quest_detail(quest_id: int) -> void:
 func toggle_world_map() -> void:
 	if world_map != null and world_map.visible:
 		world_map.visible = false
-		Sfx.play(_root, "UI/MenuDown")
 		Sfx.play(_root, "UI/WorldmapClose")
 		return
 	var image: String = WorldMapWindow.find_image(int(get_map_id.call()))
@@ -553,7 +555,6 @@ func toggle_world_map() -> void:
 		_track_escape(world_map, toggle_world_map)
 	world_map.show_map(image, int(get_map_id.call()))
 	_root.move_child(world_map, -1)
-	Sfx.play(_root, "UI/MenuUp")
 	Sfx.play(_root, "UI/WorldmapOpen")
 
 
@@ -635,6 +636,8 @@ func _track_escape(window: Control, close: Callable) -> void:
 	_escape_close[window] = close
 	window.visibility_changed.connect(func() -> void:
 		_escape_stack.erase(window)
+		# Opening a window plays MenuUp, closing it MenuDown (audio.md 11).
+		Sfx.play(_root, "UI/MenuUp" if window.visible else "UI/MenuDown")
 		if window.visible:
 			_escape_stack.append(window))
 
@@ -708,6 +711,20 @@ func _ready() -> void:
 	add_child(key_router)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
+	get_tree().node_added.connect(_add_button_sounds)
+
+
+## Gives [param node], when it's a button, the UI sounds (once per button).
+func _add_button_sounds(node: Node) -> void:
+	var button := node as BaseButton
+	if button == null or button.has_meta(&"ui_sounds"):
+		return
+	button.set_meta(&"ui_sounds", true)
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			Sfx.play(button, "UI/BtMouseOver"))
+	button.pressed.connect(func() -> void: Sfx.play(button, "UI/BtMouseClick"))
 
 
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.

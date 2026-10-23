@@ -1,31 +1,91 @@
-## Plays sound effects ([method Assets.sound] names such as "Game/LevelUp" or "Mob/0000003/Die"): each on its own
-## short-lived player under the scene tree's root, so it outlives the node that asked for it (a dying mob, a map
-## change). A minimum gap per name keeps sounds like "Game/DropItem" from piling up.
+## Plays sound effects ([method Assets.sound] names such as "Game/LevelUp" or "Mob/0000003/Die"; decomp/spec/audio.md):
+## each on its own short-lived player under the scene tree's root, so it outlives the node that asked for it (a dying
+## mob, a map change). A name with numbered children plays one of them at random. A minimum gap per name keeps
+## sounds like "Game/DropItem" from piling up.
+## - Categories (rule 8): "Skill…" sounds (and Weapon Attack2) are skill SE, "Mob…" mob SE, the rest general SE;
+##   each plays at its category's volume.
+## - Distance (rule 9): a sound with a world point plays at 100 within 250 px of the character, trunc(120 − 0.08 d)
+##   up to 1000 px, else 40 (also with no character).
+## - Settings (rule 16, Formulas): BGM, general / skill / mob SE each 0–19 (default 15) under a master (default 19);
+##   the effective volume is 5 · (⌊v · m / 20⌋ + 1), 0 when muted.
 class_name Sfx
 extends RefCounted
+
+enum Category { GENERAL, SKILL, MOB }
+
+const DEFAULT_SETTING: int = 15
+const DEFAULT_MASTER: int = 19
+const NEAR: float = 250.0
+const FAR: float = 1000.0
+const FAR_VOLUME: int = 40
+const MAX_VARIANTS: int = 16
+
+## The volume settings (0–19) and mutes; set by the options when they exist.
+static var master: int = DEFAULT_MASTER
+static var bgm_setting: int = DEFAULT_SETTING
+static var general_setting: int = DEFAULT_SETTING
+static var skill_setting: int = DEFAULT_SETTING
+static var mob_setting: int = DEFAULT_SETTING
+static var muted: Dictionary[String, bool] = {}
+## The local character's world position, for distance volume (null without one).
+static var get_listener: Callable = Callable()
 
 ## When each gated sound last played (engine ms).
 static var _last_played: Dictionary[String, int] = {}
 
 
-## Plays [param sound_name] from [param node]'s tree, unless it played less than [param gap_ms] ago. Missing sounds
-## are skipped quietly.
-static func play(node: Node, sound_name: String, gap_ms: int = 0) -> void:
+## The effective volume (0–100) of a 0–19 [param setting] under the master (audio.md Formulas).
+static func effective(setting: int, mute_key: String = "") -> int:
+	if muted.get(mute_key, false) or muted.get("master", false) or setting * master <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	return 5 * (setting * master / 20 + 1)
+
+
+## The BGM's volume (0–1).
+static func bgm_volume() -> float:
+	return effective(bgm_setting, "bgm") / 100.0
+
+
+## Plays [param sound_name] from [param node]'s tree, unless it played less than [param gap_ms] ago. With a world
+## point [param at] it plays at the distance volume. Missing sounds are skipped quietly.
+static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = null) -> void:
 	if node == null or not node.is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
 	var now: int = Time.get_ticks_msec()
 	if gap_ms > 0 and now - _last_played.get(sound_name, -gap_ms) < gap_ms:
 		return
-	var stream: AudioStream = Assets.sound(sound_name)
+	var stream: AudioStream = _get_stream(sound_name)
 	if stream == null:
 		return
 	_last_played[sound_name] = now
+	var volume: float = _category_volume(sound_name) / 100.0
+	if at != null:
+		volume *= get_distance_volume(at) / 100.0
+	if volume <= 0.0:
+		return
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
+	player.volume_db = linear_to_db(volume)
 	player.finished.connect(player.queue_free)
 	# Deferred, with autoplay: the root may be busy adding children (a sound asked for while a map loads).
 	player.autoplay = true
 	node.get_tree().root.add_child.call_deferred(player)
+
+
+## The distance volume (0–100) of a sound at world point [param at] (rule 9).
+static func get_distance_volume(at: Vector2) -> int:
+	if not get_listener.is_valid():
+		return FAR_VOLUME
+	var listener: Variant = get_listener.call()
+	if listener == null:
+		return FAR_VOLUME
+	var distance: float = (listener as Vector2).distance_to(at)
+	if distance < NEAR:
+		return 100
+	if distance <= FAR:
+		return int(120.0 - 0.08 * distance)
+	return FAR_VOLUME
 
 
 ## The use sound of item [param item_id]: "Item/<8 digits>/Use", falling back to id / 10000 × 10000 for Use items
@@ -33,4 +93,35 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0) -> void:
 static func play_item_use(node: Node, item_id: int) -> void:
 	var own: String = "Item/%08d/Use" % item_id
 	@warning_ignore("integer_division")
-	play(node, own if Assets.sound(own) != null else "Item/%08d/Use" % (item_id / 10000 * 10000))
+	play(node, own if _get_stream(own) != null else "Item/%08d/Use" % (item_id / 10000 * 10000))
+
+
+## The stream of [param sound_name], or a random one of its numbered children (rule 7).
+static func _get_stream(sound_name: String) -> AudioStream:
+	var stream: AudioStream = Assets.sound(sound_name)
+	if stream != null:
+		return stream
+	var variants: Array[AudioStream] = []
+	for index: int in MAX_VARIANTS:
+		var variant: AudioStream = Assets.sound("%s/%d" % [sound_name, index])
+		if variant == null:
+			break
+		variants.append(variant)
+	return variants.pick_random() if not variants.is_empty() else null
+
+
+static func _category_volume(sound_name: String) -> int:
+	match _get_category(sound_name):
+		Category.SKILL:
+			return effective(skill_setting, "skill")
+		Category.MOB:
+			return effective(mob_setting, "mob")
+	return effective(general_setting, "general")
+
+
+static func _get_category(sound_name: String) -> Category:
+	if sound_name.begins_with("Skill") or (sound_name.begins_with("Weapon") and sound_name.ends_with("/Attack2")):
+		return Category.SKILL
+	if sound_name.begins_with("Mob"):
+		return Category.MOB
+	return Category.GENERAL

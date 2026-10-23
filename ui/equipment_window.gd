@@ -262,6 +262,7 @@ static func _is_wearable(slot_name: String, page_tab: int, slots: Dictionary, eq
 func select_tab(tab: int) -> void:
 	if tab != current_tab:
 		_let_go()
+		Sfx.play(self, "UI/Tab")
 		current_tab = tab
 		refresh()
 

@@ -452,6 +452,7 @@ func _gui_input(event: InputEvent) -> void:
 		var shown: bool = tab == BUY_TAB_ALL or not buy_back.is_empty()
 		if shown and piece != null and Rect2(-Vector2(piece.origin), BUY_TAB_SIZE).has_point(click.position):
 			if tab != _buy_tab:
+				Sfx.play(self, "UI/Tab")
 				_buy_tab = tab
 				_buy_selected = -1
 				(get_node(^"BuyScroll") as UiScrollBar).set_range(0, ROWS, 0)
@@ -460,6 +461,7 @@ func _gui_input(event: InputEvent) -> void:
 	for tab: int in SELL_TABS.size():
 		if Rect2(Vector2(SELL_TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
 			if tab != _sell_tab:
+				Sfx.play(self, "UI/Tab")
 				_sell_tab = tab
 				_sell_selected = -1
 				var bar: UiScrollBar = get_node(^"SellScroll")
