@@ -227,8 +227,9 @@ func _relayout() -> void:
 	var street_width: int = _text_width(bold, _street_name())
 	var name_width: int = _text_width(bold, _map_name())
 	var canvas_size := Vector2i(minimap.canvas.texture.get_size()) if minimap != null else Vector2i.ZERO
-	_view_size = Vector2i(VIEW_LIMIT.x if canvas_size.x > VIEW_CLIP_OVER.x else canvas_size.x,
-			VIEW_LIMIT.y if canvas_size.y > VIEW_CLIP_OVER.y else canvas_size.y)
+	# Clipped from 280 / 150 on (>=; layout_clean.c 1273-1277, Phase 3 audit WUI-01).
+	_view_size = Vector2i(VIEW_LIMIT.x if canvas_size.x >= VIEW_CLIP_OVER.x else canvas_size.x,
+			VIEW_LIMIT.y if canvas_size.y >= VIEW_CLIP_OVER.y else canvas_size.y)
 	var min_width: int = MIN_WIDTH_NPCS if _has_npcs() else MIN_WIDTH
 	var window_size := Vector2i.ZERO
 	match _shown:

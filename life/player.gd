@@ -194,6 +194,8 @@ var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 var _dark_sight_cancel_sent: bool = false
 ## Whether the transformation state was seen once (the first one, on map entry, shows without the puff or fade).
 var _morph_known: bool = false
+## The touch portal the character stood in at the last update (none: null).
+var _touched_portal: PortalData
 
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
@@ -389,7 +391,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or not _passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true):
+	# Attack skills may cut a playing attack short; Three Snails can't (skills.md 5.7 table; Phase 3 audit LIF-07).
+	var during_action: bool = skill != null and skill.id != SkillData.THREE_SNAILS
+	if skill == null or not _passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true, during_action):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
@@ -765,10 +769,10 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 ## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
 ## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
 ## after the air test).
-func _can_attack(now_ms: int, rope_allowed: bool = false) -> bool:
+func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
 	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
 		return false
-	return not (avatar.is_playing_once() or (controller.ladder_rope != null and not rope_allowed)
+	return not ((avatar.is_playing_once() and not during_action) or (controller.ladder_rope != null and not rope_allowed)
 			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
 
 
@@ -1480,8 +1484,10 @@ func _enter_key_portal() -> void:
 func _enter_touched_portal() -> void:
 	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) \
 			if portals != null else null
-	if portal != null:
+	# One request per touch: standing on it doesn't ask again (Phase 3 audit FLD-01).
+	if portal != null and portal != _touched_portal:
 		portal_entered.emit(portal, true)
+	_touched_portal = portal
 
 
 ## Lands a pending teleport: the character moves there, stops and falls onto the ground below, shown there

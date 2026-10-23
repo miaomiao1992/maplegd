@@ -338,6 +338,8 @@ func load_map(id: int) -> void:
 		clouds.name = &"Clouds"
 		clouds.setup(_get_map_bounds())
 		_content.add_child(clouds)
+		# Under the top effects: live shows LEVEL UP over a cloud (Phase 3 audit RND-05).
+		_content.move_child(clouds, top_effect_layer.get_index())
 	# A map with a ship shows it away and asks the server where it is.
 	_ship = null
 	if not data.ship.is_empty():
@@ -377,8 +379,11 @@ func load_map(id: int) -> void:
 ## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,
 ## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
 func request_transfer(portal: PortalData) -> void:
-	_send_exclusive(Packet.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y)))
-	# The "Portal" sound follows the request, except for changeable portals (field.md Portals 8).
+	if not _send_exclusive(Packet.transfer_field(portal.portal_name, int(player.controller.x),
+			int(player.controller.y))):
+		return
+	# The "Portal" sound follows a sent request, except for changeable portals (field.md Portals 8; Phase 3 audit
+	# FLD-01).
 	if portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES and portal.type != PortalList.Type.SCRIPT_NEXT_STAGE:
 		Sfx.play(self, "Game/Portal")
 
@@ -389,11 +394,12 @@ func request_script_portal(portal: PortalData) -> void:
 
 
 ## Sends an exclusive request unless one is pending: the client waits for the answer before sending another.
-func _send_exclusive(message: Dictionary) -> void:
+func _send_exclusive(message: Dictionary) -> bool:
 	if session == null or player == null or not hud.exclusive_gate.begin(player.stats.hp > 0, 0):
-		return
+		return false
 	_last_exclusive_ms = time_ms
 	session.send_to_server(message)
+	return true
 
 
 ## Fades out and moves to map [param target_map], arriving at [param portal_name] (the spawn point when the map has

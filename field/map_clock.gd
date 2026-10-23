@@ -21,6 +21,8 @@ var get_now: Callable = func() -> int: return 0
 ## The time of day (seconds) at [member _set_ms]; −1 until set.
 var _set_seconds: int = -1
 var _set_ms: int = 0
+## AM / PM, fixed when the time is set (field.md Clocks 3; Phase 3 audit FLD-04).
+var _pm: bool = false
 var _shown: int = -1
 var _art: UiLayoutData
 
@@ -32,6 +34,7 @@ func _init() -> void:
 ## Sets the time of day (clock type 1).
 func set_time(hour: int, minute: int, second: int) -> void:
 	_set_seconds = hour * 3600 + minute * 60 + second
+	_pm = hour >= 12
 	_set_ms = int(get_now.call())
 	_shown = -1
 
@@ -66,8 +69,9 @@ func _draw() -> void:
 	var x0: int = (area.size.x - 2 * (17 + 2 * 26) - 22 - 8) >> 1
 	@warning_ignore("integer_division")
 	var y: int = (area.size.y - 35) >> 1
-	_draw_glyph("am" if hour < 12 else "pm", x0, y)
-	var shown_hour: int = hour % 12
+	_draw_glyph("pm" if _pm else "am", x0, y)
+	# hour % 12, but 12 at noon (PM 12, not PM 00).
+	var shown_hour: int = 12 if hour == 12 else hour % 12
 	@warning_ignore("integer_division")
 	_draw_glyph(str(shown_hour / 10), x0 + GLYPH_X[0], y)
 	_draw_glyph(str(shown_hour % 10), x0 + GLYPH_X[1], y)

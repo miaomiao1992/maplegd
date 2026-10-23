@@ -127,7 +127,8 @@ var _killed: bool = false
 var _held: bool = false
 ## How far a fade-in has come, in ms (negative when not fading in).
 var _fade_in_ms: int = -1
-var _hp_gauge := MobHpGauge.new()
+## The over-head HP gauge, made when the mob spawns (placed mobs freed unspawned never make one).
+var _hp_gauge: MobHpGauge
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
 var _placed_facing_right: bool = false
@@ -230,6 +231,7 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 	sprite = SpriteAnimationPlayer.new()
 	sprite.autoplay = false
 	add_child(sprite)
+	_hp_gauge = MobHpGauge.new()
 	add_child(_hp_gauge)
 	_facing_left = MoveAction.is_facing_left(playback.move_action)
 	_set_animation(_move_animation())
@@ -332,7 +334,8 @@ func receive_move(sent_action: int, path: Array) -> void:
 
 ## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others.
 func show_hp_indicator(percent: int) -> void:
-	_hp_gauge.add_indicator(percent, _field_time_ms)
+	if _hp_gauge != null:
+		_hp_gauge.add_indicator(percent, _field_time_ms)
 
 
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
@@ -345,7 +348,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 			_fade_in_ms = -1
 	if _held:
 		return
-	_hp_gauge.update(now_ms)
+	if _hp_gauge != null:
+		_hp_gauge.update(now_ms)
 	if _dead:
 		_step_frame()
 		_sync_after_tick()

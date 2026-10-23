@@ -359,8 +359,9 @@ func _update_tool_tip(at: Vector2) -> void:
 		var slot: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS + put_cell + 1
 		entry = inventory.get(PUT_TABS[_put_tab], {}).get(slot, [])
 		key = "put%d" % slot if not entry.is_empty() else ""
+	# Storage tooltips sit at the cursor (ui-drawing.md "Storage behavior").
 	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry,
-			inventory if inventory != null else {}, stats, false)
+			inventory if inventory != null else {}, stats, false, Vector2.ZERO)
 
 
 func _notification(what: int) -> void:

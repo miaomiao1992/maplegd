@@ -573,7 +573,8 @@ func _send_buy(index: int, item_id: int, quantity: int) -> void:
 	buy_requested.emit(index, item_id, quantity)
 
 
-## Sells the selected row: a yes / no for single items, equipment and stars, a quantity otherwise.
+## Sells the selected row: a yes / no for equipment and stars, the count prompt for everything else, even a stack of
+## one (npcs.md 6; Phase 3 audit SHP-04).
 func _sell() -> void:
 	var items: Array = _get_sell_items()
 	if _pending or _sell_selected < 0 or _sell_selected >= items.size():
@@ -583,7 +584,7 @@ func _sell() -> void:
 	var item_id: int = int(entry[0])
 	var count: int = int(entry[1])
 	var tab: int = SELL_TABS[_sell_tab]
-	if count <= 1 or ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or ItemData.is_rechargeable(item_id):
+	if ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or ItemData.is_rechargeable(item_id):
 		confirm_wanted.emit(SELL_CONFIRM, func() -> void: _send_sell(tab, slot, item_id, count))
 		return
 	number_wanted.emit(SELL_COUNT, count, 1, count, func(quantity: int) -> void: _send_sell(tab, slot, item_id, quantity))
