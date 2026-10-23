@@ -20,10 +20,12 @@ const TELEPORT_DROP: int = 10
 const TELEPORT_COOLDOWN_MS: int = 120
 ## How long a Final Attack request stays open (skills.md 42).
 const FINAL_ATTACK_WINDOW_MS: int = 1500
-## Teleport's search reach above / below, its foothold-end margin and nudge (skills.md 46).
+## Teleport's search reach above / below, its foothold-end margin and nudge, and how much each walk-back step grows
+## (skills.md 46).
 const TELEPORT_SEARCH: int = 80
 const TELEPORT_EDGE: int = 5
 const TELEPORT_NUDGE: int = 10
+const TELEPORT_STEP: int = 2
 ## How long Rush's dash takes (two path elements, about 90 + 180 ms; skills.md 25).
 const RUSH_DASH_MS: int = 270
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
@@ -663,10 +665,11 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 
 
 ## Where Teleport lands (skills.md 46-48), or null: horizontally range px along [param dx] on the nearer foothold
-## within 80 px below or above (ties below), walking back toward the character by 2 px steps for one below when
-## neither is there (failing past the character), nudged 10 px in when within 5 px of a foothold's end; up, the
-## foothold below (x, y − range), different from the current one and above it; down, the floor at or above
-## (x, y + range), different and not above it. The landing is the foothold's height − 1.
+## within 80 px below or above (ties below); when neither is there it walks back toward the character in growing
+## steps (2, 4, 6 … px) for one below (failing past the character), nudged 10 px in when within 5 px of that
+## foothold's far end (Phase 4 audit P4-11); up, the foothold below (x, y − range), different from the current one
+## and above it; down, the floor at or above (x, y + range), different and not above it. The landing is the
+## foothold's height − 1.
 func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 	var space: PhysicalSpace = controller.space
 	var x: int = int(controller.x)
@@ -674,24 +677,27 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 	var current: Foothold = controller.foothold
 	if dx != 0:
 		var tx: int = x + distance * dx
+		var below: Array = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
+		var above: Array = space.find_floor_at_or_above(tx, y, y - TELEPORT_SEARCH)
+		if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
+			return Vector2i(tx, int(below[1]) - 1)
+		if above[0] != null:
+			return Vector2i(tx, int(above[1]) - 1)
+		var step: int = TELEPORT_STEP
 		while true:
-			var below: Array = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
-			var above: Array = space.find_floor_at_or_above(tx, y, y - TELEPORT_SEARCH)
-			var chosen: Array = []
-			if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
-				chosen = below
-			elif above[0] != null:
-				chosen = above
-			if not chosen.is_empty():
-				var foothold: Foothold = chosen[0]
-				if tx - foothold.x1 <= TELEPORT_EDGE:
-					tx += TELEPORT_NUDGE
-				elif foothold.x2 - tx <= TELEPORT_EDGE:
-					tx -= TELEPORT_NUDGE
-				return Vector2i(tx, foothold.height_at(tx) - 1)
-			tx -= 2 * dx
+			tx -= step * dx
+			step += TELEPORT_STEP
 			if (tx - x) * dx <= 0:
 				return null
+			below = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
+			if below[0] == null:
+				continue
+			var foothold: Foothold = below[0]
+			if dx > 0 and foothold.x2 - tx <= TELEPORT_EDGE:
+				tx -= TELEPORT_NUDGE
+			elif dx < 0 and tx - foothold.x1 <= TELEPORT_EDGE:
+				tx += TELEPORT_NUDGE
+			return Vector2i(tx, foothold.height_at(tx) - 1)
 	if dy < 0:
 		var up: Array = space.find_foothold_below(x, y - distance)
 		if up[0] != null and up[0] != current and int(up[1]) < y:

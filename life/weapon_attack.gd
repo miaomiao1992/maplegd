@@ -168,6 +168,11 @@ static func choose_final_attack_action(weapon: AvatarPartData, shooting: bool, r
 	return int(choices[roll % choices.size()]) if not choices.is_empty() else choose_action(weapon, false, roll)
 
 
+## Whether [param action] is a pieced (composite) action: ids 35-50 and 57-64 (animation-and-effects.md 3).
+static func is_pieced(action: int) -> bool:
+	return (action >= 35 and action <= 50) or (action >= 57 and action <= 64)
+
+
 ## The client's number for attack action [param action_name] (-1 for none).
 static func get_action_id(action_name: StringName) -> int:
 	for table: Dictionary in [SWING_STAB_ACTIONS, CLIENT_ACTIONS[ClientRules.client]]:
@@ -248,18 +253,21 @@ static func get_hit_point(area: Rect2i, body: Rect2i) -> Vector2i:
 
 ## When the hit of [param action_name] lands after it starts, given its frames' [param scaled_duration] in ms
 ## (0x950921: hit time × scaled duration / duration). The client works both out from the [param body]
-## frames when it loads them (v83 0x406ABD): the duration is their total delay and the hit time the start of
-## the last frame.
+## frames when it loads them (v83 0x406ABD): the duration is their total |delay|, the hit time the start of
+## the last frame, or for a pieced action (ids 35-50, 57-64) the sum of its negative delays (magic1 900 ms,
+## savage 360; animation-and-effects.md 3-4).
 static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_duration: int) -> int:
 	var frames: Array = body.get_frames(action_name) if body != null else []
 	if frames.is_empty():
 		return DEFAULT_HIT_MS
 	var duration: int = 0
+	var negative: int = 0
 	for frame: AvatarFrameData in frames:
 		duration += absi(frame.delay)
+		negative += -frame.delay if frame.delay < 0 else 0
 	if duration <= 0:
 		return DEFAULT_HIT_MS
-	var hit_time: int = duration - absi((frames[-1] as AvatarFrameData).delay)
+	var hit_time: int = negative if is_pieced(get_action_id(action_name)) 			else duration - absi((frames[-1] as AvatarFrameData).delay)
 	@warning_ignore("integer_division")
 	return hit_time * scaled_duration / duration
 
