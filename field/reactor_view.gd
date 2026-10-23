@@ -106,6 +106,10 @@ func tick(now_ms: int) -> void:
 	if not _pending.is_empty() and int(_pending[0]) >= 0 and now_ms >= int(_pending[0]):
 		var frames: Array[SpriteData] = []
 		frames.assign(_pending[1])
+		# A hit animation plays its own template's Sound/Reactor.img/<id>/<old state>/Hit at the distance volume;
+		# no animation, no sound (field.md "Reactors"; RE 2026-10-23, Phase 3 audit AUD-01).
+		if not frames.is_empty():
+			Sfx.play(self, "Reactor/%d/%d/Hit" % [template.id, state], 0, position)
 		_frames = frames
 		_frames_ms = int(_pending[0])
 		var then_state: int = _pending[2]
