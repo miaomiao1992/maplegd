@@ -22,11 +22,10 @@ const BGM: String = "BgmUI/TitleClassic"
 const VERSION: String = "Ver. 1.0.1"
 const VERSION_RIGHT: int = 70
 const VERSION_TOP: int = 6
-## The version text: bold, alpha 0xB2 as Login.img's LoginStart/version says, but its face (MD모리스9) isn't in the
-## client and live draws it as Arial 11 bold in #9A9A9A (solved from the 2026-10-23 screenshots' blend over the
-## frame), not the image's 12 px #CCCCCC.
+## The version text: Arial 11 bold in the client's own opaque #8B8172 (login-screens.md; Login.img's
+## LoginStart/version node is never read). Its glyph tops sit at y 6 (the spec's y 7 is the client's text origin).
 const VERSION_SIZE: int = 11
-const VERSION_COLOR := Color(0x9A9A9AB2)
+const VERSION_COLOR := Color(0x8B8172FF)
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
 
