@@ -17,6 +17,9 @@ enum DeleteResult { RESERVED = 0, CANCELLED = 1, DELETED = 2, TOO_SOON = 3, FAIL
 ## Character list and select results.
 enum SelectResult { OK = 0, FAILED = 1, DELETION_PENDING = 2 }
 
+## Channel status values (the channel status message).
+enum ChannelStatus { NORMAL = 0, UNSELECTABLE = 1, CLOSED = 2 }
+
 ## At most this many characters per account and world (characters.md "Character list" 1).
 const SLOTS: int = 3
 ## The deletion wait: 24 hours above level 10, else 5 minutes (characters.md "Deletion" 2).
@@ -30,6 +33,10 @@ const START_MAP: int = 1
 const WORLDS: Array[Dictionary] = [
 	{"id": 0, "name": "Scania", "flag": 0, "event_message": "", "channels": [{"id": 0, "name": "Scania-1"}]},
 ]
+## A channel's load is drawn as a gauge fill of up to this many pixels (login-screens.md "Server select" 8).
+const LOAD_GAUGE_PX: int = 58
+## The players a channel holds at a full gauge (assumed; the load scale is the server's).
+const CHANNEL_CAPACITY: int = 100
 ## Salt length (bytes) for password hashes.
 const SALT_BYTES: int = 16
 
@@ -124,8 +131,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.WORLD_LIST_REQUEST:
 			var worlds: Array = []
 			for world: Dictionary in WORLDS:
-				worlds.append(world.duplicate(true))
+				var entry: Dictionary = world.duplicate(true)
+				for channel: Dictionary in entry["channels"]:
+					channel["load"] = get_load(int(world["id"]), int(channel["id"]))
+				worlds.append(entry)
 			session.send_to_client(Packet.world_list(worlds, int(session.account_data.get("last_world", 0))))
+		Packet.WORLD_SELECT:
+			_send_channel_status(session, int(message.get("world", -1)))
 		Packet.CHANNEL_SELECT:
 			_select_channel(session, int(message.get("world", -1)), int(message.get("channel", -1)))
 		Packet.NAME_CHECK:
@@ -179,6 +191,33 @@ func _select_channel(session: ClientSession, world: int, channel: int) -> void:
 	session.account_data["last_world"] = world
 	_game.store.save_account(session.account_id, session.account_data)
 	_send_character_list(session)
+
+
+## The picked world's channels with their load and status (an empty list for an unknown world).
+func _send_channel_status(session: ClientSession, world: int) -> void:
+	var channels: Array = []
+	for entry: Dictionary in WORLDS:
+		if int(entry["id"]) != world:
+			continue
+		for channel: Dictionary in entry["channels"]:
+			channels.append({"id": channel["id"], "load": get_load(world, int(channel["id"])),
+				"status": ChannelStatus.NORMAL})
+	session.send_to_client(Packet.channel_status(world, channels))
+
+
+## [param world]'s [param channel]'s load gauge fill (0..[constant LOAD_GAUGE_PX] px).
+func get_load(world: int, channel: int) -> int:
+	@warning_ignore("integer_division")
+	return mini(get_user_count(world, channel) * LOAD_GAUGE_PX / CHANNEL_CAPACITY, LOAD_GAUGE_PX)
+
+
+## How many characters are in the game on [param world]'s [param channel].
+func get_user_count(world: int, channel: int) -> int:
+	var count: int = 0
+	for session: ClientSession in sessions:
+		if session.character != null and session.world == world and session.channel == channel:
+			count += 1
+	return count
 
 
 func _send_character_list(session: ClientSession) -> void:

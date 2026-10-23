@@ -266,6 +266,9 @@ const SELECT_CHARACTER: int = CLONE_OP_BASE + 82
 const SELECT_RESULT: int = CLONE_OP_BASE + 83
 const LOGOUT: int = CLONE_OP_BASE + 84
 const LOGOUT_RESULT: int = CLONE_OP_BASE + 85
+## Picking a world on the server select (it opens the world's channel list with its status).
+const WORLD_SELECT: int = CLONE_OP_BASE + 86
+const CHANNEL_STATUS: int = CLONE_OP_BASE + 87
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -381,9 +384,20 @@ static func world_list_request() -> Dictionary:
 	return {"op": WORLD_LIST_REQUEST}
 
 
-## [param worlds]: each {"id", "name", "flag", "event_message", "channels": [{"id", "name", "users"}]}.
+## [param worlds]: each {"id", "name", "flag", "event_message", "channels": [{"id", "name", "load"}]} (the load
+## as in [method channel_status]).
 static func world_list(worlds: Array, last_world: int) -> Dictionary:
 	return {"op": WORLD_LIST, "worlds": worlds, "last_world": last_world}
+
+
+static func world_select(world: int) -> Dictionary:
+	return {"op": WORLD_SELECT, "world": world}
+
+
+## [param channels]: each {"id", "load" (the gauge fill, 0..58 px), "status" (0 normal, 1 unselectable, 2 closed)};
+## empty when the world can't be picked.
+static func channel_status(world: int, channels: Array) -> Dictionary:
+	return {"op": CHANNEL_STATUS, "world": world, "channels": channels}
 
 
 static func channel_select(world: int, channel: int) -> Dictionary:
