@@ -66,6 +66,8 @@ const TALL_PORTRAIT_BOTTOM_FROM_BOTTOM: int = 71
 const TALL_NAME_TAG_OVERLAP: int = 1
 ## The portrait plays the first special action only when the NPC has more than this many.
 const PORTRAIT_SPECIALS: int = 2
+## Dialog param bit 0x08: the portrait is drawn unmirrored (npcs.md "Script dialogs" 6).
+const PARAM_UNMIRRORED: int = 0x08
 const ELLIPSIS: String = "..."
 const NAME_TAG_SIZE := Vector2i(121, 23)
 const NAME_FONT_SIZE: int = 11
@@ -119,6 +121,8 @@ var _portrait_animation: SpriteAnimationData
 var _portrait_anchor := Vector2.ZERO
 var _portrait_frame: int = -1
 var _portrait_ms: float = 0.0
+## The portrait is mirrored unless the dialog's param has bit 0x08 (npcs.md "Script dialogs" 6, H 2026-10-23).
+var _portrait_mirrored: bool = true
 
 
 ## A dialog of [param dialog_type] from NPC [param npc_id] showing [param text]; [param extra] holds the type's
@@ -237,6 +241,7 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	view.clip_contents = true
 	view.pieces = laid["pieces"]
 	view.revealed = 0
+	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_UNMIRRORED == 0
 	_set_speaker(npc_id, visible_height, height)
 	_set_buttons(extra, height)
 	var input: Control = get_node(INPUT)
@@ -264,7 +269,7 @@ func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 		tag_top = bottom - TALL_NAME_TAG_OVERLAP
 	if frame != null:
 		@warning_ignore("integer_division")
-		_portrait_anchor = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y) + Vector2(frame.origin)
+		_portrait_anchor = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y) + _get_origin(frame)
 		_portrait_frame = -1
 		_portrait_ms = 0.0
 		_show_portrait_frame(0)
@@ -301,7 +306,15 @@ func _show_portrait_frame(index: int) -> void:
 	var portrait: TextureRect = get_node(PORTRAIT)
 	portrait.texture = frame.texture
 	portrait.size = frame.texture.get_size() if frame.texture != null else Vector2.ZERO
-	portrait.position = _portrait_anchor - Vector2(frame.origin)
+	portrait.flip_h = _portrait_mirrored
+	portrait.position = _portrait_anchor - _get_origin(frame)
+
+
+## [param frame]'s origin within its shown (possibly mirrored) image.
+func _get_origin(frame: SpriteData) -> Vector2:
+	if not _portrait_mirrored or frame.texture == null:
+		return Vector2(frame.origin)
+	return Vector2(frame.texture.get_width() - frame.origin.x, frame.origin.y)
 
 
 ## [param text] cut to the 121-px name tag with "..." (Font__TruncateWithEllipsis_q).
