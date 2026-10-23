@@ -246,6 +246,26 @@ const JOIN: int = CLONE_OP_BASE + 65
 const JOINED: int = CLONE_OP_BASE + 66
 ## The whole character on the first stage ("stats": CharacterStats.to_data()); the client takes it over its own.
 const CHARACTER_DATA: int = CLONE_OP_BASE + 67
+## The login flow (login-and-channels.md, characters.md; the clone's own messages in CW's order): login, the world
+## list, a channel's character list, name checks, creation, the two-step deletion, selection and logout.
+const LOGIN: int = CLONE_OP_BASE + 68
+const LOGIN_RESULT: int = CLONE_OP_BASE + 69
+const WORLD_LIST_REQUEST: int = CLONE_OP_BASE + 70
+const WORLD_LIST: int = CLONE_OP_BASE + 71
+const CHANNEL_SELECT: int = CLONE_OP_BASE + 72
+const CHARACTER_LIST: int = CLONE_OP_BASE + 73
+const NAME_CHECK: int = CLONE_OP_BASE + 74
+const NAME_CHECK_RESULT: int = CLONE_OP_BASE + 75
+const CREATE_CHARACTER: int = CLONE_OP_BASE + 76
+const CREATE_RESULT: int = CLONE_OP_BASE + 77
+const DELETE_RESERVE: int = CLONE_OP_BASE + 78
+const DELETE_CANCEL: int = CLONE_OP_BASE + 79
+const DELETE_CHARACTER: int = CLONE_OP_BASE + 80
+const DELETE_RESULT: int = CLONE_OP_BASE + 81
+const SELECT_CHARACTER: int = CLONE_OP_BASE + 82
+const SELECT_RESULT: int = CLONE_OP_BASE + 83
+const LOGOUT: int = CLONE_OP_BASE + 84
+const LOGOUT_RESULT: int = CLONE_OP_BASE + 85
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -349,8 +369,81 @@ static func join(stats: Dictionary, equipment: Array[int], items: Dictionary[int
 	return {"op": JOIN, "stats": stats, "equipment": equipment, "items": items}
 
 
-static func character_data(stats: Dictionary) -> Dictionary:
-	return {"op": CHARACTER_DATA, "stats": stats}
+static func login(account_name: String, password: String) -> Dictionary:
+	return {"op": LOGIN, "account": account_name, "password": password}
+
+
+static func login_result(result: int, account_id: int = 0, account_name: String = "", gm: bool = false) -> Dictionary:
+	return {"op": LOGIN_RESULT, "result": result, "account_id": account_id, "account": account_name, "gm": gm}
+
+
+static func world_list_request() -> Dictionary:
+	return {"op": WORLD_LIST_REQUEST}
+
+
+## [param worlds]: each {"id", "name", "flag", "event_message", "channels": [{"id", "name", "users"}]}.
+static func world_list(worlds: Array, last_world: int) -> Dictionary:
+	return {"op": WORLD_LIST, "worlds": worlds, "last_world": last_world}
+
+
+static func channel_select(world: int, channel: int) -> Dictionary:
+	return {"op": CHANNEL_SELECT, "world": world, "channel": channel}
+
+
+## [param characters]: the list entries ([method LoginServer.make_entry]), in display order.
+static func character_list(result: int, characters: Array, last_selected: int, slots: int) -> Dictionary:
+	return {"op": CHARACTER_LIST, "result": result, "characters": characters, "last_selected": last_selected,
+		"slots": slots}
+
+
+static func name_check(character_name: String) -> Dictionary:
+	return {"op": NAME_CHECK, "name": character_name}
+
+
+static func name_check_result(character_name: String, result: int) -> Dictionary:
+	return {"op": NAME_CHECK_RESULT, "name": character_name, "result": result}
+
+
+## [param choice]: "name", "gender", "skin", "face", "hair", "top", "bottom", "shoes", "weapon", "strength",
+## "dexterity", "intelligence", "luck".
+static func create_character(choice: Dictionary) -> Dictionary:
+	var message: Dictionary = choice.duplicate()
+	message["op"] = CREATE_CHARACTER
+	return message
+
+
+static func create_result(result: int, entry: Dictionary = {}) -> Dictionary:
+	return {"op": CREATE_RESULT, "result": result, "character": entry}
+
+
+static func delete_request(op: int, character_id: int) -> Dictionary:
+	return {"op": op, "character_id": character_id}
+
+
+## [param reserved_at]: the reservation's unix time (0 when cancelled or deleted).
+static func delete_result(character_id: int, result: int, reserved_at: int = 0) -> Dictionary:
+	return {"op": DELETE_RESULT, "character_id": character_id, "result": result, "reserved_at": reserved_at}
+
+
+static func select_character(character_id: int) -> Dictionary:
+	return {"op": SELECT_CHARACTER, "character_id": character_id}
+
+
+static func select_result(result: int, character_id: int = 0, map_id: int = 0) -> Dictionary:
+	return {"op": SELECT_RESULT, "result": result, "character_id": character_id, "map_id": map_id}
+
+
+static func logout() -> Dictionary:
+	return {"op": LOGOUT}
+
+
+static func logout_result() -> Dictionary:
+	return {"op": LOGOUT_RESULT}
+
+
+## [param appearance]: {"skin", "face", "hair"} (empty: the client keeps its own look).
+static func character_data(stats: Dictionary, appearance: Dictionary = {}) -> Dictionary:
+	return {"op": CHARACTER_DATA, "stats": stats, "appearance": appearance}
 
 
 static func joined(character_id: int) -> Dictionary:

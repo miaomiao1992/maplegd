@@ -1042,6 +1042,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.CHARACTER_DATA:
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
 			player_stats.apply_data(message["stats"])
+			if player != null and not (message.get("appearance", {}) as Dictionary).is_empty():
+				player.set_appearance(message["appearance"])
 			if player != null:
 				player.apply_stat_change({})
 			if _player_tag != null:

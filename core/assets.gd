@@ -35,6 +35,11 @@ static func get_map_template(map_id: int) -> int:
 	return generator.get_template(map_id) if generator != null else map_id
 
 
+## The character creation rules (Etc/MakeCharInfo.img, Etc/ForbiddenName.img), or null when not converted.
+static func creation_rules() -> CreationRules:
+	return _load_quiet("%s/login/creation_rules.tres" % root) as CreationRules
+
+
 ## The instanced maps (Map/Map/FieldGenerator.img), or null when not converted.
 static func field_generator() -> FieldGeneratorData:
 	return _load_quiet("%s/map/field_generator.tres" % root) as FieldGeneratorData

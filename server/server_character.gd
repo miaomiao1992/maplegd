@@ -22,6 +22,8 @@ var buy_back: Array[Dictionary] = []
 var buy_back_day: int = 0
 ## The map the character is in, or was saved in (0: none yet; a loaded character starts there).
 var map_id: int = 0
+## The look that isn't equipment: {"skin": 0-3, "face": id, "hair": id} (empty for a character made without one).
+var appearance: Dictionary = {}
 ## The NPC whose shop / storage is open (0 for none).
 ## Where the character is (the client reports it with each movement flush).
 var x: int = 0
@@ -73,6 +75,7 @@ func to_data(saved_map: int) -> Dictionary:
 		"buy_back": buy_back.duplicate(true),
 		"buy_back_day": buy_back_day,
 		"map_id": saved_map,
+		"appearance": appearance.duplicate(),
 	}
 
 
@@ -96,6 +99,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	character.buy_back.assign(data.get("buy_back", []))
 	character.buy_back_day = int(data.get("buy_back_day", 0))
 	character.map_id = int(data.get("map_id", 0))
+	character.appearance = data.get("appearance", {})
 	return character
 
 

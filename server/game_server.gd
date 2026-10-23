@@ -72,6 +72,14 @@ static func get_local() -> GameServer:
 func connect_client(starting_stats: CharacterStats, starting_equipment: Array[int] = [],
 		starting_items: Dictionary[int, int] = {}) -> ClientSession:
 	var session := ClientSession.new()
+	join(session, starting_stats, starting_equipment, starting_items)
+	return session
+
+
+## Puts [param session] in the game with the character named in [param starting_stats] (loaded when the store has
+## it, else made from the client's starting stats, equipment and items): the development stand-in for logging in.
+func join(session: ClientSession, starting_stats: CharacterStats, starting_equipment: Array[int] = [],
+		starting_items: Dictionary[int, int] = {}) -> void:
 	var record: Dictionary = store.find_character(starting_stats.character_name) \
 			if store != null and not starting_stats.character_name.is_empty() else {}
 	if not record.is_empty():
@@ -83,10 +91,18 @@ func connect_client(starting_stats: CharacterStats, starting_equipment: Array[in
 			var item: ItemData = Assets.item(item_id)
 			if item != null:
 				session.character.inventory.add(item_id, starting_items[item_id], item.get_slot_max())
-	session.character.refresh_stats()
+	enter_game(session, session.character)
+
+
+## Puts [param character] in the game for [param session] (after character select, or a direct connect): its totals
+## are worked out and it is saved; it enters a field with its client's ENTER_FIELD.
+func enter_game(session: ClientSession, character: ServerCharacter) -> void:
+	session.character = character
+	session.field = null
+	session.pending_map_id = -1
+	character.refresh_stats()
 	sessions.append(session)
 	save_character(session)
-	return session
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -107,7 +123,7 @@ func _make_character_id(character_name: String) -> int:
 ## Saves [param session]'s character to the [member store] (nothing without one): where it would log back in is its
 ## map's forcedReturn when the map sets one, else the map itself.
 func save_character(session: ClientSession) -> void:
-	if store == null or session.character.id <= 0:
+	if store == null or session.character == null or session.character.id <= 0:
 		return
 	var map_id: int = session.field.map_id if session.field != null else session.character.map_id
 	var info: MapInfoData = Assets.map_data(map_id).info if map_id > 0 and Assets.has_map(map_id) else null
@@ -117,8 +133,11 @@ func save_character(session: ClientSession) -> void:
 		push_error("Couldn't save character %d." % session.character.id)
 
 
-## Disconnects [param session]: its character is saved and leaves its field.
-func disconnect_client(session: ClientSession) -> void:
+## Takes [param session]'s character out of the game (logout to character select, or a disconnect): it is saved
+## and leaves its field; the connection stays for the login server.
+func leave_game(session: ClientSession) -> void:
+	if session.character == null:
+		return
 	save_character(session)
 	ServerNpcs.stop(session)
 	ServerShops.close(session)
@@ -126,6 +145,14 @@ func disconnect_client(session: ClientSession) -> void:
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
+	session.character = null
+	session.field = null
+	session.pending_map_id = -1
+
+
+## Disconnects [param session]: its character is saved and leaves its field.
+func disconnect_client(session: ClientSession) -> void:
+	leave_game(session)
 
 
 ## Sends the character to map [param map_id] (at [param portal_name], the spawn point when empty); the client
@@ -186,10 +213,14 @@ func get_field(map_id: int) -> ServerField:
 func tick(elapsed_ms: int) -> void:
 	now_ms += elapsed_ms
 	for session: ClientSession in sessions.duplicate():
-		for message: Dictionary in session.take_from_client():
+		var messages: Array[Dictionary] = session.take_from_client()
+		while not messages.is_empty() and session.character != null:
 			# Every handler sees the totals of what is worn, learned and buffed now (Phase 4 audit P4-01).
 			session.character.refresh_stats()
-			_handle(session, message)
+			_handle(session, messages.pop_front())
+		# A logout leaves the rest for the login server.
+		for message: Dictionary in messages:
+			session.send_to_server(message)
 	_tick_fields()
 	_end_cooldowns()
 	for session: ClientSession in sessions:
@@ -492,6 +523,10 @@ static func _get_cooldown_group(item: ItemData) -> int:
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
+		Packet.LOGOUT:
+			# Back to character select on the same connection (login-and-channels.md "Logout to character select").
+			leave_game(session)
+			session.send_to_client(Packet.logout_result())
 		Packet.DEBUG_SPAWN_MOB:
 			# A debug scene's extra mobs (debug builds only).
 			if OS.is_debug_build() and session.field != null:
@@ -520,7 +555,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			_start_clocks(session)
 			# The first stage brings the whole character (a loaded one replaces what the client started with).
 			if first_stage:
-				session.send_to_client(Packet.character_data(session.character.stats.to_data()))
+				session.send_to_client(Packet.character_data(session.character.stats.to_data(),
+						session.character.appearance))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			# Like CW, the key settings come once, with the first stage (not again on every map change).

@@ -192,6 +192,9 @@ const CURSE_SKILL: int = 124
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 
+## The body and head ids of skin 0 (each skin adds its number; characters.md).
+const BODY_ID: int = 2000
+const HEAD_ID: int = 12000
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
 		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
@@ -1422,6 +1425,17 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
 	return hit
+
+
+## Takes [param appearance] ({"skin", "face", "hair"}) over the look's body, head, face and hair; the equipment
+## stays.
+func set_appearance(appearance: Dictionary) -> void:
+	var skin: int = int(appearance.get("skin", 0))
+	var parts: Array = [["", BODY_ID + skin], ["", HEAD_ID + skin], ["Face", int(appearance.get("face", 20000))],
+			["Hair", int(appearance.get("hair", 30000))]]
+	look = parts + look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) != 0)
+	if avatar != null:
+		_dress()
 
 
 ## Builds the avatar from [member look] (and the parts it implies) and works out the totals with it.

@@ -4,6 +4,12 @@ class_name ClientSession
 extends RefCounted
 
 var character: ServerCharacter
+## The logged-in account (0 before login, or for a direct connect) and the world and channel it chose.
+var account_id: int = 0
+var world: int = -1
+var channel: int = -1
+## The account's own data (last world, last selected characters, GM flag).
+var account_data: Dictionary = {}
 ## The field the character is in, or null.
 var field: ServerField
 ## The map the server last sent the client to (SET_FIELD), which its next ENTER_FIELD must name; -1 for none.
