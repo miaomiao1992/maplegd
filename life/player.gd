@@ -653,10 +653,19 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 		return
 	if not _can_pay(skill, skill_level, now_ms):
 		return
-	var target: Variant = _find_teleport_target(skill.get_value(skill_level, "range"), dx, dy)
+	var at: Vector2i = controller.get_position()
+	var distance: int = skill.get_value(skill_level, "range")
+	var target: Variant = null
+	# With a horizontal and a vertical key held, up / down wins when it has a landing (the user's choice; CW always
+	# goes horizontally, skills.md 45); a vertical move that would land in place doesn't count.
+	if dx != 0 and dy != 0:
+		target = _find_teleport_target(distance, 0, dy)
+		if target != null and (target as Vector2i).y == at.y - 1:
+			target = null
+	if target == null:
+		target = _find_teleport_target(distance, dx, dy)
 	if target == null:
 		return
-	var at: Vector2i = controller.get_position()
 	stats.mp -= skill.get_value(skill_level, "mpCon")
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
