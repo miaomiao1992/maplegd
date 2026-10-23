@@ -27,6 +27,10 @@ const TRANSFORM_EFFECT: String = "Transform"
 ## Metadata on disease art: whether it sits on the head's brow point (else the feet).
 const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
+const SKILL_EFFECT_Z: int = 3
+const JOB_CHANGED_Z: int = -1
+const NAME_TAG_Z: int = 2
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
@@ -465,10 +469,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if swing.skill != null:
 		stats.hp -= hp_cost
 		stats.mp -= mp_cost
-		var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
-		# Effect frames with a negative z draw behind the character (animation-and-effects.md 19).
-		if effect != null and skill.effect.frames[0].z < 0:
-			move_child(effect, _avatar_group.get_index())
+		_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -524,9 +525,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		action = LADDER_BUFF_ACTION if controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
 	if action != &"":
 		avatar.play_once(action, facing_left)
-	var effect: OneShotEffect = OneShotEffect.play(self, skill.effect, Vector2.ZERO, not facing_left)
-	if effect != null and skill.effect.frames[0].z < 0:
-		move_child(effect, _avatar_group.get_index())
+	_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
 	stats.hp -= hp_cost
 	stats.mp -= mp_cost
 	var at: Vector2i = controller.get_position()
@@ -1434,9 +1433,7 @@ func _play_job_changed() -> void:
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects == null:
 		return
-	var effect: OneShotEffect = OneShotEffect.play(self, effects.get_animation(JOB_CHANGED_EFFECT), Vector2.ZERO)
-	if effect != null:
-		move_child(effect, _avatar_group.get_index())
+	_play_owned_effect(effects.get_animation(JOB_CHANGED_EFFECT), false, JOB_CHANGED_Z)
 
 
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
@@ -1485,6 +1482,36 @@ func _update_shoe() -> void:
 	var pace: int = (stats.get_shown_speed() + MovementAttributes.SPEED_BONUS if field_level == 0
 			else roundi(controller.attributes.walk_speed * 100.0))
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
+
+
+## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the
+## effect node's own "z", else [param default_z]. Below 0 it draws behind the avatar; below the name tag's 2 between
+## them; from 2 up it leaves the character for its life layer, sorted at the character's key + z (so +3 skill
+## effects cover same-group drops), following the character.
+func _play_owned_effect(shown: SpriteAnimationData, mirrored: bool, default_z: int) -> OneShotEffect:
+	if shown == null:
+		return null
+	var relative: int = int(shown.properties.get("z", default_z))
+	var container: Node = get_parent()
+	if relative < NAME_TAG_Z or container == null:
+		var effect: OneShotEffect = OneShotEffect.play(self, shown, Vector2.ZERO, mirrored)
+		if effect != null:
+			move_child(effect, _avatar_group.get_index() + (0 if relative < 0 else 1))
+		return effect
+	var owned: OneShotEffect = OneShotEffect.play(container, shown, position, mirrored)
+	if owned == null:
+		return null
+	owned.set_meta(LifeDrawOrder.OWNER_META, self)
+	owned.set_meta(LifeDrawOrder.RELATIVE_Z_META, relative)
+	var follow := RemoteTransform2D.new()
+	follow.update_rotation = false
+	follow.update_scale = false
+	add_child(follow)
+	follow.remote_path = follow.get_path_to(owned)
+	owned.tree_exiting.connect(follow.queue_free)
+	tree_exiting.connect(owned.queue_free)
+	LifeDrawOrder.sort(container)
+	return owned
 
 
 ## A node in [member top_layer] that follows the character (animation-and-effects.md 21: the level-up effect is

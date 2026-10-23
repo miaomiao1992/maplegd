@@ -24,6 +24,9 @@ const OWNER_META: StringName = &"draw_owner"
 const SIDE_META: StringName = &"draw_side"
 ## Metadata: the last zMass a mover stood on, and a drop's (from its landing foothold).
 const Z_MASS_META: StringName = &"z_mass"
+## Metadata: an owned effect's z relative to its owner (map-rendering.md 13b); with [constant OWNER_META] the node
+## sorts at the owner's key + this, among the layer's life (equal keys: the later node on top).
+const RELATIVE_Z_META: StringName = &"relative_z"
 
 
 ## Reorders [param container]'s children by the client's z rules, moving only what is out of place.
@@ -35,6 +38,9 @@ static func sort(container: Node) -> void:
 		var owner_node: Node = node.get_meta(OWNER_META, null) as Node if node.has_meta(OWNER_META) else null
 		if owner_node != null and (not is_instance_valid(owner_node) or owner_node.get_parent() != container):
 			owner_node = null
+		if owner_node != null and node.has_meta(RELATIVE_Z_META):
+			entries.append([get_key(owner_node) + int(node.get_meta(RELATIVE_Z_META)), node.get_index(), 0, index, node])
+			continue
 		var anchor: Node = owner_node if owner_node != null else node
 		var side: int = int(node.get_meta(SIDE_META, 0)) if owner_node != null else 0
 		entries.append([get_key(anchor), anchor.get_index(), side, index, node])

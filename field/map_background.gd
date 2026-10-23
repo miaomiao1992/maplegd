@@ -60,6 +60,9 @@ func _draw() -> void:
 		screen_offset = Vector2i(camera.offset) if camera != null else Vector2i.ZERO
 	var size := Vector2i(frame.texture.get_size())
 	var base := Vector2i(data.x, data.y) - frame.origin
+	# A flipped back mirrors about its origin (map-rendering.md 9a): its left edge is x + origin.x − width.
+	if data.flipped:
+		base.x = data.x + frame.origin.x - size.x
 	var top_left := Vector2i(
 			_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
 			_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()))
