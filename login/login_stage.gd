@@ -19,11 +19,13 @@ const CREATION_MOVE_MS: float = 495.0
 ## The screen is 1366 × 768; the stage-level controls are placed in its pixels.
 const SCREEN_CENTER := Vector2(683, 384)
 const BGM: String = "BgmUI/TitleClassic"
-const VERSION: String = "Ver. 1.0.1"
+## The version text ("Ver. " + the project's application/config/version): Arial 11 bold, antialiased, in the
+## client's own opaque #8B8172 (login-screens.md; Login.img's LoginStart/version node is never read). Its glyph tops
+## sit at y 6 (the spec's y 7 is the client's text origin).
+const VERSION_FORMAT: String = "Ver. %s"
+const VERSION_SETTING: String = "application/config/version"
 const VERSION_RIGHT: int = 70
 const VERSION_TOP: int = 6
-## The version text: Arial 11 bold in the client's own opaque #8B8172 (login-screens.md; Login.img's
-## LoginStart/version node is never read). Its glyph tops sit at y 6 (the spec's y 7 is the client's text origin).
 const VERSION_SIZE: int = 11
 const VERSION_COLOR := Color(0x8B8172FF)
 const FRAME_LAYER: int = 5
@@ -100,9 +102,11 @@ func _build_frame() -> void:
 	_world_select.pressed.connect(_on_world_select)
 	for button: TextureButton in [_exit, _back, _world_select]:
 		_frame.add_child(button)
-	var version: UiText = LoginArt.text(VERSION, VERSION_SIZE, true, VERSION_COLOR)
-	version.position = Vector2(SCREEN_CENTER.x * 2.0 - VERSION_RIGHT - ceilf(LoginArt.text_width(version, VERSION)),
-			VERSION_TOP)
+	var version_text: String = VERSION_FORMAT % str(ProjectSettings.get_setting(VERSION_SETTING, ""))
+	var version: UiText = LoginArt.text(version_text, VERSION_SIZE, true, VERSION_COLOR)
+	version.font = Assets.ui_font(VERSION_SIZE, true, "arial", true)
+	version.position = Vector2(
+			SCREEN_CENTER.x * 2.0 - VERSION_RIGHT - ceilf(LoginArt.text_width(version, version_text)), VERSION_TOP)
 	_frame.add_child(version)
 
 
