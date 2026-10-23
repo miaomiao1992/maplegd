@@ -87,6 +87,8 @@ const SELECT_WIDTH: float = 194.0
 const NAME_AT := Vector2(30, 55)
 const NAME_WIDTH: float = 196.0
 const NAME_COLOR := Color8(0x33, 0x33, 0x33)
+## The rows' text size (Arial 12, matched to live; the spec's fType says 11).
+const ROW_FONT_SIZE: int = 12
 const PREFIX_COLOR := Color8(0xFF, 0x20, 0x20)
 const HEADER_FORMAT: String = "%s (%d)"
 const CLOSE_AT := Vector2(227, 7)
@@ -423,8 +425,8 @@ func _draw() -> void:
 					.floor())
 		return
 	var header_font: Font = Assets.ui_font(12)
-	var font: Font = Assets.ui_font(11)
-	var prefix_font: Font = Assets.ui_font(11, true)
+	var font: Font = Assets.ui_font(ROW_FONT_SIZE)
+	var prefix_font: Font = Assets.ui_font(ROW_FONT_SIZE, true)
 	var shift: float = IN_PROGRESS_SHIFT if _tab == Tab.IN_PROGRESS else 0.0
 	for line: int in ROWS:
 		var index: int = _scroll.first + line
@@ -452,11 +454,11 @@ func _draw() -> void:
 		var x: float = NAME_AT.x + shift
 		var prefix: String = str(quest.info.get("type", ""))
 		if not prefix.is_empty() and prefix_font != null:
-			_draw_text(prefix_font, 11, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
-			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 3
+			_draw_text(prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
+			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW_FONT_SIZE).x + 3
 		var room: float = NAME_WIDTH - (x - NAME_AT.x) - shift
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
-		_draw_text(font, 11, cut_text(font, 11, row_name, room), Vector2(x, NAME_AT.y + dy),
+		_draw_text(font, ROW_FONT_SIZE, cut_text(font, ROW_FONT_SIZE, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
 
 

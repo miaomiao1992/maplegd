@@ -60,13 +60,18 @@ const MENU_DROP: int = 10
 const MARKER_WIDTH: int = 18
 
 ## [param text] as tokens: plain runs, [constant BREAK] and "#" codes (a run-to-'#' code without its closing '#').
-static func tokenize(text: String) -> PackedStringArray:
+## [param lone_lf_breaks]: a lone LF breaks like CR (the clone's own scripts); the quest window's text skips it (live).
+## [param split_literal_crlf]: a literal "\r\n" is two breaks (the quest window, live), not one.
+static func tokenize(text: String, lone_lf_breaks: bool = true, split_literal_crlf: bool = false) -> PackedStringArray:
 	var tokens := PackedStringArray()
 	var plain: String = ""
 	var index: int = 0
 	var length: int = text.length()
 	while index < length:
 		var character: String = text[index]
+		if character == "\n" and not lone_lf_breaks:
+			index += 1
+			continue
 		if character == "\r" or character == "\n" or (character == "\\" and index + 1 < length
 				and text[index + 1] != "#"):
 			if not plain.is_empty():
@@ -77,7 +82,7 @@ static func tokenize(text: String) -> PackedStringArray:
 				index += 2
 			elif character == "\\":
 				# A literal "\r\n" is one break, like a real CR LF.
-				index += 4 if text.substr(index, 4) == "\\r\\n" else 2
+				index += 4 if text.substr(index, 4) == "\\r\\n" and not split_literal_crlf else 2
 			else:
 				index += 1
 			continue
@@ -117,11 +122,14 @@ static func tokenize(text: String) -> PackedStringArray:
 static func layout(text: String, width: int, margin: int, default_color: int, context: Dictionary = {}) -> Dictionary:
 	var state := _Layout.new(width, margin, int(context.get("font_size", FONT_SIZE)),
 			int(context.get("line_height", FONT_HEIGHT)))
+	if context.has("empty_line_height"):
+		state.empty_height = int(context["empty_line_height"])
 	var colors: Array = context.get("colors", COLORS)
 	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
 	var bold: bool = false
-	for token: String in tokenize(text):
+	for token: String in tokenize(text, bool(context.get("lone_lf_breaks", true)),
+			bool(context.get("split_literal_crlf", false))):
 		if token == BREAK:
 			state.end_line(true)
 			continue
@@ -234,6 +242,8 @@ class _Layout:
 	var x: int
 	var y: int
 	var menu: int = -1
+	## An empty line's height before the gap (the font height unless the context says "empty_line_height").
+	var empty_height: int = 0
 	## Set by "#w": the pieces from here on show at once.
 	var instant: bool = false
 	var _line: Array[Piece] = []
@@ -250,6 +260,7 @@ class _Layout:
 		y = margin
 		_font_size = font_size
 		_font_height = font_height
+		empty_height = font_height
 		_font = Assets.ui_font(font_size)
 		_bold_font = Assets.ui_font(font_size, true)
 
@@ -325,7 +336,7 @@ class _Layout:
 	func end_line(forced: bool) -> void:
 		if _line.is_empty() and not forced:
 			return
-		var height: int = _line_height if not _line.is_empty() else _font_height
+		var height: int = _line_height if not _line.is_empty() else empty_height
 		for piece: Piece in _line:
 			var room: int = height - piece.rect.size.y
 			@warning_ignore("integer_division")
