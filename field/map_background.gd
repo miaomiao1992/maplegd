@@ -170,8 +170,10 @@ func _update_sprite() -> void:
 		player.animation = background_set.get_animation(data.number)
 		player.visible = false
 		add_child(player)
+		material = MapBlend.material_for(player.animation.properties if player.animation != null else {})
 	else:
 		sprite = background_set.get_sprite(data.number)
+		material = MapBlend.material_for(sprite.properties if sprite != null else {})
 	queue_redraw()
 
 

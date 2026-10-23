@@ -132,6 +132,7 @@ func _update_animation() -> void:
 	MapScene.use_assets_of(self)
 	var object_set: MapObjectSetData = Assets.object_set(object_set_name) if not object_set_name.is_empty() else null
 	animation = object_set.get_animation(animation_path) if object_set != null else null
+	material = MapBlend.material_for(animation.properties if animation != null else {})
 	_read_motion()
 
 
