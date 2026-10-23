@@ -1837,13 +1837,14 @@ func _spawn_player() -> void:
 		player.look = player.look + [["Weapon", player_weapon]]
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
+	# The tag (relative z 2) goes in first, so z-3 art restored below draws over it (map-rendering.md 14).
+	_player_tag = NameTag.for_character(player_stats.character_name)
+	_player_tag.style = player.get_ring_value("nameTag")
+	player.add_child(_player_tag)
 	# Diseases carry over a map change: their art comes back on the new character (Phase 3 audit LIF-05).
 	for stat: int in TemporaryStats.DISEASES.values() + [TemporaryStats.SLOW]:
 		if player_stats.temporary.regular.has(stat):
 			player.set_disease_art(player_stats.temporary.get_reason(stat), true)
-	_player_tag = NameTag.for_character(player_stats.character_name)
-	_player_tag.style = player.get_ring_value("nameTag")
-	player.add_child(_player_tag)
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
