@@ -134,8 +134,8 @@ const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item \r
 		+ "requirement."
 const EQUIP_JOB_FAILED: String = "Your current job\r\n cannot equip the selected item."
 const EQUIP_TAB_FULL: String = "The equipped item cannot be removed, as your Equip tab is full."
-## A scroll that doesn't fit the equip (SP 2977).
-const SCROLL_REFUSED: String = "You cannot use that item on this equipment."
+## A scroll that doesn't fit the equip (SP 3539, in a notice box).
+const SCROLL_REFUSED: String = "Cannot be used on this item."
 ## Drop refusals and questions (StringPool 3099, 1294, 155, 1305, 1306, 1307).
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
@@ -739,14 +739,19 @@ func _request(source: int, destination: int, count: int) -> void:
 	_let_go()
 
 
-## Uses the scroll in Use-tab [param scroll_slot] on the equip at [param tab] / [param equip_position] (items.md
-## "Scrolling" 2): only a scroll (204xxxx) on an equip of its category ((scroll id % 10000) / 100 = (equip id /
-## 10000) % 100) whose reqLevel is within the scroll's range, else SP 2977; the upgrade slots left are the
-## server's to check. Then the exclusive gate.
+## Uses the scroll in Use-tab [param scroll_slot] on the worn equip at [param tab] / [param equip_position] (items.md
+## "Scrolling" 0-2; the equipment window's slots are CW's only target): the drop plays DragEnd, an empty slot does
+## nothing, the dead get SP 93; only a scroll (204xxxx) on an equip of its category ((scroll id % 10000) / 100 =
+## (equip id / 10000) % 100) whose reqLevel is within the scroll's range, else SP 3539; the upgrade slots left are
+## the server's to check. Then the exclusive gate (silent).
 func try_scroll(scroll_slot: int, tab: int, equip_position: int) -> void:
 	var scroll_entry: Array = inventory.get(ItemData.Tab.USE, {}).get(scroll_slot, [])
 	var equip_entry: Array = inventory.get(tab, {}).get(equip_position, [])
+	Sfx.play(self, DRAG_END_SOUND)
 	if scroll_entry.is_empty() or equip_entry.is_empty():
+		return
+	if is_dead.call():
+		notice_wanted.emit(DEAD)
 		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])

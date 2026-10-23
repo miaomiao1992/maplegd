@@ -82,11 +82,17 @@ const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
 		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
 const CHARM_SAVED: String = "The EXP did not drop after using %s item."
-## Scroll results naming the scroll and the equip (SP 438, 440, 442) and the "can't use" line (SP 3539).
-const SCROLL_SUCCEEDED: String = "The %s lights up, and its mysterious energies transfer to %s."
-const SCROLL_FAILED: String = "The %s lights up, but nothing happens to %s."
-const SCROLL_DESTROYED: String = "The power of %s has destroyed %s."
-const SCROLL_CANNOT_USE: String = "Cannot be used on this item."
+## Scroll result lines by result code: [named (both ids known), id-less] (SP 438 / 437, 440 / 439, 442 / 441,
+## 3540 / 3539; items.md "Scrolling" 5).
+const SCROLL_LINES: Dictionary = {
+	ServerScrolls.Result.SUCCEEDED: ["The %s lights up, and its mysterious energies transfer to %s.",
+		"The scroll lights up, and then its mysterious power has been transferred to the item."],
+	ServerScrolls.Result.FAILED: ["The %s lights up, but nothing happens to %s.",
+		"The scroll lights up, but the item winds up as if nothing happened."],
+	ServerScrolls.Result.DESTROYED: ["The power of %s has destroyed %s.",
+		"The item is destroyed due to the overwhelming power of the scroll."],
+	ServerScrolls.Result.CANNOT_USE: ["In %s, you cannot use %s.", "Cannot be used on this item."],
+}
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
@@ -1117,24 +1123,24 @@ func _show_field_effect(message: Dictionary) -> void:
 				Sfx.play(self, "Field/" + sound_name)
 
 
-## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4): the local character's line names both items (SP 438,
-## 440, 442; 3539 when it can't be used). The chat type and the effect on the character are assumed until the RE's
-## trace lands.
+## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4-5), on arrival: the scrolling character plays
+## Enchant/Success or Enchant/Failure (everyone sees it; only the local one hears it), and the local character gets
+## the light-red line, naming both items when both ids are known (the 3540 form names the equip, then the scroll).
 func _show_scroll_result(message: Dictionary) -> void:
 	if session == null or int(message["character_id"]) != session.character.id:
 		return
+	var result: int = int(message["result"])
+	if player != null:
+		player.play_scroll_result(result == ServerScrolls.Result.SUCCEEDED, true)
 	var scroll: ItemData = Assets.item(int(message["scroll_id"]))
 	var equip: ItemData = Assets.item(int(message["equip_id"]))
-	var names: Array = [scroll.item_name if scroll != null else "", equip.item_name if equip != null else ""]
-	match int(message["result"]):
-		ServerScrolls.Result.SUCCEEDED:
-			hud.chat_log.add_line(SCROLL_SUCCEEDED % names, ChatLog.SYSTEM)
-		ServerScrolls.Result.FAILED:
-			hud.chat_log.add_line(SCROLL_FAILED % names, ChatLog.SYSTEM)
-		ServerScrolls.Result.DESTROYED:
-			hud.chat_log.add_line(SCROLL_DESTROYED % names, ChatLog.SYSTEM)
-		_:
-			hud.chat_log.add_line(SCROLL_CANNOT_USE, ChatLog.SYSTEM)
+	var lines: Array = SCROLL_LINES.get(result, SCROLL_LINES[ServerScrolls.Result.CANNOT_USE])
+	if scroll == null or equip == null:
+		hud.chat_log.add_line(lines[1], ChatLog.SYSTEM)
+	elif result == ServerScrolls.Result.CANNOT_USE:
+		hud.chat_log.add_line(lines[0] % [equip.item_name, scroll.item_name], ChatLog.SYSTEM)
+	else:
+		hud.chat_log.add_line(lines[0] % [scroll.item_name, equip.item_name], ChatLog.SYSTEM)
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.

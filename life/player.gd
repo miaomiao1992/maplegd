@@ -51,6 +51,9 @@ const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 const JOB_CHANGED_EFFECT: String = "JobChanged"
 const QUEST_CLEAR_EFFECT: String = "QuestClear"
+## The scroll result effects (Effect/BasicEff.img).
+const SCROLL_SUCCESS_EFFECT: String = "Enchant/Success"
+const SCROLL_FAILURE_EFFECT: String = "Enchant/Failure"
 ## The weapons Soul Arrow shoots for (bows and crossbows).
 const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [WeaponAttack.WeaponType.BOW,
 		WeaponAttack.WeaponType.CROSSBOW]
@@ -1699,6 +1702,18 @@ func apply_stat_change(changed: Dictionary) -> void:
 		Sfx.play(self, "Game/LevelUp")
 	if stats.job != old_job:
 		_play_job_changed()
+
+
+## A scroll result on this character (items.md "Scrolling" 4): BasicEff's Enchant/Success (else Enchant/Failure)
+## once in front of the body (z 3), flipped with it; the local character also hears EnchantSuccess / EnchantFailure.
+func play_scroll_result(succeeded: bool, local: bool) -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	var shown: String = SCROLL_SUCCESS_EFFECT if succeeded else SCROLL_FAILURE_EFFECT
+	if effects != null and effects.animations.has(shown):
+		_play_owned_effect(effects.get_animation(shown), not MoveAction.is_facing_left(controller.move_action),
+				SKILL_EFFECT_Z)
+	if local:
+		Sfx.play(self, "Game/EnchantSuccess" if succeeded else "Game/EnchantFailure")
 
 
 ## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
