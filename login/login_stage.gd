@@ -377,6 +377,10 @@ func _enter_game(character_id: int, map_id: int) -> void:
 		return
 	_entering = true
 	_set_locked(true)
+	# The server accepted the character: Game/GameIn plays now, on character select (live recording 2026-10-24), and
+	# the login music fades out with the screen.
+	Sfx.play(self, "Game/GameIn")
+	_bgm.play("", int(ENTER_FADE_MS))
 	_fade.name = &"Fade"
 	add_child(_fade)
 	var tween: Tween = create_tween()

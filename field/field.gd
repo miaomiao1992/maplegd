@@ -273,10 +273,11 @@ func _ready() -> void:
 		scaler.connect(&"resolution_changed", _on_resolution_changed)
 	if map_id != 0:
 		load_map(map_id)
-		# Entering the game plays Game/GameIn (audio.md 6).
-		Sfx.play(self, "Game/GameIn")
-		# From the login screen the first map fades in from black, like a map change.
-		if fade_in_on_start:
+		# From the login screen the first map fades in from black, like a map change; Game/GameIn (audio.md 6) has
+		# played already, when the server accepted the character. A debug scene that starts in a map plays it here.
+		if not fade_in_on_start:
+			Sfx.play(self, "Game/GameIn")
+		else:
 			_screen_fade.set_brightness(0)
 			_fade_in_ms = 0.0
 			_fade_in_length_ms = LOGIN_FADE_IN_MS
