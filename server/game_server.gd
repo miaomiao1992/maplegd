@@ -143,9 +143,15 @@ func save_character(session: ClientSession) -> void:
 
 ## The spawn portal (type 0) of [param session]'s map nearest to where its character stands ("sp" when none).
 func get_nearest_spawn(session: ClientSession) -> String:
+	var nearest: PortalData = get_nearest_spawn_point(session)
+	return nearest.portal_name if nearest != null else "sp"
+
+
+## The spawn point of [param session]'s map nearest to the character, or null.
+func get_nearest_spawn_point(session: ClientSession) -> PortalData:
 	if session.field == null:
-		return "sp"
-	var best: String = "sp"
+		return null
+	var best: PortalData = null
 	var best_distance: float = INF
 	var at := Vector2(session.character.x, session.character.y)
 	for portal: PortalData in session.field.data.portals:
@@ -154,7 +160,7 @@ func get_nearest_spawn(session: ClientSession) -> String:
 		var distance: float = at.distance_squared_to(Vector2(portal.x, portal.y))
 		if distance < best_distance:
 			best_distance = distance
-			best = portal.portal_name
+			best = portal
 	return best
 
 

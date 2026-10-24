@@ -91,8 +91,12 @@ func change_channel(session: ClientSession, target: int) -> void:
 		return
 	var character: ServerCharacter = session.character
 	var map_id: int = session.field.map_id if session.field != null else character.map_id
-	var portal: String = from.get_nearest_spawn(session)
+	# Live CW lands the character at the nearest spawn point (the user, 2026-10-24); spawn points mostly share the
+	# name "sp", so its position goes as the chase.
+	var spawn: PortalData = from.get_nearest_spawn_point(session)
+	var landing := Vector2i(spawn.x, spawn.y) if spawn != null else Vector2i(character.x, character.y)
 	from.leave_game(session)
 	character.map_id = map_id
 	channels[target].enter_game(session, character)
-	session.send_to_client(Packet.channel_changed(target, map_id, portal, Vector2i(character.x, character.y)))
+	session.send_to_client(Packet.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp",
+			landing))

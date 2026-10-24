@@ -1164,7 +1164,7 @@ func _handle_message(message: Dictionary) -> void:
 			# character as on a first login.
 			channel = int(message["channel"])
 			hud.exclusive_gate.clear()
-			# The character arrives where it stood (the chase position; field.md "Entering a map" 2).
+			# The character arrives at the chase position: the nearest spawn point (login-and-channels.md 6).
 			var chase: Variant = null
 			if message.has("x"):
 				chase = Vector2i(int(message["x"]), int(message["y"]))
