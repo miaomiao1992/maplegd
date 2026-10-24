@@ -1081,9 +1081,9 @@ static func character_info_request(character_id: int) -> Dictionary:
 
 
 static func character_info(character_id: int, character_name: String, level: int, job: int, fame_value: int,
-		look: Array) -> Dictionary:
+		look: Array, items: Array) -> Dictionary:
 	return {"op": CHARACTER_INFO, "character_id": character_id, "name": character_name, "level": level, "job": job,
-		"fame": fame_value, "look": look}
+		"fame": fame_value, "look": look, "items": items}
 
 
 static func fame(character_id: int, up: bool) -> Dictionary:

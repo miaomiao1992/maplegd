@@ -17,7 +17,15 @@ static func request_info(session: ClientSession, message: Dictionary) -> void:
 		return
 	var stats: CharacterStats = target.character.stats
 	session.send_to_client(Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
-			stats.fame, target.character.get_look()))
+			stats.fame, target.character.get_look(), _get_equipped(target.character)))
+
+
+## [param character]'s equipped (not cash) item ids in slot order, for the item list.
+static func _get_equipped(character: ServerCharacter) -> Array:
+	var slots: Dictionary = character.inventory.tabs.get(ItemData.Tab.EQUIP, {})
+	var worn: Array = slots.keys().filter(func(slot: Variant) -> bool: return int(slot) < 0)
+	worn.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) > int(b))
+	return worn.map(func(slot: Variant) -> int: return int((slots[slot] as Array)[0]))
 
 
 ## A fame request ([constant Packet.FAME]: "character_id", "up").

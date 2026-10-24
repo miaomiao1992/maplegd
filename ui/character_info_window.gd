@@ -1,11 +1,13 @@
 ## The Character Info window (ui-windows.md 35-36; UI/CharacterInfo.img/RemoteInfo, window 17): 320 × 183 with
 ## "backgrnd_detail" at (8, 25); the character's avatar at (68, 119); its name centered on x 67 at y 129 (Arial 12
 ## white, cut to 84 px); level, job, fame and guild ("-": no guilds) at x 208 on rows 55 / 74 / 93 / 112 (Arial 12
-## black) with labels at x 165 ("LEVEL", "JOB", "FAME" in Arial 11 white; "GUILD" Arial 12 #E5A7C1). Buttons:
+## black) with labels centered on x 165 ("labelOffset" −43; "LEVEL", "JOB", "FAME" in Arial 11 white; "GUILD" Arial 12
+## #E5A7C1). Basic's BtClose at (300, 7) closes it (measured from live screenshots). Buttons:
 ## party (130, 133), trade (223, 133), item list (214, 26), citizenship (130, 26), fame up / down (285, 94) /
 ## (298, 94). Party needs another character and (no party or the leader); trade another character; the fame buttons
 ## another character and no fame block. Opens in the screen's center; Esc closes it; dragged by its top 20 px
-## (assumed). The item list, citizenship and pet panels and trade wait for their systems.
+## (assumed). The item list button toggles [CharacterItemList] at x 317 (measured). The citizenship and pet panels and
+## trade wait for their systems.
 class_name CharacterInfoWindow
 extends Control
 
@@ -26,6 +28,8 @@ const GUILD_COLOR := Color8(0xE5, 0xA7, 0xC1)
 const NO_GUILD: String = "-"
 const DRAG_HEIGHT: float = 20.0
 const BUTTONS: Array[String] = ["party", "trade", "toggleItemlist", "showCitizenship", "upPop", "downPop"]
+const CLOSE_AT := Vector2(300, 7)
+const ITEM_LIST_AT := Vector2(317, 0)
 
 var character_id: int = 0
 var character_name: String = ""
@@ -33,6 +37,8 @@ var level: int = 0
 var job: int = 0
 var fame: int = 0
 var look: Array = []
+## The character's equipped item ids, in slot order.
+var items: Array = []
 ## Whether this is the local character's own window, and the client's fame block.
 var own: bool = false
 var fame_blocked: bool = false
@@ -41,6 +47,7 @@ var can_invite: bool = true
 var _grab: Variant = null
 var _avatar: Avatar
 var _text_layer: Control
+var _item_list: CharacterItemList
 
 
 static func create() -> CharacterInfoWindow:
@@ -56,8 +63,10 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	job = int(info["job"])
 	fame = int(info["fame"])
 	look = info.get("look", [])
+	items = info.get("items", [])
 	own = is_own
 	if is_inside_tree():
+		_item_list.set_items(items)
 		_avatar.wear(look)
 		_avatar.show_action(_avatar.stand_action, false)
 		refresh()
@@ -91,6 +100,20 @@ func _ready() -> void:
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 		add_child(button)
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	if basic != null:
+		var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
+		close.name = "BtClose"
+		close.position = CLOSE_AT
+		Hud.add_button_sounds(close)
+		close.pressed.connect(func() -> void: visible = false)
+		add_child(close)
+	_item_list = CharacterItemList.new()
+	_item_list.name = "ItemList"
+	_item_list.items = items
+	_item_list.position = ITEM_LIST_AT
+	_item_list.visible = false
+	add_child(_item_list)
 	refresh()
 
 
@@ -120,8 +143,10 @@ func _draw_texts() -> void:
 		var top: float = ROW_TOPS[index]
 		var label_font: Font = font if index == 3 else (small if small != null else font)
 		var label_size: int = 12 if index == 3 else 11
-		_text_layer.draw_string(label_font, Vector2(LABEL_X, top + label_font.get_ascent(label_size)), LABELS[index],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, GUILD_COLOR if index == 3 else Color.WHITE)
+		var label_width: float = label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
+		_text_layer.draw_string(label_font, Vector2(floorf(LABEL_X - label_width / 2.0),
+				top + label_font.get_ascent(label_size)), LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, label_size,
+				GUILD_COLOR if index == 3 else Color.WHITE)
 		_text_layer.draw_string(font, Vector2(VALUE_X, top + font.get_ascent(12)), values[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 				Color.BLACK)
 
@@ -132,6 +157,8 @@ func _on_button(button_name: String) -> void:
 			party_requested.emit(character_name)
 		"upPop", "downPop":
 			fame_requested.emit(character_id, button_name == "upPop")
+		"toggleItemlist":
+			_item_list.visible = not _item_list.visible
 
 
 func _gui_input(event: InputEvent) -> void:
