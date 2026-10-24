@@ -5,7 +5,8 @@
 ## foothold), or after [constant AIR_WARP_MS] without a foothold. It snaps onto the owner's ladder or rope and climbs
 ## with them; when the owner leaves it, the pet waits [constant LADDER_WAIT_MS] and jumps off toward them. On another
 ## platform group it walks toward the owner and down-jumps when the owner is below; it never walks off a ledge.
-## Like the player's, it records its path for the others.
+## With the auto-move skill it walks to [member drop_x] instead while one is set (pets.md "Pickup" 3). Like the
+## player's, it records its path for the others.
 class_name PetMovementController
 extends MovementController
 
@@ -31,6 +32,8 @@ const LADDER_HOP_VY: float = -200.0
 
 ## The owner's movement.
 var followed: MovementController
+## The x of the drop the pet walks to (auto-move), or NAN to follow the owner.
+var drop_x: float = NAN
 var _air_ms: int = 0
 var _left_ladder_ms: int = -1
 var _direction: int = 0
@@ -112,10 +115,12 @@ func _warp() -> void:
 func _steer_toward(dx: float) -> void:
 	var same_group: bool = foothold == null or followed.foothold == null or followed.group == group
 	var target: float = dx
-	if same_group:
+	if not is_nan(drop_x):
+		target = drop_x - x
+	elif same_group:
 		target = dx + (BEHIND if MoveAction.is_facing_left(followed.move_action) else -BEHIND)
 	var distance: float = absf(target)
-	var owner_vertical: bool = absf(followed.vy) > 0.0 or followed.foothold == null
+	var owner_vertical: bool = (absf(followed.vy) > 0.0 or followed.foothold == null) and is_nan(drop_x)
 	if _direction == 0:
 		if distance >= STOP_DISTANCE or (distance > NEAR and not owner_vertical):
 			_direction = 1 if target > 0.0 else -1

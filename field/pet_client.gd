@@ -58,6 +58,11 @@ const BALLOON_STYLE: String = "pet/%d"
 const COMMAND_STAND_MS: int = 500
 ## The characters a named command may have after the name.
 const NAME_SEPARATORS: String = "!,~"
+## The auto-move search box around the pet (pets.md "Formulas").
+const SEARCH_HALF_WIDTH: int = 125
+const LONG_SEARCH_HALF_WIDTH: int = 275
+const SEARCH_ABOVE: int = 50
+const SEARCH_BELOW: int = 10
 ## The pet's touch box around its feet for pickups (assumed: the stand frame's size).
 const PICK_BOX := Rect2i(-20, -40, 40, 50)
 const PICK_RETRY_MS: int = 3000
@@ -317,6 +322,7 @@ func tick(elapsed_ms: int, now_ms: int) -> void:
 		_controller.work(elapsed_ms)
 		_stood_ms = _stood_ms + elapsed_ms \
 				if MoveAction.get_action(_controller.move_action) == MoveAction.STAND else 0
+		_pick_drop_target(now_ms)
 		local_view.tick(elapsed_ms)
 		_try_pick_up(now_ms)
 	for view: PetView in remote_views.values():
@@ -466,6 +472,29 @@ func _try_pick_up(now_ms: int) -> void:
 		_pick_retry_ms[drop.id] = now_ms + PICK_RETRY_MS
 		_send.call(Packet.pet(ServerPets.Action.PICKUP, {"id": drop.id}))
 		return
+
+
+## Auto-move (skill 0x4; pets.md "Pickup" 3): the nearest drop by |dx| the pet could take within its search box
+## (±125 px, ±275 with 0x2; 50 above to 10 below) and on its foothold group becomes its target; none: it follows.
+func _pick_drop_target(now_ms: int) -> void:
+	var skill: int = int(record.get("skill", 0))
+	_controller.drop_x = NAN
+	if not item_pouch or not skill & ServerPets.SKILL_DROP_SWEEP or _controller.foothold == null:
+		return
+	var half: int = LONG_SEARCH_HALF_WIDTH if skill & ServerPets.SKILL_LONG_RANGE else SEARCH_HALF_WIDTH
+	var best: float = INF
+	for drop: DropView in _field.drops.values():
+		if not is_instance_valid(drop) or not drop.is_pickable() or now_ms < int(_pick_retry_ms.get(drop.id, 0)):
+			continue
+		if drop.meso == 0 and not skill & ServerPets.SKILL_PICKUP_ITEM or not _field.may_pick_up(drop):
+			continue
+		var at: Vector2i = drop.get_pick_point()
+		var dx: float = at.x - _controller.x
+		var dy: float = at.y - _controller.y
+		if absf(dx) > half or dy < -SEARCH_ABOVE or dy > SEARCH_BELOW or absf(dx) >= best:
+			continue
+		best = absf(dx)
+		_controller.drop_x = at.x
 
 
 func _play_warp(view: PetView) -> void:
