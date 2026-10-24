@@ -121,16 +121,14 @@ func is_obstacle() -> bool:
 
 ## The obstacle's hit box in the map (field.md "Obstacles" 2): frame 0's lt / rb, around the object's current
 ## position (it follows its frame motion), mirrored for a flipped placement; empty when it's hidden, either point is
-## missing, or the box is under 5 px both ways. An object whose frame 0 has no box uses the shown frame's instead (the
-## Kerning lasers and moving/animal hurt while their boxed frames show): the RE's frame-0 rule makes them harmless,
-## but the user recalls the lasers doing 1 damage (field.md Obstacles 8, [R]).
+## missing, or the box is under 5 px both ways. The client reads frame 0 only (get_canvas(0) is a frame index), so
+## the Kerning elect lasers and moving/animal, boxed on later frames only, never hurt (field.md Obstacles 8; the
+## user's recollection of 1-damage lasers is [R], possibly laser/flowY).
 func get_obstacle_box() -> Rect2i:
 	if not is_visible_in_tree() or animation == null or animation.frames.is_empty():
 		return Rect2i()
 	var first: SpriteData = animation.frames[0]
 	if not first.properties.has("lt") or not first.properties.has("rb"):
-		first = get_current_frame()
-	if first == null or not first.properties.has("lt") or not first.properties.has("rb"):
 		return Rect2i()
 	var lt: Vector2i = first.properties["lt"]
 	var rb: Vector2i = first.properties["rb"]
