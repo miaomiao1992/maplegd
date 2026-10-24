@@ -200,14 +200,12 @@ func _send_channel_status(session: ClientSession, world: int) -> void:
 ## The world list: this server's one world with its channels and their loads (the flag and event message are never
 ## shown in CW).
 func get_world_list() -> Array:
-	return [{"id": _world.id, "name": _world.world_name, "flag": 0, "event_message": "",
-		"channels": _world.describe_channels(func(channel: int) -> int: return get_load(_world.id, channel))}]
+	return _world.get_world_list()
 
 
 ## [param world]'s [param channel]'s load gauge fill (0..[constant LOAD_GAUGE_PX] px).
 func get_load(world: int, channel: int) -> int:
-	@warning_ignore("integer_division")
-	return mini(get_user_count(world, channel) * LOAD_GAUGE_PX / CHANNEL_CAPACITY, LOAD_GAUGE_PX)
+	return _world.get_load(channel) if world == _world.id else 0
 
 
 ## How many characters are in the game on [param world]'s [param channel].

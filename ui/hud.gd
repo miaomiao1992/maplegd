@@ -6,6 +6,8 @@ extends CanvasLayer
 
 ## A Keyset key asked for key preset [param preset].
 signal preset_wanted(preset: int)
+## The channel window's key or the Menu's Channel entry (the field decides whether it opens).
+signal channel_window_wanted
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -33,6 +35,7 @@ var item_window: ItemWindow
 var quest_window: QuestWindow
 var minimap: MinimapWindow
 var world_map: WorldMapWindow
+var channel_window: ChannelWindow
 ## The current map (for the world map), set by the field.
 var get_map_id: Callable = func() -> int: return 0
 var quest_helper: QuestHelper
@@ -121,7 +124,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 				toggle_item_window())
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Item":
-				toggle_item_window())
+				toggle_item_window()
+			elif menu == "menu" and entry == "Channel":
+				channel_window_wanted.emit())
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -487,6 +492,27 @@ func close_trade_window() -> void:
 
 
 ## Whether a notice or Yes / No dialog is open (they run modally, so the field gets no keys).
+## Shows the channel window for world [param world_id]'s [param channels] with [param current] marked (made on first
+## use; Esc closes it).
+func show_channel_window(world_id: int, channels: Array, current: int) -> ChannelWindow:
+	if channel_window == null:
+		channel_window = ChannelWindow.create()
+		channel_window.visible = false
+		_root.add_child(channel_window)
+		channel_window.close_requested.connect(close_channel_window)
+		_track_escape(channel_window, close_channel_window)
+	channel_window.visible = true
+	channel_window.show_channels(world_id, channels, current)
+	_root.move_child(channel_window, -1)
+	_raise_popups()
+	return channel_window
+
+
+func close_channel_window() -> void:
+	if channel_window != null and channel_window.visible:
+		channel_window.visible = false
+
+
 func is_modal_open() -> bool:
 	for index: int in range(_modals.size() - 1, -1, -1):
 		if not is_instance_valid(_modals[index]) or _modals[index].is_queued_for_deletion():
@@ -719,6 +745,8 @@ func run_menu_function(id: int) -> void:
 			toggle_key_binding_window()
 		KeyMapData.MENU_QUEST:
 			toggle_quest_window()
+		KeyMapData.MENU_CHANNEL:
+			channel_window_wanted.emit()
 		KeyMapData.MENU_WORLD_MAP:
 			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:

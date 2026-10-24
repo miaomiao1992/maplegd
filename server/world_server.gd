@@ -46,14 +46,28 @@ func tick(elapsed_ms: int) -> void:
 		channel.tick(elapsed_ms)
 
 
-## The channel list the login sends: {"id", "name" (World-n), "load"} per channel ([param get_load]: channel → its
+## The channel list the login sends: {"id", "name" (World-n), "load"} per channel ([param load_of]: channel → its
 ## gauge fill).
-func describe_channels(get_load: Callable) -> Array:
+func describe_channels(load_of: Callable) -> Array:
 	var list: Array = []
 	for channel: GameServer in channels:
 		list.append({"id": channel.channel_id, "name": "%s-%d" % [world_name, channel.channel_id + 1],
-			"load": int(get_load.call(channel.channel_id))})
+			"load": int(load_of.call(channel.channel_id))})
 	return list
+
+
+## [param channel]'s load gauge fill (0..[constant LoginServer.LOAD_GAUGE_PX] px; full at
+## [constant LoginServer.CHANNEL_CAPACITY] players, assumed).
+func get_load(channel: int) -> int:
+	@warning_ignore("integer_division")
+	return mini(get_user_count(channel) * LoginServer.LOAD_GAUGE_PX / LoginServer.CHANNEL_CAPACITY,
+			LoginServer.LOAD_GAUGE_PX)
+
+
+## The world list (the login's form): this world with its channels and their loads (the flag and event message are
+## never shown in CW).
+func get_world_list() -> Array:
+	return [{"id": id, "name": world_name, "flag": 0, "event_message": "", "channels": describe_channels(get_load)}]
 
 
 ## How many characters play on [param channel].

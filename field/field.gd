@@ -30,6 +30,13 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
 const CANNOT_TELEPORT: String = "You cannot teleport from here."
+## Channel change messages (login-and-channels.md "Channel change" 3, 5). Assumed until traced: they go to the chat
+## log as system lines, and the generic refusal's wording.
+const IN_BATTLE: String = "You can't do that during battle. Please try again in %d sec."
+const CANNOT_ON_MAP: String = "You cannot do that on this map."
+const CANNOT_CHANGE_CHANNEL: String = "You cannot move to the requested channel."
+## The channel change's exclusive gate: 500 ms since the last reply.
+const CHANNEL_GATE_MS: int = 500
 ## The disease chat lines (StringPool 2062, 2070, 2063, 2065, 2069, 2071; Slow has none).
 const DISEASE_LINES: Dictionary[int, String] = {
 	TemporaryStats.SEAL: "You skill has been sealed up, making you unable to use it.",
@@ -199,6 +206,11 @@ var reactors: Dictionary[int, ReactorView] = {}
 var connection: ServerConnection
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
 static var server_address: String = ""
+## The world the character plays in, its channels as the login's world list said (the channel window shows only
+## these) and the channel it's on (0-based).
+var world_id: int = 0
+var world_channels: Array = []
+var channel: int = 0
 ## The status bar and side messages, kept across map changes.
 var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
@@ -741,6 +753,7 @@ func _add_hud() -> void:
 			connection.send(Packet.change_quick_slot_keys(keys))
 	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
 	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
+	hud.channel_window_wanted.connect(_open_channel_window)
 	hud.preset_wanted.connect(func(preset: int) -> void:
 		if connection != null:
 			connection.send(Packet.select_key_preset(preset)))
@@ -1053,7 +1066,24 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.TRANSFER_IGNORED:
 			hud.exclusive_gate.clear()
 			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
+		Packet.WORLD_LIST:
+			# A character that didn't come through the login screen learns its world here.
+			var worlds: Array = message.get("worlds", [])
+			if world_channels.is_empty() and not worlds.is_empty():
+				world_id = int(worlds[0].get("id", 0))
+				world_channels = worlds[0].get("channels", [])
+		Packet.CHANNEL_CHANGE_REFUSED:
+			hud.exclusive_gate.clear()
+			_show_channel_refusal(int(message["reason"]))
+		Packet.CHANNEL_CHANGED:
+			# The server moved the character: the map is entered again on the new channel, which sends the whole
+			# character as on a first login.
+			channel = int(message["channel"])
+			hud.close_channel_window()
+			hud.exclusive_gate.clear()
+			transfer_to(int(message["map_id"]), str(message["portal_name"]))
 		Packet.CHARACTER_DATA:
+			channel = int(message.get("channel", channel))
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
 			player_stats.apply_data(message["stats"])
 			if player != null and not (message.get("appearance", {}) as Dictionary).is_empty():
@@ -1389,6 +1419,53 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 			return
 	if not text.is_empty():
 		hud.chat_log.add_line(text, ChatLog.SYSTEM)
+
+
+## The channel window's key or the Menu's Channel entry: refused while a dialog is open, and on a map that forbids
+## migration (login-and-channels.md "Channel change" 1).
+func _open_channel_window() -> void:
+	if hud.is_modal_open() or hud.is_npc_dialog_open() or hud.is_trade_window_open() or world_channels.is_empty():
+		return
+	if hud.channel_window != null and hud.channel_window.visible:
+		hud.close_channel_window()
+		return
+	if _forbids_migration():
+		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		return
+	var window: ChannelWindow = hud.show_channel_window(world_id, world_channels, channel)
+	if not window.change_requested.is_connected(_request_channel_change):
+		window.change_requested.connect(_request_channel_change)
+
+
+## The client's checks before a channel change goes out, in order (login-and-channels.md "Channel change" 3): the
+## exclusive gate (silent), the battle lock (not for GMs), the map's no-migrate limit.
+func _request_channel_change(target: int) -> void:
+	if player == null or connection == null:
+		return
+	if not hud.exclusive_gate.can_send(player.stats.hp > 0, CHANNEL_GATE_MS):
+		return
+	var locked_ms: int = player.channel_lock_until_ms - Time.get_ticks_msec()
+	if locked_ms > 0 and not player_stats.is_gm():
+		hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatLog.SYSTEM)
+		return
+	if _forbids_migration():
+		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		return
+	hud.exclusive_gate.begin(player.stats.hp > 0, CHANNEL_GATE_MS)
+	connection.send(Packet.change_channel(target))
+
+
+func _forbids_migration() -> bool:
+	return data != null and data.info != null and data.info.field_limit & WorldServer.NO_MIGRATE_LIMIT != 0
+
+
+## The server's refusal of a channel change (login-and-channels.md "Channel change" 5).
+func _show_channel_refusal(reason: int) -> void:
+	match reason:
+		WorldServer.REFUSED_ON_MAP:
+			hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		_:
+			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatLog.SYSTEM)
 
 
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.

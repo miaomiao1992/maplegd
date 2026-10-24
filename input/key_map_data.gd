@@ -24,6 +24,8 @@ const MENU_WORLD_MAP: int = 5
 const MENU_MINIMAP: int = 7
 const MENU_SET_KEY: int = 9
 const MENU_QUEST: int = 8
+## The channel window (default key ",").
+const MENU_CHANNEL: int = 45
 const MENU_SHORTCUT: int = 14
 const MENU_QUICK_SLOT: int = 15
 const MENU_CHAT_EXPAND: int = 16

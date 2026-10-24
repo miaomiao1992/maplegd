@@ -43,6 +43,10 @@ var _move_ms: float = 0.0
 var _move_elapsed_ms: float = -1.0
 var _frame_ui: LoginFrame
 var _entries: Array = []
+## The world list as the server sent it, and the world and channel chosen.
+var _worlds: Array = []
+var _world: int = 0
+var _channel: int = 0
 var _last_selected: int = 0
 var _entering: bool = false
 var _fade := ScreenFade.new()
@@ -226,6 +230,7 @@ func _handle(message: Dictionary) -> void:
 			else:
 				show_notice(_login_notice(result))
 		Packet.WORLD_LIST:
+			_worlds = message["worlds"]
 			if _window is ServerSelectWindow:
 				# The list stays rolled up until a world is clicked (live 2026-10-23 screenshots and recording).
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
@@ -266,6 +271,8 @@ func _login_notice(result: int) -> String:
 
 
 func _choose_channel(world: int, channel: int) -> void:
+	_world = world
+	_channel = channel
 	connection.send(Packet.channel_select(world, channel))
 
 
@@ -406,6 +413,12 @@ func _start_field(character_id: int, map_id: int) -> void:
 			field.player_stats.character_name = str(entry["name"])
 	field.connection = connection
 	field.fade_in_on_start = true
+	# The channel window shows the login's world list.
+	field.world_id = _world
+	field.channel = _channel
+	for world: Dictionary in _worlds:
+		if int(world.get("id", -1)) == _world:
+			field.world_channels = world.get("channels", [])
 	connection = null
 	var parent: Node = get_parent()
 	parent.add_child(field)

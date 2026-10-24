@@ -586,7 +586,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# The first stage brings the whole character (a loaded one replaces what the client started with).
 			if first_stage:
 				session.send_to_client(Packet.character_data(session.character.stats.to_data(),
-						session.character.appearance))
+						session.character.appearance, channel_id))
+				# The channel window's list (a client from the login screen keeps the login's).
+				if world != null:
+					session.send_to_client(Packet.world_list(world.get_world_list(), world.id))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
 					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
 			# Like CW, the key settings come once, with the first stage (not again on every map change).

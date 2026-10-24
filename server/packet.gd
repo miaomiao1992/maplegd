@@ -473,8 +473,9 @@ static func logout_result() -> Dictionary:
 
 
 ## [param appearance]: {"skin", "face", "hair"} (empty: the client keeps its own look).
-static func character_data(stats: Dictionary, appearance: Dictionary = {}) -> Dictionary:
-	return {"op": CHARACTER_DATA, "stats": stats, "appearance": appearance}
+## [param channel]: the channel the character is on (0-based).
+static func character_data(stats: Dictionary, appearance: Dictionary = {}, channel: int = 0) -> Dictionary:
+	return {"op": CHARACTER_DATA, "stats": stats, "appearance": appearance, "channel": channel}
 
 
 static func joined(character_id: int) -> Dictionary:

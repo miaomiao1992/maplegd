@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/channel_window.gd" id="1_2x255"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/ChannelChange.png" id="2_1gkbu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(1, 1, 572, 61)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(1, 170, 572, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(1, 64, 572, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(422, 106, 108, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(1, 128, 108, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(221, 128, 108, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(111, 128, 108, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(331, 128, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(398, 128, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(1, 149, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(465, 128, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(532, 106, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(546, 106, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(532, 128, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("2_1gkbu")
+region = Rect2(560, 106, 12, 12)
+
+[node name="ChannelWindow" type="Control" unique_id=461778392]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_2x255")
+
+[node name="Top" type="TextureRect" parent="." unique_id=1159788543]
+layout_mode = 0
+offset_right = 572.0
+offset_bottom = 61.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Center" type="TextureRect" parent="." unique_id=733251429]
+layout_mode = 0
+offset_right = 572.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2")
+expand_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="." unique_id=1126744110]
+layout_mode = 0
+offset_right = 572.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="World" type="TextureRect" parent="." unique_id=459989800]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Cells" type="Control" parent="." unique_id=613532208]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="BtChange" type="TextureButton" parent="." unique_id=574186799]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_9")
+texture_pressed = SubResource("AtlasTexture_10")
+texture_hover = SubResource("AtlasTexture_12")
+texture_disabled = SubResource("AtlasTexture_11")
+
+[node name="BtCancel" type="TextureButton" parent="." unique_id=1732543983]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_13")
+texture_pressed = SubResource("AtlasTexture_14")
+texture_hover = SubResource("AtlasTexture_16")
+texture_disabled = SubResource("AtlasTexture_15")
+
+[node name="BtClose" type="TextureButton" parent="." unique_id=580365925]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_17")
+texture_pressed = SubResource("AtlasTexture_18")
+texture_hover = SubResource("AtlasTexture_20")
+texture_disabled = SubResource("AtlasTexture_19")

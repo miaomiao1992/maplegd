@@ -290,6 +290,13 @@ func get_skill_level(skill_id: int) -> int:
 	return mini(skill_level, skill.get_max_level()) if skill != null and skill.get_max_level() > 0 else skill_level
 
 
+## Whether the job is a GM's (branch 8 or 9).
+func is_gm() -> bool:
+	@warning_ignore("integer_division")
+	var branch: int = job % 1000 / 100
+	return branch == 8 or branch == 9
+
+
 ## True when the character, with the stat totals [param bonus] adds (the other equipment's "inc" sums), meets the
 ## requirements in [param info] of item [param item_id] (CItemInfo::IsAbleToEquip 0x1403E1B80; items.md
 ## "Equipment" 3): GMs (branch 8 or 9) always do; otherwise the gender from the id ((id / 1000) % 10: 0 / 5 male,
@@ -297,9 +304,7 @@ func get_skill_level(skill_id: int) -> int:
 ## "reqPOP" when it isn't 0, and "reqJob" must be 0 (anyone), -1 for beginners only, or have the bit of the job's
 ## branch (1 << (branch - 1)).
 func meets_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
-	@warning_ignore("integer_division")
-	var branch: int = job % 1000 / 100
-	if branch == 8 or branch == 9:
+	if is_gm():
 		return true
 	return meets_stat_requirements(info, bonus, item_id) and meets_job_requirement(info)
 

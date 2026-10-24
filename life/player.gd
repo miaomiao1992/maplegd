@@ -14,6 +14,8 @@ signal sit_requested(seat_id: int, chair_id: int)
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
+## How long attacking, a skill or a hit holds the battle locks (login-and-channels.md "Channel change").
+const BATTLE_LOCK_MS: int = 5000
 ## A portal teleport lands this far above the target portal, and another can't start until this long after
 ## it (field.md Portals 6).
 const TELEPORT_DROP: int = 10
@@ -244,6 +246,10 @@ var _touched_portal: PortalData
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
 var send_message: Callable
+## Until when (engine ms) the battle locks hold: the general one (shops, the Cash Shop) and the channel one (a channel
+## change; GMs aren't held).
+var battle_lock_until_ms: int = 0
+var channel_lock_until_ms: int = 0
 ## Where effects drawn above everything else go (set by the field); null draws them on the character.
 var top_layer: Node2D
 ## The node in [member top_layer] that follows the character.
@@ -1871,6 +1877,15 @@ func _get_top_anchor() -> Node2D:
 
 
 func _send(message: Dictionary) -> void:
+	# Attacking or using a skill raises both battle locks, being hit only the general one (login-and-channels.md
+	# "Channel change", settled 2026-10-23); each only ever grows.
+	match int(message.get("op", -1)):
+		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK, Packet.SKILL_USE:
+			var until: int = Time.get_ticks_msec() + BATTLE_LOCK_MS
+			battle_lock_until_ms = maxi(battle_lock_until_ms, until)
+			channel_lock_until_ms = maxi(channel_lock_until_ms, until)
+		Packet.USER_HIT:
+			battle_lock_until_ms = maxi(battle_lock_until_ms, Time.get_ticks_msec() + BATTLE_LOCK_MS)
 	if send_message.is_valid():
 		send_message.call(message)
 
