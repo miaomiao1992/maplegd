@@ -9,6 +9,8 @@ extends Node
 const MAP_FADE_OUT_MS: int = 300
 
 var track: String = ""
+## Silenced by a window that mutes the music (the crate result: items.md 10); the track keeps playing.
+var muted: bool = false
 var _player: AudioStreamPlayer
 
 
@@ -31,7 +33,7 @@ func play(track_name: String, fade_out_ms: int = MAP_FADE_OUT_MS, fade_in_ms: in
 	_player = AudioStreamPlayer.new()
 	_player.stream = stream
 	add_child(_player)
-	var volume: float = Sfx.bgm_volume()
+	var volume: float = _get_volume()
 	if fade_in_ms > 0:
 		_player.volume_db = linear_to_db(0.0001)
 		create_tween().tween_method(_set_linear.bind(_player), 0.0001, volume, fade_in_ms / 1000.0)
@@ -43,7 +45,22 @@ func play(track_name: String, fade_out_ms: int = MAP_FADE_OUT_MS, fade_in_ms: in
 ## Applies a changed BGM setting to the playing track.
 func refresh_volume() -> void:
 	if _player != null:
-		_player.volume_db = linear_to_db(maxf(Sfx.bgm_volume(), 0.0001))
+		_player.volume_db = linear_to_db(maxf(_get_volume(), 0.0001))
+
+
+## Mutes the track at once, or brings it back over [param fade_in_ms].
+func set_muted(mute: bool, fade_in_ms: int = 0) -> void:
+	muted = mute
+	if _player == null:
+		return
+	if mute or fade_in_ms <= 0:
+		refresh_volume()
+		return
+	create_tween().tween_method(_set_linear.bind(_player), 0.0001, maxf(_get_volume(), 0.0001), fade_in_ms / 1000.0)
+
+
+func _get_volume() -> float:
+	return 0.0 if muted else Sfx.bgm_volume()
 
 
 func _fade_out(player: AudioStreamPlayer, fade_ms: int) -> void:

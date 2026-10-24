@@ -1072,6 +1072,7 @@ func _add_hud() -> void:
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	hud.item_window.film_used.connect(beauty_album_client.use_film)
+	hud.item_window.crate_used.connect(cash_shop_client.use_crate)
 	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)
 	hud.item_window.pet_food_used.connect(pet_client.feed)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).

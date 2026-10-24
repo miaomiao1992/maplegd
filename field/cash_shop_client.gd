@@ -5,6 +5,8 @@
 ## the last reply's balance (the spec: the batch stops without it), and the batch ends with SP 590 / 581 / 580. A total
 ## over the balance is refused at once (SP 601). The exit button (or Esc, asked first) leaves: the server sends the
 ## character back to its map.
+## Mystery Fashion Crates open in the field (items.md 6): a double-click asks with the [CrateUseDialog], the
+## [CrateResultWindow] shows what came out (the BGM muted while it's open, back over 500 ms) and opens more.
 class_name CashShopClient
 extends RefCounted
 
@@ -25,6 +27,9 @@ const LEAVE_QUESTION: String = "Are you sure you want to leave the Cash Shop?"
 const CANNOT_ON_MAP: String = "You cannot do that on this map."
 ## TODO_DIALOG: CW's refusal text for unspent AP isn't pinned yet.
 const AP_LEFT: String = "You cannot enter the Cash Shop while you have AP left to distribute."
+## SP 1253: too few free Deco slots for the crates.
+const DECO_FULL: String = "Please empty %d slot(s) in your Decoration tab slots and try again."
+const BGM_BACK_MS: int = 500
 
 var stage: CashShopStage
 var locker: Array = []
@@ -37,6 +42,10 @@ var _queue: Array[int] = []
 var _bought: int = 0
 var _failed: int = 0
 var _waiting: bool = false
+var _crate_window: CrateResultWindow
+var _crate_pending: bool = false
+## The Cash slot the last crates were opened from.
+var _open_slot: int = 0
 
 
 func _init(field: Field, hud: Hud, send: Callable) -> void:
@@ -122,12 +131,75 @@ func handle(message: Dictionary) -> bool:
 				_hud.show_notice(EXPIRED_SHOP % expired_name)
 			else:
 				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatLog.SYSTEM)
+		ServerCashShop.Event.CRATE_RESULT:
+			_show_crate_result(int(message.get("crate_id", 0)), message.get("items", []), int(message.get("left", 0)))
+		ServerCashShop.Event.CRATE_FAILED:
+			_crate_pending = false
+			if int(message.get("reason", 0)) == ServerCrates.NO_ROOM:
+				_hud.show_notice(DECO_FULL % int(message.get("count", 1)))
 		ServerCashShop.Event.DELETED:
 			var gone: int = int(message.get("serial", 0))
 			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
 			if stage != null:
 				stage.set_locker(locker)
 	return true
+
+
+## A crate double-clicked in Cash slot [param slot]: the use dialog.
+func use_crate(slot: int, item_id: int) -> void:
+	if _crate_pending or is_instance_valid(_crate_window):
+		return
+	var dialog: CrateUseDialog = CrateUseDialog.create()
+	dialog.show_crate(item_id, _count_owned(item_id))
+	dialog.draw_requested.connect(func(count: int) -> void: _open_crates(slot, item_id, count))
+	_hud.show_modal(dialog)
+
+
+func _count_owned(item_id: int) -> int:
+	var owned: int = 0
+	for entry: Variant in (_field.inventory.get(ItemData.Tab.CASH, {}) as Dictionary).values():
+		if int((entry as Array)[0]) == item_id:
+			owned += int(entry[1])
+	return owned
+
+
+## Asks the server to open [param count] crates of [param item_id] (the stack in [param slot] first; another
+## stack when it's gone); each needs a free Deco slot (SP 1253).
+func _open_crates(slot: int, item_id: int, count: int) -> void:
+	if _crate_pending:
+		return
+	var cash: Dictionary = _field.inventory.get(ItemData.Tab.CASH, {})
+	if int((cash.get(slot, [0]) as Array)[0]) != item_id:
+		slot = 0
+		var slots: Array = cash.keys().filter(func(other: Variant) -> bool:
+			return int(other) > 0 and int((cash[other] as Array)[0]) == item_id)
+		slots.sort()
+		if slots.is_empty():
+			return
+		slot = int(slots[0])
+	var deco: Dictionary = _field.inventory.get(ItemData.Tab.DECO, {})
+	var free: int = 0
+	for deco_slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+		if not deco.has(deco_slot):
+			free += 1
+	if free < count:
+		_hud.show_notice(DECO_FULL % count)
+		return
+	_crate_pending = true
+	_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, {"slot": slot, "count": count}))
+	_open_slot = slot
+
+
+## The opened crates' items: the result window (opened once, the BGM muted until it closes).
+func _show_crate_result(crate_id: int, items: Array, left: int) -> void:
+	_crate_pending = false
+	if not is_instance_valid(_crate_window):
+		_crate_window = CrateResultWindow.create()
+		_crate_window.draw_requested.connect(func(count: int) -> void: _open_crates(_open_slot, crate_id, count))
+		_crate_window.tree_exiting.connect(func() -> void: _field.bgm.set_muted(false, BGM_BACK_MS))
+		_field.bgm.set_muted(true)
+		_hud.show_modal(_crate_window)
+	_crate_window.show_result(crate_id, items, left)
 
 
 ## Esc in the shop: asks before leaving.

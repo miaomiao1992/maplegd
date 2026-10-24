@@ -65,6 +65,8 @@ signal film_used(slot: int, item_id: int)
 ## Water of Life), and pet food in the Use tab (pets.md).
 signal pet_item_used(slot: int, item_id: int)
 signal pet_food_used(slot: int, item_id: int)
+## A Mystery Fashion Crate was double-clicked (its use dialog: items.md 6).
+signal crate_used(slot: int, item_id: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
@@ -762,6 +764,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	if ServerBeautyAlbum.FILMS.has(item_id):
 		film_used.emit(slot, item_id)
+		return
+	if ServerCrates.is_crate(item_id):
+		crate_used.emit(slot, item_id)
 		return
 	if ServerPets.is_pet(item_id) or item_id in [ServerPets.NAME_TAG, ServerPets.WATER_OF_LIFE] \
 			or ServerPets.get_skill_flag(item) != 0:

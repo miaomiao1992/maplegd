@@ -21,6 +21,8 @@ enum Action {
 	TO_INVENTORY = 4,
 	TO_LOCKER = 5,
 	DELETE = 6,
+	## Opening Mystery Fashion Crates in the field ([ServerCrates]).
+	OPEN_CRATE = 7,
 }
 
 ## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
@@ -36,6 +38,8 @@ enum Event {
 	REFUSED = 8,
 	MOVE_FAILED = 9,
 	EXPIRED = 10,
+	CRATE_RESULT = 11,
+	CRATE_FAILED = 12,
 }
 
 ## Buy failure reasons (the spec's reply codes).
@@ -116,6 +120,8 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_to_locker(server, session, int(message.get("tab", 0)), int(message.get("slot", 0)))
 		Action.DELETE:
 			_delete(server, session, int(message.get("serial", 0)))
+		Action.OPEN_CRATE:
+			ServerCrates.open(server, session, int(message.get("slot", 0)), int(message.get("count", 1)))
 
 
 ## The account's Maple Points.

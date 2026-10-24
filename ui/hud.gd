@@ -845,6 +845,11 @@ func play_screen_effect(shown: SpriteAnimationData) -> void:
 
 
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
+## Shows [param dialog] modal, centered over a click blocker.
+func show_modal(dialog: Control) -> void:
+	_show_modal(dialog)
+
+
 func _show_modal(dialog: Control) -> void:
 	# A notice or yes / no dialog plays DlgNotice (audio.md 11).
 	if dialog is NoticeDialog:
