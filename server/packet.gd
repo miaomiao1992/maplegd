@@ -464,6 +464,8 @@ const MINI_ROOM_EVENT: int = CLONE_OP_BASE + 137
 const MINI_ROOM_BALLOON: int = CLONE_OP_BASE + 138
 const MINI_ROOM_OMOK: int = 1
 const MINI_ROOM_MATCH_CARDS: int = 2
+## A player shop's balloon (the same balloon message).
+const MINI_ROOM_PLAYER_SHOP: int = 3
 const MINI_ROOM_CREATE: int = 0
 const MINI_ROOM_ENTER: int = 1
 const MINI_ROOM_LEAVE: int = 2
@@ -510,6 +512,46 @@ const MINI_ROOM_NOT_HERE: int = 5
 const MINI_ROOM_LEFT: int = 10
 const MINI_ROOM_EXPELLED: int = 11
 const MINI_ROOM_CLOSED_BY_OWNER: int = 12
+## Player shops (social.md "Player shops and hired merchants"): a request ("action" PLAYER_SHOP_*: CREATE "slot"
+## "title", ENTER "shop_id", LEAVE, CHAT "text", ADD "tab" "slot" "bundles" "per_bundle" "price", TAKE_BACK "index",
+## OPEN, CLOSE, BUY "index" "bundles", BAN "slot") and an event ("action" PLAYER_SHOP_EVENT_*: ENTERED (the shop),
+## ENTER_FAILED "reason", SEAT "slot" "user" ("name"), CLOSED "reason", CHAT "slot" "name" "text", LISTINGS
+## "listings", STATE "state", SOLD "sold" "total_sales" "total_received", RESULT "result").
+const PLAYER_SHOP: int = CLONE_OP_BASE + 139
+const PLAYER_SHOP_EVENT: int = CLONE_OP_BASE + 140
+const PLAYER_SHOP_CREATE: int = 0
+const PLAYER_SHOP_ENTER: int = 1
+const PLAYER_SHOP_LEAVE: int = 2
+const PLAYER_SHOP_CHAT: int = 3
+const PLAYER_SHOP_ADD: int = 4
+const PLAYER_SHOP_TAKE_BACK: int = 5
+const PLAYER_SHOP_OPEN: int = 6
+const PLAYER_SHOP_CLOSE: int = 7
+const PLAYER_SHOP_BUY: int = 8
+const PLAYER_SHOP_BAN: int = 9
+const PLAYER_SHOP_EVENT_ENTERED: int = 0
+const PLAYER_SHOP_EVENT_ENTER_FAILED: int = 1
+const PLAYER_SHOP_EVENT_SEAT: int = 2
+const PLAYER_SHOP_EVENT_CLOSED: int = 3
+const PLAYER_SHOP_EVENT_CHAT: int = 4
+const PLAYER_SHOP_EVENT_LISTINGS: int = 5
+const PLAYER_SHOP_EVENT_STATE: int = 6
+const PLAYER_SHOP_EVENT_SOLD: int = 7
+const PLAYER_SHOP_EVENT_RESULT: int = 8
+const PLAYER_SHOP_UNABLE: int = 0
+const PLAYER_SHOP_NOT_HERE: int = 1
+const PLAYER_SHOP_CLOSED: int = 2
+const PLAYER_SHOP_FULL: int = 3
+const PLAYER_SHOP_BANNED: int = 4
+const PLAYER_SHOP_LEFT: int = 5
+const PLAYER_SHOP_CLOSED_BY_OWNER: int = 6
+const PLAYER_SHOP_RESULT_BOUGHT: int = 0
+const PLAYER_SHOP_RESULT_SOLD_OUT: int = 1
+const PLAYER_SHOP_RESULT_NO_MESOS: int = 2
+const PLAYER_SHOP_RESULT_SELLER_CAP: int = 3
+const PLAYER_SHOP_RESULT_FULL: int = 4
+const PLAYER_SHOP_RESULT_STATE: int = 5
+const PLAYER_SHOP_RESULT_CANT_TRADE: int = 6
 ## The room's system lines (SP 482-496).
 const MINI_ROOM_LINE_STARTED: int = 0
 const MINI_ROOM_LINE_TURN: int = 1
@@ -1287,6 +1329,18 @@ static func mini_room_event(action: int, extra: Dictionary = {}) -> Dictionary:
 
 static func mini_room_balloon(character_id: int, balloon: Dictionary) -> Dictionary:
 	return {"op": MINI_ROOM_BALLOON, "character_id": character_id, "balloon": balloon.duplicate()}
+
+
+static func player_shop(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": PLAYER_SHOP, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func player_shop_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": PLAYER_SHOP_EVENT, "action": action}
+	message.merge(extra)
+	return message
 
 
 static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:

@@ -29,6 +29,8 @@ var party_quests: PartyQuests
 var trades: ServerTrades
 ## The channel's mini rooms (Omok, Match Cards).
 var mini_rooms: ServerMiniRooms
+## The channel's player shops.
+var player_shops: ServerPlayerShops
 var channel_id: int = 0
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
@@ -69,6 +71,7 @@ func _init() -> void:
 	party_quests = PartyQuests.new(self)
 	trades = ServerTrades.new(self)
 	mini_rooms = ServerMiniRooms.new(self)
+	player_shops = ServerPlayerShops.new(self)
 	exp_table = load(EXP_TABLE_PATH) as ExpTableData
 	drop_table = load(DROP_TABLE_PATH) as DropTableData
 	random.randomize()
@@ -194,6 +197,7 @@ func leave_game(session: ClientSession) -> void:
 	ServerStorage.close(session)
 	trades.on_left_map(session)
 	mini_rooms.leave(session)
+	player_shops.leave(session)
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
@@ -621,6 +625,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			trades.handle(session, message)
 		Packet.MINI_ROOM:
 			mini_rooms.handle(session, message)
+		Packet.PLAYER_SHOP:
+			player_shops.handle(session, message)
 		Packet.MAIL:
 			ServerMail.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
@@ -655,6 +661,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerStorage.close(session)
 			trades.on_left_map(session)
 			mini_rooms.leave(session)
+			player_shops.leave(session)
 			if session.field != null:
 				session.field.remove_session(session)
 			# Where the character appears, for the others in the map.

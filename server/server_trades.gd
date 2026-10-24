@@ -103,7 +103,8 @@ func on_left_map(session: ClientSession) -> void:
 ## Opens [param session]'s room (it waits alone) and invites [param target_id] from the same map; a missing,
 ## busy or GM target is refused with a chat line and the room stays open alone (social.md "Trade" 1-2).
 func _invite(session: ClientSession, target_id: int) -> void:
-	if is_trading(session):
+	if is_trading(session) or _server.mini_rooms.is_in_room(session) or _server.player_shops.is_in_shop(session):
+		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED, {"reason": Packet.TRADE_REFUSED_LATER}))
 		return
 	var trade := Trade.new(_next_id)
 	_next_id += 1
@@ -115,7 +116,8 @@ func _invite(session: ClientSession, target_id: int) -> void:
 	if target == null or target == session:
 		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED, {"reason": Packet.TRADE_REFUSED_NOT_FOUND}))
 		return
-	if is_trading(target) or target.character.stats.is_gm():
+	if is_trading(target) or target.character.stats.is_gm() or _server.mini_rooms.is_in_room(target) \
+			or _server.player_shops.is_in_shop(target):
 		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED,
 				{"reason": Packet.TRADE_REFUSED_BUSY, "name": target.character.stats.character_name}))
 		return

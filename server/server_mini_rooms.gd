@@ -120,7 +120,8 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 	var valid_item: bool = (kind == Packet.MINI_ROOM_OMOK and item_id >= OMOK_FIRST and item_id <= OMOK_LAST) \
 			or (kind == Packet.MINI_ROOM_MATCH_CARDS and item_id == CARDS_ITEM)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
-	if is_in_room(session) or _server.trades.is_trading(session) or title.is_empty() or not valid_item \
+	if is_in_room(session) or _server.trades.is_trading(session) or _server.player_shops.is_in_shop(session) \
+			or title.is_empty() or not valid_item \
 			or not session.character.inventory.has(item_id) or session.character.stats.hp <= 0:
 		_refuse(session, Packet.MINI_ROOM_UNABLE)
 		return
@@ -146,7 +147,7 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 
 func _enter(session: ClientSession, room_id: int, password: String) -> void:
 	var room: Room = _rooms.get(room_id)
-	if is_in_room(session) or _server.trades.is_trading(session):
+	if is_in_room(session) or _server.trades.is_trading(session) or _server.player_shops.is_in_shop(session):
 		_refuse(session, Packet.MINI_ROOM_UNABLE)
 		return
 	if room == null or room.field != session.field:
