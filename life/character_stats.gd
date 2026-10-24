@@ -28,7 +28,7 @@ const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_at
 
 ## The character's own values ([method to_data]): the exported base stats, skills and SP.
 const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", "dexterity", "intelligence", "luck",
-		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp"]
+		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp", "profession_exp"]
 
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
@@ -59,6 +59,8 @@ const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", 
 ## its template's "info".
 var equip_stats: Dictionary[int, Dictionary] = {}
 @export var sp: Dictionary[int, int] = {}
+## Each profession's crafting EXP toward its next level, by profession skill id ([Crafting]; the level is the skill's).
+@export var profession_exp: Dictionary[int, int] = {}
 
 ## Current HP and MP; -1 until [method compute] fills them up.
 var hp: int = -1

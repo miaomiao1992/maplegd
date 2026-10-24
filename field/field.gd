@@ -263,6 +263,8 @@ var maple_chat_client: MapleChatClient
 var trade_client: TradeClient
 ## The Mailbox's mail and window.
 var mail_client: MailClient
+## Crafting (the Crafting Journal and the craft in progress).
+var crafting_client: CraftingClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
 ## Player shops.
@@ -673,6 +675,9 @@ func _change_map() -> void:
 	_pickup_retry_ms.clear()
 	npcs.clear()
 	remote_characters.clear()
+	# The server ends a craft on a map change.
+	if crafting_client != null:
+		crafting_client.stop_local()
 	# The server sends the members' HP again on entering the next map.
 	_party_hp.clear()
 	player = null
@@ -753,8 +758,10 @@ func _on_tick() -> void:
 	if player != null:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open() \
-				or hud.is_text_input_focused()
+				or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting()
 		player.tick(elapsed_ms, time_ms, mobs)
+		if crafting_client != null:
+			crafting_client.tick(time_ms)
 		player.check_mob_touch(mobs)
 		player.check_obstacles(_obstacles)
 		_reveal_hidden_portals()
@@ -838,6 +845,12 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> Dictionary: return {"alive": player_stats.hp > 0, "inventory": inventory})
 	hud.mailbox_wanted.connect(mail_client.toggle)
+	crafting_client = CraftingClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> Dictionary:
+			return {"player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms})
+	hud.crafting_wanted.connect(crafting_client.toggle)
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
@@ -1079,6 +1092,8 @@ func _handle_message(message: Dictionary) -> void:
 		return
 	if trade_client != null and trade_client.handle(message):
 		return
+	if crafting_client != null and crafting_client.handle(message):
+		return
 	if mail_client != null and mail_client.handle(message):
 		return
 	if mini_room_client != null and mini_room_client.handle(message):
@@ -1247,6 +1262,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.STAT_CHANGED:
 			if (message["stats"] as Dictionary).has("meso"):
 				player_shop_client.set_mesos.call_deferred(int(message["stats"]["meso"]))
+				if crafting_client != null:
+					crafting_client.refresh.call_deferred()
 			# The Party HP window shows the character's own HP (once the change is applied).
 			if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
 				_refresh_party_hp_window.call_deferred()
@@ -1284,8 +1301,11 @@ func _handle_message(message: Dictionary) -> void:
 			if hud.key_binding_window != null:
 				hud.key_binding_window.show_preset(int(message["preset"]))
 		Packet.SKILL_CHANGED:
+			var previous: Dictionary = player_stats.skills.duplicate()
 			for skill_id: int in message["skills"]:
 				player_stats.skills[skill_id] = int(message["skills"][skill_id])
+			if crafting_client != null:
+				crafting_client.on_skills_changed(message["skills"], previous)
 			if player != null:
 				player.apply_stat_change({})
 			_refresh_skill_window()
@@ -1295,6 +1315,8 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+			if crafting_client != null:
+				crafting_client.refresh()
 			# A chair leaving the inventory stands the character up.
 			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP \
 					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
@@ -2077,6 +2099,9 @@ func _talk_to_nearest_npc() -> void:
 func _talk_to(npc: Npc) -> bool:
 	if player == null or connection == null or hud.is_npc_dialog_open():
 		return false
+	# A crafting tool opens the Crafting Journal on its tab; no NPC talk is sent (ui-windows.md 84).
+	if crafting_client != null and crafting_client.open_tool(npc.template_id):
+		return true
 	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
 	_refresh_quest_context()
 	if not quest_dialogs.talk(npc.template_id):

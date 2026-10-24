@@ -28,6 +28,8 @@ const MENU_PARTY: int = 19
 const MENU_MAPLE_CHAT: int = 6
 ## The Mailbox (default key ";"; ui-windows.md 28).
 const MENU_MAILBOX: int = 58
+## The Crafting Journal (default L).
+const MENU_CRAFTING: int = 55
 const MENU_MINIMAP: int = 7
 const MENU_SET_KEY: int = 9
 const MENU_QUEST: int = 8

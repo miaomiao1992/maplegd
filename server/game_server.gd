@@ -194,6 +194,7 @@ func leave_game(session: ClientSession) -> void:
 		return
 	save_character(session)
 	ServerNpcs.stop(session)
+	ServerCrafting.stop(session)
 	ServerShops.close(session)
 	ServerStorage.close(session)
 	trades.on_left_map(session)
@@ -630,6 +631,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			player_shops.handle(session, message)
 		Packet.MAIL:
 			ServerMail.handle(self, session, message)
+		Packet.CRAFT:
+			ServerCrafting.handle(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -656,8 +659,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				set_field(session, saved_map)
 				return
 			session.pending_map_id = -1
-			# A map change ends any conversation, shop or storage (their windows are gone on the client).
+			# A map change ends any conversation, shop, storage or craft (their windows are gone on the client).
 			ServerNpcs.stop(session)
+			ServerCrafting.stop(session)
 			ServerShops.close(session)
 			ServerStorage.close(session)
 			trades.on_left_map(session)

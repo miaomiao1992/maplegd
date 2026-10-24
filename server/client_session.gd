@@ -18,6 +18,8 @@ var pending_map_id: int = -1
 var time_limit_end_ms: int = 0
 ## True while the character moves to another channel (leaving one and entering the next).
 var migrating: bool = false
+## The craft in progress ([ServerCrafting]): "key", "additive", "left", "started_ms"; empty when none.
+var crafting: Dictionary = {}
 
 var _to_server: Array[Dictionary] = []
 var _to_client: Array[Dictionary] = []

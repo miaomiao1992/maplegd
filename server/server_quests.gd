@@ -387,6 +387,11 @@ static func _give_skills(session: ClientSession, act: Dictionary) -> void:
 		if jobs is Dictionary and not (jobs as Dictionary).is_empty() and not QuestChecks._job_allowed(jobs, stats.job):
 			continue
 		var skill_id: int = int(entry.get("id", 0))
+		# A profession's entry gives crafting EXP ("exp"), learning it at level 1 when new (the masters' quests).
+		var profession: int = Crafting.get_profession_of_skill(skill_id)
+		if profession >= 0:
+			ServerCrafting.add_exp(session, profession, int(entry.get("exp", 0)))
+			continue
 		var level: int = maxi(int(entry.get("skillLevel", 0)), int(stats.skills.get(skill_id, 0)))
 		stats.skills[skill_id] = level
 		learned[skill_id] = level

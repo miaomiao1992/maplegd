@@ -18,6 +18,8 @@ signal maple_chat_wanted
 signal trade_wanted(character_id: int)
 ## The Mailbox key, the status bar's Mailbox button or the Shortcut menu's Mailbox.
 signal mailbox_wanted
+## The Crafting key or the Shortcut menu's Crafting entry.
+signal crafting_wanted
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -171,7 +173,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 			elif menu == "shortcut" and entry == "Messenger":
 				maple_chat_wanted.emit()
 			elif menu == "shortcut" and entry == "Mailbox":
-				mailbox_wanted.emit())
+				mailbox_wanted.emit()
+			elif menu == "shortcut" and entry == "Crafting":
+				crafting_wanted.emit())
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -448,6 +452,11 @@ func show_room_window(window: Control, on_escape: Callable) -> void:
 
 ## Shows the new Mailbox [param window] centered; Esc closes it.
 func show_mailbox(window: MailboxWindow) -> void:
+	_show_room(window, func() -> void: window.close_requested.emit())
+
+
+## Shows the Crafting Journal, centered (ui-windows.md 84; Esc closes it).
+func show_crafting(window: CraftingWindow) -> void:
 	_show_room(window, func() -> void: window.close_requested.emit())
 
 
@@ -1041,6 +1050,8 @@ func run_menu_function(id: int) -> void:
 			maple_chat_wanted.emit()
 		KeyMapData.MENU_MAILBOX:
 			mailbox_wanted.emit()
+		KeyMapData.MENU_CRAFTING:
+			crafting_wanted.emit()
 		KeyMapData.MENU_WORLD_MAP:
 			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:

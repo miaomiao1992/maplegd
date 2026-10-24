@@ -26,6 +26,16 @@ func has(item_id: int) -> bool:
 	return false
 
 
+## How many of item [param item_id] the inventory holds (worn equipment not counted).
+func count_item(item_id: int) -> int:
+	var total: int = 0
+	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
+	for slot: Variant in slots:
+		if int(slot) > 0 and int(slots[slot][0]) == item_id:
+			total += int(slots[slot][1])
+	return total
+
+
 ## Moves the stack in [param tab] slot [param source] to [param destination] (decomp/spec/items.md 7: the server
 ## swaps or merges): onto an empty slot it moves, onto the same item it merges up to [param slot_max] (the rest stays),
 ## onto another item they swap. Returns the changed slots (slot → [item id, count], count 0 for emptied ones), or

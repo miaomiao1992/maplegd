@@ -1,0 +1,10809 @@
+{
+ "source": "Etc/CraftRecipe.img (tools/build_craft_recipes.py)",
+ "recipes": [
+  {
+   "key": 1000,
+   "profession": 0,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4010000,
+     5
+    ]
+   ],
+   "result": 4010100,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92000000,
+   "skill_level": 1
+  },
+  {
+   "key": 1001,
+   "profession": 0,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4010001,
+     5
+    ]
+   ],
+   "result": 4010101,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92000000,
+   "skill_level": 1
+  },
+  {
+   "key": 1002,
+   "profession": 0,
+   "level": 1,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002016,
+     1
+    ],
+    [
+     4010101,
+     2
+    ]
+   ],
+   "result": 1002017,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92000000,
+   "skill_level": 1
+  },
+  {
+   "key": 2000,
+   "profession": 0,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 200,
+   "ingredients": [
+    [
+     4010002,
+     5
+    ]
+   ],
+   "result": 4010102,
+   "result_count": 1,
+   "exp": 6,
+   "skill": 92000000,
+   "skill_level": 2
+  },
+  {
+   "key": 2001,
+   "profession": 0,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002016,
+     1
+    ],
+    [
+     4010102,
+     2
+    ]
+   ],
+   "result": 1002018,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92000000,
+   "skill_level": 2
+  },
+  {
+   "key": 2002,
+   "profession": 0,
+   "level": 2,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1200,
+   "ingredients": [
+    [
+     4010101,
+     2
+    ],
+    [
+     4003006,
+     2
+    ],
+    [
+     4003000,
+     6
+    ]
+   ],
+   "result": 1082001,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92000000,
+   "skill_level": 2
+  },
+  {
+   "key": 2003,
+   "profession": 0,
+   "level": 2,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002029,
+     1
+    ],
+    [
+     4010101,
+     2
+    ]
+   ],
+   "result": 1002030,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92000000,
+   "skill_level": 2
+  },
+  {
+   "key": 2004,
+   "profession": 0,
+   "level": 2,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002029,
+     1
+    ],
+    [
+     4010102,
+     2
+    ]
+   ],
+   "result": 1002031,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92000000,
+   "skill_level": 2
+  },
+  {
+   "key": 3000,
+   "profession": 0,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 300,
+   "ingredients": [
+    [
+     4010003,
+     5
+    ]
+   ],
+   "result": 4010103,
+   "result_count": 1,
+   "exp": 9,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3001,
+   "profession": 0,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 300,
+   "ingredients": [
+    [
+     4010006,
+     5
+    ]
+   ],
+   "result": 4010106,
+   "result_count": 1,
+   "exp": 9,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3002,
+   "profession": 0,
+   "level": 3,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002032,
+     1
+    ],
+    [
+     4020106,
+     3
+    ]
+   ],
+   "result": 1002033,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3003,
+   "profession": 0,
+   "level": 3,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002032,
+     1
+    ],
+    [
+     4010102,
+     3
+    ]
+   ],
+   "result": 1002034,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3004,
+   "profession": 0,
+   "level": 3,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002035,
+     1
+    ],
+    [
+     4010101,
+     3
+    ]
+   ],
+   "result": 1002036,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3005,
+   "profession": 0,
+   "level": 3,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002035,
+     1
+    ],
+    [
+     4010102,
+     3
+    ]
+   ],
+   "result": 1002037,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3006,
+   "profession": 0,
+   "level": 3,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4003006,
+     2
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1082002,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3007,
+   "profession": 0,
+   "level": 3,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4010101,
+     10
+    ],
+    [
+     4010100,
+     10
+    ],
+    [
+     4003001,
+     5
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030000,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 3008,
+   "profession": 0,
+   "level": 3,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 15000,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4000014,
+     30
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3000028,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92000000,
+   "skill_level": 3
+  },
+  {
+   "key": 4000,
+   "profession": 0,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 400,
+   "ingredients": [
+    [
+     4010004,
+     5
+    ]
+   ],
+   "result": 4010104,
+   "result_count": 1,
+   "exp": 12,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4001,
+   "profession": 0,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002054,
+     1
+    ],
+    [
+     4010101,
+     4
+    ]
+   ],
+   "result": 1002055,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4002,
+   "profession": 0,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002054,
+     1
+    ],
+    [
+     4010102,
+     4
+    ]
+   ],
+   "result": 1002056,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4003,
+   "profession": 0,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002057,
+     1
+    ],
+    [
+     4010101,
+     4
+    ]
+   ],
+   "result": 1002058,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4004,
+   "profession": 0,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002057,
+     1
+    ],
+    [
+     4010102,
+     4
+    ]
+   ],
+   "result": 1002059,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4005,
+   "profession": 0,
+   "level": 4,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4010100,
+     4
+    ],
+    [
+     4003006,
+     2
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1082008,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4006,
+   "profession": 0,
+   "level": 4,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4000014,
+     30
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3000029,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 4007,
+   "profession": 0,
+   "level": 4,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4010101,
+     10
+    ],
+    [
+     4003000,
+     40
+    ],
+    [
+     4003012,
+     5
+    ]
+   ],
+   "result": 3000032,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92000000,
+   "skill_level": 4
+  },
+  {
+   "key": 5000,
+   "profession": 0,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 500,
+   "ingredients": [
+    [
+     4010005,
+     5
+    ]
+   ],
+   "result": 4010105,
+   "result_count": 1,
+   "exp": 15,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5001,
+   "profession": 0,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002078,
+     1
+    ],
+    [
+     4010102,
+     5
+    ]
+   ],
+   "result": 1002079,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5002,
+   "profession": 0,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002078,
+     1
+    ],
+    [
+     4010106,
+     5
+    ]
+   ],
+   "result": 1002080,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5003,
+   "profession": 0,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002087,
+     1
+    ],
+    [
+     4010106,
+     5
+    ]
+   ],
+   "result": 1002088,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5004,
+   "profession": 0,
+   "level": 5,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002087,
+     1
+    ],
+    [
+     4010105,
+     5
+    ]
+   ],
+   "result": 1002089,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5005,
+   "profession": 0,
+   "level": 5,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4003006,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1082018,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5006,
+   "profession": 0,
+   "level": 5,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4010102,
+     5
+    ],
+    [
+     4003006,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072044,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5007,
+   "profession": 0,
+   "level": 5,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4010104,
+     4
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072045,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5008,
+   "profession": 0,
+   "level": 5,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072046,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5009,
+   "profession": 0,
+   "level": 5,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4000017,
+     25
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072047,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 5010,
+   "profession": 0,
+   "level": 5,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 25000,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003000,
+     50
+    ],
+    [
+     4003012,
+     5
+    ]
+   ],
+   "result": 3000031,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92000000,
+   "skill_level": 5
+  },
+  {
+   "key": 6000,
+   "profession": 0,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010100,
+     6
+    ]
+   ],
+   "result": 1002101,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6001,
+   "profession": 0,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002101,
+     1
+    ],
+    [
+     4010101,
+     3
+    ]
+   ],
+   "result": 1002102,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6002,
+   "profession": 0,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002101,
+     1
+    ],
+    [
+     4010106,
+     3
+    ]
+   ],
+   "result": 1002103,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6003,
+   "profession": 0,
+   "level": 6,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4010100,
+     6
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1082028,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6004,
+   "profession": 0,
+   "level": 6,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082028,
+     1
+    ],
+    [
+     4010101,
+     4
+    ]
+   ],
+   "result": 1082029,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6005,
+   "profession": 0,
+   "level": 6,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1082028,
+     1
+    ],
+    [
+     4010105,
+     4
+    ]
+   ],
+   "result": 1082030,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6006,
+   "profession": 0,
+   "level": 6,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4020103,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072062,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6007,
+   "profession": 0,
+   "level": 6,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010102,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072063,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6008,
+   "profession": 0,
+   "level": 6,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010104,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072064,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6009,
+   "profession": 0,
+   "level": 6,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4020100,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072065,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 6010,
+   "profession": 0,
+   "level": 6,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 300000,
+   "ingredients": [
+    [
+     4003001,
+     5
+    ],
+    [
+     4010101,
+     10
+    ],
+    [
+     4010100,
+     10
+    ],
+    [
+     4003000,
+     10
+    ]
+   ],
+   "result": 3020003,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92000000,
+   "skill_level": 6
+  },
+  {
+   "key": 7000,
+   "profession": 0,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002120,
+     1
+    ],
+    [
+     4020100,
+     7
+    ]
+   ],
+   "result": 1002121,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7001,
+   "profession": 0,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002120,
+     1
+    ],
+    [
+     4020105,
+     7
+    ]
+   ],
+   "result": 1002122,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7002,
+   "profession": 0,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4010101,
+     7
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1082040,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7003,
+   "profession": 0,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082040,
+     1
+    ],
+    [
+     4020106,
+     5
+    ]
+   ],
+   "result": 1082041,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7004,
+   "profession": 0,
+   "level": 7,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082040,
+     1
+    ],
+    [
+     4020108,
+     5
+    ]
+   ],
+   "result": 1082042,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7005,
+   "profession": 0,
+   "level": 7,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4020104,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072085,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7006,
+   "profession": 0,
+   "level": 7,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010102,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072086,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 7007,
+   "profession": 0,
+   "level": 7,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4020108,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072087,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92000000,
+   "skill_level": 7
+  },
+  {
+   "key": 8000,
+   "profession": 0,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002139,
+     1
+    ],
+    [
+     4010102,
+     8
+    ]
+   ],
+   "result": 1002140,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8001,
+   "profession": 0,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002139,
+     1
+    ],
+    [
+     4010106,
+     8
+    ]
+   ],
+   "result": 1002141,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8002,
+   "profession": 0,
+   "level": 8,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1092013,
+     1
+    ],
+    [
+     4010102,
+     10
+    ]
+   ],
+   "result": 1092014,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8003,
+   "profession": 0,
+   "level": 8,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1092013,
+     1
+    ],
+    [
+     4010103,
+     10
+    ]
+   ],
+   "result": 1092015,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8004,
+   "profession": 0,
+   "level": 8,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4010101,
+     8
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1082052,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8005,
+   "profession": 0,
+   "level": 8,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082052,
+     1
+    ],
+    [
+     4010103,
+     6
+    ]
+   ],
+   "result": 1082053,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8006,
+   "profession": 0,
+   "level": 8,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082052,
+     1
+    ],
+    [
+     4020108,
+     6
+    ]
+   ],
+   "result": 1082054,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8007,
+   "profession": 0,
+   "level": 8,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4010105,
+     4
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003006,
+     5
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072097,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8008,
+   "profession": 0,
+   "level": 8,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4010102,
+     4
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003006,
+     5
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072098,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 8009,
+   "profession": 0,
+   "level": 8,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4010103,
+     4
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003006,
+     5
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072099,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92000000,
+   "skill_level": 8
+  },
+  {
+   "key": 10000,
+   "profession": 0,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1002165,
+     1
+    ],
+    [
+     4010104,
+     12
+    ]
+   ],
+   "result": 1002166,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10001,
+   "profession": 0,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1002165,
+     1
+    ],
+    [
+     4010102,
+     12
+    ]
+   ],
+   "result": 1002167,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10002,
+   "profession": 0,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4010101,
+     10
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1082064,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10003,
+   "profession": 0,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082064,
+     1
+    ],
+    [
+     4010102,
+     8
+    ]
+   ],
+   "result": 1082065,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10004,
+   "profession": 0,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1082064,
+     1
+    ],
+    [
+     4010106,
+     8
+    ]
+   ],
+   "result": 1082066,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10005,
+   "profession": 0,
+   "level": 10,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4020108,
+     2
+    ],
+    [
+     4020103,
+     3
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072112,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10006,
+   "profession": 0,
+   "level": 10,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4020108,
+     2
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072113,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10007,
+   "profession": 0,
+   "level": 10,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4020108,
+     2
+    ],
+    [
+     4010105,
+     3
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072114,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 10008,
+   "profession": 0,
+   "level": 10,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4020108,
+     2
+    ],
+    [
+     4010106,
+     3
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072115,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92000000,
+   "skill_level": 10
+  },
+  {
+   "key": 11000,
+   "profession": 1,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4010100,
+     1
+    ],
+    [
+     4010101,
+     1
+    ]
+   ],
+   "result": 4003000,
+   "result_count": 10,
+   "exp": 3,
+   "skill": 92010000,
+   "skill_level": 1
+  },
+  {
+   "key": 11001,
+   "profession": 1,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4010101,
+     1
+    ]
+   ],
+   "result": 1322001,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92010000,
+   "skill_level": 1
+  },
+  {
+   "key": 12000,
+   "profession": 1,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4010100,
+     2
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     6
+    ]
+   ],
+   "result": 1302003,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92010000,
+   "skill_level": 2
+  },
+  {
+   "key": 12001,
+   "profession": 1,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4010101,
+     2
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     6
+    ]
+   ],
+   "result": 1312003,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92010000,
+   "skill_level": 2
+  },
+  {
+   "key": 13000,
+   "profession": 1,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4003006,
+     10
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1472001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 13001,
+   "profession": 1,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472001,
+     1
+    ],
+    [
+     4010102,
+     1
+    ]
+   ],
+   "result": 1472002,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 13002,
+   "profession": 1,
+   "level": 3,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472001,
+     1
+    ],
+    [
+     4010106,
+     1
+    ]
+   ],
+   "result": 1472003,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 13003,
+   "profession": 1,
+   "level": 3,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 2900,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1322005,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 13004,
+   "profession": 1,
+   "level": 3,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 3100,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1322006,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 13005,
+   "profession": 1,
+   "level": 3,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4010101,
+     10
+    ],
+    [
+     4010100,
+     10
+    ],
+    [
+     4003001,
+     5
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92010000,
+   "skill_level": 3
+  },
+  {
+   "key": 14000,
+   "profession": 1,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1412002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92010000,
+   "skill_level": 4
+  },
+  {
+   "key": 14001,
+   "profession": 1,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4010100,
+     2
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4003006,
+     20
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1472004,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92010000,
+   "skill_level": 4
+  },
+  {
+   "key": 14002,
+   "profession": 1,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472004,
+     1
+    ],
+    [
+     4010101,
+     2
+    ]
+   ],
+   "result": 1472005,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92010000,
+   "skill_level": 4
+  },
+  {
+   "key": 14003,
+   "profession": 1,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472004,
+     1
+    ],
+    [
+     4010103,
+     2
+    ]
+   ],
+   "result": 1472006,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92010000,
+   "skill_level": 4
+  },
+  {
+   "key": 14004,
+   "profession": 1,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 3900,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1322009,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92010000,
+   "skill_level": 4
+  },
+  {
+   "key": 15000,
+   "profession": 1,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4000023,
+     10
+    ]
+   ],
+   "result": 4003000,
+   "result_count": 3,
+   "exp": 15,
+   "skill": 92010000,
+   "skill_level": 5
+  },
+  {
+   "key": 15001,
+   "profession": 1,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1422003,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92010000,
+   "skill_level": 5
+  },
+  {
+   "key": 15002,
+   "profession": 1,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     4010101,
+     1
+    ],
+    [
+     4003006,
+     30
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1442003,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92010000,
+   "skill_level": 5
+  },
+  {
+   "key": 15003,
+   "profession": 1,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     1472000,
+     1
+    ],
+    [
+     4010101,
+     3
+    ],
+    [
+     4003006,
+     30
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1472007,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92010000,
+   "skill_level": 5
+  },
+  {
+   "key": 16000,
+   "profession": 1,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 6500,
+   "ingredients": [
+    [
+     4010101,
+     3
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1402004,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92010000,
+   "skill_level": 6
+  },
+  {
+   "key": 16001,
+   "profession": 1,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 6500,
+   "ingredients": [
+    [
+     4010100,
+     3
+    ],
+    [
+     4010101,
+     3
+    ],
+    [
+     4003006,
+     40
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1472008,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92010000,
+   "skill_level": 6
+  },
+  {
+   "key": 16002,
+   "profession": 1,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472008,
+     1
+    ],
+    [
+     4010102,
+     3
+    ]
+   ],
+   "result": 1472009,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92010000,
+   "skill_level": 6
+  },
+  {
+   "key": 16003,
+   "profession": 1,
+   "level": 6,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472008,
+     1
+    ],
+    [
+     4010103,
+     3
+    ]
+   ],
+   "result": 1472010,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92010000,
+   "skill_level": 6
+  },
+  {
+   "key": 17000,
+   "profession": 1,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 7500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1332011,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17001,
+   "profession": 1,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 9000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4020103,
+     3
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1412005,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17002,
+   "profession": 1,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 9000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010104,
+     2
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1422005,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17003,
+   "profession": 1,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 9000,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1442005,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17004,
+   "profession": 1,
+   "level": 7,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 9000,
+   "ingredients": [
+    [
+     4010100,
+     4
+    ],
+    [
+     4010101,
+     3
+    ],
+    [
+     4003006,
+     50
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1472011,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17005,
+   "profession": 1,
+   "level": 7,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472011,
+     1
+    ],
+    [
+     4010104,
+     4
+    ]
+   ],
+   "result": 1472012,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 17006,
+   "profession": 1,
+   "level": 7,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472011,
+     1
+    ],
+    [
+     4020108,
+     1
+    ]
+   ],
+   "result": 1472013,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92010000,
+   "skill_level": 7
+  },
+  {
+   "key": 18000,
+   "profession": 1,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 9500,
+   "ingredients": [
+    [
+     4010101,
+     6
+    ],
+    [
+     4010102,
+     2
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1332012,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92010000,
+   "skill_level": 8
+  },
+  {
+   "key": 18001,
+   "profession": 1,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010104,
+     2
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1412006,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92010000,
+   "skill_level": 8
+  },
+  {
+   "key": 18002,
+   "profession": 1,
+   "level": 8,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010104,
+     2
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1422006,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92010000,
+   "skill_level": 8
+  },
+  {
+   "key": 18003,
+   "profession": 1,
+   "level": 8,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4010102,
+     2
+    ],
+    [
+     4003001,
+     2
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1442006,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92010000,
+   "skill_level": 8
+  },
+  {
+   "key": 18004,
+   "profession": 1,
+   "level": 8,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4010100,
+     4
+    ],
+    [
+     4010101,
+     4
+    ],
+    [
+     4003006,
+     60
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1472014,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92010000,
+   "skill_level": 8
+  },
+  {
+   "key": 19000,
+   "profession": 1,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472014,
+     1
+    ],
+    [
+     4020100,
+     5
+    ]
+   ],
+   "result": 1472015,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92010000,
+   "skill_level": 9
+  },
+  {
+   "key": 19001,
+   "profession": 1,
+   "level": 9,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472014,
+     1
+    ],
+    [
+     4010103,
+     5
+    ]
+   ],
+   "result": 1472016,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92010000,
+   "skill_level": 9
+  },
+  {
+   "key": 19002,
+   "profession": 1,
+   "level": 9,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472014,
+     1
+    ],
+    [
+     4020108,
+     5
+    ]
+   ],
+   "result": 1472017,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92010000,
+   "skill_level": 9
+  },
+  {
+   "key": 20000,
+   "profession": 1,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 13500,
+   "ingredients": [
+    [
+     4010100,
+     5
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4020107,
+     6
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1332016,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20001,
+   "profession": 1,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4010100,
+     5
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4020107,
+     6
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1412007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20002,
+   "profession": 1,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4010100,
+     5
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4020107,
+     6
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1422007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20003,
+   "profession": 1,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4010100,
+     5
+    ],
+    [
+     4010101,
+     5
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1442007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20004,
+   "profession": 1,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4010100,
+     5
+    ],
+    [
+     4010101,
+     5
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1472018,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20005,
+   "profession": 1,
+   "level": 10,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472018,
+     1
+    ],
+    [
+     4020100,
+     6
+    ]
+   ],
+   "result": 1472019,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20006,
+   "profession": 1,
+   "level": 10,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1000,
+   "ingredients": [
+    [
+     1472018,
+     1
+    ],
+    [
+     4020105,
+     6
+    ]
+   ],
+   "result": 1472020,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 20007,
+   "profession": 1,
+   "level": 10,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2000,
+   "ingredients": [
+    [
+     1472018,
+     1
+    ],
+    [
+     4020108,
+     6
+    ]
+   ],
+   "result": 1472021,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92010000,
+   "skill_level": 10
+  },
+  {
+   "key": 21000,
+   "profession": 2,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000010,
+     10
+    ]
+   ],
+   "result": 4003008,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 21001,
+   "profession": 2,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000011,
+     10
+    ]
+   ],
+   "result": 4003008,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 21002,
+   "profession": 2,
+   "level": 1,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000062,
+     5
+    ]
+   ],
+   "result": 4003008,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 21003,
+   "profession": 2,
+   "level": 1,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000062,
+     1
+    ]
+   ],
+   "result": 4003007,
+   "result_count": 10,
+   "exp": 3,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 21004,
+   "profession": 2,
+   "level": 1,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     2
+    ],
+    [
+     4000004,
+     10
+    ],
+    [
+     4003007,
+     3
+    ]
+   ],
+   "result": 1002012,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 21005,
+   "profession": 2,
+   "level": 1,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     2
+    ],
+    [
+     4000002,
+     10
+    ],
+    [
+     4003007,
+     3
+    ]
+   ],
+   "result": 1002013,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92020000,
+   "skill_level": 1
+  },
+  {
+   "key": 22000,
+   "profession": 2,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1200,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1082000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 22001,
+   "profession": 2,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4000009,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002019,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 22002,
+   "profession": 2,
+   "level": 2,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4000002,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002020,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 22003,
+   "profession": 2,
+   "level": 2,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4000004,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002021,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 22004,
+   "profession": 2,
+   "level": 2,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4000009,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002026,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 22005,
+   "profession": 2,
+   "level": 2,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003008,
+     4
+    ],
+    [
+     4000006,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002028,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92020000,
+   "skill_level": 2
+  },
+  {
+   "key": 23000,
+   "profession": 2,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003008,
+     5
+    ],
+    [
+     4020102,
+     1
+    ],
+    [
+     4003007,
+     9
+    ]
+   ],
+   "result": 1082003,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92020000,
+   "skill_level": 3
+  },
+  {
+   "key": 23001,
+   "profession": 2,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4010100,
+     5
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003001,
+     10
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030002,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92020000,
+   "skill_level": 3
+  },
+  {
+   "key": 24000,
+   "profession": 2,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1360,
+   "ingredients": [
+    [
+     4003008,
+     6
+    ],
+    [
+     4003011,
+     1
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1062001,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92020000,
+   "skill_level": 4
+  },
+  {
+   "key": 24001,
+   "profession": 2,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1360,
+   "ingredients": [
+    [
+     4003008,
+     6
+    ],
+    [
+     4003014,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1062002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92020000,
+   "skill_level": 4
+  },
+  {
+   "key": 24002,
+   "profession": 2,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003008,
+     6
+    ],
+    [
+     4020102,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082009,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92020000,
+   "skill_level": 4
+  },
+  {
+   "key": 24003,
+   "profession": 2,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003008,
+     6
+    ],
+    [
+     4020103,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082010,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92020000,
+   "skill_level": 4
+  },
+  {
+   "key": 24004,
+   "profession": 2,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003008,
+     6
+    ],
+    [
+     4020101,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082011,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92020000,
+   "skill_level": 4
+  },
+  {
+   "key": 25000,
+   "profession": 2,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003010,
+     1
+    ],
+    [
+     4003012,
+     1
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1002084,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25001,
+   "profession": 2,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003010,
+     1
+    ],
+    [
+     4003011,
+     1
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1002085,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25002,
+   "profession": 2,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003010,
+     1
+    ],
+    [
+     4003013,
+     1
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1002086,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25003,
+   "profession": 2,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4020102,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082019,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25004,
+   "profession": 2,
+   "level": 5,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4020100,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082020,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25005,
+   "profession": 2,
+   "level": 5,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4020108,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082021,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25006,
+   "profession": 2,
+   "level": 5,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4010104,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072048,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25007,
+   "profession": 2,
+   "level": 5,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4020106,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072049,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 25008,
+   "profession": 2,
+   "level": 5,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003008,
+     7
+    ],
+    [
+     4020104,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072050,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92020000,
+   "skill_level": 5
+  },
+  {
+   "key": 26000,
+   "profession": 2,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020100,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082031,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26001,
+   "profession": 2,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020105,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082032,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26002,
+   "profession": 2,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020108,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082033,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26003,
+   "profession": 2,
+   "level": 6,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020100,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072066,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26004,
+   "profession": 2,
+   "level": 6,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020102,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072067,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26005,
+   "profession": 2,
+   "level": 6,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4010104,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072068,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 26006,
+   "profession": 2,
+   "level": 6,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003008,
+     8
+    ],
+    [
+     4020104,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072069,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92020000,
+   "skill_level": 6
+  },
+  {
+   "key": 27000,
+   "profession": 2,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020100,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082043,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27001,
+   "profession": 2,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020105,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082044,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27002,
+   "profession": 2,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020108,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082045,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27003,
+   "profession": 2,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020100,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072088,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27004,
+   "profession": 2,
+   "level": 7,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020101,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072089,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27005,
+   "profession": 2,
+   "level": 7,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4020104,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072090,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27006,
+   "profession": 2,
+   "level": 7,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4010107,
+     1
+    ],
+    [
+     4020105,
+     3
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1102009,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27007,
+   "profession": 2,
+   "level": 7,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4010107,
+     1
+    ],
+    [
+     4020100,
+     3
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1102010,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27008,
+   "profession": 2,
+   "level": 7,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4010107,
+     1
+    ],
+    [
+     4020107,
+     3
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1102011,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 27009,
+   "profession": 2,
+   "level": 7,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003008,
+     9
+    ],
+    [
+     4010107,
+     1
+    ],
+    [
+     4020108,
+     3
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1102012,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92020000,
+   "skill_level": 7
+  },
+  {
+   "key": 28000,
+   "profession": 2,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082055,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28001,
+   "profession": 2,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020105,
+     6
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082056,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28002,
+   "profession": 2,
+   "level": 8,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020108,
+     6
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082057,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28003,
+   "profession": 2,
+   "level": 8,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072100,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28004,
+   "profession": 2,
+   "level": 8,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020105,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072101,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28005,
+   "profession": 2,
+   "level": 8,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4010106,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072102,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 28006,
+   "profession": 2,
+   "level": 8,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003008,
+     10
+    ],
+    [
+     4020104,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072103,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92020000,
+   "skill_level": 8
+  },
+  {
+   "key": 29000,
+   "profession": 2,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 900,
+   "ingredients": [
+    [
+     4000028,
+     10
+    ]
+   ],
+   "result": 4003008,
+   "result_count": 1,
+   "exp": 27,
+   "skill": 92020000,
+   "skill_level": 9
+  },
+  {
+   "key": 30000,
+   "profession": 2,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4020100,
+     8
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082067,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30001,
+   "profession": 2,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4020105,
+     8
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082068,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30002,
+   "profession": 2,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4020108,
+     8
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082069,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30003,
+   "profession": 2,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4020100,
+     2
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072116,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30004,
+   "profession": 2,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4020105,
+     2
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072117,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30005,
+   "profession": 2,
+   "level": 10,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4020101,
+     2
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072118,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 30006,
+   "profession": 2,
+   "level": 10,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003008,
+     12
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4020103,
+     2
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072119,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92020000,
+   "skill_level": 10
+  },
+  {
+   "key": 31000,
+   "profession": 3,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2060000,
+   "result_count": 500,
+   "exp": 3,
+   "skill": 92030000,
+   "skill_level": 1
+  },
+  {
+   "key": 31001,
+   "profession": 3,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2061000,
+     10
+    ]
+   ],
+   "result": 2060000,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 1
+  },
+  {
+   "key": 31002,
+   "profession": 3,
+   "level": 1,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2061000,
+   "result_count": 500,
+   "exp": 3,
+   "skill": 92030000,
+   "skill_level": 1
+  },
+  {
+   "key": 31003,
+   "profession": 3,
+   "level": 1,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2060000,
+     10
+    ]
+   ],
+   "result": 2061000,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 1
+  },
+  {
+   "key": 31004,
+   "profession": 3,
+   "level": 1,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000005,
+     10
+    ]
+   ],
+   "result": 4003001,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92030000,
+   "skill_level": 1
+  },
+  {
+   "key": 32000,
+   "profession": 3,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 200,
+   "ingredients": [
+    [
+     4000015,
+     5
+    ]
+   ],
+   "result": 4003001,
+   "result_count": 1,
+   "exp": 6,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32001,
+   "profession": 3,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4003001,
+     4
+    ]
+   ],
+   "result": 1402000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32002,
+   "profession": 3,
+   "level": 2,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4003001,
+     4
+    ],
+    [
+     4000002,
+     30
+    ],
+    [
+     4003000,
+     6
+    ]
+   ],
+   "result": 1452000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32003,
+   "profession": 3,
+   "level": 2,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4003001,
+     4
+    ],
+    [
+     4003000,
+     6
+    ]
+   ],
+   "result": 1462000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32004,
+   "profession": 3,
+   "level": 2,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003001,
+     4
+    ]
+   ],
+   "result": 1372000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32005,
+   "profession": 3,
+   "level": 2,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003001,
+     4
+    ]
+   ],
+   "result": 1382000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 32006,
+   "profession": 3,
+   "level": 2,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003013,
+     2
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3010001,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92030000,
+   "skill_level": 2
+  },
+  {
+   "key": 33000,
+   "profession": 3,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 300,
+   "ingredients": [
+    [
+     4000151,
+     5
+    ]
+   ],
+   "result": 4003001,
+   "result_count": 1,
+   "exp": 9,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 33001,
+   "profession": 3,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4003001,
+     5
+    ]
+   ],
+   "result": 1402001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 33002,
+   "profession": 3,
+   "level": 3,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4003001,
+     5
+    ],
+    [
+     4010101,
+     1
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1452001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 33003,
+   "profession": 3,
+   "level": 3,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4003001,
+     5
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1462001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 33004,
+   "profession": 3,
+   "level": 3,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003001,
+     5
+    ],
+    [
+     4000009,
+     30
+    ]
+   ],
+   "result": 1372001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 33005,
+   "profession": 3,
+   "level": 3,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4010101,
+     5
+    ],
+    [
+     4010100,
+     5
+    ],
+    [
+     4003001,
+     20
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030003,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92030000,
+   "skill_level": 3
+  },
+  {
+   "key": 34000,
+   "profession": 3,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010100,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2060001,
+   "result_count": 500,
+   "exp": 12,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34001,
+   "profession": 3,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2061001,
+     10
+    ]
+   ],
+   "result": 2060001,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34002,
+   "profession": 3,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010100,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2061001,
+   "result_count": 500,
+   "exp": 12,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34003,
+   "profession": 3,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2060001,
+     10
+    ]
+   ],
+   "result": 2061001,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34004,
+   "profession": 3,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4003001,
+     6
+    ],
+    [
+     4003000,
+     12
+    ],
+    [
+     4000004,
+     30
+    ]
+   ],
+   "result": 1452002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34005,
+   "profession": 3,
+   "level": 4,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4003001,
+     6
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1462002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34006,
+   "profession": 3,
+   "level": 4,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4003001,
+     6
+    ],
+    [
+     4010104,
+     1
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1382003,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 34007,
+   "profession": 3,
+   "level": 4,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4003000,
+     40
+    ],
+    [
+     4003012,
+     5
+    ]
+   ],
+   "result": 3000006,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92030000,
+   "skill_level": 4
+  },
+  {
+   "key": 35000,
+   "profession": 3,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 500,
+   "ingredients": [
+    [
+     4000152,
+     5
+    ]
+   ],
+   "result": 4003001,
+   "result_count": 1,
+   "exp": 15,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 35001,
+   "profession": 3,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     4003001,
+     7
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4020106,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1452003,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 35002,
+   "profession": 3,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     4003001,
+     7
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4020106,
+     1
+    ],
+    [
+     4020102,
+     1
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1462003,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 35003,
+   "profession": 3,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4003001,
+     7
+    ],
+    [
+     4003006,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1322010,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 35004,
+   "profession": 3,
+   "level": 5,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003012,
+     2
+    ],
+    [
+     4003014,
+     1
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3010002,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 35005,
+   "profession": 3,
+   "level": 5,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 25000,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003000,
+     50
+    ],
+    [
+     4003012,
+     5
+    ]
+   ],
+   "result": 3000005,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92030000,
+   "skill_level": 5
+  },
+  {
+   "key": 36000,
+   "profession": 3,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 6500,
+   "ingredients": [
+    [
+     4003001,
+     8
+    ],
+    [
+     4010106,
+     1
+    ],
+    [
+     4020103,
+     1
+    ],
+    [
+     4020106,
+     1
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1452004,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92030000,
+   "skill_level": 6
+  },
+  {
+   "key": 36001,
+   "profession": 3,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 6500,
+   "ingredients": [
+    [
+     4003001,
+     8
+    ],
+    [
+     4010105,
+     2
+    ],
+    [
+     4020106,
+     1
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1462004,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92030000,
+   "skill_level": 6
+  },
+  {
+   "key": 36002,
+   "profession": 3,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 300000,
+   "ingredients": [
+    [
+     4003001,
+     20
+    ],
+    [
+     4010101,
+     5
+    ],
+    [
+     4010100,
+     5
+    ],
+    [
+     4003000,
+     10
+    ]
+   ],
+   "result": 3020001,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92030000,
+   "skill_level": 6
+  },
+  {
+   "key": 37000,
+   "profession": 3,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010101,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2060002,
+   "result_count": 500,
+   "exp": 21,
+   "skill": 92030000,
+   "skill_level": 7
+  },
+  {
+   "key": 37001,
+   "profession": 3,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2061002,
+     10
+    ]
+   ],
+   "result": 2060002,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 7
+  },
+  {
+   "key": 37002,
+   "profession": 3,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010101,
+     1
+    ],
+    [
+     4003002,
+     1
+    ]
+   ],
+   "result": 2061002,
+   "result_count": 500,
+   "exp": 21,
+   "skill": 92030000,
+   "skill_level": 7
+  },
+  {
+   "key": 37003,
+   "profession": 3,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2060002,
+     10
+    ]
+   ],
+   "result": 2061002,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 7
+  },
+  {
+   "key": 37004,
+   "profession": 3,
+   "level": 7,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 9000,
+   "ingredients": [
+    [
+     4003001,
+     9
+    ],
+    [
+     4010104,
+     1
+    ],
+    [
+     4020100,
+     1
+    ],
+    [
+     4020104,
+     1
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1452005,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92030000,
+   "skill_level": 7
+  },
+  {
+   "key": 38000,
+   "profession": 3,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4020108,
+     2
+    ],
+    [
+     4000036,
+     40
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1452006,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92030000,
+   "skill_level": 8
+  },
+  {
+   "key": 38001,
+   "profession": 3,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4003001,
+     10
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4010106,
+     2
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1462005,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92030000,
+   "skill_level": 8
+  },
+  {
+   "key": 39000,
+   "profession": 3,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 14000,
+   "ingredients": [
+    [
+     4003001,
+     11
+    ],
+    [
+     4010104,
+     2
+    ],
+    [
+     4020107,
+     2
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1462006,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92030000,
+   "skill_level": 9
+  },
+  {
+   "key": 40000,
+   "profession": 3,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010103,
+     1
+    ],
+    [
+     4003002,
+     12
+    ]
+   ],
+   "result": 2060003,
+   "result_count": 500,
+   "exp": 30,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 40001,
+   "profession": 3,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2061003,
+     10
+    ]
+   ],
+   "result": 2060003,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 40002,
+   "profession": 3,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     4003001,
+     1
+    ],
+    [
+     4010102,
+     1
+    ],
+    [
+     4003002,
+     12
+    ]
+   ],
+   "result": 2061003,
+   "result_count": 500,
+   "exp": 30,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 40003,
+   "profession": 3,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 0,
+   "ingredients": [
+    [
+     2060003,
+     10
+    ]
+   ],
+   "result": 2061003,
+   "result_count": 5,
+   "exp": 0,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 40004,
+   "profession": 3,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4003001,
+     12
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4020105,
+     2
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1452007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 40005,
+   "profession": 3,
+   "level": 10,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 16500,
+   "ingredients": [
+    [
+     4003001,
+     12
+    ],
+    [
+     4010106,
+     3
+    ],
+    [
+     4020106,
+     2
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1462007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92030000,
+   "skill_level": 10
+  },
+  {
+   "key": 41000,
+   "profession": 4,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100,
+   "ingredients": [
+    [
+     4000049,
+     5
+    ]
+   ],
+   "result": 4003006,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92040000,
+   "skill_level": 1
+  },
+  {
+   "key": 41001,
+   "profession": 4,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 300,
+   "ingredients": [
+    [
+     4003006,
+     1
+    ],
+    [
+     4000004,
+     5
+    ],
+    [
+     4000001,
+     5
+    ],
+    [
+     4003007,
+     3
+    ]
+   ],
+   "result": 1002000,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92040000,
+   "skill_level": 1
+  },
+  {
+   "key": 41002,
+   "profession": 4,
+   "level": 1,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 300,
+   "ingredients": [
+    [
+     4003006,
+     1
+    ],
+    [
+     4000001,
+     10
+    ],
+    [
+     4003007,
+     3
+    ]
+   ],
+   "result": 1002001,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92040000,
+   "skill_level": 1
+  },
+  {
+   "key": 41003,
+   "profession": 4,
+   "level": 1,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 300,
+   "ingredients": [
+    [
+     4003006,
+     1
+    ],
+    [
+     4000004,
+     10
+    ],
+    [
+     4003007,
+     3
+    ]
+   ],
+   "result": 1002002,
+   "result_count": 1,
+   "exp": 20,
+   "skill": 92040000,
+   "skill_level": 1
+  },
+  {
+   "key": 42000,
+   "profession": 4,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003006,
+     2
+    ],
+    [
+     4000009,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002022,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92040000,
+   "skill_level": 2
+  },
+  {
+   "key": 42001,
+   "profession": 4,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 600,
+   "ingredients": [
+    [
+     4003006,
+     2
+    ],
+    [
+     4000011,
+     10
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1002023,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92040000,
+   "skill_level": 2
+  },
+  {
+   "key": 42002,
+   "profession": 4,
+   "level": 2,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 1900,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4003000,
+     6
+    ],
+    [
+     4003007,
+     6
+    ]
+   ],
+   "result": 1322002,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92040000,
+   "skill_level": 2
+  },
+  {
+   "key": 43000,
+   "profession": 4,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     3
+    ],
+    [
+     4000016,
+     15
+    ],
+    [
+     4003007,
+     9
+    ]
+   ],
+   "result": 1082004,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92040000,
+   "skill_level": 3
+  },
+  {
+   "key": 43001,
+   "profession": 4,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     3
+    ],
+    [
+     4010100,
+     1
+    ],
+    [
+     4003007,
+     9
+    ]
+   ],
+   "result": 1082005,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92040000,
+   "skill_level": 3
+  },
+  {
+   "key": 43002,
+   "profession": 4,
+   "level": 3,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     3
+    ],
+    [
+     4000016,
+     15
+    ],
+    [
+     4003007,
+     9
+    ]
+   ],
+   "result": 1082006,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92040000,
+   "skill_level": 3
+  },
+  {
+   "key": 43003,
+   "profession": 4,
+   "level": 3,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     3
+    ],
+    [
+     4000017,
+     15
+    ],
+    [
+     4003007,
+     9
+    ]
+   ],
+   "result": 1082007,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92040000,
+   "skill_level": 3
+  },
+  {
+   "key": 43004,
+   "profession": 4,
+   "level": 3,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4003001,
+     20
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030004,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92040000,
+   "skill_level": 3
+  },
+  {
+   "key": 44000,
+   "profession": 4,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 400,
+   "ingredients": [
+    [
+     4000018,
+     10
+    ]
+   ],
+   "result": 4003006,
+   "result_count": 1,
+   "exp": 12,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44001,
+   "profession": 4,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4020105,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082012,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44002,
+   "profession": 4,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4020100,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082013,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44003,
+   "profession": 4,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4000013,
+     20
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082014,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44004,
+   "profession": 4,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4010100,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082015,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44005,
+   "profession": 4,
+   "level": 4,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4010102,
+     2
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082016,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 44006,
+   "profession": 4,
+   "level": 4,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 2400,
+   "ingredients": [
+    [
+     4003006,
+     4
+    ],
+    [
+     4000017,
+     20
+    ],
+    [
+     4003007,
+     12
+    ]
+   ],
+   "result": 1082017,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92040000,
+   "skill_level": 4
+  },
+  {
+   "key": 45000,
+   "profession": 4,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020105,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082022,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45001,
+   "profession": 4,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020100,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082023,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45002,
+   "profession": 4,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020108,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082024,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45003,
+   "profession": 4,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4010100,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082025,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45004,
+   "profession": 4,
+   "level": 5,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4010102,
+     3
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082026,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45005,
+   "profession": 4,
+   "level": 5,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4000017,
+     25
+    ],
+    [
+     4003007,
+     15
+    ]
+   ],
+   "result": 1082027,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45006,
+   "profession": 4,
+   "level": 5,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4010100,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072051,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45007,
+   "profession": 4,
+   "level": 5,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4000018,
+     25
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072052,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45008,
+   "profession": 4,
+   "level": 5,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020100,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072053,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45009,
+   "profession": 4,
+   "level": 5,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020105,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072054,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45010,
+   "profession": 4,
+   "level": 5,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4020100,
+     3
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072055,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45011,
+   "profession": 4,
+   "level": 5,
+   "index": 11,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4000018,
+     25
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072056,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45012,
+   "profession": 4,
+   "level": 5,
+   "index": 12,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1500,
+   "ingredients": [
+    [
+     4003006,
+     5
+    ],
+    [
+     4000017,
+     25
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1072057,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 45013,
+   "profession": 4,
+   "level": 5,
+   "index": 13,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 5000,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4010101,
+     2
+    ],
+    [
+     4003008,
+     5
+    ],
+    [
+     4003012,
+     3
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3010005,
+   "result_count": 1,
+   "exp": 15,
+   "skill": 92040000,
+   "skill_level": 5
+  },
+  {
+   "key": 46000,
+   "profession": 4,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 600,
+   "ingredients": [
+    [
+     4000025,
+     10
+    ]
+   ],
+   "result": 4003006,
+   "result_count": 1,
+   "exp": 18,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46001,
+   "profession": 4,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010106,
+     1
+    ],
+    [
+     4000024,
+     30
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082034,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46002,
+   "profession": 4,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010106,
+     1
+    ],
+    [
+     4000013,
+     30
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082035,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46003,
+   "profession": 4,
+   "level": 6,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010106,
+     1
+    ],
+    [
+     4020108,
+     3
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082036,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46004,
+   "profession": 4,
+   "level": 6,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010101,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082037,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46005,
+   "profession": 4,
+   "level": 6,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010104,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082038,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46006,
+   "profession": 4,
+   "level": 6,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3600,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4003007,
+     18
+    ]
+   ],
+   "result": 1082039,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46007,
+   "profession": 4,
+   "level": 6,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4020100,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072070,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46008,
+   "profession": 4,
+   "level": 6,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4020105,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072071,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46009,
+   "profession": 4,
+   "level": 6,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4000027,
+     30
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072072,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46010,
+   "profession": 4,
+   "level": 6,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4020104,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072073,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46011,
+   "profession": 4,
+   "level": 6,
+   "index": 11,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010100,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072074,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46012,
+   "profession": 4,
+   "level": 6,
+   "index": 12,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010100,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072075,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46013,
+   "profession": 4,
+   "level": 6,
+   "index": 13,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010101,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072076,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46014,
+   "profession": 4,
+   "level": 6,
+   "index": 14,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010104,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072077,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 46015,
+   "profession": 4,
+   "level": 6,
+   "index": 15,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 1800,
+   "ingredients": [
+    [
+     4003006,
+     6
+    ],
+    [
+     4010106,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1072078,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92040000,
+   "skill_level": 6
+  },
+  {
+   "key": 47000,
+   "profession": 4,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010100,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082046,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47001,
+   "profession": 4,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010102,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082047,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47002,
+   "profession": 4,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082048,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47003,
+   "profession": 4,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082049,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47004,
+   "profession": 4,
+   "level": 7,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010101,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082050,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47005,
+   "profession": 4,
+   "level": 7,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4010105,
+     5
+    ],
+    [
+     4003007,
+     21
+    ]
+   ],
+   "result": 1082051,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47006,
+   "profession": 4,
+   "level": 7,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4000027,
+     35
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072091,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47007,
+   "profession": 4,
+   "level": 7,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4000032,
+     35
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072092,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47008,
+   "profession": 4,
+   "level": 7,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4020102,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072093,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47009,
+   "profession": 4,
+   "level": 7,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4020100,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072094,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47010,
+   "profession": 4,
+   "level": 7,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4020102,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072095,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 47011,
+   "profession": 4,
+   "level": 7,
+   "index": 11,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 3000,
+   "ingredients": [
+    [
+     4003006,
+     7
+    ],
+    [
+     4020103,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1072096,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92040000,
+   "skill_level": 7
+  },
+  {
+   "key": 48000,
+   "profession": 4,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4010101,
+     6
+    ],
+    [
+     4020102,
+     1
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082058,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48001,
+   "profession": 4,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4010106,
+     6
+    ],
+    [
+     4020100,
+     1
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082059,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48002,
+   "profession": 4,
+   "level": 8,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4010104,
+     6
+    ],
+    [
+     4020108,
+     1
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082060,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48003,
+   "profession": 4,
+   "level": 8,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4000036,
+     40
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082061,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48004,
+   "profession": 4,
+   "level": 8,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4010106,
+     6
+    ],
+    [
+     4000036,
+     40
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082062,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48005,
+   "profession": 4,
+   "level": 8,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 8400,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020108,
+     6
+    ],
+    [
+     4000036,
+     40
+    ],
+    [
+     4003007,
+     24
+    ]
+   ],
+   "result": 1082063,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48006,
+   "profession": 4,
+   "level": 8,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4000033,
+     40
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072104,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48007,
+   "profession": 4,
+   "level": 8,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020106,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072105,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48008,
+   "profession": 4,
+   "level": 8,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072106,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48009,
+   "profession": 4,
+   "level": 8,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020102,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072107,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48010,
+   "profession": 4,
+   "level": 8,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020100,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072108,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48011,
+   "profession": 4,
+   "level": 8,
+   "index": 11,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020105,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072109,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48012,
+   "profession": 4,
+   "level": 8,
+   "index": 12,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020103,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072110,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 48013,
+   "profession": 4,
+   "level": 8,
+   "index": 13,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 4200,
+   "ingredients": [
+    [
+     4003006,
+     8
+    ],
+    [
+     4020106,
+     6
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1072111,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92040000,
+   "skill_level": 8
+  },
+  {
+   "key": 49000,
+   "profession": 4,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 900,
+   "ingredients": [
+    [
+     4000041,
+     10
+    ]
+   ],
+   "result": 4003006,
+   "result_count": 1,
+   "exp": 30,
+   "skill": 92040000,
+   "skill_level": 9
+  },
+  {
+   "key": 50000,
+   "profession": 4,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4010106,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082070,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50001,
+   "profession": 4,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4010104,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082071,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50002,
+   "profession": 4,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4010106,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082072,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50003,
+   "profession": 4,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020100,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082073,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50004,
+   "profession": 4,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020105,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082074,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50005,
+   "profession": 4,
+   "level": 10,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 13200,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020106,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003007,
+     30
+    ]
+   ],
+   "result": 1082075,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50006,
+   "profession": 4,
+   "level": 10,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4000040,
+     50
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072120,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50007,
+   "profession": 4,
+   "level": 10,
+   "index": 7,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4000037,
+     50
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072121,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50008,
+   "profession": 4,
+   "level": 10,
+   "index": 8,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4010105,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072122,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50009,
+   "profession": 4,
+   "level": 10,
+   "index": 9,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020105,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072123,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50010,
+   "profession": 4,
+   "level": 10,
+   "index": 10,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020100,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072124,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50011,
+   "profession": 4,
+   "level": 10,
+   "index": 11,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020105,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072125,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50012,
+   "profession": 4,
+   "level": 10,
+   "index": 12,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020101,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072126,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 50013,
+   "profession": 4,
+   "level": 10,
+   "index": 13,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 6600,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4020103,
+     8
+    ],
+    [
+     4000050,
+     30
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1072127,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92040000,
+   "skill_level": 10
+  },
+  {
+   "key": 51000,
+   "profession": 5,
+   "level": 1,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 200,
+   "ingredients": [
+    [
+     4020000,
+     1
+    ]
+   ],
+   "result": 4020100,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92050000,
+   "skill_level": 1
+  },
+  {
+   "key": 51001,
+   "profession": 5,
+   "level": 1,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 200,
+   "ingredients": [
+    [
+     4020002,
+     1
+    ]
+   ],
+   "result": 4020102,
+   "result_count": 1,
+   "exp": 3,
+   "skill": 92050000,
+   "skill_level": 1
+  },
+  {
+   "key": 52000,
+   "profession": 5,
+   "level": 2,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 400,
+   "ingredients": [
+    [
+     4020003,
+     1
+    ]
+   ],
+   "result": 4020103,
+   "result_count": 1,
+   "exp": 6,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 52001,
+   "profession": 5,
+   "level": 2,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 400,
+   "ingredients": [
+    [
+     4020006,
+     1
+    ]
+   ],
+   "result": 4020106,
+   "result_count": 1,
+   "exp": 6,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 52002,
+   "profession": 5,
+   "level": 2,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 200,
+   "ingredients": [
+    [
+     4000049,
+     3
+    ]
+   ],
+   "result": 4003009,
+   "result_count": 1,
+   "exp": 6,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 52003,
+   "profession": 5,
+   "level": 2,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2040000,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 52004,
+   "profession": 5,
+   "level": 2,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020106,
+     3
+    ]
+   ],
+   "result": 2040004,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 52005,
+   "profession": 5,
+   "level": 2,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020103,
+     3
+    ]
+   ],
+   "result": 2040008,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92050000,
+   "skill_level": 2
+  },
+  {
+   "key": 53000,
+   "profession": 5,
+   "level": 3,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 600,
+   "ingredients": [
+    [
+     4020005,
+     1
+    ]
+   ],
+   "result": 4020105,
+   "result_count": 1,
+   "exp": 9,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53001,
+   "profession": 5,
+   "level": 3,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4010104,
+     3
+    ],
+    [
+     4020105,
+     2
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1382001,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53002,
+   "profession": 5,
+   "level": 3,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 2500,
+   "ingredients": [
+    [
+     4010104,
+     3
+    ],
+    [
+     4020103,
+     2
+    ],
+    [
+     4003000,
+     9
+    ]
+   ],
+   "result": 1382002,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53003,
+   "profession": 5,
+   "level": 3,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020106,
+     3
+    ]
+   ],
+   "result": 2040404,
+   "result_count": 1,
+   "exp": 30,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53004,
+   "profession": 5,
+   "level": 3,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020103,
+     3
+    ]
+   ],
+   "result": 2040408,
+   "result_count": 1,
+   "exp": 30,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53005,
+   "profession": 5,
+   "level": 3,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 100000,
+   "ingredients": [
+    [
+     4010106,
+     5
+    ],
+    [
+     4000063,
+     50
+    ],
+    [
+     4003001,
+     20
+    ],
+    [
+     4003000,
+     20
+    ]
+   ],
+   "result": 3030005,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 53006,
+   "profession": 5,
+   "level": 3,
+   "index": 6,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 15000,
+   "ingredients": [
+    [
+     4010100,
+     10
+    ],
+    [
+     4000063,
+     10
+    ]
+   ],
+   "result": 3000003,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 3
+  },
+  {
+   "key": 54000,
+   "profession": 5,
+   "level": 4,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 800,
+   "ingredients": [
+    [
+     4020004,
+     1
+    ]
+   ],
+   "result": 4020104,
+   "result_count": 1,
+   "exp": 12,
+   "skill": 92050000,
+   "skill_level": 4
+  },
+  {
+   "key": 54001,
+   "profession": 5,
+   "level": 4,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 3500,
+   "ingredients": [
+    [
+     4010101,
+     4
+    ],
+    [
+     4000016,
+     30
+    ],
+    [
+     4003000,
+     12
+    ]
+   ],
+   "result": 1372002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 4
+  },
+  {
+   "key": 54002,
+   "profession": 5,
+   "level": 4,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020106,
+     3
+    ]
+   ],
+   "result": 2040604,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92050000,
+   "skill_level": 4
+  },
+  {
+   "key": 54003,
+   "profession": 5,
+   "level": 4,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020103,
+     3
+    ]
+   ],
+   "result": 2040608,
+   "result_count": 1,
+   "exp": 40,
+   "skill": 92050000,
+   "skill_level": 4
+  },
+  {
+   "key": 54004,
+   "profession": 5,
+   "level": 4,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 7000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4010104,
+     5
+    ],
+    [
+     4000024,
+     25
+    ],
+    [
+     4000063,
+     10
+    ]
+   ],
+   "result": 3000002,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 4
+  },
+  {
+   "key": 55000,
+   "profession": 5,
+   "level": 5,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 1000,
+   "ingredients": [
+    [
+     4020001,
+     1
+    ]
+   ],
+   "result": 4020101,
+   "result_count": 1,
+   "exp": 15,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 55001,
+   "profession": 5,
+   "level": 5,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4010102,
+     5
+    ],
+    [
+     4003004,
+     1
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1372003,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 55002,
+   "profession": 5,
+   "level": 5,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 4500,
+   "ingredients": [
+    [
+     4010104,
+     5
+    ],
+    [
+     4020106,
+     1
+    ],
+    [
+     4020101,
+     2
+    ],
+    [
+     4003000,
+     15
+    ]
+   ],
+   "result": 1382004,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 55003,
+   "profession": 5,
+   "level": 5,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020107,
+     3
+    ]
+   ],
+   "result": 2040900,
+   "result_count": 1,
+   "exp": 50,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 55004,
+   "profession": 5,
+   "level": 5,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2040904,
+   "result_count": 1,
+   "exp": 50,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 55005,
+   "profession": 5,
+   "level": 5,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020107,
+     3
+    ]
+   ],
+   "result": 2040500,
+   "result_count": 1,
+   "exp": 50,
+   "skill": 92050000,
+   "skill_level": 5
+  },
+  {
+   "key": 56000,
+   "profession": 5,
+   "level": 6,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 1200,
+   "ingredients": [
+    [
+     4020007,
+     1
+    ]
+   ],
+   "result": 4020107,
+   "result_count": 1,
+   "exp": 18,
+   "skill": 92050000,
+   "skill_level": 6
+  },
+  {
+   "key": 56001,
+   "profession": 5,
+   "level": 6,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 3000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 1200,
+   "ingredients": [
+    [
+     4020008,
+     1
+    ]
+   ],
+   "result": 4020108,
+   "result_count": 1,
+   "exp": 18,
+   "skill": 92050000,
+   "skill_level": 6
+  },
+  {
+   "key": 56002,
+   "profession": 5,
+   "level": 6,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 5500,
+   "ingredients": [
+    [
+     4010102,
+     6
+    ],
+    [
+     4020102,
+     4
+    ],
+    [
+     4003000,
+     18
+    ]
+   ],
+   "result": 1372004,
+   "result_count": 1,
+   "exp": 120,
+   "skill": 92050000,
+   "skill_level": 6
+  },
+  {
+   "key": 56003,
+   "profession": 5,
+   "level": 6,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020102,
+     3
+    ]
+   ],
+   "result": 2040700,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 6
+  },
+  {
+   "key": 56004,
+   "profession": 5,
+   "level": 6,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020101,
+     3
+    ]
+   ],
+   "result": 2040704,
+   "result_count": 1,
+   "exp": 60,
+   "skill": 92050000,
+   "skill_level": 6
+  },
+  {
+   "key": 57000,
+   "profession": 5,
+   "level": 7,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 7500,
+   "ingredients": [
+    [
+     4010102,
+     7
+    ],
+    [
+     4020106,
+     5
+    ],
+    [
+     4003000,
+     21
+    ]
+   ],
+   "result": 1372005,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92050000,
+   "skill_level": 7
+  },
+  {
+   "key": 57001,
+   "profession": 5,
+   "level": 7,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020107,
+     3
+    ]
+   ],
+   "result": 2041000,
+   "result_count": 1,
+   "exp": 70,
+   "skill": 92050000,
+   "skill_level": 7
+  },
+  {
+   "key": 57002,
+   "profession": 5,
+   "level": 7,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020105,
+     3
+    ]
+   ],
+   "result": 2041004,
+   "result_count": 1,
+   "exp": 70,
+   "skill": 92050000,
+   "skill_level": 7
+  },
+  {
+   "key": 58000,
+   "profession": 5,
+   "level": 8,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 9500,
+   "ingredients": [
+    [
+     4020106,
+     8
+    ],
+    [
+     4020105,
+     3
+    ],
+    [
+     4020107,
+     3
+    ],
+    [
+     4003005,
+     1
+    ],
+    [
+     4003000,
+     24
+    ]
+   ],
+   "result": 1372006,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
+   "key": 58001,
+   "profession": 5,
+   "level": 8,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020108,
+     3
+    ]
+   ],
+   "result": 2040300,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
+   "key": 58002,
+   "profession": 5,
+   "level": 8,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020108,
+     3
+    ]
+   ],
+   "result": 2040304,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
+   "key": 58003,
+   "profession": 5,
+   "level": 8,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020108,
+     3
+    ]
+   ],
+   "result": 2040308,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
+   "key": 58004,
+   "profession": 5,
+   "level": 8,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020108,
+     3
+    ]
+   ],
+   "result": 2040312,
+   "result_count": 1,
+   "exp": 80,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
+   "key": 59000,
+   "profession": 5,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 11500,
+   "ingredients": [
+    [
+     4010104,
+     9
+    ],
+    [
+     4020101,
+     4
+    ],
+    [
+     4020105,
+     3
+    ],
+    [
+     4003005,
+     1
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1382005,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92050000,
+   "skill_level": 9
+  },
+  {
+   "key": 59001,
+   "profession": 5,
+   "level": 9,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 10000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2040808,
+   "result_count": 1,
+   "exp": 90,
+   "skill": 92050000,
+   "skill_level": 9
+  },
+  {
+   "key": 59002,
+   "profession": 5,
+   "level": 9,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020108,
+     3
+    ]
+   ],
+   "result": 2040812,
+   "result_count": 1,
+   "exp": 90,
+   "skill": 92050000,
+   "skill_level": 9
+  },
+  {
+   "key": 60000,
+   "profession": 5,
+   "level": 10,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 13500,
+   "ingredients": [
+    [
+     4010102,
+     10
+    ],
+    [
+     4020106,
+     4
+    ],
+    [
+     4020103,
+     4
+    ],
+    [
+     4003004,
+     1
+    ],
+    [
+     4003000,
+     30
+    ]
+   ],
+   "result": 1372007,
+   "result_count": 1,
+   "exp": 200,
+   "skill": 92050000,
+   "skill_level": 10
+  },
+  {
+   "key": 60001,
+   "profession": 5,
+   "level": 10,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2041008,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 10
+  },
+  {
+   "key": 60002,
+   "profession": 5,
+   "level": 10,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2041012,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 10
+  },
+  {
+   "key": 60003,
+   "profession": 5,
+   "level": 10,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2041016,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 10
+  },
+  {
+   "key": 60004,
+   "profession": 5,
+   "level": 10,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130003,
+   "additive_count": 1,
+   "meso": 20000,
+   "ingredients": [
+    [
+     4003009,
+     1
+    ],
+    [
+     4000063,
+     10
+    ],
+    [
+     4020100,
+     3
+    ]
+   ],
+   "result": 2041020,
+   "result_count": 1,
+   "exp": 100,
+   "skill": 92050000,
+   "skill_level": 10
+  }
+ ]
+}

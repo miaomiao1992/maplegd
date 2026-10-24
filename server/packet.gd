@@ -454,6 +454,12 @@ const MAIL: int = CLONE_OP_BASE + 133
 const QUEST_EX: int = CLONE_OP_BASE + 141
 ## A notice line for everyone (the chat log's notice type; the Citizen of Honor announcement): "text".
 const NOTICE_LINE: int = CLONE_OP_BASE + 142
+## Crafting (ui-windows.md 84): a request ("action" ServerCrafting.START "profession" "key" "additive" "count" (-1 all),
+## FINISH, CANCEL), its reply ("action", "code" ServerCrafting.SUCCESS…, and on success "key", "count" / "item_id",
+## "item_count", "exp", "left") and a profession's level and EXP ("skill_id", "level", "exp", "leveled").
+const CRAFT: int = CLONE_OP_BASE + 143
+const CRAFT_RESULT: int = CLONE_OP_BASE + 144
+const PROFESSION: int = CLONE_OP_BASE + 145
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -1082,6 +1088,22 @@ static func clock_destroy() -> Dictionary:
 ## Every quest record: started (id → progress) and completed (id → time).
 static func quest_records(started: Dictionary, completed: Dictionary, ex: Dictionary = {}) -> Dictionary:
 	return {"op": QUEST_RECORDS, "started": started.duplicate(), "completed": completed.duplicate(), "ex": ex.duplicate()}
+
+
+static func craft(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": CRAFT, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
+	message.merge(extra)
+	return message
+
+
+static func profession(skill_id: int, level: int, points: int, leveled: bool) -> Dictionary:
+	return {"op": PROFESSION, "skill_id": skill_id, "level": level, "exp": points, "leveled": leveled}
 
 
 static func quest_ex(quest_id: int, value: String) -> Dictionary:
