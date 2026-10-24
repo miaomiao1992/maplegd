@@ -3,8 +3,8 @@
 ## it opens in) and min ("MapleChat_Min", 186 × 24, a new-chat lamp at (115, 7)). Min steps max → normal → min, max
 ## steps min → normal → max; switching keeps the top-left corner. Tags: 3 per page from "userinfo_lt", 89 + 2 apart,
 ## you first ("NameTag/0"), the others in slot order ("NameTag/1-3" by position), then "empty"; prev / next page
-## between the two pages. The log keeps the room's lines (wrapped ones start with 4 spaces), 14 px apart, colored by
-## the sender's position. Enter sends (no local echo); Enter on an empty input or Esc there gives focus back to the
+## between the two pages. The [RoomChatLog] keeps the room's lines (wrapped ones start with 4 spaces), 14 px apart,
+## colored by the sender's position. Enter sends (no local echo); Enter on an empty input or Esc there gives focus back to the
 ## window. Close (and Esc, assumed) asks before leaving. Dragged by its top 20 px (assumed).
 class_name MapleChatWindow
 extends Control
@@ -23,8 +23,6 @@ const TAGS_PER_PAGE: int = 3
 const PAGES: int = 2
 const NAME_WIDTH: float = 84.0
 const FONT_SIZE: int = 12
-const LINE_PITCH: float = 14.0
-const WRAP_PREFIX: String = "    "
 const INPUT_LIMIT: int = 70
 const DRAG_HEIGHT: float = 20.0
 ## Line colors by the sender's display position (fTypes 247 / 249 / 251 / 253), system lines black.
@@ -38,18 +36,13 @@ var own_id: int = 0
 ## The six slots from the server: {"slot", "character_id", "name", "look"}.
 var members: Array = []
 var _page: int = 0
-## Every line of the room: [text, color].
-var _lines: Array[Array] = []
-## The wrapped rows: [text, color].
-var _rows: Array[Array] = []
-var _first_row: int = 0
 var _new_chat: bool = false
 var _grab: Variant = null
 var _layout: UiLayoutData
 var _content: Control
 var _input: LineEdit
-var _scroll: UiScrollBar
-var _log: Control
+## The room log (kept across mode switches, like the input).
+var _log: RoomChatLog
 
 
 static func create() -> MapleChatWindow:
@@ -59,22 +52,11 @@ static func create() -> MapleChatWindow:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_layout = Assets.ui_layout(UI_NAME)
-	_input = LineEdit.new()
-	_input.name = "Input"
-	_input.max_length = INPUT_LIMIT
-	_input.keep_editing_on_text_submit = true
-	_input.context_menu_enabled = false
-	_input.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	_input.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	_input.add_theme_color_override(&"font_color", Color.BLACK)
-	_input.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 0.0
-		_input.add_theme_stylebox_override(style_name, style)
+	_input = RoomChatLog.make_input(INPUT_LIMIT)
 	_input.text_submitted.connect(_on_submitted)
 	_input.gui_input.connect(_on_input_key)
-	LoginArt.ascii_only(_input)
+	_log = RoomChatLog.new()
+	_log.name = "Log"
 	_build()
 
 
@@ -151,16 +133,10 @@ func focus_input() -> void:
 
 
 func _add_line(text: String, color: Color) -> void:
-	_lines.append([text, color])
-	if mode == Mode.MIN:
+	_log.add_line(text, color)
+	if mode == Mode.MIN and not _new_chat:
 		_new_chat = true
 		_build()
-		return
-	var at_end: bool = _first_row >= _rows.size() - _get_visible_rows()
-	_wrap_line(text, color)
-	if at_end:
-		_first_row = maxi(_rows.size() - _get_visible_rows(), 0)
-	_refresh_log()
 
 
 func _get_root() -> String:
@@ -170,12 +146,11 @@ func _get_root() -> String:
 func _build() -> void:
 	if _layout == null:
 		return
-	if _input.get_parent() != null:
-		_input.get_parent().remove_child(_input)
+	for kept: Control in [_input, _log]:
+		if kept.get_parent() != null:
+			kept.get_parent().remove_child(kept)
 	if _content != null:
 		_content.queue_free()
-	_log = null
-	_scroll = null
 	_content = Control.new()
 	_content.name = "Content"
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -198,26 +173,15 @@ func _build() -> void:
 		_input.size = input_rb - input_lt
 		var log_lt := Vector2(_layout.get_vector(root + "vector:chatlog_lt"))
 		var log_rb := Vector2(_layout.get_vector(root + "vector:chatlog_rb"))
-		_log = Control.new()
-		_log.name = "Log"
 		_log.position = log_lt
-		_log.size = log_rb - log_lt
-		_log.clip_contents = true
-		_log.mouse_filter = Control.MOUSE_FILTER_PASS
-		_log.draw.connect(_draw_log.bind(_log))
-		_log.gui_input.connect(_on_log_input)
 		_content.add_child(_log)
-		_scroll = UiScrollBar.new()
-		_scroll.pieces = str(_layout.get_value(root + "scroll:chatScroll/path", "UI/Basic.img/VScr4")).get_file()
-		_scroll.position = Vector2(_layout.get_vector(root + "scroll:chatScroll/lt"))
-		_scroll.size = Vector2(15, int(_layout.get_value(root + "scroll:chatScroll/length", 203)))
-		_scroll.scrolled.connect(func(first: int) -> void:
-			_first_row = first
-			_log.queue_redraw())
-		_content.add_child(_scroll)
-		_rewrap()
-		_first_row = maxi(_rows.size() - _get_visible_rows(), 0)
-		_refresh_log()
+		var scroll := UiScrollBar.new()
+		scroll.pieces = str(_layout.get_value(root + "scroll:chatScroll/path", "UI/Basic.img/VScr4")).get_file()
+		scroll.position = Vector2(_layout.get_vector(root + "scroll:chatScroll/lt"))
+		scroll.size = Vector2(15, int(_layout.get_value(root + "scroll:chatScroll/length", 203)))
+		_content.add_child(scroll)
+		_log.resize_to(log_rb - log_lt)
+		_log.attach_scroll(scroll)
 	var buttons: Array[String] = ["min", "max", "close"]
 	if mode != Mode.MIN:
 		buttons.append_array(["prev", "next", "invite", "claim", "enter"])
@@ -299,66 +263,6 @@ func _cut(text: String, font: Font) -> String:
 	while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
 		shown = shown.left(-1)
 	return shown
-
-
-func _get_visible_rows() -> int:
-	if _log == null:
-		return 1
-	return maxi(int(_log.size.y / LINE_PITCH), 1)
-
-
-func _rewrap() -> void:
-	_rows.clear()
-	for line: Array in _lines:
-		_wrap_line(str(line[0]), line[1])
-
-
-## Splits [param text] into rows that fit the log; wrapped rows start with 4 spaces.
-func _wrap_line(text: String, color: Color) -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null or _log == null:
-		_rows.append([text, color])
-		return
-	var rest: String = text
-	while true:
-		var fitting: int = rest.length()
-		var pen: float = 0.0
-		for index: int in rest.length():
-			pen += font.get_char_size(rest.unicode_at(index), FONT_SIZE).x
-			if pen > _log.size.x and index > 0:
-				fitting = index
-				break
-		_rows.append([rest.left(fitting), color])
-		if fitting >= rest.length():
-			return
-		rest = WRAP_PREFIX + rest.substr(fitting)
-
-
-func _refresh_log() -> void:
-	if _scroll == null:
-		return
-	_scroll.set_range(_rows.size(), _get_visible_rows(), _first_row)
-	_first_row = _scroll.first
-	_log.queue_redraw()
-
-
-func _draw_log(canvas: Control) -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null or canvas != _log:
-		return
-	var ascent: float = font.get_ascent(FONT_SIZE)
-	for row: int in mini(_get_visible_rows(), _rows.size() - _first_row):
-		var entry: Array = _rows[_first_row + row]
-		canvas.draw_string(font, Vector2(0, LINE_PITCH * row + ascent), str(entry[0]), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE, entry[1])
-
-
-func _on_log_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_first_row += -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-		_refresh_log()
-		_log.accept_event()
 
 
 func _on_button(button_name: String) -> void:

@@ -59,3 +59,13 @@ func _draw() -> void:
 		for offset: Vector2 in OUTLINE_OFFSETS:
 			draw_string(font, baseline + offset, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_color)
 	draw_string(font, baseline, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## Where a row of [param line] that fits [param fitting] characters should break so words stay whole: just after the
+## last space before the cut (a space right at the cut keeps the word before it); [param fitting] itself when no
+## space past [param keep] (a continuation indent) is found, so a word longer than the row still breaks.
+static func back_to_word(line: String, fitting: int, keep: int = 0) -> int:
+	if fitting >= line.length() or line[fitting] == " ":
+		return fitting
+	var space: int = line.left(fitting).rfind(" ")
+	return space + 1 if space >= keep else fitting
