@@ -246,6 +246,8 @@ var _transfer_portal_name: String = ""
 ## A position the next map's character appears at instead of its portal (a channel change's chase x / y), or null.
 var _transfer_chase: Variant = null
 var _fade_out_ms: float = -1.0
+## Set while a map change loads the next map: the messages still waiting are handled, not dropped.
+var _changed_map: bool = false
 var _fade_in_ms: float = -1.0
 ## How long the running fade-in lasts.
 var _fade_in_length_ms: float = FADE_IN_MS
@@ -606,6 +608,7 @@ func _change_map() -> void:
 	extra_mobs = []
 	var next: MapData = Assets.map(_transfer_map_id)
 	spawn_portal = _transfer_portal_name if next.find_portal(_transfer_portal_name) != null else "sp"
+	_changed_map = true
 	load_map(_transfer_map_id)
 	_screen_fade.unfreeze()
 	_fade_in_ms = 0.0
@@ -637,9 +640,13 @@ func get_life_container(layer: int) -> Node2D:
 
 
 func _on_tick() -> void:
-	# The client draws the fade out without updating anything; the server (another process in CW) keeps going.
+	# The client draws the fade out without updating anything; the server (another process in CW) keeps going, and
+	# what it says still arrives (an inventory change or pickup result must not be lost: accuracy.md DRP-05).
 	if _fade_out_ms >= 0.0 or data == null:
 		if connection != null:
+			if data != null:
+				for message: Dictionary in connection.receive():
+					_handle_message(message)
 			connection.tick(GameClock.TICK_MS)
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
@@ -839,10 +846,14 @@ func _make_connection() -> ServerConnection:
 	return NetworkConnection.new(server_address)
 
 
-## Connects to the server (once) and enters this map on it. What the server still had to say about the last map
-## is dropped (it sends the character's stats again on entering).
+## Connects to the server (once) and enters this map on it. What a new connection was told on joining is dropped
+## (the server sends the character's stats again on entering); after a map change, what is left is still handled
+## (the last map's objects are gone, so only the character's own changes apply).
 func _enter_server() -> void:
-	if connection == null:
+	if connection != null and _changed_map:
+		for message: Dictionary in connection.receive():
+			_handle_message(message)
+	elif connection == null:
 		var worn: Array[int] = []
 		for entry: Array in player.look:
 			if EquipSlots.get_slot(int(entry[1])) != 0:
@@ -853,7 +864,9 @@ func _enter_server() -> void:
 			items[player_bullet] = ammo.get_slot_max()
 		connection = _make_connection()
 		connection.join(player_stats, worn, items)
-	connection.receive()
+	if not _changed_map:
+		connection.receive()
+	_changed_map = false
 	player.send_message = connection.send
 	Mob.local_character_id = connection.character_id
 	# The quest helper's saved list, once per login (the first field; world 0).
