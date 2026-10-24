@@ -6,7 +6,10 @@
 ## 33 + origin.y + spot.y), the image's origin added; the current spot gets the "npcPos<type>" ring and the bobbing
 ## "curPos" above it. Hovering a spot (±⌊iconW / 3⌋) shows "street : map" (a type-2 spot's title) and the map's
 ## description. It opens at (283, 84) and drags by its top 25 px; it has no region switching. The tooltip is
-## [WorldMapToolTip]; no party rows yet.
+## [WorldMapToolTip]; no party rows yet. Its scene (res://ui/<client>/WorldMapWindow.tscn, made by
+## [method build_extras]) holds the border, title, image, the spots' and markers' layers, the close button and the
+## tooltip; [method show_map] sizes the border to the image and fills the spots, and "Markers" draws the animated
+## ring and arrow.
 class_name WorldMapWindow
 extends Control
 
@@ -15,6 +18,7 @@ signal close_requested
 
 ## The current spot's ring (npcPos) is animated at this delay rate: 7× slower than its data.
 const RING_DELAY_RATE: int = 7000
+const SCENE_NAME: String = "WorldMapWindow"
 const FRAME_UI: String = "WorldMap"
 const HELPER_UI: String = "MapHelper"
 ## The images searched for the current map, the deepest first.
@@ -26,6 +30,12 @@ const EXTRA := Vector2(14, 51)
 const DEFAULT_BOX := Vector2(800, 600)
 const DRAG_HEIGHT: float = 25.0
 const MAX_SPOTS: int = 200
+const BORDER_PIECES: int = 8
+const IMAGE: NodePath = ^"Image"
+const SPOTS: NodePath = ^"Spots"
+const MARKERS: NodePath = ^"Markers"
+const CLOSE: NodePath = ^"Close"
+const TOOL_TIP: NodePath = ^"ToolTip"
 
 ## The image shown and the current map.
 var image_name: String = ""
@@ -42,13 +52,51 @@ var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 var _tool_tip: WorldMapToolTip
 var _close: TextureButton
+var _markers: Control
 
 
 static func create() -> WorldMapWindow:
-	var window := WorldMapWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var window: WorldMapWindow
+	if ResourceLoader.exists(path):
+		window = load(path).instantiate() as WorldMapWindow
+	else:
+		window = WorldMapWindow.new()
+		window.build_extras()
 	window._frame = Assets.ui_layout(FRAME_UI)
 	window._helper = Assets.ui_layout(HELPER_UI)
 	return window
+
+
+## Adds the window's nodes (saved with its scene): "Border0" … "Border7", the title, the image, the spots' and
+## markers' layers, the close button and the tooltip.
+func build_extras() -> void:
+	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
+	for index: int in BORDER_PIECES:
+		var rect: TextureRect = UiSceneBuilder.make_canvas(frame, "Border/%d" % index)
+		rect.name = "Border%d" % index
+		add_child(rect)
+	var title: TextureRect = UiSceneBuilder.make_canvas(frame, "title")
+	title.name = "Title"
+	title.position = TITLE_AT
+	add_child(title)
+	var image := TextureRect.new()
+	image.name = String(IMAGE)
+	image.position = IMAGE_AT
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(image)
+	for layer_name: NodePath in [SPOTS, MARKERS]:
+		var layer := Control.new()
+		layer.name = String(layer_name)
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(layer)
+	var close: TextureButton = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), "BtClose")
+	close.name = String(CLOSE)
+	add_child(close)
+	var tool_tip := WorldMapToolTip.new()
+	tool_tip.name = String(TOOL_TIP)
+	tool_tip.visible = false
+	add_child(tool_tip)
 
 
 ## The world map image that lists [param map_id], empty when none does.
@@ -71,13 +119,12 @@ static func find_image(map_id: int) -> String:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_close = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), "BtClose")
+	_close = get_node(CLOSE)
 	# Closed through the HUD, which plays WorldmapClose.
 	_close.pressed.connect(close_requested.emit)
-	add_child(_close)
-	_tool_tip = WorldMapToolTip.new()
-	_tool_tip.visible = false
-	add_child(_tool_tip)
+	_tool_tip = get_node(TOOL_TIP)
+	_markers = get_node(MARKERS)
+	_markers.draw.connect(_draw_markers)
 
 
 ## Shows image [param shown_image] with [param map_id] as the current map.
@@ -89,6 +136,10 @@ func show_map(shown_image: String, map_id: int) -> void:
 	var base_size: Vector2 = base.texture.get_size() if base != null else Vector2.ZERO
 	size = base_size + EXTRA
 	_close.position = Vector2(size.x - 20, 6)
+	_place_border()
+	var image: TextureRect = get_node(IMAGE)
+	image.texture = base.texture if base != null else null
+	image.size = base_size
 	_spots.clear()
 	_current_spot = -1
 	var origin := Vector2(base.origin) if base != null else Vector2.ZERO
@@ -108,39 +159,61 @@ func show_map(shown_image: String, map_id: int) -> void:
 			_current_spot = _spots.size()
 		_spots.append({"at": IMAGE_AT + origin + Vector2(_image.vectors[key + "spot"]), "type": type, "maps": maps,
 				"title": str(_image.values.get(key + "title", ""))})
+	_place_spots()
+	_markers.size = size
 	if not _placed:
 		_placed = true
 		# Centered by default at every resolution (ui.md 11): the client centers an 800 × 600 box, giving (283, 84) at
 		# 1366 × 768 whatever the art's size (M).
 		position = ((WindowPlacement.get_screen(self) - DEFAULT_BOX) / 2.0).floor()
 	visible = true
-	queue_redraw()
+	_markers.queue_redraw()
+
+
+## The border around the image: the corners, and the 1-px edges stretched between them.
+func _place_border() -> void:
+	var width: float = size.x
+	var height: float = size.y
+	var areas: Array[Rect2] = [Rect2(0, 0, 0, 0), Rect2(7, 0, width - 14, 33), Rect2(width - 7, 0, 0, 0),
+		Rect2(0, 33, 7, height - 51), Rect2(width - 7, 33, 7, height - 51), Rect2(0, height - 18, 0, 0),
+		Rect2(7, height - 18, width - 14, 18), Rect2(width - 7, height - 18, 0, 0)]
+	for index: int in BORDER_PIECES:
+		var rect: TextureRect = get_node("Border%d" % index)
+		var area: Rect2 = areas[index]
+		rect.position = area.position
+		# The corners keep their own size; the edges stretch (hidden when there's no room).
+		if area.size == Vector2.ZERO:
+			rect.size = rect.texture.get_size() if rect.texture != null else Vector2.ZERO
+			rect.visible = true
+		else:
+			rect.size = area.size
+			rect.visible = area.size.x > 0 and area.size.y > 0
+
+
+## One icon per spot, its origin on the spot.
+func _place_spots() -> void:
+	var layer: Control = get_node(SPOTS)
+	for child: Node in layer.get_children():
+		child.queue_free()
+	for spot: Dictionary in _spots:
+		var icon: SpriteData = _helper.get_canvas("worldMap/mapImage/%d" % spot["type"]) if _helper != null else null
+		if icon == null:
+			continue
+		var rect := TextureRect.new()
+		rect.texture = icon.texture
+		rect.size = icon.texture.get_size()
+		rect.position = spot["at"] - Vector2(icon.origin)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(rect)
 
 
 func _process(_delta: float) -> void:
 	if visible and _current_spot >= 0:
-		queue_redraw()
+		_markers.queue_redraw()
 
 
-func _draw() -> void:
-	if _frame == null or _image == null:
-		return
-	var width: float = size.x
-	var height: float = size.y
-	_draw_piece(_frame, "Border/0", Vector2.ZERO)
-	_draw_piece(_frame, "Border/2", Vector2(width - 7, 0))
-	_draw_piece(_frame, "Border/5", Vector2(0, height - 18))
-	_draw_piece(_frame, "Border/7", Vector2(width - 7, height - 18))
-	_draw_strip("Border/1", Rect2(7, 0, width - 14, 33))
-	_draw_strip("Border/6", Rect2(7, height - 18, width - 14, 18))
-	_draw_strip("Border/3", Rect2(0, 33, 7, height - 51))
-	_draw_strip("Border/4", Rect2(width - 7, 33, 7, height - 51))
-	_draw_piece(_frame, "title", TITLE_AT)
-	_draw_piece(_image, "BaseImg/0", IMAGE_AT)
-	for spot: Dictionary in _spots:
-		var icon: SpriteData = _helper.get_canvas("worldMap/mapImage/%d" % spot["type"]) if _helper != null else null
-		if icon != null:
-			draw_texture(icon.texture, spot["at"] - Vector2(icon.origin))
+## The current spot's ring and arrow, animated from the clock.
+func _draw_markers() -> void:
 	if _current_spot < 0 or _helper == null:
 		return
 	var at: Vector2 = _spots[_current_spot]["at"]
@@ -157,20 +230,7 @@ func _draw_frame(animation: SpriteAnimationData, at: Vector2, now_ms: int, delay
 		return
 	@warning_ignore("integer_division")
 	var frame: SpriteData = QuestWindow._get_frame(animation, now_ms * 1000 / delay_rate)
-	draw_texture(frame.texture, at - Vector2(frame.origin))
-
-
-func _draw_piece(layout: UiLayoutData, path: String, at: Vector2) -> void:
-	var canvas: SpriteData = layout.get_canvas(path)
-	if canvas != null:
-		draw_texture(canvas.texture, at)
-
-
-## A 1-px border piece stretched over [param area].
-func _draw_strip(path: String, area: Rect2) -> void:
-	var canvas: SpriteData = _frame.get_canvas(path)
-	if canvas != null and area.size.x > 0 and area.size.y > 0:
-		draw_texture_rect(canvas.texture, area, false)
+	_markers.draw_texture(frame.texture, at - Vector2(frame.origin))
 
 
 ## The spot under [param at] (window), −1 for none: the first in list order within ±⌊iconW / 3⌋.

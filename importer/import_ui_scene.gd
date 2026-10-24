@@ -20,7 +20,10 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"Storage": "res://ui/storage_window.gd", "LoginFrame": "res://login/login_frame.gd",
 		"LoginTitle": "res://login/title_window.gd", "LoginServerSelect": "res://login/server_select_window.gd",
 		"LoginCharSelect": "res://login/char_select_window.gd", "LoginNewChar": "res://login/new_char_window.gd",
-		"LoginNotice": "res://login/login_notice.gd"}
+		"LoginNotice": "res://login/login_notice.gd", "MinimapWindow": "res://ui/minimap_window.gd",
+		"FieldTimer": "res://ui/field_timer.gd", "QuestCompleteNotice": "res://ui/quest_complete_notice.gd",
+		"WorldMapWindow": "res://ui/world_map_window.gd", "QuestHelper": "res://ui/quest_helper.gd",
+		"QuestWindow": "res://ui/quest_window.gd", "QuestInfoWindow": "res://ui/quest_info_window.gd"}
 
 
 func _initialize() -> void:

@@ -23,6 +23,9 @@
 ## its name and role, a portal dot (x ∈ [px − 8, px + 4), y ∈ [py − 12, py)) its target map's name, except for
 ## tm 999999999, hideTooltip and the Free Market entrances ([MinimapToolTip]). Not done:
 ## BtNpc.
+## Its scene (res://ui/<client>/MinimapWindow.tscn, made by [method build_extras]) holds the three frames' pieces,
+## the title, mark, names (with their shadows), the title bar's texts, the view, the buttons and the tooltip;
+## [method _relayout] places and sizes them for the state and map, and the view draws the scrolled canvas and markers.
 class_name MinimapWindow
 extends Control
 
@@ -32,8 +35,26 @@ signal world_map_requested
 enum State { MAX = 0, MIN = 1, TITLE = 2 }
 
 const UI_NAME: String = "MiniMap"
+const SCENE_NAME: String = "MinimapWindow"
 const HELPER_NAME: String = "MapHelper"
 const FRAMES: Array[String] = ["MaxMap", "MinMap", "Min"]
+## Each 9-slice frame's pieces (MaxMap, MinMap) and the title bar's (Min).
+const FRAME_PIECES: Array[String] = ["nw", "n", "ne", "w", "e", "sw", "s", "se"]
+const BAR_PIECES: Array[String] = ["w", "c", "e"]
+const TITLE: NodePath = ^"Title"
+const MARK: NodePath = ^"Mark"
+const STREET: NodePath = ^"Street"
+const STREET_SHADOW: NodePath = ^"StreetShadow"
+const MAP_NAME: NodePath = ^"MapName"
+const MAP_NAME_SHADOW: NodePath = ^"MapNameShadow"
+const BAR_STREET: NodePath = ^"BarStreet"
+const BAR_COLON: NodePath = ^"BarColon"
+const BAR_MAP_NAME: NodePath = ^"BarMapName"
+const VIEW: NodePath = ^"View"
+const BT_MAP: NodePath = ^"BtMap"
+const BT_MAX: NodePath = ^"BtMax"
+const BT_MIN: NodePath = ^"BtMin"
+const TOOL_TIP: NodePath = ^"ToolTip"
 const FIRST_POSITION := Vector2(10, 10)
 const VIEW_LIMIT := Vector2i(210, 112)
 const VIEW_CLIP_OVER := Vector2i(280, 150)
@@ -47,6 +68,7 @@ const STREET_AT := Vector2(11, 27)
 const NAME_AT := Vector2(11, 41)
 const TITLE_SHADOW := Color8(0x52, 0x75, 0x9C)
 const BAR_STREET_AT := Vector2(7, 3)
+const BAR_NAME_GAP: int = 5
 const BACKDROP := Color(0, 0, 0, 0xA0 / 255.0)
 const MARGIN := Color(1, 1, 1, 0x77 / 255.0)
 const FONT_SIZE: int = 12
@@ -99,33 +121,77 @@ var _map_names: Dictionary[int, String] = {}
 
 
 static func create() -> MinimapWindow:
-	var window := MinimapWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var window: MinimapWindow
+	if ResourceLoader.exists(path):
+		window = load(path).instantiate() as MinimapWindow
+	else:
+		window = MinimapWindow.new()
+		window.build_extras()
 	window.layout = Assets.ui_layout(UI_NAME)
 	window.helper = Assets.ui_layout(HELPER_NAME)
 	window.position = FIRST_POSITION
 	return window
 
 
+## Adds the window's nodes (saved with its scene), all placed and sized by [method _relayout].
+func build_extras() -> void:
+	var art: UiLayoutData = Assets.ui_layout(UI_NAME)
+	for frame: String in FRAMES:
+		var group := Control.new()
+		group.name = frame
+		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(group)
+		for piece: String in (BAR_PIECES if frame == "Min" else FRAME_PIECES):
+			var rect: TextureRect = UiSceneBuilder.make_canvas(art, "%s/%s" % [frame, piece])
+			rect.name = piece
+			group.add_child(rect)
+	var title: TextureRect = UiSceneBuilder.make_canvas(art, "title")
+	title.name = String(TITLE)
+	title.position = TITLE_AT
+	add_child(title)
+	var mark := TextureRect.new()
+	mark.name = String(MARK)
+	mark.position = MARK_AT
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mark)
+	for entry: Array in [[STREET_SHADOW, true, TITLE_SHADOW], [STREET, true, Color.WHITE],
+			[MAP_NAME_SHADOW, true, TITLE_SHADOW], [MAP_NAME, true, Color.WHITE], [BAR_STREET, false, Color.BLACK],
+			[BAR_COLON, false, Color.BLACK], [BAR_MAP_NAME, false, Color.BLACK]]:
+		var label := UiText.new()
+		label.name = String(entry[0])
+		label.font = Assets.ui_font(FONT_SIZE, entry[1])
+		label.font_size = FONT_SIZE
+		label.color = entry[2]
+		add_child(label)
+	(get_node(BAR_COLON) as UiText).text = ":"
+	var view := Control.new()
+	view.name = String(VIEW)
+	view.clip_contents = true
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(view)
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	for entry: Array in [[BT_MAP, art, "BtMap"], [BT_MAX, basic, "BtMax"], [BT_MIN, basic, "BtMin"]]:
+		var button: TextureButton = UiSceneBuilder.make_state_button(entry[1], entry[2])
+		button.name = String(entry[0])
+		add_child(button)
+	var tool_tip := MinimapToolTip.new()
+	tool_tip.name = String(TOOL_TIP)
+	tool_tip.visible = false
+	add_child(tool_tip)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_view = Control.new()
-	_view.clip_contents = true
-	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view = get_node(VIEW)
 	_view.draw.connect(_draw_view)
-	add_child(_view)
-	var basic: UiLayoutData = Assets.ui_layout("Basic")
-	_bt_map = UiSceneBuilder.make_state_button(layout, "BtMap")
+	_bt_map = get_node(BT_MAP)
 	_bt_map.pressed.connect(world_map_requested.emit)
-	add_child(_bt_map)
-	_bt_max = UiSceneBuilder.make_state_button(basic, "BtMax")
+	_bt_max = get_node(BT_MAX)
 	_bt_max.pressed.connect(func() -> void: set_state(maxi(state - 1, State.MAX) as State))
-	add_child(_bt_max)
-	_bt_min = UiSceneBuilder.make_state_button(basic, "BtMin")
+	_bt_min = get_node(BT_MIN)
 	_bt_min.pressed.connect(func() -> void: set_state(mini(state + 1, State.TITLE) as State))
-	add_child(_bt_min)
-	_tool_tip = MinimapToolTip.new()
-	_tool_tip.visible = false
-	add_child(_tool_tip)
+	_tool_tip = get_node(TOOL_TIP)
 	_relayout()
 
 
@@ -229,7 +295,7 @@ func _has_npcs() -> bool:
 	return false
 
 
-## The window's size, the view and the buttons for the shown state.
+## The window's size, the frame, texts, view and buttons for the shown state.
 func _relayout() -> void:
 	if layout == null or not is_node_ready():
 		return
@@ -271,7 +337,9 @@ func _relayout() -> void:
 	_bt_min.position = Vector2(window_size.x - right - 27, y0)
 	_bt_max.disabled = minimap == null or _shown == State.MAX
 	_bt_min.disabled = minimap == null or _shown == State.TITLE
-	queue_redraw()
+	_place_frame()
+	_place_texts(street_width)
+	_view.queue_redraw()
 
 
 func _piece_size(piece: String) -> Vector2i:
@@ -313,56 +381,75 @@ static func _axis_scroll(user: int, center: int, extent: int, view: int, mag: in
 	return (center + start) >> mag
 
 
-func _draw() -> void:
-	if layout == null:
-		return
+## Shows the shown state's frame: the 9-slice over the whole window (the view covers its middle), or the Min bar.
+func _place_frame() -> void:
+	for frame: String in FRAMES:
+		(get_node(frame) as Control).visible = frame == FRAMES[_shown]
+	var width: int = int(size.x)
+	var height: int = int(size.y)
+	var frame: String = FRAMES[_shown]
 	if _shown == State.TITLE:
-		_draw_title_bar()
+		var bar_left: Vector2i = _piece_size("w")
+		var bar_right: Vector2i = _piece_size("e")
+		_place_piece(frame + "/w", Vector2.ZERO)
+		_place_piece(frame + "/c", Vector2(bar_left.x, 0), Vector2(width - bar_left.x - bar_right.x, bar_left.y))
+		_place_piece(frame + "/e", Vector2(width - bar_right.x, 0))
 		return
-	_draw_frame(FRAMES[_shown])
-	_draw_canvas("title", TITLE_AT)
-	if _shown != State.MAX:
-		return
-	var room: float = 0.0
-	if _mark != null:
-		draw_texture(_mark.texture, MARK_AT)
-		room = MARK_ROOM
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
-	_draw_shadowed(bold, _street_name(), STREET_AT + Vector2(room, 0))
-	_draw_shadowed(bold, _map_name(), NAME_AT + Vector2(room, 0))
-
-
-## The 9-slice frame [param frame] over the whole window (the view covers its middle).
-func _draw_frame(frame: String) -> void:
 	var left: Vector2i = _piece_size("nw")
 	var right: Vector2i = _piece_size("ne")
 	var bottom: int = _piece_size("sw").y
-	var width: int = int(size.x)
-	var height: int = int(size.y)
-	_draw_canvas(frame + "/nw", Vector2(0, 0))
-	_draw_canvas(frame + "/n", Vector2(left.x, 0), Vector2(width - left.x - right.x, left.y))
-	_draw_canvas(frame + "/ne", Vector2(width - right.x, 0))
-	_draw_canvas(frame + "/w", Vector2(0, left.y), Vector2(_piece_size("w").x, height - left.y - bottom))
-	_draw_canvas(frame + "/e", Vector2(width - _piece_size("e").x, left.y),
+	_place_piece(frame + "/nw", Vector2(0, 0))
+	_place_piece(frame + "/n", Vector2(left.x, 0), Vector2(width - left.x - right.x, left.y))
+	_place_piece(frame + "/ne", Vector2(width - right.x, 0))
+	_place_piece(frame + "/w", Vector2(0, left.y), Vector2(_piece_size("w").x, height - left.y - bottom))
+	_place_piece(frame + "/e", Vector2(width - _piece_size("e").x, left.y),
 			Vector2(_piece_size("e").x, height - left.y - bottom))
-	_draw_canvas(frame + "/sw", Vector2(0, height - bottom))
-	_draw_canvas(frame + "/s", Vector2(_piece_size("sw").x, height - bottom),
+	_place_piece(frame + "/sw", Vector2(0, height - bottom))
+	_place_piece(frame + "/s", Vector2(_piece_size("sw").x, height - bottom),
 			Vector2(width - _piece_size("sw").x - _piece_size("se").x, bottom))
-	_draw_canvas(frame + "/se", Vector2(width - _piece_size("se").x, height - bottom))
+	_place_piece(frame + "/se", Vector2(width - _piece_size("se").x, height - bottom))
 
 
-## State 2: the Min bar with "street : map" in regular black Arial 12.
-func _draw_title_bar() -> void:
-	var left: Vector2i = _piece_size("w")
-	var right: Vector2i = _piece_size("e")
-	_draw_canvas("Min/w", Vector2.ZERO)
-	_draw_canvas("Min/c", Vector2(left.x, 0), Vector2(size.x - left.x - right.x, left.y))
-	_draw_canvas("Min/e", Vector2(size.x - right.x, 0))
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	var street_width: int = _text_width(Assets.ui_font(FONT_SIZE, true), _street_name())
-	_draw_text(font, _street_name(), BAR_STREET_AT, Color.BLACK)
-	_draw_text(font, ":", BAR_STREET_AT + Vector2(street_width, 0), Color.BLACK)
-	_draw_text(font, _map_name(), BAR_STREET_AT + Vector2(street_width + 5, 0), Color.BLACK)
+## Puts frame piece [param path] at [param at], at its own size or stretched to [param stretch] (hidden when that's
+## empty).
+func _place_piece(path: String, at: Vector2, stretch := Vector2.ZERO) -> void:
+	var rect: TextureRect = get_node(NodePath(path))
+	rect.position = at
+	if stretch == Vector2.ZERO:
+		rect.visible = true
+		rect.size = rect.texture.get_size() if rect.texture != null else Vector2.ZERO
+	else:
+		rect.visible = stretch.x > 0 and stretch.y > 0
+		rect.size = stretch
+
+
+## The title, mark and names (state 0: white bold with a #52759C shadow 1 px down-right), or the title bar's
+## "street : map" (state 2, regular black).
+func _place_texts(street_width: int) -> void:
+	var framed: bool = _shown != State.TITLE
+	(get_node(TITLE) as CanvasItem).visible = framed
+	var full: bool = _shown == State.MAX
+	var mark: TextureRect = get_node(MARK)
+	mark.visible = full and _mark != null
+	if _mark != null:
+		mark.texture = _mark.texture
+		mark.size = _mark.texture.get_size()
+	var room := Vector2(MARK_ROOM if _mark != null else 0, 0)
+	for entry: Array in [[STREET, STREET_AT, _street_name()], [MAP_NAME, NAME_AT, _map_name()]]:
+		var label: UiText = get_node(entry[0])
+		var shadow: UiText = get_node(NodePath(String(entry[0]) + "Shadow"))
+		for text: UiText in [label, shadow]:
+			text.visible = full
+			text.text = entry[2]
+		label.position = entry[1] + room
+		shadow.position = entry[1] + room + Vector2.ONE
+	var bar_texts: Array = [[BAR_STREET, 0], [BAR_COLON, street_width], [BAR_MAP_NAME, street_width + BAR_NAME_GAP]]
+	for entry: Array in bar_texts:
+		var label: UiText = get_node(entry[0])
+		label.visible = not framed
+		label.position = BAR_STREET_AT + Vector2(entry[1], 0)
+	(get_node(BAR_STREET) as UiText).text = _street_name()
+	(get_node(BAR_MAP_NAME) as UiText).text = _map_name()
 
 
 ## The view: the backdrop, the margins, the canvas from the scroll, then the markers.
@@ -464,27 +551,6 @@ func _get_portal_target(portal: PortalData) -> String:
 		var target: MapData = Assets.map_data(portal.target_map)
 		_map_names[portal.target_map] = target.map_name if target != null else ""
 	return _map_names[portal.target_map]
-
-
-func _draw_canvas(path: String, at: Vector2, stretch := Vector2.ZERO) -> void:
-	var canvas: SpriteData = layout.get_canvas(path)
-	if canvas == null:
-		return
-	if stretch == Vector2.ZERO:
-		draw_texture(canvas.texture, at)
-	elif stretch.x > 0 and stretch.y > 0:
-		draw_texture_rect(canvas.texture, Rect2(at, stretch), false)
-
-
-func _draw_shadowed(font: Font, text: String, at: Vector2) -> void:
-	_draw_text(font, text, at + Vector2.ONE, TITLE_SHADOW)
-	_draw_text(font, text, at, Color.WHITE)
-
-
-func _draw_text(font: Font, text: String, at: Vector2, color: Color) -> void:
-	if font != null:
-		draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-				color)
 
 
 func _gui_input(event: InputEvent) -> void:

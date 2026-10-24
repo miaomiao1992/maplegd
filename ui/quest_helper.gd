@@ -27,6 +27,18 @@ signal detail_requested(quest_id: int)
 signal message_posted(text: String, type: int)
 
 const ROOT: String = "QuestAlarm/"
+const SCENE_NAME: String = "QuestHelper"
+const BACKGROUND_MIN: NodePath = ^"BackgroundMin"
+const BACKGROUND_MAX: NodePath = ^"BackgroundMax"
+const CENTER: NodePath = ^"Center"
+const BACKGROUND_BOTTOM: NodePath = ^"BackgroundBottom"
+const TITLE_NODE: NodePath = ^"Title"
+const BODY: NodePath = ^"Body"
+const BT_AUTO: NodePath = ^"BtAuto"
+const BT_MAX: NodePath = ^"BtMax"
+const BT_MIN: NodePath = ^"BtMin"
+const BT_CLOSE: NodePath = ^"BtClose"
+const DELETES: NodePath = ^"Deletes"
 const WIDTH: int = 223
 const MAX_QUESTS: int = 5
 const TOP_HEIGHT: int = 25
@@ -88,45 +100,78 @@ var _deletes: Array[TextureButton] = []
 
 
 static func create(client_quests: ClientQuests) -> QuestHelper:
-	var helper := QuestHelper.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var helper: QuestHelper
+	if ResourceLoader.exists(path):
+		helper = load(path).instantiate() as QuestHelper
+	else:
+		helper = QuestHelper.new()
+		helper.build_extras()
 	helper.quests = client_quests
 	helper.layout = Assets.ui_layout("Quest")
 	return helper
 
 
+## Adds the helper's nodes (saved with its scene): the three backgrounds, the strips' and quest lines' layers, the
+## title, the four buttons and the delete buttons' layer.
+func build_extras() -> void:
+	var art: UiLayoutData = Assets.ui_layout("Quest")
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	for entry: Array in [[BACKGROUND_MIN, "backgrndmin"], [BACKGROUND_MAX, "backgrndmax"]]:
+		_add(UiSceneBuilder.make_canvas(art, ROOT + entry[1]), entry[0])
+	_add(_layer(), CENTER)
+	_add(UiSceneBuilder.make_canvas(art, ROOT + "backgrndbottom"), BACKGROUND_BOTTOM)
+	var title := UiText.new()
+	title.font = Assets.ui_font(FONT_SIZE)
+	title.font_size = FONT_SIZE
+	title.color = Color.BLACK
+	title.position = TITLE_AT
+	_add(title, TITLE_NODE)
+	_add(_layer(), BODY)
+	for entry: Array in [[BT_AUTO, art, ROOT + "BtAuto", AUTO_AT], [BT_MAX, basic, "BtMax", SIZE_AT],
+			[BT_MIN, basic, "BtMin", SIZE_AT], [BT_CLOSE, basic, "BtClose", CLOSE_AT]]:
+		var button: TextureButton = UiSceneBuilder.make_state_button(entry[1], entry[2])
+		button.position = entry[3]
+		_add(button, entry[0])
+	_add(_layer(), DELETES)
+
+
+func _layer() -> Control:
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return layer
+
+
+func _add(node: Control, node_name: NodePath) -> void:
+	node.name = String(node_name)
+	add_child(node)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var basic: UiLayoutData = Assets.ui_layout("Basic")
-	_bt_auto = UiSceneBuilder.make_state_button(layout, ROOT + "BtAuto")
+	_bt_auto = get_node(BT_AUTO)
 	_auto_on_art = _bt_auto.texture_normal
 	_auto_off_art = _bt_auto.texture_disabled
-	_bt_auto.position = AUTO_AT
 	_bt_auto.pressed.connect(func() -> void:
 		auto = not auto
 		_show_auto()
 		save())
-	add_child(_bt_auto)
 	_show_auto()
-	_bt_max = UiSceneBuilder.make_state_button(basic, "BtMax")
-	_bt_max.position = SIZE_AT
+	_bt_max = get_node(BT_MAX)
 	_bt_max.pressed.connect(_on_max)
-	add_child(_bt_max)
-	_bt_min = UiSceneBuilder.make_state_button(basic, "BtMin")
-	_bt_min.position = SIZE_AT
+	_bt_min = get_node(BT_MIN)
 	_bt_min.pressed.connect(func() -> void:
 		collapsed = true
 		refresh()
 		_save_collapsed())
-	add_child(_bt_min)
-	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
-	close.position = CLOSE_AT
-	close.pressed.connect(func() -> void:
+	(get_node(BT_CLOSE) as TextureButton).pressed.connect(func() -> void:
 		listed.clear()
 		added_ms.clear()
 		opened = false
 		visible = false
 		save())
-	add_child(close)
+	(get_node(CENTER) as Control).draw.connect(_draw_center)
+	(get_node(BODY) as Control).draw.connect(_draw_body)
 	refresh()
 
 
@@ -326,12 +371,27 @@ func refresh() -> void:
 			var delete: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "BtDelete")
 			delete.position = Vector2(DELETE_X, y + 1)
 			delete.pressed.connect(_on_delete.bind(quest_id))
-			add_child(delete)
+			get_node(DELETES).add_child(delete)
 			_deletes.append(delete)
 			y += LINE * (_get_requirements(Assets.quest(quest_id)).size() + 2)
+	_place_backgrounds(shown)
+	(get_node(TITLE_NODE) as UiText).text = TITLE % listed.size()
 	_place_first_time()
-	queue_redraw()
+	for layer: NodePath in [CENTER, BODY]:
+		var node: Control = get_node(layer)
+		node.size = size
+		node.queue_redraw()
 	changed.emit()
+
+
+## Collapsed or empty: backgrndmin; else backgrndmax, the strips and backgrndbottom below them.
+func _place_backgrounds(shown: bool) -> void:
+	(get_node(BACKGROUND_MIN) as Control).visible = not shown
+	for piece: NodePath in [BACKGROUND_MAX, CENTER, BACKGROUND_BOTTOM]:
+		(get_node(piece) as Control).visible = shown
+	@warning_ignore("integer_division")
+	var rows: int = _content_height() / LINE
+	(get_node(BACKGROUND_BOTTOM) as Control).position = Vector2(0, TOP_HEIGHT + LINE * rows)
 
 
 func _content_height() -> int:
@@ -372,29 +432,28 @@ func _on_delete(quest_id: int) -> void:
 	message_posted.emit(EXCLUDED % (quest.quest_name if quest != null else ""), ChatLog.GRAY)
 
 
-func _draw() -> void:
+## The strips under the quest lines, one per 16-px line.
+func _draw_center() -> void:
 	if layout == null:
+		return
+	@warning_ignore("integer_division")
+	var rows: int = _content_height() / LINE
+	# The client copies pieces onto its window canvas (no blending), so the 18-px strips spaced 16 px apart don't
+	# stack their alpha where they overlap: each draws only its 16 px here.
+	var center: SpriteData = layout.get_canvas(ROOT + "backgrndcenter")
+	var strips: Control = get_node(CENTER)
+	for row: int in rows:
+		if center != null:
+			strips.draw_texture_rect_region(center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
+					Rect2(0, 0, WIDTH, LINE))
+
+
+## The listed quests: each name, then its item and mob lines.
+func _draw_body() -> void:
+	if layout == null or size.y <= MIN_HEIGHT:
 		return
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var bold: Font = Assets.ui_font(FONT_SIZE, true)
-	if size.y <= MIN_HEIGHT:
-		_draw_piece("backgrndmin", Vector2.ZERO)
-	else:
-		var content: int = _content_height()
-		_draw_piece("backgrndmax", Vector2.ZERO)
-		@warning_ignore("integer_division")
-		var rows: int = content / LINE
-		# The client copies pieces onto its window canvas (no blending), so the 18-px strips spaced 16 px apart
-		# don't stack their alpha where they overlap: each draws only its 16 px here.
-		var center: SpriteData = layout.get_canvas(ROOT + "backgrndcenter")
-		for row: int in rows:
-			if center != null:
-				draw_texture_rect_region(center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
-						Rect2(0, 0, WIDTH, LINE))
-		_draw_piece("backgrndbottom", Vector2(0, TOP_HEIGHT + LINE * rows))
-	_draw_text(font, TITLE % listed.size(), TITLE_AT)
-	if size.y <= MIN_HEIGHT:
-		return
 	var y: int = FIRST_LINE
 	for quest_id: int in listed:
 		var quest: QuestData = Assets.quest(quest_id)
@@ -410,16 +469,10 @@ func _draw() -> void:
 		y = line_y + LINE
 
 
-func _draw_piece(piece: String, at: Vector2) -> void:
-	var canvas: SpriteData = layout.get_canvas(ROOT + piece)
-	if canvas != null:
-		draw_texture(canvas.texture, at)
-
-
 func _draw_text(font: Font, text: String, at: Vector2) -> void:
 	if font != null:
-		draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-				Color.BLACK)
+		(get_node(BODY) as Control).draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
 
 
 ## The quest whose lines are under local y [param y], or 0.

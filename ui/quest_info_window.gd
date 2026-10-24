@@ -19,7 +19,8 @@
 ## tooltips are one-line ones at the cursor + (20, 20).
 ## Assumed: the chain tooltip's hover area (not found in the code); "Completed on" as YYYY/MM/DD; the portrait
 ## anchored at its origin (the completing NPC once started). Not drawn yet: "Can be done %d time(s) today" (no live
-## daily quests).
+## daily quests). Its scene (res://ui/<client>/QuestInfoWindow.tscn, made by [method build_extras]) holds the
+## background, the name and level lines, the body layer, the portrait, the scroll bar and the buttons.
 class_name QuestInfoWindow
 extends Control
 
@@ -29,6 +30,13 @@ signal forfeit_requested(quest_id: int)
 signal helper_requested(quest_id: int)
 
 const ROOT: String = "Quest/quest_info"
+const QUEST_UI: String = "Quest"
+const SCENE_NAME: String = "QuestInfoWindow"
+const QUEST_NAME: NodePath = ^"QuestName"
+const LEVEL: NodePath = ^"Level"
+const BODY: NodePath = ^"Body"
+const PORTRAIT: NodePath = ^"Portrait"
+const SCROLL: NodePath = ^"ScrollBar"
 const CLOSE_BUTTON: String = "BtHide"
 const CLOSE_AT := Vector2(285, 7)
 const PANEL_SIZE := Vector2(305, 397)
@@ -89,7 +97,7 @@ var tab: int = 0
 
 var _header: String = ""
 var _portrait: SpriteAnimationData
-var _portrait_player := SpriteAnimationPlayer.new()
+var _portrait_player: SpriteAnimationPlayer
 var _scroll_bar: UiScrollBar
 var _chain_tip: String = ""
 var _tool_tip: LineToolTip
@@ -103,43 +111,76 @@ var _buttons: Dictionary[String, TextureButton] = {}
 
 
 static func create(quest_layout: UiLayoutData) -> QuestInfoWindow:
-	var window := QuestInfoWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var window: QuestInfoWindow
+	if ResourceLoader.exists(path):
+		window = load(path).instantiate() as QuestInfoWindow
+	else:
+		window = QuestInfoWindow.new()
+		window.build_extras()
 	window.layout = quest_layout
-	window.size = PANEL_SIZE
 	return window
+
+
+## Adds the panel's nodes (saved with its scene): the background, the quest's name and level lines, the clipped body
+## (drawn), the NPC portrait, the scroll bar and BtGiveup / BtArlim / BtClose.
+func build_extras() -> void:
+	var art: UiLayoutData = Assets.ui_layout(QUEST_UI)
+	size = PANEL_SIZE
+	var background: SpriteData = art.get_canvas(ROOT + "/backgrnd")
+	var rect: TextureRect = UiSceneBuilder.make_canvas(art, ROOT + "/backgrnd")
+	if background != null:
+		rect.position = -Vector2(background.origin)
+	_add(rect, "Background")
+	for entry: Array in [[QUEST_NAME, true, NAME_AT], [LEVEL, false, LEVEL_AT]]:
+		var label := UiText.new()
+		label.font = Assets.ui_font(FONT_SIZE, entry[1])
+		label.font_size = FONT_SIZE
+		label.color = Color.WHITE
+		label.position = entry[2]
+		_add(label, String(entry[0]))
+	var body := Control.new()
+	body.position = CLIP.position
+	body.size = CLIP.size
+	body.clip_contents = true
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(body, String(BODY))
+	var portrait := SpriteAnimationPlayer.new()
+	portrait.position = PORTRAIT_AT
+	_add(portrait, String(PORTRAIT))
+	var scroll := UiScrollBar.new()
+	scroll.pieces = SCROLL_PIECES
+	scroll.position = SCROLL_AT
+	scroll.size = Vector2(15, SCROLL_LENGTH)
+	_add(scroll, String(SCROLL))
+	for button_name: String in ["BtGiveup", "BtArlim"]:
+		var path: String = ROOT + "/" + button_name
+		var button: TextureButton = UiSceneBuilder.make_state_button(art, path)
+		button.position = -Vector2(art.get_animation(path + "/normal").frames[0].origin)
+		_add(button, button_name)
+	# Live CW draws Basic's BtHide (the yellow arrow) where quest_info/BtClose sits.
+	var close: TextureButton = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), CLOSE_BUTTON)
+	close.position = CLOSE_AT
+	_add(close, "BtClose")
+
+
+func _add(node: CanvasItem, node_name: String) -> void:
+	node.name = node_name
+	add_child(node)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_body = Control.new()
-	_body.position = CLIP.position
-	_body.size = CLIP.size
-	_body.clip_contents = true
-	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body = get_node(BODY)
 	_body.draw.connect(_draw_body)
-	add_child(_body)
-	_portrait_player.position = PORTRAIT_AT
-	add_child(_portrait_player)
-	_scroll_bar = UiScrollBar.new()
-	_scroll_bar.pieces = SCROLL_PIECES
-	_scroll_bar.position = SCROLL_AT
-	_scroll_bar.size = Vector2(15, SCROLL_LENGTH)
+	_portrait_player = get_node(PORTRAIT)
+	_scroll_bar = get_node(SCROLL)
 	_scroll_bar.scrolled.connect(func(first: int) -> void:
 		_scroll = first * SCROLL_STEP
 		_body.queue_redraw())
-	add_child(_scroll_bar)
-	for button_name: String in ["BtGiveup", "BtArlim"]:
-		var path: String = ROOT + "/" + button_name
-		var button: TextureButton = UiSceneBuilder.make_state_button(layout, path)
-		button.position = -Vector2(layout.get_animation(path + "/normal").frames[0].origin)
-		add_child(button)
-		_buttons[button_name] = button
-	# Live CW draws Basic's BtHide (the yellow arrow) where quest_info/BtClose sits.
-	var close: TextureButton = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), CLOSE_BUTTON)
-	close.position = CLOSE_AT
-	add_child(close)
-	_buttons["BtClose"] = close
-	close.pressed.connect(hide)
+	for button_name: String in ["BtGiveup", "BtArlim", "BtClose"]:
+		_buttons[button_name] = get_node(button_name)
+	_buttons["BtClose"].pressed.connect(hide)
 	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
 	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
 	# The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc; ui.md 24a).
@@ -218,8 +259,10 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	# The "add to helper" button exists only while the helper holds fewer than 5 quests (ui-drawing.md, 2003).
 	_buttons["BtArlim"].visible = state == 1 and not helper_full.call()
 	refresh_buttons()
+	(get_node(QUEST_NAME) as UiText).text = QuestWindow.cut_text((get_node(QUEST_NAME) as UiText).font, FONT_SIZE,
+			quest.quest_name, NAME_WIDTH)
+	(get_node(LEVEL) as UiText).text = _header
 	visible = true
-	queue_redraw()
 	_body.queue_redraw()
 
 
@@ -275,25 +318,6 @@ func _add_section(texts: Array, boxed: bool, context: Dictionary, margin: int) -
 		var bottom: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/b")
 		height += BOX_TEXT_TOP + (bottom.texture.get_height() if bottom != null else 0)
 	_sections.append({"box": boxed, "entries": entries, "height": height})
-
-
-func _draw() -> void:
-	if layout == null:
-		return
-	var background: SpriteData = layout.get_canvas(ROOT + "/backgrnd")
-	if background != null:
-		draw_texture(background.texture, -Vector2(background.origin))
-	if quest == null:
-		return
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if bold != null:
-		draw_string(bold, NAME_AT + Vector2(0, bold.get_ascent(FONT_SIZE)),
-				QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE, Color.WHITE)
-	if font != null:
-		draw_string(font, LEVEL_AT + Vector2(0, font.get_ascent(FONT_SIZE)), _header,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
 
 
 func _draw_body() -> void:

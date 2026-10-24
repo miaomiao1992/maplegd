@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/field_timer.gd" id="1_hychi"]
+
+[node name="FieldTimer" type="Control" unique_id=1201299844]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 258.0
+offset_bottom = 58.0
+mouse_filter = 2
+script = ExtResource("1_hychi")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1216402291]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="." unique_id=703099051]
+layout_mode = 0
+offset_top = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="." unique_id=626631466]
+layout_mode = 0
+offset_top = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="." unique_id=1677169494]
+layout_mode = 0
+offset_top = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="." unique_id=1229274691]
+layout_mode = 0
+offset_top = 12.0
+offset_bottom = 12.0
+mouse_filter = 2

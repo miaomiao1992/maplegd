@@ -1,0 +1,409 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/minimap_window.gd" id="1_t2x68"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/MiniMap.png" id="2_0clil"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_q81tl"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="4_urus1"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_kvdeq"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_r4a5l"]
+[ext_resource type="Script" path="res://ui/minimap_tool_tip.gd" id="7_p2yp8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_0clil")
+region = Rect2(1, 1, 6, 72)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_0clil")
+region = Rect2(17, 1, 1, 72)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("2_0clil")
+region = Rect2(9, 1, 6, 72)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("2_0clil")
+region = Rect2(127, 274, 6, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("2_0clil")
+region = Rect2(135, 274, 6, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("2_0clil")
+region = Rect2(274, 75, 6, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("2_0clil")
+region = Rect2(281, 171, 1, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("2_0clil")
+region = Rect2(273, 171, 6, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_0clil")
+region = Rect2(227, 1, 6, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_0clil")
+region = Rect2(243, 1, 1, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_0clil")
+region = Rect2(235, 1, 6, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_0clil")
+region = Rect2(111, 274, 6, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("2_0clil")
+region = Rect2(119, 274, 6, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("2_0clil")
+region = Rect2(216, 213, 6, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("2_0clil")
+region = Rect2(232, 213, 1, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("2_0clil")
+region = Rect2(224, 213, 6, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("2_0clil")
+region = Rect2(269, 1, 8, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("2_0clil")
+region = Rect2(279, 1, 1, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22"]
+atlas = ExtResource("2_0clil")
+region = Rect2(265, 75, 4, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_0clil")
+region = Rect2(174, 260, 40, 5)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23"]
+atlas = ExtResource("2_0clil")
+region = Rect2(83, 246, 36, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24"]
+atlas = ExtResource("2_0clil")
+region = Rect2(121, 246, 36, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26"]
+atlas = ExtResource("2_0clil")
+region = Rect2(197, 246, 36, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25"]
+atlas = ExtResource("2_0clil")
+region = Rect2(159, 246, 36, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_224"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(99, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_225"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(113, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_227"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(141, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_226"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(127, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_216"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(457, 418, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_217"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(1, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_219"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(29, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_218"]
+atlas = ExtResource("6_r4a5l")
+region = Rect2(15, 433, 12, 12)
+
+[node name="MinimapWindow" type="Control" unique_id=1074956554]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_t2x68")
+
+[node name="MaxMap" type="Control" parent="." unique_id=273520910]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="nw" type="TextureRect" parent="MaxMap" unique_id=1161662941]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_11")
+expand_mode = 1
+
+[node name="n" type="TextureRect" parent="MaxMap" unique_id=1053861873]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_12")
+expand_mode = 1
+
+[node name="ne" type="TextureRect" parent="MaxMap" unique_id=1196095579]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_13")
+expand_mode = 1
+
+[node name="w" type="TextureRect" parent="MaxMap" unique_id=1676390978]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_14")
+expand_mode = 1
+
+[node name="e" type="TextureRect" parent="MaxMap" unique_id=424695097]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_15")
+expand_mode = 1
+
+[node name="sw" type="TextureRect" parent="MaxMap" unique_id=118393114]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 15.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_16")
+expand_mode = 1
+
+[node name="s" type="TextureRect" parent="MaxMap" unique_id=1492984753]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 15.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_17")
+expand_mode = 1
+
+[node name="se" type="TextureRect" parent="MaxMap" unique_id=2009459789]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 15.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_18")
+expand_mode = 1
+
+[node name="MinMap" type="Control" parent="." unique_id=253668115]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="nw" type="TextureRect" parent="MinMap" unique_id=1741757505]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 29.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2")
+expand_mode = 1
+
+[node name="n" type="TextureRect" parent="MinMap" unique_id=1943951250]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 29.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="ne" type="TextureRect" parent="MinMap" unique_id=2133871317]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 29.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_4")
+expand_mode = 1
+
+[node name="w" type="TextureRect" parent="MinMap" unique_id=217325226]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_5")
+expand_mode = 1
+
+[node name="e" type="TextureRect" parent="MinMap" unique_id=1662848223]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_6")
+expand_mode = 1
+
+[node name="sw" type="TextureRect" parent="MinMap" unique_id=1098767186]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 14.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_7")
+expand_mode = 1
+
+[node name="s" type="TextureRect" parent="MinMap" unique_id=279796532]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 14.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_8")
+expand_mode = 1
+
+[node name="se" type="TextureRect" parent="MinMap" unique_id=80616020]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 14.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_9")
+expand_mode = 1
+
+[node name="Min" type="Control" parent="." unique_id=2068082396]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="w" type="TextureRect" parent="Min" unique_id=257742372]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_20")
+expand_mode = 1
+
+[node name="c" type="TextureRect" parent="Min" unique_id=726364544]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_21")
+expand_mode = 1
+
+[node name="e" type="TextureRect" parent="Min" unique_id=1531947502]
+layout_mode = 0
+offset_right = 4.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_22")
+expand_mode = 1
+
+[node name="Title" type="TextureRect" parent="." unique_id=30027055]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 10.0
+offset_right = 48.0
+offset_bottom = 15.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Mark" type="TextureRect" parent="." unique_id=905338814]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 22.0
+offset_right = 7.0
+offset_bottom = 22.0
+mouse_filter = 2
+
+[node name="StreetShadow" type="Control" parent="." unique_id=1358159784]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("4_urus1")
+color = Color(0.32156864, 0.45882353, 0.6117647, 1)
+
+[node name="Street" type="Control" parent="." unique_id=1495795661]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("4_urus1")
+
+[node name="MapNameShadow" type="Control" parent="." unique_id=1004151614]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("4_urus1")
+color = Color(0.32156864, 0.45882353, 0.6117647, 1)
+
+[node name="MapName" type="Control" parent="." unique_id=1920241231]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("4_urus1")
+
+[node name="BarStreet" type="Control" parent="." unique_id=1144718636]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("5_kvdeq")
+color = Color(0, 0, 0, 1)
+
+[node name="BarColon" type="Control" parent="." unique_id=1387733883]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+text = ":"
+font = ExtResource("5_kvdeq")
+color = Color(0, 0, 0, 1)
+
+[node name="BarMapName" type="Control" parent="." unique_id=580216956]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_q81tl")
+font = ExtResource("5_kvdeq")
+color = Color(0, 0, 0, 1)
+
+[node name="View" type="Control" parent="." unique_id=880685049]
+clip_contents = true
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="BtMap" type="TextureButton" parent="." unique_id=76758655]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_23")
+texture_pressed = SubResource("AtlasTexture_24")
+texture_hover = SubResource("AtlasTexture_26")
+texture_disabled = SubResource("AtlasTexture_25")
+
+[node name="BtMax" type="TextureButton" parent="." unique_id=1246983559]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_224")
+texture_pressed = SubResource("AtlasTexture_225")
+texture_hover = SubResource("AtlasTexture_227")
+texture_disabled = SubResource("AtlasTexture_226")
+
+[node name="BtMin" type="TextureButton" parent="." unique_id=1536883630]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_216")
+texture_pressed = SubResource("AtlasTexture_217")
+texture_hover = SubResource("AtlasTexture_219")
+texture_disabled = SubResource("AtlasTexture_218")
+
+[node name="ToolTip" type="Control" parent="." unique_id=17794254]
+visible = false
+top_level = true
+z_index = 100
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("7_p2yp8")

@@ -540,7 +540,7 @@ func _raise_popups() -> void:
 ## Shows the field timer (one at a time), [param seconds] long on the clock [param get_now] (field ms).
 func show_field_timer(seconds: int, get_now: Callable) -> void:
 	remove_field_timer()
-	field_timer = FieldTimer.new()
+	field_timer = FieldTimer.create()
 	field_timer.get_now = get_now
 	_root.add_child(field_timer)
 	_root.move_child(field_timer, 0)
@@ -565,7 +565,7 @@ func add_quest_helper(quests: ClientQuests) -> void:
 		quest_window.can_add_to_helper = quest_helper.is_checkable
 		quest_window.info_window.tool_tip_layer = _popups
 		quest_helper.changed.connect(func() -> void:
-			quest_window.queue_redraw()
+			quest_window.redraw()
 			quest_window.info_window.refresh_buttons())
 		quest_window.helper_toggled.connect(func(quest_id: int) -> void:
 			if quest_id in quest_helper.listed:

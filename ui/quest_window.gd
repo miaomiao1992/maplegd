@@ -19,7 +19,8 @@
 ##   detail shows.
 ## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
 ## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
-## aren't.
+## aren't. Its scene (res://ui/<client>/QuestWindow.tscn, made by [method build_extras]) holds the background, the tabs'
+## art, the notice, the scroll bar and the buttons; the rows draw on its "Rows" layer.
 class_name QuestWindow
 extends Control
 
@@ -103,6 +104,12 @@ const MAPLE_ISLAND_AREA: int = 1
 const VICTORIA_FIRST_MAP: int = 10000000
 const DISABLE_KEYS: Array[String] = ["disableAtStartTab", "disableAtPerformTab", "disableAtCompleteTab"]
 const NORMAL_GROUP: String = "99"
+const SCENE_NAME: String = "QuestWindow"
+const NOTICE: NodePath = ^"Notice"
+const ROWS_LAYER: NodePath = ^"Rows"
+const SCROLL: NodePath = ^"ScrollBar"
+const DETAIL: NodePath = ^"BtDetail"
+const CLOSE: NodePath = ^"BtClose"
 
 ## Quests whose detail was opened this session (their "new" icon turns static).
 static var _viewed: Dictionary[int, bool] = {}
@@ -128,14 +135,19 @@ var _drag_offset := Vector2.ZERO
 var _scroll: UiScrollBar
 var _detail: TextureButton
 var _has_animated_icons: bool = false
+var _rows_layer: Control
 
 
 static func create(client_quests: ClientQuests) -> QuestWindow:
-	var window := QuestWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var window: QuestWindow
+	if ResourceLoader.exists(path):
+		window = load(path).instantiate() as QuestWindow
+	else:
+		window = QuestWindow.new()
+		window.build_extras()
 	window.quests = client_quests
 	window.layout = Assets.ui_layout(UI_NAME)
-	var background: SpriteData = window.layout.get_canvas(ROOT + "/backgrnd") if window.layout != null else null
-	window.size = background.texture.get_size() if background != null else Vector2(246, 397)
 	# Made with the window so the HUD can wire it before it enters the tree.
 	window.info_window = QuestInfoWindow.create(window.layout)
 	window.info_window.position = INFO_AT
@@ -143,24 +155,64 @@ static func create(client_quests: ClientQuests) -> QuestWindow:
 	return window
 
 
+## Adds the window's nodes (saved with its scene): the background, each tab's enabled and disabled art
+## ("Tabs/Enabled<i>", "Tabs/Disabled<i>"), the empty tab's notice, the rows' layer, the scroll bar, BtDetail and
+## BtClose.
+func build_extras() -> void:
+	var art: UiLayoutData = Assets.ui_layout(UI_NAME)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var background: SpriteData = art.get_canvas(ROOT + "/backgrnd")
+	size = background.texture.get_size() if background != null else Vector2(246, 397)
+	_add(self, _piece(art, ROOT + "/backgrnd"), "Background")
+	var tabs := Control.new()
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(self, tabs, "Tabs")
+	for tab: int in TAB_X.size():
+		_add(tabs, _piece(art, "%s/Tab/enabled/%d" % [ROOT, tab]), "Enabled%d" % tab)
+		_add(tabs, _piece(art, "%s/Tab/disabled/%d" % [ROOT, tab]), "Disabled%d" % tab)
+	var notice := TextureRect.new()
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(self, notice, String(NOTICE))
+	var rows := Control.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.size = size
+	_add(self, rows, String(ROWS_LAYER))
+	var scroll := UiScrollBar.new()
+	scroll.pieces = SCROLL_PIECES
+	scroll.position = SCROLL_AT
+	scroll.size = Vector2(15, SCROLL_LENGTH)
+	_add(self, scroll, String(SCROLL))
+	var detail: TextureButton = UiSceneBuilder.make_state_button(art, ROOT + "/BtDetail")
+	detail.position = -Vector2(art.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
+	_add(self, detail, String(DETAIL))
+	var close: TextureButton = UiSceneBuilder.make_state_button(Assets.ui_layout("Basic"), "BtClose")
+	close.position = CLOSE_AT
+	_add(self, close, String(CLOSE))
+
+
+## A canvas drawn at −(its origin).
+static func _piece(art: UiLayoutData, path: String) -> TextureRect:
+	var rect: TextureRect = UiSceneBuilder.make_canvas(art, path)
+	var piece: SpriteData = art.get_canvas(path)
+	if piece != null:
+		rect.position = -Vector2(piece.origin)
+	return rect
+
+
+static func _add(parent: Node, node: Control, node_name: String) -> void:
+	node.name = node_name
+	parent.add_child(node)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_scroll = UiScrollBar.new()
-	_scroll.pieces = SCROLL_PIECES
-	_scroll.position = SCROLL_AT
-	_scroll.size = Vector2(15, SCROLL_LENGTH)
-	_scroll.scrolled.connect(func(_first: int) -> void: queue_redraw())
-	add_child(_scroll)
-	_detail = UiSceneBuilder.make_state_button(layout, ROOT + "/BtDetail")
-	_detail.position = -Vector2(layout.get_animation(ROOT + "/BtDetail/normal").frames[0].origin)
+	_rows_layer = get_node(ROWS_LAYER)
+	_rows_layer.draw.connect(_draw_rows)
+	_scroll = get_node(SCROLL)
+	_scroll.scrolled.connect(func(_first: int) -> void: redraw())
+	_detail = get_node(DETAIL)
 	_detail.pressed.connect(_close_details)
-	add_child(_detail)
-	var basic: UiLayoutData = Assets.ui_layout("Basic")
-	if basic != null:
-		var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
-		close.position = CLOSE_AT
-		close.pressed.connect(close_requested.emit)
-		add_child(close)
+	(get_node(CLOSE) as TextureButton).pressed.connect(close_requested.emit)
 	info_window.forfeit_requested.connect(forfeit_requested.emit)
 	add_child(info_window)
 	visibility_changed.connect(_on_visibility_changed)
@@ -182,7 +234,7 @@ func _process(_delta: float) -> void:
 	if _detail != null:
 		_detail.disabled = not info_window.visible
 	if visible and _has_animated_icons:
-		queue_redraw()
+		redraw()
 
 
 ## Rebuilds the chosen tab's rows from the quest records, keeping the selection and the open panel's quest.
@@ -218,7 +270,7 @@ func refresh() -> void:
 			_show_info(_rows[_selected])
 		else:
 			info_window.visible = false
-	queue_redraw()
+	redraw()
 
 
 ## The chosen tab's quest and chain rows (unsorted).
@@ -414,18 +466,30 @@ static func get_area_color(area: int) -> Color:
 	return Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
 
 
-func _draw() -> void:
+## Shows the chosen tab's art and, for an empty tab, its notice centered in the list area; the rows redraw.
+func redraw() -> void:
+	if layout == null or not is_node_ready():
+		return
+	for tab: int in TAB_X.size():
+		(get_node("Tabs/Enabled%d" % tab) as CanvasItem).visible = tab == _tab
+		(get_node("Tabs/Disabled%d" % tab) as CanvasItem).visible = tab != _tab
+	var notice_rect: TextureRect = get_node(NOTICE)
+	var notice: SpriteData = layout.get_canvas("%s/notice%d" % [ROOT, _tab])
+	notice_rect.visible = _rows.is_empty() and notice != null
+	if notice != null:
+		notice_rect.texture = notice.texture
+		notice_rect.size = notice.texture.get_size()
+		notice_rect.position = (NOTICE_AREA.position + (NOTICE_AREA.size - notice.texture.get_size()) / 2.0).floor()
+	_rows_layer.queue_redraw()
+
+
+## The visible rows: area headers (fill, BtMax / BtMin art, title and count), then quests (selection, checkbox, state
+## icon, the type prefix and the name).
+func _draw_rows() -> void:
 	if layout == null:
 		return
-	_draw_piece(ROOT + "/backgrnd")
-	for tab: int in TAB_X.size():
-		_draw_piece("%s/Tab/%s/%d" % [ROOT, "enabled" if tab == _tab else "disabled", tab])
 	_has_animated_icons = false
 	if _rows.is_empty():
-		var notice: SpriteData = layout.get_canvas("%s/notice%d" % [ROOT, _tab])
-		if notice != null:
-			draw_texture(notice.texture, (NOTICE_AREA.position + (NOTICE_AREA.size - notice.texture.get_size()) / 2.0)
-					.floor())
 		return
 	var header_font: Font = Assets.ui_font(12)
 	var font: Font = Assets.ui_font(ROW_FONT_SIZE)
@@ -438,19 +502,19 @@ func _draw() -> void:
 		var row: Row = _rows[index]
 		var dy: float = ROW_PITCH * line
 		if row.header:
-			draw_rect(Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
+			_rows_layer.draw_rect(Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
 			var button: String = "BtMax" if _collapsed.get(row.area, false) else "BtMin"
 			var basic: UiLayoutData = Assets.ui_layout("Basic")
 			var animation: SpriteAnimationData = basic.get_animation(button + "/normal") if basic != null else null
 			if animation != null and not animation.frames.is_empty():
-				draw_texture(animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
+				_rows_layer.draw_texture(animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
 			_draw_text(header_font, 12, HEADER_FORMAT % [get_area_title(row.area), row.count],
 					HEADER_TEXT_AT + Vector2(0, dy), Color.WHITE)
 			continue
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
+			_rows_layer.draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
 		if _tab == Tab.IN_PROGRESS:
 			_draw_helper_check(row.quest_id, dy)
 		_draw_state_icon(row, dy, shift)
@@ -479,7 +543,7 @@ func _draw_helper_check(quest_id: int, dy: float) -> void:
 	var on: bool = in_helper.call(quest_id)
 	var enabled: bool = on or can_add_to_helper.call(quest_id)
 	var frame: SpriteData = boxes.frames[(1 if on else 0) + (0 if enabled else 2)]
-	draw_texture(frame.texture, CHECK_AT + Vector2(0, dy))
+	_rows_layer.draw_texture(frame.texture, CHECK_AT + Vector2(0, dy))
 
 
 func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
@@ -490,11 +554,11 @@ func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
 	if animation == null or animation.frames.is_empty():
 		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
 		if piece != null:
-			draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
+			_rows_layer.draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	_rows_layer.draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
 
 
 ## [param animation]'s frame at [param time_ms], looping.
@@ -510,16 +574,10 @@ static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteDa
 	return animation.frames[-1]
 
 
-func _draw_piece(path: String) -> void:
-	var piece: SpriteData = layout.get_canvas(path)
-	if piece != null:
-		draw_texture(piece.texture, -Vector2(piece.origin))
-
-
 func _draw_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
 	if font != null:
-		draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-				color)
+		_rows_layer.draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				font_size, color)
 
 
 ## [param text] cut to [param width] px in [param font] ("..." when cut).
@@ -549,7 +607,7 @@ func _gui_input(event: InputEvent) -> void:
 			if checked != null and not checked.header \
 					and (can_add_to_helper.call(checked.quest_id) or in_helper.call(checked.quest_id)):
 				helper_toggled.emit(checked.quest_id)
-			queue_redraw()
+			redraw()
 		_pressed_check = -1
 		return
 	if not click.pressed:
@@ -557,7 +615,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 		_scroll.set_range(_scroll.total, _scroll.page, clampi(_scroll.first + step, 0, _scroll.get_last_first()))
-		queue_redraw()
+		redraw()
 		accept_event()
 		return
 	if click.button_index != MOUSE_BUTTON_LEFT:
@@ -612,7 +670,7 @@ func _check_line_at(at: Vector2) -> int:
 func _close_details() -> void:
 	info_window.visible = false
 	_selected = -1
-	queue_redraw()
+	redraw()
 
 
 ## Shows [param quest_id]'s detail: the tab its state lists it in, its row selected.
@@ -642,7 +700,7 @@ func _open_selected() -> void:
 		return
 	_viewed[_rows[_selected].quest_id] = true
 	_show_info(_rows[_selected])
-	queue_redraw()
+	redraw()
 
 
 func _show_info(row: Row) -> void:
