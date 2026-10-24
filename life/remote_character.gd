@@ -3,14 +3,13 @@
 ## movement path the server relays, 30 ms per tick with the Hermite blend (as mobs and NPCs play theirs). It draws
 ## behind NPCs and the local character on the same foothold group (map-rendering.md 13a).
 class_name RemoteCharacter
-extends FieldObject
+extends CharacterView
 
 var character_id: int = 0
 var character_name: String = ""
 var level: int = 0
 var job: int = 0
 var look: Array = []
-var avatar := Avatar.new()
 var playback: MovementController
 var name_tag: NameTag
 
@@ -39,12 +38,16 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 		playback.ladder_rope = space.get_ladder_rope(-foothold_id)
 	playback.path = MovePath.new()
 	playback.path.begin(x, y, 0, 0)
-	avatar.name = &"Avatar"
-	add_child(avatar)
+	_add_avatar(Avatar.new())
 	set_look(info.get("look", []))
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
 	_track(playback)
+
+
+## Whether the character faces left.
+func is_facing_left() -> bool:
+	return MoveAction.is_facing_left(playback.move_action)
 
 
 ## The layer the character is in (its foothold's, or its ladder's).

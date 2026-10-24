@@ -1,6 +1,6 @@
 ## The locally controlled character: reads input, runs its movement every tick and draws its avatar.
 class_name Player
-extends FieldObject
+extends CharacterView
 
 ## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
 ## at [param at] (field coordinates), [param delay_ms] late.
@@ -37,8 +37,6 @@ const RUSH_SLOW_STEPS: int = 6
 const RUSH_SLOWDOWN: float = 0.8
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
-## Effect shown on the character when it gains a level (Effect/BasicEff.img).
-const LEVEL_UP_EFFECT: String = "LevelUp"
 ## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
 const TRANSFORM_EFFECT: String = "Transform"
 ## Metadata on disease art: whether it sits on the head's brow point (else the feet).
@@ -46,21 +44,12 @@ const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
 ## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
 const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"attack"]
-## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
-const SKILL_EFFECT_Z: int = 3
-const JOB_CHANGED_Z: int = -1
-const NAME_TAG_Z: int = 2
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = \
 		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
-const JOB_CHANGED_EFFECT: String = "JobChanged"
-const QUEST_CLEAR_EFFECT: String = "QuestClear"
-## The scroll result effects (Effect/BasicEff.img).
-const SCROLL_SUCCESS_EFFECT: String = "Enchant/Success"
-const SCROLL_FAILURE_EFFECT: String = "Enchant/Failure"
 ## The weapons Soul Arrow shoots for (bows and crossbows).
 const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [WeaponAttack.WeaponType.BOW,
 		WeaponAttack.WeaponType.CROSSBOW]
@@ -174,8 +163,6 @@ class SpotCounter:
 ## reach within x [sx − 10, sx + 10) and y [sy − 30, sy + 30) of the character.
 const SIT_GAP_MS: int = 500
 const SEAT_REACH := Rect2i(-10, -30, 20, 60)
-## A chair layer at z −1 draws behind the character, others in front.
-const CHAIR_BEHIND_Z: int = -1
 ## SP 4493, 4495.
 const NO_CHAIR: String = "Chairs cannot be used here."
 const WRONG_GENDER: String = "The selected item is not usable by your gender."
@@ -204,10 +191,9 @@ const HEAD_ID: int = 12000
 @export var stats := CharacterStats.new()
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
 ## they never run out.
-## Whether the character sits, and on which seat (−1 none) or chair (0 none).
+## Whether the character sits, and on which seat (−1 none; the chair is [member CharacterView.chair_id]).
 var sitting: bool = false
 var seat_id: int = -1
-var chair_id: int = 0
 ## The map's seats (set by the field).
 var seats: Array[Vector2i] = []
 ## The skill whose key is held now (0 for none); set by the field from the key map.
@@ -215,7 +201,6 @@ var get_held_skill: Callable = func() -> int: return 0
 var _sit_pending: bool = false
 var _quest_bulb: SpriteAnimationPlayer
 var _sit_request_ms: int = -SIT_GAP_MS
-var _chair_layers: Array[Node] = []
 ## Until when (field ms) another buff or toggle request is blocked.
 var _buff_request_until_ms: int = 0
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
@@ -257,8 +242,6 @@ var _top_anchor: Node2D
 ## The character's items as the server last reported them: tab → slot → [code][item id, count][/code] (the
 ## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = {}
-var avatar: Avatar
-var _avatar_group := CanvasGroup.new()
 var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
@@ -322,11 +305,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	controller = PlayerMovementController.new(space)
 	var below: Array = space.find_foothold_below(x, y)
 	controller.place(x, below[1] if below[0] != null else y, 0.0, 0.0, 0, below[0])
-	avatar = Avatar.new()
-	# The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
-	_avatar_group.name = &"AvatarGroup"
-	add_child(_avatar_group)
-	_avatar_group.add_child(avatar)
+	_add_avatar(Avatar.new())
 	_dress()
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
@@ -1591,32 +1570,6 @@ func _stand_local() -> void:
 	_show_chair()
 
 
-## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with
-## the character. The head point is the sit pose's "brow" map point (matched to a live chair).
-func _show_chair() -> void:
-	for layer: Node in _chair_layers:
-		layer.queue_free()
-	_chair_layers.clear()
-	var item: ItemData = Assets.item(chair_id) if chair_id != 0 else null
-	if item == null:
-		return
-	for index: int in item.effects.size():
-		var setting: Dictionary = item.effect_settings[index] if index < item.effect_settings.size() else {}
-		var layer := SpriteAnimationPlayer.new()
-		layer.animation = item.effects[index]
-		if int(setting.get("pos", 0)) == 1:
-			# The sit pose's head point: the "brow" map point (matches a live chair; M).
-			avatar.show_action(&"sit", MoveAction.is_facing_left(controller.move_action))
-			var head := Vector2(avatar.get_anchor("brow"))
-			layer.position = Vector2(head.x if MoveAction.is_facing_left(controller.move_action) else -head.x, head.y)
-		layer.scale.x = 1.0 if MoveAction.is_facing_left(controller.move_action) else -1.0
-		add_child(layer)
-		# Behind (z −1): right before the avatar among the character's layers; in front: after it.
-		if int(setting.get("z", 0)) == CHAIR_BEHIND_Z:
-			move_child(layer, _avatar_group.get_index())
-		_chair_layers.append(layer)
-
-
 ## The head bulb (quests.md 14a): UI/QuestIcon.img "12" centered over the character at
 ## y = max(−120, −20 − the avatar's height), shown while a selfStart quest can start.
 func set_quest_bulb(shown: bool) -> void:
@@ -1647,14 +1600,6 @@ func get_quest_bulb_rect() -> Rect2:
 func _place_quest_bulb() -> void:
 	if _quest_bulb != null:
 		_quest_bulb.position = Vector2(0, maxi(QUEST_BULB_TOP, QUEST_BULB_RISE - avatar.get_height()))
-
-
-## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume.
-func _play_skill_use(skill_id: int, skill_level: int) -> void:
-	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
-	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use" % skill_id
-	if Assets.has_exact_sound(shown):
-		Sfx.play(self, shown)
 
 
 ## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
@@ -1749,37 +1694,6 @@ func apply_stat_change(changed: Dictionary) -> void:
 		_play_job_changed()
 
 
-## A scroll result on this character (items.md "Scrolling" 4): BasicEff's Enchant/Success (else Enchant/Failure)
-## once in front of the body (z 3), flipped with it; the local character also hears EnchantSuccess / EnchantFailure.
-func play_scroll_result(succeeded: bool, local: bool) -> void:
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	var shown: String = SCROLL_SUCCESS_EFFECT if succeeded else SCROLL_FAILURE_EFFECT
-	if effects != null and effects.animations.has(shown):
-		_play_owned_effect(effects.get_animation(shown), not MoveAction.is_facing_left(controller.move_action),
-				SKILL_EFFECT_Z)
-	if local:
-		Sfx.play(self, "Game/EnchantSuccess" if succeeded else "Game/EnchantFailure")
-
-
-## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
-## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
-func play_quest_clear() -> void:
-	Sfx.play(self, "Game/QuestClear")
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects != null and effects.animations.has(QUEST_CLEAR_EFFECT):
-		_play_owned_effect(effects.get_animation(QUEST_CLEAR_EFFECT), false, JOB_CHANGED_Z)
-
-
-## The job-change effect (animation-and-effects.md 22): BasicEff "JobChanged" on the character's own layer, just
-## behind it (z −1), and the JobChanged sound (CW has no job-change voice, exp.md "Job change assets").
-func _play_job_changed() -> void:
-	Sfx.play(self, "Game/JobChanged")
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects == null:
-		return
-	_play_owned_effect(effects.get_animation(JOB_CHANGED_EFFECT), false, JOB_CHANGED_Z)
-
-
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
 ## [code][item id, count][/code]; a count of 0 empties the slot).
 static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int, slots: Dictionary) -> void:
@@ -1827,36 +1741,6 @@ func _update_shoe() -> void:
 	var pace: int = (stats.get_shown_speed() + MovementAttributes.SPEED_BONUS if field_level == 0
 			else roundi(controller.attributes.walk_speed * 100.0))
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
-
-
-## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the
-## effect node's own "z", else [param default_z]. Below 0 it draws behind the avatar; below the name tag's 2 between
-## them; from 2 up it leaves the character for its life layer, sorted at the character's key + z (so +3 skill
-## effects cover same-group drops), following the character.
-func _play_owned_effect(shown: SpriteAnimationData, mirrored: bool, default_z: int) -> OneShotEffect:
-	if shown == null:
-		return null
-	var relative: int = int(shown.properties.get("z", default_z))
-	var container: Node = get_parent()
-	if relative < NAME_TAG_Z or container == null:
-		var effect: OneShotEffect = OneShotEffect.play(self, shown, Vector2.ZERO, mirrored)
-		if effect != null:
-			move_child(effect, _avatar_group.get_index() + (0 if relative < 0 else 1))
-		return effect
-	var owned: OneShotEffect = OneShotEffect.play(container, shown, position, mirrored)
-	if owned == null:
-		return null
-	owned.set_meta(LifeDrawOrder.OWNER_META, self)
-	owned.set_meta(LifeDrawOrder.RELATIVE_Z_META, relative)
-	var follow := RemoteTransform2D.new()
-	follow.update_rotation = false
-	follow.update_scale = false
-	add_child(follow)
-	follow.remote_path = follow.get_path_to(owned)
-	owned.tree_exiting.connect(follow.queue_free)
-	tree_exiting.connect(owned.queue_free)
-	LifeDrawOrder.sort(container)
-	return owned
 
 
 ## A node in [member top_layer] that follows the character (map-rendering.md 13b: your own level-up draws at raw z 0,
@@ -2060,3 +1944,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			# Weakness: no jump or down-jump (buffs.md 9).
 			controller.press_jump(avatar.is_playing_once())
 		get_viewport().set_input_as_handled()
+
+
+## Whether the character faces left.
+func is_facing_left() -> bool:
+	return MoveAction.is_facing_left(controller.move_action)

@@ -1,0 +1,133 @@
+## What the local character ([Player]) and other players ([RemoteCharacter]) share on screen: the avatar drawn
+## through a group, the effects owned by the character (map-rendering.md 13b), the chair layers and the user effects
+## both kinds show (scroll results, quest clear, job change, a skill's use sound).
+class_name CharacterView
+extends FieldObject
+
+## Effect shown on the character when it gains a level (Effect/BasicEff.img).
+const LEVEL_UP_EFFECT: String = "LevelUp"
+## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
+const SKILL_EFFECT_Z: int = 3
+const JOB_CHANGED_Z: int = -1
+const NAME_TAG_Z: int = 2
+const JOB_CHANGED_EFFECT: String = "JobChanged"
+const QUEST_CLEAR_EFFECT: String = "QuestClear"
+## The scroll result effects (Effect/BasicEff.img).
+const SCROLL_SUCCESS_EFFECT: String = "Enchant/Success"
+const SCROLL_FAILURE_EFFECT: String = "Enchant/Failure"
+## A chair layer at z −1 draws behind the character, others in front.
+const CHAIR_BEHIND_Z: int = -1
+
+var avatar: Avatar
+## The chair the character sits on (0 for none).
+var chair_id: int = 0
+## The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
+var _avatar_group := CanvasGroup.new()
+var _chair_layers: Array[Node] = []
+
+
+## Whether the character faces left (overridden by each kind).
+func is_facing_left() -> bool:
+	return false
+
+
+## Puts [param shown] in the avatar group (once, at spawn).
+func _add_avatar(shown: Avatar) -> void:
+	avatar = shown
+	_avatar_group.name = &"AvatarGroup"
+	add_child(_avatar_group)
+	_avatar_group.add_child(avatar)
+
+
+## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with
+## the character. The head point is the sit pose's "brow" map point (matched to a live chair).
+func _show_chair() -> void:
+	for layer: Node in _chair_layers:
+		layer.queue_free()
+	_chair_layers.clear()
+	var item: ItemData = Assets.item(chair_id) if chair_id != 0 else null
+	if item == null:
+		return
+	var facing_left: bool = is_facing_left()
+	for index: int in item.effects.size():
+		var setting: Dictionary = item.effect_settings[index] if index < item.effect_settings.size() else {}
+		var layer := SpriteAnimationPlayer.new()
+		layer.animation = item.effects[index]
+		if int(setting.get("pos", 0)) == 1:
+			# The sit pose's head point: the "brow" map point (matches a live chair; M).
+			avatar.show_action(&"sit", facing_left)
+			var head := Vector2(avatar.get_anchor("brow"))
+			layer.position = Vector2(head.x if facing_left else -head.x, head.y)
+		layer.scale.x = 1.0 if facing_left else -1.0
+		add_child(layer)
+		# Behind (z −1): right before the avatar among the character's layers; in front: after it.
+		if int(setting.get("z", 0)) == CHAIR_BEHIND_Z:
+			move_child(layer, _avatar_group.get_index())
+		_chair_layers.append(layer)
+
+
+## A scroll result on this character (items.md "Scrolling" 4): BasicEff's Enchant/Success (else Enchant/Failure)
+## once in front of the body (z 3), flipped with it; the local character also hears EnchantSuccess / EnchantFailure.
+func play_scroll_result(succeeded: bool, local: bool) -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	var shown: String = SCROLL_SUCCESS_EFFECT if succeeded else SCROLL_FAILURE_EFFECT
+	if effects != null and effects.animations.has(shown):
+		_play_owned_effect(effects.get_animation(shown), not is_facing_left(), SKILL_EFFECT_Z)
+	if local:
+		Sfx.play(self, "Game/EnchantSuccess" if succeeded else "Game/EnchantFailure")
+
+
+## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
+## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
+func play_quest_clear() -> void:
+	Sfx.play(self, "Game/QuestClear")
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null and effects.animations.has(QUEST_CLEAR_EFFECT):
+		_play_owned_effect(effects.get_animation(QUEST_CLEAR_EFFECT), false, JOB_CHANGED_Z)
+
+
+## The job-change effect: the JobChanged sound and BasicEff's "JobChanged" just behind the character.
+func _play_job_changed() -> void:
+	Sfx.play(self, "Game/JobChanged")
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects == null:
+		return
+	_play_owned_effect(effects.get_animation(JOB_CHANGED_EFFECT), false, JOB_CHANGED_Z)
+
+
+## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume.
+func _play_skill_use(skill_id: int, skill_level: int) -> void:
+	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
+	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use" % skill_id
+	if Assets.has_exact_sound(shown):
+		Sfx.play(self, shown)
+
+
+## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the
+## effect node's own "z", else [param default_z]. Below 0 it draws behind the avatar; below the name tag's 2 between
+## them; from 2 up it leaves the character for its life layer, sorted at the character's key + z (so +3 skill
+## effects cover same-group drops), following the character.
+func _play_owned_effect(shown: SpriteAnimationData, mirrored: bool, default_z: int) -> OneShotEffect:
+	if shown == null:
+		return null
+	var relative: int = int(shown.properties.get("z", default_z))
+	var container: Node = get_parent()
+	if relative < NAME_TAG_Z or container == null:
+		var effect: OneShotEffect = OneShotEffect.play(self, shown, Vector2.ZERO, mirrored)
+		if effect != null:
+			move_child(effect, _avatar_group.get_index() + (0 if relative < 0 else 1))
+		return effect
+	var owned: OneShotEffect = OneShotEffect.play(container, shown, position, mirrored)
+	if owned == null:
+		return null
+	owned.set_meta(LifeDrawOrder.OWNER_META, self)
+	owned.set_meta(LifeDrawOrder.RELATIVE_Z_META, relative)
+	var follow := RemoteTransform2D.new()
+	follow.update_rotation = false
+	follow.update_scale = false
+	add_child(follow)
+	follow.remote_path = follow.get_path_to(owned)
+	owned.tree_exiting.connect(follow.queue_free)
+	tree_exiting.connect(owned.queue_free)
+	LifeDrawOrder.sort(container)
+	return owned
