@@ -1,8 +1,9 @@
 ## The server's picks for the recurring quest pools ([RecurringQuests]; characters.md "Citizenship" 8): each group
 ## offers one quest per day (dailies) or per week from Monday 00:00 (weeklies), written into its quest-ex record with
 ## the period it was picked for. A resident's greetings come in pairs: "First Greeting" (doNotRepeat, once) until it
-## is done, then its "Asking After" (the next id). The pick is random among the quests the character could start
-## (any of the group when none could; L: CW's server rule isn't known), made when it enters the game or a map.
+## is done, then its "Asking After" (the next id); a done First Greeting is never offered again (all live-confirmed).
+## The pick is random among the quests the character could start (any of the group when none could, assumed), made
+## when it enters the game or a map.
 class_name ServerRecurringQuests
 extends RefCounted
 
