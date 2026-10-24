@@ -119,6 +119,9 @@ const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 ## System message texts (StringPool 191, 223, 234, 240, 2118).
 const EXP_MESSAGE: String = "You received EXP (+%d)"
+## A field sound's volume: 100 is full, at most 128 (field.md "Field effects" 1).
+const FIELD_SOUND_FULL: int = 100
+const FIELD_SOUND_MAX: int = 128
 ## The chat input's party target.
 const PARTY_TARGET: int = 3
 ## The party bonus line (SP 2624, exp.md 4).
@@ -725,6 +728,10 @@ func _add_hud() -> void:
 		func() -> String: return player_stats.character_name)
 	hud.status_bar.chat_input.command_entered.connect(func(line: String) -> void: party_client.run_command(line))
 	party_client.changed.connect(_refresh_party_bars)
+	party_client.changed.connect(hud.refresh_user_list)
+	hud.party_client = party_client
+	hud.get_character_id = func() -> int: return connection.character_id if connection != null else 0
+	hud.party_view_changed.connect(_refresh_party_hp_window)
 	player.get_party_mask = _get_party_mask
 	party_client.hp_changed.connect(func(character_id: int, hp: int, max_hp: int) -> void:
 		_party_hp[character_id] = [hp, max_hp]
@@ -1306,12 +1313,19 @@ func _show_field_effect(message: Dictionary) -> void:
 			if screens != null:
 				hud.play_screen_effect(screens.get_animation(str(message.get("path", ""))))
 		Packet.FIELD_EFFECT_SOUND:
-			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5).
+			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5); its volume capped at
+			# 128 (100 = full), and a delay > 0 plays it that much later (field.md "Field effects" 1).
 			var sound_name: String = str(message.get("name", ""))
-			if sound_name.contains(".img"):
-				Sfx.play(self, sound_name.trim_prefix("Sound/").replace(".img", ""))
+			var shown: String = sound_name.trim_prefix("Sound/").replace(".img", "") if sound_name.contains(".img") \
+					else "Field/" + sound_name
+			var loudness: float = mini(int(message.get("volume", FIELD_SOUND_FULL)), FIELD_SOUND_MAX) \
+					/ float(FIELD_SOUND_FULL)
+			var delay_ms: int = int(message.get("delay", 0))
+			if delay_ms > 0:
+				get_tree().create_timer(delay_ms / 1000.0).timeout.connect(
+						func() -> void: Sfx.play(self, shown, 0, null, loudness))
 			else:
-				Sfx.play(self, "Field/" + sound_name)
+				Sfx.play(self, shown, 0, null, loudness)
 
 
 ## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4-5), on arrival: the scrolling character plays

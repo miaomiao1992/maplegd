@@ -8,6 +8,8 @@ extends CanvasLayer
 signal preset_wanted(preset: int)
 ## The channel window's key or the Menu's Channel entry (the field decides whether it opens).
 signal channel_window_wanted
+## The Party HP window's Display HP setting changed: the field redraws its party view.
+signal party_view_changed
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -15,6 +17,8 @@ signal quick_slot_keys_changed(keys: Array[int])
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
+## The user list's first spot (ui.md 11: id 7's default table entry, M).
+const USER_LIST_POSITION := Vector2(240, 240)
 const UI_SCALE_HEIGHT: int = 1440
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
@@ -39,8 +43,16 @@ var channel_window: ChannelWindow
 ## The current map (for the world map), set by the field.
 var get_map_id: Callable = func() -> int: return 0
 var quest_helper: QuestHelper
-## The Party HP window, shown while the character is in a party (Display HP is on by default).
+## The Party HP window, shown while the character is in a party and Display HP is on (the default).
 var party_hp_window: PartyHpWindow
+## The User List window (Buddy / Party / Blacklist tabs), made on first use.
+var user_list_window: UserListWindow
+## Whether the Party HP window shows (the user list's Display HP box; saved as ShowPartyHP in CW).
+var show_party_hp_window: bool = true
+## The party, for the user list (set by the field).
+var party_client: PartyClient
+## The local character's id (set by the field).
+var get_character_id: Callable = func() -> int: return 0
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
@@ -128,7 +140,11 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 			if menu == "shortcut" and entry == "Item":
 				toggle_item_window()
 			elif menu == "menu" and entry == "Channel":
-				channel_window_wanted.emit())
+				channel_window_wanted.emit()
+			elif menu == "shortcut" and entry == "Comm":
+				toggle_user_list(UserListWindow.Tab.BUDDY)
+			elif menu == "shortcut" and entry == "Party":
+				toggle_user_list(UserListWindow.Tab.PARTY))
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -376,6 +392,13 @@ func ask_number(prompt: String, default: int, low: int, high: int, on_value: Cal
 	var dialog := NumberDialog.ask(prompt, default, low, high, digits)
 	dialog.confirmed.connect(on_value)
 	dialog.notice_wanted.connect(show_notice)
+	_show_modal(dialog)
+
+
+## Asks for a name with [param prompt] in a modal [NamePromptDialog]; [param on_name] gets the trimmed entry.
+func ask_name(prompt: String, on_name: Callable) -> void:
+	var dialog := NamePromptDialog.ask(prompt)
+	dialog.confirmed.connect(on_name)
 	_show_modal(dialog)
 
 
@@ -673,7 +696,7 @@ func refresh_world_map() -> void:
 
 ## Shows the Party HP window with [param rows] ([member PartyHpWindow.rows]), or hides it when empty.
 func show_party_hp(rows: Array[Dictionary]) -> void:
-	if rows.is_empty():
+	if rows.is_empty() or not show_party_hp_window:
 		if party_hp_window != null:
 			party_hp_window.visible = false
 		return
@@ -684,6 +707,38 @@ func show_party_hp(rows: Array[Dictionary]) -> void:
 		WindowPlacement.register(party_hp_window)
 	party_hp_window.visible = true
 	party_hp_window.set_rows(rows)
+
+
+## The Buddy / Party keys and the Shortcut menu's Comm / Party entries (ui-windows.md 51): closed → open on
+## [param tab]; open on another tab → that tab, in front; open on that tab → closed.
+func toggle_user_list(tab: UserListWindow.Tab) -> void:
+	if user_list_window == null:
+		user_list_window = UserListWindow.create()
+		user_list_window.visible = false
+		user_list_window.party_client = party_client
+		user_list_window.own_id = get_character_id
+		user_list_window.show_hp = show_party_hp_window
+		user_list_window.position = USER_LIST_POSITION
+		_root.add_child(user_list_window)
+		user_list_window.close_requested.connect(func() -> void: user_list_window.visible = false)
+		user_list_window.show_hp_toggled.connect(func(shown: bool) -> void:
+			show_party_hp_window = shown
+			party_view_changed.emit())
+		_track_placement(user_list_window, WindowPlacement.Id.USER_LIST)
+		_track_escape(user_list_window, func() -> void: user_list_window.visible = false)
+	if user_list_window.visible and user_list_window.tab == tab:
+		user_list_window.visible = false
+		return
+	user_list_window.select_tab(tab)
+	user_list_window.visible = true
+	_root.move_child(user_list_window, -1)
+	_raise_popups()
+
+
+## Redraws the user list's party tab (the party changed).
+func refresh_user_list() -> void:
+	if user_list_window != null:
+		user_list_window.refresh()
 
 
 ## Adds the minimap (its map set by the field on each map).
@@ -778,6 +833,10 @@ func run_menu_function(id: int) -> void:
 			toggle_quest_window()
 		KeyMapData.MENU_CHANNEL:
 			channel_window_wanted.emit()
+		KeyMapData.MENU_BUDDY:
+			toggle_user_list(UserListWindow.Tab.BUDDY)
+		KeyMapData.MENU_PARTY:
+			toggle_user_list(UserListWindow.Tab.PARTY)
 		KeyMapData.MENU_WORLD_MAP:
 			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:

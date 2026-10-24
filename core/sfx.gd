@@ -49,7 +49,8 @@ static func bgm_volume() -> float:
 
 ## Plays [param sound_name] from [param node]'s tree, unless it played less than [param gap_ms] ago. With a world
 ## point [param at] it plays at the distance volume. Missing sounds are skipped quietly.
-static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = null) -> void:
+## [param scale]: a further volume factor (a field sound's own volume, audio.md 5).
+static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = null, scale: float = 1.0) -> void:
 	if node == null or not node.is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
 	var now: int = Time.get_ticks_msec()
@@ -59,7 +60,7 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = 
 	if stream == null:
 		return
 	_last_played[sound_name] = now
-	var volume: float = _category_volume(sound_name) / 100.0
+	var volume: float = _category_volume(sound_name) / 100.0 * scale
 	if at != null:
 		volume *= get_distance_volume(at) / 100.0
 	if volume <= 0.0:

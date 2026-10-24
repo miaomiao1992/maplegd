@@ -18,6 +18,8 @@ extends Resource
 @export var reactors: Array[Dictionary] = []
 ## Its seats ("seat/<i>" points; field.md "Seats and chairs" 1), in index order.
 @export var seats: Array[Vector2i] = []
+## The map's "area" rects in index order (KPQ's puzzle spots; read only by the server).
+@export var areas: Array[Rect2i] = []
 ## Its ship ("shipObj"; field.md "Ships and instanced maps" 3; live only 010002090): {"x" docked, "x0" away,
 ## "y", "t_move" (s), "flipped", "kind", "art" (SpriteAnimationData)}; empty for none.
 @export var ship: Dictionary = {}

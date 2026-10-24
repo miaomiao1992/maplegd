@@ -52,6 +52,11 @@ const INVITE_NAME: String = "%s."
 ## Party chat lines: "%s : %s" in the party color.
 const CHAT_LINE: String = "%s : %s"
 const MAX_MEMBERS: int = 6
+## The invite name prompt (SP 1103) and its check (SP 1105; names are 4-12 letters or digits).
+const INVITE_PROMPT: String = "Please enter the name of the player you want to invite."
+const INCORRECT_ID: String = "Incorrect ID."
+const NAME_MIN: int = 4
+const NAME_MAX: int = 12
 
 ## The party ([method ServerParty.describe]'s data), empty for none.
 var party: Dictionary = {}
@@ -152,6 +157,19 @@ func invite(target_name: String) -> void:
 		_system_line(CANNOT_INVITE)
 		return
 	_send.call(Packet.party_request(Packet.PARTY_INVITE_PLAYER, {"name": target_name}))
+
+
+## The invite button: the name prompt (SP 1103), then the name checks (4-12 letters or digits, else "Incorrect ID.";
+## not your own: CW shows its whisper text 1106 there, the clone the party's 293) and the invite.
+func invite_with_prompt() -> void:
+	_hud.ask_name(INVITE_PROMPT, func(entered: String) -> void:
+		var valid: bool = entered.length() >= NAME_MIN and entered.length() <= NAME_MAX
+		for character: String in entered:
+			valid = valid and (character.unicode_at(0) < 128 and (character.is_valid_int() or character.to_lower() != character.to_upper()))
+		if not valid:
+			_hud.show_notice(INCORRECT_ID)
+			return
+		invite(entered))
 
 
 ## Leaves the party (no confirmation); a leader's leave disbands it.

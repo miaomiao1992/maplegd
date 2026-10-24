@@ -15,6 +15,7 @@ enum Id {
 	MINIMAP = 4,
 	KEY_BINDINGS = 5,
 	QUEST = 6,
+	USER_LIST = 7,
 	QUEST_HELPER = 13,
 	WORLD_MAP = 40,
 }

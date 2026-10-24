@@ -21,6 +21,9 @@ const MENU_ITEM: int = 1
 const MENU_ABILITY: int = 2
 const MENU_SKILL: int = 3
 const MENU_WORLD_MAP: int = 5
+## The user list on its Buddy and Party tabs (ui-windows.md 51).
+const MENU_BUDDY: int = 4
+const MENU_PARTY: int = 19
 const MENU_MINIMAP: int = 7
 const MENU_SET_KEY: int = 9
 const MENU_QUEST: int = 8
