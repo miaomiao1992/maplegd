@@ -1052,6 +1052,9 @@ func _handle_message(message: Dictionary) -> void:
 				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP and own:
 					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
+			# The Party HP window shows the character's own HP (once the change is applied).
+			if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
+				_refresh_party_hp_window.call_deferred()
 			# Only a real job change opens the skill window (entering a map resends every stat).
 			if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
 				hud.open_skill_window_on_job()
@@ -1132,6 +1135,7 @@ func _handle_message(message: Dictionary) -> void:
 			if leaving != null:
 				remote_characters.erase(leaving.character_id)
 				leaving.queue_free()
+				_refresh_party_hp_window()
 		Packet.USER_MOVED:
 			var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if moving != null:
@@ -2111,6 +2115,27 @@ func _refresh_party_bars() -> void:
 		if remote.party_bar != null and _party_hp.has(remote.character_id):
 			var hp: Array = _party_hp[remote.character_id]
 			remote.party_bar.set_hp(int(hp[0]), int(hp[1]))
+	_refresh_party_hp_window()
+
+
+## The Party HP window's rows (ui-windows.md 55): each member in slot order, in the map when it is the character or
+## another player here, its gauge from the character's own stats or the member's last HP.
+func _refresh_party_hp_window() -> void:
+	var rows: Array[Dictionary] = []
+	var own_id: int = connection.character_id if connection != null else 0
+	for member: Dictionary in party_client.get_members():
+		var member_id: int = int(member["character_id"])
+		var own: bool = member_id == own_id
+		var in_map: bool = own or remote_characters.has(member_id)
+		var fill: int = 0
+		if own:
+			fill = PartyHpWindow.get_fill(player_stats.hp, player_stats.total_max_hp, true)
+		elif in_map and _party_hp.has(member_id):
+			fill = PartyHpWindow.get_fill(int(_party_hp[member_id][0]), int(_party_hp[member_id][1]), false)
+		rows.append({"character_id": member_id, "name": str(member["name"]),
+			"leader": member_id == int(party_client.party["leader_id"]),
+			"online": int(member["channel"]) != ServerParty.OFFLINE, "in_map": in_map, "fill": fill})
+	hud.show_party_hp(rows)
 
 
 ## Shows [param line] in a balloon over the character [param character_id] (the local one or another player in the

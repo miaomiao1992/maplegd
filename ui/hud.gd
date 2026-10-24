@@ -39,6 +39,8 @@ var channel_window: ChannelWindow
 ## The current map (for the world map), set by the field.
 var get_map_id: Callable = func() -> int: return 0
 var quest_helper: QuestHelper
+## The Party HP window, shown while the character is in a party (Display HP is on by default).
+var party_hp_window: PartyHpWindow
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
@@ -667,6 +669,21 @@ func refresh_world_map() -> void:
 		world_map.visible = false
 	else:
 		world_map.show_map(image, int(get_map_id.call()))
+
+
+## Shows the Party HP window with [param rows] ([member PartyHpWindow.rows]), or hides it when empty.
+func show_party_hp(rows: Array[Dictionary]) -> void:
+	if rows.is_empty():
+		if party_hp_window != null:
+			party_hp_window.visible = false
+		return
+	if party_hp_window == null:
+		party_hp_window = PartyHpWindow.new()
+		party_hp_window.name = &"PartyHP"
+		_root.add_child(party_hp_window)
+		WindowPlacement.register(party_hp_window)
+	party_hp_window.visible = true
+	party_hp_window.set_rows(rows)
 
 
 ## Adds the minimap (its map set by the field on each map).
