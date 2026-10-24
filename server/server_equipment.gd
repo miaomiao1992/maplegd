@@ -43,6 +43,9 @@ static func equip(character: ServerCharacter, tab: int, source: int, destination
 	else:
 		slots.erase(source)
 		changed[source] = [item_id, 0]
+	# Worn once, a crate item can't be traded for Aurora Stamps any more (items.md 10).
+	if moving.size() > 2 and (moving[2] as Dictionary).has(ServerCrates.EXCHANGEABLE_KEY):
+		(moving[2] as Dictionary).erase(ServerCrates.EXCHANGEABLE_KEY)
 	slots[destination] = moving
 	changed[destination] = moving
 	for index: int in displaced.size():

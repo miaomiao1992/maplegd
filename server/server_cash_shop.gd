@@ -23,6 +23,9 @@ enum Action {
 	DELETE = 6,
 	## Opening Mystery Fashion Crates in the field ([ServerCrates]).
 	OPEN_CRATE = 7,
+	## Aurora Stamps ([ServerAurora]): a Deco item traded for a stamp; a stamp / coupon script item used.
+	EXCHANGE_STAMP = 8,
+	USE_STAMP_ITEM = 9,
 }
 
 ## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
@@ -122,6 +125,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_delete(server, session, int(message.get("serial", 0)))
 		Action.OPEN_CRATE:
 			ServerCrates.open(server, session, int(message.get("slot", 0)), int(message.get("count", 1)))
+		Action.EXCHANGE_STAMP:
+			if not session.in_cash_shop:
+				ServerAurora.exchange(server, session, int(message.get("slot", 0)))
+		Action.USE_STAMP_ITEM:
+			if not session.in_cash_shop:
+				ServerAurora.use(server, session, int(message.get("slot", 0)))
 
 
 ## The account's Maple Points.

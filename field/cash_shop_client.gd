@@ -27,6 +27,11 @@ const LEAVE_QUESTION: String = "Are you sure you want to leave the Cash Shop?"
 const CANNOT_ON_MAP: String = "You cannot do that on this map."
 ## TODO_DIALOG: CW's refusal text for unspent AP isn't pinned yet.
 const AP_LEFT: String = "You cannot enter the Cash Shop while you have AP left to distribute."
+## SP 660 / 6257 / 6258: the Aurora Stamp exchange (items.md 10).
+const USE_TAB_FULL: String = "You need at least one empty slot in your %s tab."
+const NOT_EXCHANGEABLE: String = "This item can't be exchanged with stamps."
+const EXCHANGE_QUESTION: String = "Would you like to exchange %s for Aurora Stamps?"
+const STAMP_GATE_MS: int = 500
 ## SP 1253: too few free Deco slots for the crates.
 const DECO_FULL: String = "Please empty %d slot(s) in your Decoration tab slots and try again."
 const BGM_BACK_MS: int = 500
@@ -143,6 +148,27 @@ func handle(message: Dictionary) -> bool:
 			if stage != null:
 				stage.set_locker(locker)
 	return true
+
+
+## A Deco item right-clicked (items.md 10): a cash item (else nothing), a free Use slot (SP 660), exchangeable (SP
+## 6257), then Yes / No (SP 6258); the 500 ms gate.
+func exchange_for_stamp(slot: int) -> void:
+	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, {}) as Dictionary).get(slot, [])
+	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+	if item == null or int(item.info.get("cash", 0)) == 0 or not _hud.exclusive_gate.can_send(true, STAMP_GATE_MS):
+		return
+	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, {})
+	var free: bool = range(1, Inventory.SLOTS_PER_TAB + 1).any(func(index: int) -> bool:
+		return not use_tab.has(index))
+	if not free:
+		_hud.show_notice(USE_TAB_FULL % "Use")
+		return
+	if not ServerAurora.is_exchangeable(entry):
+		_hud.show_notice(NOT_EXCHANGEABLE)
+		return
+	_hud.ask_yes_no(EXCHANGE_QUESTION % item.item_name, func() -> void:
+		_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
+		_send.call(Packet.cash_shop(ServerCashShop.Action.EXCHANGE_STAMP, {"slot": slot})))
 
 
 ## A crate double-clicked in Cash slot [param slot]: the use dialog.

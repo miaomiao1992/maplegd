@@ -5,7 +5,9 @@
 ## (0, 20), touching, for every item but pets and the cash items that don't stack (CUIItem__Draw_q's gate: Use /
 ## Set-up / Etc always; elsewhere 0x140467690, true for all equipment, stackable cash types, 568xxxx and 5180000; a
 ## live Equip-tab screenshot shows the "1"). A cash item stacks when its slotMax is over 1 (the cash type list
-## itself isn't converted).
+## itself isn't converted). The Aurora badge (Item.img "AuroraStamp", 12 × 12, at (20, 20)) marks a dyeable
+## (`colorvar`) item that is bound, i.e. no longer exchangeable for Aurora Stamps (ui-drawing.md "Icon badges, the dye
+## line and the dye preview"; CW draws it in every item icon).
 class_name ItemSlot
 extends Control
 
@@ -15,6 +17,8 @@ const SHADOW_OFFSET := Vector2(3, 26)
 const COUNT_OFFSET := Vector2(0, 20)
 const COUNT_DIGITS: String = "ItemNo"
 const BASIC_UI: String = "Basic"
+const ITEM_UI: String = "Item"
+const AURORA_BADGE: String = "AuroraStamp"
 ## Pets (500xxxx) show no count; these cash items always do.
 const PET_PREFIX: int = 500
 const COUNTED_CASH_RANGE := Vector2i(5680000, 5690000)
@@ -30,6 +34,11 @@ var item_id: int = 0:
 var count: int = 0:
 	set(value):
 		count = value
+		queue_redraw()
+## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
+var data: Dictionary = {}:
+	set(value):
+		data = value
 		queue_redraw()
 ## The running cooldown's "cooltime" frame drawn over the slot (at −its origin), or null.
 var cooldown: SpriteData:
@@ -87,10 +96,25 @@ func _draw() -> void:
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
+	if has_aurora_badge(item_id, data):
+		var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
+		var badge: SpriteData = item_layout.get_canvas(AURORA_BADGE) if item_layout != null else null
+		if badge != null:
+			draw_texture(badge.texture, SLOT_SIZE - Vector2(badge.origin))
 	if show_count and _has_count(item_id):
 		_draw_count()
 	if cooldown != null:
 		draw_texture(cooldown.texture, -Vector2(cooldown.origin))
+
+
+## Whether item [param id] with [param item_data] shows the Aurora badge: a `colorvar` equip that is bound (not
+## exchangeable for stamps any more).
+static func has_aurora_badge(id: int, item_data: Dictionary) -> bool:
+	if id < 1000000 or id >= 2000000:
+		return false
+	var item: ItemData = Assets.item(id)
+	return item != null and int(item.info.get("colorvar", 0)) != 0 \
+			and not bool(item_data.get(ServerCrates.EXCHANGEABLE_KEY, false))
 
 
 ## Whether [param id]'s count is drawn.

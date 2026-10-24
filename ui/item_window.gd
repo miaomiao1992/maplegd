@@ -67,6 +67,10 @@ signal pet_item_used(slot: int, item_id: int)
 signal pet_food_used(slot: int, item_id: int)
 ## A Mystery Fashion Crate was double-clicked (its use dialog: items.md 6).
 signal crate_used(slot: int, item_id: int)
+## A Deco item was right-clicked: its Aurora Stamp exchange (items.md 10).
+signal stamp_exchange_wanted(slot: int)
+## The Aurora Stamps or an exchange coupon (Use-tab script items) was double-clicked.
+signal stamp_item_used(slot: int, item_id: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
@@ -177,6 +181,9 @@ const DRAG_END_SOUND: String = "UI/DragEnd"
 ## Families a double-click uses: item id / 10000. The stat-change items (200-202, 205), return scrolls (203),
 ## summoning sacks (210), morph potions (221), the EXP book (237) and EXP coupons (245) (Phase 3 audit SHP-01; the
 ## RE is checking the full dispatch list).
+## SP 6261: equipping an item that can still be traded for Aurora Stamps.
+const EQUIP_EXCHANGEABLE: String = ("If you equip this item, you will not be able to trade this item with other "
+		+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?")
 const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]
 ## The meso drop's request gap, checked on OK.
 const MESO_GAP_MS: int = 200
@@ -380,6 +387,7 @@ func _show_slots() -> void:
 		var entry: Array = items.get(slot, [0, 0])
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
+		slot_node.data = entry[2] if entry.size() > 2 else {}
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	(get_node(HELD) as CanvasItem).queue_redraw()
 
@@ -442,6 +450,9 @@ func _gui_input(event: InputEvent) -> void:
 						pet_food_used.emit(held, int(inventory[ItemData.Tab.USE][held][0]))
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
+					elif current_tab == ItemData.Tab.USE and _get_use_id(held) in [ServerAurora.STAMP,
+							ServerAurora.PALETTE_COUPON, ServerAurora.CLEANSER_COUPON]:
+						stamp_item_used.emit(held, _get_use_id(held))
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
 						try_equip(held)
 					elif current_tab == ItemData.Tab.CASH:
@@ -471,6 +482,13 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = false
+	elif button != null and button.button_index == MOUSE_BUTTON_RIGHT and _held_slot == 0 \
+			and current_tab == ItemData.Tab.DECO:
+		# Right-button up on a Deco item: the Aurora Stamp exchange (items.md 10).
+		var right_slot: int = _get_slot_at(button.position)
+		if right_slot != 0 and inventory.get(ItemData.Tab.DECO, {}).has(right_slot):
+			stamp_exchange_wanted.emit(right_slot)
+		accept_event()
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
 		position = WindowPlacement.drag(self, motion, _drag_offset)
@@ -576,6 +594,11 @@ func _is_pet_food(slot: int) -> bool:
 	return not entry.is_empty() and ServerPets.is_food(int(entry[0]))
 
 
+func _get_use_id(slot: int) -> int:
+	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	return int(entry[0]) if not entry.is_empty() else 0
+
+
 func _is_stat_change(slot: int) -> bool:
 	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
 	@warning_ignore("integer_division")
@@ -654,12 +677,18 @@ func try_equip(slot: int, destination: int = 0) -> void:
 	if displaced.size() > free:
 		message_wanted.emit(EQUIP_TAB_FULL)
 		return
-	if not _can_request():
+	var send: Callable = func() -> void:
+		if not _can_request():
+			return
+		gate.pending = true
+		# Equipping plays DragEnd (items.md "Equipping"; Phase 3 audit AUD-02).
+		Sfx.play(self, DRAG_END_SOUND)
+		move_requested.emit(tab, slot, worn_at, 1)
+	# A crate item still exchangeable for Aurora Stamps asks first (SP 6261, items.md 10).
+	if ServerAurora.is_exchangeable(entry):
+		question_wanted.emit(EQUIP_EXCHANGEABLE, send)
 		return
-	gate.pending = true
-	# Equipping plays DragEnd (items.md "Equipping"; Phase 3 audit AUD-02).
-	Sfx.play(self, DRAG_END_SOUND)
-	move_requested.emit(tab, slot, worn_at, 1)
+	send.call()
 
 
 ## Uses the item in Use-tab [param slot] if the client's checks pass (decomp/spec/items.md "Using items" 2).

@@ -120,6 +120,9 @@ const STAT_LINES: Array[Array] = [
 const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
 		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
 const UNTRADABLE: String = "Untradable"
+## SP 6260: a crate item not yet worn (items.md 10).
+const EXCHANGE_NOTE: String = ("#cThis item cannot be traded once it has been equipped.#\\n#c If this item is "
+		+ "equipped, it cannot be exchanged for an Aurora Stamp.#")
 const REQUIREMENTS: Array[Array] = [["reqLEV", "reqLevel"], ["reqSTR", "reqSTR"], ["reqDEX", "reqDEX"],
 		["reqINT", "reqINT"], ["reqLUK", "reqLUK"], ["reqPOP", "reqPOP"]]
 
@@ -253,8 +256,12 @@ func _lay_out() -> void:
 	for flag: Array in FLAGS:
 		if int(item.info.get(flag[0], 0)) != 0:
 			flags.append(flag[1])
-	# Cash equipment can't be traded either (live: the Red Ribbon shows "Untradable" without tradeBlock).
-	if int(item.info.get("cash", 0)) != 0 and not flags.has(UNTRADABLE):
+	# Cash equipment can't be traded either (live: the Red Ribbon shows "Untradable" without tradeBlock); a crate item
+	# not yet worn can, and shows SP 6260 instead (its flag text isn't pinned: none, M).
+	var exchangeable: bool = bool(instance.get(ServerCrates.EXCHANGEABLE_KEY, false))
+	if exchangeable:
+		pass
+	elif int(item.info.get("cash", 0)) != 0 and not flags.has(UNTRADABLE):
 		flags.append(UNTRADABLE)
 	_flags = ", ".join(flags)
 	_lines.clear()
@@ -287,6 +294,9 @@ func _lay_out() -> void:
 	_description.clear()
 	if not item.description.is_empty():
 		_description = UiRichText.wrap(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
+	# SP 6260 for an item still exchangeable for Aurora Stamps (items.md 10; its place after the description is M).
+	if exchangeable:
+		_description.append_array(UiRichText.wrap(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
 	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
 	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
 			+ LINE_PITCH * _description.size() + BOTTOM
@@ -324,6 +334,19 @@ func _add_shadow(anchor: Vector2) -> void:
 	icon_rect.position = anchor - Vector2(frame.origin) * ICON_SCALE
 	icon_rect.size = frame.texture.get_size() * ICON_SCALE
 	add_child(icon_rect)
+	# The Aurora badge at the doubled icon's bottom-right, doubled with it (ui-drawing.md "Icon badges"; M scale).
+	var aurora: bool = ItemSlot.has_aurora_badge(item.id, instance)
+	var badge: SpriteData = item_layout.get_canvas(ItemSlot.AURORA_BADGE) if aurora else null
+	if badge != null:
+		var badge_rect := TextureRect.new()
+		badge_rect.texture = badge.texture
+		badge_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		badge_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		badge_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge_rect.position = anchor + (Vector2(ItemSlot.SLOT_SIZE.x, 0) - Vector2(badge.origin)) * ICON_SCALE
+		badge_rect.size = badge.texture.get_size() * ICON_SCALE
+		add_child(badge_rect)
 
 
 ## Where the icon block starts: under the name and the flag line.

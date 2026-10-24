@@ -104,6 +104,7 @@ func refresh() -> void:
 		var item: ItemSlot = slot.get_node(^"Item")
 		item.item_id = int((entries[index] as Dictionary).get("item_id", 0)) if filled else 0
 		item.count = int((entries[index] as Dictionary).get("count", 1)) if filled else 0
+		item.data = (entries[index] as Dictionary).get("data", {}) if filled else {}
 
 
 func _gui_input(event: InputEvent) -> void:

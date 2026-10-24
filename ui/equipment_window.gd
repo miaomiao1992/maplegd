@@ -248,6 +248,7 @@ func refresh() -> void:
 			var entry: Array = slots.get(position_of, [0, 0])
 			# A dragged item stays drawn in its slot (live).
 			slot.item_id = int(entry[0])
+			slot.data = entry[2] if entry.size() > 2 else {}
 			var failing: bool = stats != null and int(entry[0]) != 0 and int(entry[0]) in stats.unusable_ids
 			(slot.get_node(^"WearDisabled") as CanvasItem).visible = failing or not _is_wearable(String(slot.name),
 					page_tab, slots, equip_tab)
