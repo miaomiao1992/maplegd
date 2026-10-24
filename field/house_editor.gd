@@ -251,7 +251,7 @@ func _select(index: int) -> void:
 		_panel.queue_free()
 	_panel = null
 	if index >= 0:
-		_panel = HouseSelectionPanel.new()
+		_panel = HouseSelectionPanel.create()
 		_panel.flip_pressed.connect(func() -> void: _change(index, "flip"))
 		_panel.front_pressed.connect(func() -> void: _change(index, "front"))
 		_panel.back_pressed.connect(func() -> void: _change(index, "back"))

@@ -57,7 +57,7 @@ var _last_use_ms: Dictionary[int, int] = {}
 var _seated_serial: int = 0
 var _neighbors: VisitNeighborsWindow
 var _post_box: PostBoxBalloon
-var _edit_balloons: Dictionary[int, Node2D] = {}
+var _edit_balloons: Dictionary[int, EditHomeBalloon] = {}
 var _management: HomeManagementWindow
 var editor: HouseEditor
 
@@ -333,7 +333,7 @@ func _show_edit_balloon(character_id: int, editing: bool) -> void:
 			else _field.remote_characters.get(character_id)
 	if holder == null:
 		return
-	var balloon := EditHomeBalloon.new()
+	var balloon := EditHomeBalloon.create()
 	holder.add_child(balloon)
 	_edit_balloons[character_id] = balloon
 

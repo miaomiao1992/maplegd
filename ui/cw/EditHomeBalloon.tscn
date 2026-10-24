@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://field/edit_home_balloon.gd" id="1_4g17x"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Housing.png" id="2_e2aab"]
+[ext_resource type="Script" path="res://ui/tiled_texture_rect.gd" id="3_37rrw"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="4_8m0sv"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_xecep"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_102"]
+atlas = ExtResource("2_e2aab")
+region = Rect2(679, 806, 7, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_103"]
+atlas = ExtResource("2_e2aab")
+region = Rect2(696, 806, 3, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_104"]
+atlas = ExtResource("2_e2aab")
+region = Rect2(688, 806, 6, 20)
+
+[node name="EditHomeBalloon" type="Control" unique_id=170957348]
+z_index = 20
+layout_mode = 3
+anchors_preset = 0
+offset_top = -75.0
+offset_bottom = -75.0
+mouse_filter = 2
+script = ExtResource("1_4g17x")
+
+[node name="W" type="TextureRect" parent="." unique_id=1466484129]
+layout_mode = 0
+offset_left = -57.0
+offset_top = -20.0
+offset_right = -50.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_102")
+expand_mode = 1
+
+[node name="C" type="Control" parent="." unique_id=963196346]
+anchors_preset = 0
+offset_left = -50.0
+offset_top = -20.0
+offset_right = 51.0
+mouse_filter = 2
+script = ExtResource("3_37rrw")
+texture = SubResource("AtlasTexture_103")
+
+[node name="E" type="TextureRect" parent="." unique_id=1615215094]
+layout_mode = 0
+offset_left = 51.0
+offset_top = -20.0
+offset_right = 57.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_104")
+expand_mode = 1
+
+[node name="Text" type="Control" parent="." unique_id=1137625513]
+anchors_preset = 0
+offset_left = -51.0
+offset_top = -17.0
+offset_right = -51.0
+offset_bottom = -17.0
+mouse_filter = 2
+script = ExtResource("4_8m0sv")
+text = "Editing Home..."
+font = ExtResource("5_xecep")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=2123775448]
+layout_mode = 0
+offset_left = 37.0
+offset_top = -17.0
+offset_right = 37.0
+offset_bottom = -17.0
+mouse_filter = 2
