@@ -378,6 +378,31 @@ const CHARACTER_INFO_REQUEST: int = CLONE_OP_BASE + 125
 const CHARACTER_INFO: int = CLONE_OP_BASE + 126
 const FAME: int = CLONE_OP_BASE + 127
 const FAME_RESULT: int = CLONE_OP_BASE + 128
+## MapleChat (social.md "MapleChat" 5-5a): a request ("action" MAPLE_CHAT_CREATE / LEAVE / CHAT / INVITE / ACCEPT /
+## DECLINE with "name", "text" or "room_id") and an event for a room ("room_id", "action" MAPLE_CHAT_EVENT_*).
+const MAPLE_CHAT: int = CLONE_OP_BASE + 129
+const MAPLE_CHAT_EVENT: int = CLONE_OP_BASE + 130
+const MAPLE_CHAT_CREATE: int = 0
+const MAPLE_CHAT_LEAVE: int = 1
+const MAPLE_CHAT_CHAT: int = 3
+const MAPLE_CHAT_INVITE: int = 5
+const MAPLE_CHAT_ACCEPT: int = 7
+const MAPLE_CHAT_DECLINE: int = 8
+## Events: the open result ("result"), the room closed for you, a line ("name", "text"), the six member records
+## ("members": {"slot", "character_id", "name", "look"}), an invite ("name"), the join result ("result") and a
+## declined invite ("name").
+const MAPLE_CHAT_EVENT_OPENED: int = 0
+const MAPLE_CHAT_EVENT_CLOSED: int = 1
+const MAPLE_CHAT_EVENT_LINE: int = 3
+const MAPLE_CHAT_EVENT_MEMBERS: int = 4
+const MAPLE_CHAT_EVENT_INVITE: int = 6
+const MAPLE_CHAT_EVENT_JOIN_RESULT: int = 7
+const MAPLE_CHAT_EVENT_DECLINED: int = 8
+const MAPLE_CHAT_OK: int = 0
+const MAPLE_CHAT_ALREADY_IN: int = 2
+const MAPLE_CHAT_NOT_FOUND: int = 4
+const MAPLE_CHAT_FULL: int = 5
+const MAPLE_CHAT_NO_USER: int = 7
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
 const FAME_RESULT_LOW_LEVEL: int = 2
@@ -1094,6 +1119,18 @@ static func fame_result(result: int, character_name: String = "", up: bool = tru
 		character_id: int = 0) -> Dictionary:
 	return {"op": FAME_RESULT, "result": result, "name": character_name, "up": up, "fame": new_fame,
 		"character_id": character_id}
+
+
+static func maple_chat(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": MAPLE_CHAT, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func maple_chat_event(room_id: int, action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": MAPLE_CHAT_EVENT, "room_id": room_id, "action": action}
+	message.merge(extra)
+	return message
 
 
 static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:

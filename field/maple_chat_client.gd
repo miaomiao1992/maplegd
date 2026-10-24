@@ -1,0 +1,198 @@
+## The client's side of MapleChat (social.md "MapleChat" 4-5d): opening a room (the MapleChat key, the Shortcut
+## menu's Messenger, /mchat /chat /c), the window and its room log, the invite notice and its answer, the result
+## notices, and leaving. Create, chat and invite wait 500 ms after the last of them (the exclusive request gap).
+class_name MapleChatClient
+extends RefCounted
+
+## The result notices (String/StringTable.img SID_MAPLECHAT_*).
+const ALREADY_IN_ROOM: String = "That user is already in this chat room."
+const ROOM_NOT_FOUND: String = "Cannot find the room, or the room no longer exists."
+const ROOM_FULL: String = "The chat room is full."
+const NO_TARGET: String = "Cannot find that user."
+const UNKNOWN: String = "You cannot do that right now."
+const USER_ENTERED: String = "%s has entered."
+const USER_LEFT: String = "%s has left the room."
+const DECLINED: String = "%s has declined the invitation."
+const CONFIRM_EXIT: String = "Will you exit this chat room?"
+## The invite notice's lines (SP 1086, then the inviter's name and a period) and its icon.
+const INVITE_FROM: String = "Chat invite from"
+const INVITE_NAME: String = "%s."
+const INVITE_ICON: String = "FadeYesNo/icon2"
+## The invite button's prompt (SP 4685) and the command help.
+const INVITE_PROMPT: String = "Please enter a character name."
+const HELP: String = "Start Maple Chat + Invite"
+const COMMANDS: Array[String] = ["/mchat", "/chat", "/c"]
+const REQUEST_GAP_MS: int = 500
+
+## The room you are in, 0 for none.
+var room_id: int = 0
+## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
+var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
+var _hud: Hud
+var _send: Callable
+var _get_character_id: Callable
+var _window: MapleChatWindow
+## Whether the room's first member list has come (it adds no enter lines).
+var _has_members: bool = false
+var _last_request_ms: int = -REQUEST_GAP_MS
+
+
+## [param hud] shows the window and notices; [param send] sends a message to the server; the getter gives the local
+## character's id.
+func _init(hud: Hud, send: Callable, get_character_id: Callable) -> void:
+	_hud = hud
+	_send = send
+	_get_character_id = get_character_id
+
+
+## The MapleChat key, the Messenger entry or a command: outside a room create one, inside switch the window's mode.
+func open() -> void:
+	if room_id == 0:
+		if _window == null and _gate():
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CREATE))
+		return
+	if _window != null:
+		_window.toggle_from_key()
+		_hud.raise_window(_window)
+
+
+## Handles /mchat, /chat and /c (any text after them is ignored; "/?" shows the help). False for other lines.
+func run_command(line: String) -> bool:
+	var words: PackedStringArray = line.strip_edges().split(" ", false, 1)
+	if words.is_empty() or not words[0].to_lower() in COMMANDS:
+		return false
+	if words.size() > 1 and words[1].strip_edges() == "/?":
+		_hud.chat_log.add_line(HELP, ChatLog.SYSTEM)
+	else:
+		open()
+	return true
+
+
+## A MapleChat event from the server; false for other messages.
+func handle(message: Dictionary) -> bool:
+	if int(message.get("op", -1)) != Packet.MAPLE_CHAT_EVENT:
+		return false
+	var event_room: int = int(message.get("room_id", 0))
+	match int(message.get("action", -1)):
+		Packet.MAPLE_CHAT_EVENT_OPENED, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT:
+			var result: int = int(message.get("result", Packet.MAPLE_CHAT_OK))
+			if result != Packet.MAPLE_CHAT_OK:
+				_hud.show_notice(_get_error_text(result))
+			elif room_id == 0:
+				room_id = event_room
+				_open_window()
+		Packet.MAPLE_CHAT_EVENT_CLOSED:
+			if event_room == room_id:
+				_close()
+		Packet.MAPLE_CHAT_EVENT_LINE:
+			var sender: String = str(message.get("name", ""))
+			if event_room == room_id and _window != null and not is_blacklisted.call(sender):
+				_window.add_member_line(sender, str(message.get("text", "")))
+		Packet.MAPLE_CHAT_EVENT_MEMBERS:
+			if event_room == room_id and _window != null:
+				_set_members(message.get("members", []))
+		Packet.MAPLE_CHAT_EVENT_INVITE:
+			_show_invite(event_room, str(message.get("name", "")))
+		Packet.MAPLE_CHAT_EVENT_DECLINED:
+			if event_room == room_id and _window != null:
+				_window.add_system_line(DECLINED % message.get("name", ""))
+	return true
+
+
+func _get_error_text(result: int) -> String:
+	match result:
+		Packet.MAPLE_CHAT_ALREADY_IN:
+			return ALREADY_IN_ROOM
+		Packet.MAPLE_CHAT_NOT_FOUND:
+			return ROOM_NOT_FOUND
+		Packet.MAPLE_CHAT_FULL:
+			return ROOM_FULL
+		Packet.MAPLE_CHAT_NO_USER, Packet.MAPLE_CHAT_NO_USER + 1:
+			return NO_TARGET
+	return UNKNOWN
+
+
+func _open_window() -> void:
+	_has_members = false
+	_window = MapleChatWindow.create()
+	_window.own_id = int(_get_character_id.call())
+	_window.send_requested.connect(func(text: String) -> void:
+		if _gate():
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CHAT, {"text": text})))
+	_window.invite_requested.connect(_ask_invite)
+	_window.leave_requested.connect(_ask_leave)
+	_hud.show_maple_chat(_window, _ask_leave)
+
+
+## Enter / leave lines from the member list's changes (none for the first list).
+func _set_members(records: Array) -> void:
+	var before: Array[String] = _get_names(_window.members)
+	var after: Array[String] = _get_names(records)
+	_window.set_members(records)
+	if _has_members:
+		for member_name: String in after:
+			if not member_name in before:
+				_window.add_system_line(USER_ENTERED % member_name)
+		for member_name: String in before:
+			if not member_name in after:
+				_window.add_system_line(USER_LEFT % member_name)
+	_has_members = true
+
+
+func _get_names(records: Array) -> Array[String]:
+	var names: Array[String] = []
+	for record: Variant in records:
+		if int((record as Dictionary).get("character_id", 0)) != 0:
+			names.append(str((record as Dictionary).get("name", "")))
+	return names
+
+
+## The invite button: asks for a name; one already in the room gets the notice, else the invite goes out.
+func _ask_invite() -> void:
+	_hud.ask_name(INVITE_PROMPT, func(name_text: String) -> void:
+		if name_text.is_empty() or _window == null:
+			return
+		for member_name: String in _get_names(_window.members):
+			if member_name.nocasecmp_to(name_text) == 0:
+				_hud.show_notice(ALREADY_IN_ROOM)
+				return
+		if _gate():
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, {"name": name_text})))
+
+
+func _ask_leave() -> void:
+	_hud.ask_yes_no(CONFIRM_EXIT, func() -> void:
+		if room_id != 0:
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_LEAVE))
+		_close())
+
+
+func _close() -> void:
+	room_id = 0
+	if is_instance_valid(_window):
+		_window.queue_free()
+	_window = null
+
+
+## An invite to [param invite_room] from [param inviter]: a blacklisted inviter is declined at once; OK joins (unless
+## already in a room), Cancel declines, expiry sends nothing.
+func _show_invite(invite_room: int, inviter: String) -> void:
+	var decline: Dictionary = Packet.maple_chat(Packet.MAPLE_CHAT_DECLINE, {"room_id": invite_room, "name": inviter})
+	if is_blacklisted.call(inviter):
+		_send.call(decline)
+		return
+	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)
+	notice.answered.connect(func(accepted: bool) -> void:
+		if not accepted:
+			_send.call(decline)
+		elif room_id == 0 and _window == null:
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_ACCEPT, {"room_id": invite_room})))
+
+
+## The 500 ms gap between create, chat and invite requests.
+func _gate() -> bool:
+	var now: int = Time.get_ticks_msec()
+	if now - _last_request_ms < REQUEST_GAP_MS:
+		return false
+	_last_request_ms = now
+	return true

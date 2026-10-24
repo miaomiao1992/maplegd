@@ -24,6 +24,8 @@ var channels: Array[GameServer] = []
 var parties := ServerParties.new(self)
 ## The world's buddy lists and blacklists.
 var buddies := ServerBuddies.new(self)
+## The world's MapleChat rooms.
+var maple_chat := ServerMapleChat.new(self)
 ## The database every channel saves to (null: nothing is kept).
 var store: CharacterStore:
 	set(value):

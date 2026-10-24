@@ -121,6 +121,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	if world != null:
 		world.parties.on_enter_game(session)
 		world.buddies.on_enter_game(session, previous_channel)
+		world.maple_chat.on_enter_game(session)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -189,6 +190,9 @@ func leave_game(session: ClientSession) -> void:
 	if world != null:
 		world.parties.on_leave_game(session, session.migrating)
 		world.buddies.on_leave_game(session, session.migrating)
+		# A channel change keeps the room (the window stays open on the client).
+		if not session.migrating:
+			world.maple_chat.leave(session)
 	session.character = null
 	session.field = null
 	session.pending_map_id = -1
@@ -598,6 +602,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.BUDDY_REQUEST:
 			if world != null:
 				world.buddies.handle(session, message)
+		Packet.MAPLE_CHAT:
+			if world != null:
+				world.maple_chat.handle(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))

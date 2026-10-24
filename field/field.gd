@@ -245,6 +245,8 @@ var party_client: PartyClient
 var whisper_client: WhisperClient
 ## The character's buddy list and blacklist.
 var buddy_client: BuddyClient
+## MapleChat: the room, its window and invites.
+var maple_chat_client: MapleChatClient
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
 var _fame_blocked: bool = false
 var _character_click_id: int = 0
@@ -695,7 +697,8 @@ func _on_tick() -> void:
 			_handle_message(message)
 	if player != null:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
-				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
+				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open() \
+				or hud.is_text_input_focused()
 		player.tick(elapsed_ms, time_ms, mobs)
 		player.check_mob_touch(mobs)
 		player.check_obstacles(_obstacles)
@@ -761,6 +764,12 @@ func _add_hud() -> void:
 		func() -> String: return player_stats.character_name,
 		func() -> int: return channel)
 	hud.buddy_client = buddy_client
+	maple_chat_client = MapleChatClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> int: return connection.character_id if connection != null else 0)
+	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
+	hud.maple_chat_wanted.connect(maple_chat_client.open)
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -780,7 +789,7 @@ func _add_hud() -> void:
 				return false
 		return true
 	chat_input.command_entered.connect(func(line: String) -> void:
-		if not party_client.run_command(line):
+		if not party_client.run_command(line) and not maple_chat_client.run_command(line):
 			whisper_client.run_command(line))
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
@@ -977,6 +986,8 @@ func _handle_message(message: Dictionary) -> void:
 	if party_client != null and party_client.handle(message):
 		return
 	if whisper_client != null and whisper_client.handle(message):
+		return
+	if maple_chat_client != null and maple_chat_client.handle(message):
 		return
 	if buddy_client != null and buddy_client.handle(message):
 		return

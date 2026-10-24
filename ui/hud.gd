@@ -12,6 +12,8 @@ signal channel_window_wanted
 signal party_view_changed
 ## The Character Info window's fame up / down was pressed.
 signal fame_wanted(character_id: int, up: bool)
+## The MapleChat key or the Shortcut menu's Messenger.
+signal maple_chat_wanted
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -155,7 +157,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 			elif menu == "shortcut" and entry == "Comm":
 				toggle_user_list(UserListWindow.Tab.BUDDY)
 			elif menu == "shortcut" and entry == "Party":
-				toggle_user_list(UserListWindow.Tab.PARTY))
+				toggle_user_list(UserListWindow.Tab.PARTY)
+			elif menu == "shortcut" and entry == "Messenger":
+				maple_chat_wanted.emit())
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -413,6 +417,32 @@ func ask_megaphone(is_super: bool, on_text: Callable) -> void:
 	dialog.confirmed.connect(on_text)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)
+
+
+## Shows the new MapleChat [param window] centered; Esc runs [param on_escape] (its close) while it is open.
+func show_maple_chat(window: MapleChatWindow, on_escape: Callable) -> void:
+	_root.add_child(window)
+	window.position = ((_root.size - window.size) / 2.0).floor()
+	WindowPlacement.register(window)
+	_escape_close[window] = on_escape
+	_escape_stack.append(window)
+	Sfx.play(_root, "UI/MenuUp")
+	window.tree_exiting.connect(func() -> void:
+		_escape_stack.erase(window)
+		_escape_close.erase(window)
+		Sfx.play(_root, "UI/MenuDown"))
+	_raise_popups()
+
+
+## Brings [param window] to the front.
+func raise_window(window: Control) -> void:
+	_root.move_child(window, -1)
+	_raise_popups()
+
+
+## Whether a window's text edit (MapleChat's input) has the keyboard.
+func is_text_input_focused() -> bool:
+	return _root.get_viewport().gui_get_focus_owner() is LineEdit
 
 
 ## Shows the Character Info window for [param info] (made on first use; Esc closes it).
@@ -862,7 +892,9 @@ func toggle_item_window() -> void:
 func close_all_windows() -> void:
 	while not _escape_stack.is_empty():
 		var top: Control = _escape_stack[-1]
-		_escape_close[top].call()
+		# MapleChat stays: its close asks before leaving the room (assumed).
+		if not top is MapleChatWindow:
+			_escape_close[top].call()
 		_escape_stack.erase(top)
 
 
@@ -915,6 +947,8 @@ func run_menu_function(id: int) -> void:
 			toggle_user_list(UserListWindow.Tab.BUDDY)
 		KeyMapData.MENU_PARTY:
 			toggle_user_list(UserListWindow.Tab.PARTY)
+		KeyMapData.MENU_MAPLE_CHAT:
+			maple_chat_wanted.emit()
 		KeyMapData.MENU_WORLD_MAP:
 			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:
