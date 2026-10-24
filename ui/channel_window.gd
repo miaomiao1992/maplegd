@@ -134,7 +134,8 @@ func _build_cells() -> void:
 	for child: Node in layer.get_children():
 		layer.remove_child(child)
 		child.queue_free()
-	var font: Font = Assets.ui_font(LABEL_SIZE, true)
+	# Antialiased, as live draws it (2026-10-24 screenshot).
+	var font: Font = Assets.ui_font(LABEL_SIZE, true, "arial", true)
 	for index: int in _channels.size():
 		var cell := TextureRect.new()
 		cell.name = "Cell%d" % index

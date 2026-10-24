@@ -140,7 +140,7 @@ func set_worlds(worlds: Array) -> void:
 			var world_name: String = str(world.get("name", ""))
 			if world_name.is_empty():
 				world_name = UNNAMED_WORLD % world_id
-			var label: UiText = LoginArt.text(world_name, LABEL_SIZE, true, ENABLED_COLOR)
+			var label: UiText = LoginArt.text(world_name, LABEL_SIZE, true, ENABLED_COLOR, true)
 			var height: float = label.font.get_height(LABEL_SIZE) if label.font != null else float(LABEL_SIZE)
 			LoginArt.center_text(label, button.texture_normal.get_size().x / 2.0,
 					floorf((button.texture_normal.get_size().y - height) / 2.0))
@@ -241,7 +241,7 @@ func _make_channel(channel: Dictionary, cell: Vector2) -> TextureButton:
 	button.position = cell
 	button.disabled = not selectable
 	var label: UiText = LoginArt.text("CH.%d" % (int(channel.get("id", 0)) + 1), LABEL_SIZE, true,
-			ENABLED_COLOR if selectable else DISABLED_COLOR)
+			ENABLED_COLOR if selectable else DISABLED_COLOR, true)
 	label.position = CHANNEL_LABEL_AT
 	button.add_child(label)
 	var gauge := Control.new()

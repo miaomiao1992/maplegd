@@ -91,10 +91,11 @@ static func animation(art: UiLayoutData, path: String, at: Vector2, looping: boo
 	return node
 
 
-## A one-line text in Arial [param font_size] (bold when [param bold]).
-static func text(value: String, font_size: int, bold: bool, color: Color) -> UiText:
+## A one-line text in Arial [param font_size] (bold when [param bold], antialiased when [param antialiased], as live
+## draws the server select's labels).
+static func text(value: String, font_size: int, bold: bool, color: Color, antialiased: bool = false) -> UiText:
 	var label := UiText.new()
-	label.font = Assets.ui_font(font_size, bold)
+	label.font = Assets.ui_font(font_size, bold, "arial", antialiased)
 	label.font_size = font_size
 	label.color = color
 	label.text = value
