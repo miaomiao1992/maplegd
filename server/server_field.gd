@@ -484,37 +484,42 @@ func handle_chat(session: ClientSession, message: Dictionary) -> void:
 func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	var drop: ServerDrop = drops.get(int(message["id"]))
 	var character: ServerCharacter = session.character
-	if drop == null or _server.now_ms - drop.ready_ms < 0:
-		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
-		return
-	if drop.own_type % 3 != Packet.OWN_FREE and drop.source_id != 0 and drop.owner_id != character.id:
-		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+	# Every answer clears the client's exclusive request (drops.md 26), refusals with an empty stat change.
+	if drop == null or _server.now_ms - drop.ready_ms < 0 			or drop.own_type % 3 != Packet.OWN_FREE and drop.source_id != 0 and drop.owner_id != character.id:
+		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 		return
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
+		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	if drop.meso > 0:
 		character.stats.meso += drop.meso
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
 		# code is assumed).
 		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
-			session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+			_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 			return
 		if item != null and int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(character, item.id):
-			session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+			_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 			return
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
 		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max, drop.stats)
 		if changed.is_empty():
-			session.send_to_client(Packet.pickup_result(Packet.PICKUP_INVENTORY_FULL))
+			_refuse_pickup(session, Packet.PICKUP_INVENTORY_FULL)
 			return
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed))
+		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed, true))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
 	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PICKED_UP, character.id))
+
+
+## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
+func _refuse_pickup(session: ClientSession, result: int) -> void:
+	session.send_to_client(Packet.pickup_result(result))
+	session.send_to_client(Packet.stat_changed({}, true))
 
 
 ## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in random order, once their

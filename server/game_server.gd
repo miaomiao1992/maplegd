@@ -659,6 +659,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.DROP_PICKUP:
 			if session.field != null:
 				session.field.handle_pickup(session, message)
+			else:
+				session.send_to_client(Packet.stat_changed({}, true))
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)

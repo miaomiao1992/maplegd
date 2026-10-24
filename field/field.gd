@@ -251,9 +251,8 @@ var _changed_map: bool = false
 var _fade_in_ms: float = -1.0
 ## How long the running fade-in lasts.
 var _fade_in_length_ms: float = FADE_IN_MS
-## When the current map was entered and the last exclusive request (a transfer) was sent.
+## When the current map was entered.
 var _entered_ms: int = 0
-var _last_exclusive_ms: int = -EXCLUSIVE_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
 ## on it.
 var _reserved_portal: PortalData
@@ -266,9 +265,8 @@ var _dying_mobs: Dictionary[int, Mob] = {}
 var _revive_waiting: Dictionary[int, Array] = {}
 ## Summoned mobs waiting: [mob, the effect (null once started), field time the effect starts, time the mob appears].
 var _summon_waiting: Array[Array] = []
-## When each drop may be asked for again, and when the last pickup request went out.
+## When each drop may be asked for again.
 var _pickup_retry_ms: Dictionary[int, int] = {}
-var _last_pickup_ms: int = -PICKUP_GAP_MS
 
 
 func _ready() -> void:
@@ -477,7 +475,6 @@ func request_script_portal(portal: PortalData) -> void:
 func _send_exclusive(message: Dictionary) -> bool:
 	if connection == null or player == null or not hud.exclusive_gate.begin(player.stats.hp > 0, 0):
 		return false
-	_last_exclusive_ms = time_ms
 	connection.send(message)
 	return true
 
@@ -488,7 +485,6 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 	if _fade_out_ms >= 0.0 or not Assets.has_map(target_map):
 		return
 	_transfer_chase = chase
-	_last_exclusive_ms = time_ms
 	_transfer_map_id = target_map
 	_transfer_portal_name = portal_name
 	_fade_out_ms = 0.0
@@ -526,7 +522,8 @@ func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical:
 ## within [constant ENTER_GRACE_MS] of entering the map or [constant EXCLUSIVE_GAP_MS] of the last exclusive
 ## request.
 func _on_portal_entered(portal: PortalData, touched: bool) -> void:
-	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS or time_ms - _last_exclusive_ms < EXCLUSIVE_GAP_MS):
+	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS
+			or not hud.exclusive_gate.can_send(player.stats.hp > 0, EXCLUSIVE_GAP_MS)):
 		return
 	if portal.target_map == PortalList.NO_MAP:
 		if portal.type in PortalList.SCRIPT_TYPES:
@@ -563,7 +560,7 @@ func _is_reserved_transfer_ready() -> bool:
 	if _reserved_portal == null or player == null:
 		return false
 	var on_portal: bool = portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == _reserved_portal
-	return time_ms - _last_exclusive_ms >= RESERVED_TRANSFER_GAP_MS and on_portal
+	return hud.exclusive_gate.can_send(player.stats.hp > 0, RESERVED_TRANSFER_GAP_MS) and on_portal
 
 
 ## After the movement flush: the position report, then the reserved transfer if it is ready; a flush that finds it
@@ -1408,7 +1405,8 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
 func _try_pick_up() -> void:
-	if time_ms - _last_pickup_ms < PICKUP_GAP_MS:
+	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms apart.
+	if not hud.exclusive_gate.can_send(player.stats.hp > 0, PICKUP_GAP_MS):
 		return
 	if MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD:
 		return
@@ -1420,7 +1418,7 @@ func _try_pick_up() -> void:
 		if time_ms - int(_pickup_retry_ms.get(drop.id, time_ms)) < 0 or not _may_pick_up(drop):
 			continue
 		_pickup_retry_ms[drop.id] = time_ms + PICKUP_RETRY_MS
-		_last_pickup_ms = time_ms
+		hud.exclusive_gate.begin(player.stats.hp > 0, PICKUP_GAP_MS)
 		connection.send(Packet.drop_pickup(drop.id, feet.x, feet.y))
 		return
 
