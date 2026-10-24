@@ -69,6 +69,8 @@ var points: Array[SpawnPoint] = []
 var mobs: Dictionary[int, ServerMob] = {}
 var drops: Dictionary[int, ServerDrop] = {}
 var sessions: Array[ClientSession] = []
+## Each character's level and job as last relayed to the others: session → [level, job].
+var _relayed_growth: Dictionary[ClientSession, Array] = {}
 
 ## Whether the map's ship is docked (none: always false), and its schedule.
 var ship_docked: bool = false
@@ -139,6 +141,7 @@ func add_session(session: ClientSession) -> void:
 		other.send_to_client(Packet.user_enter(info))
 	sessions.append(session)
 	session.field = self
+	_relayed_growth[session] = [session.character.stats.level, session.character.stats.job]
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
@@ -157,6 +160,7 @@ func add_session(session: ClientSession) -> void:
 ## Takes [param session]'s character out of the field; its mobs go to another character, if any.
 func remove_session(session: ClientSession) -> void:
 	sessions.erase(session)
+	_relayed_growth.erase(session)
 	if session.field == self:
 		session.field = null
 	if session.character != null:
@@ -182,6 +186,7 @@ func tick(now_ms: int) -> void:
 		mob.regenerate(now_ms, REGEN_INTERVAL_MS)
 	_remove_timed_out(now_ms)
 	_tick_dots(now_ms)
+	_relay_growth()
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = {}
 		for entry: Array in mob.temporary.get_expired(now_ms):
@@ -1004,6 +1009,20 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 
 
 ## Sends [param message] to everyone in the map but [param session].
+## The others see a level up and a job change (remote-players.md 4-5), whatever raised it: each character's level
+## and job are compared with what was last relayed, once per tick.
+func _relay_growth() -> void:
+	for session: ClientSession in sessions:
+		var stats: CharacterStats = session.character.stats
+		var relayed: Array = _relayed_growth.get(session, [stats.level, stats.job])
+		if stats.level > int(relayed[0]):
+			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_LEVEL_UP))
+		if stats.job != int(relayed[1]):
+			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_JOB_CHANGED,
+					{"job": stats.job}))
+		_relayed_growth[session] = [stats.level, stats.job]
+
+
 func broadcast_others(session: ClientSession, message: Dictionary) -> void:
 	for other: ClientSession in sessions:
 		if other != session:

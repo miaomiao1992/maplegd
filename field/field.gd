@@ -1109,6 +1109,14 @@ func _handle_message(message: Dictionary) -> void:
 			var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if moving != null:
 				moving.receive_move(message["path"])
+		Packet.USER_EFFECT_REMOTE:
+			var shown_on: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if shown_on != null:
+				match int(message["type"]):
+					Packet.REMOTE_EFFECT_LEVEL_UP:
+						shown_on.play_level_up(free_effect_layer)
+					Packet.REMOTE_EFFECT_JOB_CHANGED:
+						shown_on.play_job_changed(int(message["job"]))
 		Packet.USER_CHAIR:
 			var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if sitter != null:
@@ -1247,9 +1255,13 @@ func _show_field_effect(message: Dictionary) -> void:
 ## Enchant/Success or Enchant/Failure (everyone sees it; only the local one hears it), and the local character gets
 ## the light-red line, naming both items when both ids are known (the 3540 form names the equip, then the scroll).
 func _show_scroll_result(message: Dictionary) -> void:
-	if connection == null or int(message["character_id"]) != connection.character_id:
-		return
 	var result: int = int(message["result"])
+	# Everyone in the map sees a scroll result (remote-players.md 6); only the user hears it and reads the line.
+	if connection == null or int(message["character_id"]) != connection.character_id:
+		var scrolled: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+		if scrolled != null and result != ServerScrolls.Result.CANNOT_USE:
+			scrolled.play_scroll_result(result == ServerScrolls.Result.SUCCEEDED, false)
+		return
 	if player != null:
 		player.play_scroll_result(result == ServerScrolls.Result.SUCCEEDED, true)
 	var scroll: ItemData = Assets.item(int(message["scroll_id"]))

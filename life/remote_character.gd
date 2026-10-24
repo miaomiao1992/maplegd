@@ -73,6 +73,29 @@ func set_seat(new_seat: int, new_chair: int) -> void:
 		_show_chair()
 
 
+## Another player's level up (remote-players.md 4): BasicEff's LevelUp in [param free_layer] (z 398500),
+## following the character, and the LevelUp sound at full volume (not by distance).
+func play_level_up(free_layer: Node2D) -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null and free_layer != null:
+		var shown: OneShotEffect = OneShotEffect.play(free_layer, effects.get_animation(LEVEL_UP_EFFECT), position)
+		if shown != null:
+			var follow := RemoteTransform2D.new()
+			follow.update_rotation = false
+			follow.update_scale = false
+			add_child(follow)
+			follow.remote_path = follow.get_path_to(shown)
+			shown.tree_exiting.connect(follow.queue_free)
+			tree_exiting.connect(shown.queue_free)
+	Sfx.play(self, "Game/LevelUp")
+
+
+## Another player's job change (remote-players.md 5): JobChanged just behind it and its sound at full volume.
+func play_job_changed(new_job: int) -> void:
+	job = new_job
+	_play_job_changed()
+
+
 ## Queues a relayed movement path for playback.
 func receive_move(path: Array) -> void:
 	playback.path.queue(path)

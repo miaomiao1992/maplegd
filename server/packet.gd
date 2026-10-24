@@ -279,6 +279,11 @@ const USER_LEAVE: int = CLONE_OP_BASE + 92
 const USER_MOVE: int = CLONE_OP_BASE + 93
 const USER_MOVED: int = CLONE_OP_BASE + 94
 const USER_LOOK: int = CLONE_OP_BASE + 95
+## A user effect on another player (remote-players.md 4-5): [constant REMOTE_EFFECT_LEVEL_UP] (no payload) or
+## [constant REMOTE_EFFECT_JOB_CHANGED] ("job").
+const USER_EFFECT_REMOTE: int = CLONE_OP_BASE + 97
+const REMOTE_EFFECT_LEVEL_UP: int = 0
+const REMOTE_EFFECT_JOB_CHANGED: int = 14
 ## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
 const USER_CHAIR: int = CLONE_OP_BASE + 96
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
@@ -846,6 +851,12 @@ static func user_move(path: Array) -> Dictionary:
 
 static func user_moved(character_id: int, path: Array) -> Dictionary:
 	return {"op": USER_MOVED, "character_id": character_id, "path": path}
+
+
+static func user_effect_remote(character_id: int, type: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": USER_EFFECT_REMOTE, "character_id": character_id, "type": type}
+	message.merge(extra)
+	return message
 
 
 static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictionary:
