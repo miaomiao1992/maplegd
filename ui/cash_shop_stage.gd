@@ -28,6 +28,7 @@ signal buy_requested(sn: int)
 signal cart_buy_requested(sns: Array[int])
 signal detail_requested(sn: int)
 signal balance_requested
+signal guide_requested
 signal to_inventory_requested(serial: int)
 signal to_locker_requested(tab: int, slot: int)
 signal delete_requested(serial: int)
@@ -303,6 +304,8 @@ func _ready() -> void:
 	var exit: TextureButton = context.get_node(^"button_exit")
 	Hud.add_button_sounds(exit)
 	exit.pressed.connect(func() -> void: leave_requested.emit())
+	var help: TextureButton = context.get_node(^"button_help")
+	help.pressed.connect(func() -> void: guide_requested.emit())
 	var check: TextureButton = context.get_node(^"button_checkCash")
 	Hud.add_button_sounds(check)
 	check.pressed.connect(func() -> void: balance_requested.emit())

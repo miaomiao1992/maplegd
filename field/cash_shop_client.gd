@@ -146,6 +146,8 @@ func _open() -> void:
 	stage.leave_requested.connect(leave)
 	stage.balance_requested.connect(func() -> void: _send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)))
 	stage.buy_requested.connect(func(sn: int) -> void: _check_out([sn]))
+	stage.guide_requested.connect(func() -> void: _hud.show_cash_shop_dialog(CashShopGuide.create()))
+	stage.detail_requested.connect(_show_detail)
 	stage.cart_buy_requested.connect(_check_out)
 	stage.to_inventory_requested.connect(_to_inventory)
 	stage.to_locker_requested.connect(func(tab: int, slot: int) -> void:
@@ -168,6 +170,16 @@ func _close() -> void:
 	stage = null
 	_queue.clear()
 	_field.set_world_hidden(false)
+
+
+## An entry's details button: a package's contents ([CashShopPackageDialog]).
+func _show_detail(sn: int) -> void:
+	var catalog: CashShopData = ServerCashShop.get_catalog()
+	var item_id: int = int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0))
+	if catalog.is_package(item_id):
+		var dialog: CashShopPackageDialog = CashShopPackageDialog.create()
+		dialog.show_package(item_id, catalog)
+		_hud.show_cash_shop_dialog(dialog)
 
 
 ## The check-out for [param sns]; its Buy sends the units.

@@ -1,0 +1,347 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/cash_shop_guide.gd" id="1_lutlp"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/CashShopUI.png" id="2_koknk"]
+[ext_resource type="Script" path="res://ui/tiled_texture_rect.gd" id="3_5s4mb"]
+[ext_resource type="Script" path="res://ui/ui_rich_text.gd" id="4_0e2y1"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_6x4nj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_532"]
+atlas = ExtResource("2_koknk")
+region = Rect2(901, 2030, 473, 43)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_533"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1, 2366, 473, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_534"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1, 2030, 473, 49)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_535"]
+atlas = ExtResource("2_koknk")
+region = Rect2(2034, 771, 5, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_536"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1542, 2257, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_537"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1609, 2257, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_539"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1743, 2257, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_538"]
+atlas = ExtResource("2_koknk")
+region = Rect2(1676, 2257, 65, 19)
+
+[node name="CashShopGuide" type="Control" unique_id=659850786]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 473.0
+offset_bottom = 429.0
+script = ExtResource("1_lutlp")
+
+[node name="Top" type="TextureRect" parent="." unique_id=1143305911]
+layout_mode = 0
+offset_right = 473.0
+offset_bottom = 43.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_532")
+expand_mode = 1
+
+[node name="Middle" type="Control" parent="." unique_id=1204412757]
+anchors_preset = 0
+offset_top = 43.0
+offset_right = 473.0
+offset_bottom = 380.0
+mouse_filter = 2
+script = ExtResource("3_5s4mb")
+texture = SubResource("AtlasTexture_533")
+
+[node name="Bottom" type="TextureRect" parent="." unique_id=1129713103]
+layout_mode = 0
+offset_top = 380.0
+offset_right = 473.0
+offset_bottom = 429.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_534")
+expand_mode = 1
+
+[node name="Bullet0" type="TextureRect" parent="." unique_id=1575115476]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 44.0
+offset_right = 17.0
+offset_bottom = 44.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line0_0" type="Control" parent="." unique_id=210994551]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 40.0
+offset_right = 475.0
+offset_bottom = 56.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Check your NX balance. If you need more NX, click the ", Color(0, 0, 0, 1)], ["CHARGE button", Color(1, 0.4, 0, 1)], [" next to it.", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet1" type="TextureRect" parent="." unique_id=1296343636]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 70.0
+offset_right = 17.0
+offset_bottom = 70.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line1_0" type="Control" parent="." unique_id=1283096872]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 66.0
+offset_right = 475.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Upon clicking an ", Color(0, 0, 0, 1)], ["item's sale price button", Color(1, 0.4, 0, 1)], [", you can decide whether to purchase the", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Line1_1" type="Control" parent="." unique_id=421405760]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 82.0
+offset_right = 475.0
+offset_bottom = 98.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["item for yourself or gift it to another player in your world.", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet2" type="TextureRect" parent="." unique_id=1692151760]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 112.0
+offset_right = 17.0
+offset_bottom = 112.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line2_0" type="Control" parent="." unique_id=1471081794]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 108.0
+offset_right = 475.0
+offset_bottom = 124.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Click the CART icon on the top right of an item icon to add it to your ", Color(0, 0, 0, 1)], ["cart", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet3" type="TextureRect" parent="." unique_id=1970987234]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 138.0
+offset_right = 17.0
+offset_bottom = 138.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line3_0" type="Control" parent="." unique_id=1935678764]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 134.0
+offset_right = 475.0
+offset_bottom = 150.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Some Cash items can be traded with other players once if they were purchased", Color(1, 0.4, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Line3_1" type="Control" parent="." unique_id=1296577689]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 150.0
+offset_right = 475.0
+offset_bottom = 166.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["with NX. Items obtained from the Mystery Fashion Crate can be traded if they have", Color(1, 0.4, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Line3_2" type="Control" parent="." unique_id=1937218809]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 166.0
+offset_right = 475.0
+offset_bottom = 182.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["never been equipped", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet4" type="TextureRect" parent="." unique_id=1084746085]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 196.0
+offset_right = 17.0
+offset_bottom = 196.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line4_0" type="Control" parent="." unique_id=727566009]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 192.0
+offset_right = 475.0
+offset_bottom = 208.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Be aware that some items have job or level ", Color(0, 0, 0, 1)], ["requirements", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet5" type="TextureRect" parent="." unique_id=577472618]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 222.0
+offset_right = 17.0
+offset_bottom = 222.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line5_0" type="Control" parent="." unique_id=392601979]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 218.0
+offset_right = 475.0
+offset_bottom = 234.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["NX", Color(1, 0.4, 0, 1)], [" and ", Color(0, 0, 0, 1)], ["Leaf Points", Color(1, 0.4, 0, 1)], [" cannot be used together.", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet6" type="TextureRect" parent="." unique_id=1841167034]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 248.0
+offset_right = 17.0
+offset_bottom = 248.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line6_0" type="Control" parent="." unique_id=623373139]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 244.0
+offset_right = 475.0
+offset_bottom = 260.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["View the latest items in the Cash Shop on the MapleStory ", Color(0, 0, 0, 1)], ["homepage", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet7" type="TextureRect" parent="." unique_id=1649962897]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 274.0
+offset_right = 17.0
+offset_bottom = 274.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line7_0" type="Control" parent="." unique_id=1126111515]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 270.0
+offset_right = 475.0
+offset_bottom = 286.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Set items purchased in bundles cannot be split up.", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet8" type="TextureRect" parent="." unique_id=2007968464]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 300.0
+offset_right = 17.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line8_0" type="Control" parent="." unique_id=1298038588]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 296.0
+offset_right = 475.0
+offset_bottom = 312.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["To delete an item in your Cash Inventory, click the DELETE icon", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet9" type="TextureRect" parent="." unique_id=1169860047]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 326.0
+offset_right = 17.0
+offset_bottom = 326.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line9_0" type="Control" parent="." unique_id=1133106275]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 322.0
+offset_right = 475.0
+offset_bottom = 338.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["Purchased items cannot be refunded or resold.", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Bullet10" type="TextureRect" parent="." unique_id=472340819]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 352.0
+offset_right = 17.0
+offset_bottom = 352.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_535")
+
+[node name="Line10_0" type="Control" parent="." unique_id=1588716637]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 348.0
+offset_right = 475.0
+offset_bottom = 364.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["A list of obtainable items and their probability rates can be checked on the official", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Line10_1" type="Control" parent="." unique_id=1014314754]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 364.0
+offset_right = 475.0
+offset_bottom = 380.0
+mouse_filter = 2
+script = ExtResource("4_0e2y1")
+runs = Array[Array]([["website under ", Color(0, 0, 0, 1)], ["Game > Random Box Rates", Color(1, 0.4, 0, 1)], [".", Color(0, 0, 0, 1)]])
+font = ExtResource("5_6x4nj")
+
+[node name="Confirm" type="TextureButton" parent="." unique_id=1292101944]
+layout_mode = 0
+offset_left = 397.0
+offset_top = 402.0
+offset_right = 462.0
+offset_bottom = 421.0
+texture_normal = SubResource("AtlasTexture_536")
+texture_pressed = SubResource("AtlasTexture_537")
+texture_hover = SubResource("AtlasTexture_539")
+texture_disabled = SubResource("AtlasTexture_538")
