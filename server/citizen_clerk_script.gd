@@ -1,0 +1,62 @@
+## The citizenship town clerks (Arthur 229 Henesys, Roxy 425 Kerning City; characters.md "Citizenship" 5, 9): the
+## oath for a newcomer, the transfer from the other town (free: the old one freezes), the reactivation of a town left
+## before (for [constant ServerCitizenship.REACTIVATION_FEE]), the promotion once the level and contribution allow
+## it, and the renunciation. Each goes through the contract dialog, then its result. CW's clerk lines are
+## server-side: the menu and refusals are stand-ins (TODO_DIALOG).
+class_name CitizenClerkScript
+extends NpcScript
+
+const MIN_LEVEL_LINE: String = "You must be at least level %d to become a citizen of %s."
+const MENU: String = "What can I do for you, citizen?\r\n#L0#I'd like to have my citizenship grade updated.#l\r\n#L1#I want to renounce my citizenship.#l"
+const NOT_YET: String = "You aren't ready for the next grade yet. Grade %s needs level %d and %s contribution."
+const TOP_GRADE: String = "You already hold the highest grade. Thank you for everything you do for %s!"
+const NO_FEE: String = "You need %s mesos to reactivate your citizenship."
+
+## The clerk's town ([constant Citizenship.HENESYS] or [constant Citizenship.KERNING]).
+var town: int = 0
+
+
+func talk() -> void:
+	var character: ServerCharacter = get_character()
+	var town_name: String = Citizenship.TOWN_NAMES[town]
+	var record: Dictionary = ServerCitizenship.get_town(character, town)
+	var active: int = ServerCitizenship.get_active_town(character)
+	if int(record["state"]) == Citizenship.NEVER and get_level() < Citizenship.get_required_level(1):
+		await say(todo(MIN_LEVEL_LINE % [Citizenship.get_required_level(1), town_name]))
+		return
+	if active == town:
+		await _serve_citizen(record)
+		return
+	if int(record["state"]) != Citizenship.NEVER:
+		if get_mesos() < ServerCitizenship.REACTIVATION_FEE:
+			await say(todo(NO_FEE % UiFormat.group_digits(ServerCitizenship.REACTIVATION_FEE)))
+			return
+		if await contract(CitizenshipContractWindow.REACTIVATION, {"town": town, "grade": int(record["grade"]),
+				"fee": ServerCitizenship.REACTIVATION_FEE}) == YES:
+			contract_result(ServerCitizenship.reactivate(session, town))
+		return
+	if active != 0:
+		if await contract(CitizenshipContractWindow.TRANSFER, {"town": town, "old_town": active}) == YES:
+			contract_result(ServerCitizenship.join(session, town))
+		return
+	if await contract(CitizenshipContractWindow.OATH, {"town": town}) == YES:
+		contract_result(ServerCitizenship.join(session, town))
+
+
+func _serve_citizen(record: Dictionary) -> void:
+	var choice: int = await ask_menu(todo(MENU))
+	var grade: int = int(record["grade"])
+	if choice == 0:
+		if grade >= Citizenship.MAX_GRADE:
+			await say(todo(TOP_GRADE % Citizenship.TOWN_NAMES[town]))
+			return
+		if not Citizenship.can_promote(grade, get_level(), int(record["contribution"])):
+			await say(todo(NOT_YET % [Citizenship.get_grade_name(grade + 1), Citizenship.get_required_level(grade + 1),
+					UiFormat.group_digits(Citizenship.get_required_contribution(grade + 1))]))
+			return
+		if await contract(CitizenshipContractWindow.GRADE_UPDATE, {"town": town, "grade": grade + 1}) == YES:
+			contract_result(ServerCitizenship.promote(server, session))
+	elif choice == 1:
+		if await contract(CitizenshipContractWindow.RENUNCIATION, {"town": town, "grade": grade}) == YES:
+			ServerCitizenship.renounce(session)
+			contract_result(true)

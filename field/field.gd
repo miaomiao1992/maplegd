@@ -265,6 +265,8 @@ var mail_client: MailClient
 var mini_room_client: MiniRoomClient
 ## Player shops.
 var player_shop_client: PlayerShopClient
+## The open citizenship contract, if any.
+var _contract: CitizenshipContractWindow
 ## The room balloons over owners, by character id.
 var _room_balloons: Dictionary[int, RoomBalloon] = {}
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
@@ -2098,13 +2100,37 @@ func _get_dialog_context() -> Dictionary:
 	}
 
 
-## Shows the server's script dialog; the answer goes back to the script.
+## Shows the server's script dialog; the answer goes back to the script. Types 67-71 are the citizenship contract,
+## 72 its result.
 func _show_npc_dialog(message: Dictionary) -> void:
+	var type: int = int(message["type"])
+	if type >= CitizenshipContractWindow.OATH and type <= CitizenshipContractWindow.GRADE_UPDATE:
+		_show_contract(message)
+		return
+	if type == NpcScript.CONTRACT_RESULT:
+		if is_instance_valid(_contract):
+			_contract.show_result(bool(message.get("success", false)))
+		return
 	var dialog := NpcDialog.create(int(message["npc_id"]), int(message["type"]), String(message["text"]), message,
 			_get_dialog_context())
-	hud.show_npc_dialog(dialog, func(type: int, answer: Variant) -> void:
+	hud.show_npc_dialog(dialog, func(answered_type: int, answer: Variant) -> void:
 		if connection != null:
-			connection.send(Packet.npc_dialog_reply(type, answer)))
+			connection.send(Packet.npc_dialog_reply(answered_type, answer)))
+
+
+func _show_contract(message: Dictionary) -> void:
+	var type: int = int(message["type"])
+	_contract = CitizenshipContractWindow.create(type)
+	_contract.town = int(message.get("town", 0))
+	_contract.old_town = int(message.get("old_town", 0))
+	_contract.grade = int(message.get("grade", 0))
+	_contract.fee = int(message.get("fee", 0))
+	var clerk: NpcData = Assets.npc(int(message["npc_id"]))
+	_contract.clerk_name = clerk.npc_name if clerk != null else ""
+	_contract.answered.connect(func(accepted: bool) -> void:
+		if connection != null:
+			connection.send(Packet.npc_dialog_reply(type, 1 if accepted else 0)))
+	hud.show_dialog(_contract)
 
 
 ## How many of [param item_id] the character holds ("#c").

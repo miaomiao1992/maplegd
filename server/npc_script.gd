@@ -16,6 +16,8 @@ const ASK_TEXT: int = 4
 const ASK_NUMBER: int = 5
 const ASK_MENU: int = 6
 const ACCEPT: int = 16
+## The citizenship contract's result (its kinds are 67-71).
+const CONTRACT_RESULT: int = 72
 ## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
 const NEXT: int = 1
 const PREV: int = 0
@@ -81,6 +83,18 @@ func ask_text(text: String, default: String = "", min_length: int = 0, max_lengt
 	if line.length() < min_length or line.length() > max_length:
 		return null
 	return line
+
+
+## Shows the citizenship contract of [param kind] (67 oath … 71 grade update; [CitizenshipContractWindow]) with
+## [param fields] ("town", "old_town", "grade", "fee"): [constant YES], [constant NO] or [constant CLOSED].
+func contract(kind: int, fields: Dictionary) -> int:
+	var answer: Variant = await _ask(kind, "", fields)
+	return CLOSED if answer == null else int(answer)
+
+
+## The contract's result (72): a success plays the stamp, a failure closes it.
+func contract_result(success: bool) -> void:
+	session.send_to_client(Packet.npc_dialog(npc_id, CONTRACT_RESULT, "", {"success": success}))
 
 
 ## Sends a dialog and waits for its answer (null once the conversation has ended).

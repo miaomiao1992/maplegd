@@ -6,8 +6,9 @@
 class_name ServerCitizenship
 extends RefCounted
 
-## A transfer to the other town costs this much (cw-systems.md §25).
-const TRANSFER_FEE: int = 100_000
+## Coming back to a town left before costs this much (the contract's "Reactivation Fee"; 100,000 per the wiki's
+## "each switch", cw-systems.md §25; moving to a new town is free, its terms say the fee is for coming back).
+const REACTIVATION_FEE: int = 100_000
 const HONOR_ANNOUNCEMENT: String = "Let us all congratulate %s for becoming a Citizen of Honor in %s!"
 
 
@@ -66,12 +67,12 @@ static func join(session: ClientSession, town: int) -> bool:
 	return true
 
 
-## Moves the citizenship to [param town] for [constant TRANSFER_FEE] mesos; false without the mesos.
-static func transfer(session: ClientSession, town: int) -> bool:
+## Returns to [param town] (left before) for [constant REACTIVATION_FEE] mesos; false without the mesos.
+static func reactivate(session: ClientSession, town: int) -> bool:
 	var stats: CharacterStats = session.character.stats
-	if stats.meso < TRANSFER_FEE or not join(session, town):
+	if stats.meso < REACTIVATION_FEE or not join(session, town):
 		return false
-	stats.meso -= TRANSFER_FEE
+	stats.meso -= REACTIVATION_FEE
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return true
 
