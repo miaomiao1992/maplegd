@@ -35,6 +35,8 @@ const BAND_LINE_PROCESS: int = 119
 const IRON_ARROW: int = 3201004
 ## A Final Attack (marker 110; skills.md 40-43): cast only on the server's request, while CTS 101 names it.
 const FINAL_ATTACK_PROCESS: int = 110
+## Party buffs (Rage, Meditation, Bless, Haste): they reach the party members in their box (skills.md 19).
+const PARTY_BUFF_PROCESS: int = 17
 ## The main hit's damage is cleared: the sub-skill carries it (Arrow Bomb, Poison Breath; skills.md, marker 48).
 const CLEARED_DAMAGE_PROCESS: int = 48
 ## Always hits: no hit roll, bosses too (Threaten, Slow, the damageless debuffs; combat.md 17).
@@ -89,6 +91,8 @@ const MAX_WEAPON_KEYS: int = 19
 @export var effect: SpriteAnimationData
 ## The "effect1" node: what a Final Attack proc (its CTS 101 set) plays (skills.md 41).
 @export var effect1: SpriteAnimationData
+## The "affected" node: played once on each party member a party buff or Heal reaches (buffs.md, user effect 4).
+@export var affected: SpriteAnimationData
 ## Played on each mob hit (layers drawn together).
 @export var hits: Array[SpriteAnimationData] = []
 ## Drawn on each mob the skill's stat is on while it lasts ("mob"), placed by [member mob_effect_pos]: 1 the mob's
@@ -160,6 +164,11 @@ func get_process_type() -> int:
 
 
 ## The process types (WZ "processtype" plus "additional_process").
+## Whether the skill reaches party members in its box: a party buff, or Heal (skills.md 19).
+func is_party_skill() -> bool:
+	return id == HEAL or PARTY_BUFF_PROCESS in get_process_types()
+
+
 func get_process_types() -> Array[int]:
 	var result: Array[int] = []
 	if properties.has("processtype"):

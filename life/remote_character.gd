@@ -25,6 +25,8 @@ var _now_ms: int = 0
 ## The worn weapon's afterimage and the swing sound still to play with its trail.
 var _afterimage: AfterimageData
 var _swing_sfx: String = ""
+## The HP bar shown while it is in the local character's party, or null.
+var party_bar: PartyHpBar
 ## The tombstone under the character while it is dead, or null.
 var tombstone: Node2D
 ## Whether the character has ticked yet (a character entering dead gets a landed, silent tombstone).
@@ -298,6 +300,16 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 		if not _swing_sfx.is_empty():
 			Sfx.play(self, _swing_sfx, 0, position)
 			_swing_sfx = ""
+
+
+## Shows the party HP bar ([param member] true) or removes it.
+func set_party_member(member: bool) -> void:
+	if member and party_bar == null:
+		party_bar = PartyHpBar.new()
+		add_child(party_bar)
+	elif not member and party_bar != null:
+		party_bar.queue_free()
+		party_bar = null
 
 
 ## Another player's emote (remote-players.md 15): the face loops [param expression] for [param duration_ms] (−1:

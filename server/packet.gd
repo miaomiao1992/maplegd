@@ -127,6 +127,8 @@ const USER_EFFECT_QUEST_ITEMS: int = 8
 ## The quest-clear user effect (CW type 15, no payload; quests.md 1c): Game/QuestClear and BasicEff's QuestClear art
 ## (none live).
 const USER_EFFECT_QUEST_CLEAR: int = 15
+## A party buff or Heal reached the character ("skill_id"): the skill's "affected" once (buffs.md; CW type 4).
+const USER_EFFECT_AFFECTED: int = 4
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -286,6 +288,8 @@ const REMOTE_EFFECT_LEVEL_UP: int = 0
 const REMOTE_EFFECT_JOB_CHANGED: int = 14
 ## A skill used ("skill_id", "skill_level"): its use effect, pose and Use sound by distance.
 const REMOTE_EFFECT_SKILL_USE: int = 1
+## A party buff or Heal reached that player ("skill_id").
+const REMOTE_EFFECT_AFFECTED: int = 4
 ## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
 const USER_CHAIR: int = CLONE_OP_BASE + 96
 ## An emote (remote-players.md 15): the local character's request ("expression", "duration_ms"; −1 = one pass) and
@@ -318,6 +322,9 @@ const PARTY_DATA: int = CLONE_OP_BASE + 106
 const PARTY_RESULT: int = CLONE_OP_BASE + 107
 const PARTY_INVITE: int = CLONE_OP_BASE + 108
 const PARTY_HP: int = CLONE_OP_BASE + 109
+## A party skill's mask without a party, and the slot bits (skills.md 19).
+const NO_PARTY_MASK: int = 0x80
+const PARTY_SLOT_BITS: int = 6
 ## Group chat (social.md "Group chat"): the sender's line ("kind", "recipients" character ids, "text") and its delivery
 ## to each recipient ("kind", "character_id", "name", "text"); the sender logs its own line, so it isn't echoed.
 const GROUP_CHAT: int = CLONE_OP_BASE + 110
@@ -1064,8 +1071,11 @@ static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:
 	return {"op": DROP_PICKUP, "id": drop_id, "x": x, "y": y}
 
 
-static func skill_use(skill_id: int, skill_level: int, x: int, y: int) -> Dictionary:
-	return {"op": SKILL_USE, "skill_id": skill_id, "skill_level": skill_level, "x": x, "y": y}
+## [param party_mask]: a party skill's members in reach (skills.md 19: 0x80 without a party, else slots 0-5 as bits
+## 5..0, the caster always set); 0 for other skills.
+static func skill_use(skill_id: int, skill_level: int, x: int, y: int, party_mask: int = 0) -> Dictionary:
+	return {"op": SKILL_USE, "skill_id": skill_id, "skill_level": skill_level, "x": x, "y": y,
+		"party_mask": party_mask}
 
 
 static func skill_cancel(skill_id: int) -> Dictionary:
@@ -1127,6 +1137,10 @@ static func npc_dialog_reply(type: int, answer: Variant) -> Dictionary:
 
 static func quest_clear_effect() -> Dictionary:
 	return {"op": USER_EFFECT, "type": USER_EFFECT_QUEST_CLEAR}
+
+
+static func user_effect_affected(skill_id: int) -> Dictionary:
+	return {"op": USER_EFFECT, "type": USER_EFFECT_AFFECTED, "skill_id": skill_id}
 
 
 static func user_effect_heal(amount: int) -> Dictionary:

@@ -194,6 +194,8 @@ var seat_id: int = -1
 var seats: Array[Vector2i] = []
 ## The skill whose key is held now (0 for none); set by the field from the key map.
 var get_held_skill: Callable = func() -> int: return 0
+## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
+var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int: return Packet.NO_PARTY_MASK
 var _sit_pending: bool = false
 var _quest_bulb: SpriteAnimationPlayer
 var _sit_request_ms: int = -SIT_GAP_MS
@@ -603,7 +605,8 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	var at: Vector2i = controller.get_position()
 	_check_same_spot(skill, skill_level)
 	_play_skill_use(skill_id, skill_level)
-	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+	var mask: int = get_party_mask.call(skill, skill_level) if skill.is_party_skill() else 0
+	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y, mask))
 
 
 ## Heal (skills.md 28): the request gap, no one-time action, not on a rope or ladder, not dead (all silent); MP short
@@ -625,7 +628,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
-	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y))
+	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
 
 
 ## Teleport (skills.md 44-49): the arrow keys give the direction (none: it fails); the target is found by

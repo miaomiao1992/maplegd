@@ -99,6 +99,14 @@ func _play_job_changed() -> void:
 	_play_owned_effect(effects.get_animation(JOB_CHANGED_EFFECT), false, JOB_CHANGED_Z)
 
 
+## A party buff or Heal reached this character (buffs.md, user effect type 4): the skill's "affected" once, owned by
+## the character at z 3, flipped with it.
+func play_affected(skill_id: int) -> void:
+	var skill: SkillData = Assets.skill(skill_id)
+	if skill != null and skill.affected != null:
+		_play_owned_effect(skill.affected, not is_facing_left(), SKILL_EFFECT_Z)
+
+
 ## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume, or by
 ## distance from [param at] (another player's).
 func _play_skill_use(skill_id: int, skill_level: int, at: Variant = null) -> void:

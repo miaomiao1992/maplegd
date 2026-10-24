@@ -224,6 +224,8 @@ var time_ms: int = 0
 var npcs: Array[Npc] = []
 ## The character's party: its data, requests, results, invites and party chat.
 var party_client: PartyClient
+## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
+var _party_hp: Dictionary[int, Array] = {}
 ## The other players in the map, by character id.
 var remote_characters: Dictionary[int, RemoteCharacter] = {}
 ## When a click / the NPC Chat key last talked to an NPC (field ms).
@@ -606,6 +608,8 @@ func _change_map() -> void:
 	_pickup_retry_ms.clear()
 	npcs.clear()
 	remote_characters.clear()
+	# The server sends the members' HP again on entering the next map.
+	_party_hp.clear()
 	player = null
 	camera = null
 	extra_mobs = []
@@ -720,6 +724,11 @@ func _add_hud() -> void:
 		func() -> int: return connection.character_id if connection != null else 0,
 		func() -> String: return player_stats.character_name)
 	hud.status_bar.chat_input.command_entered.connect(func(line: String) -> void: party_client.run_command(line))
+	party_client.changed.connect(_refresh_party_bars)
+	player.get_party_mask = _get_party_mask
+	party_client.hp_changed.connect(func(character_id: int, hp: int, max_hp: int) -> void:
+		_party_hp[character_id] = [hp, max_hp]
+		_refresh_party_bars())
 	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
@@ -1137,6 +1146,8 @@ func _handle_message(message: Dictionary) -> void:
 						shown_on.play_job_changed(int(message["job"]))
 					Packet.REMOTE_EFFECT_SKILL_USE:
 						shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
+					Packet.REMOTE_EFFECT_AFFECTED:
+						shown_on.play_affected(int(message["skill_id"]))
 		Packet.USER_TEMPORARY_SET:
 			var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if buffed != null:
@@ -1228,6 +1239,8 @@ func _handle_message(message: Dictionary) -> void:
 					_show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
 				else:
 					_show_quest_items(message["entries"])
+			if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and player != null:
+				player.play_affected(int(message["skill_id"]))
 			if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
 				player.play_quest_clear()
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
@@ -1566,6 +1579,7 @@ func _add_remote_character(info: Dictionary) -> void:
 	var remote: RemoteCharacter = RemoteCharacter.create(info, space)
 	remote_characters[character_id] = remote
 	remote.damage_shown.connect(_show_damage)
+	_refresh_party_bars()
 	var container: Node2D = get_life_container(remote.get_layer())
 	container.add_child(remote)
 	_follow_layer(remote, remote.playback)
@@ -2055,6 +2069,48 @@ func _show_user_chat(message: Dictionary) -> void:
 		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
 	if flags & Packet.CHAT_BALLOON:
 		_show_balloon(int(message["character_id"]), line)
+
+
+## A party skill's mask (skills.md 19): 0x80 without a party; else bit 5 − slot for the character itself and for
+## each member in the map, not dead, inside the skill level's box from the character (half-open, mirrored when
+## facing right).
+func _get_party_mask(skill: SkillData, skill_level: int) -> int:
+	var members: Array = party_client.get_members()
+	if members.is_empty() or player == null:
+		return Packet.NO_PARTY_MASK
+	var level: Dictionary = skill.levels[clampi(skill_level, 1, skill.levels.size()) - 1] \
+			if not skill.levels.is_empty() else {}
+	var box := Rect2i()
+	if level.get("lt") is Vector2i and level.get("rb") is Vector2i:
+		box = Rect2i(level["lt"], (level["rb"] as Vector2i) - (level["lt"] as Vector2i))
+		if not MoveAction.is_facing_left(player.controller.move_action):
+			box = Rect2i(-box.end.x, box.position.y, box.size.x, box.size.y)
+	var at := Vector2i(int(player.controller.x), int(player.controller.y))
+	var mask: int = 0
+	for slot: int in members.size():
+		var member_id: int = int(members[slot]["character_id"])
+		var bit: int = 1 << (Packet.PARTY_SLOT_BITS - 1 - slot)
+		if connection != null and member_id == connection.character_id:
+			mask |= bit
+			continue
+		var remote: RemoteCharacter = remote_characters.get(member_id)
+		if remote == null or MoveAction.get_action(remote.playback.move_action) == MoveAction.DEAD:
+			continue
+		if Rect2i(box.position + at, box.size).has_point(Vector2i(int(remote.playback.x), int(remote.playback.y))):
+			mask |= bit
+	return mask
+
+
+## Puts the party HP bar over every other player in the map who is in the character's party (none over the character
+## itself), filled from the last HP the server sent (empty before any).
+func _refresh_party_bars() -> void:
+	var member_ids: Array = party_client.get_members().map(func(member: Dictionary) -> int:
+		return int(member["character_id"]))
+	for remote: RemoteCharacter in remote_characters.values():
+		remote.set_party_member(remote.character_id in member_ids)
+		if remote.party_bar != null and _party_hp.has(remote.character_id):
+			var hp: Array = _party_hp[remote.character_id]
+			remote.party_bar.set_hp(int(hp[0]), int(hp[1]))
 
 
 ## Shows [param line] in a balloon over the character [param character_id] (the local one or another player in the
