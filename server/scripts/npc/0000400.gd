@@ -4,4 +4,5 @@ extends RegularCab
 
 
 func _init() -> void:
+	town = Citizenship.KERNING
 	destinations = [[10000000, 1000], [10004000, 800], [10002000, 1200], [10001000, 1000]]

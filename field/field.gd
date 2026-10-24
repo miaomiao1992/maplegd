@@ -62,6 +62,8 @@ const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb 
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
+## How near the local character must be to hear an NPC's citizen lines (npcs.md 5).
+const CITIZEN_LINE_RANGE: float = 200.0
 ## Talking (npcs.md "Talking" 1-2; a single click talks in CW, live): the click reach (√(1166² + 966²)), the NPC
 ## Chat key's reach, and the throttles.
 const NPC_CLICK_RANGE: int = 1514
@@ -692,6 +694,25 @@ func _on_npc_spoke(text: String, npc: Npc) -> void:
 		return
 	npc.chat_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(NPC_BALLOON_STYLE), text,
 			npc, Vector2i(0, -npc.get_frame_top()))
+
+
+## A random line of [param npc]'s citizen set for the local character's town and grade, when they are within
+## [constant CITIZEN_LINE_RANGE] px (npcs.md 5; the distance from the feet, assumed); "" otherwise. "/name", "/town"
+## and "/grade" become the character's name, town and grade.
+func _get_citizen_line(npc: Npc) -> String:
+	if player == null or npc.global_position.distance_to(player.global_position) > CITIZEN_LINE_RANGE:
+		return ""
+	var npc_data: NpcData = Assets.npc(npc.template_id)
+	var text: String = quests.records.ex.get(Citizenship.RECORD, "")
+	var town: int = Citizenship.get_active_town(text)
+	var grade: int = Citizenship.get_active_grade(text)
+	if npc_data == null or town == 0:
+		return ""
+	for speech_set: Dictionary in npc_data.citizen_speeches:
+		var lines: PackedStringArray = speech_set.get("lines", PackedStringArray())
+		if int(speech_set.get("town", 0)) == town and int(speech_set.get("grade", 0)) == grade and not lines.is_empty():
+			return lines[randi() % lines.size()].replace("/name", player.stats.character_name) 					.replace("/town", Citizenship.TOWN_NAMES[town]).replace("/grade", Citizenship.get_grade_name(grade))
+	return ""
 
 
 func _on_mob_died(mob: Mob) -> void:
@@ -2676,6 +2697,7 @@ func _spawn_life() -> void:
 		npc.spawn(space)
 		_follow_layer(npc, npc.playback)
 		npc.spoke.connect(_on_npc_spoke.bind(npc))
+		npc.get_citizen_line = _get_citizen_line
 		npcs.append(npc)
 	for index: int in MapScene.LAYER_COUNT:
 		LifeDrawOrder.sort(get_life_container(index))

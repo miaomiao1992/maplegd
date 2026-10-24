@@ -46,6 +46,8 @@ const SEEK_LEAD_MS: float = 0.5
 @export var speeches: PackedStringArray = []
 ## The template's other "info" properties, keyed by WZ name.
 @export var info: Dictionary = {}
+## The citizen line said instead of a plain line, or "" (set by the field; npcs.md 5).
+var get_citizen_line: Callable = func(_npc: Npc) -> String: return ""
 @export_group("Placement")
 ## Index of the placement within its map (the map's "life/<id>").
 @export var spawn_id: int
@@ -221,7 +223,11 @@ func _send(sent_action: int, speech: int) -> void:
 func _receive_answer() -> void:
 	_answer_pending = false
 	if _sent_action == -1:
-		if _sent_speech >= 0 and _sent_speech < speeches.size():
+		# A citizen nearby hears a line for their town and grade instead (the chat index ignored).
+		var citizen_line: String = get_citizen_line.call(self)
+		if not citizen_line.is_empty():
+			spoke.emit(citizen_line)
+		elif _sent_speech >= 0 and _sent_speech < speeches.size():
 			spoke.emit(speeches[_sent_speech])
 		return
 	var gesture: int = _sent_action - FIRST_GESTURE_ACTION

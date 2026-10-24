@@ -24,6 +24,9 @@ extends Resource
 @export var speeches: PackedStringArray = []
 ## String/Npc.img lines the client shows itself: "d0" (the quest menu's header), "d1" (every quest done).
 @export var dialog_lines: Dictionary = {}
+## The citizen line sets ("info/speak/condition<n>"; npcs.md 5): {"town", "grade", "lines"} each, said instead of
+## the plain lines to a citizen of that town with exactly that grade.
+@export var citizen_speeches: Array = []
 
 
 ## Returns the info property [param key], or [param default] when the template does not define it.
