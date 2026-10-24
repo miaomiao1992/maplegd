@@ -119,6 +119,8 @@ const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 ## System message texts (StringPool 191, 223, 234, 240, 2118).
 const EXP_MESSAGE: String = "You received EXP (+%d)"
+## The party bonus line (SP 2624, exp.md 4).
+const PARTY_EXP_MESSAGE: String = "Bonus EXP for PARTY (+%d)"
 ## The SP gained message (decomp/spec/exp.md 16: CW always uses this text).
 const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! (+%d)"
 const MESO_MESSAGE: String = "You have gained mesos (+%d)"
@@ -218,6 +220,8 @@ var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
+## The character's party ([method ServerParty.describe]'s data), empty for none.
+var party: Dictionary = {}
 ## The other players in the map, by character id.
 var remote_characters: Dictionary[int, RemoteCharacter] = {}
 ## When a click / the NPC Chat key last talked to an NPC (field ms).
@@ -1465,8 +1469,8 @@ func _try_pick_up() -> void:
 
 
 ## Whether the local character may try for [param drop] (drops.md 14): no pickUpBlock item, and an owned drop only
-## when it has no source or the character owns it. Without parties, a party drop counts as owned by its owner
-## alone; free drops always pass. Owner types 3-5 are 0-2 for explosive drops.
+## when it has no source or the character owns it, a party drop by the party (and the leader-loot rule); free drops
+## always pass. Owner types 3-5 are 0-2 for explosive drops.
 func _may_pick_up(drop: DropView) -> bool:
 	if drop.meso == 0:
 		var item: ItemData = Assets.item(drop.item_id)
@@ -1474,7 +1478,15 @@ func _may_pick_up(drop: DropView) -> bool:
 			return false
 	if drop.own_type % 3 == Packet.OWN_FREE or drop.source_id == 0:
 		return true
-	return connection != null and drop.owner_id == connection.character_id
+	if drop.own_type % 3 == Packet.OWN_OWNER:
+		return connection != null and drop.owner_id == connection.character_id
+	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
+	# here (drops.md 14, 17).
+	if party.is_empty() or int(party["party_id"]) != drop.owner_id:
+		return false
+	var leader_id: int = int(party["leader_id"])
+	return not bool(party["leader_loot"]) or leader_id == connection.character_id \
+			or not remote_characters.has(leader_id)
 
 
 ## Sends an inventory window's move or drop; a drop happens where the character stands.
@@ -2079,6 +2091,11 @@ func _show_system_message(message: Dictionary) -> void:
 			text = EXP_MESSAGE % int(message["exp"])
 			# Yellow unless the white flag is set (exp.md 4).
 			if not bool(message.get("white", false)):
+				color = SideMessages.EXP_COLOR
+			# The party bonus follows in the EXP yellow (SP 2624), only when there is one.
+			if int(message.get("party", 0)) > 0:
+				hud.side_messages.add_line(text, color)
+				text = PARTY_EXP_MESSAGE % int(message["party"])
 				color = SideMessages.EXP_COLOR
 		Packet.MESSAGE_INC_MESO:
 			var mesos: int = int(message["amount"])

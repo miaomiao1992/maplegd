@@ -111,6 +111,8 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	character.refresh_stats()
 	sessions.append(session)
 	save_character(session)
+	if world != null:
+		world.parties.on_enter_game(session)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -176,6 +178,8 @@ func leave_game(session: ClientSession) -> void:
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
+	if world != null:
+		world.parties.on_leave_game(session, session.migrating)
 	session.character = null
 	session.field = null
 	session.pending_map_id = -1
@@ -560,6 +564,12 @@ static func _get_cooldown_group(item: ItemData) -> int:
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
+		Packet.PARTY_REQUEST:
+			if world != null:
+				world.parties.handle_request(session, message)
+		Packet.PARTY_REPLY:
+			if world != null:
+				world.parties.handle_reply(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -660,6 +670,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				if int(message["result"]) == Packet.HIT_RESULT_MISS:
 					ServerPassives.on_avoid(self, session)
 				return
+			session.character.last_active_ms = now_ms
 			var alive: bool = session.character.stats.hp > 0
 			var changed: Array[String] = session.character.take_damage(int(message["damage"]))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))

@@ -26,6 +26,14 @@ const REACTOR_DROP_GAP_MS: int = 200
 const REFLECT_REACH := Vector2i(200, 150)
 ## Mobs regain their "hpRecovery" / "mpRecovery" this often (Cosmic-style model; CW's cadence is unknown).
 const REGEN_INTERVAL_MS: int = 10000
+## Party EXP (osmsdataexplorer.com "EXP"): a member counts when active within this long; the level and damage parts
+## of the pool; the bonus per extra eligible member (capped) and per extra member who damaged the mob.
+const PARTY_ACTIVE_MS: int = 10000
+const LEVEL_PART: float = 0.8
+const DAMAGE_PART: float = 0.2
+const PARTY_BONUS_PER_MEMBER: float = 0.1
+const PARTY_BONUS_CAP: float = 0.3
+const PARTY_BONUS_PER_ATTACKER: float = 0.05
 ## A pickup request is refused from farther than this (the client's box is ±25 × −50..+10).
 const PICKUP_REACH: int = 100
 ## Chat lines are cut to the client's limit (decomp/spec/ui.md 44; admins' 256 isn't used, there are none yet).
@@ -142,6 +150,8 @@ func add_session(session: ClientSession) -> void:
 	sessions.append(session)
 	session.field = self
 	_relayed_growth[session] = [session.character.stats.level, session.character.stats.job]
+	if _server.world != null:
+		_server.world.parties.on_field_entered(session)
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
@@ -281,6 +291,7 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 ## (the drops appear when the killing hit lands on the client).
 func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
+	character.last_active_ms = _server.now_ms
 	var skill_id: int = int(message.get("skill_id", 0))
 	# Heal's cost comes with its skill-use request; its undead hits don't charge again (Phase 4 audit P4-03).
 	if skill_id > 0 and skill_id != SkillData.HEAL:
@@ -492,7 +503,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	var drop: ServerDrop = drops.get(int(message["id"]))
 	var character: ServerCharacter = session.character
 	# Every answer clears the client's exclusive request (drops.md 26), refusals with an empty stat change.
-	if drop == null or _server.now_ms - drop.ready_ms < 0 			or drop.own_type % 3 != Packet.OWN_FREE and drop.source_id != 0 and drop.owner_id != character.id:
+	if drop == null or _server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character):
 		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 		return
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
@@ -521,6 +532,32 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
 	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PICKED_UP, character.id))
+
+
+## Whether [param character] may have [param drop] (drops.md 14, 17): a free drop, or one without a source; an owned
+## one only by its owner; a party drop by the party, and only by the leader while Pick-Up Rights is "Party Leader"
+## and the leader is in this field.
+func _may_pick_up(drop: ServerDrop, character: ServerCharacter) -> bool:
+	var kind: int = drop.own_type % 3
+	if kind == Packet.OWN_FREE or drop.source_id == 0:
+		return true
+	if kind == Packet.OWN_OWNER:
+		return drop.owner_id == character.id
+	var party: ServerParty = _server.world.parties.get_party(character.id) if _server.world != null else null
+	if party == null or party.id != drop.owner_id:
+		return false
+	if party.leader_loot and party.leader_id != character.id:
+		for session: ClientSession in sessions:
+			if session.character.id == party.leader_id:
+				return false
+	return true
+
+
+## Gives a mob's or reactor's drop to [param owner]: to its party when it has one (owner type 1), else to it alone.
+func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
+	var party: ServerParty = _server.world.parties.get_party(owner.id) if _server.world != null else null
+	drop.own_type = Packet.OWN_PARTY if party != null else Packet.OWN_OWNER
+	drop.owner_id = party.id if party != null else owner.id
 
 
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
@@ -610,36 +647,76 @@ func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 	_drop_loot(mob, killer.character, delay_ms)
 
 
-## Shares [param mob]'s EXP among the characters that damaged it, by the share of the damage each dealt (Cosmic;
-## CW's sharing rules aren't published). The one who dealt the most gets the highlighted message.
+## Gives out [param mob]'s EXP (osmsdataexplorer.com "EXP", verified by the community; exp.md 6): each party (a
+## character alone is a party of one) gets a pool of EXP × its damage / the mob's max HP, split 80% by level among its
+## eligible members (on this map, active within [constant PARTY_ACTIVE_MS]) and 20% by each one's damage, plus the
+## party bonus. The one who dealt the most damage gets the highlighted line.
 func _give_exp(mob: ServerMob) -> void:
-	var total: int = 0
+	var mob_exp: int = int(mob.data.get_info("exp", 0))
+	if mob_exp <= 0 or mob.damage_by.is_empty():
+		return
 	var best_id: int = 0
 	for character_id: int in mob.damage_by:
-		total += mob.damage_by[character_id]
 		if best_id == 0 or mob.damage_by[character_id] > mob.damage_by[best_id]:
 			best_id = character_id
-	var mob_exp: int = int(mob.data.get_info("exp", 0))
-	if total <= 0 or mob_exp <= 0:
+	var parties: ServerParties = _server.world.parties if _server.world != null else null
+	# Each attacker's party (or the attacker alone): key → the attackers in it.
+	var groups: Dictionary = {}
+	for character_id: int in mob.damage_by:
+		var party: ServerParty = parties.get_party(character_id) if parties != null else null
+		var key: Variant = character_id
+		if party != null:
+			key = party
+		(groups.get_or_add(key, []) as Array).append(character_id)
+	for key: Variant in groups:
+		var party: ServerParty = key if key is ServerParty else null
+		var party_damage: int = 0
+		for character_id: int in groups[key]:
+			party_damage += mob.damage_by[character_id]
+		var eligible: Array[ClientSession] = []
+		for session: ClientSession in sessions:
+			var character: ServerCharacter = session.character
+			var member: bool = party.has_member(character.id) if party != null else character.id == int(key)
+			if member and character.stats.hp > 0 \
+					and (_server.now_ms - character.last_active_ms <= PARTY_ACTIVE_MS or mob.damage_by.has(character.id)):
+				eligible.append(session)
+		if party_damage <= 0 or eligible.is_empty():
+			continue
+		var levels: int = 0
+		for session: ClientSession in eligible:
+			levels += session.character.stats.level
+		var pool: float = float(mob_exp) * party_damage / maxi(mob.max_hp, 1)
+		var bonus_rate: float = minf(PARTY_BONUS_CAP, PARTY_BONUS_PER_MEMBER * (eligible.size() - 1)) \
+				+ PARTY_BONUS_PER_ATTACKER * ((groups[key] as Array).size() - 1)
+		for session: ClientSession in eligible:
+			var character: ServerCharacter = session.character
+			var dealt: int = mob.damage_by.get(character.id, 0)
+			var share: int = maxi(1, roundi(pool * (LEVEL_PART * character.stats.level / levels
+					+ DAMAGE_PART * dealt / party_damage)))
+			var bonus: int = maxi(1, roundi(share * bonus_rate)) if bonus_rate > 0.0 else 0
+			_award_exp(session, share, bonus, character.id == best_id)
+
+
+## Gives [param session] [param share] EXP plus a party [param bonus]: Curse halves both (buffs.md 9) and an EXP
+## coupon multiplies them by its rate.
+func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> void:
+	var character: ServerCharacter = session.character
+	if character.stats.temporary.has_stat(TemporaryStats.CURSE):
+		@warning_ignore("integer_division")
+		share /= 2
+		@warning_ignore("integer_division")
+		bonus /= 2
+	var rate: int = character.stats.temporary.get_n(TemporaryStats.EXP_BUFF_RATE)
+	if rate > 0:
+		@warning_ignore("integer_division")
+		share = share * rate / 100
+		@warning_ignore("integer_division")
+		bonus = bonus * rate / 100
+	if share + bonus <= 0:
 		return
-	for session: ClientSession in sessions:
-		var character: ServerCharacter = session.character
-		if not mob.damage_by.has(character.id):
-			continue
-		var share: int = int(mob_exp * float(mob.damage_by[character.id]) / total)
-		# Curse halves the EXP (buffs.md 9); an EXP coupon multiplies it by its rate.
-		if character.stats.temporary.has_stat(TemporaryStats.CURSE):
-			@warning_ignore("integer_division")
-			share /= 2
-		var rate: int = character.stats.temporary.get_n(TemporaryStats.EXP_BUFF_RATE)
-		if rate > 0:
-			@warning_ignore("integer_division")
-			share = share * rate / 100
-		if share <= 0:
-			continue
-		var changed: Array[String] = character.gain_exp(share, _server.exp_table)
-		session.send_to_client(Packet.inc_exp(share, character.id == best_id))
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	var changed: Array[String] = character.gain_exp(share + bonus, _server.exp_table)
+	session.send_to_client(Packet.inc_exp(share, best, false, bonus))
+	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 
 
 ## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
@@ -672,8 +749,7 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		if equip != null:
 			drop.stats = EquipSlots.make_stats(equip.info, _server.random)
 		drop.count = maxi(loot[index][2], 1)
-		drop.owner_id = owner.id
-		drop.own_type = Packet.OWN_OWNER
+		_set_owner(drop, owner)
 		drop.source_id = mob.id
 		drop.x = mob.x + offset
 		var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
@@ -724,8 +800,7 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
 		drop.item_id = entry[0]
 		drop.meso = entry[1]
 		drop.count = 1
-		drop.owner_id = owner.id
-		drop.own_type = Packet.OWN_OWNER
+		_set_owner(drop, owner)
 		drop.source_id = int(reactor["object_id"])
 		drop.x = x
 		var below: Array = space.find_foothold_below(drop.x, int(reactor["y"]) - DROP_SPACING)
@@ -1043,6 +1118,9 @@ func _relay_growth() -> void:
 		if stats.job != int(relayed[1]):
 			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_JOB_CHANGED,
 					{"job": stats.job}))
+		# The party tab shows each member's level and job.
+		if (stats.level != int(relayed[0]) or stats.job != int(relayed[1])) and _server.world != null:
+			_server.world.parties.on_growth(session)
 		_relayed_growth[session] = [stats.level, stats.job]
 
 

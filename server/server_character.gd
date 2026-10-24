@@ -47,6 +47,8 @@ var charm_used: bool = false
 var chair_id: int = 0
 ## The map seat it sits on (-1 for none).
 var seat_id: int = -1
+## When it last attacked, took damage or used a skill (server ms): party EXP needs it within 10 s.
+var last_active_ms: int = -1000000
 ## When Poison next drains HP (server ms).
 var next_poison_ms: int = 0
 ## The key settings (a new character gets the classic defaults).

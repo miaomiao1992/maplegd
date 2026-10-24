@@ -20,6 +20,8 @@ const NO_MIGRATE_LIMIT: int = 0x10
 var id: int = 0
 var world_name: String = ""
 var channels: Array[GameServer] = []
+## The world's parties (members may be on different channels).
+var parties := ServerParties.new(self)
 ## The database every channel saves to (null: nothing is kept).
 var store: CharacterStore:
 	set(value):
@@ -44,6 +46,7 @@ func _init(world_id: int, name: String, channel_count: int, first: GameServer = 
 func tick(elapsed_ms: int) -> void:
 	for channel: GameServer in channels:
 		channel.tick(elapsed_ms)
+	parties.tick(elapsed_ms)
 
 
 ## The channel list the login sends: {"id", "name" (World-n), "load"} per channel ([param load_of]: channel → its
@@ -95,8 +98,11 @@ func change_channel(session: ClientSession, target: int) -> void:
 	# name "sp", so its position goes as the chase.
 	var spawn: PortalData = from.get_nearest_spawn_point(session)
 	var landing := Vector2i(spawn.x, spawn.y) if spawn != null else Vector2i(character.x, character.y)
+	# A migration isn't a disconnect: the party keeps the member online and its leader.
+	session.migrating = true
 	from.leave_game(session)
 	character.map_id = map_id
 	channels[target].enter_game(session, character)
+	session.migrating = false
 	session.send_to_client(Packet.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp",
 			landing))

@@ -307,6 +307,48 @@ const MAX_EXPRESSION: int = 38
 const USER_ATTACK: int = CLONE_OP_BASE + 102
 ## Another player hurt (remote-players.md 21): "damage", "result", "mob_id", "attack" (−1 touch).
 const USER_HURT: int = CLONE_OP_BASE + 103
+## Parties (social.md "Party"; the clone's own messages): the client's request ("action" PARTY_* with "name" for an
+## invite, "character_id" for expel / change leader, "leader_loot" for Pick-Up Rights) and its answer to an invite
+## ("inviter_id", "answer" INVITE_*); the server's party data (the party, or empty for none), a result line
+## ("result" RESULT_*, "name", "character_id", "flag"), an invite to answer ("inviter_id", "name", "level", "job")
+## and a party member's HP for the overhead bar ("character_id", "hp", "max_hp").
+const PARTY_REQUEST: int = CLONE_OP_BASE + 104
+const PARTY_REPLY: int = CLONE_OP_BASE + 105
+const PARTY_DATA: int = CLONE_OP_BASE + 106
+const PARTY_RESULT: int = CLONE_OP_BASE + 107
+const PARTY_INVITE: int = CLONE_OP_BASE + 108
+const PARTY_HP: int = CLONE_OP_BASE + 109
+const PARTY_CREATE: int = 0
+const PARTY_INVITE_PLAYER: int = 1
+const PARTY_LEAVE: int = 2
+const PARTY_EXPEL: int = 3
+const PARTY_CHANGE_LEADER: int = 4
+const PARTY_SET_LOOT: int = 5
+const INVITE_DECLINED: int = 0
+const INVITE_ACCEPTED: int = 1
+## The invitee's client refused on its own: a dialog was open or the same invite is pending.
+const INVITE_BUSY: int = 2
+## The invitee's client refused on its own: its "accept party invites" option is off (or the inviter is blacklisted).
+const INVITE_BLOCKED: int = 3
+const PARTY_RESULT_CREATED: int = 0
+const PARTY_RESULT_ALREADY_IN: int = 1
+const PARTY_RESULT_NOT_IN: int = 2
+const PARTY_RESULT_NOT_LEADER: int = 3
+const PARTY_RESULT_FULL: int = 4
+const PARTY_RESULT_NOT_FOUND: int = 5
+const PARTY_RESULT_INVITEE_IN_PARTY: int = 6
+const PARTY_RESULT_INVITED_SELF: int = 7
+const PARTY_RESULT_INVITE_SENT: int = 8
+const PARTY_RESULT_DECLINED: int = 9
+const PARTY_RESULT_BUSY: int = 10
+const PARTY_RESULT_BLOCKED: int = 11
+const PARTY_RESULT_JOINED: int = 12
+const PARTY_RESULT_LEFT: int = 13
+const PARTY_RESULT_EXPELLED: int = 14
+const PARTY_RESULT_DISBANDED: int = 15
+const PARTY_RESULT_LEADER_CHANGED: int = 16
+const PARTY_RESULT_LOOT_CHANGED: int = 17
+const PARTY_RESULT_CANNOT_CHANGE_LEADER: int = 18
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -813,8 +855,10 @@ static func use_item(slot: int, item_id: int) -> Dictionary:
 
 
 ## [param in_chat]: the base line goes to the chat log instead of the side messages (quest rewards; exp.md 4).
-static func inc_exp(amount: int, white: bool, in_chat: bool = false) -> Dictionary:
-	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white, "in_chat": in_chat}
+## [param party]: the party bonus ("Bonus EXP for PARTY", exp.md 4), 0 for none.
+static func inc_exp(amount: int, white: bool, in_chat: bool = false, party: int = 0) -> Dictionary:
+	return {"op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white, "in_chat": in_chat,
+		"party": party}
 
 
 static func inc_meso(amount: int) -> Dictionary:
@@ -900,6 +944,33 @@ static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
 	return {"op": USER_HURT, "character_id": character_id, "damage": int(hit_message.get("damage", 0)),
 		"result": int(hit_message.get("result", HIT_RESULT_HIT)), "mob_id": int(hit_message.get("mob_id", 0)),
 		"attack": int(hit_message.get("attack", -1))}
+
+
+static func party_request(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": PARTY_REQUEST, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func party_reply(inviter_id: int, answer: int) -> Dictionary:
+	return {"op": PARTY_REPLY, "inviter_id": inviter_id, "answer": answer}
+
+
+## [param party]: [method ServerParty.describe]'s, or empty when the character has no party.
+static func party_data(party: Dictionary) -> Dictionary:
+	return {"op": PARTY_DATA, "party": party}
+
+
+static func party_result(result: int, name: String = "", character_id: int = 0, flag: bool = false) -> Dictionary:
+	return {"op": PARTY_RESULT, "result": result, "name": name, "character_id": character_id, "flag": flag}
+
+
+static func party_invite(inviter_id: int, inviter_name: String, level: int, job: int) -> Dictionary:
+	return {"op": PARTY_INVITE, "inviter_id": inviter_id, "name": inviter_name, "level": level, "job": job}
+
+
+static func party_hp(character_id: int, hp: int, max_hp: int) -> Dictionary:
+	return {"op": PARTY_HP, "character_id": character_id, "hp": hp, "max_hp": max_hp}
 
 
 static func emotion(expression: int, duration_ms: int) -> Dictionary:

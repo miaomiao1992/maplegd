@@ -16,6 +16,8 @@ var field: ServerField
 var pending_map_id: int = -1
 ## When the map's time limit runs out (server ms), 0 for none.
 var time_limit_end_ms: int = 0
+## True while the character moves to another channel (leaving one and entering the next).
+var migrating: bool = false
 
 var _to_server: Array[Dictionary] = []
 var _to_client: Array[Dictionary] = []

@@ -158,7 +158,8 @@ func _refresh_temporary(entering: bool) -> void:
 		avatar.set_morph(shown, not entering)
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if not entering and effects != null:
-			var effect: String = Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null 					else Player.TRANSFORM_EFFECT
+			var effect: String = Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null \
+					else Player.TRANSFORM_EFFECT
 			OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO, not is_facing_left())
 	# The walk pace from the relayed Speed over a base of 100 (assumed: the client's remote speed base is [S]).
 	var speed: int = BASE_SPEED + (int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0)
