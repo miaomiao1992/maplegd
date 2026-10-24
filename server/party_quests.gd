@@ -14,7 +14,7 @@ func _init(server: GameServer) -> void:
 	_server = server
 
 
-## Starts a run for [param session]'s party (field.md KPQ; cw-systems.md 16): the leader, on channels 3-7, with
+## Starts a run for [param session]'s party (field.md KPQ; cw-systems.md 16): the leader, on channels 3-12, with
 ## exactly 4 members here, all level 21+. Everyone's coupons and passes are taken and they enter Stage 1.
 func start_kpq(session: ClientSession) -> StartResult:
 	var parties: ServerParties = _server.world.parties if _server.world != null else null

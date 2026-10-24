@@ -1,7 +1,7 @@
 ## One run of the Kerning City Party Quest "First Time Together" (field.md "Field effects and KPQ"; the rules from
-## docs/roadmap/cw-systems.md 16, the community's account of CW): a party of exactly 4 members of level 21+ enters
-## from Lakelis on channels 3-7, with 30 minutes for the whole run, through copies of the six stage maps sharing one
-## instance number.
+## docs/roadmap/cw-systems.md 16 and meowdb's KPQ guide, the community's account of CW): a party of exactly 4
+## members of level 21+ enters from Lakelis on channels 3-12, with 30 minutes for the whole run (the bonus stage
+## included), through copies of the six stage maps sharing one instance number.
 ## - Stage 1: Cloto asks every member but the leader a question; collecting as many coupons as the answer earns a
 ##   pass; the leader hands in a pass per other member.
 ## - Stages 2-4: three members stand on the right three of the map's `area` spots (a random combination per run);
@@ -9,8 +9,8 @@
 ## - Stage 5: the leader hands in the 10 passes the bosses dropped.
 ## - A clear plays quest/party/clear with Party1/Clear and opens the stage's gate; a wrong answer plays
 ##   quest/party/wrong with Party1/Failed. The next00 portal leads on once the stage is cleared.
-## - The bonus stage lasts [constant BONUS_MS] (assumed: CW's time isn't published); then, or when the run's time is
-##   up, everyone goes to the exit map, where Nella sends them back to Kerning City.
+## - The bonus stage runs on the run's clock (the user, 2026-10-24); when it's up everyone goes to the exit map, where
+##   Nella sends them back to Kerning City.
 ## - A member who leaves the run's maps drops out: the run ends with fewer than 2, or with 2 before stage 4 is
 ##   cleared (puzzles need three).
 class_name KerningPartyQuest
@@ -24,10 +24,9 @@ const BONUS_STAGE: int = 6
 const EXIT_MAP: int = 80000600
 const MEMBERS: int = 4
 const MIN_LEVEL: int = 21
-## CW runs KPQ on channels 3-7 (0-based 2-6).
-const CHANNELS: Array[int] = [2, 3, 4, 5, 6]
+## CW runs KPQ on channels 3-12 since Grand Launch (0-based 2-11).
+const CHANNELS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const RUN_MS: int = 30 * 60 * 1000
-const BONUS_MS: int = 60 * 1000
 const COUPON: int = 4001001
 const PASS: int = 4001002
 const BOSS_PASSES: int = 10
@@ -40,16 +39,18 @@ const CLEAR_SOUND: String = "Party1/Clear"
 const WRONG_SOUND: String = "Party1/Failed"
 const GATE: String = "gate"
 const SOUND_VOLUME: int = 100
-## The Stage 1 questions (stand-ins from KiniroMS by way of argonms party1_play.js) and their answers, CW's values.
+## The Stage 1 questions (worded after KiniroMS by way of argonms party1_play.js) and their answers: CW's known
+## ones (meowdb's KPQ guide: 10 for any job advancement, 15, 20, 25, 35; footage also shows 21 and 30, unknown).
 const QUESTIONS: Array[String] = [
 	"Collect the same number of coupons as the minimum level required to make the first job advancement as warrior.",
+	"Collect the same number of coupons as the minimum level required to make the first job advancement as a magician.",
 	"Collect the same number of coupons as the minimum amount of STR needed to make the first job advancement as a warrior.",
 	"Collect the same number of coupons as the minimum amount of INT needed to make the first job advancement as a magician.",
 	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job advancement as a bowman.",
 	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job advancement as a thief.",
 	"Collect the same number of coupons as the amount of EXP needed to advance from level 1 to level 2.",
 ]
-const ANSWERS: Array[int] = [10, 35, 20, 25, 25, 15]
+const ANSWERS: Array[int] = [10, 10, 35, 20, 25, 25, 15]
 
 var server: GameServer
 var party_id: int = 0
@@ -66,7 +67,6 @@ var answers: Dictionary[int, Array] = {}
 ## Who heard Cloto's introduction, per stage.
 var introduced: Dictionary[String, bool] = {}
 var end_ms: int = 0
-var bonus_end_ms: int = 0
 var ended: bool = false
 
 
@@ -111,11 +111,8 @@ func find_session(character_id: int) -> ClientSession:
 ## [param session] entered one of the run's maps: the run's clock (the bonus stage's own), and an opened gate shows
 ## again (the enter sync, field.md KPQ).
 func on_field_entered(session: ClientSession, stage: int) -> void:
-	if stage == BONUS_STAGE and bonus_end_ms == 0:
-		bonus_end_ms = server.now_ms + BONUS_MS
-	var until: int = bonus_end_ms if stage == BONUS_STAGE else end_ms
 	@warning_ignore("integer_division")
-	session.send_to_client(Packet.clock_timer(maxi((until - server.now_ms) / 1000, 0)))
+	session.send_to_client(Packet.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
 	if cleared.get(stage, false):
 		session.send_to_client(Packet.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, {"name": GATE}))
 
@@ -161,7 +158,7 @@ func check_spots(stage: int) -> int:
 
 
 
-## Runs the clocks and the drop-outs; ends the run when its time is up, the bonus is over or too few are left.
+## Runs the drop-outs; ends the run when its time is up or too few are left.
 func tick() -> void:
 	if ended:
 		return
@@ -172,7 +169,7 @@ func tick() -> void:
 		if session == null or (get_stage(map_id) == 0 and map_id != 0):
 			members.erase(character_id)
 	var too_few: bool = members.size() < 2 or (members.size() == 2 and not cleared.get(LAST_PUZZLE_STAGE, false))
-	var out_of_time: bool = server.now_ms - end_ms >= 0 or (bonus_end_ms > 0 and server.now_ms - bonus_end_ms >= 0)
+	var out_of_time: bool = server.now_ms - end_ms >= 0
 	if too_few or out_of_time:
 		end()
 
