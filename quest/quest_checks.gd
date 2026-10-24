@@ -100,9 +100,16 @@ static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_
 		if not _holds(context, entry):
 			return START_ITEM
 	for entry: Dictionary in QuestData.get_entries(check, "skill"):
-		var learned: bool = context.get_skill_level.call(int(entry.get("id", 0))) > 0
+		var level: int = int(context.get_skill_level.call(int(entry.get("id", 0))))
+		var learned: bool = level > 0
 		if learned != (int(entry.get("acquire", 1)) != 0):
 			return START_SKILL
+		# A learned skill's "level": at least it with levelCondition "or higher", else exactly it (quests.md 1b; the
+		# professions' level-gated quests).
+		if learned and entry.has("level"):
+			var wanted: int = int(entry["level"])
+			if (level < wanted) if str(entry.get("levelCondition", "")) == "or higher" else (level != wanted):
+				return START_SKILL
 	for entry: Dictionary in QuestData.get_entries(check, "quest"):
 		if context.records.get_state(int(entry.get("id", 0))) != int(entry.get("state", 2)):
 			return START_QUEST
