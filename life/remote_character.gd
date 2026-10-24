@@ -15,6 +15,10 @@ var character_name: String = ""
 var level: int = 0
 var job: int = 0
 var look: Array = []
+## The tombstone under the character while it is dead, or null.
+var tombstone: Node2D
+## Whether the character has ticked yet (a character entering dead gets a landed, silent tombstone).
+var _ticked: bool = false
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
 var temporary: Dictionary = {}
 ## The map seat it sits on (−1 for none; a chair is [member CharacterView.chair_id]).
@@ -55,6 +59,10 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
 	_track(playback)
+	# The tombstone lives beside the character: it leaves with it.
+	tree_exiting.connect(func() -> void:
+		if is_instance_valid(tombstone):
+			tombstone.queue_free())
 
 
 ## Whether the character faces left.
@@ -167,3 +175,23 @@ func tick(elapsed_ms: int) -> void:
 	avatar.advance(elapsed_ms, played)
 	_place_disease_art()
 	_sync_after_tick()
+	_follow_death()
+	_ticked = true
+
+
+## A dead stance in the relayed path (18 / 19) drops the tombstone: it falls with the Tombstone sound at distance
+## volume, or lies there already (silent) for a character that entered dead (remote-players.md 17). It goes when
+## the stance does.
+func _follow_death() -> void:
+	var dead: bool = MoveAction.get_action(playback.move_action) == MoveAction.DEAD
+	if dead and not is_instance_valid(tombstone) and get_parent() != null:
+		tombstone = Tombstone.drop(playback.space, int(playback.x), int(playback.y), not _ticked)
+		if _ticked:
+			Sfx.play(self, "Game/Tombstone", 0, position)
+		tombstone.set_meta(LifeDrawOrder.OWNER_META, self)
+		tombstone.set_meta(LifeDrawOrder.SIDE_META, -1)
+		get_parent().add_child(tombstone)
+		LifeDrawOrder.sort(get_parent())
+	elif not dead and is_instance_valid(tombstone):
+		tombstone.queue_free()
+		tombstone = null
