@@ -395,6 +395,15 @@ func ask_number(prompt: String, default: int, low: int, high: int, on_value: Cal
 	_show_modal(dialog)
 
 
+## Opens the megaphone dialog (the super's with its whisper box); [param on_text] gets the text and the whisper
+## choice.
+func ask_megaphone(is_super: bool, on_text: Callable) -> void:
+	var dialog := MegaphoneDialog.ask(is_super)
+	dialog.confirmed.connect(on_text)
+	dialog.notice_wanted.connect(show_notice)
+	_show_modal(dialog)
+
+
 ## Asks for a name with [param prompt] in a modal [NamePromptDialog]; [param on_name] gets the trimmed entry.
 func ask_name(prompt: String, on_name: Callable) -> void:
 	var dialog := NamePromptDialog.ask(prompt)

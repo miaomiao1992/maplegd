@@ -51,6 +51,8 @@ signal question_wanted(text: String, on_yes: Callable)
 signal arrange_requested(tab: int, sorted: bool)
 ## The window asks the server to use the item in Use-tab [param slot].
 signal use_requested(slot: int, item_id: int)
+## A megaphone in Cash tab slot [param slot] was double-clicked (its level checked).
+signal megaphone_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
 signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
 ## A refusal to show the player in the chat log.
@@ -417,6 +419,8 @@ func _gui_input(event: InputEvent) -> void:
 						_try_use(held)
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
 						try_equip(held)
+					elif current_tab == ItemData.Tab.CASH:
+						_try_cash_item(held)
 					elif current_tab == ItemData.Tab.SETUP:
 						var entry: Array = inventory.get(ItemData.Tab.SETUP, {}).get(held, [])
 						if not entry.is_empty() and ItemData.is_chair(int(entry[0])):
@@ -698,6 +702,24 @@ func use_item_id(item_id: int) -> void:
 			if stats != null and stats.hp > 0:
 				_try_use(slot)
 			return
+
+
+## A Cash-tab item's use: a megaphone (Item/Cash/0507: megaphone and super megaphone) opens its dialog when the
+## level allows (else SP 2207 in the chat log).
+func _try_cash_item(slot: int) -> void:
+	var entry: Array = inventory.get(ItemData.Tab.CASH, {}).get(slot, [])
+	if entry.is_empty():
+		return
+	var item_id: int = int(entry[0])
+	var item: ItemData = Assets.item(item_id)
+	@warning_ignore("integer_division")
+	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \
+			or not item_id % 10 in [ServerMegaphones.KIND_MEGAPHONE, ServerMegaphones.KIND_SUPER]:
+		return
+	if stats != null and stats.level < int(item.info.get("reqLevel", 0)):
+		message_wanted.emit(LEVEL_TOO_LOW)
+		return
+	megaphone_requested.emit(slot, item_id)
 
 
 static func _get_cooldown_group(item: ItemData) -> int:

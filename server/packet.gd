@@ -343,6 +343,10 @@ const FIND_NOT_FOUND: int = 0
 const FIND_MAP: int = 1
 const FIND_OTHER_CHANNEL: int = 2
 const FIND_CASH_SHOP: int = 3
+## Megaphones (social.md "Megaphones and notices"): the use ("slot", "item_id", "text", "whisper") and the line
+## everyone gets ("kind" 0 megaphone / 1 super, "text" as "Name : text", "channel", "whisper").
+const MEGAPHONE: int = CLONE_OP_BASE + 117
+const MEGAPHONE_LINE: int = CLONE_OP_BASE + 118
 const PARTY_CREATE: int = 0
 const PARTY_INVITE_PLAYER: int = 1
 const PARTY_LEAVE: int = 2
@@ -1014,6 +1018,14 @@ static func find(target: String) -> Dictionary:
 
 static func find_result(target: String, kind: int, map_id: int = 0, channel: int = -1) -> Dictionary:
 	return {"op": FIND_RESULT, "target": target, "kind": kind, "map_id": map_id, "channel": channel}
+
+
+static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool) -> Dictionary:
+	return {"op": MEGAPHONE, "slot": slot, "item_id": item_id, "text": text, "whisper": whisper_icon}
+
+
+static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:
+	return {"op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon}
 
 
 static func group_chat(kind: int, recipients: Array, text: String) -> Dictionary:

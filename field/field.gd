@@ -762,6 +762,12 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
+	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
+		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
+			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+				# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
+				Sfx.play(self, "Game/UseShopItem")
+				connection.send(Packet.megaphone(slot, item_id, text, whisper))))
 	hud.add_equipment_window(inventory)
 	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
@@ -1192,6 +1198,14 @@ func _handle_message(message: Dictionary) -> void:
 			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if unbuffed != null:
 				unbuffed.reset_temporary_stats(message["stats"])
+		Packet.MEGAPHONE_LINE:
+			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
+			# the sender's channel badge.
+			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
+				hud.chat_log.add_line(str(message["text"]), ChatLog.SUPER_MEGAPHONE,
+						{"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
+			else:
+				hud.chat_log.add_line(str(message["text"]), ChatLog.MEGAPHONE)
 		Packet.GROUP_CHAT_LINE:
 			# A party line: logged in the party color, with a balloon over the sender when it's in the map.
 			if int(message["kind"]) == Packet.GROUP_PARTY:

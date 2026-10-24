@@ -22,6 +22,8 @@ const ADMIN: int = 10
 const SYSTEM: int = 11
 const MEGAPHONE: int = 12
 const SUPER_MEGAPHONE: int = 13
+const ITEM_MEGAPHONE: int = 15
+const DOUBLE_ITEM_MEGAPHONE: int = 37
 
 ## Text color by type (ChatLine__GetFont_q, decomp/spec/ui-drawing.md "Chat"; ARGB there); types missing here are
 ## white. 1 (whisper) and 3 (buddy) come from the user palette, here its defaults; 4 and 5 too (their palette
@@ -45,15 +47,16 @@ const BACKGROUNDS: Dictionary[int, Color] = {
 	37: Color(0x5DEFDCDD), 39: Color(0x50F9D7DD), 40: Color(0xFF5C5980),
 }
 
-## [type, text, "[HH:MM]"], oldest first.
+## [type, text, "[HH:MM]", extras], oldest first; extras: {"channel", "whisper"} for a megaphone's channel badge.
 var lines: Array[Array] = []
 var _counts: Dictionary[int, int] = {}
 
 
 ## Adds [param text] as the newest line of [param type], stamped with the local time.
-func add_line(text: String, type: int = NORMAL) -> void:
+## [param extras]: a megaphone line's badge ({"channel", "whisper"}), drawn after its "Name :" prefix.
+func add_line(text: String, type: int = NORMAL, extras: Dictionary = {}) -> void:
 	var now: Dictionary = Time.get_time_dict_from_system()
-	lines.append([type, text, "[%02d:%02d]" % [now["hour"], now["minute"]]])
+	lines.append([type, text, "[%02d:%02d]" % [now["hour"], now["minute"]], extras])
 	_counts[type] = _counts.get(type, 0) + 1
 	if _counts[type] > MAX_LINES:
 		_trim(type)

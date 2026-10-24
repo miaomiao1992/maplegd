@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/megaphone_dialog.gd" id="1_o8sdv"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Megaphone.png" id="2_3s0mj"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_n5v3c"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_lof4q"]
+[ext_resource type="Script" path="res://ui/ui_check_box.gd" id="5_cu83j"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_ae2r6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_3s0mj")
+region = Rect2(1, 391, 266, 131)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_3s0mj")
+region = Rect2(1, 233, 266, 156)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yv3r7"]
+content_margin_left = 2.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bu6e3"]
+content_margin_left = 2.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fm62e"]
+content_margin_left = 2.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_89"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(130, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_90"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(179, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_92"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(277, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_91"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(228, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_93"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(369, 258, 41, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_99"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(326, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_100"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(375, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_102"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(1, 346, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_101"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(424, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_103"]
+atlas = ExtResource("6_ae2r6")
+region = Rect2(412, 258, 41, 20)
+
+[node name="MegaphoneDialog" type="Control" unique_id=1403916596]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_o8sdv")
+
+[node name="Background1" type="TextureRect" parent="." unique_id=609211935]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 131.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Background2" type="TextureRect" parent="." unique_id=492222325]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 156.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="." unique_id=12261122]
+anchors_preset = 0
+offset_left = 63.0
+offset_top = 22.0
+offset_right = 63.0
+offset_bottom = 22.0
+mouse_filter = 2
+script = ExtResource("3_n5v3c")
+text = "What would you like to say in"
+font = ExtResource("4_lof4q")
+
+[node name="Prompt1" type="Control" parent="." unique_id=1917393157]
+anchors_preset = 0
+offset_left = 63.0
+offset_top = 37.0
+offset_right = 63.0
+offset_bottom = 37.0
+mouse_filter = 2
+script = ExtResource("3_n5v3c")
+text = "Megaphone?"
+font = ExtResource("4_lof4q")
+
+[node name="Edit" type="LineEdit" parent="." unique_id=1366008921]
+layout_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yv3r7")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_bu6e3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_fm62e")
+theme_override_fonts/font = ExtResource("4_lof4q")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 60
+
+[node name="Whisper" type="Control" parent="." unique_id=1383902162]
+anchors_preset = 0
+offset_left = 19.0
+offset_top = 94.0
+offset_right = 31.0
+offset_bottom = 106.0
+script = ExtResource("5_cu83j")
+
+[node name="OK" type="TextureButton" parent="." unique_id=1779859057]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="Cancel" type="TextureButton" parent="." unique_id=674557656]
+layout_mode = 0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")

@@ -17,6 +17,15 @@
 class_name ChatLogView
 extends Control
 
+## A megaphone line's badge (social.md "Megaphones and notices" 2): the prefix ends at " :" (the server's
+## "Name : text"); w = its width + 3; the text starts at w + 40; the channel digits at w + 11 / w + 16, 5 down.
+const MEGAPHONE_UI: String = "Megaphone"
+const BADGE_SPLIT: String = " : "
+const BADGE_PREFIX_KEEP: int = 2
+const BADGE_PREFIX_GAP: int = 3
+const BADGE_TEXT_GAP: int = 40
+const BADGE_DIGIT_X: Array[int] = [11, 16]
+const BADGE_DIGIT_TOP: int = 5
 const FONT_SIZE: int = 14
 const ROW_HEIGHT: int = FONT_SIZE + 2
 ## A row's text cell starts 1 px above the row top and its background 1 px above that (fitted to live 2026-10-20
@@ -133,26 +142,59 @@ func _rebuild() -> void:
 	_rows.clear()
 	if chat_log != null:
 		for line: Array in chat_log.lines:
-			_add_rows(int(line[0]), line[1], line[2])
+			_add_rows(int(line[0]), line[1], line[2], line[3] if line.size() > 3 else {})
 	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
 	queue_redraw()
 
 
-## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT].
-func _add_rows(type: int, text: String, time: String) -> void:
+## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT]. A line
+## with a megaphone badge ([param extras]) draws its "Name :" prefix, the badge after it (w = the prefix's width + 3:
+## the whisper icon at x + w + 1, the channel's two digits at x + w + 11 / x + w + 16) and its text from x + w + 40
+## (social.md "Megaphones and notices" 2).
+func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -> void:
 	var x: int = TEXT_LEFT + int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
 	var rest: String = text
+	var cut: int = text.find(BADGE_SPLIT)
+	# The badge row also draws the prefix before the badge; its text starts after the badge.
+	var badge: Dictionary = {}
+	if not extras.is_empty() and cut >= 0:
+		var prefix: String = text.left(cut + BADGE_PREFIX_KEEP)
+		var w: int = int(_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + BADGE_PREFIX_GAP
+		badge = {"badge_x": x + w, "prefix": prefix, "prefix_x": x, "channel": int(extras.get("channel", 0)),
+			"whisper": bool(extras.get("whisper", true))}
+		rest = text.substr(cut + BADGE_SPLIT.length())
+		x += w + BADGE_TEXT_GAP
 	while true:
 		var fitting: int = _count_fitting(rest, x)
+		var row: Array = [type, rest if fitting >= rest.length() else rest.left(fitting).strip_edges(false, true), x, time]
+		if not badge.is_empty():
+			row.append(badge)
+			badge = {}
+		_rows.append(row)
 		if fitting >= rest.length():
-			_rows.append([type, rest, x, time])
 			return
-		_rows.append([type, rest.left(fitting).strip_edges(false, true), x, time])
 		rest = rest.substr(fitting).strip_edges(true, false)
 		if not NO_INDENT.has(type):
 			rest = WRAP_PREFIX + rest
 		x = TEXT_LEFT
 		time = ""
+
+
+## A megaphone line's badge (social.md "Megaphones and notices" 2): Megaphone/ch0 (whisper on) or ch1 at
+## (badge_x + 1, top + 1), the channel's two digits (Megaphone/Num) at badge_x + 11 / + 16, top + 5.
+func _draw_badge(badge: Dictionary, top: float) -> void:
+	var layout: UiLayoutData = Assets.ui_layout(MEGAPHONE_UI)
+	if layout == null:
+		return
+	var x: float = float(badge["badge_x"])
+	var icon: SpriteData = layout.get_canvas("Megaphone/ch0" if bool(badge["whisper"]) else "Megaphone/ch1")
+	if icon != null:
+		draw_texture(icon.texture, Vector2(x + 1, top + 1))
+	var digits: String = "%02d" % (int(badge["channel"]) + 1)
+	for index: int in 2:
+		var digit: SpriteData = layout.get_canvas("Megaphone/Num/" + digits[index])
+		if digit != null:
+			draw_texture(digit.texture, Vector2(x + BADGE_DIGIT_X[index], top + BADGE_DIGIT_TOP))
 
 
 ## How many characters of [param text] fit from [param x] before [constant TEXT_RIGHT] (at least one).
@@ -185,6 +227,10 @@ func _draw() -> void:
 		if not row[3].is_empty():
 			draw_string(_font, Vector2(TEXT_LEFT, baseline), row[3], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
 		draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		if row.size() > 4:
+			draw_string(_font, Vector2(float(row[4]["prefix_x"]), baseline), str(row[4]["prefix"]),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+			_draw_badge(row[4], top + TEXT_TOP)
 	if _band_hovered or _resizing:
 		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
 		var art: SpriteData = layout.get_canvas(RESIZE_ART) if layout != null else null
