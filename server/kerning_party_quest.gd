@@ -1,7 +1,8 @@
 ## One run of the Kerning City Party Quest "First Time Together" (field.md "Field effects and KPQ"; the rules from
 ## docs/roadmap/cw-systems.md 16 and meowdb's KPQ guide, the community's account of CW): a party of exactly 4
-## members of level 21+ enters from Lakelis on channels 3-12, with 30 minutes for the whole run (the bonus stage
-## included), through copies of the six stage maps sharing one instance number.
+## members of level 21+ enters from Lakelis, with 30 minutes for the whole run (the bonus stage included), through
+## copies of the six stage maps sharing one instance number. Any channel works: CW's limit to channels 3-12 is a
+## server-load measure the clone doesn't copy (the user, 2026-10-24).
 ## - Stage 1: Cloto asks every member but the leader a question; collecting as many coupons as the answer earns a
 ##   pass; the leader hands in a pass per other member.
 ## - Stages 2-4: three members stand on the right three of the map's `area` spots (a random combination per run);
@@ -24,8 +25,6 @@ const BONUS_STAGE: int = 6
 const EXIT_MAP: int = 80000600
 const MEMBERS: int = 4
 const MIN_LEVEL: int = 21
-## CW runs KPQ on channels 3-12 since Grand Launch (0-based 2-11).
-const CHANNELS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const RUN_MS: int = 30 * 60 * 1000
 const COUPON: int = 4001001
 const PASS: int = 4001002

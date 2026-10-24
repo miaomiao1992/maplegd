@@ -4,7 +4,7 @@ class_name PartyQuests
 extends RefCounted
 
 ## Why a run couldn't start.
-enum StartResult { STARTED, NO_PARTY, NOT_LEADER, WRONG_CHANNEL, NOT_FOUR, LEVEL, FULL }
+enum StartResult { STARTED, NO_PARTY, NOT_LEADER, NOT_FOUR, LEVEL, FULL }
 
 var _server: GameServer
 var _runs: Array[KerningPartyQuest] = []
@@ -14,8 +14,8 @@ func _init(server: GameServer) -> void:
 	_server = server
 
 
-## Starts a run for [param session]'s party (field.md KPQ; cw-systems.md 16): the leader, on channels 3-12, with
-## exactly 4 members here, all level 21+. Everyone's coupons and passes are taken and they enter Stage 1.
+## Starts a run for [param session]'s party (field.md KPQ; cw-systems.md 16): the leader, with exactly 4 members
+## here, all level 21+ (on any channel). Everyone's coupons and passes are taken and they enter Stage 1.
 func start_kpq(session: ClientSession) -> StartResult:
 	var parties: ServerParties = _server.world.parties if _server.world != null else null
 	var party: ServerParty = parties.get_party(session.character.id) if parties != null else null
@@ -23,8 +23,6 @@ func start_kpq(session: ClientSession) -> StartResult:
 		return StartResult.NO_PARTY
 	if party.leader_id != session.character.id:
 		return StartResult.NOT_LEADER
-	if not _server.channel_id in KerningPartyQuest.CHANNELS:
-		return StartResult.WRONG_CHANNEL
 	var here: Array[ClientSession] = [session]
 	here.append_array(parties.get_members_in_field(session))
 	if party.member_ids.size() != KerningPartyQuest.MEMBERS or here.size() != KerningPartyQuest.MEMBERS:
