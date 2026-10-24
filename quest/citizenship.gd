@@ -1,0 +1,105 @@
+## Citizenship's shared rules (characters.md "Citizenship" 1-2, 7; CW-only): the state lives in quest-ex record
+## [constant RECORD] ("st<t>" 0 never joined / 1 active / other inactive, "gr<t>" grade 1-10, "ct<t>" cumulative
+## contribution; t = 1 Henesys, 2 Kerning City), the grade names (SP 6063-6072), the next grade's level and
+## contribution, and the perks: the shop discount (2 × grade + 3 %, 25 % at grade 10) and the storage discount
+## (5 × grade %).
+class_name Citizenship
+extends RefCounted
+
+const RECORD: int = 510000
+const HENESYS: int = 1
+const KERNING: int = 2
+const TOWNS: Array[int] = [HENESYS, KERNING]
+const TOWN_NAMES: Dictionary[int, String] = {HENESYS: "Henesys", KERNING: "Kerning City"}
+const NEVER: int = 0
+const ACTIVE: int = 1
+const INACTIVE: int = 2
+const MAX_GRADE: int = 10
+const NO_GRADE: String = "-"
+const GRADE_NAMES: Array[String] = ["Traveler", "Visitor", "Helpful Stranger", "Recognized Guest", "Town Resident",
+	"Trusted Neighbor", "Distinguished Citizen", "Town Patron", "Guardian of the Village", "Citizen of Honor"]
+## The quest window's reward icon (quests.md, the reward lines).
+const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
+
+
+## The record's keys and values: "a=1;b=2" → {"a": "1", "b": "2"}.
+static func parse(text: String) -> Dictionary:
+	var values: Dictionary = {}
+	for pair: String in text.split(";", false):
+		var parts: PackedStringArray = pair.split("=", true, 1)
+		if parts.size() == 2:
+			values[parts[0]] = parts[1]
+	return values
+
+
+## [param values] as the record's text, keys sorted.
+static func format(values: Dictionary) -> String:
+	var keys: Array = values.keys()
+	keys.sort()
+	return ";".join(keys.map(func(key: Variant) -> String: return "%s=%s" % [key, values[key]]))
+
+
+## [param town]'s {"state", "grade", "contribution"} in record text [param text].
+static func get_town(text: String, town: int) -> Dictionary:
+	var values: Dictionary = parse(text)
+	return {"state": int(values.get("st%d" % town, NEVER)), "grade": int(values.get("gr%d" % town, 0)),
+		"contribution": int(values.get("ct%d" % town, 0))}
+
+
+## The active town (the first with state 1), 0 for none.
+static func get_active_town(text: String) -> int:
+	for town: int in TOWNS:
+		if int(get_town(text, town)["state"]) == ACTIVE:
+			return town
+	return 0
+
+
+## The active town's grade, 0 without one.
+static func get_active_grade(text: String) -> int:
+	var town: int = get_active_town(text)
+	return int(get_town(text, town)["grade"]) if town != 0 else 0
+
+
+static func get_grade_name(grade: int) -> String:
+	return GRADE_NAMES[grade - 1] if grade >= 1 and grade <= MAX_GRADE else NO_GRADE
+
+
+## The level grade [param grade] needs: 5g + 7 (12 … 57).
+static func get_required_level(grade: int) -> int:
+	return 5 * grade + 7
+
+
+## The cumulative contribution grade [param grade] needs: (g + 4) × (250g − 250), + 500 at 10.
+static func get_required_contribution(grade: int) -> int:
+	return (grade + 4) * (250 * grade - 250) + (500 if grade == MAX_GRADE else 0)
+
+
+## Whether a grade-[param grade] citizen at [param level] with [param contribution] may be promoted.
+static func can_promote(grade: int, level: int, contribution: int) -> bool:
+	return grade >= 1 and grade < MAX_GRADE and level >= get_required_level(grade + 1) \
+			and contribution >= get_required_contribution(grade + 1)
+
+
+## The progress toward the next grade's contribution, 0-100 (100 at the top grade).
+static func get_progress(grade: int, contribution: int) -> float:
+	if grade >= MAX_GRADE:
+		return 100.0
+	var target: int = get_required_contribution(grade + 1)
+	return clampf(contribution * 100.0 / target, 0.0, 100.0) if target > 0 else 100.0
+
+
+## The shop discount for grade [param grade], percent: 2g + 3, 25 at grade 10.
+static func get_shop_discount(grade: int) -> int:
+	if grade <= 0:
+		return 0
+	return 25 if grade >= MAX_GRADE else 2 * grade + 3
+
+
+## The storage put discount for grade [param grade], percent: 5g.
+static func get_storage_discount(grade: int) -> int:
+	return 5 * grade if grade > 0 else 0
+
+
+## [param price] after [param percent] off, rounded half up.
+static func apply_discount(price: int, percent: int) -> int:
+	return floori(price * (100 - percent) / 100.0 + 0.5)

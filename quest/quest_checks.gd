@@ -23,6 +23,8 @@ const START_ITEM: int = 47
 const START_SKILL: int = 56
 const START_QUEST: int = 62
 const START_CITIZENSHIP: int = 80
+const FIRST_MONDAY: int = 4 * 86400
+const WEEK_SECONDS: int = 7 * 86400
 ## Complete codes.
 const COMPLETE_NPC: int = 1
 const COMPLETE_ITEM: int = 2
@@ -50,7 +52,7 @@ class Context:
 	var get_skill_level: Callable = func(_skill_id: int) -> int: return 0
 	## Unix seconds.
 	var now: int = 0
-	## Citizenship town and grade (none yet: 0).
+	## The active citizenship town and its grade (0 for none).
 	var citizenship_town: int = 0
 	var citizenship_grade: int = 0
 	## The map the character is on (the quest window hides Maple Island quests elsewhere).
@@ -152,9 +154,14 @@ static func _check_repeat(quest: QuestData, context: Context) -> int:
 		var same_day: bool = last["year"] == today["year"] and last["month"] == today["month"] and last["day"] == today["day"]
 		return START_INTERVAL if same_day else OK
 	if int(check.get("weeklyRepeat", 0)) != 0:
-		# Again once a week has passed (the weekly reset day isn't specified).
-		return OK if context.now - completed_at >= 7 * 86400 else START_INTERVAL
+		# Again once a Monday 00:00 has passed since the completion (characters.md "Citizenship" 3).
+		return OK if _get_week(context.now) > _get_week(completed_at) else START_INTERVAL
 	return START_NOT_REPEATABLE
+
+
+## The week [param time] (Unix seconds) falls in, counted from Monday 00:00 (1970-01-05 was a Monday).
+static func _get_week(time: int) -> int:
+	return floori((time - FIRST_MONDAY) / float(WEEK_SECONDS))
 
 
 ## Whether [param now] (Unix seconds) is inside the check's "start" / "end" window ("YYYYMMDDHHmm").

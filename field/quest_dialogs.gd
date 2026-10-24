@@ -156,7 +156,7 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 	var rewards: String = reward_text(quest, choices, quests.context.job, quests.context.gender)
 	var act: Dictionary = quest.complete_act
 	var has_rewards: bool = not QuestData.get_entries(act, "item").is_empty() or int(act.get("exp", 0)) > 0 \
-			or int(act.get("money", 0)) > 0 or int(act.get("pop", 0)) > 0 \
+			or int(act.get("money", 0)) > 0 or int(act.get("pop", 0)) > 0 or int(act.get("citizenshipContr", 0)) > 0 \
 			or not QuestData.get_entries(act, "skill").is_empty()
 	if lines.is_empty() and not has_rewards:
 		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
@@ -352,6 +352,10 @@ static func reward_text(quest: QuestData, choices: Array[Dictionary], job: int, 
 		tail += "#fUI/QuestIcon.img/7/0# %d Mesos\r\n" % int(act["money"])
 	if int(act.get("pop", 0)) > 0:
 		tail += "#fUI/QuestIcon.img/6/0# %d\r\n" % int(act["pop"])
+	if int(act.get("citizenshipContr", 0)) > 0:
+		var town: int = int(quest.start_check.get("citizenshipTown", 0))
+		tail += "%s %d %s Contribution\r\n" % [Citizenship.REWARD_ICON, int(act["citizenshipContr"]),
+				Citizenship.TOWN_NAMES.get(town, "")]
 	text += "\r\n" + tail
 	if not tail.is_empty():
 		text += "\r\n"

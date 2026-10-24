@@ -83,6 +83,14 @@ func play_scroll_result(succeeded: bool, local: bool) -> void:
 
 ## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
 ## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
+## BasicEff's [param effect_name] just behind the character with [param sound] (the citizenship effects).
+func play_basic_effect(effect_name: String, sound: String) -> void:
+	Sfx.play(self, sound)
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null and effects.animations.has(effect_name):
+		_play_owned_effect(effects.get_animation(effect_name), false, JOB_CHANGED_Z)
+
+
 func play_quest_clear() -> void:
 	Sfx.play(self, "Game/QuestClear")
 	var effects: SpriteAnimationSetData = Assets.basic_effects()

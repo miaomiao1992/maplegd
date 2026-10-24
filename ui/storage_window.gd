@@ -43,6 +43,9 @@ const GET_FEE_CONFIRM: String = "Recovering the items will cost %d mesos.\r\nAre
 const PUT_COUNT: String = "How many will you store?"
 const PUT_CONFIRM: String = "Are you sure you want to store the item(s)?"
 const PUT_FEE_CONFIRM: String = "It costs %d mesos to store the item(s). Are you sure you want to store the items(s)?"
+## A citizen of the keeper's town (SP 1219).
+const PUT_DISCOUNT_CONFIRM: String = \
+		"It costs %d mesos (%d%% Citizen Rank Discount applied) to store the item(s). Are you sure you want to store the item(s)?"
 const UNSTORABLE: String = "You cannot store this item."
 const MESOS_OUT: String = "How many do you want to take out?"
 const MESOS_IN: String = "How many do you want to store?"
@@ -63,6 +66,8 @@ const DOUBLE_CLICK_MS: int = 500
 @export var layout: UiLayoutData
 ## The keeper (its "trunkPut" / "trunkGet" fees) and the storage: slot count, mesos, tab → stored entries.
 var npc_id: int = 0
+## The character's citizenship record (quest-ex 510000), for the keeper's citizen discount.
+var citizenship: String = ""
 var slots: int = 0
 var stored_mesos: int = 0
 var stored: Dictionary = {}
@@ -405,8 +410,14 @@ func _put_item() -> void:
 		return
 	var slot: int = _put_selected
 	var fee: int = _get_fee("trunkPut")
+	var npc: NpcData = Assets.npc(npc_id)
+	var discount: int = ServerStorage.get_citizen_discount(npc, citizenship) if npc != null else 0
+	fee = Citizenship.apply_discount(fee, discount)
+	var question: String = PUT_CONFIRM
+	if fee > 0:
+		question = PUT_DISCOUNT_CONFIRM % [fee, discount] if discount > 0 else PUT_FEE_CONFIRM % fee
 	var confirm: Callable = func(quantity: int) -> void:
-		confirm_wanted.emit(PUT_FEE_CONFIRM % fee if fee > 0 else PUT_CONFIRM, func() -> void:
+		confirm_wanted.emit(question, func() -> void:
 			_send(func() -> void: put_requested.emit(tab, slot, item.id, quantity)))
 	if int(entry[1]) > 1 and not ItemData.is_rechargeable(item.id):
 		number_wanted.emit(PUT_COUNT, int(entry[1]), 1, int(entry[1]), confirm)

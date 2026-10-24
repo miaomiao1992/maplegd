@@ -129,6 +129,8 @@ const FIELD_SOUND_FULL: int = 100
 const FIELD_SOUND_MAX: int = 128
 ## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
 const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
+## A contribution gain (SP 6061).
+const CONTRIBUTION_LINE: String = "You have gained %s Contribution (+%d)"
 ## The user menu's Friend on a buddy (SP 1016).
 const ALREADY_BUDDY: String = "That character is already registered as your buddy."
 const DOUBLE_CLICK_MS: int = 500
@@ -1154,7 +1156,15 @@ func _handle_message(message: Dictionary) -> void:
 			_on_clock(message)
 		Packet.CLOCK_DESTROY:
 			hud.remove_field_timer()
+		Packet.QUEST_EX:
+			quests.records.ex[int(message["quest_id"])] = str(message["value"])
+			_refresh_quest_context()
+			_refresh_quests()
+		Packet.NOTICE_LINE:
+			hud.chat_log.add_line(str(message["text"]), ChatLog.NOTICE)
 		Packet.QUEST_RECORDS:
+			for quest_id: Variant in message.get("ex", {}):
+				quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
 			for quest_id: int in message["started"]:
 				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
 			for quest_id: int in message["completed"]:
@@ -1435,6 +1445,8 @@ func _handle_message(message: Dictionary) -> void:
 				player.play_affected(int(message["skill_id"]))
 			if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
 				player.play_quest_clear()
+			if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
+				_show_citizenship_effect(message)
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
 				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false)
 		Packet.SKILL_COOLDOWN:
@@ -1957,6 +1969,19 @@ func _open_user_menu(point: Vector2) -> void:
 	hud.show_user_menu(items, _get_world_transform() * point)
 
 
+## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with
+## their sounds at the character; a contribution gain also shows "You have gained %s Contribution (+%d)" (type 6).
+func _show_citizenship_effect(message: Dictionary) -> void:
+	var grade_up: bool = int(message["type"]) == Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP
+	if player != null:
+		player.play_basic_effect("CitizenshipGradeUp" if grade_up else "CitizenshipGet",
+				"Game/CitizenshipGradeUp" if grade_up else "Game/CitizenshipGet")
+	var amount: int = int(message.get("amount", 0))
+	if not grade_up and amount > 0:
+		hud.chat_log.add_line(CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
+				ChatLog.GRAY)
+
+
 ## A fame result (characters.md "Fame" 5): chat lines (type 11); a success or "today" blocks the buttons until the
 ## next stage change, and a success shows the new fame in an open info window of that character.
 func _show_fame_result(message: Dictionary) -> void:
@@ -2233,6 +2258,9 @@ func _refresh_quest_context() -> void:
 	if player_stats == null:
 		return
 	var context: QuestChecks.Context = quests.context
+	var citizenship: String = quests.records.ex.get(Citizenship.RECORD, "")
+	context.citizenship_town = Citizenship.get_active_town(citizenship)
+	context.citizenship_grade = Citizenship.get_active_grade(citizenship)
 	context.level = player_stats.level
 	context.fame = player_stats.fame
 	context.gender = player_stats.gender
@@ -2324,6 +2352,7 @@ func _open_shop(message: Dictionary) -> void:
 	shop.npc_id = int(message["npc_id"])
 	shop.goods = message["goods"]
 	shop.buy_back = message.get("buy_back", [])
+	shop.town_background = int(message.get("town_background", 0))
 	shop.inventory = inventory
 	shop.stats = player_stats
 	shop.avatar_parts = player.avatar.parts if player != null else []
@@ -2342,6 +2371,7 @@ func _open_shop(message: Dictionary) -> void:
 ## Opens storage (STORAGE_RESULT "open"): its window's requests go to the server, Exit closes it there too.
 func _open_storage(message: Dictionary) -> void:
 	var storage: StorageWindow = StorageWindow.create()
+	storage.citizenship = quests.records.ex.get(Citizenship.RECORD, "")
 	storage.inventory = inventory
 	storage.stats = player_stats
 	storage.avatar_parts = player.avatar.parts if player != null else []

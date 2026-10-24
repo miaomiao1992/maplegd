@@ -1,0 +1,105 @@
+## The server's half of citizenship (characters.md "Citizenship"; CW-only): it owns quest-ex record
+## [constant Citizenship.RECORD] and updates it like any quest-ex record. Contribution gains (quests, the clerks)
+## add to the town's cumulative total and show the "You have gained %s Contribution (+%d)" line and effect 83;
+## joining, transferring and promotions (effect 84) are the town clerks' (Arthur 229, Roxy 425) and call in here.
+## Promotion is never automatic. A Citizen of Honor is announced to the world (SP 6073).
+class_name ServerCitizenship
+extends RefCounted
+
+## A transfer to the other town costs this much (cw-systems.md §25).
+const TRANSFER_FEE: int = 100_000
+const HONOR_ANNOUNCEMENT: String = "Let us all congratulate %s for becoming a Citizen of Honor in %s!"
+
+
+static func get_text(character: ServerCharacter) -> String:
+	return character.quests.ex.get(Citizenship.RECORD, "")
+
+
+static func get_active_town(character: ServerCharacter) -> int:
+	return Citizenship.get_active_town(get_text(character))
+
+
+static func get_town(character: ServerCharacter, town: int) -> Dictionary:
+	return Citizenship.get_town(get_text(character), town)
+
+
+## Writes [param town]'s fields ([param fields]: "state", "grade", "contribution") and sends the record.
+static func set_town(session: ClientSession, town: int, fields: Dictionary) -> void:
+	var character: ServerCharacter = session.character
+	var values: Dictionary = Citizenship.parse(get_text(character))
+	for entry: Array in [["state", "st"], ["grade", "gr"], ["contribution", "ct"]]:
+		if fields.has(entry[0]):
+			values["%s%d" % [entry[1], town]] = str(int(fields[entry[0]]))
+	character.quests.ex[Citizenship.RECORD] = Citizenship.format(values)
+	session.send_to_client(Packet.quest_ex(Citizenship.RECORD, character.quests.ex[Citizenship.RECORD]))
+
+
+## Adds [param amount] contribution to [param town] (the active town when 0): the line and effect 83. Nothing for
+## a town the character never joined.
+static func add_contribution(session: ClientSession, amount: int, town: int = 0) -> void:
+	if amount <= 0:
+		return
+	if town == 0:
+		town = get_active_town(session.character)
+	var record: Dictionary = get_town(session.character, town)
+	if town == 0 or int(record["state"]) == Citizenship.NEVER:
+		return
+	set_town(session, town, {"contribution": int(record["contribution"]) + amount})
+	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, amount))
+
+
+## Joins [param town] (grade 1), or comes back to it with its banked grade and contribution; any other active town
+## turns inactive. False when the character is below level 12 or already active there.
+static func join(session: ClientSession, town: int) -> bool:
+	var character: ServerCharacter = session.character
+	if not town in Citizenship.TOWNS or character.stats.level < Citizenship.get_required_level(1):
+		return false
+	var record: Dictionary = get_town(character, town)
+	if int(record["state"]) == Citizenship.ACTIVE:
+		return false
+	for other: int in Citizenship.TOWNS:
+		if other != town and int(get_town(character, other)["state"]) == Citizenship.ACTIVE:
+			set_town(session, other, {"state": Citizenship.INACTIVE})
+	set_town(session, town, {"state": Citizenship.ACTIVE, "grade": maxi(int(record["grade"]), 1),
+		"contribution": int(record["contribution"])})
+	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, 0))
+	return true
+
+
+## Moves the citizenship to [param town] for [constant TRANSFER_FEE] mesos; false without the mesos.
+static func transfer(session: ClientSession, town: int) -> bool:
+	var stats: CharacterStats = session.character.stats
+	if stats.meso < TRANSFER_FEE or not join(session, town):
+		return false
+	stats.meso -= TRANSFER_FEE
+	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	return true
+
+
+## Promotes the active town's grade when the level and contribution allow it: effect 84, and the world hears a new
+## Citizen of Honor. False otherwise.
+static func promote(server: GameServer, session: ClientSession) -> bool:
+	var character: ServerCharacter = session.character
+	var town: int = get_active_town(character)
+	if town == 0:
+		return false
+	var record: Dictionary = get_town(character, town)
+	var grade: int = int(record["grade"])
+	if not Citizenship.can_promote(grade, character.stats.level, int(record["contribution"])):
+		return false
+	set_town(session, town, {"grade": grade + 1})
+	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP, town, 0))
+	if grade + 1 == Citizenship.MAX_GRADE and server.world != null:
+		var line: Dictionary = Packet.notice_line(HONOR_ANNOUNCEMENT % [character.stats.character_name,
+				Citizenship.TOWN_NAMES[town]])
+		for channel: GameServer in server.world.channels:
+			for other: ClientSession in channel.sessions:
+				other.send_to_client(line)
+	return true
+
+
+## Gives up [param town]'s citizenship (it stays banked, inactive).
+static func renounce(session: ClientSession) -> void:
+	var town: int = get_active_town(session.character)
+	if town != 0:
+		set_town(session, town, {"state": Citizenship.INACTIVE})

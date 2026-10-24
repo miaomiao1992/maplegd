@@ -129,6 +129,10 @@ const USER_EFFECT_QUEST_ITEMS: int = 8
 const USER_EFFECT_QUEST_CLEAR: int = 15
 ## A party buff or Heal reached the character ("skill_id"): the skill's "affected" once (buffs.md; CW type 4).
 const USER_EFFECT_AFFECTED: int = 4
+## Citizenship (characters.md "Citizenship" 4): a contribution gain or joining (83; "town", "amount", the chat line
+## when the amount isn't 0) and a promotion (84; "town").
+const USER_EFFECT_CITIZENSHIP_GET: int = 83
+const USER_EFFECT_CITIZENSHIP_GRADE_UP: int = 84
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -446,6 +450,10 @@ const TRADE_RESULT_SUCCESS: int = 9
 ## pushes ("mails", "append": a new mail added, else the whole list) and a claim's result ("result" MAIL_RESULT_*,
 ## "mail_id", and the mail).
 const MAIL: int = CLONE_OP_BASE + 133
+## A quest-ex record changed ("quest_id", "value"; the citizenship record 510000 among them).
+const QUEST_EX: int = CLONE_OP_BASE + 141
+## A notice line for everyone (the chat log's notice type; the Citizen of Honor announcement): "text".
+const NOTICE_LINE: int = CLONE_OP_BASE + 142
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -926,8 +934,8 @@ static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 ## Shop [param npc_id] opens (or its lists change) with [param goods]: per row {"item_id", "price", "quantity" (the
 ## bundle), "unit_price" (stars and bullets), "max_per_slot", "level_limit"}; and [param buy_back], the stacks sold
 ## to it this session: per row {"item_id", "count", "price"} (what selling paid, and what buying back costs).
-static func shop_open(npc_id: int, goods: Array, buy_back: Array = []) -> Dictionary:
-	return {"op": SHOP_OPEN, "npc_id": npc_id, "goods": goods, "buy_back": buy_back}
+static func shop_open(npc_id: int, goods: Array, buy_back: Array = [], town_background: int = 0) -> Dictionary:
+	return {"op": SHOP_OPEN, "npc_id": npc_id, "goods": goods, "buy_back": buy_back, "town_background": town_background}
 
 
 ## Buys back row [param index] of the buy-back list.
@@ -1072,8 +1080,20 @@ static func clock_destroy() -> Dictionary:
 
 
 ## Every quest record: started (id → progress) and completed (id → time).
-static func quest_records(started: Dictionary, completed: Dictionary) -> Dictionary:
-	return {"op": QUEST_RECORDS, "started": started.duplicate(), "completed": completed.duplicate()}
+static func quest_records(started: Dictionary, completed: Dictionary, ex: Dictionary = {}) -> Dictionary:
+	return {"op": QUEST_RECORDS, "started": started.duplicate(), "completed": completed.duplicate(), "ex": ex.duplicate()}
+
+
+static func quest_ex(quest_id: int, value: String) -> Dictionary:
+	return {"op": QUEST_EX, "quest_id": quest_id, "value": value}
+
+
+static func notice_line(text: String) -> Dictionary:
+	return {"op": NOTICE_LINE, "text": text}
+
+
+static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:
+	return {"op": USER_EFFECT, "type": type, "town": town, "amount": amount}
 
 
 static func ability_up(stat: String, amount: int) -> Dictionary:

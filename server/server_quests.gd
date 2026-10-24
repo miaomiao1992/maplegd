@@ -1,8 +1,8 @@
 ## The server's half of quests (decomp/spec/quests.md): it owns each character's [QuestRecords], re-runs the start
 ## and complete checks on every request ([QuestChecks]), applies Act/0 on start and Act/1 on complete (EXP, mesos,
 ## items filtered by job and gender then by "prop", the next quest, skills), counts mob kills into the progress
-## strings and answers with record updates and results. Fame ("pop") rewards apply; citizenship and quest timers
-## aren't in the clone yet: citizenship-gated quests can't start and "citizenshipContr" rewards are left out.
+## strings and answers with record updates and results. Fame ("pop") and citizenship contribution
+## ("citizenshipContr", to the quest's citizenship town) rewards apply; quest timers aren't in the clone yet.
 class_name ServerQuests
 extends RefCounted
 
@@ -22,13 +22,16 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 	context.count_item = func(item_id: int) -> int: return _count(character.inventory, item_id)
 	context.get_skill_level = func(skill_id: int) -> int: return int(character.stats.skills.get(skill_id, 0))
 	context.now = int(Time.get_unix_time_from_system())
+	var citizenship: String = ServerCitizenship.get_text(character)
+	context.citizenship_town = Citizenship.get_active_town(citizenship)
+	context.citizenship_grade = Citizenship.get_active_grade(citizenship)
 	return context
 
 
 ## Sends every record (the first stage after connecting).
 static func send_all(session: ClientSession) -> void:
 	var records: QuestRecords = session.character.quests
-	session.send_to_client(Packet.quest_records(records.started, records.completed))
+	session.send_to_client(Packet.quest_records(records.started, records.completed, records.ex))
 
 
 ## A quest request.
@@ -226,6 +229,9 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
+	# Contribution goes to the quest's citizenship town (its start check), else the active one.
+	ServerCitizenship.add_contribution(session, int(act.get("citizenshipContr", 0)),
+			int(quest.start_check.get("citizenshipTown", 0)))
 	_give_skills(session, act)
 	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, the user 2026-10-23).
 	session.send_to_client(Packet.quest_clear_effect())

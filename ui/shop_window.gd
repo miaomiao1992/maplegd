@@ -80,6 +80,15 @@ const SELL_CONFIRM: String = "Are you sure you want to sell it?"
 const SELL_COUNT: String = "How many are you willing to sell?"
 const RECHARGE_CONFIRM: String = "Are you sure you want to recharge it?"
 const NO_MESOS: String = "You don't have enough Mesos."
+## Citizenship (characters.md "Citizenship" 7; SP 6074 / 6075): a row needing another town or a higher grade.
+const NEEDS_TOWN: String = "%s citizenship required."
+const NEEDS_GRADE: String = "You need to be Citizenship Grade %s or higher to purchase this item."
+## A discounted price: the original struck through in #FF2020 (1 px at y + 27), the arrow at 70 + w, the new price
+## 5 px after it (ui-drawing.md "Shop").
+const STRIKE_COLOR := Color8(0xFF, 0x20, 0x20)
+const STRIKE_DROP: int = 7
+const ARROW_GAP: int = 5
+const LOCK_X: int = 7
 ## SP 1207: selling a one-of-a-kind item.
 const ONE_OF_A_KIND_SALE: String = "One-of-a-kind items cannot be \nrepurchased when sold."
 ## Result messages by code (npcs.md "Shops" 8).
@@ -106,6 +115,8 @@ const SHOP_ACTION_NPC: int = 614
 ## The shop's NPC, goods and buy-back rows (from SHOP_OPEN).
 var npc_id: int = 0
 var goods: Array = []
+## The citizenship town whose background the shop shows (0 for none).
+var town_background: int = 0
 var buy_back: Array = []
 ## The character's inventory (tab → slot → entry) and stats (its mesos), read live.
 var inventory: Dictionary[int, Dictionary]
@@ -302,6 +313,9 @@ func _get_recharge_cost(entry: Array) -> int:
 func _draw_content() -> void:
 	if layout == null:
 		return
+	# A citizenship town's shop shows the town's background (characters.md "Citizenship" 7).
+	if town_background != 0:
+		_draw_piece("%s/citizenshipBackgrnd/%d" % [ROOT, town_background], Vector2.ZERO)
 	_draw_piece("%s/TabBuy/%s/0" % [ROOT, "enabled" if _buy_tab == BUY_TAB_ALL else "disabled"], Vector2.ZERO)
 	if not buy_back.is_empty():
 		_draw_piece("%s/TabBuy/%s/4" % [ROOT, "enabled" if _buy_tab == BUY_TAB_BACK else "disabled"], Vector2.ZERO)
@@ -328,8 +342,11 @@ func _draw_content() -> void:
 				Vector2(BUY_NAME_X, y + 2), color)
 		if meso_icon != null:
 			_canvas.draw_texture(meso_icon.texture, Vector2(BUY_NAME_X, y + 20))
-		_draw_text(font, FONT_SIZE, format_number(int(good["price"])) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20),
-				color)
+		_draw_buy_price(font, good, y, color)
+		if good.has("locked_town") or good.has("locked_grade"):
+			var lock: SpriteData = layout.get_canvas(ROOT + "/icon/lock")
+			if lock != null:
+				_canvas.draw_texture(lock.texture, Vector2(LOCK_X, y) - Vector2(lock.origin))
 	var items: Array = _get_sell_items()
 	var first_sell: int = (get_node(^"SellScroll") as UiScrollBar).first
 	for row: int in ROWS:
@@ -552,6 +569,12 @@ func _buy() -> void:
 				buy_back_requested.emit(back_index))
 		return
 	var good: Dictionary = goods[_buy_selected]
+	if good.has("locked_town"):
+		notice_wanted.emit(NEEDS_TOWN % good["locked_town"])
+		return
+	if good.has("locked_grade"):
+		notice_wanted.emit(NEEDS_GRADE % Citizenship.get_grade_name(int(good["locked_grade"])))
+		return
 	var index: int = _buy_selected
 	var item_id: int = int(good["item_id"])
 	var price: int = int(good["price"])
@@ -562,6 +585,28 @@ func _buy() -> void:
 		return
 	number_wanted.emit(BUY_COUNT, 1, 1, maxi(int(good["max_per_slot"]), 1), func(quantity: int) -> void:
 		_buy_if_affordable(index, item_id, price, quantity))
+
+
+## A buy row's price: plain, or (citizen discount) the original struck through, the arrow and the new price.
+func _draw_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
+	var price: int = int(good["price"])
+	var base: int = int(good.get("base_price", price))
+	if base == price or font == null:
+		_draw_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20), color)
+		return
+	var original: String = format_number(base) + MESOS_SUFFIX
+	var width: float = font.get_string_size(original, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	_draw_text(font, FONT_SIZE, original, Vector2(BUY_PRICE_X, y + 20), color)
+	_canvas.draw_line(Vector2(BUY_PRICE_X, y + 20 + STRIKE_DROP + 0.5), Vector2(BUY_PRICE_X + width, y + 20 + STRIKE_DROP
+			+ 0.5), STRIKE_COLOR, 1.0)
+	var arrow: SpriteData = layout.get_canvas(ROOT + "/arrow")
+	var arrow_x: float = BUY_PRICE_X + 5 + width
+	var arrow_width: float = 0.0
+	if arrow != null:
+		_canvas.draw_texture(arrow.texture, Vector2(arrow_x, y + 20) - Vector2(arrow.origin))
+		arrow_width = arrow.texture.get_width()
+	_draw_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
+			color)
 
 
 ## After the answer: price × [param quantity] must be within the mesos, else SP 155 (npcs.md 5).

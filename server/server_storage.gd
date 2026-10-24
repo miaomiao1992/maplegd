@@ -67,10 +67,23 @@ static func close(session: ClientSession) -> void:
 	session.character.storage_npc = 0
 
 
-## The keeper's fee [param key] ("trunkPut" / "trunkGet"), once per request.
+## The keeper's fee [param key] ("trunkPut" / "trunkGet"), once per request; a keeper of the character's active
+## citizenship town ("citizenshipTown") takes 5 % per grade off the put fee (characters.md "Citizenship" 7).
 static func _get_fee(session: ClientSession, key: String) -> int:
 	var npc: NpcData = Assets.npc(session.character.storage_npc)
-	return int(npc.info.get(key, 0)) if npc != null else 0
+	if npc == null:
+		return 0
+	var fee: int = int(npc.info.get(key, 0))
+	return Citizenship.apply_discount(fee, get_citizen_discount(npc, ServerCitizenship.get_text(session.character))) \
+			if key == "trunkPut" else fee
+
+
+## The put discount (percent) keeper [param npc] gives a character with citizenship record [param citizenship].
+static func get_citizen_discount(npc: NpcData, citizenship: String) -> int:
+	var town: int = int(npc.info.get("citizenshipTown", 0))
+	if town == 0 or Citizenship.get_active_town(citizenship) != town:
+		return 0
+	return Citizenship.get_storage_discount(Citizenship.get_active_grade(citizenship))
 
 
 static func _count_items(storage: Dictionary) -> int:
