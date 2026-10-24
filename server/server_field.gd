@@ -153,6 +153,7 @@ func add_session(session: ClientSession) -> void:
 	if _server.world != null:
 		_server.world.parties.on_field_entered(session)
 	_server.party_quests.on_field_entered(session)
+	_server.mini_rooms.send_balloons(session)
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
@@ -1123,6 +1124,11 @@ func _relay_growth() -> void:
 		if (stats.level != int(relayed[0]) or stats.job != int(relayed[1])) and _server.world != null:
 			_server.world.parties.on_growth(session)
 		_relayed_growth[session] = [stats.level, stats.job]
+
+
+## Sends [param message] to everyone in the map.
+func broadcast(message: Dictionary) -> void:
+	_broadcast(message)
 
 
 func broadcast_others(session: ClientSession, message: Dictionary) -> void:

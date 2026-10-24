@@ -455,6 +455,70 @@ const MAIL_RESULT_ITEM: int = 12
 const MAIL_RESULT_MESOS: int = 14
 const MAIL_RESULT_EXP: int = 15
 const MAIL_RESULT_NO_ITEM: int = 23
+## Mini rooms (social.md "Mini games"): a request ("action" MINI_ROOM_*: CREATE "kind" "title" "private" "password"
+## "item_id" "board", ENTER "room_id" "password", LEAVE, CHAT "text", READY, START, MOVE "x" "y", FLIP "index",
+## TIME_OVER, FORFEIT, REQUEST / ANSWER "kind" ("accept"), EXPEL, LEAVE_AFTER), an event for the room's users
+## ("action" MINI_ROOM_EVENT_*) and the balloon over an owner for the map ("character_id", "balloon", {} for none).
+const MINI_ROOM: int = CLONE_OP_BASE + 136
+const MINI_ROOM_EVENT: int = CLONE_OP_BASE + 137
+const MINI_ROOM_BALLOON: int = CLONE_OP_BASE + 138
+const MINI_ROOM_OMOK: int = 1
+const MINI_ROOM_MATCH_CARDS: int = 2
+const MINI_ROOM_CREATE: int = 0
+const MINI_ROOM_ENTER: int = 1
+const MINI_ROOM_LEAVE: int = 2
+const MINI_ROOM_CHAT: int = 3
+const MINI_ROOM_READY: int = 4
+const MINI_ROOM_START: int = 5
+const MINI_ROOM_MOVE: int = 6
+const MINI_ROOM_FLIP: int = 7
+const MINI_ROOM_TIME_OVER: int = 8
+const MINI_ROOM_FORFEIT: int = 9
+const MINI_ROOM_REQUEST: int = 10
+const MINI_ROOM_ANSWER: int = 11
+const MINI_ROOM_EXPEL: int = 12
+const MINI_ROOM_LEAVE_AFTER: int = 13
+const MINI_ROOM_ASK_DRAW: int = 1
+const MINI_ROOM_ASK_UNDO: int = 2
+## Events: ENTERED (the room), ENTER_FAILED "reason", SEAT "slot" "user" ({} = left; "name"), CLOSED "reason", CHAT
+## "slot" "name" "text", LINE "line" "name", READY "ready", STARTED "first" ("faces"), STONE "x" "y" "color",
+## MOVE_REFUSED "double_three", FLIPPED "slot" "index" "face" "result" "pairs", TURN "slot", ASKED "kind", ANSWERED
+## "kind" "accept", UNDONE "count" "turn", GAME_OVER "winner" "records".
+const MINI_ROOM_EVENT_ENTERED: int = 0
+const MINI_ROOM_EVENT_ENTER_FAILED: int = 1
+const MINI_ROOM_EVENT_SEAT: int = 2
+const MINI_ROOM_EVENT_CLOSED: int = 3
+const MINI_ROOM_EVENT_CHAT: int = 4
+const MINI_ROOM_EVENT_LINE: int = 5
+const MINI_ROOM_EVENT_READY: int = 6
+const MINI_ROOM_EVENT_STARTED: int = 7
+const MINI_ROOM_EVENT_STONE: int = 8
+const MINI_ROOM_EVENT_MOVE_REFUSED: int = 9
+const MINI_ROOM_EVENT_FLIPPED: int = 10
+const MINI_ROOM_EVENT_TURN: int = 11
+const MINI_ROOM_EVENT_ASKED: int = 12
+const MINI_ROOM_EVENT_ANSWERED: int = 13
+const MINI_ROOM_EVENT_UNDONE: int = 14
+const MINI_ROOM_EVENT_GAME_OVER: int = 15
+## Enter / create refusals (social.md "Mini games" 4) and close reasons.
+const MINI_ROOM_UNABLE: int = 0
+const MINI_ROOM_WRONG_PASSWORD: int = 1
+const MINI_ROOM_FULL: int = 2
+const MINI_ROOM_CLOSED: int = 3
+const MINI_ROOM_DEAD: int = 4
+const MINI_ROOM_NOT_HERE: int = 5
+const MINI_ROOM_LEFT: int = 10
+const MINI_ROOM_EXPELLED: int = 11
+const MINI_ROOM_CLOSED_BY_OWNER: int = 12
+## The room's system lines (SP 482-496).
+const MINI_ROOM_LINE_STARTED: int = 0
+const MINI_ROOM_LINE_TURN: int = 1
+const MINI_ROOM_LINE_FORFEITED: int = 2
+const MINI_ROOM_LINE_HANDICAP: int = 3
+const MINI_ROOM_LINE_EXPELLED: int = 4
+const MINI_ROOM_LINE_LEAVE_AFTER: int = 5
+const MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED: int = 6
+const MINI_ROOM_LINE_MATCHED: int = 7
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
 const FAME_RESULT_LOW_LEVEL: int = 2
@@ -1207,6 +1271,22 @@ static func mail_list(mails: Array[Dictionary], append: bool) -> Dictionary:
 
 static func mail_result(result: int, mail_id: int, sent_mail: Dictionary = {}) -> Dictionary:
 	return {"op": MAIL_RESULT, "result": result, "mail_id": mail_id, "mail": sent_mail.duplicate(true)}
+
+
+static func mini_room(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": MINI_ROOM, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func mini_room_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": MINI_ROOM_EVENT, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func mini_room_balloon(character_id: int, balloon: Dictionary) -> Dictionary:
+	return {"op": MINI_ROOM_BALLOON, "character_id": character_id, "balloon": balloon.duplicate()}
 
 
 static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:
