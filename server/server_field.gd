@@ -152,6 +152,7 @@ func add_session(session: ClientSession) -> void:
 	_relayed_growth[session] = [session.character.stats.level, session.character.stats.job]
 	if _server.world != null:
 		_server.world.parties.on_field_entered(session)
+	_server.party_quests.on_field_entered(session)
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():

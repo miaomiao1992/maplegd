@@ -20,6 +20,8 @@ static var _local: GameServer
 var now_ms: int = 0
 ## The world this channel belongs to (null for a lone server) and its channel number (0-based).
 var world: WorldServer
+## The channel's party quest runs (KPQ).
+var party_quests: PartyQuests
 var channel_id: int = 0
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
@@ -58,6 +60,7 @@ var _next_autosave_ms: int = AUTOSAVE_MS
 
 
 func _init() -> void:
+	party_quests = PartyQuests.new(self)
 	exp_table = load(EXP_TABLE_PATH) as ExpTableData
 	drop_table = load(DROP_TABLE_PATH) as DropTableData
 	random.randomize()
@@ -248,6 +251,7 @@ func get_field(map_id: int) -> ServerField:
 ## Advances the server by [param elapsed_ms]: handles what the clients sent, then runs every field.
 func tick(elapsed_ms: int) -> void:
 	now_ms += elapsed_ms
+	party_quests.tick()
 	for session: ClientSession in sessions.duplicate():
 		var messages: Array[Dictionary] = session.take_from_client()
 		while not messages.is_empty() and session.character != null and session.channel == channel_id:
