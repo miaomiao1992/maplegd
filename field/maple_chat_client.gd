@@ -181,7 +181,9 @@ func _show_invite(invite_room: int, inviter: String) -> void:
 	if is_blacklisted.call(inviter):
 		_send.call(decline)
 		return
-	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)
+	# The only silent request notice (audio.md 11).
+	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON,
+			RequestNotice.BACKGROUND, true, true)
 	notice.answered.connect(func(accepted: bool) -> void:
 		if not accepted:
 			_send.call(decline)

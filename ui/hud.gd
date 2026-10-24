@@ -600,13 +600,15 @@ func show_quest_complete(quest_name: String) -> void:
 
 
 ## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
-## fade notices already showing, with the Invite sound; connect to its [signal RequestNotice.answered].
+## fade notices already showing, with the Invite sound unless [param silent] (the MapleChat invite; audio.md 11);
+## connect to its [signal RequestNotice.answered].
 func show_request_notice(first: String, second: String, icon: String,
-		background: String = RequestNotice.BACKGROUND, buttons: bool = true) -> RequestNotice:
+		background: String = RequestNotice.BACKGROUND, buttons: bool = true, silent: bool = false) -> RequestNotice:
 	var notice: RequestNotice = RequestNotice.create(first, second, icon, _root.size, _count_fade_notices(),
 			background, buttons)
 	_root.add_child(notice)
-	Sfx.play(_root, "UI/Invite")
+	if not silent:
+		Sfx.play(_root, "UI/Invite")
 	_raise_popups()
 	return notice
 
