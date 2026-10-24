@@ -1,7 +1,9 @@
-## The headless server process (Phase 5): a [GameServer] behind a [NetworkHost], run every 30 ms tick of real time,
-## keeping its characters in a SQLite file. Start it with:
-## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db --auto-register
-## (--auto-register: an unknown account name logging in makes a new account; for development).
+## The headless server process (Phase 5): one world's channels ([WorldServer]) and its [LoginServer] behind a
+## [NetworkHost], run every 30 ms tick of real time, keeping its characters in a SQLite file. Start it with:
+## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db --channels=40
+##     --auto-register
+## (--channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
+## logging in makes a new account, for development).
 extends Node
 
 ## The game data the server reads.
@@ -9,8 +11,8 @@ const ASSET_ROOT: String = "res://assets_cw"
 ## The database file when --db isn't given.
 const DEFAULT_DATABASE: String = "user://maplestory.db"
 
-var _server := GameServer.new()
-var _login := LoginServer.new(_server)
+var _world: WorldServer
+var _login: LoginServer
 var _host: NetworkHost
 var _last_ms: int = 0
 var _carry_ms: int = 0
@@ -20,19 +22,27 @@ func _ready() -> void:
 	Assets.root = ASSET_ROOT
 	var port: int = NetworkConnection.DEFAULT_PORT
 	var database: String = DEFAULT_DATABASE
+	var channel_count: int = WorldServer.DEFAULT_CHANNELS
+	var auto_register: bool = false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--port="):
 			port = int(argument.trim_prefix("--port="))
 		elif argument.begins_with("--db="):
 			database = argument.trim_prefix("--db=")
+		elif argument.begins_with("--channels="):
+			channel_count = int(argument.trim_prefix("--channels="))
 		elif argument == "--auto-register":
-			_login.auto_register = true
+			auto_register = true
 	var store := SqliteStore.new()
 	if not store.open(database):
 		get_tree().quit(1)
 		return
-	_server.store = store
+	_world = WorldServer.new(WorldServer.DEFAULT_ID, WorldServer.DEFAULT_NAME, channel_count)
+	_world.store = store
+	_login = LoginServer.new(_world)
+	_login.auto_register = auto_register
 	print("Database: %s" % ProjectSettings.globalize_path(database))
+	print("World %s: %d channels." % [_world.world_name, _world.channels.size()])
 	_host = NetworkHost.new(_login)
 	if not _host.start(port):
 		push_error("Couldn't listen on port %d." % port)
@@ -43,6 +53,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _host == null:
+		return
 	var now: int = Time.get_ticks_msec()
 	_carry_ms += now - _last_ms
 	_last_ms = now
@@ -50,14 +62,15 @@ func _process(_delta: float) -> void:
 		_carry_ms -= GameClock.TICK_MS
 		_host.receive()
 		_login.tick()
-		_server.tick(GameClock.TICK_MS)
+		_world.tick(GameClock.TICK_MS)
 		_host.flush()
 
 
 ## Saves everyone before the process ends.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
-		for session: ClientSession in _server.sessions:
-			_server.save_character(session)
-		if _server.store != null:
-			_server.store.close()
+	if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE) and _world != null:
+		for channel: GameServer in _world.channels:
+			for session: ClientSession in channel.sessions:
+				channel.save_character(session)
+		if _world.store != null:
+			_world.store.close()

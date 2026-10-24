@@ -28,11 +28,6 @@ const DELETE_WAIT_LOW_S: int = 5 * 60
 const DELETE_WAIT_LEVEL: int = 10
 ## Where a new character starts (assumed: Mushroom Town's west entrance; not in the client data).
 const START_MAP: int = 1
-## The worlds this server offers: live CW's one world, Windia (id 80: the only world with its own button art; the
-## user's screenshots 2026-10-23), with one channel until channels come (Phase 5 step 5; live has 40).
-const WORLDS: Array[Dictionary] = [
-	{"id": 80, "name": "Windia", "flag": 0, "event_message": "", "channels": [{"id": 0, "name": "Windia-1"}]},
-]
 ## A channel's load is drawn as a gauge fill of up to this many pixels (login-screens.md "Server select" 8).
 const LOAD_GAUGE_PX: int = 58
 ## The players a channel holds at a full gauge (assumed; the load scale is the server's).
@@ -45,14 +40,15 @@ var auto_register: bool = false
 ## Every connected session (in game or not).
 var sessions: Array[ClientSession] = []
 
-var _game: GameServer
+## The world this server logs into (one per process: live CW's one world, Windia).
+var _world: WorldServer
 var _rules: CreationRules
 ## The logged-in accounts: account id → its session.
 var _logged_in: Dictionary[int, ClientSession] = {}
 
 
-func _init(game: GameServer) -> void:
-	_game = game
+func _init(world: WorldServer) -> void:
+	_world = world
 	_rules = Assets.creation_rules()
 
 
@@ -65,7 +61,9 @@ func connect_client() -> ClientSession:
 
 ## A connection that closed: its character leaves the game (saved) and its account is free again.
 func disconnect_client(session: ClientSession) -> void:
-	_game.disconnect_client(session)
+	var channel: GameServer = _get_channel(session.channel)
+	if channel != null:
+		channel.disconnect_client(session)
 	if _logged_in.get(session.account_id) == session:
 		_logged_in.erase(session.account_id)
 	sessions.erase(session)
@@ -125,19 +123,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				equipment.assign(message.get("equipment", []))
 				var items: Dictionary[int, int] = {}
 				items.assign(message.get("items", {}))
-				_game.join(session, CharacterStats.from_data(message.get("stats", {})), equipment, items)
+				_world.channels[0].join(session, CharacterStats.from_data(message.get("stats", {})), equipment, items)
 				session.send_to_client(Packet.joined(session.character.id))
 		return
 	match op:
 		Packet.WORLD_LIST_REQUEST:
-			var worlds: Array = []
-			for world: Dictionary in WORLDS:
-				var entry: Dictionary = world.duplicate(true)
-				for channel: Dictionary in entry["channels"]:
-					channel["load"] = get_load(int(world["id"]), int(channel["id"]))
-				worlds.append(entry)
-			var last_world: int = int(session.account_data.get("last_world", WORLDS[0]["id"]))
-			session.send_to_client(Packet.world_list(worlds, last_world))
+			var last_world: int = int(session.account_data.get("last_world", _world.id))
+			session.send_to_client(Packet.world_list(get_world_list(), last_world))
 		Packet.WORLD_SELECT:
 			_send_channel_status(session, int(message.get("world", -1)))
 		Packet.CHANNEL_SELECT:
@@ -155,7 +147,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 
 ## Logs [param account_name] in: an unknown name is refused, or registered when [member auto_register] is on.
 func _login(session: ClientSession, account_name: String, password: String) -> void:
-	var store: CharacterStore = _game.store
+	var store: CharacterStore = _world.store
 	if store == null or account_name.is_empty():
 		session.send_to_client(Packet.login_result(LoginResult.TROUBLE))
 		return
@@ -191,20 +183,25 @@ func _select_channel(session: ClientSession, world: int, channel: int) -> void:
 	session.world = world
 	session.channel = channel
 	session.account_data["last_world"] = world
-	_game.store.save_account(session.account_id, session.account_data)
+	_world.store.save_account(session.account_id, session.account_data)
 	_send_character_list(session)
 
 
 ## The picked world's channels with their load and status (an empty list for an unknown world).
 func _send_channel_status(session: ClientSession, world: int) -> void:
 	var channels: Array = []
-	for entry: Dictionary in WORLDS:
-		if int(entry["id"]) != world:
-			continue
-		for channel: Dictionary in entry["channels"]:
-			channels.append({"id": channel["id"], "load": get_load(world, int(channel["id"])),
+	if world == _world.id:
+		for channel: GameServer in _world.channels:
+			channels.append({"id": channel.channel_id, "load": get_load(world, channel.channel_id),
 				"status": ChannelStatus.NORMAL})
 	session.send_to_client(Packet.channel_status(world, channels))
+
+
+## The world list: this server's one world with its channels and their loads (the flag and event message are never
+## shown in CW).
+func get_world_list() -> Array:
+	return [{"id": _world.id, "name": _world.world_name, "flag": 0, "event_message": "",
+		"channels": _world.describe_channels(func(channel: int) -> int: return get_load(_world.id, channel))}]
 
 
 ## [param world]'s [param channel]'s load gauge fill (0..[constant LOAD_GAUGE_PX] px).
@@ -215,16 +212,12 @@ func get_load(world: int, channel: int) -> int:
 
 ## How many characters are in the game on [param world]'s [param channel].
 func get_user_count(world: int, channel: int) -> int:
-	var count: int = 0
-	for session: ClientSession in sessions:
-		if session.character != null and session.world == world and session.channel == channel:
-			count += 1
-	return count
+	return _world.get_user_count(channel) if world == _world.id else 0
 
 
 func _send_character_list(session: ClientSession) -> void:
 	var entries: Array = []
-	for record: Dictionary in _game.store.list_characters(session.account_id, session.world):
+	for record: Dictionary in _world.store.list_characters(session.account_id, session.world):
 		entries.append(make_entry(record))
 	var last_selected: Dictionary = session.account_data.get("last_selected", {})
 	session.send_to_client(Packet.character_list(SelectResult.OK, entries, int(last_selected.get(session.world, 0)),
@@ -236,7 +229,7 @@ func _check_name(character_name: String) -> NameResult:
 		return NameResult.CANNOT_PROCESS
 	if not CreationRules.is_name_well_formed(character_name) or _rules.is_name_forbidden(character_name):
 		return NameResult.CANNOT_USE
-	if not _game.store.find_character(character_name).is_empty():
+	if not _world.store.find_character(character_name).is_empty():
 		return NameResult.IN_USE
 	return NameResult.AVAILABLE
 
@@ -246,7 +239,7 @@ func _create(session: ClientSession, choice: Dictionary) -> void:
 	if session.world < 0:
 		session.send_to_client(Packet.create_result(CreateResult.RESTRICTED))
 		return
-	if _game.store.list_characters(session.account_id, session.world).size() >= SLOTS:
+	if _world.store.list_characters(session.account_id, session.world).size() >= SLOTS:
 		session.send_to_client(Packet.create_result(CreateResult.NO_SLOTS))
 		return
 	var character_name: String = str(choice.get("name", ""))
@@ -268,12 +261,12 @@ func _create(session: ClientSession, choice: Dictionary) -> void:
 	var outfit: Array[int] = [int(choice["top"]), int(choice["bottom"]), int(choice["shoes"]), int(choice["weapon"])]
 	ServerEquipment.wear_new(character, outfit)
 	character.refresh_stats()
-	var character_id: int = _game.store.create_character(session.account_id, session.world, character_name,
+	var character_id: int = _world.store.create_character(session.account_id, session.world, character_name,
 			character.to_data(START_MAP))
 	if character_id == 0:
 		session.send_to_client(Packet.create_result(CreateResult.CANNOT_USE_NAME))
 		return
-	session.send_to_client(Packet.create_result(CreateResult.OK, make_entry(_game.store.get_character(character_id))))
+	session.send_to_client(Packet.create_result(CreateResult.OK, make_entry(_world.store.get_character(character_id))))
 
 
 ## The deletion steps: reserve (records the time), cancel, and delete once the wait has passed.
@@ -290,18 +283,18 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 			if reserved_at == 0:
 				reserved_at = now
 				data["delete_reserved_at"] = reserved_at
-				_game.store.save_character(character_id, data)
+				_world.store.save_character(character_id, data)
 			session.send_to_client(Packet.delete_result(character_id, DeleteResult.RESERVED, reserved_at))
 		Packet.DELETE_CANCEL:
 			data.erase("delete_reserved_at")
-			_game.store.save_character(character_id, data)
+			_world.store.save_character(character_id, data)
 			session.send_to_client(Packet.delete_result(character_id, DeleteResult.CANCELLED))
 		Packet.DELETE_CHARACTER:
 			var wait: int = DELETE_WAIT_HIGH_S if int(record["level"]) > DELETE_WAIT_LEVEL else DELETE_WAIT_LOW_S
 			if reserved_at == 0 or now < reserved_at + wait:
 				session.send_to_client(Packet.delete_result(character_id, DeleteResult.TOO_SOON, reserved_at))
 				return
-			var result: DeleteResult = DeleteResult.DELETED if _game.store.delete_character(character_id) \
+			var result: DeleteResult = DeleteResult.DELETED if _world.store.delete_character(character_id) \
 					else DeleteResult.FAILED
 			session.send_to_client(Packet.delete_result(character_id, result))
 
@@ -318,25 +311,25 @@ func _select(session: ClientSession, character_id: int) -> void:
 	var last_selected: Dictionary = session.account_data.get("last_selected", {})
 	last_selected[session.world] = character_id
 	session.account_data["last_selected"] = last_selected
-	_game.store.save_account(session.account_id, session.account_data)
+	_world.store.save_account(session.account_id, session.account_data)
 	var character: ServerCharacter = ServerCharacter.from_data(character_id, record["data"])
-	_game.enter_game(session, character)
+	_get_channel(session.channel).enter_game(session, character)
 	session.send_to_client(Packet.select_result(SelectResult.OK, character_id, character.map_id))
 
 
 ## [param character_id]'s record when it belongs to [param session]'s account and world, else an empty dictionary.
 func _own_character(session: ClientSession, character_id: int) -> Dictionary:
-	var record: Dictionary = _game.store.get_character(character_id)
+	var record: Dictionary = _world.store.get_character(character_id)
 	if record.is_empty() or int(record["account_id"]) != session.account_id or int(record["world"]) != session.world:
 		return {}
 	return record
 
 
 func _has_channel(world: int, channel: int) -> bool:
-	for entry: Dictionary in WORLDS:
-		if int(entry["id"]) == world:
-			for channel_entry: Dictionary in entry["channels"]:
-				if int(channel_entry["id"]) == channel:
-					return true
-	return false
+	return world == _world.id and _get_channel(channel) != null
+
+
+## Channel [param channel]'s server, or null.
+func _get_channel(channel: int) -> GameServer:
+	return _world.channels[channel] if channel >= 0 and channel < _world.channels.size() else null
 

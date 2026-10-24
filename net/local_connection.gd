@@ -34,8 +34,8 @@ static func get_local_login() -> LoginServer:
 		if server.store == null:
 			var store := SqliteStore.new()
 			if store.open(LOCAL_DATABASE):
-				server.store = store
-		_local_login = LoginServer.new(server)
+				server.world.store = store
+		_local_login = LoginServer.new(server.world)
 		_local_login.auto_register = true
 	return _local_login
 
@@ -64,13 +64,19 @@ func receive() -> Array[Dictionary]:
 func tick(elapsed_ms: int) -> void:
 	if _login != null:
 		_login.tick()
-	_server.tick(elapsed_ms)
+	# Every channel runs (a channel change moves the session to another one).
+	if _server.world != null:
+		_server.world.tick(elapsed_ms)
+	else:
+		_server.tick(elapsed_ms)
 
 
 func close() -> void:
 	if _session != null and _login != null:
 		_login.disconnect_client(_session)
 	elif _session != null:
-		_server.disconnect_client(_session)
+		var channel: GameServer = _server.world.channels[_session.channel] if _server.world != null \
+				and _session.channel >= 0 and _session.channel < _server.world.channels.size() else _server
+		channel.disconnect_client(_session)
 		_session = null
 		character_id = 0

@@ -1,0 +1,84 @@
+## One world (Phase 5 step 5; login-and-channels.md): its channels, each a [GameServer] with its own fields and
+## characters, all in one process and ticked together (so their clocks agree and timers survive a channel change).
+## A channel change moves the character itself from one channel to another; the client then enters its map as on a
+## first login and is sent the whole character again.
+class_name WorldServer
+extends RefCounted
+
+## Live CW's one world: Windia (id 80, the only world with its own button art), 40 channels (the user's screenshots
+## 2026-10-23). The in-process world (offline play) has fewer.
+const DEFAULT_ID: int = 80
+const DEFAULT_NAME: String = "Windia"
+const DEFAULT_CHANNELS: int = 40
+const LOCAL_CHANNELS: int = 4
+## Channel change refusals (login-and-channels.md "Channel change" 5): 1 can't move there, 15 not on this map.
+const REFUSED: int = 1
+const REFUSED_ON_MAP: int = 15
+## fieldLimit bit 4: no channel change or Cash Shop on the map (field.md "Field limits").
+const NO_MIGRATE_LIMIT: int = 0x10
+
+var id: int = 0
+var world_name: String = ""
+var channels: Array[GameServer] = []
+## The database every channel saves to (null: nothing is kept).
+var store: CharacterStore:
+	set(value):
+		store = value
+		for channel: GameServer in channels:
+			channel.store = value
+
+
+## A world [param world_id] named [param name] with [param channel_count] channels; [param first], when given,
+## becomes channel 0 (the in-process server debug scenes already use).
+func _init(world_id: int, name: String, channel_count: int, first: GameServer = null) -> void:
+	id = world_id
+	world_name = name
+	for index: int in maxi(channel_count, 1):
+		var channel: GameServer = first if index == 0 and first != null else GameServer.new()
+		channel.world = self
+		channel.channel_id = index
+		channels.append(channel)
+
+
+## Advances every channel by [param elapsed_ms].
+func tick(elapsed_ms: int) -> void:
+	for channel: GameServer in channels:
+		channel.tick(elapsed_ms)
+
+
+## The channel list the login sends: {"id", "name" (World-n), "load"} per channel ([param get_load]: channel → its
+## gauge fill).
+func describe_channels(get_load: Callable) -> Array:
+	var list: Array = []
+	for channel: GameServer in channels:
+		list.append({"id": channel.channel_id, "name": "%s-%d" % [world_name, channel.channel_id + 1],
+			"load": int(get_load.call(channel.channel_id))})
+	return list
+
+
+## How many characters play on [param channel].
+func get_user_count(channel: int) -> int:
+	return channels[channel].sessions.size() if channel >= 0 and channel < channels.size() else 0
+
+
+## Moves [param session]'s character from its channel to [param target], or refuses with a reason. The character
+## keeps everything the server holds (stats, inventory, buffs, cooldowns); it re-enters its map at the spawn portal
+## nearest to where it stood.
+func change_channel(session: ClientSession, target: int) -> void:
+	var from: GameServer = channels[session.channel] if session.channel >= 0 and session.channel < channels.size() \
+			else null
+	if from == null or target < 0 or target >= channels.size() or target == session.channel \
+			or session.character == null or session.character.stats.hp <= 0:
+		session.send_to_client(Packet.channel_change_refused(REFUSED))
+		return
+	var data: MapData = session.field.data if session.field != null else null
+	if data != null and data.info != null and data.info.field_limit & NO_MIGRATE_LIMIT:
+		session.send_to_client(Packet.channel_change_refused(REFUSED_ON_MAP))
+		return
+	var character: ServerCharacter = session.character
+	var map_id: int = session.field.map_id if session.field != null else character.map_id
+	var portal: String = from.get_nearest_spawn(session)
+	from.leave_game(session)
+	character.map_id = map_id
+	channels[target].enter_game(session, character)
+	session.send_to_client(Packet.channel_changed(target, map_id, portal))

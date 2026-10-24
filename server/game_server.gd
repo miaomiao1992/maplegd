@@ -8,6 +8,8 @@ extends RefCounted
 
 ## An empty field is unloaded after this long (keeping its spawns for a quick return).
 const EMPTY_FIELD_KEEP_MS: int = 300000
+## Portal type 0: a spawn point.
+const SPAWN_PORTAL: int = 0
 const EXP_TABLE_PATH: String = "res://server/data/exp_table_cw.tres"
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
 
@@ -16,6 +18,9 @@ static var _local: GameServer
 
 ## Server time, advanced by [method tick].
 var now_ms: int = 0
+## The world this channel belongs to (null for a lone server) and its channel number (0-based).
+var world: WorldServer
+var channel_id: int = 0
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
 const HP_RECOVERY_SKILL: int = 1000000
@@ -59,9 +64,11 @@ func _init() -> void:
 
 
 ## The in-process server every local client connects to.
+## It is channel 0 of a local world ([constant WorldServer.LOCAL_CHANNELS] channels), so channel changes work offline.
 static func get_local() -> GameServer:
 	if _local == null:
 		_local = GameServer.new()
+		WorldServer.new(WorldServer.DEFAULT_ID, WorldServer.DEFAULT_NAME, WorldServer.LOCAL_CHANNELS, _local)
 	return _local
 
 
@@ -100,6 +107,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	session.character = character
 	session.field = null
 	session.pending_map_id = -1
+	session.channel = channel_id
 	character.refresh_stats()
 	sessions.append(session)
 	save_character(session)
@@ -131,6 +139,23 @@ func save_character(session: ClientSession) -> void:
 		map_id = info.forced_return
 	if not store.save_character(session.character.id, session.character.to_data(map_id)):
 		push_error("Couldn't save character %d." % session.character.id)
+
+
+## The spawn portal (type 0) of [param session]'s map nearest to where its character stands ("sp" when none).
+func get_nearest_spawn(session: ClientSession) -> String:
+	if session.field == null:
+		return "sp"
+	var best: String = "sp"
+	var best_distance: float = INF
+	var at := Vector2(session.character.x, session.character.y)
+	for portal: PortalData in session.field.data.portals:
+		if portal.type != SPAWN_PORTAL:
+			continue
+		var distance: float = at.distance_squared_to(Vector2(portal.x, portal.y))
+		if distance < best_distance:
+			best_distance = distance
+			best = portal.portal_name
+	return best
 
 
 ## Takes [param session]'s character out of the game (logout to character select, or a disconnect): it is saved
@@ -214,11 +239,11 @@ func tick(elapsed_ms: int) -> void:
 	now_ms += elapsed_ms
 	for session: ClientSession in sessions.duplicate():
 		var messages: Array[Dictionary] = session.take_from_client()
-		while not messages.is_empty() and session.character != null:
+		while not messages.is_empty() and session.character != null and session.channel == channel_id:
 			# Every handler sees the totals of what is worn, learned and buffed now (Phase 4 audit P4-01).
 			session.character.refresh_stats()
 			_handle(session, messages.pop_front())
-		# A logout leaves the rest for the login server.
+		# A logout leaves the rest for the login server, a channel change for the new channel.
 		for message: Dictionary in messages:
 			session.send_to_server(message)
 	_tick_fields()
@@ -523,6 +548,11 @@ static func _get_cooldown_group(item: ItemData) -> int:
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("op", -1)):
+		Packet.CHANGE_CHANNEL:
+			if world != null:
+				world.change_channel(session, int(message.get("channel", -1)))
+			else:
+				session.send_to_client(Packet.channel_change_refused(WorldServer.REFUSED))
 		Packet.LOGOUT:
 			# Back to character select on the same connection (login-and-channels.md "Logout to character select").
 			leave_game(session)

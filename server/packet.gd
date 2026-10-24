@@ -269,6 +269,11 @@ const LOGOUT_RESULT: int = CLONE_OP_BASE + 85
 ## Picking a world on the server select (it opens the world's channel list with its status).
 const WORLD_SELECT: int = CLONE_OP_BASE + 86
 const CHANNEL_STATUS: int = CLONE_OP_BASE + 87
+## A channel change (login-and-channels.md "Channel change"): the request (the target channel, 0-based), the
+## server's refusal (a reason) and its go-ahead (the channel, and the map and spawn portal to enter again).
+const CHANGE_CHANNEL: int = CLONE_OP_BASE + 88
+const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
+const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1
 const FIELD_EFFECT_OBJECT_SHOW: int = 2
@@ -398,6 +403,18 @@ static func world_select(world: int) -> Dictionary:
 ## empty when the world can't be picked.
 static func channel_status(world: int, channels: Array) -> Dictionary:
 	return {"op": CHANNEL_STATUS, "world": world, "channels": channels}
+
+
+static func change_channel(channel: int) -> Dictionary:
+	return {"op": CHANGE_CHANNEL, "channel": channel}
+
+
+static func channel_change_refused(reason: int) -> Dictionary:
+	return {"op": CHANNEL_CHANGE_REFUSED, "reason": reason}
+
+
+static func channel_changed(channel: int, map_id: int, portal_name: String) -> Dictionary:
+	return {"op": CHANNEL_CHANGED, "channel": channel, "map_id": map_id, "portal_name": portal_name}
 
 
 static func channel_select(world: int, channel: int) -> Dictionary:
