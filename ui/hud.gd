@@ -16,6 +16,8 @@ signal fame_wanted(character_id: int, up: bool)
 signal maple_chat_wanted
 ## Character Info's trade button.
 signal trade_wanted(character_id: int)
+## The Mailbox key, the status bar's Mailbox button or the Shortcut menu's Mailbox.
+signal mailbox_wanted
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -150,7 +152,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	if status_bar != null:
 		status_bar.button_clicked.connect(func(button_name: String) -> void:
 			if button_name == "Inven":
-				toggle_item_window())
+				toggle_item_window()
+			elif button_name == "Mailbox":
+				mailbox_wanted.emit())
 		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
 			if menu == "shortcut" and entry == "Item":
 				toggle_item_window()
@@ -161,7 +165,9 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 			elif menu == "shortcut" and entry == "Party":
 				toggle_user_list(UserListWindow.Tab.PARTY)
 			elif menu == "shortcut" and entry == "Messenger":
-				maple_chat_wanted.emit())
+				maple_chat_wanted.emit()
+			elif menu == "shortcut" and entry == "Mailbox":
+				mailbox_wanted.emit())
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -431,6 +437,11 @@ func show_trade_room(window: TradeWindow, on_escape: Callable) -> void:
 	_show_room(window, on_escape)
 
 
+## Shows the new Mailbox [param window] centered; Esc closes it.
+func show_mailbox(window: MailboxWindow) -> void:
+	_show_room(window, func() -> void: window.close_requested.emit())
+
+
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).
 func open_buddy_add(name_text: String = "") -> void:
 	var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, buddy_client.get_group_names(), name_text)
@@ -449,7 +460,7 @@ func open_blacklist_add(name_text: String = "") -> void:
 	show_dialog(dialog)
 
 
-## A room window (MapleChat, trade) opens centered, on Esc's stack until it closes.
+## A room window (MapleChat, trade, the Mailbox) opens centered, on Esc's stack until it closes.
 func _show_room(window: Control, on_escape: Callable) -> void:
 	_root.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
@@ -991,6 +1002,8 @@ func run_menu_function(id: int) -> void:
 			toggle_user_list(UserListWindow.Tab.PARTY)
 		KeyMapData.MENU_MAPLE_CHAT:
 			maple_chat_wanted.emit()
+		KeyMapData.MENU_MAILBOX:
+			mailbox_wanted.emit()
 		KeyMapData.MENU_WORLD_MAP:
 			toggle_world_map()
 		KeyMapData.MENU_MINIMAP:

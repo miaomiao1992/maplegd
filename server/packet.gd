@@ -442,6 +442,19 @@ const TRADE_RESULT_FAILED: int = 13
 const TRADE_RESULT_ONE_OF_A_KIND: int = 14
 const TRADE_RESULT_MESO_CAP: int = 15
 const TRADE_RESULT_SUCCESS: int = 9
+## The Mailbox (ui-windows.md 77-79): a request ("mail_id", "action" MAIL_CLAIM / MAIL_DELETE), the list the server
+## pushes ("mails", "append": a new mail added, else the whole list) and a claim's result ("result" MAIL_RESULT_*,
+## "mail_id", and the mail).
+const MAIL: int = CLONE_OP_BASE + 133
+const MAIL_LIST: int = CLONE_OP_BASE + 134
+const MAIL_RESULT: int = CLONE_OP_BASE + 135
+const MAIL_CLAIM: int = 1
+const MAIL_DELETE: int = 2
+const MAIL_RESULT_FAILED: int = 0
+const MAIL_RESULT_ITEM: int = 12
+const MAIL_RESULT_MESOS: int = 14
+const MAIL_RESULT_EXP: int = 15
+const MAIL_RESULT_NO_ITEM: int = 23
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
 const FAME_RESULT_LOW_LEVEL: int = 2
@@ -1182,6 +1195,18 @@ static func trade_event(action: int, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": TRADE_EVENT, "action": action}
 	message.merge(extra)
 	return message
+
+
+static func mail(mail_id: int, action: int) -> Dictionary:
+	return {"op": MAIL, "mail_id": mail_id, "action": action}
+
+
+static func mail_list(mails: Array[Dictionary], append: bool) -> Dictionary:
+	return {"op": MAIL_LIST, "mails": mails.duplicate(true), "append": append}
+
+
+static func mail_result(result: int, mail_id: int, sent_mail: Dictionary = {}) -> Dictionary:
+	return {"op": MAIL_RESULT, "result": result, "mail_id": mail_id, "mail": sent_mail.duplicate(true)}
 
 
 static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:

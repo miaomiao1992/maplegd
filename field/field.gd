@@ -257,6 +257,8 @@ var buddy_client: BuddyClient
 var maple_chat_client: MapleChatClient
 ## Trade: the room, its window and invites.
 var trade_client: TradeClient
+## The Mailbox's mail and window.
+var mail_client: MailClient
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
 var _fame_blocked: bool = false
 var _character_click_id: int = 0
@@ -794,6 +796,11 @@ func _add_hud() -> void:
 				"inventory": inventory, "mesos": player_stats.meso})
 	trade_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.trade_wanted.connect(trade_client.request)
+	mail_client = MailClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> Dictionary: return {"alive": player_stats.hp > 0, "inventory": inventory})
+	hud.mailbox_wanted.connect(mail_client.toggle)
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -1016,6 +1023,8 @@ func _handle_message(message: Dictionary) -> void:
 	if maple_chat_client != null and maple_chat_client.handle(message):
 		return
 	if trade_client != null and trade_client.handle(message):
+		return
+	if mail_client != null and mail_client.handle(message):
 		return
 	if buddy_client != null and buddy_client.handle(message):
 		return

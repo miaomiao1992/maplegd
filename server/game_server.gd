@@ -125,6 +125,8 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 		world.parties.on_enter_game(session)
 		world.buddies.on_enter_game(session, previous_channel)
 		world.maple_chat.on_enter_game(session)
+	# The client never asks for its mail: the server pushes the list (ui-windows.md 79).
+	ServerMail.send_list(session)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -613,6 +615,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				world.maple_chat.handle(session, message)
 		Packet.TRADE:
 			trades.handle(session, message)
+		Packet.MAIL:
+			ServerMail.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
