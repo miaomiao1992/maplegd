@@ -28,6 +28,9 @@ var appearance: Dictionary = {}
 ## Where the character is (the client reports it with each movement flush).
 var x: int = 0
 var y: int = 0
+## The stance (move action) and foothold of its last reported movement.
+var action: int = 0
+var foothold: int = 0
 var shop_npc: int = 0
 var storage_npc: int = 0
 ## The character's storage ([method ServerStorage.make_storage]); the account's once accounts exist.
@@ -101,6 +104,31 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	character.map_id = int(data.get("map_id", 0))
 	character.appearance = data.get("appearance", {})
 	return character
+
+
+## What other players see of the character: its body, head, face and hair, then the worn items (a cash cover
+## replacing the normal item in its slot), as [category, item id] pairs.
+func get_look() -> Array:
+	var skin: int = int(appearance.get("skin", 0))
+	var look: Array = [["", Player.BODY_ID + skin], ["", Player.HEAD_ID + skin],
+		["Face", int(appearance.get("face", 20000))], ["Hair", int(appearance.get("hair", 30000))]]
+	var covers: Dictionary = inventory.tabs.get(ItemData.Tab.DECO, {})
+	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
+		var slots: Dictionary = inventory.tabs.get(tab, {})
+		for slot: Variant in slots:
+			if int(slot) >= 0:
+				continue
+			if tab == ItemData.Tab.EQUIP and covers.has(int(slot) - EquipSlots.CASH_OFFSET):
+				continue
+			var item_id: int = int((slots[slot] as Array)[0])
+			look.append([EquipSlots.get_category(item_id), item_id])
+	return look
+
+
+## The enter message's character block for the others in the map.
+func get_user_info() -> Dictionary:
+	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
+		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold}
 
 
 ## Adds [param amount] EXP and raises the level for every full level's worth (the rest carries over; nothing

@@ -1,0 +1,72 @@
+## Another player's character in the map (Phase 5 step 6; field.md "Other players entering and leaving",
+## movement.md "Client and server"): its avatar in its look, its name tag, and a playback copy that replays the
+## movement path the server relays, 30 ms per tick with the Hermite blend (as mobs and NPCs play theirs). It draws
+## behind NPCs and the local character on the same foothold group (map-rendering.md 13a).
+class_name RemoteCharacter
+extends FieldObject
+
+var character_id: int = 0
+var character_name: String = ""
+var level: int = 0
+var job: int = 0
+var look: Array = []
+var avatar := Avatar.new()
+var playback: MovementController
+var name_tag: NameTag
+
+
+## A character from an enter message's block ([method Packet.user_enter]) in [param space].
+static func create(info: Dictionary, space: PhysicalSpace) -> RemoteCharacter:
+	var character := RemoteCharacter.new()
+	character.character_id = int(info.get("character_id", 0))
+	character.character_name = str(info.get("name", ""))
+	character.level = int(info.get("level", 0))
+	character.job = int(info.get("job", 0))
+	character.name = "User%d" % character.character_id
+	character._spawn(info, space)
+	return character
+
+
+func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
+	var x: int = int(info.get("x", 0))
+	var y: int = int(info.get("y", 0))
+	var action: int = int(info.get("action", 0))
+	var foothold_id: int = int(info.get("foothold", 0))
+	var foothold: Foothold = space.get_foothold(foothold_id) if foothold_id > 0 else null
+	playback = MovementController.new(space)
+	playback.place(x, y, 0.0, 0.0, action, foothold)
+	if foothold_id < 0:
+		playback.ladder_rope = space.get_ladder_rope(-foothold_id)
+	playback.path = MovePath.new()
+	playback.path.begin(x, y, 0, 0)
+	avatar.name = &"Avatar"
+	add_child(avatar)
+	set_look(info.get("look", []))
+	name_tag = NameTag.for_character(character_name)
+	add_child(name_tag)
+	_track(playback)
+
+
+## The layer the character is in (its foothold's, or its ladder's).
+func get_layer() -> int:
+	return playback.layer
+
+
+## Wears [param new_look] ([category, item id] pairs).
+func set_look(new_look: Array) -> void:
+	look = new_look
+	avatar.wear(look)
+	avatar.show_move_action(playback.move_action)
+
+
+## Queues a relayed movement path for playback.
+func receive_move(path: Array) -> void:
+	playback.path.queue(path)
+
+
+## One logic tick: the path plays on, and the avatar shows the stance it moves in.
+func tick(elapsed_ms: int) -> void:
+	var played: bool = playback.play_path()
+	avatar.show_move_action(playback.move_action)
+	avatar.advance(elapsed_ms, played)
+	_sync_after_tick()

@@ -60,10 +60,11 @@ static func get_key(node: Node) -> int:
 	if node is Mob:
 		return -10 * _get_z_mass((node as Mob).playback, node) + KIND_MOB
 	if node is Player:
-		# The clone shows only the local character so far.
 		return -10 * _get_z_mass((node as Player).controller, node) + KIND_LOCAL_CHARACTER
 	if node is Npc:
 		return -10 * _get_z_mass((node as Npc).playback, node) + KIND_NPC
+	if node is RemoteCharacter:
+		return -10 * _get_z_mass((node as RemoteCharacter).playback, node) + KIND_CHARACTER
 	if node is DropView:
 		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP
 	if node is ReactorView:

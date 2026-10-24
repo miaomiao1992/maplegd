@@ -67,6 +67,8 @@ const NPC_KEY_GAP_MS: int = 500
 ## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
 ## speak in "dead".
 const DEAD_BALLOON_STYLE: String = "dead"
+## Another player's balloon (their Chat Ring isn't known yet: the plain style).
+const DEFAULT_BALLOON_STYLE: String = "0"
 ## A meso drop needs a foothold this far above the character's feet or lower.
 const MESO_DROP_FLOOR_RISE: int = 10
 ## The summoned mobs' appear effects (Effect/Summon.img).
@@ -216,6 +218,8 @@ var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
+## The other players in the map, by character id.
+var remote_characters: Dictionary[int, RemoteCharacter] = {}
 ## When a click / the NPC Chat key last talked to an NPC (field ms).
 var _npc_click_ms: int = -NPC_CLICK_GAP_MS
 var _npc_key_ms: int = -NPC_KEY_GAP_MS
@@ -563,9 +567,16 @@ func _is_reserved_transfer_ready() -> bool:
 ## After the movement flush: the position report, then the reserved transfer if it is ready; a flush that finds it
 ## not ready drops it.
 func _on_move_path_sent() -> void:
-	# The server keeps where the character is (mob skill boxes); the clone has no full movement relay yet.
-	if connection != null and player != null:
-		connection.send(Packet.user_position(int(player.controller.x), int(player.controller.y)))
+	# The path since the last flush: the server keeps where the character is and relays it to the others.
+	if connection != null and player != null and player.controller.path != null:
+		var path: MovePath = player.controller.path
+		var sent: Array = []
+		for element: MovePath.Element in path.elements:
+			sent.append(element.to_array())
+		path.elements.clear()
+		path.time_ms = 0
+		if not sent.is_empty():
+			connection.send(Packet.user_move(sent))
 	var transfer_ready: bool = _is_reserved_transfer_ready()
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
@@ -589,6 +600,7 @@ func _change_map() -> void:
 	drops.clear()
 	_pickup_retry_ms.clear()
 	npcs.clear()
+	remote_characters.clear()
 	player = null
 	camera = null
 	extra_mobs = []
@@ -662,6 +674,8 @@ func _on_tick() -> void:
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
+	for remote: RemoteCharacter in remote_characters.values():
+		remote.tick(elapsed_ms)
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
@@ -847,7 +861,9 @@ func _enter_server() -> void:
 		hud.quest_helper.restore(0, connection.character_id)
 	# Buffs carry over the map change (buffs.md 16): the new character takes the kept set.
 	player.apply_temporary_change()
-	connection.send(Packet.enter_field(map_id))
+	# Where the character appears, for the others in the map.
+	connection.send(Packet.enter_field(map_id, {"x": int(player.controller.x), "y": int(player.controller.y),
+		"action": player.controller.move_action, "foothold": player.controller.get_path_foothold()}))
 
 
 ## Handles a [param message] from the server.
@@ -1069,6 +1085,21 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.TRANSFER_IGNORED:
 			hud.exclusive_gate.clear()
 			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
+		Packet.USER_ENTER:
+			_add_remote_character(message)
+		Packet.USER_LEAVE:
+			var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if leaving != null:
+				remote_characters.erase(leaving.character_id)
+				leaving.queue_free()
+		Packet.USER_MOVED:
+			var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if moving != null:
+				moving.receive_move(message["path"])
+		Packet.USER_LOOK:
+			var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if changed != null:
+				changed.set_look(message["look"])
 		Packet.WORLD_LIST:
 			# A character that didn't come through the login screen learns its world here.
 			var worlds: Array = message.get("worlds", [])
@@ -1425,6 +1456,21 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 			return
 	if not text.is_empty():
 		hud.chat_log.add_line(text, ChatLog.SYSTEM)
+
+
+## Another player entering the map (field.md "Other players entering and leaving"): ignored for the local
+## character or one already shown; it stands in its foothold's layer, drawn as other players are.
+func _add_remote_character(info: Dictionary) -> void:
+	var character_id: int = int(info.get("character_id", 0))
+	if space == null or (connection != null and character_id == connection.character_id) \
+			or remote_characters.has(character_id):
+		return
+	var remote: RemoteCharacter = RemoteCharacter.create(info, space)
+	remote_characters[character_id] = remote
+	var container: Node2D = get_life_container(remote.get_layer())
+	container.add_child(remote)
+	_follow_layer(remote, remote.playback)
+	LifeDrawOrder.sort(container)
 
 
 ## The channel window's key or the Menu's Channel entry: refused while a dialog is open, and on a map that forbids
@@ -1909,6 +1955,16 @@ func _show_user_chat(message: Dictionary) -> void:
 	if flags & Packet.CHAT_LOG:
 		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
 	var own: bool = connection != null and int(message["character_id"]) == connection.character_id
+	# Another player's line shows over it.
+	var speaker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if flags & Packet.CHAT_BALLOON and not own and speaker != null:
+		if speaker.has_meta(&"balloon") and is_instance_valid(speaker.get_meta(&"balloon")):
+			(speaker.get_meta(&"balloon") as Node).queue_free()
+		if Assets.has_chat_balloon(DEFAULT_BALLOON_STYLE):
+			speaker.set_meta(&"balloon", ChatBalloon.show_over(chat_balloon_layer,
+					Assets.chat_balloon(DEFAULT_BALLOON_STYLE), line, speaker,
+					Vector2i(0, -speaker.avatar.get_height())))
+		return
 	if flags & Packet.CHAT_BALLOON and own and player != null:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
@@ -2090,6 +2146,10 @@ func _spawn_player() -> void:
 	player.sit_requested.connect(func(seat: int, chair: int) -> void:
 		if connection != null:
 			connection.send(Packet.sit(seat, chair)))
+	# The character records its movement; each flush sends the path for the others to play back.
+	player.controller.path = MovePath.new()
+	player.controller.path.short_flush = true
+	player.controller.path.begin(int(player.controller.x), int(player.controller.y), 0, 0)
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	player.controller.force_flush_check = _is_reserved_transfer_ready
 	# There is no chat window yet to show system messages in.

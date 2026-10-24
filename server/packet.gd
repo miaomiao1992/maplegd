@@ -224,8 +224,7 @@ const SIT_RESULT: int = CLONE_OP_BASE + 53
 const SHIP_REQUEST: int = CLONE_OP_BASE + 54
 const SHIP_STATE: int = CLONE_OP_BASE + 55
 const SHIP_MOVE: int = CLONE_OP_BASE + 56
-## Where the character is (client → server, on each movement flush).
-const USER_POSITION: int = CLONE_OP_BASE + 57
+## (CLONE_OP_BASE + 57 was the old position report, replaced by USER_MOVE.)
 ## A field effect for the whole map (decomp/spec/field.md "Field effects and KPQ" 1): "subtype" plus its fields.
 const FIELD_EFFECT: int = CLONE_OP_BASE + 58
 ## The client's in-map teleport report (field.md "In-map teleport report"): the source and target portal names and
@@ -272,6 +271,14 @@ const CHANNEL_STATUS: int = CLONE_OP_BASE + 87
 ## A channel change (login-and-channels.md "Channel change"): the request (the target channel, 0-based), the
 ## server's refusal (a reason) and its go-ahead (the channel, and the map and spawn portal to enter again).
 const CHANGE_CHANNEL: int = CLONE_OP_BASE + 88
+## Other players (Phase 5 step 6; field.md "Other players entering and leaving", movement.md "Client and server"):
+## a character entering the map (sent to the others, and the others to it), leaving, the local character's movement
+## path and its relay to the others, and a changed look (equipment).
+const USER_ENTER: int = CLONE_OP_BASE + 91
+const USER_LEAVE: int = CLONE_OP_BASE + 92
+const USER_MOVE: int = CLONE_OP_BASE + 93
+const USER_MOVED: int = CLONE_OP_BASE + 94
+const USER_LOOK: int = CLONE_OP_BASE + 95
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -673,10 +680,6 @@ static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_que
 	return {"op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest}
 
 
-static func user_position(x: int, y: int) -> Dictionary:
-	return {"op": USER_POSITION, "x": x, "y": y}
-
-
 
 static func teleport_report(from: PortalData, to: PortalData, collision: bool) -> Dictionary:
 	return {"op": TELEPORT_REPORT, "from": from.portal_name, "to": to.portal_name, "from_x": from.x, "from_y": from.y,
@@ -818,8 +821,34 @@ static func inventory_operation(tab: int, slots: Dictionary, exclusive: bool = f
 	return {"op": INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive}
 
 
-static func enter_field(map_id: int) -> Dictionary:
-	return {"op": ENTER_FIELD, "map_id": map_id}
+## [param at]: where the character appears ({"x", "y", "action", "foothold"}; empty when unknown).
+static func enter_field(map_id: int, at: Dictionary = {}) -> Dictionary:
+	return {"op": ENTER_FIELD, "map_id": map_id, "at": at}
+
+
+## [param info]: {"character_id", "name", "level", "job", "gender", "look", "x", "y", "action", "foothold"}.
+static func user_enter(info: Dictionary) -> Dictionary:
+	var message: Dictionary = info.duplicate()
+	message["op"] = USER_ENTER
+	return message
+
+
+static func user_leave(character_id: int) -> Dictionary:
+	return {"op": USER_LEAVE, "character_id": character_id}
+
+
+## [param path]: the flushed elements ([method MovePath.Element.to_array]).
+static func user_move(path: Array) -> Dictionary:
+	return {"op": USER_MOVE, "path": path}
+
+
+static func user_moved(character_id: int, path: Array) -> Dictionary:
+	return {"op": USER_MOVED, "character_id": character_id, "path": path}
+
+
+## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items).
+static func user_look(character_id: int, look: Array) -> Dictionary:
+	return {"op": USER_LOOK, "character_id": character_id, "look": look}
 
 
 ## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether

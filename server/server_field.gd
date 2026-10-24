@@ -132,6 +132,11 @@ func has_portal(portal_name: String) -> bool:
 ## Puts [param session]'s character in the field: it is told about the mobs and drops already there, and
 ## controls the mobs nobody controls. The first character fills the spawn points.
 func add_session(session: ClientSession) -> void:
+	# The others in the map are sent to the newcomer, and it to them (field.md "Other players entering and leaving").
+	var info: Dictionary = session.character.get_user_info()
+	for other: ClientSession in sessions:
+		session.send_to_client(Packet.user_enter(other.character.get_user_info()))
+		other.send_to_client(Packet.user_enter(info))
 	sessions.append(session)
 	session.field = self
 	for drop: ServerDrop in drops.values():
@@ -154,6 +159,8 @@ func remove_session(session: ClientSession) -> void:
 	sessions.erase(session)
 	if session.field == self:
 		session.field = null
+	if session.character != null:
+		broadcast_others(session, Packet.user_leave(session.character.id))
 	for mob: ServerMob in mobs.values():
 		if mob.controller == session:
 			mob.controller = null
@@ -385,6 +392,9 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 		var moved: Dictionary = ServerEquipment.equip(character, tab, source, destination) if destination < 0 \
 				else ServerEquipment.unequip(character, tab, source, destination)
 		session.send_to_client(Packet.inventory_operation(tab, moved, true))
+		# The others see the new look.
+		if not moved.is_empty():
+			broadcast_others(session, Packet.user_look(character.id, character.get_look()))
 		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, {})
 	var changed: Dictionary = {}
@@ -968,6 +978,28 @@ func _tick_dots(now_ms: int) -> void:
 ## the map (scripts call this; field.md "Field effects and KPQ" 1).
 func field_effect(subtype: int, fields: Dictionary = {}) -> void:
 	_broadcast(Packet.field_effect(subtype, fields))
+
+
+## The local character's movement path: its last element is where the character is now; the path goes to the
+## others in the map to play back (movement.md "Client and server").
+func handle_user_move(session: ClientSession, message: Dictionary) -> void:
+	var path: Array = message.get("path", [])
+	if path.is_empty():
+		return
+	var last: MovePath.Element = MovePath.Element.from_array(path[-1])
+	var character: ServerCharacter = session.character
+	character.x = last.x
+	character.y = last.y
+	character.action = last.action
+	character.foothold = last.foothold
+	broadcast_others(session, Packet.user_moved(character.id, path))
+
+
+## Sends [param message] to everyone in the map but [param session].
+func broadcast_others(session: ClientSession, message: Dictionary) -> void:
+	for other: ClientSession in sessions:
+		if other != session:
+			other.send_to_client(message)
 
 
 func _broadcast(message: Dictionary) -> void:

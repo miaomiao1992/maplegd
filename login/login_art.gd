@@ -4,10 +4,6 @@ class_name LoginArt
 extends RefCounted
 
 const UI_NAME: String = "Login"
-## The look parts a character always has under its clothes (as [Player] adds them).
-const IMPLICIT_COAT: int = 1040000
-const IMPLICIT_PANTS: int = 1060000
-const BAREHANDS: int = 1392000
 ## Printable ASCII, all the edits accept.
 const ASCII_FIRST: int = 0x20
 const ASCII_LAST: int = 0x7E
@@ -116,23 +112,7 @@ static func center_text(label: UiText, center_x: float, top: float) -> void:
 ## A standing avatar wearing [param look] ([category, item id] pairs), facing right.
 static func avatar(look: Array) -> Avatar:
 	var node := Avatar.new()
-	var categories: Array[int] = []
-	for entry: Array in look:
-		@warning_ignore("integer_division")
-		categories.append(int(entry[1]) / 10000)
-	var parts: Array = look.duplicate()
-	if not (Player.COAT_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
-		parts.append(["Coat", IMPLICIT_COAT])
-	if not (Player.PANTS_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
-		parts.append(["Pants", IMPLICIT_PANTS])
-	if not look.any(func(entry: Array) -> bool: return entry[0] == "Weapon"):
-		parts.append(["Weapon", BAREHANDS])
-	var avatar_parts: Array[AvatarPartData] = []
-	for entry: Array in parts:
-		var part: AvatarPartData = Assets.avatar_part(entry[0], int(entry[1]))
-		if part != null:
-			avatar_parts.append(part)
-	node.set_parts(avatar_parts, Assets.avatar_layers())
+	node.wear(look)
 	node.show_action(node.stand_action, false)
 	return node
 

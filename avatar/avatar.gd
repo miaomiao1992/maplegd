@@ -121,6 +121,28 @@ func get_height() -> int:
 	return int(-top)
 
 
+## Puts on [param look] ([category, item id] pairs) with the parts it implies: the default coat and pants when none
+## is worn, bare hands without a weapon (as [Player] dresses).
+func wear(look: Array) -> void:
+	var categories: Array[int] = []
+	for entry: Array in look:
+		@warning_ignore("integer_division")
+		categories.append(int(entry[1]) / 10000)
+	var worn: Array = look.duplicate()
+	if not (Player.COAT_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
+		worn.append(["Coat", Player.DEFAULT_COAT])
+	if not (Player.PANTS_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
+		worn.append(["Pants", Player.DEFAULT_PANTS])
+	if not look.any(func(entry: Array) -> bool: return entry[0] == "Weapon"):
+		worn.append(["Weapon", Player.BAREHANDS])
+	var worn_parts: Array[AvatarPartData] = []
+	for entry: Array in worn:
+		var part: AvatarPartData = Assets.avatar_part(entry[0], int(entry[1]))
+		if part != null:
+			worn_parts.append(part)
+	set_parts(worn_parts, Assets.avatar_layers())
+
+
 ## Sets the parts to draw and rebuilds the current frame. A weapon picks the standing and walking actions
 ## ([member stand_action], [member walk_action]) when the body has them.
 func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) -> void:

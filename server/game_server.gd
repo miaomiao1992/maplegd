@@ -580,6 +580,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerStorage.close(session)
 			if session.field != null:
 				session.field.remove_session(session)
+			# Where the character appears, for the others in the map.
+			var at: Dictionary = message.get("at", {})
+			if not at.is_empty():
+				session.character.x = int(at.get("x", 0))
+				session.character.y = int(at.get("y", 0))
+				session.character.action = int(at.get("action", 0))
+				session.character.foothold = int(at.get("foothold", 0))
 			get_field(int(message["map_id"])).add_session(session)
 			session.character.map_id = int(message["map_id"])
 			_start_clocks(session)
@@ -603,9 +610,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if first_stage:
 				ServerBuffs.send_all(self, session)
 				ServerQuests.send_all(session)
-		Packet.USER_POSITION:
-			session.character.x = int(message["x"])
-			session.character.y = int(message["y"])
+		Packet.USER_MOVE:
+			if session.field != null:
+				session.field.handle_user_move(session, message)
 		Packet.TELEPORT_REPORT:
 			# Both portals must be in the map; the target becomes the character's position.
 			if session.field != null and session.field.has_portal(str(message["from"])) \
