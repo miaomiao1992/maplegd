@@ -1055,6 +1055,9 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
 	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
 	controller.start_alert()
+	# Whatever puts the character in the alert stance by its own action (an attack, an attacking skill, Heal) blocks a
+	# channel change for a while (live, user 2026-10-24; a hit's alert doesn't).
+	channel_lock_until_ms = maxi(channel_lock_until_ms, Time.get_ticks_msec() + BATTLE_LOCK_MS)
 	_last_request_ms = now_ms
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
@@ -1757,19 +1760,10 @@ func _get_top_anchor() -> Node2D:
 
 
 func _send(message: Dictionary) -> void:
-	# Attacks (attacking skills included) raise both battle locks; a non-attacking skill or a hit only the general
-	# one, so neither blocks a channel change (login-and-channels.md "Channel change"; live, user 2026-10-24). Each
-	# only ever grows.
-	var op: int = int(message.get("op", -1))
-	# Heal counts as an attack (it hurts undead mobs).
-	if op == Packet.SKILL_USE and int(message.get("skill_id", 0)) == SkillData.HEAL:
-		op = Packet.MAGIC_ATTACK
-	match op:
-		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK:
-			var until: int = Time.get_ticks_msec() + BATTLE_LOCK_MS
-			battle_lock_until_ms = maxi(battle_lock_until_ms, until)
-			channel_lock_until_ms = maxi(channel_lock_until_ms, until)
-		Packet.SKILL_USE, Packet.USER_HIT:
+	# Attacking, using a skill or being hit raises the general battle lock (login-and-channels.md "Channel change");
+	# the channel lock follows the alert stance instead ([method _play_swing]). Each only ever grows.
+	match int(message.get("op", -1)):
+		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK, Packet.SKILL_USE, Packet.USER_HIT:
 			battle_lock_until_ms = maxi(battle_lock_until_ms, Time.get_ticks_msec() + BATTLE_LOCK_MS)
 	if send_message.is_valid():
 		send_message.call(message)
