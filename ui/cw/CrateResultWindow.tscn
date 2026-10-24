@@ -70,14 +70,14 @@ region = Rect2(269, 2213, 65, 19)
 atlas = ExtResource("2_uh750")
 region = Rect2(2241, 2053, 29, 17)
 
-[node name="CrateResultWindow" type="Control" unique_id=1594259814]
+[node name="CrateResultWindow" type="Control" unique_id=1574774576]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 410.0
 offset_bottom = 287.0
 script = ExtResource("1_fxnxd")
 
-[node name="Back" type="TextureRect" parent="." unique_id=1256178983]
+[node name="Back" type="TextureRect" parent="." unique_id=421513630]
 layout_mode = 0
 offset_right = 410.0
 offset_bottom = 287.0
@@ -85,27 +85,26 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_78")
 expand_mode = 1
 
-[node name="Box" type="TextureRect" parent="." unique_id=1756564166]
+[node name="Box" type="TextureRect" parent="." unique_id=982014550]
 texture_filter = 1
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Effect" type="Sprite2D" parent="." unique_id=567828841]
+[node name="Effect" type="Sprite2D" parent="." unique_id=54222047]
 visible = false
 position = Vector2(210, 146)
 script = ExtResource("3_66415")
 looping = false
-autoplay = false
 
-[node name="Row" type="Control" parent="." unique_id=2134281162]
+[node name="Row" type="Control" parent="." unique_id=343275865]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Slot0" type="Control" parent="Row" unique_id=601768126]
+[node name="Slot0" type="Control" parent="Row" unique_id=514600713]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Common" type="TextureRect" parent="Row/Slot0" unique_id=1124983618]
+[node name="Common" type="TextureRect" parent="Row/Slot0" unique_id=1694704930]
 layout_mode = 0
 offset_right = 52.0
 offset_bottom = 52.0
@@ -113,7 +112,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_75")
 expand_mode = 1
 
-[node name="Advanced" type="TextureRect" parent="Row/Slot0" unique_id=1007947919]
+[node name="Advanced" type="TextureRect" parent="Row/Slot0" unique_id=1230764949]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
@@ -123,15 +122,15 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Row/Slot0" unique_id=1946550272]
+[node name="Icon" type="TextureRect" parent="Row/Slot0" unique_id=1681832403]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot1" type="Control" parent="Row" unique_id=1041110463]
+[node name="Slot1" type="Control" parent="Row" unique_id=1458295237]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Common" type="TextureRect" parent="Row/Slot1" unique_id=1717484812]
+[node name="Common" type="TextureRect" parent="Row/Slot1" unique_id=2071658793]
 layout_mode = 0
 offset_right = 52.0
 offset_bottom = 52.0
@@ -139,7 +138,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_75")
 expand_mode = 1
 
-[node name="Advanced" type="TextureRect" parent="Row/Slot1" unique_id=1306909395]
+[node name="Advanced" type="TextureRect" parent="Row/Slot1" unique_id=794040178]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
@@ -149,15 +148,15 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Row/Slot1" unique_id=1121705155]
+[node name="Icon" type="TextureRect" parent="Row/Slot1" unique_id=887953783]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot2" type="Control" parent="Row" unique_id=2061067181]
+[node name="Slot2" type="Control" parent="Row" unique_id=517973326]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Common" type="TextureRect" parent="Row/Slot2" unique_id=717613257]
+[node name="Common" type="TextureRect" parent="Row/Slot2" unique_id=2059364845]
 layout_mode = 0
 offset_right = 52.0
 offset_bottom = 52.0
@@ -165,7 +164,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_75")
 expand_mode = 1
 
-[node name="Advanced" type="TextureRect" parent="Row/Slot2" unique_id=1658685642]
+[node name="Advanced" type="TextureRect" parent="Row/Slot2" unique_id=2012054917]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
@@ -175,15 +174,15 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Row/Slot2" unique_id=1056474134]
+[node name="Icon" type="TextureRect" parent="Row/Slot2" unique_id=860526016]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot3" type="Control" parent="Row" unique_id=752357526]
+[node name="Slot3" type="Control" parent="Row" unique_id=918078992]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Common" type="TextureRect" parent="Row/Slot3" unique_id=1349348196]
+[node name="Common" type="TextureRect" parent="Row/Slot3" unique_id=1797801414]
 layout_mode = 0
 offset_right = 52.0
 offset_bottom = 52.0
@@ -191,7 +190,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_75")
 expand_mode = 1
 
-[node name="Advanced" type="TextureRect" parent="Row/Slot3" unique_id=223876632]
+[node name="Advanced" type="TextureRect" parent="Row/Slot3" unique_id=421984114]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
@@ -201,15 +200,15 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Row/Slot3" unique_id=1660212639]
+[node name="Icon" type="TextureRect" parent="Row/Slot3" unique_id=1943612488]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot4" type="Control" parent="Row" unique_id=233188299]
+[node name="Slot4" type="Control" parent="Row" unique_id=1453470883]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Common" type="TextureRect" parent="Row/Slot4" unique_id=1949671456]
+[node name="Common" type="TextureRect" parent="Row/Slot4" unique_id=1562062839]
 layout_mode = 0
 offset_right = 52.0
 offset_bottom = 52.0
@@ -217,7 +216,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_75")
 expand_mode = 1
 
-[node name="Advanced" type="TextureRect" parent="Row/Slot4" unique_id=560335418]
+[node name="Advanced" type="TextureRect" parent="Row/Slot4" unique_id=437284211]
 layout_mode = 0
 offset_left = -2.0
 offset_top = -2.0
@@ -227,11 +226,11 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Row/Slot4" unique_id=142845264]
+[node name="Icon" type="TextureRect" parent="Row/Slot4" unique_id=447153505]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Draw1" type="TextureButton" parent="." unique_id=884894600]
+[node name="Draw1" type="TextureButton" parent="." unique_id=401800817]
 layout_mode = 0
 offset_left = 201.0
 offset_top = 260.0
@@ -244,7 +243,7 @@ texture_hover = SubResource("AtlasTexture_66")
 texture_disabled = SubResource("AtlasTexture_65")
 metadata/id = 1001
 
-[node name="DrawAll" type="TextureButton" parent="." unique_id=289051867]
+[node name="DrawAll" type="TextureButton" parent="." unique_id=1254198752]
 layout_mode = 0
 offset_left = 269.0
 offset_top = 260.0
@@ -257,7 +256,7 @@ texture_hover = SubResource("AtlasTexture_70")
 texture_disabled = SubResource("AtlasTexture_69")
 metadata/id = 1002
 
-[node name="Close" type="TextureButton" parent="." unique_id=273747966]
+[node name="Close" type="TextureButton" parent="." unique_id=487480416]
 layout_mode = 0
 offset_left = 337.0
 offset_top = 260.0
@@ -270,7 +269,7 @@ texture_hover = SubResource("AtlasTexture_74")
 texture_disabled = SubResource("AtlasTexture_73")
 metadata/id = 1003
 
-[node name="Badge" type="TextureRect" parent="." unique_id=550643210]
+[node name="Badge" type="TextureRect" parent="." unique_id=466704889]
 layout_mode = 0
 offset_left = 307.0
 offset_top = 244.0
@@ -280,7 +279,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_77")
 expand_mode = 1
 
-[node name="Count" type="Control" parent="." unique_id=728252423]
+[node name="Count" type="Control" parent="." unique_id=1213231249]
 anchors_preset = 0
 offset_right = 30.0
 offset_bottom = 14.0

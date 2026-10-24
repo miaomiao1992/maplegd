@@ -56,7 +56,6 @@ func build_extras() -> void:
 	var effect := SpriteAnimationPlayer.new()
 	effect.name = "Effect"
 	effect.looping = false
-	effect.autoplay = false
 	effect.visible = false
 	var first: SpriteAnimationData = layout.get_animation(ROOT + "EffectNormal")
 	var origin: Vector2 = Vector2(first.frames[0].origin) if first != null and not first.frames.is_empty() \
