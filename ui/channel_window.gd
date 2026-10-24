@@ -238,25 +238,37 @@ func _input(event: InputEvent) -> void:
 
 
 ## Left / Right ([param step] ±1): the previous / next channel in order, running across rows and wrapping from the
-## last to the first and back (live, the user 2026-10-24). Up / Down (±8): the cell a row away, no wrap. Cells that
-## can't be picked are skipped.
+## last to the first and back (live, the user 2026-10-24). Up / Down (±8): a row up or down in the same column,
+## wrapping within the column (a short last row is pulled back to the last channel). Cells that can't be picked
+## are skipped; with none to go to, the selection stays (ui-windows.md 77).
 func _move(step: int) -> void:
 	var count: int = _channels.size()
 	if count == 0:
 		return
 	var from: int = _selected if _selected >= 0 else _current
-	var wraps: bool = absi(step) == 1
-	var index: int = from + step
-	for tried: int in count:
-		if wraps:
-			index = posmod(index, count)
-		elif index < 0 or index >= count:
-			return
+	if absi(step) == 1:
+		var index: int = from
+		for tried: int in count:
+			index = posmod(index + step, count)
+			if can_pick(index):
+				_select_cell(index)
+				return
+		return
+	var rows: int = ceili(count / float(COLUMNS))
+	var column: int = from % COLUMNS
+	@warning_ignore("integer_division")
+	var row: int = from / COLUMNS
+	for tried: int in rows:
+		row = posmod(row + signi(step), rows)
+		var index: int = mini(row * COLUMNS + column, count - 1)
 		if can_pick(index):
-			_selected = index
-			_refresh()
+			_select_cell(index)
 			return
-		index += signi(step)
+
+
+func _select_cell(index: int) -> void:
+	_selected = index
+	_refresh()
 
 
 ## The hover clears when the mouse leaves the window.
