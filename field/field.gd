@@ -261,6 +261,8 @@ var trade_client: TradeClient
 var mail_client: MailClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
+## Player shops.
+var player_shop_client: PlayerShopClient
 ## The room balloons over owners, by character id.
 var _room_balloons: Dictionary[int, RoomBalloon] = {}
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
@@ -815,6 +817,13 @@ func _add_hud() -> void:
 		if connection != null:
 			connection.send(message))
 	mini_room_client.is_blacklisted = buddy_client.is_blacklisted
+	player_shop_client = PlayerShopClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> Dictionary:
+			return {"inventory": inventory, "mesos": player_stats.meso, "alive": player_stats.hp > 0,
+				"map_allows_shop": data != null and int(data.info.properties.get("personalShop", 0)) != 0})
+	player_shop_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -851,9 +860,15 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
-	hud.item_window.is_trading = trade_client.is_open
+	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
+	hud.item_window.is_trading = func() -> bool: return trade_client.is_open() or player_shop_client.is_setting_up()
+	hud.item_window.store_permit_used.connect(player_shop_client.open_from_permit)
 	hud.item_window.game_item_used.connect(mini_room_client.create_from_item)
-	hud.item_window.trade_put_requested.connect(trade_client.put_item)
+	hud.item_window.trade_put_requested.connect(func(tab: int, slot: int, at: Vector2) -> void:
+		if trade_client.is_open():
+			trade_client.put_item(tab, slot, at)
+		else:
+			player_shop_client.offer_item(tab, slot, at))
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -1043,6 +1058,8 @@ func _handle_message(message: Dictionary) -> void:
 		return
 	if mini_room_client != null and mini_room_client.handle(message):
 		return
+	if player_shop_client != null and player_shop_client.handle(message):
+		return
 	if int(message["op"]) == Packet.MINI_ROOM_BALLOON:
 		_set_room_balloon(int(message["character_id"]), message.get("balloon", {}))
 		return
@@ -1195,6 +1212,8 @@ func _handle_message(message: Dictionary) -> void:
 				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP and own:
 					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
+			if (message["stats"] as Dictionary).has("meso"):
+				player_shop_client.set_mesos.call_deferred(int(message["stats"]["meso"]))
 			# The Party HP window shows the character's own HP (once the change is applied).
 			if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
 				_refresh_party_hp_window.call_deferred()
@@ -1887,7 +1906,9 @@ func _click_room_balloon(point: Vector2) -> bool:
 			continue
 		if player_stats.hp <= 0:
 			return true
-		if not node.is_shop():
+		if node.is_shop():
+			player_shop_client.enter(node.balloon)
+		else:
 			mini_room_client.enter(node.balloon)
 		return true
 	return false

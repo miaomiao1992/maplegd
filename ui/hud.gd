@@ -554,6 +554,15 @@ func ask_name(prompt: String, on_name: Callable) -> void:
 	_show_modal(dialog)
 
 
+## Asks [param prompt] for free text up to [param limit] characters (no name memory); [param on_text] gets it trimmed.
+func ask_text(prompt: String, limit: int, on_text: Callable) -> void:
+	var dialog := NamePromptDialog.ask(prompt)
+	dialog.text_limit = limit
+	dialog.remembers = false
+	dialog.confirmed.connect(on_text)
+	_show_modal(dialog)
+
+
 ## Opens the revive window (decomp/spec/field.md "Death and revive"; not modal), unless it is open. Its town button
 ## calls [param on_town] when the exclusive gate lets the request out (then it closes).
 func show_revive(on_the_spot: bool, on_town: Callable) -> void:

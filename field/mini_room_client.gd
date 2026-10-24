@@ -101,7 +101,7 @@ func enter(balloon: Dictionary) -> void:
 		return
 	var room_id: int = int(balloon.get("room_id", 0))
 	if bool(balloon.get("private", false)):
-		_hud.ask_name(ENTER_PASSWORD, func(password: String) -> void:
+		_hud.ask_text(ENTER_PASSWORD, ServerMiniRooms.PASSWORD_LIMIT, func(password: String) -> void:
 			_send.call(Packet.mini_room(Packet.MINI_ROOM_ENTER, {"room_id": room_id, "password": password})))
 	else:
 		_send.call(Packet.mini_room(Packet.MINI_ROOM_ENTER, {"room_id": room_id}))

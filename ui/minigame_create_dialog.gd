@@ -2,8 +2,9 @@
 ## Match Cards 266 × 208. The title edit at (24, 50) (219 / 218 × 15, 30 characters), the private check box at
 ## (60, 93) / (60, 120) enabling the password edit at (118, 113) / (118, 140) (128 × 15, 12 characters) over its
 ## "textinput" / "password" art, Match Cards' board combo ("4 X 3", "5 X 4", "6 X 5") at (170, 83), OK / Cancel at
-## (160, 151) / (160, 178) and (210, …). An empty title cancels; trailing spaces are trimmed. The private / public
-## icon's place wasn't read: it sits left of the private question (L).
+## (160, 151) / (160, 178) and (210, …). The prompt "Enter the name of the room for the / minigame." (SP 1981; Arial
+## 12 white, lines 15 px apart from (50, 19)), the private / public icon box at (16, check box y − 1) and OK disabled
+## while the title is empty come from live screenshots. Trailing spaces are trimmed.
 class_name MinigameCreateDialog
 extends Control
 
@@ -22,10 +23,13 @@ const LAYOUTS: Dictionary[int, Array] = {
 }
 const PASSWORD_SIZE := Vector2(128, 15)
 const COMBO_AT := Vector2(170, 83)
-const COMBO_SIZE := Vector2(75, 18)
+const COMBO_SIZE := Vector2(75, 17)
 const OK_X: float = 160.0
 const CANCEL_X: float = 210.0
-const PRIVACY_ICON_LEFT: float = 14.0
+const PRIVACY_ICON_LEFT: float = 16.0
+const PROMPT: Array[String] = ["Enter the name of the room for the", "minigame."]
+const PROMPT_AT := Vector2(50, 19)
+const PROMPT_PITCH: float = 15.0
 
 var kind: int = Packet.MINI_ROOM_OMOK
 var _title: LineEdit
@@ -34,6 +38,7 @@ var _check: UiCheckBox
 var _combo: UiComboBox
 var _privacy_icon: TextureRect
 var _password_art: Array[TextureRect] = []
+var _ok: TextureButton
 
 
 static func ask(room_kind: int) -> MinigameCreateDialog:
@@ -52,11 +57,20 @@ func _ready() -> void:
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, spec[0])
 	add_child(background)
 	size = background.size
+	for line: int in PROMPT.size():
+		var label := UiText.new()
+		label.font = Assets.ui_font(FONT_SIZE)
+		label.font_size = FONT_SIZE
+		label.color = Color.WHITE
+		label.text = PROMPT[line]
+		label.position = PROMPT_AT + Vector2(0, PROMPT_PITCH * line)
+		add_child(label)
 	_title = _make_edit(TITLE_AT, Vector2(float(spec[1]), 15), TITLE_LIMIT)
+	_title.text_changed.connect(func(_text: String) -> void: _refresh_ok())
 	var check_at: Vector2 = spec[2]
 	var password_at: Vector2 = spec[3]
 	_privacy_icon = TextureRect.new()
-	_privacy_icon.position = Vector2(PRIVACY_ICON_LEFT, check_at.y - 14)
+	_privacy_icon.position = Vector2(PRIVACY_ICON_LEFT, check_at.y - 1)
 	_privacy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_privacy_icon)
 	for entry: Array in [["Popup/textinput", password_at - Vector2(1, 1)], ["Popup/password", Vector2(check_at.x,
@@ -77,6 +91,7 @@ func _ready() -> void:
 	add_child(_check)
 	if kind == Packet.MINI_ROOM_MATCH_CARDS:
 		_combo = UiComboBox.new(BOARDS, COMBO_SIZE)
+		_combo.centered = true
 		_combo.position = COMBO_AT
 		add_child(_combo)
 	var button_y: float = spec[4]
@@ -86,9 +101,17 @@ func _ready() -> void:
 		Hud.add_button_sounds(button)
 		add_child(button)
 		button.pressed.connect(_confirm if entry[2] else queue_free)
+		if entry[2]:
+			_ok = button
 	_title.text_submitted.connect(func(_text: String) -> void: _confirm())
 	_title.grab_focus.call_deferred()
 	_refresh_privacy()
+	_refresh_ok()
+
+
+func _refresh_ok() -> void:
+	if _ok != null:
+		_ok.disabled = _title.text.strip_edges().is_empty()
 
 
 func _make_edit(at: Vector2, edit_size: Vector2, limit: int) -> LineEdit:

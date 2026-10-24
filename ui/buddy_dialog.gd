@@ -31,7 +31,7 @@ const WIDTH: float = 266.0
 const FONT_SIZE: int = 12
 const LINE_PITCH: float = 15.0
 const EDIT_SIZE := Vector2(230, 19)
-const COMBO_SIZE := Vector2(229, 20)
+const COMBO_SIZE := Vector2(229, 17)
 const MEMO_MAX: int = 200
 const NAME_MAX: int = 12
 

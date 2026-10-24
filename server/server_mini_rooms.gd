@@ -39,6 +39,7 @@ class Room:
 
 const SEATS: int = 2
 const TITLE_LIMIT: int = 50
+const PASSWORD_LIMIT: int = 12
 const TEXT_LIMIT: int = 70
 ## The records' starting points and the change per game (assumed; CW keeps the rule on its server).
 const START_POINTS: int = 2000

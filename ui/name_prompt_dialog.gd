@@ -43,6 +43,10 @@ const CANCEL: NodePath = ^"Cancel"
 static var last_name: String = ""
 
 var prompt_text: String = ""
+## The edit's limit, and whether it starts with (and keeps) the session's last name: a plain text question (a store
+## title, a password) does neither.
+var text_limit: int = MAX_LENGTH
+var remembers: bool = true
 
 
 ## A prompt asking [param prompt].
@@ -126,7 +130,8 @@ func _ready() -> void:
 	edit.position = Vector2(21, height - EDIT_FROM_BOTTOM)
 	edit.custom_minimum_size = Vector2.ZERO
 	edit.size = EDIT_SIZE
-	edit.text = last_name
+	edit.max_length = text_limit
+	edit.text = last_name if remembers else ""
 	edit.caret_column = edit.text.length()
 	edit.text_submitted.connect(func(_text: String) -> void: _confirm())
 	LoginArt.ascii_only(edit)
@@ -148,7 +153,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _confirm() -> void:
 	var entered: String = (get_node(EDIT) as LineEdit).text.strip_edges()
 	if not entered.is_empty():
-		last_name = entered
+		if remembers:
+			last_name = entered
 	confirmed.emit(entered)
 	queue_free()
 
