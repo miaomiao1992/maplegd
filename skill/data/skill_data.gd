@@ -87,6 +87,8 @@ const MAX_WEAPON_KEYS: int = 19
 @export var levels: Array[Dictionary] = []
 ## Played on the character when the skill is used.
 @export var effect: SpriteAnimationData
+## The "effect1" node: what a Final Attack proc (its CTS 101 set) plays (skills.md 41).
+@export var effect1: SpriteAnimationData
 ## Played on each mob hit (layers drawn together).
 @export var hits: Array[SpriteAnimationData] = []
 ## Drawn on each mob the skill's stat is on while it lasts ("mob"), placed by [member mob_effect_pos]: 1 the mob's

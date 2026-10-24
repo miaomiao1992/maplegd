@@ -1786,18 +1786,6 @@ func teleport_to(target: PortalData) -> bool:
 	return true
 
 
-## The server set FinalAttack (CTS 101) to [param skill_id]: the skill's "Use2" at level 1 (else its own) and its
-## effect play on the character (audio.md 13); the skill can then be cast by hand while the stat lasts.
-func play_final_attack_ready(skill_id: int) -> void:
-	var leveled: String = "Skill/%07d/skillLevel/1/Use2" % skill_id
-	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use2" % skill_id
-	if Assets.has_exact_sound(shown):
-		Sfx.play(self, shown)
-	var skill: SkillData = Assets.skill(skill_id)
-	if skill != null and skill.effect != null:
-		_play_owned_effect(skill.effect, not MoveAction.is_facing_left(controller.move_action), SKILL_EFFECT_Z)
-
-
 ## A Booster's x (−2) while its weapon list holds the worn weapon, else 0 (combat.md 7).
 func _get_booster_bonus() -> int:
 	if not stats.temporary.has_stat(TemporaryStats.BOOSTER):

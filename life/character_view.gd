@@ -103,6 +103,21 @@ func _play_skill_use(skill_id: int, skill_level: int) -> void:
 		Sfx.play(self, shown)
 
 
+## FinalAttack (CTS 101) was set to [param skill_id], on this character or another (remote-players.md 16): the skill's
+## "Use2" at level 1 (else its own) and its effect1 play on the character (audio.md 13); the local character can then
+## cast the skill by hand while the stat lasts. Another player shows only the effect ([param local] false; the RE
+## names no sound for it).
+func play_final_attack_ready(skill_id: int, local: bool = true) -> void:
+	var leveled: String = "Skill/%07d/skillLevel/1/Use2" % skill_id
+	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use2" % skill_id
+	if local and Assets.has_exact_sound(shown):
+		Sfx.play(self, shown)
+	var skill: SkillData = Assets.skill(skill_id)
+	# The proc plays the skill's effect1, not its cast effect (skills.md 41, corrected 2026-10-24).
+	if skill != null and skill.effect1 != null:
+		_play_owned_effect(skill.effect1, not is_facing_left(), SKILL_EFFECT_Z)
+
+
 ## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the
 ## effect node's own "z", else [param default_z]. Below 0 it draws behind the avatar; below the name tag's 2 between
 ## them; from 2 up it leaves the character for its life layer, sorted at the character's key + z (so +3 skill
