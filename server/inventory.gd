@@ -145,8 +145,7 @@ func get_equipped() -> Dictionary:
 ## Takes [param count] of item [param item_id] from its tab, lowest slots first. Returns the slots it changed
 ## (slot → [item id, count left], 0 for emptied), or an empty dictionary (and takes nothing) when there are fewer.
 func take_item(item_id: int, count: int) -> Dictionary:
-	@warning_ignore("integer_division")
-	var slots: Dictionary = tabs.get(item_id / 1000000, {})
+	var slots: Dictionary = tabs.get(ItemData.get_tab(item_id), {})
 	var held: int = 0
 	var found: Array = []
 	for slot: int in slots:
@@ -177,6 +176,9 @@ func take_item(item_id: int, count: int) -> Dictionary:
 ## Equipment ([param stats] not empty) takes one slot each with its own stats.
 func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dictionary:
 	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
+	# A new pet gets its own record (pets.md "The pet item").
+	if ServerPets.is_pet(item_id) and stats.is_empty():
+		stats = ServerPets.make_pet(item_id)
 	if not stats.is_empty():
 		slot_max = 1
 	var room: int = 0

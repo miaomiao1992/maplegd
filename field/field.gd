@@ -271,6 +271,7 @@ var crafting_client: CraftingClient
 var beauty_album_client: BeautyAlbumClient
 ## Housing (the house you're in, its furniture, Visit Neighbors, edit mode).
 var housing_client: HousingClient
+var pet_client: PetClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
 ## Player shops.
@@ -667,6 +668,9 @@ func _on_move_path_sent() -> void:
 		path.time_ms = 0
 		if not sent.is_empty():
 			connection.send(Packet.user_move(sent))
+		# The pet's path goes with the character's.
+		if pet_client != null:
+			pet_client.flush_path()
 	var transfer_ready: bool = _is_reserved_transfer_ready()
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
@@ -696,6 +700,8 @@ func _change_map() -> void:
 		crafting_client.stop_local()
 	if housing_client != null:
 		housing_client.on_map_left()
+	if pet_client != null:
+		pet_client.on_map_left()
 	set_map_name_override("")
 	# The server sends the members' HP again on entering the next map.
 	_party_hp.clear()
@@ -784,6 +790,8 @@ func _on_tick() -> void:
 			housing_client.tick()
 		if crafting_client != null:
 			crafting_client.tick(time_ms)
+		if pet_client != null:
+			pet_client.tick(elapsed_ms, time_ms)
 		player.check_mob_touch(mobs)
 		player.check_obstacles(_obstacles)
 		_reveal_hidden_portals()
@@ -879,6 +887,9 @@ func _add_hud() -> void:
 		func() -> Dictionary:
 			return {"look": player.look if player != null else [], "gender": player_stats.gender})
 	housing_client = HousingClient.new(self, hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message))
+	pet_client = PetClient.new(self, hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
@@ -1052,6 +1063,8 @@ func _add_hud() -> void:
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	hud.item_window.film_used.connect(beauty_album_client.use_film)
+	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)
+	hud.item_window.pet_food_used.connect(pet_client.feed)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:
 		return player != null and player.controller.space.find_foothold_below(int(player.controller.x),
@@ -1131,6 +1144,8 @@ func _handle_message(message: Dictionary) -> void:
 	if beauty_album_client != null and beauty_album_client.handle(message):
 		return
 	if housing_client != null and housing_client.handle(message):
+		return
+	if pet_client != null and pet_client.handle(message):
 		return
 	if mail_client != null and mail_client.handle(message):
 		return
@@ -1294,8 +1309,13 @@ func _handle_message(message: Dictionary) -> void:
 				var picker_id: int = int(message.get("character_id", 0))
 				var own: bool = connection == null or picker_id == connection.character_id
 				var picker: Node2D = player if own else remote_characters.get(picker_id)
-				drop.leave(int(message["type"]), picker)
-				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP and own:
+				var leave_type: int = int(message["type"])
+				# A pet's pickup flies to the pet (drops.md 5).
+				if leave_type == Packet.DROP_LEAVE_PET:
+					picker = pet_client.get_view(picker_id) if pet_client != null else null
+					leave_type = Packet.DROP_LEAVE_PICKED_UP
+				drop.leave(leave_type, picker)
+				if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
 					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
 			if (message["stats"] as Dictionary).has("meso"):
@@ -1355,6 +1375,10 @@ func _handle_message(message: Dictionary) -> void:
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
 			if crafting_client != null:
 				crafting_client.refresh()
+			if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
+				pet_client.on_cash_slots(message["slots"])
+			elif pet_client != null and int(message["tab"]) == ItemData.Tab.DECO:
+				pet_client.on_deco_slots()
 			# A chair leaving the inventory stands the character up.
 			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP \
 					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
@@ -1387,6 +1411,8 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.USER_ENTER:
 			_add_remote_character(message)
 		Packet.USER_LEAVE:
+			if pet_client != null:
+				pet_client.on_remote_left(int(message["character_id"]))
 			var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if leaving != null:
 				remote_characters.erase(leaving.character_id)
@@ -1882,6 +1908,8 @@ func _add_remote_character(info: Dictionary) -> void:
 	container.add_child(remote)
 	_follow_layer(remote, remote.playback)
 	LifeDrawOrder.sort(container)
+	if pet_client != null:
+		pet_client.show_remote(character_id, info.get("pet", {}))
 
 
 ## The channel window's key or the Menu's Channel entry: refused while a dialog is open, and on a map that forbids
@@ -2571,6 +2599,9 @@ func _refresh_stat_window() -> void:
 func _on_chat_submitted(text: String) -> void:
 	if connection != null:
 		connection.send(Packet.chat(text))
+	# The line may be a command for the pet (it's still sent as chat; pets.md "Speech and actions" 1).
+	if pet_client != null:
+		pet_client.try_command(text)
 
 
 ## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
@@ -2895,6 +2926,16 @@ func _spawn_extra_mobs() -> void:
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
 ## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
+## Keeps [param node] in the life container of [param controller]'s layer.
+func follow_layer(node: Node2D, controller: MovementController) -> void:
+	_follow_layer(node, controller)
+
+
+## Whether the local character (or its pet) may try for [param drop] ([method _may_pick_up]).
+func may_pick_up(drop: DropView) -> bool:
+	return _may_pick_up(drop)
+
+
 func _follow_layer(node: Node2D, controller: MovementController) -> void:
 	controller.layer_changed.connect(func(layer: int) -> void:
 			_move_to_layer.call_deferred(node, get_life_container(layer)))

@@ -422,9 +422,13 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 		var moved: Dictionary = ServerEquipment.equip(character, tab, source, destination) if destination < 0 \
 				else ServerEquipment.unequip(character, tab, source, destination)
 		session.send_to_client(Packet.inventory_operation(tab, moved, true))
-		# The others see the new look.
+		# The others see the new look, or the pet's.
 		if not moved.is_empty():
-			broadcast_others(session, Packet.user_look(character.id, character.get_look()))
+			if moved.has(-ServerPets.get_equip_position()):
+				broadcast_others(session, Packet.pet_event(ServerPets.Event.EQUIP, {"character_id": character.id,
+						"equip": int(ServerPets.get_remote_info(character).get("equip", 0))}))
+			else:
+				broadcast_others(session, Packet.user_look(character.id, character.get_look()))
 		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, {})
 	var changed: Dictionary = {}
@@ -432,6 +436,9 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 		var item: ItemData = Assets.item(int(slots[source][0]))
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
 		changed = character.inventory.move(tab, source, destination, slot_max)
+	# The summoned pet's item moved: the pet follows its slot.
+	if tab == ItemData.Tab.CASH and not changed.is_empty() and character.pet_slot in [source, destination]:
+		character.pet_slot = destination if character.pet_slot == source else source
 	# Always answered, exclusively: the client's request stays pending until then.
 	session.send_to_client(Packet.inventory_operation(tab, changed, true))
 
@@ -521,29 +528,42 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
+	pick_up_for(session, drop, false)
+
+
+## Gives [param drop] to [param session]'s character (its owner rules already checked): mesos, or the item when it
+## fits and may be taken; it leaves the field flying to the character, or to its pet ([param by_pet]: no answer
+## clears a request, refusals are silent).
+func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void:
+	var character: ServerCharacter = session.character
+	if by_pet and (_server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character)):
+		return
 	if drop.meso > 0:
 		character.stats.meso += drop.meso
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
+		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), not by_pet))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
 		# code is assumed).
-		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
-			_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
-			return
-		if item != null and int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(character, item.id):
-			_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
+		var blocked: bool = item != null and (int(item.info.get("pickUpBlock", 0)) != 0
+				or (by_pet and int(item.info.get("notPickupByPet", 0)) != 0))
+		if blocked or (item != null and int(item.info.get("quest", 0)) != 0
+				and not ServerQuests.wants_item(character, item.id)):
+			if not by_pet:
+				_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 			return
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
 		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max, drop.stats)
 		if changed.is_empty():
-			_refuse_pickup(session, Packet.PICKUP_INVENTORY_FULL)
+			if not by_pet:
+				_refuse_pickup(session, Packet.PICKUP_INVENTORY_FULL)
 			return
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed, true))
+		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
-	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PICKED_UP, character.id))
+	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PET if by_pet else Packet.DROP_LEAVE_PICKED_UP,
+			character.id))
 
 
 ## Whether [param character] may have [param drop] (drops.md 14, 17): a free drop, or one without a source; an owned

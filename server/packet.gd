@@ -470,6 +470,10 @@ const BEAUTY_ALBUM_STATE: int = CLONE_OP_BASE + 148
 ## ("action" ServerHousing.EVENT_RESULT … EVENT_FURNITURE_STATE with its fields).
 const HOUSING: int = CLONE_OP_BASE + 149
 const HOUSING_EVENT: int = CLONE_OP_BASE + 150
+## Pets ([ServerPets]): a request ("action" ServerPets.Action with its fields) and an event ("action"
+## ServerPets.Event with its fields; "character_id" names the owner).
+const PET: int = CLONE_OP_BASE + 151
+const PET_EVENT: int = CLONE_OP_BASE + 152
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -701,6 +705,8 @@ const OWN_FREE: int = 2
 ## DROP_LEAVE_FIELD types: expired (fades), picked up (flies to the character).
 const DROP_LEAVE_EXPIRE: int = 0
 const DROP_LEAVE_PICKED_UP: int = 2
+## Picked up by the owner's pet (drops.md 5: character id and pet index): flies to the pet.
+const DROP_LEAVE_PET: int = 5
 
 ## Pickup result types (MESSAGE_DROP_PICKUP): mesos, an item, "can't get any more items", "can't pick up".
 const PICKUP_MESOS: int = 1
@@ -1108,6 +1114,18 @@ static func craft(action: int, extra: Dictionary = {}) -> Dictionary:
 
 static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
+	message.merge(extra)
+	return message
+
+
+static func pet(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": PET, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func pet_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": PET_EVENT, "action": action}
 	message.merge(extra)
 	return message
 

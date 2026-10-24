@@ -21,7 +21,10 @@ static func equip(character: ServerCharacter, tab: int, source: int, destination
 		return {}
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item_id)
 	var bonus: Dictionary = EquipSlots.get_bonus(character.inventory.tabs, [destination] + displaced)
-	if not character.stats.meets_requirements(item.info, bonus, item_id):
+	if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
+		if not fits_pet(character, item_id):
+			return {}
+	elif not character.stats.meets_requirements(item.info, bonus, item_id):
 		return {}
 	# The item at the position goes to the source slot; the others need free slots.
 	var free: Array[int] = []
@@ -48,6 +51,17 @@ static func equip(character: ServerCharacter, tab: int, source: int, destination
 		changed[displaced[index]] = [int(slots[displaced[index]][0]), 0]
 		slots.erase(displaced[index])
 	return changed
+
+
+## Whether pet equip [param item_id] can go on [param character]'s summoned pet (pets.md "Commands and food" 2a): it
+## must list the pet, and its reqLevel is checked against the pet's level.
+static func fits_pet(character: ServerCharacter, item_id: int) -> bool:
+	var pet: Dictionary = ServerPets.get_pet(character)
+	var pet_equip: PetEquipData = Assets.pet_equip(item_id)
+	var item: ItemData = Assets.item(item_id)
+	var required: int = int(item.info.get("reqLevel", 0)) if item != null else 0
+	return not pet.is_empty() and pet_equip != null and pet_equip.fits(ServerPets.get_pet_id(character)) \
+			and int(pet.get("level", 1)) >= required
 
 
 ## Unequips the item at position [param source] into the empty slot [param destination] of [param tab]. Returns

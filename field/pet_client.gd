@@ -1,0 +1,395 @@
+## The client's half of pets (decomp/spec/pets.md): the local character's pet (summoned from the Cash tab, following
+## with a [PetMovementController], its path sent with the character's), other players' pets (playing back their
+## relayed paths), commands typed in map chat, feeding, the pet's pickups, reactions with their lines (a balloon
+## for 5 s and the chat log), the level-up effect and the closeness, Item Pouch and refusal messages.
+class_name PetClient
+extends RefCounted
+
+## Chat lines (pets.md; SP ids in brackets).
+const CLOSENESS_UP: String = "%s's Closeness has increased (+%d)"
+const CLOSENESS_DOWN: String = "%s's Closeness has decreased (%d)"
+const POUCH_ON: String = "Item Pouch enabled for all pets"
+const POUCH_OFF: String = "Item Pouch disabled for all pets"
+const NO_FOOD_PET: String = "You do not have a pet that can be fed."
+const FOOD_LEFT: String = "Yum, yum! %s x%d left!"
+const HIDDEN_TEXTS: Dictionary[int, String] = {
+	ServerPets.Hidden.MAP: "You cannot use a pet in this location.",
+	ServerPets.Hidden.FOLLOWING: "Cannot summon pet while Following.",
+	ServerPets.Hidden.REMOVED: "Pet was removed.",
+	# TODO_DIALOG: the hunger and doll texts (SP 424 and the hunger reason) are asked of the RE.
+	ServerPets.Hidden.HUNGER: "Your pet went home because it was hungry.",
+	ServerPets.Hidden.DOLL: "This pet has turned into a doll. Use the Water of Life to bring it back.",
+}
+const SPEECH_LINE: String = "%s : %s"
+## The pet's chat log type (pets.md "Speech and actions" 4: type 31; drawn as an ordinary line here).
+const SPEECH_LOG: int = ChatLog.NORMAL
+const BALLOON_MS: float = 5000.0
+const BALLOON_GAP_MS: int = 1000
+const BALLOON_STYLE: String = "0"
+## The pet stands this long before it takes a command (pets.md "Commands and food" 1).
+const COMMAND_STAND_MS: int = 500
+## The characters a named command may have after the name.
+const NAME_SEPARATORS: String = "!,~"
+## The pet's touch box around its feet for pickups (assumed: the stand frame's size).
+const PICK_BOX := Rect2i(-20, -40, 40, 50)
+const PICK_RETRY_MS: int = 3000
+
+## The local pet's Cash slot (0 for none) and its record ([method ServerPets.make_pet]'s fields).
+var slot: int = 0
+var record: Dictionary = {}
+var local_view: PetView
+var item_pouch: bool = true
+## Other players' pets by owner id.
+var remote_views: Dictionary[int, PetView] = {}
+var _field: Field
+var _hud: Hud
+var _send: Callable
+var _controller: PetMovementController
+var _stood_ms: int = 0
+var _last_balloon_ms: Dictionary[int, int] = {}
+var _pick_retry_ms: Dictionary[int, int] = {}
+
+
+func _init(field: Field, hud: Hud, send: Callable) -> void:
+	_field = field
+	_hud = hud
+	_send = send
+
+
+## Whether a pet of the local character is out.
+func has_pet() -> bool:
+	return local_view != null
+
+
+## The pet view of character [param character_id] (the local one included), or null.
+func get_view(character_id: int) -> PetView:
+	if _field.connection != null and character_id == _field.connection.character_id:
+		return local_view
+	return remote_views.get(character_id)
+
+
+## Double-clicking a pet in Cash slot [param cash_slot]: summon it, or put it away when it's the one out.
+func use_pet_item(cash_slot: int) -> void:
+	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
+		return
+	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, 200)
+	_send.call(Packet.pet(ServerPets.Action.SUMMON, {"slot": cash_slot}))
+
+
+## Double-clicking pet food in Use slot [param use_slot] (pets.md "Commands and food" 2).
+func feed(use_slot: int, item_id: int) -> void:
+	if not has_pet():
+		_hud.chat_log.add_line(NO_FOOD_PET, ChatLog.SYSTEM)
+		return
+	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
+		return
+	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, 200)
+	_send.call(Packet.pet(ServerPets.Action.FEED, {"slot": use_slot, "item_id": item_id}))
+
+
+## A line the owner typed in map chat, checked as a command (pets.md "Commands and food" 1): the pet must have stood
+## still long enough; a leading custom name (and a separator after it) makes it "named". The first command of the
+## pet's level whose words hold the line exactly is sent.
+func try_command(text: String) -> void:
+	if local_view == null or local_view.data == null or _stood_ms < COMMAND_STAND_MS:
+		return
+	var line: String = text.strip_edges()
+	var named: bool = false
+	var custom: String = str(record.get("name", ""))
+	if not custom.is_empty() and line.begins_with(custom):
+		line = line.substr(custom.length())
+		if not line.is_empty() and NAME_SEPARATORS.contains(line[0]):
+			line = line.substr(1)
+		line = line.strip_edges()
+		named = true
+	var level: int = int(record.get("level", 1))
+	for index: int in local_view.data.interactions.size():
+		var entry: Dictionary = local_view.data.interactions[index]
+		if level < int(entry.get("l0", 0)) or level > int(entry.get("l1", 0)):
+			continue
+		if (entry.get("words", PackedStringArray()) as PackedStringArray).has(line):
+			_send.call(Packet.pet(ServerPets.Action.COMMAND, {"index": index, "named": named}))
+			return
+
+
+func handle(message: Dictionary) -> bool:
+	if int(message.get("op", -1)) != Packet.PET_EVENT:
+		return false
+	var owner_id: int = int(message.get("character_id", 0))
+	var own: bool = _field.connection == null or owner_id == _field.connection.character_id
+	match int(message.get("action", -1)):
+		ServerPets.Event.SHOWN:
+			if own:
+				_show_local(message)
+			else:
+				show_remote(owner_id, message)
+		ServerPets.Event.HIDDEN:
+			if own:
+				_hide_local(int(message.get("reason", 0)))
+			else:
+				_hide_remote(owner_id)
+		ServerPets.Event.MOVED:
+			var view: PetView = remote_views.get(owner_id)
+			if view != null:
+				view.movement.path.queue(message.get("path", []))
+		ServerPets.Event.REACTION:
+			_react(owner_id, message)
+		ServerPets.Event.LEVEL_UP:
+			var leveled: PetView = get_view(owner_id)
+			_play_effect(leveled, "Basic/LevelUp")
+			_play_sound(leveled, "levelup")
+		ServerPets.Event.CLOSENESS:
+			var amount: int = int(message.get("amount", 0))
+			var shown_name: String = str(record.get("name", ""))
+			_hud.chat_log.add_line((CLOSENESS_UP if amount > 0 else CLOSENESS_DOWN) % [shown_name, amount],
+					ChatLog.SYSTEM)
+		ServerPets.Event.POUCH:
+			item_pouch = bool(message.get("on", true))
+			if not bool(message.get("sync", false)):
+				_hud.chat_log.add_line(POUCH_ON if item_pouch else POUCH_OFF, ChatLog.SYSTEM)
+		ServerPets.Event.NAME:
+			var named_view: PetView = get_view(owner_id)
+			if named_view != null:
+				named_view.set_pet_name(str(message.get("name", "")))
+		ServerPets.Event.EQUIP:
+			var dressed: PetView = get_view(owner_id)
+			if dressed != null:
+				dressed.set_equip(int(message.get("equip", 0)))
+		ServerPets.Event.NO_FOOD_PET:
+			_hud.chat_log.add_line(NO_FOOD_PET, ChatLog.SYSTEM)
+	return true
+
+
+## A Cash-tab update: keeps the local pet's record (its closeness, fullness and level) current.
+func on_cash_slots(slots: Dictionary) -> void:
+	if slot != 0 and slots.has(slot):
+		var entry: Array = slots[slot]
+		if entry.size() > 2:
+			record = entry[2]
+		var worn: Array = _field.inventory.get(ItemData.Tab.DECO, {}).get(-ServerPets.get_equip_position(), [])
+		if local_view != null:
+			local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
+
+
+## The local pet's equip changed (an equip move in the Deco tab).
+func on_deco_slots() -> void:
+	if local_view == null:
+		return
+	var worn: Array = _field.inventory.get(ItemData.Tab.DECO, {}).get(-ServerPets.get_equip_position(), [])
+	local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
+
+
+## Another player's pet, from their enter block's "pet" or a SHOWN event.
+func show_remote(owner_id: int, info: Dictionary) -> void:
+	if info.is_empty() or int(info.get("item_id", 0)) == 0 or _field.space == null:
+		return
+	_hide_remote(owner_id)
+	var playback := MovementController.new(_field.space)
+	var foothold_id: int = int(info.get("foothold", 0))
+	playback.place(int(info.get("x", 0)), int(info.get("y", 0)), 0.0, 0.0, int(info.get("action", 0)),
+			_field.space.get_foothold(foothold_id) if foothold_id > 0 else null)
+	playback.path = MovePath.new()
+	playback.path.begin(int(playback.x), int(playback.y), 0, 0)
+	var view: PetView = PetView.create(int(info["item_id"]), str(info.get("name", "")), int(info.get("equip", 0)),
+			playback)
+	remote_views[owner_id] = view
+	_add_view(view, _field.remote_characters.get(owner_id), playback)
+
+
+## The owner left the map: its pet goes with it.
+func on_remote_left(owner_id: int) -> void:
+	_hide_remote(owner_id)
+
+
+## Leaving the map: every pet view goes (the server shows the local pet again in the next map).
+func on_map_left() -> void:
+	for view: PetView in remote_views.values():
+		if is_instance_valid(view):
+			view.queue_free()
+	remote_views.clear()
+	if is_instance_valid(local_view):
+		local_view.queue_free()
+	local_view = null
+	_controller = null
+	_pick_retry_ms.clear()
+
+
+## One logic tick (after the player's): the local pet follows and picks up; every pet plays its action.
+func tick(elapsed_ms: int, now_ms: int) -> void:
+	if local_view != null and _controller != null:
+		_controller.work(elapsed_ms)
+		_stood_ms = _stood_ms + elapsed_ms \
+				if MoveAction.get_action(_controller.move_action) == MoveAction.STAND else 0
+		local_view.tick(elapsed_ms)
+		_try_pick_up(now_ms)
+	for view: PetView in remote_views.values():
+		view.movement.play_path()
+		view.tick(elapsed_ms)
+
+
+## Sends the local pet's path since the last flush (with the character's).
+func flush_path() -> void:
+	if _controller == null or _controller.path == null:
+		return
+	var sent: Array = []
+	for element: MovePath.Element in _controller.path.elements:
+		sent.append(element.to_array())
+	_controller.path.elements.clear()
+	_controller.path.time_ms = 0
+	if not sent.is_empty():
+		_send.call(Packet.pet(ServerPets.Action.MOVE, {"path": sent}))
+
+
+func _show_local(message: Dictionary) -> void:
+	_field.hud.exclusive_gate.clear()
+	if _field.player == null or _field.space == null:
+		return
+	if is_instance_valid(local_view):
+		local_view.queue_free()
+	slot = int(message.get("slot", 0))
+	record = message.get("pet", {})
+	_controller = PetMovementController.new(_field.space, _field.player.controller)
+	_controller.place_by_owner()
+	_controller.path = MovePath.new()
+	_controller.path.begin(int(_controller.x), int(_controller.y), 0, 0)
+	_controller.warped.connect(func() -> void: _play_warp(local_view))
+	local_view = PetView.create(int(message.get("item_id", 0)), str(record.get("name", "")),
+			int(message.get("equip", 0)), _controller)
+	_stood_ms = 0
+	_add_view(local_view, _field.player, _controller)
+	on_deco_slots()
+	# TODO: the adoption intro on a first summon (pets.md "Summoning" 4) is asked of the RE.
+
+
+func _hide_local(reason: int) -> void:
+	_field.hud.exclusive_gate.clear()
+	if is_instance_valid(local_view):
+		local_view.queue_free()
+	local_view = null
+	_controller = null
+	slot = 0
+	record = {}
+	if HIDDEN_TEXTS.has(reason):
+		_hud.chat_log.add_line(HIDDEN_TEXTS[reason], ChatLog.SYSTEM)
+
+
+func _hide_remote(owner_id: int) -> void:
+	var view: PetView = remote_views.get(owner_id)
+	remote_views.erase(owner_id)
+	if is_instance_valid(view):
+		view.queue_free()
+
+
+## Puts [param view] in its movement's layer, drawn right behind [param owner_node] (when it's in that layer).
+func _add_view(view: PetView, owner_node: Node2D, movement: MovementController) -> void:
+	if owner_node != null:
+		view.set_meta(LifeDrawOrder.OWNER_META, owner_node)
+		view.set_meta(LifeDrawOrder.SIDE_META, -1)
+	var container: Node2D = _field.get_life_container(movement.layer)
+	container.add_child(view)
+	_field.follow_layer(view, movement)
+	LifeDrawOrder.sort(container)
+
+
+## A command's or food's reaction (pets.md "Speech and actions" 3): the pet plays the reaction's action and says
+## its line.
+func _react(owner_id: int, message: Dictionary) -> void:
+	var view: PetView = get_view(owner_id)
+	if view == null or view.data == null:
+		return
+	var success: bool = bool(message.get("success", false))
+	var entry: Dictionary = {}
+	if int(message.get("kind", 0)) == ServerPets.Reaction.COMMAND:
+		var index: int = int(message.get("index", -1))
+		entry = view.data.interactions[index] if index >= 0 and index < view.data.interactions.size() else {}
+	else:
+		entry = PetData.get_for_level(view.data.foods, int(message.get("level", 1)))
+	var reactions: Array = entry.get("success" if success else "fail", [])
+	var reaction_index: int = int(message.get("reaction", -1))
+	if reaction_index < 0 or reaction_index >= reactions.size():
+		return
+	var reaction: Dictionary = reactions[reaction_index]
+	var action: String = str(reaction.get("action", ""))
+	view.play_reaction(StringName(action))
+	_play_sound(view, action)
+	var lines: PackedStringArray = reaction.get("lines", PackedStringArray())
+	var line_index: int = int(message.get("line", -1))
+	if line_index >= 0 and line_index < lines.size():
+		say(owner_id, lines[line_index])
+	if int(message.get("kind", 0)) == ServerPets.Reaction.FOOD and _field.connection != null \
+			and owner_id == _field.connection.character_id:
+		var food: int = int(message.get("index", 0))
+		var item: ItemData = Assets.item(food)
+		_hud.chat_log.add_line(FOOD_LEFT % [item.item_name if item != null else "", _count_item(food)],
+				ChatLog.SYSTEM)
+
+
+## The pet of [param owner_id] says [param text]: a balloon over it for 5 s (one a second at most) and the chat log
+## line "name : text".
+func say(owner_id: int, text: String) -> void:
+	var view: PetView = get_view(owner_id)
+	if view == null or text.is_empty():
+		return
+	var now: int = _field.time_ms
+	if now - int(_last_balloon_ms.get(owner_id, -BALLOON_GAP_MS)) < BALLOON_GAP_MS:
+		return
+	_last_balloon_ms[owner_id] = now
+	if is_instance_valid(view.balloon):
+		view.balloon.queue_free()
+	var style: String = str(view.data.info.get("chatBalloon", BALLOON_STYLE)) if view.data != null else BALLOON_STYLE
+	if not Assets.has_chat_balloon(style):
+		style = BALLOON_STYLE
+	view.balloon = ChatBalloon.show_over(_field.chat_balloon_layer, Assets.chat_balloon(style), text, view,
+			Vector2i(0, -view.get_frame_top()), BALLOON_MS)
+	_hud.chat_log.add_line(SPEECH_LINE % [view.pet_name, text], SPEECH_LOG)
+
+
+## The local pet's pickups (pets.md "Pickup"): a drop its box touches that the owner may take, mesos always, items
+## with the item-pickup flag, while the Item Pouch is on; each drop at most every [constant PICK_RETRY_MS].
+func _try_pick_up(now_ms: int) -> void:
+	if not item_pouch or _controller == null:
+		return
+	var feet := Vector2i(int(_controller.x), int(_controller.y))
+	var box := Rect2i(feet + PICK_BOX.position, PICK_BOX.size)
+	var skill: int = int(record.get("skill", 0))
+	for drop: DropView in _field.drops.values():
+		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
+			continue
+		if drop.meso == 0 and not skill & ServerPets.SKILL_PICKUP_ITEM:
+			continue
+		if now_ms < int(_pick_retry_ms.get(drop.id, 0)) or not _field.may_pick_up(drop):
+			continue
+		_pick_retry_ms[drop.id] = now_ms + PICK_RETRY_MS
+		_send.call(Packet.pet(ServerPets.Action.PICKUP, {"id": drop.id}))
+		return
+
+
+func _play_warp(view: PetView) -> void:
+	if view == null:
+		return
+	var effects: SpriteAnimationSetData = Assets.effect("pet_effect")
+	var own: String = "%d/warp" % view.pet_id
+	_play_effect(view, own if effects != null and effects.animations.has(own) else "Basic/Teleport")
+
+
+## Plays the pet effect at [param path] (Effect/PetEff.img) over [param view].
+func _play_effect(view: PetView, path: String) -> void:
+	var effects: SpriteAnimationSetData = Assets.effect("pet_effect")
+	if view == null or effects == null or not effects.animations.has(path):
+		return
+	OneShotEffect.play(view.get_parent(), effects.animations[path], view.position)
+
+
+## The pet's own sound for [param action] (Sound/Pet.img/<pet>/<action>), when it has one.
+func _play_sound(view: PetView, action: String) -> void:
+	var sound: String = "Pet/%d/%s" % [view.pet_id, action] if view != null else ""
+	if not sound.is_empty() and Assets.has_exact_sound(sound):
+		Sfx.play(_field, sound, 0, view.position)
+
+
+func _count_item(item_id: int) -> int:
+	var total: int = 0
+	for entry: Array in (_field.inventory.get(ItemData.get_tab(item_id), {}) as Dictionary).values():
+		if int(entry[0]) == item_id:
+			total += int(entry[1])
+	return total

@@ -180,6 +180,14 @@ static func reactor(reactor_id: int) -> UiLayoutData:
 	return _load("%s/reactor/%07d.tres" % [root, reactor_id]) as UiLayoutData
 
 
+static func pet(pet_id: int) -> PetData:
+	return _load("%s/pet/%07d.tres" % [root, pet_id]) as PetData
+
+
+static func pet_equip(item_id: int) -> PetEquipData:
+	return _load("%s/pet_equip/%08d.tres" % [root, item_id]) as PetEquipData
+
+
 static func npc(npc_id: int) -> NpcData:
 	return _load("%s/npc/%07d.tres" % [root, npc_id]) as NpcData
 

@@ -61,6 +61,9 @@ signal game_item_used(item_id: int)
 signal store_permit_used(slot: int, item_id: int)
 ## A Beauty Album film from the Cash tab.
 signal film_used(slot: int, item_id: int)
+## A pet in the Cash tab double-clicked (summon or put away), and pet food in the Use tab (pets.md).
+signal pet_item_used(slot: int)
+signal pet_food_used(slot: int, item_id: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
@@ -432,6 +435,8 @@ func _gui_input(event: InputEvent) -> void:
 						trade_put_requested.emit(current_tab, held, Vector2.INF)
 					elif is_dead.call():
 						notice_wanted.emit(DEAD)
+					elif current_tab == ItemData.Tab.USE and _is_pet_food(held):
+						pet_food_used.emit(held, int(inventory[ItemData.Tab.USE][held][0]))
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
@@ -563,6 +568,11 @@ func _ask_meso_drop() -> void:
 
 
 ## Whether Use-tab [param slot] holds a stat-change item (a double-click uses only those).
+func _is_pet_food(slot: int) -> bool:
+	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	return not entry.is_empty() and ServerPets.is_food(int(entry[0]))
+
+
 func _is_stat_change(slot: int) -> bool:
 	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
 	@warning_ignore("integer_division")
@@ -751,6 +761,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	if ServerBeautyAlbum.FILMS.has(item_id):
 		film_used.emit(slot, item_id)
+		return
+	if ServerPets.is_pet(item_id):
+		pet_item_used.emit(slot)
 		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \

@@ -17,12 +17,14 @@ const SHIELD: int = 10
 const WEAPON: int = 11
 const RING: int = 12
 const PENDANT: int = 17
+## The pet's equip (cash slot 14; pets.md "Commands and food" 2a).
+const PET_EQUIP: int = 14
 ## Cash items are equipped at −(CASH_OFFSET + slot).
 const CASH_OFFSET: int = 100
 ## Slot by family (id / 10000); weapons (130-170) are [constant WEAPON].
 const SLOT_BY_FAMILY: Dictionary[int, int] = {
 	100: CAP, 101: FACE_ACCESSORY, 102: EYE_ACCESSORY, 103: EARRING, 104: TOP, 105: TOP, 106: BOTTOM, 107: SHOES,
-	108: GLOVES, 109: SHIELD, 110: CAPE, 111: RING, 112: PENDANT,
+	108: GLOVES, 109: SHIELD, 110: CAPE, 111: RING, 112: PENDANT, 180: PET_EQUIP,
 }
 ## The avatar category (Character.wz folder) by family.
 const CATEGORY_BY_FAMILY: Dictionary[int, String] = {

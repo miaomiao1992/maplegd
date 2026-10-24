@@ -340,6 +340,7 @@ func tick(elapsed_ms: int) -> void:
 	_end_cooldowns()
 	for session: ClientSession in sessions:
 		ServerBuffs.tick(self, session)
+		ServerPets.tick(self, session)
 	_end_time_limits()
 	if store != null and now_ms >= _next_autosave_ms:
 		_next_autosave_ms = now_ms + AUTOSAVE_MS
@@ -484,6 +485,17 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 		var group: int = _get_cooldown_group(item)
 		character.cooldowns[group] = now_ms + seconds * 1000
 		session.send_to_client(Packet.item_cooldown(group, false, seconds * 1000))
+
+
+## The pet's HP / MP pouch (pets.md "HP / MP pouch"): a summoned pet with the matching flag uses the potion as an
+## ordinary item use.
+func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
+	var pet: Dictionary = ServerPets.get_pet(session.character)
+	var skill: int = int(pet.get("skill", 0))
+	if pet.is_empty() or not skill & (ServerPets.SKILL_CONSUME_HP | ServerPets.SKILL_CONSUME_MP):
+		session.send_to_client(Packet.stat_changed({}, true))
+		return
+	_use_item(session, message)
 
 
 ## What [param item] restores of [param stat] ("hp" or "mp"): its flat amount plus its percent ("hpR") of
@@ -700,6 +712,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerBeautyAlbum.handle(self, session, message)
 		Packet.HOUSING:
 			ServerHousing.handle(self, session, message)
+		Packet.PET:
+			if int(message.get("action", -1)) == ServerPets.Action.POTION:
+				use_pet_potion(session, message)
+			else:
+				ServerPets.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -764,6 +781,13 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 						session.character.inventory.tabs[tab].duplicate(true)))
 			# A house: its info, layout and furniture state (housing.md 5).
 			get_housing().on_enter(session)
+			# The pet comes along: the owner's client makes it again by the character.
+			var pet: Dictionary = ServerPets.get_pet(session.character)
+			if not pet.is_empty():
+				var shown: Dictionary = ServerPets.get_remote_info(session.character)
+				shown.merge({"character_id": session.character.id, "slot": session.character.pet_slot,
+					"first": false, "pet": pet.duplicate()})
+				session.send_to_client(Packet.pet_event(ServerPets.Event.SHOWN, shown))
 			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 			if first_stage:
 				ServerBuffs.send_all(self, session)

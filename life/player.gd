@@ -1672,6 +1672,9 @@ func refresh_equipment() -> void:
 			var item_id: int = int(slots[slot][0])
 			if tab == ItemData.Tab.EQUIP and cash_slots.has(slot - EquipSlots.CASH_OFFSET):
 				continue
+			# The pet's equip is drawn on the pet.
+			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
+				continue
 			new_look.append([EquipSlots.get_category(item_id), item_id])
 	look = new_look
 	if avatar != null:

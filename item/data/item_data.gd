@@ -52,11 +52,14 @@ const MORPH_PREFIX: int = 221
 @export var summons: Array[Vector2i] = []
 
 
-## The inventory tab item [param item_id] goes in; [param cash] is its "cash" flag (cash equipment goes in
-## [constant Tab.DECO]).
+## The inventory tab item [param item_id] goes in: cash equipment (its info "cash", or [param cash]) goes in
+## [constant Tab.DECO].
 static func get_tab(item_id: int, cash: bool = false) -> Tab:
 	@warning_ignore("integer_division", "int_as_enum_without_cast")
 	var tab: Tab = clampi(item_id / 1000000, Tab.EQUIP, Tab.CASH) as Tab
+	if tab == Tab.EQUIP and not cash:
+		var item: ItemData = Assets.item(item_id)
+		cash = item != null and int(item.info.get("cash", 0)) != 0
 	return Tab.DECO if cash and tab == Tab.EQUIP else tab
 
 

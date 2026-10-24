@@ -62,6 +62,17 @@ var key_settings: KeySettingsData = KeySettingsData.classic()
 ## When HP / MP regeneration was last granted (server ms), to refuse requests coming too fast.
 var last_hp_regen_ms: int = -(1 << 30)
 var last_mp_regen_ms: int = -(1 << 30)
+## The summoned pet's Cash slot (0 for none; [ServerPets]), where its owner's client says it is, when it next
+## gets hungrier and when it last answered a command (server ms). A pet goes away on logout.
+var pet_slot: int = 0
+var pet_x: int = 0
+var pet_y: int = 0
+var pet_action: int = 0
+var pet_foothold: int = 0
+var next_hunger_ms: int = 0
+var last_pet_command_ms: int = -(1 << 30)
+## The Item Pouch toggle: pets pick up (pets.md "Item Pouch").
+var item_pouch: bool = true
 
 
 func _init(character_id: int, starting_stats: CharacterStats) -> void:
@@ -91,6 +102,7 @@ func to_data(saved_map: int) -> Dictionary:
 		"buy_back_day": buy_back_day,
 		"map_id": saved_map,
 		"appearance": appearance.duplicate(),
+		"item_pouch": item_pouch,
 	}
 
 
@@ -117,6 +129,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	character.buy_back_day = int(data.get("buy_back_day", 0))
 	character.map_id = int(data.get("map_id", 0))
 	character.appearance = data.get("appearance", {})
+	character.item_pouch = bool(data.get("item_pouch", true))
 	return character
 
 
@@ -135,6 +148,9 @@ func get_look() -> Array:
 			if tab == ItemData.Tab.EQUIP and covers.has(int(slot) - EquipSlots.CASH_OFFSET):
 				continue
 			var item_id: int = int((slots[slot] as Array)[0])
+			# The pet's equip is drawn on the pet ([method ServerPets.get_remote_info]).
+			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
+				continue
 			look.append([EquipSlots.get_category(item_id), item_id])
 	return look
 
@@ -143,7 +159,8 @@ func get_look() -> Array:
 func get_user_info() -> Dictionary:
 	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
 		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
-		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats()}
+		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats(),
+		"pet": ServerPets.get_remote_info(self)}
 
 
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).

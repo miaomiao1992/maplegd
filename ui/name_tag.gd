@@ -37,6 +37,11 @@ var style: int = 0:
 	set(value):
 		style = value
 		queue_redraw()
+## The NameTag.img folder [member style] is in ("pet/" for a pet's tag).
+var style_prefix: String = "":
+	set(value):
+		style_prefix = value
+		queue_redraw()
 
 
 ## A tag for a character named [param character_name] in guild [param guild] (empty for none).
@@ -98,9 +103,9 @@ func _draw_styled(font: Font, font_size: int, text: String, text_width: int, top
 	var art: UiLayoutData = Assets.ui_layout(STYLE_UI)
 	if art == null:
 		return 0
-	var left_piece: SpriteData = art.get_canvas("%d/w" % style)
-	var middle: SpriteData = art.get_canvas("%d/c" % style)
-	var right_piece: SpriteData = art.get_canvas("%d/e" % style)
+	var left_piece: SpriteData = art.get_canvas("%s%d/w" % [style_prefix, style])
+	var middle: SpriteData = art.get_canvas("%s%d/c" % [style_prefix, style])
+	var right_piece: SpriteData = art.get_canvas("%s%d/e" % [style_prefix, style])
 	if left_piece == null or middle == null or right_piece == null:
 		return 0
 	var pieces: Array[SpriteData] = [left_piece, middle, right_piece]
@@ -124,7 +129,7 @@ func _draw_styled(font: Font, font_size: int, text: String, text_width: int, top
 				Rect2(0, 0, part, middle.texture.get_height()))
 		x += part
 	draw_texture(right_piece.texture, Vector2(text_at + Vector2i(text_width, 0) - right_piece.origin))
-	var argb: int = int(art.values.get("%d/clr" % style, -1)) & 0xFFFFFFFF
+	var argb: int = int(art.values.get("%s%d/clr" % [style_prefix, style], -1)) & 0xFFFFFFFF
 	var color := Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
 	draw_string(font, Vector2(text_at.x, text_at.y + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			font_size, color)
