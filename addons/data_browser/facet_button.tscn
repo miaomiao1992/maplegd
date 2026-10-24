@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="FacetButton" type="Button"]
+texture_filter = 1
+focus_mode = 0
+theme_override_constants/icon_max_width = 24
+toggle_mode = true
+text = "Hat (220)"
