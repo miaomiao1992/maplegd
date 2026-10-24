@@ -462,6 +462,10 @@ const CRAFT_RESULT: int = CLONE_OP_BASE + 144
 const PROFESSION: int = CLONE_OP_BASE + 145
 ## The character's own new hair, face or skin ("appearance": {"skin", "face", "hair"}; the others get USER_LOOK).
 const APPEARANCE: int = CLONE_OP_BASE + 146
+## The Beauty Album ([ServerBeautyAlbum]): a request ("action" SAVE / APPLY / DELETE "tab" "slot", or FILM "slot" in
+## the Cash tab) and the album ("action", "result", "tab", "album": tab → {"open", "slots": slot → look id}).
+const BEAUTY_ALBUM: int = CLONE_OP_BASE + 147
+const BEAUTY_ALBUM_STATE: int = CLONE_OP_BASE + 148
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -1102,6 +1106,14 @@ static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dict
 	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
 	message.merge(extra)
 	return message
+
+
+static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
+	return {"op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot}
+
+
+static func beauty_album_state(action: int, result: int, tab: int, album: Dictionary) -> Dictionary:
+	return {"op": BEAUTY_ALBUM_STATE, "action": action, "result": result, "tab": tab, "album": album.duplicate(true)}
 
 
 static func appearance_changed(values: Dictionary) -> Dictionary:

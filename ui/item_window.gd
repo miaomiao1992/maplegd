@@ -59,6 +59,8 @@ signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
 signal game_item_used(item_id: int)
 ## A Store Permit in Cash tab slot [param slot] was double-clicked (social.md "Player shops" 4).
 signal store_permit_used(slot: int, item_id: int)
+## A Beauty Album film from the Cash tab.
+signal film_used(slot: int, item_id: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
@@ -746,6 +748,9 @@ func _try_cash_item(slot: int) -> void:
 	var item: ItemData = Assets.item(item_id)
 	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
 		store_permit_used.emit(slot, item_id)
+		return
+	if ServerBeautyAlbum.FILMS.has(item_id):
+		film_used.emit(slot, item_id)
 		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \

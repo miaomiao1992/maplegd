@@ -29,6 +29,7 @@ const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 const HUD_LAYER: int = 10
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
+const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
 ## Where the citizenship window opens, from Character Info (measured).
 const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
 const UI_SCALE_HEIGHT: int = 1440
@@ -453,6 +454,14 @@ func show_room_window(window: Control, on_escape: Callable) -> void:
 ## Shows the new Mailbox [param window] centered; Esc closes it.
 func show_mailbox(window: MailboxWindow) -> void:
 	_show_room(window, func() -> void: window.close_requested.emit())
+
+
+## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M).
+func show_beauty_album(window: BeautyAlbumWindow) -> void:
+	_show_room(window, func() -> void: window.close_requested.emit())
+	if equipment_window != null:
+		window.position = equipment_window.position + Vector2(equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x,
+				BEAUTY_ALBUM_MARGIN.y)
 
 
 ## Shows the Crafting Journal, centered (ui-windows.md 84; Esc closes it).

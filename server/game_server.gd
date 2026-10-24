@@ -644,6 +644,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerMail.handle(self, session, message)
 		Packet.CRAFT:
 			ServerCrafting.handle(self, session, message)
+		Packet.BEAUTY_ALBUM:
+			ServerBeautyAlbum.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -710,6 +712,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if first_stage:
 				ServerBuffs.send_all(self, session)
 				ServerQuests.send_all(session)
+				ServerBeautyAlbum.send(session)
 		Packet.USER_MOVE:
 			if session.field != null:
 				session.field.handle_user_move(session, message)

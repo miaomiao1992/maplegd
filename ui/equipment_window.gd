@@ -14,6 +14,9 @@ class_name EquipmentWindow
 extends Control
 
 signal close_requested
+## The Beauty tab's Beauty Album button, and leaving the Beauty tab (it closes the album).
+signal beauty_album_wanted
+signal beauty_tab_left
 ## Move a worn item (an Equip / Deco position) into inventory slot [param destination].
 signal move_requested(tab: int, source: int, destination: int)
 ## An inventory item was put on a slot: equip inventory [param tab] slot [param slot] at [param destination].
@@ -34,6 +37,7 @@ const TAB_NAMES: Array[String] = ["Equip", "Deco", "Beauty"]
 const PAGES: Array[String] = ["equip", "cash", "beauty"]
 const BEAUTY_LAYERS: Array[String] = ["beauty/slots/layer:hair", "beauty/slots/layer:face", "beauty/slots/layer:skin"]
 const BEAUTY_ALBUM_BUTTON: String = "beauty/button:beautyAlbum"
+const BEAUTY_TAB: int = 2
 const WEAR_DISABLED: String = "%s/canvas:wearDisabled"
 const SLOT_SIZE := Vector2(33, 33)
 ## The Beauty slots' hover areas ("beauty/slots/vector:<name>", 33 × 33) and the look part each names.
@@ -201,6 +205,10 @@ func _ready() -> void:
 				slot.shadow_alpha_twice = true
 				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_node(HELD).draw.connect(_draw_held)
+	var album: TextureButton = find_child("BeautyAlbum", true, false) as TextureButton
+	if album != null:
+		Hud.add_button_sounds(album)
+		album.pressed.connect(func() -> void: beauty_album_wanted.emit())
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
@@ -263,6 +271,8 @@ func select_tab(tab: int) -> void:
 	if tab != current_tab:
 		_let_go()
 		Sfx.play(self, "UI/Tab")
+		if current_tab == BEAUTY_TAB:
+			beauty_tab_left.emit()
 		current_tab = tab
 		refresh()
 

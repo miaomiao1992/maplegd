@@ -267,6 +267,8 @@ var trade_client: TradeClient
 var mail_client: MailClient
 ## Crafting (the Crafting Journal and the craft in progress).
 var crafting_client: CraftingClient
+## The Beauty Album.
+var beauty_album_client: BeautyAlbumClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
 ## Player shops.
@@ -853,6 +855,12 @@ func _add_hud() -> void:
 		func() -> Dictionary:
 			return {"player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms})
 	hud.crafting_wanted.connect(crafting_client.toggle)
+	beauty_album_client = BeautyAlbumClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> Dictionary:
+			return {"look": player.look if player != null else [], "gender": player_stats.gender})
+	hud.item_window.film_used.connect(beauty_album_client.use_film)
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
@@ -916,6 +924,8 @@ func _add_hud() -> void:
 				Sfx.play(self, "Game/UseShopItem")
 				connection.send(Packet.megaphone(slot, item_id, text, whisper))))
 	hud.add_equipment_window(inventory)
+	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
+	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
@@ -1096,6 +1106,8 @@ func _handle_message(message: Dictionary) -> void:
 	if trade_client != null and trade_client.handle(message):
 		return
 	if crafting_client != null and crafting_client.handle(message):
+		return
+	if beauty_album_client != null and beauty_album_client.handle(message):
 		return
 	if mail_client != null and mail_client.handle(message):
 		return
@@ -1453,6 +1465,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.APPEARANCE:
 			if player != null:
 				player.set_appearance(message["appearance"])
+				beauty_album_client.refresh()
 		Packet.CHARACTER_DATA:
 			channel = int(message.get("channel", channel))
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
