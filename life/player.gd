@@ -1410,12 +1410,8 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 	if hit:
 		# Bless absorbs its share first; a hit still deals at least 1 (combat.md 46).
 		damage = maxi(damage - DamageFormulas.get_bless_absorbed(stats, damage), 1)
-		# Magic Guard takes trunc(damage × n / 100) of it from MP, at most the MP left (buffs.md "Formulas").
-		var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
-		@warning_ignore("integer_division")
-		var mp_loss: int = mini(damage * guard / 100, stats.mp) if guard > 0 else 0
-		stats.hp = maxi(0, stats.hp - (damage - mp_loss))
-		stats.mp -= mp_loss
+		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
+		# turns the character dead (combat.md; field.md "Death and revive" 1).
 		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
