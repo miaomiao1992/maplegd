@@ -91,6 +91,9 @@ const SELECTED_TEXT_COLOR := Color.WHITE
 const CARET_BLINK_MS: int = 300
 ## AskNumber holds a 64-bit number: at most 19 digits.
 const MAX_DIGITS: int = 19
+## The characters a number answer takes.
+const DIGIT_ZERO: int = 48
+const DIGIT_NINE: int = 57
 ## Refusals (StringPool 1161, 1164, 1165 for the 64-bit AskNumber, 1167 for AskText's minimum).
 const ONLY_NUMBERS: String = "Only numbers are allowed."
 const TOO_LOW: String = "You must enter a value of\r\n%d higher."
@@ -489,7 +492,8 @@ func _type_key(key: InputEventKey) -> void:
 		_input_selected = false
 	var character: String = char(key.unicode)
 	if type == NpcScript.ASK_NUMBER:
-		if character.is_valid_int() and _input_text.length() < MAX_DIGITS:
+		# Only the digits 0-9.
+		if key.unicode >= DIGIT_ZERO and key.unicode <= DIGIT_NINE and _input_text.length() < MAX_DIGITS:
 			_input_text += character
 	elif _maximum <= 0 or _input_text.length() < _maximum:
 		_input_text += character
