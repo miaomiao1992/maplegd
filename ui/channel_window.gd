@@ -237,9 +237,21 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Left / Right ([param step] ±1): the previous / next channel in order, running across rows and wrapping from the
+## last to the first and back (live, the user 2026-10-24). Up / Down (±8): the cell a row away, no wrap. Cells that
+## can't be picked are skipped.
 func _move(step: int) -> void:
-	var index: int = (_selected if _selected >= 0 else _current) + step
-	while index >= 0 and index < _channels.size():
+	var count: int = _channels.size()
+	if count == 0:
+		return
+	var from: int = _selected if _selected >= 0 else _current
+	var wraps: bool = absi(step) == 1
+	var index: int = from + step
+	for tried: int in count:
+		if wraps:
+			index = posmod(index, count)
+		elif index < 0 or index >= count:
+			return
 		if can_pick(index):
 			_selected = index
 			_refresh()
