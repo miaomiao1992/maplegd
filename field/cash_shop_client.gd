@@ -1,0 +1,204 @@
+## The client's half of the Cash Shop (decomp/spec/login-and-channels.md "Cash Shop", "The Cash Shop window"): the
+## status bar's Cash Shop button asks to enter (refused while dead, with AP left, or on a map that forbids migration);
+## the server's stage hides the field and the HUD and shows the [CashShopStage]; the balance and the locker follow.
+## Buy (an entry's price button or the Cart's) opens the [CashShopCheckout]; its units go out one at a time, each after
+## the last reply's balance (the spec: the batch stops without it), and the batch ends with SP 590 / 581 / 580. A total
+## over the balance is refused at once (SP 601). The exit button (or Esc, asked first) leaves: the server sends the
+## character back to its map.
+class_name CashShopClient
+extends RefCounted
+
+## SP 590 / 581 / 580 / 601.
+const ALL_BOUGHT: String = "You have successfully made the purchase."
+const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
+const NONE_BOUGHT: String = "The purchase has failed."
+const NOT_ENOUGH: String = "You don't have enough cash."
+## Leaving with Esc (spec "Cash Shop" 5).
+const LEAVE_QUESTION: String = "Are you sure you want to leave the Cash Shop?"
+const CANNOT_ON_MAP: String = "You cannot do that on this map."
+## TODO_DIALOG: CW's refusal text for unspent AP isn't pinned yet.
+const AP_LEFT: String = "You cannot enter the Cash Shop while you have AP left to distribute."
+
+var stage: CashShopStage
+var locker: Array = []
+var points: int = 0
+var _field: Field
+var _hud: Hud
+var _send: Callable
+## The purchase batch: the SNs still to send, and how many were bought / failed.
+var _queue: Array[int] = []
+var _bought: int = 0
+var _failed: int = 0
+var _waiting: bool = false
+
+
+func _init(field: Field, hud: Hud, send: Callable) -> void:
+	_field = field
+	_hud = hud
+	_send = send
+
+
+func is_open() -> bool:
+	return stage != null
+
+
+## The status bar's Cash Shop button.
+func enter() -> void:
+	if is_open() or _field.player == null:
+		return
+	if _field.player_stats.hp <= 0:
+		return
+	if _field.player_stats.ap > 0:
+		_hud.show_notice(AP_LEFT)
+		return
+	var info: MapInfoData = _field.data.info if _field.data != null else null
+	if info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT:
+		_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		return
+	if not _hud.exclusive_gate.can_send(true, 500):
+		return
+	_hud.exclusive_gate.begin(true, 500)
+	_send.call(Packet.cash_shop(ServerCashShop.Action.ENTER))
+
+
+func handle(message: Dictionary) -> bool:
+	var op: int = int(message.get("op", -1))
+	# Leaving: the server's set-field takes the client back to its map.
+	if op == Packet.SET_FIELD and is_open():
+		_close()
+		return false
+	if op != Packet.CASH_SHOP_EVENT:
+		return false
+	match int(message.get("action", -1)):
+		ServerCashShop.Event.STAGE:
+			_open()
+		ServerCashShop.Event.REFUSED:
+			_hud.exclusive_gate.clear()
+			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		ServerCashShop.Event.BALANCE:
+			points = int(message.get("points", 0))
+			if stage != null:
+				stage.set_points(points)
+			_send_next()
+		ServerCashShop.Event.LOCKER:
+			locker = message.get("records", [])
+			if stage != null:
+				stage.set_locker(locker)
+		ServerCashShop.Event.BOUGHT:
+			_bought += 1
+			locker.append_array(message.get("records", []))
+			if stage != null:
+				stage.set_locker(locker)
+		ServerCashShop.Event.BUY_FAILED:
+			_failed += 1
+		ServerCashShop.Event.TO_INVENTORY:
+			var serial: int = int(message.get("serial", 0))
+			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != serial)
+			if stage != null:
+				stage.set_locker(locker)
+		ServerCashShop.Event.TO_LOCKER:
+			locker.append(message.get("record", {}))
+			if stage != null:
+				stage.set_locker(locker)
+		ServerCashShop.Event.DELETED:
+			var gone: int = int(message.get("serial", 0))
+			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
+			if stage != null:
+				stage.set_locker(locker)
+	return true
+
+
+## Esc in the shop: asks before leaving.
+func ask_leave() -> void:
+	_hud.ask_yes_no(LEAVE_QUESTION, leave)
+
+
+func leave() -> void:
+	if is_open():
+		_send.call(Packet.cash_shop(ServerCashShop.Action.LEAVE))
+
+
+func _open() -> void:
+	_hud.exclusive_gate.clear()
+	stage = CashShopStage.create()
+	if stage == null:
+		return
+	stage.leave_requested.connect(leave)
+	stage.balance_requested.connect(func() -> void: _send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)))
+	stage.buy_requested.connect(func(sn: int) -> void: _check_out([sn]))
+	stage.cart_buy_requested.connect(_check_out)
+	stage.to_inventory_requested.connect(_to_inventory)
+	stage.to_locker_requested.connect(func(tab: int, slot: int) -> void:
+		_send.call(Packet.cash_shop(ServerCashShop.Action.TO_LOCKER, {"tab": tab, "slot": slot})))
+	stage.delete_requested.connect(func(serial: int) -> void:
+		_send.call(Packet.cash_shop(ServerCashShop.Action.DELETE, {"serial": serial})))
+	stage.get_inventory = func() -> Dictionary: return _field.inventory
+	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
+	stage.get_stats = func() -> CharacterStats: return _field.player_stats
+	stage.get_pet = func() -> int:
+		return _field.pet_client.local_view.pet_id if _field.pet_client != null and _field.pet_client.has_pet() else 0
+	_field.set_world_hidden(true)
+	_hud.show_cash_shop(stage)
+	stage.set_points(points)
+	stage.set_locker(locker)
+
+
+func _close() -> void:
+	_hud.close_cash_shop()
+	stage = null
+	_queue.clear()
+	_field.set_world_hidden(false)
+
+
+## The check-out for [param sns]; its Buy sends the units.
+func _check_out(sns: Array[int]) -> void:
+	if sns.is_empty():
+		return
+	var dialog: CashShopCheckout = CashShopCheckout.create()
+	dialog.show_items(sns)
+	dialog.bought.connect(func(counts: Dictionary) -> void:
+		var catalog: CashShopData = ServerCashShop.get_catalog()
+		var total: int = 0
+		for sn: Variant in counts:
+			total += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0)) * int(counts[sn])
+		if total > points:
+			_hud.show_notice(NOT_ENOUGH)
+			return
+		_queue.clear()
+		for sn: Variant in counts:
+			for unit: int in int(counts[sn]):
+				_queue.append(int(sn))
+		_bought = 0
+		_failed = 0
+		_waiting = false
+		_send_next())
+	_hud.show_cash_shop_dialog(dialog)
+
+
+## The next unit of the batch, or its end message.
+func _send_next() -> void:
+	if _waiting:
+		_waiting = false
+	if _queue.is_empty():
+		if _bought + _failed > 0:
+			_hud.show_notice(ALL_BOUGHT if _failed == 0 else (SOME_BOUGHT if _bought > 0 else NONE_BOUGHT))
+			_bought = 0
+			_failed = 0
+		return
+	_waiting = true
+	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, {"sn": _queue.pop_front()}))
+
+
+## Locker record [param serial] into the first free slot of its item's tab (SP 153 when full).
+func _to_inventory(serial: int) -> void:
+	for record: Dictionary in locker:
+		if int(record.get("serial", 0)) != serial:
+			continue
+		var tab: int = ItemData.get_tab(int(record["item_id"]))
+		var slots: Dictionary = _field.inventory.get(tab, {})
+		for slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+			if not slots.has(slot):
+				_send.call(Packet.cash_shop(ServerCashShop.Action.TO_INVENTORY, {"serial": serial, "slot": slot}))
+				return
+		_hud.show_notice("Your inventory is full.")
+		return

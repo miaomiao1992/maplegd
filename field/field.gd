@@ -272,6 +272,7 @@ var beauty_album_client: BeautyAlbumClient
 ## Housing (the house you're in, its furniture, Visit Neighbors, edit mode).
 var housing_client: HousingClient
 var pet_client: PetClient
+var cash_shop_client: CashShopClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
 ## Player shops.
@@ -892,6 +893,13 @@ func _add_hud() -> void:
 	pet_client = PetClient.new(self, hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
+	cash_shop_client = CashShopClient.new(self, hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message))
+	hud.cash_shop_escape = cash_shop_client.ask_leave
+	hud.status_bar.button_clicked.connect(func(button_name: String) -> void:
+		if button_name == "CashShop":
+			cash_shop_client.enter())
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
@@ -1132,6 +1140,8 @@ func _enter_server() -> void:
 
 ## Handles a [param message] from the server.
 func _handle_message(message: Dictionary) -> void:
+	if cash_shop_client != null and cash_shop_client.handle(message):
+		return
 	if party_client != null and party_client.handle(message):
 		return
 	if whisper_client != null and whisper_client.handle(message):
@@ -2929,8 +2939,13 @@ func _spawn_extra_mobs() -> void:
 			connection.send(Packet.debug_spawn_mob(extra_mobs[index], x, int(below[1]), (below[0] as Foothold).id))
 
 
-## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
-## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
+## Hides the map and stops it (the Cash Shop shows instead), or shows it again.
+func set_world_hidden(world_hidden: bool) -> void:
+	if _content != null:
+		_content.visible = not world_hidden
+		_content.process_mode = Node.PROCESS_MODE_DISABLED if world_hidden else Node.PROCESS_MODE_INHERIT
+
+
 ## Keeps [param node] in the life container of [param controller]'s layer.
 func follow_layer(node: Node2D, controller: MovementController) -> void:
 	_follow_layer(node, controller)
@@ -2941,6 +2956,8 @@ func may_pick_up(drop: DropView) -> bool:
 	return _may_pick_up(drop)
 
 
+## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
+## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
 func _follow_layer(node: Node2D, controller: MovementController) -> void:
 	controller.layer_changed.connect(func(layer: int) -> void:
 			_move_to_layer.call_deferred(node, get_life_container(layer)))

@@ -95,6 +95,11 @@ var npc_dialog: NpcDialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
 var _root := Control.new()
+## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
+var cash_shop_stage: CashShopStage
+## What Esc does in the Cash Shop when no dialog is open (asks to leave).
+var cash_shop_escape: Callable
+var _cash_shop_hidden: Array[CanvasItem] = []
 ## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
 ## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
 var world_overlay := Node2D.new()
@@ -641,6 +646,50 @@ func show_notice(text: String) -> void:
 	_show_modal(NoticeDialog.show_text(text))
 
 
+## Shows the Cash Shop [param stage] centered over everything the field shows (the field's windows hide until
+## [method close_cash_shop]).
+func show_cash_shop(stage: CashShopStage) -> void:
+	close_cash_shop()
+	_cash_shop_hidden.clear()
+	for child: Node in _root.get_children():
+		var item := child as CanvasItem
+		if item != null and item.visible and child != _popups:
+			_cash_shop_hidden.append(item)
+			item.visible = false
+	cash_shop_stage = stage
+	_root.add_child(stage)
+	_root.move_child(stage, _popups.get_index())
+	_place_cash_shop()
+
+
+## Takes the Cash Shop away and shows the field's windows again.
+func close_cash_shop() -> void:
+	if is_instance_valid(cash_shop_stage):
+		cash_shop_stage.queue_free()
+	cash_shop_stage = null
+	for item: CanvasItem in _cash_shop_hidden:
+		if is_instance_valid(item):
+			item.visible = true
+	_cash_shop_hidden.clear()
+
+
+## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc.
+func show_cash_shop_dialog(dialog: Control) -> void:
+	_root.add_child(dialog)
+	_root.move_child(dialog, _popups.get_index())
+	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
+	_escape_close[dialog] = dialog.queue_free
+	_escape_stack.append(dialog)
+	dialog.tree_exiting.connect(func() -> void:
+		_escape_stack.erase(dialog)
+		_escape_close.erase(dialog))
+
+
+func _place_cash_shop() -> void:
+	if is_instance_valid(cash_shop_stage):
+		cash_shop_stage.position = ((_root.size - CashShopStage.STAGE_SIZE) / 2.0).floor() + CashShopStage.STAGE_OFFSET
+
+
 ## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs on Yes, [param on_no] on No.
 func ask_yes_no(text: String, on_yes: Callable, on_no: Callable = Callable()) -> void:
 	var dialog := NoticeDialog.ask_yes_no(text)
@@ -1027,6 +1076,10 @@ func close_top_window() -> bool:
 	if KeyDrag.is_carrying():
 		KeyDrag.end()
 	if _escape_stack.is_empty():
+		# In the Cash Shop, Esc asks to leave (login-and-channels.md "Cash Shop" 5).
+		if is_instance_valid(cash_shop_stage) and cash_shop_escape.is_valid() and _modals.is_empty():
+			cash_shop_escape.call()
+			return true
 		return false
 	_escape_close[_escape_stack[-1]].call()
 	return true
@@ -1247,6 +1300,7 @@ func _fit() -> void:
 		if quick_slot != null:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
+	_place_cash_shop()
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
 	if old_screen == _root.size:
 		return

@@ -1,0 +1,733 @@
+## The Cash Shop stage (login-and-channels.md "The Cash Shop window"; UI/CashShopUI.img, 1366 × 768; live
+## 2026-10-24_18-55-25): the whole image built as nodes (its scene res://ui/<client>/CashShopUI.tscn), shown at
+## [constant STAGE_OFFSET] (live: every piece sits 6 px right and 1 down of its origin; x matches the screen center
+## minus cameraPos 677), with [method build_extras] adding the dynamic parts:
+## - the category tabs (tab:category): 82 px apart from lt.x 459, ending at rb.y 119 (the selected one taller); the
+##   Cart (tab 7) right-aligned to rb.x 1167 (live);
+## - the category bar (categoryBar/<tab>) with its sub-tabs "A | B | C" (Arial 12 black, the current one bold);
+## - the search box at layer:searchBackgrnd, the "No results found." cover;
+## - the grid: 15 [CashShopEntry] (3 across, 5 down) from entry_lt (458, 181), 238 × 90 apart (the entry and 3 px;
+##   live);
+## - the pager "1 | 2" (Arial 14 white, the current page bold, M) centered between page_lt.x and page_rb.x at
+##   entry_lt.y + 90 × rows − 3 (login-and-channels.md 7); the bold sub-tab text is antialiased (live);
+## - a single click selects only on the Cart (its buy checks, up to 5: SP 6007) and on the beauty / crate sub-tabs (the
+##   cyan frame, one at a time); elsewhere it does nothing; the Cart's "Total %d" (Arial 12 white, the checked ones)
+##   at (923, 644) and their sum (Arial 14 white) right-aligned to (1094, 643);
+## - the Maple Points balance (the clone's only currency: CW's Leaf Points row) at leafPointValue;
+## - the Cash Inventory (the account's locker; 2 rows, sorted Newest / NameDesc / NameAsc, searched by name) and the
+##   Item Inventory (the Cash and Deco tabs, 3 rows, in slot order) as [CashShopItemGrid]s at their list_lt, with
+##   moveToInven / destroy / moveToLocker (a double-click moves too); the move confirmations (askMove) aren't built;
+## - the preview: the job (#1368B8) and name (black) centered on jobName / charName (Arial 12), the character
+##   standing with its feet at (319, 244) and its pet by it at (399, 241) under its kind's name (live; M).
+## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
+class_name CashShopStage
+extends Control
+
+signal leave_requested
+signal buy_requested(sn: int)
+signal cart_buy_requested(sns: Array[int])
+signal detail_requested(sn: int)
+signal balance_requested
+signal to_inventory_requested(serial: int)
+signal to_locker_requested(tab: int, slot: int)
+signal delete_requested(serial: int)
+
+const UI_NAME: String = "CashShopUI"
+const TEMPLATES: Array[String] = ["saleEntry", "checkOut", "slotEntity", "sendGift", "receiveGift", "packageDetail",
+	"tooltipPackage", "BeautyPreview", "CashShopGuide", "SpecialPreview", "cameraPos", "cashLocker/combo_sort",
+	"itemInven/combo_sort", "itemInven/tab_inven", "preview/sprite_magnify"]
+const STAGE_OFFSET := Vector2(6, 1)
+const STAGE_SIZE := Vector2(1366, 768)
+const TAB_STEP: float = 82.0
+const CART_TAB: int = 7
+const GRID_STEP := Vector2(238, 90)
+const COLUMNS: int = 3
+const ROWS: int = 5
+const PER_PAGE: int = COLUMNS * ROWS
+const PAGER_SIZE: int = 14
+const TOTAL_SIZE: int = 14
+const CART_TOO_MANY: String = "You can only purchase up to %d items at a time."
+const CART_FULL: String = "You can store up to %d types of items in your cart."
+const CART_MAX: int = 15
+const CHECK_MAX: int = 5
+const TOTAL_FORMAT: String = "Total %d"
+## The beauty and crate sub-tabs (category, sub), where a click selects (login-and-channels.md 7).
+const SELECTING_SUBS: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2i(4, 1)]
+## Coupon item families with a detail button (eye color 5152100+, hair color 5151xxx, skin 5153xxx; login-and-
+## channels.md 7).
+const COUPON_FAMILIES: Array[int] = [515]
+const SUB_SEPARATOR: String = " | "
+const PAGE_SEPARATOR: String = " | "
+const FONT_SIZE: int = 12
+const NO_RESULTS: String = "No results found."
+const SEARCH_LIMIT: int = 20
+const CONTEXT: NodePath = ^"context"
+const LOCKER_SORTS: Array[String] = ["Newest", "NameDesc", "NameAsc"]
+const INVENTORY_SORTS: Array[String] = ["Default", "NameDesc", "NameAsc"]
+const INVENTORY_TABS: Array[int] = [ItemData.Tab.CASH, ItemData.Tab.DECO]
+const JOB_COLOR := Color8(0x13, 0x68, 0xB8)
+## The panels' empty text (live 2026-10-24_18-55-50; the color is M).
+const NO_ITEMS: String = "No items found."
+const NO_ITEMS_COLOR := Color8(0x31, 0x55, 0x73)
+const AVATAR_AT := Vector2(319, 244)
+const PET_AT := Vector2(399, 241)
+const DELETE_QUESTION: String = "Are you sure you want to delete this item?\r\nDeleted items cannot be restored."
+
+var catalog: CashShopData
+var tab: int = 0
+var sub: int = 0
+var page: int = 0
+var search: String = ""
+var points: int = 0
+## The cart's commodity SNs (up to 15 kinds), and the ones checked for buying (up to 5).
+var cart: Array[int] = []
+var cart_checked: Array[int] = []
+## The entry with the selection frame (0 for none).
+var selected_sn: int = 0
+## The account's locker records ([method ServerCashShop.make_record]'s fields).
+var locker: Array = []
+var locker_sort: int = 0
+var inventory_tab: int = 0
+## The field's inventory, the character's look and stats (set by the client).
+var get_inventory: Callable = func() -> Dictionary: return {}
+var get_look: Callable = func() -> Array: return []
+var get_stats: Callable = func() -> CharacterStats: return null
+var get_pet: Callable = func() -> int: return 0
+var _locker_shown: Array[Dictionary] = []
+var _inventory_shown: Array[Dictionary] = []
+
+
+static func create() -> CashShopStage:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
+	return load(path).instantiate() as CashShopStage if ResourceLoader.exists(path) else null
+
+
+## Adds the dynamic nodes (saved with the scene) over the built image.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	for template: String in TEMPLATES:
+		var node: CanvasItem = get_node_or_null(template)
+		if node != null:
+			node.visible = false
+	var context: Control = get_node(CONTEXT)
+	# The image's own tab and bar art become the dynamic ones below.
+	for piece: String in ["tab_category", "categoryBar"]:
+		(context.get_node(piece) as CanvasItem).visible = false
+	var tabs := Control.new()
+	tabs.name = "Tabs"
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	context.add_child(tabs)
+	for index: int in CART_TAB + 1:
+		var tab_art := TextureRect.new()
+		tab_art.name = "Tab%d" % index
+		tab_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tabs.add_child(tab_art)
+	var bar := TextureRect.new()
+	bar.name = "Bar"
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	context.add_child(bar)
+	var subs := Control.new()
+	subs.name = "Subs"
+	subs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	subs.position = Vector2(layout.get_vector("context/vector:subcategory_lt"))
+	context.add_child(subs)
+	var search_box: LineEdit = RoomChatLog.make_plain_input(SEARCH_LIMIT)
+	search_box.name = "Search"
+	search_box.keep_editing_on_text_submit = false
+	var search_lt := Vector2(layout.get_vector("context/edit:searchEntity/lt"))
+	var search_rb := Vector2(layout.get_vector("context/edit:searchEntity/rb"))
+	search_box.position = search_lt
+	search_box.size = search_rb - search_lt
+	context.add_child(search_box)
+	var grid := Control.new()
+	grid.name = "Grid"
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	context.add_child(grid)
+	var grid_lt := Vector2(layout.get_vector("context/vector:entry_lt"))
+	for index: int in PER_PAGE:
+		var entry: CashShopEntry = CashShopEntry.create()
+		entry.name = "Entry%d" % index
+		@warning_ignore("integer_division")
+		entry.position = grid_lt + Vector2(GRID_STEP.x * (index % COLUMNS), GRID_STEP.y * (index / COLUMNS))
+		grid.add_child(entry)
+	var no_result := UiText.new()
+	no_result.name = "NoResultText"
+	no_result.font = Assets.ui_font(FONT_SIZE)
+	no_result.font_size = FONT_SIZE
+	no_result.color = Color.WHITE
+	no_result.text = NO_RESULTS
+	no_result.size = Vector2(200, FONT_SIZE + 4)
+	context.add_child(no_result)
+	var pager := Control.new()
+	pager.name = "Pager"
+	pager.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	context.add_child(pager)
+	var balance := UiText.new()
+	balance.name = "Points"
+	balance.font = Assets.ui_font(FONT_SIZE)
+	balance.font_size = FONT_SIZE
+	balance.color = Color.BLACK
+	balance.align_right = true
+	balance.size = Vector2(160, FONT_SIZE + 4)
+	var value_at := Vector2(layout.get_vector("context/vector:leafPointValue"))
+	balance.position = value_at - Vector2(balance.size.x, 0)
+	context.add_child(balance)
+	var label := UiText.new()
+	label.name = "PointsLabel"
+	label.font = Assets.ui_font(FONT_SIZE)
+	label.font_size = FONT_SIZE
+	label.color = Color8(0x13, 0x68, 0xB8)
+	label.text = "Maple Points"
+	label.size = Vector2(160, FONT_SIZE + 4)
+	label.position = Vector2(layout.get_vector("context/vector:leafPointLabel"))
+	context.add_child(label)
+	var count_text := UiText.new()
+	count_text.name = "CartCount"
+	count_text.font = Assets.ui_font(FONT_SIZE)
+	count_text.font_size = FONT_SIZE
+	count_text.color = Color.WHITE
+	count_text.size = Vector2(120, FONT_SIZE + 4)
+	count_text.position = Vector2(layout.get_vector("context/vector:cartSelectedCount"))
+	context.add_child(count_text)
+	var sum_text := UiText.new()
+	sum_text.name = "CartSum"
+	sum_text.font = Assets.ui_font(TOTAL_SIZE)
+	sum_text.font_size = TOTAL_SIZE
+	sum_text.color = Color.WHITE
+	sum_text.align_right = true
+	sum_text.size = Vector2(160, TOTAL_SIZE + 4)
+	sum_text.position = Vector2(layout.get_vector("context/vector:cartSelectedPrice")) - Vector2(sum_text.size.x, 0)
+	context.add_child(sum_text)
+	for link: String in ["button_chargeCash", "button_probability"]:
+		(context.get_node(link) as TextureButton).disabled = true
+	_build_panels(layout)
+	_build_preview(layout)
+
+
+## The locker and inventory grids, their search boxes, combos and tabs.
+func _build_panels(layout: UiLayoutData) -> void:
+	for panel: String in ["cashLocker", "itemInven"]:
+		var group: Control = get_node(panel)
+		for piece: String in ["canvas_askMoveBack", "canvas_askMoveIcon", "button_askMoveConfirm", "button_askMoveCancel",
+				"canvas_noResult"]:
+			(group.get_node(piece) as CanvasItem).visible = false
+		var rows: int = 2 if panel == "cashLocker" else 3
+		var list_lt := Vector2(layout.get_vector(panel + "/vector:list_lt"))
+		var scroll_lt := Vector2(layout.get_vector(panel + "/scroll:scrEntity/lt"))
+		var grid: CashShopItemGrid = CashShopItemGrid.create(rows, scroll_lt - list_lt,
+				int(layout.get_value(panel + "/scroll:scrEntity/length", 72)))
+		grid.name = "Grid"
+		grid.position = list_lt
+		group.add_child(grid)
+		var search_box: LineEdit = RoomChatLog.make_plain_input(SEARCH_LIMIT)
+		search_box.name = "Search"
+		search_box.keep_editing_on_text_submit = false
+		var search_lt := Vector2(layout.get_vector(panel + "/edit:editSearch/lt"))
+		search_box.position = search_lt
+		search_box.size = Vector2(layout.get_vector(panel + "/edit:editSearch/rb")) - search_lt
+		group.add_child(search_box)
+		var combo: CashShopCombo = CashShopCombo.create(layout, panel + "/combo:sort",
+				LOCKER_SORTS if panel == "cashLocker" else INVENTORY_SORTS)
+		combo.name = "Sort"
+		group.add_child(combo)
+		var no_result := UiText.new()
+		no_result.name = "NoResultText"
+		no_result.font = Assets.ui_font(FONT_SIZE)
+		no_result.font_size = FONT_SIZE
+		no_result.color = NO_ITEMS_COLOR
+		no_result.text = NO_ITEMS
+		no_result.size = Vector2(160, FONT_SIZE + 4)
+		no_result.position = Vector2(layout.get_vector(panel + "/vector:noResultText"))
+		no_result.visible = false
+		group.add_child(no_result)
+	var tabs := Control.new()
+	tabs.name = "Tabs"
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_node(^"itemInven").add_child(tabs)
+	for index: int in INVENTORY_TABS.size():
+		var tab_art := TextureRect.new()
+		tab_art.name = "Tab%d" % index
+		tab_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tabs.add_child(tab_art)
+
+
+## The preview's job / name row, the character and its pet.
+func _build_preview(layout: UiLayoutData) -> void:
+	var preview: Control = get_node(^"preview")
+	for piece: String in ["button_petOff", "button_stopAction", "layer_preview_back", "layer_zoom_frame",
+			"button_zoomIn", "button_zoomOut", "button_preview_back0", "button_preview_back1", "button_preview_back2",
+			"button_preview_back3", "button_preview_back4", "layer_preview_back1", "layer_preview_back2",
+			"layer_preview_back3", "layer_preview_back4"]:
+		(preview.get_node(piece) as CanvasItem).visible = false
+	for row: String in ["jobName", "charName"]:
+		var line := UiText.new()
+		line.name = row.capitalize().replace(" ", "")
+		line.font = Assets.ui_font(FONT_SIZE)
+		line.font_size = FONT_SIZE
+		line.color = JOB_COLOR if row == "jobName" else Color.BLACK
+		line.size = Vector2(120, FONT_SIZE + 4)
+		line.position = Vector2(layout.get_vector("preview/vector:" + row))
+		preview.add_child(line)
+	var view := Control.new()
+	view.name = "View"
+	view.clip_contents = true
+	var back: SpriteData = layout.get_canvas("preview/layer:preview_back0")
+	view.position = -Vector2(back.origin)
+	view.size = back.texture.get_size()
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_child(view)
+	preview.move_child(view, preview.get_node(^"layer_preview_back0").get_index() + 1)
+	var avatar := Avatar.new()
+	avatar.name = "Avatar"
+	avatar.position = AVATAR_AT - view.position
+	view.add_child(avatar)
+	var tag := NameTag.new()
+	tag.name = "NameTag"
+	tag.position = AVATAR_AT - view.position
+	view.add_child(tag)
+	var pet := SpriteAnimationPlayer.new()
+	pet.name = "Pet"
+	pet.position = PET_AT - view.position
+	view.add_child(pet)
+	var pet_tag := NameTag.new()
+	pet_tag.name = "PetTag"
+	pet_tag.position = PET_AT - view.position
+	view.add_child(pet_tag)
+
+
+func _ready() -> void:
+	if not has_node(CONTEXT):
+		return
+	catalog = ServerCashShop.get_catalog()
+	var context: Control = get_node(CONTEXT)
+	var exit: TextureButton = context.get_node(^"button_exit")
+	Hud.add_button_sounds(exit)
+	exit.pressed.connect(func() -> void: leave_requested.emit())
+	var check: TextureButton = context.get_node(^"button_checkCash")
+	Hud.add_button_sounds(check)
+	check.pressed.connect(func() -> void: balance_requested.emit())
+	# CW's Coupon button is disabled; Charge and the rates open web pages (out of scope).
+	(context.get_node(^"button_coupon") as TextureButton).disabled = true
+	var search_box: LineEdit = context.get_node(^"Search")
+	search_box.text_changed.connect(func(typed: String) -> void:
+		search = typed.strip_edges()
+		page = 0
+		refresh())
+	_connect_panels(context)
+	for entry: Node in context.get_node(^"Grid").get_children():
+		var cell: CashShopEntry = entry
+		cell.buy_pressed.connect(func(sn: int) -> void: buy_requested.emit(sn))
+		cell.detail_pressed.connect(func(sn: int) -> void: detail_requested.emit(sn))
+		cell.cart_toggled.connect(_toggle_cart)
+		cell.selected.connect(_on_entry_clicked)
+	refresh()
+
+
+func _connect_panels(context: Control) -> void:
+	var locker_group: Control = get_node(^"cashLocker")
+	var inventory_group: Control = get_node(^"itemInven")
+	var locker_grid: CashShopItemGrid = locker_group.get_node(^"Grid")
+	var inventory_grid: CashShopItemGrid = inventory_group.get_node(^"Grid")
+	locker_grid.activated.connect(func(index: int) -> void: _move_to_inventory(index))
+	inventory_grid.activated.connect(func(index: int) -> void: _move_to_locker(index))
+	var to_inventory: TextureButton = locker_group.get_node(^"button_moveToInven")
+	to_inventory.pressed.connect(func() -> void: _move_to_inventory(locker_grid.selected_index))
+	var destroy: TextureButton = locker_group.get_node(^"button_destroy")
+	destroy.pressed.connect(func() -> void:
+		var record: Dictionary = locker_grid.get_selected()
+		if not record.is_empty():
+			var serial: int = int(record.get("serial", 0))
+			var hud: Hud = _find_hud()
+			if hud != null:
+				hud.ask_yes_no(DELETE_QUESTION, func() -> void: delete_requested.emit(serial))
+			else:
+				delete_requested.emit(serial))
+	var to_locker: TextureButton = inventory_group.get_node(^"button_moveToLocker")
+	to_locker.pressed.connect(func() -> void: _move_to_locker(inventory_grid.selected_index))
+	(locker_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void: _show_locker())
+	(inventory_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void:
+		_show_inventory())
+	(locker_group.get_node(^"Sort") as CashShopCombo).chosen.connect(func(index: int) -> void:
+		locker_sort = index
+		_show_locker())
+	var cart_buy: TextureButton = context.get_node(^"button_cartBuy")
+	cart_buy.pressed.connect(func() -> void:
+		if not cart_checked.is_empty():
+			cart_buy_requested.emit(cart_checked.duplicate()))
+	var cart_delete: TextureButton = context.get_node(^"button_cartDelete")
+	cart_delete.pressed.connect(func() -> void:
+		for sn: int in cart_checked:
+			cart.erase(sn)
+		cart_checked.clear()
+		refresh())
+	inventory_group.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		for index: int in INVENTORY_TABS.size():
+			var art: TextureRect = inventory_group.get_node("Tabs/Tab%d" % index)
+			if Rect2(art.position, art.size).has_point(click.position) and index != inventory_tab:
+				inventory_tab = index
+				_show_inventory()
+				return)
+	inventory_group.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func _find_hud() -> Hud:
+	var node: Node = get_parent()
+	while node != null and not node is Hud:
+		node = node.get_parent()
+	return node as Hud
+
+
+## The locker's records to show ([param records]) and the inventory and preview again.
+func set_locker(records: Array) -> void:
+	locker = records
+	if has_node(CONTEXT):
+		_show_locker()
+		_show_inventory()
+		_show_preview()
+
+
+func _show_locker() -> void:
+	var group: Control = get_node(^"cashLocker")
+	var query: String = (group.get_node(^"Search") as LineEdit).text.strip_edges().to_lower()
+	var shown: Array[Dictionary] = []
+	for record: Variant in locker:
+		var item: ItemData = Assets.item(int((record as Dictionary).get("item_id", 0)))
+		if query.is_empty() or (item != null and item.item_name.to_lower().contains(query)):
+			shown.append(record)
+	match locker_sort:
+		0:
+			shown.reverse()
+		1, 2:
+			shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				var name_a: String = _item_name(int(a.get("item_id", 0)))
+				var name_b: String = _item_name(int(b.get("item_id", 0)))
+				return name_a > name_b if locker_sort == 1 else name_a < name_b)
+	_locker_shown = shown
+	var grid: CashShopItemGrid = group.get_node(^"Grid")
+	grid.stats = get_stats.call()
+	grid.set_entries(shown)
+	_show_no_result(group, shown.is_empty())
+
+
+func _show_inventory() -> void:
+	var group: Control = get_node(^"itemInven")
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	var lt := Vector2(layout.get_vector("itemInven/tab:inven/lt"))
+	var x: float = lt.x
+	for index: int in INVENTORY_TABS.size():
+		var art: TextureRect = group.get_node("Tabs/Tab%d" % index)
+		var sprite: SpriteData = layout.get_canvas("itemInven/tab:inven/%s/%d" % [
+				"selected" if index == inventory_tab else "normal", index])
+		art.texture = sprite.texture if sprite != null else null
+		if sprite != null:
+			art.size = sprite.texture.get_size()
+			art.position = Vector2(x, Vector2(layout.get_vector("itemInven/tab:inven/rb")).y - art.size.y)
+			x += art.size.x
+	var tab_id: int = INVENTORY_TABS[inventory_tab]
+	var slots: Dictionary = (get_inventory.call() as Dictionary).get(tab_id, {})
+	var query: String = (group.get_node(^"Search") as LineEdit).text.strip_edges().to_lower()
+	var ordered: Array = slots.keys().filter(func(slot: Variant) -> bool: return int(slot) > 0)
+	ordered.sort()
+	var shown: Array[Dictionary] = []
+	for slot: Variant in ordered:
+		var entry: Array = slots[slot]
+		if not query.is_empty() and not _item_name(int(entry[0])).to_lower().contains(query):
+			continue
+		shown.append({"item_id": int(entry[0]), "count": int(entry[1]), "data": entry[2] if entry.size() > 2 else {},
+			"tab": tab_id, "slot": int(slot)})
+	_inventory_shown = shown
+	var grid: CashShopItemGrid = group.get_node(^"Grid")
+	grid.stats = get_stats.call()
+	grid.set_entries(shown)
+	_show_no_result(group, shown.is_empty())
+
+
+## The panel's "No items found." cover (the icon and its text at noResultText).
+func _show_no_result(group: Control, empty: bool) -> void:
+	(group.get_node(^"canvas_noResult") as CanvasItem).visible = empty
+	(group.get_node(^"NoResultText") as CanvasItem).visible = empty
+
+
+func _move_to_inventory(index: int) -> void:
+	if index >= 0 and index < _locker_shown.size():
+		to_inventory_requested.emit(int(_locker_shown[index].get("serial", 0)))
+
+
+func _move_to_locker(index: int) -> void:
+	if index >= 0 and index < _inventory_shown.size():
+		to_locker_requested.emit(int(_inventory_shown[index]["tab"]), int(_inventory_shown[index]["slot"]))
+
+
+## The preview's character (its look and name tag), job / name row and pet.
+func _show_preview() -> void:
+	var preview: Control = get_node(^"preview")
+	var stats: CharacterStats = get_stats.call()
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	if stats != null:
+		var job: UiText = preview.get_node(^"JobName")
+		job.text = str(StatusBar.JOB_NAMES.get(stats.job, ""))
+		job.position.x = float(layout.get_vector("preview/vector:jobName").x) - floorf(_width(job.font, job.text) / 2.0)
+		var char_name: UiText = preview.get_node(^"CharName")
+		char_name.text = stats.character_name
+		char_name.position.x = float(layout.get_vector("preview/vector:charName").x) \
+				- floorf(_width(char_name.font, char_name.text) / 2.0)
+		(preview.get_node(^"View/NameTag") as NameTag).lines = NameTag.character_lines(stats.character_name)
+	var avatar: Avatar = preview.get_node(^"View/Avatar")
+	avatar.wear(get_look.call())
+	avatar.show_action(avatar.stand_action, true)
+	var pet_id: int = get_pet.call()
+	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
+	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
+	pet.animation = data.animations.get(&"stand0") if data != null else null
+	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] \
+			if data != null else []
+
+
+static func _item_name(item_id: int) -> String:
+	var item: ItemData = Assets.item(item_id)
+	return item.item_name if item != null else ""
+
+
+## Shows the balance.
+func set_points(new_points: int) -> void:
+	points = new_points
+	if has_node(CONTEXT):
+		(get_node(CONTEXT).get_node(^"Points") as UiText).text = CashShopEntry.format_points(points)
+
+
+## Opens tab [param new_tab] (sub-tab 0, page 0).
+func select_tab(new_tab: int, new_sub: int = 0) -> void:
+	tab = clampi(new_tab, 0, CART_TAB)
+	sub = new_sub
+	page = 0
+	selected_sn = 0
+	refresh()
+
+
+## The commodities the current tab / sub-tab shows, filtered by the search (the item name containing it, any case).
+func get_entries() -> Array[int]:
+	var listed: Array[int] = []
+	if catalog == null:
+		return listed
+	if tab == CART_TAB:
+		listed = cart.duplicate()
+	elif tab < catalog.categories.size():
+		var subs: Array = catalog.categories[tab]["subs"]
+		if sub < subs.size():
+			listed = catalog.get_sub_entries(subs[sub])
+	if search.is_empty() or tab == CART_TAB:
+		return listed
+	return listed.filter(func(sn: int) -> bool:
+		var item: ItemData = Assets.item(int((catalog.commodities[sn] as Dictionary).get("ItemId", 0)))
+		return item != null and item.item_name.to_lower().contains(search.to_lower()))
+
+
+func get_page_count() -> int:
+	@warning_ignore("integer_division")
+	return maxi((get_entries().size() + PER_PAGE - 1) / PER_PAGE, 1)
+
+
+func refresh() -> void:
+	if not has_node(CONTEXT) or catalog == null:
+		return
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	var context: Control = get_node(CONTEXT)
+	_show_tabs(layout, context)
+	_show_subs(layout, context)
+	var entries: Array[int] = get_entries()
+	page = clampi(page, 0, get_page_count() - 1)
+	var grid: Control = context.get_node(^"Grid")
+	for index: int in PER_PAGE:
+		var cell: CashShopEntry = grid.get_child(index)
+		var at: int = page * PER_PAGE + index
+		var sn: int = entries[at] if at < entries.size() else 0
+		cell.in_cart = cart.has(sn)
+		cell.is_selected = sn != 0 and sn == selected_sn
+		var commodity: Dictionary = catalog.commodities.get(sn, {})
+		var item_id: int = int(commodity.get("ItemId", 0))
+		cell.is_selected = sn != 0 and (cart_checked.has(sn) if tab == CART_TAB else sn == selected_sn)
+		cell.show_commodity(sn, commodity, catalog.is_package(item_id) or _is_coupon(item_id), tab == CART_TAB)
+	var empty: bool = entries.is_empty()
+	(context.get_node(^"layer_noResultsFound") as CanvasItem).visible = empty
+	var no_result: UiText = context.get_node(^"NoResultText")
+	no_result.visible = empty
+	var center := Vector2(layout.get_vector("context/vector:noResultText"))
+	no_result.position = Vector2(floorf(center.x - _width(no_result.font, NO_RESULTS) / 2.0), center.y)
+	(context.get_node(^"Search") as CanvasItem).visible = tab != CART_TAB
+	(context.get_node(^"layer_searchBackgrnd") as CanvasItem).visible = tab != CART_TAB
+	for piece: String in ["canvas_cartCheckOut", "button_cartDelete", "button_cartBuy", "CartCount", "CartSum"]:
+		(context.get_node(piece) as CanvasItem).visible = tab == CART_TAB
+	var sum: int = 0
+	for sn: int in cart_checked:
+		sum += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0))
+	(context.get_node(^"CartCount") as UiText).text = TOTAL_FORMAT % cart_checked.size()
+	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(sum)
+	_show_pager(layout, context)
+
+
+func _show_tabs(layout: UiLayoutData, context: Control) -> void:
+	var tabs: Control = context.get_node(^"Tabs")
+	for index: int in CART_TAB + 1:
+		var art: TextureRect = tabs.get_node("Tab%d" % index)
+		var chosen: bool = index == tab
+		var sprite: SpriteData = layout.get_canvas("context/tab:category/%s/%d" % ["selected" if chosen else "normal",
+				index])
+		art.texture = sprite.texture if sprite != null else null
+		if sprite == null:
+			continue
+		art.size = sprite.texture.get_size()
+		var lt := Vector2(layout.get_vector("context/tab:category/lt"))
+		var rb := Vector2(layout.get_vector("context/tab:category/rb"))
+		var left: float = rb.x - art.size.x if index == CART_TAB else lt.x + TAB_STEP * index
+		art.position = Vector2(left, rb.y - art.size.y)
+	# The selected tab draws over its neighbors.
+	tabs.move_child(tabs.get_node("Tab%d" % tab), -1)
+	var bar: TextureRect = context.get_node(^"Bar")
+	var bar_art: SpriteData = layout.get_canvas("context/categoryBar/%d" % tab)
+	bar.texture = bar_art.texture if bar_art != null else null
+	if bar_art != null:
+		bar.position = -Vector2(bar_art.origin)
+		bar.size = bar_art.texture.get_size()
+
+
+## The sub-tab names "A | B | C" (the current one bold); none on the Cart.
+func _show_subs(_layout: UiLayoutData, context: Control) -> void:
+	var holder: Control = context.get_node(^"Subs")
+	for child: Node in holder.get_children():
+		child.queue_free()
+	if tab >= catalog.categories.size():
+		return
+	var x: float = 0.0
+	var subs: Array = catalog.categories[tab]["subs"]
+	for index: int in subs.size():
+		if index > 0:
+			x += _add_text(holder, SUB_SEPARATOR, x, false)
+		x += _add_text(holder, str(subs[index]["name"]), x, index == sub)
+
+
+## The pager "1 | 2", the current page bold.
+func _show_pager(layout: UiLayoutData, context: Control) -> void:
+	var holder: Control = context.get_node(^"Pager")
+	for child: Node in holder.get_children():
+		child.queue_free()
+	var pages: int = get_page_count()
+	var x: float = 0.0
+	var parts: Array[UiText] = []
+	for index: int in pages:
+		if index > 0:
+			parts.append(_make_line(PAGE_SEPARATOR, false, Color.WHITE, PAGER_SIZE))
+		parts.append(_make_line(str(index + 1), index == page, Color.WHITE, PAGER_SIZE))
+	var total: float = 0.0
+	for part: UiText in parts:
+		total += _width(part.font, part.text, PAGER_SIZE)
+	var center: float = (layout.get_vector("context/vector:page_lt").x + layout.get_vector("context/vector:page_rb").x) / 2.0
+	var top: float = float(layout.get_vector("context/vector:entry_lt").y) + GRID_STEP.y * ROWS - 3.0
+	x = floorf(center - total / 2.0)
+	for part: UiText in parts:
+		part.position = Vector2(x - holder.position.x, top)
+		holder.add_child(part)
+		x += _width(part.font, part.text, PAGER_SIZE)
+
+
+func _add_text(holder: Control, text: String, x: float, bold: bool) -> float:
+	var line: UiText = _make_line(text, bold, Color.BLACK)
+	line.position = Vector2(x, 0)
+	holder.add_child(line)
+	return _width(line.font, text)
+
+
+func _make_line(text: String, bold: bool, color: Color, font_size: int = FONT_SIZE) -> UiText:
+	var line := UiText.new()
+	line.font = Assets.ui_font(font_size, bold, "arial", bold and font_size == FONT_SIZE)
+	line.font_size = font_size
+	line.color = color
+	line.text = text
+	line.size = Vector2(_width(line.font, text, font_size) + 2, font_size + 4)
+	return line
+
+
+func _toggle_cart(sn: int) -> void:
+	if cart.has(sn):
+		cart.erase(sn)
+		cart_checked.erase(sn)
+	elif cart.size() >= CART_MAX:
+		var hud: Hud = _find_hud()
+		if hud != null:
+			hud.show_notice(CART_FULL % CART_MAX)
+		return
+	else:
+		cart.append(sn)
+	refresh()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var at: Vector2 = click.position
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	var tab_lt := Vector2(layout.get_vector("context/tab:category/lt"))
+	var tab_rb := Vector2(layout.get_vector("context/tab:category/rb"))
+	# A tab: its column, or the Cart.
+	if at.y >= tab_lt.y and at.y < tab_rb.y:
+		if at.x >= tab_rb.x - TAB_STEP and at.x < tab_rb.x:
+			select_tab(CART_TAB)
+		elif at.x >= tab_lt.x and at.x < tab_lt.x + TAB_STEP * CART_TAB:
+			select_tab(int((at.x - tab_lt.x) / TAB_STEP))
+		return
+	var context: Control = get_node(CONTEXT)
+	# A sub-tab name.
+	var holder: Control = context.get_node(^"Subs")
+	var index: int = 0
+	for child: Node in holder.get_children():
+		var line: UiText = child
+		if line.text == SUB_SEPARATOR:
+			continue
+		if Rect2(holder.position + line.position, line.size).has_point(at):
+			select_tab(tab, index)
+			return
+		index += 1
+	# A page number.
+	var pager: Control = context.get_node(^"Pager")
+	var number: int = 0
+	for child: Node in pager.get_children():
+		var part: UiText = child
+		if part.text == PAGE_SEPARATOR:
+			continue
+		if Rect2(pager.position + part.position, part.size).has_point(at):
+			page = number
+			refresh()
+			return
+		number += 1
+
+
+static func _width(font: Font, text: String, font_size: int = FONT_SIZE) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font != null else 0.0
+
+
+## A click on an entry: on the Cart it checks / unchecks it for buying (5 at most); on a beauty or crate sub-tab it
+## selects it; elsewhere nothing.
+func _on_entry_clicked(sn: int) -> void:
+	if tab == CART_TAB:
+		if cart_checked.has(sn):
+			cart_checked.erase(sn)
+		elif cart_checked.size() >= CHECK_MAX:
+			var hud: Hud = _find_hud()
+			if hud != null:
+				hud.show_notice(CART_TOO_MANY % CHECK_MAX)
+			return
+		else:
+			cart_checked.append(sn)
+		refresh()
+	elif Vector2i(tab, sub) in SELECTING_SUBS:
+		selected_sn = sn
+		refresh()
+
+
+## Whether [param item_id] is a beauty coupon with a detail dialog (eye color, hair color, skin).
+static func _is_coupon(item_id: int) -> bool:
+	@warning_ignore("integer_division")
+	return item_id / 10000 in COUPON_FAMILIES and item_id not in [5150000, 5150100, 5152000]

@@ -42,7 +42,9 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"PostBoxBalloon": "res://field/post_box_balloon.gd",
 		"EditHomeBalloon": "res://field/edit_home_balloon.gd",
 		"HouseSelectionPanel": "res://field/house_selection_panel.gd",
-		"PetInfoPanel": "res://ui/pet_info_panel.gd"}
+		"PetInfoPanel": "res://ui/pet_info_panel.gd",
+		"CashShopUI": "res://ui/cash_shop_stage.gd", "CashShopEntry": "res://ui/cash_shop_entry.gd",
+		"CashShopCheckout": "res://ui/cash_shop_checkout.gd"}
 
 
 func _initialize() -> void:
