@@ -9,6 +9,11 @@
 class_name Field
 extends Node2D
 
+## Map [param id] has loaded and the character stands in it (also after a channel change).
+signal map_loaded(id: int)
+## The character's stats [param keys] changed (all of them when the server sends the whole character).
+signal stats_changed(keys: Array)
+
 ## A map change fades out to black over this long with the field frozen, and the next map fades in over as long
 ## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
 ## after the black fade-out is not at all).
@@ -234,6 +239,7 @@ static var server_address: String = ""
 ## The world the character plays in, its channels as the login's world list said (the channel window shows only
 ## these) and the channel it's on (0-based).
 var world_id: int = 0
+var world_name: String = ""
 var world_channels: Array = []
 var channel: int = 0
 ## The status bar and side messages, kept across map changes.
@@ -340,6 +346,9 @@ func _ready() -> void:
 			_fade_in_length_ms = LOGIN_FADE_IN_MS
 	GameClock.ticked.connect(_on_tick)
 	_add_hud()
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(self)
+	if presence != null:
+		presence.watch_field(self)
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -495,6 +504,7 @@ func load_map(id: int) -> void:
 	overlay.visible = show_debug
 	_content.add_child(overlay)
 	Assets.evict_unused()
+	map_loaded.emit(id)
 
 
 ## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,
@@ -1183,6 +1193,7 @@ func _handle_message(message: Dictionary) -> void:
 			# Stats decide which worn items are usable (the wearDisabled overlay).
 			if hud.equipment_window != null and hud.equipment_window.visible:
 				hud.equipment_window.refresh()
+			stats_changed.emit((message["stats"] as Dictionary).keys())
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
@@ -1316,6 +1327,7 @@ func _handle_message(message: Dictionary) -> void:
 			var worlds: Array = message.get("worlds", [])
 			if world_channels.is_empty() and not worlds.is_empty():
 				world_id = int(worlds[0].get("id", 0))
+				world_name = str(worlds[0].get("name", ""))
 				world_channels = worlds[0].get("channels", [])
 		Packet.CHANNEL_CHANGE_REFUSED:
 			hud.exclusive_gate.clear()
@@ -1342,6 +1354,7 @@ func _handle_message(message: Dictionary) -> void:
 				player.apply_stat_change({})
 			if _player_tag != null:
 				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
+			stats_changed.emit((message["stats"] as Dictionary).keys())
 		Packet.SET_FIELD:
 			hud.close_revive()
 			hud.close_trade_window()

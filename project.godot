@@ -23,6 +23,7 @@ config/windows_native_icon="res://icon.ico"
 
 GameClock="*res://core/game_clock.gd"
 ScreenScaler="*res://core/screen_scaler.gd"
+DiscordPresence="*res://core/discord_presence.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

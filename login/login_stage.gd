@@ -9,6 +9,9 @@ extends Node2D
 enum Step { TITLE, SERVER_SELECT, CHAR_SELECT, NEW_CHAR }
 
 const STEP_NAMES: Array[String] = ["Title", "ServerSelect", "CharSelect", "NewChar"]
+## Each step's line in the Discord presence ([DiscordPresenceNode]).
+const PRESENCE_STATES: Dictionary[Step, String] = {Step.TITLE: "Logging in", Step.SERVER_SELECT: "Selecting a world",
+	Step.CHAR_SELECT: "Selecting a character", Step.NEW_CHAR: "Creating a character"}
 ## The window size every step window is centered with.
 const WINDOW_SIZE := Vector2(800, 600)
 ## How long the camera takes to reach each step (easeOutQuint; login-screens.md "Steps, camera and sound"): the
@@ -168,6 +171,26 @@ func _enter_step(step: Step, move_ms: float) -> void:
 		_set_locked(true)
 	if _window is TitleWindow:
 		(_window as TitleWindow).focus_first()
+	_update_presence()
+
+
+## The Discord presence shows the step, and the world and channel once one is chosen.
+func _update_presence() -> void:
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(self)
+	if presence == null:
+		return
+	if _step in [Step.CHAR_SELECT, Step.NEW_CHAR]:
+		presence.set_login(PRESENCE_STATES[_step], _world, _get_world_name(_world), _channel)
+	else:
+		presence.set_login(PRESENCE_STATES[_step])
+
+
+## World [param world_id]'s name in the server's world list, or "" when it isn't listed.
+func _get_world_name(world_id: int) -> String:
+	for world: Dictionary in _worlds:
+		if int(world.get("id", -1)) == world_id:
+			return str(world.get("name", ""))
+	return ""
 
 
 func _make_window(step: Step) -> Control:
@@ -415,6 +438,7 @@ func _start_field(character_id: int, map_id: int) -> void:
 	field.fade_in_on_start = true
 	# The channel window shows the login's world list.
 	field.world_id = _world
+	field.world_name = _get_world_name(_world)
 	field.channel = _channel
 	for world: Dictionary in _worlds:
 		if int(world.get("id", -1)) == _world:
