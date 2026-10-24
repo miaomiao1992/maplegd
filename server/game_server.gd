@@ -133,6 +133,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 		world.maple_chat.on_enter_game(session)
 	# The client never asks for its mail: the server pushes the list (ui-windows.md 79).
 	ServerMail.send_list(session)
+	ServerRecurringQuests.refresh(session)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a

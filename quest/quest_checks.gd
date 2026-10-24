@@ -23,6 +23,8 @@ const START_ITEM: int = 47
 const START_SKILL: int = 56
 const START_QUEST: int = 62
 const START_CITIZENSHIP: int = 80
+## A pool quest (RecurringQuestGroup) the server isn't offering now.
+const START_NOT_OFFERED: int = 81
 const FIRST_MONDAY: int = 4 * 86400
 const WEEK_SECONDS: int = 7 * 86400
 ## Complete codes.
@@ -65,11 +67,14 @@ static func is_excluded(quest_id: int) -> bool:
 
 
 ## The start check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
-static func check_start(quest: QuestData, context: Context, npc_id: int) -> int:
+## [param ignore_pool] skips the pool check (the server choosing what a pool offers).
+static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_pool: bool = false) -> int:
 	if quest == null:
 		return START_NO_DATA
 	if int(quest.info.get("blocked", 0)) != 0:
 		return START_BLOCKED
+	if not ignore_pool and not RecurringQuests.is_offered(quest.id, context.records.ex):
+		return START_NOT_OFFERED
 	var state: QuestRecords.State = context.records.get_state(quest.id)
 	if state == QuestRecords.State.STARTED:
 		return START_ALREADY_STARTED
@@ -155,12 +160,12 @@ static func _check_repeat(quest: QuestData, context: Context) -> int:
 		return START_INTERVAL if same_day else OK
 	if int(check.get("weeklyRepeat", 0)) != 0:
 		# Again once a Monday 00:00 has passed since the completion (characters.md "Citizenship" 3).
-		return OK if _get_week(context.now) > _get_week(completed_at) else START_INTERVAL
+		return OK if get_week(context.now) > get_week(completed_at) else START_INTERVAL
 	return START_NOT_REPEATABLE
 
 
 ## The week [param time] (Unix seconds) falls in, counted from Monday 00:00 (1970-01-05 was a Monday).
-static func _get_week(time: int) -> int:
+static func get_week(time: int) -> int:
 	return floori((time - FIRST_MONDAY) / float(WEEK_SECONDS))
 
 

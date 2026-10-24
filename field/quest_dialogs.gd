@@ -153,10 +153,14 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 		return
 	var lines: PackedStringArray = QuestData.get_lines(quest.say.get("1", {}))
 	var choices: Array[Dictionary] = _get_choice_items(quest)
-	var rewards: String = reward_text(quest, choices, quests.context.job, quests.context.gender)
+	var citizenship: String = quests.records.ex.get(Citizenship.RECORD, "")
+	var grades: Dictionary = {}
+	for town: int in Citizenship.TOWNS:
+		grades[town] = int(Citizenship.get_town(citizenship, town)["grade"])
+	var rewards: String = reward_text(quest, choices, quests.context.job, quests.context.gender, grades)
 	var act: Dictionary = quest.complete_act
 	var has_rewards: bool = not QuestData.get_entries(act, "item").is_empty() or int(act.get("exp", 0)) > 0 \
-			or int(act.get("money", 0)) > 0 or int(act.get("pop", 0)) > 0 or int(act.get("citizenshipContr", 0)) > 0 \
+			or int(act.get("money", 0)) > 0 or int(act.get("pop", 0)) > 0 or act.has("citizenshipContr") \
 			or not QuestData.get_entries(act, "skill").is_empty()
 	if lines.is_empty() and not has_rewards:
 		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
@@ -315,7 +319,9 @@ func _get_choice_items(quest: QuestData) -> Array[Dictionary]:
 ## choice items (an AskMenu) or the item block (random items under "5/0", given items, skills), then EXP, mesos and
 ## fame lines, and a closing "#w". [param choices] are the "prop" < 0 items, listed as menu entries; item rows for
 ## another job or gender than [param job] / [param gender] are left out.
-static func reward_text(quest: QuestData, choices: Array[Dictionary], job: int, gender: int) -> String:
+## [param citizenship_grades]: town → the grade held there (the contribution formula).
+static func reward_text(quest: QuestData, choices: Array[Dictionary], job: int, gender: int,
+		citizenship_grades: Dictionary = {}) -> String:
 	var act: Dictionary = quest.complete_act
 	var text: String = "#w"
 	if not choices.is_empty():
@@ -352,10 +358,11 @@ static func reward_text(quest: QuestData, choices: Array[Dictionary], job: int, 
 		tail += "#fUI/QuestIcon.img/7/0# %d Mesos\r\n" % int(act["money"])
 	if int(act.get("pop", 0)) > 0:
 		tail += "#fUI/QuestIcon.img/6/0# %d\r\n" % int(act["pop"])
-	if int(act.get("citizenshipContr", 0)) > 0:
-		var town: int = int(quest.start_check.get("citizenshipTown", 0))
-		tail += "%s %d %s Contribution\r\n" % [Citizenship.REWARD_ICON, int(act["citizenshipContr"]),
-				Citizenship.TOWN_NAMES.get(town, "")]
+	var contribution: Variant = act.get("citizenshipContr", {})
+	var town: int = Citizenship.get_reward_town(contribution)
+	var amount: int = Citizenship.get_reward(contribution, citizenship_grades.get(town, 0))
+	if Citizenship.TOWN_NAMES.has(town) and amount > 0:
+		tail += "%s %d %s Contribution\r\n" % [Citizenship.REWARD_ICON, amount, Citizenship.TOWN_NAMES[town]]
 	text += "\r\n" + tail
 	if not tail.is_empty():
 		text += "\r\n"

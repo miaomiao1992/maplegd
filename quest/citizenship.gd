@@ -100,6 +100,29 @@ static func get_storage_discount(grade: int) -> int:
 	return 5 * grade if grade > 0 else 0
 
 
+## A quest's "citizenshipContr" reward ({"town", "amount"} or {"town", "amountFormula"}, the formula in the grade
+## the character holds in that town: "100 + ( ( citizenshipGrade - 1 ) x 25 )"): the amount, 0 for none.
+static func get_reward(reward: Variant, grade: int) -> int:
+	if reward is not Dictionary:
+		return 0
+	var data: Dictionary = reward
+	if data.has("amount"):
+		return int(data["amount"])
+	var formula: String = str(data.get("amountFormula", ""))
+	if formula.is_empty():
+		return 0
+	var expression := Expression.new()
+	if expression.parse(formula.replace(" x ", " * "), PackedStringArray(["citizenshipGrade"])) != OK:
+		return 0
+	var result: Variant = expression.execute([grade])
+	return int(result) if not expression.has_execute_failed() else 0
+
+
+## The town of a "citizenshipContr" reward, 0 for none.
+static func get_reward_town(reward: Variant) -> int:
+	return int((reward as Dictionary).get("town", 0)) if reward is Dictionary else 0
+
+
 ## [param price] after [param percent] off, rounded half up.
 static func apply_discount(price: int, percent: int) -> int:
 	return floori(price * (100 - percent) / 100.0 + 0.5)

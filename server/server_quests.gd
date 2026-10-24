@@ -229,9 +229,12 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
-	# Contribution goes to the quest's citizenship town (its start check), else the active one.
-	ServerCitizenship.add_contribution(session, int(act.get("citizenshipContr", 0)),
-			int(quest.start_check.get("citizenshipTown", 0)))
+	# Contribution goes to the reward's own town, its formula in the grade held there (characters.md "Citizenship").
+	var contribution: Variant = act.get("citizenshipContr", {})
+	var town: int = Citizenship.get_reward_town(contribution)
+	if town != 0:
+		var grade: int = int(ServerCitizenship.get_town(character, town)["grade"])
+		ServerCitizenship.add_contribution(session, Citizenship.get_reward(contribution, grade), town)
 	_give_skills(session, act)
 	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, the user 2026-10-23).
 	session.send_to_client(Packet.quest_clear_effect())
