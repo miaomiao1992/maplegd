@@ -1757,14 +1757,19 @@ func _get_top_anchor() -> Node2D:
 
 
 func _send(message: Dictionary) -> void:
-	# Attacking or using a skill raises both battle locks, being hit only the general one (login-and-channels.md
-	# "Channel change", settled 2026-10-23); each only ever grows.
-	match int(message.get("op", -1)):
-		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK, Packet.SKILL_USE:
+	# Attacks (attacking skills included) raise both battle locks; a non-attacking skill or a hit only the general
+	# one, so neither blocks a channel change (login-and-channels.md "Channel change"; live, user 2026-10-24). Each
+	# only ever grows.
+	var op: int = int(message.get("op", -1))
+	# Heal counts as an attack (it hurts undead mobs).
+	if op == Packet.SKILL_USE and int(message.get("skill_id", 0)) == SkillData.HEAL:
+		op = Packet.MAGIC_ATTACK
+	match op:
+		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK:
 			var until: int = Time.get_ticks_msec() + BATTLE_LOCK_MS
 			battle_lock_until_ms = maxi(battle_lock_until_ms, until)
 			channel_lock_until_ms = maxi(channel_lock_until_ms, until)
-		Packet.USER_HIT:
+		Packet.SKILL_USE, Packet.USER_HIT:
 			battle_lock_until_ms = maxi(battle_lock_until_ms, Time.get_ticks_msec() + BATTLE_LOCK_MS)
 	if send_message.is_valid():
 		send_message.call(message)
