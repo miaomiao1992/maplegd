@@ -15,6 +15,10 @@ extends Control
 
 ## A line passed the checks: the field sends it as map chat.
 signal submitted(text: String)
+## A line for chat target [param to_target] other than All (1 Buddy, 2 Group, 3 Party).
+signal group_submitted(to_target: int, text: String)
+## A slash command other than the chat-target ones (social.md "Slash commands").
+signal command_entered(line: String)
 ## A refusal to show in a notice popup ("Too much chatting…").
 signal notice_wanted(text: String)
 ## The box opened or closed.
@@ -36,6 +40,9 @@ const FONT_SIZE: int = 11
 const TEXT_COLOR := Color.BLACK
 const CARET_BLINK_MS: int = 500
 const SLASH: int = 47
+## The chat-target slash commands and the target each picks (social.md "Slash commands").
+const TARGET_COMMANDS: Dictionary[String, int] = {"/all": 0, "/say": 0, "/s": 0, "/local": 0, "/buddy": 1, "/b": 1,
+	"/friend": 1, "/f": 1, "/group": 2, "/gr": 2, "/party": 3, "/p": 3}
 
 var typing: bool = false
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
@@ -236,9 +243,14 @@ func _submit() -> void:
 		close()
 		return
 	if line.begins_with("/"):
-		# Slash commands (decomp/spec/social.md): the chat-target ones only pick All, the only target so far; the
-		# others need systems the clone doesn't have, and unknown ones are swallowed for non-admins.
+		# Slash commands (decomp/spec/social.md): the chat-target ones switch the target; the rest go to the field
+		# (unknown ones are swallowed for non-admins).
 		_remember(line)
+		var command: String = line.to_lower()
+		if TARGET_COMMANDS.has(command):
+			select_target(TARGET_COMMANDS[command])
+		else:
+			command_entered.emit(line)
 		return
 	if now < _locked_until_ms:
 		# The throttle drops a line silently during its lockout.
@@ -254,8 +266,10 @@ func _submit() -> void:
 		_text = line
 		_caret = line.length()
 		return
-	# Buddy, group and party chat need those systems (not built yet): the line isn't sent.
+	# Buddy and group chat need those systems (not built yet); party lines go out through the party.
 	if target != 0:
+		_last_send_ms = now
+		group_submitted.emit(target, line)
 		return
 	_last_send_ms = now
 	# The box stays open for the next line (live).

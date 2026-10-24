@@ -119,6 +119,8 @@ const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 ## System message texts (StringPool 191, 223, 234, 240, 2118).
 const EXP_MESSAGE: String = "You received EXP (+%d)"
+## The chat input's party target.
+const PARTY_TARGET: int = 3
 ## The party bonus line (SP 2624, exp.md 4).
 const PARTY_EXP_MESSAGE: String = "Bonus EXP for PARTY (+%d)"
 ## The SP gained message (decomp/spec/exp.md 16: CW always uses this text).
@@ -220,8 +222,8 @@ var hud := Hud.new()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []
-## The character's party ([method ServerParty.describe]'s data), empty for none.
-var party: Dictionary = {}
+## The character's party: its data, requests, results, invites and party chat.
+var party_client: PartyClient
 ## The other players in the map, by character id.
 var remote_characters: Dictionary[int, RemoteCharacter] = {}
 ## When a click / the NPC Chat key last talked to an NPC (field ms).
@@ -712,6 +714,13 @@ func _add_hud() -> void:
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
+	party_client = PartyClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> int: return connection.character_id if connection != null else 0,
+		func() -> String: return player_stats.character_name)
+	hud.status_bar.chat_input.command_entered.connect(func(line: String) -> void: party_client.run_command(line))
+	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.add_equipment_window(inventory)
@@ -885,6 +894,8 @@ func _enter_server() -> void:
 
 ## Handles a [param message] from the server.
 func _handle_message(message: Dictionary) -> void:
+	if party_client != null and party_client.handle(message):
+		return
 	match int(message["op"]):
 		Packet.MOB_ENTER_FIELD:
 			_on_mob_entered(message)
@@ -1134,6 +1145,12 @@ func _handle_message(message: Dictionary) -> void:
 			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if unbuffed != null:
 				unbuffed.reset_temporary_stats(message["stats"])
+		Packet.GROUP_CHAT_LINE:
+			# A party line: logged in the party color, with a balloon over the sender when it's in the map.
+			if int(message["kind"]) == Packet.GROUP_PARTY:
+				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
+				hud.chat_log.add_line(line, ChatLog.PARTY)
+				_show_balloon(int(message["character_id"]), line)
 		Packet.USER_ATTACK:
 			var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if attacker != null:
@@ -1482,6 +1499,7 @@ func _may_pick_up(drop: DropView) -> bool:
 		return connection != null and drop.owner_id == connection.character_id
 	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
 	# here (drops.md 14, 17).
+	var party: Dictionary = party_client.party
 	if party.is_empty() or int(party["party_id"]) != drop.owner_id:
 		return false
 	var leader_id: int = int(party["leader_id"])
@@ -2035,10 +2053,17 @@ func _show_user_chat(message: Dictionary) -> void:
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
 	if flags & Packet.CHAT_LOG:
 		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
-	var own: bool = connection != null and int(message["character_id"]) == connection.character_id
+	if flags & Packet.CHAT_BALLOON:
+		_show_balloon(int(message["character_id"]), line)
+
+
+## Shows [param line] in a balloon over the character [param character_id] (the local one or another player in the
+## map), replacing its last one.
+func _show_balloon(character_id: int, line: String) -> void:
+	var own: bool = connection != null and character_id == connection.character_id
 	# Another player's line shows over it.
-	var speaker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if flags & Packet.CHAT_BALLOON and not own and speaker != null:
+	var speaker: RemoteCharacter = remote_characters.get(character_id)
+	if not own and speaker != null:
 		if speaker.has_meta(&"balloon") and is_instance_valid(speaker.get_meta(&"balloon")):
 			(speaker.get_meta(&"balloon") as Node).queue_free()
 		if Assets.has_chat_balloon(DEFAULT_BALLOON_STYLE):
@@ -2046,7 +2071,7 @@ func _show_user_chat(message: Dictionary) -> void:
 					Assets.chat_balloon(DEFAULT_BALLOON_STYLE), line, speaker,
 					Vector2i(0, -speaker.avatar.get_height())))
 		return
-	if flags & Packet.CHAT_BALLOON and own and player != null:
+	if own and player != null:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
 		# A worn Chat Ring's style; a style without art shows no balloon at all (social.md "Balloon styles").
@@ -2055,6 +2080,13 @@ func _show_user_chat(message: Dictionary) -> void:
 			return
 		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(style), line,
 				player, Vector2i(0, -player.avatar.get_height()))
+
+
+## A chat line for a target other than All: party lines go to the party (logged at once, with a balloon over the
+## character); buddy and group chat aren't built yet.
+func _on_group_chat_submitted(to_target: int, text: String) -> void:
+	if to_target == PARTY_TARGET and party_client.send_chat(text) and connection != null:
+		_show_balloon(connection.character_id, PartyClient.CHAT_LINE % [player_stats.character_name, text])
 
 
 ## Result 14's notice (quests.md result 14; Phase 3 audit QST-07): "%s item inventory is full." with the tabs of the

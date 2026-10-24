@@ -318,6 +318,12 @@ const PARTY_DATA: int = CLONE_OP_BASE + 106
 const PARTY_RESULT: int = CLONE_OP_BASE + 107
 const PARTY_INVITE: int = CLONE_OP_BASE + 108
 const PARTY_HP: int = CLONE_OP_BASE + 109
+## Group chat (social.md "Group chat"): the sender's line ("kind", "recipients" character ids, "text") and its delivery
+## to each recipient ("kind", "character_id", "name", "text"); the sender logs its own line, so it isn't echoed.
+const GROUP_CHAT: int = CLONE_OP_BASE + 110
+const GROUP_CHAT_LINE: int = CLONE_OP_BASE + 111
+const GROUP_BUDDY: int = 0
+const GROUP_PARTY: int = 1
 const PARTY_CREATE: int = 0
 const PARTY_INVITE_PLAYER: int = 1
 const PARTY_LEAVE: int = 2
@@ -967,6 +973,14 @@ static func party_result(result: int, name: String = "", character_id: int = 0, 
 
 static func party_invite(inviter_id: int, inviter_name: String, level: int, job: int) -> Dictionary:
 	return {"op": PARTY_INVITE, "inviter_id": inviter_id, "name": inviter_name, "level": level, "job": job}
+
+
+static func group_chat(kind: int, recipients: Array, text: String) -> Dictionary:
+	return {"op": GROUP_CHAT, "kind": kind, "recipients": recipients, "text": text}
+
+
+static func group_chat_line(kind: int, character_id: int, sender_name: String, text: String) -> Dictionary:
+	return {"op": GROUP_CHAT_LINE, "kind": kind, "character_id": character_id, "name": sender_name, "text": text}
 
 
 static func party_hp(character_id: int, hp: int, max_hp: int) -> Dictionary:

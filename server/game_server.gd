@@ -570,6 +570,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.PARTY_REPLY:
 			if world != null:
 				world.parties.handle_reply(session, message)
+		Packet.GROUP_CHAT:
+			if world != null and int(message.get("kind", -1)) == Packet.GROUP_PARTY:
+				world.parties.relay_chat(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))

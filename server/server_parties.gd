@@ -7,6 +7,8 @@ extends RefCounted
 
 ## An unanswered invite lapses after the notice's 180 s (social.md "Party" 4; expiry sends nothing).
 const INVITE_TIMEOUT_MS: int = 180000
+## The longest chat line the server passes on (the chat box's limit).
+const CHAT_LIMIT: int = 70
 
 var _world: WorldServer
 var _parties: Dictionary[int, ServerParty] = {}
@@ -127,6 +129,20 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 			party.leader_loot))
 	_send_party_data(party)
 	_exchange_hp(session)
+
+
+## A party chat line from [param session]: to each listed recipient that is online and in the sender's party (not
+## back to the sender, whose client logged it already). The text is cut to the chat limit.
+func relay_chat(session: ClientSession, message: Dictionary) -> void:
+	var party: ServerParty = get_party(session.character.id)
+	if party == null:
+		return
+	var text: String = str(message.get("text", "")).left(CHAT_LIMIT)
+	for recipient_id: Variant in message.get("recipients", []):
+		var recipient: ClientSession = find_session(int(recipient_id))
+		if recipient != null and recipient != session and party.has_member(recipient.character.id):
+			recipient.send_to_client(Packet.group_chat_line(Packet.GROUP_PARTY, session.character.id,
+					session.character.stats.character_name, text))
 
 
 ## [param session]'s character came online on a channel (login or channel change): its record and the party data.

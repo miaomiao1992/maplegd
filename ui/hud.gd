@@ -472,12 +472,26 @@ func show_trade_window(window: Control) -> void:
 
 ## Shows a fading "Quest Complete!" notice for quest [param quest_name], above the ones already showing.
 func show_quest_complete(quest_name: String) -> void:
-	var open: int = _root.get_children().filter(func(node: Node) -> bool:
-		return node is QuestCompleteNotice and not node.is_queued_for_deletion()).size()
-	_root.add_child(QuestCompleteNotice.create(quest_name, _root.size, open))
+	_root.add_child(QuestCompleteNotice.create(quest_name, _root.size, _count_fade_notices()))
 	# Every fading request notice plays Invite as it's made (quests.md 16; audio.md 11).
 	Sfx.play(_root, "UI/Invite")
 	_raise_popups()
+
+
+## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
+## fade notices already showing, with the Invite sound; connect to its [signal RequestNotice.answered].
+func show_request_notice(first: String, second: String, icon: String) -> RequestNotice:
+	var notice: RequestNotice = RequestNotice.create(first, second, icon, _root.size, _count_fade_notices())
+	_root.add_child(notice)
+	Sfx.play(_root, "UI/Invite")
+	_raise_popups()
+	return notice
+
+
+## How many fade notices (quest complete, requests) show now: each new one sits 5 px higher (ui.md 31d).
+func _count_fade_notices() -> int:
+	return _root.get_children().filter(func(node: Node) -> bool:
+		return (node is QuestCompleteNotice or node is RequestNotice) and not node.is_queued_for_deletion()).size()
 
 
 func is_trade_window_open() -> bool:
