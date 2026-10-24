@@ -2,7 +2,8 @@
 ## recipe's profession learned at its level, standing near that profession's tool, the ingredients, the additive
 ## when checked, the mesos and the cooldown), each item finishes after the recipe's ProcessTimeMS (the client asks),
 ## takes its ingredients, fee and additive, gives the result and its crafting EXP, and the next one waits for the
-## next finish until the count is done. Cancelling (or leaving the map) stops it.
+## next finish until the count is done. Cancelling (or leaving the map) stops it. Crafted equipment has its base
+## stats; with the catalyst (the additive) checked its stats vary like a dropped item's (the user, from live).
 ## Profession EXP fills toward the next level; at the cap of the character's level it stops at 100 % and the rest
 ## is lost; the level rises on the next EXP once the character level allows it (cw-systems.md §26, "observed").
 class_name ServerCrafting
@@ -28,12 +29,12 @@ const FINISH_SLACK_MS: int = 200
 
 ## A crafting request ([constant Packet.CRAFT]: "action", and for a start "profession", "key", "additive", "count"
 ## (−1 for all)).
-static func handle(session: ClientSession, message: Dictionary) -> void:
+static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
 		START:
 			_start(session, message)
 		FINISH:
-			_finish(session)
+			_finish(server, session)
 		CANCEL:
 			stop(session)
 
@@ -94,7 +95,7 @@ static func _is_near_tool(session: ClientSession, profession: int) -> bool:
 	return false
 
 
-static func _finish(session: ClientSession) -> void:
+static func _finish(server: GameServer, session: ClientSession) -> void:
 	if not session.crafting.has("key"):
 		_reply(session, FINISH, UNKNOWN)
 		return
@@ -115,7 +116,7 @@ static func _finish(session: ClientSession) -> void:
 		_reply(session, FINISH, UNKNOWN)
 		stop(session)
 		return
-	var stats: Dictionary = EquipSlots.make_stats(result.info) if EquipSlots.get_slot(result.id) != 0 else {}
+	var stats: Dictionary = EquipSlots.make_stats(result.info, server.random if additive else null) 			if EquipSlots.get_slot(result.id) != 0 else {}
 	var added: Dictionary = character.inventory.add(result.id, int(recipe["result_count"]), result.get_slot_max(), stats)
 	if added.is_empty():
 		_reply(session, FINISH, INVENTORY)

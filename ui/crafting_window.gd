@@ -3,7 +3,10 @@
 ## "LEVEL %d" at (47, 60) (Arial 12 #24476B), the EXP gauge (107, 60)-(529, 74) with "%.2f%%" centered (Arial 12
 ## black) and its tooltip for levels 1-7 ("To level up %s further, your character must be level %d or higher.",
 ## 5 × (level + 1)), and the message at (15, 88) (#24476B): SP 6035 with the tool and towns, or SP 6034 with the
-## master while the profession isn't learned (the Notice covers then hide the list and panel, M).
+## master while the profession isn't learned. Not learned, Notice/0 covers the header, list and panel, and the
+## master's standing NPC and the message (Arial 12 black, lines centered, 15 px apart) are centered on the cover:
+## the NPC's feet at its middle, the first line's top there too, each line at the cover's left + (width − line) / 2
+## rounded down (measured on the live screenshot).
 ## The list (9, 124)-(168, 397): every recipe of the profession in data order, 160 × 35 entries 39 px apart
 ## (enabled / selected, disabled with the lock at (3, 3) above the profession's level, empty ones padding the page),
 ## the icon at (2, 2), the name at (42, 3) and "LEVEL %d" at (42, 19) (Arial 12 black), a VScr4 bar at (173, 124);
@@ -33,6 +36,9 @@ const ENTRY_SIZE := Vector2(160, 35)
 const ENTRY_PITCH: float = 39.0
 const LIST_ROWS: int = 7
 const LOCK_AT := Vector2(3, 3)
+## The master's feet against the cover's middle on the not-learned page (measured).
+const MASTER_FEET := Vector2.ZERO
+const APPRENTICE_LINE_PITCH: float = 15.0
 ## The additive box's art against check:additive's lt (measured on the live screenshot).
 const CHECK_OFFSET := Vector2(2, 1)
 ## The result's count sits 2 px left of and 4 px lower than the inventory's, under the icon (measured).
@@ -227,8 +233,9 @@ func refresh() -> void:
 	if _layer == null:
 		return
 	var learned: bool = get_level() > 0
-	for cover: TextureRect in _covers:
-		cover.visible = not learned
+	# Only Notice/0 shows on the not-learned page (live); Notice/1's use isn't known.
+	_covers[0].visible = not learned
+	_covers[1].visible = false
 	_scroll.set_range(maxi(_recipes.size(), LIST_ROWS), LIST_ROWS, _first)
 	var recipe: Dictionary = get_selected()
 	var has_additive: bool = not recipe.is_empty() and int(recipe["additive"]) != 0
@@ -322,9 +329,7 @@ func _draw_tabs() -> void:
 func _draw_header(font: Font) -> void:
 	var level: int = get_level()
 	if level <= 0:
-		# Not learned: only the master's message shows over the cover (assumed; M).
-		_draw_message(font, APPRENTICE_TEXT % [_npc_name(MASTERS[profession]), MASTER_TOWNS[profession],
-			Crafting.PROFESSION_NAMES[profession]])
+		_draw_apprentice_page(font)
 		return
 	var icon: SpriteData = _layout.get_canvas("Icon/" + Crafting.ICON_NAMES[profession])
 	if icon != null:
@@ -340,6 +345,26 @@ func _draw_header(font: Font) -> void:
 	var percent: String = "%.2f%%" % progress
 	_text(font, percent, Vector2(floorf((lt.x + rb.x) / 2.0 - _width(font, percent) / 2.0), lt.y), Color.BLACK)
 	_draw_message(font, NEAR_TOOL_TEXT % [_npc_name(Crafting.get_station(profession)), TOWNS[profession]])
+
+
+## The not-learned page over Notice/0: the master standing and SP 6034 under it, centered on the cover.
+func _draw_apprentice_page(font: Font) -> void:
+	var cover: SpriteData = _layout.get_canvas("Notice/0/0")
+	if cover == null:
+		return
+	var center: Vector2 = (-Vector2(cover.origin) + cover.texture.get_size() / 2.0).floor()
+	var master: NpcData = Assets.npc(MASTERS[profession])
+	var stand: SpriteAnimationData = master.get_animation(Npc.STAND_ANIMATION) if master != null else null
+	if stand != null and not stand.frames.is_empty():
+		var frame: SpriteData = stand.frames[0]
+		_layer.draw_texture(frame.texture, center + MASTER_FEET - Vector2(frame.origin))
+	var at: Vector2 = center
+	for line: String in (APPRENTICE_TEXT % [_npc_name(MASTERS[profession]), MASTER_TOWNS[profession],
+			Crafting.PROFESSION_NAMES[profession]]).split("
+"):
+		var left: float = -cover.origin.x + floorf((cover.texture.get_width() - _width(font, line)) / 2.0)
+		_text(font, line, Vector2(left, at.y), Color.BLACK)
+		at.y += APPRENTICE_LINE_PITCH
 
 
 func _draw_message(font: Font, message: String) -> void:

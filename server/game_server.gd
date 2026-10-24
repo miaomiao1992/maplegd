@@ -636,7 +636,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.MAIL:
 			ServerMail.handle(self, session, message)
 		Packet.CRAFT:
-			ServerCrafting.handle(session, message)
+			ServerCrafting.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
