@@ -7,7 +7,8 @@
 ## - the category bar (categoryBar/<tab>) with its sub-tabs "A | B | C" (Arial 12 black, the current one bold);
 ## - the search box at layer:searchBackgrnd, the "No results found." cover;
 ## - the grid: 15 [CashShopEntry] (3 across, 5 down) from entry_lt (458, 181), 238 × 90 apart (the entry and 3 px;
-##   live);
+##   live); 1 row on the crate sub-tab, with the selected crate's contents ([CashShopCrateList] in the image's
+##   SpecialPreview group, at the context's back + wndOffset (14, 250)) under it;
 ## - the pager "1 | 2" (Arial 14 white, the current page bold, M) centered between page_lt.x and page_rb.x at
 ##   entry_lt.y + 90 × rows − 3 (login-and-channels.md 7); the bold sub-tab text is antialiased (live);
 ## - a single click selects only on the Cart (its buy checks, up to 5: SP 6007) and on the beauty / crate sub-tabs (the
@@ -54,6 +55,9 @@ const CHECK_MAX: int = 5
 const TOTAL_FORMAT: String = "Total %d"
 ## The beauty and crate sub-tabs (category, sub), where a click selects (login-and-channels.md 7).
 const SELECTING_SUBS: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2i(4, 1)]
+## The crate sub-tab: 1 row, the crate list under it.
+const CRATE_SUB := Vector2i(2, 0)
+const CRATE_ROWS: int = 1
 ## Coupon item families with a detail button (eye color 5152100+, hair color 5151xxx, skin 5153xxx; login-and-
 ## channels.md 7).
 const COUPON_FAMILIES: Array[int] = [515]
@@ -88,6 +92,8 @@ var selected_sn: int = 0
 ## The account's locker records ([method ServerCashShop.make_record]'s fields).
 var locker: Array = []
 var locker_sort: int = 0
+## The crates' contents for the viewer's gender (crate item id → item ids; the server's stage).
+var crates: Dictionary = {}
 var inventory_tab: int = 0
 ## The field's inventory, the character's look and stats (set by the client).
 var get_inventory: Callable = func() -> Dictionary: return {}
@@ -203,6 +209,17 @@ func build_extras() -> void:
 		(context.get_node(link) as TextureButton).disabled = true
 	_build_panels(layout)
 	_build_preview(layout)
+	_build_crate_list(layout)
+
+
+## The crate sub-tab's contents panel: the image's SpecialPreview group at the context's back + wndOffset, its slot
+## template hidden; rateInfo (a web link, enabled live) does nothing.
+func _build_crate_list(layout: UiLayoutData) -> void:
+	var panel: Control = get_node(^"SpecialPreview")
+	var back: Control = get_node(CONTEXT).get_node(^"backgrnd")
+	panel.position = back.position + Vector2(layout.get_vector("SpecialPreview/wndOffset"))
+	(panel.get_node(^"slot") as CanvasItem).visible = false
+	panel.add_child(CashShopCrateList.create(layout))
 
 
 ## The locker and inventory grids, their search boxes, combos and tabs.
@@ -501,6 +518,23 @@ static func _item_name(item_id: int) -> String:
 	return item.item_name if item != null else ""
 
 
+## The stage's crate lists ([method ServerCashShop.get_crate_lists]), kept for the viewer's gender.
+func set_crates(lists: Dictionary) -> void:
+	crates.clear()
+	var stats: CharacterStats = get_stats.call()
+	var key: String = "female" if stats != null and stats.gender == 1 else "male"
+	for crate_id: Variant in lists:
+		var items: Array[int] = []
+		items.assign((lists[crate_id] as Dictionary).get(key, []))
+		crates[int(crate_id)] = items
+	refresh()
+
+
+## The grid's rows: 1 on the crate sub-tab, else 5.
+func get_rows() -> int:
+	return CRATE_ROWS if tab != CART_TAB and Vector2i(tab, sub) == CRATE_SUB else ROWS
+
+
 ## Shows the balance.
 func set_points(new_points: int) -> void:
 	points = new_points
@@ -536,8 +570,9 @@ func get_entries() -> Array[int]:
 
 
 func get_page_count() -> int:
+	var per_page: int = COLUMNS * get_rows()
 	@warning_ignore("integer_division")
-	return maxi((get_entries().size() + PER_PAGE - 1) / PER_PAGE, 1)
+	return maxi((get_entries().size() + per_page - 1) / per_page, 1)
 
 
 func refresh() -> void:
@@ -549,13 +584,17 @@ func refresh() -> void:
 	_show_subs(layout, context)
 	var entries: Array[int] = get_entries()
 	page = clampi(page, 0, get_page_count() - 1)
+	var per_page: int = COLUMNS * get_rows()
+	var on_page: Array[int] = entries.slice(page * per_page, (page + 1) * per_page)
+	# The selecting sub-tabs are a radio: the page's first entry until another is chosen.
+	if Vector2i(tab, sub) in SELECTING_SUBS and tab != CART_TAB and not on_page.has(selected_sn):
+		selected_sn = on_page[0] if not on_page.is_empty() else 0
 	var grid: Control = context.get_node(^"Grid")
 	for index: int in PER_PAGE:
 		var cell: CashShopEntry = grid.get_child(index)
-		var at: int = page * PER_PAGE + index
-		var sn: int = entries[at] if at < entries.size() else 0
+		cell.visible = index < per_page
+		var sn: int = on_page[index] if index < on_page.size() else 0
 		cell.in_cart = cart.has(sn)
-		cell.is_selected = sn != 0 and sn == selected_sn
 		var commodity: Dictionary = catalog.commodities.get(sn, {})
 		var item_id: int = int(commodity.get("ItemId", 0))
 		cell.is_selected = sn != 0 and (cart_checked.has(sn) if tab == CART_TAB else sn == selected_sn)
@@ -576,6 +615,25 @@ func refresh() -> void:
 	(context.get_node(^"CartCount") as UiText).text = TOTAL_FORMAT % cart_checked.size()
 	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(sum)
 	_show_pager(layout, context)
+	_show_crate_list()
+
+
+## The crate sub-tab's panel with the selected crate's contents.
+func _show_crate_list() -> void:
+	var panel: Control = get_node_or_null(^"SpecialPreview")
+	if panel == null:
+		return
+	var shown: bool = tab != CART_TAB and Vector2i(tab, sub) == CRATE_SUB
+	panel.visible = shown
+	var list: CashShopCrateList = panel.get_node_or_null(^"CrateList")
+	if list == null or not shown:
+		return
+	var crate_id: int = int((catalog.commodities.get(selected_sn, {}) as Dictionary).get("ItemId", 0))
+	var items: Array[int] = []
+	items.assign(crates.get(crate_id, []))
+	list.stats = get_stats.call()
+	if items != list.items:
+		list.set_items(items)
 
 
 func _show_tabs(layout: UiLayoutData, context: Control) -> void:
@@ -634,7 +692,7 @@ func _show_pager(layout: UiLayoutData, context: Control) -> void:
 	for part: UiText in parts:
 		total += _width(part.font, part.text, PAGER_SIZE)
 	var center: float = (layout.get_vector("context/vector:page_lt").x + layout.get_vector("context/vector:page_rb").x) / 2.0
-	var top: float = float(layout.get_vector("context/vector:entry_lt").y) + GRID_STEP.y * ROWS - 3.0
+	var top: float = float(layout.get_vector("context/vector:entry_lt").y) + GRID_STEP.y * get_rows() - 3.0
 	x = floorf(center - total / 2.0)
 	for part: UiText in parts:
 		part.position = Vector2(x - holder.position.x, top)

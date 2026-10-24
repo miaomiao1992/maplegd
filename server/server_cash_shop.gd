@@ -53,8 +53,11 @@ const EXPIRE_KEY: String = "expire"
 ## Expiry is checked this often (server ms).
 const EXPIRY_CHECK_MS: int = 1000
 const DAY_MS: int = 86400000
+## The Mystery Fashion Crates' contents and rates (CW's are server data; tools/crate_lists.py).
+const CRATES_PATH: String = "res://server/data/crates.json"
 
 static var _catalog: CashShopData
+static var _crates: Dictionary = {}
 
 
 ## The converted catalog (cached).
@@ -62,6 +65,39 @@ static func get_catalog() -> CashShopData:
 	if _catalog == null:
 		_catalog = load(CATALOG_PATH % Assets.root) as CashShopData
 	return _catalog
+
+
+## The crates' contents: crate item id → [{"item_id", "rate" (percent), "gender" (0 male, 1 female, 2 both)}] in
+## the published order (cached).
+static func get_crates() -> Dictionary:
+	if _crates.is_empty():
+		var file := FileAccess.open(CRATES_PATH, FileAccess.READ)
+		if file == null:
+			push_warning("Missing crate lists: " + CRATES_PATH)
+			return _crates
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		if parsed is Dictionary:
+			for key: Variant in parsed:
+				_crates[int(key)] = parsed[key]
+	return _crates
+
+
+## The stage's crate lists (spec 7: per crate the male and the female items, in order): crate id → {"male": [ids],
+## "female": [ids]}.
+static func get_crate_lists() -> Dictionary:
+	var lists: Dictionary = {}
+	var crates: Dictionary = get_crates()
+	for crate_id: Variant in crates:
+		var male: Array[int] = []
+		var female: Array[int] = []
+		for entry: Variant in crates[crate_id]:
+			var gender: int = int((entry as Dictionary).get("gender", 2))
+			if gender != 1:
+				male.append(int(entry["item_id"]))
+			if gender != 0:
+				female.append(int(entry["item_id"]))
+		lists[int(crate_id)] = {"male": male, "female": female}
+	return lists
 
 
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
@@ -125,7 +161,7 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 		session.field.remove_session(session)
 	session.in_cash_shop = true
 	session.send_to_client(Packet.cash_shop_event(Event.STAGE, {"stats": character.stats.to_data(),
-		"appearance": character.appearance.duplicate()}))
+		"appearance": character.appearance.duplicate(), "crates": get_crate_lists()}))
 	send_balance(session)
 	session.send_to_client(Packet.cash_shop_event(Event.LOCKER, {"records": get_locker(session).duplicate(true)}))
 

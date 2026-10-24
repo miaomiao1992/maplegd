@@ -5,9 +5,9 @@
 ## the buy button (90, 55) 134 × 21 (centered), the discount label (discountRateBack at posDiscountRateLabel (86, 52)
 ## with "n%" at +posDiscountRateText (12, 1)), the tag (new / sale / hot / event by "Class") at (8, 6), the gender
 ## mark at (68, 68) for a gendered item, the cart check (62, 9) and the details button (10, 62) on packages. A
-## selected entry shows the cyan frame (chkCoupon/checked at (−4, −3)). An empty cell shows "empty". Its scene
-## (res://ui/<client>/CashShopEntry.tscn, made by [method build_extras]) holds the nodes; [method show_commodity]
-## fills them.
+## selected entry shows the cyan frame (chkCoupon/checked at (−2, −2): live 2026-10-24_18-56-36, not its lt
+## (−4, −3)). An empty cell shows "empty". Its scene (res://ui/<client>/CashShopEntry.tscn, made by
+## [method build_extras]) holds the nodes; [method show_commodity] fills them.
 class_name CashShopEntry
 extends Control
 
@@ -19,6 +19,8 @@ signal selected(sn: int)
 const UI_NAME: String = "CashShopUI"
 const SCENE_NAME: String = "CashShopEntry"
 const ROOT: String = "saleEntry/"
+## The selection frame's top-left (live; the data's chkCoupon/lt says (−4, −3)).
+const FRAME_AT := Vector2(-2, -2)
 const FONT_SIZE: int = 12
 const PRICE_FORMAT: String = "%s NX"
 const QUANTITY_FORMAT: String = "(%d)"
@@ -114,7 +116,7 @@ func build_extras() -> void:
 	add_child(buy_check)
 	var frame: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "chkCoupon/checked")
 	frame.name = "Frame"
-	frame.position = Vector2(layout.get_vector(ROOT + "chkCoupon/lt"))
+	frame.position = FRAME_AT
 	add_child(frame)
 
 
