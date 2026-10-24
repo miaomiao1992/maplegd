@@ -1,11 +1,14 @@
 ## The Beauty Album (items.md "Beauty, crates and stamps" 5, 10; UI/Equipment.img/beautyAlbum, 355 × 381, window
-## 1622), opened from the Equipment window's Beauty tab beside it. Tabs Hair / Face / Skin (111 px wide at x 9 / 120 /
-## 231; selected at y 24, the others 25) with each tab's "open / max" by its pill (slotCount, slotCount_2; Arial 11
-## white, M). Six slots a page, slot i at (14 + 110 × (i % 3), 58 + 145 × (i / 3)) (the vectors below are slot 0's):
+## 1622), opened from the Equipment window's Beauty tab beside it. Tabs Hair / Face / Skin, 111 px wide from the tab
+## strip's left (tab/lt: x 11 / 122 / 233; the art's y origin puts the selected one at y 24, the others at 25), each
+## with its "saved / open" counts in two digits at tab/cnt (53, 4) and tab/total (74, 4) inside it (Arial 12 bold
+## antialiased white; live: "03/03"; the slotCount vectors go unused). Six slots a page, slot i at (14 + 110 × (i % 3), 58 + 145 × (i / 3)) (the vectors below are slot 0's):
 ## an open slot's back (else the locked art); a saved look shows the character wearing it with its feet at (74, 153),
-## clipped to (16, 58)-(113, 162), its name centered in (21, 165)-(115, 179) (Arial 12 black, M), the gender mark at
-## (99, 152) and the color swatch at (24, 149); an empty open slot "Empty" (SP 6234) and Save, a filled one Apply and
-## Delete (105, 63). The page "n" / "m" at (183, 354) / (197, 354); the wheel turns pages (M). Apply and Delete ask
+## clipped to (16, 58)-(113, 162), its name at (21, 165) cut with "..." to the box's width (Arial 12 black; a hair's
+## color before it: "Black Unkempt..." live), the gender mark at (99, 152) and the color swatch at (24, 149); an
+## empty open slot "Empty" (SP 6234) and Save, a filled one Apply and Delete (105, 63). The pager "1 / 2 / 3 / 4"
+## (Arial 12 black, the current page bold) centered in the page strip (14, 354)–(342, 370) (live); a click on a
+## number or the wheel turns pages. Apply and Delete ask
 ## first (SP 6238 / 6239). Its scene (res://ui/<client>/BeautyAlbumWindow.tscn, made by [method build_extras]) holds
 ## the art, the tabs with their counts, the six slots (art, gender mark, swatch, name), the page count, each slot's
 ## clipped avatar and buttons, and the close button.
@@ -22,8 +25,13 @@ const ROOT: String = "beautyAlbum/"
 const SLOTS_PER_PAGE: int = 6
 const SLOT_STEP := Vector2(110, 145)
 const TAB_WIDTH: float = 111.0
-const TAB_LEFT: float = 9.0
-const COUNT_SIZE: int = 11
+const TAB_LEFT: float = 11.0
+const COUNT_SIZE: int = 12
+const PAGE_SIZE: int = 12
+const MAX_PAGES: int = 4
+const PAGE_SEPARATOR: String = " / "
+const ELLIPSIS: String = "..."
+const HAIR_COLOR_NAMES: Array[String] = ["Black", "Red", "Orange", "Blonde", "Green", "Blue", "Purple", "Brown"]
 const NAME_SIZE: int = 12
 const EMPTY_TEXT: String = "Empty"
 const APPLY_QUESTION: String = "Change your look to #r#e%s#k#n?\r\nYour #bcurrent look will be stored in this slot#k."
@@ -36,8 +44,7 @@ const DRAG_HEIGHT: float = 20.0
 const CLOSE_FROM_RIGHT: float = 19.0
 const CLOSE_TOP: float = 6.0
 const CONTENT: NodePath = ^"Content"
-const PAGE: NodePath = ^"Content/Page"
-const PAGE_TOTAL: NodePath = ^"Content/PageTotal"
+const PAGER: NodePath = ^"Content/Pager"
 const CLOSE: NodePath = ^"BtClose"
 
 ## The album (tab → {"open", "slots"}) and the character's look and gender.
@@ -73,14 +80,12 @@ func build_extras() -> void:
 	content.size = size
 	for index: int in ServerBeautyAlbum.TABS.size():
 		var tab_node: Control = _add_group(content, "Tab%d" % index)
+		tab_node.position.x = layout.get_vector(ROOT + "tab/lt").x + TAB_WIDTH * index
 		_add_rect(tab_node, "Art")
-		var count_at := Vector2(layout.get_vector(ROOT + "vector:slotCount%d" % (index + 1)))
-		var total_at := Vector2(layout.get_vector(ROOT + "vector:slotCount%d_2" % (index + 1)))
-		if total_at.y < 0:
-			total_at.y = count_at.y
-		tab_node.add_child(_make_text("Open", COUNT_SIZE, Color.WHITE, count_at))
-		tab_node.add_child(_make_text("Max", COUNT_SIZE, Color.WHITE, total_at,
-				str(ServerBeautyAlbum.MAX_SLOTS[index])))
+		for count_name: String in ["Saved", "Open"]:
+			var count: UiText = _make_text(count_name, COUNT_SIZE, Color.WHITE, Vector2.ZERO)
+			count.font = Assets.ui_font(COUNT_SIZE, true, "arial", true)
+			tab_node.add_child(count)
 	for index: int in SLOTS_PER_PAGE:
 		var slot: Control = _add_group(content, "Slot%d" % index)
 		slot.position = _get_offset(index)
@@ -88,10 +93,13 @@ func build_extras() -> void:
 			_add_rect(slot, node_name)
 		slot.add_child(_make_text("Name", NAME_SIZE, Color.BLACK,
 				Vector2(layout.get_vector(ROOT + "slot/pos/vector:nameLT"))))
-	content.add_child(_make_text(String(PAGE).get_file(), COUNT_SIZE, Color.BLACK,
-			Vector2(layout.get_vector(ROOT + "vector:pageCount"))))
-	content.add_child(_make_text(String(PAGE_TOTAL).get_file(), COUNT_SIZE, Color.BLACK,
-			Vector2(layout.get_vector(ROOT + "vector:pageCount2"))))
+	var pager: Control = _add_group(content, String(PAGER).get_file())
+	var page_top: float = float(layout.get_vector(ROOT + "vector:page_lt").y)
+	for index: int in MAX_PAGES:
+		pager.add_child(_make_text("Page%d" % index, PAGE_SIZE, Color.BLACK, Vector2(0, page_top), str(index + 1)))
+		if index < MAX_PAGES - 1:
+			pager.add_child(_make_text("Separator%d" % index, PAGE_SIZE, Color.BLACK, Vector2(0, page_top),
+					PAGE_SEPARATOR))
 	var clip_lt := Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatarLT"))
 	var clip_rb := Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatarRB"))
 	for index: int in SLOTS_PER_PAGE:
@@ -160,8 +168,7 @@ func refresh() -> void:
 			avatar.show_action(avatar.stand_action, false)
 		_update_slot(index, open, slots.get(str(slot)))
 	_update_tabs()
-	(get_node(PAGE) as UiText).text = str(page + 1)
-	(get_node(PAGE_TOTAL) as UiText).text = "/ %d" % _get_pages()
+	_update_pager()
 
 
 static func _add_group(parent: Control, group_name: String) -> Control:
@@ -180,10 +187,11 @@ static func _add_rect(parent: Control, rect_name: String) -> TextureRect:
 	return rect
 
 
-static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2, text: String = "") -> UiText:
+static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2, text: String = "",
+		bold: bool = false) -> UiText:
 	var line := UiText.new()
 	line.name = text_name
-	line.font = Assets.ui_font(font_size)
+	line.font = Assets.ui_font(font_size, bold)
 	line.font_size = font_size
 	line.color = color
 	line.position = at
@@ -214,16 +222,53 @@ func _get_buttons(index: int) -> Control:
 	return get_node("Buttons%d" % index)
 
 
-## Each tab's art (selected or not) and its open count, right-aligned on its pill.
+## Each tab's art (selected or not; at the tab's left, its y from the origin) and its saved / open counts in two
+## digits at tab/cnt and tab/total from the art's top left.
 func _update_tabs() -> void:
+	var count_at := Vector2(_layout.get_vector(ROOT + "tab/cnt"))
+	var total_at := Vector2(_layout.get_vector(ROOT + "tab/total"))
 	for index: int in ServerBeautyAlbum.TABS.size():
 		var tab_node: Control = get_node(CONTENT).get_node("Tab%d" % index)
 		var state: String = "selected" if index == tab else "normal"
-		_place(tab_node.get_node(^"Art"), _layout.get_canvas(ROOT + "tab/%s/%d" % [state, index]))
+		var art: TextureRect = tab_node.get_node(^"Art")
+		_place(art, _layout.get_canvas(ROOT + "tab/%s/%d" % [state, index]))
+		art.position.x = 0.0
+		var entry: Dictionary = album.get(str(index), {})
+		var saved_text: UiText = tab_node.get_node(^"Saved")
+		saved_text.text = "%02d" % (entry.get("slots", {}) as Dictionary).size()
+		saved_text.position = art.position + count_at
 		var open_text: UiText = tab_node.get_node(^"Open")
-		open_text.text = str(int((album.get(str(index), {}) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS)))
-		open_text.position.x = _layout.get_vector(ROOT + "vector:slotCount%d" % (index + 1)).x \
-				- _width(open_text, COUNT_SIZE)
+		open_text.text = "%02d" % int(entry.get("open", ServerBeautyAlbum.FREE_SLOTS))
+		open_text.position = art.position + total_at
+
+
+## The pager: one number per page with the separators between, centered in the strip, the current page bold.
+func _update_pager() -> void:
+	var pager: Control = get_node(PAGER)
+	var pages: int = _get_pages()
+	var regular: Font = Assets.ui_font(PAGE_SIZE)
+	var bold: Font = Assets.ui_font(PAGE_SIZE, true)
+	var shown: Array[UiText] = []
+	for index: int in MAX_PAGES:
+		var number: UiText = pager.get_node("Page%d" % index)
+		number.visible = index < pages
+		number.font = bold if index == page and bold != null else regular
+		if number.visible:
+			shown.append(number)
+		if index < MAX_PAGES - 1:
+			var separator: UiText = pager.get_node("Separator%d" % index)
+			separator.visible = index < pages - 1
+			if separator.visible:
+				shown.append(separator)
+	var total: float = 0.0
+	for line: UiText in shown:
+		total += _width(line, PAGE_SIZE)
+	var lt := Vector2(_layout.get_vector(ROOT + "vector:page_lt"))
+	var rb := Vector2(_layout.get_vector(ROOT + "vector:page_rb"))
+	var x: float = lt.x + floorf((rb.x - lt.x - total) / 2.0 + 0.5)
+	for line: UiText in shown:
+		line.position.x = x
+		x += _width(line, PAGE_SIZE)
 
 
 ## Slot [param index]'s art (open or locked) and, when open, its name ("Empty" without [param value]) centered in
@@ -243,7 +288,11 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 		_update_marks(slot, int(value))
 	var name_lt := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameLT"))
 	var name_rb := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameRB"))
-	name_text.position.x = name_lt.x + floorf((name_rb.x - name_lt.x - _width(name_text, NAME_SIZE)) / 2.0)
+	name_text.position.x = name_lt.x
+	var full: String = name_text.text
+	while name_text.text.length() > 1 and _width(name_text, NAME_SIZE) > name_rb.x - name_lt.x:
+		full = full.left(-1)
+		name_text.text = full.strip_edges() + ELLIPSIS
 
 
 ## A saved hair or face's gender mark and color swatch.
@@ -263,6 +312,8 @@ func _get_look_name(value: int) -> String:
 	var kind: String = ServerBeautyAlbum.TABS[tab]
 	if kind == Beauty.SKIN:
 		return SKIN_NAMES[value] if value >= 0 and value < SKIN_NAMES.size() else ""
+	if kind == Beauty.HAIR:
+		return "%s %s" % [HAIR_COLOR_NAMES[Beauty.get_hair_color(value)], Beauty.get_style_name(kind, value)]
 	return Beauty.get_style_name(kind, value)
 
 
@@ -281,6 +332,20 @@ func _on_slot_button(index: int, button_name: String) -> void:
 			action_requested.emit(ServerBeautyAlbum.DELETE, shown_tab, slot))
 
 
+## A click on a page number turns to it; true when one was hit.
+func _pick_page(at: Vector2) -> bool:
+	var pager: Control = get_node(PAGER)
+	for index: int in _get_pages():
+		var number: UiText = pager.get_node("Page%d" % index)
+		var rect := Rect2(number.position, Vector2(_width(number, PAGE_SIZE), PAGE_SIZE + 4))
+		if rect.has_point(at - pager.position):
+			if index != page:
+				page = index
+				refresh()
+			return true
+	return false
+
+
 static func _width(line: UiText, font_size: int) -> float:
 	return line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
 			if line.font != null else 0.0
@@ -295,6 +360,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
 		_grab = null
+		if click.pressed and _pick_page(click.position):
+			accept_event()
+			return
 		if click.pressed:
 			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab/lt"))
 			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab/rb"))
