@@ -27,6 +27,8 @@ const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 const HUD_LAYER: int = 10
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
+## Where the citizenship window opens, from Character Info (measured).
+const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
 const UI_SCALE_HEIGHT: int = 1440
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
@@ -57,6 +59,8 @@ var party_hp_window: PartyHpWindow
 var user_list_window: UserListWindow
 ## The Character Info window, made on first use.
 var character_info_window: CharacterInfoWindow
+## The citizenship window opened from Character Info (made on first use).
+var citizenship_info_window: CitizenshipInfoWindow
 ## Whether the Party HP window shows (the user list's Display HP box; saved as ShowPartyHP in CW).
 var show_party_hp_window: bool = true
 ## The party, for the user list (set by the field).
@@ -502,6 +506,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		character_info_window.party_requested.connect(func(name_text: String) -> void: invite_to_party.call(name_text))
 		character_info_window.trade_requested.connect(func(character_id: int) -> void:
 			trade_wanted.emit(character_id))
+		character_info_window.citizenship_requested.connect(show_citizenship_info)
 		WindowPlacement.register(character_info_window)
 		_track_escape(character_info_window, func() -> void: character_info_window.visible = false)
 	character_info_window.fame_blocked = fame_blocked
@@ -511,6 +516,24 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		character_info_window.position = ((_root.size - character_info_window.size) / 2.0).floor()
 		character_info_window.visible = true
 	_root.move_child(character_info_window, -1)
+	_raise_popups()
+
+
+## Opens the citizenship window for the Character Info window's character, 317 px right of it and top-aligned
+## (measured; Esc closes it).
+func show_citizenship_info() -> void:
+	if citizenship_info_window == null:
+		citizenship_info_window = CitizenshipInfoWindow.create()
+		citizenship_info_window.visible = false
+		_root.add_child(citizenship_info_window)
+		citizenship_info_window.close_requested.connect(func() -> void: citizenship_info_window.visible = false)
+		WindowPlacement.register(citizenship_info_window)
+		_track_escape(citizenship_info_window, func() -> void: citizenship_info_window.visible = false)
+	citizenship_info_window.set_records(character_info_window.get_citizenship_records(), character_info_window.level)
+	if not citizenship_info_window.visible:
+		citizenship_info_window.position = character_info_window.position + CITIZENSHIP_INFO_OFFSET
+		citizenship_info_window.visible = true
+	_root.move_child(citizenship_info_window, -1)
 	_raise_popups()
 
 

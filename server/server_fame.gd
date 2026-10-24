@@ -17,7 +17,8 @@ static func request_info(session: ClientSession, message: Dictionary) -> void:
 		return
 	var stats: CharacterStats = target.character.stats
 	session.send_to_client(Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
-			stats.fame, target.character.get_look(), _get_equipped(target.character)))
+			stats.fame, target.character.get_look(), _get_equipped(target.character),
+			ServerCitizenship.get_text(target.character)))
 
 
 ## [param character]'s equipped (not cash) item ids in slot order, for the item list.

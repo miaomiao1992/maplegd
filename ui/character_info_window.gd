@@ -7,13 +7,15 @@
 ## (298, 94). Party needs another character and (no party or the leader); trade another character; the fame buttons
 ## another character and no fame block. Opens in the screen's center; Esc closes it; dragged by its top 20 px
 ## (assumed). The item list button toggles [CharacterItemList] at x 317 (measured); trade asks the character to trade.
-## The citizenship and pet panels wait for their systems.
+## The active citizenship's grade badge (UI/Citizenship.img/badge/<grade − 1>) sits at (90, 34) (measured); the
+## citizenship button asks for [CitizenshipInfoWindow]. The pet panel waits for pets.
 class_name CharacterInfoWindow
 extends Control
 
 signal fame_requested(character_id: int, up: bool)
 signal party_requested(name_text: String)
 signal trade_requested(character_id: int)
+signal citizenship_requested
 
 const UI_NAME: String = "CharacterInfo"
 const ROOT: String = "RemoteInfo/"
@@ -31,6 +33,7 @@ const DRAG_HEIGHT: float = 20.0
 const BUTTONS: Array[String] = ["party", "trade", "toggleItemlist", "showCitizenship", "upPop", "downPop"]
 const CLOSE_AT := Vector2(300, 7)
 const ITEM_LIST_AT := Vector2(317, 0)
+const BADGE_AT := Vector2(90, 34)
 
 var character_id: int = 0
 var character_name: String = ""
@@ -40,6 +43,8 @@ var fame: int = 0
 var look: Array = []
 ## The character's equipped item ids, in slot order.
 var items: Array = []
+## The citizenship record text ([constant Citizenship.RECORD]).
+var citizenship: String = ""
 ## Whether this is the local character's own window, and the client's fame block.
 var own: bool = false
 var fame_blocked: bool = false
@@ -65,6 +70,7 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	fame = int(info["fame"])
 	look = info.get("look", [])
 	items = info.get("items", [])
+	citizenship = str(info.get("citizenship", ""))
 	own = is_own
 	if is_inside_tree():
 		_item_list.set_items(items)
@@ -139,6 +145,7 @@ func _draw_texts() -> void:
 	var width: float = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	_text_layer.draw_string(font, Vector2(floorf(NAME_CENTER_X - width / 2.0), NAME_TOP + font.get_ascent(12)), shown,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	_draw_badge()
 	var values: Array[String] = [str(level), str(StatusBar.JOB_NAMES.get(job, "")), str(fame), NO_GUILD]
 	for index: int in ROW_TOPS.size():
 		var top: float = ROW_TOPS[index]
@@ -152,6 +159,22 @@ func _draw_texts() -> void:
 				Color.BLACK)
 
 
+func _draw_badge() -> void:
+	var grade: int = Citizenship.get_active_grade(citizenship)
+	var badges: UiLayoutData = Assets.ui_layout(CitizenshipInfoWindow.BADGES_UI) if grade >= 1 else null
+	var badge: SpriteData = badges.get_canvas("badge/%d" % (grade - 1)) if badges != null else null
+	if badge != null:
+		_text_layer.draw_texture(badge.texture, BADGE_AT)
+
+
+## The citizenship records by town, for [CitizenshipInfoWindow].
+func get_citizenship_records() -> Dictionary:
+	var records: Dictionary = {}
+	for town: int in Citizenship.TOWNS:
+		records[town] = Citizenship.get_town(citizenship, town)
+	return records
+
+
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"party":
@@ -162,6 +185,8 @@ func _on_button(button_name: String) -> void:
 			trade_requested.emit(character_id)
 		"toggleItemlist":
 			_item_list.visible = not _item_list.visible
+		"showCitizenship":
+			citizenship_requested.emit()
 
 
 func _gui_input(event: InputEvent) -> void:
