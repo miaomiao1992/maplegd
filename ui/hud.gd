@@ -464,6 +464,15 @@ func show_beauty_album(window: BeautyAlbumWindow) -> void:
 				BEAUTY_ALBUM_MARGIN.y)
 
 
+## Shows a housing window (Visit Neighbors, Home Decoration) centered; Esc closes it.
+func show_housing_window(window: Control) -> void:
+	_show_room(window, func() -> void:
+		if window.has_signal(&"close_requested"):
+			window.emit_signal(&"close_requested")
+		elif window.has_signal(&"cancel_requested"):
+			window.emit_signal(&"cancel_requested"))
+
+
 ## Shows the Crafting Journal, centered (ui-windows.md 84; Esc closes it).
 func show_crafting(window: CraftingWindow) -> void:
 	_show_room(window, func() -> void: window.close_requested.emit())

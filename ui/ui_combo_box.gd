@@ -19,6 +19,9 @@ const BORDER_COLOR := Color8(0xA5, 0xA1, 0x98)
 var options: Array[String] = []
 ## Whether the chosen option is centered (the mini-game boards) or starts at x 6 (the buddy groups).
 var centered: bool = false
+## The text's size and left inset (a combo's fType and textLeft; Arial 12 and 6 px by default).
+var font_size: int = FONT_SIZE
+var text_left: float = TEXT_LEFT
 var selected: int = 0:
 	set(value):
 		selected = value
@@ -59,15 +62,15 @@ func _ready() -> void:
 
 
 func _draw_chosen() -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
+	var font: Font = Assets.ui_font(font_size)
 	if font == null or selected >= options.size():
 		return
 	var text: String = options[selected]
-	var x: float = TEXT_LEFT
+	var x: float = text_left
 	if centered:
-		x = floorf((size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) / 2.0)
-	_front.draw_string(font, Vector2(x, 2 + font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE, Color.BLACK)
+		x = floorf((size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) / 2.0)
+	_front.draw_string(font, Vector2(x, 2 + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			font_size, Color.BLACK)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -97,7 +100,7 @@ func _toggle_list() -> void:
 func _draw_list() -> void:
 	_list.draw_rect(Rect2(Vector2.ZERO, _list.size), BORDER_COLOR)
 	_list.draw_rect(Rect2(Vector2.ONE, _list.size - Vector2(2, 2)), LIST_COLOR)
-	var font: Font = Assets.ui_font(FONT_SIZE)
+	var font: Font = Assets.ui_font(font_size)
 	if font == null:
 		return
 	for index: int in options.size():
@@ -105,12 +108,12 @@ func _draw_list() -> void:
 		if index == _hovered:
 			_list.draw_rect(Rect2(1, top, _list.size.x - 2, ROW_HEIGHT), BORDER_COLOR)
 		var text: String = options[index]
-		var x: float = TEXT_LEFT
+		var x: float = text_left
 		if centered:
-			x = floorf((size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
+			x = floorf((size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 					/ 2.0)
-		_list.draw_string(font, Vector2(x, top + 2 + font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE, Color.WHITE if index == _hovered else Color.BLACK)
+		_list.draw_string(font, Vector2(x, top + 2 + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				font_size, Color.WHITE if index == _hovered else Color.BLACK)
 
 
 func _on_list_input(event: InputEvent) -> void:

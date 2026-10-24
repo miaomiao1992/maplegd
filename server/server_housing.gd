@@ -317,7 +317,7 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 	for house: Dictionary in picked.slice(0, NEIGHBOR_ROWS):
 		rows.append({"owner": house["owner"], "home_name": house["home_name"], "resident_name": house["resident_name"],
 			"town": house["town"], "access": house["access"], "likes": house["likes"],
-			"badge": int(house.get("grade", MIN_GRADE))})
+			"badge": int(house.get("grade", MIN_GRADE)), "own": int(house["owner"]) == get_owner_key(session)})
 	session.send_to_client(Packet.housing_event(EVENT_NEIGHBOR_LIST, {"list": list, "rows": rows}))
 
 

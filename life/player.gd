@@ -11,6 +11,8 @@ signal portal_entered(portal: PortalData, touched: bool)
 signal swung(swing: CharacterAttack.Swing)
 ## The character asks to sit on seat [param seat_id] or chair [param chair_id] (both none: to stand up).
 signal sit_requested(seat_id: int, chair_id: int)
+## Standing up from a house furniture seat (the housing client tells the server).
+signal furniture_stood
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
 const HIT_EXPRESSION_MS: int = 1500
@@ -189,6 +191,11 @@ const HEAD_ID: int = 12000
 ## they never run out.
 ## Whether the character sits, and on which seat (−1 none; the chair is [member CharacterView.chair_id]).
 var sitting: bool = false
+## On a house furniture seat (housing.md 14): the seat's action (sit, or prone to lie) while seated, and the hook the
+## Sit key tries first (true when it sat or asked to).
+var furniture_seated: bool = false
+var sit_action: StringName = &"sit"
+var furniture_sit: Callable = func() -> bool: return false
 var seat_id: int = -1
 ## The map's seats (set by the field).
 var seats: Array[Vector2i] = []
@@ -338,7 +345,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		else:
 			controller.set_input(0, 0)
 			controller.work(elapsed_ms)
-			avatar.show_action(&"sit", MoveAction.is_facing_left(controller.move_action))
+			avatar.show_action(sit_action, MoveAction.is_facing_left(controller.move_action))
 			avatar.advance(elapsed_ms, false)
 			_sync_after_tick()
 			return
@@ -1478,6 +1485,9 @@ func press_sit() -> void:
 	if is_morphed():
 		show_message.call(MORPH_BLOCKED)
 		return
+	if furniture_sit.call():
+		_sit_request_ms = _now_ms
+		return
 	var seat: int = find_seat()
 	if seat >= 0:
 		_request_sit(seat, 0)
@@ -1516,8 +1526,23 @@ func use_chair(item_id: int) -> void:
 
 ## Stands up at once and tells the server.
 func stand_up() -> void:
-	_request_sit(-1, 0)
+	if furniture_seated:
+		_sit_request_ms = _now_ms
+		furniture_stood.emit()
+	else:
+		_request_sit(-1, 0)
 	_stand_local()
+
+
+## Seats the character on a house furniture seat at [param at] with [param action] (housing.md 14).
+func sit_on_furniture(at: Vector2, action: StringName, facing_left: bool) -> void:
+	controller.x = at.x
+	controller.y = at.y
+	controller.move_action = MoveAction.make(MoveAction.STAND, facing_left)
+	sitting = true
+	furniture_seated = true
+	sit_action = action
+	seat_id = -1
 
 
 ## The server's answer: seated on [param new_seat] / [param new_chair], or (both none) standing.
@@ -1578,6 +1603,8 @@ func _sit_down(new_seat: int, new_chair: int) -> void:
 
 func _stand_local() -> void:
 	sitting = false
+	furniture_seated = false
+	sit_action = &"sit"
 	seat_id = -1
 	chair_id = 0
 	_show_chair()

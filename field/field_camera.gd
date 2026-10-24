@@ -12,6 +12,8 @@ const SHAKE_STEP_MS: int = 30
 
 var field: Field
 var view: FieldView
+## A free camera center (the house edit mode's right-drag), or null to follow the player.
+var free_center: Variant = null
 ## The screen shake (field effect 1, field.md "Field effects and KPQ" 1): its force, how much of it each 30 ms keeps,
 ## when it starts and when it stops at the latest (game ms).
 var _shake_force: float = 0.0
@@ -56,6 +58,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _follow() -> void:
+	if free_center != null:
+		position = Vector2(free_center)
+		return
 	if field != null and field.player != null:
 		var now: int = GameClock.get_time_ms()
 		position = Vector2(view.update(Vector2i(field.player.position), now)) + _get_shake(now)

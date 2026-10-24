@@ -269,6 +269,8 @@ var mail_client: MailClient
 var crafting_client: CraftingClient
 ## The Beauty Album.
 var beauty_album_client: BeautyAlbumClient
+## Housing (the house you're in, its furniture, Visit Neighbors, edit mode).
+var housing_client: HousingClient
 ## Omok and Match Cards rooms.
 var mini_room_client: MiniRoomClient
 ## Player shops.
@@ -408,6 +410,14 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The house edit mode takes the map's mouse and keys (housing.md 15-17).
+	if housing_client != null and housing_client.editor != null and housing_client.editor.active \
+			and (event is InputEventMouse or event is InputEventKey):
+		var local: InputEvent = make_input_local(event)
+		var map_at: Vector2 = (local as InputEventMouse).position if local is InputEventMouse else Vector2.ZERO
+		if housing_client.editor.handle_input(event, map_at):
+			get_viewport().set_input_as_handled()
+			return
 	var click := event as InputEventMouseButton
 	# A left release on an NPC talks (the press doesn't count). The event is in the world view's pixels already
 	# (not the window's): it only needs the camera undone.
@@ -427,6 +437,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		# The head bulb opens its quest menu (quests.md 14a).
 		if player != null and player.get_quest_bulb_rect().has_point(at) and not hud.is_npc_dialog_open():
 			quest_dialogs.talk_self()
+			return
+		if housing_client != null and housing_client.click(at):
 			return
 		var npc: Npc = _npc_at(at)
 		if npc != null:
@@ -682,6 +694,9 @@ func _change_map() -> void:
 	# The server ends a craft on a map change.
 	if crafting_client != null:
 		crafting_client.stop_local()
+	if housing_client != null:
+		housing_client.on_map_left()
+	set_map_name_override("")
 	# The server sends the members' HP again on entering the next map.
 	_party_hp.clear()
 	player = null
@@ -762,8 +777,11 @@ func _on_tick() -> void:
 	if player != null:
 		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
 				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open() \
-				or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting()
+				or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting() \
+				or housing_client != null and housing_client.editor != null and housing_client.editor.active
 		player.tick(elapsed_ms, time_ms, mobs)
+		if housing_client != null:
+			housing_client.tick()
 		if crafting_client != null:
 			crafting_client.tick(time_ms)
 		player.check_mob_touch(mobs)
@@ -860,7 +878,9 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> Dictionary:
 			return {"look": player.look if player != null else [], "gender": player_stats.gender})
-	hud.item_window.film_used.connect(beauty_album_client.use_film)
+	housing_client = HousingClient.new(self, hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message))
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
@@ -1031,6 +1051,7 @@ func _add_hud() -> void:
 			connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
+	hud.item_window.film_used.connect(beauty_album_client.use_film)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:
 		return player != null and player.controller.space.find_foothold_below(int(player.controller.x),
@@ -1108,6 +1129,8 @@ func _handle_message(message: Dictionary) -> void:
 	if crafting_client != null and crafting_client.handle(message):
 		return
 	if beauty_album_client != null and beauty_album_client.handle(message):
+		return
+	if housing_client != null and housing_client.handle(message):
 		return
 	if mail_client != null and mail_client.handle(message):
 		return
@@ -2128,6 +2151,17 @@ func _talk_to(npc: Npc) -> bool:
 	return true
 
 
+## The minimap's map name while in a house (its home name), "" for the map's own.
+func set_map_name_override(home_name: String) -> void:
+	if hud != null and hud.minimap != null:
+		hud.minimap.map_name_override = home_name
+		hud.minimap.queue_redraw()
+
+
+func get_own_character_id() -> int:
+	return connection.character_id if connection != null else 0
+
+
 ## Plays the map's BGM, looping; the same track goes on uninterrupted (assumed; BGM switching isn't specced,
 ## re-gaps.md A3).
 func _play_bgm(bgm_name: String) -> void:
@@ -2830,6 +2864,11 @@ func _spawn_player() -> void:
 	player.sit_requested.connect(func(seat: int, chair: int) -> void:
 		if connection != null:
 			connection.send(Packet.sit(seat, chair)))
+	# House furniture seats (housing.md 14).
+	player.furniture_sit = func() -> bool: return housing_client != null and housing_client.try_sit()
+	player.furniture_stood.connect(func() -> void:
+		if housing_client != null:
+			housing_client.on_stood())
 	# The character records its movement; each flush sends the path for the others to play back.
 	player.controller.path = MovePath.new()
 	player.controller.path.short_flush = true
