@@ -347,6 +347,40 @@ const FIND_CASH_SHOP: int = 3
 ## everyone gets ("kind" 0 megaphone / 1 super, "text" as "Name : text", "channel", "whisper").
 const MEGAPHONE: int = CLONE_OP_BASE + 117
 const MEGAPHONE_LINE: int = CLONE_OP_BASE + 118
+## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
+## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
+## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
+## ("character_id", "name"), a buddy's login notice ("name") and a buddy's location ("character_id", "kind" FIND_*,
+## "map_id", "channel_name").
+const BUDDY_REQUEST: int = CLONE_OP_BASE + 119
+const BUDDY_LIST: int = CLONE_OP_BASE + 120
+const BUDDY_RESULT: int = CLONE_OP_BASE + 121
+const BUDDY_INVITE: int = CLONE_OP_BASE + 122
+const BUDDY_LOGIN: int = CLONE_OP_BASE + 123
+const BUDDY_LOCATION: int = CLONE_OP_BASE + 124
+const BUDDY_ADD: int = 0
+const BUDDY_REPLY: int = 1
+const BUDDY_DELETE: int = 2
+const BUDDY_MEMO: int = 3
+const BUDDY_MOVE: int = 4
+const BUDDY_RENAME_GROUP: int = 5
+const BUDDY_DELETE_GROUP: int = 6
+const BUDDY_ORDER: int = 7
+const BUDDY_INVISIBLE: int = 8
+const BUDDY_FIND: int = 9
+const BLACKLIST_ADD: int = 10
+const BLACKLIST_DELETE: int = 11
+const BLACKLIST_MEMO: int = 12
+const BUDDY_RESULT_SENT: int = 0
+const BUDDY_RESULT_DECLINED: int = 1
+const BUDDY_RESULT_LIST_FULL: int = 2
+const BUDDY_RESULT_THEIR_LIST_FULL: int = 3
+const BUDDY_RESULT_ALREADY_BUDDY: int = 4
+const BUDDY_RESULT_ALREADY_WAITING: int = 5
+const BUDDY_RESULT_SELF: int = 6
+const BUDDY_RESULT_GM: int = 7
+const BUDDY_RESULT_NOT_REGISTERED: int = 8
+const BUDDY_RESULT_BLACKLISTED: int = 9
 const PARTY_CREATE: int = 0
 const PARTY_INVITE_PLAYER: int = 1
 const PARTY_LEAVE: int = 2
@@ -1002,8 +1036,9 @@ static func whisper(target: String, text: String) -> Dictionary:
 	return {"op": WHISPER, "target": target, "text": text}
 
 
-static func whisper_result(target: String, found: bool) -> Dictionary:
-	return {"op": WHISPER_RESULT, "target": target, "found": found}
+## [param blocked]: the target blacklisted the sender (or blocks whispers).
+static func whisper_result(target: String, found: bool, blocked: bool = false) -> Dictionary:
+	return {"op": WHISPER_RESULT, "target": target, "found": found, "blocked": blocked}
 
 
 static func whisper_in(sender_name: String, channel: int, channel_name: String, same_channel: bool,
@@ -1026,6 +1061,34 @@ static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool)
 
 static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:
 	return {"op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon}
+
+
+static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": BUDDY_REQUEST, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func buddy_list(capacity: int, groups: Array, entries: Array, invisible: bool, blacklist: Array) -> Dictionary:
+	return {"op": BUDDY_LIST, "capacity": capacity, "groups": groups.duplicate(), "entries": entries,
+		"invisible": invisible, "blacklist": blacklist.duplicate(true)}
+
+
+static func buddy_result(result: int, buddy_name: String = "") -> Dictionary:
+	return {"op": BUDDY_RESULT, "result": result, "name": buddy_name}
+
+
+static func buddy_invite(character_id: int, requester_name: String) -> Dictionary:
+	return {"op": BUDDY_INVITE, "character_id": character_id, "name": requester_name}
+
+
+static func buddy_login(buddy_name: String) -> Dictionary:
+	return {"op": BUDDY_LOGIN, "name": buddy_name}
+
+
+static func buddy_location(character_id: int, kind: int, map_id: int = 0, channel_name: String = "") -> Dictionary:
+	return {"op": BUDDY_LOCATION, "character_id": character_id, "kind": kind, "map_id": map_id,
+		"channel_name": channel_name}
 
 
 static func group_chat(kind: int, recipients: Array, text: String) -> Dictionary:

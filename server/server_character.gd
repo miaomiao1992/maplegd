@@ -37,6 +37,10 @@ var storage_npc: int = 0
 var storage: Dictionary = ServerStorage.make_storage()
 ## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
 var saved_locations: Dictionary[String, int] = {}
+## The buddy list and blacklist ([ServerBuddies]): "buddies" [{"id", "name", "group", "memo", "requested"}],
+## "incoming" requests [{"id", "name"}], "capacity", "groups" (the saved order), "blacklist" [{"name", "memo"}],
+## "invisible" (appear offline).
+var social: Dictionary = {}
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.
@@ -79,6 +83,7 @@ func to_data(saved_map: int) -> Dictionary:
 		"keys": key_settings.to_data(),
 		"storage": storage.duplicate(true),
 		"saved_locations": saved_locations.duplicate(),
+		"social": social.duplicate(true),
 		"buy_back": buy_back.duplicate(true),
 		"buy_back_day": buy_back_day,
 		"map_id": saved_map,
@@ -103,6 +108,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	if data.has("storage"):
 		character.storage = data["storage"]
 	character.saved_locations.assign(data.get("saved_locations", {}))
+	character.social = (data.get("social", {}) as Dictionary).duplicate(true)
 	character.buy_back.assign(data.get("buy_back", []))
 	character.buy_back_day = int(data.get("buy_back_day", 0))
 	character.map_id = int(data.get("map_id", 0))

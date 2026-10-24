@@ -107,6 +107,8 @@ func join(session: ClientSession, starting_stats: CharacterStats, starting_equip
 ## Puts [param character] in the game for [param session] (after character select, or a direct connect): its totals
 ## are worked out and it is saved; it enters a field with its client's ENTER_FIELD.
 func enter_game(session: ClientSession, character: ServerCharacter) -> void:
+	# The channel it came from (a channel change), −1 for a login.
+	var previous_channel: int = session.channel if session.migrating else -1
 	session.character = character
 	session.field = null
 	session.pending_map_id = -1
@@ -116,6 +118,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	save_character(session)
 	if world != null:
 		world.parties.on_enter_game(session)
+		world.buddies.on_enter_game(session, previous_channel)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -183,6 +186,7 @@ func leave_game(session: ClientSession) -> void:
 	sessions.erase(session)
 	if world != null:
 		world.parties.on_leave_game(session, session.migrating)
+		world.buddies.on_leave_game(session, session.migrating)
 	session.character = null
 	session.field = null
 	session.pending_map_id = -1
@@ -583,6 +587,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.GROUP_CHAT:
 			if world != null and int(message.get("kind", -1)) == Packet.GROUP_PARTY:
 				world.parties.relay_chat(session, message)
+			elif world != null and int(message.get("kind", -1)) == Packet.GROUP_BUDDY:
+				world.buddies.relay_chat(session, message)
+		Packet.BUDDY_REQUEST:
+			if world != null:
+				world.buddies.handle(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))

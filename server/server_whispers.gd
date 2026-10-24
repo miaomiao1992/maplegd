@@ -13,6 +13,15 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 	if target == null or target == session or text.is_empty():
 		session.send_to_client(Packet.whisper_result(target_name, false))
 		return
+	# A target that blacklisted the sender refuses (social.md Whispers 5); GMs bypass it.
+	if ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name) \
+			and not session.character.stats.is_gm():
+		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, false, true))
+		return
+	# Appearing offline hides the target from whispers.
+	if bool(ServerBuddies.get_social(target.character)["invisible"]):
+		session.send_to_client(Packet.whisper_result(target_name, false))
+		return
 	target.send_to_client(Packet.whisper_in(session.character.stats.character_name, session.channel,
 			world.get_channel_name(session.channel), target.channel == session.channel, text))
 	session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))

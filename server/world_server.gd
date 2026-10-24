@@ -22,6 +22,8 @@ var world_name: String = ""
 var channels: Array[GameServer] = []
 ## The world's parties (members may be on different channels).
 var parties := ServerParties.new(self)
+## The world's buddy lists and blacklists.
+var buddies := ServerBuddies.new(self)
 ## The database every channel saves to (null: nothing is kept).
 var store: CharacterStore:
 	set(value):
@@ -47,6 +49,15 @@ func find_session_by_name(character_name: String) -> ClientSession:
 	for channel: GameServer in channels:
 		for session: ClientSession in channel.sessions:
 			if session.character != null and session.character.stats.character_name.nocasecmp_to(character_name) == 0:
+				return session
+	return null
+
+
+## The online session of character [param character_id] in any channel, or null.
+func find_session_by_id(character_id: int) -> ClientSession:
+	for channel: GameServer in channels:
+		for session: ClientSession in channel.sessions:
+			if session.character != null and session.character.id == character_id:
 				return session
 	return null
 
