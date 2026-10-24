@@ -17,8 +17,6 @@ const BREAK_AFTER: String = ",.:;"
 		queue_redraw()
 @export var font: Font
 @export var font_size: int = 12
-## Overhanging glyphs start at their pen ([member UiText.pen_overhang]).
-@export var pen_overhang: bool = false
 
 
 func _init() -> void:
@@ -30,9 +28,6 @@ func _draw() -> void:
 		return
 	var pen := Vector2(0.0, font.get_ascent(font_size))
 	for run: Array in runs:
-		if pen_overhang:
-			pen.x = UiText.draw_pen_string(self, font, pen, run[0], font_size, run[1])
-			continue
 		draw_string(font, pen, run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, run[1])
 		pen.x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 

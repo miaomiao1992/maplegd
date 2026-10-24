@@ -60,7 +60,6 @@ func build_extras() -> void:
 		line.name = "Line%d" % index
 		line.font = font
 		line.font_size = FONT_SIZE
-		line.pen_overhang = true
 		add_child(line)
 	# The buttons and the badge sit relative to "s"'s top (a holder moved with it).
 	var foot := Control.new()

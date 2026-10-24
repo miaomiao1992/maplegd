@@ -704,7 +704,7 @@ func _add_text(holder: Control, text: String, x: float, bold: bool) -> float:
 	var line: UiText = _make_line(text, bold, Color.BLACK)
 	line.position = Vector2(x, 0)
 	holder.add_child(line)
-	return UiText.get_pen_width(line.font, text, FONT_SIZE) if line.pen_overhang else _width(line.font, text)
+	return _width(line.font, text)
 
 
 func _make_line(text: String, bold: bool, color: Color, font_size: int = FONT_SIZE) -> UiText:
@@ -713,11 +713,7 @@ func _make_line(text: String, bold: bool, color: Color, font_size: int = FONT_SI
 	line.font_size = font_size
 	line.color = color
 	line.text = text
-	# The sub-tab names start overhanging glyphs at their pen (live 2026-10-24_18-56-36: the bold "t" / "y").
-	line.pen_overhang = font_size == FONT_SIZE
-	var width: float = UiText.get_pen_width(line.font, text, font_size) if line.pen_overhang \
-			else _width(line.font, text, font_size)
-	line.size = Vector2(width + 2, font_size + 4)
+	line.size = Vector2(_width(line.font, text, font_size) + 2, font_size + 4)
 	return line
 
 

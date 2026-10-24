@@ -6,9 +6,9 @@
 ## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
 ## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
 ## [constant SEND_GAP_MS] apart go back into the box.
-## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt"; unlike the log and balloons, a glyph
-## that reaches left of its pen (a negative A width, like "t") is drawn from the pen and advances that much
-## further; the caret is 1 px wide, as tall as the font's ascent, at the pen. Assumed: the
+## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt" (a glyph with a negative A width, like
+## "t", starts at its pen and advances further: the fonts are baked that way, as every client text draws); the caret
+## is 1 px wide, as tall as the font's ascent, at the pen. Assumed: the
 ## caret's 500 ms blink and scrolling to keep the caret in view.
 class_name ChatInput
 extends Control
@@ -332,15 +332,7 @@ func _measure(count: int) -> float:
 
 
 func _get_advance(code: int) -> float:
-	return _font.get_char_size(code, FONT_SIZE).x + _get_overhang(code)
-
-
-## How far the glyph reaches left of its pen (its negative left bearing), 0 for most.
-func _get_overhang(code: int) -> float:
-	var file := _font as FontFile
-	if file == null:
-		return 0.0
-	return maxf(-file.get_glyph_offset(0, Vector2i(FONT_SIZE, 0), code).x, 0.0)
+	return _font.get_char_size(code, FONT_SIZE).x
 
 
 func _draw() -> void:
@@ -354,7 +346,7 @@ func _draw() -> void:
 	var pen: float = -_scroll
 	for index: int in _text.length():
 		var code: int = _text.unicode_at(index)
-		draw_char(_font, Vector2(pen + _get_overhang(code), ascent), char(code), FONT_SIZE, TEXT_COLOR)
+		draw_char(_font, Vector2(pen, ascent), char(code), FONT_SIZE, TEXT_COLOR)
 		pen += _get_advance(code)
 	if typing and int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
 		draw_rect(Rect2(caret_x - _scroll, 0.0, 1.0, ascent), TEXT_COLOR)
