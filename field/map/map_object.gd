@@ -14,6 +14,9 @@ const OBSTACLE_MIN_SIZE: int = 5
 const OBSTACLE_IMPULSE: float = 400.0
 const DEFAULT_MOVE_SIZE: int = 100
 const DEFAULT_MOVE_PERIOD_MS: int = 5000
+## Obstacle art whose damage the clone sets itself, by art path prefix: the Kerning lasers all hurt for 1, laserV's
+## data value of 10 aside (the user's call, 2026-10-24; field.md Obstacles 8).
+const DAMAGE_OVERRIDES: Dictionary[String, int] = {"laser/laserV": 1}
 
 ## Object set (WZ "oS"), i.e. the Map/Obj image the animation lives in.
 @export var object_set_name: String:
@@ -119,17 +122,14 @@ func is_obstacle() -> bool:
 	return animation != null and int(animation.properties.get("obstacle", 0)) != 0
 
 
-## The obstacle's hit box in the map (field.md "Obstacles" 2): frame 0's lt / rb, around the object's current
-## position (it follows its frame motion), mirrored for a flipped placement; empty when it's hidden, either point is
-## missing, or the box is under 5 px both ways. An object whose frame 0 has no box uses the shown frame's instead (the
-## Kerning lasers and moving/animal hurt while their boxed frames show): live, the lasers do 1 damage (the user,
-## 2026-10-24), though the traced frame-0 rule says otherwise; the exact rule is being re-traced (field.md Obstacles 8).
+## The obstacle's hit box in the map (field.md "Obstacles" 2): the shown frame's lt / rb (live: a laser fading in,
+## on frames without a box, doesn't hurt), around the object's current position (it follows its frame motion),
+## mirrored for a flipped placement; empty when it's hidden, either point is missing, or the box is under 5 px both
+## ways.
 func get_obstacle_box() -> Rect2i:
 	if not is_visible_in_tree() or animation == null or animation.frames.is_empty():
 		return Rect2i()
-	var first: SpriteData = animation.frames[0]
-	if not first.properties.has("lt") or not first.properties.has("rb"):
-		first = get_current_frame()
+	var first: SpriteData = get_current_frame()
 	if first == null or not first.properties.has("lt") or not first.properties.has("rb"):
 		return Rect2i()
 	var lt: Vector2i = first.properties["lt"]
@@ -148,7 +148,12 @@ func get_obstacle_box() -> Rect2i:
 
 ## The obstacle's damage (its art's "damage").
 func get_obstacle_damage() -> int:
-	return int(animation.properties.get("damage", 0)) if animation != null else 0
+	if animation == null:
+		return 0
+	for prefix: String in DAMAGE_OVERRIDES:
+		if animation_path.begins_with(prefix):
+			return DAMAGE_OVERRIDES[prefix]
+	return int(animation.properties.get("damage", 0))
 
 
 ## The obstacle's knockback from its "dir" (the art node's, else frame 0's; field.md "Obstacles" 3), or null for none:
