@@ -487,7 +487,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	if drop == null or _server.now_ms - drop.ready_ms < 0:
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
 		return
-	if drop.own_type == Packet.OWN_OWNER and drop.owner_id != character.id:
+	if drop.own_type % 3 != Packet.OWN_FREE and drop.source_id != 0 and drop.owner_id != character.id:
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
 		return
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
@@ -500,6 +500,9 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
 		# code is assumed).
+		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
+			session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+			return
 		if item != null and int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(character, item.id):
 			session.send_to_client(Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
 			return

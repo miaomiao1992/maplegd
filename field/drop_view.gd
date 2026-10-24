@@ -45,6 +45,9 @@ var id: int = 0
 var item_id: int = 0
 var meso: int = 0
 var owner_id: int = 0
+## Who may pick it up ([constant Packet.OWN_OWNER] and so on) and the object that dropped it (0 for none).
+var own_type: int = Packet.OWN_OWNER
+var source_id: int = 0
 var state: State = State.WAITING
 ## Where it lands (on the ground, below the icon).
 var landing := Vector2i.ZERO
@@ -71,6 +74,8 @@ func setup(message: Dictionary) -> void:
 	item_id = int(message["item_id"])
 	meso = int(message["meso"])
 	owner_id = int(message["owner_id"])
+	own_type = int(message.get("own_type", Packet.OWN_OWNER))
+	source_id = int(message.get("source_id", 0))
 	landing = Vector2i(int(message["x"]), int(message["y"]))
 	var item: ItemData = Assets.item(_get_meso_icon(meso) if meso > 0 else item_id)
 	if item != null and item.icon_raw != null:

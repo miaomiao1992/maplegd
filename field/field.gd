@@ -1007,9 +1007,12 @@ func _handle_message(message: Dictionary) -> void:
 			drops.erase(int(message["id"]))
 			_pickup_retry_ms.erase(int(message["id"]))
 			if is_instance_valid(drop):
-				# Only the local character is shown, so a picked-up drop flies to it.
-				drop.leave(int(message["type"]), player)
-				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP:
+				# A picked-up drop flies to its picker; only the local character's pickup makes the sound (drops.md 8).
+				var picker_id: int = int(message.get("character_id", 0))
+				var own: bool = connection == null or picker_id == connection.character_id
+				var picker: Node2D = player if own else remote_characters.get(picker_id)
+				drop.leave(int(message["type"]), picker)
+				if int(message["type"]) == Packet.DROP_LEAVE_PICKED_UP and own:
 					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
 			# Only a real job change opens the skill window (entering a map resends every stat).
@@ -1401,12 +1404,25 @@ func _try_pick_up() -> void:
 	for drop: DropView in drops.values():
 		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
 			continue
-		if time_ms - int(_pickup_retry_ms.get(drop.id, time_ms)) < 0:
+		if time_ms - int(_pickup_retry_ms.get(drop.id, time_ms)) < 0 or not _may_pick_up(drop):
 			continue
 		_pickup_retry_ms[drop.id] = time_ms + PICKUP_RETRY_MS
 		_last_pickup_ms = time_ms
 		connection.send(Packet.drop_pickup(drop.id, feet.x, feet.y))
 		return
+
+
+## Whether the local character may try for [param drop] (drops.md 14): no pickUpBlock item, and an owned drop only
+## when it has no source or the character owns it. Without parties, a party drop counts as owned by its owner
+## alone; free drops always pass. Owner types 3-5 are 0-2 for explosive drops.
+func _may_pick_up(drop: DropView) -> bool:
+	if drop.meso == 0:
+		var item: ItemData = Assets.item(drop.item_id)
+		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
+			return false
+	if drop.own_type % 3 == Packet.OWN_FREE or drop.source_id == 0:
+		return true
+	return connection != null and drop.owner_id == connection.character_id
 
 
 ## Sends an inventory window's move or drop; a drop happens where the character stands.
