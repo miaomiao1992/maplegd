@@ -239,6 +239,8 @@ var _fade_in_window: bool = false
 ## fading).
 var _transfer_map_id: int = 0
 var _transfer_portal_name: String = ""
+## A position the next map's character appears at instead of its portal (a channel change's chase x / y), or null.
+var _transfer_chase: Variant = null
 var _fade_out_ms: float = -1.0
 var _fade_in_ms: float = -1.0
 ## How long the running fade-in lasts.
@@ -476,9 +478,10 @@ func _send_exclusive(message: Dictionary) -> bool:
 
 ## Fades out and moves to map [param target_map], arriving at [param portal_name] (the spawn point when the map has
 ## no such portal).
-func transfer_to(target_map: int, portal_name: String) -> void:
+func transfer_to(target_map: int, portal_name: String, chase: Variant = null) -> void:
 	if _fade_out_ms >= 0.0 or not Assets.has_map(target_map):
 		return
+	_transfer_chase = chase
 	_last_exclusive_ms = time_ms
 	_transfer_map_id = target_map
 	_transfer_portal_name = portal_name
@@ -1079,9 +1082,12 @@ func _handle_message(message: Dictionary) -> void:
 			# The server moved the character: the map is entered again on the new channel, which sends the whole
 			# character as on a first login.
 			channel = int(message["channel"])
-			hud.close_channel_window()
 			hud.exclusive_gate.clear()
-			transfer_to(int(message["map_id"]), str(message["portal_name"]))
+			# The character arrives where it stood (the chase position; field.md "Entering a map" 2).
+			var chase: Variant = null
+			if message.has("x"):
+				chase = Vector2i(int(message["x"]), int(message["y"]))
+			transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
 		Packet.CHARACTER_DATA:
 			channel = int(message.get("channel", channel))
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
@@ -1426,8 +1432,8 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 func _open_channel_window() -> void:
 	if hud.is_modal_open() or hud.is_npc_dialog_open() or hud.is_trade_window_open() or world_channels.is_empty():
 		return
+	# Modal: the channel key does nothing while it shows (ui-windows.md 77).
 	if hud.channel_window != null and hud.channel_window.visible:
-		hud.close_channel_window()
 		return
 	if _forbids_migration():
 		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
@@ -1438,8 +1444,10 @@ func _open_channel_window() -> void:
 
 
 ## The client's checks before a channel change goes out, in order (login-and-channels.md "Channel change" 3): the
-## exclusive gate (silent), the battle lock (not for GMs), the map's no-migrate limit.
+## exclusive gate (silent), the battle lock (not for GMs), the map's no-migrate limit. The window has closed already,
+## so a refusal shows without it (ui-windows.md 77).
 func _request_channel_change(target: int) -> void:
+	hud.close_channel_window()
 	if player == null or connection == null:
 		return
 	if not hud.exclusive_gate.can_send(player.stats.hp > 0, CHANNEL_GATE_MS):
@@ -2039,6 +2047,9 @@ func _spawn_life() -> void:
 func _spawn_player() -> void:
 	var portal: PortalData = data.find_portal(spawn_portal)
 	var spawn_position := Vector2i(portal.x, portal.y - SPAWN_RAISE) if portal != null else Vector2i.ZERO
+	if _transfer_chase != null:
+		spawn_position = _transfer_chase
+		_transfer_chase = null
 	player = Player.new()
 	player.name = &"Player"
 	player.inventory = inventory

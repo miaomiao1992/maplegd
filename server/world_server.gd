@@ -76,8 +76,8 @@ func get_user_count(channel: int) -> int:
 
 
 ## Moves [param session]'s character from its channel to [param target], or refuses with a reason. The character
-## keeps everything the server holds (stats, inventory, buffs, cooldowns); it re-enters its map at the spawn portal
-## nearest to where it stood.
+## keeps everything the server holds (stats, inventory, buffs, cooldowns); it re-enters its map where it stood (the
+## field entry's chase position; the nearest spawn portal is the fallback).
 func change_channel(session: ClientSession, target: int) -> void:
 	var from: GameServer = channels[session.channel] if session.channel >= 0 and session.channel < channels.size() \
 			else null
@@ -95,4 +95,4 @@ func change_channel(session: ClientSession, target: int) -> void:
 	from.leave_game(session)
 	character.map_id = map_id
 	channels[target].enter_game(session, character)
-	session.send_to_client(Packet.channel_changed(target, map_id, portal))
+	session.send_to_client(Packet.channel_changed(target, map_id, portal, Vector2i(character.x, character.y)))

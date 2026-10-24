@@ -413,8 +413,10 @@ static func channel_change_refused(reason: int) -> Dictionary:
 	return {"op": CHANNEL_CHANGE_REFUSED, "reason": reason}
 
 
-static func channel_changed(channel: int, map_id: int, portal_name: String) -> Dictionary:
-	return {"op": CHANNEL_CHANGED, "channel": channel, "map_id": map_id, "portal_name": portal_name}
+## [param chase]: where the character stands (x, y), overriding the portal on arrival (field.md "Entering a map" 2).
+static func channel_changed(channel: int, map_id: int, portal_name: String, chase: Vector2i) -> Dictionary:
+	return {"op": CHANNEL_CHANGED, "channel": channel, "map_id": map_id, "portal_name": portal_name, "x": chase.x,
+		"y": chase.y}
 
 
 static func channel_select(world: int, channel: int) -> Dictionary:

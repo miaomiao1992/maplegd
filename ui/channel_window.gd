@@ -186,7 +186,7 @@ func _refresh() -> void:
 			state = "channelHover" if index == _hovered else "channelNormal"
 		var art: SpriteData = _art.get_canvas(ART + state) if _art != null else null
 		cell.texture = art.texture if art != null else null
-	(get_node(CHANGE) as TextureButton).disabled = _selected < 0
+
 
 
 func _on_cell_input(event: InputEvent, index: int) -> void:
@@ -199,17 +199,27 @@ func _on_cell_input(event: InputEvent, index: int) -> void:
 		_change()
 
 
-## Change: nothing goes out for the channel the character is already on (assumed).
+## Change (and Enter, and a double-click): sends only for an open channel other than the current one; otherwise
+## nothing happens and the window stays (ui-windows.md 77).
 func _change() -> void:
-	if _selected >= 0 and _selected != _current:
+	if _selected >= 0 and _selected != _current and can_pick(_selected):
 		change_requested.emit(int(_channels[_selected].get("id", _selected)))
 
 
-## Enter changes, Esc closes, the arrows move the selection (skipping cells that can't be picked); the keys go
-## nowhere else while the window shows.
+## Modal (ui-windows.md 77): Enter changes, Esc closes, the arrows move the selection (skipping cells that can't be
+## picked); no key and no click outside the window goes anywhere else while it shows.
 func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	var outside := event as InputEventMouseButton
+	if outside != null and not get_global_rect().has_point(outside.position):
+		get_viewport().set_input_as_handled()
+		return
 	var key := event as InputEventKey
-	if key == null or not key.pressed or not is_visible_in_tree():
+	if key == null:
+		return
+	if not key.pressed:
+		get_viewport().set_input_as_handled()
 		return
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
@@ -224,8 +234,6 @@ func _input(event: InputEvent) -> void:
 			_move(-COLUMNS)
 		KEY_DOWN:
 			_move(COLUMNS)
-		_:
-			return
 	get_viewport().set_input_as_handled()
 
 
@@ -237,6 +245,13 @@ func _move(step: int) -> void:
 			_refresh()
 			return
 		index += signi(step)
+
+
+## The hover clears when the mouse leaves the window.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _hovered >= 0 and not get_global_rect().has_point(get_global_mouse_position()):
+		_hovered = -1
+		_refresh()
 
 
 func _gui_input(event: InputEvent) -> void:
