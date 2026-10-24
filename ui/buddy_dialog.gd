@@ -87,6 +87,9 @@ func _ready() -> void:
 			first = _add_edit(Vector2(17, 64), NAME_HINT, NAME_MAX)
 			second = _add_edit(Vector2(17, 86), NICKNAME_HINT, NAME_MAX)
 			button_y = 130.0
+	if kind != Kind.MEMO and not shown_name.is_empty():
+		first.text = shown_name
+		first.caret_column = shown_name.length()
 	first.grab_focus.call_deferred()
 	for entry: Array in [["BtOK2", 160.0, true], ["BtCancel2", 210.0, false]]:
 		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[0])

@@ -158,14 +158,7 @@ func refresh() -> void:
 
 ## The groups in display order: "Default Group", then the saved order, then any other a buddy names.
 func _get_groups() -> Array[String]:
-	var groups: Array[String] = [ServerBuddies.DEFAULT_GROUP]
-	for group: Variant in buddy_client.groups:
-		if not str(group) in groups:
-			groups.append(str(group))
-	for entry: Dictionary in buddy_client.entries:
-		if not str(entry["group"]) in groups:
-			groups.append(str(entry["group"]))
-	return groups
+	return buddy_client.get_group_names()
 
 
 ## A group's buddies: same channel, other channel, offline, then by name.
@@ -443,9 +436,7 @@ func _open_panel(group: String) -> void:
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"add":
-			var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, _get_groups())
-			dialog.confirmed.connect(func(name_text: String, group: String) -> void: buddy_client.add(name_text, group))
-			hud.show_dialog(dialog)
+			hud.open_buddy_add()
 		"delete":
 			var entry: Dictionary = _get_selected()
 			if not entry.is_empty():

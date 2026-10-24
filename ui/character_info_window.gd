@@ -6,13 +6,14 @@
 ## party (130, 133), trade (223, 133), item list (214, 26), citizenship (130, 26), fame up / down (285, 94) /
 ## (298, 94). Party needs another character and (no party or the leader); trade another character; the fame buttons
 ## another character and no fame block. Opens in the screen's center; Esc closes it; dragged by its top 20 px
-## (assumed). The item list button toggles [CharacterItemList] at x 317 (measured). The citizenship and pet panels and
-## trade wait for their systems.
+## (assumed). The item list button toggles [CharacterItemList] at x 317 (measured); trade asks the character to trade.
+## The citizenship and pet panels wait for their systems.
 class_name CharacterInfoWindow
 extends Control
 
 signal fame_requested(character_id: int, up: bool)
 signal party_requested(name_text: String)
+signal trade_requested(character_id: int)
 
 const UI_NAME: String = "CharacterInfo"
 const ROOT: String = "RemoteInfo/"
@@ -157,6 +158,8 @@ func _on_button(button_name: String) -> void:
 			party_requested.emit(character_name)
 		"upPop", "downPop":
 			fame_requested.emit(character_id, button_name == "upPop")
+		"trade":
+			trade_requested.emit(character_id)
 		"toggleItemlist":
 			_item_list.visible = not _item_list.visible
 

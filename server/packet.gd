@@ -403,6 +403,45 @@ const MAPLE_CHAT_ALREADY_IN: int = 2
 const MAPLE_CHAT_NOT_FOUND: int = 4
 const MAPLE_CHAT_FULL: int = 5
 const MAPLE_CHAT_NO_USER: int = 7
+## Trade (social.md "Trade"): a request ("action" TRADE_INVITE "character_id", ACCEPT / DECLINE "trade_id", PUT_ITEM
+## "tab" "slot" "item_id" "quantity" "cell", PUT_MESOS "amount", CHAT "text", CONFIRM, CANCEL) and an event ("action"
+## TRADE_EVENT_*: OPENED "partner" ({} while waiting), INVITED "trade_id" "name", JOINED "partner", ITEM "own" "cell"
+## "item", MESOS "own" "amount", CHAT "own" "name" "text", PARTNER_CONFIRMED, REFUSED "reason" "name", RESULT "result"
+## with "offered" / "received" on success).
+const TRADE: int = CLONE_OP_BASE + 131
+const TRADE_EVENT: int = CLONE_OP_BASE + 132
+const TRADE_INVITE: int = 0
+const TRADE_ACCEPT: int = 1
+const TRADE_DECLINE: int = 2
+const TRADE_PUT_ITEM: int = 3
+const TRADE_PUT_MESOS: int = 4
+const TRADE_CHAT: int = 5
+const TRADE_CONFIRM: int = 6
+const TRADE_CANCEL: int = 7
+const TRADE_EVENT_OPENED: int = 0
+const TRADE_EVENT_INVITED: int = 1
+const TRADE_EVENT_JOINED: int = 2
+const TRADE_EVENT_ITEM: int = 3
+const TRADE_EVENT_MESOS: int = 4
+const TRADE_EVENT_CHAT: int = 5
+const TRADE_EVENT_PARTNER_CONFIRMED: int = 6
+const TRADE_EVENT_REFUSED: int = 7
+const TRADE_EVENT_RESULT: int = 8
+## Invite results for the inviter (chat lines, social.md "Trade" 2): not found, busy, declined, later.
+const TRADE_REFUSED_NOT_FOUND: int = 1
+const TRADE_REFUSED_BUSY: int = 2
+const TRADE_REFUSED_DECLINED: int = 3
+const TRADE_REFUSED_LATER: int = 5
+## Why a side's room closed (social.md "Trade" 10): left by itself (no notice), cancelled, cancelled by the other
+## side, the other side on another map, unsuccessful, one-of-a-kind, the meso limit, success.
+const TRADE_RESULT_LEFT: int = 2
+const TRADE_RESULT_CANCELLED: int = 1
+const TRADE_RESULT_PARTNER_CANCELLED: int = 3
+const TRADE_RESULT_MOVED: int = 11
+const TRADE_RESULT_FAILED: int = 13
+const TRADE_RESULT_ONE_OF_A_KIND: int = 14
+const TRADE_RESULT_MESO_CAP: int = 15
+const TRADE_RESULT_SUCCESS: int = 9
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
 const FAME_RESULT_LOW_LEVEL: int = 2
@@ -1129,6 +1168,18 @@ static func maple_chat(action: int, extra: Dictionary = {}) -> Dictionary:
 
 static func maple_chat_event(room_id: int, action: int, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": MAPLE_CHAT_EVENT, "room_id": room_id, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func trade(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": TRADE, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func trade_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": TRADE_EVENT, "action": action}
 	message.merge(extra)
 	return message
 

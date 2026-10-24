@@ -25,6 +25,8 @@ var now_ms: int = 0
 var world: WorldServer
 ## The channel's party quest runs (KPQ).
 var party_quests: PartyQuests
+## The channel's trades.
+var trades: ServerTrades
 var channel_id: int = 0
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
@@ -63,6 +65,7 @@ var _next_autosave_ms: int = AUTOSAVE_MS
 
 func _init() -> void:
 	party_quests = PartyQuests.new(self)
+	trades = ServerTrades.new(self)
 	exp_table = load(EXP_TABLE_PATH) as ExpTableData
 	drop_table = load(DROP_TABLE_PATH) as DropTableData
 	random.randomize()
@@ -184,6 +187,7 @@ func leave_game(session: ClientSession) -> void:
 	ServerNpcs.stop(session)
 	ServerShops.close(session)
 	ServerStorage.close(session)
+	trades.on_left_map(session)
 	if session.field != null:
 		session.field.remove_session(session)
 	sessions.erase(session)
@@ -426,6 +430,8 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 ## temporary stat the clone doesn't have yet, so it isn't offered. Every buff ends (skill cooldowns stay).
 func _on_death(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
+	# Death ends a trade (social.md "Trade" 11).
+	trades.cancel(session, Packet.TRADE_RESULT_CANCELLED)
 	var stats: CharacterStats = character.stats
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	var protected: bool = info != null and (info.town or info.field_limit & MapInfoData.FieldLimit.NO_EXP_LOSS != 0)
@@ -605,6 +611,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.MAPLE_CHAT:
 			if world != null:
 				world.maple_chat.handle(session, message)
+		Packet.TRADE:
+			trades.handle(session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -635,6 +643,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerNpcs.stop(session)
 			ServerShops.close(session)
 			ServerStorage.close(session)
+			trades.on_left_map(session)
 			if session.field != null:
 				session.field.remove_session(session)
 			# Where the character appears, for the others in the map.

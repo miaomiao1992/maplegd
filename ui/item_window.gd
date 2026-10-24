@@ -55,6 +55,8 @@ signal use_requested(slot: int, item_id: int)
 signal megaphone_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
 signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
+## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
+signal trade_put_requested(tab: int, slot: int, at: Vector2)
 ## A refusal to show the player in the chat log.
 signal message_wanted(text: String)
 ## A refusal to show in a notice popup.
@@ -176,6 +178,8 @@ const MESO_DROP_MAX: int = 10000
 var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
+## Whether a trade window is open (set by the field): a double-click or a drop offers the item to it.
+var is_trading: Callable = func() -> bool: return false
 ## Whether the character is in the dead action (set by the field; the double-click checks it first).
 var is_dead: Callable = func() -> bool: return false
 ## Whether a foothold lies under the character (a meso drop needs it; set by the field).
@@ -413,7 +417,10 @@ func _gui_input(event: InputEvent) -> void:
 				if _is_double_click(button.position) and _held_slot != 0:
 					var held: int = _held_slot
 					_let_go()
-					if is_dead.call():
+					if is_trading.call():
+						# With a trade open a double-click offers the item (social.md "Trade" 4).
+						trade_put_requested.emit(current_tab, held, Vector2.INF)
+					elif is_dead.call():
 						notice_wanted.emit(DEAD)
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
@@ -462,6 +469,8 @@ func _input(event: InputEvent) -> void:
 	# On another window the item is handed to it (a key takes it); only the world gets a drop.
 	var hovered: Control = get_viewport().gui_get_hovered_control()
 	if hovered != null and not is_ancestor_of(hovered):
+		if is_trading.call():
+			trade_put_requested.emit(current_tab, _held_slot, get_global_mouse_position())
 		_let_go.call_deferred()
 		return
 	get_viewport().set_input_as_handled()

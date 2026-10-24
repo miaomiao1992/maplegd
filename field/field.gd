@@ -124,6 +124,8 @@ const FIELD_SOUND_FULL: int = 100
 const FIELD_SOUND_MAX: int = 128
 ## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
 const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
+## The user menu's Friend on a buddy (SP 1016).
+const ALREADY_BUDDY: String = "That character is already registered as your buddy."
 const DOUBLE_CLICK_MS: int = 500
 const FAME_RAISED: String = "You have raised '%s''s level of fame."
 const FAME_DROPPED: String = "You have dropped '%s''s level of fame."
@@ -247,6 +249,8 @@ var whisper_client: WhisperClient
 var buddy_client: BuddyClient
 ## MapleChat: the room, its window and invites.
 var maple_chat_client: MapleChatClient
+## Trade: the room, its window and invites.
+var trade_client: TradeClient
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
 var _fame_blocked: bool = false
 var _character_click_id: int = 0
@@ -381,6 +385,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null:
 		_check_character_double_click((make_input_local(click) as InputEventMouseButton).position)
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and connection != null:
+		_open_user_menu((make_input_local(click) as InputEventMouseButton).position)
 	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = (make_input_local(click) as InputEventMouseButton).position
 		# The head bulb opens its quest menu (quests.md 14a).
@@ -770,6 +776,14 @@ func _add_hud() -> void:
 		func() -> int: return connection.character_id if connection != null else 0)
 	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.maple_chat_wanted.connect(maple_chat_client.open)
+	trade_client = TradeClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> Dictionary:
+			return {"name": player_stats.character_name, "look": player.look if player != null else [],
+				"inventory": inventory, "mesos": player_stats.meso})
+	trade_client.is_blacklisted = buddy_client.is_blacklisted
+	hud.trade_wanted.connect(trade_client.request)
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -806,6 +820,8 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
+	hud.item_window.is_trading = trade_client.is_open
+	hud.item_window.trade_put_requested.connect(trade_client.put_item)
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -988,6 +1004,8 @@ func _handle_message(message: Dictionary) -> void:
 	if whisper_client != null and whisper_client.handle(message):
 		return
 	if maple_chat_client != null and maple_chat_client.handle(message):
+		return
+	if trade_client != null and trade_client.handle(message):
 		return
 	if buddy_client != null and buddy_client.handle(message):
 		return
@@ -1786,17 +1804,9 @@ func _npc_under(at: Vector2) -> Npc:
 ## assumed: the box is the avatar's width around its feet and its height up).
 func _check_character_double_click(point: Vector2) -> void:
 	var target_id: int = 0
-	var candidates: Array[Node2D] = []
-	candidates.append_array(remote_characters.values())
-	if player != null:
-		candidates.append(player)
-	for character: Node2D in candidates:
-		var avatar: Avatar = character.get(&"avatar")
-		var height: float = float(avatar.get_height()) if avatar != null else 60.0
-		if Rect2(character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
-				Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height)).has_point(point):
-			target_id = int(character.get(&"character_id")) if character != player else connection.character_id
-			break
+	var character: Node2D = _get_character_at(point, true)
+	if character != null:
+		target_id = int(character.get(&"character_id")) if character != player else connection.character_id
 	var now: int = Time.get_ticks_msec()
 	if target_id != 0 and target_id == _character_click_id and now - _character_click_ms < DOUBLE_CLICK_MS:
 		connection.send(Packet.character_info_request(target_id))
@@ -1804,6 +1814,49 @@ func _check_character_double_click(point: Vector2) -> void:
 		return
 	_character_click_id = target_id
 	_character_click_ms = now
+
+
+## The character (another player, or the local one when [param with_self]) whose box holds [param point], or null.
+func _get_character_at(point: Vector2, with_self: bool) -> Node2D:
+	var candidates: Array[Node2D] = []
+	candidates.append_array(remote_characters.values())
+	if player != null and with_self:
+		candidates.append(player)
+	for character: Node2D in candidates:
+		var avatar: Avatar = character.get(&"avatar")
+		var height: float = float(avatar.get_height()) if avatar != null else 60.0
+		if Rect2(character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
+				Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height)).has_point(point):
+			return character
+	return null
+
+
+## A right-click on another character opens the user menu (ui.md 30): Info, Save, Trade, Whisper, MapleChat,
+## Friend, Party (when not in a party or its leader), Blacklist, Claim. Yourself opens nothing.
+func _open_user_menu(point: Vector2) -> void:
+	var character: Node2D = _get_character_at(point, false)
+	if character == null:
+		return
+	var target_id: int = int(character.get(&"character_id"))
+	var target_name: String = str(character.get(&"character_name"))
+	var items: Array[Array] = [
+		["BtInfo", func() -> void: connection.send(Packet.character_info_request(target_id))],
+		["BtSave", func() -> void: DisplayServer.clipboard_set(target_name)],
+		["BtTrade", func() -> void: trade_client.request(target_id)],
+		["BtWhisper", func() -> void: whisper_client.choose(target_name)],
+		["BtMapleChat", func() -> void: maple_chat_client.invite_name(target_name)],
+		["BtFriend", func() -> void:
+			if not buddy_client.find_entry(target_name).is_empty():
+				hud.show_notice(ALREADY_BUDDY)
+			else:
+				hud.open_buddy_add(target_name)],
+	]
+	if not party_client.is_in_party() or party_client.is_leader():
+		items.append(["BtParty", func() -> void: party_client.invite(target_name)])
+	items.append(["BtBlackList", func() -> void: hud.open_blacklist_add(target_name)])
+	# The Report window isn't built yet (Phase 6).
+	items.append(["BtClaim", func() -> void: pass])
+	hud.show_user_menu(items, _get_world_transform() * point)
 
 
 ## A fame result (characters.md "Fame" 5): chat lines (type 11); a success or "today" blocks the buttons until the

@@ -60,6 +60,18 @@ func is_online(entry: Dictionary) -> bool:
 	return int(entry.get("channel", ServerBuddies.OFFLINE)) != ServerBuddies.OFFLINE
 
 
+## The groups the add dialog offers: "Default Group" first, then the list's own.
+func get_group_names() -> Array[String]:
+	var names: Array[String] = [ServerBuddies.DEFAULT_GROUP]
+	for group: Variant in groups:
+		if not str(group) in names:
+			names.append(str(group))
+	for entry: Dictionary in entries:
+		if not str(entry["group"]) in names:
+			names.append(str(entry["group"]))
+	return names
+
+
 func is_blacklisted(name_text: String) -> bool:
 	for entry: Dictionary in blacklist:
 		if str(entry["name"]).nocasecmp_to(name_text) == 0:

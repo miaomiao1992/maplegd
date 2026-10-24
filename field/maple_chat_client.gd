@@ -56,6 +56,20 @@ func open() -> void:
 		_hud.raise_window(_window)
 
 
+## The user menu's MapleChat: in a room (or with the window open) invite [param name_text], otherwise create a room
+## with them (social.md "MapleChat"; ui.md 30).
+func invite_name(name_text: String) -> void:
+	if room_id != 0 or _window != null:
+		for member_name: String in _get_names(_window.members if _window != null else []):
+			if member_name.nocasecmp_to(name_text) == 0:
+				_hud.show_notice(ALREADY_IN_ROOM)
+				return
+		if _gate():
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, {"name": name_text}))
+	elif _gate():
+		_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CREATE, {"name": name_text}))
+
+
 ## Handles /mchat, /chat and /c (any text after them is ignored; "/?" shows the help). False for other lines.
 func run_command(line: String) -> bool:
 	var words: PackedStringArray = line.strip_edges().split(" ", false, 1)

@@ -153,13 +153,7 @@ func _on_rows_input(event: InputEvent) -> void:
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"add":
-			var dialog := BuddyDialog.open(BuddyDialog.Kind.BLACKLIST)
-			dialog.confirmed.connect(func(name_text: String, memo: String) -> void:
-				if buddy_client.find_entry(name_text).is_empty():
-					buddy_client.request(Packet.BLACKLIST_ADD, {"name": name_text, "memo": memo})
-				else:
-					hud.show_notice(BuddyClient.ON_BUDDY_LIST % name_text))
-			hud.show_dialog(dialog)
+			hud.open_blacklist_add()
 		"delete":
 			if selected >= 0:
 				buddy_client.request(Packet.BLACKLIST_DELETE, {"name": buddy_client.blacklist[selected]["name"]})

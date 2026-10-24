@@ -14,6 +14,8 @@ signal party_view_changed
 signal fame_wanted(character_id: int, up: bool)
 ## The MapleChat key or the Shortcut menu's Messenger.
 signal maple_chat_wanted
+## Character Info's trade button.
+signal trade_wanted(character_id: int)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -421,6 +423,34 @@ func ask_megaphone(is_super: bool, on_text: Callable) -> void:
 
 ## Shows the new MapleChat [param window] centered; Esc runs [param on_escape] (its close) while it is open.
 func show_maple_chat(window: MapleChatWindow, on_escape: Callable) -> void:
+	_show_room(window, on_escape)
+
+
+## Shows the new trade [param window] centered; Esc runs [param on_escape] (leaving the room) while it is open.
+func show_trade_room(window: TradeWindow, on_escape: Callable) -> void:
+	_show_room(window, on_escape)
+
+
+## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).
+func open_buddy_add(name_text: String = "") -> void:
+	var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, buddy_client.get_group_names(), name_text)
+	dialog.confirmed.connect(func(entered: String, group: String) -> void: buddy_client.add(entered, group))
+	show_dialog(dialog)
+
+
+## Opens the blacklist add dialog, with [param name_text] filled in (the user menu's Blacklist).
+func open_blacklist_add(name_text: String = "") -> void:
+	var dialog := BuddyDialog.open(BuddyDialog.Kind.BLACKLIST, [], name_text)
+	dialog.confirmed.connect(func(entered: String, memo: String) -> void:
+		if buddy_client.find_entry(entered).is_empty():
+			buddy_client.request(Packet.BLACKLIST_ADD, {"name": entered, "memo": memo})
+		else:
+			show_notice(BuddyClient.ON_BUDDY_LIST % entered))
+	show_dialog(dialog)
+
+
+## A room window (MapleChat, trade) opens centered, on Esc's stack until it closes.
+func _show_room(window: Control, on_escape: Callable) -> void:
 	_root.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	WindowPlacement.register(window)
@@ -454,6 +484,8 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		character_info_window.fame_requested.connect(func(character_id: int, up: bool) -> void:
 			fame_wanted.emit(character_id, up))
 		character_info_window.party_requested.connect(func(name_text: String) -> void: invite_to_party.call(name_text))
+		character_info_window.trade_requested.connect(func(character_id: int) -> void:
+			trade_wanted.emit(character_id))
 		WindowPlacement.register(character_info_window)
 		_track_escape(character_info_window, func() -> void: character_info_window.visible = false)
 	character_info_window.fame_blocked = fame_blocked
@@ -482,6 +514,14 @@ func set_fame_blocked(blocked: bool) -> void:
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
 func show_context_menu(items: Array[Array], at: Vector2) -> void:
 	var menu := UiContextMenu.open(items, at - _root.get_global_rect().position)
+	_root.add_child(menu)
+	_raise_popups()
+
+
+## Opens the user menu (a right-click on another character; ui.md 30) of [param items] at [param at] (the HUD
+## window's pixels).
+func show_user_menu(items: Array[Array], at: Vector2) -> void:
+	var menu := UiContextMenu.open_user(items, _root.get_global_transform_with_canvas().affine_inverse() * at, _root.size)
 	_root.add_child(menu)
 	_raise_popups()
 
@@ -894,7 +934,7 @@ func toggle_item_window() -> void:
 func close_all_windows() -> void:
 	while not _escape_stack.is_empty():
 		var top: Control = _escape_stack[-1]
-		# MapleChat stays: its close asks before leaving the room (assumed).
+		# MapleChat stays: its close asks before leaving the room (assumed). A trade ends with the map anyway.
 		if not top is MapleChatWindow:
 			_escape_close[top].call()
 		_escape_stack.erase(top)
