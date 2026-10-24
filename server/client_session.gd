@@ -29,6 +29,10 @@ func send_to_server(message: Dictionary) -> void:
 ## Queues [param message] from the server for the client.
 func send_to_client(message: Dictionary) -> void:
 	_to_client.append(message)
+	# Whatever sets or resets the character's stats, the others in the map see the ones they can (remote-players.md 16).
+	var op: int = int(message.get("op", -1))
+	if field != null and (op == Packet.TEMPORARY_STAT_SET or op == Packet.TEMPORARY_STAT_RESET):
+		field.relay_temporary_stats(self, message)
 
 
 ## The messages the client sent since the last call, oldest first.

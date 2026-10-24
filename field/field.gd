@@ -1120,6 +1120,14 @@ func _handle_message(message: Dictionary) -> void:
 						shown_on.play_level_up(free_effect_layer)
 					Packet.REMOTE_EFFECT_JOB_CHANGED:
 						shown_on.play_job_changed(int(message["job"]))
+		Packet.USER_TEMPORARY_SET:
+			var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if buffed != null:
+				buffed.set_temporary_stats(message["stats"])
+		Packet.USER_TEMPORARY_RESET:
+			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if unbuffed != null:
+				unbuffed.reset_temporary_stats(message["stats"])
 		Packet.USER_EMOTION:
 			var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if emoting != null:

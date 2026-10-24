@@ -1009,6 +1009,27 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 
 
 ## Sends [param message] to everyone in the map but [param session].
+## Relays the stats others can see from [param message], a stat set or reset just sent to [param session]: a set
+## sends n and the reason; a reset only the stats now gone from the character.
+func relay_temporary_stats(session: ClientSession, message: Dictionary) -> void:
+	var temporary: TemporaryStats = session.character.stats.temporary
+	if int(message["op"]) == Packet.TEMPORARY_STAT_SET:
+		var shown: Dictionary = {}
+		for stat: int in message["regular"]:
+			if stat in Packet.REMOTE_TEMPORARY_STATS:
+				var entry: Array = message["regular"][stat]
+				shown[stat] = [int(entry[0]), int(entry[1])]
+		if not shown.is_empty():
+			broadcast_others(session, Packet.user_temporary_set(session.character.id, shown))
+		return
+	var gone: Array = []
+	for stat: int in message["stats"]:
+		if stat in Packet.REMOTE_TEMPORARY_STATS and not temporary.has_stat(stat):
+			gone.append(stat)
+	if not gone.is_empty():
+		broadcast_others(session, Packet.user_temporary_reset(session.character.id, gone))
+
+
 ## The others see a level up and a job change (remote-players.md 4-5), whatever raised it: each character's level
 ## and job are compared with what was last relayed, once per tick.
 func _relay_growth() -> void:

@@ -17,6 +17,10 @@ const SCROLL_SUCCESS_EFFECT: String = "Enchant/Success"
 const SCROLL_FAILURE_EFFECT: String = "Enchant/Failure"
 ## A chair layer at z −1 draws behind the character, others in front.
 const CHAIR_BEHIND_Z: int = -1
+## Metadata on disease art: whether it sits on the head's brow point (else the feet).
+const HEAD_ANCHORED_META: StringName = &"disease_on_head"
+## Curse's art hangs from the character's position (its frames are drawn high), the others' from the brow.
+const CURSE_SKILL: int = 124
 
 var avatar: Avatar
 ## The chair the character sits on (0 for none).
@@ -116,6 +120,43 @@ func play_final_attack_ready(skill_id: int, local: bool = true) -> void:
 	# The proc plays the skill's effect1, not its cast effect (skills.md 41, corrected 2026-10-24).
 	if skill != null and skill.effect1 != null:
 		_play_owned_effect(skill.effect1, not is_facing_left(), SKILL_EFFECT_Z)
+
+
+## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
+## front of the character, at the brow point (pos 1) or, for Curse (124), its position.
+func set_disease_art(reason: int, shown: bool) -> void:
+	var key: StringName = StringName("Disease%d" % reason)
+	var old: Node = get_node_or_null(NodePath(key))
+	if not shown:
+		if old != null:
+			old.queue_free()
+		return
+	if old != null:
+		return
+	var skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
+	if skill == null or skill.affected == null:
+		return
+	var art := SpriteAnimationPlayer.new()
+	art.name = key
+	art.animation = skill.affected
+	# Curse sits at the feet; the others on the head's brow point (pos 1).
+	art.set_meta(HEAD_ANCHORED_META, reason & 0xFFFF != CURSE_SKILL)
+	add_child(art)
+	_place_disease_art()
+
+
+## Keeps the disease art on the head and flipped with facing as the character turns and its frames change
+## (buffs.md 9; Phase 3 audit LIF-05).
+func _place_disease_art() -> void:
+	var facing_left: bool = is_facing_left()
+	var head := Vector2(avatar.get_anchor("brow"))
+	for child: Node in get_children():
+		if not child.has_meta(HEAD_ANCHORED_META):
+			continue
+		var art := child as SpriteAnimationPlayer
+		var on_head: bool = bool(child.get_meta(HEAD_ANCHORED_META))
+		art.position = Vector2(head.x if facing_left else -head.x, head.y) if on_head else Vector2.ZERO
+		art.scale.x = 1.0 if facing_left else -1.0
 
 
 ## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the

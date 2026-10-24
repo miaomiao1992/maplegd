@@ -39,8 +39,6 @@ const RUSH_SLOWDOWN: float = 0.8
 const TELEPORT_EFFECT: String = "Teleport"
 ## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
 const TRANSFORM_EFFECT: String = "Transform"
-## Metadata on disease art: whether it sits on the head's brow point (else the feet).
-const HEAD_ANCHORED_META: StringName = &"disease_on_head"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
 ## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
 const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"attack"]
@@ -175,8 +173,6 @@ const QUEST_BULB: String = "12"
 const QUEST_BULB_TOP: int = -120
 const QUEST_BULB_RISE: int = -20
 
-## Curse's art hangs from the character's position (its frames are drawn high), the others' from the brow.
-const CURSE_SKILL: int = 124
 
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
@@ -1603,43 +1599,6 @@ func get_quest_bulb_rect() -> Rect2:
 func _place_quest_bulb() -> void:
 	if _quest_bulb != null:
 		_quest_bulb.position = Vector2(0, maxi(QUEST_BULB_TOP, QUEST_BULB_RISE - avatar.get_height()))
-
-
-## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
-## front of the character, at the brow point (pos 1) or, for Curse (124), its position.
-func set_disease_art(reason: int, shown: bool) -> void:
-	var key: StringName = StringName("Disease%d" % reason)
-	var old: Node = get_node_or_null(NodePath(key))
-	if not shown:
-		if old != null:
-			old.queue_free()
-		return
-	if old != null:
-		return
-	var skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
-	if skill == null or skill.affected == null:
-		return
-	var art := SpriteAnimationPlayer.new()
-	art.name = key
-	art.animation = skill.affected
-	# Curse sits at the feet; the others on the head's brow point (pos 1).
-	art.set_meta(HEAD_ANCHORED_META, reason & 0xFFFF != CURSE_SKILL)
-	add_child(art)
-	_place_disease_art()
-
-
-## Keeps the disease art on the head and flipped with facing as the character turns and its frames change
-## (buffs.md 9; Phase 3 audit LIF-05).
-func _place_disease_art() -> void:
-	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	var head := Vector2(avatar.get_anchor("brow"))
-	for child: Node in get_children():
-		if not child.has_meta(HEAD_ANCHORED_META):
-			continue
-		var art := child as SpriteAnimationPlayer
-		var on_head: bool = bool(child.get_meta(HEAD_ANCHORED_META))
-		art.position = Vector2(head.x if facing_left else -head.x, head.y) if on_head else Vector2.ZERO
-		art.scale.x = 1.0 if facing_left else -1.0
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots

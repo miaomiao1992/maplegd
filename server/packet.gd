@@ -290,6 +290,14 @@ const USER_CHAIR: int = CLONE_OP_BASE + 96
 ## its relay to the others ("character_id" added).
 const EMOTION: int = CLONE_OP_BASE + 98
 const USER_EMOTION: int = CLONE_OP_BASE + 99
+## Another player's temporary stats others can see, set ("stats": stat → [n, reason]) or reset ("stats": the stats)
+## (remote-players.md 16; buffs.md "Remote set"). Boosters, Magic Guard, Invincible, Bless and indie stats have no
+## remote bit.
+const USER_TEMPORARY_SET: int = CLONE_OP_BASE + 100
+const USER_TEMPORARY_RESET: int = CLONE_OP_BASE + 101
+const REMOTE_TEMPORARY_STATS: Array[int] = [TemporaryStats.FINAL_ATTACK, TemporaryStats.SPEED, TemporaryStats.STUN,
+	TemporaryStats.DARKNESS, TemporaryStats.SEAL, TemporaryStats.WEAKNESS, TemporaryStats.CURSE, TemporaryStats.SLOW,
+	TemporaryStats.POISON, TemporaryStats.DARK_SIGHT, TemporaryStats.SOUL_ARROW, TemporaryStats.MORPH]
 ## The highest expression a remote emote may set (avatar.md 23: 39 slots).
 const MAX_EXPRESSION: int = 38
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
@@ -863,6 +871,14 @@ static func user_effect_remote(character_id: int, type: int, extra: Dictionary =
 	var message: Dictionary = {"op": USER_EFFECT_REMOTE, "character_id": character_id, "type": type}
 	message.merge(extra)
 	return message
+
+
+static func user_temporary_set(character_id: int, stats: Dictionary) -> Dictionary:
+	return {"op": USER_TEMPORARY_SET, "character_id": character_id, "stats": stats}
+
+
+static func user_temporary_reset(character_id: int, stats: Array) -> Dictionary:
+	return {"op": USER_TEMPORARY_RESET, "character_id": character_id, "stats": stats}
 
 
 static func emotion(expression: int, duration_ms: int) -> Dictionary:

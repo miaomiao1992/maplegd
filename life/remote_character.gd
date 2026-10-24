@@ -5,11 +5,18 @@
 class_name RemoteCharacter
 extends CharacterView
 
+## Dark Sight draws another player at alpha 128 (never hidden; remote-players.md 16).
+const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
+## The speed a remote character walks at without Speed (assumed).
+const BASE_SPEED: int = 100
+
 var character_id: int = 0
 var character_name: String = ""
 var level: int = 0
 var job: int = 0
 var look: Array = []
+## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
+var temporary: Dictionary = {}
 ## The map seat it sits on (−1 for none; a chair is [member CharacterView.chair_id]).
 var seat_id: int = -1
 var playback: MovementController
@@ -43,6 +50,8 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	_add_avatar(Avatar.new())
 	set_look(info.get("look", []))
 	set_seat(int(info.get("seat", -1)), int(info.get("chair", 0)))
+	# Already set on entry: no transformation puff, no Final Attack effect.
+	set_temporary_stats(info.get("temporary", {}), true)
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
 	_track(playback)
@@ -96,6 +105,45 @@ func play_job_changed(new_job: int) -> void:
 	_play_job_changed()
 
 
+## Sets the relayed [param stats] (stat → [n, reason]; remote-players.md 16): Dark Sight draws the character at half
+## alpha; a transformation changes the avatar (with the puff unless [param entering]); Speed re-times the walk; a
+## Final Attack set plays its effect1; a disease from a mob skill shows its art. Soul Arrow draws nothing.
+func set_temporary_stats(stats: Dictionary, entering: bool = false) -> void:
+	for stat: int in stats:
+		var entry: Array = stats[stat]
+		temporary[stat] = [int(entry[0]), int(entry[1])]
+		if stat == TemporaryStats.FINAL_ATTACK and not entering:
+			play_final_attack_ready(int(entry[1]), false)
+		elif TemporaryStats.DISEASES.values().has(stat) and int(entry[1]) >> 16 != 0:
+			set_disease_art(int(entry[1]), true)
+	_refresh_temporary(entering)
+
+
+## The relayed [param stats] ended.
+func reset_temporary_stats(stats: Array) -> void:
+	for stat: int in stats:
+		var entry: Array = temporary.get(stat, [])
+		if not entry.is_empty() and TemporaryStats.DISEASES.values().has(stat):
+			set_disease_art(int(entry[1]), false)
+		temporary.erase(stat)
+	_refresh_temporary(false)
+
+
+func _refresh_temporary(entering: bool) -> void:
+	_avatar_group.self_modulate.a = DARK_SIGHT_ALPHA if temporary.has(TemporaryStats.DARK_SIGHT) else 1.0
+	var morph_id: int = int(temporary[TemporaryStats.MORPH][0]) if temporary.has(TemporaryStats.MORPH) else 0
+	var shown: MorphData = Assets.morph(morph_id) if morph_id != 0 else null
+	if shown != avatar.morph:
+		avatar.set_morph(shown, not entering)
+		var effects: SpriteAnimationSetData = Assets.basic_effects()
+		if not entering and effects != null:
+			var effect: String = Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null 					else Player.TRANSFORM_EFFECT
+			OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO, not is_facing_left())
+	# The walk pace from the relayed Speed over a base of 100 (assumed: the client's remote speed base is [S]).
+	var speed: int = BASE_SPEED + (int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0)
+	avatar.walk_delay_speed = maxi(speed + MovementAttributes.SPEED_BONUS, Player.WALK_DELAY_MIN_SPEED)
+
+
 ## Another player's emote (remote-players.md 15): the face loops [param expression] for [param duration_ms] (−1:
 ## one pass). Ignored while transformed and above the last expression slot; the avatar refuses vomit while prone.
 func show_emotion(expression: int, duration_ms: int) -> void:
@@ -117,4 +165,5 @@ func tick(elapsed_ms: int) -> void:
 	else:
 		avatar.show_move_action(playback.move_action)
 	avatar.advance(elapsed_ms, played)
+	_place_disease_art()
 	_sync_after_tick()

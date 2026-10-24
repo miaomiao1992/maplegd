@@ -131,7 +131,16 @@ func get_look() -> Array:
 func get_user_info() -> Dictionary:
 	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
 		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
-		"seat": seat_id, "chair": chair_id}
+		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats()}
+
+
+## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
+func get_remote_temporary_stats() -> Dictionary:
+	var shown: Dictionary = {}
+	for stat: int in Packet.REMOTE_TEMPORARY_STATS:
+		if stats.temporary.has_stat(stat):
+			shown[stat] = [stats.temporary.get_n(stat), stats.temporary.get_reason(stat)]
+	return shown
 
 
 ## Adds [param amount] EXP and raises the level for every full level's worth (the rest carries over; nothing
