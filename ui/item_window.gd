@@ -61,8 +61,9 @@ signal game_item_used(item_id: int)
 signal store_permit_used(slot: int, item_id: int)
 ## A Beauty Album film from the Cash tab.
 signal film_used(slot: int, item_id: int)
-## A pet in the Cash tab double-clicked (summon or put away), and pet food in the Use tab (pets.md).
-signal pet_item_used(slot: int)
+## A pet's item in the Cash tab double-clicked (the pet itself: summon or put away; the Name Tag, a skill item, the
+## Water of Life), and pet food in the Use tab (pets.md).
+signal pet_item_used(slot: int, item_id: int)
 signal pet_food_used(slot: int, item_id: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
@@ -762,8 +763,9 @@ func _try_cash_item(slot: int) -> void:
 	if ServerBeautyAlbum.FILMS.has(item_id):
 		film_used.emit(slot, item_id)
 		return
-	if ServerPets.is_pet(item_id):
-		pet_item_used.emit(slot)
+	if ServerPets.is_pet(item_id) or item_id in [ServerPets.NAME_TAG, ServerPets.WATER_OF_LIFE] \
+			or ServerPets.get_skill_flag(item) != 0:
+		pet_item_used.emit(slot, item_id)
 		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \

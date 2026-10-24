@@ -5,27 +5,55 @@
 class_name PetClient
 extends RefCounted
 
-## Chat lines (pets.md; SP ids in brackets).
+## Chat lines (pets.md; the client's StringPool).
+## SP 427 / 428.
 const CLOSENESS_UP: String = "%s's Closeness has increased (+%d)"
 const CLOSENESS_DOWN: String = "%s's Closeness has decreased (%d)"
-const POUCH_ON: String = "Item Pouch enabled for all pets"
-const POUCH_OFF: String = "Item Pouch disabled for all pets"
-const NO_FOOD_PET: String = "You do not have a pet that can be fed."
+## SP 4032 / 4033.
+const POUCH_ON: String = "The Item Pouch skill will be enabled for all pets."
+const POUCH_OFF: String = "The Item Pouch skill will be disabled for all pets."
+## SP 2648 / 2647.
+const NO_FOOD_PET: String = "You do not have a pet that can be fed.\r\nPlease check again."
+const WRONG_FOOD: String = "Your pet cannot consume this food.\r\nPlease check again."
+## SP 4126.
 const FOOD_LEFT: String = "Yum, yum! %s x%d left!"
+## SP 431: the pet went home hungry (with its name).
+const HUNGRY_HOME: String = ("%s returned home due to hunger. Use the 'Pet Snack' sold from the nearest General "
+		+ "Store to increase its Fullness.")
+## SP 432: the pet turned into a doll while out (with its name).
+const TURNED_DOLL: String = ("%s turned into a doll because their magic duration has ended. Use Water of Life items to "
+		+ "revive them.")
+## SP 424: summoning a doll.
+const DOLL: String = "Cannot move because the magic duration has ended.\r\nUse the Water of Life to revive them."
+const SPEAK_COMMAND: String = "/pet"
+const SPEAK_LEVEL: int = 15
+## SP 2515, 1115, 1116, 1120, 1118: the skill items and the Name Tag.
+const NO_SKILL_PET: String = "You do not have a pet that can use this skill."
+const RENAME: String = "The pet already has a name.\r\nWill you change it?"
+const NAME_PROMPT: String = "Please name your pet."
+const NAME_CONFIRM: String = ("'%s'\r\n\r\nDo you want to name your pet this?\r\n(Only one blank space is allowed\r\n"
+		+ "in the text of the name.)")
+const BAD_NAME: String = "This name cannot be used.\r\nPlease try again."
+## SP 2530-2534 by skill item.
+const SKILL_ADDED: Dictionary[int, String] = {
+	5190000: "The Auto HP Potion Skill has been added to %s's list of skills.",
+	5190001: "The Auto MP Potion Skill has been added to %s's list of skills.",
+	5190002: "The Auto Move Skill has been added to %s's list of skills.",
+	5190003: "The Expanded Auto Move skill has been added to %s's list of skills.",
+}
+## SP 434-436.
 const HIDDEN_TEXTS: Dictionary[int, String] = {
 	ServerPets.Hidden.MAP: "You cannot use a pet in this location.",
 	ServerPets.Hidden.FOLLOWING: "Cannot summon pet while Following.",
 	ServerPets.Hidden.REMOVED: "Pet was removed.",
-	# TODO_DIALOG: the hunger and doll texts (SP 424 and the hunger reason) are asked of the RE.
-	ServerPets.Hidden.HUNGER: "Your pet went home because it was hungry.",
-	ServerPets.Hidden.DOLL: "This pet has turned into a doll. Use the Water of Life to bring it back.",
 }
 const SPEECH_LINE: String = "%s : %s"
 ## The pet's chat log type (pets.md "Speech and actions" 4: type 31; drawn as an ordinary line here).
 const SPEECH_LOG: int = ChatLog.NORMAL
 const BALLOON_MS: float = 5000.0
 const BALLOON_GAP_MS: int = 1000
-const BALLOON_STYLE: String = "0"
+## UI/ChatBalloon.img/pet/<n>: a pet's info "chatBalloon", else 0 (no live pet sets one; #800000 text, live).
+const BALLOON_STYLE: String = "pet/%d"
 ## The pet stands this long before it takes a command (pets.md "Commands and food" 1).
 const COMMAND_STAND_MS: int = 500
 ## The characters a named command may have after the name.
@@ -68,18 +96,79 @@ func get_view(character_id: int) -> PetView:
 	return remote_views.get(character_id)
 
 
-## Double-clicking a pet in Cash slot [param cash_slot]: summon it, or put it away when it's the one out.
-func use_pet_item(cash_slot: int) -> void:
+## "/pet <text>" (pets.md "Speech and actions" 2): the pet says the line only for you, at pet level 15 and up (silent
+## below that). True when the line was this command.
+func run_command(line: String) -> bool:
+	var words: PackedStringArray = line.split(" ", false, 1)
+	if words.is_empty() or words[0].to_lower() != SPEAK_COMMAND:
+		return false
+	if local_view == null:
+		return true
+	if int(record.get("level", 1)) < SPEAK_LEVEL or words.size() < 2:
+		return true
+	say(_field.connection.character_id if _field.connection != null else 0, words[1].strip_edges())
+	return true
+
+
+## Double-clicking a pet's item in Cash slot [param cash_slot]: a pet is summoned or put away; the Name Tag renames
+## the summoned pet (pets.md 2c); a skill item goes on it (2b: CW picks the pet with its left / right picker, the
+## clone uses the summoned one); the Water of Life starts its script.
+func use_pet_item(cash_slot: int, item_id: int) -> void:
+	if item_id == ServerPets.NAME_TAG:
+		_use_name_tag(cash_slot)
+		return
+	if item_id == ServerPets.WATER_OF_LIFE:
+		_send.call(Packet.pet(ServerPets.Action.REVIVE, {"slot": cash_slot}))
+		return
+	if not ServerPets.is_pet(item_id):
+		if local_view == null:
+			_hud.show_notice(NO_SKILL_PET)
+		else:
+			_send.call(Packet.pet(ServerPets.Action.SKILL, {"slot": cash_slot}))
+		return
 	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
 		return
 	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, 200)
 	_send.call(Packet.pet(ServerPets.Action.SUMMON, {"slot": cash_slot}))
 
 
+## The Name Tag: a pet with its own name asks first (SP 1115); then the name (SP 1116) and its confirmation (SP 1120).
+func _use_name_tag(cash_slot: int) -> void:
+	if local_view == null:
+		_hud.show_notice(NO_SKILL_PET)
+		return
+	var ask_name: Callable = func() -> void:
+		_hud.ask_text(NAME_PROMPT, ServerPets.MAX_NAME_LENGTH, func(typed: String) -> void:
+			var new_name: String = typed.strip_edges()
+			if not ServerPets.is_valid_name(new_name):
+				_hud.show_notice(BAD_NAME)
+				return
+			_hud.ask_yes_no(NAME_CONFIRM % new_name, func() -> void:
+				_send.call(Packet.pet(ServerPets.Action.NAME, {"slot": cash_slot, "name": new_name}))))
+	var kind_name: String = local_view.data.pet_name if local_view.data != null else ""
+	if str(record.get("name", "")) != kind_name:
+		_hud.ask_yes_no(RENAME, ask_name)
+	else:
+		ask_name.call()
+
+
+## The owner of the pet under world point [param point] (its current frame's box), or 0.
+func get_owner_at(point: Vector2) -> int:
+	var own_id: int = _field.connection.character_id if _field.connection != null else 0
+	var views: Dictionary[int, PetView] = remote_views.duplicate()
+	if local_view != null:
+		views[own_id] = local_view
+	for owner_id: int in views:
+		var view: PetView = views[owner_id]
+		if is_instance_valid(view) and view.get_frame_rect().has_point(point - view.position):
+			return owner_id
+	return 0
+
+
 ## Double-clicking pet food in Use slot [param use_slot] (pets.md "Commands and food" 2).
 func feed(use_slot: int, item_id: int) -> void:
 	if not has_pet():
-		_hud.chat_log.add_line(NO_FOOD_PET, ChatLog.SYSTEM)
+		_hud.show_notice(NO_FOOD_PET)
 		return
 	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
 		return
@@ -125,7 +214,7 @@ func handle(message: Dictionary) -> bool:
 				show_remote(owner_id, message)
 		ServerPets.Event.HIDDEN:
 			if own:
-				_hide_local(int(message.get("reason", 0)))
+				_hide_local(int(message.get("reason", 0)), bool(message.get("expired", false)))
 			else:
 				_hide_remote(owner_id)
 		ServerPets.Event.MOVED:
@@ -156,7 +245,15 @@ func handle(message: Dictionary) -> bool:
 			if dressed != null:
 				dressed.set_equip(int(message.get("equip", 0)))
 		ServerPets.Event.NO_FOOD_PET:
-			_hud.chat_log.add_line(NO_FOOD_PET, ChatLog.SYSTEM)
+			_hud.show_notice(WRONG_FOOD)
+		ServerPets.Event.SKILL_ADDED:
+			var text: String = SKILL_ADDED.get(int(message.get("item_id", 0)), "")
+			if not text.is_empty():
+				_hud.chat_log.add_line(text % str(message.get("name", "")), ChatLog.SYSTEM)
+		ServerPets.Event.NO_SKILL_PET:
+			_hud.show_notice(NO_SKILL_PET)
+		ServerPets.Event.BAD_NAME:
+			_hud.show_notice(BAD_NAME)
 	return true
 
 
@@ -261,15 +358,22 @@ func _show_local(message: Dictionary) -> void:
 	# TODO: the adoption intro on a first summon (pets.md "Summoning" 4) is asked of the RE.
 
 
-func _hide_local(reason: int) -> void:
+func _hide_local(reason: int, expired: bool = false) -> void:
 	_field.hud.exclusive_gate.clear()
+	var shown_name: String = local_view.pet_name if is_instance_valid(local_view) else ""
 	if is_instance_valid(local_view):
 		local_view.queue_free()
 	local_view = null
 	_controller = null
 	slot = 0
 	record = {}
-	if HIDDEN_TEXTS.has(reason):
+	if reason == ServerPets.Hidden.HUNGER:
+		_hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatLog.SYSTEM)
+	elif reason == ServerPets.Hidden.DOLL and expired:
+		_hud.chat_log.add_line(TURNED_DOLL % shown_name, ChatLog.SYSTEM)
+	elif reason == ServerPets.Hidden.DOLL:
+		_hud.show_notice(DOLL)
+	elif HIDDEN_TEXTS.has(reason):
 		_hud.chat_log.add_line(HIDDEN_TEXTS[reason], ChatLog.SYSTEM)
 
 
@@ -336,11 +440,11 @@ func say(owner_id: int, text: String) -> void:
 	_last_balloon_ms[owner_id] = now
 	if is_instance_valid(view.balloon):
 		view.balloon.queue_free()
-	var style: String = str(view.data.info.get("chatBalloon", BALLOON_STYLE)) if view.data != null else BALLOON_STYLE
+	var style: String = BALLOON_STYLE % (int(view.data.info.get("chatBalloon", 0)) if view.data != null else 0)
 	if not Assets.has_chat_balloon(style):
-		style = BALLOON_STYLE
+		style = BALLOON_STYLE % 0
 	view.balloon = ChatBalloon.show_over(_field.chat_balloon_layer, Assets.chat_balloon(style), text, view,
-			Vector2i(0, -view.get_frame_top()), BALLOON_MS)
+			Vector2i(0, -view.get_balloon_height()), BALLOON_MS)
 	_hud.chat_log.add_line(SPEECH_LINE % [view.pet_name, text], SPEECH_LOG)
 
 

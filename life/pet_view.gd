@@ -1,5 +1,6 @@
 ## A summoned pet in the field (decomp/spec/pets.md): its actions (frames without a delay last 180 ms), the pet equip
-## drawn over it in the same action, and its name tag (UI/NameTag.img/pet/<style>). It moves with a
+## drawn over it in the same action, and its name tag (pets.md "Drawing": info "nameTag" picks
+## UI/NameTag.img/pet/<n>, else the plain box a character's has: live 2026-10-23_18-07-33). It moves with a
 ## [PetMovementController] (the local character's pet) or plays back the relayed path (another player's). The art
 ## faces left; facing right mirrors the body, not the tag. A reaction ([method play_reaction]) plays its action
 ## once, then the pet goes back to the action its movement picks. It draws right behind its owner (pets.md "Pets
@@ -12,8 +13,7 @@ const MOVE_ACTIONS: Dictionary[int, StringName] = {MoveAction.WALK: &"move", Mov
 	MoveAction.JUMP: &"jump", MoveAction.LADDER: &"hang", MoveAction.ROPE: &"hang", MoveAction.ALERT: &"stand0",
 	MoveAction.PRONE: &"stand0", MoveAction.FLY: &"fly"}
 const DEFAULT_ACTION: StringName = &"stand0"
-## The name tag style (UI/NameTag.img/pet/<n>) when the pet's info has no "nameTag" (assumed).
-const DEFAULT_TAG_STYLE: int = 3
+const BALLOON_GAP: int = 5
 
 var pet_id: int = 0
 var pet_name: String = ""
@@ -46,9 +46,10 @@ static func create(new_pet_id: int, new_name: String, new_equip_id: int, new_mov
 	view._body.add_child(view._equip_sprite)
 	view._sprite.finished.connect(view._on_once_finished)
 	view.name_tag = NameTag.new()
-	view.name_tag.style_prefix = "pet/"
-	view.name_tag.style = int(view.data.info.get("nameTag", DEFAULT_TAG_STYLE)) if view.data != null \
-			else DEFAULT_TAG_STYLE
+	# A pet with info "nameTag" uses UI/NameTag.img/pet/<n> (live: only 5000008-5000010); the rest the plain box.
+	if view.data != null and view.data.info.has("nameTag"):
+		view.name_tag.style_prefix = "pet/"
+		view.name_tag.style = int(view.data.info["nameTag"])
 	view.add_child(view.name_tag)
 	view.set_pet_name(new_name)
 	view.set_equip(new_equip_id)
@@ -81,10 +82,22 @@ func play_reaction(action: StringName) -> void:
 	_show(action, false)
 
 
-## The height of the shown frame above the feet (for the balloon).
-func get_frame_top() -> int:
+## The shown frame's box around the feet (mirrored when facing right).
+func get_frame_rect() -> Rect2:
 	var frame: SpriteData = _sprite.get_current_frame()
-	return frame.origin.y if frame != null else 40
+	if frame == null:
+		return Rect2()
+	var box := Rect2(-Vector2(frame.origin), frame.texture.get_size())
+	if not is_facing_left():
+		box.position.x = -box.end.x
+	return box
+
+
+## How far above the feet the balloon's bottom sits: 5 px over the top of the shown frame (origin y + 5;
+## pets.md "Drawing").
+func get_balloon_height() -> int:
+	var frame: SpriteData = _sprite.get_current_frame()
+	return (frame.origin.y if frame != null else 40) + BALLOON_GAP
 
 
 ## One logic tick: the action follows the movement unless a reaction plays.

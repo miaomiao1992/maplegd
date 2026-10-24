@@ -16,9 +16,13 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 	if target == null:
 		return
 	var stats: CharacterStats = target.character.stats
-	session.send_to_client(Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
+	var reply: Dictionary = Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
 			stats.fame, target.character.get_look(), _get_equipped(target.character),
-			ServerCitizenship.get_text(target.character), ServerCitizenship.is_account_citizen(server, target)))
+			ServerCitizenship.get_text(target.character), ServerCitizenship.is_account_citizen(server, target),
+			ServerPets.get_info(target.character))
+	# The pet's double-click opens the pet panel (echoed).
+	reply["show_pet"] = bool(message.get("show_pet", false))
+	session.send_to_client(reply)
 
 
 ## [param character]'s equipped (not cash) item ids in slot order, for the item list.

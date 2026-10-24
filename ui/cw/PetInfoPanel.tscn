@@ -1,0 +1,213 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pet_info_panel.gd" id="1_gw0np"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/CharacterInfo.png" id="2_7f76y"]
+[ext_resource type="Script" path="res://core/sprite_animation_player.gd" id="3_212y1"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="4_gombw"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_8rqv1"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="6_emg7g"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_38"]
+atlas = ExtResource("2_7f76y")
+region = Rect2(1, 661, 302, 113)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_39"]
+atlas = ExtResource("2_7f76y")
+region = Rect2(277, 869, 67, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40"]
+atlas = ExtResource("2_7f76y")
+region = Rect2(346, 869, 67, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42"]
+atlas = ExtResource("2_7f76y")
+region = Rect2(484, 869, 67, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41"]
+atlas = ExtResource("2_7f76y")
+region = Rect2(415, 869, 67, 16)
+
+[node name="PetInfoPanel" type="Control" unique_id=1688338537]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 310.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("1_gw0np")
+
+[node name="Detail" type="TextureRect" parent="." unique_id=1236842327]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 7.0
+offset_right = 310.0
+offset_bottom = 120.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_38")
+expand_mode = 1
+
+[node name="Pet" type="Sprite2D" parent="." unique_id=1043757417]
+position = Vector2(67, 90)
+script = ExtResource("3_212y1")
+
+[node name="Name" type="Control" parent="." unique_id=1447691551]
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 100.0
+offset_right = 109.0
+offset_bottom = 116.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+max_width = 84
+
+[node name="Label0" type="Control" parent="." unique_id=591200462]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 8.0
+offset_right = 150.0
+offset_bottom = 8.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+text = "TYPE"
+font = ExtResource("6_emg7g")
+font_size = 11
+
+[node name="Type" type="Control" parent="." unique_id=1201314191]
+anchors_preset = 0
+offset_left = 208.0
+offset_top = 8.0
+offset_right = 208.0
+offset_bottom = 8.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="Label1" type="Control" parent="." unique_id=66916110]
+anchors_preset = 0
+offset_left = 147.0
+offset_top = 27.0
+offset_right = 147.0
+offset_bottom = 27.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+text = "LEVEL"
+font = ExtResource("6_emg7g")
+font_size = 11
+
+[node name="Level" type="Control" parent="." unique_id=536612805]
+anchors_preset = 0
+offset_left = 208.0
+offset_top = 27.0
+offset_right = 208.0
+offset_bottom = 27.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="Label2" type="Control" parent="." unique_id=1103507196]
+anchors_preset = 0
+offset_left = 132.0
+offset_top = 46.0
+offset_right = 132.0
+offset_bottom = 46.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+text = "CLOSENESS"
+font = ExtResource("6_emg7g")
+font_size = 11
+
+[node name="Closeness" type="Control" parent="." unique_id=1029772720]
+anchors_preset = 0
+offset_left = 208.0
+offset_top = 46.0
+offset_right = 208.0
+offset_bottom = 46.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="Label3" type="Control" parent="." unique_id=2009583256]
+anchors_preset = 0
+offset_left = 137.0
+offset_top = 65.0
+offset_right = 137.0
+offset_bottom = 65.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+text = "FULLNESS"
+font = ExtResource("6_emg7g")
+font_size = 11
+
+[node name="Fullness" type="Control" parent="." unique_id=1558832550]
+anchors_preset = 0
+offset_left = 208.0
+offset_top = 65.0
+offset_right = 208.0
+offset_bottom = 65.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="Equip" type="Control" parent="." unique_id=870069132]
+anchors_preset = 0
+offset_left = 129.0
+offset_top = 85.0
+offset_right = 129.0
+offset_bottom = 85.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Equip" unique_id=43012372]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="ItemName" type="Control" parent="Equip" unique_id=1344793612]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 1.0
+offset_right = 43.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="LevelLabel" type="Control" parent="Equip" unique_id=1557897156]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 19.0
+offset_right = 43.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+text = "ReqLv"
+font = ExtResource("6_emg7g")
+font_size = 11
+color = Color(0.2901961, 0.41568628, 0.6862745, 1)
+
+[node name="Required" type="Control" parent="Equip" unique_id=846613754]
+anchors_preset = 0
+offset_left = 79.0
+offset_top = 19.0
+offset_right = 79.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("4_gombw")
+font = ExtResource("5_8rqv1")
+color = Color(0, 0, 0, 1)
+
+[node name="Hide" type="TextureButton" parent="." unique_id=493799236]
+layout_mode = 0
+offset_left = 245.0
+offset_top = 133.0
+offset_right = 245.0
+offset_bottom = 133.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_39")
+texture_pressed = SubResource("AtlasTexture_40")
+texture_hover = SubResource("AtlasTexture_42")
+texture_disabled = SubResource("AtlasTexture_41")
+metadata/id = 2006

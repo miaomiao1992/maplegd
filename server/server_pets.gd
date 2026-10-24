@@ -20,6 +20,9 @@ enum Action {
 	PICKUP = 4,
 	POUCH = 5,
 	POTION = 6,
+	NAME = 7,
+	SKILL = 8,
+	REVIVE = 9,
 }
 
 ## Server → client events ([constant Packet.PET_EVENT]).
@@ -34,6 +37,9 @@ enum Event {
 	NAME = 7,
 	EQUIP = 8,
 	NO_FOOD_PET = 9,
+	SKILL_ADDED = 10,
+	NO_SKILL_PET = 11,
+	BAD_NAME = 12,
 }
 
 ## Hidden reasons (pets.md "Summoning" 4).
@@ -80,6 +86,16 @@ const LONG_LOOT_HALF_WIDTH: int = 275
 const LOOT_ABOVE: int = 50
 const LOOT_BELOW: int = 10
 const LOOT_SLACK: int = 60
+## The Pet Name Tag and Water of Life (pets.md "Commands and food" 2c, "Summoning" 5).
+const NAME_TAG: int = 5170000
+const WATER_OF_LIFE: int = 5180000
+## The pet that can't take skill items (pets.md 2b) and the auto-move item the expanded one needs first.
+const NO_SKILL_PET: int = 5000011
+const AUTO_MOVE_ITEM: int = 5190002
+const EXPANDED_AUTO_MOVE_ITEM: int = 5190003
+## A skill item's info key → the flag it adds.
+const SKILL_KEYS: Dictionary[String, int] = {"pickupItem": SKILL_PICKUP_ITEM, "longRange": SKILL_LONG_RANGE,
+	"dropSweep": SKILL_DROP_SWEEP, "consumeHP": SKILL_CONSUME_HP, "consumeMP": SKILL_CONSUME_MP}
 ## Field limit bit 15: no pets (field.md "Field limits").
 const NO_PETS_LIMIT: int = 0x8000
 ## The commands need the pet to have stood this long (client side) and the server answers one at a time.
@@ -153,6 +169,18 @@ static func get_remote_info(character: ServerCharacter) -> Dictionary:
 		"foothold": character.pet_foothold, "equip": int(worn[0]) if not worn.is_empty() else 0}
 
 
+## The summoned pet for the Character Info window's pet panel: kind, name, level, closeness, fullness and equip
+## (empty without one).
+static func get_info(character: ServerCharacter) -> Dictionary:
+	var pet: Dictionary = get_pet(character)
+	if pet.is_empty():
+		return {}
+	var worn: Array = character.inventory.tabs[ItemData.Tab.DECO].get(-get_equip_position(), [])
+	return {"item_id": get_pet_id(character), "name": str(pet.get("name", "")), "level": int(pet.get("level", 1)),
+		"closeness": int(pet.get("closeness", 0)), "fullness": int(pet.get("fullness", 0)),
+		"equip": int(worn[0]) if not worn.is_empty() else 0}
+
+
 ## The pet-wear slot's position in the Deco tab (pets.md 2a; items.md: cash slot 14).
 static func get_equip_position() -> int:
 	return EquipSlots.CASH_OFFSET + EquipSlots.PET_EQUIP
@@ -175,6 +203,18 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			session.character.item_pouch = bool(message.get("on", true))
 			session.send_to_client(Packet.pet_event(Event.POUCH, {"on": session.character.item_pouch,
 					"sync": bool(message.get("sync", false))}))
+		Action.NAME:
+			_rename(server, session, int(message.get("slot", 0)), str(message.get("name", "")))
+		Action.SKILL:
+			_add_skill(server, session, int(message.get("slot", 0)))
+		Action.REVIVE:
+			var entry: Array = session.character.inventory.tabs[ItemData.Tab.CASH].get(int(message.get("slot", 0)), [])
+			if not entry.is_empty() and int(entry[0]) == WATER_OF_LIFE:
+				var script := WaterOfLifeScript.new()
+				script.slot = int(message["slot"])
+				ServerNpcs.run_script(server, session, script, WaterOfLifeScript.NPC)
+			else:
+				session.send_to_client(Packet.stat_changed({}, true))
 
 
 ## Summons the pet in Cash slot [param slot], or puts it away when it's the one out (pets.md "Summoning" 3-4).
@@ -221,14 +261,21 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 		others["character_id"] = character.id
 		session.field.broadcast_others(session, Packet.pet_event(Event.SHOWN, others))
 	session.send_to_client(Packet.stat_changed({}, true))
+	# The first summon of a new pet (closeness 0, a pet that can be revived) gets Cloy's intro.
+	var data: PetData = Assets.pet(int(entry[0]))
+	if first and int(pet.get("closeness", 0)) == 0 and (data == null or int(data.info.get("noRevive", 0)) == 0) \
+			and character.conversation == null:
+		ServerNpcs.run_script(server, session, PetAdoptionScript.new(), PetAdoptionScript.NPC)
 
 
-## Puts [param session]'s pet away (everyone sees it go) with [param reason].
-static func put_away(session: ClientSession, reason: int) -> void:
+## Puts [param session]'s pet away (everyone sees it go) with [param reason]; [param expired]: its life ran out while it
+## was out (the owner sees SP 432).
+static func put_away(session: ClientSession, reason: int, expired: bool = false) -> void:
 	var character: ServerCharacter = session.character
 	if character.pet_slot == 0:
 		return
-	var hidden: Dictionary = {"character_id": character.id, "reason": reason, "slot": character.pet_slot}
+	var hidden: Dictionary = {"character_id": character.id, "reason": reason, "slot": character.pet_slot,
+		"expired": expired}
 	character.pet_slot = 0
 	session.send_to_client(Packet.pet_event(Event.HIDDEN, hidden))
 	if session.field != null:
@@ -383,6 +430,73 @@ static func _pickup(server: GameServer, session: ClientSession, message: Diction
 	server.save_character(session)
 
 
+## The Pet Name Tag in Cash slot [param slot] on the summoned pet (pets.md 2c): a name of 1 to
+## [constant MAX_NAME_LENGTH] typable characters with at most one space; the tag is used up and everyone sees the
+## new name. A bad name answers [constant Event.BAD_NAME] (SP 1118).
+static func _rename(server: GameServer, session: ClientSession, slot: int, new_name: String) -> void:
+	var character: ServerCharacter = session.character
+	var pet: Dictionary = get_pet(character)
+	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
+	session.send_to_client(Packet.stat_changed({}, true))
+	if pet.is_empty() or entry.is_empty() or int(entry[0]) != NAME_TAG:
+		return
+	var trimmed: String = new_name.strip_edges()
+	if not is_valid_name(trimmed):
+		session.send_to_client(Packet.pet_event(Event.BAD_NAME, {}))
+		return
+	character.inventory.take(ItemData.Tab.CASH, slot, 1)
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
+			{slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [NAME_TAG, 0])}))
+	pet["name"] = trimmed
+	_send_pet_item(session)
+	var event: Dictionary = {"character_id": character.id, "name": trimmed}
+	if session.field != null:
+		session.field.broadcast(Packet.pet_event(Event.NAME, event))
+	server.save_character(session)
+
+
+## Whether [param pet_name] can name a pet (SP 1120: one space at most).
+static func is_valid_name(pet_name: String) -> bool:
+	return not pet_name.is_empty() and pet_name.length() <= MAX_NAME_LENGTH and TextFilter.is_all_typable(pet_name) \
+			and pet_name.count(" ") <= 1
+
+
+## A pet skill item in Cash slot [param slot] on the summoned pet (pets.md 2b): it adds its info's flag (SP 2530-2534);
+## refused (SP 2515) without a pet, on [constant NO_SKILL_PET], when the pet has the flag already, or for the
+## expanded auto-move without the auto-move first.
+static func _add_skill(server: GameServer, session: ClientSession, slot: int) -> void:
+	var character: ServerCharacter = session.character
+	var pet: Dictionary = get_pet(character)
+	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
+	session.send_to_client(Packet.stat_changed({}, true))
+	if entry.is_empty():
+		return
+	var item_id: int = int(entry[0])
+	var flag: int = get_skill_flag(Assets.item(item_id))
+	var skill: int = int(pet.get("skill", 0))
+	if pet.is_empty() or flag == 0 or get_pet_id(character) == NO_SKILL_PET or skill & flag \
+			or (item_id == EXPANDED_AUTO_MOVE_ITEM and not skill & SKILL_DROP_SWEEP):
+		session.send_to_client(Packet.pet_event(Event.NO_SKILL_PET, {}))
+		return
+	character.inventory.take(ItemData.Tab.CASH, slot, 1)
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
+			{slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])}))
+	pet["skill"] = skill | flag
+	_send_pet_item(session)
+	session.send_to_client(Packet.pet_event(Event.SKILL_ADDED, {"item_id": item_id, "name": str(pet.get("name", ""))}))
+	server.save_character(session)
+
+
+## The pet skill flag a skill item adds (its info key, [constant SKILL_KEYS]); 0 for other items.
+static func get_skill_flag(item: ItemData) -> int:
+	if item == null:
+		return 0
+	for key: String in SKILL_KEYS:
+		if int(item.info.get(key, 0)) != 0:
+			return SKILL_KEYS[key]
+	return 0
+
+
 ## Every pet's hunger (pets.md "Not settled"; see the class notes), once per server tick.
 static func tick(server: GameServer, session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
@@ -391,6 +505,10 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	character.next_hunger_ms = server.now_ms + HUNGER_MS
 	var pet: Dictionary = get_pet(character)
 	if pet.is_empty():
+		return
+	# Its life ran out: it turns back into a doll.
+	if is_dead(pet):
+		put_away(session, Hidden.DOLL, true)
 		return
 	var data: PetData = Assets.pet(get_pet_id(character))
 	var hunger: int = maxi(int(data.info.get("hungry", 1)) if data != null else 1, 1)

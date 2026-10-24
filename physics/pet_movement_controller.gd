@@ -126,8 +126,10 @@ func _steer_toward(dx: float) -> void:
 		request_down_jump(foothold)
 	if _direction != 0 and foothold != null and _at_ledge(_direction):
 		_direction = 0
-	# The speed-up goes by the distance to the owner (pets.md: |dx| / stop distance).
-	attributes.walk_speed = clampf(absf(dx) / STOP_DISTANCE, 1.0, MAX_SPEED_RATIO) if _direction != 0 else 1.0
+	# The pet walks on its owner's shoe (pets.md "Movement": 125 × the owner's walk speed), faster by the distance to
+	# the owner (|dx| / stop distance).
+	var ratio: float = clampf(absf(dx) / STOP_DISTANCE, 1.0, MAX_SPEED_RATIO) if _direction != 0 else 1.0
+	attributes.walk_speed = followed.attributes.walk_speed * ratio
 	input_x = _direction
 	input_y = 0
 

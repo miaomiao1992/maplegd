@@ -922,7 +922,8 @@ func _add_hud() -> void:
 				return false
 		return true
 	chat_input.command_entered.connect(func(line: String) -> void:
-		if not party_client.run_command(line) and not maple_chat_client.run_command(line):
+		if not party_client.run_command(line) and not maple_chat_client.run_command(line) \
+				and not pet_client.run_command(line):
 			whisper_client.run_command(line))
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
@@ -1995,9 +1996,13 @@ func _check_character_double_click(point: Vector2) -> void:
 	var character: Node2D = _get_character_at(point, true)
 	if character != null:
 		target_id = int(character.get(&"character_id")) if character != player else connection.character_id
+	# A pet opens its owner's info with the pet panel (pets.md "The pet panel").
+	var pet_owner: int = pet_client.get_owner_at(point) if character == null and pet_client != null else 0
+	if pet_owner != 0:
+		target_id = pet_owner
 	var now: int = Time.get_ticks_msec()
 	if target_id != 0 and target_id == _character_click_id and now - _character_click_ms < DOUBLE_CLICK_MS:
-		connection.send(Packet.character_info_request(target_id))
+		connection.send(Packet.character_info_request(target_id, pet_owner != 0))
 		_character_click_id = 0
 		return
 	_character_click_id = target_id

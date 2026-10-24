@@ -53,6 +53,17 @@ const ITEM_REQ_DESCRIPTION_Y: float = 47.0
 ## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
 const COOLDOWN_LINE: String = "Cooldown: %d sec"
 const COOLDOWN_COLOR := Color8(0xFF, 0x99, 0x00)
+## A pet's lines (pets.md "The pet tooltip"; SP 957, 943, 941, 942, 944-947).
+const PET_NAME_LINE: String = "%s (%s)"
+const PET_ORANGE := Color8(0xFF, 0x8A, 0x18)
+const PET_FOREVER: String = "This miraculous pet will never expire!"
+const PET_DRIED: String = "The water of life has dried up."
+const PET_DRIES: String = "Water of Life Dries Up: %s UTC"
+const PET_COMMANDS: String = "[Usable Commands]"
+const PET_COMMAND_LEVEL: String = "Lv. %d+:"
+const PET_TIP: String = ("Tip: You can control what your pet says once it reaches Lv. 15. Other players cannot see "
+		+ "what your pet says.")
+const PET_EXAMPLE: String = "Ex) /Pet [what to say]"
 const JOB_ROW: float = 74.0
 const JOB_X: float = 12.0
 const JOB_COUNT: int = 5
@@ -85,13 +96,13 @@ const PLUS := Color8(0xAF, 0xAD, 0xFF)
 const MINUS := Color8(0xFF, 0x4F, 0x4F)
 
 ## Equipment categories by family ("Type:", SP 791-805 for weapons, 813-850 for armor; "Shield" 823 is M; the
-## cash weapons and pet equipment have none).
+## cash weapons have none; pet equipment shows "Pet Equipment", live 2026-10-24_12-53-18).
 const CATEGORIES: Dictionary[int, String] = {
 	100: "Hat", 101: "Face Accessory", 102: "Eye Accessory", 103: "Earrings", 104: "Top", 105: "Outfit",
 	106: "Bottom", 107: "Shoes", 108: "Gloves", 109: "Shield", 110: "Cape", 111: "Ring", 112: "Pendant",
 	130: "One-handed Sword", 131: "One-handed Axe", 132: "One-handed Blunt Weapon", 133: "Dagger", 137: "Wand",
 	138: "Staff", 140: "Two-handed Sword", 141: "Two-handed Axe", 142: "Two-handed Blunt Weapon", 143: "Spear",
-	144: "Polearm", 145: "Bow", 146: "Crossbow", 147: "Claw",
+	144: "Polearm", 145: "Bow", 146: "Crossbow", 147: "Claw", 180: "Pet Equipment",
 }
 ## Attack speed words by "attackSpeed" (SP 873-882).
 const SPEEDS: Array[String] = ["Super Fast", "Super Fast", "Very Fast", "Very Fast", "Fast", "Fast", "Average",
@@ -106,6 +117,7 @@ const STAT_LINES: Array[Array] = [
 ## Flag lines by info key (SP 954, 955, 957, 962, 3253; joined with ", "; the trade-once variants aren't mapped).
 const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
 		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
+const UNTRADABLE: String = "Untradable"
 const REQUIREMENTS: Array[Array] = [["reqLEV", "reqLevel"], ["reqSTR", "reqSTR"], ["reqDEX", "reqDEX"],
 		["reqINT", "reqINT"], ["reqLUK", "reqLUK"], ["reqPOP", "reqPOP"]]
 
@@ -239,6 +251,9 @@ func _lay_out() -> void:
 	for flag: Array in FLAGS:
 		if int(item.info.get(flag[0], 0)) != 0:
 			flags.append(flag[1])
+	# Cash equipment can't be traded either (live: the Red Ribbon shows "Untradable" without tradeBlock).
+	if int(item.info.get("cash", 0)) != 0 and not flags.has(UNTRADABLE):
+		flags.append(UNTRADABLE)
 	_flags = ", ".join(flags)
 	_lines.clear()
 	var family: int = EquipSlots.get_family(item.id)
@@ -312,14 +327,29 @@ func _get_icon_top() -> float:
 
 
 func _lay_out_item(name_text: String) -> void:
+	var pet: PetData = Assets.pet(item.id) if ServerPets.is_pet(item.id) else null
+	# A renamed pet: "PetName (ItemName)".
+	var pet_name: String = str(instance.get("name", "")) if pet != null else ""
+	if pet != null and not pet_name.is_empty() and pet_name != item.item_name:
+		name_text = PET_NAME_LINE % [pet_name, item.item_name]
 	_name_lines = [name_text]
 	var name_width: float = _title_font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var width: float = ITEM_MIN_WIDTH + maxf(0.0, name_width - ITEM_NAME_ROOM)
 	_description.clear()
 	var text: String = item.description
 	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
+	var dead: bool = pet != null and not instance.is_empty() and ServerPets.is_dead(instance)
+	if pet != null:
+		_description.append_array(UiRichText.wrap(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
+		_description.append_array(UiRichText.wrap(_get_pet_life(dead), WHITE, _font, 12, wrap_width))
+		if dead and not pet.description_dead.is_empty():
+			text = pet.description_dead
 	if not text.is_empty():
-		_description = UiRichText.wrap(text, WHITE, _font, 12, wrap_width)
+		_description.append_array(UiRichText.wrap(text, WHITE, _font, 12, wrap_width))
+	if pet != null:
+		for line: String in get_pet_command_lines(pet):
+			_description.append_array(UiRichText.wrap(line, WHITE, _font, 12, wrap_width))
+		_description.append_array(UiRichText.wrap(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
 		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
@@ -334,6 +364,50 @@ func _lay_out_item(name_text: String) -> void:
 	# Subi Throwing Stars).
 	_add_shadow(ITEM_ICON_ANCHOR)
 	queue_redraw()
+
+
+## The pet's life line: never expires (no date), dried up, or the date it dries up (UTC; the date format is assumed).
+func _get_pet_life(dead: bool) -> String:
+	var expire: int = int(instance.get("expire", 0))
+	if instance.is_empty() or expire == 0:
+		return PET_FOREVER
+	if dead:
+		return PET_DRIED
+	@warning_ignore("integer_division")
+	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
+	return PET_DRIES % ("%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"],
+			date["minute"]])
+
+
+## The pet's command list (pets.md "The pet tooltip" 7): "[Usable Commands]", one "Lv. n+: word, word" line per level
+## group (each word once, at the lowest l0 of the entries with it, words in byte order), then the /pet tip; nothing
+## for a pet without commands.
+static func get_pet_command_lines(pet: PetData) -> Array[String]:
+	var first_level: Dictionary[String, int] = {}
+	for entry: Dictionary in pet.interactions:
+		for word: String in entry.get("words", PackedStringArray()):
+			var level: int = int(entry.get("l0", 0))
+			if not first_level.has(word) or level < first_level[word]:
+				first_level[word] = level
+	var lines: Array[String] = []
+	if first_level.is_empty():
+		return lines
+	var levels: Array = first_level.values()
+	levels.sort()
+	lines.append(PET_COMMANDS)
+	var done: Array[int] = []
+	for level: int in levels:
+		if level in done:
+			continue
+		done.append(level)
+		var words: Array = first_level.keys().filter(func(word: String) -> bool: return first_level[word] == level)
+		words.sort()
+		var line: String = PET_COMMAND_LEVEL % level
+		for word: String in words:
+			line += " %s," % word
+		lines.append(line.left(-1))
+	lines.append(PET_TIP)
+	return lines
 
 
 func _draw() -> void:

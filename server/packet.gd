@@ -1353,16 +1353,21 @@ static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: 
 	return {"op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon}
 
 
-static func character_info_request(character_id: int) -> Dictionary:
-	return {"op": CHARACTER_INFO_REQUEST, "character_id": character_id}
+## [param show_pet]: the request came from a double-click on the pet, and the reply opens its panel (pets.md "The pet
+## panel").
+static func character_info_request(character_id: int, show_pet: bool = false) -> Dictionary:
+	return {"op": CHARACTER_INFO_REQUEST, "character_id": character_id, "show_pet": show_pet}
 
 
 ## [param citizenship]: the character's citizenship record text ([constant Citizenship.RECORD]);
-## [param account_citizen]: whether any character of its account has citizenship.
+## [param account_citizen]: whether any character of its account has citizenship; [param pet_info]: the summoned pet
+## ({"item_id", "name", "level", "closeness", "fullness", "equip"}; empty without one; ui-windows.md 846).
 static func character_info(character_id: int, character_name: String, level: int, job: int, fame_value: int,
-		look: Array, items: Array, citizenship: String = "", account_citizen: bool = false) -> Dictionary:
+		look: Array, items: Array, citizenship: String = "", account_citizen: bool = false,
+		pet_info: Dictionary = {}) -> Dictionary:
 	return {"op": CHARACTER_INFO, "character_id": character_id, "name": character_name, "level": level, "job": job,
-		"fame": fame_value, "look": look, "items": items, "citizenship": citizenship, "account_citizen": account_citizen}
+		"fame": fame_value, "look": look, "items": items, "citizenship": citizenship, "account_citizen": account_citizen,
+		"pet": pet_info}
 
 
 static func fame(character_id: int, up: bool) -> Dictionary:

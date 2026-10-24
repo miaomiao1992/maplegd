@@ -8,7 +8,9 @@
 ## another character and no fame block. Opens in the screen's center; Esc closes it; dragged by its top 20 px
 ## (assumed). The item list button toggles [CharacterItemList] at x 317 (measured); trade asks the character to trade.
 ## The active citizenship's grade badge (UI/Citizenship.img/badge/<grade − 1>) sits at (90, 34) (measured); the
-## citizenship button asks for [CitizenshipInfoWindow]. The pet panel waits for pets.
+## citizenship button asks for [CitizenshipInfoWindow]. When the character has a pet out, "button:showPet" (245, 160)
+## unfolds the pet panel ([PetInfoPanel]) at PetInfo's "wndOffset" (0, 155) over the tall "backgrnd_max" (320 × 311;
+## live 2026-10-24_12-49-43); the panel's own button folds it again.
 class_name CharacterInfoWindow
 extends Control
 
@@ -47,6 +49,9 @@ var items: Array = []
 ## citizenship (else the CITIZENSHIP button is disabled; live).
 var citizenship: String = ""
 var account_citizen: bool = false
+## The character's summoned pet ([method ServerPets.get_info]; empty without one), and whether its panel is unfolded.
+var pet: Dictionary = {}
+var pet_shown: bool = false
 ## Whether this is the local character's own window, and the client's fame block.
 var own: bool = false
 var fame_blocked: bool = false
@@ -56,6 +61,8 @@ var _grab: Variant = null
 var _avatar: Avatar
 var _text_layer: Control
 var _item_list: CharacterItemList
+var _background: TextureRect
+var _pet_panel: PetInfoPanel
 
 
 static func create() -> CharacterInfoWindow:
@@ -74,6 +81,11 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	items = info.get("items", [])
 	citizenship = str(info.get("citizenship", ""))
 	account_citizen = bool(info.get("account_citizen", false))
+	pet = info.get("pet", {})
+	if bool(info.get("show_pet", false)):
+		pet_shown = true
+	if pet.is_empty():
+		pet_shown = false
 	own = is_own
 	if is_inside_tree():
 		_item_list.set_items(items)
@@ -87,9 +99,9 @@ func _ready() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if layout == null:
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
-	add_child(background)
-	size = background.size
+	_background = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	add_child(_background)
+	size = _background.size
 	var detail: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd_detail")
 	detail.position = -Vector2(layout.get_canvas(ROOT + "backgrnd_detail").origin)
 	add_child(detail)
@@ -104,6 +116,20 @@ func _ready() -> void:
 	_text_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_text_layer.draw.connect(_draw_texts)
 	add_child(_text_layer)
+	_pet_panel = PetInfoPanel.create()
+	_pet_panel.position = Vector2(layout.get_vector("PetInfo/vector:wndOffset"))
+	_pet_panel.visible = false
+	_pet_panel.hide_requested.connect(func() -> void:
+		pet_shown = false
+		refresh())
+	add_child(_pet_panel)
+	var show_pet: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:showPet")
+	show_pet.name = "showPet"
+	Hud.add_button_sounds(show_pet)
+	show_pet.pressed.connect(func() -> void:
+		pet_shown = true
+		refresh())
+	add_child(show_pet)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
 		button.name = button_name
@@ -134,6 +160,18 @@ func refresh() -> void:
 	(get_node("showCitizenship") as TextureButton).disabled = not account_citizen
 	for button_name: String in ["upPop", "downPop"]:
 		(get_node(button_name) as TextureButton).disabled = not other or fame_blocked
+	var unfolded: bool = pet_shown and not pet.is_empty()
+	(get_node("showPet") as TextureButton).visible = not pet.is_empty() and not unfolded
+	_pet_panel.visible = unfolded
+	if unfolded:
+		_pet_panel.show_pet(pet)
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	var back: SpriteData = layout.get_canvas(ROOT + ("backgrnd_max" if unfolded else "backgrnd")) \
+			if layout != null else null
+	if back != null:
+		_background.texture = back.texture
+		_background.size = back.texture.get_size()
+		size = _background.size
 	if _text_layer != null:
 		_text_layer.queue_redraw()
 
