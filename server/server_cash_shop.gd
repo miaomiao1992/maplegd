@@ -1,0 +1,260 @@
+## The Cash Shop on the server (decomp/spec/login-and-channels.md "Cash Shop", "The Cash Shop window"): entering takes
+## the character out of its field into the shop and leaving sends it back to its map. The only currency is Maple
+## Points (CW's Leaf Points; no NX, no gifting), kept with the account like the cash locker (the account-wide cash
+## storage): both live in the account's data ([member ClientSession.account_data]; a direct connect without an
+## account keeps them for the session only). Points are granted by editing the account.
+##
+## Buying takes the commodity's price per unit and puts the bought item (its "Count") in the locker; a package puts
+## every commodity it holds there. Locker items move to the inventory and back (Cash and Deco tabs only) and can be
+## deleted.
+class_name ServerCashShop
+extends RefCounted
+
+## Client → server actions ([constant Packet.CASH_SHOP]).
+enum Action {
+	ENTER = 0,
+	LEAVE = 1,
+	BALANCE = 2,
+	BUY = 3,
+	TO_INVENTORY = 4,
+	TO_LOCKER = 5,
+	DELETE = 6,
+}
+
+## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
+enum Event {
+	STAGE = 0,
+	BALANCE = 1,
+	LOCKER = 2,
+	BOUGHT = 3,
+	BUY_FAILED = 4,
+	TO_INVENTORY = 5,
+	TO_LOCKER = 6,
+	DELETED = 7,
+	REFUSED = 8,
+	MOVE_FAILED = 9,
+}
+
+## Buy failure reasons (the spec's reply codes).
+const NOT_ENOUGH: int = 3
+const LOCKER_FULL: int = 10
+const NOT_SOLD: int = 56
+## The account data keys.
+const POINTS_KEY: String = "maple_points"
+const LOCKER_KEY: String = "cash_locker"
+## The locker holds at most this many records (the clone's; CW's "too many cash items" limit isn't settled).
+const LOCKER_SIZE: int = 300
+const CATALOG_PATH: String = "%s/etc/cash_shop.tres"
+const DAY_MS: int = 86400000
+
+static var _catalog: CashShopData
+
+
+## The converted catalog (cached).
+static func get_catalog() -> CashShopData:
+	if _catalog == null:
+		_catalog = load(CATALOG_PATH % Assets.root) as CashShopData
+	return _catalog
+
+
+static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+	match int(message.get("action", -1)):
+		Action.ENTER:
+			_enter(server, session)
+		Action.LEAVE:
+			_leave(server, session)
+		Action.BALANCE:
+			send_balance(session)
+		Action.BUY:
+			_buy(server, session, int(message.get("sn", 0)))
+		Action.TO_INVENTORY:
+			_to_inventory(server, session, int(message.get("serial", 0)), int(message.get("slot", 0)))
+		Action.TO_LOCKER:
+			_to_locker(server, session, int(message.get("tab", 0)), int(message.get("slot", 0)))
+		Action.DELETE:
+			_delete(server, session, int(message.get("serial", 0)))
+
+
+## The account's Maple Points.
+static func get_points(session: ClientSession) -> int:
+	return int(session.account_data.get(POINTS_KEY, 0))
+
+
+## Sets the account's Maple Points (the clone's grant: editing the account) and saves the account.
+static func set_points(server: GameServer, session: ClientSession, points: int) -> void:
+	session.account_data[POINTS_KEY] = maxi(points, 0)
+	_save_account(server, session)
+
+
+## The account's cash locker records: {"serial", "item_id", "sn", "count", "expire" (unix ms, 0 for none), "data"
+## (a pet's record or an equip's stats)}.
+static func get_locker(session: ClientSession) -> Array:
+	if not session.account_data.has(LOCKER_KEY):
+		session.account_data[LOCKER_KEY] = []
+	return session.account_data[LOCKER_KEY]
+
+
+static func send_balance(session: ClientSession) -> void:
+	session.send_to_client(Packet.cash_shop_event(Event.BALANCE, {"points": get_points(session)}))
+
+
+## Into the shop (spec "Cash Shop" 2-4): refused while dead, with unspent AP or on a map that forbids migration
+## (channel-change reason 2); else the character leaves its field and gets the stage, the balance and the locker.
+static func _enter(server: GameServer, session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	var info: MapInfoData = session.field.data.info if session.field != null else null
+	if session.in_cash_shop or character.stats.hp <= 0 or character.stats.ap > 0 \
+			or (info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT):
+		session.send_to_client(Packet.cash_shop_event(Event.REFUSED, {"reason": 2}))
+		return
+	ServerNpcs.stop(session)
+	ServerCrafting.stop(session)
+	ServerShops.close(session)
+	ServerStorage.close(session)
+	server.trades.on_left_map(session)
+	server.mini_rooms.leave(session)
+	server.player_shops.leave(session)
+	if session.field != null:
+		session.field.remove_session(session)
+	session.in_cash_shop = true
+	session.send_to_client(Packet.cash_shop_event(Event.STAGE, {"stats": character.stats.to_data(),
+		"appearance": character.appearance.duplicate()}))
+	send_balance(session)
+	session.send_to_client(Packet.cash_shop_event(Event.LOCKER, {"records": get_locker(session).duplicate(true)}))
+
+
+## Back to the map the character came from (its spawn point).
+static func _leave(server: GameServer, session: ClientSession) -> void:
+	if not session.in_cash_shop:
+		return
+	session.in_cash_shop = false
+	server.save_character(session)
+	server.set_field(session, session.character.map_id)
+
+
+## One unit of commodity [param sn] (spec 5): on sale, affordable and the locker not full; the points are taken and
+## the item (or a package's commodities) goes in the locker. Every answer is followed by the balance.
+static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
+	var catalog: CashShopData = get_catalog()
+	if not session.in_cash_shop or catalog == null or not catalog.is_on_sale(sn):
+		_fail(session, NOT_SOLD)
+		return
+	var commodity: Dictionary = catalog.commodities[sn]
+	var price: int = int(commodity.get("Price", 0))
+	var item_id: int = int(commodity.get("ItemId", 0))
+	var bought: Array[int] = [sn]
+	if catalog.is_package(item_id):
+		bought.assign(catalog.packages[item_id])
+	var locker: Array = get_locker(session)
+	if get_points(session) < price:
+		_fail(session, NOT_ENOUGH)
+		return
+	if locker.size() + bought.size() > LOCKER_SIZE:
+		_fail(session, LOCKER_FULL)
+		return
+	session.account_data[POINTS_KEY] = get_points(session) - price
+	var records: Array = []
+	for bought_sn: int in bought:
+		var record: Dictionary = make_record(catalog.commodities.get(bought_sn, {}), bought_sn)
+		if not record.is_empty():
+			locker.append(record)
+			records.append(record.duplicate(true))
+	_save_account(server, session)
+	session.send_to_client(Packet.cash_shop_event(Event.BOUGHT, {"sn": sn, "records": records}))
+	send_balance(session)
+
+
+## A new locker record for [param commodity] (SN [param sn]): a new serial, its count, the expiry from its "Period"
+## days (0: none) and a new pet's record or a new equip's stats (no variance: cash equips are fixed).
+static func make_record(commodity: Dictionary, sn: int) -> Dictionary:
+	var item_id: int = int(commodity.get("ItemId", 0))
+	if item_id == 0:
+		return {}
+	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
+	var data: Dictionary = {}
+	if ServerPets.is_pet(item_id):
+		data = ServerPets.make_pet(item_id, now)
+	elif EquipSlots.get_slot(item_id) != 0:
+		var item: ItemData = Assets.item(item_id)
+		data = EquipSlots.make_stats(item.info) if item != null else {}
+	var days: int = int(commodity.get("Period", 0))
+	return {"serial": randi() << 31 | randi(), "item_id": item_id, "sn": sn,
+		"count": maxi(int(commodity.get("Count", 1)), 1), "expire": now + days * DAY_MS if days > 0 else 0,
+		"data": data}
+
+
+static func _fail(session: ClientSession, reason: int) -> void:
+	session.send_to_client(Packet.cash_shop_event(Event.BUY_FAILED, {"reason": reason}))
+	send_balance(session)
+
+
+## Locker record [param serial] to inventory slot [param slot] of its item's tab (spec 6): the slot must be free.
+static func _to_inventory(server: GameServer, session: ClientSession, serial: int, slot: int) -> void:
+	var locker: Array = get_locker(session)
+	var index: int = _find(locker, serial)
+	if not session.in_cash_shop or index < 0:
+		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
+		return
+	var record: Dictionary = locker[index]
+	var item_id: int = int(record["item_id"])
+	var tab: int = ItemData.get_tab(item_id)
+	var slots: Dictionary = session.character.inventory.tabs[tab]
+	if slot < 1 or slot > Inventory.SLOTS_PER_TAB or slots.has(slot):
+		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
+		return
+	var data: Dictionary = record.get("data", {})
+	slots[slot] = [item_id, int(record["count"]), data.duplicate(true)] if not data.is_empty() \
+			else [item_id, int(record["count"])]
+	locker.remove_at(index)
+	_save_account(server, session)
+	server.save_character(session)
+	session.send_to_client(Packet.inventory_operation(tab, {slot: slots[slot]}))
+	session.send_to_client(Packet.cash_shop_event(Event.TO_INVENTORY, {"serial": serial, "tab": tab, "slot": slot}))
+
+
+## Inventory [param tab] slot [param slot] (Cash or Deco only) back to the locker (spec 6): not worn, not the
+## summoned pet, not a noMoveToLocker item.
+static func _to_locker(server: GameServer, session: ClientSession, tab: int, slot: int) -> void:
+	var character: ServerCharacter = session.character
+	var slots: Dictionary = character.inventory.tabs.get(tab, {})
+	var entry: Array = slots.get(slot, [])
+	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+	var refused: bool = not session.in_cash_shop or entry.is_empty() or slot < 1 \
+			or tab not in [ItemData.Tab.CASH, ItemData.Tab.DECO] or get_locker(session).size() >= LOCKER_SIZE \
+			or (tab == ItemData.Tab.CASH and slot == character.pet_slot) \
+			or (item != null and int(item.info.get("noMoveToLocker", 0)) != 0)
+	if refused:
+		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
+		return
+	var record: Dictionary = {"serial": randi() << 31 | randi(), "item_id": int(entry[0]), "sn": 0,
+		"count": int(entry[1]), "expire": 0, "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else {}}
+	slots.erase(slot)
+	get_locker(session).append(record)
+	_save_account(server, session)
+	server.save_character(session)
+	session.send_to_client(Packet.inventory_operation(tab, {slot: [int(entry[0]), 0]}))
+	session.send_to_client(Packet.cash_shop_event(Event.TO_LOCKER, {"record": record.duplicate(true)}))
+
+
+## Deletes locker record [param serial] (purchases aren't refunded).
+static func _delete(server: GameServer, session: ClientSession, serial: int) -> void:
+	var locker: Array = get_locker(session)
+	var index: int = _find(locker, serial)
+	if not session.in_cash_shop or index < 0:
+		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
+		return
+	locker.remove_at(index)
+	_save_account(server, session)
+	session.send_to_client(Packet.cash_shop_event(Event.DELETED, {"serial": serial}))
+
+
+static func _find(locker: Array, serial: int) -> int:
+	for index: int in locker.size():
+		if int((locker[index] as Dictionary).get("serial", 0)) == serial:
+			return index
+	return -1
+
+
+static func _save_account(server: GameServer, session: ClientSession) -> void:
+	if session.account_id > 0 and server.store != null:
+		server.store.save_account(session.account_id, session.account_data)

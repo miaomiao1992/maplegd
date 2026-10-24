@@ -20,6 +20,8 @@ var time_limit_end_ms: int = 0
 var migrating: bool = false
 ## The craft in progress ([ServerCrafting]): "key", "additive", "left", "started_ms"; empty when none.
 var crafting: Dictionary = {}
+## True while the character is in the Cash Shop ([ServerCashShop]; out of every field).
+var in_cash_shop: bool = false
 
 var _to_server: Array[Dictionary] = []
 var _to_client: Array[Dictionary] = []

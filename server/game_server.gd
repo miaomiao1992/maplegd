@@ -712,6 +712,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerBeautyAlbum.handle(self, session, message)
 		Packet.HOUSING:
 			ServerHousing.handle(self, session, message)
+		Packet.CASH_SHOP:
+			ServerCashShop.handle(self, session, message)
 		Packet.PET:
 			if int(message.get("action", -1)) == ServerPets.Action.POTION:
 				use_pet_potion(session, message)

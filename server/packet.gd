@@ -474,6 +474,10 @@ const HOUSING_EVENT: int = CLONE_OP_BASE + 150
 ## ServerPets.Event with its fields; "character_id" names the owner).
 const PET: int = CLONE_OP_BASE + 151
 const PET_EVENT: int = CLONE_OP_BASE + 152
+## The Cash Shop ([ServerCashShop]): a request ("action" ServerCashShop.Action with its fields) and an event ("action"
+## ServerCashShop.Event with its fields).
+const CASH_SHOP: int = CLONE_OP_BASE + 153
+const CASH_SHOP_EVENT: int = CLONE_OP_BASE + 154
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -1114,6 +1118,18 @@ static func craft(action: int, extra: Dictionary = {}) -> Dictionary:
 
 static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
+	message.merge(extra)
+	return message
+
+
+static func cash_shop(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": CASH_SHOP, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func cash_shop_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": CASH_SHOP_EVENT, "action": action}
 	message.merge(extra)
 	return message
 
