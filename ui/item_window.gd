@@ -59,6 +59,8 @@ signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
 signal game_item_used(item_id: int)
 ## A Store Permit in Cash tab slot [param slot] was double-clicked (social.md "Player shops" 4).
 signal store_permit_used(slot: int, item_id: int)
+## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
+signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
 signal trade_put_requested(tab: int, slot: int, at: Vector2)
 ## A refusal to show the player in the chat log.
@@ -671,6 +673,11 @@ func _try_use(slot: int) -> void:
 			notice_wanted.emit(NOT_ON_THIS_MAP if refusal == "map" else CANNOT_GO_THERE)
 			return
 		_send_use(slot, item.id)
+		return
+	# A direct cosmetic coupon asks first with its before / after preview (items.md "Beauty" 4).
+	if ServerBeauty.is_cosmetic(item):
+		if _can_request(USE_GAP_MS):
+			cosmetic_preview_wanted.emit(item.id, func() -> void: _send_use(slot, item.id))
 		return
 	if ItemData.is_morph_item(item):
 		match int(get_morph_refusal.call()):

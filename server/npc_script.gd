@@ -18,6 +18,10 @@ const ASK_MENU: int = 6
 const ACCEPT: int = 16
 ## The citizenship contract's result (its kinds are 67-71).
 const CONTRACT_RESULT: int = 72
+## The salon's style choice (the avatar dialog, CUtilDlgEx kind 18; "coupon", "kind", "styles"): the chosen style's
+## full id, or null; and the result (UtilDlgEx_AvatarResult; "before", "after" looks): confirmed (1) or null.
+const STYLE_CHOICE: int = 18
+const STYLE_RESULT: int = 73
 ## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
 const NEXT: int = 1
 const PREV: int = 0

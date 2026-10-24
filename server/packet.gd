@@ -460,6 +460,8 @@ const NOTICE_LINE: int = CLONE_OP_BASE + 142
 const CRAFT: int = CLONE_OP_BASE + 143
 const CRAFT_RESULT: int = CLONE_OP_BASE + 144
 const PROFESSION: int = CLONE_OP_BASE + 145
+## The character's own new hair, face or skin ("appearance": {"skin", "face", "hair"}; the others get USER_LOOK).
+const APPEARANCE: int = CLONE_OP_BASE + 146
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -1100,6 +1102,10 @@ static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dict
 	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
 	message.merge(extra)
 	return message
+
+
+static func appearance_changed(values: Dictionary) -> Dictionary:
+	return {"op": APPEARANCE, "appearance": values}
 
 
 static func profession(skill_id: int, level: int, points: int, leveled: bool) -> Dictionary:

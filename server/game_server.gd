@@ -376,7 +376,7 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 			or character.cooldowns.has(_get_cooldown_group(item)) \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
 				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp") or item.spec.has("moveTo")
-				or not item.summons.is_empty()) \
+				or not item.summons.is_empty() or ServerBeauty.is_cosmetic(item)) \
 			or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
 	var scroll_target: int = 0
 	if not refused and item.spec.has("moveTo"):
@@ -390,6 +390,11 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 			and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_SUMMON_SACK:
 		refused = true
 	if not refused and ItemData.is_morph_item(item) and character.stats.temporary.has_stat(TemporaryStats.MORPH):
+		refused = true
+	# A cosmetic coupon of the wrong gender or the same style (items.md "Beauty" 4).
+	var cosmetic_look: Dictionary = ServerBeauty.get_cosmetic_look(character, item) \
+			if not refused and ServerBeauty.is_cosmetic(item) else {}
+	if not refused and ServerBeauty.is_cosmetic(item) and cosmetic_look.is_empty():
 		refused = true
 	# A profession kit while its stat runs (the client refuses it too: items.md).
 	if not refused and TemporaryStats.KIT_STATS.has(item_id) \
@@ -408,6 +413,8 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	stats.mp = mini(stats.mp + _get_recovery(stats, item, "mp", max_mp, MP_RECOVERY_SKILL), max_mp)
 	if not TemporaryStats.get_item_values(item).is_empty():
 		ServerBuffs.use_item(self, session, item)
+	if not cosmetic_look.is_empty():
+		ServerBeauty.set_appearance(session, cosmetic_look)
 	if scroll_target != 0:
 		# A return scroll: to the target's start (no portal named), which also frees the client.
 		set_field(session, scroll_target)

@@ -60,6 +60,8 @@ const MIN_REACTOR_FOOTHOLD: float = 8.0
 const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb icon on your screen."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
+## A direct cosmetic coupon's question (SP 1126).
+const COSMETIC_QUESTION: String = "Would you like to use #b%s#k?"
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
 ## How near the local character must be to hear an NPC's citizen lines (npcs.md 5).
@@ -1018,6 +1020,7 @@ func _add_hud() -> void:
 		if connection != null:
 			connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
+	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:
 		return player != null and player.controller.space.find_foothold_below(int(player.controller.x),
@@ -1447,6 +1450,9 @@ func _handle_message(message: Dictionary) -> void:
 			if message.has("x"):
 				chase = Vector2i(int(message["x"]), int(message["y"]))
 			transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
+		Packet.APPEARANCE:
+			if player != null:
+				player.set_appearance(message["appearance"])
 		Packet.CHARACTER_DATA:
 			channel = int(message.get("channel", channel))
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
@@ -2153,6 +2159,9 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	if type >= CitizenshipContractWindow.OATH and type <= CitizenshipContractWindow.GRADE_UPDATE:
 		_show_contract(message)
 		return
+	if type == NpcScript.STYLE_CHOICE or type == NpcScript.STYLE_RESULT:
+		_show_beauty_dialog(message)
+		return
 	if type == NpcScript.CONTRACT_RESULT:
 		if is_instance_valid(_contract):
 			_contract.show_result(bool(message.get("success", false)))
@@ -2162,6 +2171,40 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	hud.show_npc_dialog(dialog, func(answered_type: int, answer: Variant) -> void:
 		if connection != null:
 			connection.send(Packet.npc_dialog_reply(answered_type, answer)))
+
+
+## The salon's style choice or its result (items.md "Beauty" 3): the answer goes back to the script.
+func _show_beauty_dialog(message: Dictionary) -> void:
+	var type: int = int(message["type"])
+	var reply: Callable = func(value: Variant) -> void:
+		if connection != null:
+			connection.send(Packet.npc_dialog_reply(type, value))
+	if type == NpcScript.STYLE_CHOICE:
+		var dialog := BeautyChoiceDialog.create(int(message["npc_id"]), str(message["text"]), str(message.get("kind", "")),
+				message.get("styles", []), player.look if player != null else [])
+		dialog.answered.connect(reply)
+		hud.show_dialog(dialog)
+	else:
+		var result := BeautyResultDialog.create(int(message["npc_id"]), str(message["text"]), message.get("before", []),
+				message.get("after", []))
+		result.answered.connect(func(_confirmed: bool) -> void: reply.call(1))
+		hud.show_dialog(result)
+
+
+## A direct cosmetic coupon's preview: the look before and with the coupon's style, then [param use] on Confirm.
+func _show_cosmetic_preview(item_id: int, use: Callable) -> void:
+	var item: ItemData = Assets.item(item_id)
+	if player == null or item == null:
+		return
+	var style: int = int(item.spec.get("cosmetic", 0))
+	@warning_ignore("integer_division")
+	var kind: String = Beauty.HAIR if style / 10000 == 3 else Beauty.FACE
+	var preview := BeautyResultDialog.create(0, COSMETIC_QUESTION % item.item_name, player.look,
+			Beauty.swap_look(player.look, kind, style), true)
+	preview.answered.connect(func(confirmed: bool) -> void:
+		if confirmed:
+			use.call())
+	hud.show_dialog(preview)
 
 
 func _show_contract(message: Dictionary) -> void:
