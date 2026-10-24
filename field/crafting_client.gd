@@ -6,7 +6,7 @@
 ## sound and a gauge over the character for the recipe's ProcessTimeMS, then asks the server to finish (200 ms gate);
 ## each finished item plays CraftingCompleted and the smile (the profession result, 2 s), the count box shows the
 ## items left, and the next one starts until the count is done. Cancel, closing the window or a server error stop it;
-## an error shows its notice (SP 5993, 6021-6027, 6046). The character's keys are held while crafting (assumed).
+## an error shows its notice (SP 5993, 6021-6027, 6046). The character can't move while crafting: it finishes or cancels first (live).
 class_name CraftingClient
 extends RefCounted
 
