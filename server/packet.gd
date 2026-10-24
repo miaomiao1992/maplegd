@@ -279,6 +279,8 @@ const USER_LEAVE: int = CLONE_OP_BASE + 92
 const USER_MOVE: int = CLONE_OP_BASE + 93
 const USER_MOVED: int = CLONE_OP_BASE + 94
 const USER_LOOK: int = CLONE_OP_BASE + 95
+## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
+const USER_CHAIR: int = CLONE_OP_BASE + 96
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -844,6 +846,10 @@ static func user_move(path: Array) -> Dictionary:
 
 static func user_moved(character_id: int, path: Array) -> Dictionary:
 	return {"op": USER_MOVED, "character_id": character_id, "path": path}
+
+
+static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictionary:
+	return {"op": USER_CHAIR, "character_id": character_id, "seat_id": seat_id, "chair_id": chair_id}
 
 
 ## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items).

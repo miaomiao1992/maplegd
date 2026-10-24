@@ -45,6 +45,8 @@ var recovery_until_ms: Dictionary[int, int] = {}
 var charm_used: bool = false
 ## The chair the character sits on (0 for none or a map seat): its recoveryHP / recoveryMP add to the regen.
 var chair_id: int = 0
+## The map seat it sits on (-1 for none).
+var seat_id: int = -1
 ## When Poison next drains HP (server ms).
 var next_poison_ms: int = 0
 ## The key settings (a new character gets the classic defaults).
@@ -128,7 +130,8 @@ func get_look() -> Array:
 ## The enter message's character block for the others in the map.
 func get_user_info() -> Dictionary:
 	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
-		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold}
+		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
+		"seat": seat_id, "chair": chair_id}
 
 
 ## Adds [param amount] EXP and raises the level for every full level's worth (the rest carries over; nothing

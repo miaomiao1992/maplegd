@@ -185,6 +185,7 @@ func disconnect_client(session: ClientSession) -> void:
 func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
 	session.pending_map_id = map_id
 	session.character.chair_id = 0
+	session.character.seat_id = -1
 	session.send_to_client(Packet.set_field(map_id, portal_name))
 
 
@@ -272,6 +273,11 @@ func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
 	if not seated:
 		seat_id = -1
 		chair_id = 0
+	# The others see the character sit down and stand up, and its chair.
+	var changed: bool = chair_id != session.character.chair_id or seat_id != session.character.seat_id
+	if changed and session.field != null:
+		session.field.broadcast_others(session, Packet.user_chair(session.character.id, seat_id, chair_id))
+	session.character.seat_id = seat_id
 	session.character.chair_id = chair_id
 	session.send_to_client(Packet.sit_result(seat_id, chair_id))
 

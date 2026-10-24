@@ -10,6 +10,8 @@ var character_name: String = ""
 var level: int = 0
 var job: int = 0
 var look: Array = []
+## The map seat it sits on (−1 for none; a chair is [member CharacterView.chair_id]).
+var seat_id: int = -1
 var playback: MovementController
 var name_tag: NameTag
 
@@ -40,6 +42,7 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	playback.path.begin(x, y, 0, 0)
 	_add_avatar(Avatar.new())
 	set_look(info.get("look", []))
+	set_seat(int(info.get("seat", -1)), int(info.get("chair", 0)))
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
 	_track(playback)
@@ -62,6 +65,14 @@ func set_look(new_look: Array) -> void:
 	avatar.show_move_action(playback.move_action)
 
 
+## Sits the character on map seat [param new_seat] or chair [param new_chair] (−1 and 0 stand it up).
+func set_seat(new_seat: int, new_chair: int) -> void:
+	seat_id = new_seat
+	if new_chair != chair_id:
+		chair_id = new_chair
+		_show_chair()
+
+
 ## Queues a relayed movement path for playback.
 func receive_move(path: Array) -> void:
 	playback.path.queue(path)
@@ -70,6 +81,9 @@ func receive_move(path: Array) -> void:
 ## One logic tick: the path plays on, and the avatar shows the stance it moves in.
 func tick(elapsed_ms: int) -> void:
 	var played: bool = playback.play_path()
-	avatar.show_move_action(playback.move_action)
+	if seat_id >= 0 or chair_id != 0:
+		avatar.show_action(&"sit", is_facing_left())
+	else:
+		avatar.show_move_action(playback.move_action)
 	avatar.advance(elapsed_ms, played)
 	_sync_after_tick()

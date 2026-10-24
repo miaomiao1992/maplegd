@@ -1109,6 +1109,10 @@ func _handle_message(message: Dictionary) -> void:
 			var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if moving != null:
 				moving.receive_move(message["path"])
+		Packet.USER_CHAIR:
+			var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if sitter != null:
+				sitter.set_seat(int(message["seat_id"]), int(message["chair_id"]))
 		Packet.USER_LOOK:
 			var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if changed != null:
