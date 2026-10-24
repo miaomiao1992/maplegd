@@ -26,7 +26,8 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"QuestWindow": "res://ui/quest_window.gd", "QuestInfoWindow": "res://ui/quest_info_window.gd",
 		"ChannelWindow": "res://ui/channel_window.gd", "RequestNotice": "res://ui/request_notice.gd",
 		"UserListWindow": "res://ui/user_list_window.gd", "NamePromptDialog": "res://ui/name_prompt_dialog.gd",
-		"MegaphoneDialog": "res://ui/megaphone_dialog.gd"}
+		"MegaphoneDialog": "res://ui/megaphone_dialog.gd",
+		"CraftingWindow": "res://ui/crafting_window.gd", "CraftingGauge": "res://ui/crafting_gauge.gd"}
 
 
 func _initialize() -> void:

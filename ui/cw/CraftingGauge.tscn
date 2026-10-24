@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/crafting_gauge.gd" id="1_amxyr"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Crafting.png" id="2_hivn7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("2_hivn7")
+region = Rect2(267, 1002, 42, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("2_hivn7")
+region = Rect2(789, 981, 1, 5)
+
+[node name="CraftingGauge" type="Control" unique_id=673843592]
+z_index = 10
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_amxyr")
+
+[node name="Frame" type="TextureRect" parent="." unique_id=951227362]
+layout_mode = 0
+offset_right = 42.0
+offset_bottom = 11.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_20")
+expand_mode = 1
+
+[node name="Fill" type="TextureRect" parent="." unique_id=1741313895]
+layout_mode = 0
+offset_left = -19.0
+offset_top = -29.0
+offset_right = -18.0
+offset_bottom = -24.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_21")
+expand_mode = 1

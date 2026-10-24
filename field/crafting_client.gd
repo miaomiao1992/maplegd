@@ -236,7 +236,7 @@ func _begin_item() -> void:
 		Sfx.play(player, SOUNDS[int(_recipe["profession"])])
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
 		if _gauge == null or not is_instance_valid(_gauge):
-			_gauge = CraftingGauge.new()
+			_gauge = CraftingGauge.create()
 			player.add_child(_gauge)
 		_gauge.position = Vector2(0, -player.avatar.get_height())
 		_gauge.progress = 0.0
