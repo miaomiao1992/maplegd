@@ -97,11 +97,12 @@ func _ready() -> void:
 
 
 ## Shows [param channels] (the world list's: each {"id", "name", "load", "status"}) of world [param world_id], with
-## [param current] (0-based) as the channel the character is on; nothing is selected.
+## [param current] (0-based) as the channel the character is on, which opens selected (live 2026-10-24: the
+## selection draws over the current channel's look and Change is enabled).
 func show_channels(world_id: int, channels: Array, current: int) -> void:
 	_channels = channels
 	_current = current
-	_selected = -1
+	_selected = current
 	_hovered = -1
 	@warning_ignore("integer_division")
 	var rows: int = (maxi(channels.size(), 1) - 1) / COLUMNS
@@ -198,8 +199,9 @@ func _on_cell_input(event: InputEvent, index: int) -> void:
 		_change()
 
 
+## Change: nothing goes out for the channel the character is already on (assumed).
 func _change() -> void:
-	if _selected >= 0:
+	if _selected >= 0 and _selected != _current:
 		change_requested.emit(int(_channels[_selected].get("id", _selected)))
 
 
