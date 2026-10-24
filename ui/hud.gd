@@ -437,6 +437,11 @@ func show_trade_room(window: TradeWindow, on_escape: Callable) -> void:
 	_show_room(window, on_escape)
 
 
+## Shows a new room window (a mini game, a player shop) centered; Esc runs [param on_escape] while it is open.
+func show_room_window(window: Control, on_escape: Callable) -> void:
+	_show_room(window, on_escape)
+
+
 ## Shows the new Mailbox [param window] centered; Esc closes it.
 func show_mailbox(window: MailboxWindow) -> void:
 	_show_room(window, func() -> void: window.close_requested.emit())

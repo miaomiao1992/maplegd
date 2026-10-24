@@ -55,6 +55,10 @@ signal use_requested(slot: int, item_id: int)
 signal megaphone_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
 signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
+## An Omok set or the Match Cards deck in the Etc tab was double-clicked (social.md "Mini games" 2).
+signal game_item_used(item_id: int)
+## A Store Permit in Cash tab slot [param slot] was double-clicked (social.md "Player shops" 4).
+signal store_permit_used(slot: int, item_id: int)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
 signal trade_put_requested(tab: int, slot: int, at: Vector2)
 ## A refusal to show the player in the chat log.
@@ -432,6 +436,12 @@ func _gui_input(event: InputEvent) -> void:
 						var entry: Array = inventory.get(ItemData.Tab.SETUP, {}).get(held, [])
 						if not entry.is_empty() and ItemData.is_chair(int(entry[0])):
 							chair_requested.emit(int(entry[0]))
+					elif current_tab == ItemData.Tab.ETC:
+						var entry: Array = inventory.get(ItemData.Tab.ETC, {}).get(held, [])
+						var item_id: int = int(entry[0]) if not entry.is_empty() else 0
+						if item_id == ServerMiniRooms.CARDS_ITEM \
+								or (item_id >= ServerMiniRooms.OMOK_FIRST and item_id <= ServerMiniRooms.OMOK_LAST):
+							game_item_used.emit(item_id)
 				elif tab != 0:
 					select_tab(tab)
 				elif slot != 0:
@@ -721,6 +731,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
+	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
+		store_permit_used.emit(slot, item_id)
+		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \
 			or not item_id % 10 in [ServerMegaphones.KIND_MEGAPHONE, ServerMegaphones.KIND_SUPER]:

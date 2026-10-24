@@ -259,6 +259,10 @@ var maple_chat_client: MapleChatClient
 var trade_client: TradeClient
 ## The Mailbox's mail and window.
 var mail_client: MailClient
+## Omok and Match Cards rooms.
+var mini_room_client: MiniRoomClient
+## The room balloons over owners, by character id.
+var _room_balloons: Dictionary[int, RoomBalloon] = {}
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
 var _fame_blocked: bool = false
 var _character_click_id: int = 0
@@ -369,6 +373,8 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if mini_room_client != null:
+		mini_room_client.tick()
 	if _fade_out_ms >= 0.0:
 		_fade_out_ms += delta * 1000.0
 		# The client recomputes the brightness from the elapsed time before each frame it draws.
@@ -393,6 +399,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# (not the window's): it only needs the camera undone.
 	# An open shop or storage locks the field's clicks (ui-drawing.md "Shop behavior").
 	if click != null and hud.is_trade_window_open():
+		return
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null \
+			and _click_room_balloon((make_input_local(click) as InputEventMouseButton).position):
+		get_viewport().set_input_as_handled()
 		return
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null:
 		_check_character_double_click((make_input_local(click) as InputEventMouseButton).position)
@@ -801,6 +811,10 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> Dictionary: return {"alive": player_stats.hp > 0, "inventory": inventory})
 	hud.mailbox_wanted.connect(mail_client.toggle)
+	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message))
+	mini_room_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -838,6 +852,7 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	hud.item_window.is_trading = trade_client.is_open
+	hud.item_window.game_item_used.connect(mini_room_client.create_from_item)
 	hud.item_window.trade_put_requested.connect(trade_client.put_item)
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
@@ -1025,6 +1040,11 @@ func _handle_message(message: Dictionary) -> void:
 	if trade_client != null and trade_client.handle(message):
 		return
 	if mail_client != null and mail_client.handle(message):
+		return
+	if mini_room_client != null and mini_room_client.handle(message):
+		return
+	if int(message["op"]) == Packet.MINI_ROOM_BALLOON:
+		_set_room_balloon(int(message["character_id"]), message.get("balloon", {}))
 		return
 	if buddy_client != null and buddy_client.handle(message):
 		return
@@ -1836,6 +1856,41 @@ func _check_character_double_click(point: Vector2) -> void:
 		return
 	_character_click_id = target_id
 	_character_click_ms = now
+
+
+## Shows, replaces or (an empty [param balloon]) removes the room balloon over character [param character_id].
+func _set_room_balloon(character_id: int, balloon: Dictionary) -> void:
+	var old: RoomBalloon = _room_balloons.get(character_id)
+	if is_instance_valid(old):
+		old.queue_free()
+	_room_balloons.erase(character_id)
+	if balloon.is_empty():
+		return
+	var holder: Node2D = player if connection != null and character_id == connection.character_id \
+			else remote_characters.get(character_id)
+	if holder == null:
+		return
+	var node := RoomBalloon.new(balloon)
+	holder.add_child(node)
+	_room_balloons[character_id] = node
+
+
+## A press on a balloon (field coordinates): a game room asks to enter (the password for a private one), an open shop
+## too. True when a balloon took it.
+func _click_room_balloon(point: Vector2) -> bool:
+	for character_id: int in _room_balloons:
+		var node: RoomBalloon = _room_balloons[character_id]
+		if not is_instance_valid(node) or not node.is_clickable() or character_id == connection.character_id:
+			continue
+		var holder: Node2D = node.get_parent()
+		if not node.get_click_rect().has_point(point - holder.position):
+			continue
+		if player_stats.hp <= 0:
+			return true
+		if not node.is_shop():
+			mini_room_client.enter(node.balloon)
+		return true
+	return false
 
 
 ## The character (another player, or the local one when [param with_self]) whose box holds [param point], or null.

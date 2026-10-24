@@ -40,7 +40,6 @@ var kind: Kind = Kind.ADD
 var groups: Array = []
 var shown_name: String = ""
 var _group: String = ServerBuddies.DEFAULT_GROUP
-var _combo_list: Control
 
 
 static func open(dialog_kind: Kind, group_names: Array = [], name_text: String = "") -> BuddyDialog:
@@ -69,7 +68,7 @@ func _ready() -> void:
 	var button_y: float = 151.0
 	match kind:
 		Kind.ADD:
-			_add_combo(basic)
+			_add_combo()
 			first = _add_edit(Vector2(17, 78), NAME_HINT, NAME_MAX)
 			var check := UiCheckBox.new()
 			check.position = Vector2(17, 118)
@@ -177,61 +176,13 @@ func _add_edit(at: Vector2, hint: String, max_length: int) -> LineEdit:
 
 ## The group combo: "ComboBox2" pieces (left, middle stretched, right with the arrow) showing the group; a click
 ## drops the group list below it.
-func _add_combo(basic: UiLayoutData) -> void:
-	var combo := Control.new()
-	combo.position = Vector2(18, 57)
-	combo.size = COMBO_SIZE
-	add_child(combo)
-	if basic != null:
-		var left: TextureRect = UiSceneBuilder.make_canvas(basic, "ComboBox2/normal/0")
-		var right: TextureRect = UiSceneBuilder.make_canvas(basic, "ComboBox2/normal/2")
-		var middle: TextureRect = UiSceneBuilder.make_canvas(basic, "ComboBox2/normal/1")
-		middle.position = Vector2(left.size.x, 0)
-		middle.size = Vector2(COMBO_SIZE.x - left.size.x - right.size.x, COMBO_SIZE.y)
-		right.position = Vector2(COMBO_SIZE.x - right.size.x, 0)
-		for piece: TextureRect in [left, middle, right]:
-			combo.add_child(piece)
-	var label := UiText.new()
-	label.font = Assets.ui_font(FONT_SIZE)
-	label.font_size = FONT_SIZE
-	label.color = Color.BLACK
-	label.position = Vector2(6, 3)
-	label.text = _group
-	combo.add_child(label)
-	combo.gui_input.connect(func(event: InputEvent) -> void:
-		var click := event as InputEventMouseButton
-		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-			_toggle_combo_list(combo, label))
-
-
-func _toggle_combo_list(combo: Control, label: UiText) -> void:
-	if is_instance_valid(_combo_list):
-		_combo_list.queue_free()
-		return
-	var names: Array = [ServerBuddies.DEFAULT_GROUP]
+func _add_combo() -> void:
+	var names: Array[String] = [ServerBuddies.DEFAULT_GROUP]
 	for group: Variant in groups:
 		if str(group) != ServerBuddies.DEFAULT_GROUP:
 			names.append(str(group))
-	_combo_list = Control.new()
-	_combo_list.position = combo.position + Vector2(0, COMBO_SIZE.y)
-	_combo_list.size = Vector2(COMBO_SIZE.x, names.size() * 18.0)
-	add_child(_combo_list)
-	_combo_list.draw.connect(func() -> void:
-		_combo_list.draw_rect(Rect2(Vector2.ZERO, _combo_list.size), Color8(0xA5, 0xA1, 0x98)))
-	for index: int in names.size():
-		var row := UiText.new()
-		row.font = Assets.ui_font(FONT_SIZE)
-		row.font_size = FONT_SIZE
-		row.color = Color.WHITE
-		row.text = names[index]
-		row.position = Vector2(6, 2 + index * 18)
-		row.size = Vector2(COMBO_SIZE.x, 18)
-		row.mouse_filter = Control.MOUSE_FILTER_STOP
-		var picked: String = names[index]
-		row.gui_input.connect(func(event: InputEvent) -> void:
-			var click := event as InputEventMouseButton
-			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-				_group = picked
-				label.text = picked
-				_combo_list.queue_free())
-		_combo_list.add_child(row)
+	var combo := UiComboBox.new(names, COMBO_SIZE)
+	combo.position = Vector2(18, 57)
+	combo.selected = maxi(names.find(_group), 0)
+	combo.chosen.connect(func(index: int) -> void: _group = names[index])
+	add_child(combo)
