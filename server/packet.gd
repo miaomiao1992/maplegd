@@ -371,6 +371,19 @@ const BUDDY_FIND: int = 9
 const BLACKLIST_ADD: int = 10
 const BLACKLIST_DELETE: int = 11
 const BLACKLIST_MEMO: int = 12
+## Character info and fame (characters.md "Fame"): the info request ("character_id") and its answer ("character_id",
+## "name", "level", "job", "fame", "look"); a fame request ("character_id", "up") and its result ("result" FAME_*,
+## "name", "up", "fame", "character_id").
+const CHARACTER_INFO_REQUEST: int = CLONE_OP_BASE + 125
+const CHARACTER_INFO: int = CLONE_OP_BASE + 126
+const FAME: int = CLONE_OP_BASE + 127
+const FAME_RESULT: int = CLONE_OP_BASE + 128
+const FAME_RESULT_GIVEN: int = 0
+const FAME_RESULT_BAD_NAME: int = 1
+const FAME_RESULT_LOW_LEVEL: int = 2
+const FAME_RESULT_TODAY: int = 3
+const FAME_RESULT_THIS_MONTH: int = 4
+const FAME_RESULT_RECEIVED: int = 5
 const BUDDY_RESULT_SENT: int = 0
 const BUDDY_RESULT_DECLINED: int = 1
 const BUDDY_RESULT_LIST_FULL: int = 2
@@ -1061,6 +1074,26 @@ static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool)
 
 static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:
 	return {"op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon}
+
+
+static func character_info_request(character_id: int) -> Dictionary:
+	return {"op": CHARACTER_INFO_REQUEST, "character_id": character_id}
+
+
+static func character_info(character_id: int, character_name: String, level: int, job: int, fame_value: int,
+		look: Array) -> Dictionary:
+	return {"op": CHARACTER_INFO, "character_id": character_id, "name": character_name, "level": level, "job": job,
+		"fame": fame_value, "look": look}
+
+
+static func fame(character_id: int, up: bool) -> Dictionary:
+	return {"op": FAME, "character_id": character_id, "up": up}
+
+
+static func fame_result(result: int, character_name: String = "", up: bool = true, new_fame: int = 0,
+		character_id: int = 0) -> Dictionary:
+	return {"op": FAME_RESULT, "result": result, "name": character_name, "up": up, "fame": new_fame,
+		"character_id": character_id}
 
 
 static func buddy_request(action: int, extra: Dictionary = {}) -> Dictionary:

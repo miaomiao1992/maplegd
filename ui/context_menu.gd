@@ -1,7 +1,9 @@
 ## A right-click menu (ui-windows.md 52 "Context menus"; UI/ContextMenu.img/ContextMenu): 100 wide and 15 × n + 24
 ## tall, at the cursor (x, y − 15); its items are the art's 85 × 14 buttons ("BtMemo", "BtEditGroup"…) at
-## (9, 5 + 15i). The frame is "t2", then "c" for each further item, then "s" (assumed from the pieces' heights: they
-## add up to the spec's height). A click on an item runs it and closes the menu; a click elsewhere or Esc closes it.
+## (9, 5 + 15i). The frame: "t2" at (0, 0) (the top border, the left pointer notch and item 0's row), "c" at
+## (3, 20 + 15i) for items 1 … n − 2, and "s" at (3, 15n − 10) (the last item's row and the bottom border); the
+## window's bottom 15 px stay transparent. A one-item menu is "wh" alone. A click on an item runs it and closes the
+## menu; a click elsewhere or Esc closes it.
 class_name UiContextMenu
 extends Control
 
@@ -30,16 +32,19 @@ func _ready() -> void:
 	size = Vector2(WIDTH, ITEM_PITCH * items.size() + 24.0)
 	if layout == null:
 		return
-	var y: float = 0.0
-	var pieces: Array[String] = ["t2"]
-	for index: int in range(1, items.size()):
-		pieces.append("c")
-	pieces.append("s")
-	for piece: String in pieces:
-		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + piece)
-		rect.position = Vector2(0, y)
+	var pieces: Array[Array] = []
+	var count: int = items.size()
+	if count == 1:
+		pieces.append(["wh", Vector2.ZERO])
+	else:
+		pieces.append(["t2", Vector2.ZERO])
+		for index: int in range(1, count - 1):
+			pieces.append(["c", Vector2(3, 20 + ITEM_PITCH * (index - 1))])
+		pieces.append(["s", Vector2(3, ITEM_PITCH * count - 10)])
+	for piece: Array in pieces:
+		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + str(piece[0]))
+		rect.position = piece[1]
 		add_child(rect)
-		y += rect.size.y
 	for index: int in items.size():
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + str(items[index][0]))
 		button.position = ITEM_AT + Vector2(0, ITEM_PITCH * index)

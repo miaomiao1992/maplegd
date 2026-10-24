@@ -10,6 +10,8 @@ signal preset_wanted(preset: int)
 signal channel_window_wanted
 ## The Party HP window's Display HP setting changed: the field redraws its party view.
 signal party_view_changed
+## The Character Info window's fame up / down was pressed.
+signal fame_wanted(character_id: int, up: bool)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -47,6 +49,8 @@ var quest_helper: QuestHelper
 var party_hp_window: PartyHpWindow
 ## The User List window (Buddy / Party / Blacklist tabs), made on first use.
 var user_list_window: UserListWindow
+## The Character Info window, made on first use.
+var character_info_window: CharacterInfoWindow
 ## Whether the Party HP window shows (the user list's Display HP box; saved as ShowPartyHP in CW).
 var show_party_hp_window: bool = true
 ## The party, for the user list (set by the field).
@@ -409,6 +413,40 @@ func ask_megaphone(is_super: bool, on_text: Callable) -> void:
 	dialog.confirmed.connect(on_text)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)
+
+
+## Shows the Character Info window for [param info] (made on first use; Esc closes it).
+func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_invite: bool) -> void:
+	if character_info_window == null:
+		character_info_window = CharacterInfoWindow.create()
+		character_info_window.visible = false
+		_root.add_child(character_info_window)
+		character_info_window.fame_requested.connect(func(character_id: int, up: bool) -> void:
+			fame_wanted.emit(character_id, up))
+		character_info_window.party_requested.connect(func(name_text: String) -> void: invite_to_party.call(name_text))
+		WindowPlacement.register(character_info_window)
+		_track_escape(character_info_window, func() -> void: character_info_window.visible = false)
+	character_info_window.fame_blocked = fame_blocked
+	character_info_window.can_invite = can_invite
+	character_info_window.show_info(info, own)
+	if not character_info_window.visible:
+		character_info_window.position = ((_root.size - character_info_window.size) / 2.0).floor()
+		character_info_window.visible = true
+	_root.move_child(character_info_window, -1)
+	_raise_popups()
+
+
+## An open Character Info window of [param character_id] shows its new [param fame].
+func update_character_info_fame(character_id: int, fame: int) -> void:
+	if character_info_window != null and character_info_window.character_id == character_id:
+		character_info_window.fame = fame
+		character_info_window.refresh()
+
+
+func set_fame_blocked(blocked: bool) -> void:
+	if character_info_window != null:
+		character_info_window.fame_blocked = blocked
+		character_info_window.refresh()
 
 
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].

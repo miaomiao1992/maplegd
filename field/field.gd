@@ -122,6 +122,18 @@ const EXP_MESSAGE: String = "You received EXP (+%d)"
 ## A field sound's volume: 100 is full, at most 128 (field.md "Field effects" 1).
 const FIELD_SOUND_FULL: int = 100
 const FIELD_SOUND_MAX: int = 128
+## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
+const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
+const DOUBLE_CLICK_MS: int = 500
+const FAME_RAISED: String = "You have raised '%s''s level of fame."
+const FAME_DROPPED: String = "You have dropped '%s''s level of fame."
+const FAME_BAD_NAME: String = "The user name is incorrectly entered."
+const FAME_LOW_LEVEL: String = "Users under level %d are unable to raise or lower fame."
+const FAME_TODAY: String = "You can't raise or drop a level of fame anymore for today."
+const FAME_THIS_MONTH: String = "You can't raise or drop a level of fame of that character anymore for this month."
+const FAME_WAS_RAISED: String = "'%s' has raised '%s''s level of fame."
+const FAME_WAS_DROPPED: String = "'%s' has dropped '%s''s level of fame."
+const FAME_ERROR: String = "The level of fame has neither been raised or dropped due to an unexpected error."
 ## The chat input's buddy, group and party targets.
 const BUDDY_TARGET: int = 1
 const GROUP_TARGET: int = 2
@@ -233,6 +245,10 @@ var party_client: PartyClient
 var whisper_client: WhisperClient
 ## The character's buddy list and blacklist.
 var buddy_client: BuddyClient
+## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
+var _fame_blocked: bool = false
+var _character_click_id: int = 0
+var _character_click_ms: int = 0
 ## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
 var _party_hp: Dictionary[int, Array] = {}
 ## The other players in the map, by character id.
@@ -361,6 +377,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# An open shop or storage locks the field's clicks (ui-drawing.md "Shop behavior").
 	if click != null and hud.is_trade_window_open():
 		return
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null:
+		_check_character_double_click((make_input_local(click) as InputEventMouseButton).position)
 	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = (make_input_local(click) as InputEventMouseButton).position
 		# The head bulb opens its quest menu (quests.md 14a).
@@ -769,6 +787,9 @@ func _add_hud() -> void:
 	hud.party_client = party_client
 	hud.get_character_id = func() -> int: return connection.character_id if connection != null else 0
 	hud.party_view_changed.connect(_refresh_party_hp_window)
+	hud.fame_wanted.connect(func(character_id: int, up: bool) -> void:
+		if connection != null:
+			connection.send(Packet.fame(character_id, up)))
 	player.get_party_mask = _get_party_mask
 	party_client.hp_changed.connect(func(character_id: int, hp: int, max_hp: int) -> void:
 		_party_hp[character_id] = [hp, max_hp]
@@ -1224,6 +1245,12 @@ func _handle_message(message: Dictionary) -> void:
 						{"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
 			else:
 				hud.chat_log.add_line(str(message["text"]), ChatLog.MEGAPHONE)
+		Packet.CHARACTER_INFO:
+			var own_info: bool = connection != null and int(message["character_id"]) == connection.character_id
+			hud.show_character_info(message, own_info, _fame_blocked,
+					not party_client.is_in_party() or party_client.is_leader())
+		Packet.FAME_RESULT:
+			_show_fame_result(message)
 		Packet.GROUP_CHAT_LINE:
 			# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
 			# line in the buddy color, without one. A blacklisted sender's are dropped.
@@ -1265,6 +1292,8 @@ func _handle_message(message: Dictionary) -> void:
 			hud.exclusive_gate.clear()
 			_show_channel_refusal(int(message["reason"]))
 		Packet.CHANNEL_CHANGED:
+			# A stage change lifts the fame block (characters.md "Fame" 3).
+			_fame_blocked = false
 			# The server moved the character: the map is entered again on the new channel, which sends the whole
 			# character as on a first login.
 			channel = int(message["channel"])
@@ -1742,6 +1771,56 @@ func _npc_under(at: Vector2) -> Npc:
 
 
 ## The NPC covering world point [param point], or null (the first placed wins).
+## A double-click on a character (the local one or another player) asks for its Character Info (ui-windows.md 35;
+## assumed: the box is the avatar's width around its feet and its height up).
+func _check_character_double_click(point: Vector2) -> void:
+	var target_id: int = 0
+	var candidates: Array[Node2D] = []
+	candidates.append_array(remote_characters.values())
+	if player != null:
+		candidates.append(player)
+	for character: Node2D in candidates:
+		var avatar: Avatar = character.get(&"avatar")
+		var height: float = float(avatar.get_height()) if avatar != null else 60.0
+		if Rect2(character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
+				Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height)).has_point(point):
+			target_id = int(character.get(&"character_id")) if character != player else connection.character_id
+			break
+	var now: int = Time.get_ticks_msec()
+	if target_id != 0 and target_id == _character_click_id and now - _character_click_ms < DOUBLE_CLICK_MS:
+		connection.send(Packet.character_info_request(target_id))
+		_character_click_id = 0
+		return
+	_character_click_id = target_id
+	_character_click_ms = now
+
+
+## A fame result (characters.md "Fame" 5): chat lines (type 11); a success or "today" blocks the buttons until the
+## next stage change, and a success shows the new fame in an open info window of that character.
+func _show_fame_result(message: Dictionary) -> void:
+	var name_text: String = str(message.get("name", ""))
+	var up: bool = bool(message.get("up", true))
+	var text: String = FAME_ERROR
+	match int(message["result"]):
+		Packet.FAME_RESULT_GIVEN:
+			text = (FAME_RAISED if up else FAME_DROPPED) % name_text
+			_fame_blocked = true
+			hud.update_character_info_fame(int(message.get("character_id", 0)), int(message.get("fame", 0)))
+		Packet.FAME_RESULT_BAD_NAME:
+			text = FAME_BAD_NAME
+		Packet.FAME_RESULT_LOW_LEVEL:
+			text = FAME_LOW_LEVEL % ServerFame.MIN_LEVEL
+		Packet.FAME_RESULT_TODAY:
+			text = FAME_TODAY
+			_fame_blocked = true
+		Packet.FAME_RESULT_THIS_MONTH:
+			text = FAME_THIS_MONTH
+		Packet.FAME_RESULT_RECEIVED:
+			text = (FAME_WAS_RAISED if up else FAME_WAS_DROPPED) % [name_text, player_stats.character_name]
+	hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.set_fame_blocked(_fame_blocked)
+
+
 func _npc_at(point: Vector2) -> Npc:
 	for npc: Npc in npcs:
 		if is_instance_valid(npc) and npc.covers(point):
