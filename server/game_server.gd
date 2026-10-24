@@ -574,6 +574,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.PARTY_REPLY:
 			if world != null:
 				world.parties.handle_reply(session, message)
+		Packet.WHISPER:
+			ServerWhispers.whisper(world, session, message)
+		Packet.FIND:
+			ServerWhispers.find(world, session, message)
 		Packet.GROUP_CHAT:
 			if world != null and int(message.get("kind", -1)) == Packet.GROUP_PARTY:
 				world.parties.relay_chat(session, message)

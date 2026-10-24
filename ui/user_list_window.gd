@@ -13,7 +13,8 @@
 ##   (287, 310) with its check box in (208, 310)-(296, 326), enabled in a party;
 ## - the buttons create / invite / expel / leave / pickup / leader (whisper and talk always disabled), enabled as in
 ##   ui-windows.md 53. A click selects a row, a click on empty list space clears the selection.
-## Assumed: the check box art is Basic's CheckBox at the box's left; the cut-name tooltips aren't built. Its scene
+## The list's VScr4 scroll bar sits at (292, 57), 270 long, disabled (a party fits). Assumed: the check box art is
+## Basic's CheckBox at the box's left; the cut-name tooltips aren't built. Its scene
 ## (res://ui/<client>/UserListWindow.tscn, made by [method build_extras]) holds the art, tabs, buttons and labels;
 ## the rows draw on its "Party/Rows" layer.
 class_name UserListWindow
@@ -59,6 +60,9 @@ const PICKUP_TEXT: String = "Pick-Up Rights: "
 const SHOW_HP_TEXT: String = "Display HP"
 const NONE_TEXT: String = "none"
 const MAX_MEMBERS: int = 6
+const SCROLL_PIECES: String = "VScr4"
+const SCROLL_WIDTH: float = 15.0
+const SCROLL_LENGTH: int = 270
 const PARTY: NodePath = ^"Party"
 const ROWS: NodePath = ^"Party/Rows"
 const PICKUP_LABEL: NodePath = ^"Party/PickUpRights"
@@ -131,6 +135,13 @@ func build_extras() -> void:
 	rows.position = LIST_AT
 	rows.size = LIST_SIZE
 	party.add_child(rows)
+	# The list's VScr4 bar (Party/scroll:list_scroll: at (292, 57), 270 long); a party never scrolls.
+	var scroll := UiScrollBar.new()
+	scroll.name = "ScrollBar"
+	scroll.pieces = SCROLL_PIECES
+	scroll.position = Vector2(layout.get_vector("Party/scroll:list_scroll/lt"))
+	scroll.size = Vector2(SCROLL_WIDTH, int(layout.get_value("Party/scroll:list_scroll/length", SCROLL_LENGTH)))
+	party.add_child(scroll)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, "Party/button:" + button_name)
 		button.name = button_name.capitalize()

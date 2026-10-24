@@ -42,6 +42,20 @@ func _init(world_id: int, name: String, channel_count: int, first: GameServer = 
 		channels.append(channel)
 
 
+## The online session of the character named [param character_name] (any case) in any channel, or null.
+func find_session_by_name(character_name: String) -> ClientSession:
+	for channel: GameServer in channels:
+		for session: ClientSession in channel.sessions:
+			if session.character != null and session.character.stats.character_name.nocasecmp_to(character_name) == 0:
+				return session
+	return null
+
+
+## Channel [param channel]'s name, as the channel list shows it ("Windia-3").
+func get_channel_name(channel: int) -> String:
+	return "%s-%d" % [world_name, channel + 1]
+
+
 ## Advances every channel by [param elapsed_ms].
 func tick(elapsed_ms: int) -> void:
 	for channel: GameServer in channels:

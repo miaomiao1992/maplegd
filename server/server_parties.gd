@@ -42,11 +42,7 @@ func find_session(character_id: int) -> ClientSession:
 
 ## The online session of the character named [param character_name] (any case) in any channel, or null.
 func find_session_by_name(character_name: String) -> ClientSession:
-	for channel: GameServer in _world.channels:
-		for session: ClientSession in channel.sessions:
-			if session.character != null and session.character.stats.character_name.nocasecmp_to(character_name) == 0:
-				return session
-	return null
+	return _world.find_session_by_name(character_name)
 
 
 ## A party request from [param session] ([constant Packet.PARTY_REQUEST]).
