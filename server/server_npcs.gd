@@ -38,6 +38,18 @@ static func talk(server: GameServer, session: ClientSession, message: Dictionary
 	run(character, script)
 
 
+## Runs [param script] as NPC [param npc_id]'s conversation with [param session] wherever the character stands (a
+## window's button that opens an NPC's dialog: the housing expansions); nothing while another one runs.
+static func run_script(server: GameServer, session: ClientSession, script: NpcScript, npc_id: int) -> void:
+	if session.character.conversation != null:
+		return
+	script.npc_id = npc_id
+	script.session = session
+	script.server = server
+	session.character.conversation = script
+	run(session.character, script)
+
+
 ## Runs [param script] and lets the character talk again once it returns.
 static func run(character: ServerCharacter, script: NpcScript) -> void:
 	# The base talk() is empty; every NPC's own is a coroutine.
@@ -66,5 +78,10 @@ static func _is_placed_near(field: ServerField, npc_id: int, at: Vector2) -> boo
 	for life: LifeData in field.data.life:
 		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
 				and int(at.distance_to(Vector2(life.x, life.cy))) < TALK_RANGE:
+			return true
+	# A house's storage / crafting furniture stands in for its NPC (housing.md 13).
+	for placed: Dictionary in field.house_npcs:
+		if int(placed["npc_id"]) == npc_id and int(at.distance_to(Vector2(int(placed["x"]), int(placed["y"])))) \
+				< TALK_RANGE:
 			return true
 	return false

@@ -85,6 +85,11 @@ var ship_docked: bool = false
 ## The map's reactors by object id: {"object_id", "template", "x", "y", "flipped", "time", "state",
 ## "alive", "respawn_ms", "entered_ms", "next_hit_ms"}.
 var reactors: Dictionary[int, Dictionary] = {}
+## In a house instance ([ServerHousing]): its owner key (0 elsewhere), the NPCs its functional furniture places
+## ({"npc_id", "x", "y", "serial"}) and the seat / toggle state by furniture serial.
+var house_owner: int = 0
+var house_npcs: Array[Dictionary] = []
+var furniture_state: Dictionary = {}
 var _server: GameServer
 var _next_object_id: int = 1
 var _next_wave_ms: int = 0
@@ -175,6 +180,8 @@ func add_session(session: ClientSession) -> void:
 ## Takes [param session]'s character out of the field; its mobs go to another character, if any.
 func remove_session(session: ClientSession) -> void:
 	sessions.erase(session)
+	if house_owner != 0 and session.character != null:
+		_server.get_housing().on_leave(self, session.character.id)
 	_relayed_growth.erase(session)
 	if session.field == self:
 		session.field = null
@@ -1020,6 +1027,16 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSes
 			if extra != 0:
 				extras[stat] = extra
 	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
+
+
+## Removes [param mob] quietly (no EXP or drops): a house's training dummy when its furniture moves.
+func remove_mob(mob: ServerMob) -> void:
+	if not mobs.has(mob.id):
+		return
+	mobs.erase(mob.id)
+	if mob.controller != null:
+		mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
 
 
 ## Removes the mobs whose "removeAfter" ran out (mobs.md Data: Orange Slime's 180 s): they leave with the removal

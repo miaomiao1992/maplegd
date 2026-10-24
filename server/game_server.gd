@@ -55,6 +55,12 @@ var fields: Dictionary[int, ServerField] = {}
 var spawn_timers: Dictionary[int, Dictionary] = {}
 ## When each empty field emptied (server ms).
 var _empty_since_ms: Dictionary[int, int] = {}
+## Return Scroll to My Home (housing.md 3).
+const HOME_SCROLL: int = 2030010
+## House owner key → the house instance map it uses on this channel ([ServerHousing]).
+var house_instances: Dictionary = {}
+## The houses without a world (a lone channel).
+var _own_housing: ServerHousing
 var sessions: Array[ClientSession] = []
 var exp_table: ExpTableData
 var drop_table: DropTableData
@@ -267,6 +273,49 @@ func allocate_instance(base_map_id: int) -> int:
 	return 0
 
 
+## The world's housing registry (this channel's own without a world).
+func get_housing() -> ServerHousing:
+	var housing: ServerHousing = world.housing if world != null else _own_housing
+	if housing == null:
+		_own_housing = ServerHousing.new()
+		housing = _own_housing
+	if housing.store == null and store != null:
+		housing.store = store
+		housing.world_id = world.id if world != null else 0
+	return housing
+
+
+## The Return Scroll to My Home in Use slot [param slot] (housing.md 3): into the account's house; refused without
+## one (6), on a house map or a map that blocks scrolls (19), and while the item's cooldown runs (15).
+func _use_home_scroll(session: ClientSession, slot: int) -> void:
+	var character: ServerCharacter = session.character
+	var housing: ServerHousing = get_housing()
+	var owner: int = ServerHousing.get_owner_key(session)
+	var item: ItemData = Assets.item(HOME_SCROLL)
+	var info: MapInfoData = session.field.data.info if session.field != null else null
+	var code: int = ServerHousing.RESULT_OK
+	if housing.get_house(owner).is_empty():
+		code = ServerHousing.RESULT_NO_HOUSE
+	elif session.field.house_owner != 0 or (info != null and info.field_limit & MapInfoData.FieldLimit.NO_RETURN_SCROLL):
+		code = 19
+	elif character.cooldowns.has(HOME_SCROLL):
+		code = 15
+	elif int(character.inventory.tabs[ItemData.Tab.USE].get(slot, [0])[0]) != HOME_SCROLL:
+		code = 1
+	if code != ServerHousing.RESULT_OK:
+		session.send_to_client(Packet.housing_event(ServerHousing.EVENT_RESULT, {"code": code}))
+		session.send_to_client(Packet.stat_changed({}, true))
+		return
+	character.inventory.take(ItemData.Tab.USE, slot, 1)
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE,
+			{slot: character.inventory.tabs[ItemData.Tab.USE].get(slot, [HOME_SCROLL, 0])}))
+	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
+	if seconds > 0:
+		character.cooldowns[HOME_SCROLL] = now_ms + seconds * 1000
+	session.send_to_client(Packet.stat_changed({}, true))
+	housing.visit(self, session, owner, "")
+
+
 ## The field of map [param map_id], loaded on first use.
 func get_field(map_id: int) -> ServerField:
 	if not fields.has(map_id):
@@ -371,6 +420,9 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 	var item_id: int = int(message["item_id"])
 	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.USE]
 	var item: ItemData = Assets.item(item_id)
+	if item_id == HOME_SCROLL:
+		_use_home_scroll(session, slot)
+		return
 	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
 			or character.cooldowns.has(_get_cooldown_group(item)) \
@@ -646,6 +698,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerCrafting.handle(self, session, message)
 		Packet.BEAUTY_ALBUM:
 			ServerBeautyAlbum.handle(self, session, message)
+		Packet.HOUSING:
+			ServerHousing.handle(self, session, message)
 		Packet.CHANGE_CHANNEL:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
@@ -708,6 +762,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
 						session.character.inventory.tabs[tab].duplicate(true)))
+			# A house: its info, layout and furniture state (housing.md 5).
+			get_housing().on_enter(session)
 			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 			if first_stage:
 				ServerBuffs.send_all(self, session)

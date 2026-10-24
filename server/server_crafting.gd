@@ -92,6 +92,11 @@ static func _is_near_tool(session: ClientSession, profession: int) -> bool:
 		if life.type == LifeData.Type.NPC and life.template_id == Crafting.get_station(profession) \
 				and not life.hidden and Crafting.is_near(at, Vector2(life.x, life.cy)):
 			return true
+	# A house's crafting furniture (housing.md 13).
+	for placed: Dictionary in session.field.house_npcs:
+		if int(placed["npc_id"]) == Crafting.get_station(profession) \
+				and Crafting.is_near(at, Vector2(int(placed["x"]), int(placed["y"]))):
+			return true
 	return false
 
 

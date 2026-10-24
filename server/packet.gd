@@ -466,6 +466,10 @@ const APPEARANCE: int = CLONE_OP_BASE + 146
 ## the Cash tab) and the album ("action", "result", "tab", "album": tab → {"open", "slots": slot → look id}).
 const BEAUTY_ALBUM: int = CLONE_OP_BASE + 147
 const BEAUTY_ALBUM_STATE: int = CLONE_OP_BASE + 148
+## Housing ([ServerHousing]): a request ("action" ServerHousing.VISIT … EXPAND with its fields) and an event
+## ("action" ServerHousing.EVENT_RESULT … EVENT_FURNITURE_STATE with its fields).
+const HOUSING: int = CLONE_OP_BASE + 149
+const HOUSING_EVENT: int = CLONE_OP_BASE + 150
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 const MAIL_CLAIM: int = 1
@@ -1104,6 +1108,18 @@ static func craft(action: int, extra: Dictionary = {}) -> Dictionary:
 
 static func craft_result(action: int, code: int, extra: Dictionary = {}) -> Dictionary:
 	var message: Dictionary = {"op": CRAFT_RESULT, "action": action, "code": code}
+	message.merge(extra)
+	return message
+
+
+static func housing(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": HOUSING, "action": action}
+	message.merge(extra)
+	return message
+
+
+static func housing_event(action: int, extra: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": HOUSING_EVENT, "action": action}
 	message.merge(extra)
 	return message
 

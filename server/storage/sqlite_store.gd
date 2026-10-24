@@ -14,6 +14,8 @@ const SCHEMA: Array[String] = [
 			+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,"
 			+ " data BLOB)",
 	"CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id, world)",
+	"CREATE TABLE IF NOT EXISTS houses (account_id INTEGER NOT NULL, world INTEGER NOT NULL, data BLOB,"
+			+ " PRIMARY KEY (account_id, world))",
 ]
 
 var _db: Object
@@ -97,6 +99,20 @@ func create_account(account_name: String, password_hash: String, salt: String) -
 
 func save_account(account_id: int, data: Dictionary) -> bool:
 	return _query("UPDATE accounts SET data = ? WHERE id = ?", [MessageCodec.encode(data), account_id])
+
+
+func list_houses(world: int) -> Array[Dictionary]:
+	var houses: Array[Dictionary] = []
+	for row: Dictionary in _select("SELECT data FROM houses WHERE world = ?", [world]):
+		houses.append(_decode(row.get("data")))
+	return houses
+
+
+func save_house(account_id: int, world: int, data: Dictionary) -> bool:
+	if data.is_empty():
+		return _query("DELETE FROM houses WHERE account_id = ? AND world = ?", [account_id, world])
+	return _query("INSERT OR REPLACE INTO houses (account_id, world, data) VALUES (?, ?, ?)",
+			[account_id, world, MessageCodec.encode(data)])
 
 
 func close() -> void:

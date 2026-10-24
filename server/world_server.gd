@@ -26,6 +26,8 @@ var parties := ServerParties.new(self)
 var buddies := ServerBuddies.new(self)
 ## The world's MapleChat rooms.
 var maple_chat := ServerMapleChat.new(self)
+## The world's houses (one registry for every channel).
+var housing := ServerHousing.new(self)
 ## The database every channel saves to (null: nothing is kept).
 var store: CharacterStore:
 	set(value):

@@ -43,5 +43,13 @@ extends RefCounted
 @abstract func save_account(account_id: int, data: Dictionary) -> bool
 
 
+## The houses of [param world] (decomp/spec/housing.md: one per account), each its record ([ServerHousing]).
+@abstract func list_houses(world: int) -> Array[Dictionary]
+
+
+## Saves account [param account_id]'s house in [param world] ({} removes it).
+@abstract func save_house(account_id: int, world: int, data: Dictionary) -> bool
+
+
 ## Closes the store.
 @abstract func close() -> void

@@ -44,6 +44,10 @@ const MORPH_PREFIX: int = 221
 @export var effects: Array[SpriteAnimationData] = []
 ## Chairs are Set-up items 301xxxx.
 @export var effect_settings: Array[Dictionary] = []
+## A house furniture's pieces (decomp/spec/housing.md 13): "states" (state name → SpriteAnimationData; "0" is the
+## default), "selector" (the toggle's state names) and "sounds", "seats" (each {"pos", "moveAction", "face", …}) and
+## "dist"; empty for other items.
+@export var furniture: Dictionary = {}
 ## A summoning sack's monsters ("mob"): [mob id, prob (percent)] each (items.md "Special consumables" 2).
 @export var summons: Array[Vector2i] = []
 
