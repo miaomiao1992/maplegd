@@ -1,0 +1,187 @@
+## The client's buddies and blacklist (social.md "Buddy list", "Group chat"; ui-windows.md 52): the list the server
+## sends, its result lines and notices, incoming requests (a fade notice; a blacklisted requester is declined without
+## one), buddies' login notices, the add checks, buddy chat, the selected buddy's location and the blacklist checks
+## other systems use.
+class_name BuddyClient
+extends RefCounted
+
+## The list or blacklist changed.
+signal changed
+## A buddy's location arrived ("<name> - <where>").
+signal location_found(character_id: int, text: String)
+
+## Lines (StringPool ids in social.md): chat 11 unless noted; the modal ones go to a notice.
+const REQUEST_SENT: String = "Buddy request successfully sent to %s."
+const DECLINED: String = "%s has declined the friend request."
+const LIST_FULL: String = "Your buddy list is full."
+const THEIR_LIST_FULL: String = "The user's buddy list is full"
+const ALREADY_BUDDY: String = "That character is already registered as your buddy."
+const ALREADY_WAITING: String = "That player is waiting to be added as a buddy."
+const SELF: String = "You can't enter yourself as your buddy."
+const GM: String = "Gamemaster is not available as a buddy."
+const NOT_REGISTERED: String = "That character is not registered."
+const UNKNOWN: String = "The request was denied due to an unknown error."
+const BLACKLISTED: String = "%s is currently on your blacklist. Remove them from your blacklist and try again."
+const INVALID_NAME: String = "You have entered an invalid character name."
+const ALREADY_LISTED: String = "The buddy is already registered."
+const ON_BUDDY_LIST: String = "%s is already on your friends list. Remove them and try again."
+const NO_BUDDIES: String = "You have no buddies available for chat."
+const REQUEST_FROM: String = "Friend request from"
+const NAME_LINE: String = "%s."
+const LOGGED_IN: String = "has logged in."
+const LOGIN_LINE: String = "[Friend] %s has logged in."
+const CHAT_LINE: String = "%s : %s"
+const CASH_SHOP: String = "Cash Shop"
+const EVENT_MAP: String = "Event Map"
+const NAME_MIN: int = 4
+const NAME_MAX: int = 12
+
+var capacity: int = ServerBuddies.DEFAULT_CAPACITY
+var groups: Array = []
+## [{"id", "name", "group", "memo", "requested", "job", "level", "channel"}].
+var entries: Array = []
+var invisible: bool = false
+## [{"name", "memo"}].
+var blacklist: Array = []
+var _hud: Hud
+var _send: Callable
+var _get_character_name: Callable
+var _get_channel: Callable
+
+
+func _init(hud: Hud, send: Callable, get_character_name: Callable, get_channel: Callable) -> void:
+	_hud = hud
+	_send = send
+	_get_character_name = get_character_name
+	_get_channel = get_channel
+
+
+func is_online(entry: Dictionary) -> bool:
+	return int(entry.get("channel", ServerBuddies.OFFLINE)) != ServerBuddies.OFFLINE
+
+
+func is_blacklisted(name_text: String) -> bool:
+	for entry: Dictionary in blacklist:
+		if str(entry["name"]).nocasecmp_to(name_text) == 0:
+			return true
+	return false
+
+
+func find_entry(name_text: String) -> Dictionary:
+	for entry: Dictionary in entries:
+		if str(entry["name"]).nocasecmp_to(name_text) == 0:
+			return entry
+	return {}
+
+
+## Handles a buddy message; false for any other.
+func handle(message: Dictionary) -> bool:
+	match int(message["op"]):
+		Packet.BUDDY_LIST:
+			capacity = int(message["capacity"])
+			groups = message["groups"]
+			entries = message["entries"]
+			invisible = bool(message["invisible"])
+			blacklist = message["blacklist"]
+			changed.emit()
+		Packet.BUDDY_RESULT:
+			_show_result(int(message["result"]), str(message.get("name", "")))
+		Packet.BUDDY_INVITE:
+			_show_invite(int(message["character_id"]), str(message["name"]))
+		Packet.BUDDY_LOGIN:
+			var buddy: String = str(message["name"])
+			_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
+			_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatLog.SYSTEM)
+		Packet.BUDDY_LOCATION:
+			location_found.emit(int(message["character_id"]), _describe_location(message))
+		_:
+			return false
+	return true
+
+
+## Asks to add [param name_text] to [param group] after the client's checks (social.md Buddy 7a, in order).
+func add(name_text: String, group: String) -> void:
+	name_text = name_text.strip_edges()
+	if not WhisperClient._is_valid_name(name_text):
+		_hud.show_notice(INVALID_NAME)
+	elif find_entry(name_text).get("requested", false):
+		_hud.show_notice(ALREADY_WAITING)
+	elif not find_entry(name_text).is_empty():
+		_hud.show_notice(ALREADY_LISTED)
+	elif name_text.nocasecmp_to(str(_get_character_name.call())) == 0:
+		_hud.show_notice(SELF)
+	elif is_blacklisted(name_text):
+		_hud.show_notice(BLACKLISTED % name_text)
+	else:
+		_send.call(Packet.buddy_request(Packet.BUDDY_ADD, {"name": name_text, "group": group, "memo": ""}))
+
+
+## Sends a buddy chat line to the buddies online on any channel, logging it at once (no balloon); with none, the
+## line SP 141 in the buddy color.
+func send_chat(text: String) -> void:
+	var recipients: Array = []
+	for entry: Dictionary in entries:
+		if is_online(entry):
+			recipients.append(int(entry["id"]))
+	if recipients.is_empty():
+		_hud.chat_log.add_line(NO_BUDDIES, ChatLog.BUDDY)
+		return
+	_send.call(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
+	_hud.chat_log.add_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.BUDDY)
+
+
+func request(action: int, extra: Dictionary = {}) -> void:
+	_send.call(Packet.buddy_request(action, extra))
+
+
+func _show_result(result: int, name_text: String) -> void:
+	match result:
+		Packet.BUDDY_RESULT_SENT:
+			_hud.chat_log.add_line(REQUEST_SENT % name_text, ChatLog.SYSTEM)
+		Packet.BUDDY_RESULT_DECLINED:
+			_hud.chat_log.add_line(DECLINED % name_text, ChatLog.SYSTEM)
+		Packet.BUDDY_RESULT_LIST_FULL:
+			_hud.show_notice(LIST_FULL)
+		Packet.BUDDY_RESULT_THEIR_LIST_FULL:
+			_hud.show_notice(THEIR_LIST_FULL)
+		Packet.BUDDY_RESULT_ALREADY_BUDDY:
+			_hud.show_notice(ALREADY_BUDDY)
+		Packet.BUDDY_RESULT_ALREADY_WAITING:
+			_hud.show_notice(ALREADY_WAITING)
+		Packet.BUDDY_RESULT_SELF:
+			_hud.show_notice(SELF)
+		Packet.BUDDY_RESULT_GM:
+			_hud.show_notice(GM)
+		Packet.BUDDY_RESULT_NOT_REGISTERED:
+			_hud.show_notice(NOT_REGISTERED)
+		Packet.BUDDY_RESULT_BLACKLISTED:
+			_hud.show_notice(BLACKLISTED % name_text)
+		_:
+			_hud.show_notice(UNKNOWN)
+
+
+## An incoming request: auto-declined without a notice from a blacklisted requester, else the fade notice whose OK
+## accepts and Cancel declines (expiry answers nothing).
+func _show_invite(requester_id: int, requester: String) -> void:
+	if is_blacklisted(requester):
+		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": false})
+		return
+	var notice: RequestNotice = _hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
+	notice.answered.connect(func(accepted: bool) -> void:
+		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": accepted}))
+
+
+## "<where>" for a buddy's location answer: the map, Event Map, the channel's name or Cash Shop.
+func _describe_location(message: Dictionary) -> String:
+	match int(message["kind"]):
+		Packet.FIND_MAP:
+			var map_id: int = int(message["map_id"])
+			if map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST:
+				return EVENT_MAP
+			var data: MapData = Assets.map_data(map_id) if Assets.has_map(map_id) else null
+			return data.map_name if data != null else str(map_id)
+		Packet.FIND_OTHER_CHANNEL:
+			return str(message.get("channel_name", ""))
+		Packet.FIND_CASH_SHOP:
+			return CASH_SHOP
+	return ""

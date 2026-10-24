@@ -122,7 +122,8 @@ const EXP_MESSAGE: String = "You received EXP (+%d)"
 ## A field sound's volume: 100 is full, at most 128 (field.md "Field effects" 1).
 const FIELD_SOUND_FULL: int = 100
 const FIELD_SOUND_MAX: int = 128
-## The chat input's group and party targets.
+## The chat input's buddy, group and party targets.
+const BUDDY_TARGET: int = 1
 const GROUP_TARGET: int = 2
 const PARTY_TARGET: int = 3
 ## The party bonus line (SP 2624, exp.md 4).
@@ -230,6 +231,8 @@ var npcs: Array[Npc] = []
 var party_client: PartyClient
 ## The character's whispers: the partner, the history, sending and receiving.
 var whisper_client: WhisperClient
+## The character's buddy list and blacklist.
+var buddy_client: BuddyClient
 ## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
 var _party_hp: Dictionary[int, Array] = {}
 ## The other players in the map, by character id.
@@ -734,6 +737,17 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> String: return player_stats.character_name,
 		player_stats.is_gm)
+	buddy_client = BuddyClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> String: return player_stats.character_name,
+		func() -> int: return channel)
+	hud.buddy_client = buddy_client
+	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
+	hud.whisper_to = whisper_client.choose
+	hud.invite_to_party = party_client.invite
+	buddy_client.changed.connect(hud.refresh_user_list)
+	party_client.is_blacklisted = buddy_client.is_blacklisted
 	var chat_input: ChatInput = hud.status_bar.chat_input
 	whisper_client.partner_chosen.connect(func(partner: String) -> void:
 		chat_input.whisper_name = partner
@@ -942,6 +956,8 @@ func _handle_message(message: Dictionary) -> void:
 	if party_client != null and party_client.handle(message):
 		return
 	if whisper_client != null and whisper_client.handle(message):
+		return
+	if buddy_client != null and buddy_client.handle(message):
 		return
 	match int(message["op"]):
 		Packet.MOB_ENTER_FIELD:
@@ -1200,14 +1216,21 @@ func _handle_message(message: Dictionary) -> void:
 				unbuffed.reset_temporary_stats(message["stats"])
 		Packet.MEGAPHONE_LINE:
 			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
-			# the sender's channel badge.
+			# the sender's channel badge. A blacklisted sender's are dropped.
+			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
+				return
 			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
 				hud.chat_log.add_line(str(message["text"]), ChatLog.SUPER_MEGAPHONE,
 						{"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
 			else:
 				hud.chat_log.add_line(str(message["text"]), ChatLog.MEGAPHONE)
 		Packet.GROUP_CHAT_LINE:
-			# A party line: logged in the party color, with a balloon over the sender when it's in the map.
+			# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
+			# line in the buddy color, without one. A blacklisted sender's are dropped.
+			if buddy_client.is_blacklisted(str(message["name"])):
+				return
+			if int(message["kind"]) == Packet.GROUP_BUDDY:
+				hud.chat_log.add_line(BuddyClient.CHAT_LINE % [message["name"], message["text"]], ChatLog.BUDDY)
 			if int(message["kind"]) == Packet.GROUP_PARTY:
 				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
 				hud.chat_log.add_line(line, ChatLog.PARTY)
@@ -2120,6 +2143,9 @@ func _on_chat_submitted(text: String) -> void:
 ## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
 ## is shown so far, so other users' lines are only logged.
 func _show_user_chat(message: Dictionary) -> void:
+	# A blacklisted user's chat is dropped (social.md Buddy 8).
+	if buddy_client != null and buddy_client.is_blacklisted(str(message["name"])):
+		return
 	var flags: int = int(message["flags"])
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
 	if flags & Packet.CHAT_LOG:
@@ -2221,6 +2247,9 @@ func _show_balloon(character_id: int, line: String) -> void:
 func _on_group_chat_submitted(to_target: int, text: String) -> void:
 	if to_target == ChatInput.WHISPER_TARGET:
 		whisper_client.send_line(text)
+		return
+	if to_target == BUDDY_TARGET:
+		buddy_client.send_chat(text)
 		return
 	if to_target == PARTY_TARGET and party_client.send_chat(text) and connection != null:
 		_show_balloon(connection.character_id, PartyClient.CHAT_LINE % [player_stats.character_name, text])

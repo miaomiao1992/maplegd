@@ -66,6 +66,8 @@ var _get_character_id: Callable
 var _get_character_name: Callable
 ## The invite notice showing, or null.
 var _invite_notice: RequestNotice
+## Whether a name is on the blacklist (its invites are declined without a notice).
+var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 
 
 ## [param hud] shows the lines and notices; [param send] sends a message to the server; the two getters give the
@@ -280,6 +282,9 @@ func _show_result(message: Dictionary) -> void:
 ## whose OK accepts and Cancel declines; letting it expire answers nothing.
 func _show_invite(message: Dictionary) -> void:
 	var inviter_id: int = int(message["inviter_id"])
+	if is_blacklisted.call(str(message["name"])):
+		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_BLOCKED))
+		return
 	if is_instance_valid(_invite_notice):
 		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_BUSY))
 		return

@@ -1,0 +1,461 @@
+## The user list's Buddy tab (ui-windows.md 52; UI/UserList.img/Buddy), in window coordinates:
+## - buttons: add (28, 353) always; delete (87, 353) and whisper (239, 342) with a buddy selected; mystatus (146, 342)
+##   always (appear offline); creategroup (146, 363) when some group has an entry and the group panel is closed; talk
+##   (239, 363) never;
+## - the list (8, 57)–(289, 315) (its VScr4 bar at (292, 57), 258 long): "title_buddy", "[n/max]" in the number font
+##   right-aligned at (272, 10) (n leaves out requests still waiting); from y 30 each group: its header "title_group"
+##   with Basic BtMin (−, expanded) / BtMax (+) at (3, y + 3) and "%s (%d/%d)" in white over a #4A82BC shadow at
+##   (19, y + 2); expanded, "list_head", rows of 18 over "list_body" (the highlight "Member/selected" at (2, y),
+##   "Member/sameChannel" at (4, y + 2), the name at (23, y + 2) cut to 94 px, the job at (122, y + 2) cut to 86, the
+##   level at (224, y + 2); online black, offline #A5A5A5, selected white; an empty group one gray "none"), then
+##   "list_tail". "Default Group" first, then the saved order; in a group same channel, other channel, offline, then
+##   by name;
+## - the footer: "My Status: Online / Offline" right-aligned at (286, 316); at (8, 316) "My Location - <map>", or for
+##   a selected online buddy "<name> - Checking location" until its location arrives;
+## - a click selects (an online buddy's location is asked), on a header toggles it, elsewhere clears; a double-click
+##   whispers an online buddy or opens an offline one's memo; a right-click opens the buddy or group menu.
+## Assumed: rows scroll by the bar 18 px a step; the tooltips aren't built; INFO and PARTY wait for their windows.
+class_name BuddyTab
+extends Control
+
+const ROOT: String = "Buddy/"
+const LIST_RECT := Rect2(8, 57, 281, 258)
+const COUNT_RIGHT := Vector2(272, 10)
+const GROUPS_TOP: float = 30.0
+const HEADER_HEIGHT: float = 21.0
+const ROW_HEIGHT: float = 18.0
+const TAIL_STEP: float = 9.0
+const TOGGLE_AT := Vector2(3, 3)
+const HEADER_TEXT_AT := Vector2(19, 2)
+const HEADER_SHADOW := Color(0x4A82BCCC)
+const HIGHLIGHT_AT := Vector2(2, 0)
+const SAME_CHANNEL_AT := Vector2(4, 2)
+const NAME_AT := Vector2(23, 2)
+const JOB_AT := Vector2(122, 2)
+const LEVEL_AT := Vector2(224, 2)
+const NONE_AT := Vector2(26, 3)
+const NAME_WIDTH: float = 94.0
+const JOB_WIDTH: float = 86.0
+const FONT_SIZE: int = 12
+## Two clicks on one row this close together are a double-click.
+const DOUBLE_CLICK_MS: int = 500
+const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
+const STATUS_RIGHT: float = 286.0
+const FOOTER_TOP: float = 316.0
+const LOCATION_LEFT: float = 8.0
+const SCROLL_LENGTH: float = 258.0
+const BUTTONS: Array[String] = ["add", "delete", "mystatus", "creategroup", "whisper", "talk"]
+const HEADER_FORMAT: String = "%s (%d/%d)"
+const NONE_TEXT: String = "none"
+const MY_STATUS: String = "My Status: %s"
+const ONLINE: String = "Online"
+const OFFLINE: String = "Offline"
+const MY_LOCATION: String = "My Location - %s"
+const LOCATION: String = "%s - %s"
+const CHECKING: String = "Checking location"
+const DELETE_QUESTION: String = "Would you really like to delete '%s' from your buddy list?"
+const DEFAULT_LOCKED: String = "%s cannot be modified or deleted."
+const DELETE_GROUP_QUESTION: String = "The '%s' group will be deleted.\r\nBuddies in that group\r\nwill be moved to the %s group."
+const ROWS: NodePath = ^"Rows"
+const SCROLL: NodePath = ^"ScrollBar"
+const STATUS_LABEL: NodePath = ^"Status"
+const LOCATION_LABEL: NodePath = ^"Location"
+
+## Collapsed groups by name (kept for the session).
+static var _collapsed: Dictionary[String, bool] = {}
+
+var buddy_client: BuddyClient
+var hud: Hud
+## The local character's id, its map's name, and the whisper and party invite actions (set by the window's host).
+var get_map_name: Callable = func() -> String: return ""
+var whisper: Callable = func(_name_text: String) -> void: pass
+var invite: Callable = func(_name_text: String) -> void: pass
+var selected_id: int = 0
+## [kind ("header" / "row" / "none"), top y in the list, group, entry].
+var _layout_items: Array[Array] = []
+var _location: String = ""
+var _panel: BuddyGroupPanel
+var _last_click_ms: int = -1000
+var _last_click_id: int = 0
+
+
+## Adds the tab's nodes (saved with the window's scene).
+func build_extras(layout: UiLayoutData) -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = Vector2(314, 390)
+	var rows := Control.new()
+	rows.name = String(ROWS)
+	rows.position = LIST_RECT.position
+	rows.size = LIST_RECT.size
+	rows.clip_contents = true
+	add_child(rows)
+	var scroll := UiScrollBar.new()
+	scroll.name = String(SCROLL)
+	scroll.pieces = "VScr4"
+	scroll.position = Vector2(layout.get_vector(ROOT + "scroll:list_scroll/lt"))
+	scroll.size = Vector2(15, SCROLL_LENGTH)
+	add_child(scroll)
+	for button_name: String in BUTTONS:
+		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
+		button.name = button_name.capitalize()
+		add_child(button)
+	for entry: Array in [[String(STATUS_LABEL), true], [String(LOCATION_LABEL), false]]:
+		var label := UiText.new()
+		label.name = entry[0]
+		label.font = Assets.ui_font(FONT_SIZE)
+		label.font_size = FONT_SIZE
+		label.color = Color.BLACK
+		label.align_right = entry[1]
+		label.position = Vector2(0.0 if entry[1] else LOCATION_LEFT, FOOTER_TOP)
+		label.size = Vector2(STATUS_RIGHT, FONT_SIZE)
+		add_child(label)
+
+
+func _ready() -> void:
+	var rows: Control = get_node(ROWS)
+	rows.draw.connect(_draw_rows)
+	rows.gui_input.connect(_on_rows_input)
+	(get_node(SCROLL) as UiScrollBar).scrolled.connect(func(_first: int) -> void: rows.queue_redraw())
+	for button_name: String in BUTTONS:
+		var button: TextureButton = get_node(button_name.capitalize())
+		Hud.add_button_sounds(button)
+		button.pressed.connect(_on_button.bind(button_name))
+	if buddy_client != null:
+		buddy_client.location_found.connect(func(character_id: int, where: String) -> void:
+			if character_id == selected_id:
+				_location = where
+				refresh())
+
+
+## Redraws the list, the footer and the buttons' states.
+func refresh() -> void:
+	if not is_inside_tree() or buddy_client == null:
+		return
+	_lay_out()
+	var selected: Dictionary = _get_selected()
+	var entries: Array = buddy_client.entries
+	var enabled: Dictionary = {"add": true, "delete": not selected.is_empty(), "mystatus": true,
+		"creategroup": not entries.is_empty() and not is_instance_valid(_panel), "whisper": not selected.is_empty(),
+		"talk": false}
+	for button_name: String in BUTTONS:
+		(get_node(button_name.capitalize()) as TextureButton).disabled = not enabled[button_name]
+	(get_node(STATUS_LABEL) as UiText).text = MY_STATUS % (OFFLINE if buddy_client.invisible else ONLINE)
+	var location: UiText = get_node(LOCATION_LABEL)
+	if selected.is_empty() or not buddy_client.is_online(selected):
+		location.text = MY_LOCATION % get_map_name.call()
+	else:
+		location.text = LOCATION % [selected["name"], _location if not _location.is_empty() else CHECKING]
+	var status_width: float = location.font.get_string_size((get_node(STATUS_LABEL) as UiText).text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if location.font != null else 0.0
+	location.max_width = int(STATUS_RIGHT - status_width - LOCATION_LEFT - 6)
+	var bottom: float = 0.0
+	if not _layout_items.is_empty():
+		bottom = float(_layout_items[-1][1]) + ROW_HEIGHT + TAIL_STEP
+	var scroll: UiScrollBar = get_node(SCROLL)
+	scroll.set_range(int(ceilf(bottom / ROW_HEIGHT)), int(LIST_RECT.size.y / ROW_HEIGHT), scroll.first)
+	(get_node(ROWS) as Control).queue_redraw()
+
+
+## The groups in display order: "Default Group", then the saved order, then any other a buddy names.
+func _get_groups() -> Array[String]:
+	var groups: Array[String] = [ServerBuddies.DEFAULT_GROUP]
+	for group: Variant in buddy_client.groups:
+		if not str(group) in groups:
+			groups.append(str(group))
+	for entry: Dictionary in buddy_client.entries:
+		if not str(entry["group"]) in groups:
+			groups.append(str(entry["group"]))
+	return groups
+
+
+## A group's buddies: same channel, other channel, offline, then by name.
+func _get_members(group: String) -> Array:
+	var own_channel: int = int(buddy_client._get_channel.call())
+	var members: Array = buddy_client.entries.filter(func(entry: Dictionary) -> bool: return entry["group"] == group)
+	members.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
+		var first_rank: int = _rank(first, own_channel)
+		var second_rank: int = _rank(second, own_channel)
+		if first_rank != second_rank:
+			return first_rank < second_rank
+		return str(first["name"]).nocasecmp_to(str(second["name"])) < 0)
+	return members
+
+
+func _rank(entry: Dictionary, own_channel: int) -> int:
+	if not buddy_client.is_online(entry):
+		return 2
+	return 0 if int(entry["channel"]) == own_channel else 1
+
+
+func _lay_out() -> void:
+	_layout_items.clear()
+	var y: float = GROUPS_TOP
+	for group: String in _get_groups():
+		_layout_items.append(["header", y, group, {}])
+		y += HEADER_HEIGHT
+		if _collapsed.get(group, false):
+			continue
+		y += HEADER_HEIGHT
+		var members: Array = _get_members(group)
+		if members.is_empty():
+			_layout_items.append(["none", y, group, {}])
+			y += ROW_HEIGHT
+		for entry: Dictionary in members:
+			_layout_items.append(["row", y, group, entry])
+			y += ROW_HEIGHT
+		y += TAIL_STEP
+
+
+func _draw_rows() -> void:
+	var rows: Control = get_node(ROWS)
+	var layout: UiLayoutData = Assets.ui_layout("UserList")
+	var basic: UiLayoutData = Assets.ui_layout("Basic")
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	if layout == null or font == null:
+		return
+	var offset := Vector2(0, -(get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT)
+	_draw_canvas(rows, layout, ROOT + "title_buddy", Vector2.ZERO)
+	var listed: int = buddy_client.entries.filter(func(entry: Dictionary) -> bool:
+		return not entry.get("requested", false)).size()
+	_draw_count(rows, layout, listed, buddy_client.capacity)
+	var ascent: float = font.get_ascent(FONT_SIZE)
+	var own_channel: int = int(buddy_client._get_channel.call())
+	for item: Array in _layout_items:
+		var top: float = float(item[1])
+		var at := Vector2(0, top) + offset
+		match item[0]:
+			"header":
+				var group: String = item[2]
+				_draw_canvas(rows, layout, ROOT + "title_group", at)
+				var collapsed: bool = _collapsed.get(group, false)
+				if basic != null:
+					_draw_canvas(rows, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
+				var members: Array = _get_members(group)
+				var online: int = members.filter(func(entry: Dictionary) -> bool: return buddy_client.is_online(entry)).size()
+				var text: String = HEADER_FORMAT % [group, online, members.size()]
+				rows.draw_string(font, at + HEADER_TEXT_AT + Vector2(1, 1 + ascent), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+						FONT_SIZE, HEADER_SHADOW)
+				rows.draw_string(font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+						FONT_SIZE, Color.WHITE)
+				if not collapsed:
+					_draw_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
+			"none":
+				_draw_canvas(rows, layout, ROOT + "list_body", at)
+				rows.draw_string(font, at + NONE_AT + Vector2(0, ascent), NONE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1,
+						FONT_SIZE, OFFLINE_COLOR)
+			"row":
+				var entry: Dictionary = item[3]
+				_draw_canvas(rows, layout, ROOT + "list_body", at)
+				var selected: bool = int(entry["id"]) == selected_id
+				if selected:
+					_draw_canvas(rows, layout, ROOT + "Member/selected", at + HIGHLIGHT_AT)
+				var online: bool = buddy_client.is_online(entry)
+				if online and int(entry["channel"]) == own_channel:
+					_draw_canvas(rows, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
+				var color: Color = Color.WHITE if selected else (Color.BLACK if online else OFFLINE_COLOR)
+				_draw_text(rows, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
+				_draw_text(rows, font, str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")), at + JOB_AT, JOB_WIDTH, color)
+				_draw_text(rows, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
+		if item[0] != "header" and _is_last_of_group(item):
+			_draw_canvas(rows, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
+
+
+func _is_last_of_group(item: Array) -> bool:
+	var index: int = _layout_items.find(item)
+	return index == _layout_items.size() - 1 or _layout_items[index + 1][0] == "header"
+
+
+func _draw_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
+	var canvas: SpriteData = layout.get_canvas(path)
+	if canvas != null:
+		rows.draw_texture(canvas.texture, at)
+
+
+func _draw_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
+	var shown: String = text
+	if width > 0.0 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
+		while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
+			shown = shown.left(-1)
+		shown += "..."
+	rows.draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			FONT_SIZE, color)
+
+
+## "[n/max]" in the number font, right-aligned at (272, 10).
+func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
+	var glyphs: Array[String] = ["["]
+	for digit: String in str(count):
+		glyphs.append(digit)
+	glyphs.append("slash")
+	for digit: String in str(capacity):
+		glyphs.append(digit)
+	glyphs.append("]")
+	var textures: Array[Texture2D] = []
+	var width: float = 0.0
+	for glyph: String in glyphs:
+		var canvas: SpriteData = layout.get_canvas("number/" + glyph)
+		if canvas != null:
+			textures.append(canvas.texture)
+			width += canvas.texture.get_width()
+	var x: float = COUNT_RIGHT.x - width
+	for texture: Texture2D in textures:
+		rows.draw_texture(texture, Vector2(x, COUNT_RIGHT.y))
+		x += texture.get_width()
+
+
+func _get_selected() -> Dictionary:
+	for entry: Dictionary in buddy_client.entries:
+		if int(entry["id"]) == selected_id:
+			return entry
+	return {}
+
+
+func _item_at(local: Vector2) -> Array:
+	var y: float = local.y + (get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT
+	for item: Array in _layout_items:
+		var height: float = HEADER_HEIGHT if item[0] == "header" else ROW_HEIGHT
+		if y >= float(item[1]) and y < float(item[1]) + height:
+			return item
+	return []
+
+
+func _on_rows_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed:
+		return
+	var item: Array = _item_at(click.position)
+	if click.button_index == MOUSE_BUTTON_RIGHT:
+		if not item.is_empty() and item[0] == "header":
+			_open_group_menu(str(item[2]), click.global_position)
+		elif not item.is_empty() and item[0] == "row":
+			selected_id = int(item[3]["id"])
+			refresh()
+			_open_buddy_menu(item[3], click.global_position)
+		return
+	if click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if item.is_empty() or item[0] == "none":
+		selected_id = 0
+	elif item[0] == "header":
+		var group: String = item[2]
+		_collapsed[group] = not _collapsed.get(group, false)
+	else:
+		var entry: Dictionary = item[3]
+		var now: int = Time.get_ticks_msec()
+		if int(entry["id"]) == _last_click_id and now - _last_click_ms < DOUBLE_CLICK_MS:
+			_activate(entry)
+		elif int(entry["id"]) != selected_id:
+			selected_id = int(entry["id"])
+			_location = ""
+			if buddy_client.is_online(entry):
+				buddy_client.request(Packet.BUDDY_FIND, {"character_id": selected_id})
+		_last_click_ms = now
+		_last_click_id = int(entry["id"])
+	refresh()
+
+
+
+## A double-click: an online buddy is whispered, an offline one's memo opens.
+func _activate(entry: Dictionary) -> void:
+	if buddy_client.is_online(entry):
+		whisper.call(str(entry["name"]))
+	else:
+		_open_memo(entry)
+
+
+func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
+	var items: Array[Array] = []
+	if buddy_client.is_online(entry):
+		items.append(["BtInfo", func() -> void: pass])
+		items.append(["BtMemo", func() -> void: _open_memo(entry)])
+		items.append(["BtParty", func() -> void: invite.call(str(entry["name"]))])
+		items.append(["BtMapleChat", func() -> void: pass])
+		items.append(["BtWhisper", func() -> void: whisper.call(str(entry["name"]))])
+	else:
+		items.append(["BtMemo", func() -> void: _open_memo(entry)])
+	hud.show_context_menu(items, at)
+
+
+func _open_group_menu(group: String, at: Vector2) -> void:
+	var groups: Array[String] = _get_groups()
+	var index: int = groups.find(group)
+	var items: Array[Array] = [["BtEditGroup", func() -> void: _edit_group(group)],
+		["BtDeleteGroup", func() -> void: _delete_group(group)]]
+	# The order buttons move a saved group among the others ("Default Group" stays first).
+	if index > 1:
+		items.append(["BtGroupUp", func() -> void: _move_group(group, -1)])
+	if index > 0 and index < groups.size() - 1:
+		items.append(["BtGroupDown", func() -> void: _move_group(group, 1)])
+	hud.show_context_menu(items, at)
+
+
+func _edit_group(group: String) -> void:
+	if group == ServerBuddies.DEFAULT_GROUP:
+		hud.show_notice(DEFAULT_LOCKED % group)
+		return
+	_open_panel(group)
+
+
+func _delete_group(group: String) -> void:
+	if group == ServerBuddies.DEFAULT_GROUP:
+		hud.show_notice(DEFAULT_LOCKED % group)
+		return
+	hud.ask_yes_no(DELETE_GROUP_QUESTION % [group, ServerBuddies.DEFAULT_GROUP], func() -> void:
+		buddy_client.request(Packet.BUDDY_DELETE_GROUP, {"group": group}))
+
+
+func _move_group(group: String, step: int) -> void:
+	var order: Array[String] = _get_groups()
+	order.erase(ServerBuddies.DEFAULT_GROUP)
+	var index: int = order.find(group)
+	var other: int = index + step
+	if index < 0 or other < 0 or other >= order.size():
+		return
+	order[index] = order[other]
+	order[other] = group
+	buddy_client.request(Packet.BUDDY_ORDER, {"groups": order})
+
+
+func _open_memo(entry: Dictionary) -> void:
+	var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
+	dialog.confirmed.connect(func(memo: String, _unused: String) -> void:
+		buddy_client.request(Packet.BUDDY_MEMO, {"character_id": int(entry["id"]), "memo": memo}))
+	hud.show_dialog(dialog)
+
+
+func _open_panel(group: String) -> void:
+	if is_instance_valid(_panel):
+		_panel.queue_free()
+	_panel = BuddyGroupPanel.open(buddy_client.entries, group)
+	_panel.confirmed.connect(func(old_name: String, new_name: String, ids: Array) -> void:
+		if not old_name.is_empty() and old_name != new_name:
+			buddy_client.request(Packet.BUDDY_RENAME_GROUP, {"group": old_name, "new_name": new_name})
+		buddy_client.request(Packet.BUDDY_MOVE, {"character_ids": ids, "group": new_name}))
+	_panel.notice_wanted.connect(hud.show_notice)
+	_panel.closed.connect(refresh)
+	_panel.tree_exited.connect(refresh)
+	# Beside the window (Buddy/Group/wndOffset from its right edge).
+	_panel.position = Vector2(size.x - 3, 42)
+	add_child(_panel)
+	refresh()
+
+
+func _on_button(button_name: String) -> void:
+	match button_name:
+		"add":
+			var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, _get_groups())
+			dialog.confirmed.connect(func(name_text: String, group: String) -> void: buddy_client.add(name_text, group))
+			hud.show_dialog(dialog)
+		"delete":
+			var entry: Dictionary = _get_selected()
+			if not entry.is_empty():
+				hud.ask_yes_no(DELETE_QUESTION % entry["name"], func() -> void:
+					buddy_client.request(Packet.BUDDY_DELETE, {"character_id": int(entry["id"])}))
+		"mystatus":
+			buddy_client.request(Packet.BUDDY_INVISIBLE, {"on": not buddy_client.invisible})
+		"creategroup":
+			_open_panel("")
+		"whisper":
+			var entry: Dictionary = _get_selected()
+			if not entry.is_empty():
+				whisper.call(str(entry["name"]))

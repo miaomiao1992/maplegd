@@ -16,6 +16,9 @@ const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
 ## The local server, made on first use.
 static var _local: GameServer
 
+## The next in-process character id without a database, shared by every channel (ids are world-wide).
+static var _next_character_id: int = 1
+
 ## Server time, advanced by [method tick].
 var now_ms: int = 0
 ## The world this channel belongs to (null for a lone server) and its channel number (0-based).
@@ -51,7 +54,6 @@ var exp_table: ExpTableData
 var drop_table: DropTableData
 var random := RandomNumberGenerator.new()
 
-var _next_character_id: int = 1
 ## Where characters are kept between sessions (Phase 5 step 3); null: nothing is kept (the in-process server).
 var store: CharacterStore
 ## How often every connected character is saved (server ms), besides on leaving.

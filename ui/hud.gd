@@ -51,8 +51,15 @@ var user_list_window: UserListWindow
 var show_party_hp_window: bool = true
 ## The party, for the user list (set by the field).
 var party_client: PartyClient
+## The buddy list and blacklist, for the user list (set by the field).
+var buddy_client: BuddyClient
 ## The local character's id (set by the field).
 var get_character_id: Callable = func() -> int: return 0
+## The current map's name, whispering a name and inviting a name to the party (set by the field; the buddy list
+## uses them).
+var get_map_name: Callable = func() -> String: return ""
+var whisper_to: Callable = func(_name_text: String) -> void: pass
+var invite_to_party: Callable = func(_name_text: String) -> void: pass
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
@@ -404,6 +411,18 @@ func ask_megaphone(is_super: bool, on_text: Callable) -> void:
 	_show_modal(dialog)
 
 
+## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
+func show_context_menu(items: Array[Array], at: Vector2) -> void:
+	var menu := UiContextMenu.open(items, at - _root.get_global_rect().position)
+	_root.add_child(menu)
+	_raise_popups()
+
+
+## Shows [param dialog] modal, centered.
+func show_dialog(dialog: Control) -> void:
+	_show_modal(dialog)
+
+
 ## Asks for a name with [param prompt] in a modal [NamePromptDialog]; [param on_name] gets the trimmed entry.
 func ask_name(prompt: String, on_name: Callable) -> void:
 	var dialog := NamePromptDialog.ask(prompt)
@@ -514,8 +533,10 @@ func show_quest_complete(quest_name: String) -> void:
 
 ## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
 ## fade notices already showing, with the Invite sound; connect to its [signal RequestNotice.answered].
-func show_request_notice(first: String, second: String, icon: String) -> RequestNotice:
-	var notice: RequestNotice = RequestNotice.create(first, second, icon, _root.size, _count_fade_notices())
+func show_request_notice(first: String, second: String, icon: String,
+		background: String = RequestNotice.BACKGROUND, buttons: bool = true) -> RequestNotice:
+	var notice: RequestNotice = RequestNotice.create(first, second, icon, _root.size, _count_fade_notices(),
+			background, buttons)
 	_root.add_child(notice)
 	Sfx.play(_root, "UI/Invite")
 	_raise_popups()
@@ -725,6 +746,16 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 		user_list_window = UserListWindow.create()
 		user_list_window.visible = false
 		user_list_window.party_client = party_client
+		user_list_window.buddy_client = buddy_client
+		var buddy_tab: BuddyTab = user_list_window.get_node(UserListWindow.BUDDY)
+		var blacklist_tab: BlacklistTab = user_list_window.get_node(UserListWindow.BLACKLIST)
+		buddy_tab.buddy_client = buddy_client
+		buddy_tab.hud = self
+		buddy_tab.get_map_name = get_map_name
+		buddy_tab.whisper = whisper_to
+		buddy_tab.invite = invite_to_party
+		blacklist_tab.buddy_client = buddy_client
+		blacklist_tab.hud = self
 		user_list_window.own_id = get_character_id
 		user_list_window.show_hp = show_party_hp_window
 		user_list_window.position = USER_LIST_POSITION

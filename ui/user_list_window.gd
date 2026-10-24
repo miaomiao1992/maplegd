@@ -1,7 +1,7 @@
 ## The User List window (ui-windows.md 51-56; UI/UserList.img): 314 × 390, window id 7, tabs Buddy / Party /
 ## Blacklist (mainTab frames 0 / 1 / 2 at x 7 / 66 / 125: a normal tab 59 × 20 at y 24, the selected one 59 × 21 at
-## y 23), Basic's BtClose at (293, 8), dragged by its top 24 px; Tab / Shift+Tab cycle the tabs. Only the Party tab
-## has content so far (buddies and the blacklist come with Phase 5 step 8; the Blacklist tab shows "backgrnd2").
+## y 23), Basic's BtClose at (293, 8), dragged by its top 24 px; Tab / Shift+Tab cycle the tabs. The Buddy and
+## Blacklist tabs are [BuddyTab] and [BlacklistTab]; the Blacklist tab also shows "backgrnd2".
 ## The Party tab (every position in window coordinates):
 ## - the list from (8, 57): "title" at (0, 0), "list_head" at (0, 30), one 18 px row per member from y 51 over
 ##   "list_body", then "list_tail"; "[n/6]" in the UserList number font right-aligned at (272, 10);
@@ -64,6 +64,8 @@ const SCROLL_PIECES: String = "VScr4"
 const SCROLL_WIDTH: float = 15.0
 const SCROLL_LENGTH: int = 270
 const PARTY: NodePath = ^"Party"
+const BUDDY: NodePath = ^"Buddy"
+const BLACKLIST: NodePath = ^"Blacklist"
 const ROWS: NodePath = ^"Party/Rows"
 const PICKUP_LABEL: NodePath = ^"Party/PickUpRights"
 const SHOW_HP_LABEL: NodePath = ^"Party/DisplayHp"
@@ -74,6 +76,7 @@ const BUTTONS: Array[String] = ["create", "invite", "expel", "leave", "pickup", 
 
 var tab: Tab = Tab.PARTY
 var party_client: PartyClient
+var buddy_client: BuddyClient
 ## The local character's id.
 var own_id: Callable = func() -> int: return 0
 var show_hp: bool = true
@@ -120,6 +123,14 @@ func build_extras() -> void:
 	close.name = String(CLOSE)
 	close.position = CLOSE_AT
 	add_child(close)
+	var buddy := BuddyTab.new()
+	buddy.name = String(BUDDY)
+	add_child(buddy)
+	buddy.build_extras(layout)
+	var blacklist := BlacklistTab.new()
+	blacklist.name = String(BLACKLIST)
+	add_child(blacklist)
+	blacklist.build_extras(layout)
 	var party := Control.new()
 	party.name = String(PARTY)
 	party.size = size
@@ -201,6 +212,12 @@ func refresh() -> void:
 		(get_node("Tab%dSelected" % slot) as CanvasItem).visible = slot == tab
 	(get_node(BACKGROUND2) as CanvasItem).visible = tab == Tab.BLACKLIST
 	(get_node(PARTY) as CanvasItem).visible = tab == Tab.PARTY
+	var buddy: BuddyTab = get_node(BUDDY)
+	var blacklist: BlacklistTab = get_node(BLACKLIST)
+	buddy.visible = tab == Tab.BUDDY
+	blacklist.visible = tab == Tab.BLACKLIST
+	buddy.refresh()
+	blacklist.refresh()
 	var in_party: bool = party_client != null and party_client.is_in_party()
 	var leader: bool = in_party and party_client.is_leader()
 	var members: Array = _get_sorted_members()
