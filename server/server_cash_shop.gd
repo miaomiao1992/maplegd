@@ -6,7 +6,9 @@
 ##
 ## Buying takes the commodity's price per unit and puts the bought item (its "Count") in the locker; a package puts
 ## every commodity it holds there. Locker items move to the inventory and back (Cash and Deco tabs only) and can be
-## deleted.
+## deleted. A commodity's "Period" (days; 0 permanent) sets the item's expiry, carried in its entry's data as "expire"
+## (unix ms; a pet keeps its own life instead); when it passes the item is deleted, from the inventory (the owner sees
+## SP 2043 in the field) or the locker (SP 1982 in the shop; login-and-channels.md 7).
 class_name ServerCashShop
 extends RefCounted
 
@@ -33,6 +35,7 @@ enum Event {
 	DELETED = 7,
 	REFUSED = 8,
 	MOVE_FAILED = 9,
+	EXPIRED = 10,
 }
 
 ## Buy failure reasons (the spec's reply codes).
@@ -45,6 +48,10 @@ const LOCKER_KEY: String = "cash_locker"
 ## The locker holds at most this many records (the clone's; CW's "too many cash items" limit isn't settled).
 const LOCKER_SIZE: int = 300
 const CATALOG_PATH: String = "%s/etc/cash_shop.tres"
+## The data key an expiring item keeps its end in (unix ms).
+const EXPIRE_KEY: String = "expire"
+## Expiry is checked this often (server ms).
+const EXPIRY_CHECK_MS: int = 1000
 const DAY_MS: int = 86400000
 
 static var _catalog: CashShopData
@@ -202,9 +209,10 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 	if slot < 1 or slot > Inventory.SLOTS_PER_TAB or slots.has(slot):
 		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
 		return
-	var data: Dictionary = record.get("data", {})
-	slots[slot] = [item_id, int(record["count"]), data.duplicate(true)] if not data.is_empty() \
-			else [item_id, int(record["count"])]
+	var data: Dictionary = (record.get("data", {}) as Dictionary).duplicate(true)
+	if int(record.get("expire", 0)) > 0 and not ServerPets.is_pet(item_id):
+		data[EXPIRE_KEY] = int(record["expire"])
+	slots[slot] = [item_id, int(record["count"]), data] if not data.is_empty() else [item_id, int(record["count"])]
 	locker.remove_at(index)
 	_save_account(server, session)
 	server.save_character(session)
@@ -226,8 +234,11 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 	if refused:
 		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
 		return
+	var data: Dictionary = (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else {}
+	var expire: int = int(data.get(EXPIRE_KEY, 0))
+	data.erase(EXPIRE_KEY)
 	var record: Dictionary = {"serial": randi() << 31 | randi(), "item_id": int(entry[0]), "sn": 0,
-		"count": int(entry[1]), "expire": 0, "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else {}}
+		"count": int(entry[1]), "expire": expire, "data": data}
 	slots.erase(slot)
 	get_locker(session).append(record)
 	_save_account(server, session)
@@ -246,6 +257,41 @@ static func _delete(server: GameServer, session: ClientSession, serial: int) -> 
 	locker.remove_at(index)
 	_save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(Event.DELETED, {"serial": serial}))
+
+
+## Deletes [param session]'s expired items (checked every [constant EXPIRY_CHECK_MS]): the inventory's (worn ones too)
+## and the locker's; each is named to the client.
+static func tick(server: GameServer, session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	if character == null or server.now_ms < character.next_expiry_check_ms:
+		return
+	character.next_expiry_check_ms = server.now_ms + EXPIRY_CHECK_MS
+	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
+	var look_changed: bool = false
+	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.USE, ItemData.Tab.SETUP, ItemData.Tab.ETC, ItemData.Tab.CASH,
+			ItemData.Tab.DECO]:
+		var slots: Dictionary = character.inventory.tabs[tab]
+		for slot: Variant in slots.keys():
+			var entry: Array = slots[slot]
+			var expire: int = int((entry[2] as Dictionary).get(EXPIRE_KEY, 0)) if entry.size() > 2 else 0
+			if expire <= 0 or now < expire:
+				continue
+			slots.erase(slot)
+			look_changed = look_changed or int(slot) < 0
+			session.send_to_client(Packet.inventory_operation(tab, {slot: [int(entry[0]), 0]}))
+			session.send_to_client(Packet.cash_shop_event(Event.EXPIRED, {"item_id": int(entry[0]),
+					"in_shop": session.in_cash_shop}))
+	if look_changed and session.field != null:
+		session.field.broadcast_others(session, Packet.user_look(character.id, character.get_look()))
+	var locker: Array = get_locker(session)
+	for index: int in range(locker.size() - 1, -1, -1):
+		var record: Dictionary = locker[index]
+		var expire: int = int(record.get("expire", 0))
+		if expire > 0 and now >= expire and not ServerPets.is_pet(int(record.get("item_id", 0))):
+			locker.remove_at(index)
+			session.send_to_client(Packet.cash_shop_event(Event.EXPIRED, {"item_id": int(record["item_id"]),
+					"serial": int(record["serial"]), "in_shop": session.in_cash_shop}))
+			_save_account(server, session)
 
 
 static func _find(locker: Array, serial: int) -> int:

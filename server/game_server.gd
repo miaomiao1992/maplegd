@@ -341,6 +341,7 @@ func tick(elapsed_ms: int) -> void:
 	for session: ClientSession in sessions:
 		ServerBuffs.tick(self, session)
 		ServerPets.tick(self, session)
+		ServerCashShop.tick(self, session)
 	_end_time_limits()
 	if store != null and now_ms >= _next_autosave_ms:
 		_next_autosave_ms = now_ms + AUTOSAVE_MS

@@ -1,10 +1,9 @@
 ## A Cash Shop item grid (login-and-channels.md "The Cash Shop window" 6): the cash locker's (2 rows) and the item
 ## inventory's (3 rows), 6 across over the panel's "canvas:itemSlot" art: slots 38 px apart across and 37 down (the
-## art's cells), each item's icon at its cell's top-left with its count at (0, cell height − 16) when more than 1
-## (login-and-channels.md 7; CW draws ItemNo digits, the clone Arial 11), the selected one under slotEntity/selected,
-## the panel's VScr4 bar a row a step (the wheel too), a tooltip on hover.
-## A click selects, a double-click asks for the move ([signal activated]). Its nodes are one slot each (a highlight, an
-## icon and a count), refilled as it scrolls.
+## art's cells), each item an [ItemSlot] at its cell's top-left (its icon and ItemNo count, by the inventory's rules;
+## login-and-channels.md 7), the selected one under slotEntity/selected, the panel's VScr4 bar a row a step (the wheel
+## too), a tooltip on hover. A click selects, a double-click asks for the move ([signal activated]). Its nodes are one
+## cell each (a highlight and an item slot), refilled as it scrolls.
 class_name CashShopItemGrid
 extends Control
 
@@ -13,9 +12,6 @@ signal activated(index: int)
 
 const COLUMNS: int = 6
 const PITCH := Vector2(38, 37)
-const ICON_INSET := Vector2.ZERO
-const COUNT_AT := Vector2(0, 21)
-const COUNT_SIZE: int = 11
 const DOUBLE_CLICK_MS: int = 500
 
 ## The shown entries: {"item_id", "count", "data"} in order.
@@ -56,18 +52,9 @@ static func create(row_count: int, scroll_at: Vector2, scroll_length: int) -> Ca
 			mark.position = -Vector2(highlight.origin)
 		mark.visible = false
 		slot.add_child(mark)
-		var icon := TextureRect.new()
-		icon.name = "Icon"
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(icon)
-		var count := UiText.new()
-		count.name = "Count"
-		count.font = Assets.ui_font(COUNT_SIZE)
-		count.font_size = COUNT_SIZE
-		count.color = Color.BLACK
-		count.position = COUNT_AT
-		count.size = Vector2(34, COUNT_SIZE + 4)
-		slot.add_child(count)
+		var item := ItemSlot.new()
+		item.name = "Item"
+		slot.add_child(item)
 	var bar := UiScrollBar.new()
 	bar.name = "Scroll"
 	bar.pieces = "VScr4"
@@ -114,20 +101,9 @@ func refresh() -> void:
 		var index: int = first_row * COLUMNS + cell
 		var filled: bool = index < entries.size()
 		(slot.get_node(^"Highlight") as CanvasItem).visible = filled and index == selected_index
-		var icon: TextureRect = slot.get_node(^"Icon")
-		var count: UiText = slot.get_node(^"Count")
-		icon.visible = filled
-		count.visible = filled
-		if not filled:
-			continue
-		var entry: Dictionary = entries[index]
-		var art: SpriteData = ItemSlot.get_icon(int(entry.get("item_id", 0)))
-		icon.texture = art.texture if art != null else null
-		if art != null:
-			icon.size = art.texture.get_size()
-			icon.position = ICON_INSET + ItemSlot.ICON_BASE - Vector2(art.origin)
-		var amount: int = int(entry.get("count", 1))
-		count.text = str(amount) if amount > 1 else ""
+		var item: ItemSlot = slot.get_node(^"Item")
+		item.item_id = int((entries[index] as Dictionary).get("item_id", 0)) if filled else 0
+		item.count = int((entries[index] as Dictionary).get("count", 1)) if filled else 0
 
 
 func _gui_input(event: InputEvent) -> void:

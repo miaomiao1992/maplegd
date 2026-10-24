@@ -8,6 +8,13 @@
 class_name CashShopClient
 extends RefCounted
 
+## SP 3081: buying something with a Period.
+const PERIOD_QUESTION: String = ("One of the items will disappear\r\nafter its effective date.\r\n"
+		+ "Would you like to purchase it?")
+## SP 2043 (in the field, chat type 11) / 1982 (in the shop, a notice): an item expired.
+const EXPIRED_FIELD: String = "The item [%s] has expired, and therefore, was deleted from your inventory."
+const EXPIRED_SHOP: String = ("[%s]\r\nhas passed its expiration date\r\nand will be removed\r\n"
+		+ "from your inventory.")
 ## SP 590 / 581 / 580 / 601.
 const ALL_BOUGHT: String = "You have successfully made the purchase."
 const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
@@ -100,6 +107,19 @@ func handle(message: Dictionary) -> bool:
 			locker.append(message.get("record", {}))
 			if stage != null:
 				stage.set_locker(locker)
+		ServerCashShop.Event.EXPIRED:
+			var expired: ItemData = Assets.item(int(message.get("item_id", 0)))
+			var expired_name: String = expired.item_name if expired != null else ""
+			if message.has("serial"):
+				var gone_serial: int = int(message["serial"])
+				locker = locker.filter(func(record: Dictionary) -> bool:
+					return int(record.get("serial", 0)) != gone_serial)
+				if stage != null:
+					stage.set_locker(locker)
+			if bool(message.get("in_shop", false)):
+				_hud.show_notice(EXPIRED_SHOP % expired_name)
+			else:
+				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatLog.SYSTEM)
 		ServerCashShop.Event.DELETED:
 			var gone: int = int(message.get("serial", 0))
 			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
@@ -164,14 +184,21 @@ func _check_out(sns: Array[int]) -> void:
 		if total > points:
 			_hud.show_notice(NOT_ENOUGH)
 			return
-		_queue.clear()
-		for sn: Variant in counts:
-			for unit: int in int(counts[sn]):
-				_queue.append(int(sn))
-		_bought = 0
-		_failed = 0
-		_waiting = false
-		_send_next())
+		var send: Callable = func() -> void:
+			_queue.clear()
+			for sn: Variant in counts:
+				for unit: int in int(counts[sn]):
+					_queue.append(int(sn))
+			_bought = 0
+			_failed = 0
+			_waiting = false
+			_send_next()
+		var expiring: bool = counts.keys().any(func(sn: Variant) -> bool:
+			return int((catalog.commodities.get(sn, {}) as Dictionary).get("Period", 0)) > 0)
+		if expiring:
+			_hud.ask_yes_no(PERIOD_QUESTION, send)
+		else:
+			send.call())
 	_hud.show_cash_shop_dialog(dialog)
 
 

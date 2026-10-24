@@ -396,7 +396,13 @@ func _show_locker() -> void:
 	for record: Variant in locker:
 		var item: ItemData = Assets.item(int((record as Dictionary).get("item_id", 0)))
 		if query.is_empty() or (item != null and item.item_name.to_lower().contains(query)):
-			shown.append(record)
+			# The tooltip reads the end from the data, as an inventory entry carries it.
+			var shown_record: Dictionary = (record as Dictionary).duplicate(true)
+			var data: Dictionary = shown_record.get("data", {})
+			if int(shown_record.get("expire", 0)) > 0 and not ServerPets.is_pet(int(shown_record.get("item_id", 0))):
+				data[ServerCashShop.EXPIRE_KEY] = int(shown_record["expire"])
+			shown_record["data"] = data
+			shown.append(shown_record)
 	match locker_sort:
 		0:
 			shown.reverse()
@@ -445,8 +451,9 @@ func _show_inventory() -> void:
 	_show_no_result(group, shown.is_empty())
 
 
-## The panel's "No items found." cover (the icon and its text at noResultText).
+## The panel's "No items found." cover (the icon and its text at noResultText), the slot art hidden (live).
 func _show_no_result(group: Control, empty: bool) -> void:
+	(group.get_node(^"canvas_itemSlot") as CanvasItem).visible = not empty
 	(group.get_node(^"canvas_noResult") as CanvasItem).visible = empty
 	(group.get_node(^"NoResultText") as CanvasItem).visible = empty
 

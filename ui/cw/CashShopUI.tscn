@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://ui/name_tag.gd" id="12_ps5q8"]
 [ext_resource type="Script" path="res://core/sprite_animation_player.gd" id="13_10ifj"]
 [ext_resource type="Script" path="res://ui/cash_shop_item_grid.gd" id="14_4ixek"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="15_w6skf"]
+[ext_resource type="Script" path="res://ui/item_slot.gd" id="15_w6skf"]
 [ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="16_bmgfy"]
 [ext_resource type="Script" path="res://ui/cash_shop_combo.gd" id="17_1co31"]
 
@@ -2849,7 +2849,7 @@ region = Rect2(378, 2298, 65, 16)
 atlas = ExtResource("2_ymakc")
 region = Rect2(1634, 1768, 132, 106)
 
-[node name="CashShopUI" type="Control" unique_id=1203179218]
+[node name="CashShopUI" type="Control" unique_id=64924659]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1366.0
@@ -2857,7 +2857,7 @@ offset_bottom = 768.0
 mouse_filter = 2
 script = ExtResource("1_gtnbq")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=1446118591]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=1648312725]
 layout_mode = 0
 offset_left = -5.0
 offset_top = -1.0
@@ -2866,12 +2866,12 @@ offset_bottom = 767.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 
-[node name="cameraPos" type="Control" parent="." unique_id=1371695082]
+[node name="cameraPos" type="Control" parent="." unique_id=638319835]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="xga" type="Control" parent="cameraPos" unique_id=1263604373]
+[node name="xga" type="Control" parent="cameraPos" unique_id=2134189150]
 anchors_preset = 0
 offset_left = 677.0
 offset_top = 467.0
@@ -2879,7 +2879,7 @@ offset_right = 677.0
 offset_bottom = 467.0
 mouse_filter = 2
 
-[node name="hd" type="Control" parent="cameraPos" unique_id=2046137179]
+[node name="hd" type="Control" parent="cameraPos" unique_id=610264345]
 anchors_preset = 0
 offset_left = 677.0
 offset_top = 467.0
@@ -2887,7 +2887,7 @@ offset_right = 677.0
 offset_bottom = 467.0
 mouse_filter = 2
 
-[node name="default" type="Control" parent="cameraPos" unique_id=952967525]
+[node name="default" type="Control" parent="cameraPos" unique_id=94147995]
 anchors_preset = 0
 offset_left = 677.0
 offset_top = 467.0
@@ -2895,11 +2895,11 @@ offset_right = 677.0
 offset_bottom = 467.0
 mouse_filter = 2
 
-[node name="context" type="Control" parent="." unique_id=616799262]
+[node name="context" type="Control" parent="." unique_id=1948152982]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="context" unique_id=2049671578]
+[node name="backgrnd" type="TextureRect" parent="context" unique_id=1512703810]
 layout_mode = 0
 offset_left = 443.0
 offset_top = 53.0
@@ -2908,31 +2908,31 @@ offset_bottom = 764.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_2")
 
-[node name="categoryBar" type="Control" parent="context" unique_id=1686139453]
+[node name="categoryBar" type="Control" parent="context" unique_id=705140542]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_21")
 
-[node name="tab_category" type="Control" parent="context" unique_id=450651464]
+[node name="tab_category" type="Control" parent="context" unique_id=1497864491]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="context/tab_category" unique_id=795569477]
+[node name="selected" type="Control" parent="context/tab_category" unique_id=343632873]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_46")
 
-[node name="normal" type="Control" parent="context/tab_category" unique_id=1361463400]
+[node name="normal" type="Control" parent="context/tab_category" unique_id=757505498]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_71")
 
-[node name="lt" type="Control" parent="context/tab_category" unique_id=701857717]
+[node name="lt" type="Control" parent="context/tab_category" unique_id=1713785491]
 anchors_preset = 0
 offset_left = 459.0
 offset_top = 86.0
@@ -2940,7 +2940,7 @@ offset_right = 459.0
 offset_bottom = 86.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="context/tab_category" unique_id=1766216062]
+[node name="rb" type="Control" parent="context/tab_category" unique_id=2009464055]
 anchors_preset = 0
 offset_left = 1167.0
 offset_top = 119.0
@@ -2948,7 +2948,7 @@ offset_right = 1167.0
 offset_bottom = 119.0
 mouse_filter = 2
 
-[node name="button_help" type="TextureButton" parent="context" unique_id=1702661262]
+[node name="button_help" type="TextureButton" parent="context" unique_id=1792070404]
 layout_mode = 0
 offset_left = 450.0
 offset_top = 715.0
@@ -2961,7 +2961,7 @@ texture_hover = SubResource("AtlasTexture_30")
 texture_disabled = SubResource("AtlasTexture_29")
 metadata/id = 5001
 
-[node name="button_checkCash" type="TextureButton" parent="context" unique_id=543225958]
+[node name="button_checkCash" type="TextureButton" parent="context" unique_id=346442148]
 layout_mode = 0
 offset_left = 483.0
 offset_top = 705.0
@@ -2974,7 +2974,7 @@ texture_hover = SubResource("AtlasTexture_34")
 texture_disabled = SubResource("AtlasTexture_33")
 metadata/id = 5002
 
-[node name="button_chargeCash" type="TextureButton" parent="context" unique_id=1025027971]
+[node name="button_chargeCash" type="TextureButton" parent="context" unique_id=1712291816]
 layout_mode = 0
 offset_left = 527.0
 offset_top = 702.0
@@ -2988,7 +2988,7 @@ texture_hover = SubResource("AtlasTexture_38")
 texture_disabled = SubResource("AtlasTexture_37")
 metadata/id = 5003
 
-[node name="button_exit" type="TextureButton" parent="context" unique_id=706870595]
+[node name="button_exit" type="TextureButton" parent="context" unique_id=1562534904]
 layout_mode = 0
 offset_left = 1026.0
 offset_top = 707.0
@@ -3001,7 +3001,7 @@ texture_hover = SubResource("AtlasTexture_42")
 texture_disabled = SubResource("AtlasTexture_41")
 metadata/id = 5004
 
-[node name="button_probability" type="TextureButton" parent="context" unique_id=2100719166]
+[node name="button_probability" type="TextureButton" parent="context" unique_id=1234079345]
 layout_mode = 0
 offset_left = 951.0
 offset_top = 697.0
@@ -3015,7 +3015,7 @@ texture_hover = SubResource("AtlasTexture_46")
 texture_disabled = SubResource("AtlasTexture_45")
 metadata/id = 5005
 
-[node name="button_coupon" type="TextureButton" parent="context" unique_id=1894422199]
+[node name="button_coupon" type="TextureButton" parent="context" unique_id=27912398]
 layout_mode = 0
 offset_left = 888.0
 offset_top = 698.0
@@ -3028,7 +3028,7 @@ texture_hover = SubResource("AtlasTexture_50")
 texture_disabled = SubResource("AtlasTexture_49")
 metadata/id = 5006
 
-[node name="vector_nxLabel" type="Control" parent="context" unique_id=1717347131]
+[node name="vector_nxLabel" type="Control" parent="context" unique_id=481389877]
 anchors_preset = 0
 offset_left = 503.0
 offset_top = 704.0
@@ -3036,7 +3036,7 @@ offset_right = 503.0
 offset_bottom = 704.0
 mouse_filter = 2
 
-[node name="vector_leafPointLabel" type="Control" parent="context" unique_id=1169290808]
+[node name="vector_leafPointLabel" type="Control" parent="context" unique_id=1451790934]
 anchors_preset = 0
 offset_left = 484.0
 offset_top = 732.0
@@ -3044,7 +3044,7 @@ offset_right = 484.0
 offset_bottom = 732.0
 mouse_filter = 2
 
-[node name="vector_nxValue" type="Control" parent="context" unique_id=54056717]
+[node name="vector_nxValue" type="Control" parent="context" unique_id=1021740253]
 anchors_preset = 0
 offset_left = 678.0
 offset_top = 704.0
@@ -3052,7 +3052,7 @@ offset_right = 678.0
 offset_bottom = 704.0
 mouse_filter = 2
 
-[node name="vector_leafPointValue" type="Control" parent="context" unique_id=1792994331]
+[node name="vector_leafPointValue" type="Control" parent="context" unique_id=17336793]
 anchors_preset = 0
 offset_left = 679.0
 offset_top = 732.0
@@ -3060,7 +3060,7 @@ offset_right = 679.0
 offset_bottom = 732.0
 mouse_filter = 2
 
-[node name="vector_entry_lt" type="Control" parent="context" unique_id=757897770]
+[node name="vector_entry_lt" type="Control" parent="context" unique_id=780082892]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 181.0
@@ -3068,7 +3068,7 @@ offset_right = 458.0
 offset_bottom = 181.0
 mouse_filter = 2
 
-[node name="vector_entry_rb" type="Control" parent="context" unique_id=2032090128]
+[node name="vector_entry_rb" type="Control" parent="context" unique_id=1128493080]
 anchors_preset = 0
 offset_left = 1173.0
 offset_top = 637.0
@@ -3076,7 +3076,7 @@ offset_right = 1173.0
 offset_bottom = 637.0
 mouse_filter = 2
 
-[node name="vector_subcategory_lt" type="Control" parent="context" unique_id=904622504]
+[node name="vector_subcategory_lt" type="Control" parent="context" unique_id=372736970]
 anchors_preset = 0
 offset_left = 471.0
 offset_top = 128.0
@@ -3084,7 +3084,7 @@ offset_right = 471.0
 offset_bottom = 128.0
 mouse_filter = 2
 
-[node name="vector_subcategory_rb" type="Control" parent="context" unique_id=981415815]
+[node name="vector_subcategory_rb" type="Control" parent="context" unique_id=234988779]
 anchors_preset = 0
 offset_left = 1054.0
 offset_top = 145.0
@@ -3092,7 +3092,7 @@ offset_right = 1054.0
 offset_bottom = 145.0
 mouse_filter = 2
 
-[node name="vector_page_lt" type="Control" parent="context" unique_id=1260864913]
+[node name="vector_page_lt" type="Control" parent="context" unique_id=1426650075]
 anchors_preset = 0
 offset_left = 746.0
 offset_top = 53.0
@@ -3100,7 +3100,7 @@ offset_right = 746.0
 offset_bottom = 53.0
 mouse_filter = 2
 
-[node name="vector_page_rb" type="Control" parent="context" unique_id=1712791313]
+[node name="vector_page_rb" type="Control" parent="context" unique_id=531351554]
 anchors_preset = 0
 offset_left = 905.0
 offset_top = 78.0
@@ -3108,7 +3108,7 @@ offset_right = 905.0
 offset_bottom = 78.0
 mouse_filter = 2
 
-[node name="layer_searchBackgrnd" type="TextureRect" parent="context" unique_id=534459936]
+[node name="layer_searchBackgrnd" type="TextureRect" parent="context" unique_id=704498391]
 layout_mode = 0
 offset_left = 459.0
 offset_top = 157.0
@@ -3117,7 +3117,7 @@ offset_bottom = 176.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_51")
 
-[node name="canvas_cartCheckOut" type="TextureRect" parent="context" unique_id=1313350049]
+[node name="canvas_cartCheckOut" type="TextureRect" parent="context" unique_id=1231371803]
 layout_mode = 0
 offset_left = 901.0
 offset_top = 638.0
@@ -3126,7 +3126,7 @@ offset_bottom = 665.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_52")
 
-[node name="button_cartDelete" type="TextureButton" parent="context" unique_id=1870153893]
+[node name="button_cartDelete" type="TextureButton" parent="context" unique_id=348941321]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 158.0
@@ -3139,7 +3139,7 @@ texture_hover = SubResource("AtlasTexture_56")
 texture_disabled = SubResource("AtlasTexture_55")
 metadata/id = 5008
 
-[node name="button_cartBuy" type="TextureButton" parent="context" unique_id=665528737]
+[node name="button_cartBuy" type="TextureButton" parent="context" unique_id=2125192581]
 layout_mode = 0
 offset_left = 1101.0
 offset_top = 642.0
@@ -3152,11 +3152,11 @@ texture_hover = SubResource("AtlasTexture_60")
 texture_disabled = SubResource("AtlasTexture_59")
 metadata/id = 5009
 
-[node name="edit_searchEntity" type="Control" parent="context" unique_id=886780951]
+[node name="edit_searchEntity" type="Control" parent="context" unique_id=1565084245]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="context/edit_searchEntity" unique_id=814485018]
+[node name="lt" type="Control" parent="context/edit_searchEntity" unique_id=1943187498]
 anchors_preset = 0
 offset_left = 475.0
 offset_top = 158.0
@@ -3164,7 +3164,7 @@ offset_right = 475.0
 offset_bottom = 158.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="context/edit_searchEntity" unique_id=1277252979]
+[node name="rb" type="Control" parent="context/edit_searchEntity" unique_id=982117296]
 anchors_preset = 0
 offset_left = 560.0
 offset_top = 175.0
@@ -3172,7 +3172,7 @@ offset_right = 560.0
 offset_bottom = 175.0
 mouse_filter = 2
 
-[node name="vector_cartSelectedCount" type="Control" parent="context" unique_id=1952552019]
+[node name="vector_cartSelectedCount" type="Control" parent="context" unique_id=228596004]
 anchors_preset = 0
 offset_left = 923.0
 offset_top = 644.0
@@ -3180,7 +3180,7 @@ offset_right = 923.0
 offset_bottom = 644.0
 mouse_filter = 2
 
-[node name="vector_cartSelectedPrice" type="Control" parent="context" unique_id=1373179718]
+[node name="vector_cartSelectedPrice" type="Control" parent="context" unique_id=334438125]
 anchors_preset = 0
 offset_left = 1094.0
 offset_top = 643.0
@@ -3188,7 +3188,7 @@ offset_right = 1094.0
 offset_bottom = 643.0
 mouse_filter = 2
 
-[node name="layer_noResultsFound" type="TextureRect" parent="context" unique_id=1650630454]
+[node name="layer_noResultsFound" type="TextureRect" parent="context" unique_id=1986387382]
 layout_mode = 0
 offset_left = 783.0
 offset_top = 373.0
@@ -3197,7 +3197,7 @@ offset_bottom = 436.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_61")
 
-[node name="vector_noResultText" type="Control" parent="context" unique_id=128083623]
+[node name="vector_noResultText" type="Control" parent="context" unique_id=1839996599]
 anchors_preset = 0
 offset_left = 812.0
 offset_top = 438.0
@@ -3205,47 +3205,47 @@ offset_right = 812.0
 offset_bottom = 438.0
 mouse_filter = 2
 
-[node name="Tabs" type="Control" parent="context" unique_id=1270799377]
+[node name="Tabs" type="Control" parent="context" unique_id=1537286667]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab0" type="TextureRect" parent="context/Tabs" unique_id=1347638534]
+[node name="Tab0" type="TextureRect" parent="context/Tabs" unique_id=1057462912]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab1" type="TextureRect" parent="context/Tabs" unique_id=1619571552]
+[node name="Tab1" type="TextureRect" parent="context/Tabs" unique_id=1106118036]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab2" type="TextureRect" parent="context/Tabs" unique_id=1720860223]
+[node name="Tab2" type="TextureRect" parent="context/Tabs" unique_id=1143707546]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab3" type="TextureRect" parent="context/Tabs" unique_id=1066770189]
+[node name="Tab3" type="TextureRect" parent="context/Tabs" unique_id=1921341210]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab4" type="TextureRect" parent="context/Tabs" unique_id=1855609259]
+[node name="Tab4" type="TextureRect" parent="context/Tabs" unique_id=138416216]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab5" type="TextureRect" parent="context/Tabs" unique_id=77873013]
+[node name="Tab5" type="TextureRect" parent="context/Tabs" unique_id=1836496867]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab6" type="TextureRect" parent="context/Tabs" unique_id=1622237932]
+[node name="Tab6" type="TextureRect" parent="context/Tabs" unique_id=1226664191]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab7" type="TextureRect" parent="context/Tabs" unique_id=601988126]
+[node name="Tab7" type="TextureRect" parent="context/Tabs" unique_id=1247842029]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Bar" type="TextureRect" parent="context" unique_id=1788491120]
+[node name="Bar" type="TextureRect" parent="context" unique_id=741295963]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Subs" type="Control" parent="context" unique_id=967296807]
+[node name="Subs" type="Control" parent="context" unique_id=668648411]
 anchors_preset = 0
 offset_left = 471.0
 offset_top = 128.0
@@ -3253,7 +3253,7 @@ offset_right = 471.0
 offset_bottom = 128.0
 mouse_filter = 2
 
-[node name="Search" type="LineEdit" parent="context" unique_id=209445310]
+[node name="Search" type="LineEdit" parent="context" unique_id=1491267738]
 layout_mode = 0
 offset_left = 475.0
 offset_top = 158.0
@@ -3269,11 +3269,11 @@ theme_override_colors/caret_color = Color(0, 0, 0, 1)
 max_length = 20
 context_menu_enabled = false
 
-[node name="Grid" type="Control" parent="context" unique_id=1175014907]
+[node name="Grid" type="Control" parent="context" unique_id=1625310541]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Entry0" type="Control" parent="context/Grid" unique_id=1320054176 instance=ExtResource("7_dq8td")]
+[node name="Entry0" type="Control" parent="context/Grid" unique_id=830221557 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 181.0
@@ -3281,7 +3281,7 @@ offset_right = 693.0
 offset_bottom = 268.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry1" type="Control" parent="context/Grid" unique_id=1346999275 instance=ExtResource("7_dq8td")]
+[node name="Entry1" type="Control" parent="context/Grid" unique_id=1098054610 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 696.0
 offset_top = 181.0
@@ -3289,7 +3289,7 @@ offset_right = 931.0
 offset_bottom = 268.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry2" type="Control" parent="context/Grid" unique_id=739832607 instance=ExtResource("7_dq8td")]
+[node name="Entry2" type="Control" parent="context/Grid" unique_id=730090882 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 181.0
@@ -3297,7 +3297,7 @@ offset_right = 1169.0
 offset_bottom = 268.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry3" type="Control" parent="context/Grid" unique_id=626081308 instance=ExtResource("7_dq8td")]
+[node name="Entry3" type="Control" parent="context/Grid" unique_id=517138739 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 271.0
@@ -3305,7 +3305,7 @@ offset_right = 693.0
 offset_bottom = 358.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry4" type="Control" parent="context/Grid" unique_id=2095507714 instance=ExtResource("7_dq8td")]
+[node name="Entry4" type="Control" parent="context/Grid" unique_id=1463268298 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 696.0
 offset_top = 271.0
@@ -3313,7 +3313,7 @@ offset_right = 931.0
 offset_bottom = 358.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry5" type="Control" parent="context/Grid" unique_id=2087877836 instance=ExtResource("7_dq8td")]
+[node name="Entry5" type="Control" parent="context/Grid" unique_id=1138577397 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 271.0
@@ -3321,7 +3321,7 @@ offset_right = 1169.0
 offset_bottom = 358.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry6" type="Control" parent="context/Grid" unique_id=1556758049 instance=ExtResource("7_dq8td")]
+[node name="Entry6" type="Control" parent="context/Grid" unique_id=571629125 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 361.0
@@ -3329,7 +3329,7 @@ offset_right = 693.0
 offset_bottom = 448.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry7" type="Control" parent="context/Grid" unique_id=156595166 instance=ExtResource("7_dq8td")]
+[node name="Entry7" type="Control" parent="context/Grid" unique_id=1499176880 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 696.0
 offset_top = 361.0
@@ -3337,7 +3337,7 @@ offset_right = 931.0
 offset_bottom = 448.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry8" type="Control" parent="context/Grid" unique_id=184702914 instance=ExtResource("7_dq8td")]
+[node name="Entry8" type="Control" parent="context/Grid" unique_id=756430930 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 361.0
@@ -3345,7 +3345,7 @@ offset_right = 1169.0
 offset_bottom = 448.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry9" type="Control" parent="context/Grid" unique_id=934398014 instance=ExtResource("7_dq8td")]
+[node name="Entry9" type="Control" parent="context/Grid" unique_id=1792593174 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 451.0
@@ -3353,7 +3353,7 @@ offset_right = 693.0
 offset_bottom = 538.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry10" type="Control" parent="context/Grid" unique_id=1844109450 instance=ExtResource("7_dq8td")]
+[node name="Entry10" type="Control" parent="context/Grid" unique_id=963701615 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 696.0
 offset_top = 451.0
@@ -3361,7 +3361,7 @@ offset_right = 931.0
 offset_bottom = 538.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry11" type="Control" parent="context/Grid" unique_id=682033993 instance=ExtResource("7_dq8td")]
+[node name="Entry11" type="Control" parent="context/Grid" unique_id=924852791 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 451.0
@@ -3369,7 +3369,7 @@ offset_right = 1169.0
 offset_bottom = 538.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry12" type="Control" parent="context/Grid" unique_id=976899709 instance=ExtResource("7_dq8td")]
+[node name="Entry12" type="Control" parent="context/Grid" unique_id=1879632745 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 458.0
 offset_top = 541.0
@@ -3377,7 +3377,7 @@ offset_right = 693.0
 offset_bottom = 628.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry13" type="Control" parent="context/Grid" unique_id=333619403 instance=ExtResource("7_dq8td")]
+[node name="Entry13" type="Control" parent="context/Grid" unique_id=1797922036 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 696.0
 offset_top = 541.0
@@ -3385,7 +3385,7 @@ offset_right = 931.0
 offset_bottom = 628.0
 script = ExtResource("8_yu24v")
 
-[node name="Entry14" type="Control" parent="context/Grid" unique_id=774758197 instance=ExtResource("7_dq8td")]
+[node name="Entry14" type="Control" parent="context/Grid" unique_id=427462219 instance=ExtResource("7_dq8td")]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 541.0
@@ -3393,7 +3393,7 @@ offset_right = 1169.0
 offset_bottom = 628.0
 script = ExtResource("8_yu24v")
 
-[node name="NoResultText" type="Control" parent="context" unique_id=678194091]
+[node name="NoResultText" type="Control" parent="context" unique_id=1924969295]
 anchors_preset = 0
 offset_right = 200.0
 offset_bottom = 16.0
@@ -3402,11 +3402,11 @@ script = ExtResource("9_awo5b")
 text = "No results found."
 font = ExtResource("6_rqhpl")
 
-[node name="Pager" type="Control" parent="context" unique_id=1663555807]
+[node name="Pager" type="Control" parent="context" unique_id=1185991489]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Points" type="Control" parent="context" unique_id=1649015124]
+[node name="Points" type="Control" parent="context" unique_id=80194233]
 anchors_preset = 0
 offset_left = 519.0
 offset_top = 732.0
@@ -3418,7 +3418,7 @@ font = ExtResource("6_rqhpl")
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="PointsLabel" type="Control" parent="context" unique_id=2147314947]
+[node name="PointsLabel" type="Control" parent="context" unique_id=678814322]
 anchors_preset = 0
 offset_left = 484.0
 offset_top = 732.0
@@ -3430,7 +3430,7 @@ text = "Maple Points"
 font = ExtResource("6_rqhpl")
 color = Color(0.07450981, 0.40784314, 0.72156864, 1)
 
-[node name="CartCount" type="Control" parent="context" unique_id=82868728]
+[node name="CartCount" type="Control" parent="context" unique_id=1216376897]
 anchors_preset = 0
 offset_left = 923.0
 offset_top = 644.0
@@ -3440,7 +3440,7 @@ mouse_filter = 2
 script = ExtResource("9_awo5b")
 font = ExtResource("6_rqhpl")
 
-[node name="CartSum" type="Control" parent="context" unique_id=984730990]
+[node name="CartSum" type="Control" parent="context" unique_id=2073853240]
 anchors_preset = 0
 offset_left = 934.0
 offset_top = 643.0
@@ -3452,11 +3452,11 @@ font = ExtResource("10_7jme0")
 font_size = 14
 align_right = true
 
-[node name="preview" type="Control" parent="." unique_id=1139425111]
+[node name="preview" type="Control" parent="." unique_id=882647495]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="preview" unique_id=1459794807]
+[node name="backgrnd" type="TextureRect" parent="preview" unique_id=1646478813]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 53.0
@@ -3465,7 +3465,7 @@ offset_bottom = 396.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_62")
 
-[node name="button_petOn" type="TextureButton" parent="preview" unique_id=1169485838]
+[node name="button_petOn" type="TextureButton" parent="preview" unique_id=1154069705]
 layout_mode = 0
 offset_left = 186.0
 offset_top = 273.0
@@ -3478,7 +3478,7 @@ texture_hover = SubResource("AtlasTexture_66")
 texture_disabled = SubResource("AtlasTexture_65")
 metadata/id = 5001
 
-[node name="button_petOff" type="TextureButton" parent="preview" unique_id=424880363]
+[node name="button_petOff" type="TextureButton" parent="preview" unique_id=2010127087]
 visible = false
 layout_mode = 0
 offset_left = 186.0
@@ -3492,7 +3492,7 @@ texture_hover = SubResource("AtlasTexture_70")
 texture_disabled = SubResource("AtlasTexture_69")
 metadata/id = 5002
 
-[node name="button_default" type="TextureButton" parent="preview" unique_id=1728791009]
+[node name="button_default" type="TextureButton" parent="preview" unique_id=1239754527]
 layout_mode = 0
 offset_left = 182.0
 offset_top = 369.0
@@ -3505,7 +3505,7 @@ texture_hover = SubResource("AtlasTexture_74")
 texture_disabled = SubResource("AtlasTexture_73")
 metadata/id = 5003
 
-[node name="button_takeoff" type="TextureButton" parent="preview" unique_id=570936848]
+[node name="button_takeoff" type="TextureButton" parent="preview" unique_id=1549417820]
 layout_mode = 0
 offset_left = 243.0
 offset_top = 369.0
@@ -3518,7 +3518,7 @@ texture_hover = SubResource("AtlasTexture_78")
 texture_disabled = SubResource("AtlasTexture_77")
 metadata/id = 5004
 
-[node name="button_buyall" type="TextureButton" parent="preview" unique_id=29970448]
+[node name="button_buyall" type="TextureButton" parent="preview" unique_id=1903918266]
 layout_mode = 0
 offset_left = 348.0
 offset_top = 369.0
@@ -3531,7 +3531,7 @@ texture_hover = SubResource("AtlasTexture_82")
 texture_disabled = SubResource("AtlasTexture_81")
 metadata/id = 5005
 
-[node name="button_playAction" type="TextureButton" parent="preview" unique_id=1190361805]
+[node name="button_playAction" type="TextureButton" parent="preview" unique_id=685321639]
 layout_mode = 0
 offset_left = 404.0
 offset_top = 273.0
@@ -3544,7 +3544,7 @@ texture_hover = SubResource("AtlasTexture_86")
 texture_disabled = SubResource("AtlasTexture_85")
 metadata/id = 5006
 
-[node name="button_stopAction" type="TextureButton" parent="preview" unique_id=1366168921]
+[node name="button_stopAction" type="TextureButton" parent="preview" unique_id=977538541]
 visible = false
 layout_mode = 0
 offset_left = 404.0
@@ -3558,7 +3558,7 @@ texture_hover = SubResource("AtlasTexture_90")
 texture_disabled = SubResource("AtlasTexture_89")
 metadata/id = 0
 
-[node name="button_preview_back" type="TextureButton" parent="preview" unique_id=1634197458]
+[node name="button_preview_back" type="TextureButton" parent="preview" unique_id=1657263093]
 layout_mode = 0
 offset_left = 186.0
 offset_top = 124.0
@@ -3571,7 +3571,7 @@ texture_hover = SubResource("AtlasTexture_94")
 texture_disabled = SubResource("AtlasTexture_93")
 metadata/id = 5007
 
-[node name="button_zoom" type="TextureButton" parent="preview" unique_id=413184543]
+[node name="button_zoom" type="TextureButton" parent="preview" unique_id=2049408729]
 layout_mode = 0
 offset_left = 213.0
 offset_top = 124.0
@@ -3584,7 +3584,7 @@ texture_hover = SubResource("AtlasTexture_98")
 texture_disabled = SubResource("AtlasTexture_97")
 metadata/id = 5008
 
-[node name="button_chat" type="TextureButton" parent="preview" unique_id=108175253]
+[node name="button_chat" type="TextureButton" parent="preview" unique_id=620932485]
 layout_mode = 0
 offset_left = 391.0
 offset_top = 299.0
@@ -3597,7 +3597,7 @@ texture_hover = SubResource("AtlasTexture_102")
 texture_disabled = SubResource("AtlasTexture_101")
 metadata/id = 5009
 
-[node name="button_prev" type="TextureButton" parent="preview" unique_id=133887072]
+[node name="button_prev" type="TextureButton" parent="preview" unique_id=691961144]
 layout_mode = 0
 offset_left = 181.0
 offset_top = 330.0
@@ -3610,7 +3610,7 @@ texture_hover = SubResource("AtlasTexture_106")
 texture_disabled = SubResource("AtlasTexture_105")
 metadata/id = 5010
 
-[node name="button_next" type="TextureButton" parent="preview" unique_id=454376834]
+[node name="button_next" type="TextureButton" parent="preview" unique_id=590701526]
 layout_mode = 0
 offset_left = 419.0
 offset_top = 330.0
@@ -3623,7 +3623,7 @@ texture_hover = SubResource("AtlasTexture_110")
 texture_disabled = SubResource("AtlasTexture_109")
 metadata/id = 5011
 
-[node name="layer_preview_back0" type="TextureRect" parent="preview" unique_id=2044135794]
+[node name="layer_preview_back0" type="TextureRect" parent="preview" unique_id=1159369794]
 layout_mode = 0
 offset_left = 183.0
 offset_top = 121.0
@@ -3632,7 +3632,7 @@ offset_bottom = 292.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_111")
 
-[node name="View" type="Control" parent="preview" unique_id=1845263253]
+[node name="View" type="Control" parent="preview" unique_id=173942369]
 clip_contents = true
 anchors_preset = 0
 offset_left = 183.0
@@ -3641,23 +3641,23 @@ offset_right = 426.0
 offset_bottom = 292.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="preview/View" unique_id=1038020876]
+[node name="Avatar" type="Node2D" parent="preview/View" unique_id=1449421217]
 position = Vector2(136, 123)
 script = ExtResource("11_5ro4u")
 
-[node name="NameTag" type="Node2D" parent="preview/View" unique_id=372149855]
+[node name="NameTag" type="Node2D" parent="preview/View" unique_id=1466035086]
 position = Vector2(136, 123)
 script = ExtResource("12_ps5q8")
 
-[node name="Pet" type="Sprite2D" parent="preview/View" unique_id=1293303193]
+[node name="Pet" type="Sprite2D" parent="preview/View" unique_id=791266419]
 position = Vector2(216, 120)
 script = ExtResource("13_10ifj")
 
-[node name="PetTag" type="Node2D" parent="preview/View" unique_id=861104714]
+[node name="PetTag" type="Node2D" parent="preview/View" unique_id=1672198882]
 position = Vector2(216, 120)
 script = ExtResource("12_ps5q8")
 
-[node name="layer_preview_back1" type="TextureRect" parent="preview" unique_id=1546043014]
+[node name="layer_preview_back1" type="TextureRect" parent="preview" unique_id=1108017558]
 visible = false
 layout_mode = 0
 offset_left = 183.0
@@ -3667,7 +3667,7 @@ offset_bottom = 292.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 
-[node name="layer_preview_back2" type="TextureRect" parent="preview" unique_id=953175745]
+[node name="layer_preview_back2" type="TextureRect" parent="preview" unique_id=1657486785]
 visible = false
 layout_mode = 0
 offset_left = 183.0
@@ -3677,7 +3677,7 @@ offset_bottom = 292.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_113")
 
-[node name="layer_preview_back3" type="TextureRect" parent="preview" unique_id=1922059935]
+[node name="layer_preview_back3" type="TextureRect" parent="preview" unique_id=1055922178]
 visible = false
 layout_mode = 0
 offset_left = 183.0
@@ -3687,7 +3687,7 @@ offset_bottom = 292.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_114")
 
-[node name="layer_preview_back4" type="TextureRect" parent="preview" unique_id=293845868]
+[node name="layer_preview_back4" type="TextureRect" parent="preview" unique_id=1855234803]
 visible = false
 layout_mode = 0
 offset_left = 183.0
@@ -3697,7 +3697,7 @@ offset_bottom = 292.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_115")
 
-[node name="layer_preview_back" type="TextureRect" parent="preview" unique_id=599958974]
+[node name="layer_preview_back" type="TextureRect" parent="preview" unique_id=443418358]
 visible = false
 layout_mode = 0
 offset_left = 209.0
@@ -3707,7 +3707,7 @@ offset_bottom = 263.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_116")
 
-[node name="button_preview_back0" type="TextureButton" parent="preview" unique_id=1324643035]
+[node name="button_preview_back0" type="TextureButton" parent="preview" unique_id=1173455392]
 visible = false
 layout_mode = 0
 offset_left = 215.0
@@ -3721,7 +3721,7 @@ texture_hover = SubResource("AtlasTexture_118")
 texture_disabled = SubResource("AtlasTexture_117")
 metadata/id = 5012
 
-[node name="button_preview_back1" type="TextureButton" parent="preview" unique_id=1859057813]
+[node name="button_preview_back1" type="TextureButton" parent="preview" unique_id=1159073346]
 visible = false
 layout_mode = 0
 offset_left = 215.0
@@ -3735,7 +3735,7 @@ texture_hover = SubResource("AtlasTexture_121")
 texture_disabled = SubResource("AtlasTexture_120")
 metadata/id = 5013
 
-[node name="button_preview_back2" type="TextureButton" parent="preview" unique_id=477010399]
+[node name="button_preview_back2" type="TextureButton" parent="preview" unique_id=287738328]
 visible = false
 layout_mode = 0
 offset_left = 215.0
@@ -3749,7 +3749,7 @@ texture_hover = SubResource("AtlasTexture_124")
 texture_disabled = SubResource("AtlasTexture_123")
 metadata/id = 5014
 
-[node name="button_preview_back3" type="TextureButton" parent="preview" unique_id=1592130614]
+[node name="button_preview_back3" type="TextureButton" parent="preview" unique_id=990760006]
 visible = false
 layout_mode = 0
 offset_left = 215.0
@@ -3763,7 +3763,7 @@ texture_hover = SubResource("AtlasTexture_127")
 texture_disabled = SubResource("AtlasTexture_126")
 metadata/id = 5015
 
-[node name="button_preview_back4" type="TextureButton" parent="preview" unique_id=1039008555]
+[node name="button_preview_back4" type="TextureButton" parent="preview" unique_id=1911686181]
 visible = false
 layout_mode = 0
 offset_left = 215.0
@@ -3777,7 +3777,7 @@ texture_hover = SubResource("AtlasTexture_130")
 texture_disabled = SubResource("AtlasTexture_129")
 metadata/id = 5016
 
-[node name="layer_zoom_frame" type="TextureRect" parent="preview" unique_id=262103743]
+[node name="layer_zoom_frame" type="TextureRect" parent="preview" unique_id=4249593]
 visible = false
 layout_mode = 0
 offset_left = 236.0
@@ -3787,7 +3787,7 @@ offset_bottom = 182.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_132")
 
-[node name="button_zoomIn" type="TextureButton" parent="preview" unique_id=1704662870]
+[node name="button_zoomIn" type="TextureButton" parent="preview" unique_id=37729204]
 visible = false
 layout_mode = 0
 offset_left = 242.0
@@ -3801,7 +3801,7 @@ texture_hover = SubResource("AtlasTexture_136")
 texture_disabled = SubResource("AtlasTexture_135")
 metadata/id = 5017
 
-[node name="button_zoomOut" type="TextureButton" parent="preview" unique_id=1417984000]
+[node name="button_zoomOut" type="TextureButton" parent="preview" unique_id=1445690049]
 visible = false
 layout_mode = 0
 offset_left = 242.0
@@ -3815,7 +3815,7 @@ texture_hover = SubResource("AtlasTexture_141")
 texture_disabled = SubResource("AtlasTexture_140")
 metadata/id = 5018
 
-[node name="vector_jobName" type="Control" parent="preview" unique_id=1871360396]
+[node name="vector_jobName" type="Control" parent="preview" unique_id=1061062348]
 anchors_preset = 0
 offset_left = 242.0
 offset_top = 91.0
@@ -3823,7 +3823,7 @@ offset_right = 242.0
 offset_bottom = 91.0
 mouse_filter = 2
 
-[node name="vector_charName" type="Control" parent="preview" unique_id=820741969]
+[node name="vector_charName" type="Control" parent="preview" unique_id=1415360909]
 anchors_preset = 0
 offset_left = 368.0
 offset_top = 91.0
@@ -3831,7 +3831,7 @@ offset_right = 368.0
 offset_bottom = 91.0
 mouse_filter = 2
 
-[node name="vector_tryInfo_lt" type="Control" parent="preview" unique_id=2087051592]
+[node name="vector_tryInfo_lt" type="Control" parent="preview" unique_id=2073132558]
 anchors_preset = 0
 offset_left = 192.0
 offset_top = 330.0
@@ -3839,7 +3839,7 @@ offset_right = 192.0
 offset_bottom = 330.0
 mouse_filter = 2
 
-[node name="vector_tryInfo_rb" type="Control" parent="preview" unique_id=277844041]
+[node name="vector_tryInfo_rb" type="Control" parent="preview" unique_id=553800733]
 anchors_preset = 0
 offset_left = 418.0
 offset_top = 364.0
@@ -3847,11 +3847,11 @@ offset_right = 418.0
 offset_bottom = 364.0
 mouse_filter = 2
 
-[node name="edit_chatinput" type="Control" parent="preview" unique_id=1031259941]
+[node name="edit_chatinput" type="Control" parent="preview" unique_id=51429529]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="preview/edit_chatinput" unique_id=650477782]
+[node name="lt" type="Control" parent="preview/edit_chatinput" unique_id=637570345]
 anchors_preset = 0
 offset_left = 184.0
 offset_top = 300.0
@@ -3859,7 +3859,7 @@ offset_right = 184.0
 offset_bottom = 300.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="preview/edit_chatinput" unique_id=1253198770]
+[node name="rb" type="Control" parent="preview/edit_chatinput" unique_id=1292204481]
 anchors_preset = 0
 offset_left = 383.0
 offset_top = 312.0
@@ -3867,24 +3867,24 @@ offset_right = 383.0
 offset_bottom = 312.0
 mouse_filter = 2
 
-[node name="sprite_magnify" type="Control" parent="preview" unique_id=584473818]
+[node name="sprite_magnify" type="Control" parent="preview" unique_id=495480989]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="0" type="Control" parent="preview/sprite_magnify" unique_id=1727191908]
+[node name="0" type="Control" parent="preview/sprite_magnify" unique_id=2127085742]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_439")
 
-[node name="magOffset" type="Control" parent="preview/sprite_magnify" unique_id=1188470197]
+[node name="magOffset" type="Control" parent="preview/sprite_magnify" unique_id=1380274469]
 anchors_preset = 0
 offset_top = 26.0
 offset_bottom = 26.0
 mouse_filter = 2
 
-[node name="vector_userInit" type="Control" parent="preview" unique_id=247987579]
+[node name="vector_userInit" type="Control" parent="preview" unique_id=2109645372]
 anchors_preset = 0
 offset_left = 488.0
 offset_top = 300.0
@@ -3892,7 +3892,7 @@ offset_right = 488.0
 offset_bottom = 300.0
 mouse_filter = 2
 
-[node name="JobName" type="Control" parent="preview" unique_id=2125829926]
+[node name="JobName" type="Control" parent="preview" unique_id=236448529]
 anchors_preset = 0
 offset_left = 242.0
 offset_top = 91.0
@@ -3903,7 +3903,7 @@ script = ExtResource("9_awo5b")
 font = ExtResource("6_rqhpl")
 color = Color(0.07450981, 0.40784314, 0.72156864, 1)
 
-[node name="CharName" type="Control" parent="preview" unique_id=183802337]
+[node name="CharName" type="Control" parent="preview" unique_id=1496304962]
 anchors_preset = 0
 offset_left = 368.0
 offset_top = 91.0
@@ -3914,11 +3914,11 @@ script = ExtResource("9_awo5b")
 font = ExtResource("6_rqhpl")
 color = Color(0, 0, 0, 1)
 
-[node name="cashLocker" type="Control" parent="." unique_id=378755763]
+[node name="cashLocker" type="Control" parent="." unique_id=41079067]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="cashLocker" unique_id=778226709]
+[node name="backgrnd" type="TextureRect" parent="cashLocker" unique_id=546700455]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 400.0
@@ -3927,7 +3927,7 @@ offset_bottom = 546.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_144")
 
-[node name="layer_searchBack" type="TextureRect" parent="cashLocker" unique_id=286968884]
+[node name="layer_searchBack" type="TextureRect" parent="cashLocker" unique_id=1723712317]
 layout_mode = 0
 offset_left = 183.0
 offset_top = 436.0
@@ -3936,7 +3936,7 @@ offset_bottom = 454.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_145")
 
-[node name="button_moveToInven" type="TextureButton" parent="cashLocker" unique_id=1955399781]
+[node name="button_moveToInven" type="TextureButton" parent="cashLocker" unique_id=81808330]
 layout_mode = 0
 offset_left = 386.0
 offset_top = 436.0
@@ -3949,7 +3949,7 @@ texture_hover = SubResource("AtlasTexture_149")
 texture_disabled = SubResource("AtlasTexture_148")
 metadata/id = 5000
 
-[node name="button_destroy" type="TextureButton" parent="cashLocker" unique_id=1747867509]
+[node name="button_destroy" type="TextureButton" parent="cashLocker" unique_id=1778646026]
 layout_mode = 0
 offset_left = 408.0
 offset_top = 436.0
@@ -3962,11 +3962,11 @@ texture_hover = SubResource("AtlasTexture_153")
 texture_disabled = SubResource("AtlasTexture_152")
 metadata/id = 5001
 
-[node name="edit_editSearch" type="Control" parent="cashLocker" unique_id=12712189]
+[node name="edit_editSearch" type="Control" parent="cashLocker" unique_id=633643548]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="cashLocker/edit_editSearch" unique_id=1147611179]
+[node name="lt" type="Control" parent="cashLocker/edit_editSearch" unique_id=1511330102]
 anchors_preset = 0
 offset_left = 203.0
 offset_top = 437.0
@@ -3974,7 +3974,7 @@ offset_right = 203.0
 offset_bottom = 437.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="cashLocker/edit_editSearch" unique_id=26530971]
+[node name="rb" type="Control" parent="cashLocker/edit_editSearch" unique_id=1440084071]
 anchors_preset = 0
 offset_left = 278.0
 offset_top = 452.0
@@ -3982,7 +3982,7 @@ offset_right = 278.0
 offset_bottom = 452.0
 mouse_filter = 2
 
-[node name="vector_list_lt" type="Control" parent="cashLocker" unique_id=854913723]
+[node name="vector_list_lt" type="Control" parent="cashLocker" unique_id=994485011]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 460.0
@@ -3990,11 +3990,11 @@ offset_right = 183.0
 offset_bottom = 460.0
 mouse_filter = 2
 
-[node name="scroll_scrEntity" type="Control" parent="cashLocker" unique_id=636971634]
+[node name="scroll_scrEntity" type="Control" parent="cashLocker" unique_id=653826488]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="cashLocker/scroll_scrEntity" unique_id=1007857581]
+[node name="lt" type="Control" parent="cashLocker/scroll_scrEntity" unique_id=1791684057]
 anchors_preset = 0
 offset_left = 412.0
 offset_top = 461.0
@@ -4002,46 +4002,46 @@ offset_right = 412.0
 offset_bottom = 461.0
 mouse_filter = 2
 
-[node name="combo_sort" type="Control" parent="cashLocker" unique_id=172628011]
+[node name="combo_sort" type="Control" parent="cashLocker" unique_id=1412280713]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button" type="Control" parent="cashLocker/combo_sort" unique_id=893787378]
+[node name="button" type="Control" parent="cashLocker/combo_sort" unique_id=1953701728]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="cashLocker/combo_sort/button" unique_id=1105755746]
+[node name="normal" type="Control" parent="cashLocker/combo_sort/button" unique_id=1697552134]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_475")
 
-[node name="pressed" type="Control" parent="cashLocker/combo_sort/button" unique_id=412928377]
+[node name="pressed" type="Control" parent="cashLocker/combo_sort/button" unique_id=494334183]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_482")
 
-[node name="mouseOver" type="Control" parent="cashLocker/combo_sort/button" unique_id=1155050208]
+[node name="mouseOver" type="Control" parent="cashLocker/combo_sort/button" unique_id=737820638]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_489")
 
-[node name="disabled" type="Control" parent="cashLocker/combo_sort/button" unique_id=379442256]
+[node name="disabled" type="Control" parent="cashLocker/combo_sort/button" unique_id=1105147227]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_496")
 
-[node name="selected" type="Control" parent="cashLocker/combo_sort/button" unique_id=1240659734]
+[node name="selected" type="Control" parent="cashLocker/combo_sort/button" unique_id=1394204911]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_503")
 
-[node name="lt" type="Control" parent="cashLocker/combo_sort" unique_id=209183961]
+[node name="lt" type="Control" parent="cashLocker/combo_sort" unique_id=1825991272]
 anchors_preset = 0
 offset_left = 294.0
 offset_top = 436.0
@@ -4049,7 +4049,7 @@ offset_right = 294.0
 offset_bottom = 436.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="cashLocker/combo_sort" unique_id=1854518773]
+[node name="rb" type="Control" parent="cashLocker/combo_sort" unique_id=38453014]
 anchors_preset = 0
 offset_left = 384.0
 offset_top = 454.0
@@ -4057,7 +4057,7 @@ offset_right = 384.0
 offset_bottom = 454.0
 mouse_filter = 2
 
-[node name="canvas_noResult" type="TextureRect" parent="cashLocker" unique_id=1674296289]
+[node name="canvas_noResult" type="TextureRect" parent="cashLocker" unique_id=1832918263]
 visible = false
 layout_mode = 0
 offset_left = 238.0
@@ -4067,7 +4067,7 @@ offset_bottom = 501.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_157")
 
-[node name="vector_noResultText" type="Control" parent="cashLocker" unique_id=457704606]
+[node name="vector_noResultText" type="Control" parent="cashLocker" unique_id=1579680938]
 anchors_preset = 0
 offset_left = 257.0
 offset_top = 489.0
@@ -4075,7 +4075,7 @@ offset_right = 257.0
 offset_bottom = 489.0
 mouse_filter = 2
 
-[node name="canvas_itemSlot" type="TextureRect" parent="cashLocker" unique_id=34124840]
+[node name="canvas_itemSlot" type="TextureRect" parent="cashLocker" unique_id=1667363462]
 layout_mode = 0
 offset_left = 183.0
 offset_top = 460.0
@@ -4084,7 +4084,7 @@ offset_bottom = 533.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_158")
 
-[node name="canvas_askMoveBack" type="TextureRect" parent="cashLocker" unique_id=2095091622]
+[node name="canvas_askMoveBack" type="TextureRect" parent="cashLocker" unique_id=545836886]
 visible = false
 layout_mode = 0
 offset_left = 177.0
@@ -4094,7 +4094,7 @@ offset_bottom = 455.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_159")
 
-[node name="canvas_askMoveIcon" type="TextureRect" parent="cashLocker" unique_id=1258890405]
+[node name="canvas_askMoveIcon" type="TextureRect" parent="cashLocker" unique_id=1447234603]
 visible = false
 layout_mode = 0
 offset_left = 181.0
@@ -4104,7 +4104,7 @@ offset_bottom = 451.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_160")
 
-[node name="button_askMoveConfirm" type="TextureButton" parent="cashLocker" unique_id=1813998476]
+[node name="button_askMoveConfirm" type="TextureButton" parent="cashLocker" unique_id=1451010440]
 visible = false
 layout_mode = 0
 offset_left = 352.0
@@ -4118,7 +4118,7 @@ texture_hover = SubResource("AtlasTexture_164")
 texture_disabled = SubResource("AtlasTexture_163")
 metadata/id = 5006
 
-[node name="button_askMoveCancel" type="TextureButton" parent="cashLocker" unique_id=1641284332]
+[node name="button_askMoveCancel" type="TextureButton" parent="cashLocker" unique_id=1756292419]
 visible = false
 layout_mode = 0
 offset_left = 391.0
@@ -4132,7 +4132,7 @@ texture_hover = SubResource("AtlasTexture_168")
 texture_disabled = SubResource("AtlasTexture_167")
 metadata/id = 5007
 
-[node name="vector_askMoveText" type="Control" parent="cashLocker" unique_id=2092685587]
+[node name="vector_askMoveText" type="Control" parent="cashLocker" unique_id=1089172529]
 anchors_preset = 0
 offset_left = 198.0
 offset_top = 439.0
@@ -4140,7 +4140,7 @@ offset_right = 198.0
 offset_bottom = 439.0
 mouse_filter = 2
 
-[node name="Grid" type="Control" parent="cashLocker" unique_id=1186298690]
+[node name="Grid" type="Control" parent="cashLocker" unique_id=1719305659]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 460.0
@@ -4148,11 +4148,11 @@ offset_right = 408.0
 offset_bottom = 533.0
 script = ExtResource("14_4ixek")
 
-[node name="Slot0" type="Control" parent="cashLocker/Grid" unique_id=477153678]
+[node name="Slot0" type="Control" parent="cashLocker/Grid" unique_id=1645553952]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot0" unique_id=161650661]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot0" unique_id=1957633302]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4162,28 +4162,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot0" unique_id=1266531680]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot0" unique_id=140702517]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot0" unique_id=807108499]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot1" type="Control" parent="cashLocker/Grid" unique_id=1215807996]
+[node name="Slot1" type="Control" parent="cashLocker/Grid" unique_id=526565409]
 anchors_preset = 0
 offset_left = 38.0
 offset_right = 38.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot1" unique_id=706056075]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot1" unique_id=1415617062]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4193,28 +4185,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot1" unique_id=531950967]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot1" unique_id=11952757]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot1" unique_id=1446112727]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot2" type="Control" parent="cashLocker/Grid" unique_id=1764264778]
+[node name="Slot2" type="Control" parent="cashLocker/Grid" unique_id=1833736559]
 anchors_preset = 0
 offset_left = 76.0
 offset_right = 76.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot2" unique_id=940590206]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot2" unique_id=2122672610]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4224,28 +4208,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot2" unique_id=301473197]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot2" unique_id=1821231171]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot2" unique_id=1393127197]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot3" type="Control" parent="cashLocker/Grid" unique_id=1730528066]
+[node name="Slot3" type="Control" parent="cashLocker/Grid" unique_id=393145616]
 anchors_preset = 0
 offset_left = 114.0
 offset_right = 114.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot3" unique_id=1948284672]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot3" unique_id=641835974]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4255,28 +4231,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot3" unique_id=1511901101]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot3" unique_id=1882900582]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot3" unique_id=1820712265]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot4" type="Control" parent="cashLocker/Grid" unique_id=912834675]
+[node name="Slot4" type="Control" parent="cashLocker/Grid" unique_id=272483425]
 anchors_preset = 0
 offset_left = 152.0
 offset_right = 152.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot4" unique_id=16306936]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot4" unique_id=907444227]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4286,28 +4254,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot4" unique_id=2123954441]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot4" unique_id=1242713214]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot4" unique_id=910045108]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot5" type="Control" parent="cashLocker/Grid" unique_id=1694395084]
+[node name="Slot5" type="Control" parent="cashLocker/Grid" unique_id=1150279760]
 anchors_preset = 0
 offset_left = 190.0
 offset_right = 190.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot5" unique_id=290339173]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot5" unique_id=1834096365]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4317,28 +4277,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot5" unique_id=476374602]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot5" unique_id=582699189]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot5" unique_id=1666423439]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot6" type="Control" parent="cashLocker/Grid" unique_id=1205218122]
+[node name="Slot6" type="Control" parent="cashLocker/Grid" unique_id=845902506]
 anchors_preset = 0
 offset_top = 37.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot6" unique_id=824575001]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot6" unique_id=1729136639]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4348,22 +4300,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot6" unique_id=2125616065]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot6" unique_id=1199541193]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot6" unique_id=1525753813]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot7" type="Control" parent="cashLocker/Grid" unique_id=1567839461]
+[node name="Slot7" type="Control" parent="cashLocker/Grid" unique_id=1775407933]
 anchors_preset = 0
 offset_left = 38.0
 offset_top = 37.0
@@ -4371,7 +4315,7 @@ offset_right = 38.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot7" unique_id=1790345164]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot7" unique_id=1280585837]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4381,22 +4325,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot7" unique_id=1183840123]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot7" unique_id=2023875237]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot7" unique_id=2124846670]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot8" type="Control" parent="cashLocker/Grid" unique_id=583906391]
+[node name="Slot8" type="Control" parent="cashLocker/Grid" unique_id=892734954]
 anchors_preset = 0
 offset_left = 76.0
 offset_top = 37.0
@@ -4404,7 +4340,7 @@ offset_right = 76.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot8" unique_id=1329130391]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot8" unique_id=746952725]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4414,22 +4350,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot8" unique_id=196624792]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot8" unique_id=710524198]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot8" unique_id=145036110]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot9" type="Control" parent="cashLocker/Grid" unique_id=86473905]
+[node name="Slot9" type="Control" parent="cashLocker/Grid" unique_id=1900123465]
 anchors_preset = 0
 offset_left = 114.0
 offset_top = 37.0
@@ -4437,7 +4365,7 @@ offset_right = 114.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot9" unique_id=2080133195]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot9" unique_id=315921793]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4447,22 +4375,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot9" unique_id=1076219431]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot9" unique_id=837203542]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot9" unique_id=1320956241]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot10" type="Control" parent="cashLocker/Grid" unique_id=1369147891]
+[node name="Slot10" type="Control" parent="cashLocker/Grid" unique_id=217769002]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 37.0
@@ -4470,7 +4390,7 @@ offset_right = 152.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot10" unique_id=785481239]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot10" unique_id=572707835]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4480,22 +4400,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot10" unique_id=965742988]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot10" unique_id=1083145280]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot10" unique_id=1643117557]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot11" type="Control" parent="cashLocker/Grid" unique_id=1961444485]
+[node name="Slot11" type="Control" parent="cashLocker/Grid" unique_id=1459283863]
 anchors_preset = 0
 offset_left = 190.0
 offset_top = 37.0
@@ -4503,7 +4415,7 @@ offset_right = 190.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot11" unique_id=1158237984]
+[node name="Highlight" type="TextureRect" parent="cashLocker/Grid/Slot11" unique_id=1735811711]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4513,22 +4425,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="cashLocker/Grid/Slot11" unique_id=44617955]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="cashLocker/Grid/Slot11" unique_id=2041865811]
+[node name="Item" type="Control" parent="cashLocker/Grid/Slot11" unique_id=1839015090]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Scroll" type="Control" parent="cashLocker/Grid" unique_id=834932500]
+[node name="Scroll" type="Control" parent="cashLocker/Grid" unique_id=209953634]
 anchors_preset = 0
 offset_left = 229.0
 offset_top = 1.0
@@ -4537,7 +4441,7 @@ offset_bottom = 73.0
 script = ExtResource("16_bmgfy")
 pieces = "VScr4"
 
-[node name="Search" type="LineEdit" parent="cashLocker" unique_id=733071357]
+[node name="Search" type="LineEdit" parent="cashLocker" unique_id=2055297954]
 layout_mode = 0
 offset_left = 203.0
 offset_top = 437.0
@@ -4553,7 +4457,7 @@ theme_override_colors/caret_color = Color(0, 0, 0, 1)
 max_length = 20
 context_menu_enabled = false
 
-[node name="Sort" type="Control" parent="cashLocker" unique_id=563582435]
+[node name="Sort" type="Control" parent="cashLocker" unique_id=900522302]
 anchors_preset = 0
 offset_left = 294.0
 offset_top = 436.0
@@ -4562,14 +4466,14 @@ offset_bottom = 454.0
 script = ExtResource("17_1co31")
 options = Array[String](["Newest", "NameDesc", "NameAsc"])
 
-[node name="Button" type="TextureButton" parent="cashLocker/Sort" unique_id=1830109568]
+[node name="Button" type="TextureButton" parent="cashLocker/Sort" unique_id=727674283]
 layout_mode = 0
 texture_normal = SubResource("AtlasTexture_155")
 texture_pressed = SubResource("AtlasTexture_155")
 texture_hover = SubResource("AtlasTexture_155")
 texture_disabled = SubResource("AtlasTexture_155")
 
-[node name="Text" type="Control" parent="cashLocker/Sort" unique_id=1095857276]
+[node name="Text" type="Control" parent="cashLocker/Sort" unique_id=1065468765]
 anchors_preset = 0
 offset_top = 2.0
 offset_right = 90.0
@@ -4578,7 +4482,7 @@ mouse_filter = 2
 script = ExtResource("9_awo5b")
 font = ExtResource("6_rqhpl")
 
-[node name="NoResultText" type="Control" parent="cashLocker" unique_id=293683590]
+[node name="NoResultText" type="Control" parent="cashLocker" unique_id=1289833609]
 visible = false
 anchors_preset = 0
 offset_left = 257.0
@@ -4591,11 +4495,11 @@ text = "No items found."
 font = ExtResource("6_rqhpl")
 color = Color(0.19215687, 0.33333334, 0.4509804, 1)
 
-[node name="itemInven" type="Control" parent="." unique_id=1294890221]
+[node name="itemInven" type="Control" parent="." unique_id=173759577]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="itemInven" unique_id=1356075822]
+[node name="backgrnd" type="TextureRect" parent="itemInven" unique_id=1444545841]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 550.0
@@ -4604,7 +4508,7 @@ offset_bottom = 764.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_169")
 
-[node name="layer_searchBack" type="TextureRect" parent="itemInven" unique_id=702512924]
+[node name="layer_searchBack" type="TextureRect" parent="itemInven" unique_id=549010990]
 layout_mode = 0
 offset_left = 183.0
 offset_top = 616.0
@@ -4613,24 +4517,24 @@ offset_bottom = 634.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_170")
 
-[node name="tab_inven" type="Control" parent="itemInven" unique_id=1435697864]
+[node name="tab_inven" type="Control" parent="itemInven" unique_id=1218397537]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="itemInven/tab_inven" unique_id=305123411]
+[node name="normal" type="Control" parent="itemInven/tab_inven" unique_id=1576459600]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_547")
 
-[node name="selected" type="Control" parent="itemInven/tab_inven" unique_id=868000573]
+[node name="selected" type="Control" parent="itemInven/tab_inven" unique_id=294021313]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_554")
 
-[node name="lt" type="Control" parent="itemInven/tab_inven" unique_id=137360924]
+[node name="lt" type="Control" parent="itemInven/tab_inven" unique_id=528666425]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 586.0
@@ -4638,7 +4542,7 @@ offset_right = 183.0
 offset_bottom = 586.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="itemInven/tab_inven" unique_id=1194263645]
+[node name="rb" type="Control" parent="itemInven/tab_inven" unique_id=1816051217]
 anchors_preset = 0
 offset_left = 387.0
 offset_top = 609.0
@@ -4646,7 +4550,7 @@ offset_right = 387.0
 offset_bottom = 609.0
 mouse_filter = 2
 
-[node name="button_moveToLocker" type="TextureButton" parent="itemInven" unique_id=5087035]
+[node name="button_moveToLocker" type="TextureButton" parent="itemInven" unique_id=73702988]
 layout_mode = 0
 offset_left = 408.0
 offset_top = 616.0
@@ -4659,11 +4563,11 @@ texture_hover = SubResource("AtlasTexture_178")
 texture_disabled = SubResource("AtlasTexture_177")
 metadata/id = 5001
 
-[node name="edit_editSearch" type="Control" parent="itemInven" unique_id=978837723]
+[node name="edit_editSearch" type="Control" parent="itemInven" unique_id=825924468]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="itemInven/edit_editSearch" unique_id=1222991345]
+[node name="lt" type="Control" parent="itemInven/edit_editSearch" unique_id=1838343699]
 anchors_preset = 0
 offset_left = 203.0
 offset_top = 617.0
@@ -4671,7 +4575,7 @@ offset_right = 203.0
 offset_bottom = 617.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="itemInven/edit_editSearch" unique_id=649817452]
+[node name="rb" type="Control" parent="itemInven/edit_editSearch" unique_id=617774401]
 anchors_preset = 0
 offset_left = 278.0
 offset_top = 632.0
@@ -4679,7 +4583,7 @@ offset_right = 278.0
 offset_bottom = 632.0
 mouse_filter = 2
 
-[node name="vector_list_lt" type="Control" parent="itemInven" unique_id=2081005170]
+[node name="vector_list_lt" type="Control" parent="itemInven" unique_id=586187916]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 640.0
@@ -4687,11 +4591,11 @@ offset_right = 183.0
 offset_bottom = 640.0
 mouse_filter = 2
 
-[node name="scroll_scrEntity" type="Control" parent="itemInven" unique_id=460835704]
+[node name="scroll_scrEntity" type="Control" parent="itemInven" unique_id=1102276084]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="itemInven/scroll_scrEntity" unique_id=1021569749]
+[node name="lt" type="Control" parent="itemInven/scroll_scrEntity" unique_id=758837527]
 anchors_preset = 0
 offset_left = 411.0
 offset_top = 639.0
@@ -4699,46 +4603,46 @@ offset_right = 411.0
 offset_bottom = 639.0
 mouse_filter = 2
 
-[node name="combo_sort" type="Control" parent="itemInven" unique_id=1098135118]
+[node name="combo_sort" type="Control" parent="itemInven" unique_id=1383441101]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="button" type="Control" parent="itemInven/combo_sort" unique_id=2015054244]
+[node name="button" type="Control" parent="itemInven/combo_sort" unique_id=903754421]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="itemInven/combo_sort/button" unique_id=1951846025]
+[node name="normal" type="Control" parent="itemInven/combo_sort/button" unique_id=487912566]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_575")
 
-[node name="pressed" type="Control" parent="itemInven/combo_sort/button" unique_id=288407125]
+[node name="pressed" type="Control" parent="itemInven/combo_sort/button" unique_id=338455217]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_582")
 
-[node name="mouseOver" type="Control" parent="itemInven/combo_sort/button" unique_id=2079811625]
+[node name="mouseOver" type="Control" parent="itemInven/combo_sort/button" unique_id=971388701]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_589")
 
-[node name="disabled" type="Control" parent="itemInven/combo_sort/button" unique_id=1860990021]
+[node name="disabled" type="Control" parent="itemInven/combo_sort/button" unique_id=677095204]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_596")
 
-[node name="selected" type="Control" parent="itemInven/combo_sort/button" unique_id=286805005]
+[node name="selected" type="Control" parent="itemInven/combo_sort/button" unique_id=1011554144]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_603")
 
-[node name="lt" type="Control" parent="itemInven/combo_sort" unique_id=1681560729]
+[node name="lt" type="Control" parent="itemInven/combo_sort" unique_id=2117606559]
 anchors_preset = 0
 offset_left = 316.0
 offset_top = 616.0
@@ -4746,7 +4650,7 @@ offset_right = 316.0
 offset_bottom = 616.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="itemInven/combo_sort" unique_id=399439558]
+[node name="rb" type="Control" parent="itemInven/combo_sort" unique_id=700517555]
 anchors_preset = 0
 offset_left = 406.0
 offset_top = 634.0
@@ -4754,7 +4658,7 @@ offset_right = 406.0
 offset_bottom = 634.0
 mouse_filter = 2
 
-[node name="canvas_itemSlot" type="TextureRect" parent="itemInven" unique_id=1538205191]
+[node name="canvas_itemSlot" type="TextureRect" parent="itemInven" unique_id=470132190]
 layout_mode = 0
 offset_left = 183.0
 offset_top = 640.0
@@ -4763,7 +4667,7 @@ offset_bottom = 751.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_182")
 
-[node name="canvas_noResult" type="TextureRect" parent="itemInven" unique_id=463455715]
+[node name="canvas_noResult" type="TextureRect" parent="itemInven" unique_id=28649924]
 visible = false
 layout_mode = 0
 offset_left = 238.0
@@ -4773,7 +4677,7 @@ offset_bottom = 701.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_183")
 
-[node name="vector_noResultText" type="Control" parent="itemInven" unique_id=1989642034]
+[node name="vector_noResultText" type="Control" parent="itemInven" unique_id=1587207155]
 anchors_preset = 0
 offset_left = 257.0
 offset_top = 689.0
@@ -4781,7 +4685,7 @@ offset_right = 257.0
 offset_bottom = 689.0
 mouse_filter = 2
 
-[node name="canvas_askMoveBack" type="TextureRect" parent="itemInven" unique_id=1990851107]
+[node name="canvas_askMoveBack" type="TextureRect" parent="itemInven" unique_id=566478654]
 visible = false
 layout_mode = 0
 offset_left = 178.0
@@ -4791,7 +4695,7 @@ offset_bottom = 635.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_184")
 
-[node name="canvas_askMoveIcon" type="TextureRect" parent="itemInven" unique_id=608805830]
+[node name="canvas_askMoveIcon" type="TextureRect" parent="itemInven" unique_id=1149303804]
 visible = false
 layout_mode = 0
 offset_left = 182.0
@@ -4801,7 +4705,7 @@ offset_bottom = 631.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_185")
 
-[node name="button_askMoveConfirm" type="TextureButton" parent="itemInven" unique_id=521150145]
+[node name="button_askMoveConfirm" type="TextureButton" parent="itemInven" unique_id=1716103066]
 visible = false
 layout_mode = 0
 offset_left = 353.0
@@ -4815,7 +4719,7 @@ texture_hover = SubResource("AtlasTexture_189")
 texture_disabled = SubResource("AtlasTexture_188")
 metadata/id = 5006
 
-[node name="button_askMoveCancel" type="TextureButton" parent="itemInven" unique_id=228837822]
+[node name="button_askMoveCancel" type="TextureButton" parent="itemInven" unique_id=628979419]
 visible = false
 layout_mode = 0
 offset_left = 392.0
@@ -4829,7 +4733,7 @@ texture_hover = SubResource("AtlasTexture_193")
 texture_disabled = SubResource("AtlasTexture_192")
 metadata/id = 5007
 
-[node name="vector_askMoveText" type="Control" parent="itemInven" unique_id=1051984293]
+[node name="vector_askMoveText" type="Control" parent="itemInven" unique_id=407671291]
 anchors_preset = 0
 offset_left = 199.0
 offset_top = 619.0
@@ -4837,7 +4741,7 @@ offset_right = 199.0
 offset_bottom = 619.0
 mouse_filter = 2
 
-[node name="Grid" type="Control" parent="itemInven" unique_id=1225403366]
+[node name="Grid" type="Control" parent="itemInven" unique_id=1410895555]
 anchors_preset = 0
 offset_left = 183.0
 offset_top = 640.0
@@ -4846,11 +4750,11 @@ offset_bottom = 750.0
 script = ExtResource("14_4ixek")
 rows = 3
 
-[node name="Slot0" type="Control" parent="itemInven/Grid" unique_id=774677607]
+[node name="Slot0" type="Control" parent="itemInven/Grid" unique_id=274506345]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot0" unique_id=2016366792]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot0" unique_id=1453372171]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4860,28 +4764,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot0" unique_id=2121218747]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot0" unique_id=228098451]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot0" unique_id=1844294135]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot1" type="Control" parent="itemInven/Grid" unique_id=457366110]
+[node name="Slot1" type="Control" parent="itemInven/Grid" unique_id=650575089]
 anchors_preset = 0
 offset_left = 38.0
 offset_right = 38.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot1" unique_id=1136795981]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot1" unique_id=1637347437]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4891,28 +4787,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot1" unique_id=785133698]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot1" unique_id=803652780]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot1" unique_id=240190503]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot2" type="Control" parent="itemInven/Grid" unique_id=1283324445]
+[node name="Slot2" type="Control" parent="itemInven/Grid" unique_id=1496262668]
 anchors_preset = 0
 offset_left = 76.0
 offset_right = 76.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot2" unique_id=990754606]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot2" unique_id=569051130]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4922,28 +4810,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot2" unique_id=33360267]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot2" unique_id=447118910]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot2" unique_id=955983412]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot3" type="Control" parent="itemInven/Grid" unique_id=313469193]
+[node name="Slot3" type="Control" parent="itemInven/Grid" unique_id=709139097]
 anchors_preset = 0
 offset_left = 114.0
 offset_right = 114.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot3" unique_id=1228385604]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot3" unique_id=1633910772]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4953,28 +4833,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot3" unique_id=86981061]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot3" unique_id=688589204]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot3" unique_id=489761163]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot4" type="Control" parent="itemInven/Grid" unique_id=1305913470]
+[node name="Slot4" type="Control" parent="itemInven/Grid" unique_id=53830719]
 anchors_preset = 0
 offset_left = 152.0
 offset_right = 152.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot4" unique_id=653833981]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot4" unique_id=456110253]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -4984,28 +4856,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot4" unique_id=36194303]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot4" unique_id=777063294]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot4" unique_id=48528906]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot5" type="Control" parent="itemInven/Grid" unique_id=39033189]
+[node name="Slot5" type="Control" parent="itemInven/Grid" unique_id=98325201]
 anchors_preset = 0
 offset_left = 190.0
 offset_right = 190.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot5" unique_id=1413049684]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot5" unique_id=437931326]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5015,28 +4879,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot5" unique_id=122247766]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot5" unique_id=1452968417]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot5" unique_id=2113141301]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot6" type="Control" parent="itemInven/Grid" unique_id=678064041]
+[node name="Slot6" type="Control" parent="itemInven/Grid" unique_id=556226412]
 anchors_preset = 0
 offset_top = 37.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot6" unique_id=1613362381]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot6" unique_id=466017964]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5046,22 +4902,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot6" unique_id=457923824]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot6" unique_id=1318279328]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot6" unique_id=808756087]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot7" type="Control" parent="itemInven/Grid" unique_id=1921197517]
+[node name="Slot7" type="Control" parent="itemInven/Grid" unique_id=907526330]
 anchors_preset = 0
 offset_left = 38.0
 offset_top = 37.0
@@ -5069,7 +4917,7 @@ offset_right = 38.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot7" unique_id=933782419]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot7" unique_id=1588456640]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5079,22 +4927,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot7" unique_id=11363125]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot7" unique_id=1613855116]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot7" unique_id=224196366]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot8" type="Control" parent="itemInven/Grid" unique_id=974464165]
+[node name="Slot8" type="Control" parent="itemInven/Grid" unique_id=1223686743]
 anchors_preset = 0
 offset_left = 76.0
 offset_top = 37.0
@@ -5102,7 +4942,7 @@ offset_right = 76.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot8" unique_id=1110932879]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot8" unique_id=425118982]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5112,22 +4952,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot8" unique_id=381305199]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot8" unique_id=1237686385]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot8" unique_id=394810230]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot9" type="Control" parent="itemInven/Grid" unique_id=491548430]
+[node name="Slot9" type="Control" parent="itemInven/Grid" unique_id=1788838693]
 anchors_preset = 0
 offset_left = 114.0
 offset_top = 37.0
@@ -5135,7 +4967,7 @@ offset_right = 114.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot9" unique_id=1536666696]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot9" unique_id=692076589]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5145,22 +4977,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot9" unique_id=236345568]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot9" unique_id=1125844883]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot9" unique_id=364574730]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot10" type="Control" parent="itemInven/Grid" unique_id=115466259]
+[node name="Slot10" type="Control" parent="itemInven/Grid" unique_id=795740730]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 37.0
@@ -5168,7 +4992,7 @@ offset_right = 152.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot10" unique_id=1150177318]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot10" unique_id=1457218348]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5178,22 +5002,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot10" unique_id=1076917753]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot10" unique_id=481964673]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot10" unique_id=1246180706]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot11" type="Control" parent="itemInven/Grid" unique_id=584168912]
+[node name="Slot11" type="Control" parent="itemInven/Grid" unique_id=33301172]
 anchors_preset = 0
 offset_left = 190.0
 offset_top = 37.0
@@ -5201,7 +5017,7 @@ offset_right = 190.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot11" unique_id=1302017929]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot11" unique_id=1431209247]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5211,28 +5027,20 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot11" unique_id=1214704327]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot11" unique_id=2076472982]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot11" unique_id=1894493464]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot12" type="Control" parent="itemInven/Grid" unique_id=973250182]
+[node name="Slot12" type="Control" parent="itemInven/Grid" unique_id=202992085]
 anchors_preset = 0
 offset_top = 74.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot12" unique_id=43931167]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot12" unique_id=193167779]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5242,22 +5050,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot12" unique_id=719140758]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot12" unique_id=130344854]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot12" unique_id=2124293360]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot13" type="Control" parent="itemInven/Grid" unique_id=1456568911]
+[node name="Slot13" type="Control" parent="itemInven/Grid" unique_id=1089186057]
 anchors_preset = 0
 offset_left = 38.0
 offset_top = 74.0
@@ -5265,7 +5065,7 @@ offset_right = 38.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot13" unique_id=1578062897]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot13" unique_id=1527648644]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5275,22 +5075,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot13" unique_id=403507996]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot13" unique_id=1354465935]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot13" unique_id=905357427]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot14" type="Control" parent="itemInven/Grid" unique_id=397837338]
+[node name="Slot14" type="Control" parent="itemInven/Grid" unique_id=88304568]
 anchors_preset = 0
 offset_left = 76.0
 offset_top = 74.0
@@ -5298,7 +5090,7 @@ offset_right = 76.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot14" unique_id=577702594]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot14" unique_id=56475738]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5308,22 +5100,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot14" unique_id=1930462761]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot14" unique_id=1598060424]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot14" unique_id=483814945]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot15" type="Control" parent="itemInven/Grid" unique_id=1362825349]
+[node name="Slot15" type="Control" parent="itemInven/Grid" unique_id=223757493]
 anchors_preset = 0
 offset_left = 114.0
 offset_top = 74.0
@@ -5331,7 +5115,7 @@ offset_right = 114.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot15" unique_id=1377706127]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot15" unique_id=702207090]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5341,22 +5125,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot15" unique_id=1981897978]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot15" unique_id=969459329]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot15" unique_id=719734984]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot16" type="Control" parent="itemInven/Grid" unique_id=2047467755]
+[node name="Slot16" type="Control" parent="itemInven/Grid" unique_id=1338512861]
 anchors_preset = 0
 offset_left = 152.0
 offset_top = 74.0
@@ -5364,7 +5140,7 @@ offset_right = 152.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot16" unique_id=901229556]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot16" unique_id=1283958059]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5374,22 +5150,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot16" unique_id=1647179433]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot16" unique_id=1715612132]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot16" unique_id=1377022506]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Slot17" type="Control" parent="itemInven/Grid" unique_id=903735002]
+[node name="Slot17" type="Control" parent="itemInven/Grid" unique_id=1686945136]
 anchors_preset = 0
 offset_left = 190.0
 offset_top = 74.0
@@ -5397,7 +5165,7 @@ offset_right = 190.0
 offset_bottom = 74.0
 mouse_filter = 2
 
-[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot17" unique_id=1502733068]
+[node name="Highlight" type="TextureRect" parent="itemInven/Grid/Slot17" unique_id=669778555]
 visible = false
 layout_mode = 0
 offset_left = -2.0
@@ -5407,22 +5175,14 @@ offset_bottom = -2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_245")
 
-[node name="Icon" type="TextureRect" parent="itemInven/Grid/Slot17" unique_id=619011050]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Count" type="Control" parent="itemInven/Grid/Slot17" unique_id=817302621]
+[node name="Item" type="Control" parent="itemInven/Grid/Slot17" unique_id=2117320835]
 anchors_preset = 0
-offset_top = 21.0
-offset_right = 34.0
-offset_bottom = 36.0
+offset_right = 32.0
+offset_bottom = 32.0
 mouse_filter = 2
-script = ExtResource("9_awo5b")
-font = ExtResource("15_w6skf")
-font_size = 11
-color = Color(0, 0, 0, 1)
+script = ExtResource("15_w6skf")
 
-[node name="Scroll" type="Control" parent="itemInven/Grid" unique_id=1276932654]
+[node name="Scroll" type="Control" parent="itemInven/Grid" unique_id=92855901]
 anchors_preset = 0
 offset_left = 228.0
 offset_top = -1.0
@@ -5431,7 +5191,7 @@ offset_bottom = 111.0
 script = ExtResource("16_bmgfy")
 pieces = "VScr4"
 
-[node name="Search" type="LineEdit" parent="itemInven" unique_id=2011209663]
+[node name="Search" type="LineEdit" parent="itemInven" unique_id=22636206]
 layout_mode = 0
 offset_left = 203.0
 offset_top = 617.0
@@ -5447,7 +5207,7 @@ theme_override_colors/caret_color = Color(0, 0, 0, 1)
 max_length = 20
 context_menu_enabled = false
 
-[node name="Sort" type="Control" parent="itemInven" unique_id=406211135]
+[node name="Sort" type="Control" parent="itemInven" unique_id=399579074]
 anchors_preset = 0
 offset_left = 316.0
 offset_top = 616.0
@@ -5456,14 +5216,14 @@ offset_bottom = 634.0
 script = ExtResource("17_1co31")
 options = Array[String](["Default", "NameDesc", "NameAsc"])
 
-[node name="Button" type="TextureButton" parent="itemInven/Sort" unique_id=1721990235]
+[node name="Button" type="TextureButton" parent="itemInven/Sort" unique_id=182995813]
 layout_mode = 0
 texture_normal = SubResource("AtlasTexture_180")
 texture_pressed = SubResource("AtlasTexture_180")
 texture_hover = SubResource("AtlasTexture_180")
 texture_disabled = SubResource("AtlasTexture_180")
 
-[node name="Text" type="Control" parent="itemInven/Sort" unique_id=989566234]
+[node name="Text" type="Control" parent="itemInven/Sort" unique_id=52323467]
 anchors_preset = 0
 offset_top = 2.0
 offset_right = 90.0
@@ -5472,7 +5232,7 @@ mouse_filter = 2
 script = ExtResource("9_awo5b")
 font = ExtResource("6_rqhpl")
 
-[node name="NoResultText" type="Control" parent="itemInven" unique_id=545326968]
+[node name="NoResultText" type="Control" parent="itemInven" unique_id=613737768]
 visible = false
 anchors_preset = 0
 offset_left = 257.0
@@ -5485,38 +5245,38 @@ text = "No items found."
 font = ExtResource("6_rqhpl")
 color = Color(0.19215687, 0.33333334, 0.4509804, 1)
 
-[node name="Tabs" type="Control" parent="itemInven" unique_id=458370947]
+[node name="Tabs" type="Control" parent="itemInven" unique_id=701076418]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab0" type="TextureRect" parent="itemInven/Tabs" unique_id=921047909]
+[node name="Tab0" type="TextureRect" parent="itemInven/Tabs" unique_id=1363809815]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab1" type="TextureRect" parent="itemInven/Tabs" unique_id=1566310025]
+[node name="Tab1" type="TextureRect" parent="itemInven/Tabs" unique_id=1280080434]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="saleEntry" type="Control" parent="." unique_id=1408198527]
+[node name="saleEntry" type="Control" parent="." unique_id=691004204]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="saleEntry" unique_id=671302170]
+[node name="backgrnd" type="TextureRect" parent="saleEntry" unique_id=1061437855]
 layout_mode = 0
 offset_right = 235.0
 offset_bottom = 87.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_194")
 
-[node name="empty" type="TextureRect" parent="saleEntry" unique_id=696309506]
+[node name="empty" type="TextureRect" parent="saleEntry" unique_id=1724217111]
 layout_mode = 0
 offset_right = 235.0
 offset_bottom = 87.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_195")
 
-[node name="posIcon" type="Control" parent="saleEntry" unique_id=335055593]
+[node name="posIcon" type="Control" parent="saleEntry" unique_id=873535283]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 76.0
@@ -5524,7 +5284,7 @@ offset_right = 12.0
 offset_bottom = 76.0
 mouse_filter = 2
 
-[node name="posName" type="Control" parent="saleEntry" unique_id=358835150]
+[node name="posName" type="Control" parent="saleEntry" unique_id=1460599219]
 anchors_preset = 0
 offset_left = 90.0
 offset_top = 11.0
@@ -5532,7 +5292,7 @@ offset_right = 90.0
 offset_bottom = 11.0
 mouse_filter = 2
 
-[node name="posQuantity" type="Control" parent="saleEntry" unique_id=161614004]
+[node name="posQuantity" type="Control" parent="saleEntry" unique_id=1004487799]
 anchors_preset = 0
 offset_left = 223.0
 offset_top = 11.0
@@ -5540,7 +5300,7 @@ offset_right = 223.0
 offset_bottom = 11.0
 mouse_filter = 2
 
-[node name="posOriginalPrice" type="Control" parent="saleEntry" unique_id=1344670818]
+[node name="posOriginalPrice" type="Control" parent="saleEntry" unique_id=1614337197]
 anchors_preset = 0
 offset_left = 222.0
 offset_top = 36.0
@@ -5548,25 +5308,25 @@ offset_right = 222.0
 offset_bottom = 36.0
 mouse_filter = 2
 
-[node name="chkToCart" type="Control" parent="saleEntry" unique_id=1884972060]
+[node name="chkToCart" type="Control" parent="saleEntry" unique_id=196311790]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="unchecked" type="TextureRect" parent="saleEntry/chkToCart" unique_id=1250247430]
+[node name="unchecked" type="TextureRect" parent="saleEntry/chkToCart" unique_id=263420960]
 layout_mode = 0
 offset_right = 17.0
 offset_bottom = 16.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_200")
 
-[node name="checked" type="TextureRect" parent="saleEntry/chkToCart" unique_id=770230631]
+[node name="checked" type="TextureRect" parent="saleEntry/chkToCart" unique_id=908866807]
 layout_mode = 0
 offset_right = 20.0
 offset_bottom = 16.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_201")
 
-[node name="lt" type="Control" parent="saleEntry/chkToCart" unique_id=1265250332]
+[node name="lt" type="Control" parent="saleEntry/chkToCart" unique_id=820592331]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 9.0
@@ -5574,7 +5334,7 @@ offset_right = 62.0
 offset_bottom = 9.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="saleEntry/chkToCart" unique_id=2049888374]
+[node name="rb" type="Control" parent="saleEntry/chkToCart" unique_id=1853442006]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 24.0
@@ -5582,25 +5342,25 @@ offset_right = 80.0
 offset_bottom = 24.0
 mouse_filter = 2
 
-[node name="chkBuy" type="Control" parent="saleEntry" unique_id=338941262]
+[node name="chkBuy" type="Control" parent="saleEntry" unique_id=302939923]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="unchecked" type="TextureRect" parent="saleEntry/chkBuy" unique_id=1809774135]
+[node name="unchecked" type="TextureRect" parent="saleEntry/chkBuy" unique_id=1309149422]
 layout_mode = 0
 offset_right = 17.0
 offset_bottom = 16.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_202")
 
-[node name="checked" type="TextureRect" parent="saleEntry/chkBuy" unique_id=1471819197]
+[node name="checked" type="TextureRect" parent="saleEntry/chkBuy" unique_id=343229934]
 layout_mode = 0
 offset_right = 17.0
 offset_bottom = 16.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_203")
 
-[node name="lt" type="Control" parent="saleEntry/chkBuy" unique_id=1998634835]
+[node name="lt" type="Control" parent="saleEntry/chkBuy" unique_id=1758764701]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 9.0
@@ -5608,7 +5368,7 @@ offset_right = 8.0
 offset_bottom = 9.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="saleEntry/chkBuy" unique_id=1709040203]
+[node name="rb" type="Control" parent="saleEntry/chkBuy" unique_id=907012827]
 anchors_preset = 0
 offset_left = 22.0
 offset_top = 20.0
@@ -5616,81 +5376,81 @@ offset_right = 22.0
 offset_bottom = 20.0
 mouse_filter = 2
 
-[node name="btDetail" type="Control" parent="saleEntry" unique_id=177147732]
+[node name="btDetail" type="Control" parent="saleEntry" unique_id=964657964]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="saleEntry/btDetail" unique_id=1512143942]
+[node name="normal" type="Control" parent="saleEntry/btDetail" unique_id=1338070543]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_665")
 
-[node name="pressed" type="Control" parent="saleEntry/btDetail" unique_id=2116174272]
+[node name="pressed" type="Control" parent="saleEntry/btDetail" unique_id=957898067]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_669")
 
-[node name="disabled" type="Control" parent="saleEntry/btDetail" unique_id=111779780]
+[node name="disabled" type="Control" parent="saleEntry/btDetail" unique_id=1421050852]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_673")
 
-[node name="mouseOver" type="Control" parent="saleEntry/btDetail" unique_id=348506439]
+[node name="mouseOver" type="Control" parent="saleEntry/btDetail" unique_id=963051030]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_677")
 
-[node name="btBuy" type="Control" parent="saleEntry" unique_id=1586433203]
+[node name="btBuy" type="Control" parent="saleEntry" unique_id=950237634]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="saleEntry/btBuy" unique_id=1454460766]
+[node name="normal" type="Control" parent="saleEntry/btBuy" unique_id=1917015249]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_681")
 
-[node name="pressed" type="Control" parent="saleEntry/btBuy" unique_id=416949882]
+[node name="pressed" type="Control" parent="saleEntry/btBuy" unique_id=171824490]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_685")
 
-[node name="disabled" type="Control" parent="saleEntry/btBuy" unique_id=1638498208]
+[node name="disabled" type="Control" parent="saleEntry/btBuy" unique_id=1424570788]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_689")
 
-[node name="mouseOver" type="Control" parent="saleEntry/btBuy" unique_id=813380147]
+[node name="mouseOver" type="Control" parent="saleEntry/btBuy" unique_id=608108479]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_693")
 
-[node name="chkCoupon" type="Control" parent="saleEntry" unique_id=949005566]
+[node name="chkCoupon" type="Control" parent="saleEntry" unique_id=1084861714]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="unchecked" type="TextureRect" parent="saleEntry/chkCoupon" unique_id=904177174]
+[node name="unchecked" type="TextureRect" parent="saleEntry/chkCoupon" unique_id=277606011]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_212")
 
-[node name="checked" type="TextureRect" parent="saleEntry/chkCoupon" unique_id=1333814437]
+[node name="checked" type="TextureRect" parent="saleEntry/chkCoupon" unique_id=559600443]
 layout_mode = 0
 offset_right = 239.0
 offset_bottom = 91.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_213")
 
-[node name="lt" type="Control" parent="saleEntry/chkCoupon" unique_id=2120205596]
+[node name="lt" type="Control" parent="saleEntry/chkCoupon" unique_id=1108411837]
 anchors_preset = 0
 offset_left = -4.0
 offset_top = -3.0
@@ -5698,7 +5458,7 @@ offset_right = -4.0
 offset_bottom = -3.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="saleEntry/chkCoupon" unique_id=1147738091]
+[node name="rb" type="Control" parent="saleEntry/chkCoupon" unique_id=1626305895]
 anchors_preset = 0
 offset_left = -4.0
 offset_top = -3.0
@@ -5706,28 +5466,28 @@ offset_right = -4.0
 offset_bottom = -3.0
 mouse_filter = 2
 
-[node name="canvas_itemBoxNotice" type="TextureRect" parent="saleEntry" unique_id=778796843]
+[node name="canvas_itemBoxNotice" type="TextureRect" parent="saleEntry" unique_id=1464024793]
 layout_mode = 0
 offset_right = 75.0
 offset_bottom = 71.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_214")
 
-[node name="discountRateBack" type="TextureRect" parent="saleEntry" unique_id=380761343]
+[node name="discountRateBack" type="TextureRect" parent="saleEntry" unique_id=138551320]
 layout_mode = 0
 offset_right = 35.0
 offset_bottom = 13.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_215")
 
-[node name="canvas_stock" type="TextureRect" parent="saleEntry" unique_id=504700773]
+[node name="canvas_stock" type="TextureRect" parent="saleEntry" unique_id=700641088]
 layout_mode = 0
 offset_right = 49.0
 offset_bottom = 15.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_216")
 
-[node name="male" type="TextureRect" parent="saleEntry" unique_id=340271391]
+[node name="male" type="TextureRect" parent="saleEntry" unique_id=1145116051]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 68.0
@@ -5736,7 +5496,7 @@ offset_bottom = 77.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_217")
 
-[node name="female" type="TextureRect" parent="saleEntry" unique_id=637782759]
+[node name="female" type="TextureRect" parent="saleEntry" unique_id=589347057]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 68.0
@@ -5745,7 +5505,7 @@ offset_bottom = 77.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_218")
 
-[node name="posDiscountRateText" type="Control" parent="saleEntry" unique_id=749772616]
+[node name="posDiscountRateText" type="Control" parent="saleEntry" unique_id=1301504359]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 1.0
@@ -5753,7 +5513,7 @@ offset_right = 12.0
 offset_bottom = 1.0
 mouse_filter = 2
 
-[node name="posDiscountRateLabel" type="Control" parent="saleEntry" unique_id=1287185562]
+[node name="posDiscountRateLabel" type="Control" parent="saleEntry" unique_id=834895435]
 anchors_preset = 0
 offset_left = 86.0
 offset_top = 52.0
@@ -5761,40 +5521,40 @@ offset_right = 86.0
 offset_bottom = 52.0
 mouse_filter = 2
 
-[node name="checkOut" type="Control" parent="." unique_id=987254620]
+[node name="checkOut" type="Control" parent="." unique_id=1132209465]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd_t" type="TextureRect" parent="checkOut" unique_id=183867484]
+[node name="backgrnd_t" type="TextureRect" parent="checkOut" unique_id=2058076028]
 layout_mode = 0
 offset_right = 442.0
 offset_bottom = 80.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_219")
 
-[node name="backgrnd_c" type="TextureRect" parent="checkOut" unique_id=1126723377]
+[node name="backgrnd_c" type="TextureRect" parent="checkOut" unique_id=1187861896]
 layout_mode = 0
 offset_right = 442.0
 offset_bottom = 5.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_220")
 
-[node name="backgrnd_b" type="TextureRect" parent="checkOut" unique_id=333695787]
+[node name="backgrnd_b" type="TextureRect" parent="checkOut" unique_id=141159244]
 layout_mode = 0
 offset_right = 442.0
 offset_bottom = 180.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_221")
 
-[node name="backgrnd_line" type="TextureRect" parent="checkOut" unique_id=1431594582]
+[node name="backgrnd_line" type="TextureRect" parent="checkOut" unique_id=1340654383]
 layout_mode = 0
 offset_right = 424.0
 offset_bottom = 2.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_222")
 
-[node name="vector_entity_lt" type="Control" parent="checkOut" unique_id=2114248893]
+[node name="vector_entity_lt" type="Control" parent="checkOut" unique_id=1756335955]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 34.0
@@ -5802,67 +5562,67 @@ offset_right = 2.0
 offset_bottom = 34.0
 mouse_filter = 2
 
-[node name="entity" type="Control" parent="checkOut" unique_id=735231094]
+[node name="entity" type="Control" parent="checkOut" unique_id=316569287]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="btPlus" type="Control" parent="checkOut/entity" unique_id=266097753]
+[node name="btPlus" type="Control" parent="checkOut/entity" unique_id=1208225215]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="checkOut/entity/btPlus" unique_id=1560023421]
+[node name="normal" type="Control" parent="checkOut/entity/btPlus" unique_id=1141073333]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_719")
 
-[node name="pressed" type="Control" parent="checkOut/entity/btPlus" unique_id=1712151357]
+[node name="pressed" type="Control" parent="checkOut/entity/btPlus" unique_id=1168032571]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_723")
 
-[node name="disabled" type="Control" parent="checkOut/entity/btPlus" unique_id=1136692887]
+[node name="disabled" type="Control" parent="checkOut/entity/btPlus" unique_id=1185576806]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_727")
 
-[node name="mouseOver" type="Control" parent="checkOut/entity/btPlus" unique_id=1701825386]
+[node name="mouseOver" type="Control" parent="checkOut/entity/btPlus" unique_id=328179359]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_731")
 
-[node name="btMinus" type="Control" parent="checkOut/entity" unique_id=1987765022]
+[node name="btMinus" type="Control" parent="checkOut/entity" unique_id=1927043891]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="checkOut/entity/btMinus" unique_id=1560544160]
+[node name="normal" type="Control" parent="checkOut/entity/btMinus" unique_id=1288610194]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_735")
 
-[node name="pressed" type="Control" parent="checkOut/entity/btMinus" unique_id=1496989729]
+[node name="pressed" type="Control" parent="checkOut/entity/btMinus" unique_id=1918525723]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_739")
 
-[node name="disabled" type="Control" parent="checkOut/entity/btMinus" unique_id=971516805]
+[node name="disabled" type="Control" parent="checkOut/entity/btMinus" unique_id=1204672854]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_743")
 
-[node name="mouseOver" type="Control" parent="checkOut/entity/btMinus" unique_id=1268410128]
+[node name="mouseOver" type="Control" parent="checkOut/entity/btMinus" unique_id=22282763]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_747")
 
-[node name="iconBackgrnd" type="TextureRect" parent="checkOut/entity" unique_id=1139885164]
+[node name="iconBackgrnd" type="TextureRect" parent="checkOut/entity" unique_id=806249084]
 layout_mode = 0
 offset_left = 29.0
 offset_top = 3.0
@@ -5871,7 +5631,7 @@ offset_bottom = 46.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_231")
 
-[node name="posName" type="Control" parent="checkOut/entity" unique_id=1560712854]
+[node name="posName" type="Control" parent="checkOut/entity" unique_id=907714601]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 3.0
@@ -5879,7 +5639,7 @@ offset_right = 81.0
 offset_bottom = 3.0
 mouse_filter = 2
 
-[node name="posDesc" type="Control" parent="checkOut/entity" unique_id=1958809137]
+[node name="posDesc" type="Control" parent="checkOut/entity" unique_id=1906797050]
 anchors_preset = 0
 offset_left = 81.0
 offset_top = 16.0
@@ -5887,7 +5647,7 @@ offset_right = 81.0
 offset_bottom = 16.0
 mouse_filter = 2
 
-[node name="posPrice" type="Control" parent="checkOut/entity" unique_id=708823339]
+[node name="posPrice" type="Control" parent="checkOut/entity" unique_id=1167083413]
 anchors_preset = 0
 offset_left = 429.0
 offset_top = 35.0
@@ -5895,7 +5655,7 @@ offset_right = 429.0
 offset_bottom = 35.0
 mouse_filter = 2
 
-[node name="posIcon" type="Control" parent="checkOut/entity" unique_id=1757041875]
+[node name="posIcon" type="Control" parent="checkOut/entity" unique_id=924723307]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 11.0
@@ -5903,11 +5663,11 @@ offset_right = 35.0
 offset_bottom = 11.0
 mouse_filter = 2
 
-[node name="editCount" type="Control" parent="checkOut/entity" unique_id=792873851]
+[node name="editCount" type="Control" parent="checkOut/entity" unique_id=659928814]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="checkOut/entity/editCount" unique_id=966680506]
+[node name="lt" type="Control" parent="checkOut/entity/editCount" unique_id=1492536502]
 anchors_preset = 0
 offset_left = 93.0
 offset_top = 31.0
@@ -5915,7 +5675,7 @@ offset_right = 93.0
 offset_bottom = 31.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="checkOut/entity/editCount" unique_id=1930884691]
+[node name="rb" type="Control" parent="checkOut/entity/editCount" unique_id=1847104723]
 anchors_preset = 0
 offset_left = 128.0
 offset_top = 46.0
@@ -5923,11 +5683,11 @@ offset_right = 128.0
 offset_bottom = 46.0
 mouse_filter = 2
 
-[node name="chkSelect" type="Control" parent="checkOut/entity" unique_id=1225328411]
+[node name="chkSelect" type="Control" parent="checkOut/entity" unique_id=307028932]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="checkOut/entity/chkSelect" unique_id=1738761976]
+[node name="lt" type="Control" parent="checkOut/entity/chkSelect" unique_id=301002147]
 anchors_preset = 0
 offset_left = 10.0
 offset_top = 14.0
@@ -5935,7 +5695,7 @@ offset_right = 10.0
 offset_bottom = 14.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="checkOut/entity/chkSelect" unique_id=668588480]
+[node name="rb" type="Control" parent="checkOut/entity/chkSelect" unique_id=1914396956]
 anchors_preset = 0
 offset_left = 23.0
 offset_top = 29.0
@@ -5943,11 +5703,11 @@ offset_right = 23.0
 offset_bottom = 29.0
 mouse_filter = 2
 
-[node name="tail" type="Control" parent="checkOut" unique_id=1453491125]
+[node name="tail" type="Control" parent="checkOut" unique_id=1306613978]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_leafPointBackgrnd" type="TextureRect" parent="checkOut/tail" unique_id=837425022]
+[node name="canvas_leafPointBackgrnd" type="TextureRect" parent="checkOut/tail" unique_id=1787162329]
 layout_mode = 0
 offset_left = 78.0
 offset_top = 18.0
@@ -5956,7 +5716,7 @@ offset_bottom = 38.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_232")
 
-[node name="vector_posTotalPrice" type="Control" parent="checkOut/tail" unique_id=850111987]
+[node name="vector_posTotalPrice" type="Control" parent="checkOut/tail" unique_id=664662288]
 anchors_preset = 0
 offset_left = 429.0
 offset_top = 20.0
@@ -5964,7 +5724,7 @@ offset_right = 429.0
 offset_bottom = 20.0
 mouse_filter = 2
 
-[node name="vector_posFinalCost" type="Control" parent="checkOut/tail" unique_id=581525092]
+[node name="vector_posFinalCost" type="Control" parent="checkOut/tail" unique_id=1154350688]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 20.0
@@ -5972,7 +5732,7 @@ offset_right = 14.0
 offset_bottom = 20.0
 mouse_filter = 2
 
-[node name="vector_posAttentionTitle" type="Control" parent="checkOut/tail" unique_id=548976136]
+[node name="vector_posAttentionTitle" type="Control" parent="checkOut/tail" unique_id=1587280665]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 43.0
@@ -5980,7 +5740,7 @@ offset_right = 8.0
 offset_bottom = 43.0
 mouse_filter = 2
 
-[node name="vector_posAttentionDesc_lt" type="Control" parent="checkOut/tail" unique_id=1864268903]
+[node name="vector_posAttentionDesc_lt" type="Control" parent="checkOut/tail" unique_id=1767645888]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 59.0
@@ -5988,7 +5748,7 @@ offset_right = 8.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="vector_posAttentionDesc_rb" type="Control" parent="checkOut/tail" unique_id=633334920]
+[node name="vector_posAttentionDesc_rb" type="Control" parent="checkOut/tail" unique_id=557810086]
 anchors_preset = 0
 offset_left = 429.0
 offset_top = 117.0
@@ -5996,7 +5756,7 @@ offset_right = 429.0
 offset_bottom = 117.0
 mouse_filter = 2
 
-[node name="vector_posConfirmMsg" type="Control" parent="checkOut/tail" unique_id=659535105]
+[node name="vector_posConfirmMsg" type="Control" parent="checkOut/tail" unique_id=874933728]
 anchors_preset = 0
 offset_left = 9.0
 offset_top = 127.0
@@ -6004,7 +5764,7 @@ offset_right = 9.0
 offset_bottom = 127.0
 mouse_filter = 2
 
-[node name="vector_posLeafPoint" type="Control" parent="checkOut/tail" unique_id=629278901]
+[node name="vector_posLeafPoint" type="Control" parent="checkOut/tail" unique_id=1626772855]
 anchors_preset = 0
 offset_left = 105.0
 offset_top = 21.0
@@ -6012,7 +5772,7 @@ offset_right = 105.0
 offset_bottom = 21.0
 mouse_filter = 2
 
-[node name="button_buy" type="TextureButton" parent="checkOut/tail" unique_id=1159555293]
+[node name="button_buy" type="TextureButton" parent="checkOut/tail" unique_id=1772267764]
 layout_mode = 0
 offset_left = 233.0
 offset_top = 154.0
@@ -6025,7 +5785,7 @@ texture_hover = SubResource("AtlasTexture_236")
 texture_disabled = SubResource("AtlasTexture_235")
 metadata/id = 2000
 
-[node name="button_gift" type="TextureButton" parent="checkOut/tail" unique_id=872012388]
+[node name="button_gift" type="TextureButton" parent="checkOut/tail" unique_id=484524488]
 layout_mode = 0
 offset_left = 301.0
 offset_top = 154.0
@@ -6038,7 +5798,7 @@ texture_hover = SubResource("AtlasTexture_240")
 texture_disabled = SubResource("AtlasTexture_239")
 metadata/id = 2001
 
-[node name="button_cancel" type="TextureButton" parent="checkOut/tail" unique_id=1176806091]
+[node name="button_cancel" type="TextureButton" parent="checkOut/tail" unique_id=549611301]
 layout_mode = 0
 offset_left = 369.0
 offset_top = 154.0
@@ -6051,11 +5811,11 @@ texture_hover = SubResource("AtlasTexture_244")
 texture_disabled = SubResource("AtlasTexture_243")
 metadata/id = 2002
 
-[node name="check_leafPoint" type="Control" parent="checkOut/tail" unique_id=1215141237]
+[node name="check_leafPoint" type="Control" parent="checkOut/tail" unique_id=2042786056]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="checkOut/tail/check_leafPoint" unique_id=1450669944]
+[node name="lt" type="Control" parent="checkOut/tail/check_leafPoint" unique_id=490172773]
 anchors_preset = 0
 offset_left = 80.0
 offset_top = 21.0
@@ -6063,7 +5823,7 @@ offset_right = 80.0
 offset_bottom = 21.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="checkOut/tail/check_leafPoint" unique_id=1330047397]
+[node name="rb" type="Control" parent="checkOut/tail/check_leafPoint" unique_id=1353394245]
 anchors_preset = 0
 offset_left = 161.0
 offset_top = 35.0
@@ -6071,19 +5831,19 @@ offset_right = 161.0
 offset_bottom = 35.0
 mouse_filter = 2
 
-[node name="sendGift" type="Control" parent="." unique_id=1258603640]
+[node name="sendGift" type="Control" parent="." unique_id=772580504]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="sendGift" unique_id=667016821]
+[node name="backgrnd" type="TextureRect" parent="sendGift" unique_id=235607738]
 layout_mode = 0
 offset_right = 265.0
 offset_bottom = 219.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_246")
 
-[node name="button_confirm" type="TextureButton" parent="sendGift" unique_id=819460680]
+[node name="button_confirm" type="TextureButton" parent="sendGift" unique_id=2091078826]
 layout_mode = 0
 offset_left = 123.0
 offset_top = 193.0
@@ -6096,7 +5856,7 @@ texture_hover = SubResource("AtlasTexture_250")
 texture_disabled = SubResource("AtlasTexture_249")
 metadata/id = 5000
 
-[node name="button_cancel" type="TextureButton" parent="sendGift" unique_id=1870287420]
+[node name="button_cancel" type="TextureButton" parent="sendGift" unique_id=428329161]
 layout_mode = 0
 offset_left = 192.0
 offset_top = 193.0
@@ -6109,11 +5869,11 @@ texture_hover = SubResource("AtlasTexture_254")
 texture_disabled = SubResource("AtlasTexture_253")
 metadata/id = 5001
 
-[node name="edit_receiver" type="Control" parent="sendGift" unique_id=2090041871]
+[node name="edit_receiver" type="Control" parent="sendGift" unique_id=483164920]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="sendGift/edit_receiver" unique_id=264962280]
+[node name="lt" type="Control" parent="sendGift/edit_receiver" unique_id=269205031]
 anchors_preset = 0
 offset_left = 15.0
 offset_top = 103.0
@@ -6121,7 +5881,7 @@ offset_right = 15.0
 offset_bottom = 103.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="sendGift/edit_receiver" unique_id=811240781]
+[node name="rb" type="Control" parent="sendGift/edit_receiver" unique_id=324849038]
 anchors_preset = 0
 offset_left = 246.0
 offset_top = 117.0
@@ -6129,11 +5889,11 @@ offset_right = 246.0
 offset_bottom = 117.0
 mouse_filter = 2
 
-[node name="mledit_message" type="Control" parent="sendGift" unique_id=1408048039]
+[node name="mledit_message" type="Control" parent="sendGift" unique_id=771379800]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="sendGift/mledit_message" unique_id=1034907424]
+[node name="lt" type="Control" parent="sendGift/mledit_message" unique_id=481680310]
 anchors_preset = 0
 offset_left = 15.0
 offset_top = 142.0
@@ -6141,7 +5901,7 @@ offset_right = 15.0
 offset_bottom = 142.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="sendGift/mledit_message" unique_id=183234144]
+[node name="rb" type="Control" parent="sendGift/mledit_message" unique_id=451608271]
 anchors_preset = 0
 offset_left = 246.0
 offset_top = 172.0
@@ -6149,7 +5909,7 @@ offset_right = 246.0
 offset_bottom = 172.0
 mouse_filter = 2
 
-[node name="vector_itemslot" type="Control" parent="sendGift" unique_id=1311113066]
+[node name="vector_itemslot" type="Control" parent="sendGift" unique_id=343829363]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 39.0
@@ -6157,7 +5917,7 @@ offset_right = 18.0
 offset_bottom = 39.0
 mouse_filter = 2
 
-[node name="vector_itemname" type="Control" parent="sendGift" unique_id=1399664376]
+[node name="vector_itemname" type="Control" parent="sendGift" unique_id=761051255]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 32.0
@@ -6165,7 +5925,7 @@ offset_right = 62.0
 offset_bottom = 32.0
 mouse_filter = 2
 
-[node name="vector_expire" type="Control" parent="sendGift" unique_id=2072432625]
+[node name="vector_expire" type="Control" parent="sendGift" unique_id=641056458]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 43.0
@@ -6173,7 +5933,7 @@ offset_right = 62.0
 offset_bottom = 43.0
 mouse_filter = 2
 
-[node name="vector_price" type="Control" parent="sendGift" unique_id=1361625271]
+[node name="vector_price" type="Control" parent="sendGift" unique_id=267637627]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 59.0
@@ -6181,7 +5941,7 @@ offset_right = 62.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="vector_recipient" type="Control" parent="sendGift" unique_id=1463422221]
+[node name="vector_recipient" type="Control" parent="sendGift" unique_id=1887578459]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 84.0
@@ -6189,7 +5949,7 @@ offset_right = 14.0
 offset_bottom = 84.0
 mouse_filter = 2
 
-[node name="vector_giftmessage" type="Control" parent="sendGift" unique_id=207078939]
+[node name="vector_giftmessage" type="Control" parent="sendGift" unique_id=1623096852]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 124.0
@@ -6197,7 +5957,7 @@ offset_right = 14.0
 offset_bottom = 124.0
 mouse_filter = 2
 
-[node name="vector_DisableMsgEditLT" type="Control" parent="sendGift" unique_id=1678715097]
+[node name="vector_DisableMsgEditLT" type="Control" parent="sendGift" unique_id=122490276]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 142.0
@@ -6205,7 +5965,7 @@ offset_right = 14.0
 offset_bottom = 142.0
 mouse_filter = 2
 
-[node name="vector_DisableMsgEditRB" type="Control" parent="sendGift" unique_id=1708965158]
+[node name="vector_DisableMsgEditRB" type="Control" parent="sendGift" unique_id=618836013]
 anchors_preset = 0
 offset_left = 249.0
 offset_top = 174.0
@@ -6213,19 +5973,19 @@ offset_right = 249.0
 offset_bottom = 174.0
 mouse_filter = 2
 
-[node name="receiveGift" type="Control" parent="." unique_id=1987898379]
+[node name="receiveGift" type="Control" parent="." unique_id=1164252688]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="receiveGift" unique_id=1179241986]
+[node name="backgrnd" type="TextureRect" parent="receiveGift" unique_id=1141084350]
 layout_mode = 0
 offset_right = 265.0
 offset_bottom = 219.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_255")
 
-[node name="button_accept" type="TextureButton" parent="receiveGift" unique_id=1102656938]
+[node name="button_accept" type="TextureButton" parent="receiveGift" unique_id=1345359906]
 layout_mode = 0
 offset_left = 123.0
 offset_top = 193.0
@@ -6238,7 +5998,7 @@ texture_hover = SubResource("AtlasTexture_259")
 texture_disabled = SubResource("AtlasTexture_258")
 metadata/id = 5000
 
-[node name="button_cancel" type="TextureButton" parent="receiveGift" unique_id=577930936]
+[node name="button_cancel" type="TextureButton" parent="receiveGift" unique_id=2000073505]
 layout_mode = 0
 offset_left = 192.0
 offset_top = 193.0
@@ -6251,11 +6011,11 @@ texture_hover = SubResource("AtlasTexture_263")
 texture_disabled = SubResource("AtlasTexture_262")
 metadata/id = 5001
 
-[node name="mledit_replyinput" type="Control" parent="receiveGift" unique_id=1275029676]
+[node name="mledit_replyinput" type="Control" parent="receiveGift" unique_id=1846105835]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="receiveGift/mledit_replyinput" unique_id=1951506081]
+[node name="lt" type="Control" parent="receiveGift/mledit_replyinput" unique_id=155631177]
 anchors_preset = 0
 offset_left = 15.0
 offset_top = 142.0
@@ -6263,7 +6023,7 @@ offset_right = 15.0
 offset_bottom = 142.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="receiveGift/mledit_replyinput" unique_id=321347387]
+[node name="rb" type="Control" parent="receiveGift/mledit_replyinput" unique_id=514293049]
 anchors_preset = 0
 offset_left = 246.0
 offset_top = 172.0
@@ -6271,7 +6031,7 @@ offset_right = 246.0
 offset_bottom = 172.0
 mouse_filter = 2
 
-[node name="vector_itemslot" type="Control" parent="receiveGift" unique_id=235143022]
+[node name="vector_itemslot" type="Control" parent="receiveGift" unique_id=51813290]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 39.0
@@ -6279,7 +6039,7 @@ offset_right = 18.0
 offset_bottom = 39.0
 mouse_filter = 2
 
-[node name="vector_itemname" type="Control" parent="receiveGift" unique_id=1873128270]
+[node name="vector_itemname" type="Control" parent="receiveGift" unique_id=634676191]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 32.0
@@ -6287,7 +6047,7 @@ offset_right = 62.0
 offset_bottom = 32.0
 mouse_filter = 2
 
-[node name="vector_sender" type="Control" parent="receiveGift" unique_id=243731572]
+[node name="vector_sender" type="Control" parent="receiveGift" unique_id=1679250324]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 45.0
@@ -6295,7 +6055,7 @@ offset_right = 62.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_labelSent" type="Control" parent="receiveGift" unique_id=833702638]
+[node name="vector_labelSent" type="Control" parent="receiveGift" unique_id=1269407717]
 anchors_preset = 0
 offset_left = 62.0
 offset_top = 59.0
@@ -6303,7 +6063,7 @@ offset_right = 62.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="vector_giftmessage" type="Control" parent="receiveGift" unique_id=918761262]
+[node name="vector_giftmessage" type="Control" parent="receiveGift" unique_id=1596170848]
 anchors_preset = 0
 offset_left = 17.0
 offset_top = 90.0
@@ -6311,7 +6071,7 @@ offset_right = 17.0
 offset_bottom = 90.0
 mouse_filter = 2
 
-[node name="vector_labelReply" type="Control" parent="receiveGift" unique_id=1904861725]
+[node name="vector_labelReply" type="Control" parent="receiveGift" unique_id=1647644129]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 125.0
@@ -6319,7 +6079,7 @@ offset_right = 14.0
 offset_bottom = 125.0
 mouse_filter = 2
 
-[node name="vector_DisableAcceptMessageLT" type="Control" parent="receiveGift" unique_id=2045350211]
+[node name="vector_DisableAcceptMessageLT" type="Control" parent="receiveGift" unique_id=597647261]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 142.0
@@ -6327,7 +6087,7 @@ offset_right = 14.0
 offset_bottom = 142.0
 mouse_filter = 2
 
-[node name="vector_DisableAcceptMessageRB" type="Control" parent="receiveGift" unique_id=74453138]
+[node name="vector_DisableAcceptMessageRB" type="Control" parent="receiveGift" unique_id=972977668]
 anchors_preset = 0
 offset_left = 249.0
 offset_top = 174.0
@@ -6335,39 +6095,39 @@ offset_right = 249.0
 offset_bottom = 174.0
 mouse_filter = 2
 
-[node name="packageDetail" type="Control" parent="." unique_id=20646909]
+[node name="packageDetail" type="Control" parent="." unique_id=135825142]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd_t" type="TextureRect" parent="packageDetail" unique_id=1996143574]
+[node name="backgrnd_t" type="TextureRect" parent="packageDetail" unique_id=1042578556]
 layout_mode = 0
 offset_right = 398.0
 offset_bottom = 118.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_264")
 
-[node name="backgrnd_c" type="TextureRect" parent="packageDetail" unique_id=547005181]
+[node name="backgrnd_c" type="TextureRect" parent="packageDetail" unique_id=971555562]
 layout_mode = 0
 offset_right = 398.0
 offset_bottom = 6.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_265")
 
-[node name="backgrnd_b" type="TextureRect" parent="packageDetail" unique_id=557181211]
+[node name="backgrnd_b" type="TextureRect" parent="packageDetail" unique_id=416881004]
 layout_mode = 0
 offset_right = 398.0
 offset_bottom = 17.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_266")
 
-[node name="vector_entity_offset" type="Control" parent="packageDetail" unique_id=598306920]
+[node name="vector_entity_offset" type="Control" parent="packageDetail" unique_id=187611114]
 anchors_preset = 0
 offset_left = 10.0
 offset_right = 10.0
 mouse_filter = 2
 
-[node name="vector_icon" type="Control" parent="packageDetail" unique_id=9336525]
+[node name="vector_icon" type="Control" parent="packageDetail" unique_id=1680152678]
 anchors_preset = 0
 offset_left = 17.0
 offset_top = 97.0
@@ -6375,7 +6135,7 @@ offset_right = 17.0
 offset_bottom = 97.0
 mouse_filter = 2
 
-[node name="vector_packageName" type="Control" parent="packageDetail" unique_id=1575107145]
+[node name="vector_packageName" type="Control" parent="packageDetail" unique_id=549120092]
 anchors_preset = 0
 offset_left = 96.0
 offset_top = 47.0
@@ -6383,7 +6143,7 @@ offset_right = 96.0
 offset_bottom = 47.0
 mouse_filter = 2
 
-[node name="vector_entityCount" type="Control" parent="packageDetail" unique_id=1253084961]
+[node name="vector_entityCount" type="Control" parent="packageDetail" unique_id=1634619261]
 anchors_preset = 0
 offset_left = 96.0
 offset_top = 66.0
@@ -6391,18 +6151,18 @@ offset_right = 96.0
 offset_bottom = 66.0
 mouse_filter = 2
 
-[node name="entity" type="Control" parent="packageDetail" unique_id=974278797]
+[node name="entity" type="Control" parent="packageDetail" unique_id=1300866845]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="packageDetail/entity" unique_id=1637253501]
+[node name="backgrnd" type="TextureRect" parent="packageDetail/entity" unique_id=317511536]
 layout_mode = 0
 offset_right = 188.0
 offset_bottom = 41.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_267")
 
-[node name="name" type="Control" parent="packageDetail/entity" unique_id=683537831]
+[node name="name" type="Control" parent="packageDetail/entity" unique_id=1266428095]
 anchors_preset = 0
 offset_left = 43.0
 offset_top = 2.0
@@ -6410,7 +6170,7 @@ offset_right = 43.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="count" type="Control" parent="packageDetail/entity" unique_id=301238349]
+[node name="count" type="Control" parent="packageDetail/entity" unique_id=609715489]
 anchors_preset = 0
 offset_left = 43.0
 offset_top = 23.0
@@ -6418,7 +6178,7 @@ offset_right = 43.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="icon" type="Control" parent="packageDetail/entity" unique_id=1802398941]
+[node name="icon" type="Control" parent="packageDetail/entity" unique_id=1493210526]
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 37.0
@@ -6426,7 +6186,7 @@ offset_right = 4.0
 offset_bottom = 37.0
 mouse_filter = 2
 
-[node name="button_close" type="TextureButton" parent="packageDetail" unique_id=961409222]
+[node name="button_close" type="TextureButton" parent="packageDetail" unique_id=1414130129]
 layout_mode = 0
 offset_left = 379.0
 offset_top = 6.0
@@ -6439,12 +6199,12 @@ texture_hover = SubResource("AtlasTexture_271")
 texture_disabled = SubResource("AtlasTexture_270")
 metadata/id = 1000
 
-[node name="tooltipPackage" type="Control" parent="." unique_id=583056118]
+[node name="tooltipPackage" type="Control" parent="." unique_id=406754168]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="total" type="TextureRect" parent="tooltipPackage" unique_id=758416344]
+[node name="total" type="TextureRect" parent="tooltipPackage" unique_id=1448618869]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
@@ -6453,7 +6213,7 @@ offset_bottom = 12.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_272")
 
-[node name="arrow" type="TextureRect" parent="tooltipPackage" unique_id=1721950974]
+[node name="arrow" type="TextureRect" parent="tooltipPackage" unique_id=1044677780]
 layout_mode = 0
 offset_top = 4.0
 offset_right = 7.0
@@ -6461,33 +6221,33 @@ offset_bottom = 11.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_273")
 
-[node name="line" type="TextureRect" parent="tooltipPackage" unique_id=1698241561]
+[node name="line" type="TextureRect" parent="tooltipPackage" unique_id=1264639619]
 layout_mode = 0
 offset_right = 219.0
 offset_bottom = 1.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_274")
 
-[node name="iconback" type="TextureRect" parent="tooltipPackage" unique_id=571549726]
+[node name="iconback" type="TextureRect" parent="tooltipPackage" unique_id=1535207590]
 layout_mode = 0
 offset_right = 34.0
 offset_bottom = 34.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_275")
 
-[node name="entity_icon" type="Control" parent="tooltipPackage" unique_id=316892643]
+[node name="entity_icon" type="Control" parent="tooltipPackage" unique_id=1928528213]
 anchors_preset = 0
 offset_top = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 
-[node name="entity_name" type="Control" parent="tooltipPackage" unique_id=943996281]
+[node name="entity_name" type="Control" parent="tooltipPackage" unique_id=439924454]
 anchors_preset = 0
 offset_left = 39.0
 offset_right = 39.0
 mouse_filter = 2
 
-[node name="entity_price" type="Control" parent="tooltipPackage" unique_id=499621578]
+[node name="entity_price" type="Control" parent="tooltipPackage" unique_id=1965894965]
 anchors_preset = 0
 offset_left = 39.0
 offset_top = 16.0
@@ -6495,7 +6255,7 @@ offset_right = 39.0
 offset_bottom = 16.0
 mouse_filter = 2
 
-[node name="discountback" type="TextureRect" parent="tooltipPackage" unique_id=1357771997]
+[node name="discountback" type="TextureRect" parent="tooltipPackage" unique_id=1880054760]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 1.0
@@ -6504,7 +6264,7 @@ offset_bottom = 14.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_276")
 
-[node name="discount_text" type="Control" parent="tooltipPackage" unique_id=231169591]
+[node name="discount_text" type="Control" parent="tooltipPackage" unique_id=490557292]
 anchors_preset = 0
 offset_left = 18.0
 offset_top = 2.0
@@ -6512,7 +6272,7 @@ offset_right = 18.0
 offset_bottom = 2.0
 mouse_filter = 2
 
-[node name="bonus" type="TextureRect" parent="tooltipPackage" unique_id=1940673820]
+[node name="bonus" type="TextureRect" parent="tooltipPackage" unique_id=1617637115]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 1.0
@@ -6521,12 +6281,12 @@ offset_bottom = 14.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_277")
 
-[node name="BeautyPreview" type="Control" parent="." unique_id=2097851185]
+[node name="BeautyPreview" type="Control" parent="." unique_id=1293223925]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="BeautyPreview" unique_id=2022915583]
+[node name="backgrnd" type="TextureRect" parent="BeautyPreview" unique_id=1514816646]
 layout_mode = 0
 offset_left = 457.0
 offset_top = 387.0
@@ -6535,7 +6295,7 @@ offset_bottom = 669.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_278")
 
-[node name="vector_couponName" type="Control" parent="BeautyPreview" unique_id=1416831164]
+[node name="vector_couponName" type="Control" parent="BeautyPreview" unique_id=380045956]
 anchors_preset = 0
 offset_left = 471.0
 offset_top = 398.0
@@ -6543,7 +6303,7 @@ offset_right = 471.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="vector_normalColor" type="Control" parent="BeautyPreview" unique_id=1284772056]
+[node name="vector_normalColor" type="Control" parent="BeautyPreview" unique_id=627767338]
 anchors_preset = 0
 offset_left = 695.0
 offset_top = 398.0
@@ -6551,7 +6311,7 @@ offset_right = 695.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="vector_colorBlend" type="Control" parent="BeautyPreview" unique_id=1092692175]
+[node name="vector_colorBlend" type="Control" parent="BeautyPreview" unique_id=450399387]
 anchors_preset = 0
 offset_left = 894.0
 offset_top = 398.0
@@ -6559,7 +6319,7 @@ offset_right = 894.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="vector_page_lt" type="Control" parent="BeautyPreview" unique_id=221000053]
+[node name="vector_page_lt" type="Control" parent="BeautyPreview" unique_id=1055742759]
 anchors_preset = 0
 offset_left = 746.0
 offset_top = 354.0
@@ -6567,7 +6327,7 @@ offset_right = 746.0
 offset_bottom = 354.0
 mouse_filter = 2
 
-[node name="vector_page_rb" type="Control" parent="BeautyPreview" unique_id=2044735981]
+[node name="vector_page_rb" type="Control" parent="BeautyPreview" unique_id=1809382172]
 anchors_preset = 0
 offset_left = 905.0
 offset_top = 379.0
@@ -6575,7 +6335,7 @@ offset_right = 905.0
 offset_bottom = 379.0
 mouse_filter = 2
 
-[node name="layer_selectedPalette" type="TextureRect" parent="BeautyPreview" unique_id=503610772]
+[node name="layer_selectedPalette" type="TextureRect" parent="BeautyPreview" unique_id=16585022]
 layout_mode = 0
 offset_left = 686.0
 offset_top = 391.0
@@ -6584,7 +6344,7 @@ offset_bottom = 419.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_279")
 
-[node name="layer_selectedPaletteMix" type="TextureRect" parent="BeautyPreview" unique_id=910311174]
+[node name="layer_selectedPaletteMix" type="TextureRect" parent="BeautyPreview" unique_id=1680788450]
 layout_mode = 0
 offset_left = 887.0
 offset_top = 391.0
@@ -6593,7 +6353,7 @@ offset_bottom = 419.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_280")
 
-[node name="button_reset" type="TextureButton" parent="BeautyPreview" unique_id=79161833]
+[node name="button_reset" type="TextureButton" parent="BeautyPreview" unique_id=400294557]
 layout_mode = 0
 offset_left = 665.0
 offset_top = 397.0
@@ -6606,31 +6366,31 @@ texture_hover = SubResource("AtlasTexture_284")
 texture_disabled = SubResource("AtlasTexture_283")
 metadata/id = 1000
 
-[node name="colorPalette" type="Control" parent="BeautyPreview" unique_id=1653836072]
+[node name="colorPalette" type="Control" parent="BeautyPreview" unique_id=1089787619]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="hair" type="Control" parent="BeautyPreview/colorPalette" unique_id=1177621787]
+[node name="hair" type="Control" parent="BeautyPreview/colorPalette" unique_id=426931138]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="tab_normalColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=1436912120]
+[node name="tab_normalColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=1497870614]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=405716856]
+[node name="selected" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=108380432]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_910")
 
-[node name="normal" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=573819055]
+[node name="normal" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=1467301487]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_935")
 
-[node name="lt" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=1692991336]
+[node name="lt" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=1485030961]
 anchors_preset = 0
 offset_left = 746.0
 offset_top = 398.0
@@ -6638,7 +6398,7 @@ offset_right = 746.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=159660710]
+[node name="rb" type="Control" parent="BeautyPreview/colorPalette/hair/tab_normalColor" unique_id=241524644]
 anchors_preset = 0
 offset_left = 880.0
 offset_top = 412.0
@@ -6646,11 +6406,11 @@ offset_right = 880.0
 offset_bottom = 412.0
 mouse_filter = 2
 
-[node name="baseColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=1780233603]
+[node name="baseColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=1674993354]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="layer_baseColor" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=2129930044]
+[node name="layer_baseColor" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1221163725]
 layout_mode = 0
 offset_left = 953.0
 offset_top = 415.0
@@ -6659,7 +6419,7 @@ offset_bottom = 540.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_301")
 
-[node name="button_baseColor0" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=415652768]
+[node name="button_baseColor0" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=2105496348]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 418.0
@@ -6672,7 +6432,7 @@ texture_hover = SubResource("AtlasTexture_305")
 texture_disabled = SubResource("AtlasTexture_304")
 metadata/id = 50100
 
-[node name="button_baseColor1" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1679677205]
+[node name="button_baseColor1" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1857885047]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 433.0
@@ -6685,7 +6445,7 @@ texture_hover = SubResource("AtlasTexture_310")
 texture_disabled = SubResource("AtlasTexture_309")
 metadata/id = 50101
 
-[node name="button_baseColor2" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=248055115]
+[node name="button_baseColor2" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1296139326]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 448.0
@@ -6698,7 +6458,7 @@ texture_hover = SubResource("AtlasTexture_315")
 texture_disabled = SubResource("AtlasTexture_314")
 metadata/id = 50102
 
-[node name="button_baseColor3" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=704992259]
+[node name="button_baseColor3" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=806979748]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 463.0
@@ -6711,7 +6471,7 @@ texture_hover = SubResource("AtlasTexture_320")
 texture_disabled = SubResource("AtlasTexture_319")
 metadata/id = 50103
 
-[node name="button_baseColor4" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=830157240]
+[node name="button_baseColor4" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=62917215]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 478.0
@@ -6724,7 +6484,7 @@ texture_hover = SubResource("AtlasTexture_325")
 texture_disabled = SubResource("AtlasTexture_324")
 metadata/id = 50104
 
-[node name="button_baseColor5" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1887054226]
+[node name="button_baseColor5" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=746054277]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 493.0
@@ -6737,7 +6497,7 @@ texture_hover = SubResource("AtlasTexture_330")
 texture_disabled = SubResource("AtlasTexture_329")
 metadata/id = 50105
 
-[node name="button_baseColor6" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1869463566]
+[node name="button_baseColor6" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1070018830]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 508.0
@@ -6750,7 +6510,7 @@ texture_hover = SubResource("AtlasTexture_335")
 texture_disabled = SubResource("AtlasTexture_334")
 metadata/id = 50106
 
-[node name="button_baseColor7" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1316275042]
+[node name="button_baseColor7" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1644798811]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 523.0
@@ -6763,7 +6523,7 @@ texture_hover = SubResource("AtlasTexture_340")
 texture_disabled = SubResource("AtlasTexture_339")
 metadata/id = 50107
 
-[node name="layer_baseColor0" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=857978932]
+[node name="layer_baseColor0" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1117636937]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6772,7 +6532,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_342")
 
-[node name="layer_baseColor1" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=61963132]
+[node name="layer_baseColor1" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=509721070]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6781,7 +6541,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_343")
 
-[node name="layer_baseColor2" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1401564923]
+[node name="layer_baseColor2" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=67887964]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6790,7 +6550,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_344")
 
-[node name="layer_baseColor3" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1914592562]
+[node name="layer_baseColor3" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1361112045]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6799,7 +6559,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_345")
 
-[node name="layer_baseColor4" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=935055333]
+[node name="layer_baseColor4" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=313736144]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6808,7 +6568,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_346")
 
-[node name="layer_baseColor5" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=405529941]
+[node name="layer_baseColor5" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=687495402]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6817,7 +6577,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_347")
 
-[node name="layer_baseColor6" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1413647767]
+[node name="layer_baseColor6" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1582053621]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6826,7 +6586,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_348")
 
-[node name="layer_baseColor7" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=791055042]
+[node name="layer_baseColor7" type="TextureRect" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=1121590304]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -6835,7 +6595,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_349")
 
-[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=493653652]
+[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/hair/baseColor" unique_id=2116331184]
 layout_mode = 0
 offset_left = 953.0
 offset_top = 396.0
@@ -6848,11 +6608,11 @@ texture_hover = SubResource("AtlasTexture_353")
 texture_disabled = SubResource("AtlasTexture_352")
 metadata/id = 50004
 
-[node name="addColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=206742714]
+[node name="addColor" type="Control" parent="BeautyPreview/colorPalette/hair" unique_id=1445933682]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="layer_addColor" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1035504628]
+[node name="layer_addColor" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=343979453]
 layout_mode = 0
 offset_left = 1107.0
 offset_top = 415.0
@@ -6861,7 +6621,7 @@ offset_bottom = 540.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_354")
 
-[node name="button_addColor0" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=962075342]
+[node name="button_addColor0" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=181432981]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 418.0
@@ -6874,7 +6634,7 @@ texture_hover = SubResource("AtlasTexture_358")
 texture_disabled = SubResource("AtlasTexture_357")
 metadata/id = 50200
 
-[node name="button_addColor1" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1505086829]
+[node name="button_addColor1" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1673487953]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 433.0
@@ -6887,7 +6647,7 @@ texture_hover = SubResource("AtlasTexture_363")
 texture_disabled = SubResource("AtlasTexture_362")
 metadata/id = 50201
 
-[node name="button_addColor2" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1731384241]
+[node name="button_addColor2" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1054738630]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 448.0
@@ -6900,7 +6660,7 @@ texture_hover = SubResource("AtlasTexture_368")
 texture_disabled = SubResource("AtlasTexture_367")
 metadata/id = 50202
 
-[node name="button_addColor3" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=930750084]
+[node name="button_addColor3" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1097342154]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 463.0
@@ -6913,7 +6673,7 @@ texture_hover = SubResource("AtlasTexture_373")
 texture_disabled = SubResource("AtlasTexture_372")
 metadata/id = 50203
 
-[node name="button_addColor4" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=624758306]
+[node name="button_addColor4" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1378279276]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 478.0
@@ -6926,7 +6686,7 @@ texture_hover = SubResource("AtlasTexture_378")
 texture_disabled = SubResource("AtlasTexture_377")
 metadata/id = 50204
 
-[node name="button_addColor5" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1441232939]
+[node name="button_addColor5" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=972567531]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 493.0
@@ -6939,7 +6699,7 @@ texture_hover = SubResource("AtlasTexture_383")
 texture_disabled = SubResource("AtlasTexture_382")
 metadata/id = 50205
 
-[node name="button_addColor6" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=682678206]
+[node name="button_addColor6" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1265029488]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 508.0
@@ -6952,7 +6712,7 @@ texture_hover = SubResource("AtlasTexture_388")
 texture_disabled = SubResource("AtlasTexture_387")
 metadata/id = 50206
 
-[node name="button_addColor7" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1818066602]
+[node name="button_addColor7" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=677011902]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 523.0
@@ -6965,7 +6725,7 @@ texture_hover = SubResource("AtlasTexture_393")
 texture_disabled = SubResource("AtlasTexture_392")
 metadata/id = 50207
 
-[node name="layer_addColor0" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1538536723]
+[node name="layer_addColor0" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1852594810]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -6974,7 +6734,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_395")
 
-[node name="layer_addColor1" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=978003085]
+[node name="layer_addColor1" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=169914987]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -6983,7 +6743,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_396")
 
-[node name="layer_addColor2" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1061745699]
+[node name="layer_addColor2" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=981411205]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -6992,7 +6752,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_397")
 
-[node name="layer_addColor3" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=99466808]
+[node name="layer_addColor3" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1339529336]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7001,7 +6761,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_398")
 
-[node name="layer_addColor4" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1796024820]
+[node name="layer_addColor4" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1445780056]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7010,7 +6770,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_399")
 
-[node name="layer_addColor5" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1389871604]
+[node name="layer_addColor5" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=85046416]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7019,7 +6779,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_400")
 
-[node name="layer_addColor6" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=2048814380]
+[node name="layer_addColor6" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=715371705]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7028,7 +6788,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_401")
 
-[node name="layer_addColor7" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=1591354847]
+[node name="layer_addColor7" type="TextureRect" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=273703062]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7037,7 +6797,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_402")
 
-[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=88550905]
+[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/hair/addColor" unique_id=744608918]
 layout_mode = 0
 offset_left = 1107.0
 offset_top = 396.0
@@ -7050,27 +6810,27 @@ texture_hover = SubResource("AtlasTexture_406")
 texture_disabled = SubResource("AtlasTexture_405")
 metadata/id = 50005
 
-[node name="face" type="Control" parent="BeautyPreview/colorPalette" unique_id=1197337138]
+[node name="face" type="Control" parent="BeautyPreview/colorPalette" unique_id=77968425]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="tab_normalColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=170483287]
+[node name="tab_normalColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=1843181756]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=1125850840]
+[node name="selected" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=1735700613]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1262")
 
-[node name="normal" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=1365655393]
+[node name="normal" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=1992649980]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1290")
 
-[node name="lt" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=2081889959]
+[node name="lt" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=747034646]
 anchors_preset = 0
 offset_left = 730.0
 offset_top = 398.0
@@ -7078,7 +6838,7 @@ offset_right = 730.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=2065563130]
+[node name="rb" type="Control" parent="BeautyPreview/colorPalette/face/tab_normalColor" unique_id=2103269987]
 anchors_preset = 0
 offset_left = 881.0
 offset_top = 412.0
@@ -7086,11 +6846,11 @@ offset_right = 881.0
 offset_bottom = 412.0
 mouse_filter = 2
 
-[node name="baseColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=752590962]
+[node name="baseColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=1055247107]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="layer_baseColor" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1166479994]
+[node name="layer_baseColor" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1277892944]
 layout_mode = 0
 offset_left = 953.0
 offset_top = 415.0
@@ -7099,7 +6859,7 @@ offset_bottom = 540.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_425")
 
-[node name="button_baseColor0" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=113059727]
+[node name="button_baseColor0" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1068829803]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 418.0
@@ -7112,7 +6872,7 @@ texture_hover = SubResource("AtlasTexture_429")
 texture_disabled = SubResource("AtlasTexture_428")
 metadata/id = 50100
 
-[node name="button_baseColor1" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1947368918]
+[node name="button_baseColor1" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=715615490]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 433.0
@@ -7125,7 +6885,7 @@ texture_hover = SubResource("AtlasTexture_434")
 texture_disabled = SubResource("AtlasTexture_433")
 metadata/id = 50101
 
-[node name="button_baseColor2" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1027163533]
+[node name="button_baseColor2" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=2039604772]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 448.0
@@ -7138,7 +6898,7 @@ texture_hover = SubResource("AtlasTexture_439")
 texture_disabled = SubResource("AtlasTexture_438")
 metadata/id = 50102
 
-[node name="button_baseColor3" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=779614655]
+[node name="button_baseColor3" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=156234094]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 463.0
@@ -7151,7 +6911,7 @@ texture_hover = SubResource("AtlasTexture_444")
 texture_disabled = SubResource("AtlasTexture_443")
 metadata/id = 50103
 
-[node name="button_baseColor4" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1903407757]
+[node name="button_baseColor4" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=2074302996]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 478.0
@@ -7164,7 +6924,7 @@ texture_hover = SubResource("AtlasTexture_449")
 texture_disabled = SubResource("AtlasTexture_448")
 metadata/id = 50104
 
-[node name="button_baseColor5" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1597234052]
+[node name="button_baseColor5" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=286299330]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 493.0
@@ -7177,7 +6937,7 @@ texture_hover = SubResource("AtlasTexture_454")
 texture_disabled = SubResource("AtlasTexture_453")
 metadata/id = 50105
 
-[node name="button_baseColor6" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=468308695]
+[node name="button_baseColor6" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=947545854]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 508.0
@@ -7190,7 +6950,7 @@ texture_hover = SubResource("AtlasTexture_459")
 texture_disabled = SubResource("AtlasTexture_458")
 metadata/id = 50106
 
-[node name="button_baseColor7" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=2051145638]
+[node name="button_baseColor7" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=458126695]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 523.0
@@ -7203,7 +6963,7 @@ texture_hover = SubResource("AtlasTexture_464")
 texture_disabled = SubResource("AtlasTexture_463")
 metadata/id = 50107
 
-[node name="layer_baseColor0" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=128029088]
+[node name="layer_baseColor0" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=689650981]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7212,7 +6972,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_466")
 
-[node name="layer_baseColor1" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=327673736]
+[node name="layer_baseColor1" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1240399130]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7221,7 +6981,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_467")
 
-[node name="layer_baseColor2" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1193026913]
+[node name="layer_baseColor2" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1161527857]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7230,7 +6990,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_468")
 
-[node name="layer_baseColor3" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1285441539]
+[node name="layer_baseColor3" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=739007280]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7239,7 +6999,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_469")
 
-[node name="layer_baseColor4" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=657553847]
+[node name="layer_baseColor4" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1390354123]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7248,7 +7008,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_470")
 
-[node name="layer_baseColor5" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=43686686]
+[node name="layer_baseColor5" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=2028966608]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7257,7 +7017,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_471")
 
-[node name="layer_baseColor6" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=627180080]
+[node name="layer_baseColor6" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=606600248]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7266,7 +7026,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_472")
 
-[node name="layer_baseColor7" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=1564461507]
+[node name="layer_baseColor7" type="TextureRect" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=2092680802]
 layout_mode = 0
 offset_left = 956.0
 offset_top = 398.0
@@ -7275,7 +7035,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_473")
 
-[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=669906176]
+[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/face/baseColor" unique_id=189333839]
 layout_mode = 0
 offset_left = 953.0
 offset_top = 396.0
@@ -7288,11 +7048,11 @@ texture_hover = SubResource("AtlasTexture_477")
 texture_disabled = SubResource("AtlasTexture_476")
 metadata/id = 50004
 
-[node name="addColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=486507459]
+[node name="addColor" type="Control" parent="BeautyPreview/colorPalette/face" unique_id=1565395091]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="layer_addColor" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1880585280]
+[node name="layer_addColor" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=377101577]
 layout_mode = 0
 offset_left = 1107.0
 offset_top = 415.0
@@ -7301,7 +7061,7 @@ offset_bottom = 540.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_478")
 
-[node name="button_addColor0" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1360826459]
+[node name="button_addColor0" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1024647303]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 418.0
@@ -7314,7 +7074,7 @@ texture_hover = SubResource("AtlasTexture_482")
 texture_disabled = SubResource("AtlasTexture_481")
 metadata/id = 50200
 
-[node name="button_addColor1" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1367055274]
+[node name="button_addColor1" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=476308962]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 433.0
@@ -7327,7 +7087,7 @@ texture_hover = SubResource("AtlasTexture_487")
 texture_disabled = SubResource("AtlasTexture_486")
 metadata/id = 50201
 
-[node name="button_addColor2" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=498981924]
+[node name="button_addColor2" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=837654347]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 448.0
@@ -7340,7 +7100,7 @@ texture_hover = SubResource("AtlasTexture_492")
 texture_disabled = SubResource("AtlasTexture_491")
 metadata/id = 50202
 
-[node name="button_addColor3" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1276615765]
+[node name="button_addColor3" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=707916416]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 463.0
@@ -7353,7 +7113,7 @@ texture_hover = SubResource("AtlasTexture_497")
 texture_disabled = SubResource("AtlasTexture_496")
 metadata/id = 50203
 
-[node name="button_addColor4" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1219899658]
+[node name="button_addColor4" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=2067720624]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 478.0
@@ -7366,7 +7126,7 @@ texture_hover = SubResource("AtlasTexture_502")
 texture_disabled = SubResource("AtlasTexture_501")
 metadata/id = 50204
 
-[node name="button_addColor5" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=18708878]
+[node name="button_addColor5" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=256587075]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 493.0
@@ -7379,7 +7139,7 @@ texture_hover = SubResource("AtlasTexture_507")
 texture_disabled = SubResource("AtlasTexture_506")
 metadata/id = 50205
 
-[node name="button_addColor6" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1223821558]
+[node name="button_addColor6" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1162345560]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 508.0
@@ -7392,7 +7152,7 @@ texture_hover = SubResource("AtlasTexture_512")
 texture_disabled = SubResource("AtlasTexture_511")
 metadata/id = 50206
 
-[node name="button_addColor7" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1747109193]
+[node name="button_addColor7" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=747955629]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 523.0
@@ -7405,7 +7165,7 @@ texture_hover = SubResource("AtlasTexture_517")
 texture_disabled = SubResource("AtlasTexture_516")
 metadata/id = 50207
 
-[node name="layer_addColor0" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1138113825]
+[node name="layer_addColor0" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1425391130]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7414,7 +7174,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_519")
 
-[node name="layer_addColor1" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=302981692]
+[node name="layer_addColor1" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=117757679]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7423,7 +7183,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_520")
 
-[node name="layer_addColor2" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=211075052]
+[node name="layer_addColor2" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1310980671]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7432,7 +7192,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_521")
 
-[node name="layer_addColor3" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=97957243]
+[node name="layer_addColor3" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1354577753]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7441,7 +7201,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_522")
 
-[node name="layer_addColor4" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=815685838]
+[node name="layer_addColor4" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1832133385]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7450,7 +7210,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_523")
 
-[node name="layer_addColor5" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=193399497]
+[node name="layer_addColor5" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=777445972]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7459,7 +7219,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_524")
 
-[node name="layer_addColor6" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1706248154]
+[node name="layer_addColor6" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=438057327]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7468,7 +7228,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_525")
 
-[node name="layer_addColor7" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=106458478]
+[node name="layer_addColor7" type="TextureRect" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1915818346]
 layout_mode = 0
 offset_left = 1110.0
 offset_top = 398.0
@@ -7477,7 +7237,7 @@ offset_bottom = 412.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_526")
 
-[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=1071514690]
+[node name="button_dropBox" type="TextureButton" parent="BeautyPreview/colorPalette/face/addColor" unique_id=318104736]
 layout_mode = 0
 offset_left = 1107.0
 offset_top = 396.0
@@ -7490,18 +7250,18 @@ texture_hover = SubResource("AtlasTexture_530")
 texture_disabled = SubResource("AtlasTexture_529")
 metadata/id = 50005
 
-[node name="list" type="Control" parent="BeautyPreview" unique_id=820137467]
+[node name="list" type="Control" parent="BeautyPreview" unique_id=895973183]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="canvas_slot" type="TextureRect" parent="BeautyPreview/list" unique_id=637314732]
+[node name="canvas_slot" type="TextureRect" parent="BeautyPreview/list" unique_id=1244217203]
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 116.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_531")
 
-[node name="vector_list_lt" type="Control" parent="BeautyPreview/list" unique_id=1244368757]
+[node name="vector_list_lt" type="Control" parent="BeautyPreview/list" unique_id=387183963]
 anchors_preset = 0
 offset_left = 470.0
 offset_top = 427.0
@@ -7509,7 +7269,7 @@ offset_right = 470.0
 offset_bottom = 427.0
 mouse_filter = 2
 
-[node name="vector_lt" type="Control" parent="BeautyPreview/list" unique_id=27841727]
+[node name="vector_lt" type="Control" parent="BeautyPreview/list" unique_id=79601269]
 anchors_preset = 0
 offset_left = 463.0
 offset_top = 387.0
@@ -7517,7 +7277,7 @@ offset_right = 463.0
 offset_bottom = 387.0
 mouse_filter = 2
 
-[node name="vector_avatarPos" type="Control" parent="BeautyPreview/list" unique_id=2130423669]
+[node name="vector_avatarPos" type="Control" parent="BeautyPreview/list" unique_id=1607068786]
 anchors_preset = 0
 offset_left = 532.0
 offset_top = 486.0
@@ -7525,7 +7285,7 @@ offset_right = 532.0
 offset_bottom = 486.0
 mouse_filter = 2
 
-[node name="vector_avatarFaceLT" type="Control" parent="BeautyPreview/list" unique_id=1616821149]
+[node name="vector_avatarFaceLT" type="Control" parent="BeautyPreview/list" unique_id=1955292683]
 anchors_preset = 0
 offset_left = 431.0
 offset_top = 313.0
@@ -7533,7 +7293,7 @@ offset_right = 431.0
 offset_bottom = 313.0
 mouse_filter = 2
 
-[node name="vector_avatarFaceRB" type="Control" parent="BeautyPreview/list" unique_id=497592949]
+[node name="vector_avatarFaceRB" type="Control" parent="BeautyPreview/list" unique_id=966314999]
 anchors_preset = 0
 offset_left = 488.0
 offset_top = 364.0
@@ -7541,7 +7301,7 @@ offset_right = 488.0
 offset_bottom = 364.0
 mouse_filter = 2
 
-[node name="vector_avatarLT" type="Control" parent="BeautyPreview/list" unique_id=1195725606]
+[node name="vector_avatarLT" type="Control" parent="BeautyPreview/list" unique_id=1768285961]
 anchors_preset = 0
 offset_left = 473.0
 offset_top = 394.0
@@ -7549,7 +7309,7 @@ offset_right = 473.0
 offset_bottom = 394.0
 mouse_filter = 2
 
-[node name="vector_avatarRB" type="Control" parent="BeautyPreview/list" unique_id=1145410247]
+[node name="vector_avatarRB" type="Control" parent="BeautyPreview/list" unique_id=1977910853]
 anchors_preset = 0
 offset_left = 587.0
 offset_top = 496.0
@@ -7557,11 +7317,11 @@ offset_right = 587.0
 offset_bottom = 496.0
 mouse_filter = 2
 
-[node name="scroll_line" type="Control" parent="BeautyPreview/list" unique_id=645760725]
+[node name="scroll_line" type="Control" parent="BeautyPreview/list" unique_id=84545554]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="BeautyPreview/list/scroll_line" unique_id=1037105091]
+[node name="lt" type="Control" parent="BeautyPreview/list/scroll_line" unique_id=2069561255]
 anchors_preset = 0
 offset_left = 1151.0
 offset_top = 427.0
@@ -7569,7 +7329,7 @@ offset_right = 1151.0
 offset_bottom = 427.0
 mouse_filter = 2
 
-[node name="vector_baseColorAmount" type="Control" parent="BeautyPreview" unique_id=1469103038]
+[node name="vector_baseColorAmount" type="Control" parent="BeautyPreview" unique_id=1157662141]
 anchors_preset = 0
 offset_left = 963.0
 offset_top = 398.0
@@ -7577,7 +7337,7 @@ offset_right = 963.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="vector_addColorAmount" type="Control" parent="BeautyPreview" unique_id=2003381530]
+[node name="vector_addColorAmount" type="Control" parent="BeautyPreview" unique_id=1523683614]
 anchors_preset = 0
 offset_left = 1117.0
 offset_top = 398.0
@@ -7585,11 +7345,11 @@ offset_right = 1117.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="scroll_mixColor" type="Control" parent="BeautyPreview" unique_id=891261668]
+[node name="scroll_mixColor" type="Control" parent="BeautyPreview" unique_id=430057533]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="BeautyPreview/scroll_mixColor" unique_id=1311772893]
+[node name="lt" type="Control" parent="BeautyPreview/scroll_mixColor" unique_id=223958332]
 anchors_preset = 0
 offset_left = 1007.0
 offset_top = 398.0
@@ -7597,7 +7357,7 @@ offset_right = 1007.0
 offset_bottom = 398.0
 mouse_filter = 2
 
-[node name="vector_normal_lt" type="Control" parent="BeautyPreview" unique_id=393905888]
+[node name="vector_normal_lt" type="Control" parent="BeautyPreview" unique_id=509638633]
 anchors_preset = 0
 offset_left = 688.0
 offset_top = 393.0
@@ -7605,7 +7365,7 @@ offset_right = 688.0
 offset_bottom = 393.0
 mouse_filter = 2
 
-[node name="vector_normal_rb" type="Control" parent="BeautyPreview" unique_id=1037100319]
+[node name="vector_normal_rb" type="Control" parent="BeautyPreview" unique_id=1936780467]
 anchors_preset = 0
 offset_left = 884.0
 offset_top = 417.0
@@ -7613,7 +7373,7 @@ offset_right = 884.0
 offset_bottom = 417.0
 mouse_filter = 2
 
-[node name="vector_mix_lt" type="Control" parent="BeautyPreview" unique_id=1890762022]
+[node name="vector_mix_lt" type="Control" parent="BeautyPreview" unique_id=1613802975]
 anchors_preset = 0
 offset_left = 889.0
 offset_top = 393.0
@@ -7621,7 +7381,7 @@ offset_right = 889.0
 offset_bottom = 393.0
 mouse_filter = 2
 
-[node name="vector_mix_rb" type="Control" parent="BeautyPreview" unique_id=73734577]
+[node name="vector_mix_rb" type="Control" parent="BeautyPreview" unique_id=284974058]
 anchors_preset = 0
 offset_left = 1162.0
 offset_top = 417.0
@@ -7629,40 +7389,40 @@ offset_right = 1162.0
 offset_bottom = 417.0
 mouse_filter = 2
 
-[node name="CashShopGuide" type="Control" parent="." unique_id=206678341]
+[node name="CashShopGuide" type="Control" parent="." unique_id=2132611430]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="t" type="TextureRect" parent="CashShopGuide" unique_id=1021951708]
+[node name="t" type="TextureRect" parent="CashShopGuide" unique_id=1175083689]
 layout_mode = 0
 offset_right = 473.0
 offset_bottom = 43.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_532")
 
-[node name="c" type="TextureRect" parent="CashShopGuide" unique_id=1926158944]
+[node name="c" type="TextureRect" parent="CashShopGuide" unique_id=1605167038]
 layout_mode = 0
 offset_right = 473.0
 offset_bottom = 10.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_533")
 
-[node name="s" type="TextureRect" parent="CashShopGuide" unique_id=1507974451]
+[node name="s" type="TextureRect" parent="CashShopGuide" unique_id=756838021]
 layout_mode = 0
 offset_right = 473.0
 offset_bottom = 49.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_534")
 
-[node name="bulletPoint" type="TextureRect" parent="CashShopGuide" unique_id=1146642293]
+[node name="bulletPoint" type="TextureRect" parent="CashShopGuide" unique_id=1217604581]
 layout_mode = 0
 offset_right = 5.0
 offset_bottom = 9.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_535")
 
-[node name="textOffset" type="Control" parent="CashShopGuide" unique_id=132070088]
+[node name="textOffset" type="Control" parent="CashShopGuide" unique_id=1301375419]
 anchors_preset = 0
 offset_left = 25.0
 offset_top = 40.0
@@ -7670,35 +7430,35 @@ offset_right = 25.0
 offset_bottom = 40.0
 mouse_filter = 2
 
-[node name="btConfirm" type="Control" parent="CashShopGuide" unique_id=354819349]
+[node name="btConfirm" type="Control" parent="CashShopGuide" unique_id=1122292781]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="normal" type="Control" parent="CashShopGuide/btConfirm" unique_id=968391473]
+[node name="normal" type="Control" parent="CashShopGuide/btConfirm" unique_id=1636759552]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1612")
 
-[node name="pressed" type="Control" parent="CashShopGuide/btConfirm" unique_id=1604721380]
+[node name="pressed" type="Control" parent="CashShopGuide/btConfirm" unique_id=1906565205]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1616")
 
-[node name="disabled" type="Control" parent="CashShopGuide/btConfirm" unique_id=1246181864]
+[node name="disabled" type="Control" parent="CashShopGuide/btConfirm" unique_id=937510409]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1620")
 
-[node name="mouseOver" type="Control" parent="CashShopGuide/btConfirm" unique_id=120018849]
+[node name="mouseOver" type="Control" parent="CashShopGuide/btConfirm" unique_id=1458845188]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_3o2oe")
 animation = SubResource("Resource_1624")
 
-[node name="posConfirm" type="Control" parent="CashShopGuide" unique_id=555592717]
+[node name="posConfirm" type="Control" parent="CashShopGuide" unique_id=2123502835]
 anchors_preset = 0
 offset_left = 397.0
 offset_top = 22.0
@@ -7706,7 +7466,7 @@ offset_right = 397.0
 offset_bottom = 22.0
 mouse_filter = 2
 
-[node name="bulletOffset" type="Control" parent="CashShopGuide" unique_id=1773318170]
+[node name="bulletOffset" type="Control" parent="CashShopGuide" unique_id=1799114554]
 anchors_preset = 0
 offset_left = 17.0
 offset_top = 44.0
@@ -7714,12 +7474,12 @@ offset_right = 17.0
 offset_bottom = 44.0
 mouse_filter = 2
 
-[node name="SpecialPreview" type="Control" parent="." unique_id=740680958]
+[node name="SpecialPreview" type="Control" parent="." unique_id=1819845877]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="wndOffset" type="Control" parent="SpecialPreview" unique_id=1087141558]
+[node name="wndOffset" type="Control" parent="SpecialPreview" unique_id=2065781034]
 anchors_preset = 0
 offset_left = 14.0
 offset_top = 250.0
@@ -7727,14 +7487,14 @@ offset_right = 14.0
 offset_bottom = 250.0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="SpecialPreview" unique_id=540229124]
+[node name="backgrnd" type="TextureRect" parent="SpecialPreview" unique_id=1193914483]
 layout_mode = 0
 offset_right = 711.0
 offset_bottom = 366.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_540")
 
-[node name="vector_itemName" type="Control" parent="SpecialPreview" unique_id=2044688047]
+[node name="vector_itemName" type="Control" parent="SpecialPreview" unique_id=330435163]
 anchors_preset = 0
 offset_left = 477.0
 offset_top = 307.0
@@ -7742,7 +7502,7 @@ offset_right = 477.0
 offset_bottom = 307.0
 mouse_filter = 2
 
-[node name="vector_page_lt" type="Control" parent="SpecialPreview" unique_id=169346204]
+[node name="vector_page_lt" type="Control" parent="SpecialPreview" unique_id=1587598405]
 anchors_preset = 0
 offset_left = 752.0
 offset_top = 272.0
@@ -7750,7 +7510,7 @@ offset_right = 752.0
 offset_bottom = 272.0
 mouse_filter = 2
 
-[node name="vector_page_rb" type="Control" parent="SpecialPreview" unique_id=593729179]
+[node name="vector_page_rb" type="Control" parent="SpecialPreview" unique_id=2139270582]
 anchors_preset = 0
 offset_left = 911.0
 offset_top = 297.0
@@ -7758,7 +7518,7 @@ offset_right = 911.0
 offset_bottom = 297.0
 mouse_filter = 2
 
-[node name="button_rateInfo" type="TextureButton" parent="SpecialPreview" unique_id=1547043800]
+[node name="button_rateInfo" type="TextureButton" parent="SpecialPreview" unique_id=2122344111]
 layout_mode = 0
 offset_left = 639.0
 offset_top = 6.0
@@ -7771,11 +7531,11 @@ texture_hover = SubResource("AtlasTexture_544")
 texture_disabled = SubResource("AtlasTexture_543")
 metadata/id = 1000
 
-[node name="scroll_line" type="Control" parent="SpecialPreview" unique_id=1935133100]
+[node name="scroll_line" type="Control" parent="SpecialPreview" unique_id=2042077690]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="lt" type="Control" parent="SpecialPreview/scroll_line" unique_id=1191555853]
+[node name="lt" type="Control" parent="SpecialPreview/scroll_line" unique_id=230689166]
 anchors_preset = 0
 offset_left = 690.0
 offset_top = 32.0
@@ -7783,18 +7543,18 @@ offset_right = 690.0
 offset_bottom = 32.0
 mouse_filter = 2
 
-[node name="slot" type="Control" parent="SpecialPreview" unique_id=775826189]
+[node name="slot" type="Control" parent="SpecialPreview" unique_id=1922087966]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="back" type="TextureRect" parent="SpecialPreview/slot" unique_id=408286636]
+[node name="back" type="TextureRect" parent="SpecialPreview/slot" unique_id=12499603]
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 106.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_545")
 
-[node name="posIcon" type="Control" parent="SpecialPreview/slot" unique_id=1539835243]
+[node name="posIcon" type="Control" parent="SpecialPreview/slot" unique_id=1418429379]
 anchors_preset = 0
 offset_left = 34.0
 offset_top = 77.0
@@ -7802,7 +7562,7 @@ offset_right = 34.0
 offset_bottom = 77.0
 mouse_filter = 2
 
-[node name="posName" type="Control" parent="SpecialPreview/slot" unique_id=548520013]
+[node name="posName" type="Control" parent="SpecialPreview/slot" unique_id=783861804]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 80.0
@@ -7810,7 +7570,7 @@ offset_right = 68.0
 offset_bottom = 80.0
 mouse_filter = 2
 
-[node name="vector_slotlist_lt" type="Control" parent="SpecialPreview" unique_id=1790375816]
+[node name="vector_slotlist_lt" type="Control" parent="SpecialPreview" unique_id=1780699476]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 32.0
@@ -7818,7 +7578,7 @@ offset_right = 5.0
 offset_bottom = 32.0
 mouse_filter = 2
 
-[node name="vector_slotlist_rb" type="Control" parent="SpecialPreview" unique_id=333320792]
+[node name="vector_slotlist_rb" type="Control" parent="SpecialPreview" unique_id=2049037018]
 anchors_preset = 0
 offset_left = 704.0
 offset_top = 360.0

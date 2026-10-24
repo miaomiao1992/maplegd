@@ -50,7 +50,9 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 		slots[destination] = moving
 		slots.erase(source)
 		changed[source] = [int(moving[0]), 0]
-	elif int(slots[destination][0]) == int(moving[0]) and slot_max > 1:
+	# Stacks merge only when neither carries data of its own (a bought item's expiry, an equip's stats).
+	elif int(slots[destination][0]) == int(moving[0]) and slot_max > 1 and moving.size() == 2 \
+			and (slots[destination] as Array).size() == 2:
 		var room: int = maxi(slot_max - int(slots[destination][1]), 0)
 		var added: int = mini(room, int(moving[1]))
 		if added == 0:
@@ -118,7 +120,8 @@ func take(tab: int, slot: int, count: int) -> Array:
 	var taken: int = clampi(count, 1, int(slots[slot][1]))
 	var left: int = int(slots[slot][1]) - taken
 	if left > 0:
-		slots[slot] = [item_id, left]
+		# What is left keeps its data (a bought item's expiry).
+		slots[slot] = [item_id, left] + ((slots[slot] as Array).slice(2) if (slots[slot] as Array).size() > 2 else [])
 	else:
 		slots.erase(slot)
 	return [item_id, taken]

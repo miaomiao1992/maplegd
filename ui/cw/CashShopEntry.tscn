@@ -82,14 +82,14 @@ region = Rect2(2024, 2030, 17, 16)
 atlas = ExtResource("2_afkc4")
 region = Rect2(1768, 1768, 239, 91)
 
-[node name="CashShopEntry" type="Control" unique_id=1320054176]
+[node name="CashShopEntry" type="Control" unique_id=830221557]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 235.0
 offset_bottom = 87.0
 script = ExtResource("1_ttac5")
 
-[node name="Backgrnd" type="TextureRect" parent="." unique_id=1911724444]
+[node name="Backgrnd" type="TextureRect" parent="." unique_id=897229846]
 layout_mode = 0
 offset_right = 235.0
 offset_bottom = 87.0
@@ -97,7 +97,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_194")
 expand_mode = 1
 
-[node name="Empty" type="TextureRect" parent="." unique_id=717802892]
+[node name="Empty" type="TextureRect" parent="." unique_id=703266542]
 layout_mode = 0
 offset_right = 235.0
 offset_bottom = 87.0
@@ -105,12 +105,12 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_195")
 expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="." unique_id=1099090981]
+[node name="Icon" type="TextureRect" parent="." unique_id=497224205]
 texture_filter = 1
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tag_new" type="TextureRect" parent="." unique_id=532230603]
+[node name="Tag_new" type="TextureRect" parent="." unique_id=624915551]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -120,7 +120,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_196")
 expand_mode = 1
 
-[node name="Tag_sale" type="TextureRect" parent="." unique_id=548771978]
+[node name="Tag_sale" type="TextureRect" parent="." unique_id=171751490]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -130,7 +130,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_197")
 expand_mode = 1
 
-[node name="Tag_hot" type="TextureRect" parent="." unique_id=2047260140]
+[node name="Tag_hot" type="TextureRect" parent="." unique_id=1714841529]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -140,7 +140,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_198")
 expand_mode = 1
 
-[node name="Tag_event" type="TextureRect" parent="." unique_id=1184697707]
+[node name="Tag_event" type="TextureRect" parent="." unique_id=1297583466]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.0
@@ -150,7 +150,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_199")
 expand_mode = 1
 
-[node name="Male" type="TextureRect" parent="." unique_id=1416487250]
+[node name="Male" type="TextureRect" parent="." unique_id=2054686301]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 68.0
@@ -160,7 +160,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_217")
 expand_mode = 1
 
-[node name="Female" type="TextureRect" parent="." unique_id=338311840]
+[node name="Female" type="TextureRect" parent="." unique_id=1096592800]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 68.0
@@ -170,7 +170,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_218")
 expand_mode = 1
 
-[node name="ItemName" type="Control" parent="." unique_id=1146534538]
+[node name="ItemName" type="Control" parent="." unique_id=328815528]
 anchors_preset = 0
 offset_left = 90.0
 offset_top = 11.0
@@ -181,7 +181,7 @@ script = ExtResource("3_fjd6s")
 font = ExtResource("4_i8wnm")
 color = Color(0, 0, 0, 1)
 
-[node name="Quantity" type="Control" parent="." unique_id=436338531]
+[node name="Quantity" type="Control" parent="." unique_id=254540299]
 anchors_preset = 0
 offset_right = 160.0
 offset_bottom = 16.0
@@ -190,7 +190,7 @@ script = ExtResource("3_fjd6s")
 font = ExtResource("4_i8wnm")
 color = Color(0, 0, 0, 1)
 
-[node name="OriginalPrice" type="Control" parent="." unique_id=1007490668]
+[node name="OriginalPrice" type="Control" parent="." unique_id=210299510]
 anchors_preset = 0
 offset_right = 160.0
 offset_bottom = 16.0
@@ -199,12 +199,12 @@ script = ExtResource("3_fjd6s")
 font = ExtResource("4_i8wnm")
 color = Color(0, 0, 0, 1)
 
-[node name="Strike" type="ColorRect" parent="." unique_id=1465539201]
+[node name="Strike" type="ColorRect" parent="." unique_id=764332204]
 layout_mode = 0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Buy" type="TextureButton" parent="." unique_id=1953449627]
+[node name="Buy" type="TextureButton" parent="." unique_id=76157372]
 layout_mode = 0
 offset_left = 90.0
 offset_top = 55.0
@@ -215,7 +215,7 @@ texture_pressed = SubResource("AtlasTexture_209")
 texture_hover = SubResource("AtlasTexture_211")
 texture_disabled = SubResource("AtlasTexture_210")
 
-[node name="Price" type="Control" parent="Buy" unique_id=1530667941]
+[node name="Price" type="Control" parent="Buy" unique_id=1811048557]
 anchors_preset = 0
 offset_right = 160.0
 offset_bottom = 16.0
@@ -224,7 +224,7 @@ script = ExtResource("3_fjd6s")
 font = ExtResource("4_i8wnm")
 color = Color(0, 0, 0, 1)
 
-[node name="Discount" type="TextureRect" parent="." unique_id=496798250]
+[node name="Discount" type="TextureRect" parent="." unique_id=708683754]
 layout_mode = 0
 offset_left = 86.0
 offset_top = 52.0
@@ -234,7 +234,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_215")
 expand_mode = 1
 
-[node name="Rate" type="Control" parent="Discount" unique_id=414140484]
+[node name="Rate" type="Control" parent="Discount" unique_id=430080986]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 1.0
@@ -246,7 +246,7 @@ font = ExtResource("5_rs058")
 font_size = 10
 color = Color(0, 0, 0, 1)
 
-[node name="Detail" type="TextureButton" parent="." unique_id=1483816034]
+[node name="Detail" type="TextureButton" parent="." unique_id=857846298]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 62.0
@@ -257,7 +257,7 @@ texture_pressed = SubResource("AtlasTexture_205")
 texture_hover = SubResource("AtlasTexture_207")
 texture_disabled = SubResource("AtlasTexture_206")
 
-[node name="Cart" type="TextureButton" parent="." unique_id=661021227]
+[node name="Cart" type="TextureButton" parent="." unique_id=639892881]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 10.0
@@ -265,7 +265,7 @@ offset_right = 64.0
 offset_bottom = 10.0
 texture_normal = SubResource("AtlasTexture_200")
 
-[node name="BuyCheck" type="TextureRect" parent="." unique_id=1899573524]
+[node name="BuyCheck" type="TextureRect" parent="." unique_id=2095018701]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 9.0
@@ -273,7 +273,7 @@ offset_right = 8.0
 offset_bottom = 9.0
 mouse_filter = 2
 
-[node name="Frame" type="TextureRect" parent="." unique_id=321063314]
+[node name="Frame" type="TextureRect" parent="." unique_id=286323400]
 layout_mode = 0
 offset_left = -4.0
 offset_top = -3.0

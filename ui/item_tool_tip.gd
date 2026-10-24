@@ -53,6 +53,8 @@ const ITEM_REQ_DESCRIPTION_Y: float = 47.0
 ## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
 const COOLDOWN_LINE: String = "Cooldown: %d sec"
 const COOLDOWN_COLOR := Color8(0xFF, 0x99, 0x00)
+## A bought item's end (SP 887; its data's "expire", unix ms; the date format is M) and the ended one (SP 890).
+const USABLE_UNTIL: String = "Usable Until: %s UTC"
 ## A pet's lines (pets.md "The pet tooltip"; SP 957, 943, 941, 942, 944-947).
 const PET_NAME_LINE: String = "%s (%s)"
 const PET_ORANGE := Color8(0xFF, 0x8A, 0x18)
@@ -279,6 +281,9 @@ func _lay_out() -> void:
 	if int(item.info.get(EquipSlots.UPGRADE_SLOTS, 0)) != 0 and int(item.info.get("exceptUpgrade", 0)) == 0:
 		var left: int = int(instance.get(EquipSlots.UPGRADE_SLOTS, item.info[EquipSlots.UPGRADE_SLOTS]))
 		_lines.append([["Remaining Enhancements: ", LABEL, _font], [str(left), WHITE, _bold]])
+	var until: String = get_usable_until(instance)
+	if not until.is_empty():
+		_lines.append([[until, WHITE, _font]])
 	_description.clear()
 	if not item.description.is_empty():
 		_description = UiRichText.wrap(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
@@ -339,6 +344,9 @@ func _lay_out_item(name_text: String) -> void:
 	var text: String = item.description
 	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
 	var dead: bool = pet != null and not instance.is_empty() and ServerPets.is_dead(instance)
+	var until: String = get_usable_until(instance) if pet == null else ""
+	if not until.is_empty():
+		_description.append_array(UiRichText.wrap(until, WHITE, _font, 12, wrap_width))
 	if pet != null:
 		_description.append_array(UiRichText.wrap(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
 		_description.append_array(UiRichText.wrap(_get_pet_life(dead), WHITE, _font, 12, wrap_width))
@@ -364,6 +372,17 @@ func _lay_out_item(name_text: String) -> void:
 	# Subi Throwing Stars).
 	_add_shadow(ITEM_ICON_ANCHOR)
 	queue_redraw()
+
+
+## The "Usable Until" line of an item whose [param data] carries an "expire" (empty without one).
+static func get_usable_until(data: Dictionary) -> String:
+	var expire: int = int(data.get(ServerCashShop.EXPIRE_KEY, 0))
+	if expire <= 0:
+		return ""
+	@warning_ignore("integer_division")
+	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
+	return USABLE_UNTIL % ("%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"],
+			date["minute"]])
 
 
 ## The pet's life line: never expires (no date), dried up, or the date it dries up (UTC; the date format is assumed).

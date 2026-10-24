@@ -19,8 +19,11 @@ const SCENE_NAME: String = "CashShopCheckout"
 const ROOT: String = "checkOut/"
 const MAX_COUNT: int = 100
 const FONT_SIZE: int = 12
-const NAME_SIZE: int = 14
-const PRICE_SIZE: int = 14
+const NAME_SIZE: int = 12
+const PRICE_SIZE: int = 12
+## The attention text: Arial 11 on 14 px lines (live).
+const DESC_SIZE: int = 11
+const DESC_LINE: int = 14
 const FINAL_COST: String = "Final Cost"
 const CURRENCY: String = "Maple Points"
 const ATTENTION: String = "Attention"
@@ -96,8 +99,11 @@ func build_extras() -> void:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	desc.position = desc_lt
 	desc.size = desc_rb - desc_lt
-	desc.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	desc.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	var desc_font: Font = Assets.ui_font(DESC_SIZE)
+	desc.add_theme_font_override(&"font", desc_font)
+	desc.add_theme_font_size_override(&"font_size", DESC_SIZE)
+	if desc_font != null:
+		desc.add_theme_constant_override(&"line_spacing", DESC_LINE - int(desc_font.get_height(DESC_SIZE)))
 	desc.add_theme_color_override(&"font_color", TEXT_GRAY)
 	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tail.add_child(desc)
@@ -245,7 +251,7 @@ func _make_row(layout: UiLayoutData) -> Control:
 	var price: UiText = _text("Price", "", Vector2.ZERO, PRICE_SIZE, Color.WHITE)
 	price.align_right = true
 	price.size = Vector2(200, PRICE_SIZE + 4)
-	price.position = Vector2(layout.get_vector(ROOT + "entity/posPrice")) - Vector2(price.size.x, PRICE_SIZE + 2)
+	price.position = Vector2(layout.get_vector(ROOT + "entity/posPrice")) - Vector2(price.size.x, 0)
 	row.add_child(price)
 	return row
 

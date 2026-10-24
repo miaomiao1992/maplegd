@@ -71,6 +71,8 @@ var pet_action: int = 0
 var pet_foothold: int = 0
 var next_hunger_ms: int = 0
 var last_pet_command_ms: int = -(1 << 30)
+## When the bought items' expiry is next checked (server ms; [method ServerCashShop.tick]).
+var next_expiry_check_ms: int = 0
 ## The Item Pouch toggle: pets pick up (pets.md "Item Pouch").
 var item_pouch: bool = true
 
