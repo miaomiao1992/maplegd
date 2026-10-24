@@ -18,10 +18,10 @@ const BORDER_COLOR := Color8(0xA5, 0xA1, 0x98)
 
 var options: Array[String] = []
 ## Whether the chosen option is centered (the mini-game boards) or starts at x 6 (the buddy groups).
-var centered: bool = false
+@export var centered: bool = false
 ## The text's size and left inset (a combo's fType and textLeft; Arial 12 and 6 px by default).
-var font_size: int = FONT_SIZE
-var text_left: float = TEXT_LEFT
+@export var font_size: int = FONT_SIZE
+@export var text_left: float = TEXT_LEFT
 var selected: int = 0:
 	set(value):
 		selected = value

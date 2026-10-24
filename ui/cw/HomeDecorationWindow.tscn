@@ -1,0 +1,1877 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/home_decoration_window.gd" id="1_xi8ks"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Housing.png" id="2_ith7r"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_378lo"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11_bold.fnt" id="4_ujxxw"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="5_24ql6"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="6_rqyvl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="7_p46xr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_39"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(1, 1, 179, 476)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(403, 861, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(470, 861, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(604, 861, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(537, 861, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(671, 861, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(1, 882, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(135, 882, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_46"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(68, 882, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_48"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(1, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_49"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(63, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(187, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_50"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(125, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_52"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(249, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(311, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(435, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_54"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(373, 924, 60, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(738, 861, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_57"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(737, 882, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_59"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(121, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(733, 924, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_60"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(135, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_61"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(149, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(177, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(163, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_64"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(191, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(205, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(233, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_66"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(219, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(247, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_69"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(261, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(289, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(275, 942, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_244"]
+atlas = ExtResource("7_p46xr")
+region = Rect2(323, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_245"]
+atlas = ExtResource("7_p46xr")
+region = Rect2(337, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_247"]
+atlas = ExtResource("7_p46xr")
+region = Rect2(365, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_246"]
+atlas = ExtResource("7_p46xr")
+region = Rect2(351, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(604, 942, 10, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(616, 942, 10, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(640, 942, 10, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74"]
+atlas = ExtResource("2_ith7r")
+region = Rect2(628, 942, 10, 9)
+
+[node name="HomeDecorationWindow" type="Control" unique_id=1705155713]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 179.0
+offset_bottom = 476.0
+script = ExtResource("1_xi8ks")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1635226985]
+layout_mode = 0
+offset_right = 179.0
+offset_bottom = 476.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_39")
+expand_mode = 1
+
+[node name="Content" type="Control" parent="." unique_id=1531719115]
+anchors_preset = 0
+offset_right = 179.0
+offset_bottom = 476.0
+mouse_filter = 2
+
+[node name="Title0" type="Control" parent="Content" unique_id=580486451]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 29.0
+offset_right = 12.0
+offset_bottom = 29.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "STORED DECO"
+font = ExtResource("4_ujxxw")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Title1" type="Control" parent="Content" unique_id=622371930]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 161.0
+offset_right = 12.0
+offset_bottom = 161.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "PLACED DECO"
+font = ExtResource("4_ujxxw")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Title2" type="Control" parent="Content" unique_id=2122672455]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 272.0
+offset_right = 12.0
+offset_bottom = 272.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "PLACED FUNCTIONAL"
+font = ExtResource("4_ujxxw")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="DecoCount" type="Control" parent="Content" unique_id=130409234]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 161.0
+offset_right = 149.0
+offset_bottom = 161.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Functional0" type="Control" parent="Content" unique_id=1797804956]
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 292.0
+offset_right = 14.0
+offset_bottom = 292.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "Storage"
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="FunctionalCount0" type="Control" parent="Content" unique_id=65939278]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 292.0
+offset_right = 149.0
+offset_bottom = 292.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Functional1" type="Control" parent="Content" unique_id=1528062029]
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 311.0
+offset_right = 14.0
+offset_bottom = 311.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "Training"
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="FunctionalCount1" type="Control" parent="Content" unique_id=724371550]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 311.0
+offset_right = 149.0
+offset_bottom = 311.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Functional2" type="Control" parent="Content" unique_id=1109313108]
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 330.0
+offset_right = 14.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+text = "Crafting Station"
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="FunctionalCount2" type="Control" parent="Content" unique_id=806702806]
+anchors_preset = 0
+offset_left = 149.0
+offset_top = 330.0
+offset_right = 149.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("3_378lo")
+font = ExtResource("5_24ql6")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Stored" type="Control" parent="Content" unique_id=1248910627]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 46.0
+offset_right = 9.0
+offset_bottom = 46.0
+mouse_filter = 2
+
+[node name="Cell0" type="Control" parent="Content/Stored" unique_id=1587068590]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell0" unique_id=373578679]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell0" unique_id=2091809360]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell0/Count" unique_id=1140889852]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell0/Count" unique_id=1732758560]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell0/Count" unique_id=1981320496]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell0/Count" unique_id=1094327962]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell0" unique_id=1387924539]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell1" type="Control" parent="Content/Stored" unique_id=721306819]
+anchors_preset = 0
+offset_left = 36.0
+offset_right = 36.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell1" unique_id=1408416744]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell1" unique_id=314743884]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell1/Count" unique_id=1639014054]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell1/Count" unique_id=2049420631]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell1/Count" unique_id=238877541]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell1/Count" unique_id=1701586167]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell1" unique_id=767630604]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell2" type="Control" parent="Content/Stored" unique_id=214026296]
+anchors_preset = 0
+offset_left = 72.0
+offset_right = 72.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell2" unique_id=1473238890]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell2" unique_id=1216482684]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell2/Count" unique_id=111616202]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell2/Count" unique_id=1026612429]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell2/Count" unique_id=1458304066]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell2/Count" unique_id=1499173337]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell2" unique_id=713287986]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell3" type="Control" parent="Content/Stored" unique_id=1748839347]
+anchors_preset = 0
+offset_left = 108.0
+offset_right = 108.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell3" unique_id=2051299884]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell3" unique_id=521999158]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell3/Count" unique_id=504174600]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell3/Count" unique_id=184677588]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell3/Count" unique_id=881163597]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell3/Count" unique_id=1191695756]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell3" unique_id=1851503976]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell4" type="Control" parent="Content/Stored" unique_id=1847204626]
+anchors_preset = 0
+offset_top = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell4" unique_id=465450240]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell4" unique_id=2003659549]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell4/Count" unique_id=917255434]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell4/Count" unique_id=1432584508]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell4/Count" unique_id=941862837]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell4/Count" unique_id=1170272826]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell4" unique_id=1951172385]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell5" type="Control" parent="Content/Stored" unique_id=602044845]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 34.0
+offset_right = 36.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell5" unique_id=822894933]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell5" unique_id=1720969067]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell5/Count" unique_id=165692932]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell5/Count" unique_id=1761566843]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell5/Count" unique_id=2073779820]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell5/Count" unique_id=25291528]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell5" unique_id=216184324]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell6" type="Control" parent="Content/Stored" unique_id=691990678]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 34.0
+offset_right = 72.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell6" unique_id=370326874]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell6" unique_id=849228135]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell6/Count" unique_id=531847379]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell6/Count" unique_id=2089598008]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell6/Count" unique_id=83682797]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell6/Count" unique_id=1551050562]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell6" unique_id=2061610363]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell7" type="Control" parent="Content/Stored" unique_id=1449153172]
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 34.0
+offset_right = 108.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell7" unique_id=1630654172]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell7" unique_id=268962852]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell7/Count" unique_id=1645301049]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell7/Count" unique_id=1515057824]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell7/Count" unique_id=1031555732]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell7/Count" unique_id=694039131]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell7" unique_id=758084644]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell8" type="Control" parent="Content/Stored" unique_id=1715158316]
+anchors_preset = 0
+offset_top = 68.0
+offset_bottom = 68.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell8" unique_id=2096171857]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell8" unique_id=1466837946]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell8/Count" unique_id=770478174]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell8/Count" unique_id=1731459825]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell8/Count" unique_id=139501972]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell8/Count" unique_id=216913550]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell8" unique_id=2009237316]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell9" type="Control" parent="Content/Stored" unique_id=2143788532]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 68.0
+offset_right = 36.0
+offset_bottom = 68.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell9" unique_id=472394592]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell9" unique_id=1364605222]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell9/Count" unique_id=1546266745]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell9/Count" unique_id=1874590007]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell9/Count" unique_id=2144501500]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell9/Count" unique_id=1693580437]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell9" unique_id=2014888591]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell10" type="Control" parent="Content/Stored" unique_id=587724489]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 68.0
+offset_right = 72.0
+offset_bottom = 68.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell10" unique_id=918906814]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell10" unique_id=1904913469]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell10/Count" unique_id=1395759523]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell10/Count" unique_id=1131898298]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell10/Count" unique_id=630815769]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell10/Count" unique_id=347215273]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell10" unique_id=2090408888]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell11" type="Control" parent="Content/Stored" unique_id=383040118]
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 68.0
+offset_right = 108.0
+offset_bottom = 68.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Stored/Cell11" unique_id=496428605]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Stored/Cell11" unique_id=2069556282]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Stored/Cell11/Count" unique_id=255684173]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Stored/Cell11/Count" unique_id=1358167629]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Stored/Cell11/Count" unique_id=400670003]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Stored/Cell11/Count" unique_id=925919366]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Stored/Cell11" unique_id=1739016415]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Deco" type="Control" parent="Content" unique_id=473251244]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 178.0
+offset_right = 9.0
+offset_bottom = 178.0
+mouse_filter = 2
+
+[node name="Cell0" type="Control" parent="Content/Deco" unique_id=1591861367]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell0" unique_id=99195098]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell0" unique_id=1616073898]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell0/Count" unique_id=1131216704]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell0/Count" unique_id=1665545811]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell0/Count" unique_id=1836725131]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell0/Count" unique_id=1023289891]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell0" unique_id=1411676335]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell1" type="Control" parent="Content/Deco" unique_id=1878310787]
+anchors_preset = 0
+offset_left = 36.0
+offset_right = 36.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell1" unique_id=1444553650]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell1" unique_id=1963146670]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell1/Count" unique_id=679081752]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell1/Count" unique_id=1252730022]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell1/Count" unique_id=1833311753]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell1/Count" unique_id=1376280834]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell1" unique_id=1203674097]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell2" type="Control" parent="Content/Deco" unique_id=1246028370]
+anchors_preset = 0
+offset_left = 72.0
+offset_right = 72.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell2" unique_id=1165885939]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell2" unique_id=1540017594]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell2/Count" unique_id=1052388126]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell2/Count" unique_id=948775363]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell2/Count" unique_id=1994947031]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell2/Count" unique_id=1458383682]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell2" unique_id=2033138910]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell3" type="Control" parent="Content/Deco" unique_id=1267086467]
+anchors_preset = 0
+offset_left = 108.0
+offset_right = 108.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell3" unique_id=976310250]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell3" unique_id=408855875]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell3/Count" unique_id=730807196]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell3/Count" unique_id=818953998]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell3/Count" unique_id=1839042353]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell3/Count" unique_id=1979340561]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell3" unique_id=787959261]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell4" type="Control" parent="Content/Deco" unique_id=2056995890]
+anchors_preset = 0
+offset_top = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell4" unique_id=9245366]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell4" unique_id=1592128734]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell4/Count" unique_id=1827078604]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell4/Count" unique_id=838886194]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell4/Count" unique_id=1549447436]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell4/Count" unique_id=1072477432]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell4" unique_id=1907423248]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell5" type="Control" parent="Content/Deco" unique_id=17238341]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 34.0
+offset_right = 36.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell5" unique_id=359514953]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell5" unique_id=831394802]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell5/Count" unique_id=696859502]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell5/Count" unique_id=1977013930]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell5/Count" unique_id=674919457]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell5/Count" unique_id=1700090378]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell5" unique_id=1197048523]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell6" type="Control" parent="Content/Deco" unique_id=1100056209]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 34.0
+offset_right = 72.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell6" unique_id=315253330]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell6" unique_id=2121040703]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell6/Count" unique_id=223776584]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell6/Count" unique_id=2409806]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell6/Count" unique_id=220245806]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell6/Count" unique_id=802433477]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell6" unique_id=2117227971]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell7" type="Control" parent="Content/Deco" unique_id=788891415]
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 34.0
+offset_right = 108.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Deco/Cell7" unique_id=1283711809]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Deco/Cell7" unique_id=1838190071]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Deco/Cell7/Count" unique_id=1022279026]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Deco/Cell7/Count" unique_id=1931256829]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Deco/Cell7/Count" unique_id=836422071]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Deco/Cell7/Count" unique_id=2118115795]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Deco/Cell7" unique_id=1322389962]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Functional" type="Control" parent="Content" unique_id=1491901956]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 353.0
+offset_right = 9.0
+offset_bottom = 353.0
+mouse_filter = 2
+
+[node name="Cell0" type="Control" parent="Content/Functional" unique_id=131190974]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell0" unique_id=367016473]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell0" unique_id=1715874131]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell0/Count" unique_id=1327477550]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell0/Count" unique_id=1913921522]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell0/Count" unique_id=357422937]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell0/Count" unique_id=1341614471]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell0" unique_id=1055243763]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell1" type="Control" parent="Content/Functional" unique_id=376004924]
+anchors_preset = 0
+offset_left = 36.0
+offset_right = 36.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell1" unique_id=1631243298]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell1" unique_id=2019670590]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell1/Count" unique_id=1649862783]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell1/Count" unique_id=273662944]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell1/Count" unique_id=1968137578]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell1/Count" unique_id=1922706349]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell1" unique_id=168024448]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell2" type="Control" parent="Content/Functional" unique_id=995715402]
+anchors_preset = 0
+offset_left = 72.0
+offset_right = 72.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell2" unique_id=545821765]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell2" unique_id=1400194911]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell2/Count" unique_id=408807330]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell2/Count" unique_id=1582229070]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell2/Count" unique_id=2059839100]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell2/Count" unique_id=614042553]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell2" unique_id=217589834]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell3" type="Control" parent="Content/Functional" unique_id=1283683592]
+anchors_preset = 0
+offset_left = 108.0
+offset_right = 108.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell3" unique_id=1526898552]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell3" unique_id=1010106988]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell3/Count" unique_id=1594251773]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell3/Count" unique_id=1182329304]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell3/Count" unique_id=7510625]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell3/Count" unique_id=1113970576]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell3" unique_id=1477918618]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell4" type="Control" parent="Content/Functional" unique_id=1261317508]
+anchors_preset = 0
+offset_top = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell4" unique_id=175223730]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell4" unique_id=1120516440]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell4/Count" unique_id=1358208589]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell4/Count" unique_id=2140630076]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell4/Count" unique_id=540847055]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell4/Count" unique_id=1421573300]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell4" unique_id=1496334794]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell5" type="Control" parent="Content/Functional" unique_id=1400753898]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 34.0
+offset_right = 36.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell5" unique_id=1587158193]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell5" unique_id=587959853]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell5/Count" unique_id=310274050]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell5/Count" unique_id=1049706856]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell5/Count" unique_id=1002953715]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell5/Count" unique_id=417508651]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell5" unique_id=2003253646]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell6" type="Control" parent="Content/Functional" unique_id=1863232447]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 34.0
+offset_right = 72.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell6" unique_id=2073835031]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell6" unique_id=879026116]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell6/Count" unique_id=949353618]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell6/Count" unique_id=1053883118]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell6/Count" unique_id=1123833342]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell6/Count" unique_id=1807653123]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell6" unique_id=1344534688]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="Cell7" type="Control" parent="Content/Functional" unique_id=638265186]
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 34.0
+offset_right = 108.0
+offset_bottom = 34.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/Functional/Cell7" unique_id=190472652]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Count" type="Control" parent="Content/Functional/Cell7" unique_id=1261786754]
+anchors_preset = 0
+offset_top = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="Content/Functional/Cell7/Count" unique_id=752147929]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="Content/Functional/Cell7/Count" unique_id=152178648]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit2" type="TextureRect" parent="Content/Functional/Cell7/Count" unique_id=1978475135]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit3" type="TextureRect" parent="Content/Functional/Cell7/Count" unique_id=1140022215]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Selected" type="ReferenceRect" parent="Content/Functional/Cell7" unique_id=375959524]
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+border_color = Color(1, 1, 0, 1)
+editor_only = false
+
+[node name="StoredScroll" type="Control" parent="." unique_id=1673399430]
+anchors_preset = 0
+offset_left = 155.0
+offset_top = 46.0
+offset_right = 170.0
+offset_bottom = 150.0
+script = ExtResource("6_rqyvl")
+pieces = "VScr4"
+
+[node name="DecoScroll" type="Control" parent="." unique_id=1041156048]
+anchors_preset = 0
+offset_left = 155.0
+offset_top = 178.0
+offset_right = 170.0
+offset_bottom = 244.0
+script = ExtResource("6_rqyvl")
+pieces = "VScr4"
+
+[node name="FunctionalScroll" type="Control" parent="." unique_id=895979304]
+anchors_preset = 0
+offset_left = 155.0
+offset_top = 353.0
+offset_right = 170.0
+offset_bottom = 419.0
+script = ExtResource("6_rqyvl")
+pieces = "VScr4"
+
+[node name="save" type="TextureButton" parent="." unique_id=160149184]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 450.0
+offset_right = 39.0
+offset_bottom = 450.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_40")
+texture_pressed = SubResource("AtlasTexture_41")
+texture_hover = SubResource("AtlasTexture_43")
+texture_disabled = SubResource("AtlasTexture_42")
+metadata/id = 1001
+
+[node name="cancel" type="TextureButton" parent="." unique_id=324345259]
+layout_mode = 0
+offset_left = 107.0
+offset_top = 450.0
+offset_right = 107.0
+offset_bottom = 450.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_44")
+texture_pressed = SubResource("AtlasTexture_45")
+texture_hover = SubResource("AtlasTexture_47")
+texture_disabled = SubResource("AtlasTexture_46")
+metadata/id = 1002
+
+[node name="removeAllDeco" type="TextureButton" parent="." unique_id=1254711414]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 247.0
+offset_right = 9.0
+offset_bottom = 247.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_48")
+texture_pressed = SubResource("AtlasTexture_49")
+texture_hover = SubResource("AtlasTexture_51")
+texture_disabled = SubResource("AtlasTexture_50")
+metadata/id = 2000
+
+[node name="removeAllFunctional" type="TextureButton" parent="." unique_id=1185121178]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 422.0
+offset_right = 9.0
+offset_bottom = 422.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_52")
+texture_pressed = SubResource("AtlasTexture_53")
+texture_hover = SubResource("AtlasTexture_55")
+texture_disabled = SubResource("AtlasTexture_54")
+metadata/id = 2001
+
+[node name="expandDeco" type="TextureButton" parent="." unique_id=1054406818]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 161.0
+offset_right = 155.0
+offset_bottom = 161.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 3000
+
+[node name="expandStorage" type="TextureButton" parent="." unique_id=294148793]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 292.0
+offset_right = 155.0
+offset_bottom = 292.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 3001
+
+[node name="expandTraining" type="TextureButton" parent="." unique_id=1820587770]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 311.0
+offset_right = 155.0
+offset_bottom = 311.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 3002
+
+[node name="expandCrafting" type="TextureButton" parent="." unique_id=980725526]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 330.0
+offset_right = 155.0
+offset_bottom = 330.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 3003
+
+[node name="BtClose" type="TextureButton" parent="." unique_id=689899209]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 7.0
+offset_right = 160.0
+offset_bottom = 7.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_244")
+texture_pressed = SubResource("AtlasTexture_245")
+texture_hover = SubResource("AtlasTexture_247")
+texture_disabled = SubResource("AtlasTexture_246")
+
+[node name="DeleteDeco0" type="TextureButton" parent="." unique_id=1881104395]
+visible = false
+layout_mode = 0
+offset_left = 33.0
+offset_top = 176.0
+offset_right = 43.0
+offset_bottom = 185.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco1" type="TextureButton" parent="." unique_id=1216825628]
+visible = false
+layout_mode = 0
+offset_left = 69.0
+offset_top = 176.0
+offset_right = 79.0
+offset_bottom = 185.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco2" type="TextureButton" parent="." unique_id=503112444]
+visible = false
+layout_mode = 0
+offset_left = 105.0
+offset_top = 176.0
+offset_right = 115.0
+offset_bottom = 185.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco3" type="TextureButton" parent="." unique_id=949196793]
+visible = false
+layout_mode = 0
+offset_left = 141.0
+offset_top = 176.0
+offset_right = 151.0
+offset_bottom = 185.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco4" type="TextureButton" parent="." unique_id=1395821704]
+visible = false
+layout_mode = 0
+offset_left = 33.0
+offset_top = 210.0
+offset_right = 43.0
+offset_bottom = 219.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco5" type="TextureButton" parent="." unique_id=1363317532]
+visible = false
+layout_mode = 0
+offset_left = 69.0
+offset_top = 210.0
+offset_right = 79.0
+offset_bottom = 219.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco6" type="TextureButton" parent="." unique_id=1309617749]
+visible = false
+layout_mode = 0
+offset_left = 105.0
+offset_top = 210.0
+offset_right = 115.0
+offset_bottom = 219.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteDeco7" type="TextureButton" parent="." unique_id=523622989]
+visible = false
+layout_mode = 0
+offset_left = 141.0
+offset_top = 210.0
+offset_right = 151.0
+offset_bottom = 219.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional0" type="TextureButton" parent="." unique_id=272323328]
+visible = false
+layout_mode = 0
+offset_left = 33.0
+offset_top = 351.0
+offset_right = 43.0
+offset_bottom = 360.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional1" type="TextureButton" parent="." unique_id=1036648857]
+visible = false
+layout_mode = 0
+offset_left = 69.0
+offset_top = 351.0
+offset_right = 79.0
+offset_bottom = 360.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional2" type="TextureButton" parent="." unique_id=1847268418]
+visible = false
+layout_mode = 0
+offset_left = 105.0
+offset_top = 351.0
+offset_right = 115.0
+offset_bottom = 360.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional3" type="TextureButton" parent="." unique_id=603210611]
+visible = false
+layout_mode = 0
+offset_left = 141.0
+offset_top = 351.0
+offset_right = 151.0
+offset_bottom = 360.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional4" type="TextureButton" parent="." unique_id=465884518]
+visible = false
+layout_mode = 0
+offset_left = 33.0
+offset_top = 385.0
+offset_right = 43.0
+offset_bottom = 394.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional5" type="TextureButton" parent="." unique_id=630357016]
+visible = false
+layout_mode = 0
+offset_left = 69.0
+offset_top = 385.0
+offset_right = 79.0
+offset_bottom = 394.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional6" type="TextureButton" parent="." unique_id=12034671]
+visible = false
+layout_mode = 0
+offset_left = 105.0
+offset_top = 385.0
+offset_right = 115.0
+offset_bottom = 394.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0
+
+[node name="DeleteFunctional7" type="TextureButton" parent="." unique_id=716931201]
+visible = false
+layout_mode = 0
+offset_left = 141.0
+offset_top = 385.0
+offset_right = 151.0
+offset_bottom = 394.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 0

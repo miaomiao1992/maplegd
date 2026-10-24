@@ -1,0 +1,551 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/visit_neighbors_window.gd" id="1_83d31"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Housing.png" id="2_bub1k"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_sw8o8"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_dsk56"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="5_it3pg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_6bkuh"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_107"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(1, 479, 340, 293)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_108"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(435, 838, 151, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_109"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(597, 924, 14, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_112"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(591, 942, 11, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_119"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(341, 806, 28, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_120"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(371, 806, 28, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_122"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(431, 806, 28, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_121"]
+atlas = ExtResource("2_bub1k")
+region = Rect2(401, 806, 28, 29)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s25dp"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yo862"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sdj7"]
+content_margin_left = 0.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_244"]
+atlas = ExtResource("6_6bkuh")
+region = Rect2(323, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_245"]
+atlas = ExtResource("6_6bkuh")
+region = Rect2(337, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_247"]
+atlas = ExtResource("6_6bkuh")
+region = Rect2(365, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_246"]
+atlas = ExtResource("6_6bkuh")
+region = Rect2(351, 433, 12, 12)
+
+[node name="VisitNeighborsWindow" type="Control" unique_id=242972902]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 340.0
+offset_bottom = 293.0
+script = ExtResource("1_83d31")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1516998453]
+layout_mode = 0
+offset_right = 340.0
+offset_bottom = 293.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_107")
+expand_mode = 1
+
+[node name="Content" type="Control" parent="." unique_id=402334558]
+anchors_preset = 0
+offset_right = 340.0
+offset_bottom = 293.0
+mouse_filter = 2
+
+[node name="Tabs" type="Control" parent="Content" unique_id=1874472001]
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 23.0
+offset_right = 10.0
+offset_bottom = 23.0
+mouse_filter = 2
+
+[node name="Tab0" type="TextureRect" parent="Content/Tabs" unique_id=1466685602]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Tab1" type="TextureRect" parent="Content/Tabs" unique_id=511037556]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Tab2" type="TextureRect" parent="Content/Tabs" unique_id=278708236]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="SearchBox" type="TextureRect" parent="Content" unique_id=1329051239]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 55.0
+offset_right = 160.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_108")
+expand_mode = 1
+
+[node name="Guide" type="Control" parent="Content" unique_id=111954510]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Guide" unique_id=572860113]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 58.0
+offset_right = 25.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_109")
+expand_mode = 1
+
+[node name="Text" type="Control" parent="Content/Guide" unique_id=278238624]
+anchors_preset = 0
+offset_left = 31.0
+offset_top = 58.0
+offset_right = 31.0
+offset_bottom = 58.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+text = "Visit the Home and leave a Like!"
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Rows" type="Control" parent="Content" unique_id=82157139]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 83.0
+offset_right = 9.0
+offset_bottom = 83.0
+mouse_filter = 2
+
+[node name="Row0" type="Control" parent="Content/Rows" unique_id=1219680972]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row0" unique_id=746552444]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HomeName" type="Control" parent="Content/Rows/Row0" unique_id=801276896]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Resident" type="Control" parent="Content/Rows/Row0" unique_id=1268942470]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 19.0
+offset_right = 41.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Status" type="TextureRect" parent="Content/Rows/Row0" unique_id=879680133]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 4.0
+offset_right = 255.0
+offset_bottom = 4.0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row0" unique_id=1524858799]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_112")
+expand_mode = 1
+
+[node name="Likes" type="Control" parent="Content/Rows/Row0" unique_id=166757428]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 258.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Row1" type="Control" parent="Content/Rows" unique_id=1538095197]
+anchors_preset = 0
+offset_top = 39.0
+offset_bottom = 39.0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row1" unique_id=999315298]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HomeName" type="Control" parent="Content/Rows/Row1" unique_id=1598523593]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Resident" type="Control" parent="Content/Rows/Row1" unique_id=1019862704]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 19.0
+offset_right = 41.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Status" type="TextureRect" parent="Content/Rows/Row1" unique_id=2002359789]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 4.0
+offset_right = 255.0
+offset_bottom = 4.0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row1" unique_id=771689665]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_112")
+expand_mode = 1
+
+[node name="Likes" type="Control" parent="Content/Rows/Row1" unique_id=1440737460]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 258.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Row2" type="Control" parent="Content/Rows" unique_id=2035118502]
+anchors_preset = 0
+offset_top = 78.0
+offset_bottom = 78.0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row2" unique_id=2112196371]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HomeName" type="Control" parent="Content/Rows/Row2" unique_id=1142564252]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Resident" type="Control" parent="Content/Rows/Row2" unique_id=1703829896]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 19.0
+offset_right = 41.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Status" type="TextureRect" parent="Content/Rows/Row2" unique_id=2003524406]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 4.0
+offset_right = 255.0
+offset_bottom = 4.0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row2" unique_id=343044191]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_112")
+expand_mode = 1
+
+[node name="Likes" type="Control" parent="Content/Rows/Row2" unique_id=2118524162]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 258.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Row3" type="Control" parent="Content/Rows" unique_id=1769512603]
+anchors_preset = 0
+offset_top = 117.0
+offset_bottom = 117.0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row3" unique_id=1321184805]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HomeName" type="Control" parent="Content/Rows/Row3" unique_id=406374349]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Resident" type="Control" parent="Content/Rows/Row3" unique_id=1177433862]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 19.0
+offset_right = 41.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Status" type="TextureRect" parent="Content/Rows/Row3" unique_id=292069888]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 4.0
+offset_right = 255.0
+offset_bottom = 4.0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row3" unique_id=2022044418]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_112")
+expand_mode = 1
+
+[node name="Likes" type="Control" parent="Content/Rows/Row3" unique_id=543247373]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 258.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Row4" type="Control" parent="Content/Rows" unique_id=1406297187]
+anchors_preset = 0
+offset_top = 156.0
+offset_bottom = 156.0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row4" unique_id=1158395519]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HomeName" type="Control" parent="Content/Rows/Row4" unique_id=404519535]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 1.0
+offset_right = 41.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Resident" type="Control" parent="Content/Rows/Row4" unique_id=197099307]
+anchors_preset = 0
+offset_left = 41.0
+offset_top = 19.0
+offset_right = 41.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+
+[node name="Status" type="TextureRect" parent="Content/Rows/Row4" unique_id=674978322]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 4.0
+offset_right = 255.0
+offset_bottom = 4.0
+mouse_filter = 2
+
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row4" unique_id=1967019595]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 22.0
+offset_right = 255.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_112")
+expand_mode = 1
+
+[node name="Likes" type="Control" parent="Content/Rows/Row4" unique_id=1119258612]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 258.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_sw8o8")
+font = ExtResource("4_dsk56")
+color = Color(0, 0, 0, 1)
+
+[node name="Scroll" type="Control" parent="." unique_id=1363492918]
+anchors_preset = 0
+offset_left = 316.0
+offset_top = 83.0
+offset_right = 331.0
+offset_bottom = 276.0
+script = ExtResource("5_it3pg")
+pieces = "VScr4"
+
+[node name="Visit0" type="TextureButton" parent="." unique_id=1707601750]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 86.0
+offset_right = 282.0
+offset_bottom = 86.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_119")
+texture_pressed = SubResource("AtlasTexture_120")
+texture_hover = SubResource("AtlasTexture_122")
+texture_disabled = SubResource("AtlasTexture_121")
+
+[node name="Visit1" type="TextureButton" parent="." unique_id=1718598726]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 125.0
+offset_right = 282.0
+offset_bottom = 125.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_119")
+texture_pressed = SubResource("AtlasTexture_120")
+texture_hover = SubResource("AtlasTexture_122")
+texture_disabled = SubResource("AtlasTexture_121")
+
+[node name="Visit2" type="TextureButton" parent="." unique_id=55730761]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 164.0
+offset_right = 282.0
+offset_bottom = 164.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_119")
+texture_pressed = SubResource("AtlasTexture_120")
+texture_hover = SubResource("AtlasTexture_122")
+texture_disabled = SubResource("AtlasTexture_121")
+
+[node name="Visit3" type="TextureButton" parent="." unique_id=2061274196]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 203.0
+offset_right = 282.0
+offset_bottom = 203.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_119")
+texture_pressed = SubResource("AtlasTexture_120")
+texture_hover = SubResource("AtlasTexture_122")
+texture_disabled = SubResource("AtlasTexture_121")
+
+[node name="Visit4" type="TextureButton" parent="." unique_id=40518961]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 242.0
+offset_right = 282.0
+offset_bottom = 242.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_119")
+texture_pressed = SubResource("AtlasTexture_120")
+texture_hover = SubResource("AtlasTexture_122")
+texture_disabled = SubResource("AtlasTexture_121")
+
+[node name="Search" type="LineEdit" parent="." unique_id=1691799651]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 56.0
+offset_right = 156.0
+offset_bottom = 87.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_s25dp")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_yo862")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_2sdj7")
+theme_override_fonts/font = ExtResource("4_dsk56")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 12
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+
+[node name="BtClose" type="TextureButton" parent="." unique_id=915808505]
+layout_mode = 0
+offset_left = 321.0
+offset_top = 7.0
+offset_right = 321.0
+offset_bottom = 7.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_244")
+texture_pressed = SubResource("AtlasTexture_245")
+texture_hover = SubResource("AtlasTexture_247")
+texture_disabled = SubResource("AtlasTexture_246")

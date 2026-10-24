@@ -27,6 +27,14 @@ func _init() -> void:
 
 ## A room's chat edit: Arial 12 black on the art's own box, [param limit] characters, ASCII only.
 static func make_input(limit: int) -> LineEdit:
+	var input: LineEdit = make_plain_input(limit)
+	LoginArt.ascii_only(input)
+	return input
+
+
+## [method make_input]'s edit without the ASCII filter, for a saved scene (its window calls
+## [method LoginArt.ascii_only] once loaded, since a connection made before saving isn't kept).
+static func make_plain_input(limit: int) -> LineEdit:
 	var input := LineEdit.new()
 	input.name = "Input"
 	input.max_length = limit
@@ -40,7 +48,6 @@ static func make_input(limit: int) -> LineEdit:
 		var style := StyleBoxEmpty.new()
 		style.content_margin_left = 0.0
 		input.add_theme_stylebox_override(style_name, style)
-	LoginArt.ascii_only(input)
 	return input
 
 

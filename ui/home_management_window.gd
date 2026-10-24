@@ -4,7 +4,9 @@
 ## account's characters), the start date MM/DD/YYYY; the access combo (Locked / Password / Open) with Set Password
 ## (only for Password) and Kick Out All; the pet combo (Default / Roam Freely); the placed / max counts per category;
 ## Home Decoration (edit mode). Confirm saves the name, resident, access (+ the new password) and pet; Password access
-## without a password: "Password must be 4 characters using 0-9 or *." (SP 6172). Cancel / Esc close it.
+## without a password: "Password must be 4 characters using 0-9 or *." (SP 6172). Cancel / Esc close it. Its scene
+## (res://ui/<client>/HomeManagementWindow.tscn, made by [method build_extras]) holds the art, the section titles,
+## labels and values, the name edit, the three combos and the buttons.
 class_name HomeManagementWindow
 extends Control
 
@@ -14,8 +16,11 @@ signal decoration_requested
 signal password_wanted(on_password: Callable)
 
 const UI_NAME: String = "Housing"
+const SCENE_NAME: String = "HomeManagementWindow"
 const ROOT: String = "HomeManagement/"
 const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
+const FONT_SIZE: int = 12
+const LABEL_SIZE: int = 11
 const SECTIONS: Array[Array] = [["HOME INFO", "vector:posSectionHomeInfo"], ["SETTING", "vector:posSectionSetting"],
 	["DECORATE", "vector:posSectionDecorate"]]
 const LABELS: Array[Array] = [["HOME NAME", "vector:posLabelHomeName"], ["RESIDENT", "vector:posLabelResident"],
@@ -28,11 +33,19 @@ const COUNT_AT: Array[String] = ["vector:posFurnitureCount", "vector:posStorageC
 const ACCESS_NAMES: Array[String] = ["Locked", "Password", "Open"]
 const PET_NAMES: Array[String] = ["Default", "Roam Freely"]
 const COMBO_FONT_SIZE: int = 11
+const NAME_LIMIT: int = 20
 const NO_PASSWORD: String = "Password must be 4 characters using 0-9 or *."
+const BUTTON_NAMES: Array[String] = ["editHomeName", "editResident", "setPassword", "kickOutAll", "homeDecoration",
+	"confirm", "cancel"]
+const HOME_NAME: NodePath = ^"Content/HomeName"
+const RESIDENT_NAME: NodePath = ^"Content/ResidentName"
+const START_DATE: NodePath = ^"Content/StartDate"
+const NAME_EDIT: NodePath = ^"NameEdit"
+const RESIDENT: NodePath = ^"Resident"
+const ACCESS: NodePath = ^"Access"
+const PET: NodePath = ^"Pet"
 
 var data: Dictionary = {}
-var _layout: UiLayoutData
-var _layer: Control
 var _name_edit: LineEdit
 var _resident: UiComboBox
 var _access: UiComboBox
@@ -43,31 +56,72 @@ var _characters: Array = []
 
 
 static func create(management: Dictionary) -> HomeManagementWindow:
-	var window := HomeManagementWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var window: HomeManagementWindow
+	if ResourceLoader.exists(path):
+		window = load(path).instantiate() as HomeManagementWindow
+	else:
+		window = HomeManagementWindow.new()
+		window.build_extras()
 	window.data = management
 	return window
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_layout = Assets.ui_layout(UI_NAME)
-	if _layout == null:
+## Adds the window's nodes (saved with its scene): the background; the section titles, labels, values and counts;
+## the name edit, the resident / access / pet combos and the buttons.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	if layout == null:
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, ROOT + "backgrnd")
+	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
 	add_child(background)
 	size = background.size
-	_layer = Control.new()
-	_layer.size = size
-	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_layer.draw.connect(_draw_window)
-	add_child(_layer)
-	_name_edit = RoomChatLog.make_input(20)
-	var name_lt := Vector2(_layout.get_vector(ROOT + "edit:homeName/lt"))
-	_name_edit.position = name_lt + Vector2(1, -2)
-	_name_edit.size = Vector2(_layout.get_vector(ROOT + "edit:homeName/rb")) - name_lt + Vector2(0, 4)
+	var content := Control.new()
+	content.name = "Content"
+	content.size = size
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(content)
+	for index: int in SECTIONS.size():
+		content.add_child(_make_text("Section%d" % index, FONT_SIZE, TEXT_COLOR,
+				Vector2(layout.get_vector(ROOT + str(SECTIONS[index][1]))), str(SECTIONS[index][0]), true))
+	var small: Font = Assets.ui_font(LABEL_SIZE)
+	for index: int in LABELS.size():
+		var at := Vector2(layout.get_vector(ROOT + str(LABELS[index][1])))
+		var width: float = small.get_string_size(str(LABELS[index][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x \
+				if small != null else 0.0
+		content.add_child(_make_text("Label%d" % index, LABEL_SIZE, Color.WHITE,
+				Vector2(floorf(at.x - width / 2.0), at.y), str(LABELS[index][0])))
+	for entry: Array in [[HOME_NAME, "vector:posHomeName"], [RESIDENT_NAME, "vector:posResidentName"],
+			[START_DATE, "vector:posStartDate"]]:
+		content.add_child(_make_text(String(entry[0]).get_file(), FONT_SIZE, TEXT_COLOR,
+				Vector2(layout.get_vector(ROOT + str(entry[1])))))
+	for index: int in COUNT_AT.size():
+		content.add_child(_make_text("Count%d" % index, FONT_SIZE, TEXT_COLOR,
+				Vector2(layout.get_vector(ROOT + COUNT_AT[index]))))
+	var name_edit: LineEdit = RoomChatLog.make_plain_input(NAME_LIMIT)
+	name_edit.name = String(NAME_EDIT)
+	var name_lt := Vector2(layout.get_vector(ROOT + "edit:homeName/lt"))
+	name_edit.position = name_lt + Vector2(1, -2)
+	name_edit.size = Vector2(layout.get_vector(ROOT + "edit:homeName/rb")) - name_lt + Vector2(0, 4)
+	name_edit.visible = false
+	add_child(name_edit)
+	for entry: Array in [[RESIDENT, "combo:resident"], [ACCESS, "combo:accessType"], [PET, "combo:pet"]]:
+		add_child(_make_combo(layout, String(entry[0]), str(entry[1])))
+	(get_node(RESIDENT) as CanvasItem).visible = false
+	for button_name: String in BUTTON_NAMES:
+		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
+		button.name = button_name
+		add_child(button)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not has_node(NAME_EDIT):
+		return
+	_name_edit = get_node(NAME_EDIT)
+	LoginArt.ascii_only(_name_edit)
 	_name_edit.text = str(data.get("home_name", ""))
-	_name_edit.visible = false
-	add_child(_name_edit)
 	_characters = data.get("characters", [])
 	var names: Array[String] = []
 	var resident_index: int = 0
@@ -75,51 +129,80 @@ func _ready() -> void:
 		names.append(str((_characters[index] as Dictionary).get("name", "")))
 		if int((_characters[index] as Dictionary).get("id", 0)) == int(data.get("resident_id", 0)):
 			resident_index = index
-	_resident = _make_combo("combo:resident", names, resident_index)
-	_resident.visible = false
-	_access = _make_combo("combo:accessType", ACCESS_NAMES, int(data.get("access", ServerHousing.ACCESS_OPEN)))
+	_resident = _fill_combo(RESIDENT, names, resident_index)
+	_access = _fill_combo(ACCESS, ACCESS_NAMES, int(data.get("access", ServerHousing.ACCESS_OPEN)))
 	_access.chosen.connect(func(_index: int) -> void: _refresh())
-	_pet = _make_combo("combo:pet", PET_NAMES, int(data.get("pet", 0)))
-	for entry: Array in [["editHomeName", _edit_name], ["editResident", _edit_resident],
-			["setPassword", _ask_password], ["kickOutAll", func() -> void: kick_requested.emit()],
-			["homeDecoration", func() -> void: decoration_requested.emit()], ["confirm", _confirm],
-			["cancel", func() -> void: queue_free()]]:
-		var button: TextureButton = UiSceneBuilder.make_button(_layout, ROOT + "button:" + str(entry[0]))
+	_pet = _fill_combo(PET, PET_NAMES, int(data.get("pet", 0)))
+	var actions: Dictionary[String, Callable] = {"editHomeName": _edit_name, "editResident": _edit_resident,
+		"setPassword": _ask_password, "kickOutAll": func() -> void: kick_requested.emit(),
+		"homeDecoration": func() -> void: decoration_requested.emit(), "confirm": _confirm,
+		"cancel": func() -> void: queue_free()}
+	for button_name: String in BUTTON_NAMES:
+		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
-		button.pressed.connect(entry[1])
-		add_child(button)
-		if entry[0] == "setPassword":
-			_set_password = button
+		button.pressed.connect(actions[button_name])
+	_set_password = get_node(^"setPassword")
+	var start: Dictionary = Time.get_date_dict_from_unix_time(int(data.get("start", 0)))
+	(get_node(START_DATE) as UiText).text = "%02d/%02d/%04d" % [int(start["month"]), int(start["day"]),
+			int(start["year"])]
+	var counts: Array = data.get("counts", [0, 0, 0, 0])
+	var limits: Array = data.get("limits", ServerHousing.START_LIMITS)
+	for index: int in COUNT_AT.size():
+		(get_node("Content/Count%d" % index) as UiText).text = "%d / %d" % [int(counts[index]), int(limits[index])]
 	_refresh()
 
 
-func _make_combo(path: String, names: Array[String], index: int) -> UiComboBox:
-	var lt := Vector2(_layout.get_vector(ROOT + path + "/lt"))
-	var rb := Vector2(_layout.get_vector(ROOT + path + "/rb"))
-	var combo := UiComboBox.new(names, rb - lt)
+static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2, text: String = "",
+		bold: bool = false) -> UiText:
+	var line := UiText.new()
+	line.name = text_name
+	line.font = Assets.ui_font(font_size, bold)
+	line.font_size = font_size
+	line.color = color
+	line.position = at
+	line.text = text
+	return line
+
+
+static func _make_combo(layout: UiLayoutData, combo_name: String, path: String) -> UiComboBox:
+	var lt := Vector2(layout.get_vector(ROOT + path + "/lt"))
+	var rb := Vector2(layout.get_vector(ROOT + path + "/rb"))
+	var combo := UiComboBox.new([], rb - lt)
+	combo.name = combo_name
 	# fType 36 (Arial 11) and textLeft 8 (measured on the live screenshot).
 	combo.font_size = COMBO_FONT_SIZE
-	combo.text_left = float(_layout.get_value(ROOT + path + "/textLeft", 8))
+	combo.text_left = float(layout.get_value(ROOT + path + "/textLeft", 8))
 	combo.position = lt
-	combo.selected = index
-	add_child(combo)
 	return combo
 
 
+func _fill_combo(path: NodePath, names: Array[String], index: int) -> UiComboBox:
+	var combo: UiComboBox = get_node(path)
+	combo.options = names
+	combo.selected = index
+	return combo
+
+
+## The Set Password button follows the access; the home name and resident show while not being edited.
 func _refresh() -> void:
 	_set_password.disabled = _access.selected != ServerHousing.ACCESS_PASSWORD
-	_layer.queue_redraw()
+	var home_name: UiText = get_node(HOME_NAME)
+	home_name.text = str(data.get("home_name", ""))
+	home_name.visible = not _name_edit.visible
+	var resident_name: UiText = get_node(RESIDENT_NAME)
+	resident_name.text = str(data.get("resident_name", ""))
+	resident_name.visible = not _resident.visible
 
 
 func _edit_name() -> void:
 	_name_edit.visible = true
 	_name_edit.grab_focus()
-	_layer.queue_redraw()
+	_refresh()
 
 
 func _edit_resident() -> void:
 	_resident.visible = true
-	_layer.queue_redraw()
+	_refresh()
 
 
 func _ask_password() -> void:
@@ -138,40 +221,6 @@ func _confirm() -> void:
 	if _resident.selected < _characters.size():
 		fields["resident_id"] = int((_characters[_resident.selected] as Dictionary).get("id", 0))
 	save_requested.emit(fields)
-
-
-func _draw_window() -> void:
-	var font: Font = Assets.ui_font(12)
-	var bold: Font = Assets.ui_font(12, true)
-	var small: Font = Assets.ui_font(11)
-	if font == null or small == null:
-		return
-	for section: Array in SECTIONS:
-		_text(bold if bold != null else font, str(section[0]), Vector2(_layout.get_vector(ROOT + str(section[1]))),
-				TEXT_COLOR, 12)
-	for label: Array in LABELS:
-		var at := Vector2(_layout.get_vector(ROOT + str(label[1])))
-		var width: float = small.get_string_size(str(label[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		_text(small, str(label[0]), Vector2(floorf(at.x - width / 2.0), at.y), Color.WHITE, 11)
-	if not _name_edit.visible:
-		_text(font, str(data.get("home_name", "")), Vector2(_layout.get_vector(ROOT + "vector:posHomeName")),
-				TEXT_COLOR, 12)
-	if not _resident.visible:
-		_text(font, str(data.get("resident_name", "")), Vector2(_layout.get_vector(ROOT + "vector:posResidentName")),
-				TEXT_COLOR, 12)
-	var start: Dictionary = Time.get_date_dict_from_unix_time(int(data.get("start", 0)))
-	_text(font, "%02d/%02d/%04d" % [int(start["month"]), int(start["day"]), int(start["year"])],
-			Vector2(_layout.get_vector(ROOT + "vector:posStartDate")), TEXT_COLOR, 12)
-	var counts: Array = data.get("counts", [0, 0, 0, 0])
-	var limits: Array = data.get("limits", ServerHousing.START_LIMITS)
-	for index: int in COUNT_AT.size():
-		_text(font, "%d / %d" % [int(counts[index]), int(limits[index])],
-				Vector2(_layout.get_vector(ROOT + COUNT_AT[index])), TEXT_COLOR, 12)
-
-
-func _text(font: Font, text: String, at: Vector2, color: Color, font_size: int) -> void:
-	_layer.draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			font_size, color)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
