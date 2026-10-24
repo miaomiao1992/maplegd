@@ -134,6 +134,8 @@ const EXP_COUPON_QUESTION: String = \
 const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
 ## Return scroll refusals, in a notice box (SP 2119; SP 182 is [constant NOT_ON_THIS_MAP]).
 const CANNOT_GO_THERE: String = "You cannot go to that place."
+## A profession kit while its stat runs (SP 4845; items.md).
+const INVALID_REQUEST: String = "Invalid request."
 const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
@@ -677,6 +679,10 @@ func _try_use(slot: int) -> void:
 				return
 			MORPH_SILENT:
 				return
+	# A profession kit while its stat runs: "Invalid request." (SP 4845; items.md).
+	if TemporaryStats.KIT_STATS.has(item.id) and stats.temporary.has_stat(TemporaryStats.KIT_STATS[item.id]):
+		notice_wanted.emit(INVALID_REQUEST)
+		return
 	if not _can_request(USE_GAP_MS):
 		return
 	# Summoning sacks: not on field-limit bit 2 maps, then a Yes / No (map allowedItem lists aren't converted).

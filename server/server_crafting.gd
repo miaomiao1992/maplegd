@@ -151,6 +151,11 @@ static func _finish(session: ClientSession) -> void:
 static func add_exp(session: ClientSession, profession: int, amount: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	var skill_id: int = Crafting.get_skill(profession)
+	# The profession's kit adds its bonus (n %, rounded down; the rounding is assumed).
+	var kit: int = TemporaryStats.PROFESSION_KIT_STATS[profession]
+	if stats.temporary.has_stat(kit):
+		@warning_ignore("integer_division")
+		amount += amount * stats.temporary.get_n(kit) / 100
 	var level: int = maxi(int(stats.skills.get(skill_id, 0)), 1)
 	var points: int = int(stats.profession_exp.get(skill_id, 0)) + maxi(amount, 0)
 	var leveled: bool = false

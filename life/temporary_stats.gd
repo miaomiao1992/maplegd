@@ -54,6 +54,22 @@ const SLOW: int = 129
 const MORPH: int = 130
 ## EXP coupons: n = the EXP rate in percent (150 = ×1.5).
 const EXP_BUFF_RATE: int = 160
+## The profession kits (BuffCraft 486-491; items.md, buffs.md): n = the crafting EXP bonus in percent.
+const BUFF_CRAFT_WEAPON: int = 486
+const BUFF_CRAFT_WOOD: int = 487
+const BUFF_CRAFT_SMITH: int = 488
+const BUFF_CRAFT_LEATHER: int = 489
+const BUFF_CRAFT_TAILOR: int = 490
+const BUFF_CRAFT_ARC: int = 491
+## Each kit's stat (2002005 Weaponcrafting … 2002010 Arcforging Kit). The kits have no spec node: the bonus and the
+## 15 minutes are the server's (their descriptions; items.md).
+const KIT_STATS: Dictionary[int, int] = {2002005: BUFF_CRAFT_WEAPON, 2002006: BUFF_CRAFT_WOOD,
+	2002007: BUFF_CRAFT_SMITH, 2002008: BUFF_CRAFT_LEATHER, 2002009: BUFF_CRAFT_TAILOR, 2002010: BUFF_CRAFT_ARC}
+## The kit stat per profession (Smithing … Arcforge).
+const PROFESSION_KIT_STATS: Array[int] = [BUFF_CRAFT_SMITH, BUFF_CRAFT_WEAPON, BUFF_CRAFT_TAILOR, BUFF_CRAFT_WOOD,
+	BUFF_CRAFT_LEATHER, BUFF_CRAFT_ARC]
+const KIT_BONUS: int = 10
+const KIT_TIME_MS: int = 15 * 60 * 1000
 ## Mob skill id → the disease it gives.
 const DISEASES: Dictionary[int, int] = {120: SEAL, 121: DARKNESS, 122: WEAKNESS, 123: STUN, 124: CURSE, 125: POISON,
 		126: SLOW}
@@ -153,12 +169,20 @@ static func is_buff_skill(skill_id: int) -> bool:
 ## The stats a buff item sets: stat → n (empty for an item without a "time" or stat keys).
 static func get_item_values(item: ItemData) -> Dictionary[int, int]:
 	var values: Dictionary[int, int] = {}
+	if KIT_STATS.has(item.id):
+		values[KIT_STATS[item.id]] = KIT_BONUS
+		return values
 	if int(item.spec.get("time", 0)) <= 0:
 		return values
 	for key: String in ITEM_STATS:
 		if int(item.spec.get(key, 0)) != 0:
 			values[ITEM_STATS[key]] = int(item.spec[key])
 	return values
+
+
+## How long a buff item's stats last (ms): its "time", or a profession kit's 15 minutes.
+static func get_item_duration(item: ItemData) -> int:
+	return KIT_TIME_MS if KIT_STATS.has(item.id) else int(item.spec.get("time", 0))
 
 
 ## The stats [param skill] sets at [param level] (from [param table], the user's by default): stat → n.

@@ -133,7 +133,7 @@ static func _set_skill_stats(server: GameServer, session: ClientSession, skill: 
 ## values (items.md "Using items" 5).
 static func use_item(server: GameServer, session: ClientSession, item: ItemData) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
-	var duration: int = int(item.spec["time"])
+	var duration: int = TemporaryStats.get_item_duration(item)
 	var regular: Dictionary = {}
 	var values: Dictionary[int, int] = TemporaryStats.get_item_values(item)
 	for stat: int in values:

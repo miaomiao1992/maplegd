@@ -391,6 +391,10 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 		refused = true
 	if not refused and ItemData.is_morph_item(item) and character.stats.temporary.has_stat(TemporaryStats.MORPH):
 		refused = true
+	# A profession kit while its stat runs (the client refuses it too: items.md).
+	if not refused and TemporaryStats.KIT_STATS.has(item_id) \
+			and character.stats.temporary.has_stat(TemporaryStats.KIT_STATS[item_id]):
+		refused = true
 	if refused:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
