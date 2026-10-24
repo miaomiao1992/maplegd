@@ -2,10 +2,13 @@
 ## 1622), opened from the Equipment window's Beauty tab beside it. Tabs Hair / Face / Skin, 111 px wide from the tab
 ## strip's left (tab/lt: x 11 / 122 / 233; the art's y origin puts the selected one at y 24, the others at 25), each
 ## with its "saved / open" counts in two digits at tab/cnt (53, 4) and tab/total (74, 4) inside it (Arial 12 bold
-## antialiased white; live: "03/03"; the slotCount vectors go unused). Six slots a page, slot i at (14 + 110 × (i % 3), 58 + 145 × (i / 3)) (the vectors below are slot 0's):
-## an open slot's back (else the locked art); a saved look shows the character wearing it with its feet at (74, 153),
-## clipped to (16, 58)-(113, 162), its name at (21, 165) cut with "..." to the box's width (Arial 12 black; a hair's
-## color before it: "Black Unkempt..." live), the gender mark at (99, 152) and the color swatch at (24, 149); an
+## antialiased white; live: "03/03"; the slotCount vectors go unused). Six slots a page, slot i at (14 + 110 × (i % 3),
+## 58 + 145 × (i / 3)) (the vectors below are slot 0's):
+## an open slot's back (else the locked art); a saved look shows an avatar in the character's skin, the fixed outfit
+## and only that part (no face on the Hair tab, bald on the others; standing, facing left) with its feet 2 px left of (74, 153)
+## (live), clipped to (16, 58)-(113, 162), its name cut with "..." to the (21, 165)-(115, 179) box and centered in it
+## (Arial 12 black; a hair's color before it: "Black Unkempt..." live), the gender mark at (99, 152) and the color
+## swatch's top left at (24, 149) (its origin ignored, live); an
 ## empty open slot "Empty" (SP 6234) and Save, a filled one Apply and Delete (105, 63). The pager "1 / 2 / 3 / 4"
 ## (Arial 12 black, the current page bold) centered in the page strip (14, 354)–(342, 370) (live); a click on a
 ## number or the wheel turns pages. Apply and Delete ask
@@ -40,6 +43,10 @@ const SAVE_BUTTONS: Array[String] = ["SaveHair", "SaveFace", "SaveSkin"]
 const APPLY_BUTTONS: Array[String] = ["ApplyHair", "ApplyFace", "ApplySkin"]
 const DELETE_BUTTON: String = "Delete"
 const SKIN_NAMES: Array[String] = ["Light", "Tan", "Brown", "Pale", "Ashen", "Green", "Pink"]
+## Every slot avatar wears White Collared Shirt and Blue Skinny Jeans (items.md beauty 10, "Slot avatar").
+const ALBUM_OUTFIT: Array[Array] = [["Coat", 1047088], ["Pants", 1067077]]
+## Live draws the slot avatar 2 px left of the avatar vector (2026-10-21_22-19-29).
+const AVATAR_SHIFT := Vector2(-2, 0)
 const DRAG_HEIGHT: float = 20.0
 const CLOSE_FROM_RIGHT: float = 19.0
 const CLOSE_TOP: float = 6.0
@@ -110,7 +117,7 @@ func build_extras() -> void:
 		clip.size = clip_rb - clip_lt
 		var avatar := Avatar.new()
 		avatar.name = "Avatar"
-		avatar.position = Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatar")) + offset - clip.position
+		avatar.position = Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatar")) + AVATAR_SHIFT + offset - clip.position
 		clip.add_child(avatar)
 		var buttons: Control = _add_group(self, "Buttons%d" % index)
 		for button_name: String in SAVE_BUTTONS + APPLY_BUTTONS + [DELETE_BUTTON]:
@@ -164,11 +171,27 @@ func refresh() -> void:
 		clip.visible = saved
 		if saved:
 			var avatar: Avatar = clip.get_node(^"Avatar")
-			avatar.wear(Beauty.swap_look(look, ServerBeautyAlbum.TABS[tab], int(slots[str(slot)])))
-			avatar.show_action(avatar.stand_action, false)
+			avatar.wear(_get_slot_look(ServerBeautyAlbum.TABS[tab], int(slots[str(slot)])))
+			avatar.show_action(avatar.stand_action, true)
 		_update_slot(index, open, slots.get(str(slot)))
 	_update_tabs()
 	_update_pager()
+
+
+## A slot's avatar: a fresh look with the character's skin (body and head), the fixed outfit and only the tab's
+## saved part, so the Hair tab is faceless (the head art's eye shading shows) and the Face and Skin tabs are bald.
+func _get_slot_look(kind: String, value: int) -> Array:
+	var slot_look: Array = []
+	for entry: Variant in look:
+		var pair: Array = entry
+		if pair[0] == "" and int(pair[1]) < Player.HEAD_ID + 1000:
+			slot_look.append(pair.duplicate())
+	for part: Array in ALBUM_OUTFIT:
+		slot_look.append(part.duplicate())
+	if kind == Beauty.SKIN:
+		return Beauty.swap_look(slot_look, kind, value)
+	slot_look.append(["Hair" if Beauty.KEYS[kind] == "hair" else "Face", value])
+	return slot_look
 
 
 static func _add_group(parent: Control, group_name: String) -> Control:
@@ -288,11 +311,11 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 		_update_marks(slot, int(value))
 	var name_lt := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameLT"))
 	var name_rb := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameRB"))
-	name_text.position.x = name_lt.x
 	var full: String = name_text.text
 	while name_text.text.length() > 1 and _width(name_text, NAME_SIZE) > name_rb.x - name_lt.x:
 		full = full.left(-1)
 		name_text.text = full.strip_edges() + ELLIPSIS
+	name_text.position.x = name_lt.x + floorf((name_rb.x - name_lt.x - _width(name_text, NAME_SIZE)) / 2.0)
 
 
 ## A saved hair or face's gender mark and color swatch.
@@ -304,8 +327,9 @@ func _update_marks(slot: Control, value: int) -> void:
 	_place(slot.get_node(^"Gender"), _layout.get_canvas(ROOT + "slot/" + mark_name))
 	var swatch_path: String = "slot/HairColor/%d" % Beauty.get_hair_color(value) if kind == Beauty.HAIR \
 			else "slot/FaceColor/%d" % Beauty.get_eye_color(value)
-	_place(slot.get_node(^"Swatch"), _layout.get_canvas(ROOT + swatch_path),
-			Vector2(_layout.get_vector(ROOT + "slot/pos/vector:baseColor")))
+	var swatch: TextureRect = slot.get_node(^"Swatch")
+	_place(swatch, _layout.get_canvas(ROOT + swatch_path))
+	swatch.position = Vector2(_layout.get_vector(ROOT + "slot/pos/vector:baseColor"))
 
 
 func _get_look_name(value: int) -> String:

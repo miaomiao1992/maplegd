@@ -140,14 +140,14 @@ region = Rect2(365, 433, 12, 12)
 atlas = ExtResource("7_1400b")
 region = Rect2(351, 433, 12, 12)
 
-[node name="BeautyAlbumWindow" type="Control" unique_id=883038597]
+[node name="BeautyAlbumWindow" type="Control" unique_id=1115592563]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 355.0
 offset_bottom = 381.0
 script = ExtResource("1_ee6ln")
 
-[node name="Background" type="TextureRect" parent="." unique_id=1617296526]
+[node name="Background" type="TextureRect" parent="." unique_id=2072344711]
 layout_mode = 0
 offset_right = 355.0
 offset_bottom = 381.0
@@ -155,95 +155,95 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_27")
 expand_mode = 1
 
-[node name="Content" type="Control" parent="." unique_id=507877969]
+[node name="Content" type="Control" parent="." unique_id=1987834160]
 anchors_preset = 0
 offset_right = 355.0
 offset_bottom = 381.0
 mouse_filter = 2
 
-[node name="Tab0" type="Control" parent="Content" unique_id=1437781111]
+[node name="Tab0" type="Control" parent="Content" unique_id=1162483865]
 anchors_preset = 0
 offset_left = 11.0
 offset_right = 11.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Tab0" unique_id=1389357501]
+[node name="Art" type="TextureRect" parent="Content/Tab0" unique_id=72986688]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Saved" type="Control" parent="Content/Tab0" unique_id=1388247128]
+[node name="Saved" type="Control" parent="Content/Tab0" unique_id=1760063773]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Open" type="Control" parent="Content/Tab0" unique_id=410850308]
+[node name="Open" type="Control" parent="Content/Tab0" unique_id=2051616185]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Tab1" type="Control" parent="Content" unique_id=1730738302]
+[node name="Tab1" type="Control" parent="Content" unique_id=1770897912]
 anchors_preset = 0
 offset_left = 122.0
 offset_right = 122.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Tab1" unique_id=1524971471]
+[node name="Art" type="TextureRect" parent="Content/Tab1" unique_id=1755766427]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Saved" type="Control" parent="Content/Tab1" unique_id=457884416]
+[node name="Saved" type="Control" parent="Content/Tab1" unique_id=1425306174]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Open" type="Control" parent="Content/Tab1" unique_id=285431915]
+[node name="Open" type="Control" parent="Content/Tab1" unique_id=1913808552]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Tab2" type="Control" parent="Content" unique_id=1669409550]
+[node name="Tab2" type="Control" parent="Content" unique_id=530195565]
 anchors_preset = 0
 offset_left = 233.0
 offset_right = 233.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Tab2" unique_id=1734926209]
+[node name="Art" type="TextureRect" parent="Content/Tab2" unique_id=66201529]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Saved" type="Control" parent="Content/Tab2" unique_id=1081366763]
+[node name="Saved" type="Control" parent="Content/Tab2" unique_id=1883747076]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Open" type="Control" parent="Content/Tab2" unique_id=2019052469]
+[node name="Open" type="Control" parent="Content/Tab2" unique_id=1377787166]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Slot0" type="Control" parent="Content" unique_id=697313481]
+[node name="Slot0" type="Control" parent="Content" unique_id=2081957484]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot0" unique_id=905318608]
+[node name="Art" type="TextureRect" parent="Content/Slot0" unique_id=1400897701]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot0" unique_id=213141685]
+[node name="Gender" type="TextureRect" parent="Content/Slot0" unique_id=378710637]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot0" unique_id=1025996680]
+[node name="Swatch" type="TextureRect" parent="Content/Slot0" unique_id=1552135183]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot0" unique_id=1777499463]
+[node name="Name" type="Control" parent="Content/Slot0" unique_id=1786696394]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -254,25 +254,25 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Slot1" type="Control" parent="Content" unique_id=375083493]
+[node name="Slot1" type="Control" parent="Content" unique_id=1516157015]
 anchors_preset = 0
 offset_left = 110.0
 offset_right = 110.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot1" unique_id=47445805]
+[node name="Art" type="TextureRect" parent="Content/Slot1" unique_id=1649252549]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot1" unique_id=1881761722]
+[node name="Gender" type="TextureRect" parent="Content/Slot1" unique_id=951812541]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot1" unique_id=270860444]
+[node name="Swatch" type="TextureRect" parent="Content/Slot1" unique_id=1188792961]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot1" unique_id=276015008]
+[node name="Name" type="Control" parent="Content/Slot1" unique_id=76918366]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -283,25 +283,25 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Slot2" type="Control" parent="Content" unique_id=783060346]
+[node name="Slot2" type="Control" parent="Content" unique_id=977227870]
 anchors_preset = 0
 offset_left = 220.0
 offset_right = 220.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot2" unique_id=1016927476]
+[node name="Art" type="TextureRect" parent="Content/Slot2" unique_id=2145598786]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot2" unique_id=1654622194]
+[node name="Gender" type="TextureRect" parent="Content/Slot2" unique_id=1856328886]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot2" unique_id=646169522]
+[node name="Swatch" type="TextureRect" parent="Content/Slot2" unique_id=2061846123]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot2" unique_id=329679064]
+[node name="Name" type="Control" parent="Content/Slot2" unique_id=149428093]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -312,25 +312,25 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Slot3" type="Control" parent="Content" unique_id=1594419685]
+[node name="Slot3" type="Control" parent="Content" unique_id=785348096]
 anchors_preset = 0
 offset_top = 145.0
 offset_bottom = 145.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot3" unique_id=1535939434]
+[node name="Art" type="TextureRect" parent="Content/Slot3" unique_id=1463575808]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot3" unique_id=765790835]
+[node name="Gender" type="TextureRect" parent="Content/Slot3" unique_id=437388452]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot3" unique_id=53598036]
+[node name="Swatch" type="TextureRect" parent="Content/Slot3" unique_id=1834054260]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot3" unique_id=1109435258]
+[node name="Name" type="Control" parent="Content/Slot3" unique_id=794305453]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -341,7 +341,7 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Slot4" type="Control" parent="Content" unique_id=179073565]
+[node name="Slot4" type="Control" parent="Content" unique_id=930607864]
 anchors_preset = 0
 offset_left = 110.0
 offset_top = 145.0
@@ -349,19 +349,19 @@ offset_right = 110.0
 offset_bottom = 145.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot4" unique_id=77227210]
+[node name="Art" type="TextureRect" parent="Content/Slot4" unique_id=900401936]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot4" unique_id=1977464796]
+[node name="Gender" type="TextureRect" parent="Content/Slot4" unique_id=1684010878]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot4" unique_id=211567944]
+[node name="Swatch" type="TextureRect" parent="Content/Slot4" unique_id=1326388323]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot4" unique_id=1129668288]
+[node name="Name" type="Control" parent="Content/Slot4" unique_id=1069393386]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -372,7 +372,7 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Slot5" type="Control" parent="Content" unique_id=322206159]
+[node name="Slot5" type="Control" parent="Content" unique_id=1289743025]
 anchors_preset = 0
 offset_left = 220.0
 offset_top = 145.0
@@ -380,19 +380,19 @@ offset_right = 220.0
 offset_bottom = 145.0
 mouse_filter = 2
 
-[node name="Art" type="TextureRect" parent="Content/Slot5" unique_id=834792170]
+[node name="Art" type="TextureRect" parent="Content/Slot5" unique_id=302571363]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Gender" type="TextureRect" parent="Content/Slot5" unique_id=1047242123]
+[node name="Gender" type="TextureRect" parent="Content/Slot5" unique_id=1520041997]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Swatch" type="TextureRect" parent="Content/Slot5" unique_id=666463655]
+[node name="Swatch" type="TextureRect" parent="Content/Slot5" unique_id=2110178140]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Name" type="Control" parent="Content/Slot5" unique_id=199757564]
+[node name="Name" type="Control" parent="Content/Slot5" unique_id=1829210781]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -403,11 +403,11 @@ script = ExtResource("3_ta8jn")
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Pager" type="Control" parent="Content" unique_id=1302684458]
+[node name="Pager" type="Control" parent="Content" unique_id=1804760795]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Page0" type="Control" parent="Content/Pager" unique_id=566770368]
+[node name="Page0" type="Control" parent="Content/Pager" unique_id=1087572928]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -417,7 +417,7 @@ text = "1"
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Separator0" type="Control" parent="Content/Pager" unique_id=722272877]
+[node name="Separator0" type="Control" parent="Content/Pager" unique_id=288234447]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -427,7 +427,7 @@ text = " / "
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Page1" type="Control" parent="Content/Pager" unique_id=585814717]
+[node name="Page1" type="Control" parent="Content/Pager" unique_id=1123337081]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -437,7 +437,7 @@ text = "2"
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Separator1" type="Control" parent="Content/Pager" unique_id=1509134629]
+[node name="Separator1" type="Control" parent="Content/Pager" unique_id=309931383]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -447,7 +447,7 @@ text = " / "
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Page2" type="Control" parent="Content/Pager" unique_id=54408402]
+[node name="Page2" type="Control" parent="Content/Pager" unique_id=26058360]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -457,7 +457,7 @@ text = "3"
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Separator2" type="Control" parent="Content/Pager" unique_id=95027002]
+[node name="Separator2" type="Control" parent="Content/Pager" unique_id=58848788]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -467,7 +467,7 @@ text = " / "
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Page3" type="Control" parent="Content/Pager" unique_id=940720306]
+[node name="Page3" type="Control" parent="Content/Pager" unique_id=1505286305]
 anchors_preset = 0
 offset_top = 354.0
 offset_bottom = 354.0
@@ -477,7 +477,7 @@ text = "4"
 font = ExtResource("5_gbiha")
 color = Color(0, 0, 0, 1)
 
-[node name="Clip0" type="Control" parent="." unique_id=252919411]
+[node name="Clip0" type="Control" parent="." unique_id=24442093]
 clip_contents = true
 anchors_preset = 0
 offset_left = 16.0
@@ -486,15 +486,15 @@ offset_right = 113.0
 offset_bottom = 162.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip0" unique_id=425645371]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip0" unique_id=68923981]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons0" type="Control" parent="." unique_id=1225701377]
+[node name="Buttons0" type="Control" parent="." unique_id=1039632470]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons0" unique_id=1045950897]
+[node name="SaveHair" type="TextureButton" parent="Buttons0" unique_id=461764735]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -507,7 +507,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons0" unique_id=570324561]
+[node name="SaveFace" type="TextureButton" parent="Buttons0" unique_id=312189031]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -520,7 +520,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons0" unique_id=572369182]
+[node name="SaveSkin" type="TextureButton" parent="Buttons0" unique_id=392965268]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -533,7 +533,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons0" unique_id=2124443130]
+[node name="ApplyHair" type="TextureButton" parent="Buttons0" unique_id=1122378356]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -546,7 +546,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons0" unique_id=1421338220]
+[node name="ApplyFace" type="TextureButton" parent="Buttons0" unique_id=360991026]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -559,7 +559,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons0" unique_id=945458987]
+[node name="ApplySkin" type="TextureButton" parent="Buttons0" unique_id=1693678821]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
@@ -572,7 +572,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons0" unique_id=241586376]
+[node name="Delete" type="TextureButton" parent="Buttons0" unique_id=858480560]
 layout_mode = 0
 offset_left = 105.0
 offset_top = 63.0
@@ -585,7 +585,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="Clip1" type="Control" parent="." unique_id=2081199616]
+[node name="Clip1" type="Control" parent="." unique_id=2113519557]
 clip_contents = true
 anchors_preset = 0
 offset_left = 126.0
@@ -594,15 +594,15 @@ offset_right = 223.0
 offset_bottom = 162.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip1" unique_id=1860796312]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip1" unique_id=984099550]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons1" type="Control" parent="." unique_id=1755836188]
+[node name="Buttons1" type="Control" parent="." unique_id=1639294453]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons1" unique_id=426261085]
+[node name="SaveHair" type="TextureButton" parent="Buttons1" unique_id=338778155]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -615,7 +615,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons1" unique_id=432296992]
+[node name="SaveFace" type="TextureButton" parent="Buttons1" unique_id=1179389007]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -628,7 +628,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons1" unique_id=1438740507]
+[node name="SaveSkin" type="TextureButton" parent="Buttons1" unique_id=761175766]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -641,7 +641,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons1" unique_id=597458103]
+[node name="ApplyHair" type="TextureButton" parent="Buttons1" unique_id=473310592]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -654,7 +654,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons1" unique_id=823210406]
+[node name="ApplyFace" type="TextureButton" parent="Buttons1" unique_id=1312496920]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -667,7 +667,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons1" unique_id=1515180628]
+[node name="ApplySkin" type="TextureButton" parent="Buttons1" unique_id=182871015]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 180.0
@@ -680,7 +680,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons1" unique_id=417616535]
+[node name="Delete" type="TextureButton" parent="Buttons1" unique_id=827554159]
 layout_mode = 0
 offset_left = 215.0
 offset_top = 63.0
@@ -693,7 +693,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="Clip2" type="Control" parent="." unique_id=2054590926]
+[node name="Clip2" type="Control" parent="." unique_id=222208432]
 clip_contents = true
 anchors_preset = 0
 offset_left = 236.0
@@ -702,15 +702,15 @@ offset_right = 333.0
 offset_bottom = 162.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip2" unique_id=1859666919]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip2" unique_id=839505913]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons2" type="Control" parent="." unique_id=1348469569]
+[node name="Buttons2" type="Control" parent="." unique_id=1716428455]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons2" unique_id=485038195]
+[node name="SaveHair" type="TextureButton" parent="Buttons2" unique_id=1954814899]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -723,7 +723,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons2" unique_id=2035255076]
+[node name="SaveFace" type="TextureButton" parent="Buttons2" unique_id=1082263802]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -736,7 +736,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons2" unique_id=892364855]
+[node name="SaveSkin" type="TextureButton" parent="Buttons2" unique_id=2133977183]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -749,7 +749,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons2" unique_id=1134051951]
+[node name="ApplyHair" type="TextureButton" parent="Buttons2" unique_id=1852331132]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -762,7 +762,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons2" unique_id=188894789]
+[node name="ApplyFace" type="TextureButton" parent="Buttons2" unique_id=159085306]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -775,7 +775,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons2" unique_id=1960072871]
+[node name="ApplySkin" type="TextureButton" parent="Buttons2" unique_id=746057773]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 180.0
@@ -788,7 +788,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons2" unique_id=1512892087]
+[node name="Delete" type="TextureButton" parent="Buttons2" unique_id=1679726794]
 layout_mode = 0
 offset_left = 325.0
 offset_top = 63.0
@@ -801,7 +801,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="Clip3" type="Control" parent="." unique_id=327465711]
+[node name="Clip3" type="Control" parent="." unique_id=381640692]
 clip_contents = true
 anchors_preset = 0
 offset_left = 16.0
@@ -810,15 +810,15 @@ offset_right = 113.0
 offset_bottom = 307.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip3" unique_id=592958780]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip3" unique_id=374490740]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons3" type="Control" parent="." unique_id=1155220656]
+[node name="Buttons3" type="Control" parent="." unique_id=1094912203]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons3" unique_id=1163816571]
+[node name="SaveHair" type="TextureButton" parent="Buttons3" unique_id=813774421]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -831,7 +831,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons3" unique_id=912160523]
+[node name="SaveFace" type="TextureButton" parent="Buttons3" unique_id=688953270]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -844,7 +844,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons3" unique_id=1075158361]
+[node name="SaveSkin" type="TextureButton" parent="Buttons3" unique_id=989657131]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -857,7 +857,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons3" unique_id=791403527]
+[node name="ApplyHair" type="TextureButton" parent="Buttons3" unique_id=120044624]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -870,7 +870,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons3" unique_id=1131086646]
+[node name="ApplyFace" type="TextureButton" parent="Buttons3" unique_id=849117365]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -883,7 +883,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons3" unique_id=1387845653]
+[node name="ApplySkin" type="TextureButton" parent="Buttons3" unique_id=558243102]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 325.0
@@ -896,7 +896,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons3" unique_id=210824613]
+[node name="Delete" type="TextureButton" parent="Buttons3" unique_id=998367763]
 layout_mode = 0
 offset_left = 105.0
 offset_top = 208.0
@@ -909,7 +909,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="Clip4" type="Control" parent="." unique_id=1764596214]
+[node name="Clip4" type="Control" parent="." unique_id=512321976]
 clip_contents = true
 anchors_preset = 0
 offset_left = 126.0
@@ -918,15 +918,15 @@ offset_right = 223.0
 offset_bottom = 307.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip4" unique_id=206844693]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip4" unique_id=893474055]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons4" type="Control" parent="." unique_id=1290216392]
+[node name="Buttons4" type="Control" parent="." unique_id=1831709748]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons4" unique_id=1203134583]
+[node name="SaveHair" type="TextureButton" parent="Buttons4" unique_id=968342619]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -939,7 +939,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons4" unique_id=704949117]
+[node name="SaveFace" type="TextureButton" parent="Buttons4" unique_id=489891369]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -952,7 +952,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons4" unique_id=344837985]
+[node name="SaveSkin" type="TextureButton" parent="Buttons4" unique_id=1688923510]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -965,7 +965,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons4" unique_id=763053140]
+[node name="ApplyHair" type="TextureButton" parent="Buttons4" unique_id=1791722827]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -978,7 +978,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons4" unique_id=385989509]
+[node name="ApplyFace" type="TextureButton" parent="Buttons4" unique_id=1875775309]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -991,7 +991,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons4" unique_id=1442056785]
+[node name="ApplySkin" type="TextureButton" parent="Buttons4" unique_id=1201021881]
 layout_mode = 0
 offset_left = 132.0
 offset_top = 325.0
@@ -1004,7 +1004,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons4" unique_id=1673132745]
+[node name="Delete" type="TextureButton" parent="Buttons4" unique_id=1572286640]
 layout_mode = 0
 offset_left = 215.0
 offset_top = 208.0
@@ -1017,7 +1017,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="Clip5" type="Control" parent="." unique_id=781863440]
+[node name="Clip5" type="Control" parent="." unique_id=545953687]
 clip_contents = true
 anchors_preset = 0
 offset_left = 236.0
@@ -1026,15 +1026,15 @@ offset_right = 333.0
 offset_bottom = 307.0
 mouse_filter = 2
 
-[node name="Avatar" type="Node2D" parent="Clip5" unique_id=1789726093]
-position = Vector2(58, 95)
+[node name="Avatar" type="Node2D" parent="Clip5" unique_id=213640744]
+position = Vector2(56, 95)
 script = ExtResource("6_ttbqg")
 
-[node name="Buttons5" type="Control" parent="." unique_id=1162579314]
+[node name="Buttons5" type="Control" parent="." unique_id=2002147653]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="SaveHair" type="TextureButton" parent="Buttons5" unique_id=2079058431]
+[node name="SaveHair" type="TextureButton" parent="Buttons5" unique_id=752797377]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1047,7 +1047,7 @@ texture_hover = SubResource("AtlasTexture_59")
 texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="SaveFace" type="TextureButton" parent="Buttons5" unique_id=691186324]
+[node name="SaveFace" type="TextureButton" parent="Buttons5" unique_id=75580220]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1060,7 +1060,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="SaveSkin" type="TextureButton" parent="Buttons5" unique_id=212212978]
+[node name="SaveSkin" type="TextureButton" parent="Buttons5" unique_id=1329329313]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1073,7 +1073,7 @@ texture_hover = SubResource("AtlasTexture_75")
 texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="ApplyHair" type="TextureButton" parent="Buttons5" unique_id=1292508064]
+[node name="ApplyHair" type="TextureButton" parent="Buttons5" unique_id=584773418]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1086,7 +1086,7 @@ texture_hover = SubResource("AtlasTexture_63")
 texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="ApplyFace" type="TextureButton" parent="Buttons5" unique_id=98904712]
+[node name="ApplyFace" type="TextureButton" parent="Buttons5" unique_id=1750607426]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1099,7 +1099,7 @@ texture_hover = SubResource("AtlasTexture_71")
 texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="ApplySkin" type="TextureButton" parent="Buttons5" unique_id=1616219047]
+[node name="ApplySkin" type="TextureButton" parent="Buttons5" unique_id=637034112]
 layout_mode = 0
 offset_left = 242.0
 offset_top = 325.0
@@ -1112,7 +1112,7 @@ texture_hover = SubResource("AtlasTexture_79")
 texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="Delete" type="TextureButton" parent="Buttons5" unique_id=587148319]
+[node name="Delete" type="TextureButton" parent="Buttons5" unique_id=666419368]
 layout_mode = 0
 offset_left = 325.0
 offset_top = 208.0
@@ -1125,7 +1125,7 @@ texture_hover = SubResource("AtlasTexture_83")
 texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="BtClose" type="TextureButton" parent="." unique_id=1676378417]
+[node name="BtClose" type="TextureButton" parent="." unique_id=1316860217]
 layout_mode = 0
 offset_left = 336.0
 offset_top = 6.0
