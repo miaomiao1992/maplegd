@@ -29,7 +29,11 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"MegaphoneDialog": "res://ui/megaphone_dialog.gd",
 		"CraftingWindow": "res://ui/crafting_window.gd", "CraftingGauge": "res://ui/crafting_gauge.gd",
 		"CitizenshipInfoWindow": "res://ui/citizenship_info_window.gd",
-		"CitizenshipContractWindow": "res://ui/citizenship_contract_window.gd"}
+		"CitizenshipContractWindow": "res://ui/citizenship_contract_window.gd",
+		"BeautyChoiceDialog": "res://ui/beauty_choice_dialog.gd",
+		"BeautyResultDialog": "res://ui/beauty_result_dialog.gd",
+		"BeautyPreviewDialog": "res://ui/beauty_result_dialog.gd",
+		"BeautyAlbumWindow": "res://ui/beauty_album_window.gd"}
 
 
 func _initialize() -> void:

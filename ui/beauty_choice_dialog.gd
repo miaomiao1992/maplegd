@@ -3,18 +3,27 @@
 ## (110, 37)-(392, 140), one avatar (the character wearing the style shown) with its feet at (212, 256), paged by
 ## BtPrev (17, 213) / BtNext (356, 213), the style's name (Arial 11 white) centered in the bar under it, and BtOK /
 ## BtCancel / BtExit. OK answers the shown style; Cancel, Exit and Esc end the chat. The BtOn / BtOff toggle (79, 301)
-## isn't shown (its use isn't known, M); the NPC's place and the name's are assumed (M).
+## isn't shown (its use isn't known, M); the NPC's place and the name's are assumed (M). Its scene
+## (res://ui/<client>/BeautyChoiceDialog.tscn, made by [method build_extras]) holds the art, the NPC, the style's
+## name, the text, the avatar and the buttons.
 class_name BeautyChoiceDialog
 extends Control
 
 signal answered(style: Variant)
 
 const UI_NAME: String = "UtilDlgEx"
+const SCENE_NAME: String = "BeautyChoiceDialog"
 const ROOT: String = "UtilDlgEx_Avatar/"
 const NAME_SIZE: int = 11
 ## The name bar baked under the avatar (measured on the art) and the NPC's feet in the left panel (assumed).
 const NAME_BAR := Rect2(123, 265, 172, 16)
+const NAME_TOP: float = 2.0
 const NPC_FEET := Vector2(53, 140)
+const BUTTON_NAMES: Array[String] = ["BtPrev", "BtNext", "BtOK", "BtCancel", "BtExit"]
+const NPC: NodePath = ^"Npc"
+const STYLE_NAME: NodePath = ^"StyleName"
+const TEXT: NodePath = ^"Text"
+const AVATAR: NodePath = ^"Avatar"
 
 var npc_id: int = 0
 var text: String = ""
@@ -23,15 +32,19 @@ var styles: Array = []
 ## The character's look, the styles applied to it in turn.
 var look: Array = []
 var _index: int = 0
-var _layout: UiLayoutData
 var _avatar: Avatar
-var _layer: Control
 var _buttons: Dictionary[String, TextureButton] = {}
 
 
 static func create(speaker: int, shown_text: String, style_kind: String, offered: Array, base_look: Array) \
 		-> BeautyChoiceDialog:
-	var dialog := BeautyChoiceDialog.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var dialog: BeautyChoiceDialog
+	if ResourceLoader.exists(path):
+		dialog = load(path).instantiate() as BeautyChoiceDialog
+	else:
+		dialog = BeautyChoiceDialog.new()
+		dialog.build_extras()
 	dialog.npc_id = speaker
 	dialog.text = shown_text
 	dialog.kind = style_kind
@@ -40,40 +53,68 @@ static func create(speaker: int, shown_text: String, style_kind: String, offered
 	return dialog
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_layout = Assets.ui_layout(UI_NAME)
-	if _layout == null:
+## Adds the dialog's nodes (saved with its scene): the background, the NPC, the style's name, the text view, the
+## avatar and the buttons.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	if layout == null:
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, ROOT + "backgrnd")
+	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
 	add_child(background)
 	size = background.size
-	_layer = Control.new()
-	_layer.size = size
-	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_layer.draw.connect(_draw_layer)
-	add_child(_layer)
+	var npc := TextureRect.new()
+	npc.name = String(NPC)
+	npc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(npc)
+	var style_name := UiText.new()
+	style_name.name = String(STYLE_NAME)
+	style_name.font = Assets.ui_font(NAME_SIZE)
+	style_name.font_size = NAME_SIZE
+	style_name.color = Color.WHITE
+	style_name.position = Vector2(NAME_BAR.position.x, NAME_BAR.position.y + NAME_TOP)
+	add_child(style_name)
 	var view := DialogTextView.new()
-	var lt := Vector2(_layout.get_vector(ROOT + "textbox_lt"))
-	var rb := Vector2(_layout.get_vector(ROOT + "textbox_rb"))
+	view.name = String(TEXT)
+	var lt := Vector2(layout.get_vector(ROOT + "textbox_lt"))
 	view.position = lt
-	view.size = rb - lt
-	view.pieces = DialogText.layout(text, int(rb.x - lt.x), 0, DialogText.DEFAULT_COLOR)["pieces"]
-	view.reveal_all()
+	view.size = Vector2(layout.get_vector(ROOT + "textbox_rb")) - lt
 	add_child(view)
-	_avatar = Avatar.new()
-	_avatar.position = Vector2(_layout.get_vector(ROOT + "avatarPos"))
-	add_child(_avatar)
-	for button_name: String in ["BtPrev", "BtNext", "BtOK", "BtCancel", "BtExit"]:
-		var button: TextureButton = UiSceneBuilder.make_state_button(_layout, ROOT + button_name)
-		var normal: SpriteData = _layout.get_canvas(ROOT + button_name + "/normal/0")
+	var avatar := Avatar.new()
+	avatar.name = String(AVATAR)
+	avatar.position = Vector2(layout.get_vector(ROOT + "avatarPos"))
+	add_child(avatar)
+	for button_name: String in BUTTON_NAMES:
+		var button: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + button_name)
+		var normal: SpriteData = layout.get_canvas(ROOT + button_name + "/normal/0")
 		if normal != null:
 			button.position = -Vector2(normal.origin)
 		button.name = button_name
+		add_child(button)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var view: DialogTextView = get_node_or_null(TEXT)
+	if view == null:
+		return
+	view.pieces = DialogText.layout(text, int(view.size.x), 0, DialogText.DEFAULT_COLOR)["pieces"]
+	view.reveal_all()
+	_avatar = get_node(AVATAR)
+	for button_name: String in BUTTON_NAMES:
+		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
-		add_child(button)
 		_buttons[button_name] = button
+	var npc_data: NpcData = Assets.npc(npc_id)
+	var stand: SpriteAnimationData = npc_data.get_animation(Npc.STAND_ANIMATION) if npc_data != null else null
+	var npc: TextureRect = get_node(NPC)
+	npc.visible = stand != null and not stand.frames.is_empty()
+	if npc.visible:
+		var frame: SpriteData = stand.frames[0]
+		npc.texture = frame.texture
+		npc.position = NPC_FEET - Vector2(frame.origin)
+		npc.size = frame.texture.get_size()
 	_show_style()
 
 
@@ -83,22 +124,12 @@ func _show_style() -> void:
 	_avatar.show_action(_avatar.stand_action, false)
 	_buttons["BtPrev"].disabled = _index <= 0
 	_buttons["BtNext"].disabled = _index >= styles.size() - 1
-	_layer.queue_redraw()
-
-
-func _draw_layer() -> void:
-	var npc: NpcData = Assets.npc(npc_id)
-	var stand: SpriteAnimationData = npc.get_animation(Npc.STAND_ANIMATION) if npc != null else null
-	if stand != null and not stand.frames.is_empty():
-		_layer.draw_texture(stand.frames[0].texture, NPC_FEET - Vector2(stand.frames[0].origin))
-	var font: Font = Assets.ui_font(NAME_SIZE)
-	if font == null or styles.is_empty():
-		return
-	var style_name: String = Beauty.get_style_name(kind, int(styles[_index]))
-	var width: float = font.get_string_size(style_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x
-	_layer.draw_string(font, Vector2(NAME_BAR.position.x + floorf((NAME_BAR.size.x - width) / 2.0),
-			NAME_BAR.position.y + 2 + font.get_ascent(NAME_SIZE)), style_name, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			NAME_SIZE, Color.WHITE)
+	var style_name: UiText = get_node(STYLE_NAME)
+	style_name.visible = not styles.is_empty() and style_name.font != null
+	if style_name.visible:
+		style_name.text = Beauty.get_style_name(kind, int(styles[_index]))
+		var width: float = style_name.font.get_string_size(style_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x
+		style_name.position.x = NAME_BAR.position.x + floorf((NAME_BAR.size.x - width) / 2.0)
 
 
 func _on_button(button_name: String) -> void:

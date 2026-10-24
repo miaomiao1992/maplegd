@@ -1,0 +1,1115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/beauty_album_window.gd" id="1_ee6ln"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Equipment.png" id="2_v0k7v"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_ta8jn"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="4_ikf8w"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_gbiha"]
+[ext_resource type="Script" path="res://avatar/avatar.gd" id="6_ttbqg"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="7_1400b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(1, 1, 355, 381)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(296, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_57"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(390, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_59"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(578, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(484, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_64"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(377, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(471, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(1, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_66"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(565, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(471, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(565, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(95, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(1, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_60"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(1, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_61"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(95, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(283, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(189, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(95, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_69"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(189, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(377, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(283, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_76"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(189, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_77"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(283, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_79"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(471, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_78"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(377, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(39, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_81"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(53, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(81, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(67, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_244"]
+atlas = ExtResource("7_1400b")
+region = Rect2(323, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_245"]
+atlas = ExtResource("7_1400b")
+region = Rect2(337, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_247"]
+atlas = ExtResource("7_1400b")
+region = Rect2(365, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_246"]
+atlas = ExtResource("7_1400b")
+region = Rect2(351, 433, 12, 12)
+
+[node name="BeautyAlbumWindow" type="Control" unique_id=767213168]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 355.0
+offset_bottom = 381.0
+script = ExtResource("1_ee6ln")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1194930418]
+layout_mode = 0
+offset_right = 355.0
+offset_bottom = 381.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_27")
+expand_mode = 1
+
+[node name="Content" type="Control" parent="." unique_id=2040885269]
+anchors_preset = 0
+offset_right = 355.0
+offset_bottom = 381.0
+mouse_filter = 2
+
+[node name="Tab0" type="Control" parent="Content" unique_id=1831704008]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Tab0" unique_id=1101165325]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Open" type="Control" parent="Content/Tab0" unique_id=531688300]
+anchors_preset = 0
+offset_left = 77.0
+offset_top = 30.0
+offset_right = 77.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Max" type="Control" parent="Content/Tab0" unique_id=1186252115]
+anchors_preset = 0
+offset_left = 82.0
+offset_top = 30.0
+offset_right = 82.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+text = "24"
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Tab1" type="Control" parent="Content" unique_id=347131879]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Tab1" unique_id=213832823]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Open" type="Control" parent="Content/Tab1" unique_id=1572612319]
+anchors_preset = 0
+offset_left = 190.0
+offset_top = 30.0
+offset_right = 190.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Max" type="Control" parent="Content/Tab1" unique_id=136461763]
+anchors_preset = 0
+offset_left = 194.0
+offset_top = 30.0
+offset_right = 194.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+text = "24"
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Tab2" type="Control" parent="Content" unique_id=346812182]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Tab2" unique_id=200121047]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Open" type="Control" parent="Content/Tab2" unique_id=1605731417]
+anchors_preset = 0
+offset_left = 300.0
+offset_top = 30.0
+offset_right = 300.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Max" type="Control" parent="Content/Tab2" unique_id=981034848]
+anchors_preset = 0
+offset_left = 306.0
+offset_top = 30.0
+offset_right = 306.0
+offset_bottom = 30.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+text = "12"
+font = ExtResource("4_ikf8w")
+font_size = 11
+
+[node name="Slot0" type="Control" parent="Content" unique_id=238970586]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot0" unique_id=1534534755]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot0" unique_id=851821706]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot0" unique_id=196345254]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot0" unique_id=855975809]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Slot1" type="Control" parent="Content" unique_id=107683573]
+anchors_preset = 0
+offset_left = 110.0
+offset_right = 110.0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot1" unique_id=1248041487]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot1" unique_id=861876298]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot1" unique_id=1675781691]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot1" unique_id=1254767114]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Slot2" type="Control" parent="Content" unique_id=1506076166]
+anchors_preset = 0
+offset_left = 220.0
+offset_right = 220.0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot2" unique_id=384893544]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot2" unique_id=750518917]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot2" unique_id=174091717]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot2" unique_id=1061364742]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Slot3" type="Control" parent="Content" unique_id=551274965]
+anchors_preset = 0
+offset_top = 145.0
+offset_bottom = 145.0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot3" unique_id=683147509]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot3" unique_id=1781100171]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot3" unique_id=1448461651]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot3" unique_id=167432418]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Slot4" type="Control" parent="Content" unique_id=1422076665]
+anchors_preset = 0
+offset_left = 110.0
+offset_top = 145.0
+offset_right = 110.0
+offset_bottom = 145.0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot4" unique_id=135846770]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot4" unique_id=240093191]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot4" unique_id=2042286179]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot4" unique_id=1688854417]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Slot5" type="Control" parent="Content" unique_id=1578035300]
+anchors_preset = 0
+offset_left = 220.0
+offset_top = 145.0
+offset_right = 220.0
+offset_bottom = 145.0
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Content/Slot5" unique_id=2136186615]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Gender" type="TextureRect" parent="Content/Slot5" unique_id=681249679]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Swatch" type="TextureRect" parent="Content/Slot5" unique_id=396807010]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Content/Slot5" unique_id=222565886]
+anchors_preset = 0
+offset_left = 21.0
+offset_top = 165.0
+offset_right = 21.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("5_gbiha")
+color = Color(0, 0, 0, 1)
+
+[node name="Page" type="Control" parent="Content" unique_id=596463923]
+anchors_preset = 0
+offset_left = 183.0
+offset_top = 354.0
+offset_right = 183.0
+offset_bottom = 354.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+font_size = 11
+color = Color(0, 0, 0, 1)
+
+[node name="PageTotal" type="Control" parent="Content" unique_id=1128738328]
+anchors_preset = 0
+offset_left = 197.0
+offset_top = 354.0
+offset_right = 197.0
+offset_bottom = 354.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+font_size = 11
+color = Color(0, 0, 0, 1)
+
+[node name="Clip0" type="Control" parent="." unique_id=229568573]
+clip_contents = true
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 58.0
+offset_right = 113.0
+offset_bottom = 162.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip0" unique_id=635673653]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons0" type="Control" parent="." unique_id=1292156014]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons0" unique_id=862407066]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons0" unique_id=1435180349]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons0" unique_id=1637453287]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons0" unique_id=808017841]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons0" unique_id=871332565]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons0" unique_id=552957561]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 180.0
+offset_right = 114.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons0" unique_id=1116281251]
+layout_mode = 0
+offset_left = 105.0
+offset_top = 63.0
+offset_right = 117.0
+offset_bottom = 75.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="Clip1" type="Control" parent="." unique_id=300000241]
+clip_contents = true
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 58.0
+offset_right = 223.0
+offset_bottom = 162.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip1" unique_id=1102376496]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons1" type="Control" parent="." unique_id=427302854]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons1" unique_id=537593020]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons1" unique_id=536858636]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons1" unique_id=1533716976]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons1" unique_id=533710379]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons1" unique_id=22780291]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons1" unique_id=1404046552]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 180.0
+offset_right = 224.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons1" unique_id=862977350]
+layout_mode = 0
+offset_left = 215.0
+offset_top = 63.0
+offset_right = 227.0
+offset_bottom = 75.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="Clip2" type="Control" parent="." unique_id=1539269823]
+clip_contents = true
+anchors_preset = 0
+offset_left = 236.0
+offset_top = 58.0
+offset_right = 333.0
+offset_bottom = 162.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip2" unique_id=1249887054]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons2" type="Control" parent="." unique_id=316900784]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons2" unique_id=317568925]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons2" unique_id=354076199]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons2" unique_id=2146513864]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons2" unique_id=1851206704]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons2" unique_id=743943084]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons2" unique_id=576255346]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 180.0
+offset_right = 334.0
+offset_bottom = 196.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons2" unique_id=805798147]
+layout_mode = 0
+offset_left = 325.0
+offset_top = 63.0
+offset_right = 337.0
+offset_bottom = 75.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="Clip3" type="Control" parent="." unique_id=695621076]
+clip_contents = true
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 203.0
+offset_right = 113.0
+offset_bottom = 307.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip3" unique_id=168955821]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons3" type="Control" parent="." unique_id=1510472100]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons3" unique_id=1970031123]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons3" unique_id=1274433993]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons3" unique_id=1713066736]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons3" unique_id=491685303]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons3" unique_id=1415320277]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons3" unique_id=1792845318]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 325.0
+offset_right = 114.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons3" unique_id=1234239428]
+layout_mode = 0
+offset_left = 105.0
+offset_top = 208.0
+offset_right = 117.0
+offset_bottom = 220.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="Clip4" type="Control" parent="." unique_id=428381161]
+clip_contents = true
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 203.0
+offset_right = 223.0
+offset_bottom = 307.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip4" unique_id=800742391]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons4" type="Control" parent="." unique_id=1132923854]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons4" unique_id=1408818826]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons4" unique_id=1700256580]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons4" unique_id=188368178]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons4" unique_id=1032419066]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons4" unique_id=1176753330]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons4" unique_id=1294711922]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 325.0
+offset_right = 224.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons4" unique_id=85908250]
+layout_mode = 0
+offset_left = 215.0
+offset_top = 208.0
+offset_right = 227.0
+offset_bottom = 220.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="Clip5" type="Control" parent="." unique_id=1181055631]
+clip_contents = true
+anchors_preset = 0
+offset_left = 236.0
+offset_top = 203.0
+offset_right = 333.0
+offset_bottom = 307.0
+mouse_filter = 2
+
+[node name="Avatar" type="Node2D" parent="Clip5" unique_id=1745469356]
+position = Vector2(58, 95)
+script = ExtResource("6_ttbqg")
+
+[node name="Buttons5" type="Control" parent="." unique_id=1823688127]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="SaveHair" type="TextureButton" parent="Buttons5" unique_id=956985237]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
+metadata/id = 200
+
+[node name="SaveFace" type="TextureButton" parent="Buttons5" unique_id=294348599]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
+metadata/id = 202
+
+[node name="SaveSkin" type="TextureButton" parent="Buttons5" unique_id=2024236520]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
+metadata/id = 204
+
+[node name="ApplyHair" type="TextureButton" parent="Buttons5" unique_id=1946335083]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
+metadata/id = 201
+
+[node name="ApplyFace" type="TextureButton" parent="Buttons5" unique_id=2019346301]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
+metadata/id = 203
+
+[node name="ApplySkin" type="TextureButton" parent="Buttons5" unique_id=950813966]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 325.0
+offset_right = 334.0
+offset_bottom = 341.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
+metadata/id = 205
+
+[node name="Delete" type="TextureButton" parent="Buttons5" unique_id=1898084832]
+layout_mode = 0
+offset_left = 325.0
+offset_top = 208.0
+offset_right = 337.0
+offset_bottom = 220.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
+metadata/id = 206
+
+[node name="BtClose" type="TextureButton" parent="." unique_id=730065849]
+layout_mode = 0
+offset_left = 336.0
+offset_top = 6.0
+offset_right = 336.0
+offset_bottom = 6.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_244")
+texture_pressed = SubResource("AtlasTexture_245")
+texture_hover = SubResource("AtlasTexture_247")
+texture_disabled = SubResource("AtlasTexture_246")

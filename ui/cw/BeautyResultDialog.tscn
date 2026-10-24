@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/beauty_result_dialog.gd" id="1_mgch3"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx.png" id="2_8gwlw"]
+[ext_resource type="Script" path="res://ui/dialog_text_view.gd" id="3_dwi0r"]
+[ext_resource type="Script" path="res://avatar/avatar.gd" id="4_i53uo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_39"]
+atlas = ExtResource("2_8gwlw")
+region = Rect2(841, 329, 417, 296)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40"]
+atlas = ExtResource("2_8gwlw")
+region = Rect2(604, 1163, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41"]
+atlas = ExtResource("2_8gwlw")
+region = Rect2(671, 1163, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43"]
+atlas = ExtResource("2_8gwlw")
+region = Rect2(805, 1163, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42"]
+atlas = ExtResource("2_8gwlw")
+region = Rect2(738, 1163, 65, 19)
+
+[node name="BeautyResultDialog" type="Control" unique_id=1578070353]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 417.0
+offset_bottom = 296.0
+script = ExtResource("1_mgch3")
+
+[node name="Background" type="TextureRect" parent="." unique_id=318918005]
+layout_mode = 0
+offset_right = 417.0
+offset_bottom = 296.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_39")
+expand_mode = 1
+
+[node name="Npc" type="TextureRect" parent="." unique_id=176027146]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 108.0
+offset_right = 54.0
+offset_bottom = 108.0
+mouse_filter = 2
+
+[node name="Text" type="Control" parent="." unique_id=274357896]
+anchors_preset = 0
+offset_left = 112.0
+offset_top = 37.0
+offset_right = 389.0
+offset_bottom = 107.0
+script = ExtResource("3_dwi0r")
+
+[node name="AvatarBefore" type="Node2D" parent="." unique_id=8611865]
+position = Vector2(108, 227)
+script = ExtResource("4_i53uo")
+
+[node name="AvatarAfter" type="Node2D" parent="." unique_id=916041240]
+position = Vector2(314, 227)
+script = ExtResource("4_i53uo")
+
+[node name="confirm" type="TextureButton" parent="." unique_id=973955229]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 269.0
+offset_right = 344.0
+offset_bottom = 269.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_40")
+texture_pressed = SubResource("AtlasTexture_41")
+texture_hover = SubResource("AtlasTexture_43")
+texture_disabled = SubResource("AtlasTexture_42")
+metadata/id = 2000
