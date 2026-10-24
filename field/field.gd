@@ -122,7 +122,8 @@ const EXP_MESSAGE: String = "You received EXP (+%d)"
 ## A field sound's volume: 100 is full, at most 128 (field.md "Field effects" 1).
 const FIELD_SOUND_FULL: int = 100
 const FIELD_SOUND_MAX: int = 128
-## The chat input's party target.
+## The chat input's group and party targets.
+const GROUP_TARGET: int = 2
 const PARTY_TARGET: int = 3
 ## The party bonus line (SP 2624, exp.md 4).
 const PARTY_EXP_MESSAGE: String = "Bonus EXP for PARTY (+%d)"
@@ -227,6 +228,8 @@ var time_ms: int = 0
 var npcs: Array[Npc] = []
 ## The character's party: its data, requests, results, invites and party chat.
 var party_client: PartyClient
+## The character's whispers: the partner, the history, sending and receiving.
+var whisper_client: WhisperClient
 ## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
 var _party_hp: Dictionary[int, Array] = {}
 ## The other players in the map, by character id.
@@ -726,7 +729,27 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> int: return connection.character_id if connection != null else 0,
 		func() -> String: return player_stats.character_name)
-	hud.status_bar.chat_input.command_entered.connect(func(line: String) -> void: party_client.run_command(line))
+	whisper_client = WhisperClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> String: return player_stats.character_name,
+		player_stats.is_gm)
+	var chat_input: ChatInput = hud.status_bar.chat_input
+	whisper_client.partner_chosen.connect(func(partner: String) -> void:
+		chat_input.whisper_name = partner
+		chat_input.select_target(ChatInput.WHISPER_TARGET))
+	chat_input.is_target_enabled = func(candidate: int) -> bool:
+		match candidate:
+			PARTY_TARGET:
+				return party_client.is_in_party()
+			ChatInput.WHISPER_TARGET:
+				return not whisper_client.partner.is_empty()
+			GROUP_TARGET:
+				return false
+		return true
+	chat_input.command_entered.connect(func(line: String) -> void:
+		if not party_client.run_command(line):
+			whisper_client.run_command(line))
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
@@ -911,6 +934,8 @@ func _enter_server() -> void:
 ## Handles a [param message] from the server.
 func _handle_message(message: Dictionary) -> void:
 	if party_client != null and party_client.handle(message):
+		return
+	if whisper_client != null and whisper_client.handle(message):
 		return
 	match int(message["op"]):
 		Packet.MOB_ENTER_FIELD:
@@ -2180,6 +2205,9 @@ func _show_balloon(character_id: int, line: String) -> void:
 ## A chat line for a target other than All: party lines go to the party (logged at once, with a balloon over the
 ## character); buddy and group chat aren't built yet.
 func _on_group_chat_submitted(to_target: int, text: String) -> void:
+	if to_target == ChatInput.WHISPER_TARGET:
+		whisper_client.send_line(text)
+		return
 	if to_target == PARTY_TARGET and party_client.send_chat(text) and connection != null:
 		_show_balloon(connection.character_id, PartyClient.CHAT_LINE % [player_stats.character_name, text])
 

@@ -19,6 +19,8 @@ signal submitted(text: String)
 signal group_submitted(to_target: int, text: String)
 ## A slash command other than the chat-target ones (social.md "Slash commands").
 signal command_entered(line: String)
+## The chat target changed (its button label follows).
+signal target_changed(new_target: int)
 ## A refusal to show in a notice popup ("Too much chatting…").
 signal notice_wanted(text: String)
 ## The box opened or closed.
@@ -41,12 +43,18 @@ const TEXT_COLOR := Color.BLACK
 const CARET_BLINK_MS: int = 500
 const SLASH: int = 47
 ## The chat-target slash commands and the target each picks (social.md "Slash commands").
+const TARGET_COUNT: int = 5
+const WHISPER_TARGET: int = 4
 const TARGET_COMMANDS: Dictionary[String, int] = {"/all": 0, "/say": 0, "/s": 0, "/local": 0, "/buddy": 1, "/b": 1,
 	"/friend": 1, "/f": 1, "/group": 2, "/gr": 2, "/party": 3, "/p": 3}
 
 var typing: bool = false
-## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party (kept across opening and closing).
+## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party, 4 Whisper (kept across opening and closing).
 var target: int = 0
+## The whisper partner shown on the button while the target is Whisper.
+var whisper_name: String = ""
+## Whether a target can be picked by Tab (set by the field; ui.md 46).
+var is_target_enabled: Callable = func(candidate: int) -> bool: return candidate == 0
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
 ## then focuses it.
 var shown_unfocused: bool = false:
@@ -87,6 +95,7 @@ func get_text() -> String:
 ## Picks chat target [param new_target] (the target dropdown): the box opens empty and focused.
 func select_target(new_target: int) -> void:
 	target = new_target
+	target_changed.emit(target)
 	_text = ""
 	_caret = 0
 	_scroll = 0.0
@@ -198,8 +207,13 @@ func _handle_key(key: InputEventKey) -> void:
 		KEY_DOWN:
 			_browse_history(1)
 		KEY_TAB:
-			# Tab cycles the chat targets that are available (decomp/spec/ui.md 46); only All is, so far.
-			pass
+			# Tab cycles All → Buddy → Group → Party → Whisper, skipping the ones not available (ui.md 46).
+			for step: int in range(1, TARGET_COUNT + 1):
+				var candidate: int = (target + step) % TARGET_COUNT
+				if is_target_enabled.call(candidate):
+					target = candidate
+					target_changed.emit(target)
+					break
 		_:
 			if key.keycode == KEY_V and key.is_command_or_control_pressed():
 				_insert(DisplayServer.clipboard_get().replace("\r", "").replace("\n", " "))

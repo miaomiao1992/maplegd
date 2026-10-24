@@ -301,6 +301,7 @@ func _ready() -> void:
 		if button != null:
 			button.pressed.connect(actions[path])
 	chat_input.typing_changed.connect(_on_typing_changed)
+	chat_input.target_changed.connect(_show_target)
 	_add_target_menu()
 	set_chat_expanded(chat_expanded)
 	submenu.setup(self)
@@ -368,7 +369,8 @@ func _show_target(target: int) -> void:
 	var button: TextureButton = get_piece(CHAT_TARGET_BUTTON) as TextureButton
 	if label == null or button == null or button.texture_normal == null:
 		return
-	label.text = TARGET_LABELS[target]
+	# The whisper target shows its partner's name.
+	label.text = chat_input.whisper_name if target == ChatInput.WHISPER_TARGET else TARGET_LABELS[target]
 	var width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
 	label.position = Vector2(floorf((button.texture_normal.get_width() - width) / 2.0), CHAT_TARGET_TOP)
 
