@@ -43,8 +43,10 @@ var fame: int = 0
 var look: Array = []
 ## The character's equipped item ids, in slot order.
 var items: Array = []
-## The citizenship record text ([constant Citizenship.RECORD]).
+## The citizenship record text ([constant Citizenship.RECORD]), and whether any character of the account has
+## citizenship (else the CITIZENSHIP button is disabled; live).
 var citizenship: String = ""
+var account_citizen: bool = false
 ## Whether this is the local character's own window, and the client's fame block.
 var own: bool = false
 var fame_blocked: bool = false
@@ -71,6 +73,7 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	look = info.get("look", [])
 	items = info.get("items", [])
 	citizenship = str(info.get("citizenship", ""))
+	account_citizen = bool(info.get("account_citizen", false))
 	own = is_own
 	if is_inside_tree():
 		_item_list.set_items(items)
@@ -128,6 +131,7 @@ func refresh() -> void:
 	var other: bool = not own
 	(get_node("party") as TextureButton).disabled = not (other and can_invite)
 	(get_node("trade") as TextureButton).disabled = not other
+	(get_node("showCitizenship") as TextureButton).disabled = not account_citizen
 	for button_name: String in ["upPop", "downPop"]:
 		(get_node(button_name) as TextureButton).disabled = not other or fame_blocked
 	if _text_layer != null:

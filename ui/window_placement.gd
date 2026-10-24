@@ -44,7 +44,7 @@ static var _config: ConfigFile
 
 ## Lets other windows snap to [param window] while it is shown.
 static func register(window: Control) -> void:
-	_windows = _windows.filter(func(known: Control) -> bool: return is_instance_valid(known))
+	_windows.assign(_windows.filter(func(known: Variant) -> bool: return is_instance_valid(known)))
 	if not _windows.has(window):
 		_windows.append(window)
 

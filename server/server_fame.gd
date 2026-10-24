@@ -11,14 +11,14 @@ const MONTH_SECONDS: int = 30 * 24 * 60 * 60
 
 
 ## An info request ([constant Packet.CHARACTER_INFO_REQUEST]: "character_id") for someone in the same map.
-static func request_info(session: ClientSession, message: Dictionary) -> void:
+static func request_info(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var target: ClientSession = _find_in_map(session, int(message.get("character_id", 0)))
 	if target == null:
 		return
 	var stats: CharacterStats = target.character.stats
 	session.send_to_client(Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
 			stats.fame, target.character.get_look(), _get_equipped(target.character),
-			ServerCitizenship.get_text(target.character)))
+			ServerCitizenship.get_text(target.character), ServerCitizenship.is_account_citizen(server, target)))
 
 
 ## [param character]'s equipped (not cash) item ids in slot order, for the item list.

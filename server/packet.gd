@@ -1305,11 +1305,12 @@ static func character_info_request(character_id: int) -> Dictionary:
 	return {"op": CHARACTER_INFO_REQUEST, "character_id": character_id}
 
 
-## [param citizenship]: the character's citizenship record text ([constant Citizenship.RECORD]).
+## [param citizenship]: the character's citizenship record text ([constant Citizenship.RECORD]);
+## [param account_citizen]: whether any character of its account has citizenship.
 static func character_info(character_id: int, character_name: String, level: int, job: int, fame_value: int,
-		look: Array, items: Array, citizenship: String = "") -> Dictionary:
+		look: Array, items: Array, citizenship: String = "", account_citizen: bool = false) -> Dictionary:
 	return {"op": CHARACTER_INFO, "character_id": character_id, "name": character_name, "level": level, "job": job,
-		"fame": fame_value, "look": look, "items": items, "citizenship": citizenship}
+		"fame": fame_value, "look": look, "items": items, "citizenship": citizenship, "account_citizen": account_citizen}
 
 
 static func fame(character_id: int, up: bool) -> Dictionary:

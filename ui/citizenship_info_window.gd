@@ -6,8 +6,8 @@
 ## top grade), the grade-up icon when the level and contribution allow a promotion, and the grade's badge
 ## (UI/Citizenship.img/badge/<grade − 1> drawn 2×, or the empty badge) centered on the row's badge point (measured).
 ## The other towns' list has its scroll bar ("entryScroll"; one town, so it stays disabled). Without any citizenship
-## the cover shows SP 6109 at (21, 140), wrapped to 301 px. It opens 317 px right of Character Info, top-aligned
-## (measured); the hide button closes it; it drags by its top 20 px (assumed).
+## of the character's own the cover shows SP 6109 from (21, 140), wrapped to 301 px, each row centered in that width,
+## 14 px apart (live). It opens 317 px right of Character Info, top-aligned (measured); the hide button closes it; it drags by its top 20 px (assumed).
 class_name CitizenshipInfoWindow
 extends Control
 
@@ -24,6 +24,7 @@ const NO_HOUSE: String = "-"
 const EMPTY_TEXT: String = "You can obtain Citizenship by visiting the Town Clerk of a specific town once you reach Level 12 or higher."
 const PROGRESS: String = "%.2f%%"
 const DRAG_HEIGHT: float = 20.0
+const EMPTY_LINE_PITCH: float = 14.0
 const BADGE_SCALE: float = 2.0
 
 ## Per town (1, 2): {"state", "grade", "contribution"}, and the character's level (the grade-up icon).
@@ -204,9 +205,14 @@ func _draw_empty(font: Font) -> void:
 		else:
 			line = candidate
 	rows.append(line)
+	# Each row centered in the text width (its left + (width − row) / 2, rounded down, never left of it), 14 px apart;
+	# a wrapped row keeps its trailing space in the measure (live: the first row starts at the left edge).
 	for row: int in rows.size():
-		_layer.draw_string(font, at + Vector2(0, 16 * row + font.get_ascent(FONT_SIZE)), rows[row],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
+		var measured: String = rows[row] + (" " if row < rows.size() - 1 else "")
+		var row_width: float = font.get_string_size(measured, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		_layer.draw_string(font, Vector2(at.x + maxf(floorf((width - row_width) / 2.0), 0.0),
+				at.y + EMPTY_LINE_PITCH * row + font.get_ascent(FONT_SIZE)), rows[row], HORIZONTAL_ALIGNMENT_LEFT, -1,
+				FONT_SIZE, Color.BLACK)
 
 
 func _gui_input(event: InputEvent) -> void:

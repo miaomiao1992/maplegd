@@ -20,6 +20,28 @@ static func get_active_town(character: ServerCharacter) -> int:
 	return Citizenship.get_active_town(get_text(character))
 
 
+## Whether quest-ex text [param text] holds a town ever joined.
+static func has_joined(text: String) -> bool:
+	return Citizenship.TOWNS.any(func(town: int) -> bool:
+		return int(Citizenship.get_town(text, town)["state"]) != Citizenship.NEVER)
+
+
+## Whether [param session]'s character or any other character of its account in its world ever joined a town: the
+## Character Info's CITIZENSHIP button is disabled otherwise (live). The others are read from the store as saved.
+static func is_account_citizen(server: GameServer, session: ClientSession) -> bool:
+	if has_joined(get_text(session.character)):
+		return true
+	if server == null or server.store == null or session.account_id <= 0:
+		return false
+	for record: Dictionary in server.store.list_characters(session.account_id, session.world):
+		if int(record.get("id", 0)) == session.character.id:
+			continue
+		var ex: Dictionary = ((record.get("data", {}) as Dictionary).get("quests", {}) as Dictionary).get("ex", {})
+		if has_joined(str(ex.get(Citizenship.RECORD, ex.get(str(Citizenship.RECORD), "")))):
+			return true
+	return false
+
+
 static func get_town(character: ServerCharacter, town: int) -> Dictionary:
 	return Citizenship.get_town(get_text(character), town)
 

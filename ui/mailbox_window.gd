@@ -6,7 +6,8 @@
 ## 203 px with an ellipsis; "%s (%d)" for stacks, "%s Meso(s)"), SENDER / RECEIVED (Arial 10 white) centered on
 ## (367, 66) / (367, 85), the sender and "MM/DD/YYYY hh:mm UTC" at (408, 65) / (408, 84), and the body from (255, 117),
 ## 280 wide, 7 rows. Claim works on every mail but letters; Delete only on letters (in Refuse's place); Refuse is never
-## enabled. Empty: "The mailbox is empty." centered on (279, 208) over the notice layer.
+## enabled. Empty: the notice layer covers the list, the detail, their scroll bars and the buttons, with "The mailbox
+## is empty." (Arial 12 black) centered on x 279, its top at y 208 (live).
 class_name MailboxWindow
 extends Control
 
@@ -66,7 +67,13 @@ func _ready() -> void:
 	add_child(background)
 	size = background.size
 	_empty_layer = _place_canvas("empty/layer:notice")
-	add_child(_empty_layer)
+	_empty_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var empty_text := Control.new()
+	empty_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	empty_text.position = -_empty_layer.position
+	empty_text.size = size
+	empty_text.draw.connect(func() -> void: _draw_empty_text(empty_text))
+	_empty_layer.add_child(empty_text)
 	_list = Control.new()
 	_list.size = size
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,6 +96,9 @@ func _ready() -> void:
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 		add_child(button)
+	# The empty notice covers everything below the title bar, the exit button aside.
+	add_child(_empty_layer)
+	move_child(get_node(^"exit"), -1)
 	refresh()
 
 
@@ -100,6 +110,16 @@ func set_mails(new_mails: Array, keep_selection: bool) -> void:
 	selected = clampi(selected, 0, maxi(mails.size() - 1, 0))
 	if is_inside_tree():
 		refresh()
+
+
+func _draw_empty_text(layer: Control) -> void:
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	if font == null:
+		return
+	var empty_at: Vector2 = _get_vector("empty/vector:empty")
+	var width: float = font.get_string_size(EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	layer.draw_string(font, Vector2(floorf(empty_at.x - width / 2.0 + 0.5), empty_at.y + font.get_ascent(FONT_SIZE)),
+			EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
 
 
 func get_selected() -> Dictionary:
@@ -240,10 +260,6 @@ func _draw_detail() -> void:
 	if font == null:
 		return
 	if mail.is_empty():
-		var empty_at: Vector2 = _get_vector("empty/vector:empty")
-		var width: float = font.get_string_size(EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		_detail.draw_string(font, Vector2(floorf(empty_at.x - width / 2.0), empty_at.y), EMPTY_TEXT,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
 		return
 	var mail_type: int = int(mail["type"])
 	var icon_at: Vector2 = _get_vector(DETAIL + "pos/vector:detailItemIcon")

@@ -618,7 +618,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			elif world != null and int(message.get("kind", -1)) == Packet.GROUP_BUDDY:
 				world.buddies.relay_chat(session, message)
 		Packet.CHARACTER_INFO_REQUEST:
-			ServerFame.request_info(session, message)
+			ServerFame.request_info(self, session, message)
 		Packet.FAME:
 			ServerFame.give(session, message)
 		Packet.BUDDY_REQUEST:
