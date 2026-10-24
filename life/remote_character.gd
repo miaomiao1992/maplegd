@@ -96,6 +96,14 @@ func play_job_changed(new_job: int) -> void:
 	_play_job_changed()
 
 
+## Another player's emote (remote-players.md 15): the face loops [param expression] for [param duration_ms] (−1:
+## one pass). Ignored while transformed and above the last expression slot; the avatar refuses vomit while prone.
+func show_emotion(expression: int, duration_ms: int) -> void:
+	if avatar.morph != null or expression < 0 or expression > Packet.MAX_EXPRESSION:
+		return
+	avatar.set_expression(expression, duration_ms)
+
+
 ## Queues a relayed movement path for playback.
 func receive_move(path: Array) -> void:
 	playback.path.queue(path)

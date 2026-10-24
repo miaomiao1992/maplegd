@@ -619,6 +619,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.USER_MOVE:
 			if session.field != null:
 				session.field.handle_user_move(session, message)
+		Packet.EMOTION:
+			var expression: int = int(message.get("expression", 0))
+			if session.field != null and expression > 0 and expression <= Packet.MAX_EXPRESSION:
+				session.field.broadcast_others(session, Packet.user_emotion(session.character.id, expression,
+						int(message.get("duration_ms", -1))))
 		Packet.TELEPORT_REPORT:
 			# Both portals must be in the map; the target becomes the character's position.
 			if session.field != null and session.field.has_portal(str(message["from"])) \

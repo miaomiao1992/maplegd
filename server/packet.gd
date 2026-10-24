@@ -286,6 +286,12 @@ const REMOTE_EFFECT_LEVEL_UP: int = 0
 const REMOTE_EFFECT_JOB_CHANGED: int = 14
 ## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
 const USER_CHAIR: int = CLONE_OP_BASE + 96
+## An emote (remote-players.md 15): the local character's request ("expression", "duration_ms"; −1 = one pass) and
+## its relay to the others ("character_id" added).
+const EMOTION: int = CLONE_OP_BASE + 98
+const USER_EMOTION: int = CLONE_OP_BASE + 99
+## The highest expression a remote emote may set (avatar.md 23: 39 slots).
+const MAX_EXPRESSION: int = 38
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -857,6 +863,14 @@ static func user_effect_remote(character_id: int, type: int, extra: Dictionary =
 	var message: Dictionary = {"op": USER_EFFECT_REMOTE, "character_id": character_id, "type": type}
 	message.merge(extra)
 	return message
+
+
+static func emotion(expression: int, duration_ms: int) -> Dictionary:
+	return {"op": EMOTION, "expression": expression, "duration_ms": duration_ms}
+
+
+static func user_emotion(character_id: int, expression: int, duration_ms: int) -> Dictionary:
+	return {"op": USER_EMOTION, "character_id": character_id, "expression": expression, "duration_ms": duration_ms}
 
 
 static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictionary:

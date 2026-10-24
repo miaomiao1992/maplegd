@@ -766,6 +766,9 @@ func _add_hud() -> void:
 	hud.key_router.face_handler = func(expression: int) -> void:
 		if player != null and not player.refuse_while_morphed():
 			player.avatar.set_expression(expression, -1)
+			# The others see it too (remote-players.md 15).
+			if connection != null:
+				connection.send(Packet.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
@@ -1117,6 +1120,10 @@ func _handle_message(message: Dictionary) -> void:
 						shown_on.play_level_up(free_effect_layer)
 					Packet.REMOTE_EFFECT_JOB_CHANGED:
 						shown_on.play_job_changed(int(message["job"]))
+		Packet.USER_EMOTION:
+			var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if emoting != null:
+				emoting.show_emotion(int(message["expression"]), int(message["duration_ms"]))
 		Packet.USER_CHAIR:
 			var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if sitter != null:

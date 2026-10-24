@@ -14,6 +14,7 @@ const NAMES: Array[StringName] = [&"blink", &"hit", &"smile", &"troubled", &"cry
 		&"despair", &"hum", &"bowing", &"hot"]
 const REST: int = 0
 const HIT: int = 1
+const VOMIT: int = 8
 ## Face shown when a face has none of an expression's frames.
 const FALLBACK_NAME: StringName = &"default"
 ## The next blink comes this long after the last one, plus up to [constant BLINK_DELAY_RANGE_MS] at random

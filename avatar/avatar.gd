@@ -196,6 +196,9 @@ func _get_morph_animation() -> SpriteAnimationData:
 ## Shows expression [param expression] (a [FaceExpression] number, e.g. [constant FaceExpression.HIT]) for
 ## [param duration_ms] (0x451CF6).
 func set_expression(expression: int, duration_ms: int) -> void:
+	# Vomit is refused while prone or stabbing prone (avatar.md 24).
+	if expression == FaceExpression.VOMIT and action in [&"prone", &"proneStab"]:
+		return
 	face_expression.set_expression(expression, duration_ms, _face)
 	_rebuild()
 
