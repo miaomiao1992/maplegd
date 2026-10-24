@@ -1125,8 +1125,12 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 					target.hit_animations, index, hit_sound, numberless[index], target.push_to_x)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
+		# How the hit looks, for the others (remote-players.md 20): the weapon's hit effect or the skill hit drawn.
+		var hits: Array = swing.skill.get_hits(swing.skill_level) if swing.skill != null else []
+		var hit_index: int = hits.find(target.hit_animations[0]) if not target.hit_animations.is_empty() else -1
 		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,
-				"delays": target.line_ms.duplicate()})
+				"delays": target.line_ms.duplicate(), "effect": target.hit_effect, "hit": hit_index,
+				"offset": [target.hit_offset.x, target.hit_offset.y]})
 	var op: int = Packet.MELEE_ATTACK
 	if swing.magic:
 		op = Packet.MAGIC_ATTACK
@@ -1137,8 +1141,15 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 	# A shot under Soul Arrow also names the Soul Arrow skill (items.md "Ammo" 5).
 	var soul_arrow: int = stats.temporary.get_reason(TemporaryStats.SOUL_ARROW) \
 			if op == Packet.SHOOT_ATTACK and is_soul_arrow_on() else 0
-	_send(Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level, sent_targets, used,
-			soul_arrow))
+	var message: Dictionary = Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level,
+			sent_targets, used, soul_arrow)
+	# What the others draw: the action at its speed, the facing, the hit time and the projectiles' flights.
+	var shots: Array = []
+	for shot: CharacterAttack.Shot in swing.shots:
+		shots.append([shot.start_ms, shot.start.x, shot.start.y, shot.end.x, shot.end.y, shot.flight_ms])
+	message.merge({"action": String(swing.action_name), "speed": swing.delay_scale, "left": facing_left,
+		"shots": shots})
+	_send(message)
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still

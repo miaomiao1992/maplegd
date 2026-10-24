@@ -1120,6 +1120,8 @@ func _handle_message(message: Dictionary) -> void:
 						shown_on.play_level_up(free_effect_layer)
 					Packet.REMOTE_EFFECT_JOB_CHANGED:
 						shown_on.play_job_changed(int(message["job"]))
+					Packet.REMOTE_EFFECT_SKILL_USE:
+						shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
 		Packet.USER_TEMPORARY_SET:
 			var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if buffed != null:
@@ -1128,6 +1130,14 @@ func _handle_message(message: Dictionary) -> void:
 			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if unbuffed != null:
 				unbuffed.reset_temporary_stats(message["stats"])
+		Packet.USER_ATTACK:
+			var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if attacker != null:
+				attacker.play_attack(message, _mobs_by_id, time_ms)
+		Packet.USER_HURT:
+			var hurt: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+			if hurt != null:
+				hurt.show_hurt(message, _mobs_by_id.get(int(message["mob_id"])))
 		Packet.USER_EMOTION:
 			var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if emoting != null:
@@ -1525,6 +1535,7 @@ func _add_remote_character(info: Dictionary) -> void:
 		return
 	var remote: RemoteCharacter = RemoteCharacter.create(info, space)
 	remote_characters[character_id] = remote
+	remote.damage_shown.connect(_show_damage)
 	var container: Node2D = get_life_container(remote.get_layer())
 	container.add_child(remote)
 	_follow_layer(remote, remote.playback)

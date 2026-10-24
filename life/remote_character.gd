@@ -5,6 +5,9 @@
 class_name RemoteCharacter
 extends CharacterView
 
+## A damage number to show over the character (another player hurt): as [signal Player.damage_shown].
+signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
+
 ## Dark Sight draws another player at alpha 128 (never hidden; remote-players.md 16).
 const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
 ## The speed a remote character walks at without Speed (assumed).
@@ -15,6 +18,13 @@ var character_name: String = ""
 var level: int = 0
 var job: int = 0
 var look: Array = []
+## The projectiles of its attacks in flight: [start x, y, end x, y, leaves at ms, flight ms, animation, view].
+var _shots: Array[Array] = []
+## The character's own clock (ms), for its projectiles.
+var _now_ms: int = 0
+## The worn weapon's afterimage and the swing sound still to play with its trail.
+var _afterimage: AfterimageData
+var _swing_sfx: String = ""
 ## The tombstone under the character while it is dead, or null.
 var tombstone: Node2D
 ## Whether the character has ticked yet (a character entering dead gets a landed, silent tombstone).
@@ -59,6 +69,7 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
 	_track(playback)
+	avatar.once_frame_reached.connect(_on_attack_frame)
 	# The tombstone lives beside the character: it leaves with it.
 	tree_exiting.connect(func() -> void:
 		if is_instance_valid(tombstone):
@@ -79,6 +90,8 @@ func get_layer() -> int:
 func set_look(new_look: Array) -> void:
 	look = new_look
 	avatar.wear(look)
+	var weapon: AvatarPartData = _get_weapon()
+	_afterimage = Assets.afterimage(str(weapon.info.get("afterImage", ""))) if weapon != null else null
 	avatar.show_move_action(playback.move_action)
 
 
@@ -152,6 +165,140 @@ func _refresh_temporary(entering: bool) -> void:
 	avatar.walk_delay_speed = maxi(speed + MovementAttributes.SPEED_BONUS, Player.WALK_DELAY_MIN_SPEED)
 
 
+## Another player's attack (remote-players.md 20; [param message] is the attacker's own, relayed): the action at
+## its speed, the weapon's trail with the swing sound, the skill's use effect and sound by distance, the projectiles,
+## and each target's lines queued on the mob from [param now_ms] (field time), with their numbers.
+func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> void:
+	var left: bool = bool(message.get("left", false))
+	var action_name := StringName(str(message.get("action", "")))
+	if action_name != &"":
+		avatar.play_once(action_name, left, float(message.get("speed", 1.0)))
+	var weapon: AvatarPartData = _get_weapon()
+	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
+	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
+	if _afterimage == null and not _swing_sfx.is_empty():
+		Sfx.play(self, _swing_sfx, 0, position)
+		_swing_sfx = ""
+	var skill_id: int = int(message.get("skill_id", 0))
+	var skill_level: int = int(message.get("skill_level", 0))
+	var skill: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
+	var hit_sound: String = ""
+	if skill != null:
+		_play_skill_use(skill_id, skill_level, position)
+		_play_owned_effect(skill.effect, not left, SKILL_EFFECT_Z)
+		var skill_hit: String = "Skill/%07d/Hit" % skill_id
+		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
+			hit_sound = skill_hit
+	var ball: SpriteAnimationData = _get_ball(message, skill, skill_level)
+	for shot: Array in message.get("shots", []):
+		_shots.append([int(shot[1]), int(shot[2]), int(shot[3]), int(shot[4]), _now_ms + int(shot[0]), int(shot[5]),
+				ball, null])
+	var hits: Array = skill.get_hits(skill_level) if skill != null else []
+	for target: Dictionary in message.get("targets", []):
+		var mob: Mob = mobs_by_id.get(int(target["id"]))
+		if mob == null:
+			continue
+		var hit_index: int = int(target.get("hit", -1))
+		var animations: Array = [hits[hit_index]] if hit_index >= 0 and hit_index < hits.size() else []
+		var offset: Array = target.get("offset", [0, 0])
+		var damages: Array = target.get("damage", [])
+		for index: int in damages.size():
+			mob.queue_remote_hit(now_ms + int(target["delays"][index]), int(damages[index]), left,
+					str(target.get("effect", "")), Vector2i(int(offset[0]), int(offset[1])),
+					bool(target["critical"][index]), animations, index, hit_sound)
+
+
+## Another player's skill use (user effect 1, remote-players.md 19): the skill's pose (its first action), its use
+## effect and its Use sound by distance.
+func play_skill_use(skill_id: int, skill_level: int) -> void:
+	var skill: SkillData = Assets.skill(skill_id)
+	if skill == null:
+		return
+	if not skill.actions.is_empty():
+		avatar.play_once(StringName(skill.actions[0]), is_facing_left())
+	_play_owned_effect(skill.effect, not is_facing_left(), SKILL_EFFECT_Z)
+	_play_skill_use(skill_id, skill_level, position)
+
+
+## Another player hurt (remote-players.md 21): a mob attack's hit art on it and the sound by distance; damage shows
+## the hit face, and a violet number; nothing shows "Miss", or the guard art and sound for a block. No knockback.
+func show_hurt(message: Dictionary, mob: Mob) -> void:
+	var attack_index: int = int(message.get("attack", -1))
+	var attack: MobAttackData = mob.data.attacks[attack_index] \
+			if mob != null and attack_index >= 0 and attack_index < mob.data.attacks.size() else null
+	if attack != null:
+		if attack.hit == null:
+			Sfx.play(self, "Mob/%07d/CharDam%d" % [mob.data.id, attack_index + 1], 0, position)
+		OneShotEffect.play(self, attack.hit, Vector2.ZERO, mob.position.x < position.x)
+	var damage: int = int(message.get("damage", 0))
+	var guard: bool = int(message.get("result", 0)) == Packet.HIT_RESULT_GUARD
+	if damage > 0:
+		avatar.set_expression(FaceExpression.HIT, Player.HIT_EXPRESSION_MS)
+	elif guard:
+		Sfx.play(self, "Game/Guard", 0, position)
+	damage_shown.emit(damage, DamageNumber.Style.TAKEN, shown_position - Vector2i(0, avatar.get_height()), false,
+			guard, 0)
+
+
+## The worn weapon, or null.
+func _get_weapon() -> AvatarPartData:
+	for entry: Array in look:
+		if entry[0] == "Weapon":
+			return Assets.avatar_part("Weapon", int(entry[1]))
+	return null
+
+
+## The art a projectile of the attack flies (remote-players.md 20): the skill's ball, else Soul Arrow's, else the
+## bullet item's.
+func _get_ball(message: Dictionary, skill: SkillData, skill_level: int) -> SpriteAnimationData:
+	var ball: SpriteAnimationData = skill.get_ball(skill_level) if skill != null else null
+	if ball != null:
+		return ball
+	var soul_arrow_id: int = int(message.get("soul_arrow", 0))
+	var soul_arrow: SkillData = Assets.skill(soul_arrow_id) if soul_arrow_id > 0 else null
+	if soul_arrow != null and soul_arrow.ball != null:
+		return soul_arrow.ball
+	var used: Array = message.get("bullet", [])
+	var bullet: BulletData = Assets.bullet(int(used[1])) if used.size() > 1 and int(used[1]) != 0 else null
+	return bullet.animation if bullet != null else null
+
+
+## Moves the projectiles in flight and removes the ones that arrived (as the local character's).
+func _update_shots() -> void:
+	for entry: Array in _shots.duplicate():
+		var elapsed: int = _now_ms - int(entry[4])
+		if elapsed < 0:
+			continue
+		var view: ProjectileView = entry[7]
+		if elapsed >= int(entry[5]):
+			if view != null:
+				view.queue_free()
+			_shots.erase(entry)
+			continue
+		var start := Vector2(int(entry[0]), int(entry[1]))
+		var end := Vector2(int(entry[2]), int(entry[3]))
+		if view == null and entry[6] != null and get_parent() != null:
+			view = ProjectileView.new()
+			view.animation = entry[6]
+			view.aim(end - start)
+			get_parent().add_child(view)
+			entry[7] = view
+		if view != null:
+			view.position = start.lerp(end, float(elapsed) / maxf(int(entry[5]), 1.0))
+
+
+## The weapon's trail on the attack frame it belongs to, with the swing sound by distance (as [Player]).
+func _on_attack_frame(once_action: StringName, index: int) -> void:
+	if _afterimage == null:
+		return
+	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
+	if trail != null:
+		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
+		if not _swing_sfx.is_empty():
+			Sfx.play(self, _swing_sfx, 0, position)
+			_swing_sfx = ""
+
+
 ## Another player's emote (remote-players.md 15): the face loops [param expression] for [param duration_ms] (−1:
 ## one pass). Ignored while transformed and above the last expression slot; the avatar refuses vomit while prone.
 func show_emotion(expression: int, duration_ms: int) -> void:
@@ -173,6 +320,8 @@ func tick(elapsed_ms: int) -> void:
 	else:
 		avatar.show_move_action(playback.move_action)
 	avatar.advance(elapsed_ms, played)
+	_now_ms += elapsed_ms
+	_update_shots()
 	_place_disease_art()
 	_sync_after_tick()
 	_follow_death()

@@ -169,6 +169,9 @@ class Hit:
 	var no_number: bool = false
 	## A Rush push's goal x ([constant CharacterAttack.NO_PUSH_TARGET] for none).
 	var push_to_x: int = CharacterAttack.NO_PUSH_TARGET
+	## Another player's hit (remote-players.md 20): it shows (effect, sound, number, hit reaction) but neither
+	## provokes the mob nor moves it (its controller's movement relay does).
+	var remote: bool = false
 
 
 ## Forgets the built templates (at a field change, with the asset cache's field entries).
@@ -790,6 +793,9 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		if now_ms - hit.due_ms < 0:
 			continue
 		_hits.erase(hit)
+		if hit.remote:
+			_take_remote_hit(hit, now_ms)
+			continue
 		if hit.damage <= 0:
 			# A miss shows "Miss" and provokes the mob, but neither hurts it nor makes it react; a cleared marker-48
 			# line shows nothing.
@@ -818,6 +824,38 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		provoke(player)
 	if _killed and _hits.is_empty() and not _dead:
 		_die()
+
+
+## Another player's due hit: a miss shows "Miss"; a hit its effect and sound, the mob's hit reaction (when it isn't
+## attacking or still reacting) and its number.
+func _take_remote_hit(hit: Hit, now_ms: int) -> void:
+	if hit.damage <= 0:
+		damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
+		return
+	_show_hit_effect(hit)
+	if not _killed and now_ms - _hit_until_ms >= 0 and action < MobAttacks.ATTACK_ACTION:
+		var hit_action: int = _roll_hit_action()
+		if hit_action >= 0:
+			_start_action(hit_action, is_facing_left())
+			_hit_until_ms = now_ms + maxi(data.get_action_duration(MobData.get_action_name(hit_action)), 1)
+	damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), hit.critical)
+
+
+## Queues another player's hit line ([param line]) of [param damage], landing at [param due_ms].
+func queue_remote_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String, offset: Vector2i,
+		critical: bool, animations: Array, line: int, sound: String) -> void:
+	var hit := Hit.new()
+	hit.remote = true
+	hit.due_ms = due_ms
+	hit.damage = damage
+	hit.attacker_facing_left = attacker_facing_left
+	hit.effect = effect
+	hit.offset = offset
+	hit.critical = critical
+	hit.animations = animations
+	hit.line = line
+	hit.sound = sound
+	_hits.append(hit)
 
 
 ## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).

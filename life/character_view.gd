@@ -99,12 +99,13 @@ func _play_job_changed() -> void:
 	_play_owned_effect(effects.get_animation(JOB_CHANGED_EFFECT), false, JOB_CHANGED_Z)
 
 
-## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume.
-func _play_skill_use(skill_id: int, skill_level: int) -> void:
+## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume, or by
+## distance from [param at] (another player's).
+func _play_skill_use(skill_id: int, skill_level: int, at: Variant = null) -> void:
 	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
 	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use" % skill_id
 	if Assets.has_exact_sound(shown):
-		Sfx.play(self, shown)
+		Sfx.play(self, shown, 0, at)
 
 
 ## FinalAttack (CTS 101) was set to [param skill_id], on this character or another (remote-players.md 16): the skill's

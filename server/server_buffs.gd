@@ -54,6 +54,10 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
 	character.spend(hp_cost, mp_cost)
+	# The others see the use (user effect 1, remote-players.md 19); the caster draws its own.
+	if session.field != null:
+		session.field.broadcast_others(session, Packet.user_effect_remote(character.id,
+				Packet.REMOTE_EFFECT_SKILL_USE, {"skill_id": skill_id, "skill_level": level}))
 	if skill_id == SkillData.HEAL:
 		_heal(session, skill, level)
 	elif not movement:

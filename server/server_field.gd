@@ -308,6 +308,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 				if not changed.is_empty():
 					@warning_ignore("integer_division")
 					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
+	# The others see the attack as the attacker sent it, with its type (remote-players.md 20).
+	broadcast_others(session, Packet.user_attack(character.id, message))
 	_take_ammo(session, message.get("bullet", []))
 	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
 	var no_damage: bool = used != null and SkillData.CLEARED_DAMAGE_PROCESS in used.get_process_types()

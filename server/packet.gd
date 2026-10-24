@@ -284,6 +284,8 @@ const USER_LOOK: int = CLONE_OP_BASE + 95
 const USER_EFFECT_REMOTE: int = CLONE_OP_BASE + 97
 const REMOTE_EFFECT_LEVEL_UP: int = 0
 const REMOTE_EFFECT_JOB_CHANGED: int = 14
+## A skill used ("skill_id", "skill_level"): its use effect, pose and Use sound by distance.
+const REMOTE_EFFECT_SKILL_USE: int = 1
 ## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
 const USER_CHAIR: int = CLONE_OP_BASE + 96
 ## An emote (remote-players.md 15): the local character's request ("expression", "duration_ms"; −1 = one pass) and
@@ -300,6 +302,11 @@ const REMOTE_TEMPORARY_STATS: Array[int] = [TemporaryStats.FINAL_ATTACK, Tempora
 	TemporaryStats.POISON, TemporaryStats.DARK_SIGHT, TemporaryStats.SOUL_ARROW, TemporaryStats.MORPH]
 ## The highest expression a remote emote may set (avatar.md 23: 39 slots).
 const MAX_EXPRESSION: int = 38
+## Another player's attack (remote-players.md 20): its melee / shoot / magic message as "type", with
+## "character_id".
+const USER_ATTACK: int = CLONE_OP_BASE + 102
+## Another player hurt (remote-players.md 21): "damage", "result", "mob_id", "attack" (−1 touch).
+const USER_HURT: int = CLONE_OP_BASE + 103
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -879,6 +886,20 @@ static func user_temporary_set(character_id: int, stats: Dictionary) -> Dictiona
 
 static func user_temporary_reset(character_id: int, stats: Array) -> Dictionary:
 	return {"op": USER_TEMPORARY_RESET, "character_id": character_id, "stats": stats}
+
+
+static func user_attack(character_id: int, attack_message: Dictionary) -> Dictionary:
+	var relayed: Dictionary = attack_message.duplicate(true)
+	relayed["type"] = int(attack_message["op"])
+	relayed["op"] = USER_ATTACK
+	relayed["character_id"] = character_id
+	return relayed
+
+
+static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
+	return {"op": USER_HURT, "character_id": character_id, "damage": int(hit_message.get("damage", 0)),
+		"result": int(hit_message.get("result", HIT_RESULT_HIT)), "mob_id": int(hit_message.get("mob_id", 0)),
+		"attack": int(hit_message.get("attack", -1))}
 
 
 static func emotion(expression: int, duration_ms: int) -> Dictionary:
