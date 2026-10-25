@@ -60,6 +60,13 @@ var selected: int = -1:
 ## How far glyphs sit below their cell's top (the NPC dialog's 15-px cells: 0, its ink 3 px below the cell, live
 ## 09-43-38; the 16-px layouts: [constant GLYPH_DROP]).
 var glyph_drop: int = GLYPH_DROP
+## The bold font (the NPC dialog sets the antialiased one, its "#e" text's live look).
+var bold_font: Font:
+	set(value):
+		_bold_font = value
+		queue_redraw()
+	get:
+		return _bold_font
 ## How far the text is scrolled up, in px.
 var scroll: int = 0:
 	set(value):
@@ -84,7 +91,8 @@ var _bold_font: Font
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_font = Assets.ui_font(DialogText.FONT_SIZE)
-	_bold_font = Assets.ui_font(DialogText.FONT_SIZE, true)
+	if _bold_font == null:
+		_bold_font = Assets.ui_font(DialogText.FONT_SIZE, true)
 
 
 static func _cost(piece: DialogText.Piece) -> int:

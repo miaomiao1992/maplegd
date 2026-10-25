@@ -289,6 +289,7 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	view.scroll = 0
 	# The 15-px cells hold the glyphs' drop already.
 	view.glyph_drop = 0
+	view.bold_font = Assets.ui_font(DialogText.FONT_SIZE, true, "arial", true)
 	var bar: UiScrollBar = get_node(SCROLL_BAR)
 	bar.visible = scrolled
 	if scrolled:

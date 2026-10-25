@@ -137,6 +137,9 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 	if context.has("empty_line_height"):
 		state.empty_height = int(context["empty_line_height"])
 	state.strict = bool(context.get("npc_layout", false))
+	if state.strict:
+		# The NPC dialog's "#e" bold is antialiased (live 09-43-38 matches the antialiased bake pixel for pixel).
+		state._bold_font = Assets.ui_font(state._font_size, true, "arial", true)
 	var colors: Array = context.get("colors", COLORS)
 	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
@@ -332,6 +335,16 @@ class _Layout:
 		return maxi(fitting, 1)
 
 	func _place_text(text: String, color: Color, bold: bool) -> void:
+		# The NPC dialog: a run of only spaces joins the text run before it on the line, so the two share one
+		# underline (live 09-43-38: no dashes of its own after "x1"; M).
+		if strict and text.strip_edges(true, true).is_empty() and not _line.is_empty():
+			var last: Piece = _line[-1]
+			if last.kind == Kind.TEXT and last.menu == menu and last.instant == instant:
+				var joined: int = measure(text, bold)
+				last.text += text
+				last.rect.size.x += joined
+				x += joined
+				return
 		var piece := Piece.new()
 		piece.text = text
 		piece.color = color
