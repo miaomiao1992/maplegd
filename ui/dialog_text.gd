@@ -8,6 +8,10 @@
 ## every menu piece sits 10 px lower (the line aligner). Colors and bold follow the style codes; [code]#L<n>#…#l[/code]
 ## makes a menu item.
 ## Assumed: a lone LF breaks like CR (the clone's own scripts use it); an image piece is as big as its texture.
+## With "npc_layout" in the context (the NPC dialog; ui-drawing.md "Rich-text layout", RichText__AlignLine_q) the
+## rules are the RE's exact ones: text cells are 15 px tall, a line is max(tallest, 16); a segment is centered only
+## when the line is more than 5 px taller AND it is in a #L row (or after "#w"), else bottom-aligned; a word stays
+## on the line only when it and its following space fit, and a wrapped run's leading spaces are trimmed.
 class_name DialogText
 extends RefCounted
 
@@ -63,6 +67,9 @@ const CENTER_SLACK: int = 5
 const MENU_DROP: int = 10
 ## The "#L" marker's width (its bullet is drawn inside).
 const MARKER_WIDTH: int = 18
+## The NPC layout's text cell height and minimum line height.
+const NPC_TEXT_HEIGHT: int = 15
+const NPC_MIN_LINE: int = 16
 
 ## [param text] as tokens: plain runs, [constant BREAK] and "#" codes (a run-to-'#' code without its closing '#').
 ## [param lone_lf_breaks]: a lone LF breaks like CR (the clone's own scripts); the quest window's text skips it (live).
@@ -129,6 +136,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 			int(context.get("line_height", FONT_HEIGHT)))
 	if context.has("empty_line_height"):
 		state.empty_height = int(context["empty_line_height"])
+	state.strict = bool(context.get("npc_layout", false))
 	var colors: Array = context.get("colors", COLORS)
 	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
@@ -260,6 +268,8 @@ class _Layout:
 	var empty_height: int = 0
 	## Set by "#w": the pieces from here on show at once.
 	var instant: bool = false
+	## The NPC dialog's exact rules (see the class notes).
+	var strict: bool = false
 	var _line: Array[Piece] = []
 	var _line_height: int = 0
 	var _font: Font
@@ -291,10 +301,14 @@ class _Layout:
 			var cut: int = _split(rest, bold, width - margin - x - SPLIT_SLACK)
 			if cut == 0:
 				end_line(true)
+				if strict:
+					rest = rest.lstrip(" ")
 				continue
 			_place_text(rest.left(cut), color, bold)
 			rest = rest.substr(cut)
 			end_line(true)
+			if strict:
+				rest = rest.lstrip(" ")
 
 	## Where [param text] splits to fit [param room] px: after its last space, else its last '.', else nothing (0)
 	## off a line start, else as many characters as fit (at least one).
@@ -302,8 +316,9 @@ class _Layout:
 		var fitting: int = 0
 		while fitting < text.length() and measure(text.left(fitting + 1), bold) <= room:
 			fitting += 1
-		# A word ending right at the edge stays when a space follows it (live world map tooltip, 2026-10-23).
-		if fitting < text.length() and text[fitting] == " ":
+		# A word ending right at the edge stays when a space follows it (live world map tooltip, 2026-10-23); the NPC
+		# dialog needs the space to fit too.
+		if not strict and fitting < text.length() and text[fitting] == " ":
 			return fitting + 1
 		var head: String = text.left(fitting)
 		var space: int = head.rfind(" ")
@@ -321,7 +336,7 @@ class _Layout:
 		piece.text = text
 		piece.color = color
 		piece.bold = bold
-		_place(piece, measure(text, bold), _font_height)
+		_place(piece, measure(text, bold), NPC_TEXT_HEIGHT if strict else _font_height)
 
 	func add_image(texture: Texture2D) -> void:
 		if texture == null:
@@ -338,7 +353,7 @@ class _Layout:
 	func add_bullet() -> void:
 		var piece := Piece.new()
 		piece.kind = Kind.BULLET
-		_place(piece, MARKER_WIDTH, _font_height)
+		_place(piece, MARKER_WIDTH, NPC_TEXT_HEIGHT if strict else _font_height)
 
 	func _place(piece: Piece, piece_width: int, piece_height: int) -> void:
 		piece.menu = menu
@@ -354,10 +369,13 @@ class _Layout:
 		if _line.is_empty() and not forced:
 			return
 		var height: int = _line_height if not _line.is_empty() else empty_height
+		if strict and not _line.is_empty():
+			height = maxi(height, NPC_MIN_LINE)
 		for piece: Piece in _line:
 			var room: int = height - piece.rect.size.y
+			var centered: bool = room > CENTER_SLACK and (not strict or piece.menu >= 0 or piece.instant)
 			@warning_ignore("integer_division")
-			piece.rect.position.y = y + (room / 2 if room > CENTER_SLACK else room)
+			piece.rect.position.y = y + (room / 2 if centered else room)
 			if piece.menu >= 0:
 				piece.rect.position.y += MENU_DROP
 		y += height + LINE_GAP

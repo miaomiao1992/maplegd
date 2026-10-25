@@ -262,8 +262,10 @@ func _is_yes_no() -> bool:
 func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, context: Dictionary) -> void:
 	type = dialog_type
 	var input_kind: bool = _is_input()
+	var npc_context: Dictionary = context.duplicate()
+	npc_context["npc_layout"] = true
 	var laid: Dictionary = DialogText.layout(text, LAYOUT_WIDTH, INPUT_MARGIN if input_kind else MARGIN,
-			DialogText.DEFAULT_COLOR, context)
+			DialogText.DEFAULT_COLOR, npc_context)
 	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcScript.ASK_MENU else 0)
 	var visible_height: int = maxi(text_height, MIN_TEXT_HEIGHT)
 	@warning_ignore("integer_division")
@@ -285,6 +287,8 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	view.pieces = laid["pieces"]
 	view.revealed = 0
 	view.scroll = 0
+	# The 15-px cells hold the glyphs' drop already.
+	view.glyph_drop = 0
 	var bar: UiScrollBar = get_node(SCROLL_BAR)
 	bar.visible = scrolled
 	if scrolled:

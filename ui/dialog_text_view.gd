@@ -24,8 +24,8 @@ const DASH: int = 3
 const DASH_PERIOD: int = 6
 const UNDERLINE_EXTRA: int = 8
 const BULLET_X: int = 10
-## The underline sits this far above the text cell's bottom.
-const UNDERLINE_RISE: int = 2
+## The underline's row below the text cell's top (live: 14; the RE: cell 77 → 91).
+const UNDERLINE_ROW: int = 14
 
 ## The pieces to draw, in order.
 var pieces: Array[DialogText.Piece] = []:
@@ -57,6 +57,9 @@ var selected: int = -1:
 	set(value):
 		selected = value
 		queue_redraw()
+## How far glyphs sit below their cell's top (the NPC dialog's 15-px cells: 0, its ink 3 px below the cell, live
+## 09-43-38; the 16-px layouts: [constant GLYPH_DROP]).
+var glyph_drop: int = GLYPH_DROP
 ## How far the text is scrolled up, in px.
 var scroll: int = 0:
 	set(value):
@@ -131,7 +134,7 @@ func get_menu_at(at: Vector2) -> int:
 			continue
 		var top: int = _cell_top(piece)
 		if at.x > piece.rect.position.x and at.x < piece.rect.end.x + UNDERLINE_EXTRA \
-				and at.y > top and at.y < top + DialogText.FONT_HEIGHT:
+				and at.y > top and at.y < top + piece.rect.size.y:
 			hit = piece.menu
 	return hit
 
@@ -161,7 +164,7 @@ func _set_tip_piece(piece: DialogText.Piece) -> void:
 
 ## A piece's text cell top.
 static func _cell_top(piece: DialogText.Piece) -> int:
-	return piece.rect.end.y - DialogText.FONT_HEIGHT
+	return piece.rect.position.y
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -212,7 +215,7 @@ func _draw() -> void:
 				var shown: String = piece.text.left(left)
 				left -= _cost(piece)
 				if font != null:
-					draw_string(font, at + Vector2(0, GLYPH_DROP + font.get_ascent(DialogText.FONT_SIZE)), shown,
+					draw_string(font, at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)), shown,
 							HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE, piece.color)
 				if piece.menu >= 0 and (piece.menu == _hovered or piece.menu == selected):
 					_draw_underline(piece)
@@ -233,7 +236,7 @@ func _draw() -> void:
 
 ## The item's underline under text [param piece]: solid black when hovered, else dashed gray (selected).
 func _draw_underline(piece: DialogText.Piece) -> void:
-	var y: float = piece.rect.end.y - UNDERLINE_RISE + 0.5
+	var y: float = piece.rect.position.y + UNDERLINE_ROW + 0.5
 	var start: int = piece.rect.position.x
 	var end: int = piece.rect.end.x + UNDERLINE_EXTRA
 	if piece.menu == _hovered:
