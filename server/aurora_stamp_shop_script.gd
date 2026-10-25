@@ -20,7 +20,7 @@ const CASH_FULL: String = "Please make room in your Cash tab and try again."
 ## No blank line before the rows (live: the first row follows the second line directly).
 const GREETING: String = "You have #i%d# #b#t%d##k #r#ex#c%d##n#k.\r\nPlease select the item you want to exchange."
 ## A space follows the marker (the icon at x 29 = 8 + 18 + 3; M).
-const ROW: String = "#L%d# #i%d# #b#t%d# x%d#k #r#e(Required Aurora Stamps x%d)#n#k#l"
+const ROW: String = "#L%d# #i%d# #b#t%d# x%d #k#r#e(Required Aurora Stamps x%d)#n#k#l"
 const NOT_ENOUGH: String = ("You need to have at least 5 of those #i%d# #b#t%d##k items to make an exchange! Please "
 		+ "gather some more and try again.")
 
