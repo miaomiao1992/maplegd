@@ -45,3 +45,16 @@ static func rect(holder: Control, area: Rect2, color: Color) -> ColorRect:
 	filled.size = area.size
 	holder.add_child(filled)
 	return filled
+
+
+## Adds [param picture] stretched over [param area].
+static func stretched(holder: Control, picture: Texture2D, area: Rect2) -> TextureRect:
+	var shown_rect := TextureRect.new()
+	shown_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shown_rect.texture = picture
+	shown_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shown_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	shown_rect.position = area.position
+	shown_rect.size = area.size
+	holder.add_child(shown_rect)
+	return shown_rect

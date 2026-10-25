@@ -13,7 +13,8 @@
 ## UI/ChatLog.img's "resize" at (0, 10) and cursor 7; dragging (cursor 9) previews the new extent in black at
 ## α 128 from the mouse down, the new height being the window's bottom minus the mouse, kept within
 ## [constant MIN_HEIGHT]-[constant MAX_HEIGHT], applied on release. The height isn't saved yet (CW keeps it in
-## its settings).
+## its settings). The look is child nodes on an internal "Canvas" under the scroll bar ([UiNodeCanvas]), made
+## again after a change (deferred, once a frame).
 class_name ChatLogView
 extends Control
 
@@ -25,18 +26,17 @@ signal sender_menu_wanted(sender: String, at: Vector2)
 signal badge_whisper_wanted(sender: String)
 
 ## Row [param row]'s text with [param span] (at [param span_at]) faux-bold in its line type's span color.
-func _draw_with_span(row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
+func _add_with_span(row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
 	var text: String = row[1]
 	var x: float = float(row[2])
 	var before: String = text.left(span_at)
-	draw_string(_font, Vector2(x, baseline), before, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+	UiNodeCanvas.text(_canvas, _font, Vector2(x, baseline), before, FONT_SIZE, color)
 	x += _font.get_string_size(before, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var span_color: Color = ITEM_SPAN_COLORS.get(int(row[0]), color)
 	for shift: int in 2:
-		draw_string(_font, Vector2(x + shift, baseline), span, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, span_color)
+		UiNodeCanvas.text(_canvas, _font, Vector2(x + shift, baseline), span, FONT_SIZE, span_color)
 	x += _font.get_string_size(span, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	draw_string(_font, Vector2(x, baseline), text.substr(span_at + span.length()), HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE, color)
+	UiNodeCanvas.text(_canvas, _font, Vector2(x, baseline), text.substr(span_at + span.length()), FONT_SIZE, color)
 
 
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): w = the name's width + 3 (the name before the
@@ -120,11 +120,26 @@ var _resizing: bool = false
 var _preview_height: int = 0
 
 
+var _canvas: Control
+var _repaint_queued: bool = false
+
+
 func _init() -> void:
 	size = Vector2(WIDTH, DEFAULT_HEIGHT)
 	_font = Assets.ui_font(FONT_SIZE)
 	if _font == null:
 		_font = ThemeDB.fallback_font
+	_canvas = Control.new()
+	_canvas.name = "Canvas"
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_canvas, false, Node.INTERNAL_MODE_FRONT)
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
 
 
 ## Adds the scroll bar as a child node (the status bar's scene saves it).
@@ -139,7 +154,7 @@ func build() -> void:
 
 
 func _ready() -> void:
-	_scroll_bar.scrolled.connect(func(_first: int) -> void: queue_redraw())
+	_scroll_bar.scrolled.connect(func(_first: int) -> void: _queue_repaint())
 	# The saved scene places the log area; the window adds the header above it.
 	_bottom = position.y + size.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -179,7 +194,7 @@ func _rebuild() -> void:
 		for line: Array in chat_log.lines:
 			_add_rows(int(line[0]), line[1], line[2] if timed else "", line[3] if line.size() > 3 else {})
 	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
-	queue_redraw()
+	_queue_repaint()
 
 
 ## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT]. A line
@@ -223,19 +238,19 @@ func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -
 
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): Megaphone/ch0 (whisper on) or ch1 at
 ## (badge_x + 1, top + 1), the channel's two digits (Megaphone/Num) at badge_x + 11 / + 16, top + 5.
-func _draw_badge(badge: Dictionary, top: float) -> void:
+func _add_badge(badge: Dictionary, top: float) -> void:
 	var layout: UiLayoutData = Assets.ui_layout(MEGAPHONE_UI)
 	if layout == null:
 		return
 	var x: float = float(badge["badge_x"])
 	var icon: SpriteData = layout.get_canvas("Megaphone/ch0" if bool(badge["whisper"]) else "Megaphone/ch1")
 	if icon != null:
-		draw_texture(icon.texture, Vector2(x + 1, top + 1))
+		UiNodeCanvas.texture(_canvas, icon.texture, Vector2(x + 1, top + 1))
 	var digits: String = "%02d" % (int(badge["channel"]) + 1)
 	for index: int in 2:
 		var digit: SpriteData = layout.get_canvas("Megaphone/Num/" + digits[index])
 		if digit != null:
-			draw_texture(digit.texture, Vector2(x + BADGE_DIGIT_X[index], top + BADGE_DIGIT_TOP))
+			UiNodeCanvas.texture(_canvas, digit.texture, Vector2(x + BADGE_DIGIT_X[index], top + BADGE_DIGIT_TOP))
 
 
 ## How many characters of [param text] go on a row from [param x] before [constant TEXT_RIGHT]: up to the last space
@@ -249,10 +264,14 @@ func _count_fitting(text: String, x: float) -> int:
 	return text.length()
 
 
-func _draw() -> void:
+## The window as nodes: the background, each visible row's fill, time, text, span and badge, the resize art and
+## the resize preview.
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if background != null:
 		# The background runs to the window's bottom (live: it darkens the rows down to the status bar's border).
-		draw_texture_rect(background, Rect2(0, CONTENT_TOP, size.x, size.y - CONTENT_TOP), false)
+		UiNodeCanvas.stretched(_canvas, background, Rect2(0, CONTENT_TOP, size.x, size.y - CONTENT_TOP))
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
 	var shown: int = mini(get_visible_rows(), _rows.size() - first)
@@ -263,28 +282,28 @@ func _draw() -> void:
 		var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
-			draw_rect(Rect2(BACKGROUND_LEFT, top + BACKGROUND_TOP, BACKGROUND_WIDTH, ROW_HEIGHT), back)
+			UiNodeCanvas.rect(_canvas, Rect2(BACKGROUND_LEFT, top + BACKGROUND_TOP, BACKGROUND_WIDTH, ROW_HEIGHT), back)
 		var color: Color = ChatLog.get_text_color(row[0])
 		var baseline: float = top + TEXT_TOP + ascent
 		if not row[3].is_empty():
-			draw_string(_font, Vector2(TEXT_LEFT, baseline), row[3], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+			UiNodeCanvas.text(_canvas, _font, Vector2(TEXT_LEFT, baseline), row[3], FONT_SIZE, color)
 		var span: String = str(row[4].get("span", "")) if row.size() > 4 else ""
 		var span_at: int = row[1].find(span) if not span.is_empty() else -1
 		if span_at < 0:
-			draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+			UiNodeCanvas.text(_canvas, _font, Vector2(row[2], baseline), row[1], FONT_SIZE, color)
 		else:
-			_draw_with_span(row, span_at, span, baseline, color)
+			_add_with_span(row, span_at, span, baseline, color)
 		if row.size() > 4:
-			draw_string(_font, Vector2(float(row[4]["prefix_x"]), baseline), str(row[4]["prefix"]),
-					HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
-			_draw_badge(row[4], top + TEXT_TOP)
+			UiNodeCanvas.text(_canvas, _font, Vector2(float(row[4]["prefix_x"]), baseline), str(row[4]["prefix"]),
+					FONT_SIZE, color)
+			_add_badge(row[4], top + TEXT_TOP)
 	if _band_hovered or _resizing:
 		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
 		var art: SpriteData = layout.get_canvas(RESIZE_ART) if layout != null else null
 		if art != null:
-			draw_texture(art.texture, RESIZE_ART_AT)
+			UiNodeCanvas.texture(_canvas, art.texture, RESIZE_ART_AT)
 	if _resizing:
-		draw_rect(Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
+		UiNodeCanvas.rect(_canvas, Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
 
 ## The line types with a sender (social.md "Item megaphone details", the link 1): 0-5, 12, 13, 15-20, 22, 25-27, 37,
@@ -358,7 +377,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _resizing:
 			_preview_height = clampi(int(size.y - motion.position.y), MIN_HEIGHT, MAX_HEIGHT)
 		_band_hovered = _in_band(motion.position)
-		queue_redraw()
+		_queue_repaint()
 	var button := event as InputEventMouseButton
 	# A right release on a line with a sender opens the sender's user menu (anywhere on the row).
 	if button != null and button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
@@ -388,7 +407,7 @@ func _gui_input(event: InputEvent) -> void:
 			GameCursor.forced_state = -1
 			set_height(_preview_height)
 			accept_event()
-		queue_redraw()
+		_queue_repaint()
 		return
 	if button == null or not button.pressed:
 		return
@@ -401,11 +420,11 @@ func _gui_input(event: InputEvent) -> void:
 		step = WHEEL_ROWS
 	if step != 0:
 		_scroll_bar.set_range(_rows.size(), get_visible_rows(), _scroll_bar.first + step)
-		queue_redraw()
+		_queue_repaint()
 		accept_event()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and _band_hovered:
 		_band_hovered = false
-		queue_redraw()
+		_queue_repaint()
