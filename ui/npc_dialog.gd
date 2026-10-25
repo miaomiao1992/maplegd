@@ -44,6 +44,7 @@ const NAME_TAG: NodePath = ^"NameTag"
 const NAME: NodePath = ^"NameTag/Name"
 const TEXT: NodePath = ^"Text"
 const INPUT: NodePath = ^"Input"
+const INPUT_BOX: NodePath = ^"InputBox"
 ## Buttons: node name, UtilDlgEx piece.
 const BUTTONS: Dictionary[String, String] = {"Prev": "BtPrev", "Next": "BtNext", "OK": "BtOK", "Close": "BtClose",
 		"Yes": "BtYes", "No": "BtNo", "Accept": "BtQYes", "Decline": "BtQNo"}
@@ -207,6 +208,18 @@ func build_extras() -> void:
 	bar.pieces = SCROLL_SKIN
 	bar.visible = false
 	add_child(bar)
+	# The input box: a black 1-px border around a white fill, under the edit.
+	var input_box := Control.new()
+	input_box.name = String(INPUT_BOX)
+	input_box.visible = false
+	input_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(input_box)
+	for entry: Array in [["Border", Color.BLACK], ["Fill", Color.WHITE]]:
+		var rect := ColorRect.new()
+		rect.name = entry[0]
+		rect.color = entry[1]
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		input_box.add_child(rect)
 	var input := Control.new()
 	input.name = String(INPUT)
 	input.visible = false
@@ -214,6 +227,22 @@ func build_extras() -> void:
 	input.clip_contents = true
 	input.size = Vector2(INPUT_SIZE)
 	add_child(input)
+	# The typed text, its selection highlight and the caret.
+	var selection := ColorRect.new()
+	selection.name = "Selection"
+	selection.color = SELECTION_COLOR
+	selection.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	input.add_child(selection)
+	var typed := UiText.new()
+	typed.name = "Text"
+	typed.font = Assets.ui_font(DialogText.FONT_SIZE)
+	typed.font_size = DialogText.FONT_SIZE
+	input.add_child(typed)
+	var caret := ColorRect.new()
+	caret.name = "Caret"
+	caret.color = INPUT_TEXT_COLOR
+	caret.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	input.add_child(caret)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, "%s/%s" % [FRAME, BUTTONS[button_name]])
 		button.name = button_name
@@ -242,7 +271,6 @@ func _ready() -> void:
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(first: int) -> void:
 		_text_view().scroll = first * SCROLL_STEP)
 	_text_view().tip_piece_changed.connect(_show_tip)
-	(get_node(INPUT) as Control).draw.connect(_draw_input)
 
 
 func _button(button_name: String) -> TextureButton:
@@ -318,7 +346,8 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 		_minimum = int(extra.get("min", 0))
 		_maximum = int(extra.get("max", 0))
 		_input_text = str(extra.get("default", ""))
-		queue_redraw()
+	_show_input_box()
+	_show_input()
 
 
 ## The NPC's standing frame and its name tag.
@@ -429,7 +458,7 @@ func _process(delta: float) -> void:
 	_step_portrait(delta)
 	if _is_input():
 		_blink_ms += delta * 1000.0
-		(get_node(INPUT) as CanvasItem).queue_redraw()
+		_show_input()
 	var view: DialogTextView = _text_view()
 	if view.is_fully_revealed():
 		return
@@ -453,29 +482,42 @@ func _step_portrait(delta: float) -> void:
 	_show_portrait_frame(index)
 
 
-func _draw() -> void:
-	if not _is_input():
+## The input box around the edit: shown for an input dialog, (−3, −3) from the edit, its width + 3 by 18.
+func _show_input_box() -> void:
+	var input_box: Control = get_node(INPUT_BOX)
+	input_box.visible = _is_input()
+	if not input_box.visible:
 		return
-	# The input box: a black 1-px border around a white fill.
 	var input: Control = get_node(INPUT)
 	var box := Rect2(input.position - Vector2(3, 3), Vector2(INPUT_SIZE.x + 3, 18))
-	draw_rect(box.grow(-0.5), Color.BLACK, false, 1.0)
-	draw_rect(box.grow(-1), Color.WHITE)
+	var border: ColorRect = input_box.get_node(^"Border")
+	border.position = box.position
+	border.size = box.size
+	var fill: ColorRect = input_box.get_node(^"Fill")
+	fill.position = box.grow(-1).position
+	fill.size = box.grow(-1).size
 
 
-func _draw_input() -> void:
+## The typed text (white on the selection while selected) and the blinking caret after it.
+func _show_input() -> void:
 	var input: Control = get_node(INPUT)
+	if not input.visible:
+		return
 	var font: Font = Assets.ui_font(DialogText.FONT_SIZE)
 	if font == null:
 		return
 	var width: float = font.get_string_size(_input_text, HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE).x
 	var ascent: float = font.get_ascent(DialogText.FONT_SIZE)
-	if _input_selected and not _input_text.is_empty():
-		input.draw_rect(Rect2(0.0, 0.0, width, ascent), SELECTION_COLOR)
-	input.draw_string(font, Vector2(0.0, ascent), _input_text, HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE,
-			SELECTED_TEXT_COLOR if _input_selected else INPUT_TEXT_COLOR)
-	if int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
-		input.draw_rect(Rect2(width, 0.0, 1.0, ascent), INPUT_TEXT_COLOR)
+	var selection: ColorRect = input.get_node(^"Selection")
+	selection.visible = _input_selected and not _input_text.is_empty()
+	selection.size = Vector2(width, ascent)
+	var typed: UiText = input.get_node(^"Text")
+	typed.text = _input_text
+	typed.color = SELECTED_TEXT_COLOR if _input_selected else INPUT_TEXT_COLOR
+	var caret: ColorRect = input.get_node(^"Caret")
+	caret.visible = int(_blink_ms / CARET_BLINK_MS) % 2 == 0
+	caret.position = Vector2(width, 0.0)
+	caret.size = Vector2(1.0, ascent)
 
 
 ## The hover box of [param piece] (null hides it): an item's or skill's name, or the full item tooltip.
