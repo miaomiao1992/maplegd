@@ -14,7 +14,11 @@
 ##   a selected online buddy "<name> - Checking location" until its location arrives;
 ## - a click selects (an online buddy's location is asked), on a header toggles it, elsewhere clears; a double-click
 ##   whispers an online buddy or opens an offline one's memo; a right-click opens the buddy or group menu.
-## Assumed: rows scroll by the bar 18 px a step; the tooltips aren't built; INFO and PARTY wait for their windows.
+## - the tooltips ([TextToolTip]): a row "(Same Channel) Double-click to send a whisper." / "Double-click to send
+##   whispers." / "Double-click to send notes." (offline), then "Right-click to open Buddy Options." and its memo; a
+##   header "Right-click to edit the group." (live 2026-10-25_09-37-15 / 09-37-38). The account friend's
+##   "Online:<character>" line doesn't show: the clone has character buddies only.
+## Assumed: rows scroll by the bar 18 px a step; INFO and PARTY wait for their windows.
 class_name BuddyTab
 extends Control
 
@@ -56,6 +60,12 @@ const CHECKING: String = "Checking location"
 const DELETE_QUESTION: String = "Would you really like to delete '%s' from your buddy list?"
 const DEFAULT_LOCKED: String = "%s cannot be modified or deleted."
 const DELETE_GROUP_QUESTION: String = "The '%s' group will be deleted.\r\nBuddies in that group\r\nwill be moved to the %s group."
+## SP 3553 / 3554 / 3555, 4687 and 3551.
+const TIP_SAME_CHANNEL: String = "(Same Channel) Double-click to send a whisper."
+const TIP_OTHER_CHANNEL: String = "Double-click to send whispers."
+const TIP_OFFLINE: String = "Double-click to send notes."
+const TIP_OPTIONS: String = "\\nRight-click to open Buddy Options."
+const TIP_GROUP: String = "Right-click to edit the group."
 const ROWS: NodePath = ^"Rows"
 const SCROLL: NodePath = ^"ScrollBar"
 const STATUS_LABEL: NodePath = ^"Status"
@@ -76,6 +86,7 @@ var _layout_items: Array[Array] = []
 var _location: String = ""
 var _panel: BuddyGroupPanel
 var _last_click_ms: int = -1000
+var _tool_tip: TextToolTip
 var _last_click_id: int = 0
 
 
@@ -115,6 +126,9 @@ func _ready() -> void:
 	var rows: Control = get_node(ROWS)
 	rows.draw.connect(_draw_rows)
 	rows.gui_input.connect(_on_rows_input)
+	rows.mouse_exited.connect(func() -> void:
+		if _tool_tip != null:
+			_tool_tip.visible = false)
 	(get_node(SCROLL) as UiScrollBar).scrolled.connect(func(_first: int) -> void: rows.queue_redraw())
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
@@ -312,7 +326,40 @@ func _item_at(local: Vector2) -> Array:
 	return []
 
 
+## The tooltip of the row or header under [param local] (hidden over nothing).
+func _update_tool_tip(local: Vector2, global: Vector2) -> void:
+	if _tool_tip == null:
+		_tool_tip = TextToolTip.new()
+		_tool_tip.name = "ToolTip"
+		add_child(_tool_tip)
+	var item: Array = _item_at(local)
+	if item.is_empty() or item[0] == "none":
+		_tool_tip.visible = false
+		return
+	if item[0] == "header":
+		_tool_tip.show_text(TIP_GROUP, global)
+		return
+	_tool_tip.show_text(get_row_tip(item[3]), global)
+
+
+## A row's tooltip text: by its status, the options line and its memo.
+func get_row_tip(entry: Dictionary) -> String:
+	var text: String = TIP_OFFLINE
+	if buddy_client.is_online(entry):
+		var same: bool = int(entry["channel"]) == int(buddy_client._get_channel.call())
+		text = TIP_SAME_CHANNEL if same else TIP_OTHER_CHANNEL
+	text += TIP_OPTIONS
+	var memo: String = str(entry.get("memo", ""))
+	if not memo.is_empty():
+		text += "\\n\\n" + memo
+	return text
+
+
 func _on_rows_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_update_tool_tip(motion.position, motion.global_position)
+		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:
 		return

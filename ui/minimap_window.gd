@@ -116,6 +116,8 @@ var _bt_min: TextureButton
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 var _tool_tip: MinimapToolTip
+## The last hover found a portal (its own tooltip box).
+var _hovering_portal: bool = false
 ## Target map id → its name, for the portal tooltips.
 var _map_names: Dictionary[int, String] = {}
 
@@ -513,6 +515,8 @@ func _update_tool_tip(at: Vector2) -> void:
 	var lines: PackedStringArray = _get_hover_lines(Vector2i(at.floor()))
 	if lines.is_empty():
 		_tool_tip.visible = false
+	elif _hovering_portal:
+		_tool_tip.show_portal(lines[0], get_global_transform() * at)
 	else:
 		_tool_tip.show_lines(lines, get_global_transform() * at)
 
@@ -522,6 +526,7 @@ func _get_hover_lines(at: Vector2i) -> PackedStringArray:
 	if minimap == null or _shown == State.TITLE or not Rect2i(Vector2i(SIDE, _top), Vector2i(_view.size)).has_point(at):
 		return PackedStringArray()
 	var found := PackedStringArray()
+	_hovering_portal = false
 	for marker: Array in _npc_markers:
 		if _hover_box(marker[1], NPC_HOVER, minimap).has_point(at):
 			var npc: NpcData = Assets.npc(int(marker[2]))
@@ -536,6 +541,7 @@ func _get_hover_lines(at: Vector2i) -> PackedStringArray:
 				.has_point(at):
 			var target: String = _get_portal_target(portal)
 			if not target.is_empty():
+				_hovering_portal = true
 				return PackedStringArray([target])
 	return found
 

@@ -4,6 +4,8 @@
 ## W = max(line widths) + 16, the first line at y = p (p = font height / 2), the divider (UI/Tooltip.img
 ## "WorldMap/Line", stretched) at (8, p + f + 2) and the second line at y = p + f + 5. Shown at the cursor + (20, 20).
 ## Assumed: Arial 12 white text, the box as tall as its last line + p, f = 12.
+## A portal's tooltip is the portal-tooltip builder's (ui-drawing.md minimap "A portal" → Size): W = max(180, title
+## + 20), H = 29 (the font metric + 20), the title centered with its cell at y 10 (live 2026-10-25_09-34-17).
 class_name MinimapToolTip
 extends Control
 
@@ -14,8 +16,13 @@ const FONT_HEIGHT: int = 12
 const SIDE_ROOM: int = 16
 const LINE_AT_X: int = 8
 const CURSOR_OFFSET := Vector2(20, 20)
+const PORTAL_MIN_WIDTH: int = 180
+const PORTAL_ROOM: int = 20
+const PORTAL_HEIGHT: int = 29
+const PORTAL_TEXT_TOP: int = 10
 
 var lines: PackedStringArray = []
+var _portal: bool = false
 
 
 func _init() -> void:
@@ -28,6 +35,7 @@ func _init() -> void:
 ## [member global_position]).
 func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 	lines = shown
+	_portal = false
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var width: int = 0
 	for line: String in lines:
@@ -44,6 +52,16 @@ func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 	queue_redraw()
 
 
+## Shows a portal's target [param title] at [param cursor] (the portal box).
+func show_portal(title: String, cursor: Vector2) -> void:
+	lines = PackedStringArray([title])
+	_portal = true
+	size = Vector2(maxi(PORTAL_MIN_WIDTH, _width(Assets.ui_font(FONT_SIZE), title) + PORTAL_ROOM), PORTAL_HEIGHT)
+	global_position = (cursor + CURSOR_OFFSET).floor()
+	visible = true
+	queue_redraw()
+
+
 func _draw() -> void:
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or lines.is_empty():
@@ -51,6 +69,9 @@ func _draw() -> void:
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:
 		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
+	if _portal:
+		_draw_centered(font, lines[0], PORTAL_TEXT_TOP)
+		return
 	var font_height: int = FONT_HEIGHT
 	@warning_ignore("integer_division")
 	var pad: int = font_height / 2
