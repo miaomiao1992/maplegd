@@ -149,6 +149,8 @@ var character_stats: CharacterStats
 ## The map's item weather and its floating notice.
 var weather_view := WeatherView.new()
 var float_notice := FloatNotice.new()
+## The quest progress lines over the field ("Maple Leaf 2 / 30").
+var quest_notices := QuestProgressNotices.new()
 ## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
 var weather_started_ms: int = -ServerWeather.START_GAP_MS
 ## What Picture Mode hid (shown again when it ends).
@@ -197,6 +199,8 @@ func _init() -> void:
 	_root.add_child(buff_tray)
 	float_notice.name = "FloatNotice"
 	_root.add_child(float_notice)
+	quest_notices.name = "QuestNotices"
+	_root.add_child(quest_notices)
 	world_overlay.name = "WorldOverlay"
 	_root.add_child(world_overlay)
 	_screen_message.name = "ScreenMessage"

@@ -1517,7 +1517,9 @@ func _handle_message(message: Dictionary) -> void:
 			if message.get("exclusive", false):
 				hud.exclusive_gate.clear()
 		Packet.INVENTORY_OPERATION:
+			var held_before: Dictionary[int, int] = _count_touched(int(message["tab"]), message["slots"])
 			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+			_show_item_progress(held_before)
 			if crafting_client != null:
 				crafting_client.refresh()
 			if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
@@ -2632,6 +2634,51 @@ func _show_contract(message: Dictionary) -> void:
 
 
 ## How many of [param item_id] the character holds ("#c").
+## The held counts of every item in [param tab]'s changed [param slots], before and after the change.
+func _count_touched(tab: int, slots: Dictionary) -> Dictionary[int, int]:
+	var held: Dictionary[int, int] = {}
+	var tab_slots: Dictionary = inventory.get(tab, {})
+	for slot: Variant in slots:
+		for entry: Variant in [tab_slots.get(slot), slots[slot]]:
+			if entry is Array and not (entry as Array).is_empty() and int(entry[0]) != 0:
+				held[int(entry[0])] = _count_item(int(entry[0]))
+	return held
+
+
+## The item quest notices (quests.md "Quest progress notice" 1): for each started quest whose complete check needs
+## a changed item, when its count changed and was below the need before.
+func _show_item_progress(held_before: Dictionary[int, int]) -> void:
+	for item_id: int in held_before:
+		var now_held: int = _count_item(item_id)
+		var before: int = held_before[item_id]
+		if now_held == before:
+			continue
+		for quest_id: int in quests.records.started:
+			var quest: QuestData = Assets.quest(quest_id)
+			if quest == null or int(quest.info.get("disableScreenMessage", 0)) != 0:
+				continue
+			for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
+				var needed: int = int(entry.get("count", 0))
+				if int(entry.get("id", 0)) == item_id and needed > 0 and before < needed:
+					hud.quest_notices.show_item(quest_id, item_id, now_held, needed)
+
+
+## The mob quest notices (quests.md "Quest progress notice" 2): each mob entry of the quest's complete check whose
+## count changed (or had none before), when the new count and the need aren't 0.
+func _show_mob_progress(quest_id: int, old_progress: Variant, progress: String) -> void:
+	var quest: QuestData = Assets.quest(quest_id)
+	if quest == null or int(quest.info.get("disableScreenMessage", 0)) != 0:
+		return
+	var targets: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob")
+	for index: int in targets.size():
+		var count: int = QuestRecords.get_mob_count(progress, index)
+		var needed: int = int(targets[index].get("count", 0))
+		var had: bool = old_progress != null and str(old_progress).length() >= (index + 1) * 3
+		if count == 0 or needed == 0 or (had and QuestRecords.get_mob_count(str(old_progress), index) == count):
+			continue
+		hud.quest_notices.show_mob(quest_id, index, int(targets[index].get("id", 0)), count, needed)
+
+
 func _count_item(item_id: int) -> int:
 	var held: int = 0
 	for entry: Variant in inventory.get(ItemData.get_tab(item_id), {}).values():
@@ -2808,7 +2855,11 @@ func _refresh_quest_context() -> void:
 ## Applies one quest record update: the records, the complete checks, the NPC icons and the quest helper.
 func _apply_quest_record(message: Dictionary) -> void:
 	_refresh_quest_context()
-	quests.apply_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State, message["value"])
+	var quest_id: int = int(message["quest_id"])
+	var old_progress: Variant = quests.records.started.get(quest_id)
+	quests.apply_record(quest_id, int(message["state"]) as QuestRecords.State, message["value"])
+	if int(message["state"]) == QuestRecords.State.STARTED:
+		_show_mob_progress(quest_id, old_progress, str(message["value"]))
 	_update_quest_icons()
 	if hud.quest_helper != null:
 		hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
