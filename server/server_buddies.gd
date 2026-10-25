@@ -11,6 +11,8 @@ const DEFAULT_GROUP: String = "Default Group"
 const GM_BRANCHES: Array[int] = [8, 9]
 ## The live capacity (the server's byte; ui-windows.md 52).
 const DEFAULT_CAPACITY: int = 50
+## The most Mr. Goldstein expands a list to (M: v83's cap; CW's is server-side).
+const MAX_CAPACITY: int = 100
 const BLACKLIST_CAPACITY: int = 100
 const GROUP_NAME_MAX: int = 16
 const MEMO_MAX: int = 200
@@ -136,6 +138,18 @@ func on_enter_game(session: ClientSession, previous_channel: int) -> void:
 func on_leave_game(session: ClientSession, migrating: bool) -> void:
 	if not migrating:
 		_refresh_buddies_of(session.character, session)
+
+
+## Whether [param character]'s buddy list can take [param slots] more without passing [constant MAX_CAPACITY].
+static func can_expand(character: ServerCharacter, slots: int) -> bool:
+	return int(get_social(character)["capacity"]) + slots <= MAX_CAPACITY
+
+
+## Adds [param slots] to [param session]'s buddy list capacity (Mr. Goldstein) and sends the list.
+func expand(session: ClientSession, slots: int) -> void:
+	var social: Dictionary = get_social(session.character)
+	social["capacity"] = mini(int(social["capacity"]) + slots, MAX_CAPACITY)
+	send_list(session)
 
 
 ## Sends [param session] its buddy list and blacklist.
