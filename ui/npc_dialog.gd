@@ -52,6 +52,8 @@ const TOP_HEIGHT: int = 28
 const BOTTOM_HEIGHT: int = 58
 const TEXT_AT := Vector2i(158, 23)
 const LAYOUT_WIDTH: int = 340
+const CLIP_INSET: int = 1
+const CLIP_WIDTH: int = 338
 const MARGIN: int = 8
 const INPUT_MARGIN: int = 2
 const MIN_TEXT_HEIGHT: int = 110
@@ -281,8 +283,11 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	@warning_ignore("integer_division")
 	var text_y: int = TEXT_AT.y + ((visible_height - text_height) / 2 if input_kind else 0)
 	var text_x: int = TEXT_AT.x - (SCROLLED_TEXT_SHIFT if scrolled else 0)
-	view.position = Vector2(text_x, text_y)
-	view.size = Vector2(LAYOUT_WIDTH, visible_height)
+	# The clip rect starts 1 px in: (textX + 1, textY + 1), 338 by visible − 2 (ui-drawing.md "Rich-text layout").
+	view.position = Vector2(text_x, text_y) + Vector2(CLIP_INSET, CLIP_INSET)
+	view.size = Vector2(CLIP_WIDTH, visible_height - 2 * CLIP_INSET)
+	view.origin = -Vector2(CLIP_INSET, CLIP_INSET)
+	view.cull_height = visible_height
 	view.clip_contents = true
 	view.pieces = laid["pieces"]
 	view.revealed = 0
@@ -585,7 +590,7 @@ func _input(event: InputEvent) -> void:
 		# The selection scrolls into view.
 		if (get_node(SCROLL_BAR) as CanvasItem).visible:
 			@warning_ignore("integer_division")
-			_scroll_to_step(view.get_scroll_to(view.selected, int(view.size.y), SCROLL_STEP) / SCROLL_STEP)
+			_scroll_to_step(view.get_scroll_to(view.selected, view.cull_height, SCROLL_STEP) / SCROLL_STEP)
 
 
 ## The input kinds' typing: Enter is OK, Esc closes, Backspace deletes; typing replaces the starting selection.

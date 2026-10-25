@@ -335,8 +335,9 @@ class _Layout:
 		return maxi(fitting, 1)
 
 	func _place_text(text: String, color: Color, bold: bool) -> void:
-		# The NPC dialog: a run of only spaces joins the text run before it on the line, so the two share one
-		# underline (live 09-43-38: no dashes of its own after "x1"; M).
+		# The NPC dialog: a run of only spaces after a text run stays in that run's segment (live 09-43-38: the
+		# space between "x1#k" and "#r" has no dashes of its own; a space after the marker or an icon is its own
+		# segment, which the RE confirmed; M).
 		if strict and text.strip_edges(true, true).is_empty() and not _line.is_empty():
 			var last: Piece = _line[-1]
 			if last.kind == Kind.TEXT and last.menu == menu and last.instant == instant:

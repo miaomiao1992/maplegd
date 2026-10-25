@@ -26,6 +26,7 @@ const UNDERLINE_EXTRA: int = 8
 const BULLET_X: int = 10
 ## The underline's row below the text cell's top (live: 14; the RE: cell 77 → 91).
 const UNDERLINE_ROW: int = 14
+const CULL_SLACK: int = 5
 
 ## The pieces to draw, in order.
 var pieces: Array[DialogText.Piece] = []:
@@ -67,6 +68,12 @@ var bold_font: Font:
 		queue_redraw()
 	get:
 		return _bold_font
+## Where the layout's origin sits in this control (the NPC dialog: (−1, −1), its clip rect starting 1 px in).
+var origin := Vector2.ZERO
+## The NPC dialog's culling (0: off): a piece is drawn only when its top, less the scroll, is in
+## [0, cull_height − CULL_SLACK); an image crossing the top edge is drawn too (clipped). Text is never cut at the
+## top and a line starting too low is skipped whole (ui-drawing.md "Rich-text layout").
+var cull_height: int = 0
 ## How far the text is scrolled up, in px.
 var scroll: int = 0:
 	set(value):
@@ -135,6 +142,7 @@ func get_scroll_to(item: int, height: int, step: int) -> int:
 
 ## The menu item under [param at] (local), −1 for none.
 func get_menu_at(at: Vector2) -> int:
+	at -= origin
 	at.y += scroll
 	var hit: int = -1
 	for piece: DialogText.Piece in pieces:
@@ -150,6 +158,7 @@ func get_menu_at(at: Vector2) -> int:
 ## The item or skill piece under [param at] (local), or null: revealed pieces only, but any in a menu row
 ## (ui-drawing.md "NPC dialog scrolling, icon names, codes").
 func get_tip_piece_at(at: Vector2) -> DialogText.Piece:
+	at -= origin
 	at.y += scroll
 	var left: int = revealed
 	for index: int in pieces.size():
@@ -208,7 +217,7 @@ func _set_hovered(item: int) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, -scroll))
+	draw_set_transform(origin + Vector2(0, -scroll))
 	var left: int = revealed
 	for index: int in pieces.size():
 		var piece: DialogText.Piece = pieces[index]
@@ -222,17 +231,21 @@ func _draw() -> void:
 				var font: Font = _bold_font if piece.bold else _font
 				var shown: String = piece.text.left(left)
 				left -= _cost(piece)
+				if not _in_view(piece, false):
+					continue
 				if font != null:
 					draw_string(font, at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)), shown,
 							HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE, piece.color)
 				if piece.menu >= 0 and (piece.menu == _hovered or piece.menu == selected):
 					_draw_underline(piece)
 			DialogText.Kind.IMAGE:
-				if left <= 0 and revealed < _total:
+				if left <= 0 and revealed < _total or not _in_view(piece, true):
 					continue
 				draw_texture(piece.texture, at)
 			DialogText.Kind.BULLET:
 				if left <= 0 and revealed < _total:
+					continue
+				if not _in_view(piece, false):
 					continue
 				var lit: bool = piece.menu == _hovered or piece.menu == selected
 				var dot: Texture2D = hovered_bullet if lit and hovered_bullet != null else bullet
@@ -240,6 +253,16 @@ func _draw() -> void:
 					@warning_ignore("integer_division")
 					var y: int = _cell_top(piece) - 1 + (DialogText.FONT_HEIGHT - int(dot.get_size().y)) / 2
 					draw_texture(dot, Vector2(piece.rect.position.x + BULLET_X, y))
+
+
+## Whether [param piece] passes the culling ([member cull_height]); an [param image] may cross the top edge.
+func _in_view(piece: DialogText.Piece, image: bool) -> bool:
+	if cull_height <= 0:
+		return true
+	var top: int = piece.rect.position.y - scroll
+	if top >= 0:
+		return top < cull_height - CULL_SLACK
+	return image and piece.rect.end.y > scroll
 
 
 ## The item's underline under text [param piece]: solid black when hovered, else dashed gray (selected).
