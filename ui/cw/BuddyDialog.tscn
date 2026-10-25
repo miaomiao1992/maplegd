@@ -1,0 +1,525 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/buddy_dialog.gd" id="1_kshb1"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/PopupWindow.png" id="2_2r0js"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_pfcx1"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_344hy"]
+[ext_resource type="Script" path="res://ui/ui_combo_box.gd" id="5_o2ksj"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UserList.png" id="6_a1w4b"]
+[ext_resource type="Script" path="res://ui/ui_check_box.gd" id="7_eqxtu"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="8_hiscf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 525, 266, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 615, 266, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 103, 266, 81)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("6_a1w4b")
+region = Rect2(221, 530, 230, 19)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u4epp"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_as7kd"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j6868"]
+content_margin_left = 4.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_89"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(130, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_90"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(179, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_92"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(277, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_91"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(228, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_93"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(369, 258, 41, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_99"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(326, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_100"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(375, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_102"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(1, 346, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_101"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(424, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_103"]
+atlas = ExtResource("8_hiscf")
+region = Rect2(412, 258, 41, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 548, 266, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 637, 266, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("2_2r0js")
+region = Rect2(1, 1, 266, 100)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gm32l"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ios2s"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c1bk5"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yctlw"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j7dwp"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_krlgh"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qbboo"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4sap5"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2usk6"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5x1mv"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nx156"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q5dog"]
+content_margin_left = 4.0
+
+[node name="BuddyDialog" type="Control" unique_id=486150925]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_kshb1")
+
+[node name="Add" type="Control" parent="." unique_id=1902233337]
+anchors_preset = 0
+offset_right = 266.0
+offset_bottom = 181.0
+mouse_filter = 2
+
+[node name="Top" type="TextureRect" parent="Add" unique_id=1120480466]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_10")
+expand_mode = 1
+
+[node name="Center" type="TextureRect" parent="Add" unique_id=102877433]
+layout_mode = 0
+offset_top = 21.0
+offset_right = 266.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_11")
+expand_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="Add" unique_id=186543456]
+layout_mode = 0
+offset_top = 100.0
+offset_right = 266.0
+offset_bottom = 181.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_12")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="Add" unique_id=837651117]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "Enter the name of the character you want"
+font = ExtResource("4_344hy")
+
+[node name="Prompt1" type="Control" parent="Add" unique_id=76774262]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 37.0
+offset_right = 22.0
+offset_bottom = 37.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "to add."
+font = ExtResource("4_344hy")
+
+[node name="Combo" type="Control" parent="Add" unique_id=2053705252]
+anchors_preset = 0
+offset_left = 18.0
+offset_top = 57.0
+offset_right = 247.0
+offset_bottom = 74.0
+script = ExtResource("5_o2ksj")
+
+[node name="FirstBox" type="TextureRect" parent="Add" unique_id=1286110007]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 78.0
+offset_right = 247.0
+offset_bottom = 97.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="First" type="LineEdit" parent="Add" unique_id=342204784]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 78.0
+offset_right = 247.0
+offset_bottom = 101.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_u4epp")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_as7kd")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_j6868")
+theme_override_fonts/font = ExtResource("4_344hy")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+placeholder_text = "Please enter a character name."
+max_length = 12
+
+[node name="AccountFriend" type="Control" parent="Add" unique_id=1696023765]
+anchors_preset = 0
+offset_left = 17.0
+offset_top = 118.0
+offset_right = 29.0
+offset_bottom = 130.0
+script = ExtResource("7_eqxtu")
+
+[node name="AccountFriendLabel" type="Control" parent="Add" unique_id=1544075877]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 118.0
+offset_right = 36.0
+offset_bottom = 118.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "Account Friend"
+font = ExtResource("4_344hy")
+color = Color(0.8, 0.2, 0.4, 1)
+
+[node name="BtOK2" type="TextureButton" parent="Add" unique_id=915114144]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 151.0
+offset_right = 160.0
+offset_bottom = 151.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="BtCancel2" type="TextureButton" parent="Add" unique_id=988276221]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 151.0
+offset_right = 210.0
+offset_bottom = 151.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")
+
+[node name="Memo" type="Control" parent="." unique_id=988146015]
+anchors_preset = 0
+offset_right = 266.0
+offset_bottom = 141.0
+mouse_filter = 2
+
+[node name="Top" type="TextureRect" parent="Memo" unique_id=550474491]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_13")
+expand_mode = 1
+
+[node name="Center" type="TextureRect" parent="Memo" unique_id=1069925011]
+layout_mode = 0
+offset_top = 21.0
+offset_right = 266.0
+offset_bottom = 41.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_14")
+expand_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="Memo" unique_id=1311402353]
+layout_mode = 0
+offset_top = 41.0
+offset_right = 266.0
+offset_bottom = 141.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_15")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="Memo" unique_id=211021216]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 19.0
+offset_right = 22.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "Enter a nickname and memo."
+font = ExtResource("4_344hy")
+
+[node name="NicknameBox" type="TextureRect" parent="Memo" unique_id=1703819706]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 44.0
+offset_right = 247.0
+offset_bottom = 63.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="Nickname" type="LineEdit" parent="Memo" unique_id=1453398812]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 44.0
+offset_right = 247.0
+offset_bottom = 63.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_gm32l")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_ios2s")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_c1bk5")
+theme_override_fonts/font = ExtResource("4_344hy")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 12
+editable = false
+
+[node name="FirstBox" type="TextureRect" parent="Memo" unique_id=157103297]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 66.0
+offset_right = 247.0
+offset_bottom = 85.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="First" type="LineEdit" parent="Memo" unique_id=2085022294]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 66.0
+offset_right = 247.0
+offset_bottom = 89.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yctlw")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_j7dwp")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_krlgh")
+theme_override_fonts/font = ExtResource("4_344hy")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+placeholder_text = "Please enter a memo."
+max_length = 200
+
+[node name="BtOK2" type="TextureButton" parent="Memo" unique_id=124032869]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 110.0
+offset_right = 160.0
+offset_bottom = 110.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="BtCancel2" type="TextureButton" parent="Memo" unique_id=798763116]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 110.0
+offset_right = 210.0
+offset_bottom = 110.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")
+
+[node name="Blacklist" type="Control" parent="." unique_id=696163809]
+anchors_preset = 0
+offset_right = 266.0
+offset_bottom = 161.0
+mouse_filter = 2
+
+[node name="Top" type="TextureRect" parent="Blacklist" unique_id=1834583891]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 21.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_13")
+expand_mode = 1
+
+[node name="Center" type="TextureRect" parent="Blacklist" unique_id=1610549842]
+layout_mode = 0
+offset_top = 21.0
+offset_right = 266.0
+offset_bottom = 61.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_14")
+expand_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="Blacklist" unique_id=1813508154]
+layout_mode = 0
+offset_top = 61.0
+offset_right = 266.0
+offset_bottom = 161.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_15")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="Blacklist" unique_id=162346234]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "Enter the name of the character you want"
+font = ExtResource("4_344hy")
+
+[node name="Prompt1" type="Control" parent="Blacklist" unique_id=1114214988]
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 37.0
+offset_right = 22.0
+offset_bottom = 37.0
+mouse_filter = 2
+script = ExtResource("3_pfcx1")
+text = "to add."
+font = ExtResource("4_344hy")
+
+[node name="FirstBox" type="TextureRect" parent="Blacklist" unique_id=1155820699]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 64.0
+offset_right = 247.0
+offset_bottom = 83.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="First" type="LineEdit" parent="Blacklist" unique_id=1230902223]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 64.0
+offset_right = 247.0
+offset_bottom = 87.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qbboo")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_4sap5")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_2usk6")
+theme_override_fonts/font = ExtResource("4_344hy")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+placeholder_text = "Please enter a character name."
+max_length = 12
+
+[node name="SecondBox" type="TextureRect" parent="Blacklist" unique_id=2068190033]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 86.0
+offset_right = 247.0
+offset_bottom = 105.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_3")
+expand_mode = 1
+
+[node name="Second" type="LineEdit" parent="Blacklist" unique_id=2060124714]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 86.0
+offset_right = 247.0
+offset_bottom = 109.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_5x1mv")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_nx156")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_q5dog")
+theme_override_fonts/font = ExtResource("4_344hy")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+placeholder_text = "Please enter a nickname."
+max_length = 12
+
+[node name="BtOK2" type="TextureButton" parent="Blacklist" unique_id=2042553930]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 130.0
+offset_right = 160.0
+offset_bottom = 130.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="BtCancel2" type="TextureButton" parent="Blacklist" unique_id=1950108817]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 130.0
+offset_right = 210.0
+offset_bottom = 130.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")

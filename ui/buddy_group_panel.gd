@@ -4,7 +4,9 @@
 ## (8, 64)–(229, 272) under "list_head", rows of 18 with a check box at (4, y + 3), the name at (23, y + 2) and its
 ## group at (122, y + 2); "Selected buddies will be moved to the group." (SP 3543) at (6, 274); OK (78, 310), enabled
 ## with a name, and Cancel (130, 310). Creating starts empty; editing starts with the group's name and its members
-## checked. OK with no box checked shows "No buddy selected." (SP 3545).
+## checked. OK with no box checked shows "No buddy selected." (SP 3545). Its scene
+## (res://ui/<client>/BuddyGroupPanel.tscn, made by [method build_extras]) holds the art, the edit, the info line and
+## the buttons; a row (check box, name, group) is made per buddy on open.
 class_name BuddyGroupPanel
 extends Control
 
@@ -28,6 +30,8 @@ const INFO_AT := Vector2(6, 274)
 const FONT_SIZE: int = 12
 const NAME_WIDTH: float = 94.0
 const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
+const SCENE_NAME: String = "BuddyGroupPanel"
+const ROWS: NodePath = ^"Rows"
 
 ## The buddies ([member BuddyClient.entries]) and the edited group ("" when creating).
 var entries: Array = []
@@ -38,87 +42,125 @@ var _ok: TextureButton
 
 
 static func open(buddy_entries: Array, group: String) -> BuddyGroupPanel:
-	var panel := BuddyGroupPanel.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var panel: BuddyGroupPanel
+	if ResourceLoader.exists(path):
+		panel = load(path).instantiate() as BuddyGroupPanel
+	else:
+		panel = BuddyGroupPanel.new()
+		panel.build_extras()
 	panel.entries = buddy_entries
 	panel.old_name = group
 	return panel
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+## Adds the panel's nodes (saved with its scene): the art, the edit, the rows' holder, the info line and the buttons.
+func build_extras() -> void:
 	var layout: UiLayoutData = Assets.ui_layout("UserList")
 	if layout == null:
 		return
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
 	add_child(background)
 	size = background.size
 	for piece: String in ["layer:title", "layer:textbox"]:
 		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + piece)
+		rect.name = piece.trim_prefix("layer:").capitalize()
 		rect.position = -Vector2(layout.get_canvas(ROOT + piece).origin)
 		add_child(rect)
 	var head: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "list_head")
+	head.name = "Head"
 	head.position = LIST_AT
 	add_child(head)
-	_edit = LineEdit.new()
-	_edit.placeholder_text = HINT
-	_edit.max_length = ServerBuddies.GROUP_NAME_MAX
-	_edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	_edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	_edit.add_theme_color_override(&"font_color", Color.BLACK)
-	_edit.add_theme_color_override(&"font_placeholder_color", OFFLINE_COLOR)
-	_edit.add_theme_color_override(&"caret_color", Color.BLACK)
+	var edit := LineEdit.new()
+	edit.name = "Edit"
+	edit.placeholder_text = HINT
+	edit.max_length = ServerBuddies.GROUP_NAME_MAX
+	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
+	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	edit.add_theme_color_override(&"font_color", Color.BLACK)
+	edit.add_theme_color_override(&"font_placeholder_color", OFFLINE_COLOR)
+	edit.add_theme_color_override(&"caret_color", Color.BLACK)
 	for style_name: StringName in [&"normal", &"focus"]:
 		var style := StyleBoxEmpty.new()
 		style.content_margin_left = 3.0
-		_edit.add_theme_stylebox_override(style_name, style)
-	add_child(_edit)
-	_edit.position = EDIT_RECT.position
-	_edit.custom_minimum_size = Vector2.ZERO
-	_edit.size = EDIT_RECT.size
-	_edit.text = old_name
-	LoginArt.ascii_only(_edit)
-	_edit.text_changed.connect(func(_text: String) -> void: _ok.disabled = _edit.text.strip_edges().is_empty())
-	for index: int in entries.size():
-		var entry: Dictionary = entries[index]
-		var top: float = LIST_AT.y + HEAD_HEIGHT + index * ROW_HEIGHT
-		var check := UiCheckBox.new()
-		check.position = Vector2(LIST_AT.x, top) + CHECK_AT
-		var character_id: int = int(entry["id"])
-		_checked[character_id] = not old_name.is_empty() and str(entry["group"]) == old_name
-		check.checked = _checked[character_id]
-		check.clicked.connect(func() -> void:
-			_checked[character_id] = not _checked[character_id]
-			check.checked = _checked[character_id])
-		add_child(check)
+		edit.add_theme_stylebox_override(style_name, style)
+	# Outside the tree the overrides reach the minimum size only after this (else the size clamps to 31 px).
+	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
+	edit.position = EDIT_RECT.position
+	edit.custom_minimum_size = Vector2.ZERO
+	edit.size = EDIT_RECT.size
+	add_child(edit)
+	var rows := Control.new()
+	rows.name = String(ROWS)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.position = Vector2(LIST_AT.x, LIST_AT.y + HEAD_HEIGHT)
+	add_child(rows)
 	var info := UiText.new()
+	info.name = "Info"
 	info.font = Assets.ui_font(FONT_SIZE)
 	info.font_size = FONT_SIZE
 	info.color = Color.BLACK
 	info.text = INFO
 	info.position = INFO_AT
 	add_child(info)
-	_ok = UiSceneBuilder.make_button(layout, ROOT + "button:ok")
+	for button_name: String in ["ok", "cancel"]:
+		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
+		button.name = button_name
+		add_child(button)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not has_node(ROWS):
+		return
+	_edit = get_node(^"Edit")
+	# Saved a few px taller (its minimum outside the tree), so sized again here.
+	_edit.size = EDIT_RECT.size
+	_edit.text = old_name
+	LoginArt.ascii_only(_edit)
+	_edit.text_changed.connect(func(_text: String) -> void: _ok.disabled = _edit.text.strip_edges().is_empty())
+	var rows: Control = get_node(ROWS)
+	for index: int in entries.size():
+		rows.add_child(_make_row(index, entries[index]))
+	_ok = get_node(^"ok")
 	_ok.disabled = old_name.is_empty()
-	var cancel: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:cancel")
+	var cancel: TextureButton = get_node(^"cancel")
 	for button: TextureButton in [_ok, cancel]:
 		Hud.add_button_sounds(button)
-		add_child(button)
 	_ok.pressed.connect(_confirm)
 	cancel.pressed.connect(_close)
 
 
-func _draw() -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null:
-		return
-	for index: int in entries.size():
-		var entry: Dictionary = entries[index]
-		var top: float = LIST_AT.y + HEAD_HEIGHT + index * ROW_HEIGHT + font.get_ascent(FONT_SIZE)
-		var color: Color = Color.BLACK if int(entry.get("channel", -1)) >= 0 else OFFLINE_COLOR
-		draw_string(font, Vector2(LIST_AT.x + NAME_AT.x, top + NAME_AT.y), str(entry["name"]),
-				HORIZONTAL_ALIGNMENT_LEFT, NAME_WIDTH, FONT_SIZE, color)
-		draw_string(font, Vector2(LIST_AT.x + GROUP_AT.x, top + GROUP_AT.y), str(entry["group"]),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+## Buddy row [param index]: its check box (checked for the edited group's members), name (cut to 94 px) and group,
+## gray while offline.
+func _make_row(index: int, entry: Dictionary) -> Control:
+	var row := Control.new()
+	row.name = "Row%d" % index
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.position.y = index * ROW_HEIGHT
+	var check := UiCheckBox.new()
+	check.position = CHECK_AT
+	var character_id: int = int(entry["id"])
+	_checked[character_id] = not old_name.is_empty() and str(entry["group"]) == old_name
+	check.checked = _checked[character_id]
+	check.clicked.connect(func() -> void:
+		_checked[character_id] = not _checked[character_id]
+		check.checked = _checked[character_id])
+	row.add_child(check)
+	var color: Color = Color.BLACK if int(entry.get("channel", -1)) >= 0 else OFFLINE_COLOR
+	for column: Array in [["Name", NAME_AT, str(entry["name"]), int(NAME_WIDTH)], ["Group", GROUP_AT,
+			str(entry["group"]), 0]]:
+		var text := UiText.new()
+		text.name = column[0]
+		text.font = Assets.ui_font(FONT_SIZE)
+		text.font_size = FONT_SIZE
+		text.color = color
+		text.text = column[2]
+		text.max_width = column[3]
+		text.position = column[1]
+		row.add_child(text)
+	return row
 
 
 func _confirm() -> void:

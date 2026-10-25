@@ -32,6 +32,7 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"PlayerShopWindow": "res://ui/player_shop_window.gd",
 		"PlayerShopSellDialog": "res://ui/player_shop_sell_dialog.gd",
 		"PlayerShopSoldWindow": "res://ui/player_shop_sold_window.gd",
+		"BuddyDialog": "res://ui/buddy_dialog.gd", "BuddyGroupPanel": "res://ui/buddy_group_panel.gd",
 		"MinimapWindow": "res://ui/minimap_window.gd",
 		"FieldTimer": "res://ui/field_timer.gd", "QuestCompleteNotice": "res://ui/quest_complete_notice.gd",
 		"WorldMapWindow": "res://ui/world_map_window.gd", "QuestHelper": "res://ui/quest_helper.gd",
