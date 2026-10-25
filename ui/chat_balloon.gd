@@ -145,7 +145,8 @@ func _process(delta: float) -> void:
 
 
 func _follow() -> void:
-	position = (speaker.global_position + Vector2(anchor_offset)).round()
+	# Global, so a balloon can sit in any layer (the field's, or the Cash Shop preview's clipped view).
+	global_position = (speaker.global_position + Vector2(anchor_offset)).round()
 
 
 static func _right_of(part: SpriteData) -> int:

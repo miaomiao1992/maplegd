@@ -26,6 +26,11 @@
 ##   (192, 330)) shows the tried items 38 px apart, 6 a page (prev / next); a double-click takes one off. default
 ##   brings back your own look and pet, takeoff leaves only the hair and face (no pet), buyall buys the tried
 ##   commodities (more than 5: SP 6007 and the first 5; one: its Buy; more: the cart's check-out).
+##   The pet (your summoned one, or a tried pet) shows with petOn (a click hides it and shows petOff; no pet: petOff
+##   disabled) and says "Hello!" (SP 3009) whenever it appears. preview_back opens the picker (layer:preview_back
+##   and its 5 buttons; a pick shows layer:preview_backN, index 0 each visit); zoom (while the picker is closed)
+##   opens layer:zoom_frame with zoomIn / zoomOut, a 2× magnify of the head (head point − magOffset (0, 26)). The
+##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -92,6 +97,13 @@ const TOP_CATEGORY: String = "Coat"
 const BOTTOM_CATEGORY: String = "Pants"
 const SHIELD_CATEGORY: String = "Shield"
 const WEAPON_CATEGORY: String = "Weapon"
+const BACKGROUNDS: int = 5
+const PET_HELLO: String = "Hello!"
+const BALLOON_MS: float = 5000.0
+const PET_BALLOON_STYLE: String = "pet/0"
+const PET_BALLOON_GAP: int = 5
+const MAGNIFY_SCALE: float = 2.0
+const CHAT_LIMIT: int = 70
 
 var catalog: CashShopData
 var tab: int = 0
@@ -125,6 +137,11 @@ var try_page: int = 0
 var bare: bool = false
 ## The pet shown: −1 your own, 0 none, else a tried pet item.
 var preview_pet: int = -1
+## The pet hidden with petOn; the picked background; the zoom frame open.
+var pet_hidden: bool = false
+var background: int = 0
+var zoomed: bool = false
+var _shown_pet_id: int = 0
 var _locker_shown: Array[Dictionary] = []
 var _inventory_shown: Array[Dictionary] = []
 
@@ -300,8 +317,10 @@ func _build_preview(layout: UiLayoutData) -> void:
 	for piece: String in ["button_petOff", "button_stopAction", "layer_preview_back", "layer_zoom_frame",
 			"button_zoomIn", "button_zoomOut", "button_preview_back0", "button_preview_back1", "button_preview_back2",
 			"button_preview_back3", "button_preview_back4", "layer_preview_back1", "layer_preview_back2",
-			"layer_preview_back3", "layer_preview_back4"]:
-		(preview.get_node(piece) as CanvasItem).visible = false
+			"layer_preview_back3", "layer_preview_back4", "sprite_magnify"]:
+		var node: CanvasItem = preview.get_node_or_null(piece)
+		if node != null:
+			node.visible = false
 	for row: String in ["jobName", "charName"]:
 		var line := UiText.new()
 		line.name = row.capitalize().replace(" ", "")
@@ -319,7 +338,11 @@ func _build_preview(layout: UiLayoutData) -> void:
 	view.size = back.texture.get_size()
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.add_child(view)
-	preview.move_child(view, preview.get_node(^"layer_preview_back0").get_index() + 1)
+	# Over every background layer (preview_back0..4); the buttons and the picker's layers draw over it.
+	preview.move_child(view, preview.get_node(^"layer_preview_back4").get_index() + 1)
+	for child: Node in preview.get_children():
+		if child.name.begins_with("button_") or child.name in [&"layer_preview_back", &"layer_zoom_frame"]:
+			preview.move_child(child, -1)
 	var avatar := Avatar.new()
 	avatar.name = "Avatar"
 	avatar.position = AVATAR_AT - view.position
@@ -336,6 +359,37 @@ func _build_preview(layout: UiLayoutData) -> void:
 	pet_tag.name = "PetTag"
 	pet_tag.position = PET_AT - view.position
 	view.add_child(pet_tag)
+	# The chat box (chatinput lt–rb) and the zoom's 2× head (a magnified copy of the character in the frame).
+	var chat_box: LineEdit = RoomChatLog.make_plain_input(CHAT_LIMIT)
+	chat_box.name = "ChatInput"
+	chat_box.keep_editing_on_text_submit = true
+	var chat_lt := Vector2(layout.get_vector("preview/edit:chatinput/lt"))
+	chat_box.position = chat_lt
+	chat_box.size = Vector2(layout.get_vector("preview/edit:chatinput/rb")) - chat_lt
+	preview.add_child(chat_box)
+	# The zoom: sprite:magnify's zoomed scene over the view, the character 2× on it (its head − magOffset at the
+	# view's center).
+	var magnify_art: SpriteData = layout.get_canvas("preview/sprite:magnify/0/0")
+	var magnify := Control.new()
+	magnify.name = "Magnify"
+	magnify.clip_contents = true
+	magnify.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	magnify.position = view.position
+	magnify.size = view.size
+	var magnify_back := TextureRect.new()
+	magnify_back.name = "Back"
+	magnify_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if magnify_art != null:
+		magnify_back.texture = magnify_art.texture
+		magnify_back.position = -Vector2(magnify_art.origin) - view.position
+	magnify.add_child(magnify_back)
+	var copy := Avatar.new()
+	copy.name = "Avatar"
+	copy.scale = Vector2(MAGNIFY_SCALE, MAGNIFY_SCALE)
+	copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	magnify.add_child(copy)
+	preview.add_child(magnify)
+	preview.move_child(magnify, view.get_index() + 1)
 	var row := Control.new()
 	row.name = "TryRow"
 	var row_lt := Vector2(layout.get_vector("preview/vector:tryInfo_lt"))
@@ -556,11 +610,26 @@ func _show_preview() -> void:
 	avatar.wear(get_preview_look())
 	avatar.show_action(avatar.stand_action, true)
 	var pet_id: int = get_pet.call() if preview_pet < 0 else preview_pet
+	var has_pet: bool = pet_id != 0
+	if pet_hidden:
+		pet_id = 0
 	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
 	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
 	pet.animation = data.animations.get(&"stand0") if data != null else null
 	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] \
 			if data != null else []
+	var pet_on: TextureButton = preview.get_node(^"button_petOn")
+	var pet_off: TextureButton = preview.get_node(^"button_petOff")
+	pet_on.visible = has_pet and not pet_hidden
+	pet_off.visible = not pet_on.visible
+	pet_off.disabled = not has_pet
+	# A pet that appears greets.
+	if pet_id != _shown_pet_id and pet_id != 0:
+		_say(pet, PET_HELLO, PET_BALLOON_STYLE, -(pet.get_current_frame().origin.y + PET_BALLOON_GAP)
+				if pet.get_current_frame() != null else -40)
+	_shown_pet_id = pet_id
+	_show_background(preview)
+	_show_zoom(preview)
 
 
 ## The preview's look: yours (or only the body, hair and face after takeoff) with the tried items on.
@@ -696,7 +765,21 @@ func _connect_preview() -> void:
 		"button_prev": func() -> void: try_page -= 1,
 		"button_next": func() -> void: try_page += 1,
 		"button_buyall": _buy_tried,
+		"button_petOn": func() -> void: pet_hidden = true,
+		"button_petOff": func() -> void: pet_hidden = false,
+		"button_preview_back": func() -> void:
+			preview.set_meta(&"picking", not bool(preview.get_meta(&"picking", false))),
+		"button_zoom": func() -> void: zoomed = not zoomed,
+		"button_zoomIn": func() -> void: zoomed = true,
+		"button_zoomOut": func() -> void: zoomed = false,
+		"button_chat": _send_chat,
 	}
+	for index: int in BACKGROUNDS:
+		buttons["button_preview_back%d" % index] = func() -> void:
+			background = index
+			preview.set_meta(&"picking", false)
+	var box: LineEdit = preview.get_node(^"ChatInput")
+	box.text_submitted.connect(func(_line: String) -> void: _send_chat())
 	for button_name: String in buttons:
 		var button: TextureButton = preview.get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -704,6 +787,57 @@ func _connect_preview() -> void:
 			buttons[button_name].call()
 			_show_preview()
 			_show_try_row())
+
+
+## A balloon over [param speaker] in the preview's view, [param style], [param height] above it, for 5 s.
+func _say(speaker: Node2D, text: String, style: String, height: float) -> void:
+	if not Assets.has_chat_balloon(style) or text.is_empty():
+		return
+	var old: Variant = speaker.get_meta(&"balloon", null)
+	if old is Node and is_instance_valid(old):
+		(old as Node).queue_free()
+	var balloon: ChatBalloon = ChatBalloon.show_over(get_node(^"preview/View"), Assets.chat_balloon(style), text, speaker,
+			Vector2i(0, int(height)), BALLOON_MS)
+	speaker.set_meta(&"balloon", balloon)
+
+
+## The chat box's line: a balloon over the character (local only).
+func _send_chat() -> void:
+	var box: LineEdit = get_node(^"preview/ChatInput")
+	var line: String = box.text.strip_edges()
+	box.text = ""
+	if line.is_empty():
+		return
+	var avatar: Avatar = get_node(^"preview/View/Avatar")
+	_say(avatar, line, str(get_balloon_style.call()), -avatar.get_height())
+
+
+## The picked background (layer:preview_backN) and the picker (layer:preview_back with its buttons).
+func _show_background(preview: Control) -> void:
+	for index: int in BACKGROUNDS:
+		(preview.get_node("layer_preview_back%d" % index) as CanvasItem).visible = index == background
+	var picking: bool = bool(preview.get_meta(&"picking", false))
+	(preview.get_node(^"layer_preview_back") as CanvasItem).visible = picking
+	for index: int in BACKGROUNDS:
+		(preview.get_node("button_preview_back%d" % index) as CanvasItem).visible = picking
+	(preview.get_node(^"button_zoom") as TextureButton).disabled = picking
+
+
+## The zoom frame with its buttons and the 2× head.
+func _show_zoom(preview: Control) -> void:
+	for piece: String in ["layer_zoom_frame", "button_zoomIn", "button_zoomOut", "Magnify"]:
+		(preview.get_node(piece) as CanvasItem).visible = zoomed
+	if not zoomed:
+		return
+	var magnify: Control = preview.get_node(^"Magnify")
+	var copy: Avatar = magnify.get_node(^"Avatar")
+	copy.wear(get_preview_look())
+	copy.show_action(copy.stand_action, true)
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	# The point centered: the brow anchor + magOffset (0, 26) (the spec's "head point − magOffset" read so the
+	# head and body fill the view; M).
+	var head: Vector2 = Vector2(copy.get_anchor("brow")) + Vector2(layout.get_vector("preview/sprite:magnify/magOffset"))
+	copy.position = (magnify.size / 2.0 - head * MAGNIFY_SCALE).floor()
 
 
 ## buyall: the tried commodities; more than 5 → SP 6007 and the first 5; one → its Buy, more → the check-out.

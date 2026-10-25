@@ -52,6 +52,8 @@ const SPEECH_LINE: String = "%s : %s"
 const SPEECH_LOG: int = ChatLog.NORMAL
 const BALLOON_MS: float = 5000.0
 const BALLOON_GAP_MS: int = 1000
+## SP 3009: a pet's spawn line.
+const HELLO: String = "Hello!"
 ## UI/ChatBalloon.img/pet/<n>: a pet's info "chatBalloon", else 0 (no live pet sets one; #800000 text, live).
 const BALLOON_STYLE: String = "pet/%d"
 ## The pet stands this long before it takes a command (pets.md "Commands and food" 1).
@@ -296,6 +298,7 @@ func show_remote(owner_id: int, info: Dictionary) -> void:
 			playback)
 	remote_views[owner_id] = view
 	_add_view(view, _field.remote_characters.get(owner_id), playback)
+	greet(view)
 
 
 ## The owner left the map: its pet goes with it.
@@ -360,6 +363,7 @@ func _show_local(message: Dictionary) -> void:
 			int(message.get("equip", 0)), _controller)
 	_stood_ms = 0
 	_add_view(local_view, _field.player, _controller)
+	greet(local_view)
 	on_deco_slots()
 	# TODO: the adoption intro on a first summon (pets.md "Summoning" 4) is asked of the RE.
 
@@ -432,6 +436,20 @@ func _react(owner_id: int, message: Dictionary) -> void:
 		var item: ItemData = Assets.item(food)
 		_hud.chat_log.add_line(FOOD_LEFT % [item.item_name if item != null else "", _count_item(food)],
 				ChatLog.SYSTEM)
+
+
+## A pet that appears says SP 3009 "Hello!" (its spawn line, login-and-channels.md 7: in the field and the Cash Shop
+## preview), a balloon only.
+func greet(view: PetView) -> void:
+	if view == null or _field.chat_balloon_layer == null:
+		return
+	var style: String = BALLOON_STYLE % (int(view.data.info.get("chatBalloon", 0)) if view.data != null else 0)
+	if not Assets.has_chat_balloon(style):
+		style = BALLOON_STYLE % 0
+	if is_instance_valid(view.balloon):
+		view.balloon.queue_free()
+	view.balloon = ChatBalloon.show_over(_field.chat_balloon_layer, Assets.chat_balloon(style), HELLO, view,
+			Vector2i(0, -view.get_balloon_height()), BALLOON_MS)
 
 
 ## The pet of [param owner_id] says [param text]: a balloon over it for 5 s (one a second at most) and the chat log
