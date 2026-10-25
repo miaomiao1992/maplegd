@@ -79,9 +79,6 @@ const CRATE_ROWS: int = 1
 const BEAUTY_SUBS: Array[Vector2i] = [Vector2i(4, 0), Vector2i(4, 1)]
 const BEAUTY_ROWS: int = 2
 const BEAUTY_SCRIPT: String = "res://ui/cash_shop_beauty_preview.gd"
-## Coupon item families with a detail button (eye color 5152100+, hair color 5151xxx, skin 5153xxx; login-and-
-## channels.md 7).
-const COUPON_FAMILIES: Array[int] = [515]
 const SUB_SEPARATOR: String = " | "
 const PAGE_SEPARATOR: String = " | "
 const FONT_SIZE: int = 12
@@ -1358,5 +1355,4 @@ func _on_entry_clicked(sn: int) -> void:
 
 ## Whether [param item_id] is a beauty coupon with a detail dialog (eye color, hair color, skin).
 static func _is_coupon(item_id: int) -> bool:
-	@warning_ignore("integer_division")
-	return item_id / 10000 in COUPON_FAMILIES and item_id not in [5150000, 5150100, 5152000]
+	return Beauty.get_kind(item_id) in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN]

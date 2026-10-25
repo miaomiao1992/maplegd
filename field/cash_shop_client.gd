@@ -17,6 +17,16 @@ const PERIOD_QUESTION: String = ("One of the items will disappear\r\nafter its e
 const EXPIRED_FIELD: String = "The item [%s] has expired, and therefore, was deleted from your inventory."
 const EXPIRED_SHOP: String = ("[%s]\r\nhas passed its expiration date\r\nand will be removed\r\n"
 		+ "from your inventory.")
+## The coupon dialog's speaker and texts: SP 748 (eye), 745 (hair color), 746 (the random hair color 5151000),
+## 750 (skin).
+const COUPON_NPC: int = 9010000
+const COUPON_TEXTS: Dictionary = {
+	"eyecolor": "You can change the eye color to any of the following:",
+	"haircolor": "Use %s to change to a color of your choice from the following.",
+	5151000: "Use %s to change your hair color to a random color from among the following.",
+	"skin": ("You can change your skin to one of the following. Upon using the item, the current character's skin "
+			+ "will be excluded from the selection list."),
+}
 ## SP 590 / 581 / 580 / 601.
 const ALL_BOUGHT: String = "You have successfully made the purchase."
 const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
@@ -338,10 +348,32 @@ func _close() -> void:
 	_field.set_world_hidden(false)
 
 
-## An entry's details button: a package's contents ([CashShopPackageDialog]).
+## An entry's details button: a package's contents ([CashShopPackageDialog]), or a color coupon's choices in the
+## NPC style dialog ([BeautyChoiceDialog] in its shop mode, NPC 9010000; SP 748 / 745 / 746 / 750; your look
+## without the weapon, the pool for your gender minus your current one, a preview only).
 func _show_detail(sn: int) -> void:
 	var catalog: CashShopData = ServerCashShop.get_catalog()
 	var item_id: int = int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0))
+	var kind: String = Beauty.get_kind(item_id)
+	if kind in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN] and _field.player != null:
+		var look: Array = _field.player.look.filter(func(entry: Array) -> bool: return entry[0] != "Weapon")
+		var appearance: Dictionary = {}
+		for entry: Array in _field.player.look:
+			if entry[0] == "Hair":
+				appearance["hair"] = int(entry[1])
+			elif entry[0] == "Face":
+				appearance["face"] = int(entry[1])
+			elif int(entry[1]) >= Player.BODY_ID and int(entry[1]) < Player.BODY_ID + 100:
+				appearance["skin"] = int(entry[1]) - Player.BODY_ID
+		var choices: Array[int] = Beauty.get_choices(item_id, appearance, _field.player_stats.gender)
+		var item: ItemData = Assets.item(item_id)
+		var text: String = COUPON_TEXTS.get(item_id, COUPON_TEXTS.get(kind, ""))
+		if text.contains("%s"):
+			text = text % (item.item_name if item != null else "")
+		var dialog: BeautyChoiceDialog = BeautyChoiceDialog.create(COUPON_NPC, text, kind, choices, look)
+		dialog.shop = true
+		_hud.show_cash_shop_dialog(dialog)
+		return
 	if catalog.is_package(item_id):
 		var dialog: CashShopPackageDialog = CashShopPackageDialog.create()
 		dialog.show_package(item_id, catalog)

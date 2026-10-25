@@ -6,6 +6,9 @@
 ## isn't shown (its use isn't known, M); the NPC's place and the name's are assumed (M). Its scene
 ## (res://ui/<client>/BeautyChoiceDialog.tscn, made by [method build_extras]) holds the art, the NPC, the style's
 ## name, the text, the avatar and the buttons.
+## In the Cash Shop ([member shop], a color coupon's detail button; login-and-channels.md 7 "Coupon dialog") only
+## BtCancel (344, 299) and BtOff "TAKE OFF ALL" moved to (10, 301) show: it strips the equips (skin, face and hair
+## stay) and turns into BtOn "DEFAULT", which puts them back; BACK / NEXT wrap around and hide for a single style.
 class_name BeautyChoiceDialog
 extends Control
 
@@ -19,7 +22,9 @@ const NAME_SIZE: int = 11
 const NAME_BAR := Rect2(123, 265, 172, 16)
 const NAME_TOP: float = 2.0
 const NPC_FEET := Vector2(53, 140)
-const BUTTON_NAMES: Array[String] = ["BtPrev", "BtNext", "BtOK", "BtCancel", "BtExit"]
+const BUTTON_NAMES: Array[String] = ["BtPrev", "BtNext", "BtOK", "BtCancel", "BtExit", "BtOff", "BtOn"]
+## The shop's TAKE OFF ALL / DEFAULT place.
+const SHOP_TOGGLE_AT := Vector2(10, 301)
 const NPC: NodePath = ^"Npc"
 const STYLE_NAME: NodePath = ^"StyleName"
 const TEXT: NodePath = ^"Text"
@@ -32,6 +37,9 @@ var styles: Array = []
 ## The character's look, the styles applied to it in turn.
 var look: Array = []
 var _index: int = 0
+## Shown from the Cash Shop (a preview only); the equips taken off there.
+var shop: bool = false
+var _stripped: bool = false
 var _avatar: Avatar
 var _buttons: Dictionary[String, TextureButton] = {}
 
@@ -115,15 +123,31 @@ func _ready() -> void:
 		npc.texture = frame.texture
 		npc.position = NPC_FEET - Vector2(frame.origin)
 		npc.size = frame.texture.get_size()
+	for button_name: String in ["BtOff", "BtOn"]:
+		_buttons[button_name].visible = false
+	if shop:
+		for button_name: String in ["BtOK", "BtExit"]:
+			_buttons[button_name].visible = false
+		_buttons["BtOff"].position = SHOP_TOGGLE_AT
+		_buttons["BtOn"].position = SHOP_TOGGLE_AT
 	_show_style()
 
 
 func _show_style() -> void:
-	var shown: Array = Beauty.swap_look(look, kind, int(styles[_index])) if not styles.is_empty() else look
+	var shown_look: Array = look
+	if _stripped:
+		shown_look = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
+	var shown: Array = Beauty.swap_look(shown_look, kind, int(styles[_index])) if not styles.is_empty() else shown_look
 	_avatar.wear(shown)
 	_avatar.show_action(_avatar.stand_action, false)
-	_buttons["BtPrev"].disabled = _index <= 0
-	_buttons["BtNext"].disabled = _index >= styles.size() - 1
+	if shop:
+		_buttons["BtPrev"].visible = styles.size() > 1
+		_buttons["BtNext"].visible = styles.size() > 1
+		_buttons["BtOff"].visible = not _stripped
+		_buttons["BtOn"].visible = _stripped
+	else:
+		_buttons["BtPrev"].disabled = _index <= 0
+		_buttons["BtNext"].disabled = _index >= styles.size() - 1
 	var style_name: UiText = get_node(STYLE_NAME)
 	style_name.visible = not styles.is_empty() and style_name.font != null
 	if style_name.visible:
@@ -135,10 +159,13 @@ func _show_style() -> void:
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"BtPrev":
-			_index = maxi(_index - 1, 0)
+			_index = posmod(_index - 1, maxi(styles.size(), 1)) if shop else maxi(_index - 1, 0)
 			_show_style()
 		"BtNext":
-			_index = mini(_index + 1, styles.size() - 1)
+			_index = posmod(_index + 1, maxi(styles.size(), 1)) if shop else mini(_index + 1, styles.size() - 1)
+			_show_style()
+		"BtOff", "BtOn":
+			_stripped = button_name == "BtOff"
 			_show_style()
 		"BtOK":
 			if styles.is_empty():
