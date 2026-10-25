@@ -53,6 +53,8 @@ var charm_used: bool = false
 var chair_id: int = 0
 ## The effect item (501xxxx) shown on the character, 0 for none ([ServerEffectItems]).
 var effect_item: int = 0
+## When Portable Storage may be used again (unix ms; [ServerStorage]).
+var portable_storage_ready: int = 0
 ## The map seat it sits on (-1 for none).
 var seat_id: int = -1
 ## When it last attacked, took damage or used a skill (server ms): party EXP needs it within 10 s.
@@ -108,6 +110,7 @@ func to_data(saved_map: int) -> Dictionary:
 		"map_id": saved_map,
 		"appearance": appearance.duplicate(),
 		"item_pouch": item_pouch,
+		"portable_storage_ready": portable_storage_ready,
 	}
 
 
@@ -131,6 +134,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 		character.storage = data["storage"]
 	character.saved_locations.assign(data.get("saved_locations", {}))
 	character.social = (data.get("social", {}) as Dictionary).duplicate(true)
+	character.portable_storage_ready = int(data.get("portable_storage_ready", 0))
 	character.buy_back.assign(data.get("buy_back", []))
 	character.mail.assign(data.get("mail", []))
 	character.buy_back_day = int(data.get("buy_back_day", 0))

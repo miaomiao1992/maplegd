@@ -706,6 +706,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerScriptItems.use(self, session, message)
 		Packet.EFFECT_ITEM_USE:
 			ServerEffectItems.use(session, message)
+		Packet.PORTABLE_STORAGE:
+			ServerStorage.open_portable(session, int(message.get("slot", 0)))
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
 		Packet.WHISPER_BLOCK:
@@ -811,8 +813,12 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
 						session.character.inventory.tabs[tab].duplicate(true)))
-			# The saved effect item comes back while its item is held.
+			# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
 			ServerEffectItems.restore(session)
+			var storage_wait: int = session.character.portable_storage_ready \
+					- int(Time.get_unix_time_from_system() * 1000.0)
+			if storage_wait > 0:
+				session.send_to_client(Packet.item_cooldown(ServerStorage.PORTABLE_STORAGE, false, storage_wait))
 			# A house: its info, layout and furniture state (housing.md 5).
 			get_housing().on_enter(session)
 			# The pet comes along: the owner's client makes it again by the character.

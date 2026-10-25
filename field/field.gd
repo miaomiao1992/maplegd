@@ -111,6 +111,11 @@ const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of 
 const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
 const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
 const SP_RESET_FAILED: String = "SP Reset Scroll failed."
+## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
+const PORTABLE_STORAGE_ASK: String = "Once used, Portable Storage cannot be\nused again for 1 hour.\n" \
+		+ "Are you sure you want to use the\nPortable Storage?"
+const PORTABLE_STORAGE_CLOSE: String = "Once closed, Portable Storage cannot be\nused again until the cooldown has\n" \
+		+ "passed.\nAre you sure you want to close it?"
 ## An effect item turns on or off at most 2000 ms after the last turn-on.
 const EFFECT_ITEM_GAP_MS: int = 2000
 ## SP 180 and SP 1114 (field.md "Weather" 1).
@@ -990,6 +995,10 @@ func _add_hud() -> void:
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
+	hud.item_window.portable_storage_requested.connect(func(slot: int) -> void:
+		hud.ask_yes_no(PORTABLE_STORAGE_ASK, func() -> void:
+			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+				connection.send(Packet.portable_storage(slot))))
 	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
 		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 			connection.send(Packet.script_item(tab, slot, item_id)))
@@ -2746,9 +2755,15 @@ func _open_storage(message: Dictionary) -> void:
 		connection.send(Packet.storage_put(tab, slot, item_id, quantity)))
 	storage.sort_requested.connect(func() -> void: connection.send(Packet.storage_sort()))
 	storage.mesos_requested.connect(func(amount: int) -> void: connection.send(Packet.storage_mesos(amount)))
-	storage.close_requested.connect(func() -> void:
+	var close: Callable = func() -> void:
 		connection.send(Packet.storage_close())
-		hud.close_trade_window())
+		hud.close_trade_window()
+	# Portable Storage asks first (SP 6263; Cancel keeps it open).
+	storage.close_requested.connect(func() -> void:
+		if storage.npc_id == ServerStorage.PORTABLE_STORAGE_NPC:
+			hud.ask_yes_no(PORTABLE_STORAGE_CLOSE, close)
+		else:
+			close.call())
 	hud.show_trade_window(storage)
 
 

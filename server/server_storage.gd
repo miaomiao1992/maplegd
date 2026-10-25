@@ -16,6 +16,30 @@ static func make_storage() -> Dictionary:
 	return {"slots": DEFAULT_SLOTS, "mesos": 0, "items": {}}
 
 
+## Portable Storage (cash 5450000, never used up; items.md "Special consumables" 5): the storage window from its
+## NPC 9090000 (no fee), then the item's 1-hour "useCooldown". The end is kept in real time on the character, so a
+## relog doesn't reset it.
+const PORTABLE_STORAGE: int = 5450000
+const PORTABLE_STORAGE_NPC: int = 9090000
+
+
+## Opens Portable Storage for the item in Cash [param slot]: refused (and the exclusive request freed) without the
+## item, while dead or talking, or before its cooldown ends.
+static func open_portable(session: ClientSession, slot: int) -> void:
+	var character: ServerCharacter = session.character
+	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
+	var item: ItemData = Assets.item(PORTABLE_STORAGE)
+	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
+	session.send_to_client(Packet.stat_changed({}, true))
+	if entry.is_empty() or int(entry[0]) != PORTABLE_STORAGE or item == null or character.stats.hp <= 0 \
+			or character.conversation != null or now < character.portable_storage_ready:
+		return
+	var seconds: int = int(item.info.get("useCooldown", 0))
+	character.portable_storage_ready = now + seconds * 1000
+	session.send_to_client(Packet.item_cooldown(PORTABLE_STORAGE, false, seconds * 1000))
+	open(session, int(item.info.get("npc", PORTABLE_STORAGE_NPC)))
+
+
 ## Whether NPC [param npc_id] keeps storage.
 static func is_keeper(npc_id: int) -> bool:
 	var npc: NpcData = Assets.npc(npc_id)
