@@ -9,18 +9,30 @@ extends RefCounted
 signal pet_changed
 
 ## The HP / MP pouch (pets.md "HP / MP pouch"; items.md "Pet auto-potion"): SP 2412 / 2413 when none of the potion
-## is left, SP 2414 / 2415 when 30 or fewer are, each at most every 3 s.
+## is left, SP 2414 / 2415 when 30 or fewer are (before the use); each kind of message at most every 3 s, the timers
+## shared by HP and MP.
 const POTION_NONE_LEFT: Array[String] = ["You are lacking the HP Potion that your pet is supposed to use.",
 	"You are lacking the MP Potion that your pet is supposed to use."]
 const POTION_RUNNING_LOW: Array[String] = ["Your pet is running low on the allotted HP potions.",
 	"Your pet is running low on the allotted MP potions."]
+## SP 2416 / 2417, when a new potion is set.
+const POTION_SET: Array[String] = [
+	"Your pet will consume the Potion once an enemy attack, equipment swap, or skill use, lowers your HP below the "
+			+ "'HP alert' setting.",
+	"When a hit from an enemy, equipment swap, or use of certain skills, triggers your MP alert setting, your pet "
+			+ "will consume the potion automatically."]
 const POTION_LOW_COUNT: int = 30
 const POTION_MESSAGE_MS: int = 3000
+const POTION_HP: int = 0
+const POTION_MP: int = 1
 ## The option whose threshold each pouch uses (× 5 %, 0 = off).
 const POTION_WARNING_KEYS: Array[String] = ["hp_warning", "mp_warning"]
 const POTION_WARNING_STEP: int = 5
-## The MP pouch's own timer (M: the interval isn't pinned yet).
-const MP_POUCH_INTERVAL_MS: int = 1000
+## The MP pouch's gap between uses.
+const MP_POUCH_GAP_MS: int = 200
+
+## A pouch check's outcome.
+enum PotionCheck { NOT_NEEDED, USED, REFUSED }
 
 ## Chat lines (pets.md; the client's StringPool).
 ## SP 427 / 428.
@@ -89,9 +101,11 @@ const PICK_RETRY_MS: int = 3000
 ## The local pet's Cash slot (0 for none) and its record ([method ServerPets.make_pet]'s fields).
 var slot: int = 0
 var record: Dictionary = {}
-## When each pouch's last message showed, and when the MP pouch last ran.
-var _potion_message_ms: Array[int] = [-POTION_MESSAGE_MS, -POTION_MESSAGE_MS]
-var _mp_pouch_ms: int = -MP_POUCH_INTERVAL_MS
+## The pouches' shared message timers, the MP pouch's last use, and which pouch watches every frame.
+var _none_left_ms: int = -POTION_MESSAGE_MS
+var _running_low_ms: int = -POTION_MESSAGE_MS
+var _mp_sent_ms: int = -MP_POUCH_GAP_MS
+var _watching: Array[bool] = [false, false]
 var local_view: PetView
 var item_pouch: bool = true
 ## Other players' pets by owner id.
@@ -358,64 +372,81 @@ func tick(elapsed_ms: int, now_ms: int) -> void:
 	for view: PetView in remote_views.values():
 		view.movement.play_path()
 		view.tick(elapsed_ms)
-	check_potions(now_ms)
+	_check_watched(now_ms)
 
 
-## The HP / MP pouch (pets.md "HP / MP pouch" 1–4): with the pet's pouch flag, when the integer percent of HP after
-## [param incoming] damage (MP: of MP) is under 5 × the HP (MP) Warning option, the first Use-tab stack of the
-## pet's potion is used like an item use (marking the request pending; the HP pouch skips the item gap, the MP pouch
-## runs on its own timer). Morph items and items the character can't use (level, cooldown) are skipped.
-func check_potions(now_ms: int, incoming: int = 0) -> void:
+## The HP / MP pouch (pets.md "HP / MP pouch" 1–6): with the pet's pouch flag, when the integer percent of HP
+## after the incoming damage (MP: of MP) is under 5 × the HP (MP) Warning option, the first Use-tab stack of the
+## pet's potion is used like an item use (the request pending, the use sound; the server's answer changes the
+## stats). HP is checked right after each hit, and every frame while a skill's HP cost left it watched; it has no
+## gate. MP is checked after each hit and every frame while watched (a skill's MP cost); it needs no pending request,
+## HP above 0 and 200 ms since its last use. A use clears the watch; a refused one keeps it (retried each frame).
+func on_hit(now_ms: int, damage: int) -> void:
+	_check_potion(POTION_HP, now_ms, damage)
+	_check_potion(POTION_MP, now_ms, 0)
+
+
+## A skill's cost was paid: the pouch of what it took watches until it can act (pets.md "HP / MP pouch" 6).
+func on_cost_paid(hp_cost: int, mp_cost: int) -> void:
+	if hp_cost > 0:
+		_watching[POTION_HP] = true
+	if mp_cost > 0:
+		_watching[POTION_MP] = true
+
+
+func _check_watched(now_ms: int) -> void:
+	for kind: int in 2:
+		if _watching[kind]:
+			_watching[kind] = _check_potion(kind, now_ms, 0) == PotionCheck.REFUSED
+
+
+## Checks pouch [param kind] with HP lowered by [param incoming]: not needed, used or refused.
+func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 	var skill: int = get_skill()
 	var stats: CharacterStats = _field.player_stats
-	if skill < 0 or stats == null or stats.hp <= 0 or _hud.item_window == null or _hud.item_window.gate.pending:
-		return
-	for kind: int in 2:
-		if not skill & EquipmentWindow.PET_POTION_FLAGS[kind]:
-			continue
-		var setting: int = GameOptions.get_options().get_value(POTION_WARNING_KEYS[kind])
-		var value: int = stats.hp - incoming if kind == 0 else stats.mp
-		var maximum: int = stats.total_max_hp if kind == 0 else stats.total_max_mp
-		if setting <= 0 or maximum <= 0:
-			continue
-		# The integer percent (pets.md "HP / MP pouch" 1).
-		@warning_ignore("integer_division")
-		var percent: int = 100 * value / maximum
-		if percent >= POTION_WARNING_STEP * setting:
-			continue
-		if kind == 1:
-			if now_ms - _mp_pouch_ms < MP_POUCH_INTERVAL_MS:
-				continue
-			_mp_pouch_ms = now_ms
-		_use_potion(kind, now_ms)
-
-
-func _use_potion(kind: int, now_ms: int) -> void:
+	if skill < 0 or stats == null or not skill & EquipmentWindow.PET_POTION_FLAGS[kind]:
+		return PotionCheck.NOT_NEEDED
+	var setting: int = GameOptions.get_options().get_value(POTION_WARNING_KEYS[kind])
+	var value: int = stats.hp - incoming if kind == POTION_HP else stats.mp
+	var maximum: int = stats.total_max_hp if kind == POTION_HP else stats.total_max_mp
+	if setting <= 0 or maximum <= 0:
+		return PotionCheck.NOT_NEEDED
+	# The integer percent (pets.md "HP / MP pouch" 1).
+	@warning_ignore("integer_division")
+	var percent: int = 100 * value / maximum
+	if percent >= POTION_WARNING_STEP * setting:
+		return PotionCheck.NOT_NEEDED
+	if kind == POTION_MP and (_hud.item_window == null or _hud.item_window.gate.pending or stats.hp <= 0
+			or now_ms - _mp_sent_ms < MP_POUCH_GAP_MS):
+		return PotionCheck.REFUSED
 	var item_id: int = int(_hud.key_router.settings.pet_potions[kind])
 	var item: ItemData = Assets.item(item_id) if item_id != 0 else null
-	if item == null or ItemData.is_morph_item(item):
-		return
+	if item == null:
+		return PotionCheck.REFUSED
 	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, {})
 	var slots: Array = use_tab.keys().filter(func(at: int) -> bool: return int(use_tab[at][0]) == item_id)
-	slots.sort()
-	var total: int = slots.reduce(func(sum: int, at: int) -> int: return sum + int(use_tab[at][1]), 0)
 	if slots.is_empty():
-		_potion_message(kind, POTION_NONE_LEFT[kind], now_ms)
-		return
-	if _field.player_stats.level < int(item.info.get("reqLevel", 0)) or _hud.item_window.is_cooling_down(item):
-		return
+		if now_ms - _none_left_ms >= POTION_MESSAGE_MS:
+			_none_left_ms = now_ms
+			_hud.chat_log.add_line(POTION_NONE_LEFT[kind], ChatLog.SYSTEM)
+		return PotionCheck.REFUSED
+	slots.sort()
+	# "Running low" counts before this use and shows even when the use is then refused.
+	var total: int = slots.reduce(func(sum: int, at: int) -> int: return sum + int(use_tab[at][1]), 0)
+	if total <= POTION_LOW_COUNT and now_ms - _running_low_ms >= POTION_MESSAGE_MS:
+		_running_low_ms = now_ms
+		_hud.chat_log.add_line(POTION_RUNNING_LOW[kind], ChatLog.SYSTEM)
+	if ItemData.is_morph_item(item) or stats.level < int(item.info.get("reqLevel", 0)) \
+			or _hud.item_window.is_cooling_down(item):
+		return PotionCheck.REFUSED
 	_hud.item_window.gate.pending = true
 	Sfx.play_item_use(_field, item_id)
 	_send.call(Packet.pet(ServerPets.Action.POTION, {"slot": int(slots[0]), "item_id": item_id}))
-	if total - 1 <= POTION_LOW_COUNT:
-		_potion_message(kind, POTION_RUNNING_LOW[kind], now_ms)
-
-
-func _potion_message(kind: int, text: String, now_ms: int) -> void:
-	if now_ms - _potion_message_ms[kind] < POTION_MESSAGE_MS:
-		return
-	_potion_message_ms[kind] = now_ms
-	_hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	# The "none left" timer restarts with each use.
+	_none_left_ms = now_ms
+	if kind == POTION_MP:
+		_mp_sent_ms = now_ms
+	return PotionCheck.USED
 
 
 ## Sends the local pet's path since the last flush (with the character's).

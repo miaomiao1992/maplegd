@@ -64,9 +64,18 @@ static func get_tab(item_id: int, cash: bool = false) -> Tab:
 
 
 ## How many fit in one slot.
-## Whether it restores HP or MP (a stat-change item a pet can use as its potion; ui-drawing.md "Equipment").
+## Whether it restores HP or MP (a stat-change item).
 func restores_hp_or_mp() -> bool:
 	return spec.has("hp") or spec.has("mp") or spec.has("hpR") or spec.has("mpR")
+
+
+## Whether it can be the pet's HP ([param mp] false) or MP potion (pets.md "HP / MP pouch" 6): a Use item restoring
+## that stat ("hp" or "hpR" over 0, neither negative), not a morph item. An HP + MP potion fits both.
+func fits_pet_potion(mp: bool) -> bool:
+	var flat: int = int(spec.get("mp" if mp else "hp", 0))
+	var rate: int = int(spec.get("mpR" if mp else "hpR", 0))
+	return ItemData.get_tab(id) == ItemData.Tab.USE and (flat > 0 or rate > 0) and flat >= 0 and rate >= 0 \
+			and not ItemData.is_morph_item(self)
 
 
 func get_slot_max() -> int:

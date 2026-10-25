@@ -21,8 +21,11 @@ signal beauty_tab_left
 signal move_requested(tab: int, source: int, destination: int)
 ## An inventory item was put on a slot: equip inventory [param tab] slot [param slot] at [param destination].
 signal equip_requested(tab: int, slot: int, destination: int)
-## A Use item was dropped on the pet's HP (kind 0) or MP (1) potion slot.
+## The pet's HP (kind 0) or MP (1) potion was set (a Use item dropped on its slot) or cleared ([param item_id] 0:
+## its icon dragged out onto empty space).
 signal pet_potion_set(kind: int, item_id: int)
+## A notice to show (SP 2019 / 2020).
+signal notice_wanted(text: String)
 
 const UI_NAME: String = "Equipment"
 const SHOWN: Array[String] = ["backgrnd"]
@@ -52,6 +55,9 @@ const PET_POTION_SLOTS: Array[String] = ["pethp", "petmp"]
 const PET_POTION_OFFSET := Vector2(0, 1)
 ## The pet skill flags that make each potion slot usable (pets.md "The pet skill flags": 0x20 HP, 0x40 MP).
 const PET_POTION_FLAGS: Array[int] = [0x20, 0x40]
+## SP 2019 / 2020: an item that doesn't restore the slot's stat.
+const PET_POTION_REFUSED: Array[String] = ["Only items that restore HP can be used.",
+	"Only items that restore MP can be used."]
 const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
 const CLOSE_AT := Vector2(156, 6)
@@ -87,6 +93,8 @@ var get_look: Callable = func() -> Array: return []
 var pet_potions: Array[int] = [0, 0]
 ## The summoned pet's skill flags, −1 with no pet out.
 var get_pet_skill: Callable = func() -> int: return -1
+## The pet potion slot whose icon is being dragged (0 HP, 1 MP), −1 for none.
+var _held_pet_potion: int = -1
 ## The one-line tooltip shown (Beauty slots, the pants slot under an overall) and its text.
 var _line_tip: LineToolTip
 var _line_text: String = ""
@@ -364,6 +372,10 @@ func _on_press(at: Vector2) -> void:
 	if slot != null and String(slot.name) in PET_POTION_SLOTS:
 		_on_pet_potion_press(slot)
 		return
+	# A held pet potion icon goes back on any other press in the window.
+	if _held_pet_potion >= 0:
+		_let_go()
+		return
 	var position_of: int = get_position_of(String(slot.name), current_tab) if slot != null else 0
 	# A double-click on the held item takes it off; any other click in the window puts it back.
 	if _held_position != 0:
@@ -393,20 +405,33 @@ func _on_press(at: Vector2) -> void:
 		refresh()
 
 
-## A press on a pet potion slot: a held Use item that restores HP or MP becomes the pet's potion (sound DragEnd).
+## A press on a pet potion slot (pets.md "HP / MP pouch" 6): a held Use item restoring the slot's stat becomes the
+## pet's potion (sound DragEnd; another item refused with SP 2019 / 2020; silently ignored while the pet lacks the
+## pouch); with nothing held, the set potion's icon is picked up (DragStart), to be cleared on empty space.
 func _on_pet_potion_press(slot: ItemSlot) -> void:
-	var held: Array = inventory_held.call()
-	if held.is_empty() or int(held[0]) != ItemData.Tab.USE:
-		return
-	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(int(held[1]), [])
-	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
-	if item == null or not item.restores_hp_or_mp():
-		return
-	release_inventory_held.call()
 	var kind: int = PET_POTION_SLOTS.find(String(slot.name))
-	pet_potions[kind] = item.id
+	var held: Array = inventory_held.call()
+	if held.is_empty():
+		if _held_pet_potion >= 0:
+			_let_go()
+		elif pet_potions[kind] != 0:
+			_held_pet_potion = kind
+			GameCursor.dragging = true
+			Sfx.play(self, ItemWindow.DRAG_START_SOUND)
+		return
+	var skill: int = get_pet_skill.call()
+	if skill < 0 or not skill & PET_POTION_FLAGS[kind]:
+		return
+	var entry: Array = inventory.get(int(held[0]), {}).get(int(held[1]), [])
+	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+	release_inventory_held.call()
+	if item == null or not item.fits_pet_potion(kind == 1):
+		notice_wanted.emit(PET_POTION_REFUSED[kind])
+		return
 	Sfx.play(self, ItemWindow.DRAG_END_SOUND)
-	pet_potion_set.emit(kind, item.id)
+	if pet_potions[kind] != item.id:
+		pet_potions[kind] = item.id
+		pet_potion_set.emit(kind, item.id)
 	refresh()
 
 
@@ -429,8 +454,9 @@ func get_held() -> Array:
 
 ## Puts the held worn item down (it stays worn).
 func _let_go() -> void:
-	if _held_position != 0:
+	if _held_position != 0 or _held_pet_potion >= 0:
 		_held_position = 0
+		_held_pet_potion = -1
 		GameCursor.dragging = false
 		refresh()
 
@@ -443,15 +469,22 @@ func release_held() -> void:
 func _input(event: InputEvent) -> void:
 	# A click outside the window while holding puts the item back (worn items can't be dropped on the field).
 	var button := event as InputEventMouseButton
-	if _held_position == 0 or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+	var holding: bool = _held_position != 0 or _held_pet_potion >= 0
+	if not holding or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if not get_global_rect().has_point(get_global_mouse_position()):
-		_let_go.call_deferred()
+	if get_global_rect().has_point(get_global_mouse_position()):
+		return
+	# A pet potion's icon let go on empty space (no window under it) clears the slot.
+	if _held_pet_potion >= 0 and get_viewport().gui_get_hovered_control() == null:
+		var kind: int = _held_pet_potion
+		pet_potions[kind] = 0
+		pet_potion_set.emit(kind, 0)
+	_let_go.call_deferred()
 
 
 func _process(_delta: float) -> void:
 	_update_tool_tip()
-	if _held_position != 0:
+	if _held_position != 0 or _held_pet_potion >= 0:
 		(get_node(HELD) as CanvasItem).queue_redraw()
 
 
@@ -516,12 +549,14 @@ func _show_line(text: String) -> void:
 
 
 func _draw_held() -> void:
-	if _held_position == 0:
+	if _held_position == 0 and _held_pet_potion < 0:
 		return
 	var held: Control = get_node(HELD)
-	var tab: int = int(get_held()[0])
-	var entry: Array = inventory.get(tab, {}).get(_held_position, [])
-	var icon: SpriteData = ItemSlot.get_icon(int(entry[0])) if not entry.is_empty() else null
+	var item_id: int = pet_potions[_held_pet_potion] if _held_pet_potion >= 0 else 0
+	if _held_position != 0:
+		var entry: Array = inventory.get(int(get_held()[0]), {}).get(_held_position, [])
+		item_id = int(entry[0]) if not entry.is_empty() else 0
+	var icon: SpriteData = ItemSlot.get_icon(item_id) if item_id != 0 else null
 	if icon != null:
 		held.draw_texture(icon.texture, held.get_global_mouse_position() + HELD_OFFSET - Vector2(icon.origin),
 				Color(1, 1, 1, HELD_ALPHA))

@@ -494,7 +494,7 @@ func _set_pet_potion(session: ClientSession, kind: int, item_id: int) -> void:
 		return
 	if item_id != 0:
 		var item: ItemData = Assets.item(item_id)
-		if item == null or ItemData.get_tab(item_id) != ItemData.Tab.USE or not item.restores_hp_or_mp():
+		if item == null or not item.fits_pet_potion(kind == 1):
 			return
 	session.character.key_settings.pet_potions[kind] = item_id
 

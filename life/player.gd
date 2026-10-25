@@ -7,6 +7,8 @@ extends CharacterView
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
 ## A hit for [param damage] HP was reported to the server (the HP falls when its stat change arrives).
 signal damage_taken(damage: int)
+## A skill's HP / MP cost was taken locally.
+signal cost_paid(hp_cost: int, mp_cost: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
 ## An attack played (the field tests reactors with it).
@@ -547,8 +549,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	if swing.skill != null:
-		stats.hp -= hp_cost
-		stats.mp -= mp_cost
+		_pay(hp_cost, mp_cost)
 		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
 		if skill.is_final_attack():
 			stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
@@ -609,8 +610,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if action != &"":
 		avatar.play_once(action, facing_left)
 	_play_skill_effect(skill.effect, not facing_left)
-	stats.hp -= hp_cost
-	stats.mp -= mp_cost
+	_pay(hp_cost, mp_cost)
 	var at: Vector2i = controller.get_position()
 	_check_same_spot(skill, skill_level)
 	_play_skill_use(skill_id, skill_level)
@@ -633,7 +633,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 			ClientRandom.character, skill, skill_level, stats.job, ClientRandom.attacks)
 	if swing == null:
 		return
-	stats.mp -= skill.get_value(skill_level, "mpCon")
+	_pay(0, skill.get_value(skill_level, "mpCon"))
 	_play_skill_effect(skill.effect, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
@@ -672,7 +672,7 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 		target = _find_teleport_target(distance, dx, dy)
 	if target == null:
 		return
-	stats.mp -= skill.get_value(skill_level, "mpCon")
+	_pay(0, skill.get_value(skill_level, "mpCon"))
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
@@ -889,6 +889,13 @@ func _show_refusal(text: String, now_ms: int) -> void:
 	if now_ms - _last_message_ms >= MESSAGE_GAP_MS:
 		_last_message_ms = now_ms
 		show_message.call(text)
+
+
+## Takes a skill's cost locally (the server's stat change follows) and tells the pet's pouches.
+func _pay(hp_cost: int, mp_cost: int) -> void:
+	stats.hp -= hp_cost
+	stats.mp -= mp_cost
+	cost_paid.emit(hp_cost, mp_cost)
 
 
 ## Whether the character can pay [param skill]'s cost at [param skill_level] (skills.md 8): HP above "hpCon", MP at

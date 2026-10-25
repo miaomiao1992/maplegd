@@ -978,8 +978,12 @@ func _add_hud() -> void:
 	pet_client.pet_changed.connect(hud.equipment_window.refresh)
 	hud.equipment_window.pet_potion_set.connect(func(kind: int, item_id: int) -> void:
 		hud.key_router.settings.pet_potions[kind] = item_id
+		# A new potion explains itself (SP 2416 / 2417, type 11).
+		if item_id != 0:
+			hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatLog.SYSTEM)
 		if connection != null:
 			connection.send(Packet.set_pet_potion(kind, item_id)))
+	hud.equipment_window.notice_wanted.connect(hud.show_notice)
 	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
@@ -2928,8 +2932,13 @@ func _spawn_player() -> void:
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
-	# The HP pouch reacts to the hit before the HP falls (pets.md "HP / MP pouch" 1).
-	player.damage_taken.connect(func(damage: int) -> void: pet_client.check_potions(time_ms, damage))
+	# The pouches react to a hit before the HP falls, and watch after a skill's cost (pets.md "HP / MP pouch" 6).
+	player.damage_taken.connect(func(damage: int) -> void:
+		if pet_client != null:
+			pet_client.on_hit(time_ms, damage))
+	player.cost_paid.connect(func(hp_cost: int, mp_cost: int) -> void:
+		if pet_client != null:
+			pet_client.on_cost_paid(hp_cost, mp_cost))
 	player.top_layer = hud.world_overlay
 	player.is_dialog_open = func() -> bool:
 		return hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
