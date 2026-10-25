@@ -339,11 +339,7 @@ func _gui_input(event: InputEvent) -> void:
 		_start_skill_drag(button.position)
 		var tab: int = _get_tab_at(button.position)
 		if tab >= 0:
-			if CharacterGrowth.get_books(stats.job)[tab] != book:
-				Sfx.play(self, "UI/Tab")
-			book = CharacterGrowth.get_books(stats.job)[tab]
-			(get_node(SCROLL_BAR) as UiScrollBar).set_range(0, ROWS, 0)
-			refresh()
+			_select_book(CharacterGrowth.get_books(stats.job)[tab])
 		accept_event()
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = button.pressed and button.position.y < DRAG_HEIGHT
@@ -432,6 +428,22 @@ func _get_icon_skill(at: Vector2) -> SkillData:
 
 
 ## The tab (0-based, among the job's books) under [param at], -1 for none.
+## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
+func cycle_tab(step: int) -> void:
+	if stats == null:
+		return
+	var books: Array = CharacterGrowth.get_books(stats.job)
+	_select_book(books[posmod(books.find(book) + step, books.size())])
+
+
+func _select_book(new_book: int) -> void:
+	if new_book != book:
+		Sfx.play(self, "UI/Tab")
+	book = new_book
+	(get_node(SCROLL_BAR) as UiScrollBar).set_range(0, ROWS, 0)
+	refresh()
+
+
 func _get_tab_at(at: Vector2) -> int:
 	if stats == null:
 		return -1

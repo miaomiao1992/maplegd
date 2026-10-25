@@ -377,6 +377,11 @@ func refresh() -> void:
 	_show_slots()
 
 
+## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
+func cycle_tab(step: int) -> void:
+	select_tab(posmod(current_tab - ItemData.Tab.EQUIP + step, ItemData.Tab.CASH) + ItemData.Tab.EQUIP)
+
+
 func select_tab(tab: int) -> void:
 	if tab == current_tab or _held_slot != 0:
 		return

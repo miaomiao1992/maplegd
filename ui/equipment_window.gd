@@ -310,6 +310,11 @@ static func _is_wearable(slot_name: String, page_tab: int, slots: Dictionary, eq
 	return true
 
 
+## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
+func cycle_tab(step: int) -> void:
+	select_tab(posmod(current_tab + step, TAB_NAMES.size()))
+
+
 func select_tab(tab: int) -> void:
 	if tab != current_tab:
 		_let_go()

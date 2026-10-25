@@ -380,6 +380,21 @@ func _started_state(quest: QuestData) -> RowState:
 
 
 ## Whether [param quest] can start (any NPC) and has a start NPC or starts by itself.
+## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
+func cycle_tab(step: int) -> void:
+	_select_tab(posmod(_tab + step, TAB_X.size()))
+
+
+func _select_tab(tab: int) -> void:
+	if tab == _tab:
+		return
+	Sfx.play(self, "UI/Tab")
+	_tab = tab
+	_selected = -1
+	_scroll.set_range(0, ROWS, 0)
+	refresh()
+
+
 func _is_startable(quest: QuestData) -> bool:
 	var listed: bool = quest.start_check.has("npc") or int(quest.info.get("selfStart", 0)) != 0
 	return listed and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK
@@ -623,12 +638,7 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	for tab: int in TAB_X.size():
 		if Rect2(Vector2(TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
-			if tab != _tab:
-				Sfx.play(self, "UI/Tab")
-				_tab = tab
-				_selected = -1
-				_scroll.set_range(0, ROWS, 0)
-				refresh()
+			_select_tab(tab)
 			return
 	if click.position.y < DRAG_HEIGHT:
 		_dragging = true

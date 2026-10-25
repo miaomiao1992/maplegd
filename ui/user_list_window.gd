@@ -198,6 +198,11 @@ func _ready() -> void:
 
 
 ## Opens or brings the window forward on [param new_tab].
+## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
+func cycle_tab(step: int) -> void:
+	select_tab(posmod(tab + step, Tab.size()) as Tab)
+
+
 func select_tab(new_tab: Tab) -> void:
 	tab = new_tab
 	refresh()
