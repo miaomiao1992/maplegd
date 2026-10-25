@@ -207,7 +207,7 @@ func select_tab(new_tab: Tab) -> void:
 	refresh()
 
 
-## Redraws the tabs, the party rows, the labels and the buttons' states from [member party_client].
+## Refreshes the tabs, the party rows, the labels and the buttons' states from [member party_client].
 func refresh() -> void:
 	if not is_inside_tree():
 		return
@@ -279,9 +279,9 @@ func _show_rows() -> void:
 			UiNodeCanvas.texture(rows, body.texture, Vector2(0, ROWS_TOP + index * ROW_HEIGHT))
 	if tail != null:
 		UiNodeCanvas.texture(rows, tail.texture, Vector2(0, ROWS_TOP + count * ROW_HEIGHT))
-	_draw_count(rows, members.size())
+	_add_count(rows, members.size())
 	if members.is_empty():
-		_draw_text(rows, NONE_TEXT, Vector2(0, ROWS_TOP) + NAME_AT, NAME_WIDTH, OFFLINE_COLOR)
+		_add_text(rows, NONE_TEXT, Vector2(0, ROWS_TOP) + NAME_AT, NAME_WIDTH, OFFLINE_COLOR)
 		return
 	var hp_art: UiLayoutData = Assets.ui_layout("PartyHP")
 	var leader_id: int = int(party_client.party.get("leader_id", 0))
@@ -298,13 +298,13 @@ func _show_rows() -> void:
 				UiNodeCanvas.texture(rows, mark.texture, top + LEADER_AT)
 		var color: Color = Color.WHITE if selected \
 				else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
-		_draw_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
-		_draw_text(rows, str(StatusBar.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)
-		_draw_text(rows, str(int(member["level"])), top + LEVEL_AT, 0.0, color)
+		_add_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
+		_add_text(rows, str(StatusBar.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)
+		_add_text(rows, str(int(member["level"])), top + LEVEL_AT, 0.0, color)
 
 
 ## "[n/6]" in the UserList number image font, right-aligned at (272, 10).
-func _draw_count(rows: Control, members: int) -> void:
+func _add_count(rows: Control, members: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(members):
 		glyphs.append(digit)
@@ -326,7 +326,7 @@ func _draw_count(rows: Control, members: int) -> void:
 
 
 ## [param text] at [param at] (its top), cut with "..." to [param width] (0: whole).
-func _draw_text(rows: Control, text: String, at: Vector2, width: float, color: Color) -> void:
+func _add_text(rows: Control, text: String, at: Vector2, width: float, color: Color) -> void:
 	var shown: String = text
 	if width > 0.0 and _font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
 		while shown.length() > 1 and _font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,

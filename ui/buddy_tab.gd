@@ -140,7 +140,7 @@ func _ready() -> void:
 				refresh())
 
 
-## Redraws the list, the footer and the buttons' states.
+## Refreshes the list, the footer and the buttons' states.
 func refresh() -> void:
 	if not is_inside_tree() or buddy_client == null:
 		return
@@ -222,10 +222,10 @@ func _show_rows() -> void:
 	if layout == null or font == null:
 		return
 	var offset := Vector2(0, -(get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT)
-	_draw_canvas(rows, layout, ROOT + "title_buddy", Vector2.ZERO)
+	_add_canvas(rows, layout, ROOT + "title_buddy", Vector2.ZERO)
 	var listed: int = buddy_client.entries.filter(func(entry: Dictionary) -> bool:
 		return not entry.get("requested", false)).size()
-	_draw_count(rows, layout, listed, buddy_client.capacity)
+	_add_count(rows, layout, listed, buddy_client.capacity)
 	var ascent: float = font.get_ascent(FONT_SIZE)
 	var own_channel: int = int(buddy_client._get_channel.call())
 	for item: Array in _layout_items:
@@ -234,35 +234,35 @@ func _show_rows() -> void:
 		match item[0]:
 			"header":
 				var group: String = item[2]
-				_draw_canvas(rows, layout, ROOT + "title_group", at)
+				_add_canvas(rows, layout, ROOT + "title_group", at)
 				var collapsed: bool = _collapsed.get(group, false)
 				if basic != null:
-					_draw_canvas(rows, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
+					_add_canvas(rows, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
 				var members: Array = _get_members(group)
 				var online: int = members.filter(func(entry: Dictionary) -> bool: return buddy_client.is_online(entry)).size()
 				var text: String = HEADER_FORMAT % [group, online, members.size()]
 				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(1, 1 + ascent), text, FONT_SIZE, HEADER_SHADOW)
 				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, FONT_SIZE, Color.WHITE)
 				if not collapsed:
-					_draw_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
+					_add_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
 			"none":
-				_draw_canvas(rows, layout, ROOT + "list_body", at)
+				_add_canvas(rows, layout, ROOT + "list_body", at)
 				UiNodeCanvas.text(rows, font, at + NONE_AT + Vector2(0, ascent), NONE_TEXT, FONT_SIZE, OFFLINE_COLOR)
 			"row":
 				var entry: Dictionary = item[3]
-				_draw_canvas(rows, layout, ROOT + "list_body", at)
+				_add_canvas(rows, layout, ROOT + "list_body", at)
 				var selected: bool = int(entry["id"]) == selected_id
 				if selected:
-					_draw_canvas(rows, layout, ROOT + "Member/selected", at + HIGHLIGHT_AT)
+					_add_canvas(rows, layout, ROOT + "Member/selected", at + HIGHLIGHT_AT)
 				var online: bool = buddy_client.is_online(entry)
 				if online and int(entry["channel"]) == own_channel:
-					_draw_canvas(rows, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
+					_add_canvas(rows, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
 				var color: Color = Color.WHITE if selected else (Color.BLACK if online else OFFLINE_COLOR)
-				_draw_text(rows, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
-				_draw_text(rows, font, str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")), at + JOB_AT, JOB_WIDTH, color)
-				_draw_text(rows, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
+				_add_text(rows, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
+				_add_text(rows, font, str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")), at + JOB_AT, JOB_WIDTH, color)
+				_add_text(rows, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
 		if item[0] != "header" and _is_last_of_group(item):
-			_draw_canvas(rows, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
+			_add_canvas(rows, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
 
 
 func _is_last_of_group(item: Array) -> bool:
@@ -270,13 +270,13 @@ func _is_last_of_group(item: Array) -> bool:
 	return index == _layout_items.size() - 1 or _layout_items[index + 1][0] == "header"
 
 
-func _draw_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
+func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
 		UiNodeCanvas.texture(rows, canvas.texture, at)
 
 
-func _draw_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
+func _add_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
 	var shown: String = text
 	if width > 0.0 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
 		while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
@@ -286,7 +286,7 @@ func _draw_text(rows: Control, font: Font, text: String, at: Vector2, width: flo
 
 
 ## "[n/max]" in the number font, right-aligned at (272, 10).
-func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
+func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(count):
 		glyphs.append(digit)

@@ -76,19 +76,19 @@ func _show_rows() -> void:
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if layout == null or font == null:
 		return
-	_draw_canvas(rows, layout, ROOT + "title_blacklist", Vector2.ZERO)
-	_draw_count(rows, layout, buddy_client.blacklist.size(), ServerBuddies.BLACKLIST_CAPACITY)
-	_draw_canvas(rows, layout, ROOT + "list_head", Vector2(0, HEAD_TOP))
+	_add_canvas(rows, layout, ROOT + "title_blacklist", Vector2.ZERO)
+	_add_count(rows, layout, buddy_client.blacklist.size(), ServerBuddies.BLACKLIST_CAPACITY)
+	_add_canvas(rows, layout, ROOT + "list_head", Vector2(0, HEAD_TOP))
 	@warning_ignore("integer_division")
 	var row_count: int = maxi((buddy_client.blacklist.size() + 1) / 2, 1)
 	for row: int in row_count:
-		_draw_canvas(rows, layout, ROOT + "list_body", Vector2(0, ROWS_TOP + row * ROW_HEIGHT))
-	_draw_canvas(rows, layout, ROOT + "list_tail", Vector2(0, ROWS_TOP + row_count * ROW_HEIGHT))
+		_add_canvas(rows, layout, ROOT + "list_body", Vector2(0, ROWS_TOP + row * ROW_HEIGHT))
+	_add_canvas(rows, layout, ROOT + "list_tail", Vector2(0, ROWS_TOP + row_count * ROW_HEIGHT))
 	for index: int in buddy_client.blacklist.size():
 		@warning_ignore("integer_division")
 		var at := Vector2(COLUMNS[index % 2], ROWS_TOP + (index / 2) * ROW_HEIGHT)
 		if index == selected:
-			_draw_canvas(rows, layout, ROOT + "Member/selected", at)
+			_add_canvas(rows, layout, ROOT + "Member/selected", at)
 		var color: Color = Color.WHITE if index == selected else Color.BLACK
 		var shown: String = str(buddy_client.blacklist[index]["name"])
 		if font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
@@ -100,13 +100,13 @@ func _show_rows() -> void:
 				FONT_SIZE, color)
 
 
-func _draw_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
+func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
 		UiNodeCanvas.texture(rows, canvas.texture, at)
 
 
-func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
+func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(count):
 		glyphs.append(digit)
