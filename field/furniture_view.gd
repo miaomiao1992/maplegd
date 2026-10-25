@@ -1,7 +1,7 @@
 ## One placed house furniture (decomp/spec/housing.md 13): its state's animation (the "0" default, or a toggle state
 ## by name; a "<a>_to_<b>" transition plays once on the way) with its feet at the piece's (x, y), mirrored when
-## flipped; storage / crafting furniture draw their NPC's standing frame, the training dummy its mob's (only in edit
-## mode: the real mob stands there otherwise). [member tint] colors it while it is being placed (white when valid,
+## flipped; storage / crafting furniture draw their NPC's standing frame, the training dummy its mob's (both only in
+## edit mode: the real NPC / mob stands there otherwise). [member tint] colors it while it is being placed (white when valid,
 ## #FF6060 when not).
 class_name FurnitureView
 extends Node2D
@@ -104,6 +104,9 @@ func _draw() -> void:
 	var npc_id: int = int(item.info.get("npcID", 0))
 	var mob_id: int = int(item.info.get("mobID", 0))
 	if npc_id != 0:
+		# Outside edit mode the real NPC stands here instead.
+		if not editing:
+			return
 		var npc: NpcData = Assets.npc(npc_id)
 		var stand: SpriteAnimationData = npc.get_animation(Npc.STAND_ANIMATION) if npc != null else null
 		if stand != null and not stand.frames.is_empty():

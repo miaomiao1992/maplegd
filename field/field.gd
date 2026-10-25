@@ -3294,6 +3294,38 @@ func _spawn_life() -> void:
 		LifeDrawOrder.sort(get_life_container(index))
 
 
+## Starts NPC [param npc_id] standing at [param at] (a house's storage / crafting furniture; housing.md 13), on
+## the foothold below it, and returns it; null without its data.
+func add_npc(npc_id: int, at: Vector2i) -> Npc:
+	var path: String = NpcSceneBuilder.get_scene_path(Assets.root, npc_id)
+	var npc: Npc = load(path).instantiate() as Npc if ResourceLoader.exists(path) else null
+	if npc == null:
+		var npc_data: NpcData = Assets.npc(npc_id)
+		if npc_data == null:
+			return null
+		npc = NpcSceneBuilder.build(npc_data)
+	var foothold: Foothold = space.find_foothold_below(at.x, at.y - 1)[0]
+	npc.position = Vector2(at)
+	npc.foothold_id = foothold.id if foothold != null else 0
+	npc.range_left = at.x
+	npc.range_right = at.x
+	var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
+	container.add_child(npc)
+	npc.spawn(space)
+	_follow_layer(npc, npc.playback)
+	npc.spoke.connect(_on_npc_spoke.bind(npc))
+	npcs.append(npc)
+	LifeDrawOrder.sort(container)
+	return npc
+
+
+## Removes [param npc] added by [method add_npc].
+func remove_npc(npc: Npc) -> void:
+	npcs.erase(npc)
+	if is_instance_valid(npc):
+		npc.queue_free()
+
+
 func _spawn_player() -> void:
 	var portal: PortalData = data.find_portal(spawn_portal)
 	var spawn_position := Vector2i(portal.x, portal.y - SPAWN_RAISE) if portal != null else Vector2i.ZERO

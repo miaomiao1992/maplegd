@@ -58,6 +58,8 @@ var _seated_serial: int = 0
 var _neighbors: VisitNeighborsWindow
 var _post_box: PostBoxBalloon
 var _edit_balloons: Dictionary[int, EditHomeBalloon] = {}
+## The storage / crafting NPCs standing at their furniture (housing.md 13).
+var _furniture_npcs: Array[Npc] = []
 var _management: HomeManagementWindow
 var editor: HouseEditor
 
@@ -80,6 +82,7 @@ func is_owner() -> bool:
 func on_map_left() -> void:
 	house = {}
 	pieces = []
+	_furniture_npcs.clear()
 	_views.clear()
 	_layer = null
 	_post_box = null
@@ -152,11 +155,6 @@ func click(at: Vector2) -> bool:
 	for view: FurnitureView in _views.values():
 		if view.item == null or not view.get_rect().has_point(at):
 			continue
-		var npc_id: int = int(view.item.info.get("npcID", 0))
-		if npc_id != 0:
-			if not _field.crafting_client.open_tool(npc_id):
-				_send.call(Packet.npc_talk(npc_id, int(player.controller.x), int(player.controller.y)))
-			return true
 		var selector: Array = view.item.furniture.get("selector", [])
 		if selector.size() > 1 and box.intersects(view.get_rect()):
 			_use(view, ServerHousing.FURNITURE_TOGGLE, (view.state + 1) % selector.size())
@@ -255,10 +253,19 @@ func _rebuild_furniture() -> void:
 		if child is FurnitureView:
 			child.queue_free()
 	_views.clear()
+	for npc: Npc in _furniture_npcs:
+		_field.remove_npc(npc)
+	_furniture_npcs.clear()
 	for entry: Variant in pieces:
 		var view := FurnitureView.create(entry)
 		_layer.add_child(view)
 		_views[int((entry as Dictionary)["serial"])] = view
+		# Storage / crafting furniture: the real NPC stands at its spot (the furniture draws it only in edit mode).
+		var npc_id: int = int(view.item.info.get("npcID", 0)) if view.item != null else 0
+		if npc_id != 0:
+			var npc: Npc = _field.add_npc(npc_id, Vector2i(view.position))
+			if npc != null:
+				_furniture_npcs.append(npc)
 
 
 func _apply_furniture_state(message: Dictionary) -> void:
