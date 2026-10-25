@@ -245,7 +245,9 @@ func refresh() -> void:
 			else PartyClient.LOOT_ALL) if in_party else ""
 	var box: UiCheckBox = get_node(SHOW_HP_BOX)
 	box.checked = show_hp
-	box.disabled = not in_party
+	# "Display HP" shows only in a party (live empty-party tab; audit P56-07).
+	box.visible = in_party
+	(get_node(SHOW_HP_LABEL) as CanvasItem).visible = in_party
 	(get_node(ROWS) as Control).queue_redraw()
 
 

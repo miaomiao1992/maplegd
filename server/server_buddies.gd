@@ -265,6 +265,8 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 			requester.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_ACCEPTING if automatic
 					else Packet.BUDDY_RESULT_DECLINED, session.character.stats.character_name))
 			send_list(requester)
+		else:
+			_patch_offline_requester(requester_id, session.character.id, false)
 		return
 	if (social["buddies"] as Array).size() >= int(social["capacity"]):
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_LIST_FULL))
@@ -277,6 +279,8 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 		if not entry.is_empty():
 			entry["requested"] = false
 		send_list(requester)
+	else:
+		_patch_offline_requester(requester_id, session.character.id, true)
 	send_list(session)
 
 
@@ -335,6 +339,26 @@ func _refresh_buddies_of(character: ServerCharacter, leaving: ClientSession = nu
 
 
 ## Saves [param request] in offline character [param target_id]'s waiting requests.
+## An answer to offline [param requester_id]'s request from [param target_id], saved into its stored record (audit
+## P56-03): accepted, its waiting entry becomes a buddy; declined, the entry goes.
+func _patch_offline_requester(requester_id: int, target_id: int, accept: bool) -> void:
+	if _world.store == null:
+		return
+	var record: Dictionary = _world.store.get_character(requester_id)
+	if record.is_empty():
+		return
+	var data: Dictionary = record.get("data", {})
+	var buddies: Array = (data.get_or_add("social", {}) as Dictionary).get_or_add("buddies", [])
+	if accept:
+		var entry: Dictionary = _find_entry(buddies, target_id)
+		if entry.is_empty():
+			return
+		entry["requested"] = false
+	else:
+		_remove_entry(buddies, target_id)
+	_world.store.save_character(requester_id, data)
+
+
 func _append_offline_request(target_id: int, request: Dictionary) -> void:
 	if _world.store == null:
 		return

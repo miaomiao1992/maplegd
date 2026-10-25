@@ -1219,43 +1219,43 @@ citizen_grade = 2
 script = ExtResource("2")
 item_id = 2040400
 price = 20000
-citizen_grade = 0
+citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_4o2xc"]
 script = ExtResource("2")
 item_id = 2040600
 price = 20000
-citizen_grade = 0
+citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_sohdm"]
 script = ExtResource("2")
 item_id = 2040508
 price = 40000
-citizen_grade = 0
+citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_mex6l"]
 script = ExtResource("2")
 item_id = 2040504
 price = 40000
-citizen_grade = 0
+citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_2qagw"]
 script = ExtResource("2")
 item_id = 2040316
 price = 40000
-citizen_grade = 0
+citizen_grade = 3
 
 [sub_resource type="Resource" id="Resource_ncxvj"]
 script = ExtResource("2")
 item_id = 2040800
 price = 40000
-citizen_grade = 0
+citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_cnqcn"]
 script = ExtResource("2")
 item_id = 2040804
 price = 40000
-citizen_grade = 0
+citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_au0xl"]
 script = ExtResource("2")

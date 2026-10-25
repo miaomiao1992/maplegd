@@ -120,6 +120,15 @@ const STAT_LINES: Array[Array] = [
 const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
 		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
 const UNTRADABLE: String = "Untradable"
+## A Cash Shop sale entry's tooltip (its data's [constant SALE_KEY]; login-and-channels.md 7 "Hover"): the trade line
+## after the description, SP 3235 for cashTradeBlock items and the permits, else SP 3233; a pet shows its magic
+## duration (SP 939) instead of its life.
+const SALE_KEY: String = "cash_shop_sale"
+const SALE_TRADABLE: String = "#Tradable once before it is used if purchased with NX.#"
+const SALE_UNTRADABLE: String = "#Untradable even if purchased with NX.#"
+const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [Vector2i(5030000, 5030011), Vector2i(5140000, 5140004),
+	Vector2i(5230000, 5230000), Vector2i(5230003, 5230003)]
+const PET_DURATION: String = "Magic Duration: %d days"
 ## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
 ## live 12312.png) and the dye preview's band below its avatar (ui-drawing.md "Icon badges, the dye line and the dye
 ## preview").
@@ -308,6 +317,9 @@ func _lay_out() -> void:
 	# SP 6260 for an item still exchangeable for Aurora Stamps (items.md 10; its place after the description is M).
 	if exchangeable:
 		_description.append_array(UiRichText.wrap(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
+	if instance.get(SALE_KEY, false):
+		_description.append_array(UiRichText.wrap(_get_sale_trade_line(), WHITE, _font, 12,
+				DESCRIPTION_RIGHT - DESCRIPTION_X))
 	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
 	_lay_out_dye()
 	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
@@ -421,7 +433,9 @@ func _lay_out_item(name_text: String) -> void:
 		_description.append_array(UiRichText.wrap(until, WHITE, _font, 12, wrap_width))
 	if pet != null:
 		_description.append_array(UiRichText.wrap(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
-		_description.append_array(UiRichText.wrap(_get_pet_life(dead), WHITE, _font, 12, wrap_width))
+		var life: String = PET_DURATION % int(item.info.get("life", 0)) if instance.get(SALE_KEY, false) \
+				else _get_pet_life(dead)
+		_description.append_array(UiRichText.wrap(life, WHITE, _font, 12, wrap_width))
 		if dead and not pet.description_dead.is_empty():
 			text = pet.description_dead
 	if not text.is_empty():
@@ -430,6 +444,8 @@ func _lay_out_item(name_text: String) -> void:
 		for line: String in get_pet_command_lines(pet):
 			_description.append_array(UiRichText.wrap(line, WHITE, _font, 12, wrap_width))
 		_description.append_array(UiRichText.wrap(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
+	if instance.get(SALE_KEY, false):
+		_description.append_array(UiRichText.wrap(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
 		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
@@ -458,6 +474,14 @@ static func get_usable_until(data: Dictionary) -> String:
 
 
 ## The pet's life line: never expires (no date), dried up, or the date it dries up (UTC; the date format is assumed).
+## The Cash Shop sale entry's trade line (SP 3233 / 3235).
+func _get_sale_trade_line() -> String:
+	var blocked: bool = int(item.info.get("cashTradeBlock", 0)) != 0
+	for span: Vector2i in SALE_UNTRADABLE_RANGES:
+		blocked = blocked or (item.id >= span.x and item.id <= span.y)
+	return SALE_UNTRADABLE if blocked else SALE_TRADABLE
+
+
 func _get_pet_life(dead: bool) -> String:
 	var expire: int = int(instance.get("expire", 0))
 	if instance.is_empty() or expire == 0:

@@ -34,9 +34,12 @@ var _hovered: int = -1
 var _front: Control
 
 
-func _init(combo_options: Array[String] = [], combo_size: Vector2 = Vector2(75, 17)) -> void:
+## [param combo_size]: a code-built combo's size; a saved scene's combo keeps its own (none set here, so the scene's
+## offsets win; audit P56-08).
+func _init(combo_options: Array[String] = [], combo_size: Vector2 = Vector2.ZERO) -> void:
 	options = combo_options
-	size = combo_size
+	if combo_size != Vector2.ZERO:
+		size = combo_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 

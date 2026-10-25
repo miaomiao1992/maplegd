@@ -40,6 +40,9 @@ const DISCOUNT_COLOR := Color.BLACK
 
 ## The commodity shown (0: an empty cell).
 var sn: int = 0
+var _item_id: int = 0
+var _tips: Array[ItemToolTip] = []
+var _tip_key: String = ""
 var in_cart: bool = false
 var is_selected: bool = false
 
@@ -139,6 +142,7 @@ func _ready() -> void:
 	cart.pressed.connect(func() -> void:
 		if sn != 0:
 			cart_toggled.emit(sn))
+	mouse_exited.connect(func() -> void: _show_tip(false))
 	show_commodity(sn, {})
 
 
@@ -147,6 +151,7 @@ func _ready() -> void:
 ## Cart's buy check.
 func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in_cart_tab: bool = false) -> void:
 	sn = new_sn
+	_item_id = int(commodity.get("ItemId", 0)) if sn != 0 else 0
 	if not has_node(^"Buy"):
 		return
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
@@ -206,7 +211,8 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 		rate_text.position.x = float(layout.get_vector(ROOT + "posDiscountRateText").x) - floorf(_width(rate_text) / 2.0)
 	(get_node(^"Detail") as CanvasItem).visible = detail
 	var cart: TextureButton = get_node(^"Cart")
-	cart.visible = not in_cart_tab
+	# The detail button or the cart, never both (d4.c 0x141147187; live 18-55-25; audit P56-06).
+	cart.visible = not in_cart_tab and not detail
 	cart.texture_normal = layout.get_canvas(ROOT + ("chkToCart/checked" if in_cart else "chkToCart/unchecked")).texture
 	var check: TextureRect = get_node(^"BuyCheck")
 	check.visible = in_cart_tab
@@ -215,6 +221,8 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_show_tip(true)
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and sn != 0:
 		if click.double_click:
@@ -222,6 +230,18 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			selected.emit(sn)
 		accept_event()
+
+
+## The item tooltip at the cursor + (0, 20), clamped to the stage (login-and-channels.md 7 "Hover"), or none.
+func _show_tip(shown: bool) -> void:
+	var host: Control = get_parent_control()
+	while host != null and not host is CashShopStage:
+		host = host.get_parent_control()
+	if host == null:
+		return
+	var entry: Array = [_item_id, 1, {ItemToolTip.SALE_KEY: true}] if shown and _item_id != 0 else []
+	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, "%d:%d" % [sn, _item_id] if not entry.is_empty() else "",
+			entry, {}, null, false)
 
 
 ## [param points] with thousands commas ("35,000").

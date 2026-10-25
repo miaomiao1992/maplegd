@@ -12,6 +12,9 @@ const START_NO_DATA: int = 4
 const START_BLOCKED: int = 3
 const START_ALREADY_STARTED: int = 5
 const START_NPC: int = 9
+## A pool quest done today (daily) or this week (weekly).
+const START_DAILY_DONE: int = 19
+const START_WEEKLY_DONE: int = 22
 const START_NOT_REPEATABLE: int = 25
 const START_INTERVAL: int = 26
 const START_LEVEL_HIGH: int = 27
@@ -168,18 +171,33 @@ static func check_complete(quest: QuestData, context: Context, npc_id: int) -> i
 static func _check_repeat(quest: QuestData, context: Context) -> int:
 	var check: Dictionary = quest.start_check
 	var completed_at: int = context.records.completed.get(quest.id, 0)
+	# A pool quest repeats by its group (CheckStartDemand_Impl 0x140783815; audit P56-04): doNotRepeat ones never,
+	# daily ones from the next date, weekly ones once a Monday 00:00 has passed.
+	var group: Dictionary = RecurringQuests.get_group(quest.id)
+	if not group.is_empty():
+		if quest.id in (group.get("do_not_repeat", []) as Array):
+			return START_NOT_REPEATABLE
+		match str(group.get("type", "")):
+			"daily":
+				return START_DAILY_DONE if _same_date(completed_at, context.now) else OK
+			"weekly":
+				return OK if get_week(context.now) > get_week(completed_at) else START_WEEKLY_DONE
 	if check.has("interval"):
 		# Minutes after the last completion.
 		return OK if context.now - completed_at >= int(check["interval"]) * 60 else START_INTERVAL
 	if int(check.get("dayByDay", 0)) != 0:
-		var last: Dictionary = Time.get_date_dict_from_unix_time(completed_at)
-		var today: Dictionary = Time.get_date_dict_from_unix_time(context.now)
-		var same_day: bool = last["year"] == today["year"] and last["month"] == today["month"] and last["day"] == today["day"]
-		return START_INTERVAL if same_day else OK
+		return START_INTERVAL if _same_date(completed_at, context.now) else OK
 	if int(check.get("weeklyRepeat", 0)) != 0:
 		# Again once a Monday 00:00 has passed since the completion (characters.md "Citizenship" 3).
 		return OK if get_week(context.now) > get_week(completed_at) else START_INTERVAL
 	return START_NOT_REPEATABLE
+
+
+## Whether Unix times [param a] and [param b] fall on the same date.
+static func _same_date(a: int, b: int) -> bool:
+	var first: Dictionary = Time.get_date_dict_from_unix_time(a)
+	var second: Dictionary = Time.get_date_dict_from_unix_time(b)
+	return first["year"] == second["year"] and first["month"] == second["month"] and first["day"] == second["day"]
 
 
 ## The week [param time] (Unix seconds) falls in, counted from Monday 00:00 (1970-01-05 was a Monday).
