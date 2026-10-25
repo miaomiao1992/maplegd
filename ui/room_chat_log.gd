@@ -1,7 +1,7 @@
 ## A room's chat log (MapleChat, trade): colored lines wrapped at the control's width (by character, or by word with
 ## [member wrap_words]; each wrapped row starts with [member wrap_prefix]), [member line_pitch] px apart, Arial 12. It keeps every line for the room; a [UiScrollBar]
 ## given to [method attach_scroll] pages it and the wheel steps one row. A new line scrolls to the end when the view
-## was at the end.
+## was at the end. Each visible row is a [UiText] child ("Row<i>"), made to match the height.
 class_name RoomChatLog
 extends Control
 
@@ -64,7 +64,13 @@ func attach_scroll(scroll: UiScrollBar) -> void:
 	_scroll = scroll
 	_scroll.scrolled.connect(func(first: int) -> void:
 		_first_row = first
-		queue_redraw())
+		_show_rows())
+	_refresh()
+
+
+## Pages with [param scroll] again, one already given to [method attach_scroll] (a window switching modes).
+func use_scroll(scroll: UiScrollBar) -> void:
+	_scroll = scroll
 	_refresh()
 
 
@@ -123,18 +129,31 @@ func _refresh() -> void:
 		_first_row = _scroll.first
 	else:
 		_first_row = clampi(_first_row, 0, maxi(_rows.size() - get_visible_rows(), 0))
-	queue_redraw()
+	_show_rows()
 
 
-func _draw() -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null:
-		return
-	var ascent: float = font.get_ascent(FONT_SIZE)
-	for row: int in mini(get_visible_rows(), _rows.size() - _first_row):
-		var entry: Array = _rows[_first_row + row]
-		draw_string(font, Vector2(0, line_pitch * row + ascent), str(entry[0]), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE, entry[1])
+## Fills the row nodes from [member _first_row], adding or removing nodes to match the visible row count.
+func _show_rows() -> void:
+	var count: int = get_visible_rows()
+	while get_child_count() > count:
+		var extra: Node = get_child(get_child_count() - 1)
+		remove_child(extra)
+		extra.queue_free()
+	while get_child_count() < count:
+		var row_text := UiText.new()
+		row_text.name = "Row%d" % get_child_count()
+		row_text.font = Assets.ui_font(FONT_SIZE)
+		row_text.font_size = FONT_SIZE
+		add_child(row_text)
+	for row: int in count:
+		var row_text: UiText = get_child(row)
+		row_text.position = Vector2(0, line_pitch * row)
+		row_text.size = Vector2(size.x, line_pitch)
+		var index: int = _first_row + row
+		row_text.visible = index < _rows.size()
+		if row_text.visible:
+			row_text.text = str(_rows[index][0])
+			row_text.color = _rows[index][1]
 
 
 func _gui_input(event: InputEvent) -> void:
