@@ -2,13 +2,14 @@
 ## UI/UtilDlgEx.img/UtilDlgEx_Avatar, 417 × 326): the speaker NPC standing in the left panel, the rich text in
 ## (110, 37)-(392, 140), one avatar (the character wearing the style shown) with its feet at (212, 256), paged by
 ## BtPrev (17, 213) / BtNext (356, 213), the style's name (Arial 11 white) centered in the bar under it, and BtOK /
-## BtCancel / BtExit. OK answers the shown style; Cancel, Exit and Esc end the chat. The BtOn / BtOff toggle (79, 301)
-## isn't shown (its use isn't known, M); the NPC's place and the name's are assumed (M). Its scene
+## BtCancel / BtExit. OK answers the shown style; Cancel, Exit and Esc end the chat. BtOff "TAKE OFF ALL" (79, 301)
+## strips the equips from the avatar (skin, face and hair stay) and turns into BtOn "DEFAULT", which puts them back;
+## the avatar never shows the weapon (items.md "Beauty" 10). The NPC's and the text's places are matched to live
+## 18-57-45; the name's is assumed (M). Its scene
 ## (res://ui/<client>/BeautyChoiceDialog.tscn, made by [method build_extras]) holds the art, the NPC, the style's
 ## name, the text, the avatar and the buttons.
 ## In the Cash Shop ([member shop], a color coupon's detail button; login-and-channels.md 7 "Coupon dialog") only
-## BtCancel (344, 299) and BtOff "TAKE OFF ALL" moved to (10, 301) show: it strips the equips (skin, face and hair
-## stay) and turns into BtOn "DEFAULT", which puts them back; BACK / NEXT wrap around and hide for a single style.
+## BtCancel (344, 299) and the toggle moved to (10, 301) show; BACK / NEXT wrap around and hide for a single style.
 class_name BeautyChoiceDialog
 extends Control
 
@@ -21,7 +22,9 @@ const NAME_SIZE: int = 11
 ## The name bar baked under the avatar (measured on the art) and the NPC's feet in the left panel (assumed).
 const NAME_BAR := Rect2(123, 265, 172, 16)
 const NAME_TOP: float = 2.0
-const NPC_FEET := Vector2(53, 140)
+const NPC_FEET := Vector2(53, 123)
+## The text sits this far below textbox_lt (live 18-57-45: its glyph tops 8 px lower than the box's own place).
+const TEXT_SHIFT := Vector2(0, 8)
 const BUTTON_NAMES: Array[String] = ["BtPrev", "BtNext", "BtOK", "BtCancel", "BtExit", "BtOff", "BtOn"]
 ## The shop's TAKE OFF ALL / DEFAULT place.
 const SHOP_TOGGLE_AT := Vector2(10, 301)
@@ -85,8 +88,8 @@ func build_extras() -> void:
 	var view := DialogTextView.new()
 	view.name = String(TEXT)
 	var lt := Vector2(layout.get_vector(ROOT + "textbox_lt"))
-	view.position = lt
-	view.size = Vector2(layout.get_vector(ROOT + "textbox_rb")) - lt
+	view.position = lt + TEXT_SHIFT
+	view.size = Vector2(layout.get_vector(ROOT + "textbox_rb")) - lt - TEXT_SHIFT
 	add_child(view)
 	var avatar := Avatar.new()
 	avatar.name = String(AVATAR)
@@ -123,8 +126,6 @@ func _ready() -> void:
 		npc.texture = frame.texture
 		npc.position = NPC_FEET - Vector2(frame.origin)
 		npc.size = frame.texture.get_size()
-	for button_name: String in ["BtOff", "BtOn"]:
-		_buttons[button_name].visible = false
 	if shop:
 		for button_name: String in ["BtOK", "BtExit"]:
 			_buttons[button_name].visible = false
@@ -134,17 +135,18 @@ func _ready() -> void:
 
 
 func _show_style() -> void:
-	var shown_look: Array = look
-	if _stripped:
-		shown_look = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
+	# Never the weapon; no equips at all once stripped.
+	var shown_look: Array = look.filter(func(entry: Array) -> bool:
+		var slot: int = EquipSlots.get_slot(int(entry[1]))
+		return slot == 0 or (not _stripped and slot != EquipSlots.WEAPON))
 	var shown: Array = Beauty.swap_look(shown_look, kind, int(styles[_index])) if not styles.is_empty() else shown_look
 	_avatar.wear(shown)
 	_avatar.show_action(_avatar.stand_action, false)
+	_buttons["BtOff"].visible = not _stripped
+	_buttons["BtOn"].visible = _stripped
 	if shop:
 		_buttons["BtPrev"].visible = styles.size() > 1
 		_buttons["BtNext"].visible = styles.size() > 1
-		_buttons["BtOff"].visible = not _stripped
-		_buttons["BtOn"].visible = _stripped
 	else:
 		_buttons["BtPrev"].disabled = _index <= 0
 		_buttons["BtNext"].disabled = _index >= styles.size() - 1

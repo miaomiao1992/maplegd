@@ -123,14 +123,14 @@ region = Rect2(671, 1264, 65, 16)
 atlas = ExtResource("2_6eecu")
 region = Rect2(604, 1264, 65, 16)
 
-[node name="BeautyChoiceDialog" type="Control" unique_id=645044849]
+[node name="BeautyChoiceDialog" type="Control" unique_id=1362668681]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 417.0
 offset_bottom = 326.0
 script = ExtResource("1_6lcn3")
 
-[node name="Background" type="TextureRect" parent="." unique_id=679883982]
+[node name="Background" type="TextureRect" parent="." unique_id=713738005]
 layout_mode = 0
 offset_right = 417.0
 offset_bottom = 326.0
@@ -138,11 +138,11 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 expand_mode = 1
 
-[node name="Npc" type="TextureRect" parent="." unique_id=1770142847]
+[node name="Npc" type="TextureRect" parent="." unique_id=1439337248]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="StyleName" type="Control" parent="." unique_id=1594897738]
+[node name="StyleName" type="Control" parent="." unique_id=1255509485]
 anchors_preset = 0
 offset_left = 123.0
 offset_top = 267.0
@@ -153,19 +153,19 @@ script = ExtResource("3_sdw5m")
 font = ExtResource("4_gudyw")
 font_size = 11
 
-[node name="Text" type="Control" parent="." unique_id=570712178]
+[node name="Text" type="Control" parent="." unique_id=1940709698]
 anchors_preset = 0
 offset_left = 110.0
-offset_top = 37.0
+offset_top = 45.0
 offset_right = 392.0
 offset_bottom = 140.0
 script = ExtResource("5_8iu5b")
 
-[node name="Avatar" type="Node2D" parent="." unique_id=2056847536]
+[node name="Avatar" type="Node2D" parent="." unique_id=142723948]
 position = Vector2(212, 256)
 script = ExtResource("6_pflo8")
 
-[node name="BtPrev" type="TextureButton" parent="." unique_id=2089556027]
+[node name="BtPrev" type="TextureButton" parent="." unique_id=816972092]
 layout_mode = 0
 offset_left = 17.0
 offset_top = 213.0
@@ -177,7 +177,7 @@ texture_pressed = SubResource("AtlasTexture_3")
 texture_hover = SubResource("AtlasTexture_5")
 texture_disabled = SubResource("AtlasTexture_4")
 
-[node name="BtNext" type="TextureButton" parent="." unique_id=811458690]
+[node name="BtNext" type="TextureButton" parent="." unique_id=1858148346]
 layout_mode = 0
 offset_left = 356.0
 offset_top = 213.0
@@ -189,7 +189,7 @@ texture_pressed = SubResource("AtlasTexture_7")
 texture_hover = SubResource("AtlasTexture_9")
 texture_disabled = SubResource("AtlasTexture_8")
 
-[node name="BtOK" type="TextureButton" parent="." unique_id=295465954]
+[node name="BtOK" type="TextureButton" parent="." unique_id=940946599]
 layout_mode = 0
 offset_left = 275.0
 offset_top = 299.0
@@ -201,7 +201,7 @@ texture_pressed = SubResource("AtlasTexture_23")
 texture_hover = SubResource("AtlasTexture_25")
 texture_disabled = SubResource("AtlasTexture_24")
 
-[node name="BtCancel" type="TextureButton" parent="." unique_id=1046840861]
+[node name="BtCancel" type="TextureButton" parent="." unique_id=1953941257]
 layout_mode = 0
 offset_left = 344.0
 offset_top = 299.0
@@ -213,7 +213,7 @@ texture_pressed = SubResource("AtlasTexture_27")
 texture_hover = SubResource("AtlasTexture_29")
 texture_disabled = SubResource("AtlasTexture_28")
 
-[node name="BtExit" type="TextureButton" parent="." unique_id=1052260316]
+[node name="BtExit" type="TextureButton" parent="." unique_id=1363948729]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 301.0
@@ -225,7 +225,7 @@ texture_pressed = SubResource("AtlasTexture_11")
 texture_hover = SubResource("AtlasTexture_13")
 texture_disabled = SubResource("AtlasTexture_12")
 
-[node name="BtOff" type="TextureButton" parent="." unique_id=1225866014]
+[node name="BtOff" type="TextureButton" parent="." unique_id=1604652724]
 layout_mode = 0
 offset_left = 79.0
 offset_top = 301.0
@@ -237,7 +237,7 @@ texture_pressed = SubResource("AtlasTexture_15")
 texture_hover = SubResource("AtlasTexture_17")
 texture_disabled = SubResource("AtlasTexture_16")
 
-[node name="BtOn" type="TextureButton" parent="." unique_id=1153219248]
+[node name="BtOn" type="TextureButton" parent="." unique_id=536237832]
 layout_mode = 0
 offset_left = 79.0
 offset_top = 301.0
