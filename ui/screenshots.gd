@@ -1,6 +1,6 @@
 ## The screenshot key (key function 47, ScrLk by default; decomp/spec/ui-windows.md 73b): a shot is the whole
-## screen with the UI, saved as Maple_<YYMMDD_hhmmss> in the Options window's format (1 .jpg, 2 .png) and folder (0
-## user://screenshots, 1 the Desktop, 2 "C:"), with no feedback. A press within 500 ms of the last does nothing; the
+## screen with the UI, saved as Maple_<YYMMDD_hhmmss> (another one in the same second gets "(1)", …) in the Options
+## window's format (1 .jpg, 2 .png) and folder (0 user://screenshots, 1 the Desktop, 2 "C:"), with no feedback. A press within 500 ms of the last does nothing; the
 ## 4th press in a row each within 1000 ms of the one before is refused (SP 2047). Burst mode takes the count's shots
 ## 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is refused. A shot is the whole
 ## window, the UI and the game cursor included (live shots, per the user). Auto shots (Maple_A_<time>) come from the
@@ -61,11 +61,23 @@ func _save(file_name: String) -> void:
 	if image == null:
 		return
 	var options: GameOptions = GameOptions.get_options()
-	var path: String = get_folder(options.get_value("shot_location")).path_join(file_name)
-	if options.get_value("shot_format") == FORMAT_JPEG:
-		image.save_jpg(path + ".jpg", JPEG_QUALITY)
+	var extension: String = ".jpg" if options.get_value("shot_format") == FORMAT_JPEG else ".png"
+	var path: String = get_free_path(get_folder(options.get_value("shot_location")).path_join(file_name), extension)
+	if extension == ".jpg":
+		image.save_jpg(path, JPEG_QUALITY)
 	else:
-		image.save_png(path + ".png")
+		image.save_png(path)
+
+
+## [param base] + [param extension], or, when that file exists, base(1), base(2) … (live: shots within one second,
+## e.g. Maple_A_260318_225156(1).png).
+static func get_free_path(base: String, extension: String) -> String:
+	var path: String = base + extension
+	var copy: int = 0
+	while FileAccess.file_exists(path):
+		copy += 1
+		path = "%s(%d)%s" % [base, copy, extension]
+	return path
 
 
 ## The folder of Screenshot Location [param location]: "MapleStory Folder" is the clone's own
