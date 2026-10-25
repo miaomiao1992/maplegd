@@ -7,6 +7,10 @@
 ## minutes in ItemNo digits from 60 s (right-aligned to x 31 at y 1), else whole seconds in QuickSlot's
 ## "skillCooldownNumber" style [constant COOLDOWN_STYLE] (centered at (1 + (32 − w) / 2, (32 − h) / 2 + 1), two
 ## digits overlapping 2 px; ui-drawing.md "Quick slot").
+## A Final Attack skill (in the quick slot and Key Bindings alike) shows QuickSlot's looping "triggerEffect" outline
+## while the Final Attack proc (CTS 101's n) is that skill, else SkillIcon's "Disable/1" red tint; re-checked every
+## frame, and a re-shown outline continues its loop (ui.md "Controller" 6). [member gray_copy] draws a grayed copy
+## (a layer slot repeating Jump, ui.md "Controller" 7e).
 class_name KeySlot
 extends Control
 
@@ -28,6 +32,9 @@ const COOLDOWN_STYLE: int = 2
 const COOLDOWN_OVERLAP: float = 2.0
 const MINUTES_RIGHT: float = 31.0
 const MINUTES_TOP: float = 1.0
+const EFFECT_UI: String = "QuickSlot"
+const EFFECT: String = "triggerEffect"
+const UNARMED: String = "Disable/1"
 
 ## [type, id] ([enum KeyMapData.Type]).
 var binding: Array = [KeyMapData.Type.NONE, 0]:
@@ -42,11 +49,37 @@ var stats: CharacterStats
 var quick_slot: bool = false
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms].
 var cooldowns: Dictionary[int, Array] = {}
+## Draws the icon grayed (a duplicate Jump on a trigger layer).
+var gray_copy: bool = false:
+	set(value):
+		gray_copy = value
+		queue_redraw()
+
+var _effect := UiAnimation.new()
+var _unarmed := TextureRect.new()
 
 
 func _init() -> void:
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_effect.name = "FinalAttackEffect"
+	_effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_effect.visible = false
+	add_child(_effect)
+	_unarmed.name = "FinalAttackUnarmed"
+	_unarmed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_unarmed.visible = false
+	add_child(_unarmed)
+
+
+func _ready() -> void:
+	var effect_layout: UiLayoutData = Assets.ui_layout(EFFECT_UI)
+	_effect.animation = effect_layout.get_animation(EFFECT) if effect_layout != null else null
+	var icons: UiLayoutData = Assets.ui_layout(SWEEP_UI)
+	var tint: SpriteData = icons.get_canvas(UNARMED) if icons != null else null
+	if tint != null:
+		_unarmed.texture = tint.texture
+		_unarmed.position = -Vector2(tint.origin)
 
 
 ## The texture a binding draws (the function icon, or the skill's or item's icon), and its origin.
@@ -83,9 +116,9 @@ func _draw() -> void:
 	if sprite == null or sprite.texture == null:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
-	var grayed: bool = count == 0 and _grays_when_empty(int(binding[1]))
+	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
 	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
-	if count >= 0 and not grayed:
+	if count >= 0 and not grayed and not gray_copy:
 		_draw_count(mini(count, MAX_COUNT))
 	if quick_slot and type == KeyMapData.Type.SKILL:
 		_draw_cooldown()
@@ -101,6 +134,19 @@ static func _grays_when_empty(item_id: int) -> bool:
 func _process(_delta: float) -> void:
 	if quick_slot and int(binding[0]) == KeyMapData.Type.SKILL and cooldowns.has(int(binding[1])):
 		queue_redraw()
+	_show_final_attack()
+
+
+## The Final Attack outline (armed) or red tint (not armed) on a Final Attack skill's slot.
+func _show_final_attack() -> void:
+	var final_attack: bool = false
+	if int(binding[0]) == KeyMapData.Type.SKILL:
+		var skill: SkillData = Assets.skill(int(binding[1]))
+		final_attack = skill != null and skill.is_final_attack()
+	var armed: bool = final_attack and stats != null \
+			and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) == int(binding[1])
+	_effect.visible = armed
+	_unarmed.visible = final_attack and not armed
 
 
 ## The sweep and the time left of the skill's cooldown, if it has one running.

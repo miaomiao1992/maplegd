@@ -354,11 +354,19 @@ func refresh() -> void:
 		key_slot.stats = stats
 		key_slot.binding = key_map.get_binding(int(String(slot.name).trim_prefix("Key"))) if not pad \
 				else [KeyMapData.Type.NONE, 0]
+	# A layer slot repeating Jump from an earlier code (normally its base button) draws grayed.
+	var jump_codes: Array[int] = []
+	for code: int in settings.controller.bindings:
+		if settings.controller.get_binding(code) == JUMP:
+			jump_codes.append(code)
+	var first_jump: int = jump_codes.min() if not jump_codes.is_empty() else -1
 	for slot: Node in get_node(PAD_SLOTS).get_children():
 		var pad_slot := slot as KeySlot
+		var code: int = int(String(slot.name).trim_prefix("Pad"))
 		pad_slot.inventory = inventory
 		pad_slot.stats = stats
-		pad_slot.binding = settings.controller.get_binding(int(String(slot.name).trim_prefix("Pad")))
+		pad_slot.binding = settings.controller.get_binding(code)
+		pad_slot.gray_copy = code >= KeyMapData.PAD_LT_LAYER and pad_slot.binding == JUMP and code > first_jump
 	for slot: Node in get_node(PALETTE).get_children():
 		var index: int = slot.get_index()
 		var function: Array = _get_palette_function(index)
