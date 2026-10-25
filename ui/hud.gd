@@ -1115,7 +1115,7 @@ func show_party_hp(rows: Array[Dictionary]) -> void:
 			party_hp_window.visible = false
 		return
 	if party_hp_window == null:
-		party_hp_window = PartyHpWindow.new()
+		party_hp_window = PartyHpWindow.create()
 		party_hp_window.name = &"PartyHP"
 		_root.add_child(party_hp_window)
 		WindowPlacement.register(party_hp_window)
