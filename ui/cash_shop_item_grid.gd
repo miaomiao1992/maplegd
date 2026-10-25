@@ -1,9 +1,11 @@
 ## A Cash Shop item grid (login-and-channels.md "The Cash Shop window" 6): the cash locker's (2 rows) and the item
 ## inventory's (3 rows), 6 across over the panel's "canvas:itemSlot" art: slots 38 px apart across and 37 down (the
 ## art's cells), each item an [ItemSlot] at its cell's top-left (its icon and ItemNo count, by the inventory's rules;
-## login-and-channels.md 7), the selected one under slotEntity/selected, the panel's VScr4 bar a row a step (the wheel
-## too), a tooltip on hover. A click selects, a double-click asks for the move ([signal activated]). Its nodes are one
-## cell each (a highlight and an item slot), refilled as it scrolls.
+## login-and-channels.md 7), the selected ones under slotEntity/selected, the panel's VScr4 bar a page a step (12
+## items in the locker, 18 in the inventory; the wheel too), a tooltip on hover. A click toggles a slot's selection
+## (any number; kept by the entry's serial or tab + slot through scrolls, searches, sorts and reloads), a double-click
+## asks for the move ([signal activated]). Its nodes are one cell each (a highlight and an item slot), refilled as it
+## scrolls.
 class_name CashShopItemGrid
 extends Control
 
@@ -13,13 +15,18 @@ signal activated(index: int)
 const COLUMNS: int = 6
 const PITCH := Vector2(38, 37)
 const DOUBLE_CLICK_MS: int = 500
+## Where each panel's count starts on its slot.
+const LOCKER_COUNT_AT := Vector2(0, 19)
+const INVENTORY_COUNT_AT := Vector2(1, 19)
 
 ## The shown entries: {"item_id", "count", "data"} in order.
 var entries: Array[Dictionary] = []
 @export var rows: int = 2
 var first_row: int = 0
-var selected_index: int = -1
-## The locker's rule: a count only above 1 (live); the inventory draws every stackable's.
+## The selected entries' keys ([method get_key]) → true.
+var selected_keys: Dictionary = {}
+## The locker's rule: a count only above 1 at (0, 19); the inventory's: every slot's, even 1 (equipment and pets
+## too), at (1, 19) (live 2026-10-24_18-55-25; login-and-channels.md 7).
 var hide_single_count: bool = false
 var stats: CharacterStats
 var _scroll: UiScrollBar
@@ -71,7 +78,7 @@ func _ready() -> void:
 	if _scroll == null:
 		return
 	_scroll.scrolled.connect(func(first: int) -> void:
-		first_row = first
+		first_row = first * rows
 		refresh())
 	mouse_exited.connect(func() -> void:
 		_hovered = -1
@@ -79,22 +86,38 @@ func _ready() -> void:
 	set_entries(entries)
 
 
-## Shows [param new_entries].
+## Shows [param new_entries], keeping the selection of those still shown.
 func set_entries(new_entries: Array[Dictionary]) -> void:
 	entries = new_entries
-	if selected_index >= entries.size():
-		selected_index = -1
 	@warning_ignore("integer_division")
-	var total_rows: int = (entries.size() + COLUMNS - 1) / COLUMNS
-	first_row = clampi(first_row, 0, maxi(total_rows - rows, 0))
+	var pages: int = maxi((entries.size() + COLUMNS * rows - 1) / (COLUMNS * rows), 1)
+	@warning_ignore("integer_division")
+	var page: int = clampi(first_row / rows, 0, pages - 1)
+	first_row = page * rows
 	if _scroll != null:
-		_scroll.set_range(total_rows, rows, first_row)
+		_scroll.set_range(pages, 1, page)
 	refresh()
 
 
-## The selected entry ({} for none).
-func get_selected() -> Dictionary:
-	return entries[selected_index] if selected_index >= 0 and selected_index < entries.size() else {}
+## An entry's selection key: its locker serial, else its tab and slot.
+static func get_key(entry: Dictionary) -> String:
+	return "s%d" % int(entry["serial"]) if entry.has("serial") else "%d:%d" % [int(entry.get("tab", 0)),
+			int(entry.get("slot", 0))]
+
+
+## The selected entries still shown, in their shown order.
+func get_selected_entries() -> Array[Dictionary]:
+	var chosen: Array[Dictionary] = []
+	for entry: Dictionary in entries:
+		if selected_keys.has(get_key(entry)):
+			chosen.append(entry)
+	return chosen
+
+
+## Clears the selection (an inventory tab switch).
+func clear_selection() -> void:
+	selected_keys.clear()
+	refresh()
 
 
 func refresh() -> void:
@@ -102,11 +125,13 @@ func refresh() -> void:
 		var slot: Control = get_node("Slot%d" % cell)
 		var index: int = first_row * COLUMNS + cell
 		var filled: bool = index < entries.size()
-		(slot.get_node(^"Highlight") as CanvasItem).visible = filled and index == selected_index
+		(slot.get_node(^"Highlight") as CanvasItem).visible = filled and selected_keys.has(get_key(entries[index]))
 		var item: ItemSlot = slot.get_node(^"Item")
 		item.item_id = int((entries[index] as Dictionary).get("item_id", 0)) if filled else 0
 		item.count = int((entries[index] as Dictionary).get("count", 1)) if filled else 0
-		item.show_count = not hide_single_count or item.count > 1
+		item.show_count = item.count > 1 if hide_single_count else true
+		item.always_count = not hide_single_count
+		item.count_offset = LOCKER_COUNT_AT if hide_single_count else INVENTORY_COUNT_AT
 		item.data = (entries[index] as Dictionary).get("data", {}) if filled else {}
 
 
@@ -120,8 +145,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-		_scroll.set_range(_scroll.total, rows, first_row + step)
-		first_row = _scroll.first
+		@warning_ignore("integer_division")
+		_scroll.set_range(_scroll.total, 1, first_row / rows + step)
+		first_row = _scroll.first * rows
 		refresh()
 		accept_event()
 		return
@@ -132,12 +158,17 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	var now: int = Time.get_ticks_msec()
 	if index == _last_click_index and now - _last_click_ms < DOUBLE_CLICK_MS:
-		activated.emit(index)
 		_last_click_index = -1
+		selected_keys[get_key(entries[index])] = true
+		activated.emit(index)
 	else:
 		_last_click_index = index
 		_last_click_ms = now
-	selected_index = index
+		var key: String = get_key(entries[index])
+		if selected_keys.has(key):
+			selected_keys.erase(key)
+		else:
+			selected_keys[key] = true
 	selected.emit(index)
 	refresh()
 	accept_event()

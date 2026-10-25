@@ -53,6 +53,10 @@ const CLEANSED: String = "The color was changed. Equip the item to view it."
 const PALETTE_FAILED: String = "Failed to use. Please try again later."
 ## SP 1253: too few free Deco slots for the crates.
 const DECO_FULL: String = "Please empty %d slot(s) in your Decoration tab slots and try again."
+## The locker moves' refusals (notices; login-and-channels.md 7): SP 153, 1816, 1817.
+const INVENTORY_FULL: String = "Your inventory is full."
+const CANNOT_MOVE: String = "This item cannot be moved."
+const PET_EQUIPPED: String = "This pet cannot be moved to the locker while equipped."
 const BGM_BACK_MS: int = 500
 
 var stage: CashShopStage
@@ -68,6 +72,9 @@ var _failed: int = 0
 var _waiting: bool = false
 var _crate_window: CrateResultWindow
 var _crate_pending: bool = false
+## The locker moves and deletes still to send ({"kind": Action, "serial" / "tab" + "slot"}), one at a time.
+var _locker_queue: Array[Dictionary] = []
+var _locker_pending: bool = false
 ## The Cash slot the last crates were opened from.
 var _open_slot: int = 0
 ## The crates of the last purchase batch (one crate commodity bought: "use it now?").
@@ -140,12 +147,19 @@ func handle(message: Dictionary) -> bool:
 				stage.set_locker(locker)
 		ServerCashShop.Event.BUY_FAILED:
 			_failed += 1
+		ServerCashShop.Event.MOVE_FAILED:
+			_locker_pending = false
+			_locker_queue.clear()
 		ServerCashShop.Event.TO_INVENTORY:
+			_locker_pending = false
+			_next_locker.call_deferred()
 			var serial: int = int(message.get("serial", 0))
 			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != serial)
 			if stage != null:
 				stage.set_locker(locker)
 		ServerCashShop.Event.TO_LOCKER:
+			_locker_pending = false
+			_next_locker.call_deferred()
 			locker.append(message.get("record", {}))
 			if stage != null:
 				stage.set_locker(locker)
@@ -173,6 +187,8 @@ func handle(message: Dictionary) -> bool:
 			if int(message.get("reason", 0)) == ServerCrates.NO_ROOM:
 				_hud.show_notice(DECO_FULL % int(message.get("count", 1)))
 		ServerCashShop.Event.DELETED:
+			_locker_pending = false
+			_next_locker.call_deferred()
 			var gone: int = int(message.get("serial", 0))
 			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
 			if stage != null:
@@ -360,11 +376,15 @@ func _open() -> void:
 	stage.guide_requested.connect(func() -> void: _hud.show_cash_shop_dialog(CashShopGuide.create()))
 	stage.detail_requested.connect(_show_detail)
 	stage.cart_buy_requested.connect(_check_out)
-	stage.to_inventory_requested.connect(_to_inventory)
-	stage.to_locker_requested.connect(func(tab: int, slot: int) -> void:
-		_send.call(Packet.cash_shop(ServerCashShop.Action.TO_LOCKER, {"tab": tab, "slot": slot})))
-	stage.delete_requested.connect(func(serial: int) -> void:
-		_send.call(Packet.cash_shop(ServerCashShop.Action.DELETE, {"serial": serial})))
+	stage.to_inventory_requested.connect(func(serials: Array[int]) -> void:
+		for serial: int in serials:
+			_queue_locker({"kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial}))
+	stage.to_locker_requested.connect(func(slots: Array[Vector2i]) -> void:
+		for at: Vector2i in slots:
+			_queue_locker({"kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y}))
+	stage.delete_requested.connect(func(serials: Array[int]) -> void:
+		for serial: int in serials:
+			_queue_locker({"kind": ServerCashShop.Action.DELETE, "serial": serial}))
 	stage.get_inventory = func() -> Dictionary: return _field.inventory
 	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
 	stage.get_stats = func() -> CharacterStats: return _field.player_stats
@@ -469,8 +489,50 @@ func _send_next() -> void:
 	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, {"sn": _queue.pop_front()}))
 
 
-## Locker record [param serial] into the first free slot of its item's tab (SP 153 when full).
-func _to_inventory(serial: int) -> void:
+## Queues locker request [param request] and sends it when none is waiting.
+func _queue_locker(request: Dictionary) -> void:
+	_locker_queue.append(request)
+	_next_locker()
+
+
+## Sends the next queued locker request after its client checks; a refusal (a notice) drops the rest.
+func _next_locker() -> void:
+	if _locker_pending or _locker_queue.is_empty():
+		return
+	var request: Dictionary = _locker_queue.pop_front()
+	var refusal: String = ""
+	var fields: Dictionary = {}
+	match int(request["kind"]):
+		ServerCashShop.Action.TO_INVENTORY:
+			var slot: int = _free_slot_for(int(request["serial"]))
+			if slot == 0:
+				refusal = INVENTORY_FULL
+			fields = {"serial": int(request["serial"]), "slot": slot}
+		ServerCashShop.Action.TO_LOCKER:
+			var tab: int = int(request["tab"])
+			var entry: Array = (_field.inventory.get(tab, {}) as Dictionary).get(int(request["slot"]), [])
+			var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+			if item == null:
+				_next_locker()
+				return
+			if int(item.info.get("noMoveToLocker", 0)) != 0:
+				refusal = CANNOT_MOVE
+			elif ServerPets.is_pet(item.id) and _field.pet_client != null and _field.pet_client.has_pet() \
+					and _field.pet_client.slot == int(request["slot"]):
+				refusal = PET_EQUIPPED
+			fields = {"tab": tab, "slot": int(request["slot"])}
+		_:
+			fields = {"serial": int(request["serial"])}
+	if not refusal.is_empty():
+		_locker_queue.clear()
+		_hud.show_notice(refusal)
+		return
+	_locker_pending = true
+	_send.call(Packet.cash_shop(int(request["kind"]), fields))
+
+
+## The first free slot of locker record [param serial]'s item tab (0 when full or the record is gone).
+func _free_slot_for(serial: int) -> int:
 	for record: Dictionary in locker:
 		if int(record.get("serial", 0)) != serial:
 			continue
@@ -478,7 +540,6 @@ func _to_inventory(serial: int) -> void:
 		var slots: Dictionary = _field.inventory.get(tab, {})
 		for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 			if not slots.has(slot):
-				_send.call(Packet.cash_shop(ServerCashShop.Action.TO_INVENTORY, {"serial": serial, "slot": slot}))
-				return
-		_hud.show_notice("Your inventory is full.")
-		return
+				return slot
+		return 0
+	return 0

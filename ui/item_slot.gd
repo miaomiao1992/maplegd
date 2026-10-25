@@ -65,6 +65,9 @@ var cooldown: SpriteData:
 			queue_redraw()
 ## False in the equipment window, which draws no counts.
 var show_count: bool = true
+## Draws the count whatever the item (the Cash Shop's inventory panel), and where it starts.
+var always_count: bool = false
+var count_offset: Vector2 = COUNT_OFFSET
 ## The cash "C" badge (on unless the caller hides it) and the expiry clock (the inventory turns it on).
 var show_cash_badge: bool = true
 var show_expiry: bool = false
@@ -135,7 +138,7 @@ func _draw() -> void:
 		var clock: SpriteData = icon_layout.get_canvas(EXPIRY_BADGE) if icon_layout != null else null
 		if clock != null:
 			draw_texture(clock.texture, ICON_BASE - Vector2(clock.origin))
-	if show_count and _has_count(item_id):
+	if show_count and (always_count or _has_count(item_id)):
 		_draw_count()
 	if dimmed:
 		var dim_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
@@ -181,10 +184,10 @@ func _draw_count() -> void:
 	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
 	if basic == null:
 		return
-	var x: float = COUNT_OFFSET.x
+	var x: float = count_offset.x
 	for digit: String in str(count):
 		var sprite: SpriteData = basic.get_canvas("%s/%s" % [COUNT_DIGITS, digit])
 		if sprite == null:
 			continue
-		draw_texture(sprite.texture, Vector2(x, COUNT_OFFSET.y) - Vector2(sprite.origin))
+		draw_texture(sprite.texture, Vector2(x, count_offset.y) - Vector2(sprite.origin))
 		x += sprite.texture.get_width()

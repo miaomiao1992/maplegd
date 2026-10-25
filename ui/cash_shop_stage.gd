@@ -49,9 +49,10 @@ signal cart_buy_requested(sns: Array[int])
 signal detail_requested(sn: int)
 signal balance_requested
 signal guide_requested
-signal to_inventory_requested(serial: int)
-signal to_locker_requested(tab: int, slot: int)
-signal delete_requested(serial: int)
+## The selected items to move or delete, in their shown order (the client sends them one at a time).
+signal to_inventory_requested(serials: Array[int])
+signal to_locker_requested(slots: Array[Vector2i])
+signal delete_requested(serials: Array[int])
 
 const UI_NAME: String = "CashShopUI"
 const TEMPLATES: Array[String] = ["saleEntry", "checkOut", "slotEntity", "sendGift", "receiveGift", "packageDetail",
@@ -98,6 +99,8 @@ const AVATAR_AT := Vector2(319, 244)
 const PET_AT := Vector2(399, 241)
 ## SP 540 (live 2026-10-25_20-46-32).
 const DELETE_QUESTION: String = "The selected item will be deleted.\r\nAre you sure you want to delete this item?"
+## SP 694: a noRemove item is in the selection (the delete batch stops before asking).
+const CANNOT_DELETE: String = "This item cannot be deleted."
 ## The try-on row: 6 icons 38 px apart; SP 6005.
 const TRY_PER_PAGE: int = 6
 const TRY_STEP: float = 38.0
@@ -485,25 +488,32 @@ func _connect_panels(context: Control) -> void:
 	var locker_grid: CashShopItemGrid = locker_group.get_node(^"Grid")
 	var inventory_grid: CashShopItemGrid = inventory_group.get_node(^"Grid")
 	# A double-click moves the item to the other panel (live; no confirmation).
-	locker_grid.activated.connect(_move_to_inventory)
-	inventory_grid.activated.connect(_move_to_locker)
+	locker_grid.activated.connect(func(index: int) -> void:
+		if index >= 0 and index < _locker_shown.size():
+			to_inventory_requested.emit([int(_locker_shown[index].get("serial", 0))] as Array[int]))
+	inventory_grid.activated.connect(func(index: int) -> void:
+		if index >= 0 and index < _inventory_shown.size():
+			to_locker_requested.emit([Vector2i(int(_inventory_shown[index]["tab"]),
+					int(_inventory_shown[index]["slot"]))] as Array[Vector2i]))
 	locker_grid.hide_single_count = true
 	locker_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
 	inventory_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
 	var to_inventory: TextureButton = locker_group.get_node(^"button_moveToInven")
-	to_inventory.pressed.connect(func() -> void: _move_to_inventory(locker_grid.selected_index))
+	to_inventory.pressed.connect(func() -> void:
+		var serials: Array[int] = []
+		for record: Dictionary in locker_grid.get_selected_entries():
+			serials.append(int(record.get("serial", 0)))
+		if not serials.is_empty():
+			to_inventory_requested.emit(serials))
 	var destroy: TextureButton = locker_group.get_node(^"button_destroy")
-	destroy.pressed.connect(func() -> void:
-		var record: Dictionary = locker_grid.get_selected()
-		if not record.is_empty():
-			var serial: int = int(record.get("serial", 0))
-			var hud: Hud = _find_hud()
-			if hud != null:
-				hud.ask_yes_no(DELETE_QUESTION, func() -> void: delete_requested.emit(serial))
-			else:
-				delete_requested.emit(serial))
+	destroy.pressed.connect(_ask_delete)
 	var to_locker: TextureButton = inventory_group.get_node(^"button_moveToLocker")
-	to_locker.pressed.connect(func() -> void: _move_to_locker(inventory_grid.selected_index))
+	to_locker.pressed.connect(func() -> void:
+		var slots: Array[Vector2i] = []
+		for entry: Dictionary in inventory_grid.get_selected_entries():
+			slots.append(Vector2i(int(entry["tab"]), int(entry["slot"])))
+		if not slots.is_empty():
+			to_locker_requested.emit(slots))
 	(locker_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void: _show_locker())
 	(inventory_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void:
 		_show_inventory())
@@ -528,6 +538,7 @@ func _connect_panels(context: Control) -> void:
 			var art: TextureRect = inventory_group.get_node("Tabs/Tab%d" % index)
 			if Rect2(art.position, art.size).has_point(click.position) and index != inventory_tab:
 				inventory_tab = index
+				(inventory_group.get_node(^"Grid") as CashShopItemGrid).clear_selection()
 				_show_inventory()
 				return)
 	inventory_group.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -625,20 +636,31 @@ func _show_no_result(group: Control, empty: bool) -> void:
 func _update_move_buttons() -> void:
 	var locker_grid: CashShopItemGrid = get_node(^"cashLocker/Grid")
 	var inventory_grid: CashShopItemGrid = get_node(^"itemInven/Grid")
-	var in_locker: bool = not locker_grid.get_selected().is_empty()
+	var in_locker: bool = not locker_grid.get_selected_entries().is_empty()
 	(get_node(^"cashLocker/button_moveToInven") as TextureButton).disabled = not in_locker
 	(get_node(^"cashLocker/button_destroy") as TextureButton).disabled = not in_locker
-	(get_node(^"itemInven/button_moveToLocker") as TextureButton).disabled = inventory_grid.get_selected().is_empty()
+	(get_node(^"itemInven/button_moveToLocker") as TextureButton).disabled = \
+			inventory_grid.get_selected_entries().is_empty()
 
 
-func _move_to_inventory(index: int) -> void:
-	if index >= 0 and index < _locker_shown.size():
-		to_inventory_requested.emit(int(_locker_shown[index].get("serial", 0)))
-
-
-func _move_to_locker(index: int) -> void:
-	if index >= 0 and index < _inventory_shown.size():
-		to_locker_requested.emit(int(_inventory_shown[index]["tab"]), int(_inventory_shown[index]["slot"]))
+## destroy (login-and-channels.md 7): a noRemove item in the selection stops it (SP 694); else SP 540 asks, and
+## Yes deletes every selected item.
+func _ask_delete() -> void:
+	var serials: Array[int] = []
+	var hud: Hud = _find_hud()
+	for record: Dictionary in (get_node(^"cashLocker/Grid") as CashShopItemGrid).get_selected_entries():
+		var item: ItemData = Assets.item(int(record.get("item_id", 0)))
+		if item != null and int(item.info.get("noRemove", 0)) != 0:
+			if hud != null:
+				hud.show_notice(CANNOT_DELETE)
+			return
+		serials.append(int(record.get("serial", 0)))
+	if serials.is_empty():
+		return
+	if hud != null:
+		hud.ask_yes_no(DELETE_QUESTION, func() -> void: delete_requested.emit(serials))
+	else:
+		delete_requested.emit(serials)
 
 
 ## The preview's character (its look and name tag), job / name row and pet.
