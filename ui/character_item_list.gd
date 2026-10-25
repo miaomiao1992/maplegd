@@ -3,11 +3,14 @@
 ## ("ItemListEntry/backgrnd" 211 × 35 + "entryMargin" 3). A row has the icon centered on x 18 with its base at y 33,
 ## the name at (43, 1) and "ReqLv" (#4A6AAF, Arial 11) at (43, 19) with the required level at (79, 19), Arial 12. The
 ## VScr4 bar sits at (225, 31), 115 long; "button:hide" closes the list. The order is the equip slot order
-## (assumed, matching the live screenshots), and the wheel scrolls one row (assumed).
+## (assumed, matching the live screenshots), and the wheel scrolls one row (assumed). Its scene
+## (res://ui/<client>/CharacterItemList.tscn, made by [method build_extras]) holds the art, the rows (back, icon,
+## name, label, level), the hide button and the scroll bar.
 class_name CharacterItemList
 extends Control
 
 const UI_NAME: String = "CharacterInfo"
+const SCENE_NAME: String = "CharacterItemList"
 const ROOT: String = "ItemList/"
 const ENTRY: String = "ItemListEntry/"
 const ICON_HALF_WIDTH: float = 16.0
@@ -15,41 +18,96 @@ const FONT_SIZE: int = 12
 const LABEL_FONT_SIZE: int = 11
 const LEVEL_LABEL: String = "ReqLv"
 const LEVEL_LABEL_COLOR := Color8(0x4A, 0x6A, 0xAF)
+const ROWS: NodePath = ^"Rows"
+const SCROLL: NodePath = ^"Scroll"
 
 ## Equipped item ids, in slot order.
 var items: Array = []
 var _first: int = 0
 var _layout: UiLayoutData
 var _scroll: UiScrollBar
-var _list: Control
+
+
+static func create() -> CharacterItemList:
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as CharacterItemList
+	var list := CharacterItemList.new()
+	list.build_extras()
+	return list
+
+
+## Adds the list's nodes (saved with its scene): the background, one row per visible entry, the hide button and the
+## scroll bar.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	if layout == null:
+		return
+	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
+	add_child(background)
+	size = background.size
+	var holder := Control.new()
+	holder.name = String(ROWS)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	var entry_back: SpriteData = layout.get_canvas(ENTRY + "backgrnd")
+	var pitch: float = (entry_back.texture.get_height() if entry_back != null else 35.0) \
+			+ int(layout.get_value(ROOT + "entryMargin", 3))
+	var top_left := Vector2(layout.get_vector(ROOT + "vector:entryList_lt"))
+	for index: int in int(layout.get_value(ROOT + "entryCount", 3)):
+		var row := Control.new()
+		row.name = "Row%d" % index
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.position = top_left + Vector2(0, pitch * index)
+		holder.add_child(row)
+		var back: TextureRect = UiSceneBuilder.make_canvas(layout, ENTRY + "backgrnd")
+		back.name = "Back"
+		back.position = Vector2.ZERO
+		row.add_child(back)
+		var icon := TextureRect.new()
+		icon.name = "Icon"
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+		row.add_child(_make_text("Name", FONT_SIZE, Color.BLACK, Vector2(layout.get_vector(ENTRY + "posName"))))
+		var label: UiText = _make_text("Label", LABEL_FONT_SIZE, LEVEL_LABEL_COLOR,
+				Vector2(layout.get_vector(ENTRY + "posLevelLabel")))
+		label.text = LEVEL_LABEL
+		row.add_child(label)
+		row.add_child(_make_text("Level", FONT_SIZE, Color.BLACK, Vector2(layout.get_vector(ENTRY + "posLevel"))))
+	var hide_button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:hide")
+	hide_button.name = "hide"
+	add_child(hide_button)
+	var scroll := UiScrollBar.new()
+	scroll.name = String(SCROLL)
+	scroll.pieces = str(layout.get_value(ROOT + "scroll:entryScroll/path", "UI/Basic.img/VScr4")).get_file()
+	scroll.position = Vector2(layout.get_vector(ROOT + "scroll:entryScroll/lt"))
+	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scroll:entryScroll/length", 115)))
+	add_child(scroll)
+
+
+static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2) -> UiText:
+	var text := UiText.new()
+	text.name = text_name
+	text.font = Assets.ui_font(font_size)
+	text.font_size = font_size
+	text.color = color
+	text.position = at
+	return text
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_layout = Assets.ui_layout(UI_NAME)
-	if _layout == null:
+	if _layout == null or not has_node(SCROLL):
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, ROOT + "backgrnd")
-	add_child(background)
-	size = background.size
-	_list = Control.new()
-	_list.size = size
-	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_list.draw.connect(_draw_entries)
-	add_child(_list)
-	var hide_button: TextureButton = UiSceneBuilder.make_button(_layout, ROOT + "button:hide")
-	hide_button.name = "hide"
+	var hide_button: TextureButton = get_node(^"hide")
 	Hud.add_button_sounds(hide_button)
 	hide_button.pressed.connect(func() -> void: visible = false)
-	add_child(hide_button)
-	_scroll = UiScrollBar.new()
-	_scroll.pieces = str(_layout.get_value(ROOT + "scroll:entryScroll/path", "UI/Basic.img/VScr4")).get_file()
-	_scroll.position = Vector2(_layout.get_vector(ROOT + "scroll:entryScroll/lt"))
-	_scroll.size = Vector2(15, int(_layout.get_value(ROOT + "scroll:entryScroll/length", 115)))
+	_scroll = get_node(SCROLL)
 	_scroll.scrolled.connect(func(first: int) -> void:
 		_first = first
-		_list.queue_redraw())
-	add_child(_scroll)
+		_show_rows())
 	set_items(items)
 
 
@@ -59,44 +117,33 @@ func set_items(item_ids: Array) -> void:
 	_first = 0
 	if _scroll != null:
 		_scroll.set_range(items.size(), _get_count(), 0)
-		_list.queue_redraw()
+		_show_rows()
 
 
 func _get_count() -> int:
 	return int(_layout.get_value(ROOT + "entryCount", 3))
 
 
-func _draw_entries() -> void:
-	var entry_back: SpriteData = _layout.get_canvas(ENTRY + "backgrnd")
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if entry_back == null or font == null:
-		return
-	var pitch: float = entry_back.texture.get_height() + int(_layout.get_value(ROOT + "entryMargin", 3))
-	var top_left := Vector2(_layout.get_vector(ROOT + "vector:entryList_lt"))
+## Fills the rows from [member _first]: the icon centered on posIcon's x with its base at its y, the name and the
+## required level.
+func _show_rows() -> void:
 	var icon_at := Vector2(_layout.get_vector(ENTRY + "posIcon")) - Vector2(ICON_HALF_WIDTH, 0)
-	var name_at := Vector2(_layout.get_vector(ENTRY + "posName"))
-	var label_at := Vector2(_layout.get_vector(ENTRY + "posLevelLabel"))
-	var level_at := Vector2(_layout.get_vector(ENTRY + "posLevel"))
-	var ascent: float = font.get_ascent(FONT_SIZE)
-	var label_font: Font = Assets.ui_font(LABEL_FONT_SIZE)
-	if label_font == null:
-		label_font = font
-	for row: int in mini(_get_count(), items.size() - _first):
+	var holder: Control = get_node(ROWS)
+	for row: int in holder.get_child_count():
+		var row_node: Control = holder.get_child(row)
+		row_node.visible = _first + row < items.size()
+		if not row_node.visible:
+			continue
 		var item_id: int = int(items[_first + row])
-		var at: Vector2 = top_left + Vector2(0, pitch * row)
-		_list.draw_texture(entry_back.texture, at)
-		var icon: SpriteData = ItemSlot.get_icon(item_id)
-		if icon != null:
-			_list.draw_texture(icon.texture, at + icon_at - Vector2(icon.origin))
+		var icon_art: SpriteData = ItemSlot.get_icon(item_id)
+		var icon: TextureRect = row_node.get_node(^"Icon")
+		icon.texture = icon_art.texture if icon_art != null else null
+		if icon_art != null:
+			icon.position = icon_at - Vector2(icon_art.origin)
+			icon.size = icon_art.texture.get_size()
 		var item: ItemData = Assets.item(item_id)
-		var item_name: String = item.item_name if item != null else ""
-		var required: int = int(item.info.get("reqLevel", 0)) if item != null else 0
-		_list.draw_string(font, at + name_at + Vector2(0, ascent), item_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-				Color.BLACK)
-		_list.draw_string(label_font, at + label_at + Vector2(0, label_font.get_ascent(LABEL_FONT_SIZE)), LEVEL_LABEL,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, LEVEL_LABEL_COLOR)
-		_list.draw_string(font, at + level_at + Vector2(0, ascent), str(required), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE, Color.BLACK)
+		(row_node.get_node(^"Name") as UiText).text = item.item_name if item != null else ""
+		(row_node.get_node(^"Level") as UiText).text = str(int(item.info.get("reqLevel", 0)) if item != null else 0)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -105,6 +152,6 @@ func _gui_input(event: InputEvent) -> void:
 		var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 		_scroll.set_range(items.size(), _get_count(), _first + step)
 		_first = _scroll.first
-		_list.queue_redraw()
+		_show_rows()
 	if click != null:
 		accept_event()

@@ -22,6 +22,8 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"LoginCharSelect": "res://login/char_select_window.gd", "LoginNewChar": "res://login/new_char_window.gd",
 		"LoginNotice": "res://login/login_notice.gd", "LoginStatusDialog": "res://login/login_status_dialog.gd",
 		"PartyHpWindow": "res://ui/party_hp_window.gd",
+		"CharacterInfoWindow": "res://ui/character_info_window.gd",
+		"CharacterItemList": "res://ui/character_item_list.gd",
 		"MinimapWindow": "res://ui/minimap_window.gd",
 		"FieldTimer": "res://ui/field_timer.gd", "QuestCompleteNotice": "res://ui/quest_complete_notice.gd",
 		"WorldMapWindow": "res://ui/world_map_window.gd", "QuestHelper": "res://ui/quest_helper.gd",

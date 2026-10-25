@@ -1,0 +1,238 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/character_item_list.gd" id="1_byr8w"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/CharacterInfo.png" id="2_6yt1v"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_2wse1"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_mg4w8"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="5_q8x0h"]
+[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="6_7ytwc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_32"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(1, 499, 246, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(236, 776, 211, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(581, 869, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(595, 869, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_36"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(623, 869, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35"]
+atlas = ExtResource("2_6yt1v")
+region = Rect2(609, 869, 12, 12)
+
+[node name="CharacterItemList" type="Control" unique_id=536859457]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 246.0
+offset_bottom = 160.0
+script = ExtResource("1_byr8w")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1541852743]
+layout_mode = 0
+offset_right = 246.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_32")
+expand_mode = 1
+
+[node name="Rows" type="Control" parent="." unique_id=277286791]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Row0" type="Control" parent="Rows" unique_id=497613218]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 31.0
+offset_right = 9.0
+offset_bottom = 31.0
+mouse_filter = 2
+
+[node name="Back" type="TextureRect" parent="Rows/Row0" unique_id=1432210678]
+layout_mode = 0
+offset_right = 211.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_37")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="Rows/Row0" unique_id=1852594198]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Rows/Row0" unique_id=737261378]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 1.0
+offset_right = 43.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Control" parent="Rows/Row0" unique_id=246955231]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 19.0
+offset_right = 43.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+text = "ReqLv"
+font = ExtResource("5_q8x0h")
+font_size = 11
+color = Color(0.2901961, 0.41568628, 0.6862745, 1)
+
+[node name="Level" type="Control" parent="Rows/Row0" unique_id=274812948]
+anchors_preset = 0
+offset_left = 79.0
+offset_top = 19.0
+offset_right = 79.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="Row1" type="Control" parent="Rows" unique_id=130035782]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 69.0
+offset_right = 9.0
+offset_bottom = 69.0
+mouse_filter = 2
+
+[node name="Back" type="TextureRect" parent="Rows/Row1" unique_id=1260418712]
+layout_mode = 0
+offset_right = 211.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_37")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="Rows/Row1" unique_id=1669784983]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Rows/Row1" unique_id=68724929]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 1.0
+offset_right = 43.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Control" parent="Rows/Row1" unique_id=1514983754]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 19.0
+offset_right = 43.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+text = "ReqLv"
+font = ExtResource("5_q8x0h")
+font_size = 11
+color = Color(0.2901961, 0.41568628, 0.6862745, 1)
+
+[node name="Level" type="Control" parent="Rows/Row1" unique_id=1343888489]
+anchors_preset = 0
+offset_left = 79.0
+offset_top = 19.0
+offset_right = 79.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="Row2" type="Control" parent="Rows" unique_id=1911767626]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 107.0
+offset_right = 9.0
+offset_bottom = 107.0
+mouse_filter = 2
+
+[node name="Back" type="TextureRect" parent="Rows/Row2" unique_id=379063786]
+layout_mode = 0
+offset_right = 211.0
+offset_bottom = 35.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_37")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="Rows/Row2" unique_id=2120626427]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Rows/Row2" unique_id=1528129073]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 1.0
+offset_right = 43.0
+offset_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Control" parent="Rows/Row2" unique_id=816272197]
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 19.0
+offset_right = 43.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+text = "ReqLv"
+font = ExtResource("5_q8x0h")
+font_size = 11
+color = Color(0.2901961, 0.41568628, 0.6862745, 1)
+
+[node name="Level" type="Control" parent="Rows/Row2" unique_id=1551467466]
+anchors_preset = 0
+offset_left = 79.0
+offset_top = 19.0
+offset_right = 79.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_2wse1")
+font = ExtResource("4_mg4w8")
+color = Color(0, 0, 0, 1)
+
+[node name="hide" type="TextureButton" parent="." unique_id=1758199386]
+layout_mode = 0
+offset_left = 227.0
+offset_top = 7.0
+offset_right = 227.0
+offset_bottom = 7.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_33")
+texture_pressed = SubResource("AtlasTexture_34")
+texture_hover = SubResource("AtlasTexture_36")
+texture_disabled = SubResource("AtlasTexture_35")
+metadata/id = 2001
+
+[node name="Scroll" type="Control" parent="." unique_id=1893601992]
+anchors_preset = 0
+offset_left = 225.0
+offset_top = 31.0
+offset_right = 240.0
+offset_bottom = 146.0
+script = ExtResource("6_7ytwc")
+pieces = "VScr4"
