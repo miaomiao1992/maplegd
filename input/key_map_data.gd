@@ -38,7 +38,20 @@ const MENU_CHANNEL: int = 45
 const MENU_CASH_SHOP: int = 22
 const MENU_SHORTCUT: int = 14
 const MENU_QUICK_SLOT: int = 15
+## Toggles the chat log window's show / hide, like ChatLogMin / ChatLogMax ("Chat+").
 const MENU_CHAT_EXPAND: int = 16
+## The chat targets (on key-up only): All, the whisper name prompt, Party, Buddy (ui-windows.md "Menu functions in
+## detail").
+const MENU_CHAT_ALL: int = 10
+const MENU_CHAT_WHISPER: int = 11
+const MENU_CHAT_PARTY: int = 12
+const MENU_CHAT_BUDDY: int = 13
+## The menu functions that act when their key is let go.
+const KEY_UP_MENUS: Array[int] = [MENU_CHAT_ALL, MENU_CHAT_WHISPER, MENU_CHAT_PARTY, MENU_CHAT_BUDDY]
+## Hides all UI, the cursor too (F11 by default).
+const MENU_PICTURE_MODE: int = 48
+## Toggles the master mute.
+const MENU_MUTE: int = 202
 const MENU_KEYSET_1: int = 204
 const MENU_KEYSET_2: int = 205
 const MENU_KEYSET_3: int = 206

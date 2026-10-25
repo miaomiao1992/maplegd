@@ -20,6 +20,12 @@ signal trade_wanted(character_id: int)
 signal mailbox_wanted
 ## The Crafting key or the Shortcut menu's Crafting entry.
 signal crafting_wanted
+## The Cash Shop key (the status bar button's path).
+signal cash_shop_wanted
+## The Whisper key: the whisper name prompt.
+signal whisper_wanted
+## Picture Mode started or ended.
+signal picture_mode_changed(on: bool)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
 
@@ -27,6 +33,18 @@ signal quick_slot_keys_changed(keys: Array[int])
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
+## The chat-target keys' targets: All, Party, Buddy ([ChatInput] targets).
+const CHAT_TARGETS: Dictionary[int, int] = {
+	KeyMapData.MENU_CHAT_ALL: 0, KeyMapData.MENU_CHAT_PARTY: 3, KeyMapData.MENU_CHAT_BUDDY: 1,
+}
+## SP 4920 and 4921, shown when Picture Mode starts.
+const PICTURE_MODE_RULES: String = \
+		"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
+const PICTURE_MODE_END: String = \
+		"You can either press the picture mode hotkey again or the Esc button to end picture mode."
+## SP 5325: the master mute was turned off while every channel's stays on.
+const ALL_MUTED: String = "All sounds are muted."
+const MUTE_CHANNELS: Array[String] = ["mute_bgm", "mute_se", "mute_mob", "mute_skill"]
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
@@ -104,6 +122,9 @@ var npc_dialog: NpcDialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
 var _root := Control.new()
+## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
+## functions in detail").
+var picture_mode: bool = false
 ## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
 var cash_shop_stage: CashShopStage
 ## What Esc does in the Cash Shop when no dialog is open (asks to leave).
@@ -644,6 +665,7 @@ func ask_text(prompt: String, limit: int, on_text: Callable) -> void:
 ## Opens the revive window (decomp/spec/field.md "Death and revive"; not modal), unless it is open. Its town button
 ## calls [param on_town] when the exclusive gate lets the request out (then it closes).
 func show_revive(on_the_spot: bool, on_town: Callable) -> void:
+	set_picture_mode(false)
 	if is_instance_valid(revive_window):
 		return
 	revive_window = ReviveWindow.create(on_the_spot)
@@ -874,6 +896,8 @@ func show_modal(dialog: Control) -> void:
 
 
 func _show_modal(dialog: Control) -> void:
+	# Any notice or Yes / No ends Picture Mode.
+	set_picture_mode(false)
 	# A notice or yes / no dialog plays DlgNotice (audio.md 11).
 	if dialog is NoticeDialog:
 		Sfx.play(_root, "UI/DlgNotice")
@@ -1164,7 +1188,29 @@ func _track_escape(window: Control, close: Callable) -> void:
 
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
 func run_menu_function(id: int) -> void:
+	if picture_mode:
+		# During Picture Mode only its own key, the Menu / Shortcut popups (they end it), Mute and screenshots act
+		# (M: CW's handler is virtualized).
+		if id not in [KeyMapData.MENU_PICTURE_MODE, KeyMapData.MENU_MENU, KeyMapData.MENU_SHORTCUT,
+				KeyMapData.MENU_MUTE, KeyMapData.MENU_SCREENSHOT]:
+			return
+		if id != KeyMapData.MENU_MUTE and id != KeyMapData.MENU_SCREENSHOT:
+			set_picture_mode(false)
+			if id == KeyMapData.MENU_PICTURE_MODE:
+				return
 	match id:
+		KeyMapData.MENU_PICTURE_MODE:
+			set_picture_mode(true)
+		KeyMapData.MENU_MUTE:
+			_toggle_mute()
+		KeyMapData.MENU_CHAT_ALL, KeyMapData.MENU_CHAT_PARTY, KeyMapData.MENU_CHAT_BUDDY:
+			# No prefix and no party or buddy check (ui-windows.md "Menu functions in detail").
+			if status_bar != null:
+				status_bar.chat_input.select_target(CHAT_TARGETS[id])
+		KeyMapData.MENU_CHAT_WHISPER:
+			whisper_wanted.emit()
+		KeyMapData.MENU_CASH_SHOP:
+			cash_shop_wanted.emit()
 		KeyMapData.MENU_SCREENSHOT:
 			screenshots.press(Time.get_ticks_msec())
 		KeyMapData.MENU_ITEM:
@@ -1212,8 +1258,36 @@ func run_menu_function(id: int) -> void:
 				status_bar.submenu.toggle("menu")
 
 
+## Starts or ends Picture Mode: starting it shows SP 4920 / 4921 in the chat log (M on where they show).
+func set_picture_mode(on: bool) -> void:
+	if on == picture_mode:
+		return
+	picture_mode = on
+	visible = not on
+	GameCursor.hidden = on
+	if on:
+		chat_log.add_line(PICTURE_MODE_RULES, ChatLog.SYSTEM)
+		chat_log.add_line(PICTURE_MODE_END, ChatLog.SYSTEM)
+	picture_mode_changed.emit(on)
+
+
+## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
+func _toggle_mute() -> void:
+	var options: GameOptions = GameOptions.get_options()
+	var muting: bool = not options.is_on("mute_master")
+	options.set_value("mute_master", 1 if muting else 0)
+	options.apply()
+	options.save()
+	if not muting and MUTE_CHANNELS.all(func(option: String) -> bool: return options.is_on(option)):
+		chat_log.add_line(ALL_MUTED, ChatLog.SYSTEM)
+
+
 ## A click anywhere but a key target ends a skill carry (the carried item ends with its inventory hold).
 func _input(event: InputEvent) -> void:
+	# Picture Mode ignores the mouse (a click doesn't end it either).
+	if picture_mode and event is InputEventMouseButton:
+		get_viewport().set_input_as_handled()
+		return
 	var button := event as InputEventMouseButton
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -1259,7 +1333,13 @@ func _ready() -> void:
 	_popups.add_child(_carried_icon)
 	key_router.name = "KeyRouter"
 	key_router.menu_handler = run_menu_function
-	key_router.escape_handler = close_top_window
+	key_router.escape_handler = func() -> bool:
+		# Esc ends Picture Mode, and nothing else happens.
+		if picture_mode:
+			set_picture_mode(false)
+			return true
+		return close_top_window()
+	key_router.quiet = func() -> bool: return picture_mode
 	add_child(key_router)
 	screenshots.name = "Screenshots"
 	screenshots.refused.connect(func(text: String) -> void: chat_log.add_line(text, ChatLog.SYSTEM))

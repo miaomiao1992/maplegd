@@ -72,6 +72,8 @@ var typing: Callable = func() -> bool: return false
 var blocked: Callable = func() -> bool: return false
 ## While true (chat typing, an NPC dialog), menu-function presses aren't dispatched.
 var menus_blocked: Callable = func() -> bool: return false
+## While true (Picture Mode), item keys and NPC Chat do nothing.
+var quiet: Callable = func() -> bool: return false
 
 ## The key repeating now (−1 for none) and when it next repeats.
 var _repeat_scan: int = -1
@@ -163,9 +165,12 @@ func _process(_delta: float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	# The OS's own repeats are ignored: the generator above makes them (ui-windows.md "Keys in play").
-	if key == null or not key.pressed or key_map == null:
+	if key == null or key_map == null:
 		return
+	if not key.pressed:
+		_run_key_up(key)
+		return
+	# The OS's own repeats are ignored: the generator above makes them (ui-windows.md "Keys in play").
 	if key.echo:
 		get_viewport().set_input_as_handled()
 		return
@@ -176,6 +181,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_repeat_scan = scan
 		_repeat_at_ms = Time.get_ticks_msec() + REPEAT_DELAY_MS
 	if _dispatch(scan, false):
+		get_viewport().set_input_as_handled()
+
+
+## The chat-target functions act when their key is let go.
+func _run_key_up(key: InputEventKey) -> void:
+	var scan: int = ScanCodes.from_event(key)
+	if scan < 0:
+		return
+	var binding: Array = key_map.get_binding(scan)
+	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in KeyMapData.KEY_UP_MENUS \
+			and not menus_blocked.call():
+		menu_handler.call(int(binding[1]))
 		get_viewport().set_input_as_handled()
 
 
@@ -223,17 +240,21 @@ func _run(binding: Array, scan: int, repeat: bool) -> bool:
 				skill_handler.call(int(binding[1]))
 			return true
 		KeyMapData.Type.MENU:
-			menu_handler.call(int(binding[1]))
+			# The chat targets wait for key-up (a pad button has none: it acts on the press).
+			if scan < 0 or int(binding[1]) not in KeyMapData.KEY_UP_MENUS:
+				menu_handler.call(int(binding[1]))
 			return true
 		KeyMapData.Type.ITEM:
-			item_handler.call(int(binding[1]))
+			if not quiet.call():
+				item_handler.call(int(binding[1]))
 			return true
 		KeyMapData.Type.ACTION:
 			if int(binding[1]) in PRESS_ACTIONS:
 				action_handler.call(int(binding[1]), repeat)
 				return true
 			if int(binding[1]) == KeyMapData.ACTION_NPC_CHAT:
-				npc_chat_handler.call()
+				if not quiet.call():
+					npc_chat_handler.call()
 				return true
 			elif int(binding[1]) == KeyMapData.ACTION_SIT:
 				sit_handler.call()

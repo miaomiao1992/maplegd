@@ -32,6 +32,8 @@ const CONTROLLER_STATES: Dictionary[int, int] = {WORLD_OBJECT: 18, BUTTON: 29}
 
 ## An item (or skill) is held on the cursor (set by the window holding it).
 static var dragging: bool = false
+## Picture Mode hides the cursor.
+static var hidden: bool = false
 ## A state a control holds while it captures the mouse (the chat log's resize: 9), over everything else; −1 for none.
 static var forced_state: int = -1
 ## Whether an object of the world (an NPC) is under the mouse at [param at] (window pixels); set by the field.
@@ -93,7 +95,7 @@ func _process(_delta: float) -> void:
 	var at: Vector2 = (mouse / ui_scale).floor()
 	at.x = minf(at.x, window_size.x / ui_scale - RIGHT_MARGIN)
 	_sprite.position = at
-	_sprite.modulate.a = 0.0 if Time.get_ticks_msec() - _last_mouse_ms >= IDLE_HIDE_MS else 1.0
+	_sprite.modulate.a = 0.0 if hidden or Time.get_ticks_msec() - _last_mouse_ms >= IDLE_HIDE_MS else 1.0
 	set_state(_get_wanted_state(mouse))
 
 

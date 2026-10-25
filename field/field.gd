@@ -461,6 +461,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
+	# A map change ends Picture Mode.
+	hud.set_picture_mode(false)
 	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
 	hud.exclusive_gate.clear()
 	regen = RegenRequests.new()
@@ -623,6 +625,8 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS
 			or not hud.exclusive_gate.can_send(player.stats.hp > 0, EXCLUSIVE_GAP_MS)):
 		return
+	# Using a portal ends Picture Mode.
+	hud.set_picture_mode(false)
 	if portal.target_map == PortalList.NO_MAP:
 		if portal.type in PortalList.SCRIPT_TYPES:
 			request_script_portal(portal)
@@ -853,6 +857,8 @@ func _add_hud() -> void:
 			connection.send(message),
 		func() -> String: return player_stats.character_name,
 		player_stats.is_gm)
+	# The Whisper key asks for the name, like /w alone.
+	hud.whisper_wanted.connect(func() -> void: whisper_client.run_command("/w"))
 	buddy_client = BuddyClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message),
@@ -902,6 +908,7 @@ func _add_hud() -> void:
 	hud.status_bar.button_clicked.connect(func(button_name: String) -> void:
 		if button_name == "CashShop":
 			cash_shop_client.enter())
+	hud.cash_shop_wanted.connect(func() -> void: cash_shop_client.enter())
 	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
