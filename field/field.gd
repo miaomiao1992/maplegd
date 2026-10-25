@@ -118,6 +118,8 @@ const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
 const LOGIN_STAGE: String = "res://login/login_stage.tscn"
 ## The Logout question (login-and-channels.md "Logout to character select").
 const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
+## SP 6052: the system menu's Quit.
+const QUIT_QUESTION: String = "Are you sure you want to quit?"
 ## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
 const PORTABLE_STORAGE_ASK: String = "Once used, Portable Storage cannot be\nused again for 1 hour.\n" \
 		+ "Are you sure you want to use the\nPortable Storage?"
@@ -1007,6 +1009,14 @@ func _add_hud() -> void:
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
+	# Quit: closing the connection makes the server save the character (Quit Game sends nothing), then the game
+	# closes.
+	hud.quit_wanted.connect(func() -> void:
+		hud.ask_yes_no(QUIT_QUESTION, func() -> void:
+			if connection != null:
+				connection.close()
+				connection = null
+			get_tree().quit()))
 	hud.logout_wanted.connect(func() -> void:
 		hud.ask_yes_no(LOGOUT_QUESTION, func() -> void:
 			if connection != null:
