@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://login/login_status_dialog.gd" id="1_s1xd2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login.png" id="2_e8gsv"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_lqdya"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login_1.png" id="4_pxlss"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_e8gsv")
+region = Rect2(1699, 3702, 251, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_191"]
+atlas = ExtResource("4_pxlss")
+region = Rect2(613, 1380, 72, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_193"]
+atlas = ExtResource("4_pxlss")
+region = Rect2(761, 1380, 72, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_192"]
+atlas = ExtResource("4_pxlss")
+region = Rect2(687, 1380, 72, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_194"]
+atlas = ExtResource("4_pxlss")
+region = Rect2(835, 1380, 72, 23)
+
+[node name="LoginStatusDialog" type="Control" unique_id=922312096]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_s1xd2")
+
+[node name="Box" type="Control" parent="." unique_id=880211027]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="Box" unique_id=1886843932]
+layout_mode = 0
+offset_right = 251.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2")
+expand_mode = 1
+
+[node name="Lines" type="Control" parent="Box" unique_id=1973716644]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Line0" type="Control" parent="Box/Lines" unique_id=1932335969]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line0" unique_id=1998226602]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line0" unique_id=1370872017]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line0" unique_id=1008841410]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line0" unique_id=1267930793]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line1" type="Control" parent="Box/Lines" unique_id=530636657]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line1" unique_id=2111465771]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line1" unique_id=1176422433]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line1" unique_id=315021243]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line1" unique_id=1714595479]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line2" type="Control" parent="Box/Lines" unique_id=1886139975]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line2" unique_id=786565191]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line2" unique_id=95079593]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line2" unique_id=2006259788]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line2" unique_id=2099662713]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line3" type="Control" parent="Box/Lines" unique_id=1936567313]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line3" unique_id=1338863049]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line3" unique_id=1575841540]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line3" unique_id=1417909913]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line3" unique_id=207848967]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line4" type="Control" parent="Box/Lines" unique_id=61126837]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line4" unique_id=864210427]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line4" unique_id=1067599468]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line4" unique_id=2040236875]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line4" unique_id=1644846896]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line5" type="Control" parent="Box/Lines" unique_id=1790546040]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line5" unique_id=453851598]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line5" unique_id=211891804]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line5" unique_id=642996200]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line5" unique_id=928666001]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line6" type="Control" parent="Box/Lines" unique_id=1422230326]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line6" unique_id=1343840302]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line6" unique_id=1344673700]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line6" unique_id=1780925509]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line6" unique_id=1831224242]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Line7" type="Control" parent="Box/Lines" unique_id=1870388455]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Run0" type="Control" parent="Box/Lines/Line7" unique_id=1149141654]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run1" type="Control" parent="Box/Lines/Line7" unique_id=2040825832]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run2" type="Control" parent="Box/Lines/Line7" unique_id=1580625620]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Run3" type="Control" parent="Box/Lines/Line7" unique_id=854539093]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")
+
+[node name="Confirm" type="TextureButton" parent="Box" unique_id=66001788]
+layout_mode = 0
+offset_left = 91.0
+offset_top = 107.0
+offset_right = 91.0
+offset_bottom = 107.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_191")
+texture_pressed = SubResource("AtlasTexture_193")
+texture_hover = SubResource("AtlasTexture_192")
+texture_disabled = SubResource("AtlasTexture_194")
+
+[node name="Label" type="Control" parent="Box/Confirm" unique_id=1788189529]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3_lqdya")

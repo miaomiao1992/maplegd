@@ -399,6 +399,8 @@ func _on_delete_result(character_id: int, result: int, reserved_at: int) -> void
 			_entries = _entries.filter(func(entry: Dictionary) -> bool: return int(entry["id"]) != character_id)
 			if characters != null:
 				characters.set_characters(_entries, _last_selected)
+		LoginServer.DeleteResult.HOUSE_OWNER:
+			_notices.add_child(LoginStatusDialog.create(LoginStatusDialog.HOUSE_OWNER_TEXT))
 		_:
 			show_notice("cannotProcessRequest")
 
