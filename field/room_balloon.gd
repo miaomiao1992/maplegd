@@ -3,7 +3,8 @@
 ## "status1" (open) or "status2" (in game) at (60, 39) with the users / max digits at (69, 41) / (89, 41). A shop: the
 ## permit's "backgrnd_PlayerShop/<id>" (or the plain one), "icon" at (5, 41), "canEnter" / "cannotEnter" at (60, 39).
 ## The title (Arial 12 black) wraps in (6, 6)-(106, 34), at most 2 lines, the second 11 px lower (live). Centered on
-## the owner with its bottom 75 px above the feet (M). A click inside it enters (shops only when open).
+## the owner with its bottom 75 px above the feet (M). A click inside it enters (shops only when open). Its parts are
+## child nodes, made again for each balloon: the art and icons as [TextureRect]s, the title rows as [UiText]s.
 class_name RoomBalloon
 extends Node2D
 
@@ -51,7 +52,7 @@ func set_balloon(data: Dictionary) -> void:
 	position = Vector2(-56.0, -BOTTOM_ABOVE_FEET - 63.0) if is_shop() and origin != Vector2.ZERO \
 			else Vector2(-floorf(width / 2.0), -BOTTOM_ABOVE_FEET - height)
 	_wrap_title(str(data.get("title", "")))
-	queue_redraw()
+	_show_parts()
 
 
 func is_shop() -> bool:
@@ -89,38 +90,57 @@ func _wrap_title(title: String) -> void:
 		rest = rest.substr(fitting).strip_edges()
 
 
-func _draw() -> void:
+## Makes the parts again: the background, the icons and digits, and the title rows.
+func _show_parts() -> void:
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if layout == null or _background == null:
 		return
-	draw_texture(_background.texture, -Vector2(_background.origin))
+	_add(_background.texture, -Vector2(_background.origin))
 	if is_shop():
-		_draw_piece(layout, "icon", SHOP_ICON_AT)
-		_draw_piece(layout, "canEnter" if bool(balloon.get("open", false)) else "cannotEnter", STATUS_AT)
+		_add_piece(layout, "icon", SHOP_ICON_AT)
+		_add_piece(layout, "canEnter" if bool(balloon.get("open", false)) else "cannotEnter", STATUS_AT)
 	else:
 		var game_icon: String = "icon_omok" if int(balloon.get("kind", 0)) == Packet.MINI_ROOM_OMOK \
 				else "icon_card%d" % clampi(int(balloon.get("board", 0)), 0, 2)
-		_draw_piece(layout, game_icon, GAME_ICON_AT)
-		_draw_piece(layout, "icon_private" if bool(balloon.get("private", false)) else "icon_public", PRIVACY_AT)
+		_add_piece(layout, game_icon, GAME_ICON_AT)
+		_add_piece(layout, "icon_private" if bool(balloon.get("private", false)) else "icon_public", PRIVACY_AT)
 		var in_game: bool = bool(balloon.get("in_game", false))
-		_draw_piece(layout, "status2" if in_game else "status1", STATUS_AT)
+		_add_piece(layout, "status2" if in_game else "status1", STATUS_AT)
 		if not in_game:
-			_draw_piece(layout, "number/cur/%d" % int(balloon.get("users", 1)), CUR_AT)
-			_draw_piece(layout, "number/max/%d" % int(balloon.get("max", 2)), MAX_AT)
+			_add_piece(layout, "number/cur/%d" % int(balloon.get("users", 1)), CUR_AT)
+			_add_piece(layout, "number/max/%d" % int(balloon.get("max", 2)), MAX_AT)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null:
 		return
 	for row: int in _title_rows.size():
-		draw_string(font, TITLE_LT + Vector2(0, TITLE_LINE_STEP * row + font.get_ascent(FONT_SIZE)), _title_rows[row],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
+		var title := UiText.new()
+		title.name = "Title%d" % row
+		title.font = font
+		title.font_size = FONT_SIZE
+		title.color = Color.BLACK
+		title.text = _title_rows[row]
+		title.position = TITLE_LT + Vector2(0, TITLE_LINE_STEP * row)
+		add_child(title)
 
 
-## Draws canvas [param path] (or an animation's first frame) at −its origin, or at [param at] without one.
-func _draw_piece(layout: UiLayoutData, path: String, at: Vector2) -> void:
+func _add(texture: Texture2D, at: Vector2) -> void:
+	var rect := TextureRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.texture = texture
+	rect.size = texture.get_size()
+	rect.position = at
+	add_child(rect)
+
+
+## Canvas [param path] (or an animation's first frame) at −its origin, or at [param at] without one.
+func _add_piece(layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var piece: SpriteData = layout.get_canvas(path)
 	if piece == null:
 		var animation: SpriteAnimationData = layout.get_animation(path)
 		piece = animation.frames[0] if animation != null and not animation.frames.is_empty() else null
 	if piece != null:
 		# Most pieces carry their place as the origin; the digits have none and use [param at].
-		draw_texture(piece.texture, -Vector2(piece.origin) if piece.origin != Vector2i.ZERO else at)
+		_add(piece.texture, -Vector2(piece.origin) if piece.origin != Vector2i.ZERO else at)
