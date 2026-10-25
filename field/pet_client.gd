@@ -106,6 +106,8 @@ var _none_left_ms: int = -POTION_MESSAGE_MS
 var _running_low_ms: int = -POTION_MESSAGE_MS
 var _mp_sent_ms: int = -MP_POUCH_GAP_MS
 var _watching: Array[bool] = [false, false]
+## The field time of the last tick (for checks that come without one).
+var _now_ms: int = 0
 var local_view: PetView
 var item_pouch: bool = true
 ## Other players' pets by owner id.
@@ -362,6 +364,7 @@ func on_map_left() -> void:
 
 ## One logic tick (after the player's): the local pet follows and picks up; every pet plays its action.
 func tick(elapsed_ms: int, now_ms: int) -> void:
+	_now_ms = now_ms
 	if local_view != null and _controller != null:
 		_controller.work(elapsed_ms)
 		_stood_ms = _stood_ms + elapsed_ms \
@@ -387,9 +390,12 @@ func on_hit(now_ms: int, damage: int) -> void:
 
 
 ## A skill's cost was paid: the pouch of what it took watches until it can act (pets.md "HP / MP pouch" 6).
+## An active skill also checks HP once (dmg 0), cost or not (pets.md "HP / MP pouch" 6, the trigger list).
 func on_cost_paid(hp_cost: int, mp_cost: int) -> void:
 	if hp_cost > 0:
 		_watching[POTION_HP] = true
+	else:
+		_check_potion(POTION_HP, _now_ms, 0)
 	if mp_cost > 0:
 		_watching[POTION_MP] = true
 
