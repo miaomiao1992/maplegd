@@ -122,6 +122,10 @@ var get_character_id: Callable = func() -> int: return 0
 var get_map_name: Callable = func() -> String: return ""
 var whisper_to: Callable = func(_name_text: String) -> void: pass
 var invite_to_party: Callable = func(_name_text: String) -> void: pass
+## Asks for a character's Character Info by id (the buddy menu's INFO; the server answers for the same map).
+var request_info: Callable = func(_character_id: int) -> void: pass
+## The open megaphone dialog, closed when its line goes out.
+var _megaphone_dialog: MegaphoneDialog
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
@@ -548,6 +552,14 @@ func ask_megaphone(is_super: bool, on_text: Callable) -> void:
 	dialog.confirmed.connect(on_text)
 	dialog.notice_wanted.connect(show_notice)
 	_show_modal(dialog)
+	_megaphone_dialog = dialog
+
+
+## The megaphone sent: its dialog closes (a refused send keeps it open).
+func close_megaphone_dialog() -> void:
+	if is_instance_valid(_megaphone_dialog):
+		_megaphone_dialog.queue_free()
+	_megaphone_dialog = null
 
 
 ## Shows the new MapleChat [param window] centered; Esc runs [param on_escape] (its close) while it is open.

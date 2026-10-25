@@ -14,9 +14,9 @@
 ## - the buttons create / invite / expel / leave / pickup / leader (whisper and talk always disabled), enabled as in
 ##   ui-windows.md 53. A click selects a row, a click on empty list space clears the selection.
 ## The list's VScr4 scroll bar sits at (292, 57), 270 long, disabled (a party fits). Assumed: the check box art is
-## Basic's CheckBox at the box's left; the cut-name tooltips aren't built. Its scene
+## Basic's CheckBox at the box's left. A cut-off name or job shows in full as a tooltip on hover. Its scene
 ## (res://ui/<client>/UserListWindow.tscn, made by [method build_extras]) holds the art, tabs, buttons and labels;
-## the rows draw on its "Party/Rows" layer.
+## the rows are nodes on its "Party/Rows" holder.
 class_name UserListWindow
 extends Control
 
@@ -78,6 +78,7 @@ var tab: Tab = Tab.PARTY
 var party_client: PartyClient
 var buddy_client: BuddyClient
 ## The local character's id.
+var _tool_tip: TextToolTip
 var own_id: Callable = func() -> int: return 0
 var show_hp: bool = true
 ## The selected member's character id (0 for none).
@@ -182,6 +183,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	(get_node(SHOW_HP_LABEL) as UiText).text = SHOW_HP_TEXT
 	(get_node(ROWS) as Control).gui_input.connect(_on_rows_input)
+	(get_node(ROWS) as Control).mouse_exited.connect(func() -> void:
+		if _tool_tip != null:
+			_tool_tip.visible = false)
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
 	close.pressed.connect(func() -> void: close_requested.emit())
@@ -336,8 +340,13 @@ func _add_text(rows: Control, text: String, at: Vector2, width: float, color: Co
 	UiNodeCanvas.text(rows, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 
-## A click on a row selects its member; on empty list space it clears the selection.
+## A click on a row selects its member; on empty list space it clears the selection. Hovering a cut-off name or
+## job shows the full text (ui-windows.md 51).
 func _on_rows_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_update_tool_tip(motion.position, motion.global_position)
+		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -393,3 +402,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		var step: int = -1 if key.shift_pressed else 1
 		select_tab(posmod(tab + step, TAB_X.size()) as Tab)
 		get_viewport().set_input_as_handled()
+
+
+## The full name or job of the party row under [param local] when it is cut off, at the cursor [param at].
+func _update_tool_tip(local: Vector2, at: Vector2) -> void:
+	if _tool_tip == null:
+		_tool_tip = TextToolTip.new()
+		_tool_tip.name = "ToolTip"
+		add_child(_tool_tip)
+	var members: Array = _get_sorted_members()
+	var index: int = floori((local.y - ROWS_TOP) / ROW_HEIGHT)
+	var full: String = ""
+	if _font != null and local.y >= ROWS_TOP and index < members.size():
+		var member: Dictionary = members[index]
+		var columns: Array[Array] = [[NAME_AT.x, NAME_WIDTH, str(member["name"])],
+			[JOB_AT.x, JOB_WIDTH, str(StatusBar.JOB_NAMES.get(int(member["job"]), ""))]]
+		for column: Array in columns:
+			if local.x >= float(column[0]) and local.x < float(column[0]) + float(column[1]) \
+					and _font.get_string_size(column[2], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > float(column[1]):
+				full = column[2]
+	_tool_tip.visible = not full.is_empty()
+	if _tool_tip.visible:
+		_tool_tip.show_text(full, at)

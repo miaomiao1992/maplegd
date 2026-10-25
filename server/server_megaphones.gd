@@ -58,6 +58,7 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 		session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: [item_id, int(left[1])]}, true))
 	else:
 		session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.megaphone_sent())
 	var line: String = "%s : %s" % [character.stats.character_name, text]
 	if kind == KIND_MEGAPHONE:
 		for other: ClientSession in server.sessions:

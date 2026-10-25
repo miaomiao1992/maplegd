@@ -67,12 +67,15 @@ const TIP_OFFLINE: String = "Double-click to send notes."
 const TIP_OPTIONS: String = "\\nRight-click to open Buddy Options."
 const TIP_GROUP: String = "Right-click to edit the group."
 const ROWS: NodePath = ^"Rows"
+const COLLAPSE_PATH: String = "user://user_list.cfg"
+const COLLAPSE_SECTION: String = "collapsed"
 const SCROLL: NodePath = ^"ScrollBar"
 const STATUS_LABEL: NodePath = ^"Status"
 const LOCATION_LABEL: NodePath = ^"Location"
 
-## Collapsed groups by name (kept for the session).
+## Collapsed groups by name, saved in [constant COLLAPSE_PATH] (ui-windows.md 52: saved per group name).
 static var _collapsed: Dictionary[String, bool] = {}
+static var _collapsed_loaded: bool = false
 
 var buddy_client: BuddyClient
 var hud: Hud
@@ -123,6 +126,7 @@ func build_extras(layout: UiLayoutData) -> void:
 
 
 func _ready() -> void:
+	_load_collapsed()
 	var rows: Control = get_node(ROWS)
 	rows.gui_input.connect(_on_rows_input)
 	rows.mouse_exited.connect(func() -> void:
@@ -376,6 +380,7 @@ func _on_rows_input(event: InputEvent) -> void:
 	elif item[0] == "header":
 		var group: String = item[2]
 		_collapsed[group] = not _collapsed.get(group, false)
+		_save_collapsed()
 	else:
 		var entry: Dictionary = item[3]
 		var now: int = Time.get_ticks_msec()
@@ -403,7 +408,8 @@ func _activate(entry: Dictionary) -> void:
 func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 	var items: Array[Array] = []
 	if buddy_client.is_online(entry):
-		items.append(["BtInfo", func() -> void: pass])
+		# INFO asks for the buddy's Character Info (social.md; answered only in the same map, M).
+		items.append(["BtInfo", func() -> void: hud.request_info.call(int(entry["id"]))])
 		items.append(["BtMemo", func() -> void: _open_memo(entry)])
 		items.append(["BtParty", func() -> void: invite.call(str(entry["name"]))])
 		items.append(["BtMapleChat", func() -> void: pass])
@@ -494,3 +500,23 @@ func _on_button(button_name: String) -> void:
 			var entry: Dictionary = _get_selected()
 			if not entry.is_empty():
 				whisper.call(str(entry["name"]))
+
+
+## Reads the collapsed groups once.
+static func _load_collapsed() -> void:
+	if _collapsed_loaded:
+		return
+	_collapsed_loaded = true
+	var config := ConfigFile.new()
+	if config.load(COLLAPSE_PATH) != OK or not config.has_section(COLLAPSE_SECTION):
+		return
+	for group: String in config.get_section_keys(COLLAPSE_SECTION):
+		_collapsed[group] = bool(config.get_value(COLLAPSE_SECTION, group, false))
+
+
+static func _save_collapsed() -> void:
+	var config := ConfigFile.new()
+	for group: String in _collapsed:
+		if _collapsed[group]:
+			config.set_value(COLLAPSE_SECTION, group, true)
+	config.save(COLLAPSE_PATH)

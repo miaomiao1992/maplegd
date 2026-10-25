@@ -134,5 +134,5 @@ func _confirm() -> void:
 	if text.length() > MAX_LENGTH:
 		notice_wanted.emit(TOO_LONG)
 		return
+	# It closes only when the line goes out (the field closes it on the server's answer).
 	confirmed.emit(text, super_megaphone and (get_node(CHECK) as UiCheckBox).checked)
-	queue_free()

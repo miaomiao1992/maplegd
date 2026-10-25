@@ -38,6 +38,8 @@ var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
 var _throttle := ChatThrottle.new()
+## The invite's busy gate is held until its answer.
+var _invite_pending: bool = false
 var _send: Callable
 ## The local character's name, look, inventory and mesos.
 var _get_self: Callable
@@ -57,11 +59,15 @@ func is_open() -> bool:
 	return is_instance_valid(_window)
 
 
-## Asks [param character_id] to trade (refused while a window is already open).
+## Asks [param character_id] to trade (refused while a window is already open), through the client's busy gate
+## (500 ms exclusive request; social.md Trade 1): its answer, the window opening or a refusal, ends it.
 func request(character_id: int) -> void:
 	if is_open() or _hud.is_modal_open():
 		_hud.chat_log.add_line(TRY_LATER, ChatLog.SYSTEM)
 		return
+	if not _hud.exclusive_gate.begin(true):
+		return
+	_invite_pending = true
 	_send.call(Packet.trade(Packet.TRADE_INVITE, {"character_id": character_id}))
 
 
@@ -99,7 +105,11 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 func handle(message: Dictionary) -> bool:
 	if int(message.get("op", -1)) != Packet.TRADE_EVENT:
 		return false
-	match int(message.get("action", -1)):
+	var action: int = int(message.get("action", -1))
+	if _invite_pending and action in [Packet.TRADE_EVENT_OPENED, Packet.TRADE_EVENT_REFUSED]:
+		_invite_pending = false
+		_hud.exclusive_gate.clear()
+	match action:
 		Packet.TRADE_EVENT_OPENED:
 			_open(message.get("partner", {}))
 		Packet.TRADE_EVENT_JOINED:

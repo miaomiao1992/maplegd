@@ -4,7 +4,8 @@
 ## "title_blacklist", "[n/100]" right-aligned at (272, 10), "list_head", then rows of 18 in two columns (entries 2k at
 ## x 2 and 2k + 1 at x 141), each over "list_body", the highlight "Member/selected" (136 × 18) on the selected entry
 ## and its name at (column + 7, y + 2) cut to 130 px, then "list_tail". A right-click opens MEMO. Assumed: rows start
-## under the head at y 51; the "Blacklist Information" tooltip isn't built.
+## under the head at y 51. Hovering an entry shows the "Blacklist Information" tooltip (SP 953) with its name and
+## memo.
 class_name BlacklistTab
 extends Control
 
@@ -18,11 +19,14 @@ const COLUMNS: Array[float] = [2.0, 141.0]
 const NAME_X: float = 7.0
 const NAME_TOP: float = 2.0
 const NAME_WIDTH: float = 130.0
+## SP 953, over the hovered entry's name and memo (social.md 8; the line order is assumed, M).
+const TIP_TITLE: String = "Blacklist Information"
 const FONT_SIZE: int = 12
 const BUTTONS: Array[String] = ["add", "delete"]
 const ROWS: NodePath = ^"Rows"
 const SCROLL: NodePath = ^"ScrollBar"
 
+var _tool_tip: TextToolTip
 var buddy_client: BuddyClient
 var hud: Hud
 ## The selected entry's index (−1 for none).
@@ -53,6 +57,7 @@ func build_extras(layout: UiLayoutData) -> void:
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
 	rows.gui_input.connect(_on_rows_input)
+	rows.mouse_exited.connect(func() -> void: _update_tool_tip(-1, Vector2.ZERO))
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
 		Hud.add_button_sounds(button)
@@ -137,6 +142,10 @@ func _index_at(local: Vector2) -> int:
 
 
 func _on_rows_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_update_tool_tip(_index_at(motion.position), motion.global_position)
+		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:
 		return
@@ -158,3 +167,19 @@ func _on_button(button_name: String) -> void:
 		"delete":
 			if selected >= 0:
 				buddy_client.request(Packet.BLACKLIST_DELETE, {"name": buddy_client.blacklist[selected]["name"]})
+
+
+## The "Blacklist Information" tooltip of entry [param index] at the cursor [param at] (hidden for −1).
+func _update_tool_tip(index: int, at: Vector2) -> void:
+	if _tool_tip == null:
+		_tool_tip = TextToolTip.new()
+		_tool_tip.name = "ToolTip"
+		add_child(_tool_tip)
+	if index < 0 or buddy_client == null or index >= buddy_client.blacklist.size():
+		_tool_tip.visible = false
+		return
+	var entry: Dictionary = buddy_client.blacklist[index]
+	var text: String = TIP_TITLE + "\\n" + str(entry.get("name", ""))
+	if not str(entry.get("memo", "")).is_empty():
+		text += "\\n" + str(entry["memo"])
+	_tool_tip.show_text(text, at)

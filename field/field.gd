@@ -964,6 +964,9 @@ func _add_hud() -> void:
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
+	hud.request_info = func(character_id: int) -> void:
+		if connection != null:
+			connection.send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
 	party_client.is_blacklisted = buddy_client.is_blacklisted
 	var chat_input: ChatInput = hud.status_bar.chat_input
@@ -1594,6 +1597,10 @@ func _handle_message(message: Dictionary) -> void:
 			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if unbuffed != null:
 				unbuffed.reset_temporary_stats(message["stats"])
+		Packet.MEGAPHONE_SENT:
+			hud.close_megaphone_dialog()
+			if is_instance_valid(_item_megaphone):
+				_item_megaphone.queue_free()
 		Packet.MEGAPHONE_LINE:
 			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
 			# the sender's channel badge. A blacklisted sender's are dropped.
@@ -2076,8 +2083,8 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 			return
 		hud.exclusive_gate.begin(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
 		Sfx.play(self, "Game/UseShopItem")
-		connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper))
-		dialog.queue_free())
+		# The dialog closes when the line goes out (MEGAPHONE_SENT).
+		connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)))
 	hud.show_window(dialog)
 	_item_megaphone = dialog
 

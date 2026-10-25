@@ -382,6 +382,8 @@ const FIND_CASH_SHOP: int = 3
 ## everyone gets ("kind" 0 megaphone / 1 super, "text" as "Name : text", "channel", "whisper").
 const MEGAPHONE: int = CLONE_OP_BASE + 117
 const MEGAPHONE_LINE: int = CLONE_OP_BASE + 118
+## A megaphone request went out (its dialog closes only then; social.md "Megaphones and notices", Keys).
+const MEGAPHONE_SENT: int = CLONE_OP_BASE + 171
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
@@ -1451,6 +1453,10 @@ static func find(target: String) -> Dictionary:
 
 static func find_result(target: String, kind: int, map_id: int = 0, channel: int = -1) -> Dictionary:
 	return {"op": FIND_RESULT, "target": target, "kind": kind, "map_id": map_id, "channel": channel}
+
+
+static func megaphone_sent() -> Dictionary:
+	return {"op": MEGAPHONE_SENT}
 
 
 static func item_megaphone(slot: int, item_id: int, lines: PackedStringArray, links: Array,
