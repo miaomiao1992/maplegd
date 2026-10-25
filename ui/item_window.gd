@@ -838,20 +838,44 @@ func _send_use(slot: int, item_id: int) -> void:
 	use_requested.emit(slot, item_id)
 
 
-## An item key (decomp/spec/items.md "Using items" 1): uses the first Use-tab stack of [param item_id] in
-## ascending slot order, through the same checks as a double-click; silent when there is none.
+## An item key (decomp/spec/items.md "Using items" 1; ui-windows.md "Keys in play"): uses the first stack of
+## [param item_id] in ascending slot order in its tab (Use, Set-up for chairs, Cash: 513 / 568 / Water of Life),
+## through the same checks as a double-click; silent when there is none, while dead, and under Dark Sight for
+## anything but a stat-change potion. (CW has no 501 effect or 516 emotion items.)
 func use_item_id(item_id: int) -> void:
-	if ItemData.is_chair(item_id):
-		chair_requested.emit(item_id)
+	# Silent while dead (ui-windows.md "Keys in play": item keys).
+	if stats == null or stats.hp <= 0:
 		return
-	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	var tab: int = ItemData.Tab.USE
+	if ItemData.is_chair(item_id):
+		tab = ItemData.Tab.SETUP
+	elif ItemData.get_tab(item_id) == ItemData.Tab.CASH:
+		tab = ItemData.Tab.CASH
+	var slot: int = _find_first(tab, item_id)
+	if slot < 0:
+		return
+	# Under Dark Sight only stat-change potions work.
+	if stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) and not (tab == ItemData.Tab.USE and _is_stat_change(slot)):
+		return
+	match tab:
+		ItemData.Tab.SETUP:
+			# The double-click's request; a press while seated does nothing (no standing up).
+			chair_requested.emit(item_id)
+		ItemData.Tab.CASH:
+			_try_cash_item(slot)
+		_:
+			_try_use(slot)
+
+
+## The lowest slot of [param tab] holding [param item_id], −1 for none.
+func _find_first(tab: int, item_id: int) -> int:
+	var slots: Dictionary = inventory.get(tab, {})
 	var ordered: Array = slots.keys()
 	ordered.sort()
 	for slot: int in ordered:
 		if int(slots[slot][0]) == item_id:
-			if stats != null and stats.hp > 0:
-				_try_use(slot)
-			return
+			return slot
+	return -1
 
 
 ## A Cash-tab item's use: a megaphone (Item/Cash/0507: megaphone and super megaphone) opens its dialog when the
