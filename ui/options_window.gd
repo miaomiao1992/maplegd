@@ -362,10 +362,12 @@ func show_tab(index: int) -> void:
 		(get_node("Tabs/Disabled%d" % other) as CanvasItem).visible = other != index
 		(get_node(TABS[other].capitalize()) as CanvasItem).visible = other == index
 	_tool_tip.visible = false
+	# A tab switch drops the focus (CW keeps it on a hidden control; the RE's advice).
 	_focus = null
+	_burst_focused = false
 
 
-## Whether [param control] takes the focus: an enabled check, combo or slider.
+## Whether [param control] takes the focus by a click: an enabled check, combo or slider.
 static func _is_focusable(control: Control) -> bool:
 	if control is UiCheckBox:
 		return not (control as UiCheckBox).disabled
@@ -374,25 +376,45 @@ static func _is_focusable(control: Control) -> bool:
 	return control is UiSlider and not (control as UiSlider).disabled
 
 
-## Moves the focus [param step] controls on among the shown tab's, in creation order, wrapping (Tab / Shift+Tab).
+## Whether Tab can move the focus to [param control]: a focusable control, the burst edit or an enabled button.
+func _is_tab_stop(control: Control) -> bool:
+	if control is TextureButton:
+		return not (control as TextureButton).disabled
+	return _is_focusable(control) or control == _get_control("game/edit:inarow")
+
+
+## Moves the focus [param step] stops on, wrapping (Tab / Shift+Tab; 73d): OK, Cancel, Close, then the shown tab's
+## enabled controls in creation (WZ) order, the burst edit and the + / − included. CW also walks the hidden tabs'
+## controls; the clone keeps to the shown tab (the RE's advice). Nothing happens until a click has focused something.
 func _cycle_focus(step: int) -> void:
-	var page: Node = get_node(TABS[tab].capitalize())
-	var order: Array[Control] = []
-	for child: Node in page.get_children():
-		var control := child as Control
-		if control != null and _is_focusable(control):
-			order.append(control)
-	if order.is_empty():
+	if _focus == null and not _burst_focused:
 		return
-	var at: int = order.find(_focus)
+	var order: Array[Control] = []
+	for button_name: String in ["OK", "Cancel", "Close"]:
+		order.append(get_node(button_name) as Control)
+	for child: Node in get_node(TABS[tab].capitalize()).get_children():
+		var control := child as Control
+		if control != null and _is_tab_stop(control):
+			order.append(control)
+	var current: Control = _get_control("game/edit:inarow") if _burst_focused else _focus
+	var at: int = order.find(current)
 	at = (0 if step > 0 else order.size() - 1) if at < 0 else posmod(at + step, order.size())
-	_focus = order[at]
+	var edit: Control = _get_control("game/edit:inarow")
+	_burst_focused = order[at] == edit
+	_focus = null if _burst_focused else order[at]
 
 
 ## A key for the focused control (73d): a slider steps (Left / PageUp −1, Right / PageDown +1, Home, End), a combo
 ## opens (Left / Right / Down) and then moves and picks in its list (Up / Down / Enter); checks ignore keys. True
 ## when the key was used.
 func _handle_focus_key(key: InputEventKey) -> bool:
+	# Space presses a focused button (OK; Cancel / Close ask first; + / −).
+	var button := _focus as TextureButton
+	if button != null:
+		if key.keycode == KEY_SPACE and not key.echo and not button.disabled:
+			button.pressed.emit()
+			return true
+		return false
 	var slider := _focus as UiSlider
 	if slider != null:
 		var steps: Dictionary[Key, int] = {KEY_LEFT: -1, KEY_PAGEUP: -1, KEY_RIGHT: 1, KEY_PAGEDOWN: 1}
@@ -515,6 +537,7 @@ func _on_burst_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		_burst_focused = true
+		_focus = null
 
 
 ## The checks' and buttons' tooltips (73c).
