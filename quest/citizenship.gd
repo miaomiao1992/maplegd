@@ -11,6 +11,8 @@ const HENESYS: int = 1
 const KERNING: int = 2
 const TOWNS: Array[int] = [HENESYS, KERNING]
 const TOWN_NAMES: Dictionary[int, String] = {HENESYS: "Henesys", KERNING: "Kerning City"}
+## Each town's own map (Return Scroll to My Home's continent check; housing.md 3).
+const TOWN_MAPS: Dictionary[int, int] = {HENESYS: 10001000, KERNING: 10003000}
 const NEVER: int = 0
 const ACTIVE: int = 1
 const INACTIVE: int = 2

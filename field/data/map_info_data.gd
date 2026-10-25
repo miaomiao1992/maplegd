@@ -19,6 +19,8 @@ enum FieldLimit {
 	LIMIT_MOVE_SKILLS = 1 << 1,
 	## No summoning sacks ("You can't use that on this map."; items.md "Special consumables" 2).
 	NO_SUMMON_SACK = 1 << 2,
+	## No Mystic Door (and no Return Scroll to My Home; housing.md 3).
+	NO_MYSTIC_DOOR = 1 << 3,
 	## No return scrolls at all (items.md "Return scrolls" 1).
 	NO_RETURN_SCROLL = 1 << 5,
 	## No return scrolls to a named town (moveTo other than the nearest town; items.md "Return scrolls" 2).

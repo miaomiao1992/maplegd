@@ -167,6 +167,9 @@ const EXP_COUPON_QUESTION: String = \
 const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
 ## Return scroll refusals, in a notice box (SP 2119; SP 182 is [constant NOT_ON_THIS_MAP]).
 const CANNOT_GO_THERE: String = "You cannot go to that place."
+## Return Scroll to My Home without a citizenship town (SP 6163, chat; housing.md 3).
+const NO_HOUSE: String = "You do not own a house."
+const HOME_SCROLL: int = 2030010
 ## A profession kit while its stat runs (SP 4845; items.md).
 const INVALID_REQUEST: String = "Invalid request."
 const NOT_YET_REPEAT_MS: int = 1000
@@ -234,6 +237,10 @@ var get_field_limit: Callable = func() -> int: return 0
 ## The current map's id and info, for return scrolls.
 var get_map_id: Callable = func() -> int: return 0
 var get_map_info: Callable = func() -> MapInfoData: return null
+## The character's active citizenship town ([constant Citizenship.HENESYS] …), 0 for none (set by the field).
+var get_citizenship_town: Callable = func() -> int: return 0
+## Whether the character stands in a house (set by the field).
+var is_in_house: Callable = func() -> bool: return false
 ## The character's refusal of a morph item (set by the field): [constant MORPH_OK], [constant MORPH_BUSY] or
 ## [constant MORPH_SILENT].
 var get_morph_refusal: Callable = func() -> int: return MORPH_OK
@@ -801,6 +808,10 @@ func _try_use(slot: int) -> void:
 	if item.restores_hp_or_mp() and get_field_limit.call() & MapInfoData.FieldLimit.NO_POTIONS:
 		message_wanted.emit(NOT_USABLE_HERE)
 		return
+	# Return Scroll to My Home: its own checks; the cooldown refusal is the server's (code 15).
+	if item.id == HOME_SCROLL:
+		_try_home_scroll(slot)
+		return
 	var now: int = Time.get_ticks_msec()
 	if _cooldowns.has(_get_cooldown_group(item)):
 		if now - _last_not_yet_ms >= NOT_YET_REPEAT_MS:
@@ -851,6 +862,27 @@ func _try_use(slot: int) -> void:
 		question_wanted.emit(EXP_COUPON_QUESTION, func() -> void: _send_use(slot, item.id))
 		return
 	_send_use(slot, item.id)
+
+
+## Return Scroll to My Home (housing.md 3): a 500 ms gate, a citizenship town (SP 6163, chat), not on a Mystic Door
+## or return-scroll limited map or in a house (SP 182), and the map on the town's continent (SP 2119).
+func _try_home_scroll(slot: int) -> void:
+	if not _can_request(REQUEST_GAP_MS):
+		return
+	var town: int = int(get_citizenship_town.call())
+	if town == 0:
+		message_wanted.emit(NO_HOUSE)
+		return
+	var limit: int = int(get_field_limit.call())
+	if limit & (MapInfoData.FieldLimit.NO_MYSTIC_DOOR | MapInfoData.FieldLimit.NO_RETURN_SCROLL) \
+			or bool(is_in_house.call()):
+		notice_wanted.emit(NOT_ON_THIS_MAP)
+		return
+	var continent: int = ItemData.get_continent(int(get_map_id.call()))
+	if continent < 0 or continent != ItemData.get_continent(Citizenship.TOWN_MAPS[town]):
+		notice_wanted.emit(CANNOT_GO_THERE)
+		return
+	_send_use(slot, HOME_SCROLL)
 
 
 ## Sends the use of the item in [param slot] when the request gate still allows it.

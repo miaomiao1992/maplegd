@@ -1195,6 +1195,9 @@ func _add_hud() -> void:
 			return ItemWindow.MORPH_SILENT
 		return ItemWindow.MORPH_OK
 	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
+	hud.item_window.get_citizenship_town = func() -> int:
+		return Citizenship.get_active_town(quests.records.ex.get(Citizenship.RECORD, ""))
+	hud.item_window.is_in_house = func() -> bool: return housing_client != null and housing_client.is_in_house()
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")

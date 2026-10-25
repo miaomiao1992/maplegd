@@ -321,6 +321,7 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
 	if seconds > 0:
 		character.cooldowns[HOME_SCROLL] = now_ms + seconds * 1000
+		session.send_to_client(Packet.item_cooldown(HOME_SCROLL, false, seconds * 1000))
 	session.send_to_client(Packet.stat_changed({}, true))
 	housing.visit(self, session, owner, "")
 
