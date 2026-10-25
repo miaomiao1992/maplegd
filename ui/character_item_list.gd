@@ -52,7 +52,7 @@ func build_extras() -> void:
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(holder)
 	var entry_back: SpriteData = layout.get_canvas(ENTRY + "backgrnd")
-	var pitch: float = (entry_back.texture.get_height() if entry_back != null else 35.0) \
+	var pitch: float = (float(entry_back.texture.get_height()) if entry_back != null else 35.0) \
 			+ int(layout.get_value(ROOT + "entryMargin", 3))
 	var top_left := Vector2(layout.get_vector(ROOT + "vector:entryList_lt"))
 	for index: int in int(layout.get_value(ROOT + "entryCount", 3)):
