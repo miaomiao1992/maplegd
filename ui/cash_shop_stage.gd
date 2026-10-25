@@ -31,6 +31,9 @@
 ##   and its 5 buttons; a pick shows layer:preview_backN, index 0 each visit); zoom (while the picker is closed)
 ##   opens layer:zoom_frame with zoomIn / zoomOut, a 2× magnify of the head (head point − magOffset (0, 26)). The
 ##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
+##   playAction plays every action of the body in order as one-time actions (not the walk / stand / alert / prone /
+##   fly / jump / sit / ladder / rope ones), each its whole length; stopAction (shown meanwhile) stops. The
+##   character and its pet animate.
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -104,6 +107,10 @@ const PET_BALLOON_STYLE: String = "pet/0"
 const PET_BALLOON_GAP: int = 5
 const MAGNIFY_SCALE: float = 2.0
 const CHAT_LIMIT: int = 70
+## The body actions playAction skips (by prefix).
+## playAction's tooltip.
+const PLAY_TIP: String = "View an equipped item's graphic by attacking."
+const SKIPPED_ACTIONS: Array[String] = ["walk", "stand", "alert", "prone", "fly", "jump", "sit", "ladder", "rope"]
 
 var catalog: CashShopData
 var tab: int = 0
@@ -142,6 +149,8 @@ var pet_hidden: bool = false
 var background: int = 0
 var zoomed: bool = false
 var _shown_pet_id: int = 0
+## playAction's queue (the body's actions still to play); empty when idle.
+var _play_queue: Array[StringName] = []
 var _locker_shown: Array[Dictionary] = []
 var _inventory_shown: Array[Dictionary] = []
 
@@ -773,6 +782,8 @@ func _connect_preview() -> void:
 		"button_zoomIn": func() -> void: zoomed = true,
 		"button_zoomOut": func() -> void: zoomed = false,
 		"button_chat": _send_chat,
+		"button_playAction": _start_playing,
+		"button_stopAction": func() -> void: _play_queue.clear(),
 	}
 	for index: int in BACKGROUNDS:
 		buttons["button_preview_back%d" % index] = func() -> void:
@@ -780,6 +791,12 @@ func _connect_preview() -> void:
 			preview.set_meta(&"picking", false)
 	var box: LineEdit = preview.get_node(^"ChatInput")
 	box.text_submitted.connect(func(_line: String) -> void: _send_chat())
+	var tip := TextToolTip.new()
+	tip.name = "PlayTip"
+	preview.add_child(tip)
+	var play: TextureButton = preview.get_node(^"button_playAction")
+	play.mouse_entered.connect(func() -> void: tip.show_text(PLAY_TIP, play.get_global_mouse_position()))
+	play.mouse_exited.connect(func() -> void: tip.visible = false)
 	for button_name: String in buttons:
 		var button: TextureButton = preview.get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -799,6 +816,35 @@ func _say(speaker: Node2D, text: String, style: String, height: float) -> void:
 	var balloon: ChatBalloon = ChatBalloon.show_over(get_node(^"preview/View"), Assets.chat_balloon(style), text, speaker,
 			Vector2i(0, int(height)), BALLOON_MS)
 	speaker.set_meta(&"balloon", balloon)
+
+
+## playAction: the body's actions in order, skipping the moving / resting ones.
+func _start_playing() -> void:
+	var avatar: Avatar = get_node(^"preview/View/Avatar")
+	_play_queue.clear()
+	if avatar.parts.is_empty():
+		return
+	for action_name: Variant in avatar.parts[0].actions:
+		var shown: String = str(action_name)
+		if not SKIPPED_ACTIONS.any(func(prefix: String) -> bool: return shown.begins_with(prefix)):
+			_play_queue.append(StringName(shown))
+
+
+func _process(delta: float) -> void:
+	var avatar: Avatar = get_node_or_null(^"preview/View/Avatar")
+	if avatar == null:
+		return
+	var playing: bool = not _play_queue.is_empty()
+	if playing and not avatar.is_playing_once():
+		avatar.play_once(_play_queue.pop_front(), true)
+	elif not playing and avatar.is_playing_once() == false and avatar.action != avatar.stand_action:
+		avatar.show_action(avatar.stand_action, true)
+	avatar.advance(delta * 1000.0, false)
+	var preview: Control = get_node(^"preview")
+	(preview.get_node(^"button_playAction") as CanvasItem).visible = _play_queue.is_empty() \
+			and not avatar.is_playing_once()
+	(preview.get_node(^"button_stopAction") as CanvasItem).visible = not (preview.get_node(^"button_playAction")
+			as CanvasItem).visible
 
 
 ## The chat box's line: a balloon over the character (local only).
