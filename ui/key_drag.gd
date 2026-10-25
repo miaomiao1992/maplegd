@@ -1,7 +1,8 @@
 ## A skill or item carried toward a key (decomp/spec/ui-windows.md "Binding by drag"): the skill window and the
 ## inventory start it, the key binding window and the quick slot take it, and the HUD draws a skill's icon at 50 %
 ## alpha at the cursor (the inventory draws its held item itself). [member on_end] lets the window that started it
-## know it ended (taken or dropped).
+## know it ended (taken by a key, [member taken], or dropped). A binding picked up off the quick slot
+## ([member from_key]) shows its icon at the cursor too, and unbinds when dropped off any key.
 class_name KeyDrag
 extends RefCounted
 
@@ -20,19 +21,35 @@ const UNBINDABLE_SKILL_DIGITS: Array[int] = [0, 9]
 ## The carried [type, id], empty when nothing is carried.
 static var binding: Array = []
 static var on_end: Callable = Callable()
+## The carry came off a key (the quick slot).
+static var from_key: bool = false
+## While [member on_end] runs: whether a key took the carry.
+static var taken: bool = false
 
 
-## Starts carrying [param carried]; [param ended] runs when it ends.
-static func start(carried: Array, ended: Callable = Callable()) -> void:
+## Starts carrying [param carried]; [param ended] runs when it ends; [param off_key] for a binding picked up off a
+## key.
+static func start(carried: Array, ended: Callable = Callable(), off_key: bool = false) -> void:
 	end()
 	binding = carried.duplicate()
 	on_end = ended
+	from_key = off_key
+
+
+## A key takes the carry: ends it as taken and returns it.
+static func take() -> Array:
+	var carried: Array = binding.duplicate()
+	taken = true
+	end()
+	taken = false
+	return carried
 
 
 ## Ends the carry without telling its source (the source ended it itself).
 static func clear() -> void:
 	binding = []
 	on_end = Callable()
+	from_key = false
 
 
 ## Ends the carry (taken by a key, or dropped).
@@ -40,6 +57,7 @@ static func end() -> void:
 	var ended: Callable = on_end
 	binding = []
 	on_end = Callable()
+	from_key = false
 	if ended.is_valid():
 		ended.call()
 

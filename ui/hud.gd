@@ -358,11 +358,32 @@ func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStat
 			elif button_name == "QuickSlotD":
 				quick_slot.set_shown(false))
 	quick_slot.shown_changed.connect(_show_quick_slot_buttons)
+	quick_slot.shown_changed.connect(func(is_shown: bool) -> void:
+		_save_character_option("quick_slot_hidden", not is_shown))
 	quick_slot.bindings_dropped.connect(func(_changes: Dictionary) -> void: key_router.apply_actions())
 	_show_quick_slot_buttons(quick_slot.shown)
 	key_router.settings_changed.connect(refresh_quick_slot)
 	if is_inside_tree():
 		_fit()
+
+
+## Puts the character's own quick slot settings in place (Enable 3 Rows, hidden), once its options are loaded.
+func apply_character_options() -> void:
+	if quick_slot == null:
+		return
+	var options: GameOptions = GameOptions.get_options()
+	quick_slot.three_rows = options.is_on("quick_slot_3_rows")
+	quick_slot.set_shown_at_once(not options.is_on("quick_slot_hidden"))
+	refresh_quick_slot()
+
+
+## Saves the character's own option [param key] (the client keeps these per character, not on the server).
+func _save_character_option(key: String, on: bool) -> void:
+	var options: GameOptions = GameOptions.get_options()
+	if options.character_name.is_empty() or options.is_on(key) == on:
+		return
+	options.set_value(key, int(on))
+	options.save()
 
 
 ## Shows the quick slot's bindings again (after a key map change or an inventory change).
@@ -398,6 +419,7 @@ func open_quick_slot_keys() -> void:
 				quick_slot_keys_changed.emit(keys)
 			if quick_slot != null:
 				quick_slot.three_rows = rows
+			_save_character_option("quick_slot_3_rows", rows)
 			refresh_quick_slot())
 	if not quick_slot_keys_dialog.visible and key_router.settings != null:
 		quick_slot_keys_dialog.open(key_router.settings.quick_slot_keys,
@@ -1294,7 +1316,7 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if not KeyDrag.is_carrying() or int(KeyDrag.binding[0]) != KeyMapData.Type.SKILL:
+	if not KeyDrag.is_carrying() or int(KeyDrag.binding[0]) != KeyMapData.Type.SKILL and not KeyDrag.from_key:
 		return
 	var hovered: Control = get_viewport().gui_get_hovered_control()
 	for window: Control in [key_binding_window, quick_slot, skill_window]:
@@ -1304,7 +1326,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	var carrying_skill: bool = KeyDrag.is_carrying() and int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL
+	var carrying_skill: bool = KeyDrag.is_carrying() \
+			and (int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL or KeyDrag.from_key)
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
 		_carried_icon.binding = KeyDrag.binding

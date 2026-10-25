@@ -41,19 +41,17 @@ const SET_KEY: String = "Set Key"
 ## StringPool 1091 / 1092.
 const ASK_SWAP: String = "The key is already assigned to another quick slot. Do you want to swap the assignments?"
 const ASK_REVERT: String = "Do you want to cancel the edit and revert the changes?"
-## The client's key-name table (init_quickslot_key_names_q): names by scan code; other keys are their character.
+## The client's key-name table (init_quickslot_key_names_q, ui-windows.md "Binding by drag"): the only 69 keys the
+## dialog takes (after the right-hand modifiers' aliases), by scan code; any other key keeps "Set Key".
 const KEY_NAMES: Dictionary[int, String] = {
-	1: "Esc", 14: "Backspace", 15: "Tab", 28: "Enter", 29: "Ctrl", 42: "Shift", 54: "Shift", 56: "Alt", 57: "Space",
-	58: "Caps Lock", 59: "F1", 60: "F2", 61: "F3", 62: "F4", 63: "F5", 64: "F6", 65: "F7", 66: "F8", 67: "F9",
-	68: "F10", 69: "Num Lock", 70: "Scroll Lock", 71: "Home", 72: "Up", 73: "Page Up", 75: "Left", 77: "Right",
-	79: "End", 80: "Down", 81: "Page Down", 82: "Insert", 83: "Delete", 87: "F11", 88: "F12",
 	2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "0", 12: "-", 13: "=", 16: "Q",
-	17: "W", 18: "E", 19: "R", 20: "T", 21: "Y", 22: "U", 23: "I", 24: "O", 25: "P", 26: "[", 27: "]", 30: "A",
-	31: "S", 32: "D", 33: "F", 34: "G", 35: "H", 36: "J", 37: "K", 38: "L", 39: ";", 40: "'", 41: "`", 43: "\\",
-	44: "Z", 45: "X", 46: "C", 47: "V", 48: "B", 49: "N", 50: "M", 51: ",", 52: ".", 53: "/",
+	17: "W", 18: "E", 19: "R", 20: "T", 21: "Y", 22: "U", 23: "I", 24: "O", 25: "P", 26: "[", 27: "]", 29: "Ctrl",
+	30: "A", 31: "S", 32: "D", 33: "F", 34: "G", 35: "H", 36: "J", 37: "K", 38: "L", 39: ";", 40: "'", 41: "`",
+	42: "Shift", 43: "\\", 44: "Z", 45: "X", 46: "C", 47: "V", 48: "B", 49: "N", 50: "M", 51: ",", 52: ".", 56: "Alt",
+	57: "Space", 59: "F1", 60: "F2", 61: "F3", 62: "F4", 63: "F5", 64: "F6", 65: "F7", 66: "F8", 67: "F9", 68: "F10",
+	70: "Scroll Lock", 71: "Home", 73: "Page Up", 79: "End", 81: "Page Down", 82: "Insert", 83: "Delete", 87: "F11",
+	88: "F12",
 }
-## Keys a quick slot can't take (no key slot in the binding window either).
-const UNSETTABLE: Array[int] = [14, 15, 28, 53, 55, 58, 69, 89, 90]
 
 ## The keys being edited (32, slot order), the option, and the slot waiting for a key (−1 for none).
 var keys: Array[int] = []
@@ -185,7 +183,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var scan: int = ScanCodes.from_event(key)
 	scan = int(KeyMapData.SHARED_KEYS.get(scan, scan))
-	if scan < 0 or scan in UNSETTABLE or not KEY_NAMES.has(scan):
+	if not KEY_NAMES.has(scan):
 		return
 	var slot: int = _waiting
 	var other: int = keys.find(scan)

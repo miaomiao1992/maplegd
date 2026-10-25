@@ -182,6 +182,18 @@ func set_shown(slide_in: bool) -> void:
 	shown_changed.emit(shown)
 
 
+## Shows or hides the window at once (no slide: a loaded setting).
+func set_shown_at_once(slide_in: bool) -> void:
+	var target: float = 0.0 if slide_in else 1.0
+	position.y += (target - _slide) * WINDOW_SIZE.y
+	_slide = target
+	visible = _slide < 1.0
+	set_process(false)
+	if slide_in != shown:
+		shown = slide_in
+		shown_changed.emit(shown)
+
+
 func toggle() -> void:
 	set_shown(not shown)
 
@@ -200,7 +212,23 @@ func _process(delta: float) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
-	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT or not KeyDrag.is_carrying():
+	if button == null:
+		return
+	# Right-click (on button up) unbinds a filled slot at once.
+	if not button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and not KeyDrag.is_carrying():
+		var code: int = _get_code_at(button.position)
+		if code >= 0 and int(_get_map().get_binding(code)[0]) != KeyMapData.Type.NONE:
+			_unbind(code, cross_style)
+			accept_event()
+		return
+	if not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not KeyDrag.is_carrying():
+		# A press on a filled slot picks its binding up; it stays on its key until dropped.
+		var code: int = _get_code_at(button.position)
+		if code >= 0 and int(_get_map().get_binding(code)[0]) != KeyMapData.Type.NONE:
+			_pick_up(_get_map().get_binding(code), code, cross_style)
+			accept_event()
 		return
 	if cross_style:
 		for slot: Node in get_node(PAD_SLOTS).get_children():
@@ -218,38 +246,86 @@ func _gui_input(event: InputEvent) -> void:
 			return
 
 
-## Binds the carried skill or item to quick slot [param index]'s key in the active preset (one key per binding).
+## The key (a scan code, or a pad code in cross style) of the slot under [param at], −1 for none.
+func _get_code_at(at: Vector2) -> int:
+	if cross_style:
+		for slot: Node in get_node(PAD_SLOTS).get_children():
+			var pad_slot := slot as KeySlot
+			if pad_slot != null and Rect2(pad_slot.position, KeySlot.SIZE).has_point(at):
+				return KeyMapData.get_pad_code(int(String(pad_slot.name).trim_prefix("Pad")), pad_layer)
+		return -1
+	for slot: Node in get_node(SLOTS).get_children():
+		var control := slot as Control
+		if control.visible and Rect2(control.position, KeySlot.SIZE).has_point(at):
+			var key: int = settings.quick_slot_keys[control.get_index()]
+			return int(KeyMapData.SHARED_KEYS.get(key, key))
+	return -1
+
+
+## The map the slots show: the controller map in cross style, else the active preset.
+func _get_map() -> KeyMapData:
+	return settings.controller if cross_style else settings.get_active()
+
+
+## Carries [param binding] off key [param code] (of the controller map with [param pad]); dropped off any key, it
+## unbinds from there.
+func _pick_up(binding: Array, code: int, pad: bool) -> void:
+	Sfx.play(self, ItemWindow.DRAG_START_SOUND)
+	KeyDrag.start(binding, func() -> void:
+		if not KeyDrag.taken:
+			var map: KeyMapData = settings.controller if pad else settings.get_active()
+			if map.get_binding(code) == binding:
+				_unbind(code, pad), true)
+
+
+## Unbinds key [param code] (of the controller map with [param pad]) and sends it at once.
+func _unbind(code: int, pad: bool) -> void:
+	var map: KeyMapData = settings.controller if pad else settings.get_active()
+	map.bindings.erase(code)
+	if pad:
+		pad_bindings_dropped.emit({code: [KeyMapData.Type.NONE, 0]})
+	else:
+		bindings_dropped.emit({code: [KeyMapData.Type.NONE, 0]})
+	refresh()
+
+
+## Binds the carried skill or item to quick slot [param index]'s key in the active preset (one key per binding); the
+## key's old binding is picked up.
 func _drop_on(index: int) -> void:
 	var key_map: KeyMapData = settings.get_active()
-	var carried: Array = KeyDrag.binding.duplicate()
-	KeyDrag.end()
+	var carried: Array = KeyDrag.take()
 	var changes: Dictionary = {}
 	for other: int in key_map.find(int(carried[0]), int(carried[1])):
 		if not KeyMapData.SHARED_KEYS.has(other):
 			key_map.bindings.erase(other)
 			changes[other] = [KeyMapData.Type.NONE, 0]
 	var scan: int = int(KeyMapData.SHARED_KEYS.get(settings.quick_slot_keys[index], settings.quick_slot_keys[index]))
+	var old: Array = key_map.get_binding(scan)
 	key_map.bindings[scan] = carried
 	changes[scan] = carried.duplicate()
 	bindings_dropped.emit(changes)
 	refresh()
+	if int(old[0]) != KeyMapData.Type.NONE and old != carried:
+		_pick_up(old, scan, false)
 
 
 ## Binds the carried skill or item to pad [param button] in the shown trigger layer (one button per binding in
 ## the controller map, sent at once as controller-map changes).
 func _drop_on_pad(button: int) -> void:
 	var pad_map: KeyMapData = settings.controller
-	var carried: Array = KeyDrag.binding.duplicate()
-	KeyDrag.end()
+	var carried: Array = KeyDrag.take()
 	var changes: Dictionary = {}
 	for other: int in pad_map.find(int(carried[0]), int(carried[1])):
 		pad_map.bindings.erase(other)
 		changes[other] = [KeyMapData.Type.NONE, 0]
 	var code: int = KeyMapData.get_pad_code(button, pad_layer)
+	var old: Array = pad_map.get_binding(code)
 	pad_map.bindings[code] = carried
 	changes[code] = carried.duplicate()
 	pad_bindings_dropped.emit(changes)
 	refresh()
+	if int(old[0]) != KeyMapData.Type.NONE and old != carried:
+		_pick_up(old, code, true)
 
 
 ## Shows the active preset's quick-slot bindings (or the cross style's pad bindings).

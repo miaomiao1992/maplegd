@@ -2938,6 +2938,7 @@ func _spawn_player() -> void:
 	var options := GameOptions.get_options()
 	if options.character_name != player_stats.character_name:
 		options.load_social(player_stats.character_name)
+		hud.apply_character_options()
 	hud.key_router.skill_handler = func(skill: int) -> void:
 		if player != null:
 			player.request_skill(skill)

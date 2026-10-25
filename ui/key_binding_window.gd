@@ -482,9 +482,11 @@ func _click_key(scan: int) -> void:
 	var current: Array = key_map.get_binding(target)
 	# A skill or item carried in from the skill window or the inventory drops like a held binding.
 	if _held.is_empty() and KeyDrag.is_carrying():
-		_held = KeyDrag.binding.duplicate()
+		# One off the quick slot drops here only while the active preset shows (M).
+		if KeyDrag.from_key and (view != View.KEYBOARD or shown_preset != settings.active):
+			return
+		_held = KeyDrag.take()
 		_held_from = -1
-		KeyDrag.end()
 	if _held.is_empty():
 		if int(current[0]) == KeyMapData.Type.NONE:
 			return

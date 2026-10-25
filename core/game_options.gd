@@ -58,8 +58,11 @@ const DEFAULTS: Dictionary[String, Array] = {
 	"dpad_slots": [0, 0, 2],
 	"trigger_mode": [0, 0, 1],
 }
-## Per character, default on (Message Time off, the font size 0).
+## Per character, default on (Message Time off, the font size 0); with the quick slot's client-side settings
+## (CW's coQuickslot3Rows and coQuickslotHide, default off; ui-windows.md "Binding by drag").
 const SOCIAL_DEFAULTS: Dictionary[String, Array] = {
+	"quick_slot_3_rows": [0, 0, 1],
+	"quick_slot_hidden": [0, 0, 1],
 	"whisper": [1, 0, 1],
 	"chat_invite": [1, 0, 1],
 	"friend_chat": [1, 0, 1],
