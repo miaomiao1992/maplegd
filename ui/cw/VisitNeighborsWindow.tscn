@@ -64,14 +64,14 @@ region = Rect2(365, 433, 12, 12)
 atlas = ExtResource("6_6bkuh")
 region = Rect2(351, 433, 12, 12)
 
-[node name="VisitNeighborsWindow" type="Control" unique_id=242972902]
+[node name="VisitNeighborsWindow" type="Control" unique_id=1201174382]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 340.0
 offset_bottom = 293.0
 script = ExtResource("1_83d31")
 
-[node name="Background" type="TextureRect" parent="." unique_id=1516998453]
+[node name="Background" type="TextureRect" parent="." unique_id=1739808074]
 layout_mode = 0
 offset_right = 340.0
 offset_bottom = 293.0
@@ -79,13 +79,13 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_107")
 expand_mode = 1
 
-[node name="Content" type="Control" parent="." unique_id=402334558]
+[node name="Content" type="Control" parent="." unique_id=1980901387]
 anchors_preset = 0
 offset_right = 340.0
 offset_bottom = 293.0
 mouse_filter = 2
 
-[node name="Tabs" type="Control" parent="Content" unique_id=1874472001]
+[node name="Tabs" type="Control" parent="Content" unique_id=1606044934]
 anchors_preset = 0
 offset_left = 10.0
 offset_top = 23.0
@@ -93,19 +93,19 @@ offset_right = 10.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="Tab0" type="TextureRect" parent="Content/Tabs" unique_id=1466685602]
+[node name="Tab0" type="TextureRect" parent="Content/Tabs" unique_id=1189594337]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab1" type="TextureRect" parent="Content/Tabs" unique_id=511037556]
+[node name="Tab1" type="TextureRect" parent="Content/Tabs" unique_id=138517746]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Tab2" type="TextureRect" parent="Content/Tabs" unique_id=278708236]
+[node name="Tab2" type="TextureRect" parent="Content/Tabs" unique_id=434295133]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="SearchBox" type="TextureRect" parent="Content" unique_id=1329051239]
+[node name="SearchBox" type="TextureRect" parent="Content" unique_id=777519028]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 55.0
@@ -115,11 +115,11 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_108")
 expand_mode = 1
 
-[node name="Guide" type="Control" parent="Content" unique_id=111954510]
+[node name="Guide" type="Control" parent="Content" unique_id=323573012]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Guide" unique_id=572860113]
+[node name="Heart" type="TextureRect" parent="Content/Guide" unique_id=1907576659]
 layout_mode = 0
 offset_left = 11.0
 offset_top = 58.0
@@ -129,7 +129,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_109")
 expand_mode = 1
 
-[node name="Text" type="Control" parent="Content/Guide" unique_id=278238624]
+[node name="Text" type="Control" parent="Content/Guide" unique_id=1148491981]
 anchors_preset = 0
 offset_left = 31.0
 offset_top = 58.0
@@ -141,7 +141,7 @@ text = "Visit the Home and leave a Like!"
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Rows" type="Control" parent="Content" unique_id=82157139]
+[node name="Rows" type="Control" parent="Content" unique_id=1642884808]
 anchors_preset = 0
 offset_left = 9.0
 offset_top = 83.0
@@ -149,15 +149,15 @@ offset_right = 9.0
 offset_bottom = 83.0
 mouse_filter = 2
 
-[node name="Row0" type="Control" parent="Content/Rows" unique_id=1219680972]
+[node name="Row0" type="Control" parent="Content/Rows" unique_id=874942393]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Badge" type="TextureRect" parent="Content/Rows/Row0" unique_id=746552444]
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row0" unique_id=1681014065]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="HomeName" type="Control" parent="Content/Rows/Row0" unique_id=801276896]
+[node name="HomeName" type="Control" parent="Content/Rows/Row0" unique_id=730044527]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 1.0
@@ -168,7 +168,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Resident" type="Control" parent="Content/Rows/Row0" unique_id=1268942470]
+[node name="Resident" type="Control" parent="Content/Rows/Row0" unique_id=504465782]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 19.0
@@ -179,7 +179,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Status" type="TextureRect" parent="Content/Rows/Row0" unique_id=879680133]
+[node name="Status" type="TextureRect" parent="Content/Rows/Row0" unique_id=10589778]
 layout_mode = 0
 offset_left = 255.0
 offset_top = 4.0
@@ -187,7 +187,7 @@ offset_right = 255.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Rows/Row0" unique_id=1524858799]
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row0" unique_id=801461690]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 22.0
@@ -197,7 +197,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 expand_mode = 1
 
-[node name="Likes" type="Control" parent="Content/Rows/Row0" unique_id=166757428]
+[node name="Likes" type="Control" parent="Content/Rows/Row0" unique_id=1600449394]
 anchors_preset = 0
 offset_left = 258.0
 offset_top = 19.0
@@ -208,17 +208,17 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Row1" type="Control" parent="Content/Rows" unique_id=1538095197]
+[node name="Row1" type="Control" parent="Content/Rows" unique_id=1474733338]
 anchors_preset = 0
 offset_top = 39.0
 offset_bottom = 39.0
 mouse_filter = 2
 
-[node name="Badge" type="TextureRect" parent="Content/Rows/Row1" unique_id=999315298]
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row1" unique_id=1194610727]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="HomeName" type="Control" parent="Content/Rows/Row1" unique_id=1598523593]
+[node name="HomeName" type="Control" parent="Content/Rows/Row1" unique_id=2104951785]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 1.0
@@ -229,7 +229,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Resident" type="Control" parent="Content/Rows/Row1" unique_id=1019862704]
+[node name="Resident" type="Control" parent="Content/Rows/Row1" unique_id=1914819819]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 19.0
@@ -240,7 +240,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Status" type="TextureRect" parent="Content/Rows/Row1" unique_id=2002359789]
+[node name="Status" type="TextureRect" parent="Content/Rows/Row1" unique_id=1592706809]
 layout_mode = 0
 offset_left = 255.0
 offset_top = 4.0
@@ -248,7 +248,7 @@ offset_right = 255.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Rows/Row1" unique_id=771689665]
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row1" unique_id=1606209657]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 22.0
@@ -258,7 +258,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 expand_mode = 1
 
-[node name="Likes" type="Control" parent="Content/Rows/Row1" unique_id=1440737460]
+[node name="Likes" type="Control" parent="Content/Rows/Row1" unique_id=1180732004]
 anchors_preset = 0
 offset_left = 258.0
 offset_top = 19.0
@@ -269,17 +269,17 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Row2" type="Control" parent="Content/Rows" unique_id=2035118502]
+[node name="Row2" type="Control" parent="Content/Rows" unique_id=733214728]
 anchors_preset = 0
 offset_top = 78.0
 offset_bottom = 78.0
 mouse_filter = 2
 
-[node name="Badge" type="TextureRect" parent="Content/Rows/Row2" unique_id=2112196371]
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row2" unique_id=81870623]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="HomeName" type="Control" parent="Content/Rows/Row2" unique_id=1142564252]
+[node name="HomeName" type="Control" parent="Content/Rows/Row2" unique_id=1691215073]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 1.0
@@ -290,7 +290,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Resident" type="Control" parent="Content/Rows/Row2" unique_id=1703829896]
+[node name="Resident" type="Control" parent="Content/Rows/Row2" unique_id=169889699]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 19.0
@@ -301,7 +301,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Status" type="TextureRect" parent="Content/Rows/Row2" unique_id=2003524406]
+[node name="Status" type="TextureRect" parent="Content/Rows/Row2" unique_id=2105679865]
 layout_mode = 0
 offset_left = 255.0
 offset_top = 4.0
@@ -309,7 +309,7 @@ offset_right = 255.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Rows/Row2" unique_id=343044191]
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row2" unique_id=868770108]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 22.0
@@ -319,7 +319,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 expand_mode = 1
 
-[node name="Likes" type="Control" parent="Content/Rows/Row2" unique_id=2118524162]
+[node name="Likes" type="Control" parent="Content/Rows/Row2" unique_id=593395437]
 anchors_preset = 0
 offset_left = 258.0
 offset_top = 19.0
@@ -330,17 +330,17 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Row3" type="Control" parent="Content/Rows" unique_id=1769512603]
+[node name="Row3" type="Control" parent="Content/Rows" unique_id=433058649]
 anchors_preset = 0
 offset_top = 117.0
 offset_bottom = 117.0
 mouse_filter = 2
 
-[node name="Badge" type="TextureRect" parent="Content/Rows/Row3" unique_id=1321184805]
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row3" unique_id=1279150603]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="HomeName" type="Control" parent="Content/Rows/Row3" unique_id=406374349]
+[node name="HomeName" type="Control" parent="Content/Rows/Row3" unique_id=820073202]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 1.0
@@ -351,7 +351,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Resident" type="Control" parent="Content/Rows/Row3" unique_id=1177433862]
+[node name="Resident" type="Control" parent="Content/Rows/Row3" unique_id=78430731]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 19.0
@@ -362,7 +362,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Status" type="TextureRect" parent="Content/Rows/Row3" unique_id=292069888]
+[node name="Status" type="TextureRect" parent="Content/Rows/Row3" unique_id=359725228]
 layout_mode = 0
 offset_left = 255.0
 offset_top = 4.0
@@ -370,7 +370,7 @@ offset_right = 255.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Rows/Row3" unique_id=2022044418]
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row3" unique_id=756145874]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 22.0
@@ -380,7 +380,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 expand_mode = 1
 
-[node name="Likes" type="Control" parent="Content/Rows/Row3" unique_id=543247373]
+[node name="Likes" type="Control" parent="Content/Rows/Row3" unique_id=2049803171]
 anchors_preset = 0
 offset_left = 258.0
 offset_top = 19.0
@@ -391,17 +391,17 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Row4" type="Control" parent="Content/Rows" unique_id=1406297187]
+[node name="Row4" type="Control" parent="Content/Rows" unique_id=1067988406]
 anchors_preset = 0
 offset_top = 156.0
 offset_bottom = 156.0
 mouse_filter = 2
 
-[node name="Badge" type="TextureRect" parent="Content/Rows/Row4" unique_id=1158395519]
+[node name="Badge" type="TextureRect" parent="Content/Rows/Row4" unique_id=1039225688]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="HomeName" type="Control" parent="Content/Rows/Row4" unique_id=404519535]
+[node name="HomeName" type="Control" parent="Content/Rows/Row4" unique_id=1415772739]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 1.0
@@ -412,7 +412,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Resident" type="Control" parent="Content/Rows/Row4" unique_id=197099307]
+[node name="Resident" type="Control" parent="Content/Rows/Row4" unique_id=2126339646]
 anchors_preset = 0
 offset_left = 41.0
 offset_top = 19.0
@@ -423,7 +423,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 
-[node name="Status" type="TextureRect" parent="Content/Rows/Row4" unique_id=674978322]
+[node name="Status" type="TextureRect" parent="Content/Rows/Row4" unique_id=374863846]
 layout_mode = 0
 offset_left = 255.0
 offset_top = 4.0
@@ -431,7 +431,7 @@ offset_right = 255.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="Heart" type="TextureRect" parent="Content/Rows/Row4" unique_id=1967019595]
+[node name="Heart" type="TextureRect" parent="Content/Rows/Row4" unique_id=1731913939]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 22.0
@@ -441,7 +441,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_112")
 expand_mode = 1
 
-[node name="Likes" type="Control" parent="Content/Rows/Row4" unique_id=1119258612]
+[node name="Likes" type="Control" parent="Content/Rows/Row4" unique_id=2144792065]
 anchors_preset = 0
 offset_left = 258.0
 offset_top = 19.0
@@ -452,7 +452,7 @@ script = ExtResource("3_sw8o8")
 font = ExtResource("4_dsk56")
 color = Color(0, 0, 0, 1)
 
-[node name="Scroll" type="Control" parent="." unique_id=1363492918]
+[node name="Scroll" type="Control" parent="." unique_id=741602822]
 anchors_preset = 0
 offset_left = 316.0
 offset_top = 83.0
@@ -461,7 +461,7 @@ offset_bottom = 276.0
 script = ExtResource("5_it3pg")
 pieces = "VScr4"
 
-[node name="Visit0" type="TextureButton" parent="." unique_id=1707601750]
+[node name="Visit0" type="TextureButton" parent="." unique_id=1958616132]
 layout_mode = 0
 offset_left = 282.0
 offset_top = 86.0
@@ -473,7 +473,7 @@ texture_pressed = SubResource("AtlasTexture_120")
 texture_hover = SubResource("AtlasTexture_122")
 texture_disabled = SubResource("AtlasTexture_121")
 
-[node name="Visit1" type="TextureButton" parent="." unique_id=1718598726]
+[node name="Visit1" type="TextureButton" parent="." unique_id=67454746]
 layout_mode = 0
 offset_left = 282.0
 offset_top = 125.0
@@ -485,7 +485,7 @@ texture_pressed = SubResource("AtlasTexture_120")
 texture_hover = SubResource("AtlasTexture_122")
 texture_disabled = SubResource("AtlasTexture_121")
 
-[node name="Visit2" type="TextureButton" parent="." unique_id=55730761]
+[node name="Visit2" type="TextureButton" parent="." unique_id=1894009794]
 layout_mode = 0
 offset_left = 282.0
 offset_top = 164.0
@@ -497,7 +497,7 @@ texture_pressed = SubResource("AtlasTexture_120")
 texture_hover = SubResource("AtlasTexture_122")
 texture_disabled = SubResource("AtlasTexture_121")
 
-[node name="Visit3" type="TextureButton" parent="." unique_id=2061274196]
+[node name="Visit3" type="TextureButton" parent="." unique_id=794156106]
 layout_mode = 0
 offset_left = 282.0
 offset_top = 203.0
@@ -509,7 +509,7 @@ texture_pressed = SubResource("AtlasTexture_120")
 texture_hover = SubResource("AtlasTexture_122")
 texture_disabled = SubResource("AtlasTexture_121")
 
-[node name="Visit4" type="TextureButton" parent="." unique_id=40518961]
+[node name="Visit4" type="TextureButton" parent="." unique_id=1643393245]
 layout_mode = 0
 offset_left = 282.0
 offset_top = 242.0
@@ -521,12 +521,12 @@ texture_pressed = SubResource("AtlasTexture_120")
 texture_hover = SubResource("AtlasTexture_122")
 texture_disabled = SubResource("AtlasTexture_121")
 
-[node name="Search" type="LineEdit" parent="." unique_id=1691799651]
+[node name="Search" type="LineEdit" parent="." unique_id=1442469819]
 layout_mode = 0
 offset_left = 29.0
 offset_top = 56.0
 offset_right = 156.0
-offset_bottom = 87.0
+offset_bottom = 72.0
 theme_override_styles/normal = SubResource("StyleBoxEmpty_s25dp")
 theme_override_styles/read_only = SubResource("StyleBoxEmpty_yo862")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_2sdj7")
@@ -538,7 +538,7 @@ max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false
 
-[node name="BtClose" type="TextureButton" parent="." unique_id=915808505]
+[node name="BtClose" type="TextureButton" parent="." unique_id=946168001]
 layout_mode = 0
 offset_left = 321.0
 offset_top = 7.0

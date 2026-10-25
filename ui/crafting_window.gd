@@ -380,6 +380,8 @@ func _make_count_edit(layout: UiLayoutData) -> LineEdit:
 		var style := StyleBoxEmpty.new()
 		style.content_margin_left = 0.0
 		edit.add_theme_stylebox_override(style_name, style)
+	# The overrides reach the minimum size only after this outside the tree (else the size clamps to 31 px).
+	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
 	var lt := Vector2(layout.get_vector("edit:count/lt"))
 	edit.position = lt + COUNT_TEXT_OFFSET
 	edit.size = Vector2(layout.get_vector("edit:count/rb")) - lt

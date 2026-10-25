@@ -118,14 +118,14 @@ content_margin_left = 0.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_axv8a"]
 content_margin_left = 0.0
 
-[node name="HouseSelectionPanel" type="Control" unique_id=2010555750]
+[node name="HouseSelectionPanel" type="Control" unique_id=1399355576]
 z_index = 200
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_rhdi7")
 
-[node name="C" type="TextureRect" parent="." unique_id=1171047630]
+[node name="C" type="TextureRect" parent="." unique_id=1916675080]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 1.0
@@ -133,7 +133,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_81")
 expand_mode = 1
 
-[node name="N" type="TextureRect" parent="." unique_id=1118645186]
+[node name="N" type="TextureRect" parent="." unique_id=1359078795]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 14.0
@@ -141,7 +141,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_78")
 expand_mode = 1
 
-[node name="S" type="TextureRect" parent="." unique_id=222674687]
+[node name="S" type="TextureRect" parent="." unique_id=645686037]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 14.0
@@ -149,7 +149,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_84")
 expand_mode = 1
 
-[node name="W" type="TextureRect" parent="." unique_id=1605731329]
+[node name="W" type="TextureRect" parent="." unique_id=321284877]
 layout_mode = 0
 offset_right = 14.0
 offset_bottom = 1.0
@@ -157,7 +157,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_80")
 expand_mode = 1
 
-[node name="E" type="TextureRect" parent="." unique_id=1164982067]
+[node name="E" type="TextureRect" parent="." unique_id=680085559]
 layout_mode = 0
 offset_right = 14.0
 offset_bottom = 1.0
@@ -165,7 +165,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_82")
 expand_mode = 1
 
-[node name="NW" type="TextureRect" parent="." unique_id=1215612882]
+[node name="NW" type="TextureRect" parent="." unique_id=71500507]
 layout_mode = 0
 offset_right = 15.0
 offset_bottom = 15.0
@@ -173,7 +173,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_77")
 expand_mode = 1
 
-[node name="NE" type="TextureRect" parent="." unique_id=1175712897]
+[node name="NE" type="TextureRect" parent="." unique_id=2012501560]
 layout_mode = 0
 offset_right = 15.0
 offset_bottom = 15.0
@@ -181,7 +181,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_79")
 expand_mode = 1
 
-[node name="SW" type="TextureRect" parent="." unique_id=1903821262]
+[node name="SW" type="TextureRect" parent="." unique_id=463502306]
 layout_mode = 0
 offset_right = 15.0
 offset_bottom = 15.0
@@ -189,7 +189,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_83")
 expand_mode = 1
 
-[node name="SE" type="TextureRect" parent="." unique_id=391393073]
+[node name="SE" type="TextureRect" parent="." unique_id=1076576914]
 layout_mode = 0
 offset_right = 15.0
 offset_bottom = 15.0
@@ -197,12 +197,12 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_85")
 expand_mode = 1
 
-[node name="Bar" type="Control" parent="." unique_id=216887966]
+[node name="Bar" type="Control" parent="." unique_id=1018341948]
 anchors_preset = 0
 offset_right = 103.0
 offset_bottom = 35.0
 
-[node name="Background" type="TextureRect" parent="Bar" unique_id=1848526330]
+[node name="Background" type="TextureRect" parent="Bar" unique_id=1633926037]
 layout_mode = 0
 offset_right = 103.0
 offset_bottom = 35.0
@@ -210,7 +210,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_76")
 expand_mode = 1
 
-[node name="Name" type="Control" parent="Bar" unique_id=1235832769]
+[node name="Name" type="Control" parent="Bar" unique_id=262137678]
 anchors_preset = 0
 offset_top = 2.0
 offset_bottom = 2.0
@@ -218,7 +218,7 @@ mouse_filter = 2
 script = ExtResource("3_kn1vo")
 font = ExtResource("4_mqyun")
 
-[node name="ZBox" type="ColorRect" parent="Bar" unique_id=2009324442]
+[node name="ZBox" type="ColorRect" parent="Bar" unique_id=1994421872]
 layout_mode = 0
 offset_left = 46.0
 offset_top = 19.0
@@ -226,7 +226,7 @@ offset_right = 83.0
 offset_bottom = 33.0
 mouse_filter = 2
 
-[node name="ZBorder" type="ReferenceRect" parent="Bar" unique_id=255797439]
+[node name="ZBorder" type="ReferenceRect" parent="Bar" unique_id=1355707841]
 layout_mode = 0
 offset_left = 46.0
 offset_top = 19.0
@@ -236,7 +236,7 @@ mouse_filter = 2
 border_color = Color(0, 0, 0, 1)
 editor_only = false
 
-[node name="flip" type="TextureButton" parent="Bar" unique_id=369031669]
+[node name="flip" type="TextureButton" parent="Bar" unique_id=550451724]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 20.0
@@ -249,7 +249,7 @@ texture_hover = SubResource("AtlasTexture_97")
 texture_disabled = SubResource("AtlasTexture_96")
 metadata/id = 0
 
-[node name="front" type="TextureButton" parent="Bar" unique_id=1020912245]
+[node name="front" type="TextureButton" parent="Bar" unique_id=1887692776]
 layout_mode = 0
 offset_left = 19.0
 offset_top = 20.0
@@ -262,7 +262,7 @@ texture_hover = SubResource("AtlasTexture_89")
 texture_disabled = SubResource("AtlasTexture_88")
 metadata/id = 0
 
-[node name="back" type="TextureButton" parent="Bar" unique_id=491349000]
+[node name="back" type="TextureButton" parent="Bar" unique_id=1933270137]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 20.0
@@ -275,7 +275,7 @@ texture_hover = SubResource("AtlasTexture_93")
 texture_disabled = SubResource("AtlasTexture_92")
 metadata/id = 0
 
-[node name="delete" type="TextureButton" parent="Bar" unique_id=1187953787]
+[node name="delete" type="TextureButton" parent="Bar" unique_id=563469518]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 20.0
@@ -288,12 +288,12 @@ texture_hover = SubResource("AtlasTexture_101")
 texture_disabled = SubResource("AtlasTexture_100")
 metadata/id = 0
 
-[node name="ZEdit" type="LineEdit" parent="Bar" unique_id=469237934]
+[node name="ZEdit" type="LineEdit" parent="Bar" unique_id=2126078034]
 layout_mode = 0
 offset_left = 47.0
-offset_top = 11.0
-offset_right = 115.5
-offset_bottom = 42.0
+offset_top = 19.0
+offset_right = 91.0
+offset_bottom = 34.0
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ahux0")
 theme_override_styles/read_only = SubResource("StyleBoxEmpty_pjasg")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_axv8a")

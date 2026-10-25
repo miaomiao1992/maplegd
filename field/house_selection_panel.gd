@@ -19,7 +19,7 @@ const SCENE_NAME: String = "HouseSelectionPanel"
 const ROOT: String = "HomeDecoration/Control/"
 const Z_EDIT := Rect2(46, 19, 37, 14)
 ## The z edit's place against its box, which puts its digits where live draws them.
-const Z_TEXT_SHIFT := Vector2(1, -8)
+const Z_TEXT_SHIFT := Vector2(1, 0)
 const BAR_SIZE := Vector2(103, 35)
 const FONT_SIZE: int = 12
 const NAME_TOP: float = 2.0

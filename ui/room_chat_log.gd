@@ -48,6 +48,9 @@ static func make_plain_input(limit: int) -> LineEdit:
 		var style := StyleBoxEmpty.new()
 		style.content_margin_left = 0.0
 		input.add_theme_stylebox_override(style_name, style)
+	# Outside the tree the overrides don't reach the minimum size yet (it stays the default theme's 31 px), so a size
+	# set before saving would be clamped.
+	input.notification(Control.NOTIFICATION_THEME_CHANGED)
 	return input
 
 
