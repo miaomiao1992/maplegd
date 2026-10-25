@@ -1,0 +1,365 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/minigame_create_dialog.gd" id="1_ywyow"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Minigame.png" id="2_5che8"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_56652"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_dj1vc"]
+[ext_resource type="Script" path="res://ui/ui_check_box.gd" id="5_aso78"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_mlklf"]
+[ext_resource type="Script" path="res://ui/ui_combo_box.gd" id="7_wo2p2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_5che8")
+region = Rect2(269, 422, 266, 181)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0bgqe"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jugyc"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5c5sl"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3ewbf"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e24dp"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sdpyn"]
+content_margin_left = 0.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_89"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(130, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_90"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(179, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_92"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(277, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_91"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(228, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_93"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(369, 258, 41, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_99"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(326, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_100"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(375, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_102"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(1, 346, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_101"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(424, 325, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_103"]
+atlas = ExtResource("6_mlklf")
+region = Rect2(412, 258, 41, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_5che8")
+region = Rect2(1, 422, 266, 208)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6fhaq"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p0st"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b64iq"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6n2tp"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rivnf"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8jiqd"]
+content_margin_left = 0.0
+
+[node name="MinigameCreateDialog" type="Control" unique_id=2131243989]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ywyow")
+
+[node name="Omok" type="Control" parent="." unique_id=1792148004]
+anchors_preset = 0
+offset_right = 266.0
+offset_bottom = 181.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="Omok" unique_id=766768575]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 181.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="Omok" unique_id=422017256]
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 19.0
+offset_right = 50.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_56652")
+text = "Enter the name of the room for the"
+font = ExtResource("4_dj1vc")
+
+[node name="Prompt1" type="Control" parent="Omok" unique_id=204606215]
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 34.0
+offset_right = 50.0
+offset_bottom = 34.0
+mouse_filter = 2
+script = ExtResource("3_56652")
+text = "minigame."
+font = ExtResource("4_dj1vc")
+
+[node name="Title" type="LineEdit" parent="Omok" unique_id=1829790369]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 50.0
+offset_right = 243.0
+offset_bottom = 65.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0bgqe")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_jugyc")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5c5sl")
+theme_override_fonts/font = ExtResource("4_dj1vc")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 30
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+
+[node name="PrivacyIcon" type="TextureRect" parent="Omok" unique_id=20208124]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 92.0
+offset_right = 16.0
+offset_bottom = 92.0
+mouse_filter = 2
+
+[node name="textinput" type="TextureRect" parent="Omok" unique_id=314888150]
+layout_mode = 0
+offset_left = 117.0
+offset_top = 112.0
+offset_right = 117.0
+offset_bottom = 112.0
+mouse_filter = 2
+
+[node name="password" type="TextureRect" parent="Omok" unique_id=472229687]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 117.0
+offset_right = 60.0
+offset_bottom = 117.0
+mouse_filter = 2
+
+[node name="Password" type="LineEdit" parent="Omok" unique_id=1411174954]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 113.0
+offset_right = 246.0
+offset_bottom = 128.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_3ewbf")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_e24dp")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_sdpyn")
+theme_override_fonts/font = ExtResource("4_dj1vc")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 12
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+secret = true
+
+[node name="Check" type="Control" parent="Omok" unique_id=433878385]
+anchors_preset = 0
+offset_left = 60.0
+offset_top = 93.0
+offset_right = 72.0
+offset_bottom = 105.0
+script = ExtResource("5_aso78")
+
+[node name="BtOK2" type="TextureButton" parent="Omok" unique_id=564416341]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 151.0
+offset_right = 160.0
+offset_bottom = 151.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="BtCancel2" type="TextureButton" parent="Omok" unique_id=1647323438]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 151.0
+offset_right = 210.0
+offset_bottom = 151.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")
+
+[node name="MatchCards" type="Control" parent="." unique_id=1729144895]
+anchors_preset = 0
+offset_right = 266.0
+offset_bottom = 208.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="MatchCards" unique_id=649635655]
+layout_mode = 0
+offset_right = 266.0
+offset_bottom = 208.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2")
+expand_mode = 1
+
+[node name="Prompt0" type="Control" parent="MatchCards" unique_id=1360905724]
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 19.0
+offset_right = 50.0
+offset_bottom = 19.0
+mouse_filter = 2
+script = ExtResource("3_56652")
+text = "Enter the name of the room for the"
+font = ExtResource("4_dj1vc")
+
+[node name="Prompt1" type="Control" parent="MatchCards" unique_id=1066817073]
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 34.0
+offset_right = 50.0
+offset_bottom = 34.0
+mouse_filter = 2
+script = ExtResource("3_56652")
+text = "minigame."
+font = ExtResource("4_dj1vc")
+
+[node name="Title" type="LineEdit" parent="MatchCards" unique_id=1158507439]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 50.0
+offset_right = 242.0
+offset_bottom = 65.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_6fhaq")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_5p0st")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_b64iq")
+theme_override_fonts/font = ExtResource("4_dj1vc")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 30
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+
+[node name="PrivacyIcon" type="TextureRect" parent="MatchCards" unique_id=1446686547]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 119.0
+offset_right = 16.0
+offset_bottom = 119.0
+mouse_filter = 2
+
+[node name="textinput" type="TextureRect" parent="MatchCards" unique_id=181349829]
+layout_mode = 0
+offset_left = 117.0
+offset_top = 139.0
+offset_right = 117.0
+offset_bottom = 139.0
+mouse_filter = 2
+
+[node name="password" type="TextureRect" parent="MatchCards" unique_id=1098092017]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 144.0
+offset_right = 60.0
+offset_bottom = 144.0
+mouse_filter = 2
+
+[node name="Password" type="LineEdit" parent="MatchCards" unique_id=921991080]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 140.0
+offset_right = 246.0
+offset_bottom = 155.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_6n2tp")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_rivnf")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_8jiqd")
+theme_override_fonts/font = ExtResource("4_dj1vc")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+max_length = 12
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+secret = true
+
+[node name="Check" type="Control" parent="MatchCards" unique_id=886690300]
+anchors_preset = 0
+offset_left = 60.0
+offset_top = 120.0
+offset_right = 72.0
+offset_bottom = 132.0
+script = ExtResource("5_aso78")
+
+[node name="Combo" type="Control" parent="MatchCards" unique_id=1362869903]
+anchors_preset = 0
+offset_left = 170.0
+offset_top = 83.0
+offset_right = 245.0
+offset_bottom = 100.0
+script = ExtResource("7_wo2p2")
+centered = true
+
+[node name="BtOK2" type="TextureButton" parent="MatchCards" unique_id=1444541570]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 178.0
+offset_right = 160.0
+offset_bottom = 178.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_89")
+texture_pressed = SubResource("AtlasTexture_90")
+texture_hover = SubResource("AtlasTexture_92")
+texture_disabled = SubResource("AtlasTexture_91")
+texture_focused = SubResource("AtlasTexture_93")
+
+[node name="BtCancel2" type="TextureButton" parent="MatchCards" unique_id=1450462580]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 178.0
+offset_right = 210.0
+offset_bottom = 178.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_99")
+texture_pressed = SubResource("AtlasTexture_100")
+texture_hover = SubResource("AtlasTexture_102")
+texture_disabled = SubResource("AtlasTexture_101")
+texture_focused = SubResource("AtlasTexture_103")

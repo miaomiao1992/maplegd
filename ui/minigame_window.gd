@@ -123,10 +123,10 @@ func build_extras() -> void:
 	# The turn frames sit under the board and the avatars.
 	for seat: int in 2:
 		add_child(_make_piece("Turn%d" % seat, "Common/turn", TURN_AT[seat]))
-	var board := Control.new()
-	board.name = String(BOARD)
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(board)
+	var board_holder := Control.new()
+	board_holder.name = String(BOARD)
+	board_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(board_holder)
 	for art: String in RESULTS:
 		add_child(_make_piece("Result" + art.capitalize(), "Common/" + art, RESULT_AT))
 	for seat: int in 2:

@@ -4,7 +4,9 @@
 ## "textinput" / "password" art, Match Cards' board combo ("4 X 3", "5 X 4", "6 X 5") at (170, 83), OK / Cancel at
 ## (160, 151) / (160, 178) and (210, …). The prompt "Enter the name of the room for the / minigame." (SP 1981; Arial
 ## 12 white, lines 15 px apart from (50, 19)), the private / public icon box at (16, check box y − 1) and OK disabled
-## while the title is empty come from live screenshots. Trailing spaces are trimmed.
+## while the title is empty come from live screenshots. Trailing spaces are trimmed. Its scene
+## (res://ui/<client>/MinigameCreateDialog.tscn, made by [method build_extras]) holds one container per game (the
+## art, prompt, edits, check box, icon, password art, board combo and buttons); [member kind] picks the one shown.
 class_name MinigameCreateDialog
 extends Control
 
@@ -30,6 +32,8 @@ const PRIVACY_ICON_LEFT: float = 16.0
 const PROMPT: Array[String] = ["Enter the name of the room for the", "minigame."]
 const PROMPT_AT := Vector2(50, 19)
 const PROMPT_PITCH: float = 15.0
+const SCENE_NAME: String = "MinigameCreateDialog"
+const KIND_NODES: Dictionary[int, String] = {Packet.MINI_ROOM_OMOK: "Omok", Packet.MINI_ROOM_MATCH_CARDS: "MatchCards"}
 
 var kind: int = Packet.MINI_ROOM_OMOK
 var _title: LineEdit
@@ -42,66 +46,123 @@ var _ok: TextureButton
 
 
 static func ask(room_kind: int) -> MinigameCreateDialog:
-	var dialog := MinigameCreateDialog.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var dialog: MinigameCreateDialog
+	if ResourceLoader.exists(path):
+		dialog = load(path).instantiate() as MinigameCreateDialog
+	else:
+		dialog = MinigameCreateDialog.new()
+		dialog.build_extras()
 	dialog.kind = room_kind
 	return dialog
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+## Adds the dialog's nodes (saved with its scene): a container per game.
+func build_extras() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	if layout == null or basic == null:
 		return
-	var spec: Array = LAYOUTS[kind]
+	for each_kind: int in LAYOUTS:
+		add_child(_build_kind(layout, basic, each_kind))
+
+
+static func _build_kind(layout: UiLayoutData, basic: UiLayoutData, each_kind: int) -> Control:
+	var spec: Array = LAYOUTS[each_kind]
+	var holder := Control.new()
+	holder.name = KIND_NODES[each_kind]
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, spec[0])
-	add_child(background)
-	size = background.size
+	background.name = "Background"
+	holder.add_child(background)
+	holder.size = background.size
 	for line: int in PROMPT.size():
 		var label := UiText.new()
+		label.name = "Prompt%d" % line
 		label.font = Assets.ui_font(FONT_SIZE)
 		label.font_size = FONT_SIZE
 		label.color = Color.WHITE
 		label.text = PROMPT[line]
 		label.position = PROMPT_AT + Vector2(0, PROMPT_PITCH * line)
-		add_child(label)
-	_title = _make_edit(TITLE_AT, Vector2(float(spec[1]), 15), TITLE_LIMIT)
-	_title.text_changed.connect(func(_text: String) -> void: _refresh_ok())
+		holder.add_child(label)
+	holder.add_child(_make_edit("Title", TITLE_AT, Vector2(float(spec[1]), 15), TITLE_LIMIT))
 	var check_at: Vector2 = spec[2]
 	var password_at: Vector2 = spec[3]
-	_privacy_icon = TextureRect.new()
-	_privacy_icon.position = Vector2(PRIVACY_ICON_LEFT, check_at.y - 1)
-	_privacy_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_privacy_icon)
+	var icon := TextureRect.new()
+	icon.name = "PrivacyIcon"
+	icon.position = Vector2(PRIVACY_ICON_LEFT, check_at.y - 1)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(icon)
 	for entry: Array in [["Popup/textinput", password_at - Vector2(1, 1)], ["Popup/password", Vector2(check_at.x,
 			password_at.y + 4)]]:
 		var art := TextureRect.new()
 		art.name = str(entry[0]).get_file()
 		art.position = entry[1]
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(art)
-		_password_art.append(art)
-	_password = _make_edit(password_at, PASSWORD_SIZE, PASSWORD_LIMIT)
-	_password.secret = true
-	_check = UiCheckBox.new()
-	_check.position = check_at
+		holder.add_child(art)
+	var password: LineEdit = _make_edit("Password", password_at, PASSWORD_SIZE, PASSWORD_LIMIT)
+	password.secret = true
+	holder.add_child(password)
+	var check := UiCheckBox.new()
+	check.name = "Check"
+	check.position = check_at
+	holder.add_child(check)
+	if each_kind == Packet.MINI_ROOM_MATCH_CARDS:
+		var combo := UiComboBox.new(BOARDS, COMBO_SIZE)
+		combo.name = "Combo"
+		combo.centered = true
+		combo.position = COMBO_AT
+		holder.add_child(combo)
+	var button_y: float = spec[4]
+	for entry: Array in [["BtOK2", OK_X], ["BtCancel2", CANCEL_X]]:
+		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[0])
+		button.name = entry[0]
+		button.position = Vector2(entry[1], button_y)
+		holder.add_child(button)
+	return holder
+
+
+static func _make_edit(edit_name: String, at: Vector2, edit_size: Vector2, limit: int) -> LineEdit:
+	var edit: LineEdit = RoomChatLog.make_plain_input(limit)
+	edit.name = edit_name
+	edit.position = at
+	edit.custom_minimum_size = Vector2.ZERO
+	edit.size = edit_size
+	return edit
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not has_node(KIND_NODES[kind]):
+		return
+	for each_kind: int in KIND_NODES:
+		(get_node(KIND_NODES[each_kind]) as CanvasItem).visible = each_kind == kind
+	var holder: Control = get_node(KIND_NODES[kind])
+	size = holder.size
+	# The other game's container goes so its edits can't take focus.
+	for each_kind: int in KIND_NODES:
+		if each_kind != kind:
+			get_node(KIND_NODES[each_kind]).queue_free()
+	_title = holder.get_node(^"Title")
+	_password = holder.get_node(^"Password")
+	LoginArt.ascii_only(_title)
+	LoginArt.ascii_only(_password)
+	_title.text_changed.connect(func(_text: String) -> void: _refresh_ok())
+	_privacy_icon = holder.get_node(^"PrivacyIcon")
+	_password_art.assign([holder.get_node(^"textinput"), holder.get_node(^"password")])
+	_check = holder.get_node(^"Check")
 	_check.clicked.connect(func() -> void:
 		_check.checked = not _check.checked
 		_refresh_privacy())
-	add_child(_check)
-	if kind == Packet.MINI_ROOM_MATCH_CARDS:
-		_combo = UiComboBox.new(BOARDS, COMBO_SIZE)
-		_combo.centered = true
-		_combo.position = COMBO_AT
-		add_child(_combo)
-	var button_y: float = spec[4]
-	for entry: Array in [["BtOK2", OK_X, true], ["BtCancel2", CANCEL_X, false]]:
-		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[0])
-		button.position = Vector2(entry[1], button_y)
+	_combo = holder.get_node_or_null(^"Combo")
+	# Not saved with the scene: the board names.
+	if _combo != null:
+		_combo.options = BOARDS
+	for entry: Array in [["BtOK2", true], ["BtCancel2", false]]:
+		var button: TextureButton = holder.get_node(str(entry[0]))
 		Hud.add_button_sounds(button)
-		add_child(button)
-		button.pressed.connect(_confirm if entry[2] else queue_free)
-		if entry[2]:
+		button.pressed.connect(_confirm if entry[1] else queue_free)
+		if entry[1]:
 			_ok = button
 	_title.text_submitted.connect(func(_text: String) -> void: _confirm())
 	_title.grab_focus.call_deferred()
@@ -112,15 +173,6 @@ func _ready() -> void:
 func _refresh_ok() -> void:
 	if _ok != null:
 		_ok.disabled = _title.text.strip_edges().is_empty()
-
-
-func _make_edit(at: Vector2, edit_size: Vector2, limit: int) -> LineEdit:
-	var edit: LineEdit = RoomChatLog.make_input(limit)
-	edit.position = at
-	edit.custom_minimum_size = Vector2.ZERO
-	add_child(edit)
-	edit.size = edit_size
-	return edit
 
 
 ## The password edit and its art follow the check box, and the icon shows private or public.
