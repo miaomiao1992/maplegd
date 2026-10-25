@@ -25,6 +25,8 @@ const LABEL_SIZE: int = 11
 const LABELS: Array[String] = ["TOWN", "GRADE", "CONTRIBUTION", "HOUSE"]
 const VALUE_KEYS: Array[String] = ["townName", "gradeName", "contribute", "homeName"]
 const ROW_GROUPS: Array[String] = ["active/", "inactive/"]
+const GAUGE_TIP: String = "%s / %s"
+const GAUGE_TIP_OFFSET := Vector2(24, 0)
 const ROW_GAUGES: Array[String] = ["contribute_active", "contribute_inactive"]
 const NO_HOUSE: String = "-"
 const EMPTY_TEXT: String = "You can obtain Citizenship by visiting the Town Clerk of a specific town once you reach Level 12 or higher."
@@ -42,6 +44,7 @@ var records: Dictionary = {}
 var level: int = 0
 var _layout: UiLayoutData
 var _grab: Variant = null
+var _gauge_tip: TextToolTip
 var _icon_ms: float = 0.0
 var _scroll: UiScrollBar
 
@@ -88,6 +91,7 @@ func build_extras() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_exited.connect(_update_gauge_tip.bind(Vector2(-1, -1)))
 	_layout = Assets.ui_layout(UI_NAME)
 	if _layout == null:
 		return
@@ -314,3 +318,34 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null and _grab != null:
 		position = WindowPlacement.drag(self, motion, _grab)
 		accept_event()
+	if motion != null:
+		_update_gauge_tip(motion.position)
+
+
+## The contribution gauge's hover box (characters.md "Citizenship" 6; audit P56-12): "%s / %s", the contribution
+## and the next grade's requirement with thousands commas, at the cursor + (24, 0); below grade 10 only.
+func _update_gauge_tip(at: Vector2) -> void:
+	var text: String = ""
+	if _is_joined():
+		var order: Array[int] = _get_order()
+		for row: int in ROW_GROUPS.size():
+			var row_node: Control = _get_row(row)
+			var lt := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/lt" % ROW_GAUGES[row]))
+			var rb := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/rb" % ROW_GAUGES[row]))
+			var origin: Vector2 = row_node.get_global_position() - get_global_position()
+			var record: Dictionary = records.get(order[row], {})
+			var grade: int = int(record.get("grade", 0))
+			if row_node.visible and Rect2(origin + lt, rb - lt).has_point(at) and grade < Citizenship.MAX_GRADE \
+					and int(record.get("state", 0)) != Citizenship.NEVER:
+				text = GAUGE_TIP % [ShopWindow.format_number(int(record.get("contribution", 0))),
+						ShopWindow.format_number(Citizenship.get_required_contribution(grade + 1))]
+	if text.is_empty():
+		if is_instance_valid(_gauge_tip):
+			_gauge_tip.queue_free()
+		_gauge_tip = null
+		return
+	if not is_instance_valid(_gauge_tip):
+		_gauge_tip = TextToolTip.new()
+		_gauge_tip.top_level = true
+		add_child(_gauge_tip)
+	_gauge_tip.show_name(text, get_global_mouse_position(), GAUGE_TIP_OFFSET)

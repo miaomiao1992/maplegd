@@ -155,7 +155,11 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 		return
 	var notice: String = _check(recipe, additive, count)
 	if not notice.is_empty():
-		_hud.show_notice(notice)
+		# "Not near a tool" (SP 6027) is a chat line; CheckCanCraft's other failures are notices (audit P56-12).
+		if notice == CODE_TEXTS[ServerCrafting.NOT_NEAR]:
+			_hud.chat_log.add_line(notice, ChatLog.SYSTEM)
+		else:
+			_hud.show_notice(notice)
 		return
 	_last_request_ms = now
 	_send.call(Packet.craft(ServerCrafting.START, {"profession": profession, "key": key, "additive": additive,
@@ -212,7 +216,7 @@ func _on_result(message: Dictionary) -> void:
 			if _left > 0:
 				_begin_item()
 			else:
-				_stop()
+				_stop(true)
 
 
 ## A profession's new level and EXP: a level-up plays CraftingLevelUp.
@@ -253,12 +257,16 @@ func stop_local() -> void:
 		_stop()
 
 
-func _stop() -> void:
+## Ends the craft: a [param completed] one plays the gauge's end, otherwise it goes at once.
+func _stop(completed: bool = false) -> void:
 	_recipe = {}
 	_left = 0
 	_waiting = false
 	if _gauge != null and is_instance_valid(_gauge):
-		_gauge.queue_free()
+		if completed:
+			_gauge.finish()
+		else:
+			_gauge.queue_free()
 	_gauge = null
 	if is_instance_valid(_window):
 		_window.crafting = false

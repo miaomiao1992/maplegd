@@ -1,7 +1,7 @@
 ## The craft gauge over the crafting character (ui-windows.md 84 "Crafting"; UI/Crafting.img/Guage): Guage/1's
-## frame at −origin with its 1 × 5 fill stretched across the inside (x 2-39, y 3; assumed) to [member progress], and
-## once full Guage/2's glowing frame and fill, shown flashCount times for flashTime ms (WZ 1 / 300; M: which bar is
-## which). Its position is the top of the character's head (assumed). Its scene
+## frame at −origin with its 1 × 5 fill stretched from x 2, y 3 up to 36 px at [member progress] (the RE, audit
+## P56-12); [method finish] then shows Guage/2's frame and fill once for flashTime (300 ms), fades every layer out over
+## 200 ms and frees the gauge. Its position is the top of the character's head (assumed). Its scene
 ## (res://ui/<client>/CraftingGauge.tscn, made by [method build_extras]) holds the frame and the fill.
 class_name CraftingGauge
 extends Control
@@ -9,7 +9,9 @@ extends Control
 const UI_NAME: String = "Crafting"
 const SCENE_NAME: String = "CraftingGauge"
 const FILL_AT := Vector2(2, 3)
-const FILL_WIDTH: float = 38.0
+const FILL_WIDTH: float = 36.0
+const FLASH_MS: float = 300.0
+const FADE_MS: float = 200.0
 const FRAME: NodePath = ^"Frame"
 const FILL: NodePath = ^"Fill"
 
@@ -20,6 +22,19 @@ var progress: float = 0.0:
 		_update()
 
 var _layout: UiLayoutData
+var _finishing: bool = false
+
+
+## The craft's end: bar 2 for [constant FLASH_MS], a [constant FADE_MS] fade, then gone.
+func finish() -> void:
+	if _finishing:
+		return
+	_finishing = true
+	progress = 1.0
+	var tween: Tween = create_tween()
+	tween.tween_interval(FLASH_MS / 1000.0)
+	tween.tween_property(self, ^"modulate:a", 0.0, FADE_MS / 1000.0)
+	tween.tween_callback(queue_free)
 
 
 static func create() -> CraftingGauge:
@@ -57,7 +72,7 @@ func _ready() -> void:
 func _update() -> void:
 	if _layout == null or not is_node_ready():
 		return
-	var done: bool = progress >= 1.0
+	var done: bool = _finishing
 	var frame: SpriteData = _layout.get_canvas("Guage/%d/graduation" % (2 if done else 1))
 	var fill: SpriteData = _layout.get_canvas("Guage/%d/gauge" % (2 if done else 1))
 	var frame_rect: TextureRect = get_node(FRAME)

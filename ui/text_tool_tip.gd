@@ -58,13 +58,13 @@ func show_text(text: String, cursor: Vector2) -> void:
 
 ## The one-line name box (the NPC dialog's icon names; ui-drawing.md "NPC dialog scrolling, icon names, codes"):
 ## [param text] in a box its width + 8 by the font's height + 6 (at least 26 wide) at [param cursor] + (20, 20).
-func show_name(text: String, cursor: Vector2) -> void:
+func show_name(text: String, cursor: Vector2, offset: Vector2 = CURSOR_OFFSET) -> void:
 	_set_lines(text)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
 	_single = true
 	size = Vector2(maxf(_get_width(font) + NAME_WIDTH_ROOM, NAME_MIN_WIDTH), font_height + SINGLE_HEIGHT_ROOM)
-	global_position = (cursor + CURSOR_OFFSET).floor()
+	global_position = (cursor + offset).floor()
 	visible = true
 	queue_redraw()
 
