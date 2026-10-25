@@ -119,6 +119,8 @@ func handle(message: Dictionary) -> bool:
 			elif bool(message.get("blocked", false)):
 				_hud.chat_log.add_line(BLOCKED % target, ChatLog.WHISPER)
 			else:
+				# A failed whisper still echoes the line, then SP 133.
+				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatLog.WHISPER)
 				_line(NOT_FOUND % target)
 		Packet.WHISPER_IN:
 			var sender: String = str(message["name"])

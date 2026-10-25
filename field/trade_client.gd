@@ -236,7 +236,8 @@ func _show_invite(trade_id: int, inviter: String) -> void:
 		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id,
 				"reason": Packet.TRADE_REFUSED_NOT_ACCEPTING}))
 		return
-	if is_open():
+	# Busy (SP 455) with any item dialog open: a trade or mini-game room, a shop, storage, a modal dialog.
+	if is_open() or _hud.is_trade_window_open() or _hud.is_modal_open():
 		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id, "reason": Packet.TRADE_REFUSED_BUSY}))
 		return
 	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)

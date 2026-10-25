@@ -455,8 +455,10 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 	if total <= POTION_LOW_COUNT and now_ms - _running_low_ms >= POTION_MESSAGE_MS:
 		_running_low_ms = now_ms
 		_hud.chat_log.add_line(POTION_RUNNING_LOW[kind], ChatLog.SYSTEM)
+	# The pouch ignores the item's own cooldown; a map's potion ban refuses it silently.
+	var field_limit: int = _field.data.info.field_limit if _field.data != null and _field.data.info != null else 0
 	if ItemData.is_morph_item(item) or stats.level < int(item.info.get("reqLevel", 0)) \
-			or _hud.item_window.is_cooling_down(item):
+			or field_limit & MapInfoData.FieldLimit.NO_POTIONS:
 		return PotionCheck.REFUSED
 	_hud.item_window.gate.pending = true
 	Sfx.play_item_use(_field, item_id)

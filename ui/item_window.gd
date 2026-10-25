@@ -137,6 +137,8 @@ const MESO_DROP_PROMPT: String = \
 const USE_GAP_MS: int = 200
 const LEVEL_TOO_LOW: String = "Your level is too low to use the selected item."
 const NOT_YET: String = "You cannot use that item yet."
+## SP 2813 (chat type 11): a potion on a map whose field limit bans them.
+const NOT_USABLE_HERE: String = "This item cannot be used here."
 ## Special consumables (items.md "Special consumables"): SP 182, 187, 4738 and 5889.
 const NOT_ON_THIS_MAP: String = "You can't use that on this map."
 ## SP 166: a morph item during an attack or skill.
@@ -764,6 +766,10 @@ func _try_use(slot: int) -> void:
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)
+		return
+	# A map's potion ban (field limit bit 10; no live map has allowedItem lists).
+	if item.restores_hp_or_mp() and get_field_limit.call() & MapInfoData.FieldLimit.NO_POTIONS:
+		message_wanted.emit(NOT_USABLE_HERE)
 		return
 	var now: int = Time.get_ticks_msec()
 	if _cooldowns.has(_get_cooldown_group(item)):

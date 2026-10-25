@@ -416,7 +416,8 @@ func _end_cooldowns() -> void:
 ## passive raises the total or only the flat part isn't known, so the total), and its cooldown started. Every
 ## answer clears the client's pending request. Buff items ("time" with stat keys) set their temporary stats
 ## (ServerBuffs.use_item), morph items too (the Morph stat, items.md "Special consumables" 1).
-func _use_item(session: ClientSession, message: Dictionary) -> void:
+## [param from_pet]: the pet's pouch, which skips the item's own cooldown (pets.md "HP / MP pouch" 6).
+func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = false) -> void:
 	var character: ServerCharacter = session.character
 	var slot: int = int(message["slot"])
 	var item_id: int = int(message["item_id"])
@@ -427,7 +428,8 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 		return
 	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
-			or character.cooldowns.has(_get_cooldown_group(item)) \
+			or (not from_pet and character.cooldowns.has(_get_cooldown_group(item))) 			or (item.restores_hp_or_mp() and session.field != null and session.field.data.info != null
+				and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_POTIONS) \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
 				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp") or item.spec.has("moveTo")
 				or not item.summons.is_empty() or ServerBeauty.is_cosmetic(item)) \
@@ -507,7 +509,7 @@ func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
 	if pet.is_empty() or not skill & (ServerPets.SKILL_CONSUME_HP | ServerPets.SKILL_CONSUME_MP):
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
-	_use_item(session, message)
+	_use_item(session, message, true)
 
 
 ## What [param item] restores of [param stat] ("hp" or "mp"): its flat amount plus its percent ("hpR") of

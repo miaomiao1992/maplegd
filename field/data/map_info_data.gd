@@ -23,6 +23,9 @@ enum FieldLimit {
 	NO_RETURN_SCROLL = 1 << 5,
 	## No return scrolls to a named town (moveTo other than the nearest town; items.md "Return scrolls" 2).
 	NO_TOWN_SCROLL = 1 << 8,
+	## No HP / MP potions (stat-change items): a manual use shows "This item cannot be used here.", the pet's pouch is
+	## refused silently (pets.md "HP / MP pouch" 6; live only 089000000).
+	NO_POTIONS = 1 << 10,
 	## Only movement skills (and the map's "allowedMoveSkill") may be used (skills.md 5.2).
 	ONLY_MOVE_SKILLS = 1 << 28,
 	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).

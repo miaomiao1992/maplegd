@@ -116,8 +116,12 @@ func _invite(session: ClientSession, target_id: int) -> void:
 	if target == null or target == session:
 		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED, {"reason": Packet.TRADE_REFUSED_NOT_FOUND}))
 		return
-	if is_trading(target) or target.character.stats.is_gm() or _server.mini_rooms.is_in_room(target) \
-			or _server.player_shops.is_in_shop(target):
+	# A GM refuses as not accepting (code 4; social.md); a busy target as busy.
+	if target.character.stats.is_gm():
+		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED,
+				{"reason": Packet.TRADE_REFUSED_NOT_ACCEPTING, "name": target.character.stats.character_name}))
+		return
+	if is_trading(target) or _server.mini_rooms.is_in_room(target) or _server.player_shops.is_in_shop(target):
 		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED,
 				{"reason": Packet.TRADE_REFUSED_BUSY, "name": target.character.stats.character_name}))
 		return
