@@ -71,7 +71,7 @@ static func fits_pet(character: ServerCharacter, item_id: int) -> bool:
 ## the changed slots (empty when refused).
 static func unequip(character: ServerCharacter, tab: int, source: int, destination: int) -> Dictionary:
 	var slots: Dictionary = character.inventory.tabs[tab]
-	if source >= 0 or not slots.has(source) or destination < 1 or destination > Inventory.SLOTS_PER_TAB \
+	if source >= 0 or not slots.has(source) or destination < 1 or destination > character.inventory.get_slot_count(tab) \
 			or slots.has(destination):
 		return {}
 	slots[destination] = slots[source]

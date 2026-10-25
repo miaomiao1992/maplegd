@@ -104,6 +104,14 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Use a script item ("tab", "slot", "item_id"; items.md "Special consumables" 5).
+const SCRIPT_ITEM: int = CLONE_OP_BASE + 163
+## A notice dialog with "text".
+const NOTICE: int = CLONE_OP_BASE + 164
+## A chat line: "text" of log "type".
+const CHAT_LINE: int = CLONE_OP_BASE + 165
+## The character's tabs with more than 30 slots ("counts": tab → slots).
+const INVENTORY_SLOTS: int = CLONE_OP_BASE + 162
 ## Use an AP or SP Reset Scroll ("slot", "item_id"; items.md "Special consumables" 3).
 const STAT_RESET: int = CLONE_OP_BASE + 160
 ## A reset scroll's result: "item_id", "success" (the notice SP 3585-3588).
@@ -1229,6 +1237,22 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func script_item(tab: int, slot: int, item_id: int) -> Dictionary:
+	return {"op": SCRIPT_ITEM, "tab": tab, "slot": slot, "item_id": item_id}
+
+
+static func notice(text: String) -> Dictionary:
+	return {"op": NOTICE, "text": text}
+
+
+static func chat_line(text: String, type: int) -> Dictionary:
+	return {"op": CHAT_LINE, "text": text, "type": type}
+
+
+static func inventory_slots(counts: Dictionary) -> Dictionary:
+	return {"op": INVENTORY_SLOTS, "counts": counts.duplicate()}
 
 
 static func stat_reset(slot: int, item_id: int) -> Dictionary:

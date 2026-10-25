@@ -4,18 +4,26 @@
 class_name Inventory
 extends RefCounted
 
-## Slots per tab a new character starts with (Classic World, per the user; expanding to 150 isn't modeled, and
-## the expansion step isn't in the spec).
+## Slots per tab a new character starts with (Classic World, per the user); the Selective 5-slot Coupon adds 5 to
+## Equip, Use, Set-up or Etc, up to [constant MAX_SLOTS] (items.md "Special consumables" 5).
 const SLOTS_PER_TAB: int = 30
+const MAX_SLOTS: int = 150
 
 ## Tab → slot index (1-based; negative for worn equipment) → [item id, count] or [item id, 1, stats]. Empty slots
 ## are absent.
 var tabs: Dictionary[int, Dictionary] = {}
+## Tabs with more than [constant SLOTS_PER_TAB] slots: tab → slots.
+var slot_counts: Dictionary[int, int] = {}
 
 
 func _init() -> void:
 	for tab: int in ItemData.Tab.values():
 		tabs[tab] = {}
+
+
+## How many slots [param tab] has.
+func get_slot_count(tab: int) -> int:
+	return int(slot_counts.get(tab, SLOTS_PER_TAB))
 
 
 ## Whether any slot holds item [param item_id].
@@ -42,7 +50,7 @@ func count_item(item_id: int) -> int:
 ## an empty dictionary when nothing moves.
 func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 	var slots: Dictionary = tabs.get(tab, {})
-	if source == destination or not slots.has(source) or destination < 1 or destination > SLOTS_PER_TAB:
+	if source == destination or not slots.has(source) or destination < 1 or destination > get_slot_count(tab):
 		return {}
 	var moving: Array = slots[source]
 	var changed: Dictionary = {}
@@ -129,7 +137,7 @@ func take(tab: int, slot: int, count: int) -> Array:
 
 ## The first free slot of [param tab] (0 when it's full), skipping [param taken].
 func get_free_slot(tab: int, taken: Array = []) -> int:
-	for slot: int in range(1, SLOTS_PER_TAB + 1):
+	for slot: int in range(1, get_slot_count(tab) + 1):
 		if not tabs[tab].has(slot) and slot not in taken:
 			return slot
 	return 0
@@ -179,13 +187,14 @@ func take_item(item_id: int, count: int) -> Dictionary:
 ## Equipment ([param stats] not empty) takes one slot each with its own stats.
 func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dictionary:
 	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
+	var slot_count: int = get_slot_count(ItemData.get_tab(item_id))
 	# A new pet gets its own record (pets.md "The pet item").
 	if ServerPets.is_pet(item_id) and stats.is_empty():
 		stats = ServerPets.make_pet(item_id)
 	if not stats.is_empty():
 		slot_max = 1
 	var room: int = 0
-	for slot: int in range(1, SLOTS_PER_TAB + 1):
+	for slot: int in range(1, slot_count + 1):
 		if not slots.has(slot):
 			room += slot_max
 		elif int(slots[slot][0]) == item_id:
@@ -194,7 +203,7 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dic
 		return {}
 	var changed: Dictionary = {}
 	var left: int = count
-	for slot: int in range(1, SLOTS_PER_TAB + 1):
+	for slot: int in range(1, slot_count + 1):
 		if left <= 0:
 			break
 		if slots.has(slot) and int(slots[slot][0]) == item_id and int(slots[slot][1]) < slot_max:
@@ -202,7 +211,7 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dic
 			slots[slot] = [item_id, int(slots[slot][1]) + added]
 			changed[slot] = slots[slot]
 			left -= added
-	for slot: int in range(1, SLOTS_PER_TAB + 1):
+	for slot: int in range(1, slot_count + 1):
 		if left <= 0:
 			break
 		if not slots.has(slot):

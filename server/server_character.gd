@@ -93,6 +93,7 @@ func to_data(saved_map: int) -> Dictionary:
 	return {
 		"stats": stats.to_data(),
 		"inventory": inventory.tabs.duplicate(true),
+		"inventory_slots": inventory.slot_counts.duplicate(),
 		"quests": {"started": quests.started.duplicate(), "completed": quests.completed.duplicate(),
 			"ex": quests.ex.duplicate()},
 		"keys": key_settings.to_data(),
@@ -116,6 +117,8 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 		for slot: Variant in data["inventory"][tab]:
 			slots[int(slot)] = data["inventory"][tab][slot]
 		character.inventory.tabs[int(tab)] = slots
+	for tab: Variant in data.get("inventory_slots", {}):
+		character.inventory.slot_counts[int(tab)] = int(data["inventory_slots"][tab])
 	var quest_data: Dictionary = data.get("quests", {})
 	character.quests.started.assign(quest_data.get("started", {}))
 	character.quests.completed.assign(quest_data.get("completed", {}))

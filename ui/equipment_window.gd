@@ -444,7 +444,7 @@ func _on_pet_potion_press(slot: ItemSlot) -> void:
 func _take_off(position_of: int) -> void:
 	var tab: int = ItemData.Tab.DECO if position_of <= -EquipSlots.CASH_OFFSET else ItemData.Tab.EQUIP
 	var slots: Dictionary = inventory.get(tab, {})
-	for slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+	for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 		if not slots.has(slot):
 			move_requested.emit(tab, position_of, slot)
 			return

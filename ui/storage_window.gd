@@ -166,7 +166,7 @@ func refresh() -> void:
 	get_scroll.set_range(get_rows, ROWS, mini(get_scroll.first, maxi(get_rows - ROWS, 0)))
 	var put_scroll: UiScrollBar = get_node(^"PutScroll")
 	@warning_ignore("integer_division")
-	var put_rows: int = (Inventory.SLOTS_PER_TAB + COLUMNS - 1) / COLUMNS
+	var put_rows: int = (ItemWindow.get_slot_count(PUT_TABS[_put_tab]) + COLUMNS - 1) / COLUMNS
 	put_scroll.set_range(put_rows, ROWS, put_scroll.first)
 	_canvas.queue_redraw()
 

@@ -188,7 +188,7 @@ func exchange_for_stamp(slot: int) -> void:
 	if item == null or int(item.info.get("cash", 0)) == 0 or not _hud.exclusive_gate.can_send(true, STAMP_GATE_MS):
 		return
 	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, {})
-	var free: bool = range(1, Inventory.SLOTS_PER_TAB + 1).any(func(index: int) -> bool:
+	var free: bool = range(1, ItemWindow.get_slot_count(ItemData.Tab.USE) + 1).any(func(index: int) -> bool:
 		return not use_tab.has(index))
 	if not free:
 		_hud.show_notice(USE_TAB_FULL % "Use")
@@ -284,7 +284,7 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 		slot = int(slots[0])
 	var deco: Dictionary = _field.inventory.get(ItemData.Tab.DECO, {})
 	var free: int = 0
-	for deco_slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+	for deco_slot: int in range(1, ItemWindow.get_slot_count(ItemData.Tab.DECO) + 1):
 		if not deco.has(deco_slot):
 			free += 1
 	if free < count:
@@ -476,7 +476,7 @@ func _to_inventory(serial: int) -> void:
 			continue
 		var tab: int = ItemData.get_tab(int(record["item_id"]))
 		var slots: Dictionary = _field.inventory.get(tab, {})
-		for slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+		for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 			if not slots.has(slot):
 				_send.call(Packet.cash_shop(ServerCashShop.Action.TO_INVENTORY, {"serial": serial, "slot": slot}))
 				return

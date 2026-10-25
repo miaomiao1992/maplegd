@@ -310,7 +310,7 @@ func _has_room(item_id: int) -> bool:
 	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), {})
 	var item: ItemData = Assets.item(item_id)
 	var slot_max: int = item.get_slot_max() if item != null else 1
-	for slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+	for slot: int in range(1, ItemWindow.get_slot_count(ItemData.get_tab(item_id)) + 1):
 		if not slots.has(slot):
 			return true
 		var entry: Array = slots[slot]

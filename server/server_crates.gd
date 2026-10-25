@@ -85,7 +85,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, {"reason": NOT_A_CRATE}))
 		return
 	var free: int = 0
-	for deco_slot: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+	for deco_slot: int in range(1, inventory.get_slot_count(ItemData.Tab.DECO) + 1):
 		if not inventory.tabs[ItemData.Tab.DECO].has(deco_slot):
 			free += 1
 	if free < count:

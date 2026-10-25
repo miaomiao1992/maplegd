@@ -101,7 +101,7 @@ func _claim(mail: Dictionary) -> void:
 		var tab: int = ItemData.get_tab(int(mail["item_id"]))
 		var held: Dictionary = (_get_self.call()["inventory"] as Dictionary).get(tab, {})
 		var used: int = held.keys().filter(func(slot: Variant) -> bool: return int(slot) > 0).size()
-		if used >= Inventory.SLOTS_PER_TAB:
+		if used >= ItemWindow.get_slot_count(tab):
 			_hud.show_notice(NO_SLOTS)
 			return
 		_hud.ask_yes_no(CLAIM_QUESTION, func() -> void:

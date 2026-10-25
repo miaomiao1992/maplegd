@@ -985,6 +985,9 @@ func _add_hud() -> void:
 			player_shop_client.offer_item(tab, slot, at))
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
+	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
+		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+			connection.send(Packet.script_item(tab, slot, item_id)))
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -1413,6 +1416,16 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.NOTICE:
+			hud.show_notice(str(message["text"]))
+		Packet.CHAT_LINE:
+			hud.chat_log.add_line(str(message["text"]), int(message["type"]))
+		Packet.INVENTORY_SLOTS:
+			ItemWindow.slot_counts.clear()
+			for tab: Variant in message["counts"]:
+				ItemWindow.slot_counts[int(tab)] = int(message["counts"][tab])
+			if hud.item_window != null:
+				hud.item_window.refresh()
 		Packet.STAT_RESET_RESULT:
 			var ap_result: bool = int(message["item_id"]) == ServerStatReset.AP_RESET
 			if message["success"]:

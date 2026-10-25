@@ -271,6 +271,7 @@ func _complete(trade: Trade) -> void:
 func _check_receive(session: ClientSession, cells: Array, mesos: int) -> int:
 	var trial := Inventory.new()
 	trial.tabs = session.character.inventory.tabs.duplicate(true)
+	trial.slot_counts = session.character.inventory.slot_counts.duplicate()
 	var seen: Array[int] = []
 	for entry: Array in cells:
 		if entry.is_empty():

@@ -340,6 +340,7 @@ static func _plan_items(session: ClientSession, act: Dictionary, selection: int,
 	# Try everything on a copy first: either it all fits, or nothing changes.
 	var trial := Inventory.new()
 	trial.tabs = character.inventory.tabs.duplicate(true)
+	trial.slot_counts = character.inventory.slot_counts.duplicate()
 	for entry: Dictionary in rows:
 		var item_id: int = int(entry.get("id", 0))
 		var count: int = int(entry.get("count", 1))

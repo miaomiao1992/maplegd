@@ -280,7 +280,7 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 	var item_id: int = int(record["item_id"])
 	var tab: int = ItemData.get_tab(item_id)
 	var slots: Dictionary = session.character.inventory.tabs[tab]
-	if slot < 1 or slot > Inventory.SLOTS_PER_TAB or slots.has(slot):
+	if slot < 1 or slot > session.character.inventory.get_slot_count(tab) or slots.has(slot):
 		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, {}))
 		return
 	var data: Dictionary = (record.get("data", {}) as Dictionary).duplicate(true)

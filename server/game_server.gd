@@ -702,6 +702,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerWeather.use(self, session, message)
 		Packet.STAT_RESET:
 			ServerStatReset.use(session, message)
+		Packet.SCRIPT_ITEM:
+			ServerScriptItems.use(self, session, message)
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
 		Packet.WHISPER_BLOCK:
@@ -802,7 +804,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# Like CW, the key settings come once, with the first stage (not again on every map change).
 			if first_stage:
 				session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
-			# Every tab, worn equipment included (the clone has no character-data packet yet).
+			# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
+			session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
 						session.character.inventory.tabs[tab].duplicate(true)))

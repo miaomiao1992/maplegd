@@ -53,8 +53,13 @@ signal arrange_requested(tab: int, sorted: bool)
 signal use_requested(slot: int, item_id: int)
 ## A megaphone in Cash tab slot [param slot] was double-clicked (its level checked).
 signal megaphone_requested(slot: int, item_id: int)
+## The local character's tabs with more than 30 slots (tab → slots; set from the server's inventory slot counts).
+static var slot_counts: Dictionary[int, int] = {}
+
 ## A weather item (512xxxx) was double-clicked.
 signal weather_requested(slot: int, item_id: int)
+## A script item (a Use item with a "script", or a 568xxxx coupon) was double-clicked.
+signal script_item_used(tab: int, slot: int, item_id: int)
 ## An AP or SP Reset Scroll was double-clicked.
 signal stat_reset_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
@@ -398,7 +403,12 @@ func select_tab(tab: int) -> void:
 
 ## Slots per tab (decomp/spec/ui-windows.md 3: from the character data; every tab starts with 30).
 func _get_slot_count() -> int:
-	return Inventory.SLOTS_PER_TAB
+	return get_slot_count(current_tab)
+
+
+## How many slots the character's [param tab] has (the server's counts, [member slot_counts]).
+static func get_slot_count(tab: int) -> int:
+	return int(slot_counts.get(tab, Inventory.SLOTS_PER_TAB))
 
 
 ## Fills the grid's slots from the scrolled position.
@@ -479,6 +489,9 @@ func _gui_input(event: InputEvent) -> void:
 						pet_food_used.emit(held, int(inventory[ItemData.Tab.USE][held][0]))
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
+					elif current_tab == ItemData.Tab.USE and ServerScriptItems.is_script_item(
+							Assets.item(_get_use_id(held))) and _can_request(USE_GAP_MS):
+						script_item_used.emit(ItemData.Tab.USE, held, _get_use_id(held))
 					elif current_tab == ItemData.Tab.USE and _get_use_id(held) in [ServerAurora.STAMP,
 							ServerAurora.PALETTE_COUPON, ServerAurora.CLEANSER_COUPON]:
 						stamp_item_used.emit(held, _get_use_id(held))
@@ -745,7 +758,7 @@ func try_equip(slot: int, destination: int = 0) -> void:
 		notice_wanted.emit(EQUIP_JOB_FAILED if job_only else EQUIP_STATS_FAILED)
 		return
 	var free: int = 0
-	for index: int in range(1, Inventory.SLOTS_PER_TAB + 1):
+	for index: int in range(1, get_slot_count(ItemData.Tab.EQUIP) + 1):
 		if not slots.has(index):
 			free += 1
 	if displaced.size() > free:
@@ -869,7 +882,11 @@ func use_item_id(item_id: int) -> void:
 		ItemData.Tab.CASH:
 			_try_cash_item(slot)
 		_:
-			_try_use(slot)
+			if ServerScriptItems.is_script_item(Assets.item(item_id)):
+				if _can_request(USE_GAP_MS):
+					script_item_used.emit(ItemData.Tab.USE, slot, item_id)
+			else:
+				_try_use(slot)
 
 
 ## The lowest slot of [param tab] holding [param item_id], −1 for none.
@@ -912,6 +929,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	if ServerStatReset.is_reset(item_id):
 		stat_reset_requested.emit(slot, item_id)
+		return
+	if ServerScriptItems.is_script_item(item):
+		script_item_used.emit(ItemData.Tab.CASH, slot, item_id)
 		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \
