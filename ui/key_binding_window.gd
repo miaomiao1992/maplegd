@@ -6,7 +6,7 @@
 ## (Space + (0, 3)). The palette shows "pid/<k>"'s function at (13 + 34(k % 18), 301 + 34(k / 18)) while it isn't
 ## bound in the shown preset.
 ## Editing works on the shown preset, which play reads at once; CONFIRM sends the changed keys and closes, CANCEL
-## asks (SP 1758) and reverts, the close button asks to save (SP 1756: Yes sends, No reverts; live CW, where the RE
+## asks (SP 1758) and reverts the shown keyboard preset (then SP 1756 for other unsaved maps), the close button asks to save (SP 1756: Yes sends, No reverts; live CW, where the RE
 ## read "keeps them unsent"), CLEAR ALL asks (SP 1757) and unbinds every key. A preset button asks to save first, then asks
 ## the server to make that preset active; the window follows the server's answer.
 ## Binding by drag: a click picks a binding up (from a key, or a function from the palette), drawn at 50 % alpha at
@@ -644,7 +644,20 @@ func _ask_cancel() -> void:
 	if not _has_edits():
 		close_requested.emit()
 		return
-	question_wanted.emit(ASK_REVERT, _revert_and_close, func() -> void: pass)
+	question_wanted.emit(ASK_REVERT, _cancel_keyboard, func() -> void: pass)
+
+
+## CANCEL's Yes (ui.md 7c): only the shown keyboard preset reverts; if the controller map, the quick-slot keys or
+## the D-Pad row still differ, SP 1756 asks to save them (Yes sends them, No reverts them), then it closes.
+func _cancel_keyboard() -> void:
+	settings.presets[shown_preset] = _sent.copy()
+	bindings_changed.emit()
+	var others: bool = not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty() \
+			or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
+	if not others:
+		close_requested.emit()
+		return
+	question_wanted.emit(ASK_SAVE, _confirm, _revert_and_close)
 
 
 ## Whether either view has unsent edits.

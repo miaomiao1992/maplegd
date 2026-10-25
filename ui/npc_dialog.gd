@@ -68,6 +68,8 @@ const TRACK_STEP_MIN: int = 2
 const WHEEL_AREA := Vector2(155, 510)
 ## AskMenu's param that hides its Next button.
 const PARAM_NO_MENU_NEXT: int = 0x400
+## Param 0x01 leaves End Chat out (ui-drawing.md "The NPC dialog").
+const PARAM_NO_END_CHAT: int = 0x01
 const TIP: NodePath = ^"Tip"
 const SCROLL_BAR: NodePath = ^"ScrollBar"
 const SCROLL_SKIN: String = "VScr4"
@@ -427,7 +429,9 @@ static func _cut_name(text: String, font: Font) -> String:
 
 func _set_buttons(extra: Dictionary, height: int) -> void:
 	var corner := Vector2(WIDTH, height)
-	var shown: Dictionary[String, Vector2] = {"Close": Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)}
+	var shown: Dictionary[String, Vector2] = {}
+	if int(extra.get("param", 0)) & PARAM_NO_END_CHAT == 0:
+		shown["Close"] = Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)
 	match type:
 		NpcScript.SAY:
 			if bool(extra.get("prev", false)):
@@ -520,6 +524,12 @@ func _show_input() -> void:
 	caret.size = Vector2(1.0, ascent)
 
 
+## Whether [param y] is within the text area's height (the scroll bar's span; the wheel scrolls only there).
+func _is_over_text(y: float) -> bool:
+	var bar: Control = get_node(SCROLL_BAR)
+	return y >= bar.position.y and y < bar.position.y + bar.size.y
+
+
 ## The hover box of [param piece] (null hides it): an item's or skill's name, or the full item tooltip.
 func _show_tip(piece: DialogText.Piece) -> void:
 	for old: Node in get_tree().get_nodes_in_group(&"npc_dialog_tip"):
@@ -570,7 +580,7 @@ func _gui_input(event: InputEvent) -> void:
 	var wheel := event as InputEventMouseButton
 	if wheel != null and wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
 			and (get_node(SCROLL_BAR) as CanvasItem).visible and wheel.position.x >= WHEEL_AREA.x \
-			and wheel.position.x < WHEEL_AREA.y:
+			and wheel.position.x < WHEEL_AREA.y and _is_over_text(wheel.position.y):
 		var bar: UiScrollBar = get_node(SCROLL_BAR)
 		_scroll_to_step(bar.first + (1 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 		accept_event()

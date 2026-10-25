@@ -1,8 +1,8 @@
 ## The client's slider control (decomp/spec/ui-windows.md 73c / 73d; UI/Slider.img/0): only the 22 × 14 thumb is drawn
 ## (the track is in the window's art), its center at pos × (width − 27) / (positions − 1) + 13. A press anywhere
 ## jumps to the nearest position and drags (following the mouse x outside too); the wheel moves a virtual x by 1 px a
-## notch, then snaps (no keyboard focus: the client's Left / Right / Home / End aren't offered). Hover art only over the
-## thumb; disabled (or one position) shows thumbDisabled.
+## notch, then snaps; the Options window moves it with Left / Right / Home / End when focused. The click sound plays on
+## the press and the release (73d). Hover art only over the thumb; disabled (or one position) shows thumbDisabled.
 ## The thumb is clipped 5 px before the right end (live).
 class_name UiSlider
 extends Control
@@ -113,9 +113,11 @@ func _gui_input(event: InputEvent) -> void:
 	if button == null:
 		return
 	if button.button_index == MOUSE_BUTTON_LEFT:
+		var was_dragging: bool = _dragging
 		_dragging = button.pressed
-		if button.pressed:
+		if button.pressed or was_dragging:
 			Sfx.play(self, "UI/BtMouseClick")
+		if button.pressed:
 			set_value(_value_at(button.position.x), true)
 		_show_thumb()
 		accept_event()

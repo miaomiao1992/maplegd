@@ -28,6 +28,10 @@ const CUTS: Dictionary[String, Vector2i] = {"graphic": Vector2i(196, 292), "game
 const LIVE_TABS: Array[String] = ["sound", "game"]
 const SAVE_QUESTION: String = "Save changes before exit?"
 const RESOLUTION_LOCKED: String = "You cannot change your resolution in this map."
+## SP 4387 with SP 4388 / 4389: a mode the display can't show (OK reverts the resolution).
+const UNSUPPORTED_MODE: String = "At %dx%d resolution, this PC cannot support %s."
+const FULL_SCREEN_MODE: String = "full screen mode"
+const WINDOWED_MODE: String = "windowed mode"
 ## fType → [size, color] (280 the row labels, 283 the descriptions and end labels).
 const FONT_TYPES: Dictionary[int, Array] = {280: [12, Color.WHITE], 283: [11, Color8(0x24, 0x47, 0x6B)]}
 ## The row labels' size (their centering sits 1 px lower, live).
@@ -129,6 +133,8 @@ const BURST_DOWN_TIP: String = "You must take at least 2 pictures to use Burst M
 @export var layout: UiLayoutData
 ## Whether the current map forces its resolution (a new one is then refused, SP 4691).
 var is_resolution_locked: Callable = func() -> bool: return false
+## The resolution combo's rows as (resolution index, full screen 0 / 1), in the order shown.
+var _resolution_rows: Array[Vector2i] = []
 var tab: int = 0
 var _options: GameOptions
 var _snapshot: Dictionary = {}
@@ -153,18 +159,44 @@ static func create() -> OptionsWindow:
 	return window
 
 
-## The resolution combo's rows: every resolution windowed, then full screen (SP 5447 / 5448).
+## The resolution combo's rows as built (every resolution windowed, then full screen; SP 5447 / 5448); the shown list
+## is [method _get_resolution_rows]'s.
 static func get_resolution_names() -> PackedStringArray:
 	var names := PackedStringArray()
 	for full_screen: bool in [false, true]:
-		for resolution: Vector2i in ScreenResolution.RESOLUTIONS:
-			var text: String = "%4d x %4d" % [resolution.x, resolution.y]
-			if resolution == ScreenResolution.V83_RESOLUTION:
-				text += FULL_SCREEN_NOT_RECOMMENDED if full_screen else NOT_RECOMMENDED
-			elif full_screen:
-				text += FULL_SCREEN
-			names.append(text)
+		for index: int in ScreenResolution.RESOLUTIONS.size():
+			names.append(get_resolution_name(index, full_screen))
 	return names
+
+
+## Resolution [param index]'s row text, windowed or [param full_screen].
+static func get_resolution_name(index: int, full_screen: bool) -> String:
+	var resolution: Vector2i = ScreenResolution.RESOLUTIONS[index]
+	var text: String = "%4d x %4d" % [resolution.x, resolution.y]
+	if resolution == ScreenResolution.V83_RESOLUTION:
+		text += FULL_SCREEN_NOT_RECOMMENDED if full_screen else NOT_RECOMMENDED
+	elif full_screen:
+		text += FULL_SCREEN
+	return text
+
+
+## The rows shown (73c): the current mode's resolutions first, then the other mode's, only those the display fits
+## (the current one always).
+func _get_resolution_rows() -> Array[Vector2i]:
+	var current := Vector2i(_options.get_value("resolution"), _options.get_value("fullscreen"))
+	var rows: Array[Vector2i] = []
+	for full_screen: int in [current.y, 1 - current.y]:
+		for index: int in ScreenResolution.RESOLUTIONS.size():
+			var row := Vector2i(index, full_screen)
+			if row == current or _fits_display(ScreenResolution.RESOLUTIONS[index]):
+				rows.append(row)
+	return rows
+
+
+## Whether the display can show [param resolution] (unknown sizes, as headless, fit everything).
+static func _fits_display(resolution: Vector2i) -> bool:
+	var screen: Vector2i = DisplayServer.screen_get_size()
+	return screen.x <= 0 or screen.y <= 0 or (resolution.x <= screen.x and resolution.y <= screen.y)
 
 
 ## Builds the window from [member layout]: the frame, the tabs, each tab's art (cut) and controls, the buttons.
@@ -341,6 +373,15 @@ func _ready() -> void:
 	for button_name: String in ["OK", "Cancel", "Close"]:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
+	# A click focuses any button too (73d), so Tab goes on from it and Space presses it again.
+	for button: Node in find_children("*", "TextureButton", true, false):
+		var focused_button := button as TextureButton
+		focused_button.gui_input.connect(func(event: InputEvent) -> void:
+			var press := event as InputEventMouseButton
+			if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT \
+					and not focused_button.disabled:
+				_focus = focused_button
+				_burst_focused = false)
 	(get_node(^"OK") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(_ask_save)
 	(get_node(^"Close") as TextureButton).pressed.connect(_ask_save)
@@ -464,7 +505,12 @@ func _show_value(path: String, control: Control) -> void:
 	elif control is OptionsComboBox:
 		var index: int = _get_value(key) - int(COMBO_OFFSETS.get(path, 0))
 		if key == "resolution":
-			index = _get_value("resolution") + ScreenResolution.RESOLUTIONS.size() * _get_value("fullscreen")
+			_resolution_rows = _get_resolution_rows()
+			var names := PackedStringArray()
+			for row: Vector2i in _resolution_rows:
+				names.append(get_resolution_name(row.x, row.y != 0))
+			(control as OptionsComboBox).items = names
+			index = _resolution_rows.find(Vector2i(_get_value("resolution"), _get_value("fullscreen")))
 		(control as OptionsComboBox).set_index(index)
 	elif control is UiText:
 		(control as UiText).text = str(_get_value(key))
@@ -485,10 +531,9 @@ func _bind(path: String, control: Control) -> void:
 	elif control is OptionsComboBox:
 		(control as OptionsComboBox).selected.connect(func(index: int) -> void:
 			if key == "resolution":
-				var count: int = ScreenResolution.RESOLUTIONS.size()
-				_change("resolution", index % count, false)
-				@warning_ignore("integer_division")
-				_change("fullscreen", index / count, false)
+				var row: Vector2i = _resolution_rows[index] if index < _resolution_rows.size() else Vector2i.ZERO
+				_change("resolution", row.x, false)
+				_change("fullscreen", row.y, false)
 			else:
 				_change(key, index + int(COMBO_OFFSETS.get(path, 0)), live))
 	elif control is UiText:
@@ -575,6 +620,14 @@ func _confirm() -> void:
 		notice_wanted.emit(RESOLUTION_LOCKED)
 		_close()
 		return
+	# A mode the display can't show reverts the resolution, and the rest still saves (SP 4387).
+	var chosen: Vector2i = ScreenResolution.RESOLUTIONS[clampi(int(_pending.get("resolution",
+			_options.get_value("resolution"))), 0, ScreenResolution.RESOLUTIONS.size() - 1)]
+	if resolution_changed and not _fits_display(chosen):
+		var full_screen: bool = int(_pending.get("fullscreen", _options.get_value("fullscreen"))) != 0
+		notice_wanted.emit(UNSUPPORTED_MODE % [chosen.x, chosen.y, FULL_SCREEN_MODE if full_screen else WINDOWED_MODE])
+		_pending.erase("resolution")
+		_pending.erase("fullscreen")
 	var display_changed: bool = _pending.keys().any(func(key: String) -> bool:
 		return key in DISPLAY_KEYS and _pending[key] != _options.get_value(key))
 	for key: String in _pending:

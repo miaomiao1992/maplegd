@@ -142,6 +142,8 @@ var submenu: StatusSubmenu:
 		return get_node_or_null(SUBMENUS) as StatusSubmenu
 
 var _since_refresh_ms: float = REDRAW_MS
+## HP and MP at the last redraw (the warning's test), by gauge.
+var _redraw_values: Dictionary[String, int] = {}
 ## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide).
 var _slides: Dictionary = {"hp": [1.0, 1.0, GAUGE_SLIDE_MS], "mp": [1.0, 1.0, GAUGE_SLIDE_MS]}
 var _last_hp: int = -1
@@ -475,11 +477,12 @@ func _process(delta: float) -> void:
 	_since_refresh_ms += elapsed_ms
 	if _since_refresh_ms >= REDRAW_MS:
 		_since_refresh_ms = 0.0
+		_check_warning("hp", stats.hp, stats.total_max_hp)
+		_check_warning("mp", stats.mp, stats.total_max_mp)
 		_refresh()
 
 
-## Follows HP or MP: a change slides the gauge to the new ratio over 240 ms, and a drop below the warning share
-## plays the low HP / MP warning (decomp/spec/ui.md 33-34).
+## Follows HP or MP: a change slides the gauge to the new ratio over 240 ms (decomp/spec/ui.md 33-34).
 func _track_vital(gauge: String, value: int, maximum: int, elapsed_ms: float) -> void:
 	var slide: Array = _slides[gauge]
 	slide[2] += elapsed_ms
@@ -489,16 +492,23 @@ func _track_vital(gauge: String, value: int, maximum: int, elapsed_ms: float) ->
 		slide[0] = target if last < 0 else _slid(slide)
 		slide[1] = target
 		slide[2] = GAUGE_SLIDE_MS if last < 0 else 0.0
-		var warning_percent: int = WARNING_STEP_PERCENT * GameOptions.get_options().get_value(gauge + "_warning")
-		if last >= 0 and value < last and value * 100 < maximum * warning_percent:
-			var warning: UiAnimation = get_piece("alertHP" if gauge == "hp" else "alertMP") as UiAnimation
-			if warning != null:
-				warning.play_once()
 		if gauge == "hp":
 			_last_hp = value
 		else:
 			_last_mp = value
 	_fill(gauge, _slid(slide))
+
+
+## The low HP / MP warning, tested at the bar's 200 ms redraw (ui-windows.md 73b): it plays when the value dropped
+## since the last redraw and is under the warning share, so two hits within one redraw play it once.
+func _check_warning(gauge: String, value: int, maximum: int) -> void:
+	var last: int = int(_redraw_values.get(gauge, -1))
+	_redraw_values[gauge] = value
+	var warning_percent: int = WARNING_STEP_PERCENT * GameOptions.get_options().get_value(gauge + "_warning")
+	if last >= 0 and value < last and value * 100 < maximum * warning_percent:
+		var warning: UiAnimation = get_piece("alertHP" if gauge == "hp" else "alertMP") as UiAnimation
+		if warning != null:
+			warning.play_once()
 
 
 static func _slid(slide: Array) -> float:

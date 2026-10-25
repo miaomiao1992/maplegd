@@ -216,6 +216,13 @@ func run_pad_binding(binding: Array, repeat: bool = false) -> bool:
 	return _run(binding, -1, repeat)
 
 
+## A controller button's [param binding] went up: the chat-target functions act then, as a key's do.
+func run_pad_key_up(binding: Array) -> void:
+	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in KeyMapData.KEY_UP_MENUS \
+			and not menus_blocked.call():
+		menu_handler.call(int(binding[1]))
+
+
 ## Runs [param binding] of key [param scan] (−1 for a pad button), a press or a [param repeat]: true when the key
 ## was used.
 func _run(binding: Array, scan: int, repeat: bool) -> bool:
@@ -240,8 +247,8 @@ func _run(binding: Array, scan: int, repeat: bool) -> bool:
 				skill_handler.call(int(binding[1]))
 			return true
 		KeyMapData.Type.MENU:
-			# The chat targets wait for key-up (a pad button has none: it acts on the press).
-			if scan < 0 or int(binding[1]) not in KeyMapData.KEY_UP_MENUS:
+			# The chat targets wait for key-up (a pad button's too).
+			if int(binding[1]) not in KeyMapData.KEY_UP_MENUS:
 				menu_handler.call(int(binding[1]))
 			return true
 		KeyMapData.Type.ITEM:

@@ -1282,6 +1282,8 @@ func _add_controller() -> void:
 	add_child(controller)
 	controller.mode_changed.connect(func(_on: bool) -> void: _show_pad_style())
 	controller.layer_changed.connect(func(_layer: int) -> void: _show_pad_style())
+	# CW re-checks every update; a pad plugged in or out changes "Always Cross-Style" at once (audit OPT-10).
+	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void: _show_pad_style())
 	GameOptions.get_options().applied.connect(_show_pad_style)
 
 
@@ -1392,8 +1394,9 @@ func set_picture_mode(on: bool) -> void:
 		_picture_hidden.clear()
 		for child: Node in _root.get_children():
 			var item := child as CanvasItem
+			# The screen messages stay, quest progress notices included (they share CW's screen-message slots).
 			if item != null and item.visible and item != world_overlay and item != _screen_message \
-					and item != weather_view:
+					and item != weather_view and item != quest_notices:
 				item.visible = false
 				_picture_hidden.append(item)
 		show_screen_messages([PICTURE_MODE_RULES, PICTURE_MODE_END])

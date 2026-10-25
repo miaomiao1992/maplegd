@@ -43,8 +43,6 @@ const DEFAULTS: Dictionary[String, Array] = {
 	"mute_mob": [0, 0, 1],
 	"mute_skill": [0, 0, 1],
 	# Game.
-	"hp_warning": [10, 0, 19],
-	"mp_warning": [10, 0, 19],
 	"mob_info": [3, 0, 3],
 	"shot_format": [1, 1, 2],
 	"shot_location": [0, 0, 2],
@@ -74,6 +72,9 @@ const SOCIAL_DEFAULTS: Dictionary[String, Array] = {
 	"friend_login": [1, 0, 1],
 	"chat_timestamp": [0, 0, 1],
 	"chat_font": [0, 0, 3],
+	# The HP / MP warning thresholds (soHPFlash / soMPFlash, per character; ui-windows.md 73b).
+	"hp_warning": [10, 0, 19],
+	"mp_warning": [10, 0, 19],
 }
 
 ## My Skill Opacity's slider starts at this percent.

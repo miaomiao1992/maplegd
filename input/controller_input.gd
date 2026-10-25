@@ -133,7 +133,7 @@ func _process(delta: float) -> void:
 			_repeat_at_ms[button] = now + REPEAT_MS
 			_repeat(button)
 		elif not down and _held_codes.has(button):
-			_release(button)
+			_release(button, false, true)
 	_read_move(device)
 	_move_cursor(device, delta)
 
@@ -185,19 +185,20 @@ func _press(button: int, now: int) -> void:
 	_run(binding)
 
 
+## A held button's repeat: like a key's (Confirm and Cancel too; ui.md 2), moves aside (they stay held).
 func _repeat(button: int) -> void:
 	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
-	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in [KeyMapData.MENU_CONFIRM,
-			KeyMapData.MENU_ESCAPE]:
-		return
 	if _get_move(binding) == &"":
 		key_router.run_pad_binding(binding, true)
 
 
 ## Lets go of [param button]; [param keep_down] keeps it counted as pressed (a layer change: no new press until the
-## button is pressed again).
-func _release(button: int, keep_down: bool = false) -> void:
+## button is pressed again). [param key_up]: the button itself went up, which runs the key-up functions (the chat
+## targets; ui.md 2: a pad button sends a real key-up).
+func _release(button: int, keep_down: bool = false, key_up: bool = false) -> void:
 	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
+	if key_up and key_router != null and int(_held_codes[button]) >= 0:
+		key_router.run_pad_key_up(binding)
 	var action: StringName = _get_move(binding)
 	if action != &"" and _actions.has(action):
 		_actions[action] -= 1
