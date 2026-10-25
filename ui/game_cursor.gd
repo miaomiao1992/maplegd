@@ -23,6 +23,10 @@ const NORMAL: int = 0
 const WORLD_OBJECT: int = 1
 const BUTTON: int = 4
 const ITEM_SLOT: int = 5
+## The expanded chat log's resize band, and a slider with a range (the right stick's wheel mode, ui.md
+## "Controller" 5).
+const RESIZE_BAND: int = 7
+const SLIDER: int = 8
 const DRAGGING: int = 11
 const PRESSED: int = 12
 const RIGHT_MARGIN: float = 5.0

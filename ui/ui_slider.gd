@@ -89,6 +89,11 @@ func _value_at(x: float) -> int:
 	return roundi((x - CENTER_OFFSET) * (positions - 1) / (size.x - TRAVEL_MARGIN))
 
 
+## The cursor over a slider with a range (state 8; M: over the whole control, and its art).
+func get_cursor_state(_at: Vector2) -> int:
+	return GameCursor.SLIDER if not disabled and positions > 1 else GameCursor.NORMAL
+
+
 func _gui_input(event: InputEvent) -> void:
 	if disabled:
 		return

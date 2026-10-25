@@ -61,7 +61,7 @@ const RESIZE_BAND := Vector2(12, 18)
 const RESIZE_ART: String = "resize"
 const RESIZE_ART_AT := Vector2(0, 10)
 const PREVIEW_COLOR := Color(0, 0, 0, 0.5)
-const RESIZE_CURSOR: int = 7
+const RESIZE_CURSOR: int = GameCursor.RESIZE_BAND
 const RESIZING_CURSOR: int = 9
 
 var chat_log: ChatLog:

@@ -7,7 +7,9 @@
 ## - LT / RT (past 0.5) switch A / B / X / Y and the D-pad to their layer's bindings while held (or toggled, with
 ##   Toggle Trigger Quickslots); both held, the last pressed wins; a layer change lets go of the held buttons.
 ## - The left stick always moves (past ±0.5); the right stick moves the cursor, by stick × 48 × sensitivity / 100 ×
-##   a ramp from 0.15 to 1 over 800 ms, a frame at 60 fps.
+##   a ramp from 0.15 to 1 over 800 ms, a frame at 60 fps. Over the chat log's resize band its Y sends wheel notches
+##   (down = wheel down), over a slider its X sends Shift+wheel notches (right = wheel down): each axis past ±0.5
+##   adds axis × 0.15 × the ramp a poll, a notch per whole 1.0, reset back inside ±0.5; the other axis still moves.
 ## - Confirm (X) over a window or while holding an item clicks at the cursor (a double click within 500 ms), else it
 ##   confirms the open dialog (Enter); Cancel (B) over a filled item slot right-clicks, else it's Esc. With a window
 ##   open, LB / RB cycle its tabs.
@@ -27,6 +29,7 @@ const REPEAT_MS: int = 33
 const CURSOR_SPEED: float = 48.0
 const RAMP_START: float = 0.15
 const RAMP_MS: float = 800.0
+const WHEEL_RATE: float = 0.15
 ## The client polls once a frame; the clone scales a poll's step to 60 fps (M).
 const POLL_FPS: float = 60.0
 const DOUBLE_CLICK_MS: int = 500
@@ -60,6 +63,8 @@ var is_over_window: Callable = func() -> bool: return false
 var is_holding_item: Callable = func() -> bool: return false
 ## Whether the cursor is over a filled item slot (Cancel right-clicks there).
 var is_over_filled_slot: Callable = func() -> bool: return false
+## The game cursor's state now ([GameCursor]: the wheel mode's band and slider).
+var get_cursor_state: Callable = func() -> int: return GameCursor.NORMAL
 ## Whether a dialog is open that Enter confirms.
 var has_dialog: Callable = func() -> bool: return false
 
@@ -74,6 +79,8 @@ var _moving: Dictionary[StringName, bool] = {}
 var _actions: Dictionary[StringName, int] = {}
 var _cursor_ms: float = 0.0
 var _cursor_rest := Vector2.ZERO
+## The wheel mode's accumulators (x, y).
+var _wheel := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click_at := Vector2.ZERO
 ## A test's stand-in pad ({"buttons": {JoyButton: bool}, "axes": {JoyAxis: float}}); empty reads the real one.
@@ -250,12 +257,25 @@ func _move_cursor(device: int, delta: float) -> void:
 	var stick := Vector2(_axis(device, JOY_AXIS_RIGHT_X), _axis(device, JOY_AXIS_RIGHT_Y))
 	stick.x = stick.x if absf(stick.x) >= STICK_DEAD_ZONE else 0.0
 	stick.y = stick.y if absf(stick.y) >= STICK_DEAD_ZONE else 0.0
+	if stick.x == 0.0:
+		_wheel.x = 0.0
+	if stick.y == 0.0:
+		_wheel.y = 0.0
 	if stick == Vector2.ZERO:
 		_cursor_ms = 0.0
 		return
 	_set_mode(true)
 	_cursor_ms += delta * 1000.0
 	var ramp: float = lerpf(RAMP_START, 1.0, clampf(_cursor_ms / RAMP_MS, 0.0, 1.0))
+	match int(get_cursor_state.call()):
+		GameCursor.RESIZE_BAND:
+			_wheel.y = _scroll(_wheel.y + stick.y * WHEEL_RATE * ramp * delta * POLL_FPS, false)
+			stick.y = 0.0
+		GameCursor.SLIDER:
+			_wheel.x = _scroll(_wheel.x + stick.x * WHEEL_RATE * ramp * delta * POLL_FPS, true)
+			stick.x = 0.0
+	if stick == Vector2.ZERO:
+		return
 	var sensitivity: float = GameOptions.get_options().get_value("stick_sensitivity") / 100.0
 	var viewport: Viewport = get_viewport()
 	var ui_scale: float = ScreenResolution.get_ui_scale(viewport.get_visible_rect().size)
@@ -264,6 +284,26 @@ func _move_cursor(device: int, delta: float) -> void:
 	var at: Vector2 = (viewport.get_mouse_position() + step.floor()).clamp(Vector2.ZERO,
 			viewport.get_visible_rect().size - Vector2.ONE)
 	viewport.warp_mouse(at)
+
+
+## Posts a wheel notch at the cursor per whole 1.0 of [param amount] (positive = wheel down; with Shift for
+## [param shift]); returns what's left.
+func _scroll(amount: float, shift: bool) -> float:
+	while absf(amount) >= 1.0:
+		var down: bool = amount > 0.0
+		amount -= signf(amount)
+		var at: Vector2 = get_viewport().get_mouse_position()
+		for pressed: bool in [true, false]:
+			var wheel := InputEventMouseButton.new()
+			wheel.device = SYNTHETIC_DEVICE
+			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN if down else MOUSE_BUTTON_WHEEL_UP
+			wheel.pressed = pressed
+			wheel.factor = 1.0
+			wheel.shift_pressed = shift
+			wheel.position = at
+			wheel.global_position = at
+			Input.parse_input_event(wheel)
+	return amount
 
 
 func _click(button_index: MouseButton) -> void:

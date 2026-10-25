@@ -1152,6 +1152,9 @@ func _add_controller() -> void:
 		return hovered != null and hovered.has_method(&"get_cursor_state") \
 				and int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position())) == GameCursor.ITEM_SLOT
 	controller.has_dialog = func() -> bool: return is_modal_open() or is_npc_dialog_open()
+	controller.get_cursor_state = func() -> int:
+		var cursor: GameCursor = get_node_or_null(^"/root/ScreenScaler/Cursor") as GameCursor
+		return cursor.state if cursor != null else GameCursor.NORMAL
 	controller.cycle_tab = func(step: int) -> bool:
 		if _escape_stack.is_empty() or not _escape_stack[-1].has_method(&"cycle_tab"):
 			return false
