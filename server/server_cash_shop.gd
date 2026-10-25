@@ -141,7 +141,10 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Action.DELETE:
 			_delete(server, session, int(message.get("serial", 0)))
 		Action.OPEN_CRATE:
-			ServerCrates.open(server, session, int(message.get("slot", 0)), int(message.get("count", 1)))
+			if message.has("serial"):
+				ServerCrates.open_in_locker(server, session, int(message["serial"]), int(message.get("count", 1)))
+			else:
+				ServerCrates.open(server, session, int(message.get("slot", 0)), int(message.get("count", 1)))
 		Action.EXCHANGE_STAMP:
 			if not session.in_cash_shop:
 				ServerAurora.exchange(server, session, int(message.get("slot", 0)))

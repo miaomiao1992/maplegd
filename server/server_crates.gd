@@ -22,6 +22,58 @@ static func is_crate(item_id: int) -> bool:
 	return ServerCashShop.get_crates().has(item_id)
 
 
+## In the Cash Shop: opens [param count] crates of the kind of locker record [param serial] (that record first, then
+## the others), the won items going into the locker (the shop's own storage; where CW puts them isn't pinned, M).
+static func open_in_locker(server: GameServer, session: ClientSession, serial: int, count: int) -> void:
+	var locker: Array = ServerCashShop.get_locker(session)
+	var crate_id: int = 0
+	for record: Variant in locker:
+		if int((record as Dictionary).get("serial", 0)) == serial:
+			crate_id = int(record["item_id"])
+	count = clampi(count, 1, MAX_DRAW)
+	var owned: int = _count_in_locker(locker, crate_id)
+	if not session.in_cash_shop or not is_crate(crate_id) or owned < count \
+			or locker.size() + count > ServerCashShop.LOCKER_SIZE:
+		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, {"reason": NOT_A_CRATE}))
+		return
+	# The named record first, then the others in locker order.
+	var order: Array = locker.filter(func(record: Dictionary) -> bool:
+		return int(record.get("item_id", 0)) == crate_id)
+	order.sort_custom(func(a: Dictionary, _b: Dictionary) -> bool: return int(a.get("serial", 0)) == serial)
+	var left: int = count
+	for record: Dictionary in order:
+		if left <= 0:
+			break
+		var taken: int = mini(left, int(record.get("count", 1)))
+		record["count"] = int(record.get("count", 1)) - taken
+		left -= taken
+		if int(record["count"]) <= 0:
+			locker.erase(record)
+	var won: Array = []
+	for draw: int in count:
+		var pick: Dictionary = pick_item(crate_id, session.character.stats.gender)
+		var item: ItemData = Assets.item(int(pick.get("item_id", 0)))
+		if item == null:
+			continue
+		var stats: Dictionary = EquipSlots.make_stats(item.info)
+		stats[EXCHANGEABLE_KEY] = true
+		locker.append({"serial": randi() << 31 | randi(), "item_id": item.id, "sn": 0, "count": 1, "expire": 0,
+			"data": stats})
+		won.append([item.id, int(pick.get("tier", 0))])
+	ServerCashShop._save_account(server, session)
+	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.LOCKER, {"records": locker.duplicate(true)}))
+	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_RESULT, {"crate_id": crate_id,
+		"items": won, "left": _count_in_locker(locker, crate_id)}))
+
+
+static func _count_in_locker(locker: Array, crate_id: int) -> int:
+	var owned: int = 0
+	for record: Variant in locker:
+		if int((record as Dictionary).get("item_id", 0)) == crate_id:
+			owned += int(record.get("count", 1))
+	return owned
+
+
 ## Opens [param count] crates of the kind in Cash slot [param slot].
 static func open(server: GameServer, session: ClientSession, slot: int, count: int) -> void:
 	var character: ServerCharacter = session.character

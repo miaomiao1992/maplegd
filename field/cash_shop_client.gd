@@ -70,6 +70,8 @@ var _crate_window: CrateResultWindow
 var _crate_pending: bool = false
 ## The Cash slot the last crates were opened from.
 var _open_slot: int = 0
+## The crates of the last purchase batch (one crate commodity bought: "use it now?").
+var _bought_crate: int = 0
 
 
 func _init(field: Field, hud: Hud, send: Callable) -> void:
@@ -129,6 +131,10 @@ func handle(message: Dictionary) -> bool:
 				stage.set_locker(locker)
 		ServerCashShop.Event.BOUGHT:
 			_bought += 1
+			var bought_item: int = int((ServerCashShop.get_catalog().commodities.get(int(message.get("sn", 0)), {})
+					as Dictionary).get("ItemId", 0))
+			_bought_crate = bought_item if ServerCrates.is_crate(bought_item) and _bought_crate in [0, bought_item] \
+					else -1
 			locker.append_array(message.get("records", []))
 			if stage != null:
 				stage.set_locker(locker)
@@ -289,12 +295,44 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 	_open_slot = slot
 
 
+## "Successfully purchased %s. Would you like to use it now?": the crates open from the locker.
+func _ask_use_bought(crate_id: int) -> void:
+	var dialog: CrateUseDialog = CrateUseDialog.create()
+	dialog.show_crate(crate_id, _count_in_locker(crate_id), true)
+	dialog.draw_requested.connect(func(count: int) -> void: _open_in_locker(crate_id, count))
+	_hud.show_modal(dialog)
+
+
+func _count_in_locker(crate_id: int) -> int:
+	var owned: int = 0
+	for record: Variant in locker:
+		if int((record as Dictionary).get("item_id", 0)) == crate_id:
+			owned += int(record.get("count", 1))
+	return owned
+
+
+## Opens [param count] crates of [param crate_id] from the locker (in the shop).
+func _open_in_locker(crate_id: int, count: int) -> void:
+	if _crate_pending:
+		return
+	for record: Variant in locker:
+		if int((record as Dictionary).get("item_id", 0)) == crate_id:
+			_crate_pending = true
+			_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, {"serial": int(record["serial"]),
+					"count": count}))
+			return
+
+
 ## The opened crates' items: the result window (opened once, the BGM muted until it closes).
 func _show_crate_result(crate_id: int, items: Array, left: int) -> void:
 	_crate_pending = false
 	if not is_instance_valid(_crate_window):
 		_crate_window = CrateResultWindow.create()
-		_crate_window.draw_requested.connect(func(count: int) -> void: _open_crates(_open_slot, crate_id, count))
+		_crate_window.draw_requested.connect(func(count: int) -> void:
+			if is_open():
+				_open_in_locker(crate_id, count)
+			else:
+				_open_crates(_open_slot, crate_id, count))
 		_crate_window.tree_exiting.connect(func() -> void: _field.bgm.set_muted(false, BGM_BACK_MS))
 		_field.bgm.set_muted(true)
 		_hud.show_modal(_crate_window)
@@ -418,9 +456,14 @@ func _send_next() -> void:
 		_waiting = false
 	if _queue.is_empty():
 		if _bought + _failed > 0:
-			_hud.show_notice(ALL_BOUGHT if _failed == 0 else (SOME_BOUGHT if _bought > 0 else NONE_BOUGHT))
+			# A crate bought on its own asks to be used now (items.md 6; the CashShop_USE_N dialog).
+			if _failed == 0 and _bought_crate > 0 and stage != null:
+				_ask_use_bought(_bought_crate)
+			else:
+				_hud.show_notice(ALL_BOUGHT if _failed == 0 else (SOME_BOUGHT if _bought > 0 else NONE_BOUGHT))
 			_bought = 0
 			_failed = 0
+		_bought_crate = 0
 		return
 	_waiting = true
 	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, {"sn": _queue.pop_front()}))
