@@ -37,11 +37,20 @@ const HUD_LAYER: int = 10
 const CHAT_TARGETS: Dictionary[int, int] = {
 	KeyMapData.MENU_CHAT_ALL: 0, KeyMapData.MENU_CHAT_PARTY: 3, KeyMapData.MENU_CHAT_BUDDY: 1,
 }
-## SP 4920 and 4921, shown when Picture Mode starts.
+## SP 4917 and 4918, shown one after another as screen messages when Picture Mode starts.
 const PICTURE_MODE_RULES: String = \
 		"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
 const PICTURE_MODE_END: String = \
 		"You can either press the picture mode hotkey again or the Esc button to end picture mode."
+## The screen message (live 2026-10-25_16-35-04 / 07; its draw code isn't found, ui-windows.md "Menu functions in
+## detail"): bold #00FF00 Arial 20 with a 1 px black outline, centered on the screen, the glyph tops at y 92; one
+## line at a time, about 3 s each (M), no fade (M).
+const SCREEN_MESSAGE_COLOR := Color8(0x00, 0xFF, 0x00)
+const SCREEN_MESSAGE_SIZE: int = 20
+const SCREEN_MESSAGE_TOP: float = 92.0
+const SCREEN_MESSAGE_MS: int = 3000
+## Arial 20 bold's glyph tops sit 4 px below its text cell's top (measured; the lines then match live to 2 px wide).
+const SCREEN_MESSAGE_GLYPH_TOP: float = 4.0
 ## SP 5325: the master mute was turned off while every channel's stays on.
 const ALL_MUTED: String = "All sounds are muted."
 const MUTE_CHANNELS: Array[String] = ["mute_bgm", "mute_se", "mute_mob", "mute_skill"]
@@ -125,6 +134,12 @@ var _root := Control.new()
 ## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
 ## functions in detail").
 var picture_mode: bool = false
+## What Picture Mode hid (shown again when it ends).
+var _picture_hidden: Array[CanvasItem] = []
+## The screen message line and the lines waiting after it.
+var _screen_message := UiText.new()
+var _screen_queue: Array[String] = []
+var _screen_serial: int = 0
 ## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
 var cash_shop_stage: CashShopStage
 ## What Esc does in the Cash Shop when no dialog is open (asks to leave).
@@ -162,6 +177,12 @@ func _init() -> void:
 	_root.add_child(buff_tray)
 	world_overlay.name = "WorldOverlay"
 	_root.add_child(world_overlay)
+	_screen_message.name = "ScreenMessage"
+	_screen_message.font_size = SCREEN_MESSAGE_SIZE
+	_screen_message.color = SCREEN_MESSAGE_COLOR
+	_screen_message.outline_color = Color.BLACK
+	_screen_message.visible = false
+	_root.add_child(_screen_message)
 	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_popups)
 
@@ -1284,16 +1305,64 @@ func run_menu_function(id: int) -> void:
 
 
 ## Starts or ends Picture Mode: starting it shows SP 4920 / 4921 in the chat log (M on where they show).
+## Starts or ends Picture Mode: every window and bar hides (the world overlay's effects stay, being the field's),
+## and starting it shows SP 4917 then 4918 as screen messages.
 func set_picture_mode(on: bool) -> void:
 	if on == picture_mode:
 		return
 	picture_mode = on
-	visible = not on
 	GameCursor.hidden = on
 	if on:
-		chat_log.add_line(PICTURE_MODE_RULES, ChatLog.SYSTEM)
-		chat_log.add_line(PICTURE_MODE_END, ChatLog.SYSTEM)
+		_picture_hidden.clear()
+		for child: Node in _root.get_children():
+			var item := child as CanvasItem
+			if item != null and item.visible and item != world_overlay and item != _screen_message:
+				item.visible = false
+				_picture_hidden.append(item)
+		show_screen_messages([PICTURE_MODE_RULES, PICTURE_MODE_END])
+	else:
+		for item: CanvasItem in _picture_hidden:
+			if is_instance_valid(item):
+				item.visible = true
+		_picture_hidden.clear()
+		# The lines end with it (M).
+		_screen_queue.clear()
+		_show_next_screen_message()
 	picture_mode_changed.emit(on)
+
+
+## Shows [param lines] as screen messages, one after another.
+func show_screen_messages(lines: Array[String]) -> void:
+	var idle: bool = _screen_message.text.is_empty()
+	_screen_queue.append_array(lines)
+	if idle:
+		_show_next_screen_message()
+
+
+func _show_next_screen_message() -> void:
+	_screen_serial += 1
+	_screen_message.text = "" if _screen_queue.is_empty() else _screen_queue.pop_front()
+	_screen_message.visible = not _screen_message.text.is_empty()
+	if not _screen_message.visible:
+		return
+	# Loaded here: the HUD is made before the field picks its asset root.
+	_screen_message.font = Assets.ui_font(SCREEN_MESSAGE_SIZE, true)
+	var font: Font = _screen_message.font
+	var width: float = font.get_string_size(_screen_message.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			SCREEN_MESSAGE_SIZE).x if font != null else 0.0
+	_screen_message.size = Vector2(width, SCREEN_MESSAGE_SIZE)
+	_place_screen_message()
+	_root.move_child(_screen_message, -1)
+	var serial: int = _screen_serial
+	get_tree().create_timer(SCREEN_MESSAGE_MS / 1000.0).timeout.connect(func() -> void:
+		if serial == _screen_serial:
+			_show_next_screen_message())
+
+
+## Centers the screen message across the screen, its glyph tops at [constant SCREEN_MESSAGE_TOP].
+func _place_screen_message() -> void:
+	_screen_message.position = Vector2(floorf((_root.size.x - _screen_message.size.x) / 2.0),
+			SCREEN_MESSAGE_TOP - SCREEN_MESSAGE_GLYPH_TOP)
 
 
 ## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
@@ -1487,6 +1556,7 @@ func _fit() -> void:
 		if quick_slot != null:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
+	_place_screen_message()
 	_place_cash_shop()
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
 	if old_screen == _root.size:

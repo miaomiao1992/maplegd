@@ -147,10 +147,10 @@ func _get_piece_at(y: float) -> String:
 	return ""
 
 
-## Over the thumb the cursor shows the up / down arrows (state 7; left / right, 8, on a horizontal bar), as live does
-## (2026-10-25_16-36-08); elsewhere the normal one. While dragging, the mouse-down cursor wins ([GameCursor]).
-func get_cursor_state(at: Vector2) -> int:
-	if _get_piece_at(at.x if horizontal else at.y) != "thumb":
+## Over a bar that can scroll the cursor shows the up / down arrows (state 7; left / right, 8, on a horizontal bar),
+## over the whole control (CCtrlScrollBar, live 2026-10-25_16-36-08).
+func get_cursor_state(_point: Vector2) -> int:
+	if not is_scrollable():
 		return GameCursor.NORMAL
 	return GameCursor.SLIDER if horizontal else GameCursor.RESIZE_BAND
 
@@ -167,6 +167,11 @@ func _gui_input(event: InputEvent) -> void:
 			_set_hovered(_get_piece_at(along))
 		return
 	var button := event as InputEventMouseButton
+	# A wheel notch steps one line (the right stick's wheel mode sends these too).
+	if button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_scroll_to(first + (1 if button.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+		accept_event()
+		return
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not button.pressed:

@@ -27,6 +27,7 @@ const ITEM_SLOT: int = 5
 ## slider, a horizontal bar's thumb); the right stick's wheel mode follows them (ui.md "Controller" 5).
 const RESIZE_BAND: int = 7
 const SLIDER: int = 8
+const PRESSED_ARROWS: Dictionary[int, int] = {RESIZE_BAND: 9, SLIDER: 10}
 const DRAGGING: int = 11
 const PRESSED: int = 12
 const RIGHT_MARGIN: float = 5.0
@@ -107,19 +108,21 @@ func _process(_delta: float) -> void:
 func _get_wanted_state(mouse: Vector2) -> int:
 	if forced_state >= 0:
 		return forced_state
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	var over: int = NORMAL
+	if hovered != null and hovered.has_method(&"get_cursor_state"):
+		over = int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position()))
 	if _pressed:
-		return PRESSED
+		# The arrows keep their pressed look (7 → 9, 8 → 10); anything else shows the pressed hand.
+		return PRESSED_ARROWS.get(over, PRESSED)
 	if dragging or KeyDrag.is_carrying():
 		return DRAGGING
-	var hovered: Control = get_viewport().gui_get_hovered_control()
 	if hovered == null:
 		return WORLD_OBJECT if world_hover.call(mouse) else NORMAL
 	var button := hovered as BaseButton
 	if button != null and not button.disabled:
 		return BUTTON
-	if hovered.has_method(&"get_cursor_state"):
-		return int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position()))
-	return NORMAL
+	return over
 
 
 func _notification(what: int) -> void:
