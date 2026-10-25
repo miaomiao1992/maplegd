@@ -85,6 +85,10 @@ const ITEM_ICON_ANCHOR := Vector2(11, 97)
 const ITEM_DESCRIPTION := Vector2(90, 35)
 const ITEM_DESCRIPTION_MARGIN: float = 30.0
 const ITEM_HEIGHT: float = 116.0
+## A pet's centered title rows (pets.md "The pet tooltip" 2-3; audit P56-13): Untradable (when not tradable) from
+## y 31, then the life line, 16 px apart; the icon block and the description move down below them.
+const PET_ROWS_TOP: float = 31.0
+const PET_ROW_PITCH: float = 16.0
 const ITEM_DESCRIPTION_ROOM: float = 75.0
 
 ## Tooltips show at the cursor + this.
@@ -162,6 +166,8 @@ var _frame: UiLayoutData
 var _dots: UiLayoutData
 ## The equipment layout worked out by [method _lay_out].
 var _name_lines: Array[String] = []
+## A pet's centered title rows: [text, color] each (empty for other items).
+var _pet_rows: Array[Array] = []
 var _flags: String = ""
 var _lines: Array[Array] = []
 var _description: Array[Array] = []
@@ -437,11 +443,13 @@ func _lay_out_item(name_text: String) -> void:
 	var until: String = get_usable_until(instance) if pet == null else ""
 	if not until.is_empty():
 		_description.append_array(_wrap_item(until, WHITE, _font, 12, wrap_width))
+	_pet_rows.clear()
 	if pet != null:
-		_description.append_array(_wrap_item(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
+		if _is_untradable():
+			_pet_rows.append([UNTRADABLE, PET_ORANGE])
 		var life: String = PET_DURATION % int(item.info.get("life", 0)) if instance.get(SALE_KEY, false) \
 				else _get_pet_life(dead)
-		_description.append_array(_wrap_item(life, WHITE, _font, 12, wrap_width))
+		_pet_rows.append([life, WHITE])
 		if dead and not pet.description_dead.is_empty():
 			text = pet.description_dead
 	if not text.is_empty():
@@ -465,10 +473,10 @@ func _lay_out_item(name_text: String) -> void:
 	var room: float = ITEM_DESCRIPTION_ROOM
 	if int(item.info.get("reqLevel", 0)) > 0:
 		room -= ITEM_REQ_DESCRIPTION_Y - ITEM_DESCRIPTION.y
-	size = Vector2(width, ITEM_HEIGHT + maxf(0.0, description_height - room))
+	size = Vector2(width, ITEM_HEIGHT + _get_pet_shift() + maxf(0.0, description_height - room))
 	# Every item's doubled icon has the smoothed shadow under it, not only equipment's (live 2026-10-22: Elixir,
 	# Subi Throwing Stars).
-	_add_shadow(ITEM_ICON_ANCHOR)
+	_add_shadow(ITEM_ICON_ANCHOR + Vector2(0, _get_pet_shift()))
 	queue_redraw()
 
 
@@ -603,11 +611,21 @@ func _draw_equip() -> void:
 
 func _draw_item() -> void:
 	draw_frame2(self, _frame, Rect2(Vector2.ZERO, size))
-	_draw_dot(DOT_TITLE, ITEM_DOT_AT)
-	_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
-	_draw_icon(ITEM_ICON_BASE, ITEM_ICON_ANCHOR, false)
+	var shift := Vector2(0, _get_pet_shift())
+	if _pet_rows.is_empty():
+		_draw_dot(DOT_TITLE, ITEM_DOT_AT)
+		_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
+	else:
+		# A pet's title and its rows are centered (pets.md "The pet tooltip" 1-3).
+		var title_width: float = _title_font.get_string_size(_name_lines[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		_draw_text(_name_lines[0], Vector2(floorf((size.x - title_width) / 2.0), ITEM_NAME_AT.y), _title_font, 14, WHITE)
+		for index: int in _pet_rows.size():
+			var row_width: float = _font.get_string_size(_pet_rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			_draw_text(_pet_rows[index][0], Vector2(floorf((size.x - row_width) / 2.0),
+					PET_ROWS_TOP + PET_ROW_PITCH * index), _font, 12, _pet_rows[index][1])
+	_draw_icon(ITEM_ICON_BASE + shift, ITEM_ICON_ANCHOR + shift, false)
 	var required: int = int(item.info.get("reqLevel", 0))
-	var description_at: Vector2 = ITEM_DESCRIPTION
+	var description_at: Vector2 = ITEM_DESCRIPTION + shift
 	if required > 0:
 		# Red when the character's level is short.
 		var glyph_set: String = "Cannot" if required > _get_have("reqLEV") else "Can"
@@ -615,8 +633,21 @@ func _draw_item() -> void:
 		var x: float = ITEM_REQ_DIGITS_X
 		for digit: String in str(required):
 			x += _draw_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y)) + REQ_DIGIT_GAP
-		description_at.y = ITEM_REQ_DESCRIPTION_Y
+		description_at.y = ITEM_REQ_DESCRIPTION_Y + shift.y
 	_draw_description(description_at)
+
+
+## How far a pet's title rows push the icon block and the description down (0 without them).
+func _get_pet_shift() -> float:
+	if _pet_rows.is_empty():
+		return 0.0
+	return PET_ROWS_TOP + PET_ROW_PITCH * _pet_rows.size() - ITEM_ICON_BASE.y
+
+
+## Whether the pet can't be traded: tradeBlock, or (a cash item tradable once before it's used, SP 3233) once it
+## has been summoned (M: CW keeps the flag in the item's attributes).
+func _is_untradable() -> bool:
+	return int(item.info.get("tradeBlock", 0)) != 0 or bool(instance.get("summoned", false))
 
 
 ## The icon base at [param base_at] and, with [param with_icon], the item's raw icon doubled, its origin at
