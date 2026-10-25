@@ -104,6 +104,9 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Take an auto screenshot after "delay_ms" (≤ 0: now) when the Options window's Auto Screenshot is on
+## (ui-windows.md 73b).
+const AUTO_SCREENSHOT: int = CLONE_OP_BASE + 157
 ## The pet's HP (kind 0) or MP (kind 1) potion was set ("item_id", 0 clears it), kept with the key settings.
 const SET_PET_POTION: int = CLONE_OP_BASE + 156
 ## Use a buff or toggle skill (decomp/spec/skills.md "Client and server": the skill id and level, the position;
@@ -1218,6 +1221,10 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func auto_screenshot(delay_ms: int) -> Dictionary:
+	return {"op": AUTO_SCREENSHOT, "delay_ms": delay_ms}
 
 
 static func set_pet_potion(kind: int, item_id: int) -> Dictionary:

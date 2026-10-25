@@ -1388,6 +1388,8 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.AUTO_SCREENSHOT:
+			hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
 		Packet.KEY_PRESET:
 			hud.key_router.select_preset(int(message["preset"]))
 			if hud.key_binding_window != null:

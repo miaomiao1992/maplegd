@@ -5,6 +5,10 @@
 class_name ServerField
 extends RefCounted
 
+## Auto screenshot delays: live Maple_A_ shots of the 2026-10-21 patch show LevelUp frame 14 (1680–1800 ms in) and
+## JobChanged frame 10 (1000–1100 ms in), so the middle of each (M: CW's own values aren't known).
+const LEVEL_UP_SHOT_MS: int = 1740
+const JOB_CHANGED_SHOT_MS: int = 1050
 ## Spawn points refill on a global check this often (cw-systems.md §18, a fan model).
 const WAVE_MS: int = 7560
 ## An ordinary spawn point refills on the first check this long after its mob died (timed points use their
@@ -1150,11 +1154,16 @@ func relay_temporary_stats(session: ClientSession, message: Dictionary) -> void:
 
 
 ## The others see a level up and a job change (remote-players.md 4-5), whatever raised it: each character's level
-## and job are compared with what was last relayed, once per tick.
+## and job are compared with what was last relayed, once per tick. The character itself is asked for an auto
+## screenshot (ui-windows.md 73b), timed to the effect's frame live shots show.
 func _relay_growth() -> void:
 	for session: ClientSession in sessions:
 		var stats: CharacterStats = session.character.stats
 		var relayed: Array = _relayed_growth.get(session, [stats.level, stats.job])
+		if stats.level > int(relayed[0]):
+			session.send_to_client(Packet.auto_screenshot(LEVEL_UP_SHOT_MS))
+		elif stats.job != int(relayed[1]):
+			session.send_to_client(Packet.auto_screenshot(JOB_CHANGED_SHOT_MS))
 		if stats.level > int(relayed[0]):
 			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_LEVEL_UP))
 		if stats.job != int(relayed[1]):
