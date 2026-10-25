@@ -353,7 +353,8 @@ func _refresh_window() -> void:
 
 func _set_world_hidden(hidden: bool) -> void:
 	for npc: Npc in _field.npcs:
-		if is_instance_valid(npc):
+		# The mailbox and its balloon stay (live; audit P56-14).
+		if is_instance_valid(npc) and not npc.template_id in HousingClient.MAILBOXES:
 			npc.visible = not hidden
 	for mob: Mob in _field.mobs:
 		if is_instance_valid(mob):
