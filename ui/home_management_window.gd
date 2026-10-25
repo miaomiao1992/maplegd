@@ -106,6 +106,15 @@ func build_extras() -> void:
 	name_edit.size = Vector2(layout.get_vector(ROOT + "edit:homeName/rb")) - name_lt + Vector2(0, 4)
 	name_edit.visible = false
 	add_child(name_edit)
+	# The edit's white field over its lt–rb rect, behind the text and shown with it (audit P56-14; M: no border).
+	var field := ColorRect.new()
+	field.name = "Field"
+	field.color = Color.WHITE
+	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field.show_behind_parent = true
+	field.position = name_lt - name_edit.position
+	field.size = Vector2(layout.get_vector(ROOT + "edit:homeName/rb")) - name_lt
+	name_edit.add_child(field)
 	for entry: Array in [[RESIDENT, "combo:resident"], [ACCESS, "combo:accessType"], [PET, "combo:pet"]]:
 		add_child(_make_combo(layout, String(entry[0]), str(entry[1])))
 	(get_node(RESIDENT) as CanvasItem).visible = false

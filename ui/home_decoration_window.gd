@@ -53,6 +53,8 @@ var selected: int = -1
 var _layout: UiLayoutData
 var _grids: Dictionary[String, Dictionary] = {}
 var _remove_buttons: Dictionary[String, TextureButton] = {}
+var _tips: Array[ItemToolTip] = []
+var _tip_key: String = ""
 
 
 static func create() -> HomeDecorationWindow:
@@ -174,6 +176,10 @@ func refresh() -> void:
 	# Remove All is gray while nothing of its kind is placed (live).
 	_remove_buttons["removeAllDeco"].disabled = (lists["deco"] as Array).is_empty()
 	_remove_buttons["removeAllFunctional"].disabled = (lists["functional"] as Array).is_empty()
+	# An expand button is enabled while its category can still grow (housing.md 18).
+	for entry: Array in EXPAND_BUTTONS:
+		var category: int = entry[1]
+		_remove_buttons[str(entry[0])].disabled = category >= limits.size() 				or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
 	for key: String in _grids:
 		var grid: Dictionary = _grids[key]
 		var count: int = (lists[key] as Array).size()
@@ -329,6 +335,9 @@ func _on_delete(key: String, cell: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_update_tip(motion.position)
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -347,3 +356,28 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				return
 	accept_event()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_EXIT_TREE:
+		_update_tip(Vector2(-1, -1))
+
+
+## The hovered cell's item tooltip (housing.md 16), none off the cells.
+func _update_tip(at: Vector2) -> void:
+	var item_id: int = 0
+	var lists: Dictionary = _get_lists()
+	for key: String in _grids:
+		var grid: Dictionary = _grids[key]
+		for cell: int in int(grid["rows"]) * COLUMNS:
+			var index: int = int(grid["first"]) * COLUMNS + cell
+			if index >= (lists[key] as Array).size():
+				break
+			if Rect2(_cell_at(grid, cell), CELL_SIZE).has_point(at):
+				item_id = int((stored[index] as Array)[0]) if key == "stored" 						else int((placed[int((lists[key] as Array)[index])] as Dictionary)["item"])
+	var host: Control = get_parent_control()
+	if host == null:
+		return
+	var entry: Array = [item_id, 1, {}] if item_id != 0 else []
+	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, str(item_id) if item_id != 0 else "", entry, {}, null,
+			false)
