@@ -136,7 +136,7 @@ func _set_buttons() -> void:
 		cancel.position = corner - NO_FROM_CORNER
 
 
-## Breaks [param text] at spaces so each line is at most [constant WRAP_WIDTH] wide.
+## Breaks [param text] at spaces so each line is at most [constant WRAP_WIDTH] wide; a broken line ends with its space.
 static func _wrap(text: String, font: Font) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var line: String = ""
@@ -145,7 +145,8 @@ static func _wrap(text: String, font: Font) -> PackedStringArray:
 		var too_wide: bool = font != null and \
 				font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
 		if not line.is_empty() and too_wide:
-			lines.append(line)
+			# A broken line keeps its space, which counts in its centering (live 2026-10-25_20-46-32; M).
+			lines.append(line + " ")
 			line = word
 		else:
 			line = candidate

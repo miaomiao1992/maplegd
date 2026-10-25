@@ -19,6 +19,8 @@ var entries: Array[Dictionary] = []
 @export var rows: int = 2
 var first_row: int = 0
 var selected_index: int = -1
+## The locker's rule: a count only above 1 (live); the inventory draws every stackable's.
+var hide_single_count: bool = false
 var stats: CharacterStats
 var _scroll: UiScrollBar
 var _last_click_ms: int = -1000000
@@ -104,6 +106,7 @@ func refresh() -> void:
 		var item: ItemSlot = slot.get_node(^"Item")
 		item.item_id = int((entries[index] as Dictionary).get("item_id", 0)) if filled else 0
 		item.count = int((entries[index] as Dictionary).get("count", 1)) if filled else 0
+		item.show_count = not hide_single_count or item.count > 1
 		item.data = (entries[index] as Dictionary).get("data", {}) if filled else {}
 
 

@@ -17,10 +17,12 @@
 ## - the Maple Points balance (the clone's only currency: CW's Leaf Points row) at leafPointValue;
 ## - the Cash Inventory (the account's locker; 2 rows, sorted Newest / NameDesc / NameAsc, searched by name) and the
 ##   Item Inventory (the Cash and Deco tabs, 3 rows, in slot order) as [CashShopItemGrid]s at their list_lt, with
-##   moveToInven / destroy / moveToLocker (a double-click tries the item on); the move confirmations (askMove) aren't built;
+##   moveToInven / destroy (asking SP 540) / moveToLocker, disabled while nothing is selected; a double-click moves the
+##   item to the other panel, with no confirmation and no dragging (live, the user 2026-10-25; the image's askMove art
+##   is unused); the locker shows a count only above 1, the inventory every stackable's (live 2026-10-25_20-47-52);
 ## - the preview: the job (#1368B8) and name (black) centered on jobName / charName (Arial 12), the character
 ##   standing with its feet at (319, 244) and its pet by it at (399, 241) under its kind's name (live; M).
-##   Double-clicking an entry or a locker / inventory slot tries the item on (again: off; a wrong gender: SP 6005 in
+##   Double-clicking an entry tries the item on (again: off; a wrong gender: SP 6005 in
 ##   chat); the same body part is replaced (an overall clears the top and bottom, a two-handed weapon the shield,
 ##   a top or bottom the overall), a package tries every item, a pet replaces the pet. The try-on row (tryInfo_lt
 ##   (192, 330)) shows the tried items 38 px apart, 6 a page (prev / next); a double-click takes one off. default
@@ -94,7 +96,8 @@ const NO_ITEMS: String = "No items found."
 const NO_ITEMS_COLOR := Color8(0x31, 0x55, 0x73)
 const AVATAR_AT := Vector2(319, 244)
 const PET_AT := Vector2(399, 241)
-const DELETE_QUESTION: String = "Are you sure you want to delete this item?\r\nDeleted items cannot be restored."
+## SP 540 (live 2026-10-25_20-46-32).
+const DELETE_QUESTION: String = "The selected item will be deleted.\r\nAre you sure you want to delete this item?"
 ## The try-on row: 6 icons 38 px apart; SP 6005.
 const TRY_PER_PAGE: int = 6
 const TRY_STEP: float = 38.0
@@ -481,13 +484,12 @@ func _connect_panels(context: Control) -> void:
 	var inventory_group: Control = get_node(^"itemInven")
 	var locker_grid: CashShopItemGrid = locker_group.get_node(^"Grid")
 	var inventory_grid: CashShopItemGrid = inventory_group.get_node(^"Grid")
-	# A double-click tries the item on (login-and-channels.md 7).
-	locker_grid.activated.connect(func(index: int) -> void:
-		if index >= 0 and index < _locker_shown.size():
-			try_on(int(_locker_shown[index].get("item_id", 0)), 0))
-	inventory_grid.activated.connect(func(index: int) -> void:
-		if index >= 0 and index < _inventory_shown.size():
-			try_on(int(_inventory_shown[index].get("item_id", 0)), 0))
+	# A double-click moves the item to the other panel (live; no confirmation).
+	locker_grid.activated.connect(_move_to_inventory)
+	inventory_grid.activated.connect(_move_to_locker)
+	locker_grid.hide_single_count = true
+	locker_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
+	inventory_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
 	var to_inventory: TextureButton = locker_group.get_node(^"button_moveToInven")
 	to_inventory.pressed.connect(func() -> void: _move_to_inventory(locker_grid.selected_index))
 	var destroy: TextureButton = locker_group.get_node(^"button_destroy")
@@ -575,6 +577,7 @@ func _show_locker() -> void:
 	grid.stats = get_stats.call()
 	grid.set_entries(shown)
 	_show_no_result(group, shown.is_empty())
+	_update_move_buttons()
 
 
 func _show_inventory() -> void:
@@ -608,6 +611,7 @@ func _show_inventory() -> void:
 	grid.stats = get_stats.call()
 	grid.set_entries(shown)
 	_show_no_result(group, shown.is_empty())
+	_update_move_buttons()
 
 
 ## The panel's "No items found." cover (the icon and its text at noResultText), the slot art hidden (live).
@@ -615,6 +619,16 @@ func _show_no_result(group: Control, empty: bool) -> void:
 	(group.get_node(^"canvas_itemSlot") as CanvasItem).visible = not empty
 	(group.get_node(^"canvas_noResult") as CanvasItem).visible = empty
 	(group.get_node(^"NoResultText") as CanvasItem).visible = empty
+
+
+## The move / delete buttons, disabled while their panel has nothing selected (live).
+func _update_move_buttons() -> void:
+	var locker_grid: CashShopItemGrid = get_node(^"cashLocker/Grid")
+	var inventory_grid: CashShopItemGrid = get_node(^"itemInven/Grid")
+	var in_locker: bool = not locker_grid.get_selected().is_empty()
+	(get_node(^"cashLocker/button_moveToInven") as TextureButton).disabled = not in_locker
+	(get_node(^"cashLocker/button_destroy") as TextureButton).disabled = not in_locker
+	(get_node(^"itemInven/button_moveToLocker") as TextureButton).disabled = inventory_grid.get_selected().is_empty()
 
 
 func _move_to_inventory(index: int) -> void:
