@@ -20,6 +20,11 @@ const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.IN_PROGRESS, Kind.COMPLETA
 const ICON_OFFSET := Vector2(20, -15)
 ## The icon numbers of the three kinds (every QuestCategory group uses these).
 const KIND_ICONS: Array[int] = [0, 1, 2]
+## The gray startable icon: every startable quest is 10+ levels below the character and in an area of QuestCategory's
+## lowPrestartIcon (live: the Community Board's area-20 dailies show it; the spec read the list as the exception).
+const LOW_LEVEL_ICON: int = 27
+const LOW_LEVEL_GAP: int = 10
+const LOW_LEVEL_AREAS_KEY: String = "lowPrestartIcon"
 ## autoStart announcements are at most this often (quests.md 14).
 const ANNOUNCE_GAP_MS: int = 3000
 
@@ -126,8 +131,19 @@ func get_npc_icon(npc_id: int) -> int:
 	var lists: Dictionary = get_npc_lists(npc_id)
 	for kind: Kind in ICON_KINDS:
 		if not (lists[kind] as Array).is_empty():
+			if kind == Kind.STARTABLE and _all_low_level(lists[kind]):
+				return LOW_LEVEL_ICON
 			return KIND_ICONS[kind]
 	return -1
+
+
+## Whether every quest of [param quest_ids] is 10+ levels below the character and in a lowPrestartIcon area.
+func _all_low_level(quest_ids: Array) -> bool:
+	var index: QuestIndexData = Assets.quest_index()
+	var areas: Array = (index.categories.get(LOW_LEVEL_AREAS_KEY, {}) as Dictionary).values() if index != null else []
+	return quest_ids.all(func(quest_id: int) -> bool:
+		var quest: QuestData = Assets.quest(quest_id)
+		return quest != null and context.level >= int(quest.start_check.get("lvmin", 0)) + LOW_LEVEL_GAP 				and int(quest.info.get("area", 0)) in areas)
 
 
 
