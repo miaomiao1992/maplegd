@@ -700,6 +700,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerMegaphones.use(self, session, message)
 		Packet.WEATHER_USE:
 			ServerWeather.use(self, session, message)
+		Packet.STAT_RESET:
+			ServerStatReset.use(session, message)
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
 		Packet.WHISPER_BLOCK:

@@ -35,6 +35,9 @@ const JOB_FIRST_LEVEL: Dictionary = {1: 10, 2: 30}
 const ADVANCEMENT_SP: int = 1
 ## The stats AP can go into (decomp/spec/characters.md "AP spending" 3).
 const AP_STATS: Array[String] = ["strength", "dexterity", "intelligence", "luck", "max_hp", "max_mp"]
+## The four basic stats, and what an AP Reset leaves in each (the default 4 AP stay; SP 3583).
+const BASIC_STATS: Array[String] = ["strength", "dexterity", "intelligence", "luck"]
+const RESET_STAT_FLOOR: int = 4
 ## Max HP / MP one AP gives by job branch, [low, high] inclusive. CW's server doesn't publish them
 ## (characters.md "Not settled"); these are the classic (v83 server) ranges.
 const HP_PER_AP: Dictionary = {0: [8, 12], 1: [20, 24], 2: [6, 10], 3: [16, 20], 4: [16, 20]}
@@ -113,15 +116,74 @@ static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: R
 		var value: int = int(stats.get(stat))
 		if value >= MAX_HP_MP:
 			return false
+		var before: int = value
 		for i: int in amount:
 			value += random.randi_range(int(range_per_ap[0]), int(range_per_ap[1]))
 		stats.set(stat, mini(value, MAX_HP_MP))
+		# Kept for an AP Reset.
+		stats.hp_mp_ap += amount
+		if stat == "max_hp":
+			stats.ap_max_hp += int(stats.max_hp) - before
+		else:
+			stats.ap_max_mp += int(stats.max_mp) - before
 	else:
 		if int(stats.get(stat)) + amount > MAX_BASIC_STAT:
 			return false
 		stats.set(stat, int(stats.get(stat)) + amount)
 	stats.ap -= amount
 	return true
+
+
+## Whether an AP Reset has something to give back: a stat above [constant RESET_STAT_FLOOR], or AP spent on max HP
+## / MP (items.md "Special consumables" 3).
+static func can_reset_ap(stats: CharacterStats) -> bool:
+	for stat: String in BASIC_STATS:
+		if int(stats.get(stat)) > RESET_STAT_FLOOR:
+			return true
+	return stats.hp_mp_ap > 0
+
+
+## The AP Reset: every stat back to [constant RESET_STAT_FLOOR] and max HP / MP back by what AP added, all those AP
+## free again; HP / MP are capped by the new maxima. Returns the changed stat names.
+## Assumed: the AP spent on HP / MP come back with exactly what they added (CW's server rule isn't known).
+static func reset_ap(stats: CharacterStats) -> Array[String]:
+	var freed: int = stats.hp_mp_ap
+	for stat: String in BASIC_STATS:
+		freed += maxi(int(stats.get(stat)) - RESET_STAT_FLOOR, 0)
+		stats.set(stat, mini(int(stats.get(stat)), RESET_STAT_FLOOR))
+	stats.max_hp = maxi(stats.max_hp - stats.ap_max_hp, 1)
+	stats.max_mp = maxi(stats.max_mp - stats.ap_max_mp, 0)
+	stats.hp = mini(stats.hp, stats.max_hp)
+	stats.mp = mini(stats.mp, stats.max_mp)
+	stats.hp_mp_ap = 0
+	stats.ap_max_hp = 0
+	stats.ap_max_mp = 0
+	stats.ap += freed
+	var changed: Array[String] = ["ap", "max_hp", "max_mp", "hp", "mp"]
+	changed.append_array(BASIC_STATS)
+	return changed
+
+
+## The job skills an SP Reset clears (its job's books but the beginner's; professions aren't in a book).
+static func get_resettable_skills(stats: CharacterStats) -> Array[int]:
+	var books: Array[int] = get_books(stats.job)
+	books.erase(0)
+	var skills: Array[int] = []
+	for skill_id: int in stats.skills:
+		if int(stats.skills[skill_id]) > 0 and get_book(skill_id) in books:
+			skills.append(skill_id)
+	return skills
+
+
+## The SP Reset: every job skill back to 0, its SP back to its book. Returns the cleared skills (id → 0).
+static func reset_sp(stats: CharacterStats) -> Dictionary:
+	var cleared: Dictionary = {}
+	for skill_id: int in get_resettable_skills(stats):
+		var book: int = get_book(skill_id)
+		stats.sp[book] = int(stats.sp.get(book, 0)) + int(stats.skills[skill_id])
+		stats.skills[skill_id] = 0
+		cleared[skill_id] = 0
+	return cleared
 
 
 ## The skill books job [param job] has (decomp/spec/ui-windows.md 20): the beginner's, then the 1st job's when

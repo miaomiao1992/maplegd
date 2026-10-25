@@ -28,7 +28,8 @@ const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_at
 
 ## The character's own values ([method to_data]): the exported base stats, skills and SP.
 const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", "dexterity", "intelligence", "luck",
-		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp", "profession_exp"]
+		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp", "profession_exp",
+		"hp_mp_ap", "ap_max_hp", "ap_max_mp"]
 
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
@@ -51,6 +52,10 @@ const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", 
 @export var experience: int = 0
 @export var meso: int = 0
 @export var ap: int = 0
+## The AP spent on max HP / MP and what they added (an AP Reset gives them back; the server's).
+@export var hp_mp_ap: int = 0
+@export var ap_max_hp: int = 0
+@export var ap_max_mp: int = 0
 ## Fame (shown in the stat window; nothing raises it yet).
 @export var fame: int = 0
 ## 0 male, 1 female (equipment's gender rule; the clone's characters are male for now).

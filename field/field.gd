@@ -98,8 +98,21 @@ const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
+## The reset scrolls' texts (items.md "Special consumables" 3): SP 2207, 3592, 3591, the questions 3583 / 3582, the
+## results 3587 / 3588 (AP) and 3585 / 3586 (SP).
+const AP_RESET_LEVEL_LOW: String = "Your level is too low to use the selected item."
+const AP_RESET_NOTHING: String = "The scroll cannot be used because\nyou don't have any AP that can be reset."
+const SP_RESET_NOTHING: String = "Unable to use scroll.\nYou have no SP to reset."
+const AP_RESET_ASK: String = \
+		"Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
+const SP_RESET_ASK: String = \
+		"Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
+const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of your AP."
+const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
+const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
+const SP_RESET_FAILED: String = "SP Reset Scroll failed."
 ## SP 180 and SP 1114 (field.md "Weather" 1).
-const WEATHER_RUNNING: String = "The effect is taking place right now. Please try it later."
+const WEATHER_RUNNING: String = "The effect is taking place right now.\nPlease try it later."
 const WEATHER_PROMPT: String = "Please enter the attached message"
 const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
@@ -971,6 +984,7 @@ func _add_hud() -> void:
 		else:
 			player_shop_client.offer_item(tab, slot, at))
 	hud.item_window.weather_requested.connect(_ask_weather)
+	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -1399,6 +1413,12 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.STAT_RESET_RESULT:
+			var ap_result: bool = int(message["item_id"]) == ServerStatReset.AP_RESET
+			if message["success"]:
+				hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
+			else:
+				hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
 		Packet.WEATHER:
 			hud.show_weather(int(message["item_id"]), str(message.get("name", "")), str(message.get("text", "")),
 					int(message.get("seconds", 0)))
@@ -1856,6 +1876,23 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
+## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
+## Yes / No and the request (items.md "Special consumables" 3).
+func _ask_stat_reset(slot: int, item_id: int) -> void:
+	if player_stats == null or player_stats.hp <= 0:
+		return
+	var ap: bool = item_id == ServerStatReset.AP_RESET
+	if ap and player_stats.level < ServerStatReset.AP_RESET_LEVEL:
+		hud.show_notice(AP_RESET_LEVEL_LOW)
+		return
+	if not ServerStatReset.can_use(player_stats, item_id):
+		hud.show_notice(AP_RESET_NOTHING if ap else SP_RESET_NOTHING)
+		return
+	hud.ask_yes_no(AP_RESET_ASK if ap else SP_RESET_ASK, func() -> void:
+		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+			connection.send(Packet.stat_reset(slot, item_id)))
+
+
 ## A weather item: refused within 2000 ms of the last weather (SP 180) and on field-limit bit 14 maps (SP 182);
 ## then the attached message (SP 1114; empty cancels) goes with the use (field.md "Weather" 1).
 func _ask_weather(slot: int, item_id: int) -> void:

@@ -55,6 +55,8 @@ signal use_requested(slot: int, item_id: int)
 signal megaphone_requested(slot: int, item_id: int)
 ## A weather item (512xxxx) was double-clicked.
 signal weather_requested(slot: int, item_id: int)
+## An AP or SP Reset Scroll was double-clicked.
+signal stat_reset_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
 signal scroll_requested(scroll_slot: int, tab: int, equip_position: int)
 ## An Omok set or the Match Cards deck in the Etc tab was double-clicked (social.md "Mini games" 2).
@@ -907,6 +909,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	if ServerWeather.is_weather(item):
 		weather_requested.emit(slot, item_id)
+		return
+	if ServerStatReset.is_reset(item_id):
+		stat_reset_requested.emit(slot, item_id)
 		return
 	@warning_ignore("integer_division")
 	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \

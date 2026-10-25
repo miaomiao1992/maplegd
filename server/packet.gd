@@ -104,6 +104,10 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Use an AP or SP Reset Scroll ("slot", "item_id"; items.md "Special consumables" 3).
+const STAT_RESET: int = CLONE_OP_BASE + 160
+## A reset scroll's result: "item_id", "success" (the notice SP 3585-3588).
+const STAT_RESET_RESULT: int = CLONE_OP_BASE + 161
 ## Use a weather item ("slot", "item_id", the attached "text"; decomp/spec/field.md "Weather" 1).
 const WEATHER_USE: int = CLONE_OP_BASE + 158
 ## The map's weather starts ("item_id", "name" and "text" of the user, the notice's "seconds") or ends (item 0).
@@ -1225,6 +1229,14 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func stat_reset(slot: int, item_id: int) -> Dictionary:
+	return {"op": STAT_RESET, "slot": slot, "item_id": item_id}
+
+
+static func stat_reset_result(item_id: int, success: bool) -> Dictionary:
+	return {"op": STAT_RESET_RESULT, "item_id": item_id, "success": success}
 
 
 static func weather_use(slot: int, item_id: int, text: String) -> Dictionary:

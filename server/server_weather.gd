@@ -10,8 +10,8 @@ const PATH_PREFIX: String = "Map/MapHelper.img/weather/"
 const DURATION_S: int = 30
 ## A new weather waits this long after the last start.
 const START_GAP_MS: int = 2000
-## The attached message's longest text (M: the megaphone's limit).
-const MAX_LENGTH: int = 60
+## The attached message's longest text (0-35 characters, field.md "Weather" 1; M on characters vs bytes).
+const MAX_LENGTH: int = 35
 
 
 ## Whether [param item] is a weather item.
