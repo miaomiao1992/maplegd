@@ -841,7 +841,8 @@ func _send_use(slot: int, item_id: int) -> void:
 ## An item key (decomp/spec/items.md "Using items" 1; ui-windows.md "Keys in play"): uses the first stack of
 ## [param item_id] in ascending slot order in its tab (Use, Set-up for chairs, Cash: 513 / 568 / Water of Life),
 ## through the same checks as a double-click; silent when there is none, while dead, and under Dark Sight for
-## anything but a stat-change potion. (CW has no 501 effect or 516 emotion items.)
+## anything but a stat-change potion. (The 501 effect and 516 emotion items exist in CW's data but none is sold or
+## given, so their key types aren't handled.)
 func use_item_id(item_id: int) -> void:
 	# Silent while dead (ui-windows.md "Keys in play": item keys).
 	if stats == null or stats.hp <= 0:
