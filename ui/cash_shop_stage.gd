@@ -33,7 +33,10 @@
 ##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
 ##   playAction plays every action of the body in order as one-time actions (not the walk / stand / alert / prone /
 ##   fly / jump / sit / ladder / rope ones), each its whole length; stopAction (shown meanwhile) stops. The
-##   character and its pet animate.
+##   character and its pet animate. The pane is a small field (UI/CashShopPreview.img, converted to
+##   map/cash_shop_preview.tres: a foothold x 184–436 at y 250, a ladder at x 370): the character starts at its "sp"
+##   portal and walks, climbs and jumps with the movement keys and swings its weapon once with the attack key (not
+##   while typing in the chat box; M).
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -107,6 +110,10 @@ const PET_BALLOON_STYLE: String = "pet/0"
 const PET_BALLOON_GAP: int = 5
 const MAGNIFY_SCALE: float = 2.0
 const CHAT_LIMIT: int = 70
+## The preview's field and where the character starts without its "sp" portal.
+const PREVIEW_MAP: String = "%s/map/cash_shop_preview.tres"
+const SPAWN_FALLBACK := Vector2i(243, 262)
+const SPAWN_SEARCH_RISE: int = 60
 ## The body actions playAction skips (by prefix).
 ## playAction's tooltip.
 const PLAY_TIP: String = "View an equipped item's graphic by attacking."
@@ -149,6 +156,9 @@ var pet_hidden: bool = false
 var background: int = 0
 var zoomed: bool = false
 var _shown_pet_id: int = 0
+## The preview field's physics and the character's movement in it (stage coordinates).
+var _walker: PlayerMovementController
+var _walk_ms: float = 0.0
 ## playAction's queue (the body's actions still to play); empty when idle.
 var _play_queue: Array[StringName] = []
 var _locker_shown: Array[Dictionary] = []
@@ -830,16 +840,76 @@ func _start_playing() -> void:
 			_play_queue.append(StringName(shown))
 
 
+## The preview field (its footholds and ladder) with the character at its "sp" portal.
+func _start_walker() -> void:
+	var data: MapData = load(PREVIEW_MAP % Assets.root) as MapData if ResourceLoader.exists(PREVIEW_MAP % Assets.root) \
+			else null
+	if data == null:
+		return
+	var space := PhysicalSpace.new(data, Assets.physics_constants())
+	_walker = PlayerMovementController.new(space)
+	var spawn := Vector2i(SPAWN_FALLBACK)
+	var portal: PortalData = data.find_portal("sp")
+	if portal != null:
+		spawn = Vector2i(portal.x, portal.y)
+	# The portal sits 12 px under the foothold: the floor is looked for from above it (M).
+	var below: Array = space.find_foothold_below(spawn.x, spawn.y - SPAWN_SEARCH_RISE)
+	_walker.place(spawn.x, below[1] if below[0] != null else spawn.y, 0.0, 0.0, 0, below[0])
+
+
+## One frame of the preview's character: its input (none while typing or acting), physics, action and place.
+func _walk(avatar: Avatar, elapsed_ms: int) -> void:
+	var typing: bool = (get_node(^"preview/ChatInput") as LineEdit).has_focus()
+	if typing or avatar.is_playing_once() or not _play_queue.is_empty():
+		_walker.set_input(0, 0)
+	else:
+		_walker.set_input(int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
+				int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
+		if Input.is_action_just_pressed(&"jump"):
+			_walker.press_jump(false)
+		elif Input.is_action_just_pressed(&"attack") and _walker.foothold != null:
+			_swing(avatar)
+	_walker.work(elapsed_ms)
+	if not avatar.is_playing_once() and _play_queue.is_empty():
+		avatar.show_move_action(_walker.move_action)
+	var view: Control = get_node(^"preview/View")
+	var at := Vector2(roundf(_walker.x), roundf(_walker.y)) - view.position
+	avatar.position = at
+	(view.get_node(^"NameTag") as Node2D).position = at
+
+
+## The attack key: the weapon's swing once (no targets in the preview).
+func _swing(avatar: Avatar) -> void:
+	var weapon: AvatarPartData = null
+	for part: AvatarPartData in avatar.parts:
+		if EquipSlots.is_weapon(part.id):
+			weapon = part
+	if weapon == null:
+		return
+	var action: int = WeaponAttack.choose_action(weapon, MoveAction.get_action(_walker.move_action) == MoveAction.PRONE,
+			randi())
+	if action >= 0:
+		avatar.play_once(WeaponAttack.get_action_name(action), MoveAction.is_facing_left(_walker.move_action))
+
+
 func _process(delta: float) -> void:
 	var avatar: Avatar = get_node_or_null(^"preview/View/Avatar")
 	if avatar == null:
 		return
+	if _walker == null:
+		_start_walker()
 	var playing: bool = not _play_queue.is_empty()
 	if playing and not avatar.is_playing_once():
-		avatar.play_once(_play_queue.pop_front(), true)
-	elif not playing and avatar.is_playing_once() == false and avatar.action != avatar.stand_action:
+		avatar.play_once(_play_queue.pop_front(), MoveAction.is_facing_left(_walker.move_action) if _walker != null
+				else true)
+	_walk_ms += delta * 1000.0
+	var elapsed: int = int(_walk_ms)
+	_walk_ms -= elapsed
+	if _walker != null:
+		_walk(avatar, elapsed)
+	elif not playing and not avatar.is_playing_once() and avatar.action != avatar.stand_action:
 		avatar.show_action(avatar.stand_action, true)
-	avatar.advance(delta * 1000.0, false)
+	avatar.advance(elapsed, _walker != null and _walker.input_y != 0)
 	var preview: Control = get_node(^"preview")
 	(preview.get_node(^"button_playAction") as CanvasItem).visible = _play_queue.is_empty() \
 			and not avatar.is_playing_once()
