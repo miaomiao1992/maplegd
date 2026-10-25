@@ -17,8 +17,10 @@
 ## is the active preset), sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog].
 ## The Controller tab (ui.md "Controller" 7) shows "backgrnd_controller" and edits the controller map the same way:
 ## a slot per pad button and trigger-layer button (no key labels), the "pid_controller" palette, the D-Pad Slots
-## combo and the plate labels (their look is M); no preset or Quick Slot Keys buttons. CONFIRM sends both views'
-## edits; DEFAULT there asks and restores the client's pad map.
+## combo (applied on CONFIRM) and the plate labels; no preset or Quick Slot Keys buttons (ui.md "Controller"
+## 7a-7f). CONFIRM sends both views' edits; DEFAULT there asks (SP 1759) and restores the client's pad map; CLEAR
+## ALL there removes the palette's functions. Jump dropped on A / B / X / Y / the D-pad also goes on that button's
+## LT and RT layer slots, which can't be overwritten while their base button holds Jump.
 class_name KeyBindingWindow
 extends Control
 
@@ -121,14 +123,16 @@ const PAD_LABELS: Array[Array] = [["L Quick Slot", Vector2(101, 59), 12], ["R Qu
 	["D-Pad Slots", Vector2(228, 62), 11], ["Move", Vector2(278, 266), 12], ["Cursor", Vector2(329, 266), 12]]
 const DPAD_COMBO_AT := Vector2(289, 60)
 ## Fitted to the live capture (its fill ends at x 393).
-const DPAD_COMBO_WIDTH: float = 125.0
+const DPAD_COMBO_WIDTH: float = 127.0
 ## Its text: Arial 12 at (6, 1) (fitted to the live capture).
 const DPAD_COMBO_FONT_SIZE: int = 12
 const DPAD_COMBO_TEXT_AT := Vector2(6, 1)
 const DPAD_OPTION: String = "dpad_slots"
+## Jump's binding (its pad rule, ui.md "Controller" 7f).
+const JUMP: Array = [KeyMapData.Type.ACTION, KeyMapData.ACTION_JUMP]
 const DPAD_ITEMS: PackedStringArray = ["Auto-Switch", "Always Standard", "Always Cross-Style"]
-## The controller view's Default question (M: CW's text isn't pinned).
-const ASK_PAD_DEFAULT: String = "Would you like to restore the default controller key bindings?"
+## SP 1759, the controller view's Default question.
+const ASK_PAD_DEFAULT: String = "Are you sure you want to reset to the default key bindings?"
 
 @export var layout: UiLayoutData
 ## The character's key settings (shared with the key router), items and stats.
@@ -145,6 +149,8 @@ var view: View = View.KEYBOARD
 var _sent: KeyMapData
 ## The controller map as last sent.
 var _sent_pad: KeyMapData
+## The D-Pad Slots row picked and not yet confirmed (−1 for none).
+var _pending_dpad: int = -1
 var _sent_quick_slot_keys: Array[int] = []
 ## The binding on the cursor and the key it came from (−1: the palette or outside).
 var _held: Array = []
@@ -264,10 +270,7 @@ func _ready() -> void:
 			+ get_node(PAD_SLOTS).get_children():
 		(slot as KeySlot).layout = layout
 	var combo: OptionsComboBox = get_node(DPAD_COMBO)
-	combo.selected.connect(func(index: int) -> void:
-		GameOptions.get_options().set_value(DPAD_OPTION, index)
-		GameOptions.get_options().apply()
-		GameOptions.get_options().save())
+	combo.selected.connect(func(index: int) -> void: _pending_dpad = index)
 	visibility_changed.connect(_on_visibility_changed)
 	_connect("button:Default", _on_default)
 	_connect("button:quickslots", quick_slot_keys_wanted.emit)
@@ -300,6 +303,7 @@ func _on_visibility_changed() -> void:
 	shown_preset = settings.active
 	_sent = settings.presets[shown_preset].copy()
 	_sent_pad = settings.controller.copy()
+	_pending_dpad = -1
 	(get_node(DPAD_COMBO) as OptionsComboBox).set_index(GameOptions.get_options().get_value(DPAD_OPTION))
 	refresh()
 
@@ -315,7 +319,7 @@ func get_key_map() -> KeyMapData:
 func select_view(new_view: View) -> void:
 	if new_view == view:
 		return
-	put_back_held()
+	# Edits and a carried binding stay across the switch (ui.md "Controller" 7e).
 	Sfx.play(self, "UI/Tab")
 	view = new_view
 	refresh()
@@ -482,10 +486,17 @@ func _click_key(scan: int) -> void:
 		# Picking a binding up plays DragStart (ui-drawing.md "Key bindings": drag icon).
 		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 	else:
+		# A trigger-layer slot holding Jump can't be overwritten while its base button is Jump.
+		if view == View.CONTROLLER and _is_locked_jump(target):
+			return
 		# One key per binding: it leaves every other key first.
 		for other: int in key_map.find(int(_held[0]), int(_held[1])):
 			key_map.bindings.erase(other)
 		key_map.bindings[target] = _held.duplicate()
+		# Jump on a layered base button also goes on its LT and RT slots.
+		if view == View.CONTROLLER and _held == JUMP and target in KeyMapData.PAD_LAYERED:
+			for layer: int in [KeyMapData.PAD_LT_LAYER, KeyMapData.PAD_RT_LAYER]:
+				key_map.bindings[KeyMapData.get_pad_code(target, layer)] = JUMP.duplicate()
 		_held = current.duplicate() if int(current[0]) != KeyMapData.Type.NONE else []
 		_held_from = target if not _held.is_empty() else -1
 	_after_edit()
@@ -587,6 +598,12 @@ func _confirm() -> void:
 		_sent_quick_slot_keys = []
 	_sent = settings.presets[shown_preset].copy()
 	_sent_pad = settings.controller.copy()
+	# The D-Pad Slots row applies only on CONFIRM.
+	if _pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION):
+		GameOptions.get_options().set_value(DPAD_OPTION, _pending_dpad)
+		GameOptions.get_options().apply()
+		GameOptions.get_options().save()
+	_pending_dpad = -1
 	close_requested.emit()
 
 
@@ -621,12 +638,14 @@ func _ask_cancel() -> void:
 
 ## Whether either view has unsent edits.
 func _has_edits() -> bool:
-	return not _get_changes().is_empty() or not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty()
+	return not _get_changes().is_empty() or not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty() \
+			or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
 
 
 func _revert_and_close() -> void:
 	settings.presets[shown_preset] = _sent.copy()
 	settings.controller = _sent_pad.copy()
+	_pending_dpad = -1
 	if not _sent_quick_slot_keys.is_empty():
 		settings.quick_slot_keys = _sent_quick_slot_keys
 		_sent_quick_slot_keys = []
@@ -643,9 +662,21 @@ func ask_close() -> void:
 	question_wanted.emit(ASK_SAVE, _confirm, _revert_and_close)
 
 
+## CLEAR ALL: every key in the keyboard view; in the controller view the palette's functions (skills and items
+## stay; FuncKeyMapped::ClearPaletteFuncs).
 func _ask_clear() -> void:
 	question_wanted.emit(ASK_CLEAR, func() -> void:
-		get_key_map().bindings.clear()
+		if view != View.CONTROLLER:
+			get_key_map().bindings.clear()
+		else:
+			var functions: Array = []
+			for index: int in PALETTE_SIZE:
+				var function: Array = _get_palette_function(index)
+				if not function.is_empty():
+					functions.append(function)
+			for code: int in settings.controller.bindings.keys():
+				if settings.controller.bindings[code] in functions:
+					settings.controller.bindings.erase(code)
 		_after_edit(), func() -> void: pass)
 
 
@@ -664,6 +695,15 @@ func _ask_preset(preset: int) -> void:
 		settings.presets[shown_preset] = _sent.copy()
 		bindings_changed.emit()
 		preset_wanted.emit(preset))
+
+
+## Whether pad [param code] is a trigger-layer slot holding Jump under a base button that holds Jump.
+func _is_locked_jump(code: int) -> bool:
+	var layer: int = KeyMapData.PAD_RT_LAYER if code >= KeyMapData.PAD_RT_LAYER else KeyMapData.PAD_LT_LAYER
+	if code < KeyMapData.PAD_LT_LAYER:
+		return false
+	var base: int = KeyMapData.PAD_LAYERED[code - layer] if code - layer < KeyMapData.PAD_LAYERED.size() else -1
+	return base >= 0 and settings.controller.get_binding(code) == JUMP and settings.controller.get_binding(base) == JUMP
 
 
 ## The key (scan code; a pad code in the controller view) whose slot is under [param at], −1 for none.
