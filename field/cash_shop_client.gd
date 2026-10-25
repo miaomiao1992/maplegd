@@ -319,6 +319,9 @@ func _open() -> void:
 	stage.get_inventory = func() -> Dictionary: return _field.inventory
 	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
 	stage.get_stats = func() -> CharacterStats: return _field.player_stats
+	stage.get_tag_style = func() -> int: return _field.player.get_ring_value("nameTag") if _field.player != null else 0
+	stage.get_balloon_style = func() -> int:
+		return _field.player.get_ring_value("chatBalloon") if _field.player != null else 0
 	stage.get_pet = func() -> int:
 		return _field.pet_client.local_view.pet_id if _field.pet_client != null and _field.pet_client.has_pet() else 0
 	_field.set_world_hidden(true)

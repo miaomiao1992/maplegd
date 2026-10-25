@@ -15,6 +15,8 @@ signal buy_pressed(sn: int)
 signal cart_toggled(sn: int)
 signal detail_pressed(sn: int)
 signal selected(sn: int)
+## A double-click: the preview tries the item on (login-and-channels.md 7).
+signal tried(sn: int)
 
 const UI_NAME: String = "CashShopUI"
 const SCENE_NAME: String = "CashShopEntry"
@@ -215,7 +217,10 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and sn != 0:
-		selected.emit(sn)
+		if click.double_click:
+			tried.emit(sn)
+		else:
+			selected.emit(sn)
 		accept_event()
 
 

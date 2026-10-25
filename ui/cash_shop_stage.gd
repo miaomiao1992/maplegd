@@ -17,9 +17,15 @@
 ## - the Maple Points balance (the clone's only currency: CW's Leaf Points row) at leafPointValue;
 ## - the Cash Inventory (the account's locker; 2 rows, sorted Newest / NameDesc / NameAsc, searched by name) and the
 ##   Item Inventory (the Cash and Deco tabs, 3 rows, in slot order) as [CashShopItemGrid]s at their list_lt, with
-##   moveToInven / destroy / moveToLocker (a double-click moves too); the move confirmations (askMove) aren't built;
+##   moveToInven / destroy / moveToLocker (a double-click tries the item on); the move confirmations (askMove) aren't built;
 ## - the preview: the job (#1368B8) and name (black) centered on jobName / charName (Arial 12), the character
 ##   standing with its feet at (319, 244) and its pet by it at (399, 241) under its kind's name (live; M).
+##   Double-clicking an entry or a locker / inventory slot tries the item on (again: off; a wrong gender: SP 6005 in
+##   chat); the same body part is replaced (an overall clears the top and bottom, a two-handed weapon the shield,
+##   a top or bottom the overall), a package tries every item, a pet replaces the pet. The try-on row (tryInfo_lt
+##   (192, 330)) shows the tried items 38 px apart, 6 a page (prev / next); a double-click takes one off. default
+##   brings back your own look and pet, takeoff leaves only the hair and face (no pet), buyall buys the tried
+##   commodities (more than 5: SP 6007 and the first 5; one: its Buy; more: the cart's check-out).
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -77,6 +83,15 @@ const NO_ITEMS_COLOR := Color8(0x31, 0x55, 0x73)
 const AVATAR_AT := Vector2(319, 244)
 const PET_AT := Vector2(399, 241)
 const DELETE_QUESTION: String = "Are you sure you want to delete this item?\r\nDeleted items cannot be restored."
+## The try-on row: 6 icons 38 px apart; SP 6005.
+const TRY_PER_PAGE: int = 6
+const TRY_STEP: float = 38.0
+const WRONG_GENDER: String = "You cannot try on that item because the character's gender does not match."
+const OVERALL_CATEGORY: String = "Longcoat"
+const TOP_CATEGORY: String = "Coat"
+const BOTTOM_CATEGORY: String = "Pants"
+const SHIELD_CATEGORY: String = "Shield"
+const WEAPON_CATEGORY: String = "Weapon"
 
 var catalog: CashShopData
 var tab: int = 0
@@ -100,6 +115,16 @@ var get_inventory: Callable = func() -> Dictionary: return {}
 var get_look: Callable = func() -> Array: return []
 var get_stats: Callable = func() -> CharacterStats: return null
 var get_pet: Callable = func() -> int: return 0
+## The character's name tag and chat balloon styles (its rings: 0 for the plain ones).
+var get_tag_style: Callable = func() -> int: return 0
+var get_balloon_style: Callable = func() -> int: return 0
+## The tried items in order: {"item_id", "sn"} (sn 0 for a locker / inventory item).
+var tried: Array[Dictionary] = []
+var try_page: int = 0
+## takeoff: the base look is the bare one (hair and face) and no pet.
+var bare: bool = false
+## The pet shown: −1 your own, 0 none, else a tried pet item.
+var preview_pet: int = -1
 var _locker_shown: Array[Dictionary] = []
 var _inventory_shown: Array[Dictionary] = []
 
@@ -311,6 +336,20 @@ func _build_preview(layout: UiLayoutData) -> void:
 	pet_tag.name = "PetTag"
 	pet_tag.position = PET_AT - view.position
 	view.add_child(pet_tag)
+	var row := Control.new()
+	row.name = "TryRow"
+	var row_lt := Vector2(layout.get_vector("preview/vector:tryInfo_lt"))
+	row.position = row_lt
+	row.size = Vector2(layout.get_vector("preview/vector:tryInfo_rb")) - row_lt
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	preview.add_child(row)
+	for index: int in TRY_PER_PAGE:
+		var slot := ItemSlot.new()
+		slot.name = "Slot%d" % index
+		slot.show_count = false
+		# Centered in its 35 × 35 cell (M).
+		slot.position = Vector2(TRY_STEP * index + 1, 1)
+		row.add_child(slot)
 
 
 func _ready() -> void:
@@ -340,6 +379,9 @@ func _ready() -> void:
 		cell.detail_pressed.connect(func(sn: int) -> void: detail_requested.emit(sn))
 		cell.cart_toggled.connect(_toggle_cart)
 		cell.selected.connect(_on_entry_clicked)
+		cell.tried.connect(func(sn: int) -> void:
+			try_on(int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0)), sn))
+	_connect_preview()
 	refresh()
 
 
@@ -348,8 +390,13 @@ func _connect_panels(context: Control) -> void:
 	var inventory_group: Control = get_node(^"itemInven")
 	var locker_grid: CashShopItemGrid = locker_group.get_node(^"Grid")
 	var inventory_grid: CashShopItemGrid = inventory_group.get_node(^"Grid")
-	locker_grid.activated.connect(func(index: int) -> void: _move_to_inventory(index))
-	inventory_grid.activated.connect(func(index: int) -> void: _move_to_locker(index))
+	# A double-click tries the item on (login-and-channels.md 7).
+	locker_grid.activated.connect(func(index: int) -> void:
+		if index >= 0 and index < _locker_shown.size():
+			try_on(int(_locker_shown[index].get("item_id", 0)), 0))
+	inventory_grid.activated.connect(func(index: int) -> void:
+		if index >= 0 and index < _inventory_shown.size():
+			try_on(int(_inventory_shown[index].get("item_id", 0)), 0))
 	var to_inventory: TextureButton = locker_group.get_node(^"button_moveToInven")
 	to_inventory.pressed.connect(func() -> void: _move_to_inventory(locker_grid.selected_index))
 	var destroy: TextureButton = locker_group.get_node(^"button_destroy")
@@ -407,6 +454,7 @@ func set_locker(records: Array) -> void:
 		_show_locker()
 		_show_inventory()
 		_show_preview()
+		_show_try_row()
 
 
 func _show_locker() -> void:
@@ -501,16 +549,180 @@ func _show_preview() -> void:
 		char_name.text = stats.character_name
 		char_name.position.x = float(layout.get_vector("preview/vector:charName").x) \
 				- floorf(_width(char_name.font, char_name.text) / 2.0)
-		(preview.get_node(^"View/NameTag") as NameTag).lines = NameTag.character_lines(stats.character_name)
+		var tag: NameTag = preview.get_node(^"View/NameTag")
+		tag.lines = NameTag.character_lines(stats.character_name)
+		tag.style = int(get_tag_style.call())
 	var avatar: Avatar = preview.get_node(^"View/Avatar")
-	avatar.wear(get_look.call())
+	avatar.wear(get_preview_look())
 	avatar.show_action(avatar.stand_action, true)
-	var pet_id: int = get_pet.call()
+	var pet_id: int = get_pet.call() if preview_pet < 0 else preview_pet
 	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
 	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
 	pet.animation = data.animations.get(&"stand0") if data != null else null
 	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] \
 			if data != null else []
+
+
+## The preview's look: yours (or only the body, hair and face after takeoff) with the tried items on.
+func get_preview_look() -> Array:
+	var look: Array = (get_look.call() as Array).duplicate(true)
+	if bare:
+		look = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
+	for entry: Dictionary in tried:
+		var item_id: int = int(entry["item_id"])
+		if EquipSlots.get_slot(item_id) == 0:
+			continue
+		var category: String = EquipSlots.get_category(item_id)
+		var cleared: Array[String] = [category]
+		if category == OVERALL_CATEGORY:
+			cleared.append_array([TOP_CATEGORY, BOTTOM_CATEGORY])
+		elif category == TOP_CATEGORY or category == BOTTOM_CATEGORY:
+			cleared.append(OVERALL_CATEGORY)
+		elif category == WEAPON_CATEGORY and EquipSlots.is_two_handed(item_id):
+			cleared.append(SHIELD_CATEGORY)
+		elif category == SHIELD_CATEGORY:
+			look = look.filter(func(worn: Array) -> bool:
+				return not (worn[0] == WEAPON_CATEGORY and EquipSlots.is_two_handed(int(worn[1]))))
+		look = look.filter(func(worn: Array) -> bool: return not str(worn[0]) in cleared)
+		look.append([category, item_id])
+	return look
+
+
+## Tries item [param item_id] (commodity [param sn], 0 for an owned item) on, or takes it off when it's on: a
+## package tries each of its items; a pet replaces the shown pet; a wrong gender is refused (SP 6005).
+func try_on(item_id: int, sn: int) -> void:
+	if item_id == 0:
+		return
+	if catalog != null and catalog.is_package(item_id):
+		for package_sn: Variant in catalog.packages.get(item_id, []):
+			var commodity: Dictionary = catalog.commodities.get(int(package_sn), {})
+			_try_one(int(commodity.get("ItemId", 0)), int(package_sn))
+	else:
+		_try_one(item_id, sn)
+	_show_preview()
+	_show_try_row()
+
+
+func _try_one(item_id: int, sn: int) -> void:
+	for index: int in tried.size():
+		if int(tried[index]["item_id"]) == item_id:
+			tried.remove_at(index)
+			if preview_pet == item_id:
+				preview_pet = -1
+			return
+	var stats: CharacterStats = get_stats.call()
+	if EquipSlots.get_slot(item_id) != 0 and stats != null and not stats.fits_gender(item_id):
+		var hud: Hud = _find_hud()
+		if hud != null:
+			hud.chat_log.add_line(WRONG_GENDER, ChatLog.SYSTEM)
+		return
+	if ServerPets.is_pet(item_id):
+		tried = tried.filter(func(entry: Dictionary) -> bool: return not ServerPets.is_pet(int(entry["item_id"])))
+		preview_pet = item_id
+	elif EquipSlots.get_slot(item_id) == 0:
+		return
+	else:
+		# The same body part's earlier try goes, and what it can't be worn with.
+		var clashes: Array[String] = _get_clashes(item_id)
+		tried = tried.filter(func(entry: Dictionary) -> bool:
+			var other: int = int(entry["item_id"])
+			return not (EquipSlots.get_category(other) in clashes
+					or (EquipSlots.get_category(other) == WEAPON_CATEGORY and WEAPON_CATEGORY + "2" in clashes
+					and EquipSlots.is_two_handed(other))))
+	tried.append({"item_id": item_id, "sn": sn})
+	@warning_ignore("integer_division")
+	try_page = maxi((tried.size() - 1) / TRY_PER_PAGE, 0)
+
+
+## The body parts [param item_id] replaces: its own, an overall's top and bottom (and theirs the overall), a
+## two-handed weapon's shield; a shield's two-handed weapon ("Weapon2").
+func _get_clashes(item_id: int) -> Array[String]:
+	var category: String = EquipSlots.get_category(item_id)
+	var clashes: Array[String] = [category]
+	if category == OVERALL_CATEGORY:
+		clashes.append_array([TOP_CATEGORY, BOTTOM_CATEGORY])
+	elif category == TOP_CATEGORY or category == BOTTOM_CATEGORY:
+		clashes.append(OVERALL_CATEGORY)
+	elif category == WEAPON_CATEGORY and EquipSlots.is_two_handed(item_id):
+		clashes.append(SHIELD_CATEGORY)
+	elif category == SHIELD_CATEGORY:
+		clashes.append(WEAPON_CATEGORY + "2")
+	return clashes
+
+
+## The try-on row's icons (6 a page) and its prev / next.
+func _show_try_row() -> void:
+	var preview: Control = get_node_or_null(^"preview")
+	if preview == null:
+		return
+	@warning_ignore("integer_division")
+	var pages: int = maxi((tried.size() + TRY_PER_PAGE - 1) / TRY_PER_PAGE, 1)
+	try_page = clampi(try_page, 0, pages - 1)
+	for index: int in TRY_PER_PAGE:
+		var slot: ItemSlot = preview.get_node("TryRow/Slot%d" % index)
+		var at: int = try_page * TRY_PER_PAGE + index
+		slot.item_id = int(tried[at]["item_id"]) if at < tried.size() else 0
+		slot.show_count = false
+	(preview.get_node(^"button_prev") as TextureButton).disabled = try_page == 0
+	(preview.get_node(^"button_next") as TextureButton).disabled = try_page >= pages - 1
+	(preview.get_node(^"button_buyall") as TextureButton).disabled = not tried.any(
+			func(entry: Dictionary) -> bool: return int(entry["sn"]) != 0)
+
+
+func _connect_preview() -> void:
+	var preview: Control = get_node(^"preview")
+	var row: Control = preview.get_node(^"TryRow")
+	row.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click == null or not click.pressed or not click.double_click or click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var index: int = try_page * TRY_PER_PAGE + int(click.position.x / TRY_STEP)
+		if index >= 0 and index < tried.size() and click.position.x < TRY_STEP * TRY_PER_PAGE:
+			var removed: Dictionary = tried[index]
+			tried.remove_at(index)
+			if preview_pet == int(removed["item_id"]):
+				preview_pet = -1
+			_show_preview()
+			_show_try_row())
+	var buttons: Dictionary[String, Callable] = {
+		"button_default": func() -> void:
+			tried.clear()
+			bare = false
+			preview_pet = -1,
+		"button_takeoff": func() -> void:
+			tried.clear()
+			bare = true
+			preview_pet = 0,
+		"button_prev": func() -> void: try_page -= 1,
+		"button_next": func() -> void: try_page += 1,
+		"button_buyall": _buy_tried,
+	}
+	for button_name: String in buttons:
+		var button: TextureButton = preview.get_node(button_name)
+		Hud.add_button_sounds(button)
+		button.pressed.connect(func() -> void:
+			buttons[button_name].call()
+			_show_preview()
+			_show_try_row())
+
+
+## buyall: the tried commodities; more than 5 → SP 6007 and the first 5; one → its Buy, more → the check-out.
+func _buy_tried() -> void:
+	var sns: Array[int] = []
+	for entry: Dictionary in tried:
+		if int(entry["sn"]) != 0 and not sns.has(int(entry["sn"])):
+			sns.append(int(entry["sn"]))
+	if sns.is_empty():
+		return
+	if sns.size() > CHECK_MAX:
+		var hud: Hud = _find_hud()
+		if hud != null:
+			hud.show_notice(CART_TOO_MANY % CHECK_MAX)
+		sns = sns.slice(0, CHECK_MAX)
+	if sns.size() == 1:
+		buy_requested.emit(sns[0])
+	else:
+		cart_buy_requested.emit(sns)
 
 
 static func _item_name(item_id: int) -> String:
