@@ -51,6 +51,25 @@ func talk() -> void:
 			await _expand_tab()
 		"read":
 			await say(todo(str(entry["text"])))
+		"journal":
+			await _read_journal()
+
+
+## An Adventurer's Journal page: its quest starts when it can (anywhere, the page kept), and the page shows that
+## quest's in-progress line; a finished trail shows the faded-ink line.
+func _read_journal() -> void:
+	var quest: QuestData = Assets.quest(int(entry["quest"]))
+	if quest == null:
+		return
+	var state: QuestRecords.State = get_quest_state(quest.id)
+	if state == QuestRecords.State.NOT_STARTED:
+		if not ServerQuests.start(session, quest, {}, false, true):
+			await say(todo(ScriptItemTable.JOURNAL_TEXT))
+			return
+	elif state == QuestRecords.State.COMPLETED:
+		await say(todo(ScriptItemTable.JOURNAL_TEXT))
+		return
+	await say(todo(EventQuestScript.get_info_line(quest, "1")))
 
 
 ## Lets the character pick [code]entry.pick[/code] of the options (each once), then gives them.

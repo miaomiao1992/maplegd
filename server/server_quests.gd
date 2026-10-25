@@ -162,13 +162,15 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 
 
 ## Starts [param quest] (a start request, or its start script with [param scripted]): the NPC near, the start check,
-## Act/0. A quest with a start script only starts from it. True when it started.
-static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false) -> bool:
+## Act/0. A quest with a start script only starts from it. [param anywhere]: a server rule starting it where the
+## character stands (a script item), skipping the NPC. True when it started.
+static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false,
+		anywhere: bool = false) -> bool:
 	if quest.start_check.has("startscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
-	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0
+	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 			or anywhere
 	if not self_started and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
@@ -194,14 +196,15 @@ static func start(session: ClientSession, quest: QuestData, message: Dictionary,
 
 
 ## Completes [param quest] (a complete request, or its end script with [param scripted]): the NPC near, the complete
-## check, Act/1. A quest with an end script only completes from it. True when it completed.
+## check, Act/1. A quest with an end script only completes from it. [param anywhere]: a server rule completing it
+## where the character stands (a script portal), skipping the NPC. True when it completed.
 static func complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
-		scripted: bool = false) -> bool:
+		scripted: bool = false, anywhere: bool = false) -> bool:
 	if quest.complete_check.has("endscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
-	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0
+	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0 or anywhere
 	if not self_completed and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false

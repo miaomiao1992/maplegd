@@ -8,6 +8,8 @@
 ## - "storage": 5 more storage slots, up to 150. "slots": 5 more slots in a chosen tab (Equip, Use, Set-up, Etc).
 ## - "random": one of the "pool" entries ("pool_female" for a female character, when present).
 ## - "read": shows "text" and keeps the item.
+## - "journal": an Adventurer's Journal page: reading it starts "quest" (the next mark) when it can start, and shows
+##   that quest's in-progress line; the page is kept (M: CW's "consume_24300xx" scripts are server-side).
 ## Every kind but "read" uses the item up. "npc" is the dialog's speaker when the item's own is missing.
 class_name ScriptItemTable
 extends RefCounted
@@ -90,12 +92,12 @@ const ITEMS: Dictionary[int, Dictionary] = {
 	# M: one of the 10 normal weather items, as an item.
 	2430043: {"kind": "random", "pool": [[5120000, 1, 0], [5120001, 1, 0], [5120002, 1, 0], [5120003, 1, 0],
 		[5120004, 1, 0], [5120005, 1, 0], [5120006, 1, 0], [5120007, 1, 0], [5120008, 1, 0], [5120009, 1, 0]]},
-	2430047: {"kind": "read", "text": JOURNAL_TEXT},
-	2430048: {"kind": "read", "text": JOURNAL_TEXT},
-	2430049: {"kind": "read", "text": JOURNAL_TEXT},
-	2430050: {"kind": "read", "text": JOURNAL_TEXT},
-	2430051: {"kind": "read", "text": JOURNAL_TEXT},
-	2430052: {"kind": "read", "text": JOURNAL_TEXT},
+	2430047: {"kind": "journal", "quest": 600005},
+	2430048: {"kind": "journal", "quest": 600006},
+	2430049: {"kind": "journal", "quest": 600007},
+	2430050: {"kind": "journal", "quest": 600008},
+	2430051: {"kind": "journal", "quest": 600009},
+	2430052: {"kind": "journal", "quest": 600010},
 	# M: "various gifts".
 	2430053: {"kind": "give", "items": [[2000000, 30, 0], [2000003, 30, 0], [5130000, 1, 0]]},
 	2430054: {"kind": "give", "items": [[2000000, 30, 0], [2000003, 30, 0], [5130000, 1, 0]]},

@@ -25,6 +25,11 @@ const START_QUEST: int = 62
 const START_CITIZENSHIP: int = 80
 ## A pool quest (RecurringQuestGroup) the server isn't offering now.
 const START_NOT_OFFERED: int = 81
+## The permanent event quests: A Strange and Familiar Wood, Beyond the Unknown, The One Who Sealed the Darkness, A
+## New Adventure Awaits, and The Marks We Leave Behind with its six pages (600004-600010).
+const PERMANENT_EVENTS: Array[int] = [500000, 500001, 500002, 500008]
+const JOURNAL_FIRST: int = 600004
+const JOURNAL_LAST: int = 600010
 const FIRST_MONDAY: int = 4 * 86400
 const WEEK_SECONDS: int = 7 * 86400
 ## Complete codes.
@@ -61,6 +66,12 @@ class Context:
 	var map_id: int = 0
 
 
+## Whether [param quest_id] is one of the event quests the clone keeps as permanent content (the user, 2026-10-19;
+## docs/roadmap/features.md §18): their 2026 date windows are ignored.
+static func is_permanent_event(quest_id: int) -> bool:
+	return quest_id in PERMANENT_EVENTS or (quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST)
+
+
 ## Whether [param quest_id] is never offered or completable (1200–1399).
 static func is_excluded(quest_id: int) -> bool:
 	return quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO
@@ -92,7 +103,7 @@ static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_
 	# Fame ("pop"): at least that much (Phase 3 audit QST-04).
 	if check.has("pop") and context.fame < int(check["pop"]):
 		return START_FAME
-	if not _in_time_window(check, context.now):
+	if not is_permanent_event(quest.id) and not _in_time_window(check, context.now):
 		return START_TIME_WINDOW
 	if check.has("job") and not _job_allowed(check["job"], context.job):
 		return START_JOB
