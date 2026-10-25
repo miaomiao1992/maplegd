@@ -2933,9 +2933,9 @@ func _spawn_player() -> void:
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
 	# The pouches react to a hit before the HP falls, and watch after a skill's cost (pets.md "HP / MP pouch" 6).
-	player.damage_taken.connect(func(damage: int) -> void:
+	player.damage_taken.connect(func(damage: int, line: int, line_count: int) -> void:
 		if pet_client != null:
-			pet_client.on_hit(time_ms, damage))
+			pet_client.on_hit(time_ms, damage, line, line_count))
 	player.cost_paid.connect(func(hp_cost: int, mp_cost: int) -> void:
 		if pet_client != null:
 			pet_client.on_cost_paid(hp_cost, mp_cost))

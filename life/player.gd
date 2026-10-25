@@ -5,8 +5,9 @@ extends CharacterView
 ## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
 ## at [param at] (field coordinates), [param delay_ms] late.
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
-## A hit for [param damage] HP was reported to the server (the HP falls when its stat change arrives).
-signal damage_taken(damage: int)
+## Line [param line] of [param line_count] of a hit was reported to the server: [param damage] HP (0 for a miss or
+## guard; the HP falls when its stat change arrives). A multi-hit mob attack reports each line.
+signal damage_taken(damage: int, line: int, line_count: int)
 ## A skill's HP / MP cost was taken locally.
 signal cost_paid(hp_cost: int, mp_cost: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
@@ -1381,14 +1382,15 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 		return
 	for hit_index: int in hit.attack.attack_count:
 		body_attack.timer_ms = 0
-		_land_mob_attack(mob, hit, hit_index)
+		_land_mob_attack(mob, hit, hit_index, hit.attack.attack_count)
 
 
-## Lands hit [param index] of a mob attack: damage, the hit effect, and the knockback (none on a miss or guard).
-func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
+## Lands hit [param index] of [param line_count] of a mob attack: damage, the hit effect, and the knockback (none on
+## a miss or guard).
+func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count: int = 1) -> void:
 	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken,
 			mob.temporary)
-	if not _take_damage(outcome, index, [mob.object_id, hit.attack.index]):
+	if not _take_damage(outcome, index, [mob.object_id, hit.attack.index], 0, line_count):
 		return
 	# The mob's CharDam<attack + 1>, unless the attack has its own hit effect (audio.md 15).
 	if hit.attack.hit == null:
@@ -1409,7 +1411,8 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0) -> void:
 ## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
 ## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
 ## for a hit.
-func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], reflect: int = 0) -> bool:
+func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], reflect: int = 0,
+		line_count: int = 1) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
 	if hit and sitting:
@@ -1422,7 +1425,6 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
 		# turns the character dead (combat.md; field.md "Death and revive" 1).
 		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
-		damage_taken.emit(damage)
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
@@ -1430,6 +1432,9 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
 		if outcome[0] == DamageFormulas.Result.GUARD:
 			Sfx.play(self, "Game/Guard")
+	# A miss or guard line still counts toward a multi-hit attack's sum (as 0; pets.md "HP / MP pouch" 6).
+	if hit or line_count > 1:
+		damage_taken.emit(damage if hit else 0, index, line_count)
 	damage_shown.emit(damage if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
 			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)

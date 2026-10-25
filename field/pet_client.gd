@@ -106,6 +106,8 @@ var _none_left_ms: int = -POTION_MESSAGE_MS
 var _running_low_ms: int = -POTION_MESSAGE_MS
 var _mp_sent_ms: int = -MP_POUCH_GAP_MS
 var _watching: Array[bool] = [false, false]
+## A multi-hit mob attack's damage so far.
+var _hit_sum: int = 0
 ## The field time of the last tick (for checks that come without one).
 var _now_ms: int = 0
 var local_view: PetView
@@ -384,9 +386,18 @@ func tick(elapsed_ms: int, now_ms: int) -> void:
 ## stats). HP is checked right after each hit, and every frame while a skill's HP cost left it watched; it has no
 ## gate. MP is checked after each hit and every frame while watched (a skill's MP cost); it needs no pending request,
 ## HP above 0 and 200 ms since its last use. A use clears the watch; a refused one keeps it (retried each frame).
-func on_hit(now_ms: int, damage: int) -> void:
-	_check_potion(POTION_HP, now_ms, damage)
+## A multi-hit mob attack (attackCount over 1) sums its lines and checks HP once, on its last line, with the sum;
+## MP is checked on every line ("Multi-hit sum").
+func on_hit(now_ms: int, damage: int, line: int = 0, line_count: int = 1) -> void:
 	_check_potion(POTION_MP, now_ms, 0)
+	if line_count <= 1:
+		_check_potion(POTION_HP, now_ms, damage)
+		return
+	if line == 0:
+		_hit_sum = 0
+	_hit_sum += damage
+	if line == line_count - 1:
+		_check_potion(POTION_HP, now_ms, _hit_sum)
 
 
 ## A skill's cost was paid: the pouch of what it took watches until it can act (pets.md "HP / MP pouch" 6).
