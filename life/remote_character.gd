@@ -66,6 +66,7 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	_add_avatar(Avatar.new())
 	set_look(info.get("look", []))
 	set_seat(int(info.get("seat", -1)), int(info.get("chair", 0)))
+	set_effect_item(int(info.get("effect_item", 0)))
 	# Already set on entry: no transformation puff, no Final Attack effect.
 	set_temporary_stats(info.get("temporary", {}), true)
 	name_tag = NameTag.for_character(character_name)

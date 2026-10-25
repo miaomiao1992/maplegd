@@ -60,6 +60,8 @@ static var slot_counts: Dictionary[int, int] = {}
 signal weather_requested(slot: int, item_id: int)
 ## A script item (a Use item with a "script", or a 568xxxx coupon) was double-clicked.
 signal script_item_used(tab: int, slot: int, item_id: int)
+## An effect item (501xxxx) was double-clicked or its key pressed.
+signal effect_item_toggled(item_id: int, slot: int)
 ## An AP or SP Reset Scroll was double-clicked.
 signal stat_reset_requested(slot: int, item_id: int)
 ## Scroll the Use-tab [param scroll_slot] holds onto the equip at [param tab] / [param equip_position].
@@ -929,6 +931,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	if ServerStatReset.is_reset(item_id):
 		stat_reset_requested.emit(slot, item_id)
+		return
+	if ServerEffectItems.is_effect_item(item_id):
+		effect_item_toggled.emit(item_id, slot)
 		return
 	if ServerScriptItems.is_script_item(item):
 		script_item_used.emit(ItemData.Tab.CASH, slot, item_id)

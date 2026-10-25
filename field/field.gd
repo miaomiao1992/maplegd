@@ -111,6 +111,8 @@ const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of 
 const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
 const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
 const SP_RESET_FAILED: String = "SP Reset Scroll failed."
+## An effect item turns on or off at most 2000 ms after the last turn-on.
+const EFFECT_ITEM_GAP_MS: int = 2000
 ## SP 180 and SP 1114 (field.md "Weather" 1).
 const WEATHER_RUNNING: String = "The effect is taking place right now.\nPlease try it later."
 const WEATHER_PROMPT: String = "Please enter the attached message"
@@ -338,6 +340,8 @@ var _fade_in_ms: float = -1.0
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
 var _entered_ms: int = 0
+## When the last effect item was turned on (Time.get_ticks_msec).
+var _effect_item_on_ms: int = -EFFECT_ITEM_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
 ## on it.
 var _reserved_portal: PortalData
@@ -985,6 +989,7 @@ func _add_hud() -> void:
 			player_shop_client.offer_item(tab, slot, at))
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
+	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
 	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
 		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 			connection.send(Packet.script_item(tab, slot, item_id)))
@@ -1416,6 +1421,12 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.EFFECT_ITEM:
+			var shown_on: CharacterView = player if player != null \
+					and int(message["character_id"]) == connection.character_id \
+					else remote_characters.get(int(message["character_id"]))
+			if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
+				shown_on.set_effect_item(int(message["item_id"]))
 		Packet.NOTICE:
 			hud.show_notice(str(message["text"]))
 		Packet.CHAT_LINE:
@@ -1889,6 +1900,22 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
+## An effect item (ui-windows.md item keys, 501): pressing the one that is on turns it off; refused while
+## transformed (the transform notice) and, silently, within 2000 ms of the last turn-on. Shown at once.
+func _toggle_effect_item(item_id: int, slot: int) -> void:
+	if player == null or player.refuse_while_morphed():
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _effect_item_on_ms < EFFECT_ITEM_GAP_MS:
+		return
+	var shown: int = 0 if player.effect_item_id == item_id else item_id
+	if shown != 0:
+		_effect_item_on_ms = now
+	player.set_effect_item(shown)
+	if connection != null:
+		connection.send(Packet.effect_item_use(shown, slot))
+
+
 ## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
 ## Yes / No and the request (items.md "Special consumables" 3).
 func _ask_stat_reset(slot: int, item_id: int) -> void:

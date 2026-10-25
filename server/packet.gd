@@ -104,6 +104,10 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Turn an effect item on ("item_id") or off (0), from Cash "slot" (0 from an item key).
+const EFFECT_ITEM_USE: int = CLONE_OP_BASE + 166
+## Character "character_id" shows effect item "item_id" (0 for none).
+const EFFECT_ITEM: int = CLONE_OP_BASE + 167
 ## Use a script item ("tab", "slot", "item_id"; items.md "Special consumables" 5).
 const SCRIPT_ITEM: int = CLONE_OP_BASE + 163
 ## A notice dialog with "text".
@@ -1237,6 +1241,14 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func effect_item_use(item_id: int, slot: int) -> Dictionary:
+	return {"op": EFFECT_ITEM_USE, "item_id": item_id, "slot": slot}
+
+
+static func effect_item(character_id: int, item_id: int) -> Dictionary:
+	return {"op": EFFECT_ITEM, "character_id": character_id, "item_id": item_id}
 
 
 static func script_item(tab: int, slot: int, item_id: int) -> Dictionary:

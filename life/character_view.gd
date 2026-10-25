@@ -28,6 +28,9 @@ var chair_id: int = 0
 ## The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
 var _avatar_group := CanvasGroup.new()
 var _chair_layers: Array[Node] = []
+## The effect item (501xxxx) shown on the character (0 for none) and its layer.
+var effect_item_id: int = 0
+var _effect_layer: EffectItemLayer
 
 
 ## Whether the character faces left (overridden by each kind).
@@ -68,6 +71,26 @@ func _show_chair() -> void:
 		if int(setting.get("z", 0)) == CHAIR_BEHIND_Z:
 			move_child(layer, _avatar_group.get_index())
 		_chair_layers.append(layer)
+
+
+## Shows effect item [param item_id] on the character (0 takes it off; ui-windows.md item keys, 501): its
+## "effect/default" loops behind the body (z −1) at the head ([EffectItemLayer]).
+func set_effect_item(item_id: int) -> void:
+	effect_item_id = item_id
+	if is_instance_valid(_effect_layer):
+		_effect_layer.queue_free()
+	_effect_layer = null
+	var item: ItemData = Assets.item(item_id) if item_id != 0 else null
+	if item == null or item.effects.is_empty() or avatar == null:
+		return
+	_effect_layer = EffectItemLayer.new()
+	_effect_layer.name = &"EffectItem"
+	_effect_layer.animation = item.effects[0]
+	_effect_layer.avatar = avatar
+	_effect_layer.is_facing_left = is_facing_left
+	add_child(_effect_layer)
+	# Behind the body: right before the avatar among the character's layers.
+	move_child(_effect_layer, _avatar_group.get_index())
 
 
 ## A scroll result on this character (items.md "Scrolling" 4): BasicEff's Enchant/Success (else Enchant/Failure)

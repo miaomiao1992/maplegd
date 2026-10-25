@@ -51,6 +51,8 @@ var recovery_until_ms: Dictionary[int, int] = {}
 var charm_used: bool = false
 ## The chair the character sits on (0 for none or a map seat): its recoveryHP / recoveryMP add to the regen.
 var chair_id: int = 0
+## The effect item (501xxxx) shown on the character, 0 for none ([ServerEffectItems]).
+var effect_item: int = 0
 ## The map seat it sits on (-1 for none).
 var seat_id: int = -1
 ## When it last attacked, took damage or used a skill (server ms): party EXP needs it within 10 s.
@@ -165,7 +167,7 @@ func get_user_info() -> Dictionary:
 	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
 		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
 		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats(),
-		"pet": ServerPets.get_remote_info(self)}
+		"pet": ServerPets.get_remote_info(self), "effect_item": effect_item}
 
 
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).

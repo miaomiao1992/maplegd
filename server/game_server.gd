@@ -704,6 +704,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerStatReset.use(session, message)
 		Packet.SCRIPT_ITEM:
 			ServerScriptItems.use(self, session, message)
+		Packet.EFFECT_ITEM_USE:
+			ServerEffectItems.use(session, message)
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
 		Packet.WHISPER_BLOCK:
@@ -809,6 +811,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			for tab: int in session.character.inventory.tabs:
 				session.send_to_client(Packet.inventory_operation(tab,
 						session.character.inventory.tabs[tab].duplicate(true)))
+			# The saved effect item comes back while its item is held.
+			ServerEffectItems.restore(session)
 			# A house: its info, layout and furniture state (housing.md 5).
 			get_housing().on_enter(session)
 			# The pet comes along: the owner's client makes it again by the character.
