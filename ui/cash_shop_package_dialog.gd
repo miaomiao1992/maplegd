@@ -18,8 +18,12 @@ const NAME_WRAP: float = 140.0
 const ITEMS: String = "%d Items"
 const ROW_NAME: String = "%s x%d"
 const DRAG_HEIGHT: float = 20.0
+## A row's hover box (the entity's 188 × 41).
+const ROW_SIZE := Vector2(188, 41)
 
 var _grab: Variant = null
+var _tips: Array[ItemToolTip] = []
+var _tip_key: String = ""
 
 
 static func create() -> CashShopPackageDialog:
@@ -84,6 +88,8 @@ func build_extras() -> void:
 
 
 func _ready() -> void:
+	mouse_exited.connect(_update_tip.bind(Vector2(-1, -1)))
+	tree_exiting.connect(_update_tip.bind(Vector2(-1, -1)))
 	var close: TextureButton = get_node_or_null(^"Close")
 	if close == null:
 		return
@@ -118,6 +124,7 @@ func show_package(item_id: int, catalog: CashShopData) -> void:
 		var commodity: Dictionary = catalog.commodities.get(int(sns[index]), {})
 		var row_item_id: int = int(commodity.get("ItemId", 0))
 		var row_item: ItemData = Assets.item(row_item_id)
+		row.set_meta(&"item_id", row_item_id)
 		(row.get_node(^"ItemName") as Label).text = ROW_NAME % [row_item.item_name if row_item != null else "",
 				int(commodity.get("Count", 1))]
 		var row_icon: TextureRect = row.get_node(^"Icon")
@@ -158,3 +165,20 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null and _grab != null:
 		position = WindowPlacement.drag(self, motion, _grab)
 		accept_event()
+	if motion != null:
+		_update_tip(motion.position)
+
+
+## The hovered row's item tooltip (the sale entry's, with its trade line), none off the rows.
+func _update_tip(at: Vector2) -> void:
+	var item_id: int = 0
+	for row: Node in get_node(^"Rows").get_children():
+		var control := row as Control
+		if control != null and control.visible and Rect2(control.position, ROW_SIZE).has_point(at):
+			item_id = int(control.get_meta(&"item_id", 0))
+	var host: Control = get_parent_control()
+	if host == null:
+		return
+	var entry: Array = [item_id, 1, {ItemToolTip.SALE_KEY: true}] if item_id != 0 else []
+	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, str(item_id) if item_id != 0 else "", entry, {}, null,
+			false)
