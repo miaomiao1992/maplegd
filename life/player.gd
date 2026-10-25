@@ -5,9 +5,10 @@ extends CharacterView
 ## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
 ## at [param at] (field coordinates), [param delay_ms] late.
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
-## Line [param line] of [param line_count] of a hit was reported to the server: [param damage] HP (0 for a miss or
-## guard; the HP falls when its stat change arrives). A multi-hit mob attack reports each line.
-signal damage_taken(damage: int, line: int, line_count: int)
+## Line [param line] of [param line_count] of a hit was reported to the server: [param hp_damage] of its HP (after
+## Magic Guard's share, [param mp_damage]; 0 for a miss or guard; the stats fall when their change arrives). A
+## multi-hit mob attack reports each line.
+signal damage_taken(hp_damage: int, mp_damage: int, line: int, line_count: int)
 ## A skill's HP / MP cost was taken locally.
 signal cost_paid(hp_cost: int, mp_cost: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
@@ -892,6 +893,16 @@ func _show_refusal(text: String, now_ms: int) -> void:
 		show_message.call(text)
 
 
+## Magic Guard's MP share of a landed hit for [param damage] (combat.md 333): trunc(max(1, damage) × x / 100),
+## at most the current MP; 0 without the stat.
+func get_magic_guard_share(damage: int) -> int:
+	var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
+	if guard <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	return mini(maxi(damage, 1) * guard / 100, maxi(stats.mp, 0))
+
+
 ## Takes a skill's cost locally (the server's stat change follows) and tells the pet's pouches.
 func _pay(hp_cost: int, mp_cost: int) -> void:
 	stats.hp -= hp_cost
@@ -1432,9 +1443,12 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
 		if outcome[0] == DamageFormulas.Result.GUARD:
 			Sfx.play(self, "Game/Guard")
-	# A miss or guard line still counts toward a multi-hit attack's sum (as 0; pets.md "HP / MP pouch" 6).
+	# A miss or guard line still counts toward a multi-hit attack's sum (as 0; pets.md "HP / MP pouch" 6). The client
+	# splits Magic Guard's share itself for the pouches (combat.md 333 "Client side"); the request and the number
+	# carry the full damage.
 	if hit or line_count > 1:
-		damage_taken.emit(damage if hit else 0, index, line_count)
+		var mp_damage: int = get_magic_guard_share(damage) if hit else 0
+		damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
 	damage_shown.emit(damage if hit else 0, DamageNumber.Style.TAKEN,
 			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
 			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)
