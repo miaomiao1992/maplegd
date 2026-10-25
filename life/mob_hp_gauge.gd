@@ -1,9 +1,10 @@
 ## The HP gauge over a mob's head (decomp/spec/mobs.md 13–16; CMob::UpdateHPIndicator): the HP indicators the
 ## server sends are applied 500 ms apart, and the gauge disappears 50 s after the last one. Drawn in code, 52 × 10:
 ## a black frame, white (1, 1, 50, 8), black (2, 2, 48, 6), then the fill from (3, 3), 46 × % / 100 wide, green
-## #00FF00 with a #A00300 row at y 6. A drop leaves the lost part in #E60003 (the same #A00300 row) fading out over
-## 2000 ms (the fade is M). The mob places it (its body's center x − 26, its top − 30) and decides whether it shows
-## (Enemy Info's HP bit, not hideHP).
+## #00FF00 with a #A00300 row at y 6. A drop leaves the lost part (from the old fill to the new) in #E60003 with the
+## same #A00300 row, one layer faded linearly from opaque to 0 over 2000 ms; another drop rebuilds it at full
+## opacity from the previous fill (mobs.md 16, CMob::DrawHPGauge 0x141D33900). The mob places it (its body's center
+## x − 26, its top − 30) and decides whether it shows (Enemy Info's HP bit, not hideHP).
 class_name MobHpGauge
 extends Node2D
 
