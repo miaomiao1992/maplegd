@@ -27,14 +27,14 @@ region = Rect2(202, 2221, 65, 19)
 atlas = ExtResource("2_p61b4")
 region = Rect2(135, 2221, 65, 19)
 
-[node name="PaletteResultWindow" type="Control" unique_id=1472932280]
+[node name="PaletteResultWindow" type="Control" unique_id=1286368781]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 454.0
 offset_bottom = 294.0
 script = ExtResource("1_0gl64")
 
-[node name="Back" type="TextureRect" parent="." unique_id=118082534]
+[node name="Back" type="TextureRect" parent="." unique_id=573353242]
 layout_mode = 0
 offset_right = 454.0
 offset_bottom = 294.0
@@ -42,7 +42,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_202")
 expand_mode = 1
 
-[node name="ItemName" type="Control" parent="." unique_id=1257219435]
+[node name="ItemName" type="Control" parent="." unique_id=2008390705]
 anchors_preset = 0
 offset_left = 15.0
 offset_top = 31.0
@@ -53,7 +53,7 @@ script = ExtResource("3_s7t77")
 font = ExtResource("4_w523i")
 metadata/align = 0
 
-[node name="Message" type="Control" parent="." unique_id=781095845]
+[node name="Message" type="Control" parent="." unique_id=959050995]
 anchors_preset = 0
 offset_left = 33.0
 offset_top = 204.0
@@ -66,7 +66,7 @@ font = ExtResource("5_yhonl")
 color = Color(0.73333335, 0.73333335, 0.73333335, 1)
 metadata/align = 0
 
-[node name="Message2" type="Control" parent="." unique_id=411288396]
+[node name="Message2" type="Control" parent="." unique_id=2109242177]
 anchors_preset = 0
 offset_left = 33.0
 offset_top = 218.0
@@ -79,7 +79,7 @@ font = ExtResource("5_yhonl")
 color = Color(0.73333335, 0.73333335, 0.73333335, 1)
 metadata/align = 0
 
-[node name="CheckItOut" type="Control" parent="." unique_id=681980712]
+[node name="CheckItOut" type="Control" parent="." unique_id=1732764078]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 238.0
@@ -92,11 +92,11 @@ font = ExtResource("5_yhonl")
 color = Color(0.2509804, 0.2509804, 0.2509804, 1)
 metadata/align = 0
 
-[node name="BeforeTitle" type="Control" parent="." unique_id=380330247]
+[node name="BeforeTitle" type="Control" parent="." unique_id=2001863969]
 anchors_preset = 0
-offset_left = 63.0
+offset_left = 42.0
 offset_top = 63.0
-offset_right = 141.0
+offset_right = 120.0
 offset_bottom = 77.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -106,7 +106,7 @@ metadata/align = 2
 metadata/box_left = 21.0
 metadata/box_width = 78.0
 
-[node name="BeforeTone" type="Control" parent="." unique_id=645773019]
+[node name="BeforeTone" type="Control" parent="." unique_id=1729415956]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 125.0
@@ -119,7 +119,7 @@ font = ExtResource("5_yhonl")
 color = Color(0.8, 0, 0.4, 1)
 metadata/align = 0
 
-[node name="BeforeChroma" type="Control" parent="." unique_id=1663641349]
+[node name="BeforeChroma" type="Control" parent="." unique_id=260361037]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 139.0
@@ -132,7 +132,7 @@ font = ExtResource("5_yhonl")
 color = Color(0.8, 0, 0.4, 1)
 metadata/align = 0
 
-[node name="BeforeBrightness" type="Control" parent="." unique_id=1253076003]
+[node name="BeforeBrightness" type="Control" parent="." unique_id=1664967104]
 anchors_preset = 0
 offset_left = 20.0
 offset_top = 153.0
@@ -145,11 +145,11 @@ font = ExtResource("5_yhonl")
 color = Color(0.8, 0, 0.4, 1)
 metadata/align = 0
 
-[node name="BeforeToneValue" type="Control" parent="." unique_id=1134538589]
+[node name="BeforeToneValue" type="Control" parent="." unique_id=841328789]
 anchors_preset = 0
-offset_left = 97.0
+offset_left = 110.0
 offset_top = 125.0
-offset_right = 122.0
+offset_right = 135.0
 offset_bottom = 137.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -159,11 +159,11 @@ metadata/align = 1
 metadata/box_left = 85.0
 metadata/box_width = 25.0
 
-[node name="BeforeChromaValue" type="Control" parent="." unique_id=1087159870]
+[node name="BeforeChromaValue" type="Control" parent="." unique_id=1824716756]
 anchors_preset = 0
-offset_left = 97.0
+offset_left = 110.0
 offset_top = 139.0
-offset_right = 122.0
+offset_right = 135.0
 offset_bottom = 151.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -173,11 +173,11 @@ metadata/align = 1
 metadata/box_left = 85.0
 metadata/box_width = 25.0
 
-[node name="BeforeBrightnessValue" type="Control" parent="." unique_id=1815511457]
+[node name="BeforeBrightnessValue" type="Control" parent="." unique_id=1437674018]
 anchors_preset = 0
-offset_left = 97.0
+offset_left = 110.0
 offset_top = 153.0
-offset_right = 122.0
+offset_right = 135.0
 offset_bottom = 165.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -187,11 +187,11 @@ metadata/align = 1
 metadata/box_left = 85.0
 metadata/box_width = 25.0
 
-[node name="BeforeColorRange" type="Control" parent="." unique_id=1825718428]
+[node name="BeforeColorRange" type="Control" parent="." unique_id=1308181277]
 anchors_preset = 0
-offset_left = 191.0
+offset_left = 105.0
 offset_top = 176.0
-offset_right = 362.0
+offset_right = 276.0
 offset_bottom = 189.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -200,15 +200,15 @@ metadata/align = 2
 metadata/box_left = 20.0
 metadata/box_width = 171.0
 
-[node name="BeforeAvatar" type="Node2D" parent="." unique_id=1009783509]
+[node name="BeforeAvatar" type="Node2D" parent="." unique_id=1255982091]
 position = Vector2(168, 166)
 script = ExtResource("6_fyfbv")
 
-[node name="AfterTitle" type="Control" parent="." unique_id=1323631631]
+[node name="AfterTitle" type="Control" parent="." unique_id=946741670]
 anchors_preset = 0
-offset_left = 292.0
+offset_left = 265.0
 offset_top = 63.0
-offset_right = 370.0
+offset_right = 343.0
 offset_bottom = 77.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -218,7 +218,7 @@ metadata/align = 2
 metadata/box_left = 238.0
 metadata/box_width = 78.0
 
-[node name="AfterTone" type="Control" parent="." unique_id=1745586280]
+[node name="AfterTone" type="Control" parent="." unique_id=1696755345]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 125.0
@@ -231,7 +231,7 @@ font = ExtResource("5_yhonl")
 color = Color(0, 0.4, 0.6, 1)
 metadata/align = 0
 
-[node name="AfterChroma" type="Control" parent="." unique_id=169307667]
+[node name="AfterChroma" type="Control" parent="." unique_id=1276426189]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 139.0
@@ -244,7 +244,7 @@ font = ExtResource("5_yhonl")
 color = Color(0, 0.4, 0.6, 1)
 metadata/align = 0
 
-[node name="AfterBrightness" type="Control" parent="." unique_id=962272119]
+[node name="AfterBrightness" type="Control" parent="." unique_id=1515807090]
 anchors_preset = 0
 offset_left = 237.0
 offset_top = 153.0
@@ -257,11 +257,11 @@ font = ExtResource("5_yhonl")
 color = Color(0, 0.4, 0.6, 1)
 metadata/align = 0
 
-[node name="AfterToneValue" type="Control" parent="." unique_id=727735935]
+[node name="AfterToneValue" type="Control" parent="." unique_id=957867010]
 anchors_preset = 0
-offset_left = 314.0
+offset_left = 327.0
 offset_top = 125.0
-offset_right = 339.0
+offset_right = 352.0
 offset_bottom = 137.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -271,11 +271,11 @@ metadata/align = 1
 metadata/box_left = 302.0
 metadata/box_width = 25.0
 
-[node name="AfterChromaValue" type="Control" parent="." unique_id=1427957672]
+[node name="AfterChromaValue" type="Control" parent="." unique_id=72600453]
 anchors_preset = 0
-offset_left = 314.0
+offset_left = 327.0
 offset_top = 139.0
-offset_right = 339.0
+offset_right = 352.0
 offset_bottom = 151.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -285,11 +285,11 @@ metadata/align = 1
 metadata/box_left = 302.0
 metadata/box_width = 25.0
 
-[node name="AfterBrightnessValue" type="Control" parent="." unique_id=85659245]
+[node name="AfterBrightnessValue" type="Control" parent="." unique_id=416953102]
 anchors_preset = 0
-offset_left = 314.0
+offset_left = 327.0
 offset_top = 153.0
-offset_right = 339.0
+offset_right = 352.0
 offset_bottom = 165.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -299,11 +299,11 @@ metadata/align = 1
 metadata/box_left = 302.0
 metadata/box_width = 25.0
 
-[node name="AfterColorRange" type="Control" parent="." unique_id=1584890721]
+[node name="AfterColorRange" type="Control" parent="." unique_id=982652589]
 anchors_preset = 0
-offset_left = 408.0
+offset_left = 322.0
 offset_top = 176.0
-offset_right = 579.0
+offset_right = 493.0
 offset_bottom = 189.0
 mouse_filter = 2
 script = ExtResource("3_s7t77")
@@ -312,11 +312,11 @@ metadata/align = 2
 metadata/box_left = 237.0
 metadata/box_width = 171.0
 
-[node name="AfterAvatar" type="Node2D" parent="." unique_id=418983276]
+[node name="AfterAvatar" type="Node2D" parent="." unique_id=1595373556]
 position = Vector2(385, 166)
 script = ExtResource("6_fyfbv")
 
-[node name="Ok" type="TextureButton" parent="." unique_id=274565184]
+[node name="Ok" type="TextureButton" parent="." unique_id=1016660287]
 layout_mode = 0
 offset_left = 358.0
 offset_top = 268.0

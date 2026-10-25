@@ -1,9 +1,11 @@
 ## The palette windows (decomp/spec/items.md 10 "Palettes", "The two windows"; UI/ColoringPrism.img): the Mystery
 ## Palette's result (ColoringPrismRandom/ChangeCheck, "ok" closes) and the Palette Cleanser's question
 ## (PrismColorRestorer/ChangeCheck, "ok" sends the request, "BtOff" closes). Modal and centered; Esc closes, Enter
-## does nothing. Each staticText sits in its lt–rb box (alignHorizontal 0 left, 1 centered, 2 right; at the top), in
+## does nothing. Each staticText sits in its lt–rb box (alignHorizontal 0 left, 1 right, 2 centered: a live result
+## window, Screenshot_2026-10-21_182822, shows the values right-aligned and the titles centered; at the top), in
 ## Arial 12: fType 0 white, 1 white bold, 3 #404040, 14 #006699, 16 #CC0066, 21 #BBBBBB, 111 black bold. ItemName is
-## "[part] name" (SP 1150), the values plain "%d" (tone 0..359, chroma and brightness − 100), the ranges SP 3316–3322;
+## "[part] name" (SP 1150), the values plain "%d" (tone 0..359, chroma and brightness − 100; a never-dyed item's raw
+## zeros show 0 / −100 / −100, live), the ranges SP 3316–3322;
 ## the character stands facing left with its feet on Before / AfterAvatarPos, wearing the item with the old dye and
 ## the new one. The scene (res://ui/<client>/PaletteResultWindow.tscn / PaletteRestoreWindow.tscn, made by
 ## [method build_extras] from the scene's name) holds every text and both avatars.
@@ -124,9 +126,10 @@ func show_change(item_id: int, look: Array, old_dye: Dictionary, new_dye: Dictio
 	for index: int in PARTS.size():
 		var prefix: String = PARTS[index].trim_suffix("Part")
 		var dye: Dictionary = old_dye if index == 0 else new_dye
+		# No dye is the raw zero dword (live: "0 / -100 / -100").
 		_set_text(prefix + "ToneValue", str(int(dye.get("tone", 0))))
-		_set_text(prefix + "ChromaValue", str(int(dye.get("chroma", Dye.NEUTRAL)) - Dye.NEUTRAL))
-		_set_text(prefix + "BrightnessValue", str(int(dye.get("brightness", Dye.NEUTRAL)) - Dye.NEUTRAL))
+		_set_text(prefix + "ChromaValue", str(int(dye.get("chroma", 0)) - Dye.NEUTRAL))
+		_set_text(prefix + "BrightnessValue", str(int(dye.get("brightness", 0)) - Dye.NEUTRAL))
 		_set_text(prefix + "ColorRange", Dye.RANGE_NAMES[clampi(int(dye.get("range", 0)), 0, Dye.RANGE_NAMES.size() - 1)])
 		var avatar: Avatar = get_node_or_null(prefix + "Avatar")
 		if avatar != null:
@@ -166,7 +169,7 @@ func _align(line: UiText) -> void:
 	line.set_meta(&"box_left", box_left)
 	line.set_meta(&"box_width", box_width)
 	var width: float = line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	line.position.x = box_left + (floorf((box_width - width) / 2.0) if align == 1 else box_width - width)
+	line.position.x = box_left + (box_width - width if align == 1 else floorf((box_width - width) / 2.0))
 
 
 func _input(event: InputEvent) -> void:
