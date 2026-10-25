@@ -111,6 +111,19 @@ static func get_crate_lists() -> Dictionary:
 	return lists
 
 
+## The Beauty Hairstyles / Faces coupons' style pools (login-and-channels.md 7 "Style pools": CW's server sends them
+## with the shop; the clone's are [Beauty]'s): coupon id → {"male": [ids], "female": [ids]}.
+static func get_style_pools() -> Dictionary:
+	var pools: Dictionary = {}
+	for coupon_id: int in Beauty.COUPONS:
+		var kind: String = Beauty.get_kind(coupon_id)
+		if kind != Beauty.HAIR and kind != Beauty.FACE:
+			continue
+		pools[coupon_id] = {"male": Beauty.get_pool(kind, Beauty.is_random(coupon_id), 0),
+			"female": Beauty.get_pool(kind, Beauty.is_random(coupon_id), 1)}
+	return pools
+
+
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
 		Action.ENTER:
@@ -182,7 +195,8 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 		session.field.remove_session(session)
 	session.in_cash_shop = true
 	session.send_to_client(Packet.cash_shop_event(Event.STAGE, {"stats": character.stats.to_data(),
-		"appearance": character.appearance.duplicate(), "crates": get_crate_lists()}))
+		"appearance": character.appearance.duplicate(), "crates": get_crate_lists(),
+		"style_pools": get_style_pools()}))
 	send_balance(session)
 	session.send_to_client(Packet.cash_shop_event(Event.LOCKER, {"records": get_locker(session).duplicate(true)}))
 

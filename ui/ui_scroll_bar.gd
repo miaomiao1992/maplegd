@@ -1,5 +1,6 @@
-## A vertical scroll bar from a "VScr" set of UI/Basic.img (e.g. "VScr4"): the prev and next arrows at its ends, the
-## base tiled between them and the thumb over it. While everything fits it shows the disabled pieces and no thumb.
+## A vertical scroll bar from a "VScr" set of UI/Basic.img (e.g. "VScr4"), or with [member horizontal] an "HScr" one
+## (the Cash Shop beauty preview's ratio slider): the prev and next arrows at its ends, the base tiled between them
+## and the thumb over it. While everything fits it shows the disabled pieces and no thumb.
 ## Piece states: 0 normal, 1 pressed, 2 mouse over. Arrows step one row and a click on the base jumps a page
 ## (assumed, as are the thumb's proportional travel and the disabled look).
 class_name UiScrollBar
@@ -10,6 +11,8 @@ signal scrolled(first: int)
 ## The image and set its pieces come from (e.g. "Basic", "VScr4"), used when the bar is loaded from a scene.
 @export var pieces_ui: String = "Basic"
 @export var pieces: String = ""
+## Lies along x (an "HScr" set).
+@export var horizontal: bool = false
 
 const ENABLED: String = "enabled"
 const DISABLED: String = "disabled"
@@ -45,8 +48,25 @@ func set_pieces(layout: UiLayoutData, path: String) -> void:
 	_disabled = layout.get_set("%s/%s" % [path, DISABLED])
 	var base: SpriteData = _enabled.get("base")
 	if base != null:
-		size.x = base.texture.get_width()
+		if horizontal:
+			size.y = base.texture.get_height()
+		else:
+			size.x = base.texture.get_width()
 	queue_redraw()
+
+
+## [param texture]'s length along the bar.
+func _along(texture: Texture2D) -> float:
+	return texture.get_width() if horizontal else texture.get_height()
+
+
+func _length() -> float:
+	return size.x if horizontal else size.y
+
+
+## The point [param at] px along the bar.
+func _at(at: float) -> Vector2:
+	return Vector2(at, 0.0) if horizontal else Vector2(0.0, at)
 
 
 ## Shows [param new_total] rows, [param new_page] at a time, from [param new_first].
@@ -73,19 +93,19 @@ func _draw() -> void:
 	var base: Texture2D = _get_texture(look, "base")
 	if prev == null or next == null or base == null:
 		return
-	var y: float = prev.get_height()
-	var bottom: float = size.y - next.get_height()
+	var y: float = _along(prev)
+	var bottom: float = _length() - _along(next)
 	while y < bottom:
-		var height: float = minf(base.get_height(), bottom - y)
-		draw_texture_rect_region(base, Rect2(0.0, y, base.get_width(), height),
-				Rect2(0.0, 0.0, base.get_width(), height))
-		y += height
+		var length: float = minf(_along(base), bottom - y)
+		var piece := Vector2(length, base.get_height()) if horizontal else Vector2(base.get_width(), length)
+		draw_texture_rect_region(base, Rect2(_at(y), piece), Rect2(Vector2.ZERO, piece))
+		y += length
 	draw_texture(prev, Vector2.ZERO)
-	draw_texture(next, Vector2(0.0, bottom))
+	draw_texture(next, _at(bottom))
 	if is_scrollable():
 		var thumb: Texture2D = _get_texture(look, "thumb")
 		if thumb != null:
-			draw_texture(thumb, Vector2(0.0, _get_thumb_top(thumb)))
+			draw_texture(thumb, _at(_get_thumb_top(thumb)))
 
 
 ## Piece [param piece] in its current state ("prev0", "thumb2" …; the disabled set has stateless pieces).
@@ -102,12 +122,12 @@ func _get_track() -> Vector2:
 	var next: Texture2D = _get_texture(_enabled, "next")
 	if prev == null or next == null:
 		return Vector2.ZERO
-	return Vector2(prev.get_height(), size.y - next.get_height())
+	return Vector2(_along(prev), _length() - _along(next))
 
 
 func _get_thumb_top(thumb: Texture2D) -> float:
 	var track: Vector2 = _get_track()
-	var travel: float = maxf(track.y - track.x - thumb.get_height(), 0.0)
+	var travel: float = maxf(track.y - track.x - _along(thumb), 0.0)
 	var last: int = get_last_first()
 	return track.x + (floorf(travel * first / last) if last > 0 else 0.0)
 
@@ -121,7 +141,7 @@ func _get_piece_at(y: float) -> String:
 	var thumb: Texture2D = _get_texture(_enabled, "thumb")
 	if thumb != null and is_scrollable():
 		var top: float = _get_thumb_top(thumb)
-		if y >= top and y < top + thumb.get_height():
+		if y >= top and y < top + _along(thumb):
 			return "thumb"
 		return "above" if y < top else "below"
 	return ""
@@ -132,10 +152,11 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
+		var along: float = motion.position.x if horizontal else motion.position.y
 		if _held == "thumb":
-			_drag(motion.position.y)
+			_drag(along)
 		else:
-			_set_hovered(_get_piece_at(motion.position.y))
+			_set_hovered(_get_piece_at(along))
 		return
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
@@ -146,7 +167,7 @@ func _gui_input(event: InputEvent) -> void:
 		_held = ""
 		queue_redraw()
 		return
-	var piece: String = _get_piece_at(button.position.y)
+	var piece: String = _get_piece_at(button.position.x if horizontal else button.position.y)
 	match piece:
 		"prev":
 			_scroll_to(first - 1)
@@ -157,7 +178,7 @@ func _gui_input(event: InputEvent) -> void:
 		"below":
 			_scroll_to(first + page)
 		"thumb":
-			_drag_from_y = button.position.y
+			_drag_from_y = button.position.x if horizontal else button.position.y
 			_drag_from_first = first
 			Sfx.play(self, CLICK_SOUND)
 	_held = piece
@@ -168,7 +189,7 @@ func _gui_input(event: InputEvent) -> void:
 func _drag(y: float) -> void:
 	var thumb: Texture2D = _get_texture(_enabled, "thumb")
 	var track: Vector2 = _get_track()
-	var travel: float = track.y - track.x - (thumb.get_height() if thumb != null else 0)
+	var travel: float = track.y - track.x - (_along(thumb) if thumb != null else 0.0)
 	if travel <= 0.0:
 		return
 	_scroll_to(_drag_from_first + roundi((y - _drag_from_y) / travel * get_last_first()))

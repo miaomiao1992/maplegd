@@ -75,6 +75,10 @@ const SELECTING_SUBS: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2
 ## The crate sub-tab: 1 row, the crate list under it.
 const CRATE_SUB := Vector2i(2, 0)
 const CRATE_ROWS: int = 1
+## The Beauty Hairstyles / Faces sub-tabs: 2 rows, the beauty preview under them.
+const BEAUTY_SUBS: Array[Vector2i] = [Vector2i(4, 0), Vector2i(4, 1)]
+const BEAUTY_ROWS: int = 2
+const BEAUTY_SCRIPT: String = "res://ui/cash_shop_beauty_preview.gd"
 ## Coupon item families with a detail button (eye color 5152100+, hair color 5151xxx, skin 5153xxx; login-and-
 ## channels.md 7).
 const COUPON_FAMILIES: Array[int] = [515]
@@ -135,6 +139,8 @@ var locker: Array = []
 var locker_sort: int = 0
 ## The crates' contents for the viewer's gender (crate item id → item ids; the server's stage).
 var crates: Dictionary = {}
+## The Beauty coupons' style pools (the server's stage): coupon id → {"male": [ids], "female": [ids]}.
+var style_pools: Dictionary = {}
 var inventory_tab: int = 0
 ## The field's inventory, the character's look and stats (set by the client).
 var get_inventory: Callable = func() -> Dictionary: return {}
@@ -149,6 +155,10 @@ var tried: Array[Dictionary] = []
 var try_page: int = 0
 ## takeoff: the base look is the bare one (hair and face) and no pet.
 var bare: bool = false
+## A style the beauty preview tried on: category ("Hair" / "Face") → its id (mixed ids too).
+var tried_styles: Dictionary = {}
+## The coupon the beauty preview shows (0 for none).
+var _beauty_coupon: int = 0
 ## The pet shown: −1 your own, 0 none, else a tried pet item.
 var preview_pet: int = -1
 ## The pet hidden with petOn; the picked background; the zoom frame open.
@@ -275,6 +285,10 @@ func build_extras() -> void:
 	_build_panels(layout)
 	_build_preview(layout)
 	_build_crate_list(layout)
+	# The beauty preview: the image's BeautyPreview group with its own script.
+	var beauty: Control = get_node(^"BeautyPreview")
+	beauty.set_script(load(BEAUTY_SCRIPT))
+	beauty.call(&"build_extras", layout)
 
 
 ## The crate sub-tab's contents panel: the image's SpecialPreview group at the context's back + wndOffset, its slot
@@ -459,6 +473,9 @@ func _ready() -> void:
 		cell.tried.connect(func(sn: int) -> void:
 			try_on(int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0)), sn))
 	_connect_preview()
+	var beauty: CashShopBeautyPreview = get_node_or_null(^"BeautyPreview") as CashShopBeautyPreview
+	if beauty != null:
+		beauty.style_tried.connect(_try_style)
 	refresh()
 
 
@@ -681,6 +698,9 @@ func get_preview_look() -> Array:
 				return not (worn[0] == WEAPON_CATEGORY and EquipSlots.is_two_handed(int(worn[1]))))
 		look = look.filter(func(worn: Array) -> bool: return not str(worn[0]) in cleared)
 		look.append([category, item_id])
+	for category: Variant in tried_styles:
+		look = look.filter(func(worn: Array) -> bool: return str(worn[0]) != str(category))
+		look.append([str(category), int(tried_styles[category])])
 	return look
 
 
@@ -783,10 +803,12 @@ func _connect_preview() -> void:
 	var buttons: Dictionary[String, Callable] = {
 		"button_default": func() -> void:
 			tried.clear()
+			tried_styles.clear()
 			bare = false
 			preview_pet = -1,
 		"button_takeoff": func() -> void:
 			tried.clear()
+			tried_styles.clear()
 			bare = true
 			preview_pet = 0,
 		"button_prev": func() -> void: try_page -= 1,
@@ -1030,9 +1052,14 @@ func set_crates(lists: Dictionary) -> void:
 	refresh()
 
 
-## The grid's rows: 1 on the crate sub-tab, else 5.
+## The grid's rows: 1 on the crate sub-tab, 2 on the Beauty Hairstyles / Faces ones (the beauty preview under them),
+## else 5.
 func get_rows() -> int:
-	return CRATE_ROWS if tab != CART_TAB and Vector2i(tab, sub) == CRATE_SUB else ROWS
+	if tab == CART_TAB:
+		return ROWS
+	if Vector2i(tab, sub) == CRATE_SUB:
+		return CRATE_ROWS
+	return BEAUTY_ROWS if Vector2i(tab, sub) in BEAUTY_SUBS else ROWS
 
 
 ## Shows the balance.
@@ -1116,6 +1143,40 @@ func refresh() -> void:
 	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(sum)
 	_show_pager(layout, context)
 	_show_crate_list()
+	_show_beauty_preview()
+
+
+## The Beauty Hairstyles / Faces panel with the selected coupon's styles.
+func _show_beauty_preview() -> void:
+	var panel: CashShopBeautyPreview = get_node_or_null(^"BeautyPreview") as CashShopBeautyPreview
+	if panel == null:
+		return
+	var shown: bool = tab != CART_TAB and Vector2i(tab, sub) in BEAUTY_SUBS and selected_sn != 0
+	panel.visible = shown
+	if not shown:
+		_beauty_coupon = 0
+		return
+	var coupon_id: int = int((catalog.commodities.get(selected_sn, {}) as Dictionary).get("ItemId", 0))
+	if coupon_id == _beauty_coupon:
+		return
+	_beauty_coupon = coupon_id
+	var kind: String = Beauty.get_kind(coupon_id)
+	var category: String = CashShopBeautyPreview.HAIR if kind == Beauty.HAIR else CashShopBeautyPreview.FACE
+	var stats: CharacterStats = get_stats.call()
+	var gender: int = stats.gender if stats != null else 0
+	var pools: Dictionary = style_pools.get(coupon_id, style_pools.get(str(coupon_id), {}))
+	var pool: Array[int] = []
+	pool.assign(pools.get("female" if gender == 1 else "male", []))
+	panel.show_coupon(coupon_id, category, pool, get_preview_look(), gender)
+
+
+## A style double-clicked in the beauty preview: on the preview character (again: back to yours).
+func _try_style(category: String, style_id: int) -> void:
+	if int(tried_styles.get(category, 0)) == style_id:
+		tried_styles.erase(category)
+	else:
+		tried_styles[category] = style_id
+	_show_preview()
 
 
 ## The crate sub-tab's panel with the selected crate's contents.

@@ -104,6 +104,7 @@ func handle(message: Dictionary) -> bool:
 			_open()
 			if stage != null:
 				stage.set_crates(message.get("crates", {}))
+				stage.style_pools = message.get("style_pools", {})
 		ServerCashShop.Event.REFUSED:
 			_hud.exclusive_gate.clear()
 			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)

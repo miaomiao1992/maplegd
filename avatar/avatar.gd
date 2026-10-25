@@ -65,6 +65,8 @@ const DEAD_LOOK_CATEGORIES: Array[int] = [100, 101, 102, 103]
 var parts: Array[AvatarPartData] = []
 ## Item id → its palette dye ([Dye]): those parts draw recolored.
 var dyes: Dictionary = {}
+## A mixed hair / face's base part id → [the mix variant's part, the mix's ratio] ([ColorMix]).
+var mixes: Dictionary = {}
 var layers: AvatarLayerData
 var action: StringName = &"stand1"
 ## The body frame shown, and the face's expression (animated on its own).
@@ -138,12 +140,25 @@ func wear(look: Array) -> void:
 	if not look.any(func(entry: Array) -> bool: return entry[0] == "Weapon"):
 		worn.append(["Weapon", Player.BAREHANDS])
 	var worn_parts: Array[AvatarPartData] = []
+	mixes = {}
 	for entry: Array in worn:
-		var part: AvatarPartData = Assets.avatar_part(entry[0], int(entry[1]))
+		var part: AvatarPartData = resolve_part(entry[0], int(entry[1]), mixes)
 		if part != null:
 			worn_parts.append(part)
 	dyes = get_look_dyes(look)
 	set_parts(worn_parts, Assets.avatar_layers())
+
+
+## The part of look entry [param category] / [param id]: a mixed hair or face id ([ColorMix]) gives its base part,
+## its mix variant and ratio going into [param found_mixes].
+static func resolve_part(category: String, id: int, found_mixes: Dictionary) -> AvatarPartData:
+	if not ColorMix.is_mixed(id):
+		return Assets.avatar_part(category, id)
+	var part: AvatarPartData = Assets.avatar_part(category, ColorMix.get_base(id))
+	var mix: AvatarPartData = Assets.avatar_part(category, ColorMix.get_mix_id(id))
+	if part != null and mix != null:
+		found_mixes[part.id] = [mix, ColorMix.get_ratio(id)]
+	return part
 
 
 ## The dyes [param look]'s entries carry (a third element: [Dye]'s dictionary), by item id.
@@ -381,12 +396,21 @@ func _rebuild() -> void:
 		# The body sprite defines the character's anchor points, so it must be placed first.
 		sprites.sort_custom(func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
 				return a.part_name == &"body" and b.part_name != &"body")
+		# A mixed color: each sprite blended with the mix variant's same sprite.
+		var mix_sprites: Dictionary = {}
+		if mixes.has(part.id):
+			var mix_frame: AvatarFrameData = _frame_of(mixes[part.id][0], shown_action, shown_index)
+			for mix_sprite: AvatarSpriteData in (mix_frame.sprites if mix_frame != null else []):
+				mix_sprites[[mix_sprite.part_name, mix_sprite.layer]] = mix_sprite
 		for sprite: AvatarSpriteData in sprites:
 			if sprite.part_name in EAR_SPRITES and (sprite.part_name != ear or hide_ears):
 				continue
 			if sprite.layer == BELOW_CAP_LAYER and cap == null:
 				continue
-			_place(sprite, anchors, part)
+			var mix_sprite: AvatarSpriteData = mix_sprites.get([sprite.part_name, sprite.layer])
+			var blended: Texture2D = ColorMix.blend(sprite.texture, mix_sprite.texture, int(mixes[part.id][1])) \
+					if mix_sprite != null else null
+			_place(sprite, anchors, part, blended)
 	# Back to front; a sprite loaded later draws over one on the same layer.
 	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[3] < b[3]))
 	_cover(cap != null)
@@ -532,7 +556,8 @@ func _body_action(wanted: String, fallback: StringName) -> StringName:
 			else fallback
 
 
-func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData = null) -> void:
+func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData = null,
+		texture_override: Texture2D = null) -> void:
 	var origin_position := Vector2i.ZERO
 	if not anchors.is_empty():
 		for point: String in sprite.map_points:
@@ -543,7 +568,7 @@ func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData 
 		if not anchors.has(point):
 			anchors[point] = origin_position + sprite.map_points[point]
 	var priority: int = layers.get_priority(sprite.layer) if layers != null else 0
-	var texture: Texture2D = sprite.texture
+	var texture: Texture2D = texture_override if texture_override != null else sprite.texture
 	if part != null and dyes.has(part.id):
 		texture = Dye.recolor(texture, dyes[part.id])
 	# [priority, texture, position, load index, part, sprite, visible]

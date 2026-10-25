@@ -1446,8 +1446,9 @@ func _dress() -> void:
 	weapon = null
 	shield = null
 	_afterimage = null
+	var found_mixes: Dictionary = {}
 	for entry: Array in look + _get_implicit_parts():
-		var part: AvatarPartData = Assets.avatar_part(entry[0], entry[1])
+		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
 		if part != null:
 			avatar_parts.append(part)
 			if entry[0] == "Weapon":
@@ -1459,6 +1460,7 @@ func _dress() -> void:
 	_compute_stats()
 	_update_shoe()
 	avatar.dyes = Avatar.get_look_dyes(look)
+	avatar.mixes = found_mixes
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 
 
