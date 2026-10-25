@@ -13,6 +13,8 @@ signal linked_alarm(quest_id: int)
 enum Kind { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2 }
 
 const ICON_UI: String = "QuestIcon"
+## The quest icons controller mode swaps (ui.md "Controller" 6).
+const CONTROLLER_ICONS: Dictionary[int, int] = {0: 40, 12: 41, 2: 42}
 ## The kinds that show an icon over the NPC, in priority order (quests.md 365; in progress shows the open book,
 ## live-confirmed by the user, 2026-10-23).
 const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.IN_PROGRESS, Kind.COMPLETABLE]
@@ -154,6 +156,9 @@ func update_npc_icons(npcs: Array[Npc]) -> void:
 		if not is_instance_valid(npc):
 			continue
 		var icon: int = get_npc_icon(npc.template_id)
+		# Controller mode's variants (ui.md "Controller" 6): 0 → 40, 12 → 41, 2 → 42.
+		if ControllerInput.mode:
+			icon = CONTROLLER_ICONS.get(icon, icon)
 		var player: SpriteAnimationPlayer = npc.get_node_or_null(^"QuestIcon") as SpriteAnimationPlayer
 		var animation: SpriteAnimationData = icons.get_animation(str(icon)) if icons != null and icon >= 0 else null
 		if animation == null:

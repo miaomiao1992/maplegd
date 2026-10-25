@@ -45,6 +45,9 @@ const BUTTONS: Dictionary[JoyButton, int] = {
 ## The left stick's directions → the movement actions.
 const MOVES: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
+## Controller mode, for the art that switches with it (the cursor, the quest icons).
+static var mode: bool = false
+
 var key_router: KeyRouter
 ## Whether the last input came from the pad.
 var controller_mode: bool = false
@@ -75,6 +78,11 @@ var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click_at := Vector2.ZERO
 ## A test's stand-in pad ({"buttons": {JoyButton: bool}, "axes": {JoyAxis: float}}); empty reads the real one.
 var test_pad: Dictionary = {}
+
+
+## Whether a pad is connected (a test's stand-in counts).
+func is_pad_connected() -> bool:
+	return not Input.get_connected_joypads().is_empty() or not test_pad.is_empty()
 
 
 ## The skill a held pad button is bound to, 0 for none.
@@ -295,6 +303,7 @@ func _key(keycode: Key) -> void:
 func _set_mode(on: bool) -> void:
 	if on != controller_mode:
 		controller_mode = on
+		mode = on
 		mode_changed.emit(on)
 
 

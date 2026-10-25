@@ -9,11 +9,12 @@
 ## default; the Quick Slot function, the bar's QuickSlot button (show) and QuickSlotD button (hide) slide it in and
 ## out over "hideAnimDuration" (200 ms; assumed: down behind the bar), a toggle mid-slide being ignored.
 ## Skills on their server cooldown show the sweep and the time left ([KeySlot]). In the cross style (ui.md
-## "Controller" 6: D-Pad Slots Auto-Switch in controller mode, or Always Cross-Style) it shows
-## "layer:controller_background" instead, with eight pad slots in two diamonds (D-pad up (37, 12), down (37, 44),
-## left (3, 28), right (71, 28); Y (140, 12), A (140, 44), X (106, 28), B (174, 28); from the background's top-left,
-## 10 px higher: fitted to live) holding the current trigger layer's bindings, no key labels, and "LT" / "RT" with "triggerEffect" at
-## "vector:trigger" while a layer is active (the text's look is M). Not yet: the cooldown's ending effect.
+## "Controller" 6: a pad active and D-Pad Slots Always Cross-Style, or not Always Standard in controller mode) it
+## shows "layer:controller_background" instead, with eight pad slots in two diamonds (D-pad up (37, 12), down
+## (37, 44), left (3, 28), right (71, 28); Y (140, 12), A (140, 44), X (106, 28), B (174, 28); the slots' top-left at
+## the background's point − (0, 10)) holding the current trigger layer's bindings, no key labels, and "LT" / "RT"
+## ("-" with neither) centered on "vector:trigger", part of the background (under the icons). Not yet: the
+## cooldown's ending effect and the Final Attack highlight ("triggerEffect").
 class_name QuickSlotWindow
 extends Control
 
@@ -45,7 +46,6 @@ const KEY_BINDINGS_UI: String = "KeyBindings"
 const WINDOW_SIZE := Vector2(209, 114)
 const CONTROLLER_BACKGROUND: NodePath = ^"layer_controller_background"
 const PAD_SLOTS: NodePath = ^"PadSlots"
-const TRIGGER_EFFECT: NodePath = ^"TriggerEffect"
 const TRIGGER_TEXT: NodePath = ^"TriggerText"
 ## The cross style's slots: pad button → its point from the background's top-left.
 const PAD_SLOT_AT: Dictionary[int, Vector2] = {
@@ -57,10 +57,9 @@ const PAD_SLOT_AT: Dictionary[int, Vector2] = {
 const PAD_SLOT_SHIFT := Vector2(0, -10)
 const TRIGGER_POINT: String = "vector:trigger"
 const TRIGGER_NAMES: Dictionary[int, String] = {KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT"}
-## The trigger label: #FF9900 Arial 12, centered on the trigger point (a live 2x capture matches it exactly); the
-## effect (32 px wide) centered there too (M).
+## The trigger label (fType 11): #FF9900 Arial 12, centered on the trigger point; "-" with no layer.
 const TRIGGER_COLOR := Color8(0xFF, 0x99, 0x00)
-const TRIGGER_EFFECT_SIZE: float = 32.0
+const NO_TRIGGER: String = "-"
 const TRIGGER_FONT_SIZE: int = 12
 
 @export var layout: UiLayoutData
@@ -130,12 +129,6 @@ func build_extras() -> void:
 		slot.position = corner + PAD_SLOT_AT[button] + PAD_SLOT_SHIFT
 		pad_slots.add_child(slot)
 	var trigger_at := Vector2(layout.get_vector(TRIGGER_POINT)) if layout != null else Vector2.ZERO
-	var effect := UiAnimation.new()
-	effect.name = String(TRIGGER_EFFECT)
-	effect.animation = layout.get_animation("triggerEffect") if layout != null else null
-	effect.position = corner + trigger_at
-	effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pad_slots.add_child(effect)
 	var text := UiText.new()
 	text.name = String(TRIGGER_TEXT)
 	text.font = Assets.ui_font(TRIGGER_FONT_SIZE)
@@ -143,6 +136,8 @@ func build_extras() -> void:
 	text.color = TRIGGER_COLOR
 	text.position = corner + trigger_at
 	pad_slots.add_child(text)
+	# Part of the background: under the slots' icons.
+	pad_slots.move_child(text, 0)
 
 
 ## The cursor over the quick slot (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
@@ -297,7 +292,7 @@ func refresh() -> void:
 		label.position = slot.position + LABEL_AT
 
 
-## The cross style's slots: the shown layer's bindings; the trigger label and effect while a layer is active.
+## The cross style's slots: the shown layer's bindings; the trigger label ("-" with no layer).
 func _refresh_pad() -> void:
 	for button: int in PAD_SLOT_AT:
 		var slot: KeySlot = get_node(PAD_SLOTS).get_node("Pad%d" % button)
@@ -305,19 +300,12 @@ func _refresh_pad() -> void:
 		slot.stats = stats
 		slot.cooldowns = cooldowns
 		slot.binding = settings.controller.get_binding(KeyMapData.get_pad_code(button, pad_layer))
-	var layered: bool = TRIGGER_NAMES.has(pad_layer)
-	var effect: UiAnimation = get_node(PAD_SLOTS).get_node(TRIGGER_EFFECT)
-	effect.visible = layered
-	if layered and not effect.playing:
-		effect.restart()
 	var text: UiText = get_node(PAD_SLOTS).get_node(TRIGGER_TEXT)
-	text.visible = layered
-	text.text = TRIGGER_NAMES.get(pad_layer, "")
+	text.text = TRIGGER_NAMES.get(pad_layer, NO_TRIGGER)
 	# Centered on the trigger point's x (live), its top at the point.
 	var center: Vector2 = _get_trigger_point()
 	var width: float = text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x 			if text.font != null else 0.0
 	text.position = Vector2(center.x - floorf(width / 2.0), center.y)
-	effect.position = Vector2(center.x - floorf(TRIGGER_EFFECT_SIZE / 2.0), center.y)
 
 
 ## "vector:trigger" in the window (from the background's top-left).

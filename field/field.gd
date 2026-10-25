@@ -2559,6 +2559,10 @@ func _run_auto_start() -> void:
 		Sfx.play(self, "Game/QuestAlert")
 
 
+func _on_controller_mode(_on: bool) -> void:
+	quests.update_npc_icons(npcs)
+
+
 func _update_quest_icons() -> void:
 	quests.update_npc_icons(npcs)
 	if hud.quest_window != null and hud.quest_window.visible:
@@ -2937,6 +2941,9 @@ func _spawn_player() -> void:
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
+	# Controller mode re-picks the NPCs' quest icons (their pad variants; M: CW picks them at the next refresh).
+	if not hud.controller.mode_changed.is_connected(_on_controller_mode):
+		hud.controller.mode_changed.connect(_on_controller_mode)
 	# The pouches react to a hit before the HP falls, and watch after a skill's cost (pets.md "HP / MP pouch" 6).
 	player.damage_taken.connect(func(hp_damage: int, mp_damage: int, line: int, line_count: int) -> void:
 		if pet_client != null:

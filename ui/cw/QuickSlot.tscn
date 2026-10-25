@@ -503,7 +503,7 @@ texture = SubResource("AtlasTexture_53")
 script = ExtResource("6_45skq")
 frames = Array[ExtResource("5_0y3pr")]([SubResource("Resource_150"), SubResource("Resource_152"), SubResource("Resource_154"), SubResource("Resource_156")])
 
-[node name="QuickSlot" type="Control" unique_id=1893096781]
+[node name="QuickSlot" type="Control" unique_id=1966377580]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 209.0
@@ -512,7 +512,7 @@ mouse_filter = 2
 script = ExtResource("1_2dpuj")
 layout = ExtResource("2_mg12c")
 
-[node name="layer_backgrnd" type="TextureRect" parent="." unique_id=114535530]
+[node name="layer_backgrnd" type="TextureRect" parent="." unique_id=1127521840]
 layout_mode = 0
 offset_left = 58.0
 offset_right = 209.0
@@ -520,7 +520,7 @@ offset_bottom = 114.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 
-[node name="layer_3row_background" type="TextureRect" parent="." unique_id=1378459185]
+[node name="layer_3row_background" type="TextureRect" parent="." unique_id=1509609528]
 layout_mode = 0
 offset_left = 58.0
 offset_right = 209.0
@@ -528,7 +528,7 @@ offset_bottom = 114.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_2")
 
-[node name="layer_controller_background" type="TextureRect" parent="." unique_id=485560412]
+[node name="layer_controller_background" type="TextureRect" parent="." unique_id=1197859428]
 visible = false
 layout_mode = 0
 offset_top = 44.0
@@ -537,7 +537,7 @@ offset_bottom = 112.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3")
 
-[node name="vector_trigger" type="Control" parent="." unique_id=1935726313]
+[node name="vector_trigger" type="Control" parent="." unique_id=1547286615]
 visible = false
 anchors_preset = 0
 offset_left = 105.0
@@ -546,44 +546,44 @@ offset_right = 105.0
 offset_bottom = 52.0
 mouse_filter = 2
 
-[node name="skillCooldownNumber" type="Control" parent="." unique_id=598079165]
+[node name="skillCooldownNumber" type="Control" parent="." unique_id=107519464]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="0" type="Control" parent="skillCooldownNumber" unique_id=461753756]
+[node name="0" type="Control" parent="skillCooldownNumber" unique_id=574527332]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_1s2jy")
 animation = SubResource("Resource_27")
 
-[node name="1" type="Control" parent="skillCooldownNumber" unique_id=1606658763]
+[node name="1" type="Control" parent="skillCooldownNumber" unique_id=140420585]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_1s2jy")
 animation = SubResource("Resource_58")
 
-[node name="2" type="Control" parent="skillCooldownNumber" unique_id=1998142237]
+[node name="2" type="Control" parent="skillCooldownNumber" unique_id=918817119]
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_1s2jy")
 animation = SubResource("Resource_89")
 
-[node name="skillCooldownEff" type="Control" parent="." unique_id=1181503365]
+[node name="skillCooldownEff" type="Control" parent="." unique_id=1927603542]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_1s2jy")
 animation = SubResource("Resource_132")
 
-[node name="triggerEffect" type="Control" parent="." unique_id=1903605833]
+[node name="triggerEffect" type="Control" parent="." unique_id=1080715345]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("4_1s2jy")
 animation = SubResource("Resource_157")
 
-[node name="vector_offset" type="Control" parent="." unique_id=1803930682]
+[node name="vector_offset" type="Control" parent="." unique_id=288438215]
 visible = false
 anchors_preset = 0
 offset_left = 596.0
@@ -592,234 +592,152 @@ offset_right = 596.0
 offset_bottom = -107.0
 mouse_filter = 2
 
-[node name="Slots" type="Control" parent="." unique_id=1809666868]
+[node name="Slots" type="Control" parent="." unique_id=918695794]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Slot0" type="Control" parent="Slots" unique_id=611526470]
-anchors_preset = 0
-offset_right = 32.0
-offset_bottom = 32.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Slot1" type="Control" parent="Slots" unique_id=627640322]
+[node name="Slot0" type="Control" parent="Slots" unique_id=1092706746]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot2" type="Control" parent="Slots" unique_id=1613697818]
+[node name="Slot1" type="Control" parent="Slots" unique_id=1961835003]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot3" type="Control" parent="Slots" unique_id=1195545423]
+[node name="Slot2" type="Control" parent="Slots" unique_id=1064541057]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot4" type="Control" parent="Slots" unique_id=1044349817]
+[node name="Slot3" type="Control" parent="Slots" unique_id=291155364]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot5" type="Control" parent="Slots" unique_id=1986494199]
+[node name="Slot4" type="Control" parent="Slots" unique_id=1424810987]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot6" type="Control" parent="Slots" unique_id=1334453203]
+[node name="Slot5" type="Control" parent="Slots" unique_id=1789906636]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot7" type="Control" parent="Slots" unique_id=1789763284]
+[node name="Slot6" type="Control" parent="Slots" unique_id=558819850]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot8" type="Control" parent="Slots" unique_id=1308594378]
+[node name="Slot7" type="Control" parent="Slots" unique_id=937486709]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot9" type="Control" parent="Slots" unique_id=1356070164]
+[node name="Slot8" type="Control" parent="Slots" unique_id=168991988]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot10" type="Control" parent="Slots" unique_id=1070412001]
+[node name="Slot9" type="Control" parent="Slots" unique_id=739999390]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Slot11" type="Control" parent="Slots" unique_id=322892921]
+[node name="Slot10" type="Control" parent="Slots" unique_id=720203603]
 anchors_preset = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Labels" type="Control" parent="." unique_id=1034858050]
+[node name="Slot11" type="Control" parent="Slots" unique_id=894594306]
+anchors_preset = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Labels" type="Control" parent="." unique_id=1985959289]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Slot0" type="TextureRect" parent="Labels" unique_id=355102838]
+[node name="Slot0" type="TextureRect" parent="Labels" unique_id=388809627]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot1" type="TextureRect" parent="Labels" unique_id=867622858]
+[node name="Slot1" type="TextureRect" parent="Labels" unique_id=966237255]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot2" type="TextureRect" parent="Labels" unique_id=1443960281]
+[node name="Slot2" type="TextureRect" parent="Labels" unique_id=15681482]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot3" type="TextureRect" parent="Labels" unique_id=1040727079]
+[node name="Slot3" type="TextureRect" parent="Labels" unique_id=1811395903]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot4" type="TextureRect" parent="Labels" unique_id=854856266]
+[node name="Slot4" type="TextureRect" parent="Labels" unique_id=1256905657]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot5" type="TextureRect" parent="Labels" unique_id=1103814641]
+[node name="Slot5" type="TextureRect" parent="Labels" unique_id=1274009777]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot6" type="TextureRect" parent="Labels" unique_id=674883871]
+[node name="Slot6" type="TextureRect" parent="Labels" unique_id=1340094886]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot7" type="TextureRect" parent="Labels" unique_id=1771000555]
+[node name="Slot7" type="TextureRect" parent="Labels" unique_id=1499623254]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot8" type="TextureRect" parent="Labels" unique_id=1551875758]
+[node name="Slot8" type="TextureRect" parent="Labels" unique_id=677806115]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot9" type="TextureRect" parent="Labels" unique_id=378393999]
+[node name="Slot9" type="TextureRect" parent="Labels" unique_id=29090927]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot10" type="TextureRect" parent="Labels" unique_id=2052166332]
+[node name="Slot10" type="TextureRect" parent="Labels" unique_id=465946200]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Slot11" type="TextureRect" parent="Labels" unique_id=1217707274]
+[node name="Slot11" type="TextureRect" parent="Labels" unique_id=1517107843]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="PadSlots" type="Control" parent="." unique_id=2086912298]
+[node name="PadSlots" type="Control" parent="." unique_id=819921238]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Pad6" type="Control" parent="PadSlots" unique_id=2134817288]
-anchors_preset = 0
-offset_left = 37.0
-offset_top = 46.0
-offset_right = 69.0
-offset_bottom = 78.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad7" type="Control" parent="PadSlots" unique_id=1652349838]
-anchors_preset = 0
-offset_left = 37.0
-offset_top = 78.0
-offset_right = 69.0
-offset_bottom = 110.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad8" type="Control" parent="PadSlots" unique_id=1274837860]
-anchors_preset = 0
-offset_left = 3.0
-offset_top = 62.0
-offset_right = 35.0
-offset_bottom = 94.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad9" type="Control" parent="PadSlots" unique_id=1668639930]
-anchors_preset = 0
-offset_left = 71.0
-offset_top = 62.0
-offset_right = 103.0
-offset_bottom = 94.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad3" type="Control" parent="PadSlots" unique_id=59183705]
-anchors_preset = 0
-offset_left = 140.0
-offset_top = 46.0
-offset_right = 172.0
-offset_bottom = 78.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad0" type="Control" parent="PadSlots" unique_id=1880381232]
-anchors_preset = 0
-offset_left = 140.0
-offset_top = 78.0
-offset_right = 172.0
-offset_bottom = 110.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad2" type="Control" parent="PadSlots" unique_id=1357187306]
-anchors_preset = 0
-offset_left = 106.0
-offset_top = 62.0
-offset_right = 138.0
-offset_bottom = 94.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="Pad1" type="Control" parent="PadSlots" unique_id=152155644]
-anchors_preset = 0
-offset_left = 174.0
-offset_top = 62.0
-offset_right = 206.0
-offset_bottom = 94.0
-mouse_filter = 2
-script = ExtResource("7_e2c1p")
-
-[node name="TriggerEffect" type="Control" parent="PadSlots" unique_id=84965555]
-anchors_preset = 0
-offset_left = 105.0
-offset_top = 96.0
-offset_right = 105.0
-offset_bottom = 96.0
-mouse_filter = 2
-script = ExtResource("4_1s2jy")
-animation = SubResource("Resource_157")
-
-[node name="TriggerText" type="Control" parent="PadSlots" unique_id=125175420]
+[node name="TriggerText" type="Control" parent="PadSlots" unique_id=443937871]
 anchors_preset = 0
 offset_left = 105.0
 offset_top = 96.0
@@ -829,3 +747,75 @@ mouse_filter = 2
 script = ExtResource("8_dqa4k")
 font = ExtResource("9_68p1m")
 color = Color(1, 0.6, 0, 1)
+
+[node name="Pad6" type="Control" parent="PadSlots" unique_id=1713300899]
+anchors_preset = 0
+offset_left = 37.0
+offset_top = 46.0
+offset_right = 69.0
+offset_bottom = 78.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad7" type="Control" parent="PadSlots" unique_id=1927791438]
+anchors_preset = 0
+offset_left = 37.0
+offset_top = 78.0
+offset_right = 69.0
+offset_bottom = 110.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad8" type="Control" parent="PadSlots" unique_id=1761706177]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 62.0
+offset_right = 35.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad9" type="Control" parent="PadSlots" unique_id=513584919]
+anchors_preset = 0
+offset_left = 71.0
+offset_top = 62.0
+offset_right = 103.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad3" type="Control" parent="PadSlots" unique_id=1375687148]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 46.0
+offset_right = 172.0
+offset_bottom = 78.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad0" type="Control" parent="PadSlots" unique_id=19874151]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 78.0
+offset_right = 172.0
+offset_bottom = 110.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad2" type="Control" parent="PadSlots" unique_id=104308302]
+anchors_preset = 0
+offset_left = 106.0
+offset_top = 62.0
+offset_right = 138.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")
+
+[node name="Pad1" type="Control" parent="PadSlots" unique_id=1616496214]
+anchors_preset = 0
+offset_left = 174.0
+offset_top = 62.0
+offset_right = 206.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("7_e2c1p")

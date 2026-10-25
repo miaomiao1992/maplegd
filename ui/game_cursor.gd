@@ -27,6 +27,8 @@ const DRAGGING: int = 11
 const PRESSED: int = 12
 const RIGHT_MARGIN: float = 5.0
 const IDLE_HIDE_MS: int = 60000
+## The controller-mode variants (the hand with a red push button): 1 → 18, 4 → 29.
+const CONTROLLER_STATES: Dictionary[int, int] = {WORLD_OBJECT: 18, BUTTON: 29}
 
 ## An item (or skill) is held on the cursor (set by the window holding it).
 static var dragging: bool = false
@@ -64,7 +66,8 @@ func set_state(new_state: int) -> void:
 	if new_state == state:
 		return
 	state = new_state
-	_show(state)
+	# In controller mode a state is skinned as its pad variant when it's set (a mode change doesn't re-skin it).
+	_show(CONTROLLER_STATES.get(state, state) if ControllerInput.mode else state)
 
 
 func _show(shown: int) -> void:

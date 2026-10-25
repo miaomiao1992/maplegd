@@ -1653,7 +1653,9 @@ func set_quest_bulb(shown: bool) -> void:
 		_quest_bulb = null
 		return
 	var icons: UiLayoutData = Assets.ui_layout(QUEST_BULB_UI)
-	var animation: SpriteAnimationData = icons.get_animation(QUEST_BULB) if icons != null else null
+	# The bulb's controller-mode variant (ui.md "Controller" 6: 12 → 41).
+	var bulb: String = str(ClientQuests.CONTROLLER_ICONS[int(QUEST_BULB)]) if ControllerInput.mode else QUEST_BULB
+	var animation: SpriteAnimationData = icons.get_animation(bulb) if icons != null else null
 	if animation == null:
 		return
 	_quest_bulb = SpriteAnimationPlayer.new()
