@@ -73,6 +73,8 @@ const BACKDROP := Color(0, 0, 0, 0xA0 / 255.0)
 const MARGIN := Color(1, 1, 1, 0x77 / 255.0)
 const FONT_SIZE: int = 12
 const MARKER_TICKS: int = 4
+## Another character with no class.
+const OTHER_MARKER: String = "another"
 ## Portal types that get a marker (visible and scripted-visible).
 const MARKED_PORTALS: Array[int] = [2, 7]
 const TRANSPORT_NPC: int = 9010022
@@ -95,6 +97,9 @@ var state: State = State.MAX
 var map_data: MapData
 ## The character's world position (Vector2i).
 var get_user_position: Callable = func() -> Vector2i: return Vector2i.ZERO
+## The other characters in the map: [marker name, world position] each, "another" or a class ("partymaster",
+## "party", "friend"; no guilds in CW yet) (ui-drawing.md "Minimap" markers 1 and 3; audit P56-02).
+var get_others: Callable = func() -> Array: return []
 var quests: ClientQuests
 var layout: UiLayoutData
 var helper: UiLayoutData
@@ -473,9 +478,16 @@ func _draw_view() -> void:
 	_view.draw_rect(Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
 	_view.draw_texture_rect_region(minimap.canvas.texture, Rect2(canvas_left, 0, _view_size.x, view_height),
 			Rect2(_scroll, _view_size))
+	var others: Array = get_others.call()
+	for other: Array in others:
+		if other[0] == OTHER_MARKER:
+			_draw_marker(OTHER_MARKER, other[1], minimap)
 	for portal: PortalData in map_data.portals:
 		if portal.type in MARKED_PORTALS:
 			_draw_marker("portal", Vector2i(portal.x, portal.y), minimap)
+	for other: Array in others:
+		if other[0] != OTHER_MARKER:
+			_draw_marker(other[0], other[1], minimap)
 	for marker: Array in _npc_markers:
 		_draw_marker(marker[0], marker[1], minimap)
 	_draw_marker("user", _user, minimap)

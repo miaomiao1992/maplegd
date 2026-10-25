@@ -1078,6 +1078,7 @@ func _add_hud() -> void:
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
+	hud.minimap.get_others = _get_minimap_others
 	# The first map loads before the HUD exists.
 	if data != null:
 		hud.minimap.set_map(data)
@@ -2513,6 +2514,34 @@ func _talk_to(npc: Npc) -> bool:
 	if not quest_dialogs.talk(npc.template_id):
 		connection.send(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
 	return true
+
+
+## The other characters for the minimap: the party leader, party members and online buddies classed (that priority),
+## the rest "another".
+func _get_minimap_others() -> Array:
+	var party_ids: Dictionary[int, bool] = {}
+	var leader_id: int = 0
+	if party_client != null and party_client.is_in_party():
+		leader_id = int(party_client.party.get("leader_id", 0))
+		for member: Variant in party_client.get_members():
+			party_ids[int((member as Dictionary)["character_id"])] = true
+	var buddy_ids: Dictionary[int, bool] = {}
+	if buddy_client != null:
+		for entry: Dictionary in buddy_client.entries:
+			if buddy_client.is_online(entry):
+				buddy_ids[int(entry["id"])] = true
+	var others: Array = []
+	for character_id: int in remote_characters:
+		var remote: RemoteCharacter = remote_characters[character_id]
+		var marker: String = MinimapWindow.OTHER_MARKER
+		if character_id == leader_id:
+			marker = "partymaster"
+		elif party_ids.has(character_id):
+			marker = "party"
+		elif buddy_ids.has(character_id):
+			marker = "friend"
+		others.append([marker, Vector2i(int(remote.playback.x), int(remote.playback.y))])
+	return others
 
 
 ## The minimap's map name while in a house (its home name), "" for the map's own.
