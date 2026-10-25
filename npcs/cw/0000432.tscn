@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_3l41w"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000432.png" id="2_fjvwc"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_fjvwc")
+region = Rect2(1, 1, 57, 89)
+
+[sub_resource type="Animation" id="Animation_55rnw"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-24, -89)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_m413n"]
+_data = {
+&"stand": SubResource("Animation_55rnw")
+}
+
+[node name="Npc0000432" type="Node2D" unique_id=307776493]
+script = ExtResource("1_3l41w")
+template_id = 432
+speeches = PackedStringArray()
+info = {
+"script": {
+"0": {
+"script": "Doorbell_432"
+}
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=882863217]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-24, -89)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=871011446]
+libraries/ = SubResource("AnimationLibrary_m413n")

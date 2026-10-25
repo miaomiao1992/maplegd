@@ -13,7 +13,7 @@ extends RefCounted
 const CELL_SIZE := Vector2i(90, 60)
 const HALF_CELL := Vector2i(45, 30)
 ## Folder of the saved (editable, tracked) tile sets, one subfolder per client.
-const SCENE_FOLDER: String = "res://tilesets"
+const SCENE_FOLDER: String = "res://maps/tilesets"
 const VARIANT_DATA: String = "variant"
 const NUMBER_DATA: String = "number"
 const Z_DATA: String = "z"
@@ -52,7 +52,7 @@ static func build(data: MapTileSetData, texture_folder: String = "") -> TileSet:
 
 
 ## Where the tile set of Map/Tile set [param set_name] from [param asset_root]'s client is saved: e.g.
-## "res://tilesets/cw/tile_woodMarble.tres".
+## "res://maps/tilesets/cw/tile_woodMarble.tres".
 static func get_tile_set_path(asset_root: String, set_name: String) -> String:
 	return "%s/%s/%s.tres" % [SCENE_FOLDER, Assets.get_client_name(asset_root), set_name]
 

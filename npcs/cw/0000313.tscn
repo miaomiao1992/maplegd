@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_ymqsg"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000313.png" id="2_sx6jb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_sx6jb")
+region = Rect2(1, 1, 77, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_sx6jb")
+region = Rect2(80, 1, 77, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_sx6jb")
+region = Rect2(1, 153, 77, 150)
+
+[sub_resource type="Animation" id="Animation_s7tpp"]
+length = 1.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.75, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3"), SubResource("AtlasTexture_2")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.75, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-38, -150), Vector2(-38, -153), Vector2(-38, -157), Vector2(-38, -153)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_q3wax"]
+_data = {
+&"stand": SubResource("Animation_s7tpp")
+}
+
+[node name="Npc0000313" type="Node2D" unique_id=834231266]
+script = ExtResource("1_ymqsg")
+template_id = 313
+speeches = PackedStringArray("All who desire to become a magician, talk to me...")
+info = {
+"dcBottom": 0,
+"dcLeft": -37,
+"dcRight": 39,
+"dcTop": -150,
+"script": {
+"0": {
+"script": "magician_313"
+}
+},
+"speak": {
+"0": "n0"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=357402384]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-38, -150)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=181841209]
+libraries/ = SubResource("AnimationLibrary_q3wax")

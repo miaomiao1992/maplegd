@@ -1,0 +1,175 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood.png" id="1_34kk0"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood/tile_map/slRU_0.res" id="2_ym8i0"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood/tile_map/edD_0.res" id="3_1ayqt"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood/tile_map/edU_0.res" id="4_sn3w4"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood/tile_map/enH1_0.res" id="5_8leey"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_darkWood/tile_map/slLD_0.res" id="6_idni1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(1, 172, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u3wjo"]
+texture = SubResource("AtlasTexture_1")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(93, 172, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_507ci"]
+texture = SubResource("AtlasTexture_2")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(1, 88, 90, 82)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rxtyy"]
+texture = SubResource("AtlasTexture_10")
+texture_region_size = Vector2i(90, 82)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(90, 71)
+0:0/0/custom_data_0 = "slLU"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(93, 88, 90, 82)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qlbuu"]
+texture = SubResource("AtlasTexture_13")
+texture_region_size = Vector2i(90, 82)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -11)
+0:0/0/custom_data_0 = "slRD"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1ix72"]
+texture = ExtResource("2_ym8i0")
+texture_region_size = Vector2i(90, 86)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 69)
+0:0/0/custom_data_0 = "slRU"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(1, 234, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5cvap"]
+texture = SubResource("AtlasTexture_3")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 2
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yx7iq"]
+texture = ExtResource("3_1ayqt")
+texture_region_size = Vector2i(40, 22)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(46, 19)
+0:0/0/custom_data_0 = "edD"
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vij7g"]
+texture = ExtResource("4_sn3w4")
+texture_region_size = Vector2i(48, 26)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(46, 42)
+0:0/0/custom_data_0 = "edU"
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(1, 296, 90, 24)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xkbmh"]
+texture = SubResource("AtlasTexture_4")
+texture_region_size = Vector2i(90, 24)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 42)
+0:0/0/custom_data_0 = "enH0"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bus1j"]
+texture = ExtResource("5_8leey")
+texture_region_size = Vector2i(90, 32)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 14)
+0:0/0/custom_data_0 = "enH1"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(185, 1, 20, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8udce"]
+texture = SubResource("AtlasTexture_6")
+texture_region_size = Vector2i(20, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(55, 0)
+0:0/0/custom_data_0 = "enV0"
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("1_34kk0")
+region = Rect2(207, 1, 20, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eu3sx"]
+texture = SubResource("AtlasTexture_7")
+texture_region_size = Vector2i(20, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(35, 0)
+0:0/0/custom_data_0 = "enV1"
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wicff"]
+texture = ExtResource("6_idni1")
+texture_region_size = Vector2i(90, 84)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(90, -12)
+0:0/0/custom_data_0 = "slLD"
+0:0/0/custom_data_2 = -3
+
+[resource]
+tile_size = Vector2i(90, 60)
+custom_data_layer_0/name = "variant"
+custom_data_layer_0/type = 4
+custom_data_layer_1/name = "number"
+custom_data_layer_1/type = 2
+custom_data_layer_2/name = "z"
+custom_data_layer_2/type = 2
+sources/0 = SubResource("TileSetAtlasSource_u3wjo")
+sources/1 = SubResource("TileSetAtlasSource_507ci")
+sources/2 = SubResource("TileSetAtlasSource_5cvap")
+sources/3 = SubResource("TileSetAtlasSource_yx7iq")
+sources/4 = SubResource("TileSetAtlasSource_vij7g")
+sources/5 = SubResource("TileSetAtlasSource_xkbmh")
+sources/6 = SubResource("TileSetAtlasSource_bus1j")
+sources/7 = SubResource("TileSetAtlasSource_8udce")
+sources/8 = SubResource("TileSetAtlasSource_eu3sx")
+sources/9 = SubResource("TileSetAtlasSource_wicff")
+sources/10 = SubResource("TileSetAtlasSource_rxtyy")
+sources/11 = SubResource("TileSetAtlasSource_qlbuu")
+sources/12 = SubResource("TileSetAtlasSource_1ix72")

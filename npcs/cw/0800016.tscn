@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_cor3n"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_forrr"]
+
+[node name="Npc0800016" type="Node2D" unique_id=27088147]
+script = ExtResource("1_cor3n")
+template_id = 800016
+speeches = PackedStringArray()
+info = {
+"dcMark": 1,
+"link": "0900001",
+"script": {
+"0": {
+"script": "prison_800016"
+}
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1469672139]
+centered = false
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=212569553]
+libraries/ = SubResource("AnimationLibrary_forrr")

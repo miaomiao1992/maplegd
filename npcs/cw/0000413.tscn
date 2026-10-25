@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_grxkc"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000413.png" id="2_lyo37"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_lyo37")
+region = Rect2(1, 1, 56, 81)
+
+[sub_resource type="Animation" id="Animation_ppbwn"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-28, -81)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hfrik"]
+_data = {
+&"stand": SubResource("Animation_ppbwn")
+}
+
+[node name="Npc0000413" type="Node2D" unique_id=1031901022]
+script = ExtResource("1_grxkc")
+template_id = 413
+speeches = PackedStringArray("Hey! You seem to be having a bad-hair day. How about letting me take care of it?", "Hahaha! Welcome to my hair salon! Have a seat!")
+info = {
+"script": {
+"0": {
+"script": "hair_kerningcity_s_413"
+}
+},
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1932197108]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-28, -81)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1042224897]
+libraries/ = SubResource("AnimationLibrary_hfrik")

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_1uqk6"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000211.png" id="2_45mq3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_45mq3")
+region = Rect2(1, 1, 56, 61)
+
+[sub_resource type="Animation" id="Animation_shd5k"]
+length = 1.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-28, -61)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_3wxyt"]
+_data = {
+&"stand": SubResource("Animation_shd5k")
+}
+
+[node name="Npc0000211" type="Node2D" unique_id=1419072065]
+script = ExtResource("1_1uqk6")
+template_id = 211
+speeches = PackedStringArray("Open for business.", "Ahem, I only deal in the finest of items.")
+info = {
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1429113681]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-28, -61)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1240596305]
+libraries/ = SubResource("AnimationLibrary_3wxyt")

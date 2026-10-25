@@ -1,0 +1,3919 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://field/map/map_scene.gd" id="1_olgqj"]
+[ext_resource type="Script" path="res://field/data/map_info_data.gd" id="2_g7okp"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="3_hn13e"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/map/010007000.png" id="4_0a10r"]
+[ext_resource type="Script" path="res://field/data/minimap_data.gd" id="5_wm5dr"]
+[ext_resource type="Script" path="res://field/map_background.gd" id="6_g57xk"]
+[ext_resource type="Script" path="res://field/data/background_data.gd" id="7_uwahp"]
+[ext_resource type="Script" path="res://field/map/map_layer.gd" id="8_5sr7d"]
+[ext_resource type="Script" path="res://field/map/map_object.gd" id="9_ausr3"]
+[ext_resource type="TileSet" path="res://maps/tilesets/cw/tile_woodSand.tres" id="10_4tlc6"]
+[ext_resource type="PackedScene" path="res://npcs/cw/0000802.tscn" id="11_gdwed"]
+[ext_resource type="PackedScene" path="res://npcs/cw/0000800.tscn" id="12_5jd7c"]
+[ext_resource type="PackedScene" path="res://npcs/cw/0000803.tscn" id="13_7jg3n"]
+[ext_resource type="PackedScene" path="res://npcs/cw/0000804.tscn" id="14_e01ad"]
+[ext_resource type="PackedScene" path="res://npcs/cw/0000801.tscn" id="15_wube1"]
+[ext_resource type="Script" path="res://field/map/map_portal.gd" id="16_1dldt"]
+[ext_resource type="Script" path="res://field/map/map_foothold.gd" id="17_8ammk"]
+[ext_resource type="Script" path="res://field/map/map_ladder_rope.gd" id="18_nw8q4"]
+
+[sub_resource type="Resource" id="Resource_a6bse"]
+script = ExtResource("2_g7okp")
+bgm = "Bgm03/Beachway"
+return_map = 10007000
+forced_return = 999999999
+town = true
+view_range_edges = 15
+view_range_left = -1190
+view_range_top = -850
+view_range_right = 1990
+view_range_bottom = 340
+field_limit = 32
+properties = {
+"AmbientBGM": "",
+"AmbientBGMv": 100,
+"MRBottom": 340,
+"MRLeft": -1190,
+"MRRight": 1990,
+"MRTop": -850,
+"cloud": 0,
+"fieldLimit2": 0,
+"fieldScript": "",
+"fieldType": 0,
+"hideMinimap": 0,
+"mapDesc": "",
+"mapMark": "Rith",
+"moveLimit": 0,
+"noMapCmd": 0,
+"onFirstUserEnter": "",
+"onUserEnter": "",
+"partyStandAlone": 0,
+"quarterView": 0,
+"standAlone": 0,
+"version": 10
+}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("4_0a10r")
+region = Rect2(1, 1, 198, 74)
+
+[sub_resource type="Resource" id="Resource_529"]
+script = ExtResource("3_hn13e")
+texture = SubResource("AtlasTexture_1")
+delay = 120
+
+[sub_resource type="Resource" id="Resource_530"]
+script = ExtResource("5_wm5dr")
+canvas = SubResource("Resource_529")
+width = 3180
+height = 1190
+center_x = 1190
+center_y = 850
+mag = 4
+
+[sub_resource type="Resource" id="Resource_n3a24"]
+script = ExtResource("7_uwahp")
+background_set_name = "back_sandBeach"
+type = 3
+
+[sub_resource type="Resource" id="Resource_2rqk5"]
+script = ExtResource("7_uwahp")
+id = 1
+background_set_name = "back_sandBeach"
+number = 1
+x = -382
+y = -89
+ry = -40
+type = 1
+
+[sub_resource type="Resource" id="Resource_q3qga"]
+script = ExtResource("7_uwahp")
+id = 2
+background_set_name = "back_sandBeach"
+number = 2
+x = 96
+y = -290
+rx = -1
+ry = -15
+cx = 1200
+type = 4
+
+[sub_resource type="Resource" id="Resource_vm40m"]
+script = ExtResource("7_uwahp")
+id = 3
+background_set_name = "back_sandBeach"
+number = 2
+x = -167
+y = -154
+rx = -1
+ry = -20
+cx = 1200
+type = 4
+
+[sub_resource type="Resource" id="Resource_e5dh5"]
+script = ExtResource("7_uwahp")
+id = 4
+background_set_name = "back_sandBeach"
+number = 5
+x = 1
+y = -71
+rx = -2
+ry = -20
+cx = 900
+type = 4
+
+[sub_resource type="Resource" id="Resource_ob0vl"]
+script = ExtResource("7_uwahp")
+id = 5
+background_set_name = "back_sandBeach"
+number = 5
+x = 338
+y = -166
+rx = -1
+ry = -15
+cx = 1200
+type = 4
+
+[sub_resource type="Resource" id="Resource_0mj1f"]
+script = ExtResource("7_uwahp")
+id = 6
+background_set_name = "back_sandBeach"
+number = 6
+x = -291
+y = -292
+rx = -2
+ry = -25
+cx = 1050
+type = 4
+
+[sub_resource type="Resource" id="Resource_5hpxy"]
+script = ExtResource("7_uwahp")
+id = 7
+background_set_name = "back_sandBeach"
+number = 3
+x = -354
+y = -87
+rx = -1
+ry = -35
+cx = 1600
+type = 4
+
+[sub_resource type="Resource" id="Resource_shat3"]
+script = ExtResource("7_uwahp")
+id = 8
+background_set_name = "back_sandBeach"
+number = 4
+x = 369
+y = -26
+rx = -1
+ry = -35
+cx = 1600
+type = 4
+
+[sub_resource type="Resource" id="Resource_bnm0f"]
+script = ExtResource("7_uwahp")
+id = 9
+background_set_name = "back_sandBeach"
+number = 6
+x = -356
+y = -92
+rx = -3
+ry = -25
+cx = 1000
+type = 4
+
+[sub_resource type="Resource" id="Resource_ycvy0"]
+script = ExtResource("7_uwahp")
+id = 10
+background_set_name = "back_sandBeach"
+number = 7
+x = -135
+y = -178
+rx = -55
+ry = -45
+cx = 800
+type = 1
+
+[sub_resource type="Resource" id="Resource_0rn6p"]
+script = ExtResource("7_uwahp")
+id = 11
+background_set_name = "back_sandBeach"
+number = 8
+x = 149
+y = -201
+rx = -55
+ry = -45
+cx = 1000
+
+[sub_resource type="Resource" id="Resource_he2fh"]
+script = ExtResource("7_uwahp")
+id = 12
+background_set_name = "back_sandBeach"
+number = 7
+x = -442
+y = -269
+rx = -55
+ry = -45
+cx = 1000
+
+[sub_resource type="Resource" id="Resource_hiu8e"]
+script = ExtResource("7_uwahp")
+id = 13
+background_set_name = "back_sandBeach"
+number = 8
+x = -581
+y = -305
+rx = -55
+ry = -45
+cx = 900
+type = 1
+
+[sub_resource type="Resource" id="Resource_1h7u5"]
+script = ExtResource("7_uwahp")
+id = 14
+background_set_name = "back_sandBeach"
+number = 7
+x = 638
+y = -347
+rx = -55
+ry = -45
+
+[sub_resource type="Resource" id="Resource_tkfof"]
+script = ExtResource("7_uwahp")
+id = 15
+background_set_name = "back_sandBeach"
+number = 7
+x = -188
+y = -663
+rx = -55
+ry = -45
+
+[sub_resource type="Resource" id="Resource_y16i6"]
+script = ExtResource("7_uwahp")
+id = 16
+background_set_name = "back_sandBeach"
+number = 8
+x = -282
+y = -634
+rx = -55
+ry = -45
+
+[sub_resource type="Resource" id="Resource_r6768"]
+script = ExtResource("7_uwahp")
+id = 17
+background_set_name = "back_sandBeach"
+number = 8
+x = -128
+y = -605
+rx = -55
+ry = -45
+
+[sub_resource type="Resource" id="Resource_24pnq"]
+script = ExtResource("7_uwahp")
+id = 18
+background_set_name = "back_sandBeach"
+number = 11
+x = 1
+y = 149
+ry = -40
+type = 1
+
+[sub_resource type="Resource" id="Resource_vbqaw"]
+script = ExtResource("7_uwahp")
+id = 19
+background_set_name = "back_sandBeach"
+number = 13
+x = 100
+y = 27
+rx = -3
+ry = -40
+cx = 2000
+type = 4
+
+[sub_resource type="Resource" id="Resource_vnho3"]
+script = ExtResource("7_uwahp")
+id = 20
+background_set_name = "back_sandBeach"
+number = 12
+x = 1246
+y = 89
+rx = -55
+ry = -40
+
+[node name="Map010007000" type="Node2D" unique_id=2112986776]
+script = ExtResource("1_olgqj")
+map_id = 10007000
+info = SubResource("Resource_a6bse")
+map_name = "Florina Beach"
+street_name = "Florina Road"
+minimap = SubResource("Resource_530")
+asset_root = "res://assets_cw"
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=1251410417]
+
+[node name="Background0" type="Node2D" parent="Backgrounds" unique_id=914850055]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_n3a24")
+
+[node name="Background1" type="Node2D" parent="Backgrounds" unique_id=582746709]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_2rqk5")
+
+[node name="Background2" type="Node2D" parent="Backgrounds" unique_id=1084794611]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_q3qga")
+
+[node name="Background3" type="Node2D" parent="Backgrounds" unique_id=877042323]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_vm40m")
+
+[node name="Background4" type="Node2D" parent="Backgrounds" unique_id=799006546]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_e5dh5")
+
+[node name="Background5" type="Node2D" parent="Backgrounds" unique_id=1794889697]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_ob0vl")
+
+[node name="Background6" type="Node2D" parent="Backgrounds" unique_id=113558010]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_0mj1f")
+
+[node name="Background7" type="Node2D" parent="Backgrounds" unique_id=1841043179]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_5hpxy")
+
+[node name="Background8" type="Node2D" parent="Backgrounds" unique_id=1101944496]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_shat3")
+
+[node name="Background9" type="Node2D" parent="Backgrounds" unique_id=293177274]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_bnm0f")
+
+[node name="Background10" type="Node2D" parent="Backgrounds" unique_id=1905086212]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_ycvy0")
+
+[node name="Background11" type="Node2D" parent="Backgrounds" unique_id=514662623]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_0rn6p")
+
+[node name="Background12" type="Node2D" parent="Backgrounds" unique_id=339036096]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_he2fh")
+
+[node name="Background13" type="Node2D" parent="Backgrounds" unique_id=766562355]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_hiu8e")
+
+[node name="Background14" type="Node2D" parent="Backgrounds" unique_id=728310257]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_1h7u5")
+
+[node name="Background15" type="Node2D" parent="Backgrounds" unique_id=1372547880]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_tkfof")
+
+[node name="Background16" type="Node2D" parent="Backgrounds" unique_id=1709245118]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_y16i6")
+
+[node name="Background17" type="Node2D" parent="Backgrounds" unique_id=1910344685]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_r6768")
+
+[node name="Background18" type="Node2D" parent="Backgrounds" unique_id=501546798]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_24pnq")
+
+[node name="Background19" type="Node2D" parent="Backgrounds" unique_id=1425847340]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_vbqaw")
+
+[node name="Background20" type="Node2D" parent="Backgrounds" unique_id=1720296782]
+script = ExtResource("6_g57xk")
+data = SubResource("Resource_vnho3")
+
+[node name="Layer0" type="Node2D" parent="." unique_id=1998560289]
+script = ExtResource("8_5sr7d")
+tile_set_name = "tile_woodSand"
+
+[node name="Objects" type="Node2D" parent="Layer0" unique_id=820282461]
+
+[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=1504793790]
+position = Vector2(117, 150)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 50
+
+[node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=1611945032]
+position = Vector2(1535, 135)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 4
+z_m = 60
+
+[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=1022970377]
+position = Vector2(834, -331)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/1"
+z = 3
+z_m = 40
+
+[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=2034265269]
+position = Vector2(-808, 14)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/16"
+z = 3
+z_m = 67
+
+[node name="Object4" type="Sprite2D" parent="Layer0/Objects" unique_id=424479157]
+position = Vector2(76, 138)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 50
+
+[node name="Object5" type="Sprite2D" parent="Layer0/Objects" unique_id=1196718830]
+position = Vector2(34, 135)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z_m = 57
+
+[node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=2056758441]
+position = Vector2(17, 129)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+z_m = 57
+
+[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=1743314202]
+position = Vector2(-161, 148)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 1
+z_m = 39
+
+[node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=680488179]
+position = Vector2(-208, 156)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z_m = 39
+
+[node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=68235459]
+position = Vector2(291, 167)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 46
+
+[node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=254627508]
+position = Vector2(318, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 46
+
+[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=750379581]
+position = Vector2(-58, 74)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z_m = 57
+
+[node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=1337889406]
+position = Vector2(391, 166)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 52
+
+[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=108490519]
+position = Vector2(-5, 84)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 57
+
+[node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=1381821361]
+position = Vector2(1564, 132)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 60
+
+[node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=146913024]
+position = Vector2(-1092, 100)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 4
+z_m = 34
+
+[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=1290915329]
+position = Vector2(-1129, 130)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 6
+z_m = 34
+
+[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=847844918]
+position = Vector2(437, 164)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 52
+
+[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=736828201]
+position = Vector2(1592, 130)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 60
+
+[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=280962155]
+position = Vector2(757, -238)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/22"
+z = 2
+z_m = 40
+
+[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=1232664965]
+position = Vector2(1980, 168)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 22
+
+[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=794667361]
+position = Vector2(1926, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 45
+
+[node name="Object22" type="Sprite2D" parent="Layer0/Objects" unique_id=2127234928]
+position = Vector2(1889, 167)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 45
+
+[node name="Object23" type="Sprite2D" parent="Layer0/Objects" unique_id=376184635]
+position = Vector2(1774, 161)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 56
+
+[node name="Object24" type="Sprite2D" parent="Layer0/Objects" unique_id=1351332655]
+position = Vector2(1149, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 16
+
+[node name="Object25" type="Sprite2D" parent="Layer0/Objects" unique_id=264553017]
+position = Vector2(1170, 168)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 4
+z_m = 16
+
+[node name="Object26" type="Sprite2D" parent="Layer0/Objects" unique_id=1217433394]
+position = Vector2(1292, 163)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 54
+
+[node name="Object27" type="Sprite2D" parent="Layer0/Objects" unique_id=974593277]
+position = Vector2(1050, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 48
+
+[node name="Object28" type="Sprite2D" parent="Layer0/Objects" unique_id=438303488]
+position = Vector2(1005, 167)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 51
+
+[node name="Object29" type="Sprite2D" parent="Layer0/Objects" unique_id=77052976]
+position = Vector2(800, 127)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 59
+
+[node name="Object30" type="Sprite2D" parent="Layer0/Objects" unique_id=1999945163]
+position = Vector2(839, 131)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 62
+
+[node name="Object31" type="Sprite2D" parent="Layer0/Objects" unique_id=158774339]
+position = Vector2(-191, 151)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 39
+
+[node name="Object32" type="Sprite2D" parent="Layer0/Objects" unique_id=1398120427]
+position = Vector2(216, 165)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 49
+
+[node name="Object33" type="Sprite2D" parent="Layer0/Objects" unique_id=224790395]
+position = Vector2(238, 168)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 4
+z_m = 49
+
+[node name="Object34" type="Sprite2D" parent="Layer0/Objects" unique_id=1792456067]
+position = Vector2(169, 161)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 49
+
+[node name="Object35" type="Sprite2D" parent="Layer0/Objects" unique_id=520440419]
+position = Vector2(1853, 32)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/13"
+z_m = 22
+
+[node name="Object36" type="Sprite2D" parent="Layer0/Objects" unique_id=1683349709]
+position = Vector2(1219, -21)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/14"
+z_m = 16
+
+[node name="Object37" type="Sprite2D" parent="Layer0/Objects" unique_id=406169881]
+position = Vector2(393, -328)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/0"
+z = 1
+z_m = 83
+
+[node name="Object38" type="Sprite2D" parent="Layer0/Objects" unique_id=544078890]
+position = Vector2(428, -202)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 83
+
+[node name="Object39" type="Sprite2D" parent="Layer0/Objects" unique_id=1578294949]
+position = Vector2(452, -155)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z = 4
+z_m = 83
+
+[node name="Object40" type="Sprite2D" parent="Layer0/Objects" unique_id=1354548522]
+position = Vector2(482, -153)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 5
+z_m = 83
+
+[node name="Object41" type="Sprite2D" parent="Layer0/Objects" unique_id=465814929]
+position = Vector2(668, -156)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z_m = 40
+
+[node name="Object42" type="Sprite2D" parent="Layer0/Objects" unique_id=738216580]
+position = Vector2(639, -154)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 40
+
+[node name="Object43" type="Sprite2D" parent="Layer0/Objects" unique_id=383692256]
+position = Vector2(546, -155)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 83
+
+[node name="Object44" type="Sprite2D" parent="Layer0/Objects" unique_id=160283646]
+position = Vector2(580, -153)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 87
+
+[node name="Object45" type="Sprite2D" parent="Layer0/Objects" unique_id=1294310901]
+position = Vector2(902, -224)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 4
+z_m = 40
+
+[node name="Object46" type="Sprite2D" parent="Layer0/Objects" unique_id=945998541]
+position = Vector2(944, -202)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 40
+
+[node name="Object47" type="Sprite2D" parent="Layer0/Objects" unique_id=490726565]
+position = Vector2(954, -155)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z = 5
+z_m = 40
+
+[node name="Object48" type="Sprite2D" parent="Layer0/Objects" unique_id=62271618]
+position = Vector2(977, -155)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 6
+z_m = 40
+
+[node name="Object49" type="Sprite2D" parent="Layer0/Objects" unique_id=972703522]
+position = Vector2(-245, 112)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 4
+z_m = 39
+
+[node name="Object50" type="Sprite2D" parent="Layer0/Objects" unique_id=2104067639]
+position = Vector2(157, 110)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 4
+z_m = 50
+
+[node name="Object51" type="Sprite2D" parent="Layer0/Objects" unique_id=1375460053]
+position = Vector2(749, 67)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 2
+z_m = 59
+
+[node name="Object52" type="Sprite2D" parent="Layer0/Objects" unique_id=30781651]
+position = Vector2(1310, -17)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/1"
+z = 4
+z_m = 16
+
+[node name="Object53" type="Sprite2D" parent="Layer0/Objects" unique_id=178032407]
+position = Vector2(1084, 98)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 4
+z_m = 16
+
+[node name="Object54" type="Sprite2D" parent="Layer0/Objects" unique_id=2026750792]
+position = Vector2(1875, 118)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 5
+z_m = 22
+
+[node name="Object55" type="Sprite2D" parent="Layer0/Objects" unique_id=1939314340]
+position = Vector2(1828, 167)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 6
+z_m = 22
+
+[node name="Object56" type="Sprite2D" parent="Layer0/Objects" unique_id=1421882767]
+position = Vector2(1726, 152)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 22
+
+[node name="Object57" type="Sprite2D" parent="Layer0/Objects" unique_id=646172158]
+position = Vector2(1644, 132)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 61
+
+[node name="Object58" type="Sprite2D" parent="Layer0/Objects" unique_id=674212038]
+position = Vector2(1669, 137)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 22
+
+[node name="Object59" type="Sprite2D" parent="Layer0/Objects" unique_id=824983060]
+position = Vector2(1685, 142)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 22
+
+[node name="Object60" type="Sprite2D" parent="Layer0/Objects" unique_id=447264198]
+position = Vector2(1415, 150)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 16
+
+[node name="Object61" type="Sprite2D" parent="Layer0/Objects" unique_id=898925703]
+position = Vector2(1473, 144)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 16
+
+[node name="Object62" type="Sprite2D" parent="Layer0/Objects" unique_id=2116174529]
+position = Vector2(609, -29)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/1"
+z = 5
+z_m = 40
+
+[node name="Object63" type="Sprite2D" parent="Layer0/Objects" unique_id=1930700979]
+position = Vector2(705, 131)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z = 4
+z_m = 40
+
+[node name="Object64" type="Sprite2D" parent="Layer0/Objects" unique_id=1510387568]
+position = Vector2(727, 136)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 6
+z_m = 40
+
+[node name="Object65" type="Sprite2D" parent="Layer0/Objects" unique_id=1777678695]
+position = Vector2(910, 147)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 40
+
+[node name="Object66" type="Sprite2D" parent="Layer0/Objects" unique_id=1306568895]
+position = Vector2(939, 152)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 40
+
+[node name="Object67" type="Sprite2D" parent="Layer0/Objects" unique_id=32328313]
+position = Vector2(-289, -131)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 3
+z_m = 73
+
+[node name="Object68" type="Sprite2D" parent="Layer0/Objects" unique_id=1110017959]
+position = Vector2(-247, -67)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 73
+
+[node name="Object69" type="Sprite2D" parent="Layer0/Objects" unique_id=1929266490]
+position = Vector2(-222, -65)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 73
+
+[node name="Object70" type="Sprite2D" parent="Layer0/Objects" unique_id=1272899008]
+position = Vector2(-183, -110)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 2
+z_m = 73
+
+[node name="Object71" type="Sprite2D" parent="Layer0/Objects" unique_id=290155132]
+position = Vector2(-161, -64)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z = 3
+z_m = 73
+
+[node name="Object72" type="Sprite2D" parent="Layer0/Objects" unique_id=536856627]
+position = Vector2(-145, -65)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 73
+
+[node name="Tiles" type="Node2D" parent="Layer0" unique_id=299290599]
+
+[node name="TileLayer0" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1615454972]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAD+//7/AgAAAAAAAAD8////AQAAAAAAAAD+////AgAAAAAAAAD//wAAAgAAAAAAAAAAAAEAAgAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer1" type="TileMapLayer" parent="Layer0/Tiles" unique_id=286375813]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAD+//7/AQAAAAAAAAD8////AgAAAAAAAAD+////AQAAAAAAAAD9////AwAAAAAAAAD//wAAAQAAAAAAAAAAAAEAAQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer2" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1366074464]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAD8////AwAAAAAAAAD9////BQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer3" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1012740269]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAD8////BQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="Life" type="Node2D" parent="Layer0" unique_id=591287394]
+
+[node name="Layer1" type="Node2D" parent="." unique_id=922405918]
+script = ExtResource("8_5sr7d")
+tile_set_name = "tile_woodSand"
+
+[node name="Objects" type="Node2D" parent="Layer1" unique_id=933919704]
+
+[node name="Object0" type="Sprite2D" parent="Layer1/Objects" unique_id=1537291900]
+position = Vector2(-623, 71)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/15"
+z = 3
+z_m = 63
+
+[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=1531487865]
+position = Vector2(-595, -145)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/17"
+z = 4
+z_m = 63
+
+[node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=1338502869]
+position = Vector2(-597, -212)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/18"
+z = 5
+z_m = 63
+
+[node name="Tiles" type="Node2D" parent="Layer1" unique_id=378237153]
+
+[node name="TileLayer0" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1300235118]
+tile_map_data = PackedByteArray("AAADAP7/AgAAAAAAAAALAP7/AgAAAAAAAAAEAP7/BQAAAAAAAAAFAP7/BQAAAAAAAAAGAP7/BQAAAAAAAAAIAP7/BQAAAAAAAAAHAP7/BAAAAAAAAAAJAP7/BQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer1" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1215881699]
+tile_map_data = PackedByteArray("AAADAP7/AQAAAAAAAAALAP7/AQAAAAAAAAAEAP7/AwAAAAAAAAAFAP7/AwAAAAAAAAAGAP7/BAAAAAAAAAAIAP7/AwAAAAAAAAAHAP7/BQAAAAAAAAAKAP7/AwAAAAAAAAAJAP7/AwAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer2" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1129282811]
+tile_map_data = PackedByteArray("AAADAP7/BQAAAAAAAAAKAP7/BQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer3" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1904279769]
+tile_map_data = PackedByteArray("AAADAP7/AwAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="Life" type="Node2D" parent="Layer1" unique_id=139011239]
+
+[node name="Npc0" parent="Layer1/Life" unique_id=1023919072 instance=ExtResource("11_gdwed")]
+position = Vector2(497, -143)
+spawn_y = -144
+foothold_id = 48
+range_left = 447
+range_right = 547
+
+[node name="Npc1" parent="Layer1/Life" unique_id=1993175794 instance=ExtResource("12_5jd7c")]
+position = Vector2(667, -143)
+spawn_id = 1
+spawn_y = -144
+foothold_id = 51
+range_left = 617
+range_right = 717
+
+[node name="Npc3" parent="Layer1/Life" unique_id=1026347420 instance=ExtResource("13_7jg3n")]
+position = Vector2(557, -143)
+spawn_id = 3
+spawn_y = -144
+foothold_id = 49
+range_left = 507
+range_right = 607
+
+[node name="Npc4" parent="Layer1/Life" unique_id=1339205310 instance=ExtResource("14_e01ad")]
+position = Vector2(432, -143)
+spawn_id = 4
+spawn_y = -144
+foothold_id = 47
+range_left = 382
+range_right = 482
+
+[node name="Layer2" type="Node2D" parent="." unique_id=554713429]
+script = ExtResource("8_5sr7d")
+tile_set_name = "tile_woodSand"
+
+[node name="Objects" type="Node2D" parent="Layer2" unique_id=206268483]
+
+[node name="Object0" type="Sprite2D" parent="Layer2/Objects" unique_id=1838738269]
+position = Vector2(-623, 146)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/19"
+z = 3
+z_m = 8
+
+[node name="Object1" type="Sprite2D" parent="Layer2/Objects" unique_id=202959700]
+position = Vector2(273, -125)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 78
+
+[node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=1713874965]
+position = Vector2(306, -125)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 78
+
+[node name="Object3" type="Sprite2D" parent="Layer2/Objects" unique_id=1328093969]
+position = Vector2(374, -126)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 78
+
+[node name="Object4" type="Sprite2D" parent="Layer2/Objects" unique_id=522758352]
+position = Vector2(447, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 78
+
+[node name="Object5" type="Sprite2D" parent="Layer2/Objects" unique_id=1539122577]
+position = Vector2(480, -126)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 78
+
+[node name="Object6" type="Sprite2D" parent="Layer2/Objects" unique_id=1177808560]
+position = Vector2(622, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 78
+
+[node name="Object7" type="Sprite2D" parent="Layer2/Objects" unique_id=1686168795]
+position = Vector2(710, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 78
+
+[node name="Object8" type="Sprite2D" parent="Layer2/Objects" unique_id=1273113770]
+position = Vector2(740, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 78
+
+[node name="Object9" type="Sprite2D" parent="Layer2/Objects" unique_id=1699222149]
+position = Vector2(804, -126)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 78
+
+[node name="Object10" type="Sprite2D" parent="Layer2/Objects" unique_id=422401199]
+position = Vector2(872, -126)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 78
+
+[node name="Object11" type="Sprite2D" parent="Layer2/Objects" unique_id=1969419481]
+position = Vector2(894, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 78
+
+[node name="Object12" type="Sprite2D" parent="Layer2/Objects" unique_id=656049628]
+position = Vector2(951, -126)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 78
+
+[node name="Object13" type="Sprite2D" parent="Layer2/Objects" unique_id=1581672817]
+position = Vector2(977, -124)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 78
+
+[node name="Object14" type="Sprite2D" parent="Layer2/Objects" unique_id=36814960]
+position = Vector2(996, -125)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 78
+
+[node name="Object15" type="Sprite2D" parent="Layer2/Objects" unique_id=751545517]
+position = Vector2(1620, -383)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/14"
+z = 3
+z_m = 84
+
+[node name="Object16" type="Sprite2D" parent="Layer2/Objects" unique_id=2133699997]
+position = Vector2(1664, -361)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/1"
+z = 4
+z_m = 84
+
+[node name="Object17" type="Sprite2D" parent="Layer2/Objects" unique_id=637208641]
+position = Vector2(1746, -255)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 5
+z_m = 84
+
+[node name="Object18" type="Sprite2D" parent="Layer2/Objects" unique_id=2075128256]
+position = Vector2(1801, -234)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 6
+z_m = 84
+
+[node name="Object19" type="Sprite2D" parent="Layer2/Objects" unique_id=1983437447]
+position = Vector2(1817, -186)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 7
+z_m = 84
+
+[node name="Object20" type="Sprite2D" parent="Layer2/Objects" unique_id=875542742]
+position = Vector2(1466, -255)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 4
+z_m = 84
+
+[node name="Object21" type="Sprite2D" parent="Layer2/Objects" unique_id=1888624718]
+position = Vector2(1373, -227)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 84
+
+[node name="Object22" type="Sprite2D" parent="Layer2/Objects" unique_id=213919557]
+position = Vector2(1323, -185)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 4
+z_m = 84
+
+[node name="Object23" type="Sprite2D" parent="Layer2/Objects" unique_id=1107260762]
+position = Vector2(1552, -184)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 84
+
+[node name="Object24" type="Sprite2D" parent="Layer2/Objects" unique_id=955990501]
+position = Vector2(1635, -186)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 5
+z_m = 84
+
+[node name="Tiles" type="Node2D" parent="Layer2" unique_id=683575936]
+
+[node name="TileLayer0" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1167742629]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAAMAPv/AgAAAAAAAAANAPz/AgAAAAAAAAAAAPz/AgAAAAAAAAALAPz/AgAAAAAAAAD///3/AgAAAAAAAAABAP3/AgAAAAAAAAAUAP3/AQAAAAAAAAAOAP3/AQAAAAAAAAAPAP3/BQAAAAAAAAAQAP3/BAAAAAAAAAARAP3/BQAAAAAAAAASAP3/BQAAAAAAAAANAP7/AgAAAAAAAAACAP7/AgAAAAAAAAALAP7/AgAAAAAAAAADAP7/BQAAAAAAAAAEAP7/BQAAAAAAAAAFAP7/BQAAAAAAAAAHAP7/BQAAAAAAAAAIAP7/BQAAAAAAAAAJAP7/BQAAAAAAAAAGAP7/BAAAAAAAAAAMAP//AgAAAAAAAAACAP//AgAAAAAAAAABAAAAAgAAAAAAAAANAAAAAgAAAAAAAAAOAAEAAgAAAAAAAAANAAIAAQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer1" type="TileMapLayer" parent="Layer2/Tiles" unique_id=2147156379]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAAMAPv/AQAAAAAAAAANAPz/AQAAAAAAAAAAAPz/AQAAAAAAAAALAPz/AQAAAAAAAAD///3/AQAAAAAAAAABAP3/AQAAAAAAAAAUAP3/AgAAAAAAAAAOAP3/AgAAAAAAAAAPAP3/AwAAAAAAAAAQAP3/BQAAAAAAAAARAP3/AwAAAAAAAAASAP3/AwAAAAAAAAATAP3/BQAAAAAAAAANAP7/AQAAAAAAAAACAP7/AQAAAAAAAAALAP7/AQAAAAAAAAADAP7/BAAAAAAAAAAEAP7/BAAAAAAAAAAFAP7/BAAAAAAAAAAHAP7/AwAAAAAAAAAIAP7/AwAAAAAAAAAJAP7/BAAAAAAAAAAGAP7/BQAAAAAAAAAKAP7/BAAAAAAAAAAMAP//AQAAAAAAAAACAP//AQAAAAAAAAABAAAAAQAAAAAAAAANAAAAAQAAAAAAAAAOAAEAAQAAAAAAAAANAAIAAgAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer2" type="TileMapLayer" parent="Layer2/Tiles" unique_id=2085822163]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAAOAP3/BQAAAAAAAAATAP3/AwAAAAAAAAACAP7/BQAAAAAAAAAKAP7/BQAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="TileLayer3" type="TileMapLayer" parent="Layer2/Tiles" unique_id=621361991]
+position = Vector2(45, 30)
+tile_map_data = PackedByteArray("AAAOAP3/AwAAAAAAAAACAP7/AwAAAAAAAAA=")
+tile_set = ExtResource("10_4tlc6")
+rendering_quadrant_size = 1
+
+[node name="Life" type="Node2D" parent="Layer2" unique_id=1864512737]
+
+[node name="Layer3" type="Node2D" parent="." unique_id=1901417297]
+script = ExtResource("8_5sr7d")
+
+[node name="Objects" type="Node2D" parent="Layer3" unique_id=94518666]
+
+[node name="Object0" type="Sprite2D" parent="Layer3/Objects" unique_id=589295349]
+position = Vector2(0, 217)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/0"
+z = 1
+
+[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=1383568501]
+position = Vector2(800, 217)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/0"
+z = 1
+z_m = 1
+
+[node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=155056355]
+position = Vector2(-444, 167)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/21"
+z = 1
+
+[node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=65943981]
+position = Vector2(363, 244)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+
+[node name="Object4" type="Sprite2D" parent="Layer3/Objects" unique_id=1887569681]
+position = Vector2(318, 225)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+
+[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=1115469579]
+position = Vector2(86, 211)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/3"
+z = 3
+
+[node name="Object6" type="Sprite2D" parent="Layer3/Objects" unique_id=1193532307]
+position = Vector2(-515, 121)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/19"
+
+[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1406679944]
+position = Vector2(1600, 217)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/0"
+z = 1
+z_m = 2
+
+[node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=2000743802]
+position = Vector2(-800, 217)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/0"
+z = 1
+
+[node name="Object9" type="Sprite2D" parent="Layer3/Objects" unique_id=1542882696]
+position = Vector2(-904, 333)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/2"
+z = 3
+
+[node name="Object10" type="Sprite2D" parent="Layer3/Objects" unique_id=940331379]
+position = Vector2(-504, 346)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/1"
+z = 3
+
+[node name="Object11" type="Sprite2D" parent="Layer3/Objects" unique_id=1853576604]
+position = Vector2(-104, 333)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/2"
+z = 3
+
+[node name="Object12" type="Sprite2D" parent="Layer3/Objects" unique_id=1522252023]
+position = Vector2(296, 346)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/1"
+z = 3
+
+[node name="Object13" type="Sprite2D" parent="Layer3/Objects" unique_id=1962985004]
+position = Vector2(696, 333)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/2"
+z = 3
+z_m = 1
+
+[node name="Object14" type="Sprite2D" parent="Layer3/Objects" unique_id=1672538429]
+position = Vector2(1096, 346)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/1"
+z = 3
+z_m = 1
+
+[node name="Object15" type="Sprite2D" parent="Layer3/Objects" unique_id=467073996]
+position = Vector2(1496, 333)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/2"
+z = 3
+z_m = 2
+
+[node name="Object16" type="Sprite2D" parent="Layer3/Objects" unique_id=489686386]
+position = Vector2(1896, 346)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/foot/1"
+z = 3
+z_m = 2
+
+[node name="Object17" type="Sprite2D" parent="Layer3/Objects" unique_id=721326984]
+position = Vector2(386, -120)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/0"
+z = 3
+z_m = 82
+
+[node name="Object18" type="Sprite2D" parent="Layer3/Objects" unique_id=1380760784]
+position = Vector2(386, -80)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 77
+
+[node name="Object19" type="Sprite2D" parent="Layer3/Objects" unique_id=605050468]
+position = Vector2(386, -38)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 76
+
+[node name="Object20" type="Sprite2D" parent="Layer3/Objects" unique_id=348011742]
+position = Vector2(386, 4)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 72
+
+[node name="Object21" type="Sprite2D" parent="Layer3/Objects" unique_id=1361037166]
+position = Vector2(386, 46)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 68
+
+[node name="Object22" type="Sprite2D" parent="Layer3/Objects" unique_id=968125083]
+position = Vector2(386, 88)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+
+[node name="Object23" type="Sprite2D" parent="Layer3/Objects" unique_id=1311597340]
+position = Vector2(386, 130)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+
+[node name="Object24" type="Sprite2D" parent="Layer3/Objects" unique_id=362587619]
+position = Vector2(386, 166)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/2"
+z = 3
+
+[node name="Object25" type="Sprite2D" parent="Layer3/Objects" unique_id=1897170713]
+position = Vector2(974, -121)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/0"
+z = 3
+z_m = 66
+
+[node name="Object26" type="Sprite2D" parent="Layer3/Objects" unique_id=1591286611]
+position = Vector2(974, -82)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 66
+
+[node name="Object27" type="Sprite2D" parent="Layer3/Objects" unique_id=72551755]
+position = Vector2(974, -41)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 66
+
+[node name="Object28" type="Sprite2D" parent="Layer3/Objects" unique_id=1250361714]
+position = Vector2(974, -1)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 66
+
+[node name="Object29" type="Sprite2D" parent="Layer3/Objects" unique_id=2144194887]
+position = Vector2(974, 39)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 66
+
+[node name="Object30" type="Sprite2D" parent="Layer3/Objects" unique_id=1749330969]
+position = Vector2(974, 80)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 66
+
+[node name="Object31" type="Sprite2D" parent="Layer3/Objects" unique_id=656405259]
+position = Vector2(974, 122)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 1
+
+[node name="Object32" type="Sprite2D" parent="Layer3/Objects" unique_id=60430162]
+position = Vector2(974, 158)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/2"
+z = 3
+z_m = 1
+
+[node name="Object33" type="Sprite2D" parent="Layer3/Objects" unique_id=973416950]
+position = Vector2(-711, 284)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+
+[node name="Object34" type="Sprite2D" parent="Layer3/Objects" unique_id=68448966]
+position = Vector2(-777, 284)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+
+[node name="Object35" type="Sprite2D" parent="Layer3/Objects" unique_id=103435604]
+position = Vector2(-592, 282)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+
+[node name="Object36" type="Sprite2D" parent="Layer3/Objects" unique_id=2114580592]
+position = Vector2(-549, 279)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+
+[node name="Object37" type="Sprite2D" parent="Layer3/Objects" unique_id=444590211]
+position = Vector2(-1040, 244)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+
+[node name="Object38" type="Sprite2D" parent="Layer3/Objects" unique_id=597873497]
+position = Vector2(42, 282)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+
+[node name="Object39" type="Sprite2D" parent="Layer3/Objects" unique_id=811240458]
+position = Vector2(104, 284)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+
+[node name="Object40" type="Sprite2D" parent="Layer3/Objects" unique_id=1746189371]
+position = Vector2(481, 259)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 2
+z_m = 1
+
+[node name="Object41" type="Sprite2D" parent="Layer3/Objects" unique_id=662693929]
+position = Vector2(854, 284)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+z_m = 1
+
+[node name="Object42" type="Sprite2D" parent="Layer3/Objects" unique_id=2046697453]
+position = Vector2(912, 284)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 1
+
+[node name="Object43" type="Sprite2D" parent="Layer3/Objects" unique_id=1216612762]
+position = Vector2(1296, 256)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+z_m = 2
+
+[node name="Object44" type="Sprite2D" parent="Layer3/Objects" unique_id=534653556]
+position = Vector2(1654, 282)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 2
+
+[node name="Object45" type="Sprite2D" parent="Layer3/Objects" unique_id=1893843485]
+position = Vector2(1840, 280)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+z_m = 2
+
+[node name="Object46" type="Sprite2D" parent="Layer3/Objects" unique_id=469445089]
+position = Vector2(1876, 278)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 2
+z_m = 2
+
+[node name="Object47" type="Sprite2D" parent="Layer3/Objects" unique_id=1695461681]
+position = Vector2(1912, 274)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 2
+z_m = 2
+
+[node name="Tiles" type="Node2D" parent="Layer3" unique_id=246543318]
+
+[node name="Life" type="Node2D" parent="Layer3" unique_id=1399497478]
+
+[node name="Npc2" parent="Layer3/Life" unique_id=1950770220 instance=ExtResource("15_wube1")]
+position = Vector2(-285, 176)
+spawn_id = 2
+spawn_y = 172
+foothold_id = 130
+range_left = -335
+range_right = -235
+
+[node name="Layer4" type="Node2D" parent="." unique_id=1462675581]
+script = ExtResource("8_5sr7d")
+
+[node name="Objects" type="Node2D" parent="Layer4" unique_id=930461275]
+
+[node name="Object0" type="Sprite2D" parent="Layer4/Objects" unique_id=1752975044]
+position = Vector2(1285, 286)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 3
+
+[node name="Object1" type="Sprite2D" parent="Layer4/Objects" unique_id=1694420273]
+position = Vector2(252, 151)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 5
+z_m = 10
+
+[node name="Object2" type="Sprite2D" parent="Layer4/Objects" unique_id=1235389664]
+position = Vector2(166, 206)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 21
+
+[node name="Object3" type="Sprite2D" parent="Layer4/Objects" unique_id=1516246612]
+position = Vector2(1466, -21)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/14"
+z = 4
+z_m = 17
+
+[node name="Object4" type="Sprite2D" parent="Layer4/Objects" unique_id=1930861319]
+position = Vector2(-122, 105)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 4
+z_m = 35
+
+[node name="Object5" type="Sprite2D" parent="Layer4/Objects" unique_id=761814651]
+position = Vector2(505, 136)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 30
+
+[node name="Object6" type="Sprite2D" parent="Layer4/Objects" unique_id=169661327]
+position = Vector2(861, 175)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/8"
+z = 3
+z_m = 27
+
+[node name="Object7" type="Sprite2D" parent="Layer4/Objects" unique_id=171402579]
+position = Vector2(-1054, 281)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+z_m = 4
+
+[node name="Object8" type="Sprite2D" parent="Layer4/Objects" unique_id=1935584433]
+position = Vector2(-876, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 44
+
+[node name="Object9" type="Sprite2D" parent="Layer4/Objects" unique_id=1393368005]
+position = Vector2(-816, 163)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/3"
+z = 3
+z_m = 55
+
+[node name="Object10" type="Sprite2D" parent="Layer4/Objects" unique_id=1149110184]
+position = Vector2(-1030, 128)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 36
+
+[node name="Object11" type="Sprite2D" parent="Layer4/Objects" unique_id=1357947755]
+position = Vector2(1614, 89)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/2"
+z = 3
+z_m = 17
+
+[node name="Object12" type="Sprite2D" parent="Layer4/Objects" unique_id=693608929]
+position = Vector2(-484, 187)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/8"
+z = 3
+z_m = 12
+
+[node name="Object13" type="Sprite2D" parent="Layer4/Objects" unique_id=70470790]
+position = Vector2(-918, 230)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/6"
+z = 3
+z_m = 6
+
+[node name="Object14" type="Sprite2D" parent="Layer4/Objects" unique_id=1981236595]
+position = Vector2(-842, 256)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/7"
+z = 3
+z_m = 6
+
+[node name="Object15" type="Sprite2D" parent="Layer4/Objects" unique_id=685726672]
+position = Vector2(1732, 251)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+z_m = 7
+
+[node name="Object16" type="Sprite2D" parent="Layer4/Objects" unique_id=1339909334]
+position = Vector2(-909, 146)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/9"
+z = 5
+z_m = 44
+
+[node name="Object17" type="Sprite2D" parent="Layer4/Objects" unique_id=741907986]
+position = Vector2(-949, 158)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/10"
+z = 4
+z_m = 44
+
+[node name="Object18" type="Sprite2D" parent="Layer4/Objects" unique_id=1979500998]
+position = Vector2(1958, 213)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 18
+
+[node name="Object19" type="Sprite2D" parent="Layer4/Objects" unique_id=1529200174]
+position = Vector2(930, 192)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 29
+
+[node name="Object20" type="Sprite2D" parent="Layer4/Objects" unique_id=788681699]
+position = Vector2(1153, 212)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 9
+
+[node name="Object21" type="Sprite2D" parent="Layer4/Objects" unique_id=1064496935]
+position = Vector2(1201, 228)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/0"
+z = 3
+z_m = 9
+
+[node name="Object22" type="Sprite2D" parent="Layer4/Objects" unique_id=819705822]
+position = Vector2(212, 246)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 10
+
+[node name="Object23" type="Sprite2D" parent="Layer4/Objects" unique_id=1750558697]
+position = Vector2(-538, 239)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/2"
+z = 3
+z_m = 12
+
+[node name="Object24" type="Sprite2D" parent="Layer4/Objects" unique_id=152343667]
+position = Vector2(33, 174)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+z_m = 37
+
+[node name="Object25" type="Sprite2D" parent="Layer4/Objects" unique_id=1403622937]
+position = Vector2(1252, 132)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/3"
+z = 3
+z_m = 9
+
+[node name="Object26" type="Sprite2D" parent="Layer4/Objects" unique_id=1271670406]
+position = Vector2(644, 196)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/3"
+z = 3
+z_m = 28
+
+[node name="Object27" type="Sprite2D" parent="Layer4/Objects" unique_id=289190847]
+position = Vector2(681, 209)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/4"
+z = 3
+z_m = 23
+
+[node name="Object28" type="Sprite2D" parent="Layer4/Objects" unique_id=929107678]
+position = Vector2(-1103, 230)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/8"
+z = 3
+z_m = 4
+
+[node name="Object29" type="Sprite2D" parent="Layer4/Objects" unique_id=876791394]
+position = Vector2(662, 278)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+z_m = 5
+
+[node name="Object30" type="Sprite2D" parent="Layer4/Objects" unique_id=1924304942]
+position = Vector2(1103, 238)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/1"
+z = 3
+z_m = 11
+
+[node name="Object31" type="Sprite2D" parent="Layer4/Objects" unique_id=41673299]
+position = Vector2(-1129, 176)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 42
+
+[node name="Object32" type="Sprite2D" parent="Layer4/Objects" unique_id=2100509165]
+position = Vector2(-72, 185)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 35
+
+[node name="Object33" type="Sprite2D" parent="Layer4/Objects" unique_id=47291418]
+position = Vector2(-31, 203)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 25
+
+[node name="Object34" type="Sprite2D" parent="Layer4/Objects" unique_id=221175684]
+position = Vector2(1, 138)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 37
+
+[node name="Object35" type="Sprite2D" parent="Layer4/Objects" unique_id=871674541]
+position = Vector2(118, 157)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 53
+
+[node name="Object36" type="Sprite2D" parent="Layer4/Objects" unique_id=1698948010]
+position = Vector2(147, 166)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 53
+
+[node name="Object37" type="Sprite2D" parent="Layer4/Objects" unique_id=1910862427]
+position = Vector2(-318, 172)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 43
+
+[node name="Object38" type="Sprite2D" parent="Layer4/Objects" unique_id=1154245911]
+position = Vector2(-249, 186)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 4
+z_m = 33
+
+[node name="Object39" type="Sprite2D" parent="Layer4/Objects" unique_id=856876680]
+position = Vector2(-1173, 195)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 31
+
+[node name="Object40" type="Sprite2D" parent="Layer4/Objects" unique_id=1448744211]
+position = Vector2(-713, 225)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 13
+
+[node name="Object41" type="Sprite2D" parent="Layer4/Objects" unique_id=2077470290]
+position = Vector2(312, 177)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 10
+
+[node name="Object42" type="Sprite2D" parent="Layer4/Objects" unique_id=1820473458]
+position = Vector2(407, 180)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 38
+
+[node name="Object43" type="Sprite2D" parent="Layer4/Objects" unique_id=1522710576]
+position = Vector2(126, 221)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 14
+
+[node name="Object44" type="Sprite2D" parent="Layer4/Objects" unique_id=2067023997]
+position = Vector2(674, 153)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 41
+
+[node name="Object45" type="Sprite2D" parent="Layer4/Objects" unique_id=127768480]
+position = Vector2(706, 162)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 41
+
+[node name="Object46" type="Sprite2D" parent="Layer4/Objects" unique_id=601818949]
+position = Vector2(748, 177)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 41
+
+[node name="Object47" type="Sprite2D" parent="Layer4/Objects" unique_id=665821848]
+position = Vector2(526, 196)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 2
+z_m = 30
+
+[node name="Object48" type="Sprite2D" parent="Layer4/Objects" unique_id=246120687]
+position = Vector2(993, 213)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 19
+
+[node name="Object49" type="Sprite2D" parent="Layer4/Objects" unique_id=1462681697]
+position = Vector2(1046, 203)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 24
+
+[node name="Object50" type="Sprite2D" parent="Layer4/Objects" unique_id=223193332]
+position = Vector2(1101, 194)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 32
+
+[node name="Object51" type="Sprite2D" parent="Layer4/Objects" unique_id=353740277]
+position = Vector2(1805, 212)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 20
+
+[node name="Object52" type="Sprite2D" parent="Layer4/Objects" unique_id=255853028]
+position = Vector2(1863, 202)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 26
+
+[node name="Object53" type="Sprite2D" parent="Layer4/Objects" unique_id=896465260]
+position = Vector2(1889, 196)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 2
+z_m = 26
+
+[node name="Object54" type="Sprite2D" parent="Layer4/Objects" unique_id=260583688]
+position = Vector2(1474, 210)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 17
+
+[node name="Object55" type="Sprite2D" parent="Layer4/Objects" unique_id=212381548]
+position = Vector2(1571, 189)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+z_m = 17
+
+[node name="Object56" type="Sprite2D" parent="Layer4/Objects" unique_id=186030058]
+position = Vector2(-683, 157)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/7"
+z = 3
+z_m = 47
+
+[node name="Object57" type="Sprite2D" parent="Layer4/Objects" unique_id=1854549543]
+position = Vector2(-640, 169)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 4
+z_m = 47
+
+[node name="Object58" type="Sprite2D" parent="Layer4/Objects" unique_id=1064089005]
+position = Vector2(-673, 221)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/9"
+z = 3
+z_m = 15
+
+[node name="Object59" type="Sprite2D" parent="Layer4/Objects" unique_id=221523731]
+position = Vector2(-378, 175)
+script = ExtResource("9_ausr3")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/nature/8"
+z = 3
+
+[node name="Tiles" type="Node2D" parent="Layer4" unique_id=585126257]
+
+[node name="Life" type="Node2D" parent="Layer4" unique_id=178891423]
+
+[node name="Layer5" type="Node2D" parent="." unique_id=478448287]
+script = ExtResource("8_5sr7d")
+
+[node name="Objects" type="Node2D" parent="Layer5" unique_id=444277736]
+
+[node name="Tiles" type="Node2D" parent="Layer5" unique_id=1919052415]
+
+[node name="Life" type="Node2D" parent="Layer5" unique_id=608226320]
+
+[node name="Layer6" type="Node2D" parent="." unique_id=2139514762]
+script = ExtResource("8_5sr7d")
+
+[node name="Objects" type="Node2D" parent="Layer6" unique_id=524050784]
+
+[node name="Tiles" type="Node2D" parent="Layer6" unique_id=1702232388]
+
+[node name="Life" type="Node2D" parent="Layer6" unique_id=1607324946]
+
+[node name="Layer7" type="Node2D" parent="." unique_id=661912239]
+script = ExtResource("8_5sr7d")
+
+[node name="Objects" type="Node2D" parent="Layer7" unique_id=1276633199]
+
+[node name="Tiles" type="Node2D" parent="Layer7" unique_id=919234465]
+
+[node name="Life" type="Node2D" parent="Layer7" unique_id=1614516604]
+
+[node name="Portals" type="Node2D" parent="." unique_id=1197677985]
+
+[node name="Portal0" type="Sprite2D" parent="Portals" unique_id=1151493544]
+position = Vector2(-520, 41)
+script = ExtResource("16_1dldt")
+portal_name = "sp"
+
+[node name="Portal1" type="Sprite2D" parent="Portals" unique_id=5914887]
+position = Vector2(-425, 23)
+script = ExtResource("16_1dldt")
+id = 1
+portal_name = "sp"
+
+[node name="Portal2" type="Sprite2D" parent="Portals" unique_id=276285606]
+position = Vector2(584, 96)
+script = ExtResource("16_1dldt")
+id = 2
+portal_name = "sp"
+
+[node name="Portal3" type="Sprite2D" parent="Portals" unique_id=278005908]
+position = Vector2(1361, -248)
+script = ExtResource("16_1dldt")
+id = 3
+portal_name = "sp"
+
+[node name="Portal4" type="Sprite2D" parent="Portals" unique_id=1015423326]
+position = Vector2(-616, 83)
+script = ExtResource("16_1dldt")
+id = 4
+portal_name = "st00"
+type = 1
+
+[node name="Portal5" type="Sprite2D" parent="Portals" unique_id=284487479]
+position = Vector2(1860, 179)
+script = ExtResource("16_1dldt")
+id = 5
+portal_name = "east00"
+type = 2
+target_map = 10007010
+target_portal_name = "west00"
+
+[node name="Portal6" type="Sprite2D" parent="Portals" unique_id=423717531]
+position = Vector2(265, -112)
+script = ExtResource("16_1dldt")
+id = 6
+portal_name = "tp"
+type = 6
+
+[node name="Portal7" type="Sprite2D" parent="Portals" unique_id=493971531]
+position = Vector2(346, -142)
+script = ExtResource("16_1dldt")
+id = 7
+portal_name = "tp"
+type = 6
+
+[node name="Portal8" type="Sprite2D" parent="Portals" unique_id=2060178971]
+position = Vector2(737, -143)
+script = ExtResource("16_1dldt")
+id = 8
+portal_name = "tp"
+type = 6
+
+[node name="Portal9" type="Sprite2D" parent="Portals" unique_id=1644240133]
+position = Vector2(811, -142)
+script = ExtResource("16_1dldt")
+id = 9
+portal_name = "tp"
+type = 6
+
+[node name="Portal10" type="Sprite2D" parent="Portals" unique_id=1078286778]
+position = Vector2(890, -143)
+script = ExtResource("16_1dldt")
+id = 10
+portal_name = "tp"
+type = 6
+
+[node name="Portal11" type="Sprite2D" parent="Portals" unique_id=924519522]
+position = Vector2(966, -143)
+script = ExtResource("16_1dldt")
+id = 11
+portal_name = "tp"
+type = 6
+
+[node name="Foregrounds" type="Node2D" parent="." unique_id=1558728370]
+
+[node name="Footholds" type="Node2D" parent="." unique_id=1131110858]
+
+[node name="Foothold1" type="Node2D" parent="Footholds" unique_id=1498888592]
+position = Vector2(-343, -30)
+script = ExtResource("17_8ammk")
+id = 1
+group = 73
+end = Vector2i(0, -23)
+next_id = 2
+
+[node name="Foothold2" type="Node2D" parent="Footholds" unique_id=1144238899]
+position = Vector2(-343, -53)
+script = ExtResource("17_8ammk")
+id = 2
+group = 73
+end = Vector2i(56, 0)
+prev_id = 1
+next_id = 3
+
+[node name="Foothold3" type="Node2D" parent="Footholds" unique_id=2108625489]
+position = Vector2(-287, -53)
+script = ExtResource("17_8ammk")
+id = 3
+group = 73
+end = Vector2i(62, 0)
+prev_id = 2
+next_id = 4
+
+[node name="Foothold4" type="Node2D" parent="Footholds" unique_id=1654803549]
+position = Vector2(-225, -53)
+script = ExtResource("17_8ammk")
+id = 4
+group = 73
+end = Vector2i(62, 0)
+prev_id = 3
+next_id = 5
+
+[node name="Foothold5" type="Node2D" parent="Footholds" unique_id=1449775628]
+position = Vector2(-163, -53)
+script = ExtResource("17_8ammk")
+id = 5
+group = 73
+end = Vector2i(28, 0)
+prev_id = 4
+next_id = 6
+
+[node name="Foothold6" type="Node2D" parent="Footholds" unique_id=1458902658]
+position = Vector2(-135, -53)
+script = ExtResource("17_8ammk")
+id = 6
+group = 73
+end = Vector2i(28, 0)
+prev_id = 5
+next_id = 7
+
+[node name="Foothold7" type="Node2D" parent="Footholds" unique_id=1843708075]
+position = Vector2(-107, -53)
+script = ExtResource("17_8ammk")
+id = 7
+group = 73
+end = Vector2i(0, 23)
+prev_id = 6
+
+[node name="Foothold8" type="Node2D" parent="Footholds" unique_id=1864541151]
+position = Vector2(-163, -90)
+script = ExtResource("17_8ammk")
+id = 8
+group = 80
+end = Vector2i(0, -23)
+next_id = 9
+
+[node name="Foothold9" type="Node2D" parent="Footholds" unique_id=807570438]
+position = Vector2(-163, -113)
+script = ExtResource("17_8ammk")
+id = 9
+group = 80
+end = Vector2i(56, 0)
+prev_id = 8
+next_id = 10
+
+[node name="Foothold10" type="Node2D" parent="Footholds" unique_id=1943046004]
+position = Vector2(-107, -113)
+script = ExtResource("17_8ammk")
+id = 10
+group = 80
+end = Vector2i(0, 23)
+prev_id = 9
+
+[node name="Foothold11" type="Node2D" parent="Footholds" unique_id=1706395910]
+position = Vector2(-73, 30)
+script = ExtResource("17_8ammk")
+id = 11
+group = 69
+end = Vector2i(0, -23)
+next_id = 12
+
+[node name="Foothold12" type="Node2D" parent="Footholds" unique_id=1151957173]
+position = Vector2(-73, 7)
+script = ExtResource("17_8ammk")
+id = 12
+group = 69
+end = Vector2i(56, 0)
+prev_id = 11
+next_id = 13
+
+[node name="Foothold13" type="Node2D" parent="Footholds" unique_id=406963445]
+position = Vector2(-17, 7)
+script = ExtResource("17_8ammk")
+id = 13
+group = 69
+end = Vector2i(0, 23)
+prev_id = 12
+
+[node name="Foothold14" type="Node2D" parent="Footholds" unique_id=310170135]
+position = Vector2(17, 90)
+script = ExtResource("17_8ammk")
+id = 14
+group = 65
+end = Vector2i(0, -23)
+next_id = 15
+
+[node name="Foothold15" type="Node2D" parent="Footholds" unique_id=1119935656]
+position = Vector2(17, 67)
+script = ExtResource("17_8ammk")
+id = 15
+group = 65
+end = Vector2i(56, 0)
+prev_id = 14
+next_id = 16
+
+[node name="Foothold16" type="Node2D" parent="Footholds" unique_id=847785623]
+position = Vector2(73, 67)
+script = ExtResource("17_8ammk")
+id = 16
+group = 65
+end = Vector2i(0, 23)
+prev_id = 15
+
+[node name="Foothold17" type="Node2D" parent="Footholds" unique_id=216741798]
+position = Vector2(-906, -8)
+script = ExtResource("17_8ammk")
+id = 17
+group = 67
+end = Vector2i(11, -18)
+next_id = 18
+
+[node name="Foothold18" type="Node2D" parent="Footholds" unique_id=928897488]
+position = Vector2(-895, -26)
+script = ExtResource("17_8ammk")
+id = 18
+group = 67
+end = Vector2i(17, -12)
+prev_id = 17
+next_id = 19
+
+[node name="Foothold19" type="Node2D" parent="Footholds" unique_id=1223786855]
+position = Vector2(-878, -38)
+script = ExtResource("17_8ammk")
+id = 19
+group = 67
+end = Vector2i(13, 0)
+prev_id = 18
+next_id = 20
+
+[node name="Foothold20" type="Node2D" parent="Footholds" unique_id=595925925]
+position = Vector2(-865, -38)
+script = ExtResource("17_8ammk")
+id = 20
+group = 67
+end = Vector2i(15, 5)
+prev_id = 19
+next_id = 21
+
+[node name="Foothold21" type="Node2D" parent="Footholds" unique_id=1731791051]
+position = Vector2(-850, -33)
+script = ExtResource("17_8ammk")
+id = 21
+group = 67
+end = Vector2i(20, 2)
+prev_id = 20
+next_id = 22
+
+[node name="Foothold22" type="Node2D" parent="Footholds" unique_id=1744088991]
+position = Vector2(-830, -31)
+script = ExtResource("17_8ammk")
+id = 22
+group = 67
+end = Vector2i(6, -3)
+prev_id = 21
+next_id = 23
+
+[node name="Foothold23" type="Node2D" parent="Footholds" unique_id=1765754635]
+position = Vector2(-824, -34)
+script = ExtResource("17_8ammk")
+id = 23
+group = 67
+end = Vector2i(12, 1)
+prev_id = 22
+next_id = 24
+
+[node name="Foothold24" type="Node2D" parent="Footholds" unique_id=589939977]
+position = Vector2(-812, -33)
+script = ExtResource("17_8ammk")
+id = 24
+group = 67
+end = Vector2i(10, 5)
+prev_id = 23
+next_id = 25
+
+[node name="Foothold25" type="Node2D" parent="Footholds" unique_id=1937681688]
+position = Vector2(-802, -28)
+script = ExtResource("17_8ammk")
+id = 25
+group = 67
+end = Vector2i(28, 6)
+prev_id = 24
+next_id = 26
+
+[node name="Foothold26" type="Node2D" parent="Footholds" unique_id=294333505]
+position = Vector2(-774, -22)
+script = ExtResource("17_8ammk")
+id = 26
+group = 67
+end = Vector2i(8, -5)
+prev_id = 25
+next_id = 27
+
+[node name="Foothold27" type="Node2D" parent="Footholds" unique_id=2014447237]
+position = Vector2(-766, -27)
+script = ExtResource("17_8ammk")
+id = 27
+group = 67
+end = Vector2i(10, 2)
+prev_id = 26
+next_id = 28
+
+[node name="Foothold28" type="Node2D" parent="Footholds" unique_id=1340594288]
+position = Vector2(-756, -25)
+script = ExtResource("17_8ammk")
+id = 28
+group = 67
+end = Vector2i(6, 6)
+prev_id = 27
+next_id = 29
+
+[node name="Foothold29" type="Node2D" parent="Footholds" unique_id=69276017]
+position = Vector2(-750, -19)
+script = ExtResource("17_8ammk")
+id = 29
+group = 67
+end = Vector2i(20, 4)
+prev_id = 28
+next_id = 30
+
+[node name="Foothold30" type="Node2D" parent="Footholds" unique_id=219093811]
+position = Vector2(-730, -15)
+script = ExtResource("17_8ammk")
+id = 30
+group = 67
+end = Vector2i(7, -6)
+prev_id = 29
+next_id = 31
+
+[node name="Foothold31" type="Node2D" parent="Footholds" unique_id=613598250]
+position = Vector2(-723, -21)
+script = ExtResource("17_8ammk")
+id = 31
+group = 67
+end = Vector2i(13, 0)
+prev_id = 30
+next_id = 32
+
+[node name="Foothold32" type="Node2D" parent="Footholds" unique_id=829787191]
+position = Vector2(-710, -21)
+script = ExtResource("17_8ammk")
+id = 32
+group = 67
+end = Vector2i(6, 4)
+prev_id = 31
+next_id = 33
+
+[node name="Foothold33" type="Node2D" parent="Footholds" unique_id=1632987135]
+position = Vector2(-704, -17)
+script = ExtResource("17_8ammk")
+id = 33
+group = 67
+end = Vector2i(9, 12)
+prev_id = 32
+next_id = 34
+
+[node name="Foothold34" type="Node2D" parent="Footholds" unique_id=1226919169]
+position = Vector2(-695, -5)
+script = ExtResource("17_8ammk")
+id = 34
+group = 67
+end = Vector2i(6, 19)
+prev_id = 33
+next_id = 35
+
+[node name="Foothold35" type="Node2D" parent="Footholds" unique_id=667320385]
+position = Vector2(-689, 14)
+script = ExtResource("17_8ammk")
+id = 35
+group = 67
+end = Vector2i(4, 26)
+prev_id = 34
+
+[node name="Foothold36" type="Node2D" parent="Footholds" unique_id=665129444]
+position = Vector2(-953, 12)
+script = ExtResource("17_8ammk")
+id = 36
+group = 67
+end = Vector2i(7, -2)
+next_id = 37
+
+[node name="Foothold37" type="Node2D" parent="Footholds" unique_id=1624997641]
+position = Vector2(-946, 10)
+script = ExtResource("17_8ammk")
+id = 37
+group = 67
+end = Vector2i(6, 3)
+prev_id = 36
+
+[node name="Foothold38" type="Node2D" parent="Footholds" unique_id=1206626326]
+position = Vector2(-867, 3)
+script = ExtResource("17_8ammk")
+id = 38
+group = 67
+end = Vector2i(10, 0)
+next_id = 39
+
+[node name="Foothold39" type="Node2D" parent="Footholds" unique_id=1153746413]
+position = Vector2(-857, 3)
+script = ExtResource("17_8ammk")
+id = 39
+group = 67
+end = Vector2i(4, 3)
+prev_id = 38
+
+[node name="Foothold40" type="Node2D" parent="Footholds" unique_id=1880882958]
+position = Vector2(-938, 28)
+script = ExtResource("17_8ammk")
+id = 40
+group = 67
+end = Vector2i(6, 1)
+next_id = 41
+
+[node name="Foothold41" type="Node2D" parent="Footholds" unique_id=1163543930]
+position = Vector2(-932, 29)
+script = ExtResource("17_8ammk")
+id = 41
+group = 67
+end = Vector2i(33, -1)
+prev_id = 40
+next_id = 42
+
+[node name="Foothold42" type="Node2D" parent="Footholds" unique_id=1295116934]
+position = Vector2(-899, 28)
+script = ExtResource("17_8ammk")
+id = 42
+group = 67
+end = Vector2i(15, -2)
+prev_id = 41
+next_id = 43
+
+[node name="Foothold43" type="Node2D" parent="Footholds" unique_id=1143410730]
+position = Vector2(-884, 26)
+script = ExtResource("17_8ammk")
+id = 43
+group = 67
+end = Vector2i(17, -7)
+prev_id = 42
+
+[node name="Foothold44" type="Node2D" parent="Footholds" unique_id=1918660865]
+position = Vector2(242, -120)
+script = ExtResource("17_8ammk")
+id = 44
+layer = 1
+group = 81
+end = Vector2i(0, -23)
+next_id = 45
+
+[node name="Foothold45" type="Node2D" parent="Footholds" unique_id=1679313457]
+position = Vector2(242, -143)
+script = ExtResource("17_8ammk")
+id = 45
+layer = 1
+group = 81
+end = Vector2i(56, 0)
+prev_id = 44
+next_id = 46
+
+[node name="Foothold46" type="Node2D" parent="Footholds" unique_id=1439987159]
+position = Vector2(298, -143)
+script = ExtResource("17_8ammk")
+id = 46
+layer = 1
+group = 81
+end = Vector2i(62, 0)
+prev_id = 45
+next_id = 47
+
+[node name="Foothold47" type="Node2D" parent="Footholds" unique_id=2045132581]
+position = Vector2(360, -143)
+script = ExtResource("17_8ammk")
+id = 47
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 46
+next_id = 48
+
+[node name="Foothold48" type="Node2D" parent="Footholds" unique_id=1804516205]
+position = Vector2(450, -143)
+script = ExtResource("17_8ammk")
+id = 48
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 47
+next_id = 49
+
+[node name="Foothold49" type="Node2D" parent="Footholds" unique_id=855192426]
+position = Vector2(540, -143)
+script = ExtResource("17_8ammk")
+id = 49
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 48
+next_id = 51
+
+[node name="Foothold50" type="Node2D" parent="Footholds" unique_id=1785980727]
+position = Vector2(720, -143)
+script = ExtResource("17_8ammk")
+id = 50
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 51
+next_id = 53
+
+[node name="Foothold51" type="Node2D" parent="Footholds" unique_id=1380607393]
+position = Vector2(630, -143)
+script = ExtResource("17_8ammk")
+id = 51
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 49
+next_id = 50
+
+[node name="Foothold52" type="Node2D" parent="Footholds" unique_id=306376477]
+position = Vector2(900, -143)
+script = ExtResource("17_8ammk")
+id = 52
+layer = 1
+group = 81
+end = Vector2i(62, 0)
+prev_id = 53
+next_id = 54
+
+[node name="Foothold53" type="Node2D" parent="Footholds" unique_id=1040054127]
+position = Vector2(810, -143)
+script = ExtResource("17_8ammk")
+id = 53
+layer = 1
+group = 81
+end = Vector2i(90, 0)
+prev_id = 50
+next_id = 52
+
+[node name="Foothold54" type="Node2D" parent="Footholds" unique_id=540167787]
+position = Vector2(962, -143)
+script = ExtResource("17_8ammk")
+id = 54
+layer = 1
+group = 81
+end = Vector2i(28, 0)
+prev_id = 52
+next_id = 55
+
+[node name="Foothold55" type="Node2D" parent="Footholds" unique_id=1281974456]
+position = Vector2(990, -143)
+script = ExtResource("17_8ammk")
+id = 55
+layer = 1
+group = 81
+end = Vector2i(28, 0)
+prev_id = 54
+next_id = 56
+
+[node name="Foothold56" type="Node2D" parent="Footholds" unique_id=1761846723]
+position = Vector2(1018, -143)
+script = ExtResource("17_8ammk")
+id = 56
+layer = 1
+group = 81
+end = Vector2i(0, 23)
+prev_id = 55
+
+[node name="Foothold57" type="Node2D" parent="Footholds" unique_id=1263145852]
+position = Vector2(-920, 36)
+script = ExtResource("17_8ammk")
+id = 57
+layer = 1
+group = 63
+end = Vector2i(0, 44)
+next_id = 58
+
+[node name="Foothold58" type="Node2D" parent="Footholds" unique_id=2060412368]
+position = Vector2(-920, 80)
+script = ExtResource("17_8ammk")
+id = 58
+layer = 1
+group = 63
+end = Vector2i(69, -7)
+prev_id = 57
+next_id = 59
+
+[node name="Foothold59" type="Node2D" parent="Footholds" unique_id=1902069566]
+position = Vector2(-851, 73)
+script = ExtResource("17_8ammk")
+id = 59
+layer = 1
+group = 63
+end = Vector2i(159, 10)
+prev_id = 58
+next_id = 60
+
+[node name="Foothold60" type="Node2D" parent="Footholds" unique_id=204979993]
+position = Vector2(-692, 83)
+script = ExtResource("17_8ammk")
+id = 60
+layer = 1
+group = 63
+end = Vector2i(33, 11)
+prev_id = 59
+next_id = 61
+
+[node name="Foothold61" type="Node2D" parent="Footholds" unique_id=596395145]
+position = Vector2(-659, 94)
+script = ExtResource("17_8ammk")
+id = 61
+layer = 1
+group = 63
+end = Vector2i(156, 0)
+prev_id = 60
+next_id = 62
+
+[node name="Foothold62" type="Node2D" parent="Footholds" unique_id=1337619802]
+position = Vector2(-503, 94)
+script = ExtResource("17_8ammk")
+id = 62
+layer = 1
+group = 63
+end = Vector2i(27, -13)
+prev_id = 61
+next_id = 63
+
+[node name="Foothold63" type="Node2D" parent="Footholds" unique_id=320109540]
+position = Vector2(-476, 81)
+script = ExtResource("17_8ammk")
+id = 63
+layer = 1
+group = 63
+end = Vector2i(155, -9)
+prev_id = 62
+next_id = 64
+
+[node name="Foothold64" type="Node2D" parent="Footholds" unique_id=251666610]
+position = Vector2(-321, 72)
+script = ExtResource("17_8ammk")
+id = 64
+layer = 1
+group = 63
+end = Vector2i(0, -45)
+prev_id = 63
+
+[node name="Foothold65" type="Node2D" parent="Footholds" unique_id=1715479054]
+position = Vector2(197, -90)
+script = ExtResource("17_8ammk")
+id = 65
+layer = 2
+group = 78
+end = Vector2i(0, -23)
+next_id = 66
+
+[node name="Foothold66" type="Node2D" parent="Footholds" unique_id=286025398]
+position = Vector2(197, -113)
+script = ExtResource("17_8ammk")
+id = 66
+layer = 2
+group = 78
+end = Vector2i(56, 0)
+prev_id = 65
+next_id = 68
+
+[node name="Foothold67" type="Node2D" parent="Footholds" unique_id=2083039086]
+position = Vector2(315, -113)
+script = ExtResource("17_8ammk")
+id = 67
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 68
+next_id = 69
+
+[node name="Foothold68" type="Node2D" parent="Footholds" unique_id=1617790859]
+position = Vector2(253, -113)
+script = ExtResource("17_8ammk")
+id = 68
+layer = 2
+group = 78
+end = Vector2i(62, 0)
+prev_id = 66
+next_id = 67
+
+[node name="Foothold69" type="Node2D" parent="Footholds" unique_id=2139737813]
+position = Vector2(405, -113)
+script = ExtResource("17_8ammk")
+id = 69
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 67
+next_id = 70
+
+[node name="Foothold70" type="Node2D" parent="Footholds" unique_id=932647471]
+position = Vector2(495, -113)
+script = ExtResource("17_8ammk")
+id = 70
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 69
+next_id = 74
+
+[node name="Foothold71" type="Node2D" parent="Footholds" unique_id=1109786151]
+position = Vector2(675, -113)
+script = ExtResource("17_8ammk")
+id = 71
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 74
+next_id = 72
+
+[node name="Foothold72" type="Node2D" parent="Footholds" unique_id=983341359]
+position = Vector2(765, -113)
+script = ExtResource("17_8ammk")
+id = 72
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 71
+next_id = 73
+
+[node name="Foothold73" type="Node2D" parent="Footholds" unique_id=1659028581]
+position = Vector2(855, -113)
+script = ExtResource("17_8ammk")
+id = 73
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 72
+next_id = 75
+
+[node name="Foothold74" type="Node2D" parent="Footholds" unique_id=18775971]
+position = Vector2(585, -113)
+script = ExtResource("17_8ammk")
+id = 74
+layer = 2
+group = 78
+end = Vector2i(90, 0)
+prev_id = 70
+next_id = 71
+
+[node name="Foothold75" type="Node2D" parent="Footholds" unique_id=1765442937]
+position = Vector2(945, -113)
+script = ExtResource("17_8ammk")
+id = 75
+layer = 2
+group = 78
+end = Vector2i(62, 0)
+prev_id = 73
+next_id = 76
+
+[node name="Foothold76" type="Node2D" parent="Footholds" unique_id=1014001088]
+position = Vector2(1007, -113)
+script = ExtResource("17_8ammk")
+id = 76
+layer = 2
+group = 78
+end = Vector2i(28, 0)
+prev_id = 75
+next_id = 77
+
+[node name="Foothold77" type="Node2D" parent="Footholds" unique_id=155797259]
+position = Vector2(1035, -113)
+script = ExtResource("17_8ammk")
+id = 77
+layer = 2
+group = 78
+end = Vector2i(28, 0)
+prev_id = 76
+next_id = 78
+
+[node name="Foothold78" type="Node2D" parent="Footholds" unique_id=1378731391]
+position = Vector2(1063, -113)
+script = ExtResource("17_8ammk")
+id = 78
+layer = 2
+group = 78
+end = Vector2i(0, 23)
+prev_id = 77
+
+[node name="Foothold79" type="Node2D" parent="Footholds" unique_id=1910853299]
+position = Vector2(-73, -150)
+script = ExtResource("17_8ammk")
+id = 79
+layer = 2
+group = 86
+end = Vector2i(0, -23)
+next_id = 80
+
+[node name="Foothold80" type="Node2D" parent="Footholds" unique_id=87310474]
+position = Vector2(-73, -173)
+script = ExtResource("17_8ammk")
+id = 80
+layer = 2
+group = 86
+end = Vector2i(56, 0)
+prev_id = 79
+next_id = 81
+
+[node name="Foothold81" type="Node2D" parent="Footholds" unique_id=1715285810]
+position = Vector2(-17, -173)
+script = ExtResource("17_8ammk")
+id = 81
+layer = 2
+group = 86
+end = Vector2i(0, 23)
+prev_id = 80
+
+[node name="Foothold82" type="Node2D" parent="Footholds" unique_id=299352050]
+position = Vector2(17, -210)
+script = ExtResource("17_8ammk")
+id = 82
+layer = 2
+group = 89
+end = Vector2i(0, -23)
+next_id = 83
+
+[node name="Foothold83" type="Node2D" parent="Footholds" unique_id=623804301]
+position = Vector2(17, -233)
+script = ExtResource("17_8ammk")
+id = 83
+layer = 2
+group = 89
+end = Vector2i(56, 0)
+prev_id = 82
+next_id = 84
+
+[node name="Foothold84" type="Node2D" parent="Footholds" unique_id=1531316045]
+position = Vector2(73, -233)
+script = ExtResource("17_8ammk")
+id = 84
+layer = 2
+group = 89
+end = Vector2i(0, 23)
+prev_id = 83
+
+[node name="Foothold85" type="Node2D" parent="Footholds" unique_id=63547827]
+position = Vector2(107, -150)
+script = ExtResource("17_8ammk")
+id = 85
+layer = 2
+group = 85
+end = Vector2i(0, -23)
+next_id = 86
+
+[node name="Foothold86" type="Node2D" parent="Footholds" unique_id=1812064841]
+position = Vector2(107, -173)
+script = ExtResource("17_8ammk")
+id = 86
+layer = 2
+group = 85
+end = Vector2i(56, 0)
+prev_id = 85
+next_id = 87
+
+[node name="Foothold87" type="Node2D" parent="Footholds" unique_id=690819727]
+position = Vector2(163, -173)
+script = ExtResource("17_8ammk")
+id = 87
+layer = 2
+group = 85
+end = Vector2i(0, 23)
+prev_id = 86
+
+[node name="Foothold88" type="Node2D" parent="Footholds" unique_id=816889387]
+position = Vector2(1097, -30)
+script = ExtResource("17_8ammk")
+id = 88
+layer = 2
+group = 75
+end = Vector2i(0, -23)
+next_id = 89
+
+[node name="Foothold89" type="Node2D" parent="Footholds" unique_id=403542796]
+position = Vector2(1097, -53)
+script = ExtResource("17_8ammk")
+id = 89
+layer = 2
+group = 75
+end = Vector2i(56, 0)
+prev_id = 88
+next_id = 90
+
+[node name="Foothold90" type="Node2D" parent="Footholds" unique_id=1120192596]
+position = Vector2(1153, -53)
+script = ExtResource("17_8ammk")
+id = 90
+layer = 2
+group = 75
+end = Vector2i(0, 23)
+prev_id = 89
+
+[node name="Foothold91" type="Node2D" parent="Footholds" unique_id=1524786372]
+position = Vector2(1187, 30)
+script = ExtResource("17_8ammk")
+id = 91
+layer = 2
+group = 70
+end = Vector2i(0, -23)
+next_id = 92
+
+[node name="Foothold92" type="Node2D" parent="Footholds" unique_id=694157896]
+position = Vector2(1187, 7)
+script = ExtResource("17_8ammk")
+id = 92
+layer = 2
+group = 70
+end = Vector2i(56, 0)
+prev_id = 91
+next_id = 93
+
+[node name="Foothold93" type="Node2D" parent="Footholds" unique_id=830954704]
+position = Vector2(1243, 7)
+script = ExtResource("17_8ammk")
+id = 93
+layer = 2
+group = 70
+end = Vector2i(0, 23)
+prev_id = 92
+
+[node name="Foothold94" type="Node2D" parent="Footholds" unique_id=1028177840]
+position = Vector2(1187, 150)
+script = ExtResource("17_8ammk")
+id = 94
+layer = 2
+group = 58
+end = Vector2i(0, -23)
+next_id = 95
+
+[node name="Foothold95" type="Node2D" parent="Footholds" unique_id=550999959]
+position = Vector2(1187, 127)
+script = ExtResource("17_8ammk")
+id = 95
+layer = 2
+group = 58
+end = Vector2i(56, 0)
+prev_id = 94
+next_id = 96
+
+[node name="Foothold96" type="Node2D" parent="Footholds" unique_id=564713195]
+position = Vector2(1243, 127)
+script = ExtResource("17_8ammk")
+id = 96
+layer = 2
+group = 58
+end = Vector2i(0, 23)
+prev_id = 95
+
+[node name="Foothold97" type="Node2D" parent="Footholds" unique_id=213100714]
+position = Vector2(1277, 90)
+script = ExtResource("17_8ammk")
+id = 97
+layer = 2
+group = 64
+end = Vector2i(0, -23)
+next_id = 98
+
+[node name="Foothold98" type="Node2D" parent="Footholds" unique_id=851672499]
+position = Vector2(1277, 67)
+script = ExtResource("17_8ammk")
+id = 98
+layer = 2
+group = 64
+end = Vector2i(56, 0)
+prev_id = 97
+next_id = 99
+
+[node name="Foothold99" type="Node2D" parent="Footholds" unique_id=759681868]
+position = Vector2(1333, 67)
+script = ExtResource("17_8ammk")
+id = 99
+layer = 2
+group = 64
+end = Vector2i(0, 23)
+prev_id = 98
+
+[node name="Foothold100" type="Node2D" parent="Footholds" unique_id=604486589]
+position = Vector2(1395, -173)
+script = ExtResource("17_8ammk")
+id = 100
+layer = 2
+group = 84
+end = Vector2i(90, 0)
+prev_id = 111
+next_id = 102
+
+[node name="Foothold101" type="Node2D" parent="Footholds" unique_id=2004211329]
+position = Vector2(1305, -173)
+script = ExtResource("17_8ammk")
+id = 101
+layer = 2
+group = 84
+end = Vector2i(28, 0)
+prev_id = 110
+next_id = 111
+
+[node name="Foothold102" type="Node2D" parent="Footholds" unique_id=466798988]
+position = Vector2(1485, -173)
+script = ExtResource("17_8ammk")
+id = 102
+layer = 2
+group = 84
+end = Vector2i(90, 0)
+prev_id = 100
+next_id = 103
+
+[node name="Foothold103" type="Node2D" parent="Footholds" unique_id=304008813]
+position = Vector2(1575, -173)
+script = ExtResource("17_8ammk")
+id = 103
+layer = 2
+group = 84
+end = Vector2i(90, 0)
+prev_id = 102
+next_id = 104
+
+[node name="Foothold104" type="Node2D" parent="Footholds" unique_id=272772301]
+position = Vector2(1665, -173)
+script = ExtResource("17_8ammk")
+id = 104
+layer = 2
+group = 84
+end = Vector2i(90, 0)
+prev_id = 103
+next_id = 105
+
+[node name="Foothold105" type="Node2D" parent="Footholds" unique_id=2143156040]
+position = Vector2(1755, -173)
+script = ExtResource("17_8ammk")
+id = 105
+layer = 2
+group = 84
+end = Vector2i(62, 0)
+prev_id = 104
+next_id = 106
+
+[node name="Foothold106" type="Node2D" parent="Footholds" unique_id=1740763782]
+position = Vector2(1817, -173)
+script = ExtResource("17_8ammk")
+id = 106
+layer = 2
+group = 84
+end = Vector2i(28, 0)
+prev_id = 105
+next_id = 107
+
+[node name="Foothold107" type="Node2D" parent="Footholds" unique_id=1012554530]
+position = Vector2(1845, -173)
+script = ExtResource("17_8ammk")
+id = 107
+layer = 2
+group = 84
+end = Vector2i(28, 0)
+prev_id = 106
+next_id = 108
+
+[node name="Foothold108" type="Node2D" parent="Footholds" unique_id=1635370812]
+position = Vector2(1873, -173)
+script = ExtResource("17_8ammk")
+id = 108
+layer = 2
+group = 84
+end = Vector2i(0, 23)
+prev_id = 107
+
+[node name="Foothold109" type="Node2D" parent="Footholds" unique_id=401233344]
+position = Vector2(1277, -150)
+script = ExtResource("17_8ammk")
+id = 109
+layer = 2
+group = 84
+end = Vector2i(0, -23)
+next_id = 110
+
+[node name="Foothold110" type="Node2D" parent="Footholds" unique_id=190682836]
+position = Vector2(1277, -173)
+script = ExtResource("17_8ammk")
+id = 110
+layer = 2
+group = 84
+end = Vector2i(28, 0)
+prev_id = 109
+next_id = 101
+
+[node name="Foothold111" type="Node2D" parent="Footholds" unique_id=262469325]
+position = Vector2(1333, -173)
+script = ExtResource("17_8ammk")
+id = 111
+layer = 2
+group = 84
+end = Vector2i(62, 0)
+prev_id = 101
+next_id = 100
+
+[node name="Foothold112" type="Node2D" parent="Footholds" unique_id=432032388]
+position = Vector2(1187, -90)
+script = ExtResource("17_8ammk")
+id = 112
+layer = 2
+group = 79
+end = Vector2i(0, -23)
+next_id = 113
+
+[node name="Foothold113" type="Node2D" parent="Footholds" unique_id=1253870766]
+position = Vector2(1187, -113)
+script = ExtResource("17_8ammk")
+id = 113
+layer = 2
+group = 79
+end = Vector2i(56, 0)
+prev_id = 112
+next_id = 114
+
+[node name="Foothold114" type="Node2D" parent="Footholds" unique_id=670179524]
+position = Vector2(1243, -113)
+script = ExtResource("17_8ammk")
+id = 114
+layer = 2
+group = 79
+end = Vector2i(0, 23)
+prev_id = 113
+
+[node name="Foothold115" type="Node2D" parent="Footholds" unique_id=1996180171]
+position = Vector2(1187, -210)
+script = ExtResource("17_8ammk")
+id = 115
+layer = 2
+group = 90
+end = Vector2i(0, -23)
+next_id = 116
+
+[node name="Foothold116" type="Node2D" parent="Footholds" unique_id=632800720]
+position = Vector2(1187, -233)
+script = ExtResource("17_8ammk")
+id = 116
+layer = 2
+group = 90
+end = Vector2i(56, 0)
+prev_id = 115
+next_id = 117
+
+[node name="Foothold117" type="Node2D" parent="Footholds" unique_id=981172912]
+position = Vector2(1243, -233)
+script = ExtResource("17_8ammk")
+id = 117
+layer = 2
+group = 90
+end = Vector2i(0, 23)
+prev_id = 116
+
+[node name="Foothold118" type="Node2D" parent="Footholds" unique_id=1136958165]
+position = Vector2(1097, -270)
+script = ExtResource("17_8ammk")
+id = 118
+layer = 2
+group = 91
+end = Vector2i(0, -23)
+next_id = 119
+
+[node name="Foothold119" type="Node2D" parent="Footholds" unique_id=1835506408]
+position = Vector2(1097, -293)
+script = ExtResource("17_8ammk")
+id = 119
+layer = 2
+group = 91
+end = Vector2i(56, 0)
+prev_id = 118
+next_id = 120
+
+[node name="Foothold120" type="Node2D" parent="Footholds" unique_id=1616839675]
+position = Vector2(1153, -293)
+script = ExtResource("17_8ammk")
+id = 120
+layer = 2
+group = 91
+end = Vector2i(0, 23)
+prev_id = 119
+
+[node name="Foothold121" type="Node2D" parent="Footholds" unique_id=1780913581]
+position = Vector2(1007, -210)
+script = ExtResource("17_8ammk")
+id = 121
+layer = 2
+group = 88
+end = Vector2i(0, -23)
+next_id = 122
+
+[node name="Foothold122" type="Node2D" parent="Footholds" unique_id=1154431292]
+position = Vector2(1007, -233)
+script = ExtResource("17_8ammk")
+id = 122
+layer = 2
+group = 88
+end = Vector2i(56, 0)
+prev_id = 121
+next_id = 123
+
+[node name="Foothold123" type="Node2D" parent="Footholds" unique_id=566620673]
+position = Vector2(1063, -233)
+script = ExtResource("17_8ammk")
+id = 123
+layer = 2
+group = 88
+end = Vector2i(0, 23)
+prev_id = 122
+
+[node name="Foothold124" type="Node2D" parent="Footholds" unique_id=990939188]
+position = Vector2(107, 30)
+script = ExtResource("17_8ammk")
+id = 124
+layer = 2
+group = 71
+end = Vector2i(0, -23)
+next_id = 125
+
+[node name="Foothold125" type="Node2D" parent="Footholds" unique_id=1842138420]
+position = Vector2(107, 7)
+script = ExtResource("17_8ammk")
+id = 125
+layer = 2
+group = 71
+end = Vector2i(56, 0)
+prev_id = 124
+next_id = 126
+
+[node name="Foothold126" type="Node2D" parent="Footholds" unique_id=454339723]
+position = Vector2(163, 7)
+script = ExtResource("17_8ammk")
+id = 126
+layer = 2
+group = 71
+end = Vector2i(0, 23)
+prev_id = 125
+
+[node name="Foothold127" type="Node2D" parent="Footholds" unique_id=860953853]
+position = Vector2(197, -30)
+script = ExtResource("17_8ammk")
+id = 127
+layer = 2
+group = 74
+end = Vector2i(0, -23)
+next_id = 128
+
+[node name="Foothold128" type="Node2D" parent="Footholds" unique_id=1304124263]
+position = Vector2(197, -53)
+script = ExtResource("17_8ammk")
+id = 128
+layer = 2
+group = 74
+end = Vector2i(56, 0)
+prev_id = 127
+next_id = 129
+
+[node name="Foothold129" type="Node2D" parent="Footholds" unique_id=1108697751]
+position = Vector2(253, -53)
+script = ExtResource("17_8ammk")
+id = 129
+layer = 2
+group = 74
+end = Vector2i(0, 23)
+prev_id = 128
+
+[node name="Foothold130" type="Node2D" parent="Footholds" unique_id=1729590800]
+position = Vector2(-402, 182)
+script = ExtResource("17_8ammk")
+id = 130
+layer = 3
+end = Vector2i(122, -7)
+prev_id = 151
+next_id = 131
+
+[node name="Foothold131" type="Node2D" parent="Footholds" unique_id=250897152]
+position = Vector2(-280, 175)
+script = ExtResource("17_8ammk")
+id = 131
+layer = 3
+end = Vector2i(92, -6)
+prev_id = 130
+next_id = 132
+
+[node name="Foothold132" type="Node2D" parent="Footholds" unique_id=403496580]
+position = Vector2(-188, 169)
+script = ExtResource("17_8ammk")
+id = 132
+layer = 3
+end = Vector2i(95, -12)
+prev_id = 131
+next_id = 133
+
+[node name="Foothold133" type="Node2D" parent="Footholds" unique_id=905113269]
+position = Vector2(-93, 157)
+script = ExtResource("17_8ammk")
+id = 133
+layer = 3
+end = Vector2i(61, -12)
+prev_id = 132
+next_id = 134
+
+[node name="Foothold134" type="Node2D" parent="Footholds" unique_id=730447042]
+position = Vector2(-32, 145)
+script = ExtResource("17_8ammk")
+id = 134
+layer = 3
+end = Vector2i(28, -2)
+prev_id = 133
+next_id = 135
+
+[node name="Foothold135" type="Node2D" parent="Footholds" unique_id=319807320]
+position = Vector2(-4, 143)
+script = ExtResource("17_8ammk")
+id = 135
+layer = 3
+end = Vector2i(36, 4)
+prev_id = 134
+next_id = 136
+
+[node name="Foothold136" type="Node2D" parent="Footholds" unique_id=1401768418]
+position = Vector2(32, 147)
+script = ExtResource("17_8ammk")
+id = 136
+layer = 3
+end = Vector2i(78, 16)
+prev_id = 135
+next_id = 137
+
+[node name="Foothold137" type="Node2D" parent="Footholds" unique_id=504828851]
+position = Vector2(110, 163)
+script = ExtResource("17_8ammk")
+id = 137
+layer = 3
+end = Vector2i(65, 12)
+prev_id = 136
+next_id = 138
+
+[node name="Foothold138" type="Node2D" parent="Footholds" unique_id=1403009881]
+position = Vector2(175, 175)
+script = ExtResource("17_8ammk")
+id = 138
+layer = 3
+end = Vector2i(53, 7)
+prev_id = 137
+next_id = 139
+
+[node name="Foothold139" type="Node2D" parent="Footholds" unique_id=2033636678]
+position = Vector2(228, 182)
+script = ExtResource("17_8ammk")
+id = 139
+layer = 3
+end = Vector2i(170, 0)
+prev_id = 138
+next_id = 152
+
+[node name="Foothold140" type="Node2D" parent="Footholds" unique_id=2045827309]
+position = Vector2(-487, 144)
+script = ExtResource("17_8ammk")
+id = 140
+layer = 3
+end = Vector2i(86, 10)
+
+[node name="Foothold141" type="Node2D" parent="Footholds" unique_id=1138139708]
+position = Vector2(-558, 79)
+script = ExtResource("17_8ammk")
+id = 141
+layer = 3
+end = Vector2i(75, 64)
+
+[node name="Foothold142" type="Node2D" parent="Footholds" unique_id=1701370196]
+position = Vector2(-1202, 182)
+script = ExtResource("17_8ammk")
+id = 142
+layer = 3
+end = Vector2i(122, -7)
+next_id = 143
+
+[node name="Foothold143" type="Node2D" parent="Footholds" unique_id=1598536194]
+position = Vector2(-1080, 175)
+script = ExtResource("17_8ammk")
+id = 143
+layer = 3
+end = Vector2i(92, -6)
+prev_id = 142
+next_id = 144
+
+[node name="Foothold144" type="Node2D" parent="Footholds" unique_id=1260080701]
+position = Vector2(-988, 169)
+script = ExtResource("17_8ammk")
+id = 144
+layer = 3
+end = Vector2i(95, -12)
+prev_id = 143
+next_id = 145
+
+[node name="Foothold145" type="Node2D" parent="Footholds" unique_id=255870575]
+position = Vector2(-893, 157)
+script = ExtResource("17_8ammk")
+id = 145
+layer = 3
+end = Vector2i(61, -12)
+prev_id = 144
+next_id = 146
+
+[node name="Foothold146" type="Node2D" parent="Footholds" unique_id=1956129381]
+position = Vector2(-832, 145)
+script = ExtResource("17_8ammk")
+id = 146
+layer = 3
+end = Vector2i(28, -2)
+prev_id = 145
+next_id = 147
+
+[node name="Foothold147" type="Node2D" parent="Footholds" unique_id=576822979]
+position = Vector2(-804, 143)
+script = ExtResource("17_8ammk")
+id = 147
+layer = 3
+end = Vector2i(36, 4)
+prev_id = 146
+next_id = 148
+
+[node name="Foothold148" type="Node2D" parent="Footholds" unique_id=182650656]
+position = Vector2(-768, 147)
+script = ExtResource("17_8ammk")
+id = 148
+layer = 3
+end = Vector2i(78, 16)
+prev_id = 147
+next_id = 149
+
+[node name="Foothold149" type="Node2D" parent="Footholds" unique_id=115437804]
+position = Vector2(-690, 163)
+script = ExtResource("17_8ammk")
+id = 149
+layer = 3
+end = Vector2i(65, 12)
+prev_id = 148
+next_id = 150
+
+[node name="Foothold150" type="Node2D" parent="Footholds" unique_id=1369897662]
+position = Vector2(-625, 175)
+script = ExtResource("17_8ammk")
+id = 150
+layer = 3
+end = Vector2i(53, 7)
+prev_id = 149
+next_id = 151
+
+[node name="Foothold151" type="Node2D" parent="Footholds" unique_id=54972599]
+position = Vector2(-572, 182)
+script = ExtResource("17_8ammk")
+id = 151
+layer = 3
+end = Vector2i(170, 0)
+prev_id = 150
+next_id = 130
+
+[node name="Foothold152" type="Node2D" parent="Footholds" unique_id=311732474]
+position = Vector2(398, 182)
+script = ExtResource("17_8ammk")
+id = 152
+layer = 3
+group = 1
+end = Vector2i(122, -7)
+prev_id = 139
+next_id = 153
+
+[node name="Foothold153" type="Node2D" parent="Footholds" unique_id=25350156]
+position = Vector2(520, 175)
+script = ExtResource("17_8ammk")
+id = 153
+layer = 3
+group = 1
+end = Vector2i(92, -6)
+prev_id = 152
+next_id = 154
+
+[node name="Foothold154" type="Node2D" parent="Footholds" unique_id=1721833718]
+position = Vector2(612, 169)
+script = ExtResource("17_8ammk")
+id = 154
+layer = 3
+group = 1
+end = Vector2i(95, -12)
+prev_id = 153
+next_id = 155
+
+[node name="Foothold155" type="Node2D" parent="Footholds" unique_id=715615367]
+position = Vector2(707, 157)
+script = ExtResource("17_8ammk")
+id = 155
+layer = 3
+group = 1
+end = Vector2i(61, -12)
+prev_id = 154
+next_id = 156
+
+[node name="Foothold156" type="Node2D" parent="Footholds" unique_id=790502611]
+position = Vector2(768, 145)
+script = ExtResource("17_8ammk")
+id = 156
+layer = 3
+group = 1
+end = Vector2i(28, -2)
+prev_id = 155
+next_id = 157
+
+[node name="Foothold157" type="Node2D" parent="Footholds" unique_id=1331068497]
+position = Vector2(796, 143)
+script = ExtResource("17_8ammk")
+id = 157
+layer = 3
+group = 1
+end = Vector2i(36, 4)
+prev_id = 156
+next_id = 158
+
+[node name="Foothold158" type="Node2D" parent="Footholds" unique_id=1345980500]
+position = Vector2(832, 147)
+script = ExtResource("17_8ammk")
+id = 158
+layer = 3
+group = 1
+end = Vector2i(78, 16)
+prev_id = 157
+next_id = 159
+
+[node name="Foothold159" type="Node2D" parent="Footholds" unique_id=341296269]
+position = Vector2(910, 163)
+script = ExtResource("17_8ammk")
+id = 159
+layer = 3
+group = 1
+end = Vector2i(65, 12)
+prev_id = 158
+next_id = 160
+
+[node name="Foothold160" type="Node2D" parent="Footholds" unique_id=1521072182]
+position = Vector2(975, 175)
+script = ExtResource("17_8ammk")
+id = 160
+layer = 3
+group = 1
+end = Vector2i(53, 7)
+prev_id = 159
+next_id = 161
+
+[node name="Foothold161" type="Node2D" parent="Footholds" unique_id=1284950462]
+position = Vector2(1028, 182)
+script = ExtResource("17_8ammk")
+id = 161
+layer = 3
+group = 1
+end = Vector2i(170, 0)
+prev_id = 160
+next_id = 162
+
+[node name="Foothold162" type="Node2D" parent="Footholds" unique_id=1322334498]
+position = Vector2(1198, 182)
+script = ExtResource("17_8ammk")
+id = 162
+layer = 3
+group = 2
+end = Vector2i(122, -7)
+prev_id = 161
+next_id = 163
+
+[node name="Foothold163" type="Node2D" parent="Footholds" unique_id=1940054620]
+position = Vector2(1320, 175)
+script = ExtResource("17_8ammk")
+id = 163
+layer = 3
+group = 2
+end = Vector2i(92, -6)
+prev_id = 162
+next_id = 164
+
+[node name="Foothold164" type="Node2D" parent="Footholds" unique_id=1159296195]
+position = Vector2(1412, 169)
+script = ExtResource("17_8ammk")
+id = 164
+layer = 3
+group = 2
+end = Vector2i(95, -12)
+prev_id = 163
+next_id = 165
+
+[node name="Foothold165" type="Node2D" parent="Footholds" unique_id=1407454883]
+position = Vector2(1507, 157)
+script = ExtResource("17_8ammk")
+id = 165
+layer = 3
+group = 2
+end = Vector2i(61, -12)
+prev_id = 164
+next_id = 166
+
+[node name="Foothold166" type="Node2D" parent="Footholds" unique_id=967791680]
+position = Vector2(1568, 145)
+script = ExtResource("17_8ammk")
+id = 166
+layer = 3
+group = 2
+end = Vector2i(28, -2)
+prev_id = 165
+next_id = 167
+
+[node name="Foothold167" type="Node2D" parent="Footholds" unique_id=76492385]
+position = Vector2(1596, 143)
+script = ExtResource("17_8ammk")
+id = 167
+layer = 3
+group = 2
+end = Vector2i(36, 4)
+prev_id = 166
+next_id = 168
+
+[node name="Foothold168" type="Node2D" parent="Footholds" unique_id=1120171524]
+position = Vector2(1632, 147)
+script = ExtResource("17_8ammk")
+id = 168
+layer = 3
+group = 2
+end = Vector2i(78, 16)
+prev_id = 167
+next_id = 169
+
+[node name="Foothold169" type="Node2D" parent="Footholds" unique_id=1712916195]
+position = Vector2(1710, 163)
+script = ExtResource("17_8ammk")
+id = 169
+layer = 3
+group = 2
+end = Vector2i(65, 12)
+prev_id = 168
+next_id = 170
+
+[node name="Foothold170" type="Node2D" parent="Footholds" unique_id=1563796991]
+position = Vector2(1775, 175)
+script = ExtResource("17_8ammk")
+id = 170
+layer = 3
+group = 2
+end = Vector2i(53, 7)
+prev_id = 169
+next_id = 171
+
+[node name="Foothold171" type="Node2D" parent="Footholds" unique_id=1818108270]
+position = Vector2(1828, 182)
+script = ExtResource("17_8ammk")
+id = 171
+layer = 3
+group = 2
+end = Vector2i(174, 0)
+prev_id = 170
+
+[node name="LadderRopes" type="Node2D" parent="." unique_id=860376921]
+
+[node name="Ladder1" type="Node2D" parent="LadderRopes" unique_id=2093082120]
+position = Vector2(386, -111)
+script = ExtResource("18_nw8q4")
+id = 1
+is_ladder = true
+has_upper_foothold = true
+length = 291
+layer = 3
+
+[node name="Ladder2" type="Node2D" parent="LadderRopes" unique_id=1587145532]
+position = Vector2(974, -111)
+script = ExtResource("18_nw8q4")
+id = 2
+is_ladder = true
+has_upper_foothold = true
+length = 283
+layer = 3

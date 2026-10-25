@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_4b6s6"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0800003.png" id="2_bt2mr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_bt2mr")
+region = Rect2(1, 1, 55, 81)
+
+[sub_resource type="Animation" id="Animation_o7efa"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-27, -81)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_qcivm"]
+_data = {
+&"stand": SubResource("Animation_o7efa")
+}
+
+[node name="Npc0800003" type="Node2D" unique_id=1949975426]
+script = ExtResource("1_4b6s6")
+template_id = 800003
+speeches = PackedStringArray("Do you want to undergo your 2nd job advancement as a bowman? Then go see Athena Pierce in Henesys.", "Only those who pass my test can undergo the 2nd job advancement as a bowman.")
+info = {
+"link": "0000227",
+"script": {
+"0": {
+"script": "npc_800003"
+}
+},
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=944131512]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-27, -81)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=41793843]
+libraries/ = SubResource("AnimationLibrary_qcivm")

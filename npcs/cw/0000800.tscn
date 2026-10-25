@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_vm442"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000800.png" id="2_m38aw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_m38aw")
+region = Rect2(1, 1, 64, 86)
+
+[sub_resource type="Animation" id="Animation_8ssaq"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-32, -86)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fyhmh"]
+_data = {
+&"stand": SubResource("Animation_8ssaq")
+}
+
+[node name="Npc0000800" type="Node2D" unique_id=1993175794]
+script = ExtResource("1_vm442")
+template_id = 800
+speeches = PackedStringArray("Here you go! Delicious, fresh, homemade food!", "On a hot day like this, Ice with Red-Beans is the way to go!")
+info = {
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2123691090]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-32, -86)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1940258932]
+libraries/ = SubResource("AnimationLibrary_fyhmh")

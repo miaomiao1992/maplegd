@@ -1,0 +1,361 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble.png" id="1_mtid5"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/enH1_0.res" id="2_8u8gf"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/enH1_1.res" id="3_s1gmj"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/enV0_1.res" id="4_mc1lk"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/slLD_0.res" id="5_ymbdr"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/slLU_0.res" id="6_mfhfv"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/slRD_1.res" id="7_e1e7l"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/slRU_0.res" id="8_2bjus"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/bsc_3.res" id="9_d64uv"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/edD_0.res" id="10_jqitg"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/edD_1.res" id="11_12ggr"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/edU_0.res" id="12_smkug"]
+[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_logMarble/tile_map/enH0_0.res" id="13_kc5j2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(94, 169, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jgvfw"]
+texture = SubResource("AtlasTexture_1")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(186, 169, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_j25t7"]
+texture = SubResource("AtlasTexture_2")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(1, 293, 90, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eu6vx"]
+texture = SubResource("AtlasTexture_7")
+texture_region_size = Vector2i(90, 32)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 46)
+0:0/0/custom_data_0 = "enH0"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(93, 293, 90, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3sonl"]
+texture = SubResource("AtlasTexture_8")
+texture_region_size = Vector2i(90, 32)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 46)
+0:0/0/custom_data_0 = "enH0"
+0:0/0/custom_data_1 = 2
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(185, 293, 90, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c3kpf"]
+texture = SubResource("AtlasTexture_9")
+texture_region_size = Vector2i(90, 32)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 46)
+0:0/0/custom_data_0 = "enH0"
+0:0/0/custom_data_1 = 3
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d2xee"]
+texture = ExtResource("2_8u8gf")
+texture_region_size = Vector2i(90, 22)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 19)
+0:0/0/custom_data_0 = "enH1"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqcwx"]
+texture = ExtResource("3_s1gmj")
+texture_region_size = Vector2i(90, 20)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 20)
+0:0/0/custom_data_0 = "enH1"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(185, 327, 90, 20)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2ajxi"]
+texture = SubResource("AtlasTexture_12")
+texture_region_size = Vector2i(90, 20)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 20)
+0:0/0/custom_data_0 = "enH1"
+0:0/0/custom_data_1 = 2
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(1, 327, 90, 22)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vuriw"]
+texture = SubResource("AtlasTexture_13")
+texture_region_size = Vector2i(90, 22)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 19)
+0:0/0/custom_data_0 = "enH1"
+0:0/0/custom_data_1 = 3
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(277, 1, 30, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ooeum"]
+texture = SubResource("AtlasTexture_14")
+texture_region_size = Vector2i(30, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(60, 0)
+0:0/0/custom_data_0 = "enV0"
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_laqx4"]
+texture = ExtResource("4_mc1lk")
+texture_region_size = Vector2i(28, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(58, 0)
+0:0/0/custom_data_0 = "enV0"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(309, 1, 28, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r4hfv"]
+texture = SubResource("AtlasTexture_16")
+texture_region_size = Vector2i(28, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(31, 0)
+0:0/0/custom_data_0 = "enV1"
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(1, 231, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_76r0x"]
+texture = SubResource("AtlasTexture_3")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 2
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(306, 94, 26, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_h7inn"]
+texture = SubResource("AtlasTexture_17")
+texture_region_size = Vector2i(26, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(32, 0)
+0:0/0/custom_data_0 = "enV1"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -2
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_popy0"]
+texture = ExtResource("5_ymbdr")
+texture_region_size = Vector2i(90, 74)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(90, -7)
+0:0/0/custom_data_0 = "slLD"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(185, 1, 90, 74)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5hsfw"]
+texture = SubResource("AtlasTexture_25")
+texture_region_size = Vector2i(90, 74)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(90, -7)
+0:0/0/custom_data_0 = "slLD"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_h2osy"]
+texture = ExtResource("6_mfhfv")
+texture_region_size = Vector2i(90, 92)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(90, 75)
+0:0/0/custom_data_0 = "slLU"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(185, 94, 90, 72)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6bqqo"]
+texture = SubResource("AtlasTexture_26")
+texture_region_size = Vector2i(90, 72)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -6)
+0:0/0/custom_data_0 = "slRD"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qt3n4"]
+texture = ExtResource("7_e1e7l")
+texture_region_size = Vector2i(90, 74)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -7)
+0:0/0/custom_data_0 = "slRD"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_26rhm"]
+texture = ExtResource("8_2bjus")
+texture_region_size = Vector2i(90, 90)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 74)
+0:0/0/custom_data_0 = "slRU"
+0:0/0/custom_data_2 = -3
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_41lv0"]
+texture = ExtResource("9_d64uv")
+texture_region_size = Vector2i(92, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(-1, 0)
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(93, 231, 90, 60)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ed0rx"]
+texture = SubResource("AtlasTexture_5")
+texture_region_size = Vector2i(90, 60)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/custom_data_0 = "bsc"
+0:0/0/custom_data_1 = 4
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jmo2v"]
+texture = ExtResource("10_jqitg")
+texture_region_size = Vector2i(46, 14)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(46, 23)
+0:0/0/custom_data_0 = "edD"
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xn0bl"]
+texture = ExtResource("11_12ggr")
+texture_region_size = Vector2i(46, 16)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(47, 22)
+0:0/0/custom_data_0 = "edD"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_efds1"]
+texture = ExtResource("12_smkug")
+texture_region_size = Vector2i(62, 34)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(44, 46)
+0:0/0/custom_data_0 = "edU"
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("1_mtid5")
+region = Rect2(277, 231, 54, 32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0sku6"]
+texture = SubResource("AtlasTexture_19")
+texture_region_size = Vector2i(54, 32)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(46, 46)
+0:0/0/custom_data_0 = "edU"
+0:0/0/custom_data_1 = 1
+0:0/0/custom_data_2 = -4
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hnast"]
+texture = ExtResource("13_kc5j2")
+texture_region_size = Vector2i(90, 34)
+use_texture_padding = false
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 46)
+0:0/0/custom_data_0 = "enH0"
+0:0/0/custom_data_2 = -3
+
+[resource]
+tile_size = Vector2i(90, 60)
+custom_data_layer_0/name = "variant"
+custom_data_layer_0/type = 4
+custom_data_layer_1/name = "number"
+custom_data_layer_1/type = 2
+custom_data_layer_2/name = "z"
+custom_data_layer_2/type = 2
+sources/0 = SubResource("TileSetAtlasSource_jgvfw")
+sources/1 = SubResource("TileSetAtlasSource_j25t7")
+sources/2 = SubResource("TileSetAtlasSource_76r0x")
+sources/3 = SubResource("TileSetAtlasSource_41lv0")
+sources/4 = SubResource("TileSetAtlasSource_ed0rx")
+sources/5 = SubResource("TileSetAtlasSource_jmo2v")
+sources/6 = SubResource("TileSetAtlasSource_xn0bl")
+sources/7 = SubResource("TileSetAtlasSource_efds1")
+sources/8 = SubResource("TileSetAtlasSource_0sku6")
+sources/9 = SubResource("TileSetAtlasSource_hnast")
+sources/10 = SubResource("TileSetAtlasSource_eu6vx")
+sources/11 = SubResource("TileSetAtlasSource_3sonl")
+sources/12 = SubResource("TileSetAtlasSource_c3kpf")
+sources/13 = SubResource("TileSetAtlasSource_d2xee")
+sources/14 = SubResource("TileSetAtlasSource_yqcwx")
+sources/15 = SubResource("TileSetAtlasSource_2ajxi")
+sources/16 = SubResource("TileSetAtlasSource_vuriw")
+sources/17 = SubResource("TileSetAtlasSource_ooeum")
+sources/18 = SubResource("TileSetAtlasSource_laqx4")
+sources/19 = SubResource("TileSetAtlasSource_r4hfv")
+sources/20 = SubResource("TileSetAtlasSource_h7inn")
+sources/21 = SubResource("TileSetAtlasSource_popy0")
+sources/22 = SubResource("TileSetAtlasSource_5hsfw")
+sources/23 = SubResource("TileSetAtlasSource_h2osy")
+sources/24 = SubResource("TileSetAtlasSource_6bqqo")
+sources/25 = SubResource("TileSetAtlasSource_qt3n4")
+sources/26 = SubResource("TileSetAtlasSource_26rhm")

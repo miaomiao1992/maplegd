@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_p5wsr"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000314.png" id="2_1tfvo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(107, 74, 52, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(161, 74, 52, 70)
+
+[sub_resource type="Animation" id="Animation_w3x4h"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_2")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-26, -70)]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(109, 147, 52, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(1, 1, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(54, 1, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(107, 1, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(160, 1, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(1, 74, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(54, 74, 51, 71)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(163, 147, 52, 70)
+
+[sub_resource type="Animation" id="Animation_u7hhu"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.1, 1.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_5"), SubResource("AtlasTexture_6"), SubResource("AtlasTexture_7"), SubResource("AtlasTexture_8"), SubResource("AtlasTexture_9"), SubResource("AtlasTexture_10"), SubResource("AtlasTexture_11"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_12")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.1, 1.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-26, -70), Vector2(-26, -71), Vector2(-26, -71), Vector2(-26, -71), Vector2(-26, -71), Vector2(-26, -71), Vector2(-26, -71), Vector2(-26, -70), Vector2(-26, -70)]
+}
+metadata/properties = {}
+
+[sub_resource type="Animation" id="Animation_dauwo"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-26, -70)]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(1, 147, 52, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_1tfvo")
+region = Rect2(55, 147, 52, 70)
+
+[sub_resource type="Animation" id="Animation_5720q"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_3"), SubResource("AtlasTexture_4")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [Vector2(-26, -70), Vector2(-26, -70)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_18u1m"]
+_data = {
+&"finger": SubResource("Animation_w3x4h"),
+&"heart": SubResource("Animation_u7hhu"),
+&"stand": SubResource("Animation_dauwo"),
+&"wink": SubResource("Animation_5720q")
+}
+
+[node name="Npc0000314" type="Node2D" unique_id=5555831]
+script = ExtResource("1_p5wsr")
+template_id = 314
+actions = Array[StringName]([&"finger", &"wink", &"heart"])
+action_speeches = [PackedStringArray(), PackedStringArray(), PackedStringArray()]
+speeches = PackedStringArray("If you want to leave this place, come talk to me.")
+info = {
+"script": {
+"0": {
+"script": "patience_out_314"
+}
+},
+"speak": {
+"0": "n0"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1672131693]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-26, -70)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1445895045]
+libraries/ = SubResource("AnimationLibrary_18u1m")

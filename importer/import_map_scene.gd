@@ -1,7 +1,7 @@
 ## Saves converted maps as editable scenes (res://maps/<client>/<id>.tscn, see [method
 ## MapSceneBuilder.get_scene_path]), with the mobs and NPCs they place saved first as scenes of their own
 ## (res://mobs/<client>/<id>.tscn, res://npcs/<client>/<id>.tscn) so the map holds instances of them, and its
-## layers' Godot tile sets (res://tilesets/<client>/<name>.tres). A map that already has a scene is kept,
+## layers' Godot tile sets (res://maps/tilesets/<client>/<name>.tres). A map that already has a scene is kept,
 ## since it may have been edited, unless --force is given (the scenes it uses are still made where missing);
 ## existing mob and NPC scenes and tile sets are always kept.
 ##

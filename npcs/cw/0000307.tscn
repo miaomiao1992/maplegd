@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_fwoa7"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000307.png" id="2_uuc57"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_uuc57")
+region = Rect2(1, 1, 45, 68)
+
+[sub_resource type="Animation" id="Animation_5x4rm"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-22, -68)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_t3lij"]
+_data = {
+&"stand": SubResource("Animation_5x4rm")
+}
+
+[node name="Npc0000307" type="Node2D" unique_id=1248707260]
+script = ExtResource("1_fwoa7")
+template_id = 307
+speeches = PackedStringArray("You need a place to store your items and mesos? This is just the place for you!", "Have no fear, my storage is safe and secure!")
+info = {
+"speak": {
+"0": "n0",
+"1": "n1"
+},
+"trunkPut": 100
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1933339451]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-22, -68)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=529077817]
+libraries/ = SubResource("AnimationLibrary_t3lij")

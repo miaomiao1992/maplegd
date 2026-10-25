@@ -19,7 +19,7 @@ static var _generation: int = 0
 ## HLT-02). Items, skills, characters, UI and effects stay (small, and used everywhere).
 const FIELD_FOLDERS: Array[String] = ["map/", "mob/", "npc/", "reactor/", "sound/Bgm", "sound/Mob/", "sound/Reactor/",
 		"mob_skill/"]
-const FIELD_PATHS: Array[String] = ["res://maps/", "res://mobs/", "res://npcs/", "res://tilesets/"]
+const FIELD_PATHS: Array[String] = ["res://maps/", "res://mobs/", "res://npcs/"]
 
 
 ## Returns the physics constants, or the built-in client defaults when none were converted.

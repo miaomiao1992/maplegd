@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_oxqac"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000223.png" id="2_pn3li"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_pn3li")
+region = Rect2(1, 1, 55, 77)
+
+[sub_resource type="Animation" id="Animation_bwowd"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-27, -77)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_qj5t4"]
+_data = {
+&"stand": SubResource("Animation_bwowd")
+}
+
+[node name="Npc0000223" type="Node2D" unique_id=1472754660]
+script = ExtResource("1_oxqac")
+template_id = 223
+speeches = PackedStringArray("Ugh, my brother keeps making me do these dumb assignments.", "Taking a walk around town with your pet... Isn\'t that the best feeling in the world?")
+info = {
+"script": {
+"0": {
+"script": "trainer_frod_223"
+}
+},
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1331768919]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-27, -77)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1782518072]
+libraries/ = SubResource("AnimationLibrary_qj5t4")

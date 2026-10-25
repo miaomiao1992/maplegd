@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_ie7yv"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000614.png" id="2_e57lu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_e57lu")
+region = Rect2(1, 1, 157, 123)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_e57lu")
+region = Rect2(1, 126, 61, 64)
+
+[sub_resource type="Animation" id="Animation_apd8n"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_2")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-30, -64)]
+}
+metadata/properties = {}
+
+[sub_resource type="Animation" id="Animation_xsmme"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-78, -123)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_psxkh"]
+_data = {
+&"shop": SubResource("Animation_apd8n"),
+&"stand": SubResource("Animation_xsmme")
+}
+
+[node name="Npc0000614" type="Node2D" unique_id=1078786275]
+script = ExtResource("1_ie7yv")
+template_id = 614
+actions = Array[StringName]([&"shop"])
+action_speeches = [PackedStringArray()]
+shop_action = 0
+speeches = PackedStringArray("We have everything! Except what we don\'t have!", "All right, everyone come check out our goods!")
+info = {
+"dcBottom": -60,
+"dcLeft": -60,
+"dcRight": 80,
+"dcTop": -115,
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=891218940]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-78, -123)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1396283007]
+libraries/ = SubResource("AnimationLibrary_psxkh")

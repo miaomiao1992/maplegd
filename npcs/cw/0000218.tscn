@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_3x7t0"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000218.png" id="2_netvu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_netvu")
+region = Rect2(1, 1, 53, 58)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_netvu")
+region = Rect2(1, 61, 53, 58)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_netvu")
+region = Rect2(1, 121, 53, 58)
+
+[sub_resource type="Animation" id="Animation_rkn2v"]
+length = 5.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3"), SubResource("AtlasTexture_2")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-26, -58), Vector2(-26, -58), Vector2(-26, -58), Vector2(-26, -58)]
+}
+metadata/properties = {
+"zigzag": 1
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rwaku"]
+_data = {
+&"stand": SubResource("Animation_rkn2v")
+}
+
+[node name="Npc0000218" type="Node2D" unique_id=2133404871]
+script = ExtResource("1_3x7t0")
+template_id = 218
+speeches = PackedStringArray("I wanna do something...", "Ahh, it\'s trying to eat me!", "Ah, I like this... Sooo comfortable...")
+info = {
+"speak": {
+"0": "n0",
+"1": "n1",
+"2": "n2",
+"condition1": {
+"0": "c10",
+"1": "c11",
+"citizenshipGrade": 1,
+"citizenshipTown": 1
+},
+"condition10": {
+"0": "c30",
+"1": "c31",
+"citizenshipGrade": 10,
+"citizenshipTown": 1
+},
+"condition2": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 2,
+"citizenshipTown": 1
+},
+"condition3": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 3,
+"citizenshipTown": 1
+},
+"condition4": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 4,
+"citizenshipTown": 1
+},
+"condition5": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 5,
+"citizenshipTown": 1
+},
+"condition6": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 6,
+"citizenshipTown": 1
+},
+"condition7": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 7,
+"citizenshipTown": 1
+},
+"condition8": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 8,
+"citizenshipTown": 1
+},
+"condition9": {
+"0": "c20",
+"1": "c21",
+"citizenshipGrade": 9,
+"citizenshipTown": 1
+}
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2071057023]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-26, -58)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1199205024]
+libraries/ = SubResource("AnimationLibrary_rwaku")

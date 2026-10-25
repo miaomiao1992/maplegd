@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_3wnby"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000613.png" id="2_dksf1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_dksf1")
+region = Rect2(1, 1, 29, 32)
+
+[sub_resource type="Animation" id="Animation_xhg4k"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-14, -32)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hv4j7"]
+_data = {
+&"stand": SubResource("Animation_xhg4k")
+}
+
+[node name="Npc0000613" type="Node2D" unique_id=1142929025]
+script = ExtResource("1_3wnby")
+template_id = 613
+speeches = PackedStringArray()
+info = {
+"dcLeft": -14,
+"dcRight": 14,
+"dcTop": -32,
+"script": {
+"0": {
+"script": "flowers_613"
+}
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1893006342]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-14, -32)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=562330695]
+libraries/ = SubResource("AnimationLibrary_hv4j7")

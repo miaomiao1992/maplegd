@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_yk3su"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0800014.png" id="2_hk6w4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 140, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(102, 140, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(203, 140, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 208, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(203, 1, 99, 67)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 1, 99, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(102, 1, 99, 68)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(102, 208, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(203, 208, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 276, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 71, 99, 67)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(102, 71, 99, 67)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(203, 71, 99, 67)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(102, 276, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(203, 276, 99, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("2_hk6w4")
+region = Rect2(1, 344, 99, 66)
+
+[sub_resource type="Animation" id="Animation_ee70l"]
+length = 2.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.32, 1.44, 1.56, 1.68, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_6"), SubResource("AtlasTexture_7"), SubResource("AtlasTexture_8"), SubResource("AtlasTexture_9"), SubResource("AtlasTexture_10"), SubResource("AtlasTexture_11"), SubResource("AtlasTexture_12"), SubResource("AtlasTexture_13"), SubResource("AtlasTexture_14"), SubResource("AtlasTexture_15"), SubResource("AtlasTexture_16")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.32, 1.44, 1.56, 1.68, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -66), Vector2(-49, -67), Vector2(-49, -67), Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -66), Vector2(-49, -66), Vector2(-49, -66), Vector2(-49, -65), Vector2(-49, -65), Vector2(-49, -65)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ksefd"]
+_data = {
+&"stand": SubResource("Animation_ee70l")
+}
+
+[node name="Npc0800014" type="Node2D" unique_id=1827887454]
+script = ExtResource("1_yk3su")
+template_id = 800014
+speeches = PackedStringArray()
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=368051696]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-49, -65)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=234821834]
+libraries/ = SubResource("AnimationLibrary_ksefd")

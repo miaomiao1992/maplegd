@@ -1,0 +1,443 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/mob.gd" id="1_8rr7i"]
+[ext_resource type="Script" path="res://life/data/mob_skill_entry.gd" id="2_hjkaw"]
+[ext_resource type="Texture2D" path="res://assets_cw/mob/0000024.png" id="3_3svd1"]
+
+[sub_resource type="Resource" id="Resource_ck46s"]
+script = ExtResource("2_hjkaw")
+skill_id = 160
+level = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(71, 108, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 1, 70, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(73, 1, 69, 49)
+
+[sub_resource type="Animation" id="Animation_col36"]
+length = 0.48
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_16"), SubResource("AtlasTexture_17")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [Vector2(-35, -56), Vector2(-44, -49)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-19, -48)
+}, {
+"a0": 255,
+"a1": 0,
+"head": Vector2i(-31, -40)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(144, 1, 67, 49)
+
+[sub_resource type="Animation" id="Animation_j5r54"]
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_15")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-31, -49)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [{
+"head": Vector2i(-3, -51),
+"lt": Vector2i(-30, -54),
+"rb": Vector2i(30, 0)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 204, 68, 46)
+
+[sub_resource type="Animation" id="Animation_84wwp"]
+length = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_14")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-33, -46)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [{
+"head": Vector2i(-6, -46),
+"lt": Vector2i(-33, -46),
+"rb": Vector2i(34, 0)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(141, 59, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 108, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 59, 68, 47)
+
+[sub_resource type="Animation" id="Animation_35qgg"]
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [Vector2(-33, -46), Vector2(-33, -46), Vector2(-33, -57)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-6, -46),
+"lt": Vector2i(-33, -46),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-9, -50),
+"lt": Vector2i(-33, -47),
+"rb": Vector2i(33, -4)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(71, 156, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 252, 94, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(167, 204, 95, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(71, 204, 94, 45)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(141, 156, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(97, 252, 68, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(71, 59, 68, 47)
+
+[sub_resource type="Animation" id="Animation_stltn"]
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_7"), SubResource("AtlasTexture_8"), SubResource("AtlasTexture_9"), SubResource("AtlasTexture_10"), SubResource("AtlasTexture_11"), SubResource("AtlasTexture_12"), SubResource("AtlasTexture_13"), SubResource("AtlasTexture_12"), SubResource("AtlasTexture_7")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-33, -46), Vector2(-59, -44), Vector2(-60, -44), Vector2(-59, -45), Vector2(-33, -46), Vector2(-33, -44), Vector2(-33, -81), Vector2(-33, -44), Vector2(-33, -46)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-12, -74),
+"lt": Vector2i(-33, -81),
+"rb": Vector2i(35, -34)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(141, 108, 68, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("3_3svd1")
+region = Rect2(1, 156, 68, 46)
+
+[sub_resource type="Animation" id="Animation_h05e4"]
+length = 1.16
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 1.06),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_6")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1, 1.06),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [Vector2(-33, -46), Vector2(-33, -46), Vector2(-33, -46)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1, 1.06),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}, {
+"head": Vector2i(-7, -45),
+"lt": Vector2i(-33, -45),
+"rb": Vector2i(34, 0)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_yp56j"]
+_data = {
+&"die1": SubResource("Animation_col36"),
+&"hit1": SubResource("Animation_j5r54"),
+&"jump": SubResource("Animation_84wwp"),
+&"move": SubResource("Animation_35qgg"),
+&"skill1": SubResource("Animation_stltn"),
+&"stand": SubResource("Animation_h05e4")
+}
+
+[node name="Mob0000024" type="Node2D" unique_id=2125871943]
+script = ExtResource("1_8rr7i")
+template_id = 24
+info = {
+"MADamage": 0,
+"MDDamage": 100,
+"PADamage": 136,
+"PDDamage": 500,
+"acc": 104,
+"bodyAttack": 1,
+"elemAttr": "L3",
+"eva": 17,
+"exp": 52,
+"fs": 10.0,
+"hideLevel": 0,
+"level": 28,
+"maxHP": 572,
+"maxMP": 50,
+"pushed": 500,
+"skill": {
+"0": {
+"action": 1,
+"effectAfter": 0,
+"level": 1,
+"skill": 160
+}
+},
+"speed": 20,
+"summonType": 1,
+"undead": 0
+}
+skills = Array[ExtResource("2_hjkaw")]([SubResource("Resource_ck46s")])
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1887266839]
+texture = SubResource("AtlasTexture_4")
+centered = false
+offset = Vector2(-33, -46)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1172151059]
+libraries/ = SubResource("AnimationLibrary_yp56j")

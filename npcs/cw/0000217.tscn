@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_6i7dr"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000217.png" id="2_nkp08"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_nkp08")
+region = Rect2(1, 1, 58, 75)
+
+[sub_resource type="Animation" id="Animation_5n8da"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-29, -73)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_g5m3g"]
+_data = {
+&"stand": SubResource("Animation_5n8da")
+}
+
+[node name="Npc0000217" type="Node2D" unique_id=404071202]
+script = ExtResource("1_6i7dr")
+template_id = 217
+speeches = PackedStringArray("These days, everyone wants to tan their skin.", "There\'s nothing as healthy-looking as well-tanned skin. What do you think? Do you want to tan it like me?", "Every once in a while, someone comes along that wants pale, light skin. That\'s okay, too.")
+info = {
+"script": {
+"0": {
+"script": "skin_henesys_217"
+}
+},
+"speak": {
+"0": "n0",
+"1": "n1",
+"2": "n2"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1778861503]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-29, -73)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1835846998]
+libraries/ = SubResource("AnimationLibrary_g5m3g")

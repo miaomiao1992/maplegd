@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_sgcin"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0800019.png" id="2_be67p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_be67p")
+region = Rect2(1, 1, 52, 86)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_be67p")
+region = Rect2(1, 89, 52, 86)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_be67p")
+region = Rect2(55, 89, 52, 86)
+
+[sub_resource type="Animation" id="Animation_mqmmb"]
+length = 3.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.4, 0.55, 0.8, 0.95, 1.1, 1.35, 1.5, 1.65, 1.9, 2.05, 2.3, 2.45, 2.6, 2.85, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.4, 0.55, 0.8, 0.95, 1.1, 1.35, 1.5, 1.65, 1.9, 2.05, 2.3, 2.45, 2.6, 2.85, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86)]
+}
+metadata/properties = {
+"speak": {
+"0": "s0",
+"1": "s1"
+}
+}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_be67p")
+region = Rect2(55, 1, 52, 86)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_be67p")
+region = Rect2(109, 1, 52, 86)
+
+[sub_resource type="Animation" id="Animation_5hydn"]
+length = 2.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.5, 2.6, 2.7, 2.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.5, 2.6, 2.7, 2.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86), Vector2(-26, -86)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_u7neu"]
+_data = {
+&"say": SubResource("Animation_mqmmb"),
+&"stand": SubResource("Animation_5hydn")
+}
+
+[node name="Npc0800019" type="Node2D" unique_id=558309945]
+script = ExtResource("1_sgcin")
+template_id = 800019
+actions = Array[StringName]([&"say"])
+action_speeches = [PackedStringArray("On days when it becomes a full moon, like today, that\'s when we bunnies start hammering away...", "No one comes close to Moon Bunny when it comes to making rice cakes.")]
+speeches = PackedStringArray()
+info = {
+"script": {
+"0": {
+"script": "PQ_02_enter_800019"
+}
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1891328276]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-26, -86)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=248492652]
+libraries/ = SubResource("AnimationLibrary_u7neu")

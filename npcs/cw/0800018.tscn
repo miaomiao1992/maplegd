@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_xk2t8"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0800018.png" id="2_f3xvj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_f3xvj")
+region = Rect2(1, 1, 56, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_f3xvj")
+region = Rect2(59, 1, 56, 70)
+
+[sub_resource type="Animation" id="Animation_iw6hx"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_2")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-26, -70)]
+}
+metadata/properties = {
+"speak": {
+"0": "f0",
+"1": "f1",
+"2": "f2"
+}
+}
+
+[sub_resource type="Animation" id="Animation_cfdtc"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-26, -70)]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_f3xvj")
+region = Rect2(1, 73, 56, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_f3xvj")
+region = Rect2(59, 73, 56, 70)
+
+[sub_resource type="Animation" id="Animation_hwy1e"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_3"), SubResource("AtlasTexture_4")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [Vector2(-26, -70), Vector2(-26, -70)]
+}
+metadata/properties = {
+"speak": {
+"0": "w0",
+"1": "w1",
+"2": "w2"
+}
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ah4r6"]
+_data = {
+&"finger": SubResource("Animation_iw6hx"),
+&"stand": SubResource("Animation_cfdtc"),
+&"wink": SubResource("Animation_hwy1e")
+}
+
+[node name="Npc0800018" type="Node2D" unique_id=41810473]
+script = ExtResource("1_xk2t8")
+template_id = 800018
+actions = Array[StringName]([&"finger", &"wink"])
+action_speeches = [PackedStringArray("", "", ""), PackedStringArray("", "", "")]
+speeches = PackedStringArray("First time at the Free Market?", "You\'ve come to the right place if you\'re looking for special items.")
+info = {
+"link": "0000003",
+"speak": {
+"0": "n0",
+"1": "n1"
+}
+}
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1991243357]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-26, -70)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=155622358]
+libraries/ = SubResource("AnimationLibrary_ah4r6")
