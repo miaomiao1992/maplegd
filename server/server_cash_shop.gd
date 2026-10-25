@@ -28,6 +28,8 @@ enum Action {
 	USE_STAMP_ITEM = 9,
 	## A palette on a Deco item ([ServerPalettes]).
 	USE_PALETTE = 10,
+	## The account's bought count of a limited commodity ("sn").
+	BOUGHT_COUNT = 11,
 }
 
 ## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
@@ -47,6 +49,8 @@ enum Event {
 	CRATE_FAILED = 12,
 	PALETTE_RESULT = 13,
 	PALETTE_FAILED = 14,
+	## A limited commodity's bought count for the account ("sn", "bought").
+	BOUGHT_COUNT = 15,
 }
 
 ## Buy failure reasons (the spec's reply codes).
@@ -56,6 +60,14 @@ const NOT_SOLD: int = 56
 ## The account data keys.
 const POINTS_KEY: String = "maple_points"
 const LOCKER_KEY: String = "cash_locker"
+## The account's purchase counts of limited commodities (SN → count; login-and-channels.md 7 "Purchase limits").
+const BOUGHT_KEY: String = "cash_bought"
+## A commodity "Limit" of 3: at most "LimitMax" per account.
+const LIMIT_PER_ACCOUNT: int = 3
+const LIMIT_EXCEEDED: int = 101
+const NOT_NOW: int = 75
+## The QuestEx key a cooldown commodity keeps its last purchase in (Unix seconds; the format is M).
+const LAST_BUY_KEY: String = "lastBuy"
 ## The locker holds at most this many records (the clone's; CW's "too many cash items" limit isn't settled).
 const LOCKER_SIZE: int = 300
 const CATALOG_PATH: String = "%s/etc/cash_shop.tres"
@@ -136,6 +148,14 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_buy(server, session, int(message.get("sn", 0)))
 		Action.TO_INVENTORY:
 			_to_inventory(server, session, int(message.get("serial", 0)), int(message.get("slot", 0)))
+		Action.BOUGHT_COUNT:
+			var asked: int = int(message.get("sn", 0))
+			var catalog: CashShopData = get_catalog()
+			var left: int = get_buy_left(session, asked, catalog.commodities.get(asked, {})) if catalog != null else -1
+			var limit: int = int((catalog.commodities.get(asked, {}) as Dictionary).get("LimitMax", 1)) \
+					if catalog != null else 1
+			session.send_to_client(Packet.cash_shop_event(Event.BOUGHT_COUNT, {"sn": asked,
+				"bought": limit - left if left >= 0 else 0}))
 		Action.TO_LOCKER:
 			_to_locker(server, session, int(message.get("tab", 0)), int(message.get("slot", 0)))
 		Action.DELETE:
@@ -230,6 +250,12 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 	if get_points(session) < price:
 		_fail(session, NOT_ENOUGH)
 		return
+	if get_buy_left(session, sn, commodity) == 0:
+		_fail(session, LIMIT_EXCEEDED)
+		return
+	if is_cooling_down(session.character.quests.ex, commodity, int(Time.get_unix_time_from_system())):
+		_fail(session, NOT_NOW)
+		return
 	if locker.size() + bought.size() > LOCKER_SIZE:
 		_fail(session, LOCKER_FULL)
 		return
@@ -240,9 +266,36 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 		if not record.is_empty():
 			locker.append(record)
 			records.append(record.duplicate(true))
+	if int(commodity.get("Limit", 0)) == LIMIT_PER_ACCOUNT:
+		var counts: Dictionary = session.account_data.get_or_add(BOUGHT_KEY, {})
+		counts[str(sn)] = int(counts.get(str(sn), 0)) + 1
+	if int(commodity.get("cooldown", 0)) > 0:
+		var quest_id: int = int(commodity.get("cooldownQuestID", 0))
+		var values: Dictionary = Citizenship.parse(str(session.character.quests.ex.get(quest_id, "")))
+		values[LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
+		session.character.quests.ex[quest_id] = Citizenship.format(values)
+		session.send_to_client(Packet.quest_ex(quest_id, session.character.quests.ex[quest_id]))
 	_save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(Event.BOUGHT, {"sn": sn, "records": records}))
 	send_balance(session)
+
+
+## How many more of limited commodity [param sn] the account may buy, −1 when it has no limit.
+static func get_buy_left(session: ClientSession, sn: int, commodity: Dictionary) -> int:
+	if int(commodity.get("Limit", 0)) != LIMIT_PER_ACCOUNT:
+		return -1
+	var bought: int = int((session.account_data.get(BOUGHT_KEY, {}) as Dictionary).get(str(sn), 0))
+	return maxi(int(commodity.get("LimitMax", 1)) - bought, 0)
+
+
+## Whether a cooldown commodity was bought less than its "cooldown" hours ago (QuestEx [param ex]'s lastBuy).
+static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> bool:
+	var hours: int = int(commodity.get("cooldown", 0))
+	if hours <= 0:
+		return false
+	var values: Dictionary = Citizenship.parse(str(ex.get(int(commodity.get("cooldownQuestID", 0)), "")))
+	var last: String = str(values.get(LAST_BUY_KEY, ""))
+	return not last.is_empty() and now - int(last) < hours * 3600
 
 
 ## A new locker record for [param commodity] (SN [param sn]): a new serial, its count, the expiry from its "Period"

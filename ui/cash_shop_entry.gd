@@ -40,6 +40,8 @@ const DISCOUNT_COLOR := Color.BLACK
 
 ## The commodity shown (0: an empty cell).
 var sn: int = 0
+## How many more the account may buy (−1: no limit); 0 disables the price button and hides the checks.
+var buy_left: int = -1
 var _item_id: int = 0
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
@@ -212,10 +214,11 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 	(get_node(^"Detail") as CanvasItem).visible = detail
 	var cart: TextureButton = get_node(^"Cart")
 	# The detail button or the cart, never both (d4.c 0x141147187; live 18-55-25; audit P56-06).
-	cart.visible = not in_cart_tab and not detail
+	cart.visible = not in_cart_tab and not detail and buy_left != 0
+	buy.disabled = buy_left == 0
 	cart.texture_normal = layout.get_canvas(ROOT + ("chkToCart/checked" if in_cart else "chkToCart/unchecked")).texture
 	var check: TextureRect = get_node(^"BuyCheck")
-	check.visible = in_cart_tab
+	check.visible = in_cart_tab and buy_left != 0
 	check.texture = layout.get_canvas(ROOT + ("chkBuy/checked" if is_selected else "chkBuy/unchecked")).texture
 	(get_node(^"Frame") as CanvasItem).visible = is_selected and not in_cart_tab
 
@@ -239,7 +242,10 @@ func _show_tip(shown: bool) -> void:
 		host = host.get_parent_control()
 	if host == null:
 		return
-	var entry: Array = [_item_id, 1, {ItemToolTip.SALE_KEY: true}] if shown and _item_id != 0 else []
+	var sale: Dictionary = {ItemToolTip.SALE_KEY: true}
+	if buy_left >= 0:
+		sale[ItemToolTip.SALE_LIMIT_KEY] = buy_left
+	var entry: Array = [_item_id, 1, sale] if shown and _item_id != 0 else []
 	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, "%d:%d" % [sn, _item_id] if not entry.is_empty() else "",
 			entry, {}, null, false)
 

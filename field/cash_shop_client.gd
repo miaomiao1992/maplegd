@@ -32,6 +32,8 @@ const ALL_BOUGHT: String = "You have successfully made the purchase."
 const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
 const NONE_BOUGHT: String = "The purchase has failed."
 const NOT_ENOUGH: String = "You don't have enough cash."
+## SP 3085: a cooldown commodity bought too recently.
+const ONCE_A_MONTH: String = "This item can only be purchased once a month."
 ## Leaving with Esc (spec "Cash Shop" 5).
 const LEAVE_QUESTION: String = "Are you sure you want to leave the Cash Shop?"
 const CANNOT_ON_MAP: String = "You cannot do that on this map."
@@ -74,6 +76,9 @@ var _crate_window: CrateResultWindow
 var _crate_pending: bool = false
 ## The locker moves and deletes still to send ({"kind": Action, "serial" / "tab" + "slot"}), one at a time.
 var _locker_queue: Array[Dictionary] = []
+## Limited commodities' account counts (SN → bought), and the SNs asked but not answered.
+var _bought_counts: Dictionary[int, int] = {}
+var _asked_counts: Dictionary[int, bool] = {}
 var _locker_pending: bool = false
 ## The Cash slot the last crates were opened from.
 var _open_slot: int = 0
@@ -144,11 +149,18 @@ func handle(message: Dictionary) -> bool:
 					as Dictionary).get("ItemId", 0))
 			_bought_crate = bought_item if ServerCrates.is_crate(bought_item) and _bought_crate in [0, bought_item] \
 					else -1
+			# A limited commodity's count is asked again after a purchase.
+			_bought_counts.erase(int(message.get("sn", 0)))
 			locker.append_array(message.get("records", []))
 			if stage != null:
 				stage.set_locker(locker)
 		ServerCashShop.Event.BUY_FAILED:
 			_failed += 1
+		ServerCashShop.Event.BOUGHT_COUNT:
+			_bought_counts[int(message.get("sn", 0))] = int(message.get("bought", 0))
+			_asked_counts.erase(int(message.get("sn", 0)))
+			if stage != null:
+				stage.refresh()
 		ServerCashShop.Event.MOVE_FAILED:
 			_locker_pending = false
 			_locker_queue.clear()
@@ -391,6 +403,7 @@ func _open() -> void:
 		for serial: int in serials:
 			_queue_locker({"kind": ServerCashShop.Action.DELETE, "serial": serial}))
 	stage.get_inventory = func() -> Dictionary: return _field.inventory
+	stage.get_buy_left = _get_buy_left
 	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
 	stage.get_stats = func() -> CharacterStats: return _field.player_stats
 	stage.get_tag_style = func() -> int: return _field.player.get_ring_value("nameTag") if _field.player != null else 0
@@ -460,6 +473,11 @@ func _check_out(sns: Array[int]) -> void:
 		if total > points:
 			_hud.show_notice(NOT_ENOUGH)
 			return
+		for sn: Variant in counts:
+			if ServerCashShop.is_cooling_down(_field.quests.records.ex, catalog.commodities.get(sn, {}),
+					int(Time.get_unix_time_from_system())):
+				_hud.show_notice(ONCE_A_MONTH)
+				return
 		var send: Callable = func() -> void:
 			_queue.clear()
 			for sn: Variant in counts:
@@ -495,6 +513,21 @@ func _send_next() -> void:
 		return
 	_waiting = true
 	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, {"sn": _queue.pop_front()}))
+
+
+## How many more of commodity [param sn] the account may buy (−1: no limit); a limited one counts 0 until the
+## server answers, and is asked the first time (login-and-channels.md 7 "Purchase limits").
+func _get_buy_left(sn: int) -> int:
+	var catalog: CashShopData = ServerCashShop.get_catalog()
+	var commodity: Dictionary = catalog.commodities.get(sn, {}) if catalog != null else {}
+	if int(commodity.get("Limit", 0)) != ServerCashShop.LIMIT_PER_ACCOUNT:
+		return -1
+	if not _bought_counts.has(sn):
+		if not _asked_counts.has(sn):
+			_asked_counts[sn] = true
+			_send.call(Packet.cash_shop(ServerCashShop.Action.BOUGHT_COUNT, {"sn": sn}))
+		return 0
+	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
 
 ## Queues locker request [param request] and sends it when none is waiting.

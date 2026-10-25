@@ -147,6 +147,8 @@ var style_pools: Dictionary = {}
 var inventory_tab: int = 0
 ## The field's inventory, the character's look and stats (set by the client).
 var get_inventory: Callable = func() -> Dictionary: return {}
+## How many more of an SN the account may buy (−1: no limit; the client).
+var get_buy_left: Callable = func(_sn: int) -> int: return -1
 var get_look: Callable = func() -> Array: return []
 var get_stats: Callable = func() -> CharacterStats: return null
 var get_pet: Callable = func() -> int: return 0
@@ -1158,6 +1160,7 @@ func refresh() -> void:
 		var commodity: Dictionary = catalog.commodities.get(sn, {})
 		var item_id: int = int(commodity.get("ItemId", 0))
 		cell.is_selected = sn != 0 and (cart_checked.has(sn) if tab == CART_TAB else sn == selected_sn)
+		cell.buy_left = get_buy_left.call(sn) if sn != 0 else -1
 		cell.show_commodity(sn, commodity, catalog.is_package(item_id) or _is_coupon(item_id), tab == CART_TAB)
 	var empty: bool = entries.is_empty()
 	(context.get_node(^"layer_noResultsFound") as CanvasItem).visible = empty

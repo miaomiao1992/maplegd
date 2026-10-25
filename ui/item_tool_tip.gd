@@ -129,6 +129,10 @@ const SALE_UNTRADABLE: String = "#Untradable even if purchased with NX.#"
 const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [Vector2i(5030000, 5030011), Vector2i(5140000, 5140004),
 	Vector2i(5230000, 5230000), Vector2i(5230003, 5230003)]
 const PET_DURATION: String = "Magic Duration: %d days"
+## A limited sale entry's lines (SP 3244, 4093): the data's [constant SALE_LIMIT_KEY] is the count left.
+const SALE_LIMIT_KEY: String = "cash_shop_limit_left"
+const SALE_LIMIT: String = "<Purchase Limit per Nexon ID>"
+const SALE_LIMIT_LEFT: String = "Remaining within the account: %d"
 ## The description's highlight (FontType 11).
 const ITEM_HIGHLIGHT := Color8(0xFF, 0x99, 0x00)
 ## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
@@ -448,6 +452,10 @@ func _lay_out_item(name_text: String) -> void:
 		_description.append_array(_wrap_item(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
 	if instance.get(SALE_KEY, false):
 		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
+		if instance.has(SALE_LIMIT_KEY):
+			_description.append_array(_wrap_item(SALE_LIMIT, WHITE, _font, 12, wrap_width))
+			_description.append_array(_wrap_item(SALE_LIMIT_LEFT % int(instance[SALE_LIMIT_KEY]), WHITE, _font, 12,
+					wrap_width))
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
 		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
