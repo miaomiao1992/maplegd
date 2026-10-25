@@ -451,8 +451,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var npc: Npc = _npc_at(at)
 		if npc != null:
 			_click_npc(npc)
-	if event.is_action_pressed(&"pick_up") and player != null and player.controller.dead:
-		hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
 	if event.is_action_pressed(&"toggle_debug"):
 		show_debug = not show_debug
 		var overlay: Node = _content.get_node_or_null(^"PhysicsDebugOverlay") if _content != null else null
@@ -823,9 +821,6 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
-	if player != null and not player.keys_blocked and not player.is_stunned() and not player.frozen_field \
-			and Input.is_action_pressed(&"pick_up"):
-		_try_pick_up()
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
 		LifeDrawOrder.sort(get_life_container(index))
@@ -1035,6 +1030,7 @@ func _add_hud() -> void:
 		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open() \
 				or hud.is_modal_open()
 	hud.key_router.item_handler = hud.item_window.use_item_id
+	hud.key_router.action_handler = _on_action_key
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
 	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
 		if player != null:
@@ -1845,6 +1841,24 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
+## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
+func _on_action_key(id: int, repeat: bool) -> void:
+	if player == null:
+		return
+	match id:
+		KeyMapData.ACTION_JUMP:
+			player.press_jump()
+		KeyMapData.ACTION_ATTACK:
+			player.request_attack()
+		KeyMapData.ACTION_PICK_UP:
+			if player.controller.dead:
+				# Once per press (M: CW's repeats would print it every 33 ms).
+				if not repeat:
+					hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
+			elif not player.keys_blocked and not player.is_stunned() and not player.frozen_field:
+				_try_pick_up()
+
+
 func _try_pick_up() -> void:
 	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms apart.
 	if not hud.exclusive_gate.can_send(player.stats.hp > 0, PICKUP_GAP_MS):
@@ -2917,7 +2931,9 @@ func _spawn_player() -> void:
 	var options := GameOptions.get_options()
 	if options.character_name != player_stats.character_name:
 		options.load_social(player_stats.character_name)
-	player.get_held_skill = hud.key_router.get_held_skill
+	hud.key_router.skill_handler = func(skill: int) -> void:
+		if player != null:
+			player.request_skill(skill)
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	player.show_notice = hud.show_notice

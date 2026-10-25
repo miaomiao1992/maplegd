@@ -2,8 +2,8 @@
 ## its standard layout (CW reads only Xbox-style and DualShock / DualSense pads; the clone takes any). Off unless
 ## Enable Controller Support is on.
 ## - The buttons (A, B, X, Y, LB, RB, the D-pad, Menu, View) run the controller map's bindings
-##   ([member KeySettingsData.controller]) like keys, auto-repeating after 500 ms every 33 ms; actions (jump,
-##   attack, pick up) are held while the button is.
+##   ([member KeySettingsData.controller]) like keys, each button auto-repeating on its own after 500 ms every
+##   33 ms (jump and attack too: plain repeats); a move is held while its button is.
 ## - LT / RT (past 0.5) switch A / B / X / Y and the D-pad to their layer's bindings while held (or toggled, with
 ##   Toggle Trigger Quickslots); both held, the last pressed wins; a layer change lets go of the held buttons.
 ## - The left stick always moves (past ±0.5); the right stick moves the cursor, by stick × 48 × sensitivity / 100 ×
@@ -85,18 +85,6 @@ func is_pad_connected() -> bool:
 	return not Input.get_connected_joypads().is_empty() or not test_pad.is_empty()
 
 
-## The skill a held pad button is bound to, 0 for none.
-func get_held_skill() -> int:
-	var map: KeyMapData = _get_map()
-	if map == null:
-		return 0
-	for button: int in _held_codes:
-		var binding: Array = map.get_binding(_held_codes[button])
-		if int(binding[0]) == KeyMapData.Type.SKILL:
-			return int(binding[1])
-	return 0
-
-
 func _button(device: int, button: JoyButton) -> bool:
 	if not test_pad.is_empty():
 		return bool((test_pad.get("buttons", {}) as Dictionary).get(button, false))
@@ -122,7 +110,8 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
-	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) 			or _get_map() == null:
+	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) \
+			or _get_map() == null:
 		_release_all()
 		return
 	var device: int = pads[0] if not pads.is_empty() else -1
@@ -181,8 +170,7 @@ func _press(button: int, now: int) -> void:
 		_repeat_at_ms.erase(button)
 		return
 	var binding: Array = _get_map().get_binding(code)
-	var action: StringName = KeyRouter.ACTIONS.get(int(binding[1]), &"") \
-			if int(binding[0]) == KeyMapData.Type.ACTION else &""
+	var action: StringName = _get_move(binding)
 	if action != &"":
 		_actions[action] = int(_actions.get(action, 0)) + 1
 		Input.action_press(action)
@@ -192,17 +180,18 @@ func _press(button: int, now: int) -> void:
 
 func _repeat(button: int) -> void:
 	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
-	if int(binding[0]) != KeyMapData.Type.ACTION and int(binding[1]) not in [KeyMapData.MENU_CONFIRM,
+	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in [KeyMapData.MENU_CONFIRM,
 			KeyMapData.MENU_ESCAPE]:
-		_run(binding)
+		return
+	if _get_move(binding) == &"":
+		key_router.run_pad_binding(binding, true)
 
 
 ## Lets go of [param button]; [param keep_down] keeps it counted as pressed (a layer change: no new press until the
 ## button is pressed again).
 func _release(button: int, keep_down: bool = false) -> void:
 	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
-	var action: StringName = KeyRouter.ACTIONS.get(int(binding[1]), &"") \
-			if int(binding[0]) == KeyMapData.Type.ACTION else &""
+	var action: StringName = _get_move(binding)
 	if action != &"" and _actions.has(action):
 		_actions[action] -= 1
 		if _actions[action] <= 0:
@@ -213,6 +202,13 @@ func _release(button: int, keep_down: bool = false) -> void:
 		_held_codes[button] = -1
 	else:
 		_held_codes.erase(button)
+
+
+## The move [param binding] holds, empty for none.
+func _get_move(binding: Array) -> StringName:
+	if int(binding[0]) != KeyMapData.Type.ACTION or int(binding[1]) in KeyRouter.PRESS_ACTIONS:
+		return &""
+	return KeyRouter.ACTIONS.get(int(binding[1]), &"")
 
 
 func _run(binding: Array) -> void:

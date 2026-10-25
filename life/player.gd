@@ -49,7 +49,7 @@ const TELEPORT_EFFECT: String = "Teleport"
 const TRANSFORM_EFFECT: String = "Transform"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
 ## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
-const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"attack"]
+const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
@@ -205,8 +205,6 @@ var furniture_sit: Callable = func() -> bool: return false
 var seat_id: int = -1
 ## The map's seats (set by the field).
 var seats: Array[Vector2i] = []
-## The skill whose key is held now (0 for none); set by the field from the key map.
-var get_held_skill: Callable = func() -> int: return 0
 ## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
 var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int: return Packet.NO_PARTY_MASK
 var _sit_pending: bool = false
@@ -301,6 +299,10 @@ var keys_blocked: bool = false
 ## On a field of type 218 (the Truth Booth, field.md "Field types"): no moving, jumping, attacking, skills, portals or
 ## pickups; items and NPCs still work.
 var frozen_field: bool = false
+## An attack key press or repeat since the last tick, and the skill one asked for (0 for none): the tick tries
+## them once, and a try the character can't make yet is dropped (ui-windows.md "Keys in play").
+var _attack_requested: bool = false
+var _requested_skill: int = 0
 ## Held actions ignored until a field time (a press that closed the chat box; [method hold_off]).
 var _held_off: Dictionary[StringName, int] = {}
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
@@ -337,12 +339,14 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
 	_step_dash()
-	if _is_held(&"attack") and not is_stunned():
+	var attack: bool = _attack_requested and not keys_blocked and not frozen_field
+	var skill: int = _requested_skill
+	_attack_requested = false
+	_requested_skill = 0
+	if attack and not is_stunned():
 		try_attack(now_ms, mobs)
-	elif not keys_blocked and not frozen_field:
-		var held_skill: int = get_held_skill.call()
-		if held_skill != 0:
-			try_skill(held_skill, now_ms, mobs)
+	elif skill != 0 and not keys_blocked and not frozen_field:
+		try_skill(skill, now_ms, mobs)
 	var vertical: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
 	if sitting:
 		# Left / Right stand the character up (500 ms after the last request); Up / Down don't.
@@ -1957,18 +1961,28 @@ func hold_off(action: StringName) -> void:
 	_held_off[action] = _now_ms + KEY_REPEAT_DELAY_MS
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if controller == null or keys_blocked:
+## The attack key was pressed or repeated: the next tick attacks if it can.
+func request_attack() -> void:
+	_attack_requested = true
+
+
+## Skill [param skill]'s key was pressed or repeated: the next tick uses it if it can.
+func request_skill(skill: int) -> void:
+	_requested_skill = skill
+
+
+## The jump key was pressed or repeated: jumps (a repeat in the air does nothing, so a held key jumps again once
+## landed).
+func press_jump() -> void:
+	if controller == null or keys_blocked or frozen_field:
 		return
-	if event.is_action_pressed(&"jump", true) and not frozen_field:
-		# Jump stands a sitting character up instead (500 ms after the last request).
-		if sitting:
-			if _can_request_sit():
-				stand_up()
-		elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
-			# Weakness: no jump or down-jump (buffs.md 9).
-			controller.press_jump(avatar.is_playing_once())
-		get_viewport().set_input_as_handled()
+	# Jump stands a sitting character up instead (500 ms after the last request).
+	if sitting:
+		if _can_request_sit():
+			stand_up()
+	elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
+		# Weakness: no jump or down-jump (buffs.md 9).
+		controller.press_jump(avatar.is_playing_once())
 
 
 ## Whether the character faces left.

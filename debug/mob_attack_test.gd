@@ -36,10 +36,11 @@ func _process(_delta: float) -> bool:
 	mob.call(&"provoke", player)
 	if arguments.size() > 3:
 		mob.get(&"server").set(&"hp_percent", int(arguments[3]))
+	var holding: bool = false
 	if arguments.size() > 4 and arguments[4] == "attack":
 		# Face the mob (it stands to the left) and hold the attack key.
 		controller.move_action = MoveAction.make(MoveAction.STAND, true)
-		Input.action_press(&"attack")
+		holding = true
 	var last_hp: int = int(mob.get(&"server").get(&"hp"))
 	var last_avatar_action: StringName = &""
 	var last_action: int = -2
@@ -47,6 +48,9 @@ func _process(_delta: float) -> bool:
 	var shown_effects: Dictionary = {}
 	for tick: int in ticks:
 		var timer_before: int = body_attack.get(&"timer_ms")
+		# A held attack key repeats about once a tick.
+		if holding:
+			player.call(&"request_attack")
 		_field.call(&"_on_tick")
 		# One drawn frame per tick, so shown positions follow the movement.
 		player.call(&"_process", 0.0)

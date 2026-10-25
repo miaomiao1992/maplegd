@@ -1119,7 +1119,6 @@ func close_top_window() -> bool:
 func _add_controller() -> void:
 	controller.name = "Controller"
 	controller.key_router = key_router
-	key_router.held_pad_skill = controller.get_held_skill
 	controller.is_over_window = func() -> bool: return get_viewport().gui_get_hovered_control() != null
 	controller.is_holding_item = func() -> bool:
 		return KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty()) \

@@ -46,10 +46,8 @@ func _process(_delta: float) -> bool:
 			else:
 				Input.action_release(step[1])
 			if step[1] == "jump" and step[2]:
-				var event := InputEventAction.new()
-				event.action = &"jump"
-				event.pressed = true
-				Input.parse_input_event(event)
+				# The jump key goes through the key router, not the input map.
+				current_scene.get(&"player").call(&"press_jump")
 		if not (step[3] as String).is_empty():
 			root.get_texture().get_image().save_png("%s/%s.png" % [_output, step[3]])
 	return _frame >= LAST_FRAME
