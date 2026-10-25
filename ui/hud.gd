@@ -1237,7 +1237,10 @@ func close_top_window() -> bool:
 func _add_controller() -> void:
 	controller.name = "Controller"
 	controller.key_router = key_router
-	controller.is_over_window = func() -> bool: return get_viewport().gui_get_hovered_control() != null
+	# A modal's full-screen blocker isn't a window: over it, Confirm confirms the dialog (audit P56-11).
+	controller.is_over_window = func() -> bool:
+		var hovered: Control = get_viewport().gui_get_hovered_control()
+		return hovered != null and not hovered in _modals
 	controller.is_holding_item = func() -> bool:
 		return KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty()) \
 				or (equipment_window != null and not equipment_window.get_held().is_empty())
@@ -1249,10 +1252,16 @@ func _add_controller() -> void:
 	controller.get_cursor_state = func() -> int:
 		var cursor: GameCursor = get_node_or_null(^"/root/ScreenScaler/Cursor") as GameCursor
 		return cursor.state if cursor != null else GameCursor.NORMAL
+	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc stack's.
 	controller.cycle_tab = func(step: int) -> bool:
-		if _escape_stack.is_empty() or not _escape_stack[-1].has_method(&"cycle_tab"):
+		var top: Node = null
+		if not _modals.is_empty() and is_instance_valid(_modals[-1]) and (_modals[-1] as Node).get_child_count() > 0:
+			top = (_modals[-1] as Node).get_child(0)
+		elif not _escape_stack.is_empty():
+			top = _escape_stack[-1]
+		if top == null or not top.has_method(&"cycle_tab"):
 			return false
-		_escape_stack[-1].call(&"cycle_tab", step)
+		top.call(&"cycle_tab", step)
 		return true
 	add_child(controller)
 	controller.mode_changed.connect(func(_on: bool) -> void: _show_pad_style())
