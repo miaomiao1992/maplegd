@@ -355,7 +355,8 @@ var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
 var _entered_ms: int = 0
 ## SP 2972: an item megaphone's message with its item's name.
-const ITEM_LINK: String = "[%s] %s"
+## An item megaphone's linked item, drawn faux-bold in the chat log.
+const ITEM_SPAN: String = "[%s]"
 const ITEM_MEGAPHONE_GAP_MS: int = 500
 ## The open Item Megaphone dialog, if any.
 var _item_megaphone: ItemMegaphoneDialog
@@ -2034,10 +2035,12 @@ func _show_item_megaphone(message: Dictionary) -> void:
 		var link: Dictionary = line.get("item", {})
 		var item: ItemData = Assets.item(int(link.get("item_id", 0))) if not link.is_empty() else null
 		var cut: int = text.find(" : ")
+		var span: String = ""
 		if item != null and cut >= 0:
-			text = text.left(cut + 3) + ITEM_LINK % [item.item_name, text.substr(cut + 3)]
+			span = ITEM_SPAN % item.item_name
+			text = text.left(cut + 3) + span + " " + text.substr(cut + 3)
 		hud.chat_log.add_line(text, type, {"channel": int(message["channel"]), "whisper": bool(message["whisper"]),
-			"item": link})
+			"item": link, "span": span})
 
 
 ## The Item Megaphone dialog for the megaphone in Cash [param slot] (modeless; social.md "Megaphones and notices"

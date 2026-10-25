@@ -24,15 +24,33 @@ signal sender_menu_wanted(sender: String, at: Vector2)
 ## A whisper-enabled megaphone badge was clicked: whisper to [param sender].
 signal badge_whisper_wanted(sender: String)
 
-## A megaphone line's badge (social.md "Megaphones and notices" 2): the prefix ends at " :" (the server's
-## "Name : text"); w = its width + 3; the text starts at w + 40; the channel digits at w + 11 / w + 16, 5 down.
+## Row [param row]'s text with [param span] (at [param span_at]) faux-bold in its line type's span color.
+func _draw_with_span(row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
+	var text: String = row[1]
+	var x: float = float(row[2])
+	var before: String = text.left(span_at)
+	draw_string(_font, Vector2(x, baseline), before, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+	x += _font.get_string_size(before, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var span_color: Color = ITEM_SPAN_COLORS.get(int(row[0]), color)
+	for shift: int in 2:
+		draw_string(_font, Vector2(x + shift, baseline), span, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, span_color)
+	x += _font.get_string_size(span, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	draw_string(_font, Vector2(x, baseline), text.substr(span_at + span.length()), HORIZONTAL_ALIGNMENT_LEFT, -1,
+			FONT_SIZE, color)
+
+
+## A megaphone line's badge (social.md "Megaphones and notices" 2): w = the name's width + 3 (the name before the
+## server's " : "; measured on live Maple_A_261010_203306: 8 px from the name's ink to the badge's); the text, from
+## its ':', starts at w + 40; the channel digits at w + 11 / w + 16, 5 down.
 const MEGAPHONE_UI: String = "Megaphone"
 const BADGE_SPLIT: String = " : "
-const BADGE_PREFIX_KEEP: int = 2
+const BADGE_PREFIX_KEEP: int = 0
 const BADGE_PREFIX_GAP: int = 3
 const BADGE_TEXT_GAP: int = 40
 const BADGE_DIGIT_X: Array[int] = [11, 16]
 const BADGE_DIGIT_TOP: int = 5
+## The "[Item Name]" span's color by line type (social.md "Megaphones and notices", the link).
+const ITEM_SPAN_COLORS: Dictionary[int, Color] = {15: Color8(0xFF, 0xFE, 0x99), 37: Color8(0x0F, 0x59, 0x62)}
 const FONT_SIZE: int = 14
 const ROW_HEIGHT: int = FONT_SIZE + 2
 ## A row's text cell starts 1 px above the row top and its background 1 px above that (fitted to live 2026-10-20
@@ -165,9 +183,11 @@ func _rebuild() -> void:
 
 
 ## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT]. A line
-## with a megaphone badge ([param extras]) draws its "Name :" prefix, the badge after it (w = the prefix's width + 3:
-## the whisper icon at x + w + 1, the channel's two digits at x + w + 11 / x + w + 16) and its text from x + w + 40
-## (social.md "Megaphones and notices" 2).
+## with a megaphone badge ([param extras]) is laid out from its name (w = the name's width + 3: the
+## whisper icon at x + w + 1, the channel's two digits at x + w + 11 / x + w + 16, the text at x + w + 40; social.md
+## "Megaphones and notices" 2), the badge after it and the text from its ':', so the line reads "Name [badge] : text"
+## (live Maple_A_261010_203306). An item megaphone's "[Item Name]" ([code]extras.span[/code])
+## is drawn faux-bold (twice, 1 px apart) in [constant ITEM_SPAN_COLORS].
 func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -> void:
 	var x: int = TEXT_LEFT
 	if not time.is_empty():
@@ -179,9 +199,9 @@ func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -
 	if not extras.is_empty() and cut >= 0:
 		var prefix: String = text.left(cut + BADGE_PREFIX_KEEP)
 		var w: int = int(_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + BADGE_PREFIX_GAP
-		badge = {"badge_x": x + w, "prefix": prefix, "prefix_x": x, "channel": int(extras.get("channel", 0)),
-			"whisper": bool(extras.get("whisper", true))}
-		rest = text.substr(cut + BADGE_SPLIT.length())
+		badge = {"badge_x": x + w, "prefix": text.left(cut), "prefix_x": x, "channel": int(extras.get("channel", 0)),
+			"whisper": bool(extras.get("whisper", true)), "span": str(extras.get("span", ""))}
+		rest = text.substr(cut + 1)
 		x += w + BADGE_TEXT_GAP
 	while true:
 		var fitting: int = _count_fitting(rest, x)
@@ -248,7 +268,12 @@ func _draw() -> void:
 		var baseline: float = top + TEXT_TOP + ascent
 		if not row[3].is_empty():
 			draw_string(_font, Vector2(TEXT_LEFT, baseline), row[3], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
-		draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		var span: String = str(row[4].get("span", "")) if row.size() > 4 else ""
+		var span_at: int = row[1].find(span) if not span.is_empty() else -1
+		if span_at < 0:
+			draw_string(_font, Vector2(row[2], baseline), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		else:
+			_draw_with_span(row, span_at, span, baseline, color)
 		if row.size() > 4:
 			draw_string(_font, Vector2(float(row[4]["prefix_x"]), baseline), str(row[4]["prefix"]),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
