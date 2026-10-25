@@ -18,6 +18,11 @@ const COUPONS: Dictionary[int, Array] = {
 	5152000: [FACE, true], 5152200: [FACE, false], 5152100: [EYE_COLOR, false], 5153000: [SKIN, false],
 }
 const HAIR_COLORS: int = 8
+## The style dialog's color names (sub_1401F2D10 / sub_1401F2F00; not the Beauty Album's).
+const HAIR_COLOR_NAMES: Array[String] = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Violet", "Hazel"]
+const LENS_COLOR_NAMES: Array[String] = ["Black", "Blue", "Red", "Green", "Hazel", "Sapphire", "Violet", "Amethyst",
+	"White"]
+const MIXED_NAME: String = "ColorBlend %s ( %s %d : %s %d )"
 const EYE_COLORS: int = 9
 const SKINS: int = 7
 ## The appearance key each kind changes.
@@ -116,6 +121,28 @@ static func get_style_name(kind: String, value: int) -> String:
 		return ""
 	var part: AvatarPartData = Assets.avatar_part("Hair" if KEYS[kind] == "hair" else "Face", value)
 	return part.item_name if part != null else ""
+
+
+## The style dialog's name of hair / face [param value] (login-and-channels.md 7 "Style names"): "<color> <name>",
+## the color by a hair's last digit or a face's hundreds digit ([constant HAIR_COLOR_NAMES] / [constant
+## LENS_COLOR_NAMES]); none for a style with noColorName or a skin. A mixed id ([ColorMix]) is "ColorBlend <name>
+## ( <base> <100 − ratio> : <add> <ratio> )" (SP 5287; the joining is M).
+static func get_display_name(kind: String, value: int) -> String:
+	if kind == SKIN:
+		return ""
+	var base: int = ColorMix.get_base(value)
+	var style_name: String = get_style_name(kind, base)
+	var part: AvatarPartData = Assets.avatar_part("Hair" if KEYS[kind] == "hair" else "Face", base)
+	if part != null and int(part.info.get("noColorName", 0)) != 0:
+		return style_name
+	var face: bool = KEYS[kind] == "face"
+	var names: Array[String] = LENS_COLOR_NAMES if face else HAIR_COLOR_NAMES
+	var color: int = get_eye_color(base) if face else get_hair_color(base)
+	if ColorMix.is_mixed(value):
+		var add: int = floori(value / 100.0) % 10
+		var ratio: int = ColorMix.get_ratio(value)
+		return MIXED_NAME % [style_name, names[color], 100 - ratio, names[clampi(add, 0, names.size() - 1)], ratio]
+	return "%s %s" % [names[clampi(color, 0, names.size() - 1)], style_name]
 
 
 ## Whether the look exists in the converted data (a missing color of a style isn't offered).

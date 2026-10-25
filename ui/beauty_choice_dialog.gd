@@ -151,7 +151,7 @@ func _show_style() -> void:
 	var style_name: UiText = get_node(STYLE_NAME)
 	style_name.visible = not styles.is_empty() and style_name.font != null
 	if style_name.visible:
-		style_name.text = Beauty.get_style_name(kind, int(styles[_index]))
+		style_name.text = Beauty.get_display_name(kind, int(styles[_index]))
 		var width: float = style_name.font.get_string_size(style_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x
 		style_name.position.x = NAME_BAR.position.x + floorf((NAME_BAR.size.x - width) / 2.0)
 
