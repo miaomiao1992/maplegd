@@ -29,6 +29,8 @@ var room_id: int = 0
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
+## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
+var _throttle := ChatThrottle.new()
 var _send: Callable
 var _get_character_id: Callable
 var _window: MapleChatWindow
@@ -130,9 +132,7 @@ func _open_window() -> void:
 	_has_members = false
 	_window = MapleChatWindow.create()
 	_window.own_id = int(_get_character_id.call())
-	_window.send_requested.connect(func(text: String) -> void:
-		if _gate():
-			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CHAT, {"text": text})))
+	_window.send_requested.connect(_send_chat)
 	_window.invite_requested.connect(_ask_invite)
 	_window.leave_requested.connect(_ask_leave)
 	_hud.show_maple_chat(_window, _ask_leave)
@@ -228,3 +228,13 @@ func _gate() -> bool:
 		return false
 	_last_request_ms = now
 	return true
+
+
+## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
+func _send_chat(text: String) -> void:
+	match _throttle.check(text, Time.get_ticks_msec()):
+		ChatThrottle.Verdict.REFUSED:
+			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
+		ChatThrottle.Verdict.SEND:
+			if _gate():
+				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CHAT, {"text": text}))

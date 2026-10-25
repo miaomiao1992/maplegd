@@ -13,9 +13,11 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 	if target == null or target == session or text.is_empty():
 		session.send_to_client(Packet.whisper_result(target_name, false))
 		return
-	# A target that blacklisted the sender refuses (social.md Whispers 5); GMs bypass it.
+	# A target that blacklisted the sender auto-replies like the Whispers option (social.md Whispers 5): the sender
+	# gets the usual echo, then "disabled whispers" (SP 139); GMs bypass it.
 	if ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name) \
 			and not session.character.stats.is_gm():
+		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
 		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, false, true))
 		return
 	# Appearing offline hides the target from whispers.
@@ -36,13 +38,16 @@ static func block(world: WorldServer, session: ClientSession, message: Dictionar
 		sender.send_to_client(Packet.whisper_result(session.character.stats.character_name, false, true))
 
 
-## A find request ([constant Packet.FIND]: "target"): the map when the target is on this channel, another channel, or
-## not found.
+## A find request ([constant Packet.FIND]: "target"): the Cash Shop (SP 135), the map when the target is on this
+## channel, another channel, or not found (social.md Whispers 6).
 static func find(world: WorldServer, session: ClientSession, message: Dictionary) -> void:
 	var target_name: String = str(message.get("target", ""))
 	var target: ClientSession = world.find_session_by_name(target_name) if world != null else null
 	if target == null:
 		session.send_to_client(Packet.find_result(target_name, Packet.FIND_NOT_FOUND))
+	elif target.in_cash_shop:
+		session.send_to_client(Packet.find_result(target.character.stats.character_name, Packet.FIND_CASH_SHOP, 0,
+				target.channel))
 	elif target.channel != session.channel:
 		session.send_to_client(Packet.find_result(target.character.stats.character_name, Packet.FIND_OTHER_CHANNEL,
 				0, target.channel))

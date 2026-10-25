@@ -8,7 +8,8 @@ extends RefCounted
 const NO_SLOTS: String = "The inventory does not have enough free slots.\r\nPlease double check and try again."
 const CLAIM_QUESTION: String = "Are you sure you want to claim the item on this character?"
 const DELETE_QUESTION: String = "Are you sure you want to delete this mail?"
-const DEAD: String = "You can't do it once you're dead."
+## A claim or delete while dead (SP 2746; ui-windows.md 79).
+const DEAD: String = "You have made an incorrect request."
 const GOT_ITEM: String = "You received a game item."
 const GOT_MESOS: String = "You have received the Mesos.\r\n( %s meso )"
 const GOT_EXP: String = "You have received the EXP.\r\n( %d exp )"

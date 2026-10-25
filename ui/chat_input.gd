@@ -3,9 +3,9 @@
 ## on the world (not on a window) close it (live; decomp/spec/ui.md 47), and the arrow that closed it doesn't move
 ## the character until the key repeats ([signal arrow_closed]). It holds at most
 ## [constant MAX_LENGTH] characters and keeps the last [constant HISTORY_SIZE] lines for Up / Down. Sending follows
-## the client's checks (see [method _submit]): the throttle refuses a 4th identical line in a row or a 4th line
-## within [constant THROTTLE_WINDOW_MS] with a notice, then locks sending for [constant LOCKOUT_MS]; lines less than
-## [constant SEND_GAP_MS] apart go back into the box.
+## the client's checks (see [method _submit]): the [ChatThrottle] refuses a 4th identical line in a row or a 4th
+## line within 2000 ms with a notice, then locks sending for 2800 ms; lines less than [constant SEND_GAP_MS] apart go
+## back into the box.
 ## Measured on a live CW screenshot: GDI Arial 11 black from "chatedit_lt" (a glyph with a negative A width, like
 ## "t", starts at its pen and advances further: the fonts are baked that way, as every client text draws); the caret
 ## is 1 px wide, as tall as the font's ascent, at the pen. Assumed: the
@@ -32,12 +32,6 @@ signal arrow_closed(keycode: Key)
 const MAX_LENGTH: int = 70
 const HISTORY_SIZE: int = 8
 const SEND_GAP_MS: int = 200
-const THROTTLE_LINES: int = 4
-const THROTTLE_WINDOW_MS: int = 2000
-const LOCKOUT_MS: int = 2800
-const THROTTLE_RESET_MS: int = 30000
-## StringPool 1337 (the line break joined with a space for the log).
-const TOO_MUCH_CHATTING: String = "Too much chatting can disrupt\r\nother players' ability to play the game."
 const FONT_SIZE: int = 11
 const TEXT_COLOR := Color.BLACK
 const CARET_BLINK_MS: int = 500
@@ -71,12 +65,7 @@ var _blink_ms: float = 0.0
 var _history: PackedStringArray = PackedStringArray()
 var _history_index: int = 0
 var _last_send_ms: int = -SEND_GAP_MS
-## The throttle's memory: when the last lines that passed went out (newest last), the identical lines in a row, and
-## when the identical list last reset.
-var _pass_times: Array[int] = []
-var _identical: PackedStringArray = PackedStringArray()
-var _identical_since_ms: int = 0
-var _locked_until_ms: int = 0
+var _throttle := ChatThrottle.new()
 
 
 func _init() -> void:
@@ -267,15 +256,15 @@ func _submit() -> void:
 		else:
 			command_entered.emit(line)
 		return
-	if now < _locked_until_ms:
-		# The throttle drops a line silently during its lockout.
-		close()
-		return
-	if not _throttle_allows(line, now):
-		_locked_until_ms = now + LOCKOUT_MS
-		close()
-		notice_wanted.emit(TOO_MUCH_CHATTING)
-		return
+	match _throttle.check(line, now):
+		ChatThrottle.Verdict.DROPPED:
+			# Dropped silently during the lockout.
+			close()
+			return
+		ChatThrottle.Verdict.REFUSED:
+			close()
+			notice_wanted.emit(ChatThrottle.TOO_MUCH_CHATTING)
+			return
 	_remember(line)
 	if now - _last_send_ms < SEND_GAP_MS:
 		_text = line
@@ -297,31 +286,6 @@ func _remember(line: String) -> void:
 		_history.append(line)
 		if _history.size() > HISTORY_SIZE:
 			_history.remove_at(0)
-
-
-## The throttle (ChatThrottle__Check_q): refuses a 4th identical line in a row, or a 4th line within the window of
-## the line 3 passes back. On a pass it remembers the line; the identical-line list (only it) clears every 30 s. The
-## 4000 ms window of maps with more than 80 users isn't used: other users aren't counted yet.
-func _throttle_allows(line: String, now: int) -> bool:
-	var repeated: bool = _identical.size() >= THROTTLE_LINES - 1
-	for previous: String in _identical:
-		repeated = repeated and previous == line
-	var crowded: bool = _pass_times.size() >= THROTTLE_LINES - 1 \
-			and now - _pass_times[_pass_times.size() - (THROTTLE_LINES - 1)] < THROTTLE_WINDOW_MS
-	if repeated or crowded:
-		return false
-	if now - _identical_since_ms >= THROTTLE_RESET_MS:
-		_identical.clear()
-		_identical_since_ms = now
-	if not _identical.is_empty() and _identical[-1] != line:
-		_identical.clear()
-	_identical.append(line)
-	if _identical.size() > THROTTLE_LINES - 1:
-		_identical.remove_at(0)
-	_pass_times.append(now)
-	if _pass_times.size() > THROTTLE_LINES - 1:
-		_pass_times.remove_at(0)
-	return true
 
 
 ## The pen position after the first [param count] characters.

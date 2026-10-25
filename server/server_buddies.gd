@@ -288,6 +288,9 @@ func _find(session: ClientSession, character_id: int) -> void:
 	var other: ClientSession = _world.find_session_by_id(character_id)
 	if other == null or not _is_online_to(other.character, session.character.id):
 		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_NOT_FOUND))
+	elif other.in_cash_shop:
+		# The footer's "name - Cash Shop" (social.md Whispers 6).
+		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_CASH_SHOP))
 	elif other.channel != session.channel:
 		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_OTHER_CHANNEL, 0,
 				_world.get_channel_name(other.channel)))

@@ -1597,7 +1597,11 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.MEGAPHONE_LINE:
 			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
 			# the sender's channel badge. A blacklisted sender's are dropped.
-			# Item megaphones check each line's sender themselves.
+			# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
+			# (090000000-099999999; social.md "Megaphones and notices" 3).
+			if map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST \
+					and (player_stats == null or not player_stats.is_gm()):
+				return
 			if int(message["kind"]) == ServerMegaphones.KIND_ITEM:
 				_show_item_megaphone(message)
 				return

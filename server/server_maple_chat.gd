@@ -122,15 +122,14 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 				{"name": session.character.stats.character_name, "text": text}))
 
 
-## Invites [param name_text] to the inviter's room: an unknown name (or one blacklisting the inviter) is "no such
-## user", a full room is refused.
+## Invites [param name_text] to the inviter's room: an unknown name is "no such user", a full room is refused. An
+## invitee who blacklisted the inviter gets the invite too: its client declines at once (social.md 5b).
 func _invite(session: ClientSession, name_text: String) -> void:
 	var room_id: int = _room_of.get(session.character.id, 0)
 	if room_id == 0:
 		return
 	var target: ClientSession = _world.find_session_by_name(name_text)
-	if target == null or target == session \
-			or ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name):
+	if target == null or target == session:
 		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_NO_USER)
 		return
 	if _room_of.get(target.character.id, 0) == room_id:

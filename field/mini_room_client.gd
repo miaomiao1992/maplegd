@@ -57,6 +57,8 @@ const SOUND: String = "MiniGame/"
 
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
+## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
+var _throttle := ChatThrottle.new()
 var _send: Callable
 var _window: MinigameWindow
 var _kind: int = 0
@@ -203,8 +205,7 @@ func _open(message: Dictionary) -> void:
 	_window.board = int(message.get("board", 0))
 	_window.own_seat = int(message.get("slot", 0))
 	_window.visitor_ready = bool(message.get("ready", false))
-	_window.chat_requested.connect(func(text: String) -> void:
-		_send.call(Packet.mini_room(Packet.MINI_ROOM_CHAT, {"text": text})))
+	_window.chat_requested.connect(_send_chat)
 	_window.button_pressed.connect(_on_button)
 	_window.cell_clicked.connect(func(x: int, y: int) -> void:
 		if _window.turn_seat == _window.own_seat and not _window.stones.has(Vector2i(x, y)):
@@ -362,3 +363,12 @@ func _on_button(button_name: String) -> void:
 func _play(sound: String) -> void:
 	if is_open():
 		Sfx.play(_window, SOUND + sound)
+
+
+## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
+func _send_chat(text: String) -> void:
+	match _throttle.check(text, Time.get_ticks_msec()):
+		ChatThrottle.Verdict.REFUSED:
+			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
+		ChatThrottle.Verdict.SEND:
+			_send.call(Packet.mini_room(Packet.MINI_ROOM_CHAT, {"text": text}))

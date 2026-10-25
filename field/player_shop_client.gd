@@ -40,6 +40,8 @@ const SOLD_GAP: float = 1.0
 
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
+## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
+var _throttle := ChatThrottle.new()
 var _send: Callable
 ## {"inventory", "mesos", "map_allows_shop", "alive"} for the local character.
 var _get_self: Callable
@@ -167,8 +169,7 @@ func _open(message: Dictionary) -> void:
 	_window.listings = message.get("listings", [])
 	_sold_log = message.duplicate() if message.has("sold") else {}
 	_window.button_pressed.connect(_on_button)
-	_window.chat_requested.connect(func(text: String) -> void:
-		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CHAT, {"text": text})))
+	_window.chat_requested.connect(_send_chat)
 	_window.listing_activated.connect(func(index: int) -> void:
 		if _window.own_seat == 0:
 			if _window.state == ServerPlayerShops.SETUP:
@@ -261,3 +262,12 @@ func _buy(index: int) -> void:
 		@warning_ignore("integer_division")
 		var count: int = quantity / per_bundle
 		_hud.ask_yes_no(ASK_TOTAL % UiFormat.group_digits(count * price), func() -> void: send_buy.call(count)))
+
+
+## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
+func _send_chat(text: String) -> void:
+	match _throttle.check(text, Time.get_ticks_msec()):
+		ChatThrottle.Verdict.REFUSED:
+			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
+		ChatThrottle.Verdict.SEND:
+			_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CHAT, {"text": text}))

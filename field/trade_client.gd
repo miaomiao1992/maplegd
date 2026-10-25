@@ -36,6 +36,8 @@ const REQUEST_GAP_MS: int = 500
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
+## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
+var _throttle := ChatThrottle.new()
 var _send: Callable
 ## The local character's name, look, inventory and mesos.
 var _get_self: Callable
@@ -156,8 +158,7 @@ func _open(partner: Dictionary) -> void:
 	_window.trade_pressed.connect(_ask_trade)
 	_window.cancel_pressed.connect(_leave)
 	_window.mesos_wanted.connect(_ask_mesos)
-	_window.chat_requested.connect(func(text: String) -> void:
-		_send.call(Packet.trade(Packet.TRADE_CHAT, {"text": text})))
+	_window.chat_requested.connect(_send_chat)
 
 
 func _ask_trade() -> void:
@@ -246,3 +247,12 @@ func _show_invite(trade_id: int, inviter: String) -> void:
 			_send.call(decline)
 		elif not is_open():
 			_send.call(Packet.trade(Packet.TRADE_ACCEPT, {"trade_id": trade_id})))
+
+
+## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
+func _send_chat(text: String) -> void:
+	match _throttle.check(text, Time.get_ticks_msec()):
+		ChatThrottle.Verdict.REFUSED:
+			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
+		ChatThrottle.Verdict.SEND:
+			_send.call(Packet.trade(Packet.TRADE_CHAT, {"text": text}))
