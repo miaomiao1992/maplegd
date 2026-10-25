@@ -1978,11 +1978,11 @@ static func _format_wait(ms: int) -> String:
 
 ## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
 ## character select"), and the field goes.
-func _return_to_select(world: int, channel: int) -> void:
+func _return_to_select(world: int, last_channel: int) -> void:
 	var stage: LoginStage = load(LOGIN_STAGE).instantiate() as LoginStage
 	stage.connection = connection
 	stage.relogin_world = world
-	stage.relogin_channel = channel
+	stage.relogin_channel = last_channel
 	connection = null
 	var parent: Node = get_parent()
 	parent.add_child(stage)
