@@ -52,7 +52,6 @@ func build_extras(layout: UiLayoutData) -> void:
 
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
-	rows.draw.connect(_draw_rows)
 	rows.gui_input.connect(_on_rows_input)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
@@ -66,11 +65,13 @@ func refresh() -> void:
 	if selected >= buddy_client.blacklist.size():
 		selected = -1
 	(get_node("Delete") as TextureButton).disabled = selected < 0
-	(get_node(ROWS) as Control).queue_redraw()
+	_show_rows()
 
 
-func _draw_rows() -> void:
+## The list as row nodes (rebuilt each refresh): the title, the count, the head, the bodies and the names.
+func _show_rows() -> void:
 	var rows: Control = get_node(ROWS)
+	UiNodeCanvas.clear(rows)
 	var layout: UiLayoutData = Assets.ui_layout("UserList")
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if layout == null or font == null:
@@ -95,14 +96,14 @@ func _draw_rows() -> void:
 					FONT_SIZE).x > NAME_WIDTH:
 				shown = shown.left(-1)
 			shown += "..."
-		rows.draw_string(font, at + Vector2(NAME_X, NAME_TOP + font.get_ascent(FONT_SIZE)), shown,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+		UiNodeCanvas.text(rows, font, at + Vector2(NAME_X, NAME_TOP + font.get_ascent(FONT_SIZE)), shown,
+				FONT_SIZE, color)
 
 
 func _draw_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
-		rows.draw_texture(canvas.texture, at)
+		UiNodeCanvas.texture(rows, canvas.texture, at)
 
 
 func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
@@ -122,7 +123,7 @@ func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int)
 			width += canvas.texture.get_width()
 	var x: float = COUNT_RIGHT.x - width
 	for texture: Texture2D in textures:
-		rows.draw_texture(texture, Vector2(x, COUNT_RIGHT.y))
+		UiNodeCanvas.texture(rows, texture, Vector2(x, COUNT_RIGHT.y))
 		x += texture.get_width()
 
 

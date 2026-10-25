@@ -124,12 +124,11 @@ func build_extras(layout: UiLayoutData) -> void:
 
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
-	rows.draw.connect(_draw_rows)
 	rows.gui_input.connect(_on_rows_input)
 	rows.mouse_exited.connect(func() -> void:
 		if _tool_tip != null:
 			_tool_tip.visible = false)
-	(get_node(SCROLL) as UiScrollBar).scrolled.connect(func(_first: int) -> void: rows.queue_redraw())
+	(get_node(SCROLL) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_rows())
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
 		Hud.add_button_sounds(button)
@@ -167,7 +166,7 @@ func refresh() -> void:
 		bottom = float(_layout_items[-1][1]) + ROW_HEIGHT + TAIL_STEP
 	var scroll: UiScrollBar = get_node(SCROLL)
 	scroll.set_range(int(ceilf(bottom / ROW_HEIGHT)), int(LIST_RECT.size.y / ROW_HEIGHT), scroll.first)
-	(get_node(ROWS) as Control).queue_redraw()
+	_show_rows()
 
 
 ## The groups in display order: "Default Group", then the saved order, then any other a buddy names.
@@ -213,8 +212,10 @@ func _lay_out() -> void:
 		y += TAIL_STEP
 
 
-func _draw_rows() -> void:
+## The list as row nodes (rebuilt each refresh): the title, the count, then each group's header, rows and tail.
+func _show_rows() -> void:
 	var rows: Control = get_node(ROWS)
+	UiNodeCanvas.clear(rows)
 	var layout: UiLayoutData = Assets.ui_layout("UserList")
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	var font: Font = Assets.ui_font(FONT_SIZE)
@@ -240,16 +241,13 @@ func _draw_rows() -> void:
 				var members: Array = _get_members(group)
 				var online: int = members.filter(func(entry: Dictionary) -> bool: return buddy_client.is_online(entry)).size()
 				var text: String = HEADER_FORMAT % [group, online, members.size()]
-				rows.draw_string(font, at + HEADER_TEXT_AT + Vector2(1, 1 + ascent), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-						FONT_SIZE, HEADER_SHADOW)
-				rows.draw_string(font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-						FONT_SIZE, Color.WHITE)
+				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(1, 1 + ascent), text, FONT_SIZE, HEADER_SHADOW)
+				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, FONT_SIZE, Color.WHITE)
 				if not collapsed:
 					_draw_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
 			"none":
 				_draw_canvas(rows, layout, ROOT + "list_body", at)
-				rows.draw_string(font, at + NONE_AT + Vector2(0, ascent), NONE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1,
-						FONT_SIZE, OFFLINE_COLOR)
+				UiNodeCanvas.text(rows, font, at + NONE_AT + Vector2(0, ascent), NONE_TEXT, FONT_SIZE, OFFLINE_COLOR)
 			"row":
 				var entry: Dictionary = item[3]
 				_draw_canvas(rows, layout, ROOT + "list_body", at)
@@ -275,7 +273,7 @@ func _is_last_of_group(item: Array) -> bool:
 func _draw_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
-		rows.draw_texture(canvas.texture, at)
+		UiNodeCanvas.texture(rows, canvas.texture, at)
 
 
 func _draw_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
@@ -284,8 +282,7 @@ func _draw_text(rows: Control, font: Font, text: String, at: Vector2, width: flo
 		while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
 			shown = shown.left(-1)
 		shown += "..."
-	rows.draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE, color)
+	UiNodeCanvas.text(rows, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 
 ## "[n/max]" in the number font, right-aligned at (272, 10).
@@ -306,7 +303,7 @@ func _draw_count(rows: Control, layout: UiLayoutData, count: int, capacity: int)
 			width += canvas.texture.get_width()
 	var x: float = COUNT_RIGHT.x - width
 	for texture: Texture2D in textures:
-		rows.draw_texture(texture, Vector2(x, COUNT_RIGHT.y))
+		UiNodeCanvas.texture(rows, texture, Vector2(x, COUNT_RIGHT.y))
 		x += texture.get_width()
 
 

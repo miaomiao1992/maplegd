@@ -181,7 +181,6 @@ func _ready() -> void:
 	_font = Assets.ui_font(FONT_SIZE)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	(get_node(SHOW_HP_LABEL) as UiText).text = SHOW_HP_TEXT
-	(get_node(ROWS) as Control).draw.connect(_draw_rows)
 	(get_node(ROWS) as Control).gui_input.connect(_on_rows_input)
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
@@ -248,7 +247,7 @@ func refresh() -> void:
 	# "Display HP" shows only in a party (live empty-party tab; audit P56-07).
 	box.visible = in_party
 	(get_node(SHOW_HP_LABEL) as CanvasItem).visible = in_party
-	(get_node(ROWS) as Control).queue_redraw()
+	_show_rows()
 
 
 ## The members in display order: online first, then offline, each by character id.
@@ -265,8 +264,10 @@ func _get_sorted_members() -> Array:
 	return members
 
 
-func _draw_rows() -> void:
+## The party list as row nodes (rebuilt each refresh).
+func _show_rows() -> void:
 	var rows: Control = get_node(ROWS)
+	UiNodeCanvas.clear(rows)
 	if _layout == null or _font == null:
 		return
 	var members: Array = _get_sorted_members()
@@ -275,9 +276,9 @@ func _draw_rows() -> void:
 	var tail: SpriteData = _layout.get_canvas("Party/list_tail")
 	for index: int in count:
 		if body != null:
-			rows.draw_texture(body.texture, Vector2(0, ROWS_TOP + index * ROW_HEIGHT))
+			UiNodeCanvas.texture(rows, body.texture, Vector2(0, ROWS_TOP + index * ROW_HEIGHT))
 	if tail != null:
-		rows.draw_texture(tail.texture, Vector2(0, ROWS_TOP + count * ROW_HEIGHT))
+		UiNodeCanvas.texture(rows, tail.texture, Vector2(0, ROWS_TOP + count * ROW_HEIGHT))
 	_draw_count(rows, members.size())
 	if members.is_empty():
 		_draw_text(rows, NONE_TEXT, Vector2(0, ROWS_TOP) + NAME_AT, NAME_WIDTH, OFFLINE_COLOR)
@@ -290,11 +291,11 @@ func _draw_rows() -> void:
 		var selected: bool = int(member["character_id"]) == selected_id
 		var highlight: SpriteData = _layout.get_canvas("Buddy/Member/selected")
 		if selected and highlight != null:
-			rows.draw_texture(highlight.texture, top + HIGHLIGHT_AT)
+			UiNodeCanvas.texture(rows, highlight.texture, top + HIGHLIGHT_AT)
 		if int(member["character_id"]) == leader_id and hp_art != null:
 			var mark: SpriteData = hp_art.get_canvas("bossOn" if selected else "bossOff")
 			if mark != null:
-				rows.draw_texture(mark.texture, top + LEADER_AT)
+				UiNodeCanvas.texture(rows, mark.texture, top + LEADER_AT)
 		var color: Color = Color.WHITE if selected \
 				else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
 		_draw_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
@@ -320,7 +321,7 @@ func _draw_count(rows: Control, members: int) -> void:
 			width += canvas.texture.get_width()
 	var x: float = COUNT_RIGHT.x - width
 	for texture: Texture2D in textures:
-		rows.draw_texture(texture, Vector2(x, COUNT_RIGHT.y))
+		UiNodeCanvas.texture(rows, texture, Vector2(x, COUNT_RIGHT.y))
 		x += texture.get_width()
 
 
@@ -332,8 +333,7 @@ func _draw_text(rows: Control, text: String, at: Vector2, width: float, color: C
 				FONT_SIZE).x > width:
 			shown = shown.left(-1)
 		shown += ELLIPSIS
-	rows.draw_string(_font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), shown, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE, color)
+	UiNodeCanvas.text(rows, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 
 ## A click on a row selects its member; on empty list space it clears the selection.

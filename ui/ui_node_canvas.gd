@@ -1,0 +1,36 @@
+## Builds a list's look out of child nodes instead of drawing it: each call adds a [TextureRect] or a [UiText] child
+## to a holder, at the place a draw call would have used, so a list that is laid out per refresh (the user list's
+## rows) is plain nodes. [method clear] empties the holder first.
+class_name UiNodeCanvas
+extends RefCounted
+
+
+## Removes [param holder]'s children.
+static func clear(holder: Control) -> void:
+	for child: Node in holder.get_children():
+		holder.remove_child(child)
+		child.queue_free()
+
+
+## Adds [param texture] with its top-left at [param at].
+static func texture(holder: Control, picture: Texture2D, at: Vector2) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.texture = picture
+	rect.size = picture.get_size()
+	rect.position = at
+	holder.add_child(rect)
+	return rect
+
+
+## Adds [param text] in [param font] at [param font_size] and [param color] with its baseline's start at
+## [param baseline] (where draw_string would put it).
+static func text(holder: Control, font: Font, baseline: Vector2, shown: String, font_size: int, color: Color) -> UiText:
+	var label := UiText.new()
+	label.font = font
+	label.font_size = font_size
+	label.color = color
+	label.text = shown
+	label.position = baseline - Vector2(0, font.get_ascent(font_size))
+	holder.add_child(label)
+	return label
