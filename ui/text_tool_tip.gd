@@ -3,6 +3,8 @@
 ## cursor + (20, 20). A text with line breaks ("\n") starts at (11, 14), 16 px a line, in a box as wide as its
 ## longest line + 17 and as tall as its text + 22 (the last line counting the font's 15); a single line is centered
 ## in a box of its width + 20 by the font's height + 6. Used by the buddy list's rows and headers.
+## [method show_box] is the text box with another margin m at a fixed point, one line or more: text at (m + 5, m + 8),
+## W = longest line + 2m + 5, H = text height + 2m + 10 (the Options window's tooltips use m 0; ui-windows.md 73d).
 class_name TextToolTip
 extends Control
 
@@ -16,10 +18,16 @@ const BOX_WIDTH_ROOM: float = 17.0
 const BOX_HEIGHT_ROOM: float = 22.0
 const SINGLE_WIDTH_ROOM: float = 20.0
 const SINGLE_HEIGHT_ROOM: float = 6.0
+## The text box's own room around the margin (CUIToolTip::ShowTextBox: + 5 wide, + 10 tall, text at + (5, 8)).
+const BOX_TEXT_AT := Vector2(5, 8)
+const BOX_ROOM := Vector2(5, 10)
+const DEFAULT_MARGIN: float = 6.0
 
 ## Each line's [text, color] runs.
 var _lines: Array[Array] = []
 var _single: bool = false
+## Where the lines start in the box.
+var _text_at := TEXT_AT
 
 
 func _init() -> void:
@@ -31,7 +39,42 @@ func _init() -> void:
 
 ## Shows [param text] (lines split at "\n") at [param cursor] (canvas coordinates).
 func show_text(text: String, cursor: Vector2) -> void:
+	_set_lines(text)
 	var font: Font = Assets.ui_font(FONT_SIZE)
+	var width: float = _get_width(font)
+	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
+	_text_at = TEXT_AT
+	if _single:
+		size = Vector2(width + SINGLE_WIDTH_ROOM, font_height + SINGLE_HEIGHT_ROOM)
+	else:
+		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
+	global_position = (cursor + CURSOR_OFFSET).floor()
+	visible = true
+	queue_redraw()
+
+
+## Shows [param text] as a text box with [param margin], its top-left at [param at] (canvas coordinates).
+func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void:
+	_set_lines(text)
+	_single = false
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
+	_text_at = Vector2(margin, margin) + BOX_TEXT_AT
+	size = Vector2(_get_width(font), LINE_PITCH * (_lines.size() - 1) + font_height) + Vector2(2 * margin,
+			2 * margin) + BOX_ROOM
+	global_position = at.floor()
+	visible = true
+	queue_redraw()
+
+
+func _get_width(font: Font) -> float:
+	var width: float = 0.0
+	for runs: Array in _lines:
+		width = maxf(width, _width(font, runs))
+	return width
+
+
+func _set_lines(text: String) -> void:
 	_lines.clear()
 	for paragraph: Array in UiRichText.parse(text, Color.WHITE):
 		var runs: Array = []
@@ -43,17 +86,6 @@ func show_text(text: String, cursor: Vector2) -> void:
 				runs.append([character[0], color])
 		_lines.append(runs)
 	_single = _lines.size() == 1
-	var width: float = 0.0
-	for runs: Array in _lines:
-		width = maxf(width, _width(font, runs))
-	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
-	if _single:
-		size = Vector2(width + SINGLE_WIDTH_ROOM, font_height + SINGLE_HEIGHT_ROOM)
-	else:
-		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
-	global_position = (cursor + CURSOR_OFFSET).floor()
-	visible = true
-	queue_redraw()
 
 
 func _draw() -> void:
@@ -68,7 +100,7 @@ func _draw() -> void:
 		_draw_runs(font, _lines[0], Vector2(floorf((size.x - _width(font, _lines[0])) / 2.0), top))
 		return
 	for index: int in _lines.size():
-		_draw_runs(font, _lines[index], TEXT_AT + Vector2(0, LINE_PITCH * index))
+		_draw_runs(font, _lines[index], _text_at + Vector2(0, LINE_PITCH * index))
 
 
 func _draw_runs(font: Font, runs: Array, at: Vector2) -> void:

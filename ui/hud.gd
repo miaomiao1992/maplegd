@@ -1315,8 +1315,10 @@ func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
 	var ui_scale: float = ScreenResolution.get_ui_scale(window_size)
 	scale = Vector2(ui_scale, ui_scale)
-	# "Default Ratio (Filter Applied)" smooths the scaled UI (ui.md 14, M).
-	var filtered: bool = ScreenResolution.ui_size == ScreenResolution.UiSize.DEFAULT_FILTERED
+	# "Default Ratio (Filter Applied)" stretches the frame smoothly, point-sampled at a whole multiple (ui-windows.md
+	# 73d); "Default Ratio" draws it crisp.
+	var filtered: bool = ScreenResolution.ui_size == ScreenResolution.UiSize.DEFAULT_FILTERED \
+			and not is_equal_approx(ui_scale, roundf(ui_scale))
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if filtered else CanvasItem.TEXTURE_FILTER_NEAREST
 	var old_screen: Vector2 = _root.size
 	# Open windows are saved for the old resolution before it changes (ui.md 10).

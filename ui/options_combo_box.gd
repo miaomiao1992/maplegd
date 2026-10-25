@@ -183,6 +183,35 @@ func _on_list_input(event: InputEvent) -> void:
 		_list = null
 
 
+## Whether the list is open.
+func is_list_open() -> bool:
+	return is_instance_valid(_list)
+
+
+## Opens the list from the keyboard (Left / Right / Down on the focused box; ui-windows.md 73d).
+func open_list() -> void:
+	if not disabled and not is_list_open():
+		Sfx.play(self, "UI/BtMouseClick")
+		_open_list()
+
+
+## Moves the open list's highlight by [param step] rows (Up / Down), kept on the list.
+func move_highlight(step: int) -> void:
+	if is_list_open():
+		_highlight = clampi(_highlight + step, 0, items.size() - 1)
+		_show_highlight()
+
+
+## Picks the highlighted row (Enter) and closes the list.
+func pick_highlight() -> void:
+	if not is_list_open():
+		return
+	index = _highlight
+	refresh()
+	_close_list()
+	selected.emit(index)
+
+
 func _close_list() -> void:
 	if is_instance_valid(_list):
 		_list.queue_free()

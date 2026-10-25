@@ -120,6 +120,8 @@ const DISABLED: Array[String] = ["game/check:itemNameEnglish"]
 const NOT_RECOMMENDED: String = " ( Not Recommended )"
 const FULL_SCREEN: String = " ( Full Screen )"
 const FULL_SCREEN_NOT_RECOMMENDED: String = " ( Full Screen, Not Recommended )"
+## The tooltips' text-box margin (73d).
+const TOOL_TIP_MARGIN: float = 0.0
 const BURST_UP_TIP: String = "You can take up to 10 pictures with Burst Mode."
 const BURST_DOWN_TIP: String = "You must take at least 2 pictures to use Burst Mode."
 
@@ -135,6 +137,8 @@ var _dragging: bool = false
 var _drag_from := Vector2.ZERO
 var _tool_tip: TextToolTip
 var _burst_focused: bool = false
+## The focused check, combo or slider (73d: a click focuses it, Tab / Shift+Tab cycle the shown tab's; no look).
+var _focus: Control
 
 
 static func create() -> OptionsWindow:
@@ -328,6 +332,12 @@ func _ready() -> void:
 			continue
 		_show_value(path, control)
 		_bind(path, control)
+		if _is_focusable(control):
+			control.gui_input.connect(func(event: InputEvent) -> void:
+				var press := event as InputEventMouseButton
+				if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+					_focus = control
+					_burst_focused = false)
 	for button_name: String in ["OK", "Cancel", "Close"]:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -352,6 +362,64 @@ func show_tab(index: int) -> void:
 		(get_node("Tabs/Disabled%d" % other) as CanvasItem).visible = other != index
 		(get_node(TABS[other].capitalize()) as CanvasItem).visible = other == index
 	_tool_tip.visible = false
+	_focus = null
+
+
+## Whether [param control] takes the focus: an enabled check, combo or slider.
+static func _is_focusable(control: Control) -> bool:
+	if control is UiCheckBox:
+		return not (control as UiCheckBox).disabled
+	if control is OptionsComboBox:
+		return not (control as OptionsComboBox).disabled
+	return control is UiSlider and not (control as UiSlider).disabled
+
+
+## Moves the focus [param step] controls on among the shown tab's, in creation order, wrapping (Tab / Shift+Tab).
+func _cycle_focus(step: int) -> void:
+	var page: Node = get_node(TABS[tab].capitalize())
+	var order: Array[Control] = []
+	for child: Node in page.get_children():
+		var control := child as Control
+		if control != null and _is_focusable(control):
+			order.append(control)
+	if order.is_empty():
+		return
+	var at: int = order.find(_focus)
+	at = (0 if step > 0 else order.size() - 1) if at < 0 else posmod(at + step, order.size())
+	_focus = order[at]
+
+
+## A key for the focused control (73d): a slider steps (Left / PageUp −1, Right / PageDown +1, Home, End), a combo
+## opens (Left / Right / Down) and then moves and picks in its list (Up / Down / Enter); checks ignore keys. True
+## when the key was used.
+func _handle_focus_key(key: InputEventKey) -> bool:
+	var slider := _focus as UiSlider
+	if slider != null:
+		var steps: Dictionary[Key, int] = {KEY_LEFT: -1, KEY_PAGEUP: -1, KEY_RIGHT: 1, KEY_PAGEDOWN: 1}
+		if steps.has(key.keycode):
+			slider.set_value(slider.value + steps[key.keycode], true)
+		elif key.keycode == KEY_HOME:
+			slider.set_value(0, true)
+		elif key.keycode == KEY_END:
+			slider.set_value(slider.positions - 1, true)
+		else:
+			return false
+		return true
+	var combo := _focus as OptionsComboBox
+	if combo == null:
+		return false
+	if not combo.is_list_open():
+		if key.keycode in [KEY_LEFT, KEY_RIGHT, KEY_DOWN]:
+			combo.open_list()
+			return true
+		return false
+	if key.keycode in [KEY_UP, KEY_DOWN]:
+		combo.move_highlight(-1 if key.keycode == KEY_UP else 1)
+	elif key.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		combo.pick_highlight()
+	else:
+		return false
+	return true
 
 
 ## The control's value from the options (the pending one when set).
@@ -417,7 +485,10 @@ func _bind_burst_buttons() -> void:
 		button.pressed.connect(func() -> void:
 			_set_burst(_get_value("shot_count") + (1 if button_name.ends_with("Up") else -1)))
 		var tip: String = BURST_UP_TIP if button_name.ends_with("Up") else BURST_DOWN_TIP
-		button.mouse_entered.connect(func() -> void: _tool_tip.show_text(tip, get_global_mouse_position()))
+		# Shown at once at the button's top-right corner; a disabled button shows none (73d).
+		button.mouse_entered.connect(func() -> void:
+			if not button.disabled:
+				_show_tool_tip(tip, button.get_global_rect()))
 		button.mouse_exited.connect(func() -> void: _tool_tip.visible = false)
 
 
@@ -453,9 +524,16 @@ func _bind_tool_tips() -> void:
 		var tip: String = str(layout.get_value(path + "/ToolTip", ""))
 		if control == null or tip.is_empty():
 			continue
+		# The check's box is its lt–rb (the art sits at + (2, 1)).
 		control.mouse_entered.connect(func() -> void:
-			_tool_tip.show_text(tip.replace("\\n", "\n"), get_global_mouse_position()))
+			# The WZ text breaks its lines with a literal "\n", which the tooltip reads.
+			_show_tool_tip(tip, Rect2(control.global_position - CHECK_OFFSET, CHECK_SIZE)))
 		control.mouse_exited.connect(func() -> void: _tool_tip.visible = false)
+
+
+## A tooltip box (margin 0) at [param box]'s top-right corner (73d: at once, not following the cursor).
+func _show_tool_tip(text: String, box: Rect2) -> void:
+	_tool_tip.show_box(text, Vector2(box.end.x, box.position.y), TOOL_TIP_MARGIN)
 
 
 ## OK: applies and saves every control (73d), unless the map refuses a new resolution (SP 4691: closes unsaved).
@@ -526,6 +604,11 @@ func _input(event: InputEvent) -> void:
 	if host != null and blocker.get_index() != host.get_child_count() - 1:
 		return
 	get_viewport().set_input_as_handled()
+	if key.keycode == KEY_TAB and not key.echo:
+		_cycle_focus(-1 if key.shift_pressed else 1)
+		return
+	if _focus != null and is_instance_valid(_focus) and _handle_focus_key(key):
+		return
 	if key.echo:
 		return
 	if _burst_focused and _handle_burst_key(key):
