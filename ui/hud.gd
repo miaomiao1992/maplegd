@@ -47,13 +47,17 @@ const PICTURE_MODE_RULES: String = \
 		"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
 const PICTURE_MODE_END: String = \
 		"You can either press the picture mode hotkey again or the Esc button to end picture mode."
-## The screen message (live 2026-10-25_16-35-04 / 07; its draw code isn't found, ui-windows.md "Menu functions in
-## detail"): bold #00FF00 Arial 20 with a 1 px black outline, centered on the screen, the glyph tops at y 92; one
-## line at a time, about 3 s each (M), no fade (M).
+## The screen message (live 2026-10-25_16-35-04 / 07; ui-windows.md "Picture Mode"): bold #00FF00 Arial 20 (17 on
+## screens narrower than 1024) with a 1 px black outline, centered on the screen, the glyph tops at y 92; it holds
+## 2000 ms at full alpha, then fades out over 500 ms (no fade-in); the next line starts 3000 ms after the last.
 const SCREEN_MESSAGE_COLOR := Color8(0x00, 0xFF, 0x00)
 const SCREEN_MESSAGE_SIZE: int = 20
+const SCREEN_MESSAGE_SMALL_SIZE: int = 17
+const SCREEN_MESSAGE_SMALL_WIDTH: float = 1024.0
 const SCREEN_MESSAGE_TOP: float = 92.0
 const SCREEN_MESSAGE_MS: int = 3000
+const SCREEN_MESSAGE_HOLD_MS: int = 2000
+const SCREEN_MESSAGE_FADE_MS: int = 500
 ## Arial 20 bold's glyph tops sit 4 px below its text cell's top (measured; the lines then match live to 2 px wide).
 const SCREEN_MESSAGE_GLYPH_TOP: float = 4.0
 ## SP 5325: the master mute was turned off while every channel's stays on.
@@ -1431,13 +1435,20 @@ func _show_next_screen_message() -> void:
 	if not _screen_message.visible:
 		return
 	# Loaded here: the HUD is made before the field picks its asset root.
-	_screen_message.font = Assets.ui_font(SCREEN_MESSAGE_SIZE, true)
+	var font_size: int = SCREEN_MESSAGE_SMALL_SIZE if _root.size.x < SCREEN_MESSAGE_SMALL_WIDTH \
+			else SCREEN_MESSAGE_SIZE
+	_screen_message.font = Assets.ui_font(font_size, true)
+	_screen_message.font_size = font_size
 	var font: Font = _screen_message.font
 	var width: float = font.get_string_size(_screen_message.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			SCREEN_MESSAGE_SIZE).x if font != null else 0.0
-	_screen_message.size = Vector2(width, SCREEN_MESSAGE_SIZE)
+			font_size).x if font != null else 0.0
+	_screen_message.size = Vector2(width, font_size)
 	_place_screen_message()
 	_root.move_child(_screen_message, -1)
+	_screen_message.modulate.a = 1.0
+	var fade: Tween = _screen_message.create_tween()
+	fade.tween_interval(SCREEN_MESSAGE_HOLD_MS / 1000.0)
+	fade.tween_property(_screen_message, ^"modulate:a", 0.0, SCREEN_MESSAGE_FADE_MS / 1000.0)
 	var serial: int = _screen_serial
 	get_tree().create_timer(SCREEN_MESSAGE_MS / 1000.0).timeout.connect(func() -> void:
 		if serial == _screen_serial:

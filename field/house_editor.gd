@@ -52,7 +52,7 @@ func open(pieces: Array) -> void:
 	_set_world_hidden(true)
 	if _field.camera != null:
 		_field.camera.free_center = _field.camera.position
-	_hud.chat_log.add_line(SCROLL_TIP, ChatLog.SYSTEM)
+	_hud.show_screen_messages([SCROLL_TIP])
 	_window = HomeDecorationWindow.create()
 	_window.stored_picked.connect(_pick_stored)
 	_window.placed_picked.connect(_select)
