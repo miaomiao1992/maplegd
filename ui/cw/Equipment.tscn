@@ -1,543 +1,576 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/equipment_window.gd" id="1_d8rh1"]
-[ext_resource type="Resource" path="res://assets_cw/ui/Equipment.tres" id="2_0wep4"]
-[ext_resource type="Script" path="res://ui/ui_animation.gd" id="4_8v0ip"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="5_mti65"]
-[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="9_tmb5g"]
-[ext_resource type="Script" path="res://ui/item_slot.gd" id="88_fsmah"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Equipment.png" id="atlas_1"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item.png" id="atlas_2"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="atlas_3"]
+[ext_resource type="Script" path="res://ui/equipment_window.gd" id="1_e6rmu"]
+[ext_resource type="Resource" path="res://assets_cw/ui/Equipment.tres" id="2_vdbel"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Equipment.png" id="3_wurrv"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="4_57qjp"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="5_b205k"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="6_i4nh5"]
+[ext_resource type="Script" path="res://ui/item_slot.gd" id="7_5e65t"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Item.png" id="8_1tva0"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="9_uhtcf"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_3_rcg3m"]
-atlas = ExtResource("atlas_1")
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("3_wurrv")
 region = Rect2(358, 1, 175, 289)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6_gq6hu"]
-atlas = ExtResource("atlas_1")
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("3_wurrv")
 region = Rect2(114, 671, 33, 19)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_7_klww2"]
-atlas = ExtResource("atlas_1")
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_2")
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("3_wurrv")
 region = Rect2(149, 671, 33, 19)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8_jqukm"]
-atlas = ExtResource("atlas_1")
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_3")
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("3_wurrv")
 region = Rect2(640, 608, 40, 19)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_10_r6r0e"]
-atlas = ExtResource("atlas_1")
-region = Rect2(226, 671, 33, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_11_u687j"]
-atlas = ExtResource("atlas_1")
-region = Rect2(261, 671, 33, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_12_kbqqf"]
-atlas = ExtResource("atlas_1")
-region = Rect2(184, 671, 40, 18)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_13_g8tn1"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 384, 169, 222)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_14_i7t8k"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_15_voirh"]
-atlas = ExtResource("atlas_1")
-region = Rect2(35, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_16_4vf83"]
-atlas = ExtResource("atlas_1")
-region = Rect2(69, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_17_m24o6"]
-atlas = ExtResource("atlas_1")
-region = Rect2(172, 384, 169, 222)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_18_moeij"]
-atlas = ExtResource("atlas_1")
-region = Rect2(103, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_19_t0u4u"]
-atlas = ExtResource("atlas_1")
-region = Rect2(137, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_20_plt3o"]
-atlas = ExtResource("atlas_1")
-region = Rect2(171, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_21_usjyy"]
-atlas = ExtResource("atlas_1")
-region = Rect2(343, 384, 168, 222)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_22_8p8gw"]
-atlas = ExtResource("atlas_1")
-region = Rect2(205, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_23_3byjg"]
-atlas = ExtResource("atlas_1")
-region = Rect2(239, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_24_3as3h"]
-atlas = ExtResource("atlas_1")
-region = Rect2(273, 608, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_25_om6qb"]
-atlas = ExtResource("atlas_1")
-region = Rect2(623, 384, 36, 35)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_26_yatii"]
-atlas = ExtResource("atlas_1")
-region = Rect2(661, 384, 36, 35)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_27_qwgol"]
-atlas = ExtResource("atlas_1")
-region = Rect2(645, 1, 36, 37)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_28_eokfn"]
-atlas = ExtResource("atlas_1")
-region = Rect2(307, 608, 109, 27)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_29_x2sb8"]
-atlas = ExtResource("atlas_1")
-region = Rect2(418, 608, 109, 27)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_30_7t1of"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 642, 109, 27)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_31_117s0"]
-atlas = ExtResource("atlas_1")
-region = Rect2(529, 608, 109, 27)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_32_6767x"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 1, 355, 381)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_33_6quo4"]
-atlas = ExtResource("atlas_1")
-region = Rect2(112, 642, 111, 21)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_34_ixmt4"]
-atlas = ExtResource("atlas_1")
-region = Rect2(225, 642, 111, 21)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_35_oct45"]
-atlas = ExtResource("atlas_1")
-region = Rect2(338, 642, 111, 21)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_36_dwwqc"]
-atlas = ExtResource("atlas_1")
-region = Rect2(451, 642, 111, 20)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_37_s26oe"]
-atlas = ExtResource("atlas_1")
-region = Rect2(564, 642, 111, 20)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_38_occql"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 671, 111, 20)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_39_riw4n"]
-atlas = ExtResource("atlas_1")
-region = Rect2(535, 1, 108, 145)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_40_6juvd"]
-atlas = ExtResource("atlas_1")
-region = Rect2(95, 747, 13, 9)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_41_436sx"]
-atlas = ExtResource("atlas_1")
-region = Rect2(110, 747, 13, 9)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_42_rn7eu"]
-atlas = ExtResource("atlas_1")
-region = Rect2(125, 747, 13, 9)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_43_hlwi6"]
-atlas = ExtResource("atlas_1")
-region = Rect2(683, 1, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_44_skvrx"]
-atlas = ExtResource("atlas_1")
-region = Rect2(682, 608, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_45_xrx6m"]
-atlas = ExtResource("atlas_1")
-region = Rect2(677, 642, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_46_1p41d"]
-atlas = ExtResource("atlas_1")
-region = Rect2(672, 671, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_47_hnyka"]
-atlas = ExtResource("atlas_1")
-region = Rect2(659, 693, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_48_qkas8"]
-atlas = ExtResource("atlas_1")
-region = Rect2(678, 693, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_49_cx630"]
-atlas = ExtResource("atlas_1")
-region = Rect2(659, 711, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_50_e7610"]
-atlas = ExtResource("atlas_1")
-region = Rect2(678, 711, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_51_j5gki"]
-atlas = ExtResource("atlas_1")
-region = Rect2(565, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_52_yf0ly"]
-atlas = ExtResource("atlas_1")
-region = Rect2(584, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_53_ttdpy"]
-atlas = ExtResource("atlas_1")
-region = Rect2(603, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_54_m65t8"]
-atlas = ExtResource("atlas_1")
-region = Rect2(622, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_55_s1dc2"]
-atlas = ExtResource("atlas_1")
-region = Rect2(641, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_56_f520l"]
-atlas = ExtResource("atlas_1")
-region = Rect2(660, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_57_pcxfe"]
-atlas = ExtResource("atlas_1")
-region = Rect2(679, 729, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_58_cenjd"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 747, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_59_dwsl0"]
-atlas = ExtResource("atlas_1")
-region = Rect2(20, 747, 17, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_60_86gwq"]
-atlas = ExtResource("atlas_1")
-region = Rect2(296, 671, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_61_i35h6"]
-atlas = ExtResource("atlas_1")
-region = Rect2(390, 671, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_62_ndawe"]
-atlas = ExtResource("atlas_1")
-region = Rect2(578, 671, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_63_v21af"]
-atlas = ExtResource("atlas_1")
-region = Rect2(484, 671, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_64_af36w"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_65_6i41l"]
-atlas = ExtResource("atlas_1")
-region = Rect2(95, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_66_uw0tl"]
-atlas = ExtResource("atlas_1")
-region = Rect2(283, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_67_w67re"]
-atlas = ExtResource("atlas_1")
-region = Rect2(189, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_68_5liws"]
-atlas = ExtResource("atlas_1")
-region = Rect2(377, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_69_hvkct"]
-atlas = ExtResource("atlas_1")
-region = Rect2(471, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_70_m74he"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_71_tp7co"]
-atlas = ExtResource("atlas_1")
-region = Rect2(565, 693, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_72_4wdge"]
-atlas = ExtResource("atlas_1")
-region = Rect2(95, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_73_6wwnf"]
-atlas = ExtResource("atlas_1")
-region = Rect2(189, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_74_c55ri"]
-atlas = ExtResource("atlas_1")
-region = Rect2(377, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_75_c3ulf"]
-atlas = ExtResource("atlas_1")
-region = Rect2(283, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_76_g1pb1"]
-atlas = ExtResource("atlas_1")
-region = Rect2(471, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_77_c1ihj"]
-atlas = ExtResource("atlas_1")
-region = Rect2(565, 711, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_78_l0f6v"]
-atlas = ExtResource("atlas_1")
-region = Rect2(95, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_79_m830h"]
-atlas = ExtResource("atlas_1")
-region = Rect2(1, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_80_hdn67"]
-atlas = ExtResource("atlas_1")
-region = Rect2(189, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_81_2t6nj"]
-atlas = ExtResource("atlas_1")
-region = Rect2(283, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_82_qngkn"]
-atlas = ExtResource("atlas_1")
-region = Rect2(471, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_83_p8vnp"]
-atlas = ExtResource("atlas_1")
-region = Rect2(377, 729, 92, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_84_gd0rv"]
-atlas = ExtResource("atlas_1")
-region = Rect2(39, 747, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_85_du1hk"]
-atlas = ExtResource("atlas_1")
-region = Rect2(53, 747, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_86_xp3x3"]
-atlas = ExtResource("atlas_1")
-region = Rect2(81, 747, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_87_uei82"]
-atlas = ExtResource("atlas_1")
-region = Rect2(67, 747, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_89_yjkgw"]
-atlas = ExtResource("atlas_2")
-region = Rect2(206, 498, 26, 6)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_90_dsso7"]
-atlas = ExtResource("atlas_3")
-region = Rect2(323, 433, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_91_eqaiu"]
-atlas = ExtResource("atlas_3")
-region = Rect2(337, 433, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_92_s72pc"]
-atlas = ExtResource("atlas_3")
-region = Rect2(365, 433, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_93_w1mtw"]
-atlas = ExtResource("atlas_3")
-region = Rect2(351, 433, 12, 12)
-
-[sub_resource type="Resource" id="Resource_2"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_6_gq6hu")
-
-[sub_resource type="Resource" id="Resource_3"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_7_klww2")
-
-[sub_resource type="Resource" id="Resource_4"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_8_jqukm")
-
-[sub_resource type="Resource" id="Resource_5"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_4")
+delay = 120
 
 [sub_resource type="Resource" id="Resource_9"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_10_r6r0e")
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_4"), SubResource("Resource_6"), SubResource("Resource_8")])
 
-[sub_resource type="Resource" id="Resource_10"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_11_u687j")
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(226, 671, 33, 18)
 
-[sub_resource type="Resource" id="Resource_11"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_12_kbqqf")
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_5")
+delay = 120
 
-[sub_resource type="Resource" id="Resource_12"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_9"), SubResource("Resource_10"), SubResource("Resource_11")])
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(261, 671, 33, 18)
 
-[sub_resource type="Resource" id="Resource_40"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_33_6quo4")
+[sub_resource type="Resource" id="Resource_16"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_6")
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(184, 671, 40, 18)
+
+[sub_resource type="Resource" id="Resource_18"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_7")
+delay = 120
+
+[sub_resource type="Resource" id="Resource_19"]
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_14"), SubResource("Resource_16"), SubResource("Resource_18")])
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 384, 169, 222)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(35, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(69, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(172, 384, 169, 222)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(103, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(137, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(171, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(343, 384, 168, 222)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(205, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(239, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(273, 608, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(623, 384, 36, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(661, 384, 36, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(645, 1, 36, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(307, 608, 109, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(418, 608, 109, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 642, 109, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(529, 608, 109, 27)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 1, 355, 381)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(112, 642, 111, 21)
+
+[sub_resource type="Resource" id="Resource_68"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_28")
 origin = Vector2i(-9, -24)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_41"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_34_ixmt4")
+[sub_resource type="AtlasTexture" id="AtlasTexture_29"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(225, 642, 111, 21)
+
+[sub_resource type="Resource" id="Resource_70"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_29")
 origin = Vector2i(-120, -24)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_42"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_35_oct45")
+[sub_resource type="AtlasTexture" id="AtlasTexture_30"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(338, 642, 111, 21)
+
+[sub_resource type="Resource" id="Resource_72"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_30")
 origin = Vector2i(-231, -24)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_43"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_40"), SubResource("Resource_41"), SubResource("Resource_42")])
+[sub_resource type="Resource" id="Resource_73"]
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_68"), SubResource("Resource_70"), SubResource("Resource_72")])
 
-[sub_resource type="Resource" id="Resource_47"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_36_dwwqc")
-origin = Vector2i(-9, -25)
-
-[sub_resource type="Resource" id="Resource_48"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_37_s26oe")
-origin = Vector2i(-120, -25)
-
-[sub_resource type="Resource" id="Resource_49"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_38_occql")
-origin = Vector2i(-231, -25)
-
-[sub_resource type="Resource" id="Resource_50"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_47"), SubResource("Resource_48"), SubResource("Resource_49")])
-
-[sub_resource type="Resource" id="Resource_58"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_43_hlwi6")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_59"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_44_skvrx")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_60"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_45_xrx6m")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_61"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_46_1p41d")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_62"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_47_hnyka")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_63"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_48_qkas8")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_64"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_49_cx630")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_65"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_50_e7610")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_66"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_58"), SubResource("Resource_59"), SubResource("Resource_60"), SubResource("Resource_61"), SubResource("Resource_62"), SubResource("Resource_63"), SubResource("Resource_64"), SubResource("Resource_65")])
-
-[sub_resource type="Resource" id="Resource_75"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_51_j5gki")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_76"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_52_yf0ly")
-origin = Vector2i(6, 6)
-
-[sub_resource type="Resource" id="Resource_77"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_53_ttdpy")
-origin = Vector2i(6, 6)
+[sub_resource type="AtlasTexture" id="AtlasTexture_31"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(451, 642, 111, 20)
 
 [sub_resource type="Resource" id="Resource_78"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_54_m65t8")
-origin = Vector2i(6, 6)
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_31")
+origin = Vector2i(-9, -25)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_79"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_55_s1dc2")
-origin = Vector2i(6, 6)
+[sub_resource type="AtlasTexture" id="AtlasTexture_32"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(564, 642, 111, 20)
 
 [sub_resource type="Resource" id="Resource_80"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_56_f520l")
-origin = Vector2i(6, 6)
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_32")
+origin = Vector2i(-120, -25)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_81"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_57_pcxfe")
-origin = Vector2i(6, 6)
+[sub_resource type="AtlasTexture" id="AtlasTexture_33"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 671, 111, 20)
 
 [sub_resource type="Resource" id="Resource_82"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_58_cenjd")
-origin = Vector2i(6, 6)
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_33")
+origin = Vector2i(-231, -25)
+delay = 120
 
 [sub_resource type="Resource" id="Resource_83"]
-script = ExtResource("5_mti65")
-texture = SubResource("AtlasTexture_59_dwsl0")
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_78"), SubResource("Resource_80"), SubResource("Resource_82")])
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(535, 1, 108, 145)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(513, 384, 108, 145)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_36"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(95, 747, 13, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(110, 747, 13, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_38"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(125, 747, 13, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_39"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(683, 1, 17, 12)
+
+[sub_resource type="Resource" id="Resource_98"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_39")
 origin = Vector2i(6, 6)
+delay = 120
 
-[sub_resource type="Resource" id="Resource_84"]
-script = ExtResource("9_tmb5g")
-frames = Array[ExtResource("5_mti65")]([SubResource("Resource_75"), SubResource("Resource_76"), SubResource("Resource_77"), SubResource("Resource_78"), SubResource("Resource_79"), SubResource("Resource_80"), SubResource("Resource_81"), SubResource("Resource_82"), SubResource("Resource_83")])
+[sub_resource type="AtlasTexture" id="AtlasTexture_40"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(682, 608, 17, 12)
 
-[node name="Equipment" type="Control" unique_id=1265341704]
+[sub_resource type="Resource" id="Resource_100"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_40")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_41"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(677, 642, 17, 12)
+
+[sub_resource type="Resource" id="Resource_102"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_41")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_42"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(672, 671, 17, 12)
+
+[sub_resource type="Resource" id="Resource_104"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_42")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(659, 693, 17, 12)
+
+[sub_resource type="Resource" id="Resource_106"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_43")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(678, 693, 17, 12)
+
+[sub_resource type="Resource" id="Resource_108"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_44")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(659, 711, 17, 12)
+
+[sub_resource type="Resource" id="Resource_110"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_45")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_46"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(678, 711, 17, 12)
+
+[sub_resource type="Resource" id="Resource_112"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_46")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="Resource" id="Resource_113"]
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_98"), SubResource("Resource_100"), SubResource("Resource_102"), SubResource("Resource_104"), SubResource("Resource_106"), SubResource("Resource_108"), SubResource("Resource_110"), SubResource("Resource_112")])
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_47"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(565, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_123"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_47")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_48"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(584, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_125"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_48")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_49"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(603, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_127"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_49")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_50"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(622, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_129"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_50")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(641, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_131"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_51")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_52"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(660, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_133"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_52")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(679, 729, 17, 12)
+
+[sub_resource type="Resource" id="Resource_135"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_53")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_54"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 747, 17, 12)
+
+[sub_resource type="Resource" id="Resource_137"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_54")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(20, 747, 17, 12)
+
+[sub_resource type="Resource" id="Resource_139"]
+script = ExtResource("5_b205k")
+texture = SubResource("AtlasTexture_55")
+origin = Vector2i(6, 6)
+delay = 120
+
+[sub_resource type="Resource" id="Resource_140"]
+script = ExtResource("6_i4nh5")
+frames = Array[ExtResource("5_b205k")]([SubResource("Resource_123"), SubResource("Resource_125"), SubResource("Resource_127"), SubResource("Resource_129"), SubResource("Resource_131"), SubResource("Resource_133"), SubResource("Resource_135"), SubResource("Resource_137"), SubResource("Resource_139")])
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(296, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_57"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(390, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_59"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(578, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(484, 671, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_60"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_61"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(95, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(283, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(189, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_64"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(377, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(471, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_66"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(565, 693, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(95, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_69"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(189, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(377, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(283, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(471, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(565, 711, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_75"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(95, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(1, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_76"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(189, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_77"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(283, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_79"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(471, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_78"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(377, 729, 92, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(39, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_81"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(53, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(81, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_82"]
+atlas = ExtResource("3_wurrv")
+region = Rect2(67, 747, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3eel2"]
+atlas = ExtResource("8_1tva0")
+region = Rect2(206, 498, 26, 6)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_244"]
+atlas = ExtResource("9_uhtcf")
+region = Rect2(323, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_245"]
+atlas = ExtResource("9_uhtcf")
+region = Rect2(337, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_247"]
+atlas = ExtResource("9_uhtcf")
+region = Rect2(365, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_246"]
+atlas = ExtResource("9_uhtcf")
+region = Rect2(351, 433, 12, 12)
+
+[node name="Equipment" type="Control" unique_id=592651397]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 175.0
 offset_bottom = 289.0
 mouse_filter = 2
-script = ExtResource("1_d8rh1")
-layout = ExtResource("2_0wep4")
+script = ExtResource("1_e6rmu")
+layout = ExtResource("2_vdbel")
 
-[node name="backgrnd" type="TextureRect" parent="." unique_id=1596578507]
+[node name="backgrnd" type="TextureRect" parent="." unique_id=361085721]
 layout_mode = 0
 offset_right = 175.0
 offset_bottom = 289.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_3_rcg3m")
+texture = SubResource("AtlasTexture_1")
 
-[node name="vector_childwnd_lt" type="Control" parent="." unique_id=1607714682]
+[node name="vector_childwnd_lt" type="Control" parent="." unique_id=191324038]
 visible = false
 anchors_preset = 0
 offset_left = 4.0
@@ -546,7 +579,7 @@ offset_right = 4.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="vector_childwnd_rb" type="Control" parent="." unique_id=754802020]
+[node name="vector_childwnd_rb" type="Control" parent="." unique_id=405697009]
 visible = false
 anchors_preset = 0
 offset_left = 171.0
@@ -555,24 +588,24 @@ offset_right = 171.0
 offset_bottom = 272.0
 mouse_filter = 2
 
-[node name="tab_mainTab" type="Control" parent="." unique_id=1800848846]
+[node name="tab_mainTab" type="Control" parent="." unique_id=242052998]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="tab_mainTab" unique_id=1091106040]
+[node name="selected" type="Control" parent="tab_mainTab" unique_id=740495563]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_5")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_9")
 
-[node name="normal" type="Control" parent="tab_mainTab" unique_id=1295024992]
+[node name="normal" type="Control" parent="tab_mainTab" unique_id=55023634]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_12")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_19")
 
-[node name="lt" type="Control" parent="tab_mainTab" unique_id=1905250073]
+[node name="lt" type="Control" parent="tab_mainTab" unique_id=762448475]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 26.0
@@ -580,7 +613,7 @@ offset_right = 5.0
 offset_bottom = 26.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="tab_mainTab" unique_id=233117094]
+[node name="rb" type="Control" parent="tab_mainTab" unique_id=1725156767]
 anchors_preset = 0
 offset_left = 167.0
 offset_top = 42.0
@@ -588,44 +621,44 @@ offset_right = 167.0
 offset_bottom = 42.0
 mouse_filter = 2
 
-[node name="equip" type="Control" parent="." unique_id=276824643]
+[node name="equip" type="Control" parent="." unique_id=804277731]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="equip" unique_id=534262875]
+[node name="backgrnd" type="TextureRect" parent="equip" unique_id=787249641]
 layout_mode = 0
 offset_right = 169.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_13_g8tn1")
+texture = SubResource("AtlasTexture_8")
 
-[node name="canvas_disabled0" type="TextureRect" parent="equip" unique_id=1509470075]
+[node name="canvas_disabled0" type="TextureRect" parent="equip" unique_id=2033812420]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_14_i7t8k")
+texture = SubResource("AtlasTexture_9")
 
-[node name="canvas_disabled1" type="TextureRect" parent="equip" unique_id=1918301607]
+[node name="canvas_disabled1" type="TextureRect" parent="equip" unique_id=586263265]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_15_voirh")
+texture = SubResource("AtlasTexture_10")
 
-[node name="canvas_wearDisabled" type="TextureRect" parent="equip" unique_id=501541320]
+[node name="canvas_wearDisabled" type="TextureRect" parent="equip" unique_id=564349856]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 
-[node name="slots" type="Control" parent="equip" unique_id=774336324]
+[node name="slots" type="Control" parent="equip" unique_id=1377790982]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="cap" type="Control" parent="equip/slots" unique_id=814309368]
+[node name="cap" type="Control" parent="equip/slots" unique_id=126486101]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 23.0
@@ -633,7 +666,7 @@ offset_right = 68.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="earacc" type="Control" parent="equip/slots" unique_id=729336365]
+[node name="earacc" type="Control" parent="equip/slots" unique_id=1880563054]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 56.0
@@ -641,7 +674,7 @@ offset_right = 101.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="clothes" type="Control" parent="equip/slots" unique_id=634769142]
+[node name="clothes" type="Control" parent="equip/slots" unique_id=264893695]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 89.0
@@ -649,7 +682,7 @@ offset_right = 35.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="pants" type="Control" parent="equip/slots" unique_id=1542906295]
+[node name="pants" type="Control" parent="equip/slots" unique_id=935417535]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 122.0
@@ -657,7 +690,7 @@ offset_right = 35.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="shoes" type="Control" parent="equip/slots" unique_id=217587991]
+[node name="shoes" type="Control" parent="equip/slots" unique_id=1494672996]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 155.0
@@ -665,7 +698,7 @@ offset_right = 35.0
 offset_bottom = 155.0
 mouse_filter = 2
 
-[node name="gloves" type="Control" parent="equip/slots" unique_id=1712211096]
+[node name="gloves" type="Control" parent="equip/slots" unique_id=2077606152]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 122.0
@@ -673,7 +706,7 @@ offset_right = 2.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="cape" type="Control" parent="equip/slots" unique_id=526574651]
+[node name="cape" type="Control" parent="equip/slots" unique_id=1377912888]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 89.0
@@ -681,7 +714,7 @@ offset_right = 2.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="shield" type="Control" parent="equip/slots" unique_id=277727720]
+[node name="shield" type="Control" parent="equip/slots" unique_id=1660163227]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 89.0
@@ -689,7 +722,7 @@ offset_right = 134.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="weapon" type="Control" parent="equip/slots" unique_id=2128764860]
+[node name="weapon" type="Control" parent="equip/slots" unique_id=909137889]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 89.0
@@ -697,44 +730,44 @@ offset_right = 101.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="cash" type="Control" parent="." unique_id=1545159803]
+[node name="cash" type="Control" parent="." unique_id=584007475]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="cash" unique_id=362362792]
+[node name="backgrnd" type="TextureRect" parent="cash" unique_id=1955852584]
 layout_mode = 0
 offset_right = 169.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_17_m24o6")
+texture = SubResource("AtlasTexture_12")
 
-[node name="canvas_disabled0" type="TextureRect" parent="cash" unique_id=525174770]
+[node name="canvas_disabled0" type="TextureRect" parent="cash" unique_id=615050072]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_18_moeij")
+texture = SubResource("AtlasTexture_13")
 
-[node name="canvas_disabled1" type="TextureRect" parent="cash" unique_id=1590393452]
+[node name="canvas_disabled1" type="TextureRect" parent="cash" unique_id=1542358994]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_19_t0u4u")
+texture = SubResource("AtlasTexture_14")
 
-[node name="canvas_wearDisabled" type="TextureRect" parent="cash" unique_id=1764759557]
+[node name="canvas_wearDisabled" type="TextureRect" parent="cash" unique_id=1999981825]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 
-[node name="slots" type="Control" parent="cash" unique_id=747173975]
+[node name="slots" type="Control" parent="cash" unique_id=583919105]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="cap" type="Control" parent="cash/slots" unique_id=1284130138]
+[node name="cap" type="Control" parent="cash/slots" unique_id=1191557699]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 23.0
@@ -742,7 +775,7 @@ offset_right = 68.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="faceacc" type="Control" parent="cash/slots" unique_id=1832708487]
+[node name="faceacc" type="Control" parent="cash/slots" unique_id=1122711080]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 56.0
@@ -750,7 +783,7 @@ offset_right = 35.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="eyeacc" type="Control" parent="cash/slots" unique_id=1353967417]
+[node name="eyeacc" type="Control" parent="cash/slots" unique_id=1096037096]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 56.0
@@ -758,7 +791,7 @@ offset_right = 68.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="earacc" type="Control" parent="cash/slots" unique_id=129050597]
+[node name="earacc" type="Control" parent="cash/slots" unique_id=183040989]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 56.0
@@ -766,7 +799,7 @@ offset_right = 101.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="ring1" type="Control" parent="cash/slots" unique_id=1244829832]
+[node name="ring1" type="Control" parent="cash/slots" unique_id=835562776]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 23.0
@@ -774,7 +807,7 @@ offset_right = 101.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="ring2" type="Control" parent="cash/slots" unique_id=122032479]
+[node name="ring2" type="Control" parent="cash/slots" unique_id=1816243665]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 23.0
@@ -782,7 +815,7 @@ offset_right = 134.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="ring3" type="Control" parent="cash/slots" unique_id=1479663221]
+[node name="ring3" type="Control" parent="cash/slots" unique_id=1070765435]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 122.0
@@ -790,7 +823,7 @@ offset_right = 101.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="ring4" type="Control" parent="cash/slots" unique_id=1076565064]
+[node name="ring4" type="Control" parent="cash/slots" unique_id=1048022805]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 122.0
@@ -798,7 +831,7 @@ offset_right = 134.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="clothes" type="Control" parent="cash/slots" unique_id=780579589]
+[node name="clothes" type="Control" parent="cash/slots" unique_id=1636072480]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 89.0
@@ -806,7 +839,7 @@ offset_right = 35.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="pants" type="Control" parent="cash/slots" unique_id=1309685846]
+[node name="pants" type="Control" parent="cash/slots" unique_id=1506557575]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 122.0
@@ -814,7 +847,7 @@ offset_right = 35.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="shoes" type="Control" parent="cash/slots" unique_id=1138969619]
+[node name="shoes" type="Control" parent="cash/slots" unique_id=1138003440]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 155.0
@@ -822,7 +855,7 @@ offset_right = 35.0
 offset_bottom = 155.0
 mouse_filter = 2
 
-[node name="gloves" type="Control" parent="cash/slots" unique_id=1878733561]
+[node name="gloves" type="Control" parent="cash/slots" unique_id=1066843081]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 122.0
@@ -830,7 +863,7 @@ offset_right = 2.0
 offset_bottom = 122.0
 mouse_filter = 2
 
-[node name="cape" type="Control" parent="cash/slots" unique_id=569878652]
+[node name="cape" type="Control" parent="cash/slots" unique_id=1020296349]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 89.0
@@ -838,7 +871,7 @@ offset_right = 2.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="shield" type="Control" parent="cash/slots" unique_id=1983133665]
+[node name="shield" type="Control" parent="cash/slots" unique_id=1554234944]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 89.0
@@ -846,7 +879,7 @@ offset_right = 134.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="weapon" type="Control" parent="cash/slots" unique_id=319351662]
+[node name="weapon" type="Control" parent="cash/slots" unique_id=1887667808]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 89.0
@@ -854,7 +887,7 @@ offset_right = 101.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="petwear" type="Control" parent="cash/slots" unique_id=2074634589]
+[node name="petwear" type="Control" parent="cash/slots" unique_id=984214050]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 188.0
@@ -862,7 +895,7 @@ offset_right = 101.0
 offset_bottom = 188.0
 mouse_filter = 2
 
-[node name="pethp" type="Control" parent="cash/slots" unique_id=1036888631]
+[node name="pethp" type="Control" parent="cash/slots" unique_id=240398313]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 188.0
@@ -870,7 +903,7 @@ offset_right = 134.0
 offset_bottom = 188.0
 mouse_filter = 2
 
-[node name="petmp" type="Control" parent="cash/slots" unique_id=682727863]
+[node name="petmp" type="Control" parent="cash/slots" unique_id=324016981]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 155.0
@@ -878,53 +911,53 @@ offset_right = 134.0
 offset_bottom = 155.0
 mouse_filter = 2
 
-[node name="beauty" type="Control" parent="." unique_id=182076489]
+[node name="beauty" type="Control" parent="." unique_id=454551755]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="beauty" unique_id=927571567]
+[node name="backgrnd" type="TextureRect" parent="beauty" unique_id=275951309]
 layout_mode = 0
 offset_right = 168.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_21_usjyy")
+texture = SubResource("AtlasTexture_16")
 
-[node name="canvas_disabled0" type="TextureRect" parent="beauty" unique_id=203308017]
+[node name="canvas_disabled0" type="TextureRect" parent="beauty" unique_id=1992572161]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_22_8p8gw")
+texture = SubResource("AtlasTexture_17")
 
-[node name="canvas_disabled1" type="TextureRect" parent="beauty" unique_id=1931514269]
+[node name="canvas_disabled1" type="TextureRect" parent="beauty" unique_id=1243414501]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_23_3byjg")
+texture = SubResource("AtlasTexture_18")
 
-[node name="canvas_wearDisabled" type="TextureRect" parent="beauty" unique_id=1234284950]
+[node name="canvas_wearDisabled" type="TextureRect" parent="beauty" unique_id=1580241972]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_24_3as3h")
+texture = SubResource("AtlasTexture_19")
 
-[node name="slots" type="Control" parent="beauty" unique_id=1579614803]
+[node name="slots" type="Control" parent="beauty" unique_id=1644459329]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="layer_hair" type="TextureRect" parent="beauty/slots" unique_id=1823206189]
+[node name="layer_hair" type="TextureRect" parent="beauty/slots" unique_id=1923300812]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 23.0
 offset_right = 101.0
 offset_bottom = 58.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_25_om6qb")
+texture = SubResource("AtlasTexture_20")
 
-[node name="vector_hair" type="Control" parent="beauty/slots" unique_id=504830639]
+[node name="vector_hair" type="Control" parent="beauty/slots" unique_id=1774198113]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 23.0
@@ -932,16 +965,16 @@ offset_right = 68.0
 offset_bottom = 23.0
 mouse_filter = 2
 
-[node name="layer_face" type="TextureRect" parent="beauty/slots" unique_id=1884445779]
+[node name="layer_face" type="TextureRect" parent="beauty/slots" unique_id=788301952]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 55.0
 offset_right = 101.0
 offset_bottom = 90.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_26_yatii")
+texture = SubResource("AtlasTexture_21")
 
-[node name="vector_face" type="Control" parent="beauty/slots" unique_id=1280911691]
+[node name="vector_face" type="Control" parent="beauty/slots" unique_id=1817382535]
 anchors_preset = 0
 offset_left = 69.0
 offset_top = 56.0
@@ -949,16 +982,16 @@ offset_right = 69.0
 offset_bottom = 56.0
 mouse_filter = 2
 
-[node name="layer_skin" type="TextureRect" parent="beauty/slots" unique_id=2035219829]
+[node name="layer_skin" type="TextureRect" parent="beauty/slots" unique_id=949406896]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 87.0
 offset_right = 101.0
 offset_bottom = 124.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_27_qwgol")
+texture = SubResource("AtlasTexture_22")
 
-[node name="vector_skin" type="Control" parent="beauty/slots" unique_id=548704895]
+[node name="vector_skin" type="Control" parent="beauty/slots" unique_id=679892723]
 anchors_preset = 0
 offset_left = 69.0
 offset_top = 89.0
@@ -966,48 +999,48 @@ offset_right = 69.0
 offset_bottom = 89.0
 mouse_filter = 2
 
-[node name="button_beautyAlbum" type="TextureButton" parent="beauty" unique_id=1853551449]
+[node name="button_beautyAlbum" type="TextureButton" parent="beauty" unique_id=704964662]
 layout_mode = 0
 offset_left = 31.0
 offset_top = 191.0
 offset_right = 31.0
 offset_bottom = 191.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_28_eokfn")
-texture_pressed = SubResource("AtlasTexture_29_x2sb8")
-texture_hover = SubResource("AtlasTexture_30_7t1of")
-texture_disabled = SubResource("AtlasTexture_31_117s0")
+texture_normal = SubResource("AtlasTexture_23")
+texture_pressed = SubResource("AtlasTexture_24")
+texture_hover = SubResource("AtlasTexture_26")
+texture_disabled = SubResource("AtlasTexture_25")
 metadata/id = 200
 
-[node name="beautyAlbum" type="Control" parent="." unique_id=511085887]
+[node name="beautyAlbum" type="Control" parent="." unique_id=702784303]
 visible = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="backgrnd" type="TextureRect" parent="beautyAlbum" unique_id=927591624]
+[node name="backgrnd" type="TextureRect" parent="beautyAlbum" unique_id=84928238]
 layout_mode = 0
 offset_right = 355.0
-offset_bottom = 217.0
+offset_bottom = 381.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_32_6767x")
+texture = SubResource("AtlasTexture_27")
 
-[node name="tab" type="Control" parent="beautyAlbum" unique_id=1959213416]
+[node name="tab" type="Control" parent="beautyAlbum" unique_id=1022169343]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="selected" type="Control" parent="beautyAlbum/tab" unique_id=1399841218]
+[node name="selected" type="Control" parent="beautyAlbum/tab" unique_id=334880049]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_43")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_73")
 
-[node name="normal" type="Control" parent="beautyAlbum/tab" unique_id=2026369374]
+[node name="normal" type="Control" parent="beautyAlbum/tab" unique_id=1672093579]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_50")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_83")
 
-[node name="lt" type="Control" parent="beautyAlbum/tab" unique_id=505179532]
+[node name="lt" type="Control" parent="beautyAlbum/tab" unique_id=2110221093]
 anchors_preset = 0
 offset_left = 11.0
 offset_top = 20.0
@@ -1015,7 +1048,7 @@ offset_right = 11.0
 offset_bottom = 20.0
 mouse_filter = 2
 
-[node name="rb" type="Control" parent="beautyAlbum/tab" unique_id=790371924]
+[node name="rb" type="Control" parent="beautyAlbum/tab" unique_id=922283939]
 anchors_preset = 0
 offset_left = 342.0
 offset_top = 45.0
@@ -1023,7 +1056,7 @@ offset_right = 342.0
 offset_bottom = 45.0
 mouse_filter = 2
 
-[node name="cnt" type="Control" parent="beautyAlbum/tab" unique_id=2142349764]
+[node name="cnt" type="Control" parent="beautyAlbum/tab" unique_id=1517919316]
 anchors_preset = 0
 offset_left = 53.0
 offset_top = 4.0
@@ -1031,7 +1064,7 @@ offset_right = 53.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="total" type="Control" parent="beautyAlbum/tab" unique_id=1312983169]
+[node name="total" type="Control" parent="beautyAlbum/tab" unique_id=1131999167]
 anchors_preset = 0
 offset_left = 74.0
 offset_top = 4.0
@@ -1039,154 +1072,163 @@ offset_right = 74.0
 offset_bottom = 4.0
 mouse_filter = 2
 
-[node name="slot" type="Control" parent="beautyAlbum" unique_id=670303747]
+[node name="slot" type="Control" parent="beautyAlbum" unique_id=1218993938]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="back" type="TextureRect" parent="beautyAlbum/slot" unique_id=1433480403]
+[node name="back" type="TextureRect" parent="beautyAlbum/slot" unique_id=1778009413]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 58.0
 offset_right = 122.0
 offset_bottom = 203.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_39_riw4n")
+texture = SubResource("AtlasTexture_34")
 
-[node name="layer_genderMale" type="TextureRect" parent="beautyAlbum/slot" unique_id=348146502]
+[node name="locked" type="TextureRect" parent="beautyAlbum/slot" unique_id=653008024]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 58.0
+offset_right = 122.0
+offset_bottom = 203.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_35")
+
+[node name="layer_genderMale" type="TextureRect" parent="beautyAlbum/slot" unique_id=779009835]
 layout_mode = 0
 offset_left = 99.0
 offset_top = 152.0
 offset_right = 112.0
 offset_bottom = 161.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_40_6juvd")
+texture = SubResource("AtlasTexture_36")
 
-[node name="layer_genderFemale" type="TextureRect" parent="beautyAlbum/slot" unique_id=1922820825]
+[node name="layer_genderFemale" type="TextureRect" parent="beautyAlbum/slot" unique_id=1546820967]
 layout_mode = 0
 offset_left = 99.0
 offset_top = 152.0
 offset_right = 112.0
 offset_bottom = 161.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_41_436sx")
+texture = SubResource("AtlasTexture_37")
 
-[node name="layer_genderNone" type="TextureRect" parent="beautyAlbum/slot" unique_id=262111618]
+[node name="layer_genderNone" type="TextureRect" parent="beautyAlbum/slot" unique_id=2105454739]
 layout_mode = 0
 offset_left = 99.0
 offset_top = 152.0
 offset_right = 112.0
 offset_bottom = 161.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_42_rn7eu")
+texture = SubResource("AtlasTexture_38")
 
-[node name="HairColor" type="Control" parent="beautyAlbum/slot" unique_id=1312937005]
+[node name="HairColor" type="Control" parent="beautyAlbum/slot" unique_id=2112504727]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_66")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_113")
 
-[node name="FaceColor" type="Control" parent="beautyAlbum/slot" unique_id=48175111]
+[node name="FaceColor" type="Control" parent="beautyAlbum/slot" unique_id=306018343]
 anchors_preset = 0
 mouse_filter = 2
-script = ExtResource("4_8v0ip")
-animation = SubResource("Resource_84")
+script = ExtResource("4_57qjp")
+animation = SubResource("Resource_140")
 
-[node name="button_SaveHair" type="TextureButton" parent="beautyAlbum/slot" unique_id=1441181664]
+[node name="button_SaveHair" type="TextureButton" parent="beautyAlbum/slot" unique_id=857418365]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_60_86gwq")
-texture_pressed = SubResource("AtlasTexture_61_i35h6")
-texture_hover = SubResource("AtlasTexture_62_ndawe")
-texture_disabled = SubResource("AtlasTexture_63_v21af")
+texture_normal = SubResource("AtlasTexture_56")
+texture_pressed = SubResource("AtlasTexture_57")
+texture_hover = SubResource("AtlasTexture_59")
+texture_disabled = SubResource("AtlasTexture_58")
 metadata/id = 200
 
-[node name="button_ApplyHair" type="TextureButton" parent="beautyAlbum/slot" unique_id=1794567916]
+[node name="button_ApplyHair" type="TextureButton" parent="beautyAlbum/slot" unique_id=1065579980]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_64_af36w")
-texture_pressed = SubResource("AtlasTexture_65_6i41l")
-texture_hover = SubResource("AtlasTexture_66_uw0tl")
-texture_disabled = SubResource("AtlasTexture_67_w67re")
+texture_normal = SubResource("AtlasTexture_60")
+texture_pressed = SubResource("AtlasTexture_61")
+texture_hover = SubResource("AtlasTexture_63")
+texture_disabled = SubResource("AtlasTexture_62")
 metadata/id = 201
 
-[node name="button_SaveFace" type="TextureButton" parent="beautyAlbum/slot" unique_id=1236915863]
+[node name="button_SaveFace" type="TextureButton" parent="beautyAlbum/slot" unique_id=943719519]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_68_5liws")
-texture_pressed = SubResource("AtlasTexture_69_hvkct")
-texture_hover = SubResource("AtlasTexture_70_m74he")
-texture_disabled = SubResource("AtlasTexture_71_tp7co")
+texture_normal = SubResource("AtlasTexture_64")
+texture_pressed = SubResource("AtlasTexture_65")
+texture_hover = SubResource("AtlasTexture_67")
+texture_disabled = SubResource("AtlasTexture_66")
 metadata/id = 202
 
-[node name="button_ApplyFace" type="TextureButton" parent="beautyAlbum/slot" unique_id=1054679965]
+[node name="button_ApplyFace" type="TextureButton" parent="beautyAlbum/slot" unique_id=692031773]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_72_4wdge")
-texture_pressed = SubResource("AtlasTexture_73_6wwnf")
-texture_hover = SubResource("AtlasTexture_74_c55ri")
-texture_disabled = SubResource("AtlasTexture_75_c3ulf")
+texture_normal = SubResource("AtlasTexture_68")
+texture_pressed = SubResource("AtlasTexture_69")
+texture_hover = SubResource("AtlasTexture_71")
+texture_disabled = SubResource("AtlasTexture_70")
 metadata/id = 203
 
-[node name="button_SaveSkin" type="TextureButton" parent="beautyAlbum/slot" unique_id=1598110364]
+[node name="button_SaveSkin" type="TextureButton" parent="beautyAlbum/slot" unique_id=739051845]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_76_g1pb1")
-texture_pressed = SubResource("AtlasTexture_77_c1ihj")
-texture_hover = SubResource("AtlasTexture_78_l0f6v")
-texture_disabled = SubResource("AtlasTexture_79_m830h")
+texture_normal = SubResource("AtlasTexture_72")
+texture_pressed = SubResource("AtlasTexture_73")
+texture_hover = SubResource("AtlasTexture_75")
+texture_disabled = SubResource("AtlasTexture_74")
 metadata/id = 204
 
-[node name="button_ApplySkin" type="TextureButton" parent="beautyAlbum/slot" unique_id=2123878787]
+[node name="button_ApplySkin" type="TextureButton" parent="beautyAlbum/slot" unique_id=837765910]
 layout_mode = 0
 offset_left = 22.0
 offset_top = 180.0
 offset_right = 22.0
 offset_bottom = 180.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_80_hdn67")
-texture_pressed = SubResource("AtlasTexture_81_2t6nj")
-texture_hover = SubResource("AtlasTexture_82_qngkn")
-texture_disabled = SubResource("AtlasTexture_83_p8vnp")
+texture_normal = SubResource("AtlasTexture_76")
+texture_pressed = SubResource("AtlasTexture_77")
+texture_hover = SubResource("AtlasTexture_79")
+texture_disabled = SubResource("AtlasTexture_78")
 metadata/id = 205
 
-[node name="button_Delete" type="TextureButton" parent="beautyAlbum/slot" unique_id=1710431080]
+[node name="button_Delete" type="TextureButton" parent="beautyAlbum/slot" unique_id=1003398747]
 layout_mode = 0
 offset_left = 105.0
 offset_top = 63.0
 offset_right = 105.0
 offset_bottom = 63.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_84_gd0rv")
-texture_pressed = SubResource("AtlasTexture_85_du1hk")
-texture_hover = SubResource("AtlasTexture_86_xp3x3")
-texture_disabled = SubResource("AtlasTexture_87_uei82")
+texture_normal = SubResource("AtlasTexture_80")
+texture_pressed = SubResource("AtlasTexture_81")
+texture_hover = SubResource("AtlasTexture_83")
+texture_disabled = SubResource("AtlasTexture_82")
 metadata/id = 206
 
-[node name="pos" type="Control" parent="beautyAlbum/slot" unique_id=1170612043]
+[node name="pos" type="Control" parent="beautyAlbum/slot" unique_id=815287823]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="vector_nameLT" type="Control" parent="beautyAlbum/slot/pos" unique_id=764655002]
+[node name="vector_nameLT" type="Control" parent="beautyAlbum/slot/pos" unique_id=1556638856]
 anchors_preset = 0
 offset_left = 21.0
 offset_top = 165.0
@@ -1194,7 +1236,7 @@ offset_right = 21.0
 offset_bottom = 165.0
 mouse_filter = 2
 
-[node name="vector_nameRB" type="Control" parent="beautyAlbum/slot/pos" unique_id=1984623626]
+[node name="vector_nameRB" type="Control" parent="beautyAlbum/slot/pos" unique_id=142237967]
 anchors_preset = 0
 offset_left = 115.0
 offset_top = 179.0
@@ -1202,7 +1244,7 @@ offset_right = 115.0
 offset_bottom = 179.0
 mouse_filter = 2
 
-[node name="vector_avatarLT" type="Control" parent="beautyAlbum/slot/pos" unique_id=728775480]
+[node name="vector_avatarLT" type="Control" parent="beautyAlbum/slot/pos" unique_id=893869544]
 anchors_preset = 0
 offset_left = 16.0
 offset_top = 58.0
@@ -1210,7 +1252,7 @@ offset_right = 16.0
 offset_bottom = 58.0
 mouse_filter = 2
 
-[node name="vector_avatarRB" type="Control" parent="beautyAlbum/slot/pos" unique_id=1767426132]
+[node name="vector_avatarRB" type="Control" parent="beautyAlbum/slot/pos" unique_id=1932378382]
 anchors_preset = 0
 offset_left = 113.0
 offset_top = 162.0
@@ -1218,7 +1260,7 @@ offset_right = 113.0
 offset_bottom = 162.0
 mouse_filter = 2
 
-[node name="vector_avatar" type="Control" parent="beautyAlbum/slot/pos" unique_id=761944492]
+[node name="vector_avatar" type="Control" parent="beautyAlbum/slot/pos" unique_id=2060421494]
 anchors_preset = 0
 offset_left = 74.0
 offset_top = 153.0
@@ -1226,7 +1268,7 @@ offset_right = 74.0
 offset_bottom = 153.0
 mouse_filter = 2
 
-[node name="vector_baseColor" type="Control" parent="beautyAlbum/slot/pos" unique_id=1461246128]
+[node name="vector_baseColor" type="Control" parent="beautyAlbum/slot/pos" unique_id=1446590999]
 anchors_preset = 0
 offset_left = 24.0
 offset_top = 149.0
@@ -1234,7 +1276,7 @@ offset_right = 24.0
 offset_bottom = 149.0
 mouse_filter = 2
 
-[node name="vector_mixColor" type="Control" parent="beautyAlbum/slot/pos" unique_id=1145601036]
+[node name="vector_mixColor" type="Control" parent="beautyAlbum/slot/pos" unique_id=1875367822]
 anchors_preset = 0
 offset_left = 24.0
 offset_top = 136.0
@@ -1242,7 +1284,7 @@ offset_right = 24.0
 offset_bottom = 136.0
 mouse_filter = 2
 
-[node name="vector_childLT" type="Control" parent="beautyAlbum" unique_id=401277892]
+[node name="vector_childLT" type="Control" parent="beautyAlbum" unique_id=1917006642]
 anchors_preset = 0
 offset_left = 5.0
 offset_top = 59.0
@@ -1250,7 +1292,7 @@ offset_right = 5.0
 offset_bottom = 59.0
 mouse_filter = 2
 
-[node name="vector_childRB" type="Control" parent="beautyAlbum" unique_id=62318251]
+[node name="vector_childRB" type="Control" parent="beautyAlbum" unique_id=1171190538]
 anchors_preset = 0
 offset_left = 420.0
 offset_top = 444.0
@@ -1258,29 +1300,29 @@ offset_right = 420.0
 offset_bottom = 444.0
 mouse_filter = 2
 
-[node name="vector_pageCount" type="Control" parent="beautyAlbum" unique_id=522047627]
+[node name="vector_pageCount" type="Control" parent="beautyAlbum" unique_id=1720852874]
+anchors_preset = 0
+offset_left = 183.0
+offset_top = 354.0
+offset_right = 183.0
+offset_bottom = 354.0
+mouse_filter = 2
+
+[node name="vector_pageCount2" type="Control" parent="beautyAlbum" unique_id=1570212825]
 anchors_preset = 0
 offset_left = 197.0
-offset_top = 419.0
+offset_top = 354.0
 offset_right = 197.0
-offset_bottom = 419.0
+offset_bottom = 354.0
 mouse_filter = 2
 
-[node name="vector_pageCount2" type="Control" parent="beautyAlbum" unique_id=2058537313]
-anchors_preset = 0
-offset_left = 211.0
-offset_top = 419.0
-offset_right = 211.0
-offset_bottom = 419.0
-mouse_filter = 2
-
-[node name="vector_subWndMargin" type="Control" parent="beautyAlbum" unique_id=1834192438]
+[node name="vector_subWndMargin" type="Control" parent="beautyAlbum" unique_id=1557919176]
 anchors_preset = 0
 offset_left = 2.0
 offset_right = 2.0
 mouse_filter = 2
 
-[node name="vector_slotCount1" type="Control" parent="beautyAlbum" unique_id=1064515546]
+[node name="vector_slotCount1" type="Control" parent="beautyAlbum" unique_id=1140638974]
 anchors_preset = 0
 offset_left = 77.0
 offset_top = 30.0
@@ -1288,7 +1330,7 @@ offset_right = 77.0
 offset_bottom = 30.0
 mouse_filter = 2
 
-[node name="vector_slotCount2" type="Control" parent="beautyAlbum" unique_id=459290698]
+[node name="vector_slotCount2" type="Control" parent="beautyAlbum" unique_id=824083120]
 anchors_preset = 0
 offset_left = 190.0
 offset_top = 30.0
@@ -1296,7 +1338,7 @@ offset_right = 190.0
 offset_bottom = 30.0
 mouse_filter = 2
 
-[node name="vector_slotCount3" type="Control" parent="beautyAlbum" unique_id=1162460861]
+[node name="vector_slotCount3" type="Control" parent="beautyAlbum" unique_id=2088822985]
 anchors_preset = 0
 offset_left = 300.0
 offset_top = 30.0
@@ -1304,7 +1346,7 @@ offset_right = 300.0
 offset_bottom = 30.0
 mouse_filter = 2
 
-[node name="vector_slotCount1_2" type="Control" parent="beautyAlbum" unique_id=1839979427]
+[node name="vector_slotCount1_2" type="Control" parent="beautyAlbum" unique_id=477086215]
 anchors_preset = 0
 offset_left = 82.0
 offset_top = 30.0
@@ -1312,7 +1354,7 @@ offset_right = 82.0
 offset_bottom = 30.0
 mouse_filter = 2
 
-[node name="vector_slotCount2_2" type="Control" parent="beautyAlbum" unique_id=288604586]
+[node name="vector_slotCount2_2" type="Control" parent="beautyAlbum" unique_id=771188723]
 anchors_preset = 0
 offset_left = 194.0
 offset_top = 30.0
@@ -1320,7 +1362,7 @@ offset_right = 194.0
 offset_bottom = 30.0
 mouse_filter = 2
 
-[node name="vector_slotCount3_2" type="Control" parent="beautyAlbum" unique_id=512069278]
+[node name="vector_slotCount3_2" type="Control" parent="beautyAlbum" unique_id=78719726]
 anchors_preset = 0
 offset_left = 306.0
 offset_top = -3.0
@@ -1328,83 +1370,99 @@ offset_right = 306.0
 offset_bottom = -3.0
 mouse_filter = 2
 
-[node name="Tabs" type="Control" parent="." unique_id=1694391136]
+[node name="vector_page_lt" type="Control" parent="beautyAlbum" unique_id=51422634]
+anchors_preset = 0
+offset_left = 14.0
+offset_top = 354.0
+offset_right = 14.0
+offset_bottom = 354.0
+mouse_filter = 2
+
+[node name="vector_page_rb" type="Control" parent="beautyAlbum" unique_id=300563256]
+anchors_preset = 0
+offset_left = 342.0
+offset_top = 370.0
+offset_right = 342.0
+offset_bottom = 370.0
+mouse_filter = 2
+
+[node name="Tabs" type="Control" parent="." unique_id=1675040001]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Equip" type="Control" parent="Tabs" unique_id=1115451235]
+[node name="Equip" type="Control" parent="Tabs" unique_id=451860]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Equip" unique_id=364528920]
+[node name="Normal" type="TextureRect" parent="Tabs/Equip" unique_id=912507137]
 layout_mode = 0
 offset_left = 5.0
 offset_top = 24.0
 offset_right = 38.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_10_r6r0e")
+texture = SubResource("AtlasTexture_5")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Equip" unique_id=363639634]
+[node name="Selected" type="TextureRect" parent="Tabs/Equip" unique_id=1345076885]
 layout_mode = 0
 offset_left = 5.0
 offset_top = 23.0
 offset_right = 38.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_6_gq6hu")
+texture = SubResource("AtlasTexture_2")
 expand_mode = 1
 
-[node name="Deco" type="Control" parent="Tabs" unique_id=1902091107]
+[node name="Deco" type="Control" parent="Tabs" unique_id=66261236]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Deco" unique_id=1034758900]
+[node name="Normal" type="TextureRect" parent="Tabs/Deco" unique_id=1948456362]
 layout_mode = 0
 offset_left = 38.0
 offset_top = 24.0
 offset_right = 71.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_11_u687j")
+texture = SubResource("AtlasTexture_6")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Deco" unique_id=225228582]
+[node name="Selected" type="TextureRect" parent="Tabs/Deco" unique_id=503428998]
 layout_mode = 0
 offset_left = 38.0
 offset_top = 23.0
 offset_right = 71.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_7_klww2")
+texture = SubResource("AtlasTexture_3")
 expand_mode = 1
 
-[node name="Beauty" type="Control" parent="Tabs" unique_id=880615297]
+[node name="Beauty" type="Control" parent="Tabs" unique_id=21955311]
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Normal" type="TextureRect" parent="Tabs/Beauty" unique_id=33424049]
+[node name="Normal" type="TextureRect" parent="Tabs/Beauty" unique_id=945923062]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 24.0
 offset_right = 111.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_12_kbqqf")
+texture = SubResource("AtlasTexture_7")
 expand_mode = 1
 
-[node name="Selected" type="TextureRect" parent="Tabs/Beauty" unique_id=1157921881]
+[node name="Selected" type="TextureRect" parent="Tabs/Beauty" unique_id=955598683]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 23.0
 offset_right = 111.0
 offset_bottom = 42.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_8_jqukm")
+texture = SubResource("AtlasTexture_4")
 expand_mode = 1
 
-[node name="Child" type="Control" parent="." unique_id=243921891]
+[node name="Child" type="Control" parent="." unique_id=83002479]
 clip_contents = true
 anchors_preset = 0
 offset_left = 4.0
@@ -1413,599 +1471,615 @@ offset_right = 171.0
 offset_bottom = 272.0
 mouse_filter = 2
 
-[node name="Equip" type="Control" parent="Child" unique_id=318031106]
+[node name="Equip" type="Control" parent="Child" unique_id=682973927]
 anchors_preset = 0
 offset_right = 167.0
 offset_bottom = 227.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Child/Equip" unique_id=1662374291]
+[node name="Background" type="TextureRect" parent="Child/Equip" unique_id=40571126]
 layout_mode = 0
 offset_right = 169.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_13_g8tn1")
+texture = SubResource("AtlasTexture_8")
 expand_mode = 1
 
-[node name="cap" type="Control" parent="Child/Equip" unique_id=562510835]
+[node name="cap" type="Control" parent="Child/Equip" unique_id=1269050246]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 23.0
 offset_right = 101.0
 offset_bottom = 56.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/cap" unique_id=1204529872]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/cap" unique_id=426240049]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="earacc" type="Control" parent="Child/Equip" unique_id=770268308]
+[node name="earacc" type="Control" parent="Child/Equip" unique_id=758181990]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 56.0
 offset_right = 134.0
 offset_bottom = 89.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/earacc" unique_id=1787753007]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/earacc" unique_id=1181017345]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="clothes" type="Control" parent="Child/Equip" unique_id=1418623867]
+[node name="clothes" type="Control" parent="Child/Equip" unique_id=1162732520]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 89.0
 offset_right = 68.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/clothes" unique_id=1242114373]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/clothes" unique_id=816524735]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="pants" type="Control" parent="Child/Equip" unique_id=899582136]
+[node name="pants" type="Control" parent="Child/Equip" unique_id=44759880]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 122.0
 offset_right = 68.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/pants" unique_id=1821934099]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/pants" unique_id=168744573]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="shoes" type="Control" parent="Child/Equip" unique_id=886639148]
+[node name="shoes" type="Control" parent="Child/Equip" unique_id=862743936]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 155.0
 offset_right = 68.0
 offset_bottom = 188.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/shoes" unique_id=1970386311]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/shoes" unique_id=2092523312]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="gloves" type="Control" parent="Child/Equip" unique_id=294846442]
+[node name="gloves" type="Control" parent="Child/Equip" unique_id=1772459747]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 122.0
 offset_right = 35.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/gloves" unique_id=16921236]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/gloves" unique_id=1280631788]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="cape" type="Control" parent="Child/Equip" unique_id=1223934253]
+[node name="cape" type="Control" parent="Child/Equip" unique_id=1340472053]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 89.0
 offset_right = 35.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/cape" unique_id=1174662734]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/cape" unique_id=1936903811]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="shield" type="Control" parent="Child/Equip" unique_id=287578046]
+[node name="shield" type="Control" parent="Child/Equip" unique_id=59122453]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 89.0
 offset_right = 167.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/shield" unique_id=1711421286]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/shield" unique_id=1629649515]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="weapon" type="Control" parent="Child/Equip" unique_id=92704352]
+[node name="weapon" type="Control" parent="Child/Equip" unique_id=722731771]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 89.0
 offset_right = 134.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Equip/weapon" unique_id=64941260]
+[node name="WearDisabled" type="TextureRect" parent="Child/Equip/weapon" unique_id=2019214964]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_16_4vf83")
+texture = SubResource("AtlasTexture_11")
 expand_mode = 1
 
-[node name="Cash" type="Control" parent="Child" unique_id=1940906277]
+[node name="Cash" type="Control" parent="Child" unique_id=1523273897]
 anchors_preset = 0
 offset_right = 167.0
 offset_bottom = 227.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Child/Cash" unique_id=1536600432]
+[node name="Background" type="TextureRect" parent="Child/Cash" unique_id=789398907]
 layout_mode = 0
 offset_right = 169.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_17_m24o6")
+texture = SubResource("AtlasTexture_12")
 expand_mode = 1
 
-[node name="cap" type="Control" parent="Child/Cash" unique_id=133004372]
+[node name="cap" type="Control" parent="Child/Cash" unique_id=727732948]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 23.0
 offset_right = 101.0
 offset_bottom = 56.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/cap" unique_id=1432780234]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/cap" unique_id=1453363890]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="faceacc" type="Control" parent="Child/Cash" unique_id=1976388519]
+[node name="faceacc" type="Control" parent="Child/Cash" unique_id=838273417]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 56.0
 offset_right = 68.0
 offset_bottom = 89.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/faceacc" unique_id=1322349529]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/faceacc" unique_id=1832155704]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="eyeacc" type="Control" parent="Child/Cash" unique_id=1326158924]
+[node name="eyeacc" type="Control" parent="Child/Cash" unique_id=1635618252]
 anchors_preset = 0
 offset_left = 68.0
 offset_top = 56.0
 offset_right = 101.0
 offset_bottom = 89.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/eyeacc" unique_id=2136793050]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/eyeacc" unique_id=642008034]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="earacc" type="Control" parent="Child/Cash" unique_id=1157106250]
+[node name="earacc" type="Control" parent="Child/Cash" unique_id=547997989]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 56.0
 offset_right = 134.0
 offset_bottom = 89.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/earacc" unique_id=456934796]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/earacc" unique_id=1878713488]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="clothes" type="Control" parent="Child/Cash" unique_id=287155899]
+[node name="clothes" type="Control" parent="Child/Cash" unique_id=1765290116]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 89.0
 offset_right = 68.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/clothes" unique_id=1035786179]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/clothes" unique_id=32264152]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="pants" type="Control" parent="Child/Cash" unique_id=372653358]
+[node name="pants" type="Control" parent="Child/Cash" unique_id=217702060]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 122.0
 offset_right = 68.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/pants" unique_id=1712860167]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/pants" unique_id=2143960654]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="shoes" type="Control" parent="Child/Cash" unique_id=1030993403]
+[node name="shoes" type="Control" parent="Child/Cash" unique_id=995523095]
 anchors_preset = 0
 offset_left = 35.0
 offset_top = 155.0
 offset_right = 68.0
 offset_bottom = 188.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/shoes" unique_id=1969866980]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/shoes" unique_id=2115187277]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="gloves" type="Control" parent="Child/Cash" unique_id=1828144794]
+[node name="gloves" type="Control" parent="Child/Cash" unique_id=359954337]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 122.0
 offset_right = 35.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/gloves" unique_id=1499866162]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/gloves" unique_id=2028793245]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="cape" type="Control" parent="Child/Cash" unique_id=91074133]
+[node name="cape" type="Control" parent="Child/Cash" unique_id=174013115]
 anchors_preset = 0
 offset_left = 2.0
 offset_top = 89.0
 offset_right = 35.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/cape" unique_id=374305856]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/cape" unique_id=1062600418]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="shield" type="Control" parent="Child/Cash" unique_id=407264174]
+[node name="shield" type="Control" parent="Child/Cash" unique_id=892864706]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 89.0
 offset_right = 167.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/shield" unique_id=1552535168]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/shield" unique_id=515573753]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="weapon" type="Control" parent="Child/Cash" unique_id=643271769]
+[node name="weapon" type="Control" parent="Child/Cash" unique_id=817414736]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 89.0
 offset_right = 134.0
 offset_bottom = 122.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/weapon" unique_id=206144689]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/weapon" unique_id=2125736718]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="ring1" type="Control" parent="Child/Cash" unique_id=421538058]
+[node name="ring1" type="Control" parent="Child/Cash" unique_id=1396510414]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 23.0
 offset_right = 134.0
 offset_bottom = 56.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring1" unique_id=2040116643]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring1" unique_id=924351519]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="ring2" type="Control" parent="Child/Cash" unique_id=1278327505]
+[node name="ring2" type="Control" parent="Child/Cash" unique_id=2033104407]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 23.0
 offset_right = 167.0
 offset_bottom = 56.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring2" unique_id=1562987024]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring2" unique_id=845418035]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="petwear" type="Control" parent="Child/Cash" unique_id=1266088770]
+[node name="petwear" type="Control" parent="Child/Cash" unique_id=1271942155]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 188.0
 offset_right = 134.0
 offset_bottom = 221.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/petwear" unique_id=1909225497]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/petwear" unique_id=1202882672]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="ring3" type="Control" parent="Child/Cash" unique_id=127388452]
+[node name="ring3" type="Control" parent="Child/Cash" unique_id=614828146]
 anchors_preset = 0
 offset_left = 101.0
 offset_top = 122.0
 offset_right = 134.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring3" unique_id=712854317]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring3" unique_id=356855995]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="ring4" type="Control" parent="Child/Cash" unique_id=1010467607]
+[node name="ring4" type="Control" parent="Child/Cash" unique_id=2061629206]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 122.0
 offset_right = 167.0
 offset_bottom = 155.0
 mouse_filter = 2
-script = ExtResource("88_fsmah")
-shadow = SubResource("AtlasTexture_89_yjkgw")
+script = ExtResource("7_5e65t")
+shadow = SubResource("AtlasTexture_3eel2")
 
-[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring4" unique_id=149246323]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/ring4" unique_id=942918244]
 visible = false
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="pethp" type="TextureRect" parent="Child/Cash" unique_id=25526777]
-layout_mode = 0
+[node name="pethp" type="Control" parent="Child/Cash" unique_id=1018857749]
+anchors_preset = 0
 offset_left = 134.0
-offset_top = 188.0
-offset_right = 166.0
-offset_bottom = 220.0
+offset_top = 189.0
+offset_right = 167.0
+offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
-expand_mode = 1
+script = ExtResource("7_5e65t")
 
-[node name="petmp" type="TextureRect" parent="Child/Cash" unique_id=1062605304]
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/pethp" unique_id=1070478027]
 layout_mode = 0
-offset_left = 134.0
-offset_top = 155.0
-offset_right = 166.0
-offset_bottom = 187.0
+offset_top = -1.0
+offset_right = 32.0
+offset_bottom = 31.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_20_plt3o")
+texture = SubResource("AtlasTexture_15")
 expand_mode = 1
 
-[node name="Beauty" type="Control" parent="Child" unique_id=1461761194]
+[node name="petmp" type="Control" parent="Child/Cash" unique_id=795688038]
+anchors_preset = 0
+offset_left = 134.0
+offset_top = 156.0
+offset_right = 167.0
+offset_bottom = 189.0
+mouse_filter = 2
+script = ExtResource("7_5e65t")
+
+[node name="WearDisabled" type="TextureRect" parent="Child/Cash/petmp" unique_id=1251410395]
+layout_mode = 0
+offset_top = -1.0
+offset_right = 32.0
+offset_bottom = 31.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_15")
+expand_mode = 1
+
+[node name="Beauty" type="Control" parent="Child" unique_id=47415906]
 anchors_preset = 0
 offset_right = 167.0
 offset_bottom = 227.0
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Child/Beauty" unique_id=1544209062]
+[node name="Background" type="TextureRect" parent="Child/Beauty" unique_id=1025173439]
 layout_mode = 0
 offset_right = 168.0
 offset_bottom = 222.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_21_usjyy")
+texture = SubResource("AtlasTexture_16")
 expand_mode = 1
 
-[node name="Hair" type="TextureRect" parent="Child/Beauty" unique_id=513634824]
+[node name="Hair" type="TextureRect" parent="Child/Beauty" unique_id=1705134762]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 23.0
 offset_right = 101.0
 offset_bottom = 58.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_25_om6qb")
+texture = SubResource("AtlasTexture_20")
 expand_mode = 1
 
-[node name="Face" type="TextureRect" parent="Child/Beauty" unique_id=1765871781]
+[node name="Face" type="TextureRect" parent="Child/Beauty" unique_id=1569499810]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 55.0
 offset_right = 101.0
 offset_bottom = 90.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_26_yatii")
+texture = SubResource("AtlasTexture_21")
 expand_mode = 1
 
-[node name="Skin" type="TextureRect" parent="Child/Beauty" unique_id=1813939927]
+[node name="Skin" type="TextureRect" parent="Child/Beauty" unique_id=723637724]
 layout_mode = 0
 offset_left = 65.0
 offset_top = 87.0
 offset_right = 101.0
 offset_bottom = 124.0
 mouse_filter = 2
-texture = SubResource("AtlasTexture_27_qwgol")
+texture = SubResource("AtlasTexture_22")
 expand_mode = 1
 
-[node name="BeautyAlbum" type="TextureButton" parent="Child/Beauty" unique_id=613545985]
+[node name="BeautyAlbum" type="TextureButton" parent="Child/Beauty" unique_id=1603281469]
 layout_mode = 0
 offset_left = 31.0
 offset_top = 191.0
 offset_right = 31.0
 offset_bottom = 191.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_28_eokfn")
-texture_pressed = SubResource("AtlasTexture_29_x2sb8")
-texture_hover = SubResource("AtlasTexture_30_7t1of")
-texture_disabled = SubResource("AtlasTexture_31_117s0")
+texture_normal = SubResource("AtlasTexture_23")
+texture_pressed = SubResource("AtlasTexture_24")
+texture_hover = SubResource("AtlasTexture_26")
+texture_disabled = SubResource("AtlasTexture_25")
 metadata/id = 200
 
-[node name="Close" type="TextureButton" parent="." unique_id=1306983479]
+[node name="Close" type="TextureButton" parent="." unique_id=1994287910]
 layout_mode = 0
 offset_left = 156.0
 offset_top = 6.0
 offset_right = 156.0
 offset_bottom = 6.0
 focus_mode = 0
-texture_normal = SubResource("AtlasTexture_90_dsso7")
-texture_pressed = SubResource("AtlasTexture_91_eqaiu")
-texture_hover = SubResource("AtlasTexture_92_s72pc")
-texture_disabled = SubResource("AtlasTexture_93_w1mtw")
+texture_normal = SubResource("AtlasTexture_244")
+texture_pressed = SubResource("AtlasTexture_245")
+texture_hover = SubResource("AtlasTexture_247")
+texture_disabled = SubResource("AtlasTexture_246")
 
-[node name="Held" type="Control" parent="." unique_id=1364636838]
+[node name="Held" type="Control" parent="." unique_id=453724388]
 top_level = true
 anchors_preset = 0
 mouse_filter = 2

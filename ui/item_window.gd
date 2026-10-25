@@ -877,6 +877,11 @@ func _try_cash_item(slot: int) -> void:
 	megaphone_requested.emit(slot, item_id)
 
 
+## Whether [param item]'s use cooldown (or its shared group's) still runs.
+func is_cooling_down(item: ItemData) -> bool:
+	return _cooldowns.has(_get_cooldown_group(item))
+
+
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
 

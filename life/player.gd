@@ -5,6 +5,8 @@ extends CharacterView
 ## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
 ## at [param at] (field coordinates), [param delay_ms] late.
 signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
+## A hit for [param damage] HP was reported to the server (the HP falls when its stat change arrives).
+signal damage_taken(damage: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
 signal portal_entered(portal: PortalData, touched: bool)
 ## An attack played (the field tests reactors with it).
@@ -1413,6 +1415,7 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
 		# turns the character dead (combat.md; field.md "Death and revive" 1).
 		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
+		damage_taken.emit(damage)
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD

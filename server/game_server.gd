@@ -488,6 +488,17 @@ func _use_item(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(Packet.item_cooldown(group, false, seconds * 1000))
 
 
+## Keeps the pet's HP (kind 0) or MP (1) potion: a Use-tab item that restores HP or MP, or 0 to clear it.
+func _set_pet_potion(session: ClientSession, kind: int, item_id: int) -> void:
+	if kind < 0 or kind > 1:
+		return
+	if item_id != 0:
+		var item: ItemData = Assets.item(item_id)
+		if item == null or ItemData.get_tab(item_id) != ItemData.Tab.USE or not item.restores_hp_or_mp():
+			return
+	session.character.key_settings.pet_potions[kind] = item_id
+
+
 ## The pet's HP / MP pouch (pets.md "HP / MP pouch"): a summoned pet with the matching flag uses the potion as an
 ## ordinary item use.
 func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
@@ -885,6 +896,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if preset >= 0 and preset < KeySettingsData.PRESETS:
 				session.character.key_settings.active = preset
 				session.send_to_client(Packet.key_preset(preset))
+		Packet.SET_PET_POTION:
+			_set_pet_potion(session, int(message.get("kind", -1)), int(message.get("item_id", 0)))
 		Packet.CHANGE_QUICK_SLOT_KEYS:
 			var keys: Array = message["keys"]
 			if keys.size() == KeyMapData.CLASSIC_QUICK_SLOTS.size():

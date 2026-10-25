@@ -973,6 +973,13 @@ func _add_hud() -> void:
 	hud.add_equipment_window(inventory)
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
+	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
+	hud.equipment_window.get_pet_skill = pet_client.get_skill
+	pet_client.pet_changed.connect(hud.equipment_window.refresh)
+	hud.equipment_window.pet_potion_set.connect(func(kind: int, item_id: int) -> void:
+		hud.key_router.settings.pet_potions[kind] = item_id
+		if connection != null:
+			connection.send(Packet.set_pet_potion(kind, item_id)))
 	hud.look_source = func() -> Array: return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
@@ -2351,6 +2358,9 @@ func _apply_key_map(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
+	if hud.equipment_window != null:
+		hud.equipment_window.pet_potions = settings.pet_potions.duplicate()
+		hud.equipment_window.refresh()
 
 
 ## A clock message (decomp/spec/field.md "Clocks"): a type-2 timer, or the time for the map clock (type 1 makes
@@ -2918,6 +2928,8 @@ func _spawn_player() -> void:
 	player.portals = portals
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
+	# The HP pouch reacts to the hit before the HP falls (pets.md "HP / MP pouch" 1).
+	player.damage_taken.connect(func(damage: int) -> void: pet_client.check_potions(time_ms, damage))
 	player.top_layer = hud.world_overlay
 	player.is_dialog_open = func() -> bool:
 		return hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()

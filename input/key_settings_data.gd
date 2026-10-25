@@ -16,6 +16,9 @@ enum DefaultSet {
 @export var active: int = 0
 ## The quick slot's keys (scan codes), in slot order.
 @export var quick_slot_keys: Array[int] = []
+## The pet's HP and MP potions (item ids, 0 for none; the Equipment window's pethp / petmp slots): CW keeps them with
+## the key map (FuncKeyMapped, ui-drawing.md "Equipment").
+@export var pet_potions: Array[int] = [0, 0]
 
 
 ## Settings with the classic defaults.
@@ -38,7 +41,8 @@ func to_data() -> Dictionary:
 	var preset_data: Array = []
 	for preset: KeyMapData in presets:
 		preset_data.append(preset.bindings.duplicate(true))
-	return {"presets": preset_data, "active": active, "quick_slot_keys": quick_slot_keys.duplicate()}
+	return {"presets": preset_data, "active": active, "quick_slot_keys": quick_slot_keys.duplicate(),
+		"pet_potions": pet_potions.duplicate()}
 
 
 ## Settings from [param data] ([method to_data]'s form).
@@ -51,6 +55,8 @@ static func from_data(data: Dictionary) -> KeySettingsData:
 		settings.presets.append(preset)
 	settings.active = int(data.get("active", 0))
 	settings.quick_slot_keys.assign(data.get("quick_slot_keys", []))
+	var potions: Array = data.get("pet_potions", [0, 0])
+	settings.pet_potions.assign([int(potions[0]), int(potions[1])] if potions.size() == 2 else [0, 0])
 	return settings
 
 
@@ -61,4 +67,5 @@ func copy() -> KeySettingsData:
 		settings.presets.append(preset.copy())
 	settings.active = active
 	settings.quick_slot_keys = quick_slot_keys.duplicate()
+	settings.pet_potions = pet_potions.duplicate()
 	return settings

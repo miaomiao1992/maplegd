@@ -64,6 +64,11 @@ static func get_tab(item_id: int, cash: bool = false) -> Tab:
 
 
 ## How many fit in one slot.
+## Whether it restores HP or MP (a stat-change item a pet can use as its potion; ui-drawing.md "Equipment").
+func restores_hp_or_mp() -> bool:
+	return spec.has("hp") or spec.has("mp") or spec.has("hpR") or spec.has("mpR")
+
+
 func get_slot_max() -> int:
 	return int(info.get("slotMax", DEFAULT_SLOT_MAX)) if ItemData.get_tab(id) != Tab.EQUIP else 1
 

@@ -104,6 +104,8 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## The pet's HP (kind 0) or MP (kind 1) potion was set ("item_id", 0 clears it), kept with the key settings.
+const SET_PET_POTION: int = CLONE_OP_BASE + 156
 ## Use a buff or toggle skill (decomp/spec/skills.md "Client and server": the skill id and level, the position;
 ## the party mask comes with party buffs).
 const SKILL_USE: int = CLONE_OP_BASE + 23
@@ -1216,6 +1218,10 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func set_pet_potion(kind: int, item_id: int) -> Dictionary:
+	return {"op": SET_PET_POTION, "kind": kind, "item_id": item_id}
 
 
 static func skill_up(skill_id: int, count: int) -> Dictionary:

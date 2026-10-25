@@ -21,6 +21,8 @@ signal beauty_tab_left
 signal move_requested(tab: int, source: int, destination: int)
 ## An inventory item was put on a slot: equip inventory [param tab] slot [param slot] at [param destination].
 signal equip_requested(tab: int, slot: int, destination: int)
+## A Use item was dropped on the pet's HP (kind 0) or MP (1) potion slot.
+signal pet_potion_set(kind: int, item_id: int)
 
 const UI_NAME: String = "Equipment"
 const SHOWN: Array[String] = ["backgrnd"]
@@ -45,6 +47,11 @@ const BEAUTY_SLOTS: Array[String] = ["hair", "face", "skin"]
 ## StringPool 4528, over the empty pants slot while an overall is worn.
 const OVERALL_PANTS: String = "Not usable while equipped with an Overall item."
 const PET_POTION_SLOTS: Array[String] = ["pethp", "petmp"]
+## A potion slot's icon sits at the slot + (0, 33) − origin and its count at + (0, 21) (ui-drawing.md "Equipment"):
+## an [ItemSlot] one pixel lower.
+const PET_POTION_OFFSET := Vector2(0, 1)
+## The pet skill flags that make each potion slot usable (pets.md "The pet skill flags": 0x20 HP, 0x40 MP).
+const PET_POTION_FLAGS: Array[int] = [0x20, 0x40]
 const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
 const CLOSE_AT := Vector2(156, 6)
@@ -76,6 +83,10 @@ var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 ## The character's look ([member Player.look]; the Beauty slots name its hair, face and skin; set by the HUD).
 var get_look: Callable = func() -> Array: return []
+## The pet's HP and MP potions (item ids; the key settings' pet_potions).
+var pet_potions: Array[int] = [0, 0]
+## The summoned pet's skill flags, −1 with no pet out.
+var get_pet_skill: Callable = func() -> int: return -1
 ## The one-line tooltip shown (Beauty slots, the pants slot under an overall) and its text.
 var _line_tip: LineToolTip
 var _line_text: String = ""
@@ -171,14 +182,19 @@ func build_extras() -> void:
 			overlay.position = Vector2.ZERO
 			overlay.visible = false
 			slot.add_child(overlay)
-		# The pet potion slots: red while no pet is out (the clone has no pets yet).
+		# The pet potion slots: the set potion with its Use-tab total, red while the pet can't use it.
 		for slot_name: String in PET_POTION_SLOTS:
 			var vector_path: String = "%s/slots/%s" % [page_name, slot_name]
 			if layout.vectors.has(vector_path):
+				var potion := ItemSlot.new()
+				potion.name = slot_name
+				potion.size = SLOT_SIZE
+				potion.position = Vector2(layout.get_vector(vector_path)) + PET_POTION_OFFSET
+				page.add_child(potion)
 				var overlay: TextureRect = UiSceneBuilder.make_canvas(layout, WEAR_DISABLED % page_name)
-				overlay.name = slot_name
-				overlay.position = Vector2(layout.get_vector(vector_path))
-				page.add_child(overlay)
+				overlay.name = "WearDisabled"
+				overlay.position = -PET_POTION_OFFSET
+				potion.add_child(overlay)
 	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
 	if basic != null:
 		var close: TextureButton = UiSceneBuilder.make_state_button(basic, CLOSE_BUTTON)
@@ -200,8 +216,8 @@ func _ready() -> void:
 		for node: Node in page.get_children():
 			var slot := node as ItemSlot
 			if slot != null:
-				# Not kept in the scene (plain properties).
-				slot.show_count = false
+				# Not kept in the scene (plain properties); the pet potions show their totals.
+				slot.show_count = String(slot.name) in PET_POTION_SLOTS
 				slot.shadow_alpha_twice = true
 				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_node(HELD).draw.connect(_draw_held)
@@ -244,6 +260,9 @@ func refresh() -> void:
 			var slot := node as ItemSlot
 			if slot == null:
 				continue
+			if String(slot.name) in PET_POTION_SLOTS:
+				_show_pet_potion(slot)
+				continue
 			var position_of: int = get_position_of(String(slot.name), page_tab)
 			var entry: Array = slots.get(position_of, [0, 0])
 			# A dragged item stays drawn in its slot (live).
@@ -253,6 +272,21 @@ func refresh() -> void:
 			(slot.get_node(^"WearDisabled") as CanvasItem).visible = failing or not _is_wearable(String(slot.name),
 					page_tab, slots, equip_tab)
 	(get_node(HELD) as CanvasItem).queue_redraw()
+
+
+## A pet potion slot (ui-drawing.md "Equipment"): its potion and the Use tab's total of it (drawn even at 0, M),
+## red with no pet out or a pet without that pouch.
+func _show_pet_potion(slot: ItemSlot) -> void:
+	var kind: int = PET_POTION_SLOTS.find(String(slot.name))
+	slot.item_id = pet_potions[kind] if kind < pet_potions.size() else 0
+	var total: int = 0
+	var use_tab: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	for entry: Array in use_tab.values():
+		if int(entry[0]) == slot.item_id:
+			total += int(entry[1])
+	slot.count = total
+	var skill: int = get_pet_skill.call()
+	(slot.get_node(^"WearDisabled") as CanvasItem).visible = skill < 0 or not skill & PET_POTION_FLAGS[kind]
 
 
 ## The wearDisabled rule (ui-drawing.md "Equipment"): an empty shield slot under a two-handed weapon (Equip tab),
@@ -327,6 +361,9 @@ func _on_press(at: Vector2) -> void:
 		select_tab(tab)
 		return
 	var slot: ItemSlot = _get_slot_at(at)
+	if slot != null and String(slot.name) in PET_POTION_SLOTS:
+		_on_pet_potion_press(slot)
+		return
 	var position_of: int = get_position_of(String(slot.name), current_tab) if slot != null else 0
 	# A double-click on the held item takes it off; any other click in the window puts it back.
 	if _held_position != 0:
@@ -354,6 +391,23 @@ func _on_press(at: Vector2) -> void:
 		GameCursor.dragging = true
 		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 		refresh()
+
+
+## A press on a pet potion slot: a held Use item that restores HP or MP becomes the pet's potion (sound DragEnd).
+func _on_pet_potion_press(slot: ItemSlot) -> void:
+	var held: Array = inventory_held.call()
+	if held.is_empty() or int(held[0]) != ItemData.Tab.USE:
+		return
+	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(int(held[1]), [])
+	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
+	if item == null or not item.restores_hp_or_mp():
+		return
+	release_inventory_held.call()
+	var kind: int = PET_POTION_SLOTS.find(String(slot.name))
+	pet_potions[kind] = item.id
+	Sfx.play(self, ItemWindow.DRAG_END_SOUND)
+	pet_potion_set.emit(kind, item.id)
+	refresh()
 
 
 ## Takes the worn item at [param position_of] off into the lowest empty slot of its tab; nothing when it's full.
