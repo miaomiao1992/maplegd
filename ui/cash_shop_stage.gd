@@ -200,6 +200,12 @@ func build_extras() -> void:
 	# The image's own tab and bar art become the dynamic ones below.
 	for piece: String in ["tab_category", "categoryBar"]:
 		(context.get_node(piece) as CanvasItem).visible = false
+	# The bar is painted first and the tabs over it: the selected tab (47 px tall, no black bottom row) covers the
+	# bar's top line (login-and-channels.md 7 "Category tab drawing").
+	var bar := TextureRect.new()
+	bar.name = "Bar"
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	context.add_child(bar)
 	var tabs := Control.new()
 	tabs.name = "Tabs"
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,10 +215,6 @@ func build_extras() -> void:
 		tab_art.name = "Tab%d" % index
 		tab_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tabs.add_child(tab_art)
-	var bar := TextureRect.new()
-	bar.name = "Bar"
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	context.add_child(bar)
 	var subs := Control.new()
 	subs.name = "Subs"
 	subs.mouse_filter = Control.MOUSE_FILTER_IGNORE

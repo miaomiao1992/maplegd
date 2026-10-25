@@ -3223,6 +3223,10 @@ offset_right = 812.0
 offset_bottom = 438.0
 mouse_filter = 2
 
+[node name="Bar" type="TextureRect" parent="context" unique_id=1923028731]
+layout_mode = 0
+mouse_filter = 2
+
 [node name="Tabs" type="Control" parent="context" unique_id=1077036841]
 anchors_preset = 0
 mouse_filter = 2
@@ -3256,10 +3260,6 @@ layout_mode = 0
 mouse_filter = 2
 
 [node name="Tab7" type="TextureRect" parent="context/Tabs" unique_id=514770765]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Bar" type="TextureRect" parent="context" unique_id=1923028731]
 layout_mode = 0
 mouse_filter = 2
 
