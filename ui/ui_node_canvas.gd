@@ -12,15 +12,15 @@ static func clear(holder: Control) -> void:
 		child.queue_free()
 
 
-## Adds [param texture] with its top-left at [param at].
+## Adds [param picture] with its top-left at [param at].
 static func texture(holder: Control, picture: Texture2D, at: Vector2) -> TextureRect:
-	var rect := TextureRect.new()
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.texture = picture
-	rect.size = picture.get_size()
-	rect.position = at
-	holder.add_child(rect)
-	return rect
+	var shown_rect := TextureRect.new()
+	shown_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shown_rect.texture = picture
+	shown_rect.size = picture.get_size()
+	shown_rect.position = at
+	holder.add_child(shown_rect)
+	return shown_rect
 
 
 ## Adds [param text] in [param font] at [param font_size] and [param color] with its baseline's start at
