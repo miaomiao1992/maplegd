@@ -147,6 +147,14 @@ func _get_piece_at(y: float) -> String:
 	return ""
 
 
+## Over the thumb the cursor shows the up / down arrows (state 7; left / right, 8, on a horizontal bar), as live does
+## (2026-10-25_16-36-08); elsewhere the normal one. While dragging, the mouse-down cursor wins ([GameCursor]).
+func get_cursor_state(at: Vector2) -> int:
+	if _get_piece_at(at.x if horizontal else at.y) != "thumb":
+		return GameCursor.NORMAL
+	return GameCursor.SLIDER if horizontal else GameCursor.RESIZE_BAND
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not is_scrollable():
 		return
