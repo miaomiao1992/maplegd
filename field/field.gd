@@ -791,7 +791,8 @@ func _get_citizen_line(npc: Npc) -> String:
 	for speech_set: Dictionary in npc_data.citizen_speeches:
 		var lines: PackedStringArray = speech_set.get("lines", PackedStringArray())
 		if int(speech_set.get("town", 0)) == town and int(speech_set.get("grade", 0)) == grade and not lines.is_empty():
-			return lines[randi() % lines.size()].replace("/name", player.stats.character_name) 					.replace("/town", Citizenship.TOWN_NAMES[town]).replace("/grade", Citizenship.get_grade_name(grade))
+			return lines[randi() % lines.size()].replace("/name", player.stats.character_name) \
+					.replace("/town", Citizenship.TOWN_NAMES[town]).replace("/grade", Citizenship.get_grade_name(grade))
 	return ""
 
 

@@ -14,7 +14,6 @@ var _world: WorldServer
 var _parties: Dictionary[int, ServerParty] = {}
 ## character id → its party.
 var _party_of: Dictionary[int, ServerParty] = {}
-## invitee id → {"inviter_id", "party_id", "expires_ms"}.
 ## Invitee id → inviter id → its pending invite ({"inviter_id", "party_id", "expires_ms"}): several inviters may wait
 ## on one invitee (a busy auto-reply to a second one leaves the first; audit P56-09).
 var _invites: Dictionary[int, Dictionary] = {}

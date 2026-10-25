@@ -442,7 +442,8 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 		return
 	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
 			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
-			or (not from_pet and character.cooldowns.has(_get_cooldown_group(item))) 			or (item.restores_hp_or_mp() and session.field != null and session.field.data.info != null
+			or (not from_pet and character.cooldowns.has(_get_cooldown_group(item))) \
+			or (item.restores_hp_or_mp() and session.field != null and session.field.data.info != null
 				and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_POTIONS) \
 			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
 				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp") or item.spec.has("moveTo")

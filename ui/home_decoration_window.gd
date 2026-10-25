@@ -179,7 +179,8 @@ func refresh() -> void:
 	# An expand button is enabled while its category can still grow (housing.md 18).
 	for entry: Array in EXPAND_BUTTONS:
 		var category: int = entry[1]
-		_remove_buttons[str(entry[0])].disabled = category >= limits.size() 				or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
+		_remove_buttons[str(entry[0])].disabled = category >= limits.size() \
+				or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
 	for key: String in _grids:
 		var grid: Dictionary = _grids[key]
 		var count: int = (lists[key] as Array).size()

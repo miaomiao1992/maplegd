@@ -269,7 +269,8 @@ func _update_grade_up_frame(row: int) -> void:
 		return
 	var frame: SpriteData = icon.frames[int(_icon_ms / maxf(icon.frames[0].delay, 1.0)) % icon.frames.size()]
 	grade_up.texture = frame.texture
-	grade_up.position = Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:gradeUpIcon")) 			- Vector2(frame.origin)
+	grade_up.position = Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:gradeUpIcon")) \
+			- Vector2(frame.origin)
 	grade_up.size = frame.texture.get_size()
 
 

@@ -170,7 +170,8 @@ static func start(session: ClientSession, quest: QuestData, message: Dictionary,
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
-	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 			or anywhere
+	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 \
+			or anywhere
 	if not self_started and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false

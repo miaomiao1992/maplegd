@@ -304,7 +304,8 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 ## Whether [param session]'s account owns a house in its world and has one character left there (that one can't be
 ## deleted or reserved for deletion; housing.md 2).
 func _is_last_of_house_owner(session: ClientSession) -> bool:
-	return not _world.housing.get_house(session.account_id).is_empty() 			and _world.store.list_characters(session.account_id, session.world).size() <= 1
+	return not _world.housing.get_house(session.account_id).is_empty() \
+			and _world.store.list_characters(session.account_id, session.world).size() <= 1
 
 
 ## Enters [param character_id] in the game: it must be the account's, in the chosen world, and not being deleted.

@@ -63,7 +63,8 @@ static func create(layout: UiLayoutData) -> CashShopCrateList:
 		if shadow_art != null:
 			shadow.texture = shadow_art.texture
 			shadow.size = shadow_art.texture.get_size() * ItemToolTip.ICON_SCALE
-			shadow.position = Vector2(layout.get_vector(ROOT + "slot/posIcon")) 					+ ItemToolTip.SHADOW_OFFSET * ItemToolTip.ICON_SCALE
+			shadow.position = Vector2(layout.get_vector(ROOT + "slot/posIcon")) \
+					+ ItemToolTip.SHADOW_OFFSET * ItemToolTip.ICON_SCALE
 		slot.add_child(shadow)
 		var icon := TextureRect.new()
 		icon.name = "Icon"

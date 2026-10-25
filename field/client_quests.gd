@@ -145,7 +145,8 @@ func _all_low_level(quest_ids: Array) -> bool:
 	var areas: Array = (index.categories.get(LOW_LEVEL_AREAS_KEY, {}) as Dictionary).values() if index != null else []
 	return quest_ids.all(func(quest_id: int) -> bool:
 		var quest: QuestData = Assets.quest(quest_id)
-		return quest != null and context.level >= int(quest.start_check.get("lvmin", 0)) + LOW_LEVEL_GAP 				and int(quest.info.get("area", 0)) in areas)
+		return quest != null and context.level >= int(quest.start_check.get("lvmin", 0)) + LOW_LEVEL_GAP \
+				and int(quest.info.get("area", 0)) in areas)
 
 
 
