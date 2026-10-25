@@ -753,7 +753,6 @@ func _change_map() -> void:
 		housing_client.on_map_left()
 	if pet_client != null:
 		pet_client.on_map_left()
-	set_map_name_override("")
 	# The server sends the members' HP again on entering the next map.
 	_party_hp.clear()
 	player = null
@@ -2562,13 +2561,6 @@ func _get_minimap_others() -> Array:
 			marker = "friend"
 		others.append([marker, Vector2i(int(remote.playback.x), int(remote.playback.y))])
 	return others
-
-
-## The minimap's map name while in a house (its home name), "" for the map's own.
-func set_map_name_override(home_name: String) -> void:
-	if hud != null and hud.minimap != null:
-		hud.minimap.map_name_override = home_name
-		hud.minimap.queue_redraw()
 
 
 func get_own_character_id() -> int:

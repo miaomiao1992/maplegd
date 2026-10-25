@@ -22,6 +22,8 @@ const NAME_SIZE: int = 12
 const RESIDENT_SIZE: int = 11
 const MIN_LIKE_WIDTH: float = 20.0
 const HEART_DROP: float = 1.0
+## Live's balloon is 4 px narrower than the pieces add up to (audit P56-14; M: which gap is smaller).
+const WIDTH_FIX: float = 4.0
 const FRAME_PIECES: Array[Array] = [["W", "w"], ["LeftFill", "d"], ["Tail", "c"], ["RightFill", "d"], ["E", "e"]]
 const BADGE: NodePath = ^"Badge"
 const HOME_NAME: NodePath = ^"HomeName"
@@ -123,9 +125,11 @@ func _lay_out(layout: UiLayoutData) -> void:
 	var heart_gap: float = float(layout.get_value(ROOT + "heartIconTextGap", 3))
 	var like_width: float = maxf(MIN_LIKE_WIDTH, heart_width + 3.0 + _width(likes, RESIDENT_SIZE))
 	var width: float = pad + BADGE_SIZE + pad + names_width + float(layout.get_value(ROOT + "midSpacing", 8)) \
-			+ like_width + pad
+			+ like_width + pad - WIDTH_FIX
 	var button: TextureButton = get_node(LIKE_BUTTON)
-	button.position.x = width / 2.0 - pad - like_width
+	button.position.x = width / 2.0 - pad - like_width + WIDTH_FIX
+	# Your own house's like button is gray (live; audit P56-14).
+	button.disabled = bool(house.get("is_owner", false))
 	var left: float = -floorf(width / 2.0)
 	_lay_out_frame(left, left + width)
 	var grade: int = int(house.get("badge", house.get("grade", 0)))

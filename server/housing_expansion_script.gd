@@ -32,7 +32,8 @@ func talk() -> void:
 	var town: int = int(house["town"])
 	if grade > 0 and (ServerCitizenship.get_active_town(get_character()) != town
 			or int(ServerCitizenship.get_town(get_character(), town)["grade"]) < grade):
-		await say(GRADE_TEXT % [Citizenship.get_grade_name(grade), name, target])
+		# A Say with NEXT (live; audit P56-14), not OK.
+		await say(GRADE_TEXT % [Citizenship.get_grade_name(grade), name, target], false, true)
 		return
 	var mesos: int = int(rule["mesos"])
 	var question: String = PRICE_TEXT % [name, target, mesos] if mesos > 0 else todo(FREE_TEXT % [name, target])

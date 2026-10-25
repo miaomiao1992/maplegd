@@ -18,10 +18,10 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 	16: "You cannot like your own house.",
 	17: "You have already liked a house today.",
 	18: "This house no longer exists.",
-	20: "You can only use this in your own house.",
+	20: "You can only do this inside your own house.",
 	21: "Please check the new home name again.",
 	22: "Password must be 4 characters using 0-9 or *.",
-	23: "This character does not belong to your account.",
+	23: "The selected resident is not a character on this account.",
 	24: "You have been kicked out by the house owner.",
 	25: "You can only decorate inside your own house.",
 	26: "This item cannot be placed in a house.",
@@ -96,7 +96,6 @@ func handle(message: Dictionary) -> bool:
 	match int(message.get("action", 0)):
 		ServerHousing.EVENT_HOUSE_INFO:
 			house = (message.get("house", {}) as Dictionary).duplicate(true)
-			_field.set_map_name_override(str(house.get("home_name", "")))
 			_refresh_post_box()
 		ServerHousing.EVENT_LAYOUT:
 			pieces = (message.get("pieces", []) as Array).duplicate(true)

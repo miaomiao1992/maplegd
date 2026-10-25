@@ -289,7 +289,7 @@ func on_leave(field: ServerField, character_id: int) -> void:
 			field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": int(serial)}.merged(state)))
 
 
-## The neighbor list [param list] (Random, Social: the account's own and its buddies' houses, Search by
+## The neighbor list [param list] (Random, Social: the buddies' houses, Search by
 ## [param name] in the home or resident name).
 func send_neighbors(session: ClientSession, list: int, name: String = "") -> void:
 	load_all()
@@ -304,9 +304,7 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 						or wanted in str(house["resident_name"]).to_lower()):
 					picked.append(house)
 		LIST_SOCIAL:
-			var own: Dictionary = get_house(get_owner_key(session))
-			if not own.is_empty():
-				picked.append(own)
+			# Only the buddies' houses, not your own (live; audit P56-14).
 			for buddy_name: String in _get_buddy_names(session):
 				for owner: int in houses:
 					if str(houses[owner]["resident_name"]).to_lower() == buddy_name.to_lower():
@@ -366,13 +364,17 @@ func _like(session: ClientSession) -> void:
 	liked["house_like_day"] = today
 	house["likes"] = int(house["likes"]) + 1
 	save(int(house["owner"]))
+	# Everyone in the house sees the new count, each with its own is_owner (a shared false made the owner's client
+	# lose its edit rights).
 	if session.field != null:
-		session.field.broadcast(Packet.housing_event(EVENT_HOUSE_INFO, {"house": {"owner": house["owner"],
-			"home_name": house["home_name"], "resident_name": house["resident_name"], "town": house["town"],
-			"access": house["access"], "likes": house["likes"], "is_owner": false, "limits": get_limits(house)}}))
 		for other: ClientSession in session.field.sessions:
 			if get_owner_key(other) == int(house["owner"]):
 				on_enter(other)
+			else:
+				other.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, {"house": {"owner": house["owner"],
+					"home_name": house["home_name"], "resident_name": house["resident_name"], "town": house["town"],
+					"access": house["access"], "likes": house["likes"], "is_owner": false,
+					"limits": get_limits(house)}}))
 
 
 func _save_management(session: ClientSession, message: Dictionary) -> void:

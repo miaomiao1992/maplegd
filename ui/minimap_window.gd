@@ -358,13 +358,7 @@ func _street_name() -> String:
 	return map_data.street_name if map_data != null else ""
 
 
-## A house's home name, shown instead of the map's (housing.md 5); "" for none.
-var map_name_override: String = ""
-
-
 func _map_name() -> String:
-	if not map_name_override.is_empty():
-		return map_name_override
 	return map_data.map_name if map_data != null else ""
 
 
