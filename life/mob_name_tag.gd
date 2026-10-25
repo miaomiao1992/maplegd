@@ -1,10 +1,10 @@
 ## A mob's name tag with its level badge (decomp/spec/ui-drawing.md "Mobs"; CMob::CreateNameTag 0x141D01CB0): built
 ## with the HP gauge on the first HP indicator and kept while it lives. The badge is UI/Basic.img/ShowLevel/0's
 ## "left" ("Lv."), the level's digits and ShowLevel/Bracket/right, pasted at (0, 2); levelW = their widths + 1. The box
-## from x levelW to W = levelW + textW + 5, H = the font's height + 4, is #000000 at α 160 with its four corners left
+## from x levelW to W = levelW + textW + 5, H = 12 + 4, is #000000 at α 160 with its four corners left
 ## out; the name (Arial 12 white) at (levelW + 2, 2). The tag's left is −(W + levelW) / 2 from the mob's x (the box
-## centered, the badge sticking out left), its top 2 px below the feet (M). No badge for hideLevel mobs, bosses or ids
-## from 9000000.
+## centered, the badge sticking out left), its top 2 px below the feet (both live: a Blue Mushroom). No badge for
+## hideLevel mobs, bosses or ids from 9000000.
 class_name MobNameTag
 extends Node2D
 
@@ -44,7 +44,8 @@ static func create(mob_name: String, level: int) -> MobNameTag:
 		level_width += 1.0
 	var text_width: float = roundf(font.get_string_size(mob_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) \
 			if font != null else 0.0
-	var box := Vector2(level_width + text_width + 5.0, (font.get_height(FONT_SIZE) if font != null else 15.0) + 4.0)
+	# H = the text's height (12: the font size, not the baked font's 15 px line) + 4 (live: 16 px).
+	var box := Vector2(level_width + text_width + 5.0, FONT_SIZE + 4.0)
 	# The box without its corner pixels: the top and bottom rows a pixel shorter at both ends.
 	var box_width: float = box.x - level_width
 	for row: Array in [[0.0, 1.0, 1.0], [1.0, box.y - 2.0, 0.0], [box.y - 1.0, 1.0, 1.0]]:
