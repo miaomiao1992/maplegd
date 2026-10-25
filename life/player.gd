@@ -1458,6 +1458,7 @@ func _dress() -> void:
 	_equipment = avatar_parts
 	_compute_stats()
 	_update_shoe()
+	avatar.dyes = Avatar.get_look_dyes(look)
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 
 
@@ -1675,7 +1676,7 @@ func refresh_equipment() -> void:
 			# The pet's equip is drawn on the pet.
 			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
 				continue
-			new_look.append([EquipSlots.get_category(item_id), item_id])
+			new_look.append(EquipSlots.look_entry(slots[slot]))
 	look = new_look
 	if avatar != null:
 		_dress()

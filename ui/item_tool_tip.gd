@@ -120,6 +120,14 @@ const STAT_LINES: Array[Array] = [
 const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
 		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
 const UNTRADABLE: String = "Untradable"
+## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
+## live 12312.png) and the dye preview's band below its avatar (ui-drawing.md "Icon badges, the dye line and the dye
+## preview").
+const DYE_COLOR := Color8(0xCC, 0xFF, 0x00)
+const PREVIEW_MARGIN: float = 8.0
+## Live 12312.png: the dye line starts at x 13 and the mannequin's feet sit 4 px into the band's margin.
+const DYE_X: float = 13.0
+const PREVIEW_DROP: float = 4.0
 ## SP 6260: a crate item not yet worn (items.md 10).
 const EXCHANGE_NOTE: String = ("#cThis item cannot be traded once it has been equipped.#\\n#c If this item is "
 		+ "equipped, it cannot be exchanged for an Aurora Stamp.#")
@@ -142,6 +150,9 @@ var _name_lines: Array[String] = []
 var _flags: String = ""
 var _lines: Array[Array] = []
 var _description: Array[Array] = []
+## The dye line (SP 6177, after a blank line) and its preview's band height (0 for none).
+var _dye_lines: Array[Array] = []
+var _preview_height: float = 0.0
 
 
 func _init() -> void:
@@ -298,8 +309,9 @@ func _lay_out() -> void:
 	if exchangeable:
 		_description.append_array(UiRichText.wrap(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
 	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
+	_lay_out_dye()
 	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
-			+ LINE_PITCH * _description.size() + BOTTOM
+			+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
 	size = Vector2(EQUIP_WIDTH, height)
 	queue_redraw()
 
@@ -334,6 +346,20 @@ func _add_shadow(anchor: Vector2) -> void:
 	icon_rect.position = anchor - Vector2(frame.origin) * ICON_SCALE
 	icon_rect.size = frame.texture.get_size() * ICON_SCALE
 	add_child(icon_rect)
+	# A dyed item's prism label at the doubled icon's bottom-left, doubled with it (ui-drawing.md "Icon badges"; M).
+	var prism_layout: UiLayoutData = Assets.ui_layout(ItemSlot.PRISM_UI)
+	var prism: SpriteData = prism_layout.get_canvas(ItemSlot.PRISM_BADGE) \
+			if prism_layout != null and not Dye.of(instance).is_empty() else null
+	if prism != null:
+		var prism_rect := TextureRect.new()
+		prism_rect.texture = prism.texture
+		prism_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		prism_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		prism_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		prism_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prism_rect.position = anchor - Vector2(prism.origin) * ICON_SCALE
+		prism_rect.size = prism.texture.get_size() * ICON_SCALE
+		add_child(prism_rect)
 	# The Aurora badge at the doubled icon's bottom-right, doubled with it (ui-drawing.md "Icon badges"; M scale).
 	var aurora: bool = ItemSlot.has_aurora_badge(item.id, instance)
 	var badge: SpriteData = item_layout.get_canvas(ItemSlot.AURORA_BADGE) if aurora else null
@@ -347,6 +373,29 @@ func _add_shadow(anchor: Vector2) -> void:
 		badge_rect.position = anchor + (Vector2(ItemSlot.SLOT_SIZE.x, 0) - Vector2(badge.origin)) * ICON_SCALE
 		badge_rect.size = badge.texture.get_size() * ICON_SCALE
 		add_child(badge_rect)
+
+
+## A dyed item's dye line and its preview: a mannequin (the bare body and head: no face or hair, live 12312.png;
+## the spec reads face 20000) wearing only this item with its dye, standing in a band as tall as it + 8, centered.
+func _lay_out_dye() -> void:
+	_dye_lines.clear()
+	_preview_height = 0.0
+	var dye: Dictionary = Dye.of(instance)
+	if dye.is_empty():
+		return
+	_dye_lines.append([])
+	_dye_lines.append_array(UiRichText.wrap(Dye.describe(dye), DYE_COLOR, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X,
+			false, true))
+	var mannequin := Avatar.new()
+	mannequin.name = "DyePreview"
+	mannequin.wear([["", Player.BODY_ID], ["", Player.HEAD_ID],
+			[EquipSlots.get_category(item.id), item.id, dye]])
+	mannequin.show_action(mannequin.stand_action, true)
+	add_child(mannequin)
+	var drawn: float = float(mannequin.get_height())
+	_preview_height = drawn + PREVIEW_MARGIN
+	var band_top: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * (_lines.size() + _dye_lines.size())
+	mannequin.position = Vector2(floorf(EQUIP_WIDTH / 2.0), band_top + drawn + PREVIEW_DROP)
 
 
 ## Where the icon block starts: under the name and the flag line.
@@ -503,7 +552,13 @@ func _draw_equip() -> void:
 			_draw_text(run[0], Vector2(x, y + (1.0 if font == _small else 0.0)), font, font_size, run[1])
 			x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		y += LINE_PITCH
-	_draw_description(Vector2(DESCRIPTION_X, y))
+	for runs: Array in _dye_lines:
+		var x: float = DYE_X
+		for run: Array in runs:
+			_draw_text(run[0], Vector2(x, y), _font, 12, run[1])
+			x += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		y += LINE_PITCH
+	_draw_description(Vector2(DESCRIPTION_X, y + _preview_height))
 
 
 func _draw_item() -> void:

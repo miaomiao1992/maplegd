@@ -55,9 +55,10 @@ static func parse(text: String, color: Color) -> Array[Array]:
 ## [param text] in [param text_font] laid out in lines at most [param width] px wide: each line its runs
 ## ([text, color]).
 ## [param reach]: break before the character that would reach past [param width] (dialog texts), instead of once
-## the pen has passed it (tooltips).
+## the pen has passed it (tooltips). [param keep_space]: a break at a space keeps it at the next line's start (the
+## tooltip's dye line, live).
 static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float,
-		reach: bool = false) -> Array[Array]:
+		reach: bool = false, keep_space: bool = false) -> Array[Array]:
 	var lines: Array[Array] = []
 	for characters: Array in parse(text, color):
 		var start: int = 0
@@ -68,7 +69,7 @@ static func wrap(text: String, color: Color, text_font: Font, text_size: int, wi
 				break
 			start = end
 			# A break at a space drops it.
-			if characters[start][0] == " ":
+			if characters[start][0] == " " and not keep_space:
 				start += 1
 	return lines
 

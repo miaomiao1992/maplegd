@@ -71,6 +71,8 @@ signal crate_used(slot: int, item_id: int)
 signal stamp_exchange_wanted(slot: int)
 ## The Aurora Stamps or an exchange coupon (Use-tab script items) was double-clicked.
 signal stamp_item_used(slot: int, item_id: int)
+## In a palette's use mode, a Deco item was clicked (items.md 10 "Use mode").
+signal palette_target_chosen(palette_slot: int, palette_id: int, deco_slot: int)
 ## A direct cosmetic coupon (items.md "Beauty" 4): the host shows the before / after preview; [param use] sends it.
 signal cosmetic_preview_wanted(item_id: int, use: Callable)
 ## An item offered to the open trade: double-clicked ([param at] infinite) or dropped at global [param at].
@@ -184,6 +186,9 @@ const DRAG_END_SOUND: String = "UI/DragEnd"
 ## SP 6261: equipping an item that can still be traded for Aurora Stamps.
 const EQUIP_EXCHANGEABLE: String = ("If you equip this item, you will not be able to trade this item with other "
 		+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?")
+## The palettes' use-mode cursors (UI/Cursor.img; items.md 10).
+const MYSTERY_PALETTE_CURSOR: int = 28
+const CLEANSER_CURSOR: int = 22
 const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]
 ## The meso drop's request gap, checked on OK.
 const MESO_GAP_MS: int = 200
@@ -230,6 +235,9 @@ var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
+## The palette in use mode (its Cash slot and id; 0 for none).
+var _palette_slot: int = 0
+var _palette_id: int = 0
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
 var _cooldowns: Dictionary[int, Array] = {}
@@ -326,6 +334,10 @@ func _ready() -> void:
 	if layout == null:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Closing the inventory ends a palette's use mode.
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			end_palette_mode())
 	position = DEFAULT_POSITION
 	get_node(HELD).draw.connect(_draw_held)
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_slots())
@@ -388,6 +400,9 @@ func _show_slots() -> void:
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
 		slot_node.data = entry[2] if entry.size() > 2 else {}
+		# A palette's use mode dims the Deco items it can't be used on.
+		slot_node.dimmed = _palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0 \
+				and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	(get_node(HELD) as CanvasItem).queue_redraw()
 
@@ -433,6 +448,9 @@ func _process(_delta: float) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
+	if button != null and button.pressed and _palette_id != 0 and _palette_click(button):
+		accept_event()
+		return
 	if button != null and button.pressed:
 		match button.button_index:
 			MOUSE_BUTTON_LEFT:
@@ -498,6 +516,10 @@ func _gui_input(event: InputEvent) -> void:
 ## to that window; there are none yet).
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	if _palette_id != 0 and key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		end_palette_mode()
+		return
 	if _held_slot != 0 and key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
 		# Esc puts the held item back and closes nothing (decomp/spec/ui.md "Esc").
 		get_viewport().set_input_as_handled()
@@ -592,6 +614,47 @@ func _ask_meso_drop() -> void:
 func _is_pet_food(slot: int) -> bool:
 	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
 	return not entry.is_empty() and ServerPets.is_food(int(entry[0]))
+
+
+## A palette's use mode (items.md 10): its cursor (Cursor.img 28 / 22) and the ineligible Deco items dimmed; the
+## inventory stays on its tab. A left click on a Deco item uses the palette on it, a tab click switches tabs, any
+## other click, a right-click or Esc ends the mode.
+func start_palette_mode(slot: int, palette_id: int) -> void:
+	_palette_slot = slot
+	_palette_id = palette_id
+	GameCursor.forced_state = MYSTERY_PALETTE_CURSOR if palette_id == ServerPalettes.MYSTERY_PALETTE \
+			else CLEANSER_CURSOR
+	_show_slots()
+
+
+func end_palette_mode() -> void:
+	if _palette_id == 0:
+		return
+	_palette_slot = 0
+	_palette_id = 0
+	GameCursor.forced_state = -1
+	_show_slots()
+
+
+func is_in_palette_mode() -> bool:
+	return _palette_id != 0
+
+
+## A click in the use mode: true when it was handled here (anything but a tab click).
+func _palette_click(button: InputEventMouseButton) -> bool:
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		end_palette_mode()
+		return true
+	var tab: int = _get_tab_at(button.position)
+	if tab != 0:
+		return false
+	var slot: int = _get_slot_at(button.position)
+	var palette_slot: int = _palette_slot
+	var palette_id: int = _palette_id
+	end_palette_mode()
+	if slot != 0 and current_tab == ItemData.Tab.DECO and inventory.get(ItemData.Tab.DECO, {}).has(slot):
+		palette_target_chosen.emit(palette_slot, palette_id, slot)
+	return true
 
 
 func _get_use_id(slot: int) -> int:
@@ -788,6 +851,9 @@ func _try_cash_item(slot: int) -> void:
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
+	if ServerPalettes.is_palette(item_id):
+		start_palette_mode(slot, item_id)
+		return
 	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
 		store_permit_used.emit(slot, item_id)
 		return

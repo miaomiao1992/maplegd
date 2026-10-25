@@ -26,6 +26,8 @@ enum Action {
 	## Aurora Stamps ([ServerAurora]): a Deco item traded for a stamp; a stamp / coupon script item used.
 	EXCHANGE_STAMP = 8,
 	USE_STAMP_ITEM = 9,
+	## A palette on a Deco item ([ServerPalettes]).
+	USE_PALETTE = 10,
 }
 
 ## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
@@ -43,6 +45,8 @@ enum Event {
 	EXPIRED = 10,
 	CRATE_RESULT = 11,
 	CRATE_FAILED = 12,
+	PALETTE_RESULT = 13,
+	PALETTE_FAILED = 14,
 }
 
 ## Buy failure reasons (the spec's reply codes).
@@ -131,6 +135,8 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Action.USE_STAMP_ITEM:
 			if not session.in_cash_shop:
 				ServerAurora.use(server, session, int(message.get("slot", 0)))
+		Action.USE_PALETTE:
+			ServerPalettes.use(server, session, int(message.get("palette_slot", 0)), int(message.get("deco_slot", 0)))
 
 
 ## The account's Maple Points.

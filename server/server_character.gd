@@ -153,7 +153,7 @@ func get_look() -> Array:
 			# The pet's equip is drawn on the pet ([method ServerPets.get_remote_info]).
 			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
 				continue
-			look.append([EquipSlots.get_category(item_id), item_id])
+			look.append(EquipSlots.look_entry(slots[slot]))
 	return look
 
 

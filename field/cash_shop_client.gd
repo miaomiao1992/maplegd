@@ -32,6 +32,15 @@ const USE_TAB_FULL: String = "You need at least one empty slot in your %s tab."
 const NOT_EXCHANGEABLE: String = "This item can't be exchanged with stamps."
 const EXCHANGE_QUESTION: String = "Would you like to exchange %s for Aurora Stamps?"
 const STAMP_GATE_MS: int = 500
+## The palettes (items.md 10): SP 6184 (already dyed), SP 6180 (after "[part] name" and a blank line), SP 6185 in
+## chat, SP 1155 after the Cleanser, SP 3429 on a failure.
+const PALETTE_REDYE: String = ("The color of this item was previously changed with a Palette item. Do you want to "
+		+ "change to a different color?")
+const PALETTE_QUESTION: String = ("Would you like to use the Mystery Palette on this item?\r\nOnce used, the item's "
+		+ "color will be changed randomly upon use and cannnot be reverted.")
+const PALETTE_CHANGED: String = "[%s] %s color was changed."
+const CLEANSED: String = "The color was changed. Equip the item to view it."
+const PALETTE_FAILED: String = "Failed to use. Please try again later."
 ## SP 1253: too few free Deco slots for the crates.
 const DECO_FULL: String = "Please empty %d slot(s) in your Decoration tab slots and try again."
 const BGM_BACK_MS: int = 500
@@ -136,6 +145,10 @@ func handle(message: Dictionary) -> bool:
 				_hud.show_notice(EXPIRED_SHOP % expired_name)
 			else:
 				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatLog.SYSTEM)
+		ServerCashShop.Event.PALETTE_RESULT:
+			_show_palette_result(message)
+		ServerCashShop.Event.PALETTE_FAILED:
+			_hud.show_notice(PALETTE_FAILED)
 		ServerCashShop.Event.CRATE_RESULT:
 			_show_crate_result(int(message.get("crate_id", 0)), message.get("items", []), int(message.get("left", 0)))
 		ServerCashShop.Event.CRATE_FAILED:
@@ -169,6 +182,55 @@ func exchange_for_stamp(slot: int) -> void:
 	_hud.ask_yes_no(EXCHANGE_QUESTION % item.item_name, func() -> void:
 		_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
 		_send.call(Packet.cash_shop(ServerCashShop.Action.EXCHANGE_STAMP, {"slot": slot})))
+
+
+## The palette in Cash slot [param palette_slot] picked for Deco slot [param deco_slot] (items.md 10): refused
+## with SP 6187 / 6181; the Mystery Palette asks (SP 6184 first for a dyed item, then "[part] name" + SP 6180); the
+## Cleanser shows its window, whose OK sends.
+func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
+	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, {}) as Dictionary).get(deco_slot, [])
+	var refusal: String = ServerPalettes.get_refusal(palette_id, entry)
+	if not refusal.is_empty():
+		_hud.show_notice(refusal)
+		return
+	var item_id: int = int(entry[0])
+	var item: ItemData = Assets.item(item_id)
+	var old_dye: Dictionary = Dye.of(entry[2] if entry.size() > 2 else {})
+	var send: Callable = func() -> void:
+		if not _hud.exclusive_gate.begin(_field.player_stats.hp > 0, STAMP_GATE_MS):
+			return
+		_send.call(Packet.cash_shop(ServerCashShop.Action.USE_PALETTE, {"palette_slot": palette_slot,
+				"deco_slot": deco_slot}))
+	if palette_id == ServerPalettes.PALETTE_CLEANSER:
+		var window: PaletteWindow = PaletteWindow.create(true)
+		window.show_change(item_id, _field.player.look if _field.player != null else [], old_dye, {})
+		window.confirmed.connect(send)
+		_hud.show_modal(window)
+		return
+	var question: String = PaletteWindow.ITEM_NAME % [PaletteWindow.get_part_name(item_id),
+			item.item_name if item != null else ""] + "\r\n\r\n" + PALETTE_QUESTION
+	var ask: Callable = func() -> void: _hud.ask_yes_no(question, send)
+	if old_dye.is_empty():
+		ask.call()
+	else:
+		_hud.ask_yes_no(PALETTE_REDYE, ask)
+
+
+## The palette's result: SP 6185 in chat; the Mystery Palette's window with the old and new dye, the Cleanser's
+## notice.
+func _show_palette_result(message: Dictionary) -> void:
+	var item_id: int = int(message.get("item_id", 0))
+	var item: ItemData = Assets.item(item_id)
+	var part: String = PaletteWindow.get_part_name(item_id)
+	var item_name: String = item.item_name if item != null else ""
+	_hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatLog.SYSTEM)
+	if int(message.get("palette_id", 0)) == ServerPalettes.PALETTE_CLEANSER:
+		_hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
+		return
+	var window: PaletteWindow = PaletteWindow.create(false)
+	window.show_change(item_id, _field.player.look if _field.player != null else [], message.get("old", {}),
+			message.get("new", {}))
+	_hud.show_modal(window)
 
 
 ## A crate double-clicked in Cash slot [param slot]: the use dialog.

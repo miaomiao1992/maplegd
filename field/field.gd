@@ -1074,6 +1074,7 @@ func _add_hud() -> void:
 	hud.item_window.film_used.connect(beauty_album_client.use_film)
 	hud.item_window.crate_used.connect(cash_shop_client.use_crate)
 	hud.item_window.stamp_exchange_wanted.connect(cash_shop_client.exchange_for_stamp)
+	hud.item_window.palette_target_chosen.connect(cash_shop_client.use_palette)
 	hud.item_window.stamp_item_used.connect(func(slot: int, _item_id: int) -> void:
 		connection.send(Packet.cash_shop(ServerCashShop.Action.USE_STAMP_ITEM, {"slot": slot})))
 	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)

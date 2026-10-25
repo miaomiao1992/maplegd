@@ -1,0 +1,346 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/palette_window.gd" id="1_b5st2"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/ColoringPrism.png" id="2_6hc7o"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="3_u2eeq"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="4_lyqv4"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_1oafw"]
+[ext_resource type="Script" path="res://avatar/avatar.gd" id="6_w3pn4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_95"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(403, 1603, 454, 294)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_96"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(2057, 2172, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_97"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1622, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_99"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1756, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_98"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1689, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_100"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1823, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_101"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1890, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_103"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(2024, 2200, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_102"]
+atlas = ExtResource("2_6hc7o")
+region = Rect2(1957, 2200, 65, 19)
+
+[node name="PaletteRestoreWindow" type="Control" unique_id=370311401]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 454.0
+offset_bottom = 294.0
+script = ExtResource("1_b5st2")
+
+[node name="Back" type="TextureRect" parent="." unique_id=1265088963]
+layout_mode = 0
+offset_right = 454.0
+offset_bottom = 294.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_95")
+expand_mode = 1
+
+[node name="ItemName" type="Control" parent="." unique_id=1393607086]
+anchors_preset = 0
+offset_left = 15.0
+offset_top = 31.0
+offset_right = 400.0
+offset_bottom = 46.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+metadata/align = 0
+
+[node name="Message" type="Control" parent="." unique_id=138078961]
+anchors_preset = 0
+offset_left = 33.0
+offset_top = 209.0
+offset_right = 400.0
+offset_bottom = 221.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "The item color will revert to its original color."
+font = ExtResource("5_1oafw")
+color = Color(0.73333335, 0.73333335, 0.73333335, 1)
+metadata/align = 0
+
+[node name="CheckItOut" type="Control" parent="." unique_id=2033855482]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 238.0
+offset_right = 400.0
+offset_bottom = 250.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Do you wish to proceed?"
+font = ExtResource("5_1oafw")
+color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+metadata/align = 0
+
+[node name="BeforeTitle" type="Control" parent="." unique_id=1111059972]
+anchors_preset = 0
+offset_left = 63.0
+offset_top = 63.0
+offset_right = 141.0
+offset_bottom = 77.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Before"
+font = ExtResource("5_1oafw")
+metadata/align = 2
+metadata/box_left = 21.0
+metadata/box_width = 78.0
+
+[node name="BeforeTone" type="Control" parent="." unique_id=157475540]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 125.0
+offset_right = 80.0
+offset_bottom = 137.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Tone"
+font = ExtResource("5_1oafw")
+color = Color(0.8, 0, 0.4, 1)
+metadata/align = 0
+
+[node name="BeforeChroma" type="Control" parent="." unique_id=401614658]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 139.0
+offset_right = 80.0
+offset_bottom = 151.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Chroma"
+font = ExtResource("5_1oafw")
+color = Color(0.8, 0, 0.4, 1)
+metadata/align = 0
+
+[node name="BeforeBrightness" type="Control" parent="." unique_id=348279138]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 153.0
+offset_right = 80.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Brightness"
+font = ExtResource("5_1oafw")
+color = Color(0.8, 0, 0.4, 1)
+metadata/align = 0
+
+[node name="BeforeToneValue" type="Control" parent="." unique_id=1940675019]
+anchors_preset = 0
+offset_left = 97.0
+offset_top = 125.0
+offset_right = 122.0
+offset_bottom = 137.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 85.0
+metadata/box_width = 25.0
+
+[node name="BeforeChromaValue" type="Control" parent="." unique_id=1486107832]
+anchors_preset = 0
+offset_left = 97.0
+offset_top = 139.0
+offset_right = 122.0
+offset_bottom = 151.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 85.0
+metadata/box_width = 25.0
+
+[node name="BeforeBrightnessValue" type="Control" parent="." unique_id=1528361882]
+anchors_preset = 0
+offset_left = 97.0
+offset_top = 153.0
+offset_right = 122.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 85.0
+metadata/box_width = 25.0
+
+[node name="BeforeColorRange" type="Control" parent="." unique_id=1495480233]
+anchors_preset = 0
+offset_left = 191.0
+offset_top = 176.0
+offset_right = 362.0
+offset_bottom = 189.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("5_1oafw")
+metadata/align = 2
+metadata/box_left = 20.0
+metadata/box_width = 171.0
+
+[node name="BeforeAvatar" type="Node2D" parent="." unique_id=975473114]
+position = Vector2(168, 166)
+script = ExtResource("6_w3pn4")
+
+[node name="AfterTitle" type="Control" parent="." unique_id=1233582619]
+anchors_preset = 0
+offset_left = 292.0
+offset_top = 63.0
+offset_right = 370.0
+offset_bottom = 77.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "After"
+font = ExtResource("5_1oafw")
+metadata/align = 2
+metadata/box_left = 238.0
+metadata/box_width = 78.0
+
+[node name="AfterTone" type="Control" parent="." unique_id=229791812]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 125.0
+offset_right = 297.0
+offset_bottom = 137.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Tone"
+font = ExtResource("5_1oafw")
+color = Color(0, 0.4, 0.6, 1)
+metadata/align = 0
+
+[node name="AfterChroma" type="Control" parent="." unique_id=58029966]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 139.0
+offset_right = 297.0
+offset_bottom = 151.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Chroma"
+font = ExtResource("5_1oafw")
+color = Color(0, 0.4, 0.6, 1)
+metadata/align = 0
+
+[node name="AfterBrightness" type="Control" parent="." unique_id=1087068245]
+anchors_preset = 0
+offset_left = 237.0
+offset_top = 153.0
+offset_right = 297.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+text = "Brightness"
+font = ExtResource("5_1oafw")
+color = Color(0, 0.4, 0.6, 1)
+metadata/align = 0
+
+[node name="AfterToneValue" type="Control" parent="." unique_id=1870056553]
+anchors_preset = 0
+offset_left = 314.0
+offset_top = 125.0
+offset_right = 339.0
+offset_bottom = 137.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 302.0
+metadata/box_width = 25.0
+
+[node name="AfterChromaValue" type="Control" parent="." unique_id=517895390]
+anchors_preset = 0
+offset_left = 314.0
+offset_top = 139.0
+offset_right = 339.0
+offset_bottom = 151.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 302.0
+metadata/box_width = 25.0
+
+[node name="AfterBrightnessValue" type="Control" parent="." unique_id=58663098]
+anchors_preset = 0
+offset_left = 314.0
+offset_top = 153.0
+offset_right = 339.0
+offset_bottom = 165.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("4_lyqv4")
+color = Color(0, 0, 0, 1)
+metadata/align = 1
+metadata/box_left = 302.0
+metadata/box_width = 25.0
+
+[node name="AfterColorRange" type="Control" parent="." unique_id=1116765967]
+anchors_preset = 0
+offset_left = 408.0
+offset_top = 176.0
+offset_right = 579.0
+offset_bottom = 189.0
+mouse_filter = 2
+script = ExtResource("3_u2eeq")
+font = ExtResource("5_1oafw")
+metadata/align = 2
+metadata/box_left = 237.0
+metadata/box_width = 171.0
+
+[node name="AfterAvatar" type="Node2D" parent="." unique_id=1841272031]
+position = Vector2(385, 166)
+script = ExtResource("6_w3pn4")
+
+[node name="Ok" type="TextureButton" parent="." unique_id=1415933761]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 268.0
+offset_right = 290.0
+offset_bottom = 268.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_96")
+texture_pressed = SubResource("AtlasTexture_97")
+texture_hover = SubResource("AtlasTexture_99")
+texture_disabled = SubResource("AtlasTexture_98")
+metadata/id = 1001
+
+[node name="BtOff" type="TextureButton" parent="." unique_id=1024153247]
+layout_mode = 0
+offset_left = 359.0
+offset_top = 268.0
+offset_right = 359.0
+offset_bottom = 268.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_100")
+texture_pressed = SubResource("AtlasTexture_101")
+texture_hover = SubResource("AtlasTexture_103")
+texture_disabled = SubResource("AtlasTexture_102")
+metadata/id = 1002

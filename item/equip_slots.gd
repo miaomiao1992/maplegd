@@ -65,6 +65,14 @@ static func get_category(item_id: int) -> String:
 	return "Weapon" if is_weapon(item_id) else str(CATEGORY_BY_FAMILY.get(get_family(item_id), ""))
 
 
+## The look entry of worn inventory entry [param entry] ([item id, count, data]): [category, item id], plus its
+## palette dye ([Dye]) as a third element when dyed.
+static func look_entry(entry: Array) -> Array:
+	var item_id: int = int(entry[0])
+	var dye: Dictionary = Dye.of(entry[2]) if entry.size() > 2 and entry[2] is Dictionary else {}
+	return [get_category(item_id), item_id, dye.duplicate()] if not dye.is_empty() else [get_category(item_id), item_id]
+
+
 ## Weapon types 40-59 are two-handed (items.md "Equipment" 5).
 static func is_two_handed(item_id: int) -> bool:
 	return is_weapon(item_id) and get_family(item_id) % 100 >= 40 and get_family(item_id) % 100 <= 59

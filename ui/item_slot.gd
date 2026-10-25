@@ -19,6 +19,9 @@ const COUNT_DIGITS: String = "ItemNo"
 const BASIC_UI: String = "Basic"
 const ITEM_UI: String = "Item"
 const AURORA_BADGE: String = "AuroraStamp"
+## The dyed item's prism label (ColoringPrism.img, 11 × 10, origin (−2, 11): at (2, 21) on a slot).
+const PRISM_UI: String = "ColoringPrism"
+const PRISM_BADGE: String = "ColoringPrism/ColoringPrismLabel/0"
 ## Pets (500xxxx) show no count; these cash items always do.
 const PET_PREFIX: int = 500
 const COUNTED_CASH_RANGE := Vector2i(5680000, 5690000)
@@ -34,6 +37,11 @@ var item_id: int = 0:
 var count: int = 0:
 	set(value):
 		count = value
+		queue_redraw()
+## Dimmed with Item.img's "disabled2" (a palette's ineligible Deco items: items.md 10; the look is M).
+var dimmed: bool = false:
+	set(value):
+		dimmed = value
 		queue_redraw()
 ## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
 var data: Dictionary = {}:
@@ -96,6 +104,11 @@ func _draw() -> void:
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null:
 		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
+	if not Dye.of(data).is_empty():
+		var prism_layout: UiLayoutData = Assets.ui_layout(PRISM_UI)
+		var prism: SpriteData = prism_layout.get_canvas(PRISM_BADGE) if prism_layout != null else null
+		if prism != null:
+			draw_texture(prism.texture, ICON_BASE - Vector2(prism.origin))
 	if has_aurora_badge(item_id, data):
 		var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 		var badge: SpriteData = item_layout.get_canvas(AURORA_BADGE) if item_layout != null else null
@@ -103,6 +116,11 @@ func _draw() -> void:
 			draw_texture(badge.texture, SLOT_SIZE - Vector2(badge.origin))
 	if show_count and _has_count(item_id):
 		_draw_count()
+	if dimmed:
+		var dim_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
+		var dim: SpriteData = dim_layout.get_canvas("canvas:disabled2") if dim_layout != null else null
+		if dim != null:
+			draw_texture(dim.texture, -Vector2(dim.origin))
 	if cooldown != null:
 		draw_texture(cooldown.texture, -Vector2(cooldown.origin))
 

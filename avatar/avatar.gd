@@ -63,6 +63,8 @@ const DEAD_LOOK_CATEGORIES: Array[int] = [100, 101, 102, 103]
 
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
+## Item id → its palette dye ([Dye]): those parts draw recolored.
+var dyes: Dictionary = {}
 var layers: AvatarLayerData
 var action: StringName = &"stand1"
 ## The body frame shown, and the face's expression (animated on its own).
@@ -140,7 +142,17 @@ func wear(look: Array) -> void:
 		var part: AvatarPartData = Assets.avatar_part(entry[0], int(entry[1]))
 		if part != null:
 			worn_parts.append(part)
+	dyes = get_look_dyes(look)
 	set_parts(worn_parts, Assets.avatar_layers())
+
+
+## The dyes [param look]'s entries carry (a third element: [Dye]'s dictionary), by item id.
+static func get_look_dyes(look: Array) -> Dictionary:
+	var found: Dictionary = {}
+	for entry: Array in look:
+		if entry.size() > 2 and entry[2] is Dictionary and Dye.is_dyed(entry[2]):
+			found[int(entry[1])] = entry[2]
+	return found
 
 
 ## Sets the parts to draw and rebuilds the current frame. A weapon picks the standing and walking actions
@@ -531,6 +543,9 @@ func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData 
 		if not anchors.has(point):
 			anchors[point] = origin_position + sprite.map_points[point]
 	var priority: int = layers.get_priority(sprite.layer) if layers != null else 0
+	var texture: Texture2D = sprite.texture
+	if part != null and dyes.has(part.id):
+		texture = Dye.recolor(texture, dyes[part.id])
 	# [priority, texture, position, load index, part, sprite, visible]
-	_draw_list.append([priority, sprite.texture, Vector2(origin_position - sprite.origin), _draw_list.size(), part,
+	_draw_list.append([priority, texture, Vector2(origin_position - sprite.origin), _draw_list.size(), part,
 			sprite, true])
