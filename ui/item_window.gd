@@ -62,6 +62,8 @@ signal weather_requested(slot: int, item_id: int)
 signal script_item_used(tab: int, slot: int, item_id: int)
 ## Portable Storage was double-clicked (off cooldown).
 signal portable_storage_requested(slot: int)
+## An Item Megaphone (507xxx6) was double-clicked.
+signal item_megaphone_requested(slot: int, item_id: int)
 ## An effect item (501xxxx) was double-clicked or its key pressed.
 signal effect_item_toggled(item_id: int, slot: int)
 ## An AP or SP Reset Scroll was double-clicked.
@@ -425,6 +427,8 @@ func _show_slots() -> void:
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
 		slot_node.data = entry[2] if entry.size() > 2 else {}
+		# The inventory shows the expiry clock (ui-drawing.md "Icon badges").
+		slot_node.show_expiry = true
 		# A palette's use mode dims the Deco items it can't be used on.
 		slot_node.dimmed = _palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0 \
 				and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
@@ -946,14 +950,15 @@ func _try_cash_item(slot: int) -> void:
 	if ServerScriptItems.is_script_item(item):
 		script_item_used.emit(ItemData.Tab.CASH, slot, item_id)
 		return
-	@warning_ignore("integer_division")
-	if item == null or item_id / 10000 != ServerMegaphones.MEGAPHONE_FAMILY \
-			or not item_id % 10 in [ServerMegaphones.KIND_MEGAPHONE, ServerMegaphones.KIND_SUPER]:
+	if item == null or not ServerMegaphones.is_megaphone(item_id):
 		return
 	if stats != null and stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)
 		return
-	megaphone_requested.emit(slot, item_id)
+	if item_id % 10 == ServerMegaphones.KIND_ITEM:
+		item_megaphone_requested.emit(slot, item_id)
+	else:
+		megaphone_requested.emit(slot, item_id)
 
 
 ## How long [param item]'s use cooldown (or its group's) still runs, in ms (0 when it doesn't).

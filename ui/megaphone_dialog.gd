@@ -22,6 +22,10 @@ const LINE_PITCH: float = 15.0
 const EDIT_AT := Vector2(20, 56)
 const EDIT_SIZE := Vector2(224, 18)
 const CHECK_AT := Vector2(19, 94)
+## Live (2026-10-25 megaphone captures): the check box art sits 2 px right and 1 px below its box, and the edit's text
+## 1 px lower than the LineEdit centers it.
+const CHECK_SHIFT := Vector2(2, 1)
+const EDIT_TEXT_DROP: float = 1.0
 const OK_FROM_CORNER := Vector2(106, 30)
 const CANCEL_FROM_CORNER := Vector2(56, 30)
 const MAX_LENGTH: int = 60
@@ -78,11 +82,12 @@ func build_extras() -> void:
 	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
 		var style := StyleBoxEmpty.new()
 		style.content_margin_left = 2.0
+		style.content_margin_top = EDIT_TEXT_DROP
 		edit.add_theme_stylebox_override(style_name, style)
 	add_child(edit)
 	var check := UiCheckBox.new()
 	check.name = String(CHECK)
-	check.position = CHECK_AT
+	check.position = CHECK_AT + CHECK_SHIFT
 	add_child(check)
 	for entry: Array in [[OK, "BtOK2"], [CANCEL, "BtCancel2"]]:
 		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[1])

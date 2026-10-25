@@ -33,6 +33,8 @@ signal quick_slot_keys_changed(keys: Array[int])
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## Above the world view and the field's own layers.
 const HUD_LAYER: int = 10
+## An item megaphone link's tooltip closes once the mouse is this far from the press.
+const LINK_TIP_CLOSE_DISTANCE: float = 20.0
 ## The chat-target keys' targets: All, Party, Buddy ([ChatInput] targets).
 const CHAT_TARGETS: Dictionary[int, int] = {
 	KeyMapData.MENU_CHAT_ALL: 0, KeyMapData.MENU_CHAT_PARTY: 3, KeyMapData.MENU_CHAT_BUDDY: 1,
@@ -134,6 +136,13 @@ var _root := Control.new()
 ## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
 ## functions in detail").
 var picture_mode: bool = false
+## An item megaphone link's tooltip(s), what they show, and where the press was.
+var _link_tips: Array[ItemToolTip] = []
+var _link_tips_key: String = ""
+var _link_pressed_at := Vector2.ZERO
+## The character's items and stats the link tooltip compares with (set by the field).
+var inventory_view: Dictionary = {}
+var character_stats: CharacterStats
 ## The map's item weather and its floating notice.
 var weather_view := WeatherView.new()
 var float_notice := FloatNotice.new()
@@ -584,6 +593,27 @@ func open_blacklist_add(name_text: String = "") -> void:
 		else:
 			show_notice(BuddyClient.ON_BUDDY_LIST % entered))
 	show_dialog(dialog)
+
+
+## The linked item of a pressed item megaphone row (social.md "Item megaphone details" 3): its tooltip (the equip
+## comparison when another item is worn there) at the cursor + (0, 20); it closes once the mouse moves 20 px from
+## the press, on a right press, or when the chat log hides.
+func show_item_link(link: Dictionary) -> void:
+	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], {}, null, false)
+	var entry: Array = [int(link.get("item_id", 0)), 1, link.get("data", {})]
+	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, str(link), entry, inventory_view,
+			character_stats, true)
+	_link_pressed_at = _root.get_local_mouse_position()
+
+
+func _hide_item_link() -> void:
+	if not _link_tips.is_empty():
+		_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], {}, null, false)
+
+
+## Opens modeless [param window] centered; Esc closes it (the Item Megaphone dialog).
+func show_window(window: Control) -> void:
+	_show_room(window, window.queue_free)
 
 
 ## A room window (MapleChat, trade, the Mailbox) opens centered, on Esc's stack until it closes.
@@ -1418,6 +1448,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
+		_hide_item_link()
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not KeyDrag.is_carrying() or int(KeyDrag.binding[0]) != KeyMapData.Type.SKILL and not KeyDrag.from_key:
@@ -1430,6 +1462,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _link_tips.is_empty():
+		var chat_shown: bool = status_bar != null and status_bar.is_visible_in_tree()
+		if not chat_shown or _root.get_local_mouse_position().distance_to(_link_pressed_at) >= LINK_TIP_CLOSE_DISTANCE:
+			_hide_item_link()
 	var carrying_skill: bool = KeyDrag.is_carrying() \
 			and (int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL or KeyDrag.from_key)
 	_carried_icon.visible = carrying_skill

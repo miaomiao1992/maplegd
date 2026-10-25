@@ -17,6 +17,9 @@
 class_name ChatLogView
 extends Control
 
+## A row with a linked item was pressed: [param link] is {"item_id", "data"}.
+signal item_link_clicked(link: Dictionary)
+
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): the prefix ends at " :" (the server's
 ## "Name : text"); w = its width + 3; the text starts at w + 40; the channel digits at w + 11 / w + 16, 5 down.
 const MEGAPHONE_UI: String = "Megaphone"
@@ -82,6 +85,8 @@ var _scroll_bar: UiScrollBar:
 		return get_node_or_null(^"ScrollBar") as UiScrollBar
 ## [type, text, x, time (on a line's first row)], one per row.
 var _rows: Array[Array] = []
+## Each row's linked item (an item megaphone's {"item_id", "data"}; empty for none), alongside [member _rows].
+var _row_links: Array[Dictionary] = []
 ## The log area's height (the window is [constant HEADER] taller), the window's bottom in the parent, and the
 ## resize state: the band hovered, a drag on, its previewed height.
 var height: int = DEFAULT_HEIGHT
@@ -142,6 +147,7 @@ func _rebuild() -> void:
 		return
 	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
 	_rows.clear()
+	_row_links.clear()
 	if chat_log != null:
 		# The time shows only with the Message Time option (ui-drawing.md "Chat").
 		var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
@@ -177,6 +183,7 @@ func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -
 			row.append(badge)
 			badge = {}
 		_rows.append(row)
+		_row_links.append(extras.get("item", {}))
 		if fitting >= rest.length():
 			return
 		rest = rest.substr(fitting).strip_edges(true, false)
@@ -247,6 +254,18 @@ func _draw() -> void:
 		draw_rect(Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
 
+## The row (an index of the rows) shown at height [param y], −1 for none.
+func _get_row_at(y: float) -> int:
+	var first: int = _scroll_bar.first
+	var shown: int = mini(get_visible_rows(), _rows.size() - first)
+	var empty_rows: int = get_visible_rows() - shown
+	for slot: int in shown:
+		var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - empty_rows) * ROW_HEIGHT
+		if y >= top and y < top + ROW_HEIGHT:
+			return first + slot
+	return -1
+
+
 ## The cursor over the window: the resize band's (decomp/spec/ui.md 29).
 func get_cursor_state(at: Vector2) -> int:
 	if _resizing:
@@ -266,6 +285,12 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed and not _in_band(button.position):
+			# A left press on an item megaphone's row shows its item (social.md "Item megaphone details" 3).
+			var row: int = _get_row_at(button.position.y)
+			if row >= 0 and not _row_links[row].is_empty():
+				item_link_clicked.emit(_row_links[row])
+				accept_event()
 		if button.pressed and _in_band(button.position):
 			_resizing = true
 			GameCursor.forced_state = RESIZING_CURSOR
@@ -279,6 +304,8 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		return
 	if button == null or not button.pressed:
+		return
+	if button.button_index == MOUSE_BUTTON_LEFT:
 		return
 	var step: int = 0
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP:

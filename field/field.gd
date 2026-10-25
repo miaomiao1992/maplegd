@@ -349,6 +349,11 @@ var _fade_in_ms: float = -1.0
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
 var _entered_ms: int = 0
+## SP 2972: an item megaphone's message with its item's name.
+const ITEM_LINK: String = "[%s] %s"
+const ITEM_MEGAPHONE_GAP_MS: int = 500
+## The open Item Megaphone dialog, if any.
+var _item_megaphone: ItemMegaphoneDialog
 ## When the last effect item was turned on (Time.get_ticks_msec).
 var _effect_item_on_ms: int = -EFFECT_ITEM_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
@@ -1004,6 +1009,7 @@ func _add_hud() -> void:
 	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
 		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 			connection.send(Packet.script_item(tab, slot, item_id)))
+	hud.item_window.item_megaphone_requested.connect(_open_item_megaphone)
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -1011,6 +1017,9 @@ func _add_hud() -> void:
 				Sfx.play(self, "Game/UseShopItem")
 				connection.send(Packet.megaphone(slot, item_id, text, whisper))))
 	hud.add_equipment_window(inventory)
+	# An item megaphone row's item (its tooltip compares with what the character wears).
+	hud.inventory_view = inventory
+	hud.status_bar.item_link_clicked.connect(hud.show_item_link)
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
@@ -1550,6 +1559,10 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.MEGAPHONE_LINE:
 			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
 			# the sender's channel badge. A blacklisted sender's are dropped.
+			# Item megaphones check each line's sender themselves.
+			if int(message["kind"]) == ServerMegaphones.KIND_ITEM:
+				_show_item_megaphone(message)
+				return
 			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
 				return
 			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
@@ -1956,6 +1969,56 @@ func _toggle_effect_item(item_id: int, slot: int) -> void:
 	player.set_effect_item(shown)
 	if connection != null:
 		connection.send(Packet.effect_item_use(shown, slot))
+
+
+## An item megaphone's line(s) (social.md "Item megaphone details"): type 15 (37 for the Double Item Megaphone),
+## each with the channel badge; the server's "Name : text" gets the item's own name wrapped round the message part
+## (SP 2972 "[%s] %s": "Name : [Item] text"); a press on the row shows the item.
+func _show_item_megaphone(message: Dictionary) -> void:
+	var type: int = ChatLog.DOUBLE_ITEM_MEGAPHONE if message.get("double", false) else ChatLog.ITEM_MEGAPHONE
+	for line: Dictionary in message.get("lines", []):
+		var text: String = str(line["text"])
+		if buddy_client.is_blacklisted(text.get_slice(" : ", 0)):
+			return
+		var link: Dictionary = line.get("item", {})
+		var item: ItemData = Assets.item(int(link.get("item_id", 0))) if not link.is_empty() else null
+		var cut: int = text.find(" : ")
+		if item != null and cut >= 0:
+			text = text.left(cut + 3) + ITEM_LINK % [item.item_name, text.substr(cut + 3)]
+		hud.chat_log.add_line(text, type, {"channel": int(message["channel"]), "whisper": bool(message["whisper"]),
+			"item": link})
+
+
+## The Item Megaphone dialog for the megaphone in Cash [param slot] (modeless; social.md "Megaphones and notices"
+## 1): an inventory item held on the cursor drops into its slot(s); OK sends the line(s) and links.
+func _open_item_megaphone(slot: int, item_id: int) -> void:
+	if is_instance_valid(_item_megaphone):
+		_item_megaphone.queue_free()
+	var dialog := ItemMegaphoneDialog.create(item_id in ServerMegaphones.DOUBLE_ITEM)
+	dialog.inventory = inventory
+	dialog.stats = player_stats
+	# Inventory items (any tab) and worn equipment drop in.
+	dialog.get_held = func() -> Array:
+		var held: Array = hud.item_window.get_held()
+		return held if not held.is_empty() else hud.equipment_window.get_held()
+	dialog.release_held = func() -> void:
+		hud.item_window.release_held()
+		hud.equipment_window.release_held()
+	dialog.notice_wanted.connect(hud.show_notice)
+	dialog.question_wanted.connect(func(text: String, on_yes: Callable) -> void: hud.ask_yes_no(text, on_yes))
+	dialog.confirmed.connect(func(lines: PackedStringArray, links: Array, whisper: bool) -> void:
+		if connection == null:
+			return
+		# A request within 500 ms: SP 246.
+		if not hud.exclusive_gate.can_send(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS):
+			hud.show_notice(PetClient.BUSY)
+			return
+		hud.exclusive_gate.begin(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
+		Sfx.play(self, "Game/UseShopItem")
+		connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper))
+		dialog.queue_free())
+	hud.show_window(dialog)
+	_item_megaphone = dialog
 
 
 ## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
@@ -3083,6 +3146,7 @@ func _spawn_player() -> void:
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
+	hud.character_stats = player_stats
 	var options := GameOptions.get_options()
 	if options.character_name != player_stats.character_name:
 		options.load_social(player_stats.character_name)

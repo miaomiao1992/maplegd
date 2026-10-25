@@ -19,6 +19,15 @@ const COUNT_DIGITS: String = "ItemNo"
 const BASIC_UI: String = "Basic"
 const ITEM_UI: String = "Item"
 const AURORA_BADGE: String = "AuroraStamp"
+## The cash badge (ui-drawing.md "Icon badges"): Item.img "Cash" (13 × 13, origin (13, 13)) at the icon's
+## bottom-right, on any cash item (5000000-5999999, or info "cash"), unless a bottom-right mark (the Aurora "A") is
+## drawn. The expiry clock: ItemIcon.img "timeLimit" (11 × 11, origin (0, 32)) at the icon's top-left, where the
+## caller enables it ([member show_expiry]), on an item with an end date.
+const CASH_BADGE: String = "Cash"
+const ICON_UI: String = "ItemIcon"
+const EXPIRY_BADGE: String = "timeLimit"
+const CASH_FIRST: int = 5000000
+const CASH_LAST: int = 5999999
 ## The dyed item's prism label (ColoringPrism.img, 11 × 10, origin (−2, 11): at (2, 21) on a slot).
 const PRISM_UI: String = "ColoringPrism"
 const PRISM_BADGE: String = "ColoringPrism/ColoringPrismLabel/0"
@@ -56,6 +65,9 @@ var cooldown: SpriteData:
 			queue_redraw()
 ## False in the equipment window, which draws no counts.
 var show_count: bool = true
+## The cash "C" badge (on unless the caller hides it) and the expiry clock (the inventory turns it on).
+var show_cash_badge: bool = true
+var show_expiry: bool = false
 ## True in the equipment window: CW draws the slot into its 33 × 33 canvas first, so the shadow's alpha applies twice
 ## (live: about the square of the inventory's).
 var shadow_alpha_twice: bool = false
@@ -109,11 +121,20 @@ func _draw() -> void:
 		var prism: SpriteData = prism_layout.get_canvas(PRISM_BADGE) if prism_layout != null else null
 		if prism != null:
 			draw_texture(prism.texture, ICON_BASE - Vector2(prism.origin))
+	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 	if has_aurora_badge(item_id, data):
-		var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 		var badge: SpriteData = item_layout.get_canvas(AURORA_BADGE) if item_layout != null else null
 		if badge != null:
 			draw_texture(badge.texture, SLOT_SIZE - Vector2(badge.origin))
+	elif show_cash_badge and is_cash(item_id):
+		var cash: SpriteData = item_layout.get_canvas(CASH_BADGE) if item_layout != null else null
+		if cash != null:
+			draw_texture(cash.texture, SLOT_SIZE - Vector2(cash.origin))
+	if show_expiry and int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0:
+		var icon_layout: UiLayoutData = Assets.ui_layout(ICON_UI)
+		var clock: SpriteData = icon_layout.get_canvas(EXPIRY_BADGE) if icon_layout != null else null
+		if clock != null:
+			draw_texture(clock.texture, ICON_BASE - Vector2(clock.origin))
 	if show_count and _has_count(item_id):
 		_draw_count()
 	if dimmed:
@@ -123,6 +144,14 @@ func _draw() -> void:
 			draw_texture(dim.texture, -Vector2(dim.origin))
 	if cooldown != null:
 		draw_texture(cooldown.texture, -Vector2(cooldown.origin))
+
+
+## Whether item [param id] is a cash item (its "C" badge): 5000000-5999999, or an item with info "cash".
+static func is_cash(id: int) -> bool:
+	if id >= CASH_FIRST and id <= CASH_LAST:
+		return true
+	var item: ItemData = Assets.item(id)
+	return item != null and int(item.info.get("cash", 0)) != 0
 
 
 ## Whether item [param id] with [param item_data] shows the Aurora badge: a `colorvar` equip that is bound (not

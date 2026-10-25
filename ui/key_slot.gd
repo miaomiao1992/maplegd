@@ -120,6 +120,12 @@ func _draw() -> void:
 	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
 	if count >= 0 and not grayed and not gray_copy:
 		_draw_count(mini(count, MAX_COUNT))
+	# Cash items carry the "C" badge here too (KeySlotRenderer draws through the shared icon drawer).
+	if type == KeyMapData.Type.ITEM and ItemSlot.is_cash(int(binding[1])):
+		var item_layout: UiLayoutData = Assets.ui_layout(ItemSlot.ITEM_UI)
+		var cash: SpriteData = item_layout.get_canvas(ItemSlot.CASH_BADGE) if item_layout != null else null
+		if cash != null:
+			draw_texture(cash.texture, SIZE - Vector2(cash.origin))
 	if quick_slot and type == KeyMapData.Type.SKILL:
 		_draw_cooldown()
 

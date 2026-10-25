@@ -1451,8 +1451,20 @@ static func find_result(target: String, kind: int, map_id: int = 0, channel: int
 	return {"op": FIND_RESULT, "target": target, "kind": kind, "map_id": map_id, "channel": channel}
 
 
+static func item_megaphone(slot: int, item_id: int, lines: PackedStringArray, links: Array,
+		whisper_icon: bool) -> Dictionary:
+	return {"op": MEGAPHONE, "slot": slot, "item_id": item_id, "text": lines[0] if not lines.is_empty() else "",
+		"lines": Array(lines), "links": links, "whisper": whisper_icon}
+
+
 static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool) -> Dictionary:
 	return {"op": MEGAPHONE, "slot": slot, "item_id": item_id, "text": text, "whisper": whisper_icon}
+
+
+## An item megaphone's line(s): "lines" of {"text" ("Name : text"), "item" ({"item_id", "data"} or empty)}.
+static func item_megaphone_line(double: bool, lines: Array[Dictionary], channel: int, whisper_icon: bool) -> Dictionary:
+	return {"op": MEGAPHONE_LINE, "kind": ServerMegaphones.KIND_ITEM, "double": double, "lines": lines,
+		"channel": channel, "whisper": whisper_icon}
 
 
 static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:

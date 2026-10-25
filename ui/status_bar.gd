@@ -7,6 +7,9 @@
 class_name StatusBar
 extends Control
 
+## An item megaphone row of the chat log was pressed ([ChatLogView]).
+signal item_link_clicked(link: Dictionary)
+
 ## A button was clicked: its name without the "button:" prefix ("Equip", "Inven", "Stat" …).
 signal button_clicked(button_name: String)
 
@@ -252,6 +255,7 @@ func _build_alerts() -> void:
 ## chat target's label.
 func _build_chat() -> void:
 	var view := ChatLogView.new()
+	view.item_link_clicked.connect(func(link: Dictionary) -> void: item_link_clicked.emit(link))
 	view.name = String(CHAT_LOG_VIEW)
 	var background: SpriteData = layout.get_canvas(CHAT_BACKGROUND)
 	view.background = background.texture if background != null else null

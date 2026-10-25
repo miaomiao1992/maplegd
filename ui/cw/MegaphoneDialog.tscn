@@ -17,12 +17,15 @@ region = Rect2(1, 233, 266, 156)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yv3r7"]
 content_margin_left = 2.0
+content_margin_top = 1.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bu6e3"]
 content_margin_left = 2.0
+content_margin_top = 1.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fm62e"]
 content_margin_left = 2.0
+content_margin_top = 1.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_89"]
 atlas = ExtResource("6_ae2r6")
@@ -64,12 +67,12 @@ region = Rect2(424, 325, 47, 18)
 atlas = ExtResource("6_ae2r6")
 region = Rect2(412, 258, 41, 20)
 
-[node name="MegaphoneDialog" type="Control" unique_id=1403916596]
+[node name="MegaphoneDialog" type="Control" unique_id=509056871]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_o8sdv")
 
-[node name="Background1" type="TextureRect" parent="." unique_id=609211935]
+[node name="Background1" type="TextureRect" parent="." unique_id=491144714]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 131.0
@@ -77,7 +80,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 expand_mode = 1
 
-[node name="Background2" type="TextureRect" parent="." unique_id=492222325]
+[node name="Background2" type="TextureRect" parent="." unique_id=1639440182]
 layout_mode = 0
 offset_right = 266.0
 offset_bottom = 156.0
@@ -85,7 +88,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_2")
 expand_mode = 1
 
-[node name="Prompt0" type="Control" parent="." unique_id=12261122]
+[node name="Prompt0" type="Control" parent="." unique_id=1205960013]
 anchors_preset = 0
 offset_left = 63.0
 offset_top = 22.0
@@ -96,7 +99,7 @@ script = ExtResource("3_n5v3c")
 text = "What would you like to say in"
 font = ExtResource("4_lof4q")
 
-[node name="Prompt1" type="Control" parent="." unique_id=1917393157]
+[node name="Prompt1" type="Control" parent="." unique_id=1019187061]
 anchors_preset = 0
 offset_left = 63.0
 offset_top = 37.0
@@ -107,7 +110,7 @@ script = ExtResource("3_n5v3c")
 text = "Megaphone?"
 font = ExtResource("4_lof4q")
 
-[node name="Edit" type="LineEdit" parent="." unique_id=1366008921]
+[node name="Edit" type="LineEdit" parent="." unique_id=1561534241]
 layout_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxEmpty_yv3r7")
 theme_override_styles/read_only = SubResource("StyleBoxEmpty_bu6e3")
@@ -118,15 +121,15 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/caret_color = Color(0, 0, 0, 1)
 max_length = 60
 
-[node name="Whisper" type="Control" parent="." unique_id=1383902162]
+[node name="Whisper" type="Control" parent="." unique_id=1740382171]
 anchors_preset = 0
-offset_left = 19.0
-offset_top = 94.0
-offset_right = 31.0
-offset_bottom = 106.0
+offset_left = 21.0
+offset_top = 95.0
+offset_right = 33.0
+offset_bottom = 107.0
 script = ExtResource("5_cu83j")
 
-[node name="OK" type="TextureButton" parent="." unique_id=1779859057]
+[node name="OK" type="TextureButton" parent="." unique_id=1514310149]
 layout_mode = 0
 focus_mode = 0
 texture_normal = SubResource("AtlasTexture_89")
@@ -135,7 +138,7 @@ texture_hover = SubResource("AtlasTexture_92")
 texture_disabled = SubResource("AtlasTexture_91")
 texture_focused = SubResource("AtlasTexture_93")
 
-[node name="Cancel" type="TextureButton" parent="." unique_id=674557656]
+[node name="Cancel" type="TextureButton" parent="." unique_id=893164347]
 layout_mode = 0
 focus_mode = 0
 texture_normal = SubResource("AtlasTexture_99")

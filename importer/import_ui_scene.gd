@@ -27,6 +27,7 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"ChannelWindow": "res://ui/channel_window.gd", "RequestNotice": "res://ui/request_notice.gd",
 		"UserListWindow": "res://ui/user_list_window.gd", "NamePromptDialog": "res://ui/name_prompt_dialog.gd",
 		"MegaphoneDialog": "res://ui/megaphone_dialog.gd",
+		"ItemMegaphoneDialog": "res://ui/item_megaphone_dialog.gd",
 		"CraftingWindow": "res://ui/crafting_window.gd", "CraftingGauge": "res://ui/crafting_gauge.gd",
 		"CitizenshipInfoWindow": "res://ui/citizenship_info_window.gd",
 		"CitizenshipContractWindow": "res://ui/citizenship_contract_window.gd",
