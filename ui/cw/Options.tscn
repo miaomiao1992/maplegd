@@ -111,6 +111,10 @@ region = Rect2(57, 1035, 12, 12)
 atlas = ExtResource("3_tlebr")
 region = Rect2(360, 498, 357, 245)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_discord"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(360, 678, 357, 33)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_44"]
 atlas = ExtResource("3_tlebr")
 region = Rect2(360, 854, 358, 125)
@@ -1835,6 +1839,53 @@ offset_bottom = 266.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Show Chat Timestamps"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="Backgrnd1" type="TextureRect" parent="Social" unique_id=1846305517]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 298.0
+offset_right = 366.0
+offset_bottom = 331.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_discord")
+
+[node name="check_discordPresence" type="Control" parent="Social" unique_id=1204873391]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 315.0
+offset_right = 145.0
+offset_bottom = 327.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_DiscordLabel" type="Control" parent="Social" unique_id=958331627]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 309.0
+offset_right = 117.0
+offset_bottom = 331.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Discord"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_DiscordDesc" type="Control" parent="Social" unique_id=1713942285]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 309.0
+offset_right = 366.0
+offset_bottom = 331.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Show Rich Presence"
 font = ExtResource("9_krhly")
 font_size = 11
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)

@@ -52,6 +52,8 @@ const DEFAULTS: Dictionary[String, Array] = {
 	"shot_count": [5, 2, 10],
 	"shot_auto": [1, 0, 1],
 	"language": [0, 0, 0],
+	# Clone-only: Discord Rich Presence, off by default (the user, 2026-10-25; Options' Social tab).
+	"discord_presence": [0, 0, 1],
 	# Controller.
 	"controller": [0, 0, 1],
 	"stick_sensitivity": [50, 0, 99],

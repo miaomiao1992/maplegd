@@ -100,6 +100,7 @@ const CONTROL_KEYS: Dictionary[String, String] = {
 	"social/check:inviteParty": "party_invite", "social/check:trade": "trade",
 	"social/check:inviteFriend": "friend_request", "social/check:friendLoginAlarm": "friend_login",
 	"social/check:chatTimeStamp": "chat_timestamp", "social/slider:chatFontsize": "chat_font",
+	"social/check:discordPresence": "discord_presence",
 	"controller/check:Controller": "controller", "controller/slider:StickSensitivity": "stick_sensitivity",
 	"controller/combo:DPadSlots": "dpad_slots", "controller/check:TriggerMode": "trigger_mode",
 }

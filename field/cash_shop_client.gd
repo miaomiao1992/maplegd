@@ -366,6 +366,9 @@ func leave() -> void:
 
 
 func _open() -> void:
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(_field)
+	if presence != null:
+		presence.set_cash_shop(true)
 	_hud.exclusive_gate.clear()
 	stage = CashShopStage.create()
 	if stage == null:
@@ -400,6 +403,9 @@ func _open() -> void:
 
 
 func _close() -> void:
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(_field)
+	if presence != null:
+		presence.set_cash_shop(false)
 	_hud.close_cash_shop()
 	stage = null
 	_queue.clear()

@@ -14,8 +14,10 @@ extends Node
 
 ## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off.
 const APP_ID: String = "1563494125100339200"
-## The player's choice, as [section] presence / enabled = false to turn it off.
-const SETTINGS_PATH: String = "user://discord.cfg"
+## The player's choice: the Options Social tab's "Discord" check ([GameOptions] "discord_presence"), off by default
+## (the user, 2026-10-25), checked about once a second so a change turns presence on or off at once.
+const OPTION_KEY: String = "discord_presence"
+const ENABLE_CHECK_S: float = 1.0
 const MIN_SEND_INTERVAL_S: float = 4.0
 const SETTLE_S: float = 0.5
 const PARTY_MAX: int = 6
@@ -48,6 +50,7 @@ var _login_channel: int = -1
 var _dirty: bool = false
 var _dirty_since_s: float = 0.0
 var _last_sent_s: float = -INF
+var _enable_checked_s: float = -INF
 
 
 ## The autoload, or null where it isn't loaded.
@@ -56,17 +59,16 @@ static func of(node: Node) -> DiscordPresenceNode:
 
 
 func _ready() -> void:
-	if APP_ID.is_empty() or not _is_enabled():
+	if APP_ID.is_empty():
 		set_process(false)
-		return
-	_client = DiscordRichPresence.new()
-	_client.name = &"Client"
-	_client.app_id = APP_ID
-	add_child(_client)
 
 
 func _process(_delta: float) -> void:
-	if not _dirty:
+	var now_s: float = _now_s()
+	if now_s - _enable_checked_s >= ENABLE_CHECK_S:
+		_enable_checked_s = now_s
+		_apply_enabled(_is_enabled())
+	if not _dirty or _client == null:
 		return
 	var now: float = _now_s()
 	if now - _dirty_since_s < SETTLE_S or now - _last_sent_s < MIN_SEND_INTERVAL_S:
@@ -191,7 +193,18 @@ static func _now_s() -> float:
 
 
 static func _is_enabled() -> bool:
-	var settings := ConfigFile.new()
-	if settings.load(SETTINGS_PATH) != OK:
-		return true
-	return bool(settings.get_value("presence", "enabled", true))
+	return GameOptions.instance != null and GameOptions.instance.get_value(OPTION_KEY) != 0
+
+
+## Connects (sending the current activity soon) or disconnects as the option says.
+func _apply_enabled(enabled: bool) -> void:
+	if enabled and _client == null:
+		_client = DiscordRichPresence.new()
+		_client.name = &"Client"
+		_client.app_id = APP_ID
+		add_child(_client)
+		_mark_dirty()
+	elif not enabled and _client != null:
+		_client.clear_activity()
+		_client.queue_free()
+		_client = null
