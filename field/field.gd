@@ -345,6 +345,12 @@ func _ready() -> void:
 	quests.quest_completable.connect(_on_quest_completable)
 	bgm.name = "Bgm"
 	add_child(bgm)
+	var options := GameOptions.get_options()
+	options.applied.connect(bgm.refresh_volume)
+	# A resolution saved from the Options window wins over the project settings (CW only: the v83 comparisons
+	# keep their 800x600).
+	if options.has_saved_display() and Assets.get_client_name(Assets.root) == "cw":
+		options.apply_display.call_deferred()
 	# Distance volume is measured from the local character (audio.md 9).
 	Sfx.get_listener = func() -> Variant:
 		if is_instance_valid(player):
@@ -2881,6 +2887,9 @@ func _spawn_player() -> void:
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
+	var options := GameOptions.get_options()
+	if options.character_name != player_stats.character_name:
+		options.load_social(player_stats.character_name)
 	player.get_held_skill = hud.key_router.get_held_skill
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)

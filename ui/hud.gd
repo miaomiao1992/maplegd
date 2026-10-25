@@ -53,6 +53,9 @@ var quest_window: QuestWindow
 var minimap: MinimapWindow
 var world_map: WorldMapWindow
 var channel_window: ChannelWindow
+var options_window: OptionsWindow
+## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
+var is_resolution_locked: Callable = func() -> bool: return false
 ## The current map (for the world map), set by the field.
 var get_map_id: Callable = func() -> int: return 0
 var quest_helper: QuestHelper
@@ -172,6 +175,8 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 				toggle_item_window()
 			elif menu == "menu" and entry == "Channel":
 				channel_window_wanted.emit()
+			elif menu == "menu" and entry == "GameOpt":
+				open_options_window()
 			elif menu == "shortcut" and entry == "Comm":
 				toggle_user_list(UserListWindow.Tab.BUDDY)
 			elif menu == "shortcut" and entry == "Party":
@@ -595,6 +600,18 @@ func show_user_menu(items: Array[Array], at: Vector2) -> void:
 	var menu := UiContextMenu.open_user(items, _root.get_global_transform_with_canvas().affine_inverse() * at, _root.size)
 	_root.add_child(menu)
 	_raise_popups()
+
+
+## Opens the Options window (modal, centered; ui-windows.md 73d), one at a time.
+func open_options_window() -> void:
+	if is_instance_valid(options_window) and not options_window.is_queued_for_deletion():
+		return
+	options_window = OptionsWindow.create()
+	options_window.is_resolution_locked = is_resolution_locked
+	options_window.question_wanted.connect(func(text: String, on_yes: Callable, on_no: Callable) -> void:
+		ask_yes_no(text, on_yes, on_no))
+	options_window.notice_wanted.connect(show_notice)
+	_show_modal(options_window)
 
 
 ## Shows [param dialog] modal, centered.

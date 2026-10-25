@@ -1,0 +1,2081 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/options_window.gd" id="1_re4o6"]
+[ext_resource type="Resource" path="res://assets_cw/ui/Options.tres" id="2_tsxsc"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Options.png" id="3_tlebr"]
+[ext_resource type="Script" path="res://ui/options_combo_box.gd" id="4_8fr0q"]
+[ext_resource type="Script" path="res://ui/ui_check_box.gd" id="5_pq6bp"]
+[ext_resource type="Script" path="res://ui/ui_slider.gd" id="6_w50q4"]
+[ext_resource type="Script" path="res://ui/ui_static_text.gd" id="7_40a2i"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="8_ttmn6"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="9_krhly"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="10_t2h35"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 1, 375, 495)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(793, 854, 71, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(737, 1, 71, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 1013, 71, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(810, 1, 71, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(74, 1013, 71, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(719, 498, 71, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(147, 1013, 71, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(792, 498, 71, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(220, 1013, 71, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(720, 854, 71, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cp1fj"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(378, 1, 357, 143)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pxr2w"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(378, 240, 357, 162)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 854, 357, 157)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xvgwo"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 498, 357, 253)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q52v7"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 810, 357, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(857, 1013, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_27"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(871, 1013, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_29"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(15, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(1, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_30"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(29, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(43, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(71, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_32"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(57, 1035, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(360, 498, 357, 245)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(360, 854, 358, 125)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(293, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(360, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(494, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(427, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(561, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(628, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(762, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(695, 1013, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(865, 498, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(866, 854, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(843, 1013, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("3_tlebr")
+region = Rect2(829, 1013, 12, 12)
+
+[node name="Options" type="Control" unique_id=593402407]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+script = ExtResource("1_re4o6")
+layout = ExtResource("2_tsxsc")
+
+[node name="Back" type="TextureRect" parent="." unique_id=405978655]
+layout_mode = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="Tabs" type="Control" parent="." unique_id=1298067001]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Disabled0" type="TextureRect" parent="Tabs" unique_id=340946088]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 25.0
+offset_right = 81.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_19")
+expand_mode = 1
+
+[node name="Enabled0" type="TextureRect" parent="Tabs" unique_id=1335368524]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 81.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_14")
+expand_mode = 1
+
+[node name="Disabled1" type="TextureRect" parent="Tabs" unique_id=1054225590]
+layout_mode = 0
+offset_left = 81.0
+offset_top = 25.0
+offset_right = 152.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_20")
+expand_mode = 1
+
+[node name="Enabled1" type="TextureRect" parent="Tabs" unique_id=625047642]
+layout_mode = 0
+offset_left = 81.0
+offset_top = 24.0
+offset_right = 152.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_15")
+expand_mode = 1
+
+[node name="Disabled2" type="TextureRect" parent="Tabs" unique_id=872596253]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 25.0
+offset_right = 223.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_21")
+expand_mode = 1
+
+[node name="Enabled2" type="TextureRect" parent="Tabs" unique_id=924470051]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 24.0
+offset_right = 223.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_16")
+expand_mode = 1
+
+[node name="Disabled3" type="TextureRect" parent="Tabs" unique_id=464218087]
+layout_mode = 0
+offset_left = 223.0
+offset_top = 25.0
+offset_right = 294.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_22")
+expand_mode = 1
+
+[node name="Enabled3" type="TextureRect" parent="Tabs" unique_id=165030873]
+layout_mode = 0
+offset_left = 223.0
+offset_top = 24.0
+offset_right = 294.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_17")
+expand_mode = 1
+
+[node name="Disabled4" type="TextureRect" parent="Tabs" unique_id=552872152]
+layout_mode = 0
+offset_left = 294.0
+offset_top = 25.0
+offset_right = 365.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_23")
+expand_mode = 1
+
+[node name="Enabled4" type="TextureRect" parent="Tabs" unique_id=111514269]
+layout_mode = 0
+offset_left = 294.0
+offset_top = 24.0
+offset_right = 365.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_18")
+expand_mode = 1
+
+[node name="Graphic" type="Control" parent="." unique_id=1633019029]
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+
+[node name="Backgrnd0" type="TextureRect" parent="Graphic" unique_id=1267447416]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 196.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_cp1fj")
+
+[node name="Backgrnd1" type="TextureRect" parent="Graphic" unique_id=2133540067]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 196.0
+offset_right = 366.0
+offset_bottom = 358.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_pxr2w")
+
+[node name="combo_resolution" type="Control" parent="Graphic" unique_id=1433868641]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 59.0
+offset_right = 357.0
+offset_bottom = 76.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray(" 800 x  600 ( Not Recommended )", "1024 x  768", "1280 x  720", "1366 x  768", "1920 x 1080", "1920 x 1200", "2560 x 1440", "2560 x 1600", "2732 x 1536", "3840 x 2160", " 800 x  600 ( Full Screen, Not Recommended )", "1024 x  768 ( Full Screen )", "1280 x  720 ( Full Screen )", "1366 x  768 ( Full Screen )", "1920 x 1080 ( Full Screen )", "1920 x 1200 ( Full Screen )", "2560 x 1440 ( Full Screen )", "2560 x 1600 ( Full Screen )", "2732 x 1536 ( Full Screen )", "3840 x 2160 ( Full Screen )")
+text_at = Vector2(6, 2)
+
+[node name="check_maxResolutionShortcutNotUsed" type="Control" parent="Graphic" unique_id=1875040256]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 90.0
+offset_right = 145.0
+offset_bottom = 102.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_vsync" type="Control" parent="Graphic" unique_id=2116746107]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 115.0
+offset_right = 145.0
+offset_bottom = 127.0
+script = ExtResource("5_pq6bp")
+
+[node name="combo_uiResolution" type="Control" parent="Graphic" unique_id=1700453154]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 149.0
+offset_right = 357.0
+offset_bottom = 166.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("Default Ratio", "Default Ratio (Filter Applied)", "Ideal Ratio")
+
+[node name="check_uiAlpha" type="Control" parent="Graphic" unique_id=186365107]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 180.0
+offset_right = 145.0
+offset_bottom = 192.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_alphaMine" type="Control" parent="Graphic" unique_id=514528240]
+anchors_preset = 0
+offset_left = 162.0
+offset_top = 217.0
+offset_right = 329.0
+offset_bottom = 231.0
+script = ExtResource("6_w50q4")
+positions = 81
+
+[node name="slider_alphaOther" type="Control" parent="Graphic" unique_id=1144964955]
+anchors_preset = 0
+offset_left = 162.0
+offset_top = 248.0
+offset_right = 329.0
+offset_bottom = 262.0
+script = ExtResource("6_w50q4")
+positions = 101
+
+[node name="combo_damage" type="Control" parent="Graphic" unique_id=664656035]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 278.0
+offset_right = 357.0
+offset_bottom = 295.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("Basic Numbers", "Cascading Numbers", "Blade Effects", "Mini Basic Numbers", "Mini Cascading Numbers", "Mini Blade Effects")
+
+[node name="slider_damageSkin" type="Control" parent="Graphic" unique_id=1815478600]
+anchors_preset = 0
+offset_left = 162.0
+offset_top = 312.0
+offset_right = 329.0
+offset_bottom = 326.0
+script = ExtResource("6_w50q4")
+positions = 4
+
+[node name="check_petBack" type="Control" parent="Graphic" unique_id=1527713896]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 341.0
+offset_right = 145.0
+offset_bottom = 353.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_Resolution" type="Control" parent="Graphic" unique_id=2145515357]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 53.0
+offset_right = 117.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Resolution"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_Windowed" type="Control" parent="Graphic" unique_id=2106275743]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 85.0
+offset_right = 117.0
+offset_bottom = 107.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Windowed"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MaxResolutionShortcutExplanation" type="Control" parent="Graphic" unique_id=1340653148]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 85.0
+offset_right = 365.0
+offset_bottom = 107.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Enable Alt + Enter For Fullscreen"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_UISize" type="Control" parent="Graphic" unique_id=1137393827]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 143.0
+offset_right = 117.0
+offset_bottom = 172.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "UI Size"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_EnableVSyncDescription" type="Control" parent="Graphic" unique_id=413573080]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 110.0
+offset_right = 365.0
+offset_bottom = 132.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Enable V-Sync"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_VSyncLable" type="Control" parent="Graphic" unique_id=2132229772]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 110.0
+offset_right = 117.0
+offset_bottom = 132.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "V-Sync"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_UIFadeLabel" type="Control" parent="Graphic" unique_id=473008597]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 175.0
+offset_right = 117.0
+offset_bottom = 197.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "UI Fade"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_UIAlphaDescription" type="Control" parent="Graphic" unique_id=516934087]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 175.0
+offset_right = 365.0
+offset_bottom = 197.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "UI Is Transparent During Battle"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_MySkillTransparency" type="Control" parent="Graphic" unique_id=1195835875]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 208.0
+offset_right = 117.0
+offset_bottom = 237.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "My Skill Opacity"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_DamageSkinEffects" type="Control" parent="Graphic" unique_id=1530377712]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 272.0
+offset_right = 117.0
+offset_bottom = 301.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Damage Skin Effects"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_DamageSkinDisplayLabel" type="Control" parent="Graphic" unique_id=1713866033]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 304.0
+offset_right = 117.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Damage Skin Display"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_PetsBackLabel" type="Control" parent="Graphic" unique_id=740560707]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 336.0
+offset_right = 117.0
+offset_bottom = 358.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Pets Back"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_OtherSkillTransparencyLabel" type="Control" parent="Graphic" unique_id=495112197]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 240.0
+offset_right = 117.0
+offset_bottom = 269.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Other Skill Opacity"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MySkillTransparency0Percent" type="Control" parent="Graphic" unique_id=978317244]
+anchors_preset = 0
+offset_left = 122.0
+offset_top = 208.0
+offset_right = 163.0
+offset_bottom = 237.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "20%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MySkillTransparency100Percent" type="Control" parent="Graphic" unique_id=440015456]
+anchors_preset = 0
+offset_left = 324.0
+offset_top = 208.0
+offset_right = 366.0
+offset_bottom = 237.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_DamageSkinDisplayMin" type="Control" parent="Graphic" unique_id=124278541]
+anchors_preset = 0
+offset_left = 122.0
+offset_top = 304.0
+offset_right = 163.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Min"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_DamageSkinDisplayMax" type="Control" parent="Graphic" unique_id=1450389061]
+anchors_preset = 0
+offset_left = 324.0
+offset_top = 304.0
+offset_right = 366.0
+offset_bottom = 333.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Max"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_PetsBackDescription" type="Control" parent="Graphic" unique_id=1045957165]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 336.0
+offset_right = 366.0
+offset_bottom = 358.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Show Pets Behind Your Character"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_OtherSkillTransparency0Percent" type="Control" parent="Graphic" unique_id=2084393916]
+anchors_preset = 0
+offset_left = 122.0
+offset_top = 240.0
+offset_right = 163.0
+offset_bottom = 269.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_OtherSkillTransparency100Percent" type="Control" parent="Graphic" unique_id=97078357]
+anchors_preset = 0
+offset_left = 324.0
+offset_top = 240.0
+offset_right = 366.0
+offset_bottom = 269.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="Sound" type="Control" parent="." unique_id=28402350]
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+
+[node name="Backgrnd0" type="TextureRect" parent="Sound" unique_id=809457723]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 210.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_25")
+
+[node name="slider_volMV" type="Control" parent="Sound" unique_id=1246465798]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 62.0
+offset_right = 276.0
+offset_bottom = 76.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="check_muteMV" type="Control" parent="Sound" unique_id=2045090272]
+anchors_preset = 0
+offset_left = 320.0
+offset_top = 62.0
+offset_right = 332.0
+offset_bottom = 74.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_volBG" type="Control" parent="Sound" unique_id=1330799806]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 93.0
+offset_right = 276.0
+offset_bottom = 107.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="check_muteBG" type="Control" parent="Sound" unique_id=79945930]
+anchors_preset = 0
+offset_left = 320.0
+offset_top = 94.0
+offset_right = 332.0
+offset_bottom = 106.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_volSE" type="Control" parent="Sound" unique_id=358485580]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 126.0
+offset_right = 276.0
+offset_bottom = 140.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="check_muteSE" type="Control" parent="Sound" unique_id=2051616252]
+anchors_preset = 0
+offset_left = 320.0
+offset_top = 126.0
+offset_right = 332.0
+offset_bottom = 138.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_volMSE" type="Control" parent="Sound" unique_id=658733692]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 157.0
+offset_right = 276.0
+offset_bottom = 171.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="check_muteMSE" type="Control" parent="Sound" unique_id=1003688034]
+anchors_preset = 0
+offset_left = 320.0
+offset_top = 158.0
+offset_right = 332.0
+offset_bottom = 170.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_volSSE" type="Control" parent="Sound" unique_id=1494905854]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 189.0
+offset_right = 276.0
+offset_bottom = 203.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="check_muteSSE" type="Control" parent="Sound" unique_id=238879851]
+anchors_preset = 0
+offset_left = 320.0
+offset_top = 190.0
+offset_right = 332.0
+offset_bottom = 202.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_MasterVolumeLabel" type="Control" parent="Sound" unique_id=866971310]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 53.0
+offset_right = 117.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Master Volume"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_BGMLabel" type="Control" parent="Sound" unique_id=1001787540]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 85.0
+offset_right = 117.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "BGM"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_NormalSFXLabel" type="Control" parent="Sound" unique_id=985691119]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 117.0
+offset_right = 117.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Normal SFX"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MonsterSFXLabel" type="Control" parent="Sound" unique_id=2042799501]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 149.0
+offset_right = 117.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Monster SFX"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_SkillSFX_Label" type="Control" parent="Sound" unique_id=571981732]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 181.0
+offset_right = 117.0
+offset_bottom = 210.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Skill SFX"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MasterVolumeMute" type="Control" parent="Sound" unique_id=1439078823]
+anchors_preset = 0
+offset_left = 335.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_BGMMute" type="Control" parent="Sound" unique_id=104766465]
+anchors_preset = 0
+offset_left = 335.0
+offset_top = 85.0
+offset_right = 366.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_NormalSFXMute" type="Control" parent="Sound" unique_id=789105432]
+anchors_preset = 0
+offset_left = 335.0
+offset_top = 117.0
+offset_right = 366.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_MonsterSFXMute" type="Control" parent="Sound" unique_id=326059719]
+anchors_preset = 0
+offset_left = 335.0
+offset_top = 149.0
+offset_right = 366.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_SkillSFXMute" type="Control" parent="Sound" unique_id=774183402]
+anchors_preset = 0
+offset_left = 335.0
+offset_top = 181.0
+offset_right = 366.0
+offset_bottom = 210.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_MasterVolume0Percent" type="Control" parent="Sound" unique_id=1224941063]
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 53.0
+offset_right = 152.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_BGM0Percent" type="Control" parent="Sound" unique_id=1532562858]
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 85.0
+offset_right = 152.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_NormalSFX0Percent" type="Control" parent="Sound" unique_id=109536584]
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 117.0
+offset_right = 152.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MonsterSFX0Percent" type="Control" parent="Sound" unique_id=1903222946]
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 149.0
+offset_right = 152.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_SkillSFX0Percent" type="Control" parent="Sound" unique_id=560936969]
+anchors_preset = 0
+offset_left = 126.0
+offset_top = 181.0
+offset_right = 152.0
+offset_bottom = 210.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MasterVolume100Percent" type="Control" parent="Sound" unique_id=465934222]
+anchors_preset = 0
+offset_left = 276.0
+offset_top = 53.0
+offset_right = 307.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_BGM100Percent" type="Control" parent="Sound" unique_id=1565612460]
+anchors_preset = 0
+offset_left = 276.0
+offset_top = 85.0
+offset_right = 307.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_NormalSFX100Percent" type="Control" parent="Sound" unique_id=1390879373]
+anchors_preset = 0
+offset_left = 276.0
+offset_top = 117.0
+offset_right = 307.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MonsterSFX100Percent" type="Control" parent="Sound" unique_id=228842634]
+anchors_preset = 0
+offset_left = 276.0
+offset_top = 149.0
+offset_right = 307.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_SkillSFX100Percent" type="Control" parent="Sound" unique_id=1563053631]
+anchors_preset = 0
+offset_left = 276.0
+offset_top = 181.0
+offset_right = 307.0
+offset_bottom = 210.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="Game" type="Control" parent="." unique_id=2109470532]
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+
+[node name="Backgrnd0" type="TextureRect" parent="Game" unique_id=1821351805]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 306.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_xvgwo")
+
+[node name="Backgrnd1" type="TextureRect" parent="Game" unique_id=1969946330]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 306.0
+offset_right = 366.0
+offset_bottom = 348.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_q52v7")
+
+[node name="slider_flashHP" type="Control" parent="Game" unique_id=20173481]
+anchors_preset = 0
+offset_left = 163.0
+offset_top = 63.0
+offset_right = 330.0
+offset_bottom = 77.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="slider_flashMP" type="Control" parent="Game" unique_id=43249728]
+anchors_preset = 0
+offset_left = 163.0
+offset_top = 95.0
+offset_right = 330.0
+offset_bottom = 109.0
+script = ExtResource("6_w50q4")
+positions = 20
+
+[node name="combo_monster" type="Control" parent="Game" unique_id=1191854566]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 124.0
+offset_right = 357.0
+offset_bottom = 141.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("No Labels", "Show Name Only", "Show HP Only", "Show Name and HP")
+
+[node name="combo_filetype" type="Control" parent="Game" unique_id=1331152327]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 164.0
+offset_right = 357.0
+offset_bottom = 181.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("JPEG", "PNG")
+
+[node name="combo_loc" type="Control" parent="Game" unique_id=138294375]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 197.0
+offset_right = 357.0
+offset_bottom = 214.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("MapleStory Folder", "Desktop", "C:\\")
+
+[node name="check_inarow" type="Control" parent="Game" unique_id=909354285]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 231.0
+offset_right = 145.0
+offset_bottom = 243.0
+script = ExtResource("5_pq6bp")
+
+[node name="edit_inarow" type="Control" parent="Game" unique_id=169017092]
+anchors_preset = 0
+offset_left = 136.0
+offset_top = 248.0
+offset_right = 158.0
+offset_bottom = 264.0
+script = ExtResource("10_t2h35")
+font = ExtResource("8_ttmn6")
+color = Color(0, 0, 0, 1)
+
+[node name="button_inarowUp" type="TextureButton" parent="Game" unique_id=1756827003]
+layout_mode = 0
+offset_left = 193.0
+offset_top = 250.0
+offset_right = 193.0
+offset_bottom = 250.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_26")
+texture_pressed = SubResource("AtlasTexture_27")
+texture_hover = SubResource("AtlasTexture_29")
+texture_disabled = SubResource("AtlasTexture_28")
+metadata/id = 5011
+
+[node name="button_inarowDown" type="TextureButton" parent="Game" unique_id=948236989]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 250.0
+offset_right = 206.0
+offset_bottom = 250.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_30")
+texture_pressed = SubResource("AtlasTexture_31")
+texture_hover = SubResource("AtlasTexture_33")
+texture_disabled = SubResource("AtlasTexture_32")
+metadata/id = 5012
+
+[node name="check_auto" type="Control" parent="Game" unique_id=877724272]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 278.0
+offset_right = 145.0
+offset_bottom = 290.0
+script = ExtResource("5_pq6bp")
+
+[node name="combo_language" type="Control" parent="Game" unique_id=1441582586]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 310.0
+offset_right = 357.0
+offset_bottom = 327.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("English")
+
+[node name="staticText_HPWarningLabel" type="Control" parent="Game" unique_id=1176329828]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 53.0
+offset_right = 117.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "HP Warning"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MPWarningLabel" type="Control" parent="Game" unique_id=635672969]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 86.0
+offset_right = 117.0
+offset_bottom = 115.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "MP Warning"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_EnemyInfoLabel" type="Control" parent="Game" unique_id=501370058]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 119.0
+offset_right = 117.0
+offset_bottom = 148.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Enemy Info"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_ScreenshotFileFormatLabel" type="Control" parent="Game" unique_id=416989413]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 159.0
+offset_right = 117.0
+offset_bottom = 188.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Screenshot File Format"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_ScreenshotLocationLabel" type="Control" parent="Game" unique_id=1591150967]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 192.0
+offset_right = 117.0
+offset_bottom = 221.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Screenshot Location"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_BurstScreenshotLabel" type="Control" parent="Game" unique_id=1008822726]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 225.0
+offset_right = 117.0
+offset_bottom = 268.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Burst Screenshot"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_AutoScreenshotLabel" type="Control" parent="Game" unique_id=657857533]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 272.0
+offset_right = 117.0
+offset_bottom = 294.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Auto Screenshot"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_LanguageLabel" type="Control" parent="Game" unique_id=278677013]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 305.0
+offset_right = 117.0
+offset_bottom = 348.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Language"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_HPWarning0_" type="Control" parent="Game" unique_id=635092030]
+anchors_preset = 0
+offset_left = 123.0
+offset_top = 53.0
+offset_right = 164.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_HPWarning100_" type="Control" parent="Game" unique_id=1467698749]
+anchors_preset = 0
+offset_left = 325.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MPWarning0_" type="Control" parent="Game" unique_id=755979075]
+anchors_preset = 0
+offset_left = 123.0
+offset_top = 86.0
+offset_right = 164.0
+offset_bottom = 115.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_MPWarning100_" type="Control" parent="Game" unique_id=1266458216]
+anchors_preset = 0
+offset_left = 325.0
+offset_top = 86.0
+offset_right = 366.0
+offset_bottom = 115.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100%"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_ContinousCapture" type="Control" parent="Game" unique_id=1717365858]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 230.0
+offset_right = 366.0
+offset_bottom = 242.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Continuous Capture"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_MinMaxBurst" type="Control" parent="Game" unique_id=204125476]
+anchors_preset = 0
+offset_left = 221.0
+offset_top = 248.0
+offset_right = 366.0
+offset_bottom = 263.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "2 to 10 Shots Available"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_AutoSSDesc" type="Control" parent="Game" unique_id=1541889518]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 272.0
+offset_right = 366.0
+offset_bottom = 294.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Auto-Capture Memorable Moments"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_BurstScreenshotShots" type="Control" parent="Game" unique_id=1420255008]
+anchors_preset = 0
+offset_left = 160.0
+offset_top = 248.0
+offset_right = 189.0
+offset_bottom = 263.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Shots"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 1
+align_vertical = 1
+
+[node name="check_itemNameEnglish" type="Control" parent="Game" unique_id=735989102]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 332.0
+offset_right = 145.0
+offset_bottom = 344.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_ItemNameEnglish" type="Control" parent="Game" unique_id=157189916]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 331.0
+offset_right = 366.0
+offset_bottom = 343.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Display all item names in English"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="Social" type="Control" parent="." unique_id=321280399]
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+
+[node name="Backgrnd0" type="TextureRect" parent="Social" unique_id=593287382]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 298.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_43")
+
+[node name="check_whisper" type="Control" parent="Social" unique_id=709904552]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 59.0
+offset_right = 145.0
+offset_bottom = 71.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_inviteTalk" type="Control" parent="Social" unique_id=1648853309]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 84.0
+offset_right = 145.0
+offset_bottom = 96.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_talkFriend" type="Control" parent="Social" unique_id=675748910]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 109.0
+offset_right = 145.0
+offset_bottom = 121.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_inviteParty" type="Control" parent="Social" unique_id=37555031]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 142.0
+offset_right = 145.0
+offset_bottom = 154.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_trade" type="Control" parent="Social" unique_id=1212220193]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 167.0
+offset_right = 145.0
+offset_bottom = 179.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_inviteFriend" type="Control" parent="Social" unique_id=1734533601]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 192.0
+offset_right = 145.0
+offset_bottom = 204.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_friendLoginAlarm" type="Control" parent="Social" unique_id=1755895516]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 217.0
+offset_right = 145.0
+offset_bottom = 229.0
+script = ExtResource("5_pq6bp")
+
+[node name="check_chatTimeStamp" type="Control" parent="Social" unique_id=1490571807]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 250.0
+offset_right = 145.0
+offset_bottom = 262.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_chatFontsize" type="Control" parent="Social" unique_id=656275902]
+anchors_preset = 0
+offset_left = 161.0
+offset_top = 278.0
+offset_right = 327.0
+offset_bottom = 292.0
+script = ExtResource("6_w50q4")
+positions = 4
+
+[node name="staticText_WhisperLabel" type="Control" parent="Social" unique_id=1528419003]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 53.0
+offset_right = 117.0
+offset_bottom = 75.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Whispers"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_ChatInviteLabel" type="Control" parent="Social" unique_id=173195965]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 78.0
+offset_right = 117.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Chat Invites"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_FriendChatLabel" type="Control" parent="Social" unique_id=241402958]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 103.0
+offset_right = 117.0
+offset_bottom = 125.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Friend Chat"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_PartyInvitesLabel" type="Control" parent="Social" unique_id=1144997642]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 136.0
+offset_right = 117.0
+offset_bottom = 158.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Party Invites"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_TradeRequestsLabel" type="Control" parent="Social" unique_id=701372903]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 161.0
+offset_right = 117.0
+offset_bottom = 183.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Trade Requests"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_FriendRequestLabel" type="Control" parent="Social" unique_id=1137325655]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 186.0
+offset_right = 117.0
+offset_bottom = 208.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Friend Request"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_FriendLoginLabel" type="Control" parent="Social" unique_id=1317299778]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 211.0
+offset_right = 117.0
+offset_bottom = 233.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Friend Login"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_MessageTimeLabel" type="Control" parent="Social" unique_id=601487509]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 244.0
+offset_right = 117.0
+offset_bottom = 266.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Message Time"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_ChatBoxFontSize" type="Control" parent="Social" unique_id=1161742903]
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 269.0
+offset_right = 120.0
+offset_bottom = 298.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Chat Box Font Size"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_WhisperDesc" type="Control" parent="Social" unique_id=1127626353]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 75.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Whispers"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_ChatInvitesDesc" type="Control" parent="Social" unique_id=368798477]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 78.0
+offset_right = 366.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Chat Invites"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_FriendChatDesc" type="Control" parent="Social" unique_id=1315784853]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 103.0
+offset_right = 366.0
+offset_bottom = 125.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Show Friend Chat"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_PartyInvitesDesc" type="Control" parent="Social" unique_id=1467394563]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 136.0
+offset_right = 366.0
+offset_bottom = 158.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Party Invites"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_TradeRequestDesc" type="Control" parent="Social" unique_id=743321837]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 161.0
+offset_right = 366.0
+offset_bottom = 183.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Trade Requests"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_FriendRequestDesc" type="Control" parent="Social" unique_id=965698541]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 186.0
+offset_right = 366.0
+offset_bottom = 208.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Friend Requests"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_FriendLoginDesc" type="Control" parent="Social" unique_id=1090233331]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 211.0
+offset_right = 366.0
+offset_bottom = 233.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Show Friend Login Alerts"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_MessageTimeDesc" type="Control" parent="Social" unique_id=1443601163]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 244.0
+offset_right = 366.0
+offset_bottom = 266.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Show Chat Timestamps"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_ChatBoxSmall" type="Control" parent="Social" unique_id=2120534663]
+anchors_preset = 0
+offset_left = 122.0
+offset_top = 269.0
+offset_right = 162.0
+offset_bottom = 298.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Small"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_ChatBoxLarge" type="Control" parent="Social" unique_id=1661813604]
+anchors_preset = 0
+offset_left = 323.0
+offset_top = 269.0
+offset_right = 366.0
+offset_bottom = 298.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Large"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="Controller" type="Control" parent="." unique_id=1382768903]
+anchors_preset = 0
+offset_right = 375.0
+offset_bottom = 495.0
+mouse_filter = 2
+
+[node name="Backgrnd0" type="TextureRect" parent="Controller" unique_id=776528854]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 53.0
+offset_right = 367.0
+offset_bottom = 178.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_44")
+
+[node name="staticText_ControllerLabel" type="Control" parent="Controller" unique_id=711792369]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 53.0
+offset_right = 117.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Controller"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_StickSensitivityLabel" type="Control" parent="Controller" unique_id=581058084]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 85.0
+offset_right = 117.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Stick Sensitivity"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_DPadSlotsLabel" type="Control" parent="Controller" unique_id=1786222209]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 117.0
+offset_right = 117.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "D-Pad Slots"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_SickSensitivity0" type="Control" parent="Controller" unique_id=528089619]
+anchors_preset = 0
+offset_left = 122.0
+offset_top = 85.0
+offset_right = 162.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "0"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_StickSensitivity100" type="Control" parent="Controller" unique_id=2136732687]
+anchors_preset = 0
+offset_left = 323.0
+offset_top = 85.0
+offset_right = 366.0
+offset_bottom = 114.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "100"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+
+[node name="staticText_ControllerDesc" type="Control" parent="Controller" unique_id=743831191]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 53.0
+offset_right = 366.0
+offset_bottom = 82.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Enable Controller Support"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="staticText_TriggerModeLabel" type="Control" parent="Controller" unique_id=135220096]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 149.0
+offset_right = 117.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Trigger Mode"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+center_offset = 1
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_TriggerModeDesc" type="Control" parent="Controller" unique_id=140391969]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 149.0
+offset_right = 366.0
+offset_bottom = 178.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Toggle Trigger Quickslots"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
+[node name="check_Controller" type="Control" parent="Controller" unique_id=1862012466]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 62.0
+offset_right = 145.0
+offset_bottom = 74.0
+script = ExtResource("5_pq6bp")
+
+[node name="slider_StickSensitivity" type="Control" parent="Controller" unique_id=2132703656]
+anchors_preset = 0
+offset_left = 161.0
+offset_top = 94.0
+offset_right = 327.0
+offset_bottom = 108.0
+script = ExtResource("6_w50q4")
+positions = 100
+
+[node name="combo_DPadSlots" type="Control" parent="Controller" unique_id=469691459]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 123.0
+offset_right = 357.0
+offset_bottom = 140.0
+script = ExtResource("4_8fr0q")
+items = PackedStringArray("Auto-Switch", "Always Standard", "Always Cross-Style")
+
+[node name="check_TriggerMode" type="Control" parent="Controller" unique_id=859505037]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 158.0
+offset_right = 145.0
+offset_bottom = 170.0
+script = ExtResource("5_pq6bp")
+
+[node name="OK" type="TextureButton" parent="." unique_id=1426687811]
+layout_mode = 0
+offset_left = 234.0
+offset_top = 469.0
+offset_right = 234.0
+offset_bottom = 469.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_2")
+texture_pressed = SubResource("AtlasTexture_3")
+texture_hover = SubResource("AtlasTexture_5")
+texture_disabled = SubResource("AtlasTexture_4")
+metadata/id = 1
+
+[node name="Cancel" type="TextureButton" parent="." unique_id=1436852794]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 469.0
+offset_right = 302.0
+offset_bottom = 469.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_6")
+texture_pressed = SubResource("AtlasTexture_7")
+texture_hover = SubResource("AtlasTexture_9")
+texture_disabled = SubResource("AtlasTexture_8")
+metadata/id = 2
+
+[node name="Close" type="TextureButton" parent="." unique_id=1500606099]
+layout_mode = 0
+offset_left = 355.0
+offset_top = 7.0
+offset_right = 355.0
+offset_bottom = 7.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_10")
+texture_pressed = SubResource("AtlasTexture_11")
+texture_hover = SubResource("AtlasTexture_13")
+texture_disabled = SubResource("AtlasTexture_12")
+metadata/id = 10

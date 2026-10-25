@@ -47,7 +47,8 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"CashShopCheckout": "res://ui/cash_shop_checkout.gd",
 		"CashShopPackageDialog": "res://ui/cash_shop_package_dialog.gd", "CashShopGuide": "res://ui/cash_shop_guide.gd",
 		"CrateUseDialog": "res://ui/crate_use_dialog.gd", "CrateResultWindow": "res://ui/crate_result_window.gd",
-		"PaletteResultWindow": "res://ui/palette_window.gd", "PaletteRestoreWindow": "res://ui/palette_window.gd"}
+		"PaletteResultWindow": "res://ui/palette_window.gd", "PaletteRestoreWindow": "res://ui/palette_window.gd",
+		"Options": "res://ui/options_window.gd"}
 
 
 func _initialize() -> void:
