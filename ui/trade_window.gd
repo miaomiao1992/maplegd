@@ -132,12 +132,12 @@ func build_extras() -> void:
 		add_child(_make_text(prefix + "Meso", FONT_SIZE, Color.BLACK,
 				Vector2(layout.get_vector(ROOT + "vector:%sMeso" % key))))
 	_add_warning()
-	var log := RoomChatLog.new()
-	log.name = String(LOG)
+	var chat_log := RoomChatLog.new()
+	chat_log.name = String(LOG)
 	var chat_lt := Vector2(layout.get_vector(ROOT + "vector:chat_lt")) + CHAT_INSET
-	log.position = chat_lt
-	log.size = Vector2(CHAT_WRAP_WIDTH, Vector2(layout.get_vector(ROOT + "vector:chat_rb")).y - chat_lt.y)
-	add_child(log)
+	chat_log.position = chat_lt
+	chat_log.size = Vector2(CHAT_WRAP_WIDTH, Vector2(layout.get_vector(ROOT + "vector:chat_rb")).y - chat_lt.y)
+	add_child(chat_log)
 	var scroll := UiScrollBar.new()
 	scroll.name = "Scroll"
 	scroll.pieces = "VScr4"
