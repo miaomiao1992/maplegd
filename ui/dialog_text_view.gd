@@ -7,6 +7,7 @@
 ## The typewriter reveal: [member revealed] counts ticks; a text piece takes its length + 1, icons and markers none.
 ## Only the text before the first menu item, list header or "#w" types out: the rest shows at once.
 ## Live (Heena's quest item): the underline row is the text cell's top + 14, 10 px below the bullet's top.
+## [member scroll] moves the text up (the NPC dialog's scroll bar, 8 px a step); a change resets the hover.
 class_name DialogTextView
 extends Control
 
@@ -54,6 +55,13 @@ var selected: int = -1:
 	set(value):
 		selected = value
 		queue_redraw()
+## How far the text is scrolled up, in px.
+var scroll: int = 0:
+	set(value):
+		if value != scroll:
+			scroll = value
+			_set_hovered(-1)
+			queue_redraw()
 @export var bullet: Texture2D
 @export var hovered_bullet: Texture2D
 
@@ -91,8 +99,28 @@ func move_selection(step: int) -> void:
 	selected = menu_items[clampi(menu_items.find(selected) + step, 0, menu_items.size() - 1)]
 
 
+## The scroll (a multiple of [param step]) that brings menu [param item] fully into a view [param height] tall, or
+## the current one when it shows already.
+func get_scroll_to(item: int, height: int, step: int) -> int:
+	var top: int = -1
+	var bottom: int = -1
+	for piece: DialogText.Piece in pieces:
+		if piece.menu == item:
+			top = piece.rect.position.y if top < 0 else mini(top, piece.rect.position.y)
+			bottom = maxi(bottom, piece.rect.end.y)
+	if top < 0:
+		return scroll
+	if top < scroll:
+		@warning_ignore("integer_division")
+		return top / step * step
+	if bottom > scroll + height:
+		return ceili(float(bottom - height) / step) * step
+	return scroll
+
+
 ## The menu item under [param at] (local), −1 for none.
 func get_menu_at(at: Vector2) -> int:
+	at.y += scroll
 	var hit: int = -1
 	for piece: DialogText.Piece in pieces:
 		if piece.menu < 0:
@@ -140,6 +168,7 @@ func _set_hovered(item: int) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -scroll))
 	var left: int = revealed
 	for index: int in pieces.size():
 		var piece: DialogText.Piece = pieces[index]

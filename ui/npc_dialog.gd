@@ -4,7 +4,9 @@
 ## made by [method build_extras]) holds UI/UtilDlgEx.img "UtilDlgEx": "t" at the top, "c" tiled from y 28, "s" at
 ## the bottom, the portrait, the "bar" name tag, the input box and every button (shown per type).
 ## Height: the text's height, at least 110, + 106 (Say, YesNo, Accept, Menu: text at y 23); the input kinds take the
-## text's height, at least 110, + 96 and center the text in it. Buttons: Prev (w − 128, h − 77), Next (w − 78,
+## text's height, at least 110, + 96 and center the text in it. Text taller than 240 px (by more than 8 px steps)
+## shows 240 px with Basic's VScr4 scroll bar at textX + 341 over it (live 2026-10-25_09-43-38: the skin), the text
+## 4 px further left; it scrolls 8 px a step (the arrows, the wheel), and the keyboard selection scrolls into view. Buttons: Prev (w − 128, h − 77), Next (w − 78,
 ## h − 77), OK instead of Next (w − 54, h − 26), End Chat (9, h − 26), Yes / No (w − 108 / w − 54, h − 26), Accept
 ## / Decline (w − 130 / w − 65, h − 26), the input kinds' OK (w − 54, h − 26). The portrait is centered on x 80.
 ## The input box: the edit at (textX + 2, textY + textH + 5), 211 × 14, in Arial 12 black, starting all selected,
@@ -51,6 +53,12 @@ const INPUT_MARGIN: int = 2
 const MIN_TEXT_HEIGHT: int = 110
 ## Taller text gets a scroll bar (not in the clone yet: the text is cut).
 const MAX_TEXT_HEIGHT: int = 240
+const SCROLL_STEP: int = 8
+const SCROLL_BAR: NodePath = ^"ScrollBar"
+const SCROLL_SKIN: String = "VScr4"
+const SCROLL_BAR_GAP: int = 1
+## The text moves this much left when the scroll bar shows.
+const SCROLLED_TEXT_SHIFT: int = 4
 const HEIGHT_EXTRA: int = 106
 const INPUT_HEIGHT_EXTRA: int = 96
 const MENU_EXTRA: int = 5
@@ -178,6 +186,12 @@ func build_extras() -> void:
 	view.bullet = layout.get_canvas("%s/dot0" % FRAME).texture
 	view.hovered_bullet = layout.get_canvas("%s/dot1" % FRAME).texture
 	add_child(view)
+	var bar := UiScrollBar.new()
+	bar.name = String(SCROLL_BAR)
+	bar.pieces_ui = "Basic"
+	bar.pieces = SCROLL_SKIN
+	bar.visible = false
+	add_child(bar)
 	var input := Control.new()
 	input.name = String(INPUT)
 	input.visible = false
@@ -204,6 +218,8 @@ func _ready() -> void:
 	_button("Accept").pressed.connect(_reply.bind(NpcScript.YES))
 	_button("Decline").pressed.connect(_reply.bind(NpcScript.NO))
 	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
+	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(first: int) -> void:
+		_text_view().scroll = first * SCROLL_STEP)
 	(get_node(INPUT) as Control).draw.connect(_draw_input)
 
 
@@ -230,6 +246,9 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 			DialogText.DEFAULT_COLOR, context)
 	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcScript.ASK_MENU else 0)
 	var visible_height: int = maxi(text_height, MIN_TEXT_HEIGHT)
+	@warning_ignore("integer_division")
+	var scrolled: bool = not input_kind and text_height > MAX_TEXT_HEIGHT \
+			and (text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP > 1
 	if not input_kind:
 		visible_height = mini(visible_height, MAX_TEXT_HEIGHT)
 	var height: int = visible_height + (INPUT_HEIGHT_EXTRA if input_kind else HEIGHT_EXTRA)
@@ -239,11 +258,20 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	var view: DialogTextView = _text_view()
 	@warning_ignore("integer_division")
 	var text_y: int = TEXT_AT.y + ((visible_height - text_height) / 2 if input_kind else 0)
-	view.position = Vector2(TEXT_AT.x, text_y)
+	var text_x: int = TEXT_AT.x - (SCROLLED_TEXT_SHIFT if scrolled else 0)
+	view.position = Vector2(text_x, text_y)
 	view.size = Vector2(LAYOUT_WIDTH, visible_height)
 	view.clip_contents = true
 	view.pieces = laid["pieces"]
 	view.revealed = 0
+	view.scroll = 0
+	var bar: UiScrollBar = get_node(SCROLL_BAR)
+	bar.visible = scrolled
+	if scrolled:
+		bar.position = Vector2(text_x + LAYOUT_WIDTH + SCROLL_BAR_GAP, text_y)
+		bar.size.y = visible_height
+		@warning_ignore("integer_division")
+		bar.set_range(ceili(float(text_height) / SCROLL_STEP), visible_height / SCROLL_STEP, 0)
 	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_UNMIRRORED == 0
 	_set_speaker(npc_id, visible_height, height)
 	_set_buttons(extra, height)
@@ -411,7 +439,22 @@ func _draw_input() -> void:
 		input.draw_rect(Rect2(width, 0.0, 1.0, ascent), INPUT_TEXT_COLOR)
 
 
+## Scrolls the text to step [param first] (clamped), moving the bar's thumb with it.
+func _scroll_to_step(first: int) -> void:
+	var bar: UiScrollBar = get_node(SCROLL_BAR)
+	bar.set_range(bar.total, bar.page, first)
+	_text_view().scroll = bar.first * SCROLL_STEP
+
+
 func _gui_input(event: InputEvent) -> void:
+	# The wheel over the dialog scrolls the text a step a notch.
+	var wheel := event as InputEventMouseButton
+	if wheel != null and wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
+			and (get_node(SCROLL_BAR) as CanvasItem).visible:
+		var bar: UiScrollBar = get_node(SCROLL_BAR)
+		_scroll_to_step(bar.first + (1 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+		accept_event()
+		return
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
@@ -466,6 +509,10 @@ func _input(event: InputEvent) -> void:
 		_move_focus(1 if key.is_action(&"move_right") else -1)
 	elif key.is_action(&"move_up") or key.is_action(&"move_down"):
 		view.move_selection(1 if key.is_action(&"move_down") else -1)
+		# The selection scrolls into view.
+		if (get_node(SCROLL_BAR) as CanvasItem).visible:
+			@warning_ignore("integer_division")
+			_scroll_to_step(view.get_scroll_to(view.selected, int(view.size.y), SCROLL_STEP) / SCROLL_STEP)
 
 
 ## The input kinds' typing: Enter is OK, Esc closes, Backspace deletes; typing replaces the starting selection.
