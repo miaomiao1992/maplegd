@@ -23,6 +23,7 @@ const FONT_SIZE: int = 12
 const TITLE_AT := Vector2(397, 9)
 const TURN_AT: Array[Vector2] = [Vector2(381, 32), Vector2(495, 32)]
 const MARK_AT := Vector2(456, 40)
+const READY_AT := Vector2(501, 39)
 const TAG_AT: Array[Vector2] = [Vector2(385, 124), Vector2(499, 124)]
 const NAME_CENTER_X: Array[float] = [429.0, 543.0]
 const NAME_TOP: float = 126.0
@@ -66,7 +67,14 @@ var own_seat: int = 0
 ## Per seat: {"name", "look", "record"} or {}.
 var users: Array = [{}, {}]
 var in_game: bool = false
-var visitor_ready: bool = false
+var visitor_ready: bool = false:
+	set(value):
+		visitor_ready = value
+		# The R mark follows the ready toggles, not the game start's clearing (social.md "Mini games" 5).
+		if not _starting:
+			_ready_mark_on = value
+var _ready_mark_on: bool = false
+var _starting: bool = false
 ## The seat to move, the seat that plays black / moves first, and the turn's seconds left.
 var turn_seat: int = 0
 var first_seat: int = 0
@@ -167,7 +175,9 @@ func add_system_line(text: String) -> void:
 ## A new game: the board clears; Match Cards gets its faces (shown briefly by the client).
 func start_game(first: int) -> void:
 	in_game = true
+	_starting = true
 	visitor_ready = false
+	_starting = false
 	first_seat = first
 	turn_seat = first
 	result_art = ""
@@ -276,6 +286,11 @@ func _draw_texts() -> void:
 			Color.BLACK)
 	_draw_piece("Common/mark", MARK_AT)
 	var two: bool = users.size() > 1 and not (users[1] as Dictionary).is_empty()
+	# The visitor's R mark (H, 0x141F2A650): with two users, gray until the visitor readies, blue while ready.
+	if two:
+		_draw_piece("Common/readyOn" if _ready_mark_on else "Common/readyOff", READY_AT)
+	else:
+		_ready_mark_on = false
 	for seat: int in 2:
 		var user: Dictionary = users[seat] if seat < users.size() else {}
 		_draw_piece("Common/nameTag%d" % seat if not user.is_empty() else "Common/emptyTag", TAG_AT[seat])

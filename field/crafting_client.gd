@@ -188,7 +188,9 @@ func _on_result(message: Dictionary) -> void:
 	if code != ServerCrafting.SUCCESS:
 		var crafting: bool = is_crafting()
 		_stop()
-		_hud.show_notice(CODE_TEXTS.get(code, CODE_TEXTS[ServerCrafting.UNKNOWN]))
+		# The server's refusals go to chat (type 11: OnCraftResult → ShowResultMessage(…, 0); audit P56-12); only
+		# the client's own pre-checks are modal.
+		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[ServerCrafting.UNKNOWN]), ChatLog.SYSTEM)
 		if crafting:
 			_set_expression(CRY)
 		return

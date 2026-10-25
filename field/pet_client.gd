@@ -13,6 +13,8 @@ signal pet_changed
 ## shared by HP and MP.
 const POTION_NONE_LEFT: Array[String] = ["You are lacking the HP Potion that your pet is supposed to use.",
 	"You are lacking the MP Potion that your pet is supposed to use."]
+## A warning timer's cleared value: the next warning shows at once.
+const TIMER_RESET: int = -1000000000
 const POTION_RUNNING_LOW: Array[String] = ["Your pet is running low on the allotted HP potions.",
 	"Your pet is running low on the allotted MP potions."]
 ## SP 2416 / 2417, when a new potion is set.
@@ -105,8 +107,8 @@ const PICK_RETRY_MS: int = 3000
 var slot: int = 0
 var record: Dictionary = {}
 ## The pouches' shared message timers, the MP pouch's last use, and which pouch watches every frame.
-var _none_left_ms: int = -POTION_MESSAGE_MS
-var _running_low_ms: int = -POTION_MESSAGE_MS
+var _none_left_ms: int = TIMER_RESET
+var _running_low_ms: int = TIMER_RESET
 var _mp_sent_ms: int = -MP_POUCH_GAP_MS
 var _watching: Array[bool] = [false, false]
 ## A multi-hit mob attack's damage so far.
@@ -234,6 +236,9 @@ func feed(use_slot: int, item_id: int) -> void:
 	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, gap_ms)
 	if premium:
 		Sfx.play(_field, "Game/UseShopItem")
+	elif local_view != null:
+		# A 212xxxx food: the pet plays its eat action at once (pets.md "Commands and food" 2; audit P56-13).
+		local_view.play_reaction(&"eat")
 	_send.call(Packet.pet(ServerPets.Action.FEED, {"slot": use_slot, "item_id": item_id}))
 
 
@@ -455,14 +460,17 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, {})
 	var slots: Array = use_tab.keys().filter(func(at: int) -> bool: return int(use_tab[at][0]) == item_id)
 	if slots.is_empty():
-		if now_ms - _none_left_ms >= POTION_MESSAGE_MS:
+		if now_ms - _none_left_ms > POTION_MESSAGE_MS:
 			_none_left_ms = now_ms
 			_hud.chat_log.add_line(POTION_NONE_LEFT[kind], ChatLog.SYSTEM)
 		return PotionCheck.REFUSED
 	slots.sort()
 	# "Running low" counts before this use and shows even when the use is then refused.
 	var total: int = slots.reduce(func(sum: int, at: int) -> int: return sum + int(use_tab[at][1]), 0)
-	if total <= POTION_LOW_COUNT and now_ms - _running_low_ms >= POTION_MESSAGE_MS:
+	if total > POTION_LOW_COUNT:
+		# Plenty again: the next low count warns at once (pets.md "HP / MP pouch"; audit P56-13).
+		_running_low_ms = TIMER_RESET
+	elif now_ms - _running_low_ms > POTION_MESSAGE_MS:
 		_running_low_ms = now_ms
 		_hud.chat_log.add_line(POTION_RUNNING_LOW[kind], ChatLog.SYSTEM)
 	# The pouch ignores the item's own cooldown; a map's potion ban refuses it silently.
@@ -473,8 +481,8 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 	_hud.item_window.gate.pending = true
 	Sfx.play_item_use(_field, item_id)
 	_send.call(Packet.pet(ServerPets.Action.POTION, {"slot": int(slots[0]), "item_id": item_id}))
-	# The "none left" timer restarts with each use.
-	_none_left_ms = now_ms
+	# A send resets the "none left" timer, so running out warns at once (CW −1).
+	_none_left_ms = TIMER_RESET
 	if kind == POTION_MP:
 		_mp_sent_ms = now_ms
 	return PotionCheck.USED

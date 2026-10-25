@@ -138,24 +138,34 @@ func _open_window() -> void:
 	_hud.show_maple_chat(_window, _ask_leave)
 
 
-## Enter / leave lines from the member list's changes; the first list shows the character's own entry only (live,
-## mc.c 0x14121802A; audit P56-10).
+## Enter / leave lines from the member list's changes, slot by slot (social.md "MapleChat" 5c; audit P56-10): an
+## empty slot filled is an enter, a filled one emptied a leave (enters first), a member swapped for another nothing.
+## The first list shows the character's own entry only (live, mc.c 0x14121802A).
 func _set_members(records: Array) -> void:
-	var before: Array[String] = _get_names(_window.members)
-	var after: Array[String] = _get_names(records)
+	var before: Dictionary = _by_slot(_window.members)
+	var after: Dictionary = _by_slot(records)
 	_window.set_members(records)
 	if not _has_members:
-		for record: Variant in records:
-			if int((record as Dictionary).get("character_id", 0)) == _window.own_id:
-				_window.add_system_line(USER_ENTERED % str((record as Dictionary).get("name", "")))
-	if _has_members:
-		for member_name: String in after:
-			if not member_name in before:
-				_window.add_system_line(USER_ENTERED % member_name)
-		for member_name: String in before:
-			if not member_name in after:
-				_window.add_system_line(USER_LEFT % member_name)
-	_has_members = true
+		for record: Dictionary in after.values():
+			if int(record.get("character_id", 0)) == _window.own_id:
+				_window.add_system_line(USER_ENTERED % str(record.get("name", "")))
+		_has_members = true
+		return
+	for slot: int in after:
+		if not before.has(slot):
+			_window.add_system_line(USER_ENTERED % str((after[slot] as Dictionary).get("name", "")))
+	for slot: int in before:
+		if not after.has(slot):
+			_window.add_system_line(USER_LEFT % str((before[slot] as Dictionary).get("name", "")))
+
+
+## The occupied slots of [param records]: slot → record.
+static func _by_slot(records: Array) -> Dictionary:
+	var occupied: Dictionary = {}
+	for record: Variant in records:
+		if int((record as Dictionary).get("character_id", 0)) != 0:
+			occupied[int((record as Dictionary).get("slot", 0))] = record
+	return occupied
 
 
 func _get_names(records: Array) -> Array[String]:
