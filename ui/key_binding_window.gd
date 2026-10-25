@@ -14,8 +14,11 @@
 ## onto the cursor), a click on the palette unbinds it, a click outside the window unbinds a skill or item and puts a
 ## function back. A right-click or double-click on a key unbinds it.
 ## DEFAULT opens the [DefaultKeyDialog]: the chosen set replaces the shown preset (and the quick-slot keys when it
-## is the active preset), sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog]. The
-## controller view stays inert (the tab shows, but the clone has no gamepad support).
+## is the active preset), sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog].
+## The Controller tab (ui.md "Controller" 7) shows "backgrnd_controller" and edits the controller map the same way:
+## a slot per pad button and trigger-layer button (no key labels), the "pid_controller" palette, the D-Pad Slots
+## combo and the plate labels (their look is M); no preset or Quick Slot Keys buttons. CONFIRM sends both views'
+## edits; DEFAULT there asks and restores the client's pad map.
 class_name KeyBindingWindow
 extends Control
 
@@ -92,6 +95,40 @@ const SLOT_POSITIONS: Dictionary[int, Vector2] = {
 }
 ## Where the window first opens (ui.md 11: window id 5, k = 12, at (15k, 15k)).
 const DEFAULT_POSITION := Vector2(180, 180)
+## The views (the tabs).
+enum View { KEYBOARD, CONTROLLER }
+const PAD_SLOTS: NodePath = ^"PadSlots"
+const PAD_TEXTS: NodePath = ^"PadTexts"
+const DPAD_COMBO: NodePath = ^"DPadSlots"
+const PAD_PALETTE_IDS: String = "pid_controller"
+## The pieces only one view shows.
+const KEYBOARD_ONLY: Array[String] = ["backgrnd_keyboard", "button_quickslots", "button_presetPage1",
+	"button_presetPage2", "button_presetPage3"]
+const CONTROLLER_ONLY: Array[String] = ["backgrnd_controller"]
+## The controller view's slots (pad code → top-left; ui.md "Controller" 7); the RT layer is the LT layer + 370 in x.
+const PAD_SLOT_POSITIONS: Dictionary[int, Vector2] = {
+	0: Vector2(482, 224), 1: Vector2(516, 208), 2: Vector2(448, 208), 3: Vector2(482, 192), 4: Vector2(170, 153),
+	5: Vector2(437, 153), 6: Vector2(125, 192), 7: Vector2(125, 224), 8: Vector2(91, 208), 9: Vector2(159, 208),
+	10: Vector2(323, 95), 11: Vector2(283, 95),
+	24: Vector2(170, 111), 25: Vector2(204, 95), 26: Vector2(136, 95), 27: Vector2(170, 79), 28: Vector2(67, 79),
+	29: Vector2(67, 111), 30: Vector2(33, 95), 31: Vector2(101, 95),
+	32: Vector2(540, 111), 33: Vector2(574, 95), 34: Vector2(506, 95), 35: Vector2(540, 79), 36: Vector2(437, 79),
+	37: Vector2(437, 111), 38: Vector2(403, 95), 39: Vector2(471, 95),
+}
+## The plate labels (text, top-left, Arial size; white): ui.md's points; "D-Pad Slots" (Arial 11 beside the combo)
+## is fitted to a live 2x capture.
+const PAD_LABELS: Array[Array] = [["L Quick Slot", Vector2(101, 59), 12], ["R Quick Slot", Vector2(473, 59), 12],
+	["D-Pad Slots", Vector2(228, 62), 11], ["Move", Vector2(278, 266), 12], ["Cursor", Vector2(329, 266), 12]]
+const DPAD_COMBO_AT := Vector2(289, 60)
+## Fitted to the live capture (its fill ends at x 393).
+const DPAD_COMBO_WIDTH: float = 125.0
+## Its text: Arial 12 at (6, 1) (fitted to the live capture).
+const DPAD_COMBO_FONT_SIZE: int = 12
+const DPAD_COMBO_TEXT_AT := Vector2(6, 1)
+const DPAD_OPTION: String = "dpad_slots"
+const DPAD_ITEMS: PackedStringArray = ["Auto-Switch", "Always Standard", "Always Cross-Style"]
+## The controller view's Default question (M: CW's text isn't pinned).
+const ASK_PAD_DEFAULT: String = "Would you like to restore the default controller key bindings?"
 
 @export var layout: UiLayoutData
 ## The character's key settings (shared with the key router), items and stats.
@@ -100,10 +137,14 @@ var inventory: Dictionary[int, Dictionary] = {}
 var stats: CharacterStats
 ## The preset shown and edited.
 var shown_preset: int = 0
+## The view shown (the tab).
+var view: View = View.KEYBOARD
 
 ## The shown preset as last sent (the edits are the difference), and the quick-slot keys before a default set
 ## replaced them (empty when none did).
 var _sent: KeyMapData
+## The controller map as last sent.
+var _sent_pad: KeyMapData
 var _sent_quick_slot_keys: Array[int] = []
 ## The binding on the cursor and the key it came from (−1: the palette or outside).
 var _held: Array = []
@@ -172,6 +213,28 @@ func build_extras() -> void:
 		@warning_ignore("integer_division")
 		slot.position = PALETTE_AT + Vector2(PITCH * (index % PALETTE_COLUMNS), PITCH * (index / PALETTE_COLUMNS))
 		palette.add_child(slot)
+	var pad_slots := _add_group(PAD_SLOTS)
+	for code: int in PAD_SLOT_POSITIONS:
+		var pad_slot := KeySlot.new()
+		pad_slot.name = "Pad%d" % code
+		pad_slot.position = PAD_SLOT_POSITIONS[code]
+		pad_slots.add_child(pad_slot)
+	var texts := _add_group(PAD_TEXTS)
+	for entry: Array in PAD_LABELS:
+		var text := UiText.new()
+		text.font = Assets.ui_font(int(entry[2]))
+		text.font_size = int(entry[2])
+		text.text = entry[0]
+		text.position = entry[1]
+		texts.add_child(text)
+	var combo := OptionsComboBox.new()
+	combo.name = String(DPAD_COMBO)
+	combo.items = DPAD_ITEMS
+	combo.position = DPAD_COMBO_AT
+	combo.size = Vector2(DPAD_COMBO_WIDTH, OptionsComboBox.HEIGHT)
+	combo.font_size = DPAD_COMBO_FONT_SIZE
+	combo.text_at = DPAD_COMBO_TEXT_AT
+	add_child(combo)
 	var held := KeySlot.new()
 	held.name = String(HELD)
 	held.top_level = true
@@ -197,10 +260,16 @@ func _ready() -> void:
 	if layout == null:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)]:
+	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)] \
+			+ get_node(PAD_SLOTS).get_children():
 		(slot as KeySlot).layout = layout
+	var combo: OptionsComboBox = get_node(DPAD_COMBO)
+	combo.selected.connect(func(index: int) -> void:
+		GameOptions.get_options().set_value(DPAD_OPTION, index)
+		GameOptions.get_options().apply()
+		GameOptions.get_options().save())
 	visibility_changed.connect(_on_visibility_changed)
-	_connect("button:Default", default_wanted.emit)
+	_connect("button:Default", _on_default)
 	_connect("button:quickslots", quick_slot_keys_wanted.emit)
 	_connect("button:Delete", _ask_clear)
 	_connect("button:presetSave", _confirm)
@@ -230,12 +299,26 @@ func _on_visibility_changed() -> void:
 		return
 	shown_preset = settings.active
 	_sent = settings.presets[shown_preset].copy()
+	_sent_pad = settings.controller.copy()
+	(get_node(DPAD_COMBO) as OptionsComboBox).set_index(GameOptions.get_options().get_value(DPAD_OPTION))
 	refresh()
 
 
-## The preset shown and edited.
+## The map shown and edited: the shown preset, or the controller map in the controller view.
 func get_key_map() -> KeyMapData:
-	return settings.presets[shown_preset] if settings != null else null
+	if settings == null:
+		return null
+	return settings.controller if view == View.CONTROLLER else settings.presets[shown_preset]
+
+
+## Shows [param new_view] (a tab click): the held binding goes back first.
+func select_view(new_view: View) -> void:
+	if new_view == view:
+		return
+	put_back_held()
+	Sfx.play(self, "UI/Tab")
+	view = new_view
+	refresh()
 
 
 ## The server made [param preset] the active preset: the window shows it.
@@ -251,11 +334,27 @@ func refresh() -> void:
 	if not is_node_ready() or settings == null:
 		return
 	var key_map: KeyMapData = get_key_map()
+	var pad: bool = view == View.CONTROLLER
+	for child: Node in get_children():
+		if String(child.name) in KEYBOARD_ONLY:
+			(child as CanvasItem).visible = not pad
+		elif String(child.name) in CONTROLLER_ONLY:
+			(child as CanvasItem).visible = pad
+	for group: NodePath in [SLOTS, LABELS]:
+		(get_node(group) as CanvasItem).visible = not pad
+	for group: NodePath in [PAD_SLOTS, PAD_TEXTS, DPAD_COMBO]:
+		(get_node(group) as CanvasItem).visible = pad
 	for slot: Node in get_node(SLOTS).get_children():
 		var key_slot := slot as KeySlot
 		key_slot.inventory = inventory
 		key_slot.stats = stats
-		key_slot.binding = key_map.get_binding(int(String(slot.name).trim_prefix("Key")))
+		key_slot.binding = key_map.get_binding(int(String(slot.name).trim_prefix("Key"))) if not pad \
+				else [KeyMapData.Type.NONE, 0]
+	for slot: Node in get_node(PAD_SLOTS).get_children():
+		var pad_slot := slot as KeySlot
+		pad_slot.inventory = inventory
+		pad_slot.stats = stats
+		pad_slot.binding = settings.controller.get_binding(int(String(slot.name).trim_prefix("Pad")))
 	for slot: Node in get_node(PALETTE).get_children():
 		var index: int = slot.get_index()
 		var function: Array = _get_palette_function(index)
@@ -272,16 +371,17 @@ func refresh() -> void:
 			if look != null and not look.frames.is_empty():
 				button.texture_normal = look.frames[0].texture
 	(get_node(HELD) as KeySlot).binding = _held if not _held.is_empty() else [KeyMapData.Type.NONE, 0]
-	# The keyboard view is the only one (the controller tab stays inert).
 	for tab: Node in get_node(TABS).get_children():
-		var selected: bool = tab.get_index() == 0
+		var selected: bool = tab.get_index() == int(view)
 		(tab.get_node(^"Selected") as CanvasItem).visible = selected
 		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
 
 
-## Palette slot [param index]'s function ([type, id]): "pid/<index>" (empty past the list).
+## Palette slot [param index]'s function ([type, id]): "pid/<index>" ("pid_controller/<index>" in the controller
+## view; empty past the list).
 func _get_palette_function(index: int) -> Array:
-	var id: Variant = layout.get_value("%s/%d" % [PALETTE_IDS, index])
+	var ids: String = PAD_PALETTE_IDS if view == View.CONTROLLER else PALETTE_IDS
+	var id: Variant = layout.get_value("%s/%d" % [ids, index])
 	if id == null:
 		return []
 	return [_get_function_type(int(id)), int(id)]
@@ -332,6 +432,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_left_click(at: Vector2, scan: int) -> void:
+	for tab: Node in get_node(TABS).get_children():
+		var rect: TextureRect = tab.get_node(^"Selected")
+		if Rect2((tab as Control).position + rect.position, rect.size).has_point(at):
+			select_view(tab.get_index() as View)
+			return
 	var now: int = Time.get_ticks_msec()
 	var double: bool = scan >= 0 and scan == _last_click_scan and now - _last_click_ms <= DOUBLE_CLICK_MS
 	_last_click_ms = now
@@ -442,10 +547,22 @@ func _after_edit() -> void:
 	refresh()
 
 
+## The controller codes whose binding differs from what was last sent (type 0 for unbound ones).
+func _get_pad_changes() -> Dictionary:
+	var changes: Dictionary = {}
+	if settings == null or _sent_pad == null:
+		return changes
+	for code: int in KeySettingsData.CONTROLLER_CODES:
+		var now: Array = settings.controller.get_binding(code)
+		if now != _sent_pad.get_binding(code):
+			changes[code] = now.duplicate()
+	return changes
+
+
 ## The keys whose binding differs from what was last sent (type 0 for unbound ones).
 func _get_changes() -> Dictionary:
 	var changes: Dictionary = {}
-	var key_map: KeyMapData = get_key_map()
+	var key_map: KeyMapData = settings.presets[shown_preset] if settings != null else null
 	if key_map == null or _sent == null:
 		return changes
 	for scan: int in ScanCodes.KEYS:
@@ -462,10 +579,14 @@ func _confirm() -> void:
 	var changes: Dictionary = _get_changes()
 	if not changes.is_empty():
 		changes_confirmed.emit(shown_preset, changes)
+	var pad_changes: Dictionary = _get_pad_changes()
+	if not pad_changes.is_empty():
+		changes_confirmed.emit(KeySettingsData.CONTROLLER_PRESET, pad_changes)
 	if not _sent_quick_slot_keys.is_empty():
 		quick_slot_keys_confirmed.emit(settings.quick_slot_keys.duplicate())
 		_sent_quick_slot_keys = []
-	_sent = get_key_map().copy()
+	_sent = settings.presets[shown_preset].copy()
+	_sent_pad = settings.controller.copy()
 	close_requested.emit()
 
 
@@ -480,16 +601,32 @@ func apply_default(default_set: int) -> void:
 	_after_edit()
 
 
+## DEFAULT: the Default dialog in the keyboard view; in the controller view a Yes / No, then the client's pad map.
+func _on_default() -> void:
+	if view != View.CONTROLLER:
+		default_wanted.emit()
+		return
+	question_wanted.emit(ASK_PAD_DEFAULT, func() -> void:
+		settings.controller = KeyMapData.make_pad_default()
+		_after_edit(), func() -> void: pass)
+
+
 func _ask_cancel() -> void:
 	put_back_held()
-	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
+	if not _has_edits():
 		close_requested.emit()
 		return
 	question_wanted.emit(ASK_REVERT, _revert_and_close, func() -> void: pass)
 
 
+## Whether either view has unsent edits.
+func _has_edits() -> bool:
+	return not _get_changes().is_empty() or not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty()
+
+
 func _revert_and_close() -> void:
 	settings.presets[shown_preset] = _sent.copy()
+	settings.controller = _sent_pad.copy()
 	if not _sent_quick_slot_keys.is_empty():
 		settings.quick_slot_keys = _sent_quick_slot_keys
 		_sent_quick_slot_keys = []
@@ -500,7 +637,7 @@ func _revert_and_close() -> void:
 ## The close X (and the Set Key shortcut while open): asks to save when something changed; No reverts (live).
 func ask_close() -> void:
 	put_back_held()
-	if _get_changes().is_empty() and _sent_quick_slot_keys.is_empty():
+	if not _has_edits():
 		close_requested.emit()
 		return
 	question_wanted.emit(ASK_SAVE, _confirm, _revert_and_close)
@@ -529,10 +666,11 @@ func _ask_preset(preset: int) -> void:
 		preset_wanted.emit(preset))
 
 
-## The key (scan code) whose slot is under [param at], −1 for none.
+## The key (scan code; a pad code in the controller view) whose slot is under [param at], −1 for none.
 func _get_key_at(at: Vector2) -> int:
-	for scan: int in SLOT_POSITIONS:
-		if Rect2(SLOT_POSITIONS[scan], KeySlot.SIZE).has_point(at):
+	var positions: Dictionary[int, Vector2] = PAD_SLOT_POSITIONS if view == View.CONTROLLER else SLOT_POSITIONS
+	for scan: int in positions:
+		if Rect2(positions[scan], KeySlot.SIZE).has_point(at):
 			return scan
 	return -1
 

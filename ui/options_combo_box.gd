@@ -31,6 +31,8 @@ const PRESSED_MS: int = 300
 @export var disabled: bool = false
 ## The selected item's offset (the layout's textLeft / textTop).
 @export var text_at := Vector2(8, 2)
+## The text's Arial size (the Options window's 11; the Key Bindings window's D-Pad Slots combo 12).
+@export var font_size: int = FONT_SIZE
 
 var _state: String = "normal"
 var _pressed_until_ms: int = 0
@@ -80,8 +82,8 @@ func refresh() -> void:
 	if text == null:
 		text = UiText.new()
 		text.name = "Text"
-		text.font = Assets.ui_font(FONT_SIZE)
-		text.font_size = FONT_SIZE
+		text.font = Assets.ui_font(font_size)
+		text.font_size = font_size
 		text.color = Color.BLACK
 		text.position = text_at
 		text.size = Vector2(size.x - ARROW - text_at.x, HEIGHT - text_at.y)
@@ -146,8 +148,8 @@ func _open_list() -> void:
 		_list.add_child(back)
 		var text := UiText.new()
 		text.name = "Text"
-		text.font = Assets.ui_font(FONT_SIZE)
-		text.font_size = FONT_SIZE
+		text.font = Assets.ui_font(font_size)
+		text.font_size = font_size
 		text.text = items[row]
 		text.position = ROW_TEXT_AT
 		text.size = Vector2(LIST_WIDTH - ROW_TEXT_AT.x, ROW_HEIGHT)
