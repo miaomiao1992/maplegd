@@ -104,6 +104,8 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Back to character select: a non-empty re-login "token" (an empty one does nothing), the "world" and "channel".
+const GO_TO_SELECT: int = CLONE_OP_BASE + 170
 ## Use Portable Storage from Cash "slot".
 const PORTABLE_STORAGE: int = CLONE_OP_BASE + 168
 ## Turn an effect item on ("item_id") or off (0), from Cash "slot" (0 from an item key).
@@ -297,7 +299,6 @@ const DELETE_RESULT: int = CLONE_OP_BASE + 81
 const SELECT_CHARACTER: int = CLONE_OP_BASE + 82
 const SELECT_RESULT: int = CLONE_OP_BASE + 83
 const LOGOUT: int = CLONE_OP_BASE + 84
-const LOGOUT_RESULT: int = CLONE_OP_BASE + 85
 ## Picking a world on the server select (it opens the world's channel list with its status).
 const WORLD_SELECT: int = CLONE_OP_BASE + 86
 const CHANNEL_STATUS: int = CLONE_OP_BASE + 87
@@ -874,10 +875,6 @@ static func logout() -> Dictionary:
 	return {"op": LOGOUT}
 
 
-static func logout_result() -> Dictionary:
-	return {"op": LOGOUT_RESULT}
-
-
 ## [param appearance]: {"skin", "face", "hair"} (empty: the client keeps its own look).
 ## [param channel]: the channel the character is on (0-based).
 static func character_data(stats: Dictionary, appearance: Dictionary = {}, channel: int = 0) -> Dictionary:
@@ -1243,6 +1240,10 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func go_to_select(token: String, world: int, channel: int) -> Dictionary:
+	return {"op": GO_TO_SELECT, "token": token, "world": world, "channel": channel}
 
 
 static func portable_storage(slot: int) -> Dictionary:

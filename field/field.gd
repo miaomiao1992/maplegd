@@ -115,6 +115,9 @@ const SP_RESET_FAILED: String = "SP Reset Scroll failed."
 const PORTABLE_STORAGE_GAP_MS: int = 500
 const PORTABLE_STORAGE_COOLING: String = "Currently on Cooldown. You can use it again after %s."
 const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
+const LOGIN_STAGE: String = "res://login/login_stage.tscn"
+## The Logout question (login-and-channels.md "Logout to character select").
+const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
 ## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
 const PORTABLE_STORAGE_ASK: String = "Once used, Portable Storage cannot be\nused again for 1 hour.\n" \
 		+ "Are you sure you want to use the\nPortable Storage?"
@@ -1004,6 +1007,10 @@ func _add_hud() -> void:
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
+	hud.logout_wanted.connect(func() -> void:
+		hud.ask_yes_no(LOGOUT_QUESTION, func() -> void:
+			if connection != null:
+				connection.send(Packet.logout())))
 	hud.item_window.portable_storage_requested.connect(func(slot: int) -> void:
 		hud.ask_yes_no(PORTABLE_STORAGE_ASK, func() -> void: _use_portable_storage(slot)))
 	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
@@ -1457,6 +1464,10 @@ func _handle_message(message: Dictionary) -> void:
 					else remote_characters.get(int(message["character_id"]))
 			if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
 				shown_on.set_effect_item(int(message["item_id"]))
+		Packet.GO_TO_SELECT:
+			# Only a non-empty re-login token goes back (an empty one does nothing).
+			if not str(message.get("token", "")).is_empty():
+				_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
 		Packet.NOTICE:
 			hud.show_notice(str(message["text"]))
 		Packet.CHAT_LINE:
@@ -1963,6 +1974,21 @@ static func _format_wait(ms: int) -> String:
 	var seconds: int = ceili(ms / 1000.0)
 	@warning_ignore("integer_division")
 	return "%d min" % ceili(seconds / 60.0) if seconds >= 60 else "%d sec" % seconds
+
+
+## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
+## character select"), and the field goes.
+func _return_to_select(world: int, channel: int) -> void:
+	var stage: LoginStage = load(LOGIN_STAGE).instantiate() as LoginStage
+	stage.connection = connection
+	stage.relogin_world = world
+	stage.relogin_channel = channel
+	connection = null
+	var parent: Node = get_parent()
+	parent.add_child(stage)
+	if get_tree().current_scene == self:
+		get_tree().current_scene = stage
+	queue_free()
 
 
 ## An effect item (ui-windows.md item keys, 501): pressing the one that is on turns it off; refused while

@@ -220,6 +220,15 @@ func leave_game(session: ClientSession) -> void:
 	session.pending_map_id = -1
 
 
+## Logout to character select: the character is saved and leaves the game; the connection stays with the login
+## server, which takes the session's next requests (the world list, the character list) with no new login.
+func _logout(session: ClientSession) -> void:
+	if session.character == null:
+		return
+	leave_game(session)
+	session.send_to_client(Packet.go_to_select(RELOGIN_TOKEN, session.world, session.channel))
+
+
 ## Disconnects [param session]: its character is saved and leaves its field.
 func disconnect_client(session: ClientSession) -> void:
 	leave_game(session)
@@ -397,6 +406,10 @@ func _end_time_limits() -> void:
 		var target: int = info.forced_return if info.forced_return != NO_RETURN_MAP else info.return_map
 		if target != NO_RETURN_MAP:
 			set_field(session, target)
+
+
+## The re-login token a logout answers with (the clone keeps the connection, so any non-empty value does).
+const RELOGIN_TOKEN: String = "relogin"
 
 
 ## Ends the item cooldowns whose time is up; the client never clears one itself (decomp/spec/items.md 6).
@@ -756,9 +769,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			else:
 				session.send_to_client(Packet.channel_change_refused(WorldServer.REFUSED))
 		Packet.LOGOUT:
-			# Back to character select on the same connection (login-and-channels.md "Logout to character select").
-			leave_game(session)
-			session.send_to_client(Packet.logout_result())
+			_logout(session)
 		Packet.DEBUG_SPAWN_MOB:
 			# A debug scene's extra mobs (debug builds only).
 			if OS.is_debug_build() and session.field != null:

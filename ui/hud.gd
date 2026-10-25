@@ -24,6 +24,8 @@ signal crafting_wanted
 signal cash_shop_wanted
 ## The Whisper key: the whisper name prompt.
 signal whisper_wanted
+## The system menu's Logout.
+signal logout_wanted
 ## Picture Mode started or ended.
 signal picture_mode_changed(on: bool)
 ## The quick slot's keys changed (send them).
@@ -244,6 +246,8 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 				channel_window_wanted.emit()
 			elif menu == "menu" and entry == "GameOpt":
 				open_options_window()
+			elif menu == "menu" and entry == "Logout":
+				logout_wanted.emit()
 			elif menu == "shortcut" and entry == "Comm":
 				toggle_user_list(UserListWindow.Tab.BUDDY)
 			elif menu == "shortcut" and entry == "Party":

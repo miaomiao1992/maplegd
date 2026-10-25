@@ -31,6 +31,11 @@ const NOTICE_LAYER: int = 6
 @export_dir var asset_root: String = "res://assets_cw"
 
 var connection: ServerConnection
+## After a logout (login-screens.md "Logout to character select"): the world and channel to go back to (−1: a
+## fresh start). The stage then reuses [member connection], starts black on the title, asks for the world list,
+## picks that world and channel by itself and fades in at the end of the move to character select.
+var relogin_world: int = -1
+var relogin_channel: int = 0
 var _art: UiLayoutData
 var _camera := Camera2D.new()
 var _steps := Node2D.new()
@@ -77,8 +82,23 @@ func _ready() -> void:
 	_build_frame()
 	_notices.layer = NOTICE_LAYER
 	add_child(_notices)
+	if relogin_world >= 0 and connection != null:
+		_start_relogin()
+		return
 	_open_connection()
 	_enter_step(Step.TITLE, 0.0)
+
+
+## Back from the game: black on the title, then server select and character select pass unseen.
+func _start_relogin() -> void:
+	_enter_step(Step.TITLE, 0.0)
+	_fade.name = &"Fade"
+	add_child(_fade)
+	_fade.set_brightness(0)
+	_world = relogin_world
+	_channel = relogin_channel
+	_enter_step(Step.SERVER_SELECT, MOVE_MS[Step.SERVER_SELECT])
+	connection.send(Packet.world_list_request())
 
 
 func _build_frame() -> void:
@@ -254,6 +274,10 @@ func _handle(message: Dictionary) -> void:
 				show_notice(_login_notice(result))
 		Packet.WORLD_LIST:
 			_worlds = message["worlds"]
+			# After a logout the stored world and channel are picked at once.
+			if relogin_world >= 0:
+				_choose_channel(relogin_world, relogin_channel)
+				return
 			if _window is ServerSelectWindow:
 				# The list stays rolled up until a world is clicked (live 2026-10-23 screenshots and recording).
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
@@ -265,8 +289,12 @@ func _handle(message: Dictionary) -> void:
 				show_notice("cannotProcessRequest")
 				return
 			_entries = message["characters"]
-			_last_selected = int(message["last_selected"])
+			# After a logout no slot is preselected.
+			_last_selected = -1 if relogin_world >= 0 else int(message["last_selected"])
 			_enter_step(Step.CHAR_SELECT, MOVE_MS[Step.CHAR_SELECT])
+			if relogin_world >= 0:
+				relogin_world = -1
+				_fade_in_after(MOVE_MS[Step.CHAR_SELECT])
 		Packet.NAME_CHECK_RESULT:
 			_on_name_checked(int(message["result"]))
 		Packet.CREATE_RESULT:
@@ -278,6 +306,15 @@ func _handle(message: Dictionary) -> void:
 				_enter_game(int(message["character_id"]), int(message["map_id"]))
 			else:
 				show_notice("cannotProcessRequest")
+
+
+## Fades the stage in from black once [param delay_ms] has passed (M: over the enter fade's 300 ms).
+func _fade_in_after(delay_ms: float) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_interval(delay_ms / 1000.0)
+	tween.tween_method(func(brightness: float) -> void: _fade.set_brightness(int(brightness)), 0.0,
+			float(ScreenFade.MAX_BRIGHTNESS), ENTER_FADE_MS / 1000.0)
+	tween.tween_callback(_fade.queue_free)
 
 
 func _login_notice(result: int) -> String:
