@@ -834,7 +834,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			get_housing().on_enter(session)
 			# The pet comes along: the owner's client makes it again by the character.
 			var pet: Dictionary = ServerPets.get_pet(session.character)
-			if not pet.is_empty():
+			if not pet.is_empty() and ServerPets.is_dead(pet):
+				session.character.pet_slot = 0
+			elif not pet.is_empty():
 				var shown: Dictionary = ServerPets.get_remote_info(session.character)
 				shown.merge({"character_id": session.character.id, "slot": session.character.pet_slot,
 					"first": false, "pet": pet.duplicate()})

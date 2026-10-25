@@ -111,6 +111,8 @@ func to_data(saved_map: int) -> Dictionary:
 		"appearance": appearance.duplicate(),
 		"item_pouch": item_pouch,
 		"portable_storage_ready": portable_storage_ready,
+		# The pet out comes back at the next login (the server re-summons it on every field entry; audit P56-13).
+		"pet_slot": pet_slot,
 	}
 
 
@@ -141,6 +143,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	character.map_id = int(data.get("map_id", 0))
 	character.appearance = data.get("appearance", {})
 	character.item_pouch = bool(data.get("item_pouch", true))
+	character.pet_slot = int(data.get("pet_slot", 0))
 	return character
 
 
