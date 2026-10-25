@@ -8,6 +8,8 @@ extends RefCounted
 const NOT_FOUND: String = "Unable to find the character."
 const BUSY: String = "'%s' is doing something else right now."
 const DENIED: String = "'%s' has denied the invitation."
+## SP 457.
+const NOT_ACCEPTING: String = "'%s' is currently not accepting any invitation."
 const LATER: String = "Please invite later."
 const TRY_LATER: String = "Please try later."
 ## The invite notice (SP 1083, then the inviter's name and a period).
@@ -137,6 +139,8 @@ func _get_refusal_text(reason: int, name_text: String) -> String:
 			return BUSY % name_text
 		Packet.TRADE_REFUSED_DECLINED:
 			return DENIED % name_text
+		Packet.TRADE_REFUSED_NOT_ACCEPTING:
+			return NOT_ACCEPTING % name_text
 	return LATER
 
 
@@ -226,8 +230,14 @@ func _show_result(message: Dictionary) -> void:
 ## declines, expiry sends nothing.
 func _show_invite(trade_id: int, inviter: String) -> void:
 	var decline: Dictionary = Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id})
-	if is_blacklisted.call(inviter) or is_open():
-		_send.call(decline)
+	# Trade Requests off or a blacklisted inviter → not accepting (SP 457); already trading → busy (SP 455;
+	# ui-windows.md 73b).
+	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on("trade"):
+		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id,
+				"reason": Packet.TRADE_REFUSED_NOT_ACCEPTING}))
+		return
+	if is_open():
+		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id, "reason": Packet.TRADE_REFUSED_BUSY}))
 		return
 	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)
 	notice.answered.connect(func(accepted: bool) -> void:

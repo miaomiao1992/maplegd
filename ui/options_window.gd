@@ -110,7 +110,7 @@ const SLIDER_POSITIONS: Dictionary[String, int] = {
 }
 const VOLUME_POSITIONS: int = 20
 ## The options [method GameOptions.apply_display] puts into effect.
-const DISPLAY_KEYS: Array[String] = ["resolution", "fullscreen", "vsync"]
+const DISPLAY_KEYS: Array[String] = ["resolution", "fullscreen", "vsync", "ui_size"]
 ## Combos whose index is the option minus this (the file format: 1 jpg, 2 png).
 const COMBO_OFFSETS: Dictionary[String, int] = {"game/combo:filetype": 1}
 ## Controls drawn disabled (the item-name check needs a language other than English, 73c; the language combo, with

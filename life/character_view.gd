@@ -112,7 +112,7 @@ func _play_job_changed() -> void:
 func play_affected(skill_id: int) -> void:
 	var skill: SkillData = Assets.skill(skill_id)
 	if skill != null and skill.affected != null:
-		_play_owned_effect(skill.affected, not is_facing_left(), SKILL_EFFECT_Z)
+		_play_skill_effect(skill.affected, not is_facing_left())
 
 
 ## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume, or by
@@ -136,7 +136,7 @@ func play_final_attack_ready(skill_id: int, local: bool = true) -> void:
 	var skill: SkillData = Assets.skill(skill_id)
 	# The proc plays the skill's effect1, not its cast effect (skills.md 41, corrected 2026-10-24).
 	if skill != null and skill.effect1 != null:
-		_play_owned_effect(skill.effect1, not is_facing_left(), SKILL_EFFECT_Z)
+		_play_skill_effect(skill.effect1, not is_facing_left())
 
 
 ## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
@@ -174,6 +174,14 @@ func _place_disease_art() -> void:
 		var on_head: bool = bool(child.get_meta(HEAD_ANCHORED_META))
 		art.position = Vector2(head.x if facing_left else -head.x, head.y) if on_head else Vector2.ZERO
 		art.scale.x = 1.0 if facing_left else -1.0
+
+
+## Plays skill art [param shown] owned by the character at the skill opacity (mine for the local character).
+func _play_skill_effect(shown: SpriteAnimationData, mirrored: bool) -> OneShotEffect:
+	var effect: OneShotEffect = _play_owned_effect(shown, mirrored, SKILL_EFFECT_Z)
+	if effect != null:
+		effect.modulate.a = GameOptions.get_skill_alpha(self is Player)
+	return effect
 
 
 ## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the

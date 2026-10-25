@@ -550,7 +550,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
 		if skill.is_final_attack():
 			stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
-		_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
+		_play_skill_effect(skill.effect, not facing_left)
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -606,7 +606,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		action = LADDER_BUFF_ACTION if controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
 	if action != &"":
 		avatar.play_once(action, facing_left)
-	_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
+	_play_skill_effect(skill.effect, not facing_left)
 	stats.hp -= hp_cost
 	stats.mp -= mp_cost
 	var at: Vector2i = controller.get_position()
@@ -632,7 +632,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	stats.mp -= skill.get_value(skill_level, "mpCon")
-	_play_owned_effect(skill.effect, not facing_left, SKILL_EFFECT_Z)
+	_play_skill_effect(skill.effect, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
 	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
@@ -1196,6 +1196,7 @@ func _update_shots(frame_ms: int) -> void:
 			continue
 		if view == null and shot.animation != null and get_parent() != null:
 			view = ProjectileView.new()
+			view.modulate.a = GameOptions.get_skill_alpha(true)
 			view.animation = shot.animation
 			view.aim(Vector2(shot.end - shot.start))
 			get_parent().add_child(view)

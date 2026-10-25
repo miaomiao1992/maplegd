@@ -20,6 +20,9 @@ const INVISIBLE: String = "You cannot use the View Location function while you a
 const PROMPT: String = "Please enter the person you want to whisper to."
 const INCORRECT_ID: String = "Incorrect ID."
 const SELF: String = "You can't whisper to yourself."
+## SP 1917 (chat type 8), after whispering out with one's own Whispers option off.
+const OWN_BLOCKED: String = "Since the character has the whispers blocked at this point, you may not receive an answer."
+const OWN_BLOCKED_TYPE: int = 8
 const FOUND_IN_MAP: String = "'%s' is currently at '%s'."
 const FOUND_OTHER_CHANNEL: String = "'%s' is at '%s'."
 const FOUND_CASH_SHOP: String = "'%s' is at the Cash Shop."
@@ -101,6 +104,8 @@ func send_line(text: String) -> void:
 	_pending = true
 	_pending_text = text
 	_send.call(Packet.whisper(partner, text))
+	if not GameOptions.get_options().is_on("whisper"):
+		_hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
 
 
 ## Handles a whisper or find message; false for any other.
@@ -117,6 +122,10 @@ func handle(message: Dictionary) -> bool:
 				_line(NOT_FOUND % target)
 		Packet.WHISPER_IN:
 			var sender: String = str(message["name"])
+			# Whispers off: dropped and the sender told (ui-windows.md 73b); a GM's still arrives.
+			if not GameOptions.get_options().is_on("whisper") and not bool(message.get("gm", false)):
+				_send.call(Packet.whisper_block(sender))
+				return true
 			_remember(sender)
 			var shown: String = RECEIVED_LINE % [sender, message["text"]] if bool(message.get("same_channel", true)) \
 					else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]

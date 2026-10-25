@@ -14,6 +14,9 @@ const KIND_CHARACTER: int = 2
 const KIND_NPC: int = 5
 const KIND_LOCAL_CHARACTER: int = 7
 const KIND_DROP: int = 9
+## A pet with Pets Back off (map-rendering.md 13: 29993, 29998 while it chases a drop).
+const KIND_PET: int = 3
+const KIND_PET_CHASING: int = 8
 ## Reactors draw at 30000 · page − 10 · zMass + 29990 (map-rendering.md 13): kind 0, under the mobs of their zMass
 ## (the life keys above already leave out the client's shared 29990 base).
 const KIND_REACTOR: int = 0
@@ -65,6 +68,11 @@ static func get_key(node: Node) -> int:
 		return -10 * _get_z_mass((node as Npc).playback, node) + KIND_NPC
 	if node is RemoteCharacter:
 		return -10 * _get_z_mass((node as RemoteCharacter).playback, node) + KIND_CHARACTER
+	if node is PetView and not node.has_meta(SIDE_META):
+		var pet := node as PetView
+		var chasing: bool = pet.movement is PetMovementController \
+				and not is_nan((pet.movement as PetMovementController).drop_x)
+		return -10 * _get_z_mass(pet.movement, node) + (KIND_PET_CHASING if chasing else KIND_PET)
 	if node is DropView:
 		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP
 	if node is ReactorView:

@@ -23,8 +23,17 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 		session.send_to_client(Packet.whisper_result(target_name, false))
 		return
 	target.send_to_client(Packet.whisper_in(session.character.stats.character_name, session.channel,
-			world.get_channel_name(session.channel), target.channel == session.channel, text))
+			world.get_channel_name(session.channel), target.channel == session.channel, text,
+			session.character.stats.is_gm()))
 	session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
+
+
+## [param session]'s client dropped a whisper from "name" (its Whispers option is off): the sender hears it's
+## disabled (SP 139).
+static func block(world: WorldServer, session: ClientSession, message: Dictionary) -> void:
+	var sender: ClientSession = world.find_session_by_name(str(message.get("name", ""))) if world != null else null
+	if sender != null and sender != session:
+		sender.send_to_client(Packet.whisper_result(session.character.stats.character_name, false, true))
 
 
 ## A find request ([constant Packet.FIND]: "target"): the map when the target is on this channel, another channel, or

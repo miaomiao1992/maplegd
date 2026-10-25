@@ -60,7 +60,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.TRADE_ACCEPT:
 			_accept(session, int(message.get("trade_id", 0)))
 		Packet.TRADE_DECLINE:
-			_decline(session, int(message.get("trade_id", 0)))
+			_decline(session, int(message.get("trade_id", 0)), int(message.get("reason", Packet.TRADE_REFUSED_DECLINED)))
 		Packet.TRADE_PUT_ITEM:
 			_put_item(session, message)
 		Packet.TRADE_PUT_MESOS:
@@ -139,12 +139,15 @@ func _accept(session: ClientSession, trade_id: int) -> void:
 
 
 ## The invitee declined: the inviter hears it and its room waits on alone.
-func _decline(session: ClientSession, trade_id: int) -> void:
+## The invitee turned the invite down: by hand, or its client on its own ([param reason]: not accepting, busy).
+func _decline(session: ClientSession, trade_id: int, reason: int) -> void:
 	var trade: Trade = _trades.get(trade_id)
 	if trade == null or trade.started:
 		return
+	if not reason in [Packet.TRADE_REFUSED_DECLINED, Packet.TRADE_REFUSED_NOT_ACCEPTING, Packet.TRADE_REFUSED_BUSY]:
+		reason = Packet.TRADE_REFUSED_DECLINED
 	trade.sessions[0].send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED,
-			{"reason": Packet.TRADE_REFUSED_DECLINED, "name": session.character.stats.character_name}))
+			{"reason": reason, "name": session.character.stats.character_name}))
 
 
 ## Offers [code]quantity[/code] from an inventory slot in a free cell (the given one, else the first free): not after

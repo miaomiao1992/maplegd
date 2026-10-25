@@ -84,7 +84,7 @@ func _process(_delta: float) -> void:
 	if _layout == null:
 		_load_layout()
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
-	var ui_scale: float = 2.0 if window_size.y >= Hud.UI_SCALE_HEIGHT else 1.0
+	var ui_scale: float = ScreenResolution.get_ui_scale(window_size)
 	scale = Vector2(ui_scale, ui_scale)
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var at: Vector2 = (mouse / ui_scale).floor()

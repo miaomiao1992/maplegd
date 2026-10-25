@@ -682,6 +682,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerMegaphones.use(self, session, message)
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
+		Packet.WHISPER_BLOCK:
+			ServerWhispers.block(world, session, message)
 		Packet.FIND:
 			ServerWhispers.find(world, session, message)
 		Packet.GROUP_CHAT:

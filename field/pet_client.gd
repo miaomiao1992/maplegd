@@ -86,6 +86,7 @@ var _pick_retry_ms: Dictionary[int, int] = {}
 
 
 func _init(field: Field, hud: Hud, send: Callable) -> void:
+	GameOptions.get_options().applied.connect(_on_options_applied)
 	_field = field
 	_hud = hud
 	_send = send
@@ -394,15 +395,35 @@ func _hide_remote(owner_id: int) -> void:
 		view.queue_free()
 
 
-## Puts [param view] in its movement's layer, drawn right behind [param owner_node] (when it's in that layer).
+## Puts [param view] in its movement's layer: with Pets Back on (the default) right behind [param owner_node] (when
+## it's in that layer), else at its own key (map-rendering.md 13: the pet kind, above its foothold group's life).
 func _add_view(view: PetView, owner_node: Node2D, movement: MovementController) -> void:
 	if owner_node != null:
 		view.set_meta(LifeDrawOrder.OWNER_META, owner_node)
-		view.set_meta(LifeDrawOrder.SIDE_META, -1)
+	_set_draw_side(view)
 	var container: Node2D = _field.get_life_container(movement.layer)
 	container.add_child(view)
 	_field.follow_layer(view, movement)
 	LifeDrawOrder.sort(container)
+
+
+## Pets Back: behind the owner (side −1), or off: no side, so the pet sorts at its own key.
+static func _set_draw_side(view: PetView) -> void:
+	if GameOptions.get_options().is_on("pet_back"):
+		view.set_meta(LifeDrawOrder.SIDE_META, -1)
+	elif view.has_meta(LifeDrawOrder.SIDE_META):
+		view.remove_meta(LifeDrawOrder.SIDE_META)
+
+
+## The Options window changed Pets Back: every pet re-sorts.
+func _on_options_applied() -> void:
+	var views: Array = remote_views.values()
+	if local_view != null:
+		views.append(local_view)
+	for view: PetView in views:
+		if is_instance_valid(view) and view.get_parent() != null:
+			_set_draw_side(view)
+			LifeDrawOrder.sort(view.get_parent())
 
 
 ## A command's or food's reaction (pets.md "Speech and actions" 3): the pet plays the reaction's action and says

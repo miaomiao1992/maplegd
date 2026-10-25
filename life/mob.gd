@@ -50,6 +50,9 @@ const DAMAGE_LINE_SPACING: int = 30
 const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
 ## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
 const FRAME_PROPERTIES_PATH: NodePath = ^".:frame_properties"
+## Enemy Info's bits (ui-windows.md 73b).
+const NAME_INFO_BIT: int = 1
+const HP_INFO_BIT: int = 2
 
 ## Templates read back from mob scenes, by scene file.
 static var _templates: Dictionary = {}
@@ -139,6 +142,8 @@ var _held: bool = false
 var _fade_in_ms: int = -1
 ## The over-head HP gauge, made when the mob spawns (placed mobs freed unspawned never make one).
 var _hp_gauge: MobHpGauge
+## The name tag with its level badge, built on the first HP indicator.
+var _name_tag: MobNameTag
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
 var _placed_facing_right: bool = false
@@ -492,10 +497,33 @@ func receive_move(sent_action: int, path: Array) -> void:
 		_start_action(sent_action, is_facing_left())
 
 
-## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others.
+## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others; bosses ignore it
+## (mobs.md 13). The first one builds the name tag (ui-drawing.md "Mobs"), unless the mob is hideName.
 func show_hp_indicator(percent: int) -> void:
-	if _hp_gauge != null:
-		_hp_gauge.add_indicator(percent, _field_time_ms)
+	if _hp_gauge == null or data == null or int(data.get_info("boss", 0)) != 0:
+		return
+	_hp_gauge.add_indicator(percent, _field_time_ms)
+	if _name_tag == null and int(data.get_info("hideName", 0)) == 0:
+		# The scene's template doesn't keep the name; the mob's data does.
+		var named: MobData = Assets.mob(template_id)
+		_name_tag = MobNameTag.create(named.mob_name if named != null else data.mob_name,
+				MobNameTag.get_badge_level(data, template_id))
+		_name_tag.visible = false
+		add_child(_name_tag)
+
+
+## The gauge over the body (its top center − (26, 30)) and the tag under the feet, while the indicators keep them
+## alive, each only while Enemy Info has its bit (ui-windows.md 73b: 1 Name, 2 HP, 3 both; read every frame).
+func _show_mob_info() -> void:
+	var alive: bool = _hp_gauge.is_alive()
+	var mob_info: int = GameOptions.get_options().get_value("mob_info")
+	_hp_gauge.visible = alive and mob_info & HP_INFO_BIT != 0 and int(data.get_info("hideHP", 0)) == 0
+	if _hp_gauge.visible:
+		var body: Rect2i = get_body_area()
+		var top_center := Vector2(body.get_center().x, body.position.y) if body.has_area() else Vector2(shown_position)
+		_hp_gauge.position = (top_center + MobHpGauge.OFFSET - position).floor()
+	if _name_tag != null:
+		_name_tag.visible = alive and mob_info & NAME_INFO_BIT != 0
 
 
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
@@ -510,6 +538,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 		return
 	if _hp_gauge != null:
 		_hp_gauge.update(now_ms)
+		_show_mob_info()
 	if _dead:
 		_step_frame()
 		_sync_after_tick()
@@ -861,7 +890,9 @@ func queue_remote_hit(due_ms: int, damage: int, attacker_facing_left: bool, effe
 ## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).
 func get_damage_number_point(line: int) -> Vector2i:
 	var head: Vector2i = _head if is_facing_left() else Vector2i(-_head.x, _head.y)
-	return shown_position + head - Vector2i(0, DAMAGE_NUMBER_RAISE + line * DAMAGE_LINE_SPACING)
+	# Blade draws every line at one spot (animation-and-effects.md 18).
+	var step: int = 0 if DamageNumber.is_blade() else line * DAMAGE_LINE_SPACING
+	return shown_position + head - Vector2i(0, DAMAGE_NUMBER_RAISE + step)
 
 
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
@@ -882,8 +913,9 @@ func _show_hit_effect(hit: Hit) -> void:
 	for animation: SpriteAnimationData in shown:
 		var effect: OneShotEffect = OneShotEffect.play(get_parent(), animation, Vector2(at),
 				not hit.attacker_facing_left)
-		# A hit effect is drawn just in front of its mob.
+		# A hit effect is drawn just in front of its mob, at the attacker's skill opacity (ui-windows.md 73b).
 		if effect != null:
+			effect.modulate.a = GameOptions.get_skill_alpha(not hit.remote)
 			effect.set_meta(LifeDrawOrder.OWNER_META, self)
 			effect.set_meta(LifeDrawOrder.SIDE_META, 1)
 			LifeDrawOrder.sort(get_parent())

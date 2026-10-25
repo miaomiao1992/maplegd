@@ -347,9 +347,9 @@ func _ready() -> void:
 	add_child(bgm)
 	var options := GameOptions.get_options()
 	options.applied.connect(bgm.refresh_volume)
-	# A resolution saved from the Options window wins over the project settings (CW only: the v83 comparisons
-	# keep their 800x600).
-	if options.has_saved_display() and Assets.get_client_name(Assets.root) == "cw":
+	# The saved display options (a resolution saved from the Options window wins over the project settings; the
+	# UI Size) take effect; CW only: the v83 comparisons keep their 800x600.
+	if Assets.get_client_name(Assets.root) == "cw":
 		options.apply_display.call_deferred()
 	# Distance volume is measured from the local character (audio.md 9).
 	Sfx.get_listener = func() -> Variant:
@@ -610,8 +610,9 @@ func _on_resolution_changed() -> void:
 
 
 func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool = false,
-		delay_ms: int = 0) -> void:
-	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical, guard, delay_ms)
+		delay_ms: int = 0, styled: bool = true) -> void:
+	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical, guard, delay_ms,
+			styled)
 
 
 ## Uses [param portal] (field.md "Portals and map transfer" 2-6): script portals leading nowhere ask the server
@@ -1485,7 +1486,8 @@ func _handle_message(message: Dictionary) -> void:
 			# line in the buddy color, without one. A blacklisted sender's are dropped.
 			if buddy_client.is_blacklisted(str(message["name"])):
 				return
-			if int(message["kind"]) == Packet.GROUP_BUDDY:
+			# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
+			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on("friend_chat"):
 				hud.chat_log.add_line(BuddyClient.CHAT_LINE % [message["name"], message["text"]], ChatLog.BUDDY)
 			if int(message["kind"]) == Packet.GROUP_PARTY:
 				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
@@ -1583,7 +1585,9 @@ func _handle_message(message: Dictionary) -> void:
 			if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
 				_show_citizenship_effect(message)
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
-				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false)
+				# A character's heal never takes the damage style.
+				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false,
+						false, 0, false)
 		Packet.SKILL_COOLDOWN:
 			var length: int = int(message["duration_ms"])
 			if length > 0:

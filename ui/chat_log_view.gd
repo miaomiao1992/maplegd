@@ -115,6 +115,8 @@ func _ready() -> void:
 	_bottom = position.y + size.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_height(height)
+	# Message Time can change in the Options window.
+	GameOptions.get_options().applied.connect(_rebuild)
 
 
 ## Sets the log area's height (kept within the limits), the window growing upward from its bottom.
@@ -141,8 +143,10 @@ func _rebuild() -> void:
 	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
 	_rows.clear()
 	if chat_log != null:
+		# The time shows only with the Message Time option (ui-drawing.md "Chat").
+		var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
 		for line: Array in chat_log.lines:
-			_add_rows(int(line[0]), line[1], line[2], line[3] if line.size() > 3 else {})
+			_add_rows(int(line[0]), line[1], line[2] if timed else "", line[3] if line.size() > 3 else {})
 	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
 	queue_redraw()
 
@@ -152,7 +156,9 @@ func _rebuild() -> void:
 ## the whisper icon at x + w + 1, the channel's two digits at x + w + 11 / x + w + 16) and its text from x + w + 40
 ## (social.md "Megaphones and notices" 2).
 func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -> void:
-	var x: int = TEXT_LEFT + int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
+	var x: int = TEXT_LEFT
+	if not time.is_empty():
+		x += int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
 	var rest: String = text
 	var cut: int = text.find(BADGE_SPLIT)
 	# The badge row also draws the prefix before the badge; its text starts after the badge.

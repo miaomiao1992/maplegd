@@ -20,22 +20,47 @@ const DEFAULT_RESOLUTION := Vector2i(1366, 768)
 ## v83's only resolution.
 const V83_RESOLUTION := Vector2i(800, 600)
 
+## The Options window's UI Size rows (decomp/spec/ui.md 14).
+enum UiSize { DEFAULT, DEFAULT_FILTERED, IDEAL }
+## Ideal Ratio doubles the UI from this window height.
+const IDEAL_DOUBLE_HEIGHT: int = 1440
+
 ## The resolution in use and the size of the world view it shows (what the camera centers and clamps).
 static var resolution := DEFAULT_RESOLUTION
 static var world_size := DEFAULT_RESOLUTION
+static var ui_size: UiSize = UiSize.DEFAULT
 
 
-## The world view [param for_resolution] shows: the resolution itself up to [constant MAX_WORLD_SIZE];
-## beyond it the largest size of the same shape within it (16:9 resolutions show 1366x768, 16:10 ones
-## 1229x768). Classic World's choice for shapes other than 16:9 isn't verified.
+## The UI's scale on a [param window_size] window (ui.md 14): Ideal Ratio 2 from [constant IDEAL_DOUBLE_HEIGHT] px
+## tall, else 1; the Default Ratios the window's height over the logical screen's (min(window, 1366x768), narrowed
+## to the window's shape), fractional (1.40625 at 1080p).
+static func get_ui_scale(window_size: Vector2) -> float:
+	if ui_size == UiSize.IDEAL:
+		return 2.0 if window_size.y >= IDEAL_DOUBLE_HEIGHT else 1.0
+	var logical: Vector2i = _fit_within(Vector2i(window_size), MAX_WORLD_SIZE)
+	return window_size.y / maxf(logical.y, 1.0)
+
+
+## The world view [param for_resolution] shows. Default Ratio: the resolution itself up to
+## [constant MAX_WORLD_SIZE]; beyond it the largest size of the same shape within it (16:9 resolutions show
+## 1366x768, 16:10 ones 1229x768). Ideal Ratio: the resolution over the UI scale (ui.md 14: a bigger window shows
+## more of the world). Classic World's choice for shapes other than 16:9 isn't verified.
 static func get_world_size(for_resolution: Vector2i) -> Vector2i:
-	if for_resolution.x <= MAX_WORLD_SIZE.x and for_resolution.y <= MAX_WORLD_SIZE.y:
+	if ui_size == UiSize.IDEAL:
+		@warning_ignore("integer_division")
+		return for_resolution / (2 if for_resolution.y >= IDEAL_DOUBLE_HEIGHT else 1)
+	return _fit_within(for_resolution, MAX_WORLD_SIZE)
+
+
+## [param for_resolution] when within [param limit], else the largest size of its shape within it.
+static func _fit_within(for_resolution: Vector2i, limit: Vector2i) -> Vector2i:
+	if for_resolution.x <= limit.x and for_resolution.y <= limit.y:
 		return for_resolution
 	# Widths round up, as 1366x768 is 16:9 with its width rounded up.
-	var width: int = ceili(float(MAX_WORLD_SIZE.y) * for_resolution.x / for_resolution.y)
-	if width <= MAX_WORLD_SIZE.x:
-		return Vector2i(width, MAX_WORLD_SIZE.y)
-	return Vector2i(MAX_WORLD_SIZE.x, roundi(float(MAX_WORLD_SIZE.x) * for_resolution.y / for_resolution.x))
+	var width: int = ceili(float(limit.y) * for_resolution.x / for_resolution.y)
+	if width <= limit.x:
+		return Vector2i(width, limit.y)
+	return Vector2i(limit.x, roundi(float(limit.x) * for_resolution.y / for_resolution.x))
 
 
 ## Makes [param new_resolution] current (and its world size).

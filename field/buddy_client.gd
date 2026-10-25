@@ -11,6 +11,8 @@ signal changed
 signal location_found(character_id: int, text: String)
 
 ## Lines (StringPool ids in social.md): chat 11 unless noted; the modal ones go to a notice.
+## SP 4675: the target's Friend Requests option is off.
+const NOT_ACCEPTING: String = "%s is currently not accepting any friends."
 const REQUEST_SENT: String = "Buddy request successfully sent to %s."
 const DECLINED: String = "%s has declined the friend request."
 const LIST_FULL: String = "Your buddy list is full."
@@ -101,6 +103,9 @@ func handle(message: Dictionary) -> bool:
 		Packet.BUDDY_INVITE:
 			_show_invite(int(message["character_id"]), str(message["name"]))
 		Packet.BUDDY_LOGIN:
+			# Friend Login off: no notice (ui-windows.md 73b).
+			if not GameOptions.get_options().is_on("friend_login"):
+				return true
 			var buddy: String = str(message["name"])
 			_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
 			_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatLog.SYSTEM)
@@ -168,6 +173,8 @@ func _show_result(result: int, name_text: String) -> void:
 			_hud.show_notice(NOT_REGISTERED)
 		Packet.BUDDY_RESULT_BLACKLISTED:
 			_hud.show_notice(BLACKLISTED % name_text)
+		Packet.BUDDY_RESULT_NOT_ACCEPTING:
+			_hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatLog.SYSTEM)
 		_:
 			_hud.show_notice(UNKNOWN)
 
@@ -177,6 +184,10 @@ func _show_result(result: int, name_text: String) -> void:
 func _show_invite(requester_id: int, requester: String) -> void:
 	if is_blacklisted(requester):
 		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": false})
+		return
+	# Friend Requests off: declined on its own, which the requester reads as not accepting (SP 4675).
+	if not GameOptions.get_options().is_on("friend_request"):
+		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": false, "auto": true})
 		return
 	var notice: RequestNotice = _hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
 	notice.answered.connect(func(accepted: bool) -> void:

@@ -1,0 +1,84 @@
+## The screenshot key (key function 47, ScrLk by default; decomp/spec/ui-windows.md 73b): a shot is the whole
+## screen with the UI, saved as Maple_<YYMMDD_hhmmss> in the Options window's format (1 .jpg, 2 .png) and folder (0
+## the game's folder, 1 the Desktop, 2 "C:"), with no feedback. A press within 500 ms of the last does nothing; the
+## 4th press in a row each within 1000 ms of the one before is refused (SP 2047). Burst mode takes the count's shots
+## 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is refused. Assumed (M): the local
+## clock stands in for the server's, and the game cursor is in the shot. Auto shots (Maple_A_) need a server
+## trigger the clone doesn't send.
+class_name Screenshots
+extends Node
+
+## A refusal for the chat (SP 2047, type 11).
+signal refused(text: String)
+
+const KEY_GATE_MS: int = 500
+const RAPID_MS: int = 1000
+const RAPID_LIMIT: int = 4
+const BURST_INTERVAL_MS: int = 300
+const REFUSED: String = "You cannot take screenshots at this moment. Please try again later."
+const FORMAT_JPEG: int = 1
+const JPEG_QUALITY: float = 0.9
+const SHOT_NAME: String = "Maple_%s"
+const BURST_NAME: String = "Maple_C_%s_%d"
+const LOCATION_DESKTOP: int = 1
+const LOCATION_C: int = 2
+
+var _last_press_ms: int = -KEY_GATE_MS
+var _rapid_count: int = 0
+var _bursting: bool = false
+
+
+## The screenshot key was pressed at [param now_ms].
+func press(now_ms: int) -> void:
+	if now_ms - _last_press_ms < KEY_GATE_MS:
+		return
+	_rapid_count = _rapid_count + 1 if now_ms - _last_press_ms < RAPID_MS else 1
+	_last_press_ms = now_ms
+	if _rapid_count >= RAPID_LIMIT or _bursting:
+		refused.emit(REFUSED)
+		return
+	var options: GameOptions = GameOptions.get_options()
+	var stamp: String = _get_stamp()
+	if not options.is_on("shot_burst"):
+		_save(SHOT_NAME % stamp)
+		return
+	_bursting = true
+	for index: int in options.get_value("shot_count"):
+		if index > 0:
+			await get_tree().create_timer(BURST_INTERVAL_MS / 1000.0).timeout
+			if not is_inside_tree():
+				return
+		_save(BURST_NAME % [stamp, index + 1])
+	_bursting = false
+
+
+## Saves what the screen shows as [param file_name] (no extension) in the chosen folder and format.
+func _save(file_name: String) -> void:
+	var image: Image = get_viewport().get_texture().get_image()
+	if image == null:
+		return
+	var options: GameOptions = GameOptions.get_options()
+	var path: String = get_folder(options.get_value("shot_location")).path_join(file_name)
+	if options.get_value("shot_format") == FORMAT_JPEG:
+		image.save_jpg(path + ".jpg", JPEG_QUALITY)
+	else:
+		image.save_png(path + ".png")
+
+
+## The folder of Screenshot Location [param location]: the game's folder (the project's when run from the editor),
+## the Desktop, or C:.
+static func get_folder(location: int) -> String:
+	if location == LOCATION_DESKTOP:
+		return OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
+	if location == LOCATION_C:
+		return "C:/"
+	if OS.has_feature("editor"):
+		return ProjectSettings.globalize_path("res://")
+	return OS.get_executable_path().get_base_dir()
+
+
+## YYMMDD_hhmmss now.
+static func _get_stamp() -> String:
+	var now: Dictionary = Time.get_datetime_dict_from_system()
+	return "%02d%02d%02d_%02d%02d%02d" % [int(now["year"]) % 100, now["month"], now["day"], now["hour"],
+			now["minute"], now["second"]]

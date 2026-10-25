@@ -341,6 +341,9 @@ const GROUP_PARTY: int = 1
 const WHISPER: int = CLONE_OP_BASE + 112
 const WHISPER_RESULT: int = CLONE_OP_BASE + 113
 const WHISPER_IN: int = CLONE_OP_BASE + 114
+## The receiver's client dropped a whisper (its Whispers option is off, ui-windows.md 73b): "name" the sender, who is
+## told the receiver has whispers disabled.
+const WHISPER_BLOCK: int = CLONE_OP_BASE + 155
 const FIND: int = CLONE_OP_BASE + 115
 const FIND_RESULT: int = CLONE_OP_BASE + 116
 const FIND_NOT_FOUND: int = 0
@@ -436,6 +439,8 @@ const TRADE_REFUSED_NOT_FOUND: int = 1
 const TRADE_REFUSED_BUSY: int = 2
 const TRADE_REFUSED_DECLINED: int = 3
 const TRADE_REFUSED_LATER: int = 5
+## The invitee's Trade Requests option is off, or it blacklisted the inviter (SP 457).
+const TRADE_REFUSED_NOT_ACCEPTING: int = 4
 ## Why a side's room closed (social.md "Trade" 10): left by itself (no notice), cancelled, cancelled by the other
 ## side, the other side on another map, unsuccessful, one-of-a-kind, the meso limit, success.
 const TRADE_RESULT_LEFT: int = 2
@@ -609,6 +614,8 @@ const BUDDY_RESULT_SELF: int = 6
 const BUDDY_RESULT_GM: int = 7
 const BUDDY_RESULT_NOT_REGISTERED: int = 8
 const BUDDY_RESULT_BLACKLISTED: int = 9
+## The target's Friend Requests option is off: its client declined on its own (SP 4675).
+const BUDDY_RESULT_NOT_ACCEPTING: int = 10
 const PARTY_CREATE: int = 0
 const PARTY_INVITE_PLAYER: int = 1
 const PARTY_LEAVE: int = 2
@@ -1348,9 +1355,13 @@ static func whisper_result(target: String, found: bool, blocked: bool = false) -
 
 
 static func whisper_in(sender_name: String, channel: int, channel_name: String, same_channel: bool,
-		text: String) -> Dictionary:
+		text: String, from_gm: bool = false) -> Dictionary:
 	return {"op": WHISPER_IN, "name": sender_name, "channel": channel, "channel_name": channel_name,
-		"same_channel": same_channel, "text": text}
+		"same_channel": same_channel, "text": text, "gm": from_gm}
+
+
+static func whisper_block(sender_name: String) -> Dictionary:
+	return {"op": WHISPER_BLOCK, "name": sender_name}
 
 
 static func find(target: String) -> Dictionary:

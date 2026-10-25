@@ -32,6 +32,17 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Alt + Enter switches between windowed and full screen while the Options window allows it (ui-windows.md 73a).
+	var key := event as InputEventKey
+	var alt_enter: bool = key != null and key.pressed and not key.echo and key.alt_pressed \
+			and key.keycode in [KEY_ENTER, KEY_KP_ENTER]
+	if alt_enter and GameOptions.get_options().is_on("windowed_hotkey"):
+		var options: GameOptions = GameOptions.get_options()
+		options.set_value("fullscreen", 0 if options.is_on("fullscreen") else 1)
+		options.apply_display()
+		options.save()
+		get_viewport().set_input_as_handled()
+		return
 	if world_viewport == null:
 		return
 	if event.is_action_pressed(&"cycle_resolution"):

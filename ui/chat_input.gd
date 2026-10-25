@@ -171,8 +171,9 @@ func _is_shown() -> bool:
 	return parent != null and parent.is_visible_in_tree()
 
 
+## Enter (not Alt + Enter, the full-screen toggle).
 static func _is_enter(key: InputEventKey) -> bool:
-	return key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER
+	return (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and not key.alt_pressed
 
 
 func _handle_key(key: InputEventKey) -> void:

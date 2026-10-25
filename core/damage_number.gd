@@ -1,6 +1,12 @@
 ## A damage number (or "Miss") that rises from where a hit landed and fades out, like the v83 client's
 ## (0x437D0F for numbers, 0x438A21 / 0x43DE28 for misses): the digits are composed into one image, shown fully
 ## opaque for a moment, then faded out while it rises.
+## The Options window's Damage Skin Effects (decomp/spec/animation-and-effects.md 18) pick the motion: Basic (that
+## rise), Cascading ("volcano": a 0.6 s arc to a random side, dx = 166.67 t² · side, dy = −26 |dx|^0.3, scale 2 → 1
+## over 0.15 s then → 0.7) or Blade (0.6 s in place, scale 1.4 → 1 over 0.12 s), both fading as clamp((0.6 − t) /
+## 0.2, 0, 1); the Mini rows scale it all by 0.75. Scaling is around the run's top center (x, anchor y − 57). The
+## style applies to mob damage, mob heals and damage to characters, not to a character's heal or its Miss / guard;
+## a mob's Miss only loses its rise under Blade.
 class_name DamageNumber
 extends Node2D
 
@@ -33,22 +39,49 @@ const BACKDROP_OFFSET := Vector2i(31, 12)
 const OPAQUE_MS: float = 400.0
 const FADE_MS: float = 600.0
 const RISE: float = 30.0
+## Damage Skin Effects motions (option % 3) and the Mini rows' factor (options 3–5).
+enum Motion { BASIC, VOLCANO, BLADE }
+const MINI_FROM: int = 3
+const MINI_SCALE: float = 0.75
+const STYLED_LIFE_MS: float = 600.0
+const STYLED_FADE_MS: float = 200.0
+const VOLCANO_DX: float = 166.67
+const VOLCANO_DY: float = -26.0
+const VOLCANO_DY_POWER: float = 0.3
+const VOLCANO_STEP_S: float = 0.03
+const VOLCANO_GROW_UNTIL_S: float = 0.15
+const BLADE_START_SCALE: float = 1.4
+const BLADE_SHRINK_PER_S: float = 3.3333
 
 ## Images to draw as [code][texture, top_left][/code], back to front.
 var _draw_list: Array = []
 var _start := Vector2.ZERO
 var _elapsed_ms: float = 0.0
+var _motion: Motion = Motion.BASIC
+var _mini: bool = false
+## Volcano's side (±1).
+var _side: float = 1.0
+## The scaling origin from [member _start] (the run's top center).
+var _origin := Vector2.ZERO
+var _miss: bool = false
 
 
 ## Shows [param value] in [param style] at [param at] (in [param parent]'s space) on [param parent]; a value
 ## of 0 shows "Miss" ("guard" for a shield block when [param guard]). [param critical] uses the critical digits
 ## (for damage dealt). It starts [param delay_ms] late. Returns the number, or null when the client data has no
 ## images for it.
+## [param styled]: whether the Damage Skin Effects option applies (not to a character's own heal).
 static func show_at(parent: Node, images: DamageNumberData, value: int, style: Style, at: Vector2i,
-		critical: bool = false, guard: bool = false, delay_ms: int = 0) -> DamageNumber:
+		critical: bool = false, guard: bool = false, delay_ms: int = 0, styled: bool = true) -> DamageNumber:
 	if images == null:
 		return null
 	var number := DamageNumber.new()
+	# A character's Miss and guard never take the style; a mob's Miss only Blade's lack of rise.
+	var effect: int = get_effect() if styled and not (value == 0 and style != Style.DEALT) else 0
+	number._motion = effect % 3 as Motion
+	number._mini = effect >= MINI_FROM and value != 0
+	number._miss = value == 0
+	number._side = 1.0 if randi() % 2 == 0 else -1.0
 	var built: bool = number._build_miss(images, style, at, guard) if value == 0 \
 			else number._build_digits(images, value, style, at, critical and style == Style.DEALT)
 	if not built:
@@ -60,16 +93,47 @@ static func show_at(parent: Node, images: DamageNumberData, value: int, style: S
 	return number
 
 
+## The Damage Skin Effects option (0–5).
+static func get_effect() -> int:
+	return GameOptions.get_options().get_value("damage_effect")
+
+
+## Whether mob numbers stand at one spot (Blade: no line step).
+static func is_blade() -> bool:
+	return get_effect() % 3 == Motion.BLADE
+
+
 func _process(delta: float) -> void:
 	_elapsed_ms += delta * 1000.0
 	if _elapsed_ms < 0.0:
 		return
 	visible = true
-	if _elapsed_ms >= OPAQUE_MS + FADE_MS:
+	var basic: bool = _motion == Motion.BASIC or _miss
+	if _elapsed_ms >= (OPAQUE_MS + FADE_MS if basic else STYLED_LIFE_MS):
 		queue_free()
 		return
-	position = (_start + Vector2(0.0, -RISE * _elapsed_ms / (OPAQUE_MS + FADE_MS))).round()
-	modulate.a = 1.0 - clampf((_elapsed_ms - OPAQUE_MS) / FADE_MS, 0.0, 1.0)
+	var t: float = _elapsed_ms / 1000.0
+	var offset := Vector2.ZERO
+	var size_scale: float = 1.0
+	if basic:
+		# Blade keeps a mob's Miss in place.
+		if _motion != Motion.BLADE:
+			offset.y = -RISE * _elapsed_ms / (OPAQUE_MS + FADE_MS)
+		modulate.a = 1.0 - clampf((_elapsed_ms - OPAQUE_MS) / FADE_MS, 0.0, 1.0)
+	else:
+		modulate.a = clampf((STYLED_LIFE_MS - _elapsed_ms) / STYLED_FADE_MS, 0.0, 1.0)
+		if _motion == Motion.VOLCANO:
+			offset.x = VOLCANO_DX * t * t * _side
+			offset.y = VOLCANO_DY * pow(absf(offset.x), VOLCANO_DY_POWER)
+			var steps: float = t / VOLCANO_STEP_S
+			size_scale = 2.0 - steps * 0.2 if t < VOLCANO_GROW_UNTIL_S else 1.0 - 0.02 * (steps - 5.0)
+		else:
+			size_scale = clampf(BLADE_START_SCALE - BLADE_SHRINK_PER_S * t, 1.0, BLADE_START_SCALE)
+	if _mini:
+		size_scale *= MINI_SCALE
+	scale = Vector2(size_scale, size_scale)
+	# Scaled around the run's top center, which moves by the offset.
+	position = (_start + _origin * (1.0 - size_scale) + offset).round()
 
 
 func _draw() -> void:
@@ -113,6 +177,7 @@ func _layout(digits: Array[SpriteData], backdrop: Texture2D, at: Vector2i) -> vo
 		right = left + digit.texture.get_width()
 		overlap = _get_overlap(digit)
 	_start = Vector2(at.x + roundi(-right / 2.0), at.y - TOP_OFFSET)
+	_origin = Vector2(at.x - _start.x, 0.0)
 	position = _start
 
 

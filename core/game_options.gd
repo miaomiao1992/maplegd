@@ -71,6 +71,9 @@ const SOCIAL_DEFAULTS: Dictionary[String, Array] = {
 	"chat_font": [0, 0, 3],
 }
 
+## My Skill Opacity's slider starts at this percent.
+const MINE_ALPHA_BASE: int = 20
+
 static var instance: GameOptions
 
 var values: Dictionary = {}
@@ -111,12 +114,18 @@ func apply_display() -> void:
 	if tree == null or DisplayServer.get_name() == "headless":
 		return
 	var resolution: Vector2i = ScreenResolution.RESOLUTIONS[get_value("resolution")]
-	var scaler: Node = tree.root.get_node_or_null(^"ScreenScaler")
-	if scaler != null and resolution != ScreenResolution.resolution:
-		scaler.call(&"set_resolution", resolution)
+	var ui_size := get_value("ui_size") as ScreenResolution.UiSize
+	var ui_size_changed: bool = ui_size != ScreenResolution.ui_size
+	ScreenResolution.ui_size = ui_size
+	# The window mode first: the scaler fits the window (or the screen) to the mode it finds.
 	var mode: Window.Mode = Window.MODE_FULLSCREEN if is_on("fullscreen") else Window.MODE_WINDOWED
-	if tree.root.mode != mode:
+	var mode_changed: bool = tree.root.mode != mode
+	if mode_changed:
 		tree.root.mode = mode
+	var scaler: Node = tree.root.get_node_or_null(^"ScreenScaler")
+	if scaler != null and (mode_changed or ui_size_changed or resolution != ScreenResolution.resolution
+			or ScreenResolution.get_world_size(resolution) != ScreenResolution.world_size):
+		scaler.call(&"set_resolution", resolution)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_on("vsync") else DisplayServer.VSYNC_DISABLED)
 
 
@@ -177,6 +186,15 @@ func apply() -> void:
 	Sfx.muted = {"master": is_on("mute_master"), "bgm": is_on("mute_bgm"), "general": is_on("mute_se"),
 		"mob": is_on("mute_mob"), "skill": is_on("mute_skill")}
 	applied.emit()
+
+
+## A skill effect's opacity (ui-windows.md 73b): mine (from my own input or packets) My Skill Opacity + 20 %, the
+## others' Other Skill Opacity; ⌊255 × percent / 100⌋, at least 1, as a 0–1 alpha.
+static func get_skill_alpha(mine: bool) -> float:
+	var options: GameOptions = get_options()
+	var percent: int = options.get_value("skill_alpha_mine") + MINE_ALPHA_BASE if mine \
+			else options.get_value("skill_alpha_other")
+	return maxi(floori(255.0 * percent / 100.0), 1) / 255.0
 
 
 static func _clamp(table: Dictionary[String, Array], key: String, value: Variant) -> int:

@@ -188,7 +188,7 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 	var hit_sound: String = ""
 	if skill != null:
 		_play_skill_use(skill_id, skill_level, position)
-		_play_owned_effect(skill.effect, not left, SKILL_EFFECT_Z)
+		_play_skill_effect(skill.effect, not left)
 		var skill_hit: String = "Skill/%07d/Hit" % skill_id
 		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
 			hit_sound = skill_hit
@@ -219,7 +219,7 @@ func play_skill_use(skill_id: int, skill_level: int) -> void:
 		return
 	if not skill.actions.is_empty():
 		avatar.play_once(StringName(skill.actions[0]), is_facing_left())
-	_play_owned_effect(skill.effect, not is_facing_left(), SKILL_EFFECT_Z)
+	_play_skill_effect(skill.effect, not is_facing_left())
 	_play_skill_use(skill_id, skill_level, position)
 
 
@@ -282,6 +282,7 @@ func _update_shots() -> void:
 		var end := Vector2(int(entry[2]), int(entry[3]))
 		if view == null and entry[6] != null and get_parent() != null:
 			view = ProjectileView.new()
+			view.modulate.a = GameOptions.get_skill_alpha(false)
 			view.animation = entry[6]
 			view.aim(end - start)
 			get_parent().add_child(view)

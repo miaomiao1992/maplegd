@@ -32,7 +32,6 @@ const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
 ## Where the citizenship window opens, from Character Info (measured).
 const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
-const UI_SCALE_HEIGHT: int = 1440
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
@@ -54,6 +53,8 @@ var minimap: MinimapWindow
 var world_map: WorldMapWindow
 var channel_window: ChannelWindow
 var options_window: OptionsWindow
+## The screenshot key's shots.
+var screenshots := Screenshots.new()
 ## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
 var is_resolution_locked: Callable = func() -> bool: return false
 ## The current map (for the world map), set by the field.
@@ -1121,6 +1122,8 @@ func _track_escape(window: Control, close: Callable) -> void:
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
 func run_menu_function(id: int) -> void:
 	match id:
+		KeyMapData.MENU_SCREENSHOT:
+			screenshots.press(Time.get_ticks_msec())
 		KeyMapData.MENU_ITEM:
 			toggle_item_window()
 		KeyMapData.MENU_EQUIP:
@@ -1215,7 +1218,14 @@ func _ready() -> void:
 	key_router.menu_handler = run_menu_function
 	key_router.escape_handler = close_top_window
 	add_child(key_router)
+	screenshots.name = "Screenshots"
+	screenshots.refused.connect(func(text: String) -> void: chat_log.add_line(text, ChatLog.SYSTEM))
+	add_child(screenshots)
 	get_viewport().size_changed.connect(_fit)
+	# A UI Size change keeps the window's size (ui.md 14).
+	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	if scaler != null:
+		scaler.connect(&"resolution_changed", _fit)
 	_fit()
 	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
 	# The login stage may still be connected (it hands over to the field in the same frame).
@@ -1303,8 +1313,11 @@ func _notification(what: int) -> void:
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
 func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
-	var ui_scale: float = 2.0 if window_size.y >= UI_SCALE_HEIGHT else 1.0
+	var ui_scale: float = ScreenResolution.get_ui_scale(window_size)
 	scale = Vector2(ui_scale, ui_scale)
+	# "Default Ratio (Filter Applied)" smooths the scaled UI (ui.md 14, M).
+	var filtered: bool = ScreenResolution.ui_size == ScreenResolution.UiSize.DEFAULT_FILTERED
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if filtered else CanvasItem.TEXTURE_FILTER_NEAREST
 	var old_screen: Vector2 = _root.size
 	# Open windows are saved for the old resolution before it changes (ui.md 10).
 	if old_screen != window_size / ui_scale and old_screen != Vector2.ZERO:

@@ -34,7 +34,8 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 			_add(session, str(message.get("name", "")), str(message.get("group", DEFAULT_GROUP)),
 					str(message.get("memo", "")))
 		Packet.BUDDY_REPLY:
-			_reply(session, int(message.get("character_id", 0)), bool(message.get("accept", false)))
+			_reply(session, int(message.get("character_id", 0)), bool(message.get("accept", false)),
+					bool(message.get("auto", false)))
 		Packet.BUDDY_DELETE:
 			_remove_entry(social["buddies"], int(message.get("character_id", 0)))
 			send_list(session)
@@ -236,7 +237,7 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 
 ## [param session]'s answer to [param requester_id]'s request: on accept both lists hold the other (the requester's
 ## entry stops waiting; the new one goes to "Default Group"); on decline the requester's entry goes.
-func _reply(session: ClientSession, requester_id: int, accept: bool) -> void:
+func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: bool = false) -> void:
 	var social: Dictionary = get_social(session.character)
 	var request: Dictionary = _find_entry(social["incoming"], requester_id)
 	if request.is_empty():
@@ -246,7 +247,9 @@ func _reply(session: ClientSession, requester_id: int, accept: bool) -> void:
 	if not accept:
 		if requester != null:
 			_remove_entry(get_social(requester.character)["buddies"], session.character.id)
-			requester.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_DECLINED, session.character.stats.character_name))
+			# Declined by the target's client on its own (Friend Requests off) reads differently (SP 4675).
+			requester.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_ACCEPTING if automatic
+					else Packet.BUDDY_RESULT_DECLINED, session.character.stats.character_name))
 			send_list(requester)
 		return
 	if (social["buddies"] as Array).size() >= int(social["capacity"]):

@@ -44,6 +44,8 @@ const MENU_KEYSET_3: int = 206
 ## Acts like Esc (decomp/spec/ui.md "Esc").
 const MENU_ESCAPE: int = 401
 const MENU_MENU: int = 46
+## Takes a screenshot (ScrLk by default; ui-windows.md 73b).
+const MENU_SCREENSHOT: int = 47
 ## Actions (type 5).
 const ACTION_PICK_UP: int = 50
 const ACTION_SIT: int = 51

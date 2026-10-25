@@ -66,9 +66,9 @@ const CHAT_LOG_BOTTOM: int = 7
 const NUMBER_SPACING: int = 1
 ## The EXP text falls back to the bare percent when it would reach past this x (the EXP gauge's right edge).
 const EXP_TEXT_RIGHT: int = 561
-## The low HP / MP warning fires below this share of the maximum (the HP / MP warning option × 5 %; the option's
-## default isn't in the spec, 20 % is assumed).
-const LOW_WARNING_PERCENT: int = 20
+## The low HP / MP warning fires below the HP / MP Warning option × this percent of the maximum (option 0: never;
+## ui-windows.md 73b).
+const WARNING_STEP_PERCENT: int = 5
 ## Name and job are cut at these widths (decomp/spec/ui.md 35), in GDI Arial 12, #EFEFEF (measured on live CW
 ## screenshots).
 const NAME_WIDTH: int = 125
@@ -471,7 +471,8 @@ func _track_vital(gauge: String, value: int, maximum: int, elapsed_ms: float) ->
 		slide[0] = target if last < 0 else _slid(slide)
 		slide[1] = target
 		slide[2] = GAUGE_SLIDE_MS if last < 0 else 0.0
-		if last >= 0 and value < last and value * 100 < maximum * LOW_WARNING_PERCENT:
+		var warning_percent: int = WARNING_STEP_PERCENT * GameOptions.get_options().get_value(gauge + "_warning")
+		if last >= 0 and value < last and value * 100 < maximum * warning_percent:
 			var warning: UiAnimation = get_piece("alertHP" if gauge == "hp" else "alertMP") as UiAnimation
 			if warning != null:
 				warning.play_once()
