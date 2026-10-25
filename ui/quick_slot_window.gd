@@ -8,8 +8,12 @@
 ## the inventory has none of is grayed, a skill the character can't use shows its disabled icon. It is shown by
 ## default; the Quick Slot function, the bar's QuickSlot button (show) and QuickSlotD button (hide) slide it in and
 ## out over "hideAnimDuration" (200 ms; assumed: down behind the bar), a toggle mid-slide being ignored.
-## Skills on their server cooldown show the sweep and the time left ([KeySlot]). Not yet: the cooldown's ending
-## effect, the trigger effect, the controller layout.
+## Skills on their server cooldown show the sweep and the time left ([KeySlot]). In the cross style (ui.md
+## "Controller" 6: D-Pad Slots Auto-Switch in controller mode, or Always Cross-Style) it shows
+## "layer:controller_background" instead, with eight pad slots in two diamonds (D-pad up (37, 12), down (37, 44),
+## left (3, 28), right (71, 28); Y (140, 12), A (140, 44), X (106, 28), B (174, 28); from the background's top-left,
+## 10 px higher: fitted to live) holding the current trigger layer's bindings, no key labels, and "LT" / "RT" with "triggerEffect" at
+## "vector:trigger" while a layer is active (the text's look is M). Not yet: the cooldown's ending effect.
 class_name QuickSlotWindow
 extends Control
 
@@ -17,6 +21,8 @@ extends Control
 signal shown_changed(is_shown: bool)
 ## A carried skill or item was dropped on a slot: bind these keys in the active preset (sent at once).
 signal bindings_dropped(changes: Dictionary)
+## The same on a cross-style pad slot: these controller-map codes (sent at once).
+signal pad_bindings_dropped(changes: Dictionary)
 
 const UI_NAME: String = "QuickSlot"
 const SHOWN: Array[String] = ["layer_backgrnd", "layer_3row_background"]
@@ -37,6 +43,25 @@ const LABEL_ALIASES: Dictionary[int, int] = {54: 42, 89: 29, 90: 56}
 const KEY_LABELS: String = "key"
 const KEY_BINDINGS_UI: String = "KeyBindings"
 const WINDOW_SIZE := Vector2(209, 114)
+const CONTROLLER_BACKGROUND: NodePath = ^"layer_controller_background"
+const PAD_SLOTS: NodePath = ^"PadSlots"
+const TRIGGER_EFFECT: NodePath = ^"TriggerEffect"
+const TRIGGER_TEXT: NodePath = ^"TriggerText"
+## The cross style's slots: pad button → its point from the background's top-left.
+const PAD_SLOT_AT: Dictionary[int, Vector2] = {
+	KeyMapData.Pad.UP: Vector2(37, 12), KeyMapData.Pad.DOWN: Vector2(37, 44), KeyMapData.Pad.LEFT: Vector2(3, 28),
+	KeyMapData.Pad.RIGHT: Vector2(71, 28), KeyMapData.Pad.Y: Vector2(140, 12), KeyMapData.Pad.A: Vector2(140, 44),
+	KeyMapData.Pad.X: Vector2(106, 28), KeyMapData.Pad.B: Vector2(174, 28),
+}
+## The slots sit this far from their points over the background (fitted to a live 2x capture, M).
+const PAD_SLOT_SHIFT := Vector2(0, -10)
+const TRIGGER_POINT: String = "vector:trigger"
+const TRIGGER_NAMES: Dictionary[int, String] = {KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT"}
+## The trigger label: #FF9900 Arial 12, centered on the trigger point (a live 2x capture matches it exactly); the
+## effect (32 px wide) centered there too (M).
+const TRIGGER_COLOR := Color8(0xFF, 0x99, 0x00)
+const TRIGGER_EFFECT_SIZE: float = 32.0
+const TRIGGER_FONT_SIZE: int = 12
 
 @export var layout: UiLayoutData
 var settings: KeySettingsData
@@ -45,6 +70,10 @@ var stats: CharacterStats
 ## Skills on their server cooldown (the field's; see [member KeySlot.cooldowns]).
 var cooldowns: Dictionary[int, Array] = {}
 var three_rows: bool = false
+## The cross style is shown (controller mode with D-Pad Slots Auto-Switch, or Always Cross-Style).
+var cross_style: bool = false
+## The trigger layer the pad slots show (0, [constant KeyMapData.PAD_LT_LAYER] or [constant KeyMapData.PAD_RT_LAYER]).
+var pad_layer: int = 0
 ## Shown (or sliding in).
 var shown: bool = true
 
@@ -87,11 +116,38 @@ func build_extras() -> void:
 		label.name = "Slot%d" % index
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		labels.add_child(label)
+	var pad_slots := Control.new()
+	pad_slots.name = String(PAD_SLOTS)
+	pad_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad_slots.visible = false
+	add_child(pad_slots)
+	var background: SpriteData = layout.get_canvas("layer:controller_background") if layout != null else null
+	var corner: Vector2 = -Vector2(background.origin) if background != null else Vector2.ZERO
+	for button: int in PAD_SLOT_AT:
+		var slot := KeySlot.new()
+		slot.name = "Pad%d" % button
+		slot.quick_slot = true
+		slot.position = corner + PAD_SLOT_AT[button] + PAD_SLOT_SHIFT
+		pad_slots.add_child(slot)
+	var trigger_at := Vector2(layout.get_vector(TRIGGER_POINT)) if layout != null else Vector2.ZERO
+	var effect := UiAnimation.new()
+	effect.name = String(TRIGGER_EFFECT)
+	effect.animation = layout.get_animation("triggerEffect") if layout != null else null
+	effect.position = corner + trigger_at
+	effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad_slots.add_child(effect)
+	var text := UiText.new()
+	text.name = String(TRIGGER_TEXT)
+	text.font = Assets.ui_font(TRIGGER_FONT_SIZE)
+	text.font_size = TRIGGER_FONT_SIZE
+	text.color = TRIGGER_COLOR
+	text.position = corner + trigger_at
+	pad_slots.add_child(text)
 
 
 ## The cursor over the quick slot (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
 func get_cursor_state(at: Vector2) -> int:
-	for node: Node in get_node(SLOTS).get_children():
+	for node: Node in get_node(SLOTS).get_children() + get_node(PAD_SLOTS).get_children():
 		var slot := node as KeySlot
 		if slot != null and slot.is_visible_in_tree() and Rect2(slot.position, KeySlot.SIZE).has_point(at) \
 				and int(slot.binding[0]) != KeyMapData.Type.NONE:
@@ -102,10 +158,18 @@ func get_cursor_state(at: Vector2) -> int:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var key_bindings: UiLayoutData = Assets.ui_layout(KEY_BINDINGS_UI)
-	for slot: Node in get_node(SLOTS).get_children():
-		(slot as KeySlot).layout = key_bindings
-		# Not kept in the scene (a plain property).
-		(slot as KeySlot).quick_slot = true
+	for slot: Node in get_node(SLOTS).get_children() + get_node(PAD_SLOTS).get_children():
+		if slot is KeySlot:
+			(slot as KeySlot).layout = key_bindings
+			# Not kept in the scene (a plain property).
+			(slot as KeySlot).quick_slot = true
+	refresh()
+
+
+## Shows the cross style ([param cross]) with trigger layer [param layer]'s bindings, or the key style.
+func show_pad(cross: bool, layer: int) -> void:
+	cross_style = cross
+	pad_layer = layer
 	refresh()
 
 
@@ -143,6 +207,14 @@ func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT or not KeyDrag.is_carrying():
 		return
+	if cross_style:
+		for slot: Node in get_node(PAD_SLOTS).get_children():
+			var pad_slot := slot as KeySlot
+			if pad_slot != null and Rect2(pad_slot.position, KeySlot.SIZE).has_point(button.position):
+				_drop_on_pad(int(String(pad_slot.name).trim_prefix("Pad")))
+				accept_event()
+				return
+		return
 	for slot: Node in get_node(SLOTS).get_children():
 		var control := slot as Control
 		if control.visible and Rect2(control.position, KeySlot.SIZE).has_point(button.position):
@@ -168,9 +240,35 @@ func _drop_on(index: int) -> void:
 	refresh()
 
 
-## Shows the active preset's quick-slot bindings.
+## Binds the carried skill or item to pad [param button] in the shown trigger layer (one button per binding in
+## the controller map, sent at once as controller-map changes).
+func _drop_on_pad(button: int) -> void:
+	var pad_map: KeyMapData = settings.controller
+	var carried: Array = KeyDrag.binding.duplicate()
+	KeyDrag.end()
+	var changes: Dictionary = {}
+	for other: int in pad_map.find(int(carried[0]), int(carried[1])):
+		pad_map.bindings.erase(other)
+		changes[other] = [KeyMapData.Type.NONE, 0]
+	var code: int = KeyMapData.get_pad_code(button, pad_layer)
+	pad_map.bindings[code] = carried
+	changes[code] = carried.duplicate()
+	pad_bindings_dropped.emit(changes)
+	refresh()
+
+
+## Shows the active preset's quick-slot bindings (or the cross style's pad bindings).
 func refresh() -> void:
 	if not is_node_ready() or settings == null:
+		return
+	(get_node(PAD_SLOTS) as CanvasItem).visible = cross_style
+	(get_node(CONTROLLER_BACKGROUND) as CanvasItem).visible = cross_style
+	(get_node(SLOTS) as CanvasItem).visible = not cross_style
+	(get_node(LABELS) as CanvasItem).visible = not cross_style
+	if cross_style:
+		(get_node(TWO_ROWS_BACKGROUND) as CanvasItem).visible = false
+		(get_node(THREE_ROWS_BACKGROUND) as CanvasItem).visible = false
+		_refresh_pad()
 		return
 	var key_map: KeyMapData = settings.get_active()
 	var count: int = THREE_ROW_SLOTS if three_rows else TWO_ROW_SLOTS
@@ -197,3 +295,33 @@ func refresh() -> void:
 		var label_frame: SpriteData = layout.get_named_frame(KEY_LABELS, str(LABEL_ALIASES.get(scan, scan)))
 		label.texture = label_frame.texture if label_frame != null else null
 		label.position = slot.position + LABEL_AT
+
+
+## The cross style's slots: the shown layer's bindings; the trigger label and effect while a layer is active.
+func _refresh_pad() -> void:
+	for button: int in PAD_SLOT_AT:
+		var slot: KeySlot = get_node(PAD_SLOTS).get_node("Pad%d" % button)
+		slot.inventory = inventory
+		slot.stats = stats
+		slot.cooldowns = cooldowns
+		slot.binding = settings.controller.get_binding(KeyMapData.get_pad_code(button, pad_layer))
+	var layered: bool = TRIGGER_NAMES.has(pad_layer)
+	var effect: UiAnimation = get_node(PAD_SLOTS).get_node(TRIGGER_EFFECT)
+	effect.visible = layered
+	if layered and not effect.playing:
+		effect.restart()
+	var text: UiText = get_node(PAD_SLOTS).get_node(TRIGGER_TEXT)
+	text.visible = layered
+	text.text = TRIGGER_NAMES.get(pad_layer, "")
+	# Centered on the trigger point's x (live), its top at the point.
+	var center: Vector2 = _get_trigger_point()
+	var width: float = text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x 			if text.font != null else 0.0
+	text.position = Vector2(center.x - floorf(width / 2.0), center.y)
+	effect.position = Vector2(center.x - floorf(TRIGGER_EFFECT_SIZE / 2.0), center.y)
+
+
+## "vector:trigger" in the window (from the background's top-left).
+func _get_trigger_point() -> Vector2:
+	var background: SpriteData = layout.get_canvas("layer:controller_background")
+	var corner: Vector2 = -Vector2(background.origin) if background != null else Vector2.ZERO
+	return corner + Vector2(layout.get_vector(TRIGGER_POINT))

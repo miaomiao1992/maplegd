@@ -1021,6 +1021,9 @@ func _add_hud() -> void:
 	hud.quick_slot.bindings_dropped.connect(func(changes: Dictionary) -> void:
 		if connection != null:
 			connection.send(Packet.change_key_map(hud.key_router.settings.active, changes)))
+	hud.quick_slot.pad_bindings_dropped.connect(func(changes: Dictionary) -> void:
+		if connection != null:
+			connection.send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)))
 	hud.key_binding_window.changes_confirmed.connect(func(preset: int, changes: Dictionary) -> void:
 		if connection != null:
 			connection.send(Packet.change_key_map(preset, changes)))

@@ -32,6 +32,9 @@ const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
 ## Where the citizenship window opens, from Character Info (measured).
 const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
+## The Options window's D-Pad Slots rows.
+const DPAD_AUTO: int = 0
+const DPAD_CROSS: int = 2
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
@@ -1132,6 +1135,20 @@ func _add_controller() -> void:
 		_escape_stack[-1].call(&"cycle_tab", step)
 		return true
 	add_child(controller)
+	controller.mode_changed.connect(func(_on: bool) -> void: _show_pad_style())
+	controller.layer_changed.connect(func(_layer: int) -> void: _show_pad_style())
+	GameOptions.get_options().applied.connect(_show_pad_style)
+
+
+## The quick slot's style (ui.md "Controller" 6): cross with D-Pad Slots Always Cross-Style, or Auto-Switch in
+## controller mode; the trigger layer's bindings in it.
+func _show_pad_style() -> void:
+	if quick_slot == null:
+		return
+	var slots: int = GameOptions.get_options().get_value("dpad_slots")
+	var enabled: bool = GameOptions.get_options().is_on("controller")
+	var cross: bool = slots == DPAD_CROSS or (slots == DPAD_AUTO and enabled and controller.controller_mode)
+	quick_slot.show_pad(cross, controller.layer)
 
 
 ## Puts [param window] on Esc's stack each time it shows (closed by [param close]) and takes it off when it hides.

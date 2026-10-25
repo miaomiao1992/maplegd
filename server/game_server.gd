@@ -653,11 +653,16 @@ func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
 ## Applies key binding changes to [param preset] (scan code → [type, id]; type 0 unbinds). Keys the client can't
 ## bind (and the right-hand aliases) are ignored.
 func _change_key_map(session: ClientSession, preset: int, changes: Dictionary) -> void:
-	if preset < 0 or preset >= KeySettingsData.PRESETS:
+	var pad: bool = preset == KeySettingsData.CONTROLLER_PRESET
+	if (preset < 0 or preset >= KeySettingsData.PRESETS) and not pad:
 		return
-	var bindings: Dictionary[int, Array] = session.character.key_settings.presets[preset].bindings
+	var settings: KeySettingsData = session.character.key_settings
+	var bindings: Dictionary[int, Array] = settings.controller.bindings if pad else settings.presets[preset].bindings
 	for scan: int in changes:
-		if not ScanCodes.KEYS.has(scan) or KeyMapData.SHARED_KEYS.has(scan):
+		# The controller map takes pad codes (the left stick and the stick clicks aren't bindable).
+		if pad and (scan < 0 or scan >= KeySettingsData.CONTROLLER_CODES):
+			continue
+		if not pad and (not ScanCodes.KEYS.has(scan) or KeyMapData.SHARED_KEYS.has(scan)):
 			continue
 		var binding: Array = changes[scan]
 		if int(binding[0]) == KeyMapData.Type.NONE:

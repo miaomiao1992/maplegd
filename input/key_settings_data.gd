@@ -5,6 +5,10 @@ class_name KeySettingsData
 extends Resource
 
 const PRESETS: int = 3
+## The "preset" a key-map change names to change the controller map.
+const CONTROLLER_PRESET: int = 3
+## The controller map's codes (pad codes; ui.md "Controller" 4).
+const CONTROLLER_CODES: int = 40
 ## The default sets a preset can be reset to (the Default dialog's order).
 enum DefaultSet {
 	CLASSIC = 0,
