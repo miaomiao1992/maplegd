@@ -13,7 +13,8 @@ enum NameResult { AVAILABLE = 0, IN_USE = 1, CANNOT_USE = 2, CANNOT_PROCESS = 3 
 ## Creation results (characters.md "Creation" 6).
 enum CreateResult { OK = 0, NO_SLOTS = 1, TIMEOUT = 2, CANNOT_USE_NAME = 3, UNAVAILABLE_CLASS = 4, RESTRICTED = 5 }
 ## Deletion results (characters.md "Deletion").
-enum DeleteResult { RESERVED = 0, CANCELLED = 1, DELETED = 2, TOO_SOON = 3, FAILED = 4 }
+## HOUSE_OWNER: the account's last character in a world where it owns a house (housing.md 2; CW's result 66).
+enum DeleteResult { RESERVED = 0, CANCELLED = 1, DELETED = 2, TOO_SOON = 3, FAILED = 4, HOUSE_OWNER = 5 }
 ## Character list and select results.
 enum SelectResult { OK = 0, FAILED = 1, DELETION_PENDING = 2 }
 
@@ -276,6 +277,9 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 	var data: Dictionary = record["data"]
 	var reserved_at: int = int(data.get("delete_reserved_at", 0))
 	var now: int = int(Time.get_unix_time_from_system())
+	if op != Packet.DELETE_CANCEL and _is_last_of_house_owner(session):
+		session.send_to_client(Packet.delete_result(character_id, DeleteResult.HOUSE_OWNER))
+		return
 	match op:
 		Packet.DELETE_RESERVE:
 			if reserved_at == 0:
@@ -295,6 +299,12 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 			var result: DeleteResult = DeleteResult.DELETED if _world.store.delete_character(character_id) \
 					else DeleteResult.FAILED
 			session.send_to_client(Packet.delete_result(character_id, result))
+
+
+## Whether [param session]'s account owns a house in its world and has one character left there (that one can't be
+## deleted or reserved for deletion; housing.md 2).
+func _is_last_of_house_owner(session: ClientSession) -> bool:
+	return not _world.housing.get_house(session.account_id).is_empty() 			and _world.store.list_characters(session.account_id, session.world).size() <= 1
 
 
 ## Enters [param character_id] in the game: it must be the account's, in the chosen world, and not being deleted.
