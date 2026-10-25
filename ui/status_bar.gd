@@ -9,6 +9,9 @@ extends Control
 
 ## An item megaphone row of the chat log was pressed ([ChatLogView]).
 signal item_link_clicked(link: Dictionary)
+## A chat line's sender was right-clicked (at the window pixel [param at]), or a megaphone's whisper badge clicked.
+signal sender_menu_wanted(sender: String, at: Vector2)
+signal badge_whisper_wanted(sender: String)
 
 ## A button was clicked: its name without the "button:" prefix ("Equip", "Inven", "Stat" …).
 signal button_clicked(button_name: String)
@@ -255,7 +258,6 @@ func _build_alerts() -> void:
 ## chat target's label.
 func _build_chat() -> void:
 	var view := ChatLogView.new()
-	view.item_link_clicked.connect(func(link: Dictionary) -> void: item_link_clicked.emit(link))
 	view.name = String(CHAT_LOG_VIEW)
 	var background: SpriteData = layout.get_canvas(CHAT_BACKGROUND)
 	view.background = background.texture if background != null else null
@@ -295,6 +297,13 @@ func _ready() -> void:
 		return
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The chat log view's line actions (connected here: the view comes from the saved scene).
+	var view := get_node_or_null(CHAT_LOG_VIEW) as ChatLogView
+	if view != null:
+		view.item_link_clicked.connect(func(link: Dictionary) -> void: item_link_clicked.emit(link))
+		view.sender_menu_wanted.connect(func(sender: String, at: Vector2) -> void:
+			sender_menu_wanted.emit(sender, view.get_global_transform_with_canvas() * at))
+		view.badge_whisper_wanted.connect(func(sender: String) -> void: badge_whisper_wanted.emit(sender))
 	update_resolution()
 	var actions: Dictionary = {
 		"button:ChatLogMax": set_chat_expanded.bind(true), "button:ChatLogMin": set_chat_expanded.bind(false),

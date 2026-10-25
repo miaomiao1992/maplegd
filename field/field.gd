@@ -1020,6 +1020,13 @@ func _add_hud() -> void:
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
 	hud.status_bar.item_link_clicked.connect(hud.show_item_link)
+	# A chat line's sender: the user menu by right-click; a megaphone's whisper badge starts a whisper.
+	hud.status_bar.sender_menu_wanted.connect(func(sender: String, at: Vector2) -> void:
+		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
+			hud.show_user_menu(_get_user_menu_items(0, sender), at))
+	hud.status_bar.badge_whisper_wanted.connect(func(sender: String) -> void:
+		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
+			whisper_client.choose(sender))
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
@@ -2334,12 +2341,28 @@ func _open_user_menu(point: Vector2) -> void:
 	var character: Node2D = _get_character_at(point, false)
 	if character == null:
 		return
-	var target_id: int = int(character.get(&"character_id"))
-	var target_name: String = str(character.get(&"character_name"))
+	hud.show_user_menu(_get_user_menu_items(int(character.get(&"character_id")),
+			str(character.get(&"character_name"))), _get_world_transform() * point)
+
+
+## The user menu's entries (ui.md 30) for [param target_name] ([param target_id] its character, 0 when it isn't in
+## the map: Info and Trade then look it up by name when used).
+func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
+	var find_id: Callable = func() -> int:
+		if target_id != 0:
+			return target_id
+		for remote: RemoteCharacter in remote_characters.values():
+			if remote.character_name.nocasecmp_to(target_name) == 0:
+				return remote.character_id
+		return 0
 	var items: Array[Array] = [
-		["BtInfo", func() -> void: connection.send(Packet.character_info_request(target_id))],
+		["BtInfo", func() -> void:
+			if find_id.call() != 0:
+				connection.send(Packet.character_info_request(find_id.call()))],
 		["BtSave", func() -> void: DisplayServer.clipboard_set(target_name)],
-		["BtTrade", func() -> void: trade_client.request(target_id)],
+		["BtTrade", func() -> void:
+			if find_id.call() != 0:
+				trade_client.request(find_id.call())],
 		["BtWhisper", func() -> void: whisper_client.choose(target_name)],
 		["BtMapleChat", func() -> void: maple_chat_client.invite_name(target_name)],
 		["BtFriend", func() -> void:
@@ -2353,7 +2376,7 @@ func _open_user_menu(point: Vector2) -> void:
 	items.append(["BtBlackList", func() -> void: hud.open_blacklist_add(target_name)])
 	# The Report window isn't built yet (Phase 6).
 	items.append(["BtClaim", func() -> void: pass])
-	hud.show_user_menu(items, _get_world_transform() * point)
+	return items
 
 
 ## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with

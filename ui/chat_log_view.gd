@@ -19,6 +19,10 @@ extends Control
 
 ## A row with a linked item was pressed: [param link] is {"item_id", "data"}.
 signal item_link_clicked(link: Dictionary)
+## A row of a line with a sender was right-clicked at [param at] (the view's pixels).
+signal sender_menu_wanted(sender: String, at: Vector2)
+## A whisper-enabled megaphone badge was clicked: whisper to [param sender].
+signal badge_whisper_wanted(sender: String)
 
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): the prefix ends at " :" (the server's
 ## "Name : text"); w = its width + 3; the text starts at w + 40; the channel digits at w + 11 / w + 16, 5 down.
@@ -87,6 +91,8 @@ var _scroll_bar: UiScrollBar:
 var _rows: Array[Array] = []
 ## Each row's linked item (an item megaphone's {"item_id", "data"}; empty for none), alongside [member _rows].
 var _row_links: Array[Dictionary] = []
+## Each row's line's sender (the name before " : " of a line with one; empty for none).
+var _row_senders: PackedStringArray = PackedStringArray()
 ## The log area's height (the window is [constant HEADER] taller), the window's bottom in the parent, and the
 ## resize state: the band hovered, a drag on, its previewed height.
 var height: int = DEFAULT_HEIGHT
@@ -148,6 +154,7 @@ func _rebuild() -> void:
 	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
 	_rows.clear()
 	_row_links.clear()
+	_row_senders.clear()
 	if chat_log != null:
 		# The time shows only with the Message Time option (ui-drawing.md "Chat").
 		var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
@@ -184,6 +191,7 @@ func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -
 			badge = {}
 		_rows.append(row)
 		_row_links.append(extras.get("item", {}))
+		_row_senders.append(get_sender(type, text))
 		if fitting >= rest.length():
 			return
 		rest = rest.substr(fitting).strip_edges(true, false)
@@ -254,6 +262,33 @@ func _draw() -> void:
 		draw_rect(Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
 
+## The types whose "Name : text" names a sender (chat, whisper, party, buddy and the megaphones; M on the set).
+const SENDER_TYPES: Array[int] = [ChatLog.NORMAL, ChatLog.WHISPER, ChatLog.PARTY, ChatLog.BUDDY, ChatLog.MEGAPHONE,
+	ChatLog.SUPER_MEGAPHONE, ChatLog.ITEM_MEGAPHONE, ChatLog.DOUBLE_ITEM_MEGAPHONE]
+## The badge's whisper icon (Megaphone/ch0), 34 × 12 from badge_x + 1, top + 1.
+const BADGE_ICON_SIZE := Vector2(34, 12)
+
+
+## The sender a line of [param type] names: the text before " : ", empty for a line without one.
+static func get_sender(type: int, text: String) -> String:
+	if type not in SENDER_TYPES:
+		return ""
+	var cut: int = text.find(BADGE_SPLIT)
+	return text.left(cut).strip_edges() if cut > 0 else ""
+
+
+## Whether [param at] is on row [param row]'s whisper-enabled badge icon.
+func _is_on_whisper_badge(row: int, at: Vector2) -> bool:
+	var entry: Array = _rows[row]
+	if entry.size() <= 4 or not bool(entry[4]["whisper"]) or _row_senders[row].is_empty():
+		return false
+	var first: int = _scroll_bar.first
+	var shown: int = mini(get_visible_rows(), _rows.size() - first)
+	var slot: int = row - first
+	var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - (get_visible_rows() - shown)) * ROW_HEIGHT
+	return Rect2(Vector2(float(entry[4]["badge_x"]) + 1.0, top + TEXT_TOP + 1.0), BADGE_ICON_SIZE).has_point(at)
+
+
 ## The row (an index of the rows) shown at height [param y], −1 for none.
 func _get_row_at(y: float) -> int:
 	var first: int = _scroll_bar.first
@@ -286,9 +321,13 @@ func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed and not _in_band(button.position):
-			# A left press on an item megaphone's row shows its item (social.md "Item megaphone details" 3).
 			var row: int = _get_row_at(button.position.y)
-			if row >= 0 and not _row_links[row].is_empty():
+			# A whisper-enabled badge starts a whisper to the sender.
+			if row >= 0 and _is_on_whisper_badge(row, button.position):
+				badge_whisper_wanted.emit(_row_senders[row])
+				accept_event()
+			# A left press on an item megaphone's row shows its item (social.md "Item megaphone details" 3).
+			elif row >= 0 and not _row_links[row].is_empty():
 				item_link_clicked.emit(_row_links[row])
 				accept_event()
 		if button.pressed and _in_band(button.position):
@@ -306,6 +345,13 @@ func _gui_input(event: InputEvent) -> void:
 	if button == null or not button.pressed:
 		return
 	if button.button_index == MOUSE_BUTTON_LEFT:
+		return
+	# A right press on a line with a sender opens the sender's user menu.
+	if button.button_index == MOUSE_BUTTON_RIGHT:
+		var row: int = _get_row_at(button.position.y)
+		if row >= 0 and not _row_senders[row].is_empty():
+			sender_menu_wanted.emit(_row_senders[row], button.position)
+			accept_event()
 		return
 	var step: int = 0
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
