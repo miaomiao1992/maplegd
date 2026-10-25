@@ -20,6 +20,11 @@ const DISABLED: String = "disabled"
 const OVER_SOUND: String = "UI/BtMouseOver"
 const CLICK_SOUND: String = "UI/BtMouseClick"
 
+## A track click's jump in rows (0: a page), and the hold repeat of the arrows and the track (0 ms: none).
+var page_step: int = 0
+var repeat_ms: int = 0
+var _repeat_left_ms: float = 0.0
+
 ## The rows there are, how many show at once and the first one shown.
 var total: int = 0
 var page: int = 1
@@ -186,17 +191,41 @@ func _gui_input(event: InputEvent) -> void:
 			_scroll_to(first - 1)
 		"next":
 			_scroll_to(first + 1)
-		"above":
-			_scroll_to(first - page)
-		"below":
-			_scroll_to(first + page)
+		"above", "below":
+			_step_held(piece)
 		"thumb":
 			_drag_from_y = button.position.x if horizontal else button.position.y
 			_drag_from_first = first
 			Sfx.play(self, CLICK_SOUND)
 	_held = piece
+	_repeat_left_ms = repeat_ms
+	set_process(repeat_ms > 0)
 	queue_redraw()
 	accept_event()
+
+
+## One step of held piece [param piece]: an arrow a row, the track a jump.
+func _step_held(piece: String) -> void:
+	var jump: int = page_step if page_step > 0 else page
+	match piece:
+		"prev":
+			_scroll_to(first - 1)
+		"next":
+			_scroll_to(first + 1)
+		"above":
+			_scroll_to(first - jump)
+		"below":
+			_scroll_to(first + jump)
+
+
+func _process(delta: float) -> void:
+	if repeat_ms <= 0 or _held.is_empty() or _held == "thumb":
+		set_process(false)
+		return
+	_repeat_left_ms -= delta * 1000.0
+	if _repeat_left_ms <= 0.0:
+		_repeat_left_ms += repeat_ms
+		_step_held(_held)
 
 
 func _drag(y: float) -> void:

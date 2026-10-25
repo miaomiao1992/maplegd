@@ -27,6 +27,11 @@ class Piece:
 	var header: bool = false
 	## After a "#w": shown at once, not typed out.
 	var instant: bool = false
+	## An item ("#i" / "#v" / "#z") or skill ("#s") the piece shows, for its hover box; 0 for none.
+	var item_id: int = 0
+	var skill_id: int = 0
+	## The full item tooltip on hover (a ':' in the code, or "#z"), else the name-only box.
+	var full_tip: bool = false
 
 
 ## The text colors by index (font = bold + 2 × color).
@@ -159,10 +164,13 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 					and not item.icon.frames.is_empty() else null
 			if icon != null:
 				state.add_image(icon.texture)
+				state.pieces[-1].item_id = item.id
+				state.pieces[-1].full_tip = token.contains(":")
 		elif token[1] == "s":
 			var skill: SkillData = Assets.skill(_id_of(token))
 			if skill != null and skill.icon != null:
 				state.add_image(skill.icon.texture)
+				state.pieces[-1].skill_id = skill.id
 		elif token[1] in "fF":
 			var image: Texture2D = get_ui_image(token.substr(2))
 			if image != null:
@@ -171,7 +179,13 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 		else:
 			var shown: Variant = _substitute(token, context)
 			if shown != null:
+				var before: int = state.pieces.size()
 				state.add_text(str(shown), colors[color], bold)
+				# "#z" names an item whose hover shows its full tooltip.
+				if token[1] == "z":
+					for piece: Piece in state.pieces.slice(before):
+						piece.item_id = _id_of(token)
+						piece.full_tip = true
 	state.end_line(false)
 	return {"pieces": state.pieces, "height": state.y + margin}
 

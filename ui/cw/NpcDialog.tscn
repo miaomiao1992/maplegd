@@ -192,14 +192,14 @@ region = Rect2(577, 1225, 57, 17)
 atlas = ExtResource("3_0pgh0")
 region = Rect2(1214, 1067, 60, 20)
 
-[node name="NpcDialog" type="Control" unique_id=1885051959]
+[node name="NpcDialog" type="Control" unique_id=1501419096]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 529.0
 offset_bottom = 86.0
 script = ExtResource("1_8hdjp")
 
-[node name="Top" type="Control" parent="." unique_id=1499640137]
+[node name="Top" type="Control" parent="." unique_id=1021348246]
 anchors_preset = 0
 offset_right = 529.0
 offset_bottom = 28.0
@@ -207,7 +207,7 @@ mouse_filter = 2
 script = ExtResource("2_w5wxb")
 texture = SubResource("AtlasTexture_44")
 
-[node name="Center" type="Control" parent="." unique_id=737863976]
+[node name="Center" type="Control" parent="." unique_id=1220127402]
 anchors_preset = 0
 offset_top = 28.0
 offset_right = 529.0
@@ -216,7 +216,7 @@ mouse_filter = 2
 script = ExtResource("2_w5wxb")
 texture = SubResource("AtlasTexture_45")
 
-[node name="Bottom" type="Control" parent="." unique_id=888531338]
+[node name="Bottom" type="Control" parent="." unique_id=866397902]
 anchors_preset = 0
 offset_right = 529.0
 offset_bottom = 58.0
@@ -224,11 +224,11 @@ mouse_filter = 2
 script = ExtResource("2_w5wxb")
 texture = SubResource("AtlasTexture_46")
 
-[node name="Portrait" type="TextureRect" parent="." unique_id=827204129]
+[node name="Portrait" type="TextureRect" parent="." unique_id=1957313021]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="NameTag" type="TextureRect" parent="." unique_id=540829898]
+[node name="NameTag" type="TextureRect" parent="." unique_id=1966749047]
 layout_mode = 0
 offset_right = 121.0
 offset_bottom = 19.0
@@ -236,7 +236,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_53")
 expand_mode = 1
 
-[node name="Name" type="Control" parent="NameTag" unique_id=774436816]
+[node name="Name" type="Control" parent="NameTag" unique_id=1817430821]
 anchors_preset = 0
 offset_right = 121.0
 offset_bottom = 23.0
@@ -245,7 +245,7 @@ script = ExtResource("4_ws30j")
 font = ExtResource("5_mtgjk")
 font_size = 11
 
-[node name="Text" type="Control" parent="." unique_id=1223346482]
+[node name="Text" type="Control" parent="." unique_id=395609538]
 anchors_preset = 0
 offset_left = 158.0
 offset_top = 23.0
@@ -255,13 +255,13 @@ script = ExtResource("6_5mbey")
 bullet = SubResource("AtlasTexture_51")
 hovered_bullet = SubResource("AtlasTexture_52")
 
-[node name="ScrollBar" type="Control" parent="." unique_id=304833262]
+[node name="ScrollBar" type="Control" parent="." unique_id=806680284]
 visible = false
 anchors_preset = 0
 script = ExtResource("7_1wsav")
 pieces = "VScr4"
 
-[node name="Input" type="Control" parent="." unique_id=150987120]
+[node name="Input" type="Control" parent="." unique_id=1898331689]
 visible = false
 clip_contents = true
 anchors_preset = 0
@@ -269,7 +269,7 @@ offset_right = 211.0
 offset_bottom = 14.0
 mouse_filter = 2
 
-[node name="Prev" type="TextureButton" parent="." unique_id=1838763519]
+[node name="Prev" type="TextureButton" parent="." unique_id=163654837]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -279,7 +279,7 @@ texture_hover = SubResource("AtlasTexture_57")
 texture_disabled = SubResource("AtlasTexture_56")
 texture_focused = SubResource("AtlasTexture_58")
 
-[node name="Next" type="TextureButton" parent="." unique_id=1550473775]
+[node name="Next" type="TextureButton" parent="." unique_id=680745257]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -289,7 +289,7 @@ texture_hover = SubResource("AtlasTexture_62")
 texture_disabled = SubResource("AtlasTexture_61")
 texture_focused = SubResource("AtlasTexture_63")
 
-[node name="OK" type="TextureButton" parent="." unique_id=2039218703]
+[node name="OK" type="TextureButton" parent="." unique_id=278173750]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -299,7 +299,7 @@ texture_hover = SubResource("AtlasTexture_67")
 texture_disabled = SubResource("AtlasTexture_66")
 texture_focused = SubResource("AtlasTexture_68")
 
-[node name="Close" type="TextureButton" parent="." unique_id=58189255]
+[node name="Close" type="TextureButton" parent="." unique_id=539906896]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -309,7 +309,7 @@ texture_hover = SubResource("AtlasTexture_72")
 texture_disabled = SubResource("AtlasTexture_71")
 texture_focused = SubResource("AtlasTexture_73")
 
-[node name="Yes" type="TextureButton" parent="." unique_id=882147431]
+[node name="Yes" type="TextureButton" parent="." unique_id=2020820438]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -319,7 +319,7 @@ texture_hover = SubResource("AtlasTexture_77")
 texture_disabled = SubResource("AtlasTexture_76")
 texture_focused = SubResource("AtlasTexture_78")
 
-[node name="No" type="TextureButton" parent="." unique_id=381976391]
+[node name="No" type="TextureButton" parent="." unique_id=1923059354]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -329,7 +329,7 @@ texture_hover = SubResource("AtlasTexture_82")
 texture_disabled = SubResource("AtlasTexture_81")
 texture_focused = SubResource("AtlasTexture_83")
 
-[node name="Accept" type="TextureButton" parent="." unique_id=1827822594]
+[node name="Accept" type="TextureButton" parent="." unique_id=865473372]
 visible = false
 layout_mode = 0
 focus_mode = 0
@@ -339,7 +339,7 @@ texture_hover = SubResource("AtlasTexture_87")
 texture_disabled = SubResource("AtlasTexture_86")
 texture_focused = SubResource("AtlasTexture_88")
 
-[node name="Decline" type="TextureButton" parent="." unique_id=27662249]
+[node name="Decline" type="TextureButton" parent="." unique_id=388991452]
 visible = false
 layout_mode = 0
 focus_mode = 0

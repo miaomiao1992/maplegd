@@ -15,25 +15,29 @@ const GOODS: Array[Array] = [
 	[ServerAurora.CLEANSER_COUPON, 1, 10, 14],
 ]
 const CASH_FULL: String = "Please make room in your Cash tab and try again."
+## The menu's text and its rows (the stamp's icon, name and count; each good's icon, name, count and price) and the
+## refusal, as the RE rebuilt them from the live captures (M).
+## No blank line before the rows (live: the first row follows the second line directly).
+const GREETING: String = "You have #i%d# #b#t%d##k #r#ex#c%d##n#k.\r\nPlease select the item you want to exchange."
+const ROW: String = "#L%d##i%d# #b#t%d# x%d#k #r#e(Required Aurora Stamps x%d)#n#k#l"
+const NOT_ENOUGH: String = ("You need to have at least 5 of those #i%d# #b#t%d##k items to make an exchange! Please "
+		+ "gather some more and try again.")
 
 
 func talk() -> void:
 	var inventory: Inventory = session.character.inventory
-	var text: String = todo("Welcome to the Aurora Stamp Shop! You have #b%d#k Aurora Stamps. What would you like?") \
-			% inventory.count_item(ServerAurora.STAMP)
+	# The live menu (2026-10-25_09-43-38, rebuilt by the RE; the source is server-side).
+	var text: String = GREETING % [ServerAurora.STAMP, ServerAurora.STAMP, ServerAurora.STAMP]
 	for index: int in GOODS.size():
 		var good: Array = GOODS[index]
-		var item: ItemData = Assets.item(int(good[0]))
-		var good_name: String = item.item_name if item != null else str(good[0])
-		text += "\r\n#L%d##i%d# %s%s: %d stamps#l" % [index, int(good[0]), good_name,
-				" x%d" % int(good[1]) if int(good[1]) > 1 else "", int(good[2])]
+		text += "\r\n" + ROW % [index, int(good[0]), int(good[0]), int(good[1]), int(good[2])]
 	var picked: int = await ask_menu(text)
 	if picked < 0 or picked >= GOODS.size():
 		return
 	var chosen: Array = GOODS[picked]
 	var price: int = int(chosen[2])
 	if inventory.count_item(ServerAurora.STAMP) < price:
-		await say(todo("You don't have enough Aurora Stamps."))
+		await say(NOT_ENOUGH % [ServerAurora.STAMP, ServerAurora.STAMP])
 		return
 	var item_id: int = int(chosen[0])
 	if inventory.get_free_slot(ItemData.get_tab(item_id)) == 0:

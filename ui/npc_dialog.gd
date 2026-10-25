@@ -5,8 +5,12 @@
 ## the bottom, the portrait, the "bar" name tag, the input box and every button (shown per type).
 ## Height: the text's height, at least 110, + 106 (Say, YesNo, Accept, Menu: text at y 23); the input kinds take the
 ## text's height, at least 110, + 96 and center the text in it. Text taller than 240 px (by more than 8 px steps)
-## shows 240 px with Basic's VScr4 scroll bar at textX + 341 over it (live 2026-10-25_09-43-38: the skin), the text
-## 4 px further left; it scrolls 8 px a step (the arrows, the wheel), and the keyboard selection scrolls into view. Buttons: Prev (w − 128, h − 77), Next (w − 78,
+## shows 240 px with Basic's VScr4 scroll bar at (495, 23) (ui-drawing.md "NPC dialog scrolling, icon names,
+## codes"), the text 4 px further left: max((textH − 240) / 8, 1) + 1 positions, 8 px each; the arrows step one and
+## the track max(positions / 16, 2), repeating every 50 ms while held; the wheel over the text area (x 155–509) one a
+## notch; the keyboard selection scrolls into view. Hovering an item or skill icon (or "#z" text) shows its name box
+## (or, with a ':' in the code or "#z", the full item tooltip) at the cursor + (20, 20). A menu has a Next button too
+## (unless param 0x400), which picks the selected item (M). Buttons: Prev (w − 128, h − 77), Next (w − 78,
 ## h − 77), OK instead of Next (w − 54, h − 26), End Chat (9, h − 26), Yes / No (w − 108 / w − 54, h − 26), Accept
 ## / Decline (w − 130 / w − 65, h − 26), the input kinds' OK (w − 54, h − 26). The portrait is centered on x 80.
 ## The input box: the edit at (textX + 2, textY + textH + 5), 211 × 14, in Arial 12 black, starting all selected,
@@ -54,6 +58,14 @@ const MIN_TEXT_HEIGHT: int = 110
 ## Taller text gets a scroll bar (not in the clone yet: the text is cut).
 const MAX_TEXT_HEIGHT: int = 240
 const SCROLL_STEP: int = 8
+const SCROLL_REPEAT_MS: int = 50
+const TRACK_STEP_DIVISOR: int = 16
+const TRACK_STEP_MIN: int = 2
+## The wheel scrolls over this part of the dialog (x).
+const WHEEL_AREA := Vector2(155, 510)
+## AskMenu's param that hides its Next button.
+const PARAM_NO_MENU_NEXT: int = 0x400
+const TIP: NodePath = ^"Tip"
 const SCROLL_BAR: NodePath = ^"ScrollBar"
 const SCROLL_SKIN: String = "VScr4"
 const SCROLL_BAR_GAP: int = 1
@@ -85,7 +97,8 @@ const NAME_TEXT_Y: int = 4
 const PREV_FROM_CORNER := Vector2i(128, 77)
 const NEXT_FROM_CORNER := Vector2i(78, 77)
 const OK_FROM_CORNER := Vector2i(54, 26)
-const CLOSE_AT_FROM_BOTTOM := Vector2i(9, 26)
+## End Chat's x: 10 in the live menu capture (the code's 9; M for Say).
+const CLOSE_AT_FROM_BOTTOM := Vector2i(10, 26)
 const YES_FROM_CORNER := Vector2i(108, 26)
 const NO_FROM_CORNER := Vector2i(54, 26)
 const ACCEPT_FROM_CORNER := Vector2i(130, 26)
@@ -210,7 +223,13 @@ func build_extras() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_button("Prev").pressed.connect(_reply.bind(NpcScript.PREV))
-	_button("Next").pressed.connect(_reply.bind(NpcScript.NEXT))
+	_button("Next").pressed.connect(func() -> void:
+		# A menu's Next picks the selected item (M).
+		if type == NpcScript.ASK_MENU:
+			if _text_view().selected >= 0:
+				_reply(_text_view().selected)
+		else:
+			_reply(NpcScript.NEXT))
 	_button("OK").pressed.connect(_on_ok)
 	_button("Close").pressed.connect(_reply.bind(null))
 	_button("Yes").pressed.connect(_reply.bind(NpcScript.YES))
@@ -220,6 +239,7 @@ func _ready() -> void:
 	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(first: int) -> void:
 		_text_view().scroll = first * SCROLL_STEP)
+	_text_view().tip_piece_changed.connect(_show_tip)
 	(get_node(INPUT) as Control).draw.connect(_draw_input)
 
 
@@ -271,7 +291,13 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 		bar.position = Vector2(text_x + LAYOUT_WIDTH + SCROLL_BAR_GAP, text_y)
 		bar.size.y = visible_height
 		@warning_ignore("integer_division")
-		bar.set_range(ceili(float(text_height) / SCROLL_STEP), visible_height / SCROLL_STEP, 0)
+		var last: int = maxi((text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP, 1)
+		@warning_ignore("integer_division")
+		var page: int = visible_height / SCROLL_STEP
+		bar.set_range(last + page, page, 0)
+		@warning_ignore("integer_division")
+		bar.page_step = maxi((last + 1) / TRACK_STEP_DIVISOR, TRACK_STEP_MIN)
+		bar.repeat_ms = SCROLL_REPEAT_MS
 	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_UNMIRRORED == 0
 	_set_speaker(npc_id, visible_height, height)
 	_set_buttons(extra, height)
@@ -379,6 +405,9 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 			shown["Decline"] = corner - Vector2(DECLINE_FROM_CORNER)
 		NpcScript.ASK_TEXT, NpcScript.ASK_NUMBER:
 			shown["OK"] = corner - Vector2(OK_FROM_CORNER)
+		NpcScript.ASK_MENU:
+			if int(extra.get("param", 0)) & PARAM_NO_MENU_NEXT == 0:
+				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = _button(button_name)
 		button.visible = shown.has(button_name)
@@ -439,6 +468,44 @@ func _draw_input() -> void:
 		input.draw_rect(Rect2(width, 0.0, 1.0, ascent), INPUT_TEXT_COLOR)
 
 
+## The hover box of [param piece] (null hides it): an item's or skill's name, or the full item tooltip.
+func _show_tip(piece: DialogText.Piece) -> void:
+	for old: Node in get_tree().get_nodes_in_group(&"npc_dialog_tip"):
+		old.queue_free()
+	if piece == null:
+		return
+	var cursor: Vector2 = get_global_mouse_position()
+	if piece.item_id != 0 and piece.full_tip:
+		var item: ItemData = Assets.item(piece.item_id)
+		if item == null:
+			return
+		var full: ItemToolTip = ItemToolTip.show_item(item)
+		full.top_level = true
+		full.z_index = 100
+		full.add_to_group(&"npc_dialog_tip")
+		add_child(full)
+		full.global_position = (cursor + TextToolTip.CURSOR_OFFSET).floor()
+		return
+	var shown: String = ""
+	if piece.item_id != 0:
+		var item: ItemData = Assets.item(piece.item_id)
+		shown = item.item_name if item != null else ""
+	elif piece.skill_id != 0:
+		var skill: SkillData = Assets.skill(piece.skill_id)
+		shown = skill.skill_name if skill != null else ""
+	if shown.is_empty():
+		return
+	var tip := TextToolTip.new()
+	tip.add_to_group(&"npc_dialog_tip")
+	add_child(tip)
+	tip.show_name(shown, cursor)
+
+
+func _exit_tree() -> void:
+	for old: Node in get_tree().get_nodes_in_group(&"npc_dialog_tip"):
+		old.queue_free()
+
+
 ## Scrolls the text to step [param first] (clamped), moving the bar's thumb with it.
 func _scroll_to_step(first: int) -> void:
 	var bar: UiScrollBar = get_node(SCROLL_BAR)
@@ -450,7 +517,8 @@ func _gui_input(event: InputEvent) -> void:
 	# The wheel over the dialog scrolls the text a step a notch.
 	var wheel := event as InputEventMouseButton
 	if wheel != null and wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
-			and (get_node(SCROLL_BAR) as CanvasItem).visible:
+			and (get_node(SCROLL_BAR) as CanvasItem).visible and wheel.position.x >= WHEEL_AREA.x \
+			and wheel.position.x < WHEEL_AREA.y:
 		var bar: UiScrollBar = get_node(SCROLL_BAR)
 		_scroll_to_step(bar.first + (1 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 		accept_event()

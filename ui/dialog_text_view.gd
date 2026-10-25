@@ -13,6 +13,8 @@ extends Control
 
 ## A menu item was picked with the mouse.
 signal menu_chosen(item: int)
+## The mouse went over an item or skill piece ([param piece]), or off one (null).
+signal tip_piece_changed(piece: DialogText.Piece)
 
 const UNDERLINE_COLOR := Color8(0x91, 0x91, 0x91)
 const HOVER_UNDERLINE_COLOR := Color.BLACK
@@ -61,6 +63,7 @@ var scroll: int = 0:
 		if value != scroll:
 			scroll = value
 			_set_hovered(-1)
+			_set_tip_piece(null)
 			queue_redraw()
 @export var bullet: Texture2D
 @export var hovered_bullet: Texture2D
@@ -69,6 +72,7 @@ var _total: int = 0
 ## How many leading pieces type out; the rest (from the first menu item or header) show at once.
 var _typed_count: int = 0
 var _hovered: int = -1
+var _tip_piece: DialogText.Piece
 var _pressed: int = -1
 var _font: Font
 var _bold_font: Font
@@ -132,6 +136,29 @@ func get_menu_at(at: Vector2) -> int:
 	return hit
 
 
+## The item or skill piece under [param at] (local), or null: revealed pieces only, but any in a menu row
+## (ui-drawing.md "NPC dialog scrolling, icon names, codes").
+func get_tip_piece_at(at: Vector2) -> DialogText.Piece:
+	at.y += scroll
+	var left: int = revealed
+	for index: int in pieces.size():
+		var piece: DialogText.Piece = pieces[index]
+		var shown: bool = index >= _typed_count or left > 0 or piece.menu >= 0
+		if piece.kind == DialogText.Kind.TEXT and index < _typed_count:
+			left -= _cost(piece)
+		if not shown or (piece.item_id == 0 and piece.skill_id == 0):
+			continue
+		if Rect2(piece.rect).has_point(at):
+			return piece
+	return null
+
+
+func _set_tip_piece(piece: DialogText.Piece) -> void:
+	if piece != _tip_piece:
+		_tip_piece = piece
+		tip_piece_changed.emit(piece)
+
+
 ## A piece's text cell top.
 static func _cell_top(piece: DialogText.Piece) -> int:
 	return piece.rect.end.y - DialogText.FONT_HEIGHT
@@ -141,6 +168,7 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		_set_hovered(get_menu_at(motion.position))
+		_set_tip_piece(get_tip_piece_at(motion.position))
 		return
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
@@ -159,6 +187,7 @@ func _gui_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_set_hovered(-1)
+		_set_tip_piece(null)
 
 
 func _set_hovered(item: int) -> void:

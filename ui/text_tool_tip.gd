@@ -22,6 +22,9 @@ const SINGLE_HEIGHT_ROOM: float = 6.0
 const BOX_TEXT_AT := Vector2(5, 8)
 const BOX_ROOM := Vector2(5, 10)
 const DEFAULT_MARGIN: float = 6.0
+## The name box's room and minimum width (its text centered, as the single-line box).
+const NAME_WIDTH_ROOM: float = 8.0
+const NAME_MIN_WIDTH: float = 26.0
 
 ## Each line's [text, color] runs.
 var _lines: Array[Array] = []
@@ -48,6 +51,19 @@ func show_text(text: String, cursor: Vector2) -> void:
 		size = Vector2(width + SINGLE_WIDTH_ROOM, font_height + SINGLE_HEIGHT_ROOM)
 	else:
 		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
+	global_position = (cursor + CURSOR_OFFSET).floor()
+	visible = true
+	queue_redraw()
+
+
+## The one-line name box (the NPC dialog's icon names; ui-drawing.md "NPC dialog scrolling, icon names, codes"):
+## [param text] in a box its width + 8 by the font's height + 6 (at least 26 wide) at [param cursor] + (20, 20).
+func show_name(text: String, cursor: Vector2) -> void:
+	_set_lines(text)
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
+	_single = true
+	size = Vector2(maxf(_get_width(font) + NAME_WIDTH_ROOM, NAME_MIN_WIDTH), font_height + SINGLE_HEIGHT_ROOM)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
 	queue_redraw()
