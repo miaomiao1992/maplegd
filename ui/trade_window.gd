@@ -9,7 +9,8 @@
 ## colorWarningNormal with highlights in colorWarningHighlight, 12 px lines and 20 px between paragraphs (measured
 ## from live screenshots). Buttons: trade (116, 48), reset = cancel (116, 70), coin (your mesos; trade and coin are
 ## disabled while alone or after your press), enter (send), claim (Report; nothing yet). Opens centered; dragged by
-## its top 20 px (assumed).
+## its top 20 px (assumed). Its scene (res://ui/<client>/TradeWindow.tscn, made by [method build_extras]) holds
+## every part; the names, mesos, locks, items and chat are filled at run time.
 class_name TradeWindow
 extends Control
 
@@ -57,86 +58,144 @@ const EMPTY_MARK: int = 1000
 const SIDE_OTHER: int = 0
 const SIDE_OWN: int = 1
 
+const SIDE_NODES: Array[String] = ["Other", "Own"]
+const SCENE_NAME: String = "TradeWindow"
+const WARNING_NODE: NodePath = ^"Warning"
+const LOG: NodePath = ^"Log"
+const INPUT: NodePath = ^"Input"
+
 var _layout: UiLayoutData
 var _names: Array[String] = ["", ""]
-## Whether each side pressed Trade (its grid is overlaid).
+## Whether each side pressed Trade.
 var _locked: Array[bool] = [false, false]
 var _mesos: Array[int] = [0, 0]
 var _avatars: Array[Avatar] = [null, null]
 var _slots: Array[Array] = [[], []]
-var _text_layer: Control
-var _warning: Array = []
 var _log: RoomChatLog
 var _input: LineEdit
 var _grab: Variant = null
 
 
 static func create() -> TradeWindow:
-	return TradeWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as TradeWindow
+	var window := TradeWindow.new()
+	window.build_extras()
+	return window
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_layout = Assets.ui_layout(UI_NAME)
-	if _layout == null:
+## Adds the window's nodes (saved with its scene): the background, per side the avatar, the 9 item slots, the lock
+## overlay, the name and the mesos; the warning's texts and icons; the chat log, its scroll bar, the edit and the
+## buttons.
+func build_extras() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
+	if layout == null:
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, ROOT + "backgrnd")
+	_layout = layout
+	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
 	add_child(background)
 	size = background.size
 	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 	var shadow: SpriteData = item_layout.get_canvas(ITEM_SHADOW) if item_layout != null else null
 	for side: int in 2:
+		var prefix: String = SIDE_NODES[side]
+		var key: String = "other" if side == SIDE_OTHER else "my"
 		var avatar := Avatar.new()
-		avatar.position = Vector2(_layout.get_vector(ROOT + ("vector:otherAvatar" if side == SIDE_OTHER else "vector:myAvatar")))
+		avatar.name = prefix + "Avatar"
+		avatar.position = Vector2(layout.get_vector(ROOT + "vector:%sAvatar" % key))
 		add_child(avatar)
-		_avatars[side] = avatar
-		var base := Vector2(_layout.get_vector(ROOT + ("vector:otherItem" if side == SIDE_OTHER else "vector:myItem")))
+		var base := Vector2(layout.get_vector(ROOT + "vector:%sItem" % key))
 		for index: int in CELLS:
 			var slot := ItemSlot.new()
+			slot.name = "%sSlot%d" % [prefix, index]
 			if shadow != null:
 				slot.shadow = shadow.texture
 			slot.position = base + _get_cell_offset(index) - ItemSlot.ICON_BASE
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(slot)
-			_slots[side].append(slot)
-	_text_layer = Control.new()
-	_text_layer.size = size
-	_text_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_text_layer.draw.connect(_draw_texts)
-	add_child(_text_layer)
-	_log = RoomChatLog.new()
-	_log.name = "Log"
+		var grid_lt := Vector2(layout.get_vector(ROOT + "vector:%sItemGrid_lt" % key))
+		var lock := ColorRect.new()
+		lock.name = prefix + "Lock"
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lock.color = LOCK_COLOR
+		lock.position = grid_lt
+		lock.size = Vector2(layout.get_vector(ROOT + "vector:%sItemGrid_rb" % key)) - grid_lt
+		lock.visible = false
+		add_child(lock)
+	for side: int in 2:
+		var prefix: String = SIDE_NODES[side]
+		var key: String = "other" if side == SIDE_OTHER else "my"
+		add_child(_make_text(prefix + "Name", NAME_FONT_SIZE, Color.WHITE,
+				Vector2(layout.get_vector(ROOT + "vector:%sName" % key))))
+		add_child(_make_text(prefix + "Meso", FONT_SIZE, Color.BLACK,
+				Vector2(layout.get_vector(ROOT + "vector:%sMeso" % key))))
+	_add_warning()
+	var log := RoomChatLog.new()
+	log.name = String(LOG)
+	var chat_lt := Vector2(layout.get_vector(ROOT + "vector:chat_lt")) + CHAT_INSET
+	log.position = chat_lt
+	log.size = Vector2(CHAT_WRAP_WIDTH, Vector2(layout.get_vector(ROOT + "vector:chat_rb")).y - chat_lt.y)
+	add_child(log)
+	var scroll := UiScrollBar.new()
+	scroll.name = "Scroll"
+	scroll.pieces = "VScr4"
+	scroll.position = Vector2(layout.get_vector(ROOT + "vector:scrollBar_lt"))
+	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scrollBarLength", 214)))
+	add_child(scroll)
+	var input: LineEdit = RoomChatLog.make_input(INPUT_LIMIT)
+	input.name = String(INPUT)
+	input.add_theme_color_override(&"font_color", EDIT_COLOR)
+	var edit_lt := Vector2(layout.get_vector(ROOT + "vector:editChat_lt"))
+	input.position = edit_lt
+	input.custom_minimum_size = Vector2.ZERO
+	input.size = Vector2(layout.get_vector(ROOT + "vector:editChat_rb")) - edit_lt
+	add_child(input)
+	for button_name: String in ["trade", "reset", "coin", "enter", "claim"]:
+		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
+		button.name = button_name
+		add_child(button)
+
+
+static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2) -> UiText:
+	var text := UiText.new()
+	text.name = text_name
+	text.font = Assets.ui_font(font_size)
+	text.font_size = font_size
+	text.color = color
+	text.position = at
+	return text
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_layout = Assets.ui_layout(UI_NAME)
+	if _layout == null or not has_node(LOG):
+		return
+	for side: int in 2:
+		_avatars[side] = get_node(SIDE_NODES[side] + "Avatar")
+		_slots[side] = []
+		for index: int in CELLS:
+			_slots[side].append(get_node("%sSlot%d" % [SIDE_NODES[side], index]))
+	_log = get_node(LOG)
+	# Not saved with the scene: the log's pitch and wrap indent.
 	_log.line_pitch = CHAT_PITCH
 	_log.wrap_prefix = CHAT_WRAP_PREFIX
-	var chat_lt := Vector2(_layout.get_vector(ROOT + "vector:chat_lt")) + CHAT_INSET
-	_log.position = chat_lt
-	add_child(_log)
-	_log.resize_to(Vector2(CHAT_WRAP_WIDTH, Vector2(_layout.get_vector(ROOT + "vector:chat_rb")).y - chat_lt.y))
-	var scroll := UiScrollBar.new()
-	scroll.pieces = "VScr4"
-	scroll.position = Vector2(_layout.get_vector(ROOT + "vector:scrollBar_lt"))
-	scroll.size = Vector2(15, int(_layout.get_value(ROOT + "scrollBarLength", 214)))
-	add_child(scroll)
-	_log.attach_scroll(scroll)
-	_input = RoomChatLog.make_input(INPUT_LIMIT)
-	_input.add_theme_color_override(&"font_color", EDIT_COLOR)
-	var edit_lt := Vector2(_layout.get_vector(ROOT + "vector:editChat_lt"))
-	_input.position = edit_lt
-	_input.custom_minimum_size = Vector2.ZERO
-	add_child(_input)
-	_input.size = Vector2(_layout.get_vector(ROOT + "vector:editChat_rb")) - edit_lt
+	_log.resize_to(_log.size)
+	_log.attach_scroll(get_node(^"Scroll"))
+	_input = get_node(INPUT)
 	_input.text_submitted.connect(_on_submitted)
 	_input.gui_input.connect(func(event: InputEvent) -> void:
 		if event.is_action_pressed(&"ui_cancel") and _input.has_focus():
 			_input.release_focus()
 			_input.accept_event())
 	for button_name: String in ["trade", "reset", "coin", "enter", "claim"]:
-		var button: TextureButton = UiSceneBuilder.make_button(_layout, ROOT + "button:" + button_name)
-		button.name = button_name
+		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
-		add_child(button)
-	_lay_out_warning()
+	for side: int in 2:
+		_show_side(side)
 	_refresh_buttons()
 
 
@@ -150,7 +209,7 @@ func set_character(side: int, character_name: String, look: Array) -> void:
 		avatar.wear(look)
 		avatar.show_action(avatar.stand_action, false)
 	_refresh_buttons()
-	_text_layer.queue_redraw()
+	_show_side(side)
 
 
 ## Shows [param item_id] × [param count] in [param side]'s cell [param index] (0 clears it).
@@ -176,14 +235,14 @@ func get_free_cell(side: int) -> int:
 
 func set_mesos(side: int, amount: int) -> void:
 	_mesos[side] = amount
-	_text_layer.queue_redraw()
+	_show_side(side)
 
 
 ## [param side] pressed Trade: its grid gets the overlay; your own press also disables Trade and coin.
 func set_locked(side: int) -> void:
 	_locked[side] = true
 	_refresh_buttons()
-	_text_layer.queue_redraw()
+	_show_side(side)
 
 
 func is_locked(side: int) -> bool:
@@ -233,7 +292,9 @@ func _get_cell_offset(index: int) -> Vector2:
 	return Vector2(width * (index % COLUMNS), height * floorf(float(index) / COLUMNS))
 
 
-func _lay_out_warning() -> void:
+## Adds the warning (SP 474) as scene nodes: its text pieces and icons, the first cap line WARNING_TOP below
+## warning_lt, then 12 px per line and 20 after an empty line.
+func _add_warning() -> void:
 	var normal: Color = _argb(int(_layout.get_value(ROOT + "colorWarningNormal", -13812401)))
 	var highlight: Color = _argb(int(_layout.get_value(ROOT + "colorWarningHighlight", -5631744)))
 	var colors: Array = DialogText.COLORS.duplicate()
@@ -243,13 +304,12 @@ func _lay_out_warning() -> void:
 	var width: int = int(Vector2(_layout.get_vector(ROOT + "vector:warning_rb")).x - top_left.x)
 	var laid: Dictionary = DialogText.layout(WARNING, width, 0, DialogText.DEFAULT_COLOR,
 			{"colors": colors, "empty_line_height": EMPTY_MARK})
-	_warning = laid["pieces"]
-	# A new line starts where x goes back to the left. Each line's top: the first at WARNING_TOP, then 12 px per
-	# line, 20 after an empty line.
+	var pieces: Array = laid["pieces"]
+	# A new line starts where x goes back to the left.
 	var top: int = WARNING_TOP
 	var previous_x: int = -1
 	var previous_y: int = -1
-	for piece: DialogText.Piece in _warning:
+	for piece: DialogText.Piece in pieces:
 		var line_y: int = piece.rect.position.y
 		if previous_x >= 0 and piece.rect.position.x <= previous_x:
 			top += WARNING_PARAGRAPH if line_y - previous_y > EMPTY_MARK else WARNING_PITCH
@@ -257,6 +317,28 @@ func _lay_out_warning() -> void:
 			previous_y = line_y
 		previous_x = piece.rect.position.x
 		piece.rect.position.y = top
+	var holder := Control.new()
+	holder.name = String(WARNING_NODE)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.position = top_left
+	add_child(holder)
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	for index: int in pieces.size():
+		var piece: DialogText.Piece = pieces[index]
+		if piece.kind == DialogText.Kind.TEXT and font != null:
+			# Drawn on the cap line: the text's top is its baseline less the ascent.
+			var text: UiText = _make_text("Text%d" % index, FONT_SIZE, piece.color,
+					Vector2(piece.rect.position) + Vector2(0, CAP_HEIGHT - font.get_ascent(FONT_SIZE)))
+			text.text = piece.text
+			holder.add_child(text)
+		elif piece.kind == DialogText.Kind.IMAGE:
+			var icon := TextureRect.new()
+			icon.name = "Icon%d" % index
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon.texture = piece.texture
+			icon.position = Vector2(piece.rect.position)
+			icon.size = piece.texture.get_size()
+			holder.add_child(icon)
 
 
 ## An ARGB color stored as a signed 32-bit int.
@@ -264,43 +346,30 @@ static func _argb(value: int) -> Color:
 	return Color.hex(((value & 0xFFFFFF) << 8) | ((value >> 24) & 0xFF))
 
 
-func _draw_texts() -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null:
+## [param side]'s lock overlay, its name (cut to 83 px, centered on its name point) and its mesos (with commas,
+## right-aligned at its meso point).
+func _show_side(side: int) -> void:
+	if not is_node_ready() or _layout == null:
 		return
-	var ascent: float = font.get_ascent(FONT_SIZE)
-	var name_font: Font = Assets.ui_font(NAME_FONT_SIZE)
-	if name_font == null:
-		name_font = font
-	for side: int in 2:
-		if _locked[side]:
-			var grid_lt := Vector2(_layout.get_vector(ROOT + ("vector:otherItemGrid_lt" if side == SIDE_OTHER
-					else "vector:myItemGrid_lt")))
-			var grid_rb := Vector2(_layout.get_vector(ROOT + ("vector:otherItemGrid_rb" if side == SIDE_OTHER
-					else "vector:myItemGrid_rb")))
-			_text_layer.draw_rect(Rect2(grid_lt, grid_rb - grid_lt), LOCK_COLOR)
-		var center: Vector2 = Vector2(_layout.get_vector(ROOT + ("vector:otherName" if side == SIDE_OTHER else "vector:myName")))
+	var prefix: String = SIDE_NODES[side]
+	var key: String = "other" if side == SIDE_OTHER else "my"
+	(get_node(prefix + "Lock") as CanvasItem).visible = _locked[side]
+	var name_text: UiText = get_node(prefix + "Name")
+	var name_font: Font = name_text.font
+	if name_font != null:
 		var shown: String = _names[side]
 		while shown.length() > 1 \
 				and name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_WIDTH:
 			shown = shown.left(-1)
-		var width: float = name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x
-		_text_layer.draw_string(name_font, Vector2(floorf(center.x - width / 2.0),
-				center.y + name_font.get_ascent(NAME_FONT_SIZE)), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE,
-				Color.WHITE)
-		var meso_at := Vector2(_layout.get_vector(ROOT + ("vector:otherMeso" if side == SIDE_OTHER else "vector:myMeso")))
-		var amount: String = UiFormat.group_digits(_mesos[side])
-		var amount_width: float = font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		_text_layer.draw_string(font, Vector2(meso_at.x - amount_width, meso_at.y + ascent), amount,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
-	var top_left := Vector2(_layout.get_vector(ROOT + "vector:warning_lt"))
-	for piece: DialogText.Piece in _warning:
-		var at: Vector2 = top_left + Vector2(piece.rect.position)
-		if piece.kind == DialogText.Kind.TEXT:
-			_text_layer.draw_string(font, at + Vector2(0, CAP_HEIGHT), piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-					FONT_SIZE, piece.color)
-		elif piece.kind == DialogText.Kind.IMAGE:
-			_text_layer.draw_texture(piece.texture, at)
+		name_text.text = shown
+		var center := Vector2(_layout.get_vector(ROOT + "vector:%sName" % key))
+		name_text.position.x = floorf(center.x
+				- name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x / 2.0)
+	var meso: UiText = get_node(prefix + "Meso")
+	if meso.font != null:
+		meso.text = UiFormat.group_digits(_mesos[side])
+		var meso_at := Vector2(_layout.get_vector(ROOT + "vector:%sMeso" % key))
+		meso.position.x = meso_at.x - meso.font.get_string_size(meso.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 
 
 func _on_button(button_name: String) -> void:
