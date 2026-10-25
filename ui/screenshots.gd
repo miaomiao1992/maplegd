@@ -2,9 +2,9 @@
 ## screen with the UI, saved as Maple_<YYMMDD_hhmmss> in the Options window's format (1 .jpg, 2 .png) and folder (0
 ## the game's folder, 1 the Desktop, 2 "C:"), with no feedback. A press within 500 ms of the last does nothing; the
 ## 4th press in a row each within 1000 ms of the one before is refused (SP 2047). Burst mode takes the count's shots
-## 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is refused. Assumed (M): the local
-## clock stands in for the server's, and the game cursor is in the shot. Auto shots (Maple_A_) need a server
-## trigger the clone doesn't send.
+## 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is refused. A shot is the whole
+## window, the UI and the game cursor included (live shots, per the user). Assumed (M): the local clock stands in
+## for the server's. Auto shots (Maple_A_) need a server trigger the clone doesn't send.
 class_name Screenshots
 extends Node
 
