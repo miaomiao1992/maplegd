@@ -1,0 +1,315 @@
+## The game controller (decomp/spec/ui.md "Controller"; the Options window's controller tab): any pad Godot maps to
+## its standard layout (CW reads only Xbox-style and DualShock / DualSense pads; the clone takes any). Off unless
+## Enable Controller Support is on.
+## - The buttons (A, B, X, Y, LB, RB, the D-pad, Menu, View) run the controller map's bindings
+##   ([member KeySettingsData.controller]) like keys, auto-repeating after 500 ms every 33 ms; actions (jump,
+##   attack, pick up) are held while the button is.
+## - LT / RT (past 0.5) switch A / B / X / Y and the D-pad to their layer's bindings while held (or toggled, with
+##   Toggle Trigger Quickslots); both held, the last pressed wins; a layer change lets go of the held buttons.
+## - The left stick always moves (past ±0.5); the right stick moves the cursor, by stick × 48 × sensitivity / 100 ×
+##   a ramp from 0.15 to 1 over 800 ms, a frame at 60 fps.
+## - Confirm (X) over a window or while holding an item clicks at the cursor (a double click within 500 ms), else it
+##   confirms the open dialog (Enter); Cancel (B) over a filled item slot right-clicks, else it's Esc. With a window
+##   open, LB / RB cycle its tabs.
+## - Controller mode ([member controller_mode]): on once a pad button or stick is used, off at a keyboard key.
+class_name ControllerInput
+extends Node
+
+## Controller mode turned on or off (the quick slot's cross style, the controller cursor and quest icons follow).
+signal mode_changed(on: bool)
+## The trigger layer changed (0, [constant KeyMapData.PAD_LT_LAYER] or [constant KeyMapData.PAD_RT_LAYER]).
+signal layer_changed(layer: int)
+
+const STICK_DEAD_ZONE: float = 0.5
+const TRIGGER_DOWN: float = 0.5
+const REPEAT_DELAY_MS: int = 500
+const REPEAT_MS: int = 33
+const CURSOR_SPEED: float = 48.0
+const RAMP_START: float = 0.15
+const RAMP_MS: float = 800.0
+## The client polls once a frame; the clone scales a poll's step to 60 fps (M).
+const POLL_FPS: float = 60.0
+const DOUBLE_CLICK_MS: int = 500
+const DOUBLE_CLICK_BOX: float = 4.0
+## Marks the key and mouse events made here (they don't turn controller mode off).
+const SYNTHETIC_DEVICE: int = -16
+## Godot's standard buttons → the controller map's buttons.
+const BUTTONS: Dictionary[JoyButton, int] = {
+	JOY_BUTTON_A: KeyMapData.Pad.A, JOY_BUTTON_B: KeyMapData.Pad.B, JOY_BUTTON_X: KeyMapData.Pad.X,
+	JOY_BUTTON_Y: KeyMapData.Pad.Y, JOY_BUTTON_LEFT_SHOULDER: KeyMapData.Pad.LB,
+	JOY_BUTTON_RIGHT_SHOULDER: KeyMapData.Pad.RB, JOY_BUTTON_DPAD_UP: KeyMapData.Pad.UP,
+	JOY_BUTTON_DPAD_DOWN: KeyMapData.Pad.DOWN, JOY_BUTTON_DPAD_LEFT: KeyMapData.Pad.LEFT,
+	JOY_BUTTON_DPAD_RIGHT: KeyMapData.Pad.RIGHT, JOY_BUTTON_START: KeyMapData.Pad.MENU,
+	JOY_BUTTON_BACK: KeyMapData.Pad.VIEW,
+}
+## The left stick's directions → the movement actions.
+const MOVES: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
+var key_router: KeyRouter
+## Whether the last input came from the pad.
+var controller_mode: bool = false
+var layer: int = 0
+## LB / RB with a window open: cycles its tabs by the step; false when no window took it.
+var cycle_tab: Callable = func(_step: int) -> bool: return false
+## Whether the cursor is over a window (Confirm clicks there).
+var is_over_window: Callable = func() -> bool: return false
+## Whether an item is held on the cursor (Confirm clicks then too).
+var is_holding_item: Callable = func() -> bool: return false
+## Whether the cursor is over a filled item slot (Cancel right-clicks there).
+var is_over_filled_slot: Callable = func() -> bool: return false
+## Whether a dialog is open that Enter confirms.
+var has_dialog: Callable = func() -> bool: return false
+
+## Pad button → the code its press used (so the release and repeats keep that binding).
+var _held_codes: Dictionary[int, int] = {}
+var _repeat_at_ms: Dictionary[int, int] = {}
+var _triggers: Array[bool] = [false, false]
+var _toggled: int = 0
+var _last_trigger: int = 0
+var _moving: Dictionary[StringName, bool] = {}
+## Actions held by pad buttons, with how many hold each.
+var _actions: Dictionary[StringName, int] = {}
+var _cursor_ms: float = 0.0
+var _cursor_rest := Vector2.ZERO
+var _last_click_ms: int = -DOUBLE_CLICK_MS
+var _last_click_at := Vector2.ZERO
+## A test's stand-in pad ({"buttons": {JoyButton: bool}, "axes": {JoyAxis: float}}); empty reads the real one.
+var test_pad: Dictionary = {}
+
+
+## The skill a held pad button is bound to, 0 for none.
+func get_held_skill() -> int:
+	var map: KeyMapData = _get_map()
+	if map == null:
+		return 0
+	for button: int in _held_codes:
+		var binding: Array = map.get_binding(_held_codes[button])
+		if int(binding[0]) == KeyMapData.Type.SKILL:
+			return int(binding[1])
+	return 0
+
+
+func _button(device: int, button: JoyButton) -> bool:
+	if not test_pad.is_empty():
+		return bool((test_pad.get("buttons", {}) as Dictionary).get(button, false))
+	return Input.is_joy_button_pressed(device, button)
+
+
+func _axis(device: int, axis: JoyAxis) -> float:
+	if not test_pad.is_empty():
+		return float((test_pad.get("axes", {}) as Dictionary).get(axis, 0.0))
+	return Input.get_joy_axis(device, axis)
+
+
+func _get_map() -> KeyMapData:
+	return key_router.settings.controller if key_router != null and key_router.settings != null else null
+
+
+func _input(event: InputEvent) -> void:
+	# A keyboard key ends controller mode (the mouse doesn't change it).
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.device != SYNTHETIC_DEVICE:
+		_set_mode(false)
+
+
+func _process(delta: float) -> void:
+	var pads: Array[int] = Input.get_connected_joypads()
+	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) 			or _get_map() == null:
+		_release_all()
+		return
+	var device: int = pads[0] if not pads.is_empty() else -1
+	var now: int = Time.get_ticks_msec()
+	_read_triggers(device)
+	for joy_button: JoyButton in BUTTONS:
+		var button: int = BUTTONS[joy_button]
+		var down: bool = _button(device, joy_button)
+		if down and not _held_codes.has(button):
+			_press(button, now)
+		elif down and now >= int(_repeat_at_ms.get(button, now + 1)):
+			_repeat_at_ms[button] = now + REPEAT_MS
+			_repeat(button)
+		elif not down and _held_codes.has(button):
+			_release(button)
+	_read_move(device)
+	_move_cursor(device, delta)
+
+
+## LT / RT: past 0.5 they're down; held (or toggled) they pick the layer, the last pressed winning.
+func _read_triggers(device: int) -> void:
+	var axes: Array[JoyAxis] = [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
+	var layers: Array[int] = [KeyMapData.PAD_LT_LAYER, KeyMapData.PAD_RT_LAYER]
+	var toggle: bool = GameOptions.get_options().is_on("trigger_mode")
+	for index: int in 2:
+		var down: bool = _axis(device, axes[index]) >= TRIGGER_DOWN
+		if down and not _triggers[index]:
+			_last_trigger = layers[index]
+			_toggled = 0 if _toggled == layers[index] else layers[index]
+			_set_mode(true)
+		_triggers[index] = down
+	var wanted: int = _toggled
+	if not toggle:
+		wanted = 0
+		if _triggers[0] and _triggers[1]:
+			wanted = _last_trigger
+		elif _triggers[0]:
+			wanted = layers[0]
+		elif _triggers[1]:
+			wanted = layers[1]
+	if wanted != layer:
+		# A layer change lets go of the held buttons.
+		for button: int in _held_codes.keys():
+			_release(button, true)
+		layer = wanted
+		layer_changed.emit(layer)
+
+
+func _press(button: int, now: int) -> void:
+	_set_mode(true)
+	var code: int = KeyMapData.get_pad_code(button, layer)
+	_held_codes[button] = code
+	_repeat_at_ms[button] = now + REPEAT_DELAY_MS
+	# LB / RB cycle a window's tabs while one is open.
+	if button in [KeyMapData.Pad.LB, KeyMapData.Pad.RB] and cycle_tab.call(-1 if button == KeyMapData.Pad.LB else 1):
+		_repeat_at_ms.erase(button)
+		return
+	var binding: Array = _get_map().get_binding(code)
+	var action: StringName = KeyRouter.ACTIONS.get(int(binding[1]), &"") \
+			if int(binding[0]) == KeyMapData.Type.ACTION else &""
+	if action != &"":
+		_actions[action] = int(_actions.get(action, 0)) + 1
+		Input.action_press(action)
+		return
+	_run(binding)
+
+
+func _repeat(button: int) -> void:
+	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
+	if int(binding[0]) != KeyMapData.Type.ACTION and int(binding[1]) not in [KeyMapData.MENU_CONFIRM,
+			KeyMapData.MENU_ESCAPE]:
+		_run(binding)
+
+
+## Lets go of [param button]; [param keep_down] keeps it counted as pressed (a layer change: no new press until the
+## button is pressed again).
+func _release(button: int, keep_down: bool = false) -> void:
+	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
+	var action: StringName = KeyRouter.ACTIONS.get(int(binding[1]), &"") \
+			if int(binding[0]) == KeyMapData.Type.ACTION else &""
+	if action != &"" and _actions.has(action):
+		_actions[action] -= 1
+		if _actions[action] <= 0:
+			_actions.erase(action)
+			Input.action_release(action)
+	_repeat_at_ms.erase(button)
+	if keep_down:
+		_held_codes[button] = -1
+	else:
+		_held_codes.erase(button)
+
+
+func _run(binding: Array) -> void:
+	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) == KeyMapData.MENU_CONFIRM:
+		if is_over_window.call() or is_holding_item.call():
+			_click(MOUSE_BUTTON_LEFT)
+		elif has_dialog.call():
+			_key(KEY_ENTER)
+		return
+	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) == KeyMapData.MENU_ESCAPE:
+		if is_over_filled_slot.call():
+			_click(MOUSE_BUTTON_RIGHT)
+		else:
+			_key(KEY_ESCAPE)
+		return
+	key_router.run_pad_binding(binding)
+
+
+## The left stick: each direction past ±0.5 holds its movement action.
+func _read_move(device: int) -> void:
+	var x: float = _axis(device, JOY_AXIS_LEFT_X)
+	var y: float = _axis(device, JOY_AXIS_LEFT_Y)
+	var wanted: Array[bool] = [x <= -STICK_DEAD_ZONE, x >= STICK_DEAD_ZONE, y <= -STICK_DEAD_ZONE,
+		y >= STICK_DEAD_ZONE]
+	for index: int in MOVES.size():
+		var action: StringName = MOVES[index]
+		if wanted[index] == bool(_moving.get(action, false)):
+			continue
+		_moving[action] = wanted[index]
+		if wanted[index]:
+			_set_mode(true)
+			Input.action_press(action)
+		else:
+			Input.action_release(action)
+
+
+## The right stick moves the cursor (each axis past ±0.5), speeding up over 800 ms.
+func _move_cursor(device: int, delta: float) -> void:
+	var stick := Vector2(_axis(device, JOY_AXIS_RIGHT_X), _axis(device, JOY_AXIS_RIGHT_Y))
+	stick.x = stick.x if absf(stick.x) >= STICK_DEAD_ZONE else 0.0
+	stick.y = stick.y if absf(stick.y) >= STICK_DEAD_ZONE else 0.0
+	if stick == Vector2.ZERO:
+		_cursor_ms = 0.0
+		return
+	_set_mode(true)
+	_cursor_ms += delta * 1000.0
+	var ramp: float = lerpf(RAMP_START, 1.0, clampf(_cursor_ms / RAMP_MS, 0.0, 1.0))
+	var sensitivity: float = GameOptions.get_options().get_value("stick_sensitivity") / 100.0
+	var viewport: Viewport = get_viewport()
+	var ui_scale: float = ScreenResolution.get_ui_scale(viewport.get_visible_rect().size)
+	var step: Vector2 = stick * CURSOR_SPEED * sensitivity * ramp * delta * POLL_FPS * ui_scale + _cursor_rest
+	_cursor_rest = step - step.floor()
+	var at: Vector2 = (viewport.get_mouse_position() + step.floor()).clamp(Vector2.ZERO,
+			viewport.get_visible_rect().size - Vector2.ONE)
+	viewport.warp_mouse(at)
+
+
+func _click(button_index: MouseButton) -> void:
+	var at: Vector2 = get_viewport().get_mouse_position()
+	var now: int = Time.get_ticks_msec()
+	var double: bool = button_index == MOUSE_BUTTON_LEFT and now - _last_click_ms <= DOUBLE_CLICK_MS \
+			and at.distance_to(_last_click_at) <= DOUBLE_CLICK_BOX
+	_last_click_ms = -DOUBLE_CLICK_MS if double else now
+	_last_click_at = at
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.device = SYNTHETIC_DEVICE
+		click.button_index = button_index
+		click.pressed = pressed
+		click.double_click = double and pressed
+		click.position = at
+		click.global_position = at
+		click.button_mask = MouseButtonMask.MOUSE_BUTTON_MASK_LEFT if button_index == MOUSE_BUTTON_LEFT and pressed \
+				else 0
+		Input.parse_input_event(click)
+
+
+func _key(keycode: Key) -> void:
+	for pressed: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.device = SYNTHETIC_DEVICE
+		key.keycode = keycode
+		key.physical_keycode = keycode
+		key.pressed = pressed
+		Input.parse_input_event(key)
+
+
+func _set_mode(on: bool) -> void:
+	if on != controller_mode:
+		controller_mode = on
+		mode_changed.emit(on)
+
+
+func _release_all() -> void:
+	for button: int in _held_codes.keys():
+		if int(_held_codes[button]) >= 0:
+			_release(button)
+	_held_codes.clear()
+	for action: StringName in _moving:
+		if _moving[action]:
+			Input.action_release(action)
+	_moving.clear()
+	_triggers = [false, false]
+	_toggled = 0
+	if layer != 0:
+		layer = 0
+		layer_changed.emit(layer)
+	_set_mode(false)

@@ -55,6 +55,8 @@ var channel_window: ChannelWindow
 var options_window: OptionsWindow
 ## The screenshot key's shots.
 var screenshots := Screenshots.new()
+## The game controller (Options → controller).
+var controller := ControllerInput.new()
 ## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
 var is_resolution_locked: Callable = func() -> bool: return false
 ## The current map (for the world map), set by the field.
@@ -1108,6 +1110,30 @@ func close_top_window() -> bool:
 	return true
 
 
+## The controller (ui.md "Controller"): its buttons run through the key router; Confirm clicks over a window or
+## with an item held, else confirms the open dialog; Cancel right-clicks a filled item slot; LB / RB cycle the top
+## window's tabs.
+func _add_controller() -> void:
+	controller.name = "Controller"
+	controller.key_router = key_router
+	key_router.held_pad_skill = controller.get_held_skill
+	controller.is_over_window = func() -> bool: return get_viewport().gui_get_hovered_control() != null
+	controller.is_holding_item = func() -> bool:
+		return KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty()) \
+				or (equipment_window != null and not equipment_window.get_held().is_empty())
+	controller.is_over_filled_slot = func() -> bool:
+		var hovered: Control = get_viewport().gui_get_hovered_control()
+		return hovered != null and hovered.has_method(&"get_cursor_state") \
+				and int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position())) == GameCursor.ITEM_SLOT
+	controller.has_dialog = func() -> bool: return is_modal_open() or is_npc_dialog_open()
+	controller.cycle_tab = func(step: int) -> bool:
+		if _escape_stack.is_empty() or not _escape_stack[-1].has_method(&"cycle_tab"):
+			return false
+		_escape_stack[-1].call(&"cycle_tab", step)
+		return true
+	add_child(controller)
+
+
 ## Puts [param window] on Esc's stack each time it shows (closed by [param close]) and takes it off when it hides.
 func _track_escape(window: Control, close: Callable) -> void:
 	_escape_close[window] = close
@@ -1221,6 +1247,7 @@ func _ready() -> void:
 	screenshots.name = "Screenshots"
 	screenshots.refused.connect(func(text: String) -> void: chat_log.add_line(text, ChatLog.SYSTEM))
 	add_child(screenshots)
+	_add_controller()
 	get_viewport().size_changed.connect(_fit)
 	# A UI Size change keeps the window's size (ui.md 14).
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")

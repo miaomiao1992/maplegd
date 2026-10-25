@@ -35,6 +35,7 @@ const MENU_SET_KEY: int = 9
 const MENU_QUEST: int = 8
 ## The channel window (default key ",").
 const MENU_CHANNEL: int = 45
+const MENU_CASH_SHOP: int = 22
 const MENU_SHORTCUT: int = 14
 const MENU_QUICK_SLOT: int = 15
 const MENU_CHAT_EXPAND: int = 16
@@ -43,6 +44,8 @@ const MENU_KEYSET_2: int = 205
 const MENU_KEYSET_3: int = 206
 ## Acts like Esc (decomp/spec/ui.md "Esc").
 const MENU_ESCAPE: int = 401
+## Confirm (the pad's X by default): a click over a window, else the open dialog's OK (ui.md "Controller" 5).
+const MENU_CONFIRM: int = 400
 const MENU_MENU: int = 46
 ## Takes a screenshot (ScrLk by default; ui-windows.md 73b).
 const MENU_SCREENSHOT: int = 47
@@ -94,7 +97,27 @@ const SHARED_KEYS: Dictionary[int, int] = {ScanCodes.RIGHT_SHIFT: 42, ScanCodes.
 const DEFAULT_SETS: Array[Dictionary] = [CLASSIC, MODERN, COMPACT]
 const DEFAULT_QUICK_SLOTS: Array[Array] = [CLASSIC_QUICK_SLOTS, MODERN_QUICK_SLOTS, COMPACT_QUICK_SLOTS]
 
-## Scan code → [type, id].
+## The controller map's codes (ui.md "Controller" 2, 4; decomp/decompiled/MapleStory/ui/controller/padmap.txt): the
+## base buttons 0-11 (A, B, X, Y, LB, RB, D-pad up / down / left / right, Menu, View), then the LT layer's A, B, X, Y
+## and D-pad at 24-31 and the RT layer's at 32-39.
+enum Pad { A, B, X, Y, LB, RB, UP, DOWN, LEFT, RIGHT, MENU, VIEW }
+const PAD_LT_LAYER: int = 24
+const PAD_RT_LAYER: int = 32
+## The buttons a trigger layer rebinds, in their layer order (code = layer + index).
+const PAD_LAYERED: Array[int] = [Pad.A, Pad.B, Pad.X, Pad.Y, Pad.UP, Pad.DOWN, Pad.LEFT, Pad.RIGHT]
+## The client's default controller map (padmap.txt).
+const PAD_DEFAULT: Dictionary[int, Array] = {
+	0: [Type.ACTION, ACTION_JUMP], 1: [Type.MENU, MENU_ESCAPE], 2: [Type.MENU, MENU_CONFIRM],
+	3: [Type.ACTION, ACTION_ATTACK], 4: [Type.ACTION, ACTION_SIT], 5: [Type.ACTION, ACTION_PICK_UP],
+	6: [Type.MENU, MENU_EQUIP], 7: [Type.MENU, MENU_SKILL], 8: [Type.MENU, MENU_ABILITY], 9: [Type.MENU, MENU_ITEM],
+	10: [Type.MENU, MENU_MENU], 11: [Type.MENU, MENU_SHORTCUT],
+	24: [Type.ACTION, ACTION_JUMP], 28: [Type.MENU, MENU_WORLD_MAP], 29: [Type.MENU, MENU_SET_KEY],
+	30: [Type.MENU, MENU_QUEST], 31: [Type.MENU, MENU_CRAFTING],
+	32: [Type.ACTION, ACTION_JUMP], 36: [Type.MENU, MENU_CASH_SHOP], 37: [Type.MENU, MENU_PARTY], 38: [Type.MENU, MENU_CHANNEL],
+	39: [Type.MENU, MENU_BUDDY],
+}
+
+## Scan code → [type, id] (a controller map: pad code → [type, id]).
 @export var bindings: Dictionary[int, Array] = {}
 
 
@@ -105,6 +128,21 @@ static func make_default(default_set: int) -> KeyMapData:
 	for scan: int in source:
 		key_map.bindings[scan] = (source[scan] as Array).duplicate()
 	return key_map
+
+
+## The default controller map.
+static func make_pad_default() -> KeyMapData:
+	var key_map := KeyMapData.new()
+	for code: int in PAD_DEFAULT:
+		key_map.bindings[code] = (PAD_DEFAULT[code] as Array).duplicate()
+	return key_map
+
+
+## Pad code of [param button] ([enum Pad]) in trigger [param layer] (0, [constant PAD_LT_LAYER] or
+## [constant PAD_RT_LAYER]); the buttons a layer doesn't rebind keep their own code.
+static func get_pad_code(button: int, layer: int) -> int:
+	var index: int = PAD_LAYERED.find(button)
+	return button if layer == 0 or index < 0 else layer + index
 
 
 ## Default set [param default_set]'s quick-slot keys.

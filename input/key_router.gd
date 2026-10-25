@@ -5,7 +5,7 @@
 ## ([member item_handler]); face keys play expression 1-7 once ([member face_handler]), at most every 2 s, and
 ## still work while the chat edit has the keys if bound to F1-F12. It tracks which bound keys are held, by scan
 ## code (left and right modifiers apart); the NPC Chat key calls [member npc_chat_handler]. The Sit key calls
-## [member sit_handler]. Not wired: the controller map.
+## [member sit_handler]. The controller's buttons come through [method run_pad_binding] ([ControllerInput]).
 ## Esc (the physical key, or a key bound to function 401) first closes a window ([member escape_handler]); only when
 ## none is open does it run its own binding, and then only a menu function (decomp/spec/ui.md "Esc").
 class_name KeyRouter
@@ -51,6 +51,8 @@ var npc_chat_handler: Callable = func() -> void: pass
 var sit_handler: Callable = func() -> void: pass
 ## Called with a system line to show (a refused key).
 var message_handler: Callable = func(_text: String) -> void: pass
+## The skill a held pad button is bound to (0 for none; [ControllerInput]).
+var held_pad_skill: Callable = func() -> int: return 0
 ## Whether the chat edit has the keys (only faces on F1-F12 fire then).
 var typing: Callable = func() -> bool: return false
 ## While true (chat typing, dead), presses aren't dispatched.
@@ -109,17 +111,17 @@ func is_bound_to(key: InputEventKey, binding_type: int, id: int) -> bool:
 	return int(binding[0]) == binding_type and int(binding[1]) == id
 
 
-## The skill whose key is held (the lowest scan code wins), 0 for none.
+## The skill whose key is held (the lowest scan code wins; then a held pad button's), 0 for none.
 func get_held_skill() -> int:
 	if key_map == null:
-		return 0
+		return held_pad_skill.call()
 	var scans: Array[int] = _held.keys()
 	scans.sort()
 	for scan: int in scans:
 		var binding: Array = key_map.get_binding(scan)
 		if int(binding[0]) == KeyMapData.Type.SKILL:
 			return int(binding[1])
-	return 0
+	return held_pad_skill.call()
 
 
 func _input(event: InputEvent) -> void:
@@ -152,32 +154,46 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		if not menu:
 			return
+	if _run(binding, scan):
+		get_viewport().set_input_as_handled()
+
+
+## Runs a controller button's [param binding] (a pad press or repeat) like a key's; its actions (move, jump,
+## attack, pick up) are held by the [ControllerInput] itself. True when it was used.
+func run_pad_binding(binding: Array) -> bool:
+	return _run(binding, -1)
+
+
+## Runs [param binding] of key [param scan] (−1 for a pad button): true when the key was used.
+func _run(binding: Array, scan: int) -> bool:
+	var menu: bool = int(binding[0]) == KeyMapData.Type.MENU
 	var face: bool = int(binding[0]) == KeyMapData.Type.FACE
 	# Menu keys only stop for the chat edit or a modal dialog; death doesn't block them (CW's menu dispatch has no
 	# dead check, ui-windows.md "Menu functions").
 	var stopped: bool = menus_blocked.call() if menu else blocked.call()
 	if stopped and not (face and typing.call() and scan in FUNCTION_KEYS):
-		return
+		return false
 	match int(binding[0]):
 		KeyMapData.Type.FACE:
 			var now: int = Time.get_ticks_msec()
 			if now - _last_face_ms >= FACE_GAP_MS:
 				_last_face_ms = now
 				face_handler.call(int(binding[1]) - KeyMapData.FIRST_FACE + 1)
-			get_viewport().set_input_as_handled()
+			return true
 		KeyMapData.Type.SKILL:
 			if not KeyDrag.is_bindable_skill(int(binding[1])):
 				message_handler.call(NOT_ALONE)
 		KeyMapData.Type.MENU:
 			menu_handler.call(int(binding[1]))
-			get_viewport().set_input_as_handled()
+			return true
 		KeyMapData.Type.ITEM:
 			item_handler.call(int(binding[1]))
-			get_viewport().set_input_as_handled()
+			return true
 		KeyMapData.Type.ACTION:
 			if int(binding[1]) == KeyMapData.ACTION_NPC_CHAT:
 				npc_chat_handler.call()
-				get_viewport().set_input_as_handled()
+				return true
 			elif int(binding[1]) == KeyMapData.ACTION_SIT:
 				sit_handler.call()
-				get_viewport().set_input_as_handled()
+				return true
+	return false
