@@ -7,7 +7,10 @@
 ## (367, 66) / (367, 85), the sender and "MM/DD/YYYY hh:mm UTC" at (408, 65) / (408, 84), and the body from (255, 117),
 ## 280 wide, 7 rows. Claim works on every mail but letters; Delete only on letters (in Refuse's place); Refuse is never
 ## enabled. Empty: the notice layer covers the list, the detail, their scroll bars and the buttons, with "The mailbox
-## is empty." (Arial 12 black) centered on x 279, its top at y 208 (live).
+## is empty." (Arial 12 black) centered on x 279, its top at y 208 (live). Its scene
+## (res://ui/<client>/MailboxWindow.tscn, made by [method build_extras]) holds the art, the 8 rows (back, item slot,
+## meso and letter icons, title, time), the detail's icon, texts and body holder, the scroll bars, the buttons and
+## the empty notice; the body's text pieces are made per mail.
 class_name MailboxWindow
 extends Control
 
@@ -40,12 +43,16 @@ const STACK_NAME: String = "%s (%d)"
 const MESO_NAME: String = "%s Meso(s)"
 const ELLIPSIS: String = "..."
 const DRAG_HEIGHT: float = 20.0
+const SCENE_NAME: String = "MailboxWindow"
+const BUTTONS: Array[String] = ["exit", "claim", "refuse", "delete"]
+const LIST_NODE: NodePath = ^"List"
+const DETAIL_NODE: NodePath = ^"Detail"
+const BODY: NodePath = ^"Detail/Body"
+const EMPTY: NodePath = ^"Empty"
 
 var mails: Array = []
 var selected: int = 0
 var _layout: UiLayoutData
-var _list: Control
-var _detail: Control
 var _list_scroll: UiScrollBar
 var _body_scroll: UiScrollBar
 var _body: Array = []
@@ -55,50 +62,148 @@ var _grab: Variant = null
 
 
 static func create() -> MailboxWindow:
-	return MailboxWindow.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	if ResourceLoader.exists(path):
+		return load(path).instantiate() as MailboxWindow
+	var window := MailboxWindow.new()
+	window.build_extras()
+	return window
+
+
+## Adds the window's nodes (saved with its scene).
+func build_extras() -> void:
+	_layout = Assets.ui_layout(UI_NAME)
+	if _layout == null:
+		return
+	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, "base/backgrnd")
+	background.name = "Background"
+	add_child(background)
+	size = background.size
+	var list := Control.new()
+	list.name = String(LIST_NODE)
+	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(list)
+	for row: int in ROWS:
+		list.add_child(_build_row(row))
+	add_child(_build_detail())
+	_make_scroll("ListScroll", LIST + "scroll:itemList")
+	_make_scroll("BodyScroll", DETAIL + "scroll:detailBody")
+	for button_name: String in BUTTONS:
+		var button: TextureButton = UiSceneBuilder.make_button(_layout, "base/button:" + button_name)
+		button.name = button_name
+		add_child(button)
+	# The empty notice covers everything below the title bar, the exit button aside.
+	var empty_layer: TextureRect = _place_canvas("empty/layer:notice")
+	empty_layer.name = String(EMPTY)
+	empty_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	var empty_text: UiText = _make_text("Text", FONT_SIZE, Color.BLACK, Vector2.ZERO)
+	empty_text.text = EMPTY_TEXT
+	if font != null:
+		var empty_at: Vector2 = _get_vector("empty/vector:empty")
+		var width: float = font.get_string_size(EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		empty_text.position = Vector2(floorf(empty_at.x - width / 2.0 + 0.5), empty_at.y) - empty_layer.position
+	empty_layer.add_child(empty_text)
+	add_child(empty_layer)
+	move_child(get_node(^"exit"), -1)
+
+
+## List row [param row]: both backs, the item slot (count always drawn), the meso and letter icons, title and time.
+func _build_row(row: int) -> Control:
+	var holder := Control.new()
+	holder.name = "Row%d" % row
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.position.y = ROW_PITCH * row
+	for back_name: String in ["canvas:list", "canvas:select"]:
+		var back: TextureRect = _place_canvas(LIST + back_name)
+		back.name = back_name.trim_prefix("canvas:").capitalize()
+		holder.add_child(back)
+	var slot := ItemSlot.new()
+	slot.name = "Slot"
+	slot.always_count = true
+	slot.show_cash_badge = false
+	slot.position = _get_vector(LIST + "pos/vector:itemIcon")
+	holder.add_child(slot)
+	var meso := TextureRect.new()
+	meso.name = "Meso"
+	meso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meso.texture = _get_meso_icon()
+	meso.position = _get_vector(LIST + "pos/vector:mesoIcon")
+	holder.add_child(meso)
+	var letter: TextureRect = UiSceneBuilder.make_canvas(_layout, "base/letterIcon/canvas:closed")
+	letter.name = "Letter"
+	letter.position = _get_vector(LIST + "pos/vector:letterClosedIcon")
+	holder.add_child(letter)
+	holder.add_child(_make_text("Title", FONT_SIZE, TITLE_COLOR, _get_vector(LIST + "pos/vector:mailTitle")))
+	holder.add_child(_make_text("Time", FONT_SIZE, TIME_COLOR, _get_vector(LIST + "pos/vector:remainTime")))
+	return holder
+
+
+## The detail: the 2× icon, the outlined count, the name, the SENDER / RECEIVED labels, the sender and date, and
+## the body's holder.
+func _build_detail() -> Control:
+	var detail := Control.new()
+	detail.name = String(DETAIL_NODE).get_file()
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_SCALE
+	detail.add_child(icon)
+	var count: UiText = _make_text("Count", COUNT_SIZE, COUNT_COLOR,
+			_get_vector(DETAIL + "pos/vector:detailItemCountNum"))
+	count.font = Assets.ui_font(COUNT_SIZE, true)
+	count.outline_color = Color.BLACK
+	detail.add_child(count)
+	var item_name: UiText = _make_text("Name", NAME_SIZE, Color.WHITE, _get_vector(DETAIL + "pos/vector:detailItemName"))
+	item_name.font = Assets.ui_font(NAME_SIZE, true)
+	detail.add_child(item_name)
+	var label_font: Font = Assets.ui_font(LABEL_SIZE)
+	for entry: Array in [[SENDER, "detailSender"], [RECEIVED, "detailReceived"]]:
+		var center: Vector2 = _get_vector(DETAIL + "pos/vector:" + str(entry[1]))
+		var label: UiText = _make_text(str(entry[1]).trim_prefix("detail") + "Label", LABEL_SIZE, Color.WHITE, center)
+		label.text = entry[0]
+		if label_font != null:
+			label.position.x = floorf(center.x
+					- label_font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x / 2.0)
+		detail.add_child(label)
+	detail.add_child(_make_text("Sender", FONT_SIZE, TITLE_COLOR, _get_vector(DETAIL + "pos/vector:detailSenderName")))
+	detail.add_child(_make_text("Date", FONT_SIZE, TITLE_COLOR, _get_vector(DETAIL + "pos/vector:detailReceivedDate")))
+	var body := Control.new()
+	body.name = "Body"
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.position = _get_vector(DETAIL + "pos/vector:detailBody")
+	detail.add_child(body)
+	return detail
+
+
+static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2) -> UiText:
+	var text := UiText.new()
+	text.name = text_name
+	text.font = Assets.ui_font(font_size)
+	text.font_size = font_size
+	text.color = color
+	text.position = at
+	return text
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_layout = Assets.ui_layout(UI_NAME)
-	if _layout == null:
+	if _layout == null or not has_node(EMPTY):
 		return
-	var background: TextureRect = UiSceneBuilder.make_canvas(_layout, "base/backgrnd")
-	add_child(background)
-	size = background.size
-	_empty_layer = _place_canvas("empty/layer:notice")
-	_empty_layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	var empty_text := Control.new()
-	empty_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	empty_text.position = -_empty_layer.position
-	empty_text.size = size
-	empty_text.draw.connect(func() -> void: _draw_empty_text(empty_text))
-	_empty_layer.add_child(empty_text)
-	_list = Control.new()
-	_list.size = size
-	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_list.draw.connect(_draw_list)
-	add_child(_list)
-	_detail = Control.new()
-	_detail.size = size
-	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_detail.draw.connect(_draw_detail)
-	add_child(_detail)
-	_list_scroll = _make_scroll(LIST + "scroll:itemList")
-	_list_scroll.scrolled.connect(func(_first: int) -> void: _list.queue_redraw())
-	_body_scroll = _make_scroll(DETAIL + "scroll:detailBody")
+	_empty_layer = get_node(EMPTY)
+	_list_scroll = get_node(^"ListScroll")
+	_list_scroll.scrolled.connect(func(_first: int) -> void: _show_list())
+	_body_scroll = get_node(^"BodyScroll")
 	_body_scroll.scrolled.connect(func(first: int) -> void:
 		_body_first = first
-		_detail.queue_redraw())
-	for button_name: String in ["exit", "claim", "refuse", "delete"]:
-		var button: TextureButton = UiSceneBuilder.make_button(_layout, "base/button:" + button_name)
-		button.name = button_name
+		_show_body())
+	for button_name: String in BUTTONS:
+		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
-		add_child(button)
-	# The empty notice covers everything below the title bar, the exit button aside.
-	add_child(_empty_layer)
-	move_child(get_node(^"exit"), -1)
 	refresh()
 
 
@@ -110,16 +215,6 @@ func set_mails(new_mails: Array, keep_selection: bool) -> void:
 	selected = clampi(selected, 0, maxi(mails.size() - 1, 0))
 	if is_inside_tree():
 		refresh()
-
-
-func _draw_empty_text(layer: Control) -> void:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null:
-		return
-	var empty_at: Vector2 = _get_vector("empty/vector:empty")
-	var width: float = font.get_string_size(EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	layer.draw_string(font, Vector2(floorf(empty_at.x - width / 2.0 + 0.5), empty_at.y + font.get_ascent(FONT_SIZE)),
-			EMPTY_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
 
 
 func get_selected() -> Dictionary:
@@ -138,12 +233,13 @@ func refresh() -> void:
 	(get_node(^"delete") as TextureButton).visible = letter
 	(get_node(^"delete") as TextureButton).disabled = not letter
 	_lay_out_body(str(mail.get("body", "")))
-	_list.queue_redraw()
-	_detail.queue_redraw()
+	_show_list()
+	_show_detail()
 
 
-func _make_scroll(path: String) -> UiScrollBar:
+func _make_scroll(scroll_name: String, path: String) -> UiScrollBar:
 	var scroll := UiScrollBar.new()
+	scroll.name = scroll_name
 	scroll.pieces = str(_layout.get_value(path + "/path", "UI/Basic.img/VScr4")).get_file()
 	scroll.position = Vector2(_layout.get_vector(path + "/lt"))
 	scroll.size = Vector2(15, int(_layout.get_value(path + "/length", 200)))
@@ -189,47 +285,35 @@ func _get_vector(path: String) -> Vector2:
 	return Vector2(_layout.get_vector(path))
 
 
-func _draw_list() -> void:
+## Fills the rows from the list scroll's first: the back (select for the selected mail), the icon, title and time.
+func _show_list() -> void:
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null:
 		return
-	var ascent: float = font.get_ascent(FONT_SIZE)
 	var first: int = _list_scroll.first
-	for row: int in mini(ROWS, mails.size() - first):
+	var list: Control = get_node(LIST_NODE)
+	for row: int in ROWS:
+		var holder: Control = list.get_child(row)
 		var index: int = first + row
+		holder.visible = index < mails.size()
+		if not holder.visible:
+			continue
 		var mail: Dictionary = mails[index]
-		var row_y: float = ROW_PITCH * row
 		var is_selected: bool = index == selected
-		var back: SpriteData = _layout.get_canvas(LIST + ("canvas:select" if is_selected else "canvas:list"))
-		if back != null:
-			_list.draw_texture(back.texture, Vector2(0, row_y) - Vector2(back.origin))
-		_draw_mail_icon(mail, row_y)
-		var title: String = _cut(str(mail.get("title", "")), font, FONT_SIZE, TITLE_WIDTH, false)
-		_list.draw_string(font, _get_vector(LIST + "pos/vector:mailTitle") + Vector2(0, row_y + ascent), title,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE if is_selected else TITLE_COLOR)
-		_list.draw_string(font, _get_vector(LIST + "pos/vector:remainTime") + Vector2(0, row_y + ascent),
-				get_time_left(mail), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE if is_selected else TIME_COLOR)
-
-
-## The list's icon for a row [param row_y] down: the item's (with its count) at itemIcon, mesos' at mesoIcon or a
-## closed letter's at letterClosedIcon (top-left corners).
-func _draw_mail_icon(mail: Dictionary, row_y: float) -> void:
-	var down := Vector2(0, row_y)
-	match int(mail["type"]):
-		ServerMail.TYPE_ITEM:
-			var at: Vector2 = _get_vector(LIST + "pos/vector:itemIcon") + down
-			var icon: SpriteData = ItemSlot.get_icon(int(mail["item_id"]))
-			if icon != null:
-				_list.draw_texture(icon.texture, at + ItemSlot.ICON_BASE - Vector2(icon.origin))
-			_draw_count(maxi(int(mail.get("count", 1)), 1), at + ItemSlot.COUNT_OFFSET)
-		ServerMail.TYPE_MESOS:
-			var meso: Texture2D = _get_meso_icon()
-			if meso != null:
-				_list.draw_texture(meso, _get_vector(LIST + "pos/vector:mesoIcon") + down)
-		ServerMail.TYPE_LETTER:
-			var letter: SpriteData = _layout.get_canvas("base/letterIcon/canvas:closed")
-			if letter != null:
-				_list.draw_texture(letter.texture, _get_vector(LIST + "pos/vector:letterClosedIcon") + down)
+		(holder.get_node(^"List") as CanvasItem).visible = not is_selected
+		(holder.get_node(^"Select") as CanvasItem).visible = is_selected
+		var mail_type: int = int(mail["type"])
+		var slot: ItemSlot = holder.get_node(^"Slot")
+		slot.item_id = int(mail["item_id"]) if mail_type == ServerMail.TYPE_ITEM else 0
+		slot.count = maxi(int(mail.get("count", 1)), 1)
+		(holder.get_node(^"Meso") as CanvasItem).visible = mail_type == ServerMail.TYPE_MESOS
+		(holder.get_node(^"Letter") as CanvasItem).visible = mail_type == ServerMail.TYPE_LETTER
+		var title: UiText = holder.get_node(^"Title")
+		title.text = _cut(str(mail.get("title", "")), font, FONT_SIZE, TITLE_WIDTH, false)
+		title.color = Color.WHITE if is_selected else TITLE_COLOR
+		var time: UiText = holder.get_node(^"Time")
+		time.text = get_time_left(mail)
+		time.color = Color.WHITE if is_selected else TIME_COLOR
 
 
 ## The meso icon (item 9000001's first raw icon frame: it has no plain icon).
@@ -241,28 +325,15 @@ static func _get_meso_icon() -> Texture2D:
 	return icon.frames[0].texture if icon != null and not icon.frames.is_empty() else null
 
 
-## [param count] in Basic's ItemNo digits from [param at].
-func _draw_count(count: int, at: Vector2) -> void:
-	var basic: UiLayoutData = Assets.ui_layout(ItemSlot.BASIC_UI)
-	if basic == null:
-		return
-	var x: float = at.x
-	for digit: String in str(count):
-		var sprite: SpriteData = basic.get_canvas("%s/%s" % [ItemSlot.COUNT_DIGITS, digit])
-		if sprite != null:
-			_list.draw_texture(sprite.texture, Vector2(x, at.y) - Vector2(sprite.origin))
-			x += sprite.texture.get_width()
-
-
-func _draw_detail() -> void:
+## Fills the detail for the selected mail: the 2× picture centered in its box, the count for stacks, the name, the
+## sender, the date and the body.
+func _show_detail() -> void:
+	var detail: Control = get_node(DETAIL_NODE)
 	var mail: Dictionary = get_selected()
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null:
-		return
+	detail.visible = not mail.is_empty()
 	if mail.is_empty():
 		return
 	var mail_type: int = int(mail["type"])
-	var icon_at: Vector2 = _get_vector(DETAIL + "pos/vector:detailItemIcon")
 	var picture: Texture2D = null
 	var item: ItemData = Assets.item(int(mail.get("item_id", 0))) if mail_type == ServerMail.TYPE_ITEM else null
 	if item != null:
@@ -274,13 +345,17 @@ func _draw_detail() -> void:
 	elif mail_type == ServerMail.TYPE_LETTER:
 		var letter: SpriteData = _layout.get_canvas("base/letterIcon/canvas:open")
 		picture = letter.texture if letter != null else null
+	var icon: TextureRect = detail.get_node(^"Icon")
+	icon.texture = picture
+	icon.visible = picture != null
 	if picture != null:
 		var drawn: Vector2 = picture.get_size() * ICON_SCALE
-		_detail.draw_texture_rect(picture, Rect2(icon_at + Vector2(ICON_BOX, ICON_BOX) - drawn / 2.0, drawn), false)
+		icon.position = _get_vector(DETAIL + "pos/vector:detailItemIcon") + Vector2(ICON_BOX, ICON_BOX) - drawn / 2.0
+		icon.size = drawn
 	var count: int = maxi(int(mail.get("count", 1)), 1)
-	if item != null and ItemData.get_tab(item.id) != ItemData.Tab.EQUIP:
-		_draw_outlined(str(count), _get_vector(DETAIL + "pos/vector:detailItemCountNum"))
-	var name_font: Font = Assets.ui_font(NAME_SIZE, true)
+	var count_text: UiText = detail.get_node(^"Count")
+	count_text.visible = item != null and ItemData.get_tab(item.id) != ItemData.Tab.EQUIP
+	count_text.text = str(count)
 	var shown_name: String = str(mail.get("title", ""))
 	if item != null:
 		# Stackable items always show their count ("… (1)" live), equipment its name alone.
@@ -288,31 +363,23 @@ func _draw_detail() -> void:
 				else STACK_NAME % [item.item_name, count]
 	elif mail_type == ServerMail.TYPE_MESOS:
 		shown_name = MESO_NAME % UiFormat.group_digits(int(mail.get("mesos", 0)))
-	if name_font != null:
-		shown_name = _cut(shown_name, name_font, NAME_SIZE, float(_layout.get_value(DETAIL + "detailItemNameWidth", 203)),
-				true)
-		_detail.draw_string(name_font, _get_vector(DETAIL + "pos/vector:detailItemName")
-				+ Vector2(0, name_font.get_ascent(NAME_SIZE)), shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE,
-				Color.WHITE)
-	var label_font: Font = Assets.ui_font(LABEL_SIZE)
-	if label_font != null:
-		for entry: Array in [[SENDER, "detailSender"], [RECEIVED, "detailReceived"]]:
-			var center: Vector2 = _get_vector(DETAIL + "pos/vector:" + str(entry[1]))
-			var width: float = label_font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
-			_detail.draw_string(label_font, Vector2(floorf(center.x - width / 2.0), center.y
-					+ label_font.get_ascent(LABEL_SIZE)), entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color.WHITE)
-	var ascent: float = font.get_ascent(FONT_SIZE)
-	_detail.draw_string(font, _get_vector(DETAIL + "pos/vector:detailSenderName") + Vector2(0, ascent),
-			str(mail.get("sender", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TITLE_COLOR)
+	var name_text: UiText = detail.get_node(^"Name")
+	if name_text.font != null:
+		name_text.text = _cut(shown_name, name_text.font, NAME_SIZE,
+				float(_layout.get_value(DETAIL + "detailItemNameWidth", 203)), true)
+	(detail.get_node(^"Sender") as UiText).text = str(mail.get("sender", ""))
 	var date: Dictionary = Time.get_datetime_dict_from_unix_time(int(mail.get("received", 0)))
-	_detail.draw_string(font, _get_vector(DETAIL + "pos/vector:detailReceivedDate") + Vector2(0, ascent),
-			"%02d/%02d/%04d %02d:%02d UTC" % [date["month"], date["day"], date["year"], date["hour"], date["minute"]],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TITLE_COLOR)
-	_draw_body(font)
+	(detail.get_node(^"Date") as UiText).text = "%02d/%02d/%04d %02d:%02d UTC" % [date["month"], date["day"],
+			date["year"], date["hour"], date["minute"]]
+	_show_body()
 
 
-func _draw_body(font: Font) -> void:
-	var body_at: Vector2 = _get_vector(DETAIL + "pos/vector:detailBody")
+## The body's visible rows (7 from the body scroll's first) as text piece nodes.
+func _show_body() -> void:
+	var body: Control = get_node(BODY)
+	for child: Node in body.get_children():
+		body.remove_child(child)
+		child.queue_free()
 	var lines: Array[int] = []
 	for piece: DialogText.Piece in _body:
 		if not piece.rect.position.y in lines:
@@ -326,19 +393,10 @@ func _draw_body(font: Font) -> void:
 		var line: int = lines.find(piece.rect.position.y)
 		if line < _body_first or line >= last or piece.kind != DialogText.Kind.TEXT:
 			continue
-		_detail.draw_string(font, body_at + Vector2(piece.rect.position.x, piece.rect.position.y - top
-				+ font.get_ascent(FONT_SIZE)), piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
-
-
-## [param text] in Arial 17 bold #F5F6F7 with a 1 px black outline.
-func _draw_outlined(text: String, at: Vector2) -> void:
-	var font: Font = Assets.ui_font(COUNT_SIZE, true)
-	if font == null:
-		return
-	var base: Vector2 = at + Vector2(0, font.get_ascent(COUNT_SIZE))
-	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-		_detail.draw_string(font, base + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, Color.BLACK)
-	_detail.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, COUNT_COLOR)
+		var text: UiText = _make_text("Piece%d" % body.get_child_count(), FONT_SIZE, piece.color,
+				Vector2(piece.rect.position.x, piece.rect.position.y - top))
+		text.text = piece.text
+		body.add_child(text)
 
 
 ## [param text] cut to [param width] px (with "..." when [param ellipsis]).
