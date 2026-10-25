@@ -624,7 +624,28 @@ func _selected_row() -> Dictionary:
 func _inspect(row: Dictionary) -> void:
 	if row.is_empty() or not Engine.is_editor_hint() or not ResourceLoader.exists(row["path"]):
 		return
-	EditorInterface.edit_resource(load(row["path"]))
+	var resource: Resource = load(row["path"])
+	var focused: Resource = _follow(resource, row.get("focus", []))
+	EditorInterface.edit_resource(focused if focused != null else resource)
+
+
+## The resource at [param path] inside [param resource] (property names, dictionary keys and array indices, e.g.
+## ["mobs", 2, "items", 5] for one drop of a drop table), or null when the path doesn't lead to one.
+func _follow(resource: Resource, path: Array) -> Resource:
+	var current: Variant = resource
+	for step: Variant in path:
+		# JSON numbers come back as floats; the table's keys and indices are ints.
+		if step is float:
+			step = int(step)
+		if current is Object and (step is String or step is StringName):
+			current = (current as Object).get(StringName(step))
+		elif current is Dictionary:
+			current = (current as Dictionary).get(step)
+		elif current is Array and step is int and step < (current as Array).size():
+			current = (current as Array)[step]
+		else:
+			return null
+	return current as Resource if current is Resource else null
 
 
 ## Opens the row's scene when it has one, else shows its resource in the FileSystem dock.
