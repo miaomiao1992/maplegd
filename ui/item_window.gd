@@ -938,10 +938,7 @@ func _try_cash_item(slot: int) -> void:
 		pet_food_used.emit(slot, item_id)
 		return
 	if item_id == ServerStorage.PORTABLE_STORAGE:
-		if is_cooling_down(item):
-			message_wanted.emit(NOT_YET)
-		else:
-			portable_storage_requested.emit(slot)
+		portable_storage_requested.emit(slot)
 		return
 	if ServerEffectItems.is_effect_item(item_id):
 		effect_item_toggled.emit(item_id, slot)
@@ -957,6 +954,13 @@ func _try_cash_item(slot: int) -> void:
 		message_wanted.emit(LEVEL_TOO_LOW)
 		return
 	megaphone_requested.emit(slot, item_id)
+
+
+## How long [param item]'s use cooldown (or its group's) still runs, in ms (0 when it doesn't).
+func get_cooldown_left(item: ItemData) -> int:
+	if item == null or not _cooldowns.has(_get_cooldown_group(item)):
+		return 0
+	return maxi(int(_cooldowns[_get_cooldown_group(item)][0]) - Time.get_ticks_msec(), 0)
 
 
 ## Whether [param item]'s use cooldown (or its shared group's) still runs.

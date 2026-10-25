@@ -111,6 +111,10 @@ const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of 
 const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
 const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
 const SP_RESET_FAILED: String = "SP Reset Scroll failed."
+## Portable Storage's request gap, SP 3999 and SP 132.
+const PORTABLE_STORAGE_GAP_MS: int = 500
+const PORTABLE_STORAGE_COOLING: String = "Currently on Cooldown. You can use it again after %s."
+const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
 ## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
 const PORTABLE_STORAGE_ASK: String = "Once used, Portable Storage cannot be\nused again for 1 hour.\n" \
 		+ "Are you sure you want to use the\nPortable Storage?"
@@ -996,9 +1000,7 @@ func _add_hud() -> void:
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
 	hud.item_window.portable_storage_requested.connect(func(slot: int) -> void:
-		hud.ask_yes_no(PORTABLE_STORAGE_ASK, func() -> void:
-			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
-				connection.send(Packet.portable_storage(slot))))
+		hud.ask_yes_no(PORTABLE_STORAGE_ASK, func() -> void: _use_portable_storage(slot)))
 	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
 		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 			connection.send(Packet.script_item(tab, slot, item_id)))
@@ -1909,6 +1911,37 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
+## Portable Storage after its Yes (items.md "Portable Storage"): busy, dead or within 500 ms → SP 246; cooling down
+## → SP 3999 with the time left; under its reqLevel → SP 2207; an item window open → SP 132 (chat).
+func _use_portable_storage(slot: int) -> void:
+	var item: ItemData = Assets.item(ServerStorage.PORTABLE_STORAGE)
+	if connection == null or item == null:
+		return
+	if not hud.exclusive_gate.can_send(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS):
+		hud.show_notice(PetClient.BUSY)
+		return
+	var left_ms: int = hud.item_window.get_cooldown_left(item)
+	if left_ms > 0:
+		hud.show_notice(PORTABLE_STORAGE_COOLING % _format_wait(left_ms))
+		return
+	if player_stats.level < int(item.info.get("reqLevel", 0)):
+		hud.show_notice(AP_RESET_LEVEL_LOW)
+		return
+	if hud.is_trade_window_open():
+		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatLog.SYSTEM)
+		return
+	hud.exclusive_gate.begin(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS)
+	connection.send(Packet.portable_storage(slot))
+
+
+## [param ms] as the cooldown text (M: CW's time format isn't pinned): "N min" or, under a minute, "N sec".
+static func _format_wait(ms: int) -> String:
+	@warning_ignore("integer_division")
+	var seconds: int = ceili(ms / 1000.0)
+	@warning_ignore("integer_division")
+	return "%d min" % ceili(seconds / 60.0) if seconds >= 60 else "%d sec" % seconds
+
+
 ## An effect item (ui-windows.md item keys, 501): pressing the one that is on turns it off; refused while
 ## transformed (the transform notice) and, silently, within 2000 ms of the last turn-on. Shown at once.
 func _toggle_effect_item(item_id: int, slot: int) -> void:

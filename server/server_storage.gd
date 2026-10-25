@@ -16,9 +16,9 @@ static func make_storage() -> Dictionary:
 	return {"slots": DEFAULT_SLOTS, "mesos": 0, "items": {}}
 
 
-## Portable Storage (cash 5450000, never used up; items.md "Special consumables" 5): the storage window from its
-## NPC 9090000 (no fee), then the item's 1-hour "useCooldown". The end is kept in real time on the character, so a
-## relog doesn't reset it.
+## Portable Storage (cash 5450000, "unlimited for 30 days": never used up; items.md "Portable Storage"): the
+## storage window from its NPC 9090000 (no fee). Its 1-hour "useCooldown" starts when the window closes (M, per SP
+## 6263) and is kept in real time on the character, so a relog doesn't reset it.
 const PORTABLE_STORAGE: int = 5450000
 const PORTABLE_STORAGE_NPC: int = 9090000
 
@@ -32,12 +32,18 @@ static func open_portable(session: ClientSession, slot: int) -> void:
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
 	session.send_to_client(Packet.stat_changed({}, true))
 	if entry.is_empty() or int(entry[0]) != PORTABLE_STORAGE or item == null or character.stats.hp <= 0 \
-			or character.conversation != null or now < character.portable_storage_ready:
+			or character.conversation != null or now < character.portable_storage_ready \
+			or character.stats.level < int(item.info.get("reqLevel", 0)):
 		return
-	var seconds: int = int(item.info.get("useCooldown", 0))
-	character.portable_storage_ready = now + seconds * 1000
-	session.send_to_client(Packet.item_cooldown(PORTABLE_STORAGE, false, seconds * 1000))
 	open(session, int(item.info.get("npc", PORTABLE_STORAGE_NPC)))
+
+
+## Portable Storage closed: its cooldown starts.
+static func start_portable_cooldown(session: ClientSession) -> void:
+	var item: ItemData = Assets.item(PORTABLE_STORAGE)
+	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
+	session.character.portable_storage_ready = int(Time.get_unix_time_from_system() * 1000.0) + seconds * 1000
+	session.send_to_client(Packet.item_cooldown(PORTABLE_STORAGE, false, seconds * 1000))
 
 
 ## Whether NPC [param npc_id] keeps storage.
@@ -74,7 +80,7 @@ static func handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.STORAGE_MESOS:
 			code = _move_mesos(session, int(message.get("amount", 0)))
 		Packet.STORAGE_CLOSE:
-			session.character.storage_npc = 0
+			close(session)
 			return
 		_:
 			return
@@ -88,6 +94,8 @@ static func handle(session: ClientSession, message: Dictionary) -> void:
 
 ## Closes the character's storage (a map change, a disconnect).
 static func close(session: ClientSession) -> void:
+	if session.character.storage_npc == PORTABLE_STORAGE_NPC:
+		start_portable_cooldown(session)
 	session.character.storage_npc = 0
 
 

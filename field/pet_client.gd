@@ -44,6 +44,9 @@ const POUCH_OFF: String = "The Item Pouch skill will be disabled for all pets."
 ## SP 2648 / 2647.
 const NO_FOOD_PET: String = "You do not have a pet that can be fed.\r\nPlease check again."
 const WRONG_FOOD: String = "Your pet cannot consume this food.\r\nPlease check again."
+## SP 246, and Premium Pet Food's request gap.
+const BUSY: String = "Other requests are in process.\r\nPlease try again in a little bit."
+const PREMIUM_GAP_MS: int = 500
 ## SP 4126.
 const FOOD_LEFT: String = "Yum, yum! %s x%d left!"
 ## SP 431: the pet went home hungry (with its name).
@@ -216,14 +219,21 @@ func get_owner_at(point: Vector2) -> int:
 	return 0
 
 
-## Double-clicking pet food in Use slot [param use_slot] (pets.md "Commands and food" 2).
+## Double-clicking pet food in Use slot [param use_slot] (pets.md "Commands and food" 2), or Premium Pet Food in a
+## Cash slot (pets.md 2a0: the cash-use gate of 500 ms, busy → SP 246, and the UseShopItem sound).
 func feed(use_slot: int, item_id: int) -> void:
 	if not has_pet():
 		_hud.show_notice(NO_FOOD_PET)
 		return
-	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
+	var premium: bool = item_id == ServerPets.PREMIUM_FOOD
+	var gap_ms: int = PREMIUM_GAP_MS if premium else 200
+	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, gap_ms):
+		if premium:
+			_hud.show_notice(BUSY)
 		return
-	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, 200)
+	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, gap_ms)
+	if premium:
+		Sfx.play(_field, "Game/UseShopItem")
 	_send.call(Packet.pet(ServerPets.Action.FEED, {"slot": use_slot, "item_id": item_id}))
 
 

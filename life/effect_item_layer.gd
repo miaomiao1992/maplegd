@@ -1,16 +1,15 @@
 ## An effect item's layer on a character (cash 501xxxx; decomp/spec/ui-windows.md item keys, "501xxxx effects"):
-## Item/Cash/0501.img/<id>/effect/default looping behind the body (z −1) at the head (pos 1). It doesn't flip with
-## the character (the user, live). Placed by the live capture 2026-10-25_17-33-38 (5010006): the leaf's bottom 103 px
-## above a standing character's feet, so the frame origin at (+4, −47) from them (the RE's template match gave about
-## (+4, −53)); elsewhere it follows the head's brow point from its standing place (M). Hidden while transformed and
-## on a ladder or rope (M).
+## Item/Cash/0501.img/<id>/effect/default looping behind the body (z −1) at the head (pos 1), in every action
+## (prone, ladder, rope, sit, jump): the frame origin (+4, −53) from a standing character's feet (the RE's template
+## match on the live capture 17-33-38), moving with the current frame's brow point. It doesn't flip with the
+## character (the user, live; the code would mirror it). Hidden while transformed (M: CW hides it for morphs with
+## morphEffect, and on mounts).
 @tool
 class_name EffectItemLayer
 extends SpriteAnimationPlayer
 
-const STAND_OFFSET := Vector2(4, -47)
+const STAND_OFFSET := Vector2(4, -53)
 const BROW: String = "brow"
-const HIDDEN_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
 
 var avatar: Avatar
 ## Whether the character faces left.
@@ -23,7 +22,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if avatar == null:
 		return
-	visible = not avatar.is_morph_shown() and avatar.action not in HIDDEN_ACTIONS
+	visible = not avatar.is_morph_shown()
 	var brow := Vector2(avatar.get_anchor(BROW))
 	if str(avatar.action).begins_with("stand") or _stand_brow == null:
 		_stand_brow = brow

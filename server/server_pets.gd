@@ -62,7 +62,7 @@ const FIRST_PET: int = 5000000
 const LAST_PET: int = 5000099
 const FOOD_FIRST: int = 2120000
 const FOOD_LAST: int = 2129999
-## Premium Pet Food (cash; its spec: +100 fullness, +100 closeness), fed like pet food (M on the use path).
+## Premium Pet Food (cash; its spec: +100 fullness, +100 closeness; pets.md 2a0): the first pet, no pet list.
 const PREMIUM_FOOD: int = 5249000
 const MAX_NAME_LENGTH: int = 12
 const MAX_LEVEL: int = 30
@@ -344,7 +344,8 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 	session.send_to_client(Packet.inventory_operation(food_tab, {slot: slots.get(slot, [item_id, 0])}))
 	session.send_to_client(Packet.stat_changed({}, true))
 	var data: PetData = Assets.pet(pet_id)
-	var success: bool = int(pet.get("fullness", 0)) < MAX_FULLNESS
+	# Premium Pet Food feeds a pet at up to full (pets.md 2a0); the others need it below full.
+	var success: bool = int(pet.get("fullness", 0)) < MAX_FULLNESS or item_id == PREMIUM_FOOD
 	if success:
 		pet["fullness"] = mini(int(pet["fullness"]) + int(food.spec.get("incRepleteness", 0)), MAX_FULLNESS)
 	var entry: Dictionary = PetData.get_for_level(data.foods, int(pet.get("level", 1))) if data != null else {}
