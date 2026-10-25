@@ -26,6 +26,8 @@ enum FieldLimit {
 	## No HP / MP potions (stat-change items): a manual use shows "This item cannot be used here.", the pet's pouch is
 	## refused silently (pets.md "HP / MP pouch" 6; live only 089000000).
 	NO_POTIONS = 1 << 10,
+	## No weather (cash) items: "You can't use that on this map." (field.md "Weather" 1).
+	NO_WEATHER = 1 << 14,
 	## Only movement skills (and the map's "allowedMoveSkill") may be used (skills.md 5.2).
 	ONLY_MOVE_SKILLS = 1 << 28,
 	## "Limit FallDown": no down-jumps (Classic World 0x141891C60).

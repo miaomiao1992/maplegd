@@ -98,6 +98,9 @@ const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
+## SP 180 and SP 1114 (field.md "Weather" 1).
+const WEATHER_RUNNING: String = "The effect is taking place right now. Please try it later."
+const WEATHER_PROMPT: String = "Please enter the attached message"
 const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
 		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
@@ -461,8 +464,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
-	# A map change ends Picture Mode.
+	# A map change ends Picture Mode and the old map's weather.
 	hud.set_picture_mode(false)
+	hud.clear_weather()
 	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
 	hud.exclusive_gate.clear()
 	regen = RegenRequests.new()
@@ -966,6 +970,7 @@ func _add_hud() -> void:
 			trade_client.put_item(tab, slot, at)
 		else:
 			player_shop_client.offer_item(tab, slot, at))
+	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
 		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -1394,6 +1399,9 @@ func _handle_message(message: Dictionary) -> void:
 				hud.exclusive_gate.clear()
 		Packet.KEY_MAP:
 			_apply_key_map(message)
+		Packet.WEATHER:
+			hud.show_weather(int(message["item_id"]), str(message.get("name", "")), str(message.get("text", "")),
+					int(message.get("seconds", 0)))
 		Packet.AUTO_SCREENSHOT:
 			hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
 		Packet.KEY_PRESET:
@@ -1848,6 +1856,21 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
+## A weather item: refused within 2000 ms of the last weather (SP 180) and on field-limit bit 14 maps (SP 182);
+## then the attached message (SP 1114; empty cancels) goes with the use (field.md "Weather" 1).
+func _ask_weather(slot: int, item_id: int) -> void:
+	if Time.get_ticks_msec() - hud.weather_started_ms < ServerWeather.START_GAP_MS:
+		hud.show_notice(WEATHER_RUNNING)
+		return
+	if hud.item_window.get_field_limit.call() & MapInfoData.FieldLimit.NO_WEATHER:
+		hud.show_notice(ItemWindow.NOT_ON_THIS_MAP)
+		return
+	hud.ask_text(WEATHER_PROMPT, ServerWeather.MAX_LENGTH, func(text: String) -> void:
+		if text.is_empty() or connection == null or not hud.exclusive_gate.begin(player_stats.hp > 0):
+			return
+		connection.send(Packet.weather_use(slot, item_id, text)))
+
+
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
 func _on_action_key(id: int, repeat: bool) -> void:
 	if player == null:

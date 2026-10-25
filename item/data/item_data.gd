@@ -33,6 +33,8 @@ const MORPH_PREFIX: int = 221
 @export var item_name: String = ""
 ## Its String description ("desc"; "\n" breaks the line, "#c…#" highlights).
 @export var description: String = ""
+## A weather item's message template (String/Cash.img "msg", e.g. "%s's Snowy Message: %s"), else empty.
+@export var message: String = ""
 ## The "info" properties (e.g. "slotMax", "price"), keyed by WZ name.
 @export var info: Dictionary = {}
 ## A consumable's "spec" properties (its effect: "hp", "mp", "hpR", "mpR", "time", …).

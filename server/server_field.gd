@@ -94,6 +94,8 @@ var reactors: Dictionary[int, Dictionary] = {}
 var house_owner: int = 0
 var house_npcs: Array[Dictionary] = []
 var furniture_state: Dictionary = {}
+## The running item weather: {"item_id", "name", "text", "started_ms", "end_ms"}; empty for none.
+var weather: Dictionary = {}
 var _server: GameServer
 var _next_object_id: int = 1
 var _next_wave_ms: int = 0
@@ -166,6 +168,10 @@ func add_session(session: ClientSession) -> void:
 	# A day or week may have turned since the last pick.
 	ServerRecurringQuests.refresh(session)
 	_server.player_shops.send_balloons(session)
+	if not weather.is_empty():
+		@warning_ignore("integer_division")
+		var seconds: int = maxi(0, int(weather["end_ms"]) - _server.now_ms) / 1000
+		session.send_to_client(Packet.weather(int(weather["item_id"]), weather["name"], weather["text"], seconds))
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
@@ -198,8 +204,19 @@ func remove_session(session: ClientSession) -> void:
 			_assign_controller(mob)
 
 
+## Starts weather item [param item_id] with [param character_name]'s [param text] (replacing any running one) for
+## [constant ServerWeather.DURATION_S].
+func start_weather(item_id: int, character_name: String, text: String, now_ms: int) -> void:
+	weather = {"item_id": item_id, "name": character_name, "text": text, "started_ms": now_ms,
+		"end_ms": now_ms + ServerWeather.DURATION_S * 1000}
+	_broadcast(Packet.weather(item_id, character_name, text, ServerWeather.DURATION_S))
+
+
 ## Runs the field at [param now_ms]: the spawn check, due summons, mob regeneration and expired drops.
 func tick(now_ms: int) -> void:
+	if not weather.is_empty() and now_ms - int(weather["end_ms"]) >= 0:
+		weather = {}
+		_broadcast(Packet.weather(0))
 	if not sessions.is_empty() and now_ms - _next_wave_ms >= 0:
 		_fill_points(now_ms)
 		_next_wave_ms += WAVE_MS

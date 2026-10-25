@@ -698,6 +698,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				world.parties.handle_reply(session, message)
 		Packet.MEGAPHONE:
 			ServerMegaphones.use(self, session, message)
+		Packet.WEATHER_USE:
+			ServerWeather.use(self, session, message)
 		Packet.WHISPER:
 			ServerWhispers.whisper(world, session, message)
 		Packet.WHISPER_BLOCK:

@@ -134,6 +134,11 @@ var _root := Control.new()
 ## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
 ## functions in detail").
 var picture_mode: bool = false
+## The map's item weather and its floating notice.
+var weather_view := WeatherView.new()
+var float_notice := FloatNotice.new()
+## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
+var weather_started_ms: int = -ServerWeather.START_GAP_MS
 ## What Picture Mode hid (shown again when it ends).
 var _picture_hidden: Array[CanvasItem] = []
 ## The screen message line and the lines waiting after it.
@@ -174,7 +179,12 @@ func _init() -> void:
 	_root.add_child(side_messages)
 	buff_tray.name = "BuffTray"
 	buff_tray.tool_tip_layer = _popups
+	# Item weather: a screen layer over the field's effects, under the buff icons (field.md "Weather" 3).
+	weather_view.name = "Weather"
+	_root.add_child(weather_view)
 	_root.add_child(buff_tray)
+	float_notice.name = "FloatNotice"
+	_root.add_child(float_notice)
 	world_overlay.name = "WorldOverlay"
 	_root.add_child(world_overlay)
 	_screen_message.name = "ScreenMessage"
@@ -1316,7 +1326,8 @@ func set_picture_mode(on: bool) -> void:
 		_picture_hidden.clear()
 		for child: Node in _root.get_children():
 			var item := child as CanvasItem
-			if item != null and item.visible and item != world_overlay and item != _screen_message:
+			if item != null and item.visible and item != world_overlay and item != _screen_message \
+					and item != weather_view:
 				item.visible = false
 				_picture_hidden.append(item)
 		show_screen_messages([PICTURE_MODE_RULES, PICTURE_MODE_END])
@@ -1329,6 +1340,30 @@ func set_picture_mode(on: bool) -> void:
 		_screen_queue.clear()
 		_show_next_screen_message()
 	picture_mode_changed.emit(on)
+
+
+## The map's weather item [param item_id] starts (replacing any) with [param character_name]'s [param text]: the
+## particles, the floating notice for [param seconds] and the chat line "name : text" (type 31); item 0 ends it.
+func show_weather(item_id: int, character_name: String, text: String, seconds: int) -> void:
+	if item_id == 0:
+		weather_view.stop()
+		float_notice.hide_notice()
+		return
+	var item: ItemData = Assets.item(item_id)
+	weather_started_ms = Time.get_ticks_msec()
+	weather_view.start(item)
+	if item == null:
+		return
+	if seconds > 0:
+		float_notice.show_text(ServerWeather.get_message(item, character_name, text),
+				int(item.info.get("floatType", 0)), seconds, _root.size.x)
+	chat_log.add_line("%s : %s" % [character_name, text], ChatLog.WEATHER)
+
+
+## A map change drops the old map's weather at once.
+func clear_weather() -> void:
+	weather_view.start(null)
+	float_notice.hide_notice()
 
 
 ## Shows [param lines] as screen messages, one after another.
@@ -1547,6 +1582,7 @@ func _fit() -> void:
 				_save_placement(window, old_screen)
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
+	weather_view.size = _root.size
 	# The popups layer spans the HUD, so tooltips placed in it can be kept on screen.
 	_popups.size = _root.size
 	var bar_top: float = _root.size.y - StatusBar.SIZE.y

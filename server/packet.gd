@@ -104,6 +104,10 @@ const SELECT_KEY_PRESET: int = CLONE_OP_BASE + 20
 const KEY_PRESET: int = CLONE_OP_BASE + 21
 ## Set the quick slot's 32 keys (send 549).
 const CHANGE_QUICK_SLOT_KEYS: int = CLONE_OP_BASE + 22
+## Use a weather item ("slot", "item_id", the attached "text"; decomp/spec/field.md "Weather" 1).
+const WEATHER_USE: int = CLONE_OP_BASE + 158
+## The map's weather starts ("item_id", "name" and "text" of the user, the notice's "seconds") or ends (item 0).
+const WEATHER: int = CLONE_OP_BASE + 159
 ## Take an auto screenshot after "delay_ms" (≤ 0: now) when the Options window's Auto Screenshot is on
 ## (ui-windows.md 73b).
 const AUTO_SCREENSHOT: int = CLONE_OP_BASE + 157
@@ -1221,6 +1225,14 @@ static func key_preset(preset: int) -> Dictionary:
 
 static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
 	return {"op": CHANGE_QUICK_SLOT_KEYS, "keys": keys}
+
+
+static func weather_use(slot: int, item_id: int, text: String) -> Dictionary:
+	return {"op": WEATHER_USE, "slot": slot, "item_id": item_id, "text": text}
+
+
+static func weather(item_id: int, character_name: String = "", text: String = "", seconds: int = 0) -> Dictionary:
+	return {"op": WEATHER, "item_id": item_id, "name": character_name, "text": text, "seconds": seconds}
 
 
 static func auto_screenshot(delay_ms: int) -> Dictionary:

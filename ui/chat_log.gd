@@ -24,6 +24,8 @@ const MEGAPHONE: int = 12
 const SUPER_MEGAPHONE: int = 13
 const ITEM_MEGAPHONE: int = 15
 const DOUBLE_ITEM_MEGAPHONE: int = 37
+## A weather item's message ("Name : text"; field.md "Weather" 2).
+const WEATHER: int = 31
 
 ## Text color by type (ChatLine__GetFont_q, decomp/spec/ui-drawing.md "Chat"; ARGB there); types missing here are
 ## white. 1 (whisper) and 3 (buddy) come from the user palette, here its defaults; 4 and 5 too (their palette
