@@ -9,6 +9,8 @@ extends Control
 ## The highlight "#c…#" gives.
 const HIGHLIGHT := Color8(0xFF, 0xCC, 0x00)
 const BREAK_AFTER: String = ",.:;"
+## "#xx" escapes for characters the codes use.
+const HEX_ESCAPES: Dictionary[String, String] = {"23": "#", "5C": "\\", "3C": "<", "3E": ">", "26": "&"}
 
 ## [text, color] runs, left to right (exported, so a scene keeps lines built ahead).
 @export var runs: Array[Array] = []:
@@ -33,8 +35,10 @@ func _draw() -> void:
 
 
 ## [param text]'s paragraphs (split at its literal "\n"), each a list of [character, color] in [param color] with
-## "#c…#" in [constant HIGHLIGHT].
-static func parse(text: String, color: Color) -> Array[Array]:
+## the highlights in [param highlight] (ui-drawing.md "Tooltip rich-text # rules"): "#c" starts one (the c
+## consumed), "#" + any other letter starts one keeping that letter as its first glyph, the next "#" ends it; "#l"
+## (consumed) changes no color; "#23" / "#5C" / "#3C" / "#3E" / "#26" draw # \ < > &. A "#" is never drawn.
+static func parse(text: String, color: Color, highlight: Color = HIGHLIGHT) -> Array[Array]:
 	var paragraphs: Array[Array] = []
 	# WZ strings break lines with a literal "\r\n" or "\n"; the "\r" draws nothing.
 	for paragraph: String in text.replace("\\r", "").split("\\n"):
@@ -42,12 +46,25 @@ static func parse(text: String, color: Color) -> Array[Array]:
 		var highlighted: bool = false
 		var index: int = 0
 		while index < paragraph.length():
-			if paragraph[index] == "#":
-				highlighted = index + 1 < paragraph.length() and paragraph[index + 1] == "c" and not highlighted
-				index += 2 if highlighted else 1
+			if paragraph[index] != "#":
+				characters.append([paragraph[index], highlight if highlighted else color])
+				index += 1
 				continue
-			characters.append([paragraph[index], HIGHLIGHT if highlighted else color])
+			var code: String = paragraph.substr(index + 1, 2).to_upper()
+			if HEX_ESCAPES.has(code):
+				characters.append([HEX_ESCAPES[code], highlight if highlighted else color])
+				index += 3
+				continue
 			index += 1
+			if highlighted:
+				highlighted = false
+				continue
+			var letter: String = paragraph[index] if index < paragraph.length() else ""
+			if letter == "c" or letter == "l":
+				highlighted = letter == "c"
+				index += 1
+			elif not letter.is_empty() and letter != "#":
+				highlighted = true
 		paragraphs.append(characters)
 	return paragraphs
 
@@ -58,9 +75,9 @@ static func parse(text: String, color: Color) -> Array[Array]:
 ## the pen has passed it (tooltips). [param keep_space]: a break at a space keeps it at the next line's start (the
 ## tooltip's dye line, live).
 static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float,
-		reach: bool = false, keep_space: bool = false) -> Array[Array]:
+		reach: bool = false, keep_space: bool = false, highlight: Color = HIGHLIGHT) -> Array[Array]:
 	var lines: Array[Array] = []
-	for characters: Array in parse(text, color):
+	for characters: Array in parse(text, color, highlight):
 		var start: int = 0
 		while true:
 			var end: int = _fit(characters, start, text_font, text_size, width, reach)

@@ -138,11 +138,16 @@ func _open_window() -> void:
 	_hud.show_maple_chat(_window, _ask_leave)
 
 
-## Enter / leave lines from the member list's changes (none for the first list).
+## Enter / leave lines from the member list's changes; the first list shows the character's own entry only (live,
+## mc.c 0x14121802A; audit P56-10).
 func _set_members(records: Array) -> void:
 	var before: Array[String] = _get_names(_window.members)
 	var after: Array[String] = _get_names(records)
 	_window.set_members(records)
+	if not _has_members:
+		for record: Variant in records:
+			if int((record as Dictionary).get("character_id", 0)) == _window.own_id:
+				_window.add_system_line(USER_ENTERED % str((record as Dictionary).get("name", "")))
 	if _has_members:
 		for member_name: String in after:
 			if not member_name in before:

@@ -338,7 +338,6 @@ func _refresh_buddies_of(character: ServerCharacter, leaving: ClientSession = nu
 			send_list(other)
 
 
-## Saves [param request] in offline character [param target_id]'s waiting requests.
 ## An answer to offline [param requester_id]'s request from [param target_id], saved into its stored record (audit
 ## P56-03): accepted, its waiting entry becomes a buddy; declined, the entry goes.
 func _patch_offline_requester(requester_id: int, target_id: int, accept: bool) -> void:
@@ -359,6 +358,7 @@ func _patch_offline_requester(requester_id: int, target_id: int, accept: bool) -
 	_world.store.save_character(requester_id, data)
 
 
+## Saves [param request] in offline character [param target_id]'s waiting requests.
 func _append_offline_request(target_id: int, request: Dictionary) -> void:
 	if _world.store == null:
 		return

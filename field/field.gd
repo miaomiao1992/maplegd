@@ -2679,7 +2679,6 @@ func _show_contract(message: Dictionary) -> void:
 	hud.show_dialog(_contract)
 
 
-## How many of [param item_id] the character holds ("#c").
 ## The held counts of every item in [param tab]'s changed [param slots], before and after the change.
 func _count_touched(tab: int, slots: Dictionary) -> Dictionary[int, int]:
 	var held: Dictionary[int, int] = {}
@@ -2725,6 +2724,7 @@ func _show_mob_progress(quest_id: int, old_progress: Variant, progress: String) 
 		hud.quest_notices.show_mob(quest_id, index, int(targets[index].get("id", 0)), count, needed)
 
 
+## How many of [param item_id] the character holds ("#c").
 func _count_item(item_id: int) -> int:
 	var held: int = 0
 	for entry: Variant in inventory.get(ItemData.get_tab(item_id), {}).values():

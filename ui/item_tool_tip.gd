@@ -129,6 +129,8 @@ const SALE_UNTRADABLE: String = "#Untradable even if purchased with NX.#"
 const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [Vector2i(5030000, 5030011), Vector2i(5140000, 5140004),
 	Vector2i(5230000, 5230000), Vector2i(5230003, 5230003)]
 const PET_DURATION: String = "Magic Duration: %d days"
+## The description's highlight (FontType 11).
+const ITEM_HIGHLIGHT := Color8(0xFF, 0x99, 0x00)
 ## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
 ## live 12312.png) and the dye preview's band below its avatar (ui-drawing.md "Icon badges, the dye line and the dye
 ## preview").
@@ -313,12 +315,12 @@ func _lay_out() -> void:
 		_lines.append([[until, WHITE, _font]])
 	_description.clear()
 	if not item.description.is_empty():
-		_description = UiRichText.wrap(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
+		_description = _wrap_item(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
 	# SP 6260 for an item still exchangeable for Aurora Stamps (items.md 10; its place after the description is M).
 	if exchangeable:
-		_description.append_array(UiRichText.wrap(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
+		_description.append_array(_wrap_item(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
 	if instance.get(SALE_KEY, false):
-		_description.append_array(UiRichText.wrap(_get_sale_trade_line(), WHITE, _font, 12,
+		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12,
 				DESCRIPTION_RIGHT - DESCRIPTION_X))
 	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
 	_lay_out_dye()
@@ -430,26 +432,26 @@ func _lay_out_item(name_text: String) -> void:
 	var dead: bool = pet != null and not instance.is_empty() and ServerPets.is_dead(instance)
 	var until: String = get_usable_until(instance) if pet == null else ""
 	if not until.is_empty():
-		_description.append_array(UiRichText.wrap(until, WHITE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(until, WHITE, _font, 12, wrap_width))
 	if pet != null:
-		_description.append_array(UiRichText.wrap(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(UNTRADABLE, PET_ORANGE, _font, 12, wrap_width))
 		var life: String = PET_DURATION % int(item.info.get("life", 0)) if instance.get(SALE_KEY, false) \
 				else _get_pet_life(dead)
-		_description.append_array(UiRichText.wrap(life, WHITE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(life, WHITE, _font, 12, wrap_width))
 		if dead and not pet.description_dead.is_empty():
 			text = pet.description_dead
 	if not text.is_empty():
-		_description.append_array(UiRichText.wrap(text, WHITE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(text, WHITE, _font, 12, wrap_width))
 	if pet != null:
 		for line: String in get_pet_command_lines(pet):
-			_description.append_array(UiRichText.wrap(line, WHITE, _font, 12, wrap_width))
-		_description.append_array(UiRichText.wrap(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
+			_description.append_array(_wrap_item(line, WHITE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
 	if instance.get(SALE_KEY, false):
-		_description.append_array(UiRichText.wrap(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
 		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
-		_description.append_array(UiRichText.wrap(COOLDOWN_LINE % cooldown, COOLDOWN_COLOR, _font, 12, wrap_width))
+		_description.append_array(_wrap_item(COOLDOWN_LINE % cooldown, COOLDOWN_COLOR, _font, 12, wrap_width))
 	var description_height: float = LINE_PITCH * _description.size()
 	# With the REQ LEV row the description starts lower, so it has that much less room (assumed).
 	var room: float = ITEM_DESCRIPTION_ROOM
@@ -473,7 +475,12 @@ static func get_usable_until(data: Dictionary) -> String:
 			date["minute"]])
 
 
-## The pet's life line: never expires (no date), dried up, or the date it dries up (UTC; the date format is assumed).
+## [method UiRichText.wrap] with the item tooltip's highlight (FontType 11, #FF9900; ui-drawing.md "Tooltip
+## rich-text # rules").
+static func _wrap_item(text: String, color: Color, text_font: Font, text_size: int, width: float) -> Array[Array]:
+	return UiRichText.wrap(text, color, text_font, text_size, width, false, false, ITEM_HIGHLIGHT)
+
+
 ## The Cash Shop sale entry's trade line (SP 3233 / 3235).
 func _get_sale_trade_line() -> String:
 	var blocked: bool = int(item.info.get("cashTradeBlock", 0)) != 0
@@ -482,6 +489,7 @@ func _get_sale_trade_line() -> String:
 	return SALE_UNTRADABLE if blocked else SALE_TRADABLE
 
 
+## The pet's life line: never expires (no date), dried up, or the date it dries up (UTC; the date format is assumed).
 func _get_pet_life(dead: bool) -> String:
 	var expire: int = int(instance.get("expire", 0))
 	if instance.is_empty() or expire == 0:
