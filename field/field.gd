@@ -1021,12 +1021,15 @@ func _add_hud() -> void:
 	hud.inventory_view = inventory
 	hud.status_bar.item_link_clicked.connect(hud.show_item_link)
 	# A chat line's sender: the user menu by right-click; a megaphone's whisper badge starts a whisper.
+	# The chat sender's menu is the user menu's mode 1: no Trade, nothing greyed, for senders anywhere.
 	hud.status_bar.sender_menu_wanted.connect(func(sender: String, at: Vector2) -> void:
 		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-			hud.show_user_menu(_get_user_menu_items(0, sender), at))
+			var items: Array[Array] = _get_user_menu_items(0, sender).filter(func(entry: Array) -> bool:
+				return entry[0] != "BtTrade")
+			hud.show_user_menu(items, at))
 	hud.status_bar.badge_whisper_wanted.connect(func(sender: String) -> void:
 		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-			whisper_client.choose(sender))
+			whisper_client.ask_for(sender))
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.

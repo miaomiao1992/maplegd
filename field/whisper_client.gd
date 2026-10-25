@@ -76,6 +76,15 @@ func run_command(line: String) -> bool:
 	return true
 
 
+## A megaphone's whisper badge: [param name_text] goes to the top of the history and the name prompt opens
+## (SP 1104; social.md "Item megaphone details", the link 3).
+func ask_for(name_text: String) -> void:
+	_remember(name_text)
+	# The prompt starts with it (M: CW's combo pre-selection).
+	NamePromptDialog.last_name = name_text
+	_hud.ask_name(PROMPT, choose)
+
+
 ## Makes [param name_text] the partner after the name checks, puts it first in the history and switches the target.
 func choose(name_text: String) -> void:
 	name_text = name_text.strip_edges()

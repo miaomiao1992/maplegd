@@ -262,31 +262,47 @@ func _draw() -> void:
 		draw_rect(Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
 
-## The types whose "Name : text" names a sender (chat, whisper, party, buddy and the megaphones; M on the set).
-const SENDER_TYPES: Array[int] = [ChatLog.NORMAL, ChatLog.WHISPER, ChatLog.PARTY, ChatLog.BUDDY, ChatLog.MEGAPHONE,
-	ChatLog.SUPER_MEGAPHONE, ChatLog.ITEM_MEGAPHONE, ChatLog.DOUBLE_ITEM_MEGAPHONE]
-## The badge's whisper icon (Megaphone/ch0), 34 × 12 from badge_x + 1, top + 1.
-const BADGE_ICON_SIZE := Vector2(34, 12)
+## The line types with a sender (social.md "Item megaphone details", the link 1): 0-5, 12, 13, 15-20, 22, 25-27, 37,
+## 38; not the system lines or 31.
+const SENDER_TYPES: Array[int] = [0, 1, 2, 3, 4, 5, 12, 13, 15, 16, 17, 18, 19, 20, 22, 25, 26, 27, 37, 38]
+## The lines whose badge click asks for a whisper to the sender (with the whisper flag on).
+const WHISPER_BADGE_TYPES: Array[int] = [13, 15, 16, 20, 27, 37]
+## The badge's hit box: 34 px wide, 3 px right of where its icon is drawn (badge_x + 1), over the 12 px row.
+const BADGE_HIT_SHIFT: float = 3.0
+const BADGE_HIT_WIDTH: float = 34.0
 
 
-## The sender a line of [param type] names: the text before " : ", empty for a line without one.
+## The sender a line of [param type] names, parsed from the text: before ">>" on a whisper (cut at "["), else
+## before the first ":" (a <…> tag skipped); the last word of that. Empty for a line without one.
 static func get_sender(type: int, text: String) -> String:
 	if type not in SENDER_TYPES:
 		return ""
-	var cut: int = text.find(BADGE_SPLIT)
-	return text.left(cut).strip_edges() if cut > 0 else ""
+	var head: String
+	var whisper: int = text.find(">>")
+	if whisper >= 0:
+		head = text.left(whisper)
+		if head.contains("["):
+			head = head.left(head.find("["))
+	else:
+		var colon: int = text.find(":")
+		if colon < 0:
+			return ""
+		head = text.left(colon)
+		var tag_end: int = head.find(">")
+		if head.begins_with("<") and tag_end >= 0:
+			head = head.substr(tag_end + 1)
+	var words: PackedStringArray = head.strip_edges().split(" ", false)
+	return words[words.size() - 1] if not words.is_empty() else ""
 
 
 ## Whether [param at] is on row [param row]'s whisper-enabled badge icon.
 func _is_on_whisper_badge(row: int, at: Vector2) -> bool:
 	var entry: Array = _rows[row]
-	if entry.size() <= 4 or not bool(entry[4]["whisper"]) or _row_senders[row].is_empty():
+	if entry.size() <= 4 or int(entry[0]) not in WHISPER_BADGE_TYPES or not bool(entry[4]["whisper"]) \
+			or _row_senders[row].is_empty():
 		return false
-	var first: int = _scroll_bar.first
-	var shown: int = mini(get_visible_rows(), _rows.size() - first)
-	var slot: int = row - first
-	var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - (get_visible_rows() - shown)) * ROW_HEIGHT
-	return Rect2(Vector2(float(entry[4]["badge_x"]) + 1.0, top + TEXT_TOP + 1.0), BADGE_ICON_SIZE).has_point(at)
+	var left: float = float(entry[4]["badge_x"]) + 1.0 + BADGE_HIT_SHIFT
+	return at.x >= left and at.x < left + BADGE_HIT_WIDTH
 
 
 ## The row (an index of the rows) shown at height [param y], −1 for none.
@@ -319,6 +335,13 @@ func _gui_input(event: InputEvent) -> void:
 		_band_hovered = _in_band(motion.position)
 		queue_redraw()
 	var button := event as InputEventMouseButton
+	# A right release on a line with a sender opens the sender's user menu (anywhere on the row).
+	if button != null and button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
+		var row: int = _get_row_at(button.position.y)
+		if row >= 0 and not _row_senders[row].is_empty():
+			sender_menu_wanted.emit(_row_senders[row], button.position)
+			accept_event()
+		return
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed and not _in_band(button.position):
 			var row: int = _get_row_at(button.position.y)
@@ -344,14 +367,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if button == null or not button.pressed:
 		return
-	if button.button_index == MOUSE_BUTTON_LEFT:
-		return
-	# A right press on a line with a sender opens the sender's user menu.
-	if button.button_index == MOUSE_BUTTON_RIGHT:
-		var row: int = _get_row_at(button.position.y)
-		if row >= 0 and not _row_senders[row].is_empty():
-			sender_menu_wanted.emit(_row_senders[row], button.position)
-			accept_event()
+	if button.button_index == MOUSE_BUTTON_LEFT or button.button_index == MOUSE_BUTTON_RIGHT:
 		return
 	var step: int = 0
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
