@@ -3,7 +3,8 @@
 ## bundle" check box in (10, 93)-(101, 109). Checked, the bundle labels ("layer:bundleNum", "layer:bundlePrice") cover
 ## the first two and the per-bundle edit opens; unchecked, "layer:bundlePrice2" covers it (1 per bundle). Equipment
 ## and rechargeables sell as one bundle of the whole slot. Refused: more than owned (SP 5963), a bundle over 9999
-## (SP 5961), a total over 499,999,999,999 (SP 5962).
+## (SP 5961), a total over 499,999,999,999 (SP 5962). Its scene (res://ui/<client>/PlayerShopSellDialog.tscn, made
+## by [method build_extras]) holds the art, the three edits, the bundle layers, the check box and the buttons.
 class_name PlayerShopSellDialog
 extends Control
 
@@ -16,6 +17,10 @@ const MORE_THAN_OWNED: String = "The number of items for sale exceeds the number
 const BUNDLE_TOO_BIG: String = "You cannot register more than %d items at once."
 const TOO_EXPENSIVE: String = "The total meso amount exceeds the limit that can be sold at one time."
 const DIGITS: int = 12
+const SCENE_NAME: String = "PlayerShopSellDialog"
+const EDITS: Array[String] = ["edit:number", "edit:price", "edit:countPerBundle"]
+const LAYERS: Array[String] = ["layer:bundleNum", "layer:bundlePrice", "layer:bundlePrice2"]
+const BUTTONS: Array[String] = ["button:ok", "button:cancel"]
 
 ## How many the slot holds, and whether it sells whole (equipment, rechargeables).
 var owned: int = 1
@@ -28,57 +33,81 @@ var _layers: Dictionary[String, TextureRect] = {}
 
 
 static func ask(owned_count: int, sells_whole: bool) -> PlayerShopSellDialog:
-	var dialog := PlayerShopSellDialog.new()
+	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
+	var dialog: PlayerShopSellDialog
+	if ResourceLoader.exists(path):
+		dialog = load(path).instantiate() as PlayerShopSellDialog
+	else:
+		dialog = PlayerShopSellDialog.new()
+		dialog.build_extras()
 	dialog.owned = owned_count
 	dialog.whole = sells_whole
 	return dialog
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+## Adds the dialog's nodes (saved with its scene): the art, the edits, the layers, the check box and the buttons.
+func build_extras() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if layout == null:
 		return
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "backgrnd")
+	background.name = "Background"
 	add_child(background)
 	size = background.size
-	_number = _make_edit(layout, "edit:number")
-	_price = _make_edit(layout, "edit:price")
-	_per_bundle = _make_edit(layout, "edit:countPerBundle")
-	for layer: String in ["layer:bundleNum", "layer:bundlePrice", "layer:bundlePrice2"]:
+	for key: String in EDITS:
+		var lt := Vector2(layout.get_vector(ROOT + key + "/lt"))
+		var edit: LineEdit = RoomChatLog.make_plain_input(DIGITS)
+		edit.name = key.trim_prefix("edit:")
+		edit.position = lt
+		edit.custom_minimum_size = Vector2.ZERO
+		edit.size = Vector2(layout.get_vector(ROOT + key + "/rb")) - lt
+		add_child(edit)
+	for layer: String in LAYERS:
 		var rect: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + layer)
+		rect.name = layer.trim_prefix("layer:")
 		var canvas: SpriteData = layout.get_canvas(ROOT + layer)
 		if canvas != null:
 			rect.position = -Vector2(canvas.origin)
 		add_child(rect)
-		_layers[layer] = rect
-	_check = UiCheckBox.new()
-	_check.position = Vector2(layout.get_vector(ROOT + "check:sellInBundle/lt"))
+	var check := UiCheckBox.new()
+	check.name = "Check"
+	check.position = Vector2(layout.get_vector(ROOT + "check:sellInBundle/lt"))
+	add_child(check)
+	for button_name: String in BUTTONS:
+		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + button_name)
+		button.name = button_name.trim_prefix("button:")
+		add_child(button)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not has_node(^"Check"):
+		return
+	_number = _wire_edit("number")
+	_price = _wire_edit("price")
+	_per_bundle = _wire_edit("countPerBundle")
+	for layer: String in LAYERS:
+		_layers[layer] = get_node(layer.trim_prefix("layer:"))
+	_check = get_node(^"Check")
 	_check.disabled = whole
 	_check.clicked.connect(func() -> void:
 		_check.checked = not _check.checked
 		_refresh())
-	add_child(_check)
 	_number.text = str(owned if whole else 1)
 	_number.editable = not whole
 	_per_bundle.text = str(owned if whole else 1)
-	for button_name: String in ["button:ok", "button:cancel"]:
-		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + button_name)
+	for button_name: String in BUTTONS:
+		var button: TextureButton = get_node(button_name.trim_prefix("button:"))
 		Hud.add_button_sounds(button)
-		add_child(button)
 		button.pressed.connect(_confirm if button_name == "button:ok" else queue_free)
 	_price.grab_focus.call_deferred()
 	_refresh()
 
 
-func _make_edit(layout: UiLayoutData, key: String) -> LineEdit:
-	var lt := Vector2(layout.get_vector(ROOT + key + "/lt"))
-	var rb := Vector2(layout.get_vector(ROOT + key + "/rb"))
-	var edit: LineEdit = RoomChatLog.make_input(DIGITS)
-	edit.position = lt
-	edit.custom_minimum_size = Vector2.ZERO
-	add_child(edit)
-	edit.size = rb - lt
+## Edit [param edit_name], filtered to ASCII digits.
+func _wire_edit(edit_name: String) -> LineEdit:
+	var edit: LineEdit = get_node(edit_name)
+	LoginArt.ascii_only(edit)
 	edit.text_changed.connect(func(text: String) -> void:
 		var digits: String = ""
 		for character: String in text:
