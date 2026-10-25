@@ -934,6 +934,9 @@ func _try_cash_item(slot: int) -> void:
 	if ServerStatReset.is_reset(item_id):
 		stat_reset_requested.emit(slot, item_id)
 		return
+	if item_id == ServerPets.PREMIUM_FOOD:
+		pet_food_used.emit(slot, item_id)
+		return
 	if item_id == ServerStorage.PORTABLE_STORAGE:
 		if is_cooling_down(item):
 			message_wanted.emit(NOT_YET)

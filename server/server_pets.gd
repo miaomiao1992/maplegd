@@ -62,6 +62,8 @@ const FIRST_PET: int = 5000000
 const LAST_PET: int = 5000099
 const FOOD_FIRST: int = 2120000
 const FOOD_LAST: int = 2129999
+## Premium Pet Food (cash; its spec: +100 fullness, +100 closeness), fed like pet food (M on the use path).
+const PREMIUM_FOOD: int = 5249000
 const MAX_NAME_LENGTH: int = 12
 const MAX_LEVEL: int = 30
 const MAX_CLOSENESS: int = 30000
@@ -107,7 +109,7 @@ static func is_pet(item_id: int) -> bool:
 
 
 static func is_food(item_id: int) -> bool:
-	return item_id >= FOOD_FIRST and item_id <= FOOD_LAST
+	return (item_id >= FOOD_FIRST and item_id <= FOOD_LAST) or item_id == PREMIUM_FOOD
 
 
 ## A new pet's record for pet item [param item_id] (pets.md "The pet item"): the kind's name, level 1, closeness 0,
@@ -328,7 +330,9 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 	var pet: Dictionary = get_pet(character)
 	var pet_id: int = get_pet_id(character)
 	var food: ItemData = Assets.item(item_id)
-	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.USE]
+	# Premium Pet Food is a Cash item; the others are Use items.
+	var food_tab: int = ItemData.get_tab(item_id)
+	var slots: Dictionary = character.inventory.tabs[food_tab]
 	if pet.is_empty() or food == null or not is_food(item_id) or int(slots.get(slot, [0])[0]) != item_id:
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
@@ -336,8 +340,8 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 		session.send_to_client(Packet.pet_event(Event.NO_FOOD_PET, {}))
 		session.send_to_client(Packet.stat_changed({}, true))
 		return
-	character.inventory.take(ItemData.Tab.USE, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: slots.get(slot, [item_id, 0])}))
+	character.inventory.take(food_tab, slot, 1)
+	session.send_to_client(Packet.inventory_operation(food_tab, {slot: slots.get(slot, [item_id, 0])}))
 	session.send_to_client(Packet.stat_changed({}, true))
 	var data: PetData = Assets.pet(pet_id)
 	var success: bool = int(pet.get("fullness", 0)) < MAX_FULLNESS
