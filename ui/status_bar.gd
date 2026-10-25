@@ -297,6 +297,11 @@ func _ready() -> void:
 		return
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The new-mail alert draws over the Mailbox button (HUD-10; audit P56-09): the saved scene has it under.
+	var alert: Node = get_piece(MAIL_ALERT)
+	var mailbox: Node = get_node_or_null(^"button_Mailbox")
+	if alert != null and mailbox != null and alert.get_index() < mailbox.get_index():
+		move_child(alert, mailbox.get_index())
 	# The chat log view's line actions (connected here: the view comes from the saved scene).
 	var view := get_node_or_null(CHAT_LOG_VIEW) as ChatLogView
 	if view != null:

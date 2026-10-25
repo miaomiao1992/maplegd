@@ -5,6 +5,9 @@
 class_name LoginNotice
 extends Control
 
+## How many notices are up (the step windows ignore keys meanwhile).
+static var open_count: int = 0
+
 ## The player answered (OK counts as yes).
 signal answered(yes: bool)
 
@@ -17,7 +20,8 @@ const NO: NodePath = ^"Box/No"
 const AT := Vector2(558, 293)
 const TEXT_AT := Vector2(17, 13)
 const BUTTON_BOTTOM: int = 13
-const BUTTON_GAP: int = 4
+## Yes and No sit 10 px apart (login-screens.md "Notices" 2; audit P56-09).
+const BUTTON_GAP: int = 10
 const SLIDE_FROM := Vector2(20, -20)
 const SLIDE_MS: float = 100.0
 const FADE_MS: float = 300.0
@@ -90,6 +94,14 @@ func _show(key: String, question: bool) -> void:
 	_box.position = AT + SLIDE_FROM
 
 
+func _enter_tree() -> void:
+	open_count += 1
+
+
+func _exit_tree() -> void:
+	open_count -= 1
+
+
 func _process(delta: float) -> void:
 	_elapsed_ms += delta * 1000.0
 	if _closing_ms >= 0.0:
@@ -101,15 +113,19 @@ func _process(delta: float) -> void:
 	_box.position = AT + SLIDE_FROM * (1.0 - minf(_elapsed_ms / SLIDE_MS, 1.0))
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+## Keys go to the notice first and no further while it shows (audit P56-09: Enter stacked notices, Esc on a
+## question went back a step).
+func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or _closing_ms >= 0.0:
+	if key == null:
+		return
+	get_viewport().set_input_as_handled()
+	if not key.pressed or key.echo or _closing_ms >= 0.0:
 		return
 	if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 		_close(true)
 	elif key.keycode == KEY_ESCAPE:
 		_close(false)
-	get_viewport().set_input_as_handled()
 
 
 func _close(yes: bool) -> void:

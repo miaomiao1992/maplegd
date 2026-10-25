@@ -127,7 +127,8 @@ func set_characters(entries: Array, last_selected: int) -> void:
 	_selected = -1
 	var preselect: int = entries.find_custom(func(entry: Dictionary) -> bool:
 		return int(entry["id"]) == last_selected)
-	_select_slot(maxi(preselect, 0) if not entries.is_empty() else -1, false)
+	# A negative last_selected (after a logout) preselects nothing (login-screens.md; audit P56-09).
+	_select_slot(maxi(preselect, 0) if not entries.is_empty() and last_selected >= 0 else -1, false)
 	_refresh_tags()
 	_refresh_buttons()
 
@@ -179,7 +180,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if locked or not is_visible_in_tree():
+	if locked or not is_visible_in_tree() or LoginNotice.open_count > 0:
 		return
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:

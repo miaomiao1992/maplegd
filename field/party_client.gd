@@ -255,6 +255,8 @@ func _show_result(message: Dictionary) -> void:
 			_system_line(DECLINED % name)
 		Packet.PARTY_RESULT_BUSY:
 			_system_line(BUSY % name)
+		Packet.PARTY_RESULT_ALREADY_INVITED:
+			_system_line(ALREADY_INVITED % name)
 		Packet.PARTY_RESULT_BLOCKED:
 			_system_line(BLOCKED % name)
 		Packet.PARTY_RESULT_JOINED:

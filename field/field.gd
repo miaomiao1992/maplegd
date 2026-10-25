@@ -1642,6 +1642,8 @@ func _handle_message(message: Dictionary) -> void:
 			var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if changed != null:
 				changed.set_look(message["look"])
+				if message.has("rings") and not (message["rings"] as Dictionary).is_empty():
+					changed.set_rings(message["rings"])
 		Packet.WORLD_LIST:
 			# A character that didn't come through the login screen learns its world here.
 			var worlds: Array = message.get("worlds", [])
@@ -2512,7 +2514,22 @@ func _talk_to(npc: Npc) -> bool:
 	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
 	_refresh_quest_context()
 	if not quest_dialogs.talk(npc.template_id):
+		# A shop waits for the general battle lock (login-and-channels.md "Channel change"; audit P56-09).
+		if ServerShops.has_shop(npc.template_id) and is_battle_locked():
+			return true
 		connection.send(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
+	return true
+
+
+## Whether the general battle lock holds (a recent attack or hit; not for GMs), telling the player how long
+## ("You can't do that during battle…"): it keeps shops and the Cash Shop closed.
+func is_battle_locked() -> bool:
+	if player == null or player_stats.is_gm():
+		return false
+	var locked_ms: int = player.battle_lock_until_ms - Time.get_ticks_msec()
+	if locked_ms <= 0:
+		return false
+	hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatLog.SYSTEM)
 	return true
 
 
@@ -3117,9 +3134,12 @@ func _show_balloon(character_id: int, line: String) -> void:
 	if not own and speaker != null:
 		if speaker.has_meta(&"balloon") and is_instance_valid(speaker.get_meta(&"balloon")):
 			(speaker.get_meta(&"balloon") as Node).queue_free()
-		if Assets.has_chat_balloon(DEFAULT_BALLOON_STYLE):
+		# Their Chat Ring's style, or the dead balloon (audit P56-09), as for the character's own.
+		var remote_style: String = DEAD_BALLOON_STYLE if speaker.is_dead() \
+				else str(int(speaker.rings.get("chatBalloon", 0)))
+		if Assets.has_chat_balloon(remote_style):
 			speaker.set_meta(&"balloon", ChatBalloon.show_over(chat_balloon_layer,
-					Assets.chat_balloon(DEFAULT_BALLOON_STYLE), line, speaker,
+					Assets.chat_balloon(remote_style), line, speaker,
 					Vector2i(0, -speaker.avatar.get_height())))
 		return
 	if own and player != null:

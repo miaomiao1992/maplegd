@@ -37,6 +37,8 @@ var temporary: Dictionary = {}
 var seat_id: int = -1
 var playback: MovementController
 var name_tag: NameTag
+## The worn Chat / Label Rings' styles ({"chatBalloon", "nameTag"}).
+var rings: Dictionary = {}
 
 
 ## A character from an enter message's block ([method Packet.user_enter]) in [param space].
@@ -71,6 +73,7 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	set_temporary_stats(info.get("temporary", {}), true)
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
+	set_rings(info.get("rings", {}))
 	_track(playback)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	# The tombstone lives beside the character: it leaves with it.
@@ -87,6 +90,18 @@ func is_facing_left() -> bool:
 ## The layer the character is in (its foothold's, or its ladder's).
 func get_layer() -> int:
 	return playback.layer
+
+
+## Takes the worn rings' styles [param new_rings]: the name tag's at once, the balloon's on the next line.
+func set_rings(new_rings: Dictionary) -> void:
+	rings = new_rings
+	if name_tag != null:
+		name_tag.style = int(rings.get("nameTag", 0))
+
+
+## Whether the character lies dead (the dead balloon).
+func is_dead() -> bool:
+	return MoveAction.get_action(playback.move_action) == MoveAction.DEAD
 
 
 ## Wears [param new_look] ([category, item id] pairs).

@@ -1684,10 +1684,15 @@ func _place_quest_bulb() -> void:
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
 ## 12, 13, 15 and 16, each slot's shown ring (its cash one first), the last that has the key wins; 0 for none.
 func get_ring_value(key: String) -> int:
+	return get_ring_value_in(inventory, key)
+
+
+## [method get_ring_value] over inventory tabs [param tabs] (the server's character too).
+static func get_ring_value_in(tabs: Dictionary, key: String) -> int:
 	var found: int = 0
 	for slot: int in RING_SLOTS:
 		for place: Array in [[ItemData.Tab.DECO, -(EquipSlots.CASH_OFFSET + slot)], [ItemData.Tab.EQUIP, -slot]]:
-			var slots: Dictionary = inventory.get(place[0], {})
+			var slots: Dictionary = tabs.get(place[0], {})
 			if not slots.has(place[1]):
 				continue
 			var item: ItemData = Assets.item(int(slots[place[1]][0]))

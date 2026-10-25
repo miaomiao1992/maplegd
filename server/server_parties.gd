@@ -15,6 +15,8 @@ var _parties: Dictionary[int, ServerParty] = {}
 ## character id → its party.
 var _party_of: Dictionary[int, ServerParty] = {}
 ## invitee id → {"inviter_id", "party_id", "expires_ms"}.
+## Invitee id → inviter id → its pending invite ({"inviter_id", "party_id", "expires_ms"}): several inviters may wait
+## on one invitee (a busy auto-reply to a second one leaves the first; audit P56-09).
 var _invites: Dictionary[int, Dictionary] = {}
 ## character id → [hp, max hp] last sent to the party.
 var _hp_sent: Dictionary[int, Array] = {}
@@ -97,10 +99,13 @@ const NO_LEADER_CHANGE_LIMIT: int = 0x800000
 ## [param session]'s answer to an invite ([constant Packet.PARTY_REPLY]).
 func handle_reply(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	var invite: Dictionary = _invites.get(character.id, {})
-	if invite.is_empty() or int(invite["inviter_id"]) != int(message.get("inviter_id", 0)):
+	var waiting: Dictionary = _invites.get(character.id, {})
+	var invite: Dictionary = waiting.get(int(message.get("inviter_id", 0)), {})
+	if invite.is_empty():
 		return
-	_invites.erase(character.id)
+	waiting.erase(int(invite["inviter_id"]))
+	if waiting.is_empty():
+		_invites.erase(character.id)
 	var inviter: ClientSession = find_session(int(invite["inviter_id"]))
 	var answer: int = int(message.get("answer", Packet.INVITE_DECLINED))
 	if answer != Packet.INVITE_ACCEPTED:
@@ -190,7 +195,11 @@ func on_growth(session: ClientSession) -> void:
 func tick(elapsed_ms: int) -> void:
 	_now_ms += elapsed_ms
 	for invitee_id: int in _invites.keys():
-		if _now_ms - int(_invites[invitee_id]["expires_ms"]) >= 0:
+		var waiting: Dictionary = _invites[invitee_id]
+		for inviter_id: int in waiting.keys():
+			if _now_ms - int(waiting[inviter_id]["expires_ms"]) >= 0:
+				waiting.erase(inviter_id)
+		if waiting.is_empty():
 			_invites.erase(invitee_id)
 	for party: ServerParty in _parties.values():
 		for member_id: int in party.member_ids:
@@ -249,13 +258,15 @@ func _invite(session: ClientSession, party: ServerParty, target_name: String) ->
 		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_INVITEE_IN_PARTY,
 				target.character.stats.character_name))
 		return
-	# The same invite still pending is refused silently (the invitee's client would auto-decline it).
-	var pending: Dictionary = _invites.get(target.character.id, {})
-	if not pending.is_empty() and int(pending["inviter_id"]) == character.id:
+	# The same invite still pending: the inviter hears so (SP 285; social.md "Party" 4).
+	var waiting: Dictionary = _invites.get_or_add(target.character.id, {})
+	if waiting.has(character.id):
+		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_ALREADY_INVITED,
+				target.character.stats.character_name))
 		return
 	if party == null:
 		party = _create(session)
-	_invites[target.character.id] = {"inviter_id": character.id, "party_id": party.id,
+	waiting[character.id] = {"inviter_id": character.id, "party_id": party.id,
 		"expires_ms": _now_ms + INVITE_TIMEOUT_MS}
 	target.send_to_client(Packet.party_invite(character.id, character.stats.character_name, character.stats.level,
 			character.stats.job))
@@ -286,7 +297,11 @@ func _disband(party: ServerParty) -> void:
 			member.send_to_client(Packet.party_data({}))
 	_parties.erase(party.id)
 	for invitee_id: int in _invites.keys():
-		if int(_invites[invitee_id]["party_id"]) == party.id:
+		var waiting: Dictionary = _invites[invitee_id]
+		for inviter_id: int in waiting.keys():
+			if int(waiting[inviter_id]["party_id"]) == party.id:
+				waiting.erase(inviter_id)
+		if waiting.is_empty():
 			_invites.erase(invitee_id)
 
 

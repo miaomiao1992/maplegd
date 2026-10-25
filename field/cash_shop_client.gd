@@ -97,6 +97,8 @@ func enter() -> void:
 		return
 	if _field.player_stats.hp <= 0:
 		return
+	if _field.is_battle_locked():
+		return
 	if _field.player_stats.ap > 0:
 		_hud.show_notice(AP_LEFT)
 		return

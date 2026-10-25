@@ -171,7 +171,13 @@ func get_user_info() -> Dictionary:
 	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
 		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
 		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats(),
-		"pet": ServerPets.get_remote_info(self), "effect_item": effect_item}
+		"pet": ServerPets.get_remote_info(self), "effect_item": effect_item, "rings": get_ring_values()}
+
+
+## The worn Chat / Label Rings' styles others draw ({"chatBalloon", "nameTag"}; 0 for none; audit P56-09).
+func get_ring_values() -> Dictionary:
+	return {"chatBalloon": Player.get_ring_value_in(inventory.tabs, "chatBalloon"),
+		"nameTag": Player.get_ring_value_in(inventory.tabs, "nameTag")}
 
 
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).

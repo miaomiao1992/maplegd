@@ -675,6 +675,7 @@ const PARTY_RESULT_DISBANDED: int = 15
 const PARTY_RESULT_LEADER_CHANGED: int = 16
 const PARTY_RESULT_LOOT_CHANGED: int = 17
 const PARTY_RESULT_CANNOT_CHANGE_LEADER: int = 18
+const PARTY_RESULT_ALREADY_INVITED: int = 19
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
@@ -1616,8 +1617,9 @@ static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictio
 
 
 ## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items).
-static func user_look(character_id: int, look: Array) -> Dictionary:
-	return {"op": USER_LOOK, "character_id": character_id, "look": look}
+## [param rings]: the worn Chat / Label Rings' styles ([method ServerCharacter.get_ring_values]).
+static func user_look(character_id: int, look: Array, rings: Dictionary = {}) -> Dictionary:
+	return {"op": USER_LOOK, "character_id": character_id, "look": look, "rings": rings}
 
 
 ## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether

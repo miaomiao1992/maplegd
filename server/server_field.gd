@@ -179,6 +179,10 @@ func add_session(session: ClientSession) -> void:
 			session.send_to_client(_reactor_enter_packet(reactor))
 	for mob: ServerMob in mobs.values():
 		session.send_to_client(_enter_packet(mob, Packet.APPEAR_NORMAL))
+		# Its running debuffs too: the enter packet carries none (BUF-06; audit P56-09).
+		var current: Dictionary = _current_mob_stats(mob)
+		if not current.is_empty():
+			session.send_to_client(current)
 		if mob.controller == null:
 			_assign_controller(mob)
 	# The first character's arrival fills the points at once: the map was running all along (P4-19).
@@ -449,7 +453,8 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 				broadcast_others(session, Packet.pet_event(ServerPets.Event.EQUIP, {"character_id": character.id,
 						"equip": int(ServerPets.get_remote_info(character).get("equip", 0))}))
 			else:
-				broadcast_others(session, Packet.user_look(character.id, character.get_look()))
+				broadcast_others(session, Packet.user_look(character.id, character.get_look(),
+						character.get_ring_values()))
 		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, {})
 	var changed: Dictionary = {}
@@ -1025,6 +1030,25 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 func _reactor_enter_packet(reactor: Dictionary) -> Dictionary:
 	return Packet.reactor_enter(reactor["object_id"], (reactor["template"] as ReactorTemplate).id, reactor["state"],
 			reactor["x"], reactor["y"], reactor["flipped"])
+
+
+## [param mob]'s running temporary stats as a stat set with their time left, {} for none.
+func _current_mob_stats(mob: ServerMob) -> Dictionary:
+	var temporary: TemporaryStats = mob.temporary
+	if temporary.regular.is_empty() and temporary.indie.is_empty():
+		return {}
+	var regular: Dictionary = {}
+	for stat: int in temporary.regular:
+		var entry: Array = temporary.regular[stat]
+		regular[stat] = [int(entry[0]), int(entry[1]), maxi(int(entry[2]) - _server.now_ms, 0)]
+	var indie: Dictionary = {}
+	for stat: int in temporary.indie:
+		var reasons: Dictionary = {}
+		for reason: int in temporary.indie[stat]:
+			var entry: Array = temporary.indie[stat][reason]
+			reasons[reason] = [int(entry[0]), 0, maxi(int(entry[1]) - _server.now_ms, 0)]
+		indie[stat] = reasons
+	return Packet.mob_stat_set(mob.id, regular, indie, temporary.extras.duplicate())
 
 
 func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
