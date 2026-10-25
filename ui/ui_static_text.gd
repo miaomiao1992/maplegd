@@ -1,7 +1,9 @@
 @tool
 ## A layout "staticText:" box (decomp/spec/ui-drawing.md "Options"): the text wrapped at whole words to the box's
 ## width, each line placed by [member align_horizontal] (0 left, 1 right, 2 centered) and the block by
-## [member align_vertical] (0 top, 1 centered), lines [member line_margin] px closer than the font's height. With a
+## [member align_vertical] (0 top, 1 centered: the block of lines × (font height + [member line_margin]) floored
+## into the box, so a −2 margin also lowers one line by 1 px), lines [member line_margin] px closer than the font's
+## height. With a
 ## glow the text is first stamped 9 times at dx, dy ∈ {−1, 0, 1} in [member glow_color] (its alpha per stamp: the
 ## client's shadowOpacity 10 / 255), then drawn on top. [member wrap_margin] narrows the wrap width (the Item
 ## Megaphone guide wraps 8 px short of its box, live); with [member ellipsis] only the lines that fit the box's
@@ -36,12 +38,6 @@ extends Control
 @export var line_margin: int = 0:
 	set(value):
 		line_margin = value
-		queue_redraw()
-## Moves vertically centered text down (live: the Options window's Arial 12 labels sit 1 px below a plain floor
-## centering in 22 and 29 px boxes, one and two lines; its Arial 11 texts don't).
-@export var center_offset: int = 0:
-	set(value):
-		center_offset = value
 		queue_redraw()
 ## How much narrower than the box the text wraps.
 @export var wrap_margin: int = 0:
@@ -103,8 +99,8 @@ func _draw() -> void:
 		return
 	var lines: PackedStringArray = get_lines()
 	var pitch: float = font.get_height(font_size) + line_margin
-	var block: float = pitch * (lines.size() - 1) + font.get_height(font_size)
-	var top: float = floorf((size.y - block) / 2.0) + center_offset if align_vertical == 1 else 0.0
+	var block: float = pitch * lines.size()
+	var top: float = floorf((size.y - block) / 2.0) if align_vertical == 1 else 0.0
 	for index: int in lines.size():
 		var width: float = _width(lines[index])
 		var x: float = 0.0

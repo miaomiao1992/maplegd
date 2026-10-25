@@ -307,7 +307,6 @@ func _make_text(path: String, lt: Vector2, rb: Vector2) -> UiStaticText:
 	text.align_horizontal = int(layout.get_value(path + "/alignHorizontal", 0))
 	text.align_vertical = int(layout.get_value(path + "/alignVertical", 0))
 	text.line_margin = int(layout.get_value(path + "/lineMargin", 0))
-	text.center_offset = 1 if text.font_size == LABEL_FONT_SIZE else 0
 	if int(layout.get_value(path + "/dropShadow", 0)) == 1:
 		text.glow_color = GLOW
 	var sid: String = str(layout.get_value(path + "/SID", ""))
