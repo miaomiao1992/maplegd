@@ -28,6 +28,8 @@ signal craft_requested(profession: int, key: int, additive: bool, count: int)
 signal cancel_requested
 signal close_requested
 
+## Mesos for the button check, which doesn't look at them.
+const MESOS_IGNORED: int = 9223372036854775807
 const UI_NAME: String = "Crafting"
 const SCENE_NAME: String = "CraftingWindow"
 const FONT_SIZE: int = 12
@@ -265,7 +267,9 @@ func refresh() -> void:
 	_additive.disabled = not has_additive or crafting
 	if not has_additive:
 		_additive.button_pressed = false
-	var most: int = Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed) \
+	# CRAFT turns gray only for materials or the skill level (CheckCanCraft 3 / 6); short mesos leave it live and the
+	# click shows SP 6026 (audit CIV-6).
+	var most: int = Crafting.get_max_count(recipe, count_of, MESOS_IGNORED, _additive.button_pressed) \
 			if not recipe.is_empty() else 0
 	var can_craft: bool = learned and not recipe.is_empty() and get_level() >= int(recipe["skill_level"]) and most >= 1
 	_buttons["craft"].visible = not crafting

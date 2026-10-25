@@ -182,7 +182,7 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 		var width: float = label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x \
 				if label_font != null else 0.0
 		row_node.add_child(_make_text("Label%d" % index, LABEL_SIZE, Color.WHITE,
-				Vector2(floorf(at.x + label_offset - width / 2.0), at.y), LABELS[index]))
+				Vector2(at.x + label_offset - _half(width), at.y), LABELS[index]))
 		row_node.add_child(_make_text("Value%d" % index, FONT_SIZE, Color.BLACK, at))
 	var gauge := Control.new()
 	gauge.name = "Gauge"
@@ -249,8 +249,8 @@ func _update_row(row_node: Control, row: int, town: int, record: Dictionary) -> 
 	var percent: UiText = row_node.get_node(^"Percent")
 	percent.text = PROGRESS % progress
 	var center := Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:contribText"))
-	percent.position.x = floorf(center.x - percent.font.get_string_size(percent.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x / 2.0)
+	percent.position.x = center.x - _half(percent.font.get_string_size(percent.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			FONT_SIZE).x)
 	var grade_up: TextureRect = row_node.get_node(^"GradeUp")
 	grade_up.visible = state != Citizenship.NEVER and Citizenship.can_promote(grade, level,
 			int(record.get("contribution", 0)))
@@ -274,11 +274,19 @@ func _update_grade_up_frame(row: int) -> void:
 	grade_up.size = frame.texture.get_size()
 
 
+## Half of a text's [param width] as CW centers it (integer width / 2: an odd width sits 1 px right of a floor
+## centering; live 12-49-49's HOUSE and "0.00%").
+static func _half(width: float) -> float:
+	@warning_ignore("integer_division")
+	return float(int(width) / 2)
+
+
 ## The gauge's fill: [param progress] % of its width, from its left cap.
 func _update_gauge(gauge: Control, gauge_name: String, progress: float) -> void:
 	var lt := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/lt" % gauge_name))
 	var rb := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/rb" % gauge_name))
-	var fill: float = floorf((rb.x - lt.x) * progress / 100.0)
+	# Rounded (live: 77.14 % of 159 fills 123 px; audit CIV-8).
+	var fill: float = roundf((rb.x - lt.x) * progress / 100.0)
 	var left: TextureRect = gauge.get_node(^"Left")
 	var middle: TextureRect = gauge.get_node(^"Middle")
 	var right: TextureRect = gauge.get_node(^"Right")

@@ -212,7 +212,8 @@ func _on_result(message: Dictionary) -> void:
 			_set_expression(SMILE)
 			_left = int(message.get("left", 0))
 			if is_instance_valid(_window):
-				_window.set_count(maxi(_left, 1))
+				# The box shows total − done, so "0" once the run ends (OnCraftResult; audit CIV-7).
+				_window.set_count(_left)
 			if _left > 0:
 				_begin_item()
 			else:
