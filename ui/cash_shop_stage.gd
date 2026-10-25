@@ -36,7 +36,7 @@
 ##   character and its pet animate. The pane is a small field (UI/CashShopPreview.img, converted to
 ##   map/cash_shop_preview.tres: a foothold x 184–436 at y 250, a ladder at x 370): the character starts at its "sp"
 ##   portal and walks, climbs and jumps with the movement keys and swings its weapon once with the attack key (not
-##   while typing in the chat box; M).
+##   while typing in the chat box; M); the pet follows it as in the field ([PetMovementController], [PetView]).
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -159,6 +159,10 @@ var _shown_pet_id: int = 0
 ## The preview field's physics and the character's movement in it (stage coordinates).
 var _walker: PlayerMovementController
 var _walk_ms: float = 0.0
+## The pet following the preview's character (its kind shown; 0 for none) and its view.
+var _wanted_pet_id: int = 0
+var _pet_controller: PetMovementController
+var _pet_view: PetView
 ## playAction's queue (the body's actions still to play); empty when idle.
 var _play_queue: Array[StringName] = []
 var _locker_shown: Array[Dictionary] = []
@@ -637,16 +641,20 @@ func _show_preview() -> void:
 	pet.animation = data.animations.get(&"stand0") if data != null else null
 	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] \
 			if data != null else []
+	_wanted_pet_id = pet_id
 	var pet_on: TextureButton = preview.get_node(^"button_petOn")
 	var pet_off: TextureButton = preview.get_node(^"button_petOff")
 	pet_on.visible = has_pet and not pet_hidden
 	pet_off.visible = not pet_on.visible
 	pet_off.disabled = not has_pet
-	# A pet that appears greets.
-	if pet_id != _shown_pet_id and pet_id != 0:
+	# A pet that appears greets (the following one once the field runs).
+	var static_pet: bool = _walker == null and not ResourceLoader.exists(PREVIEW_MAP % Assets.root)
+	if pet_id != _shown_pet_id and pet_id != 0 and static_pet:
 		_say(pet, PET_HELLO, PET_BALLOON_STYLE, -(pet.get_current_frame().origin.y + PET_BALLOON_GAP)
 				if pet.get_current_frame() != null else -40)
 	_shown_pet_id = pet_id
+	pet.visible = static_pet
+	(preview.get_node(^"View/PetTag") as CanvasItem).visible = static_pet
 	_show_background(preview)
 	_show_zoom(preview)
 
@@ -820,7 +828,7 @@ func _connect_preview() -> void:
 func _say(speaker: Node2D, text: String, style: String, height: float) -> void:
 	if not Assets.has_chat_balloon(style) or text.is_empty():
 		return
-	var old: Variant = speaker.get_meta(&"balloon", null)
+	var old: Variant = speaker.get_meta(&"balloon") if speaker.has_meta(&"balloon") else null
 	if old is Node and is_instance_valid(old):
 		(old as Node).queue_free()
 	var balloon: ChatBalloon = ChatBalloon.show_over(get_node(^"preview/View"), Assets.chat_balloon(style), text, speaker,
@@ -878,6 +886,35 @@ func _walk(avatar: Avatar, elapsed_ms: int) -> void:
 	(view.get_node(^"NameTag") as Node2D).position = at
 
 
+## The following pet: made again when the shown pet changes (its "Hello!"), then moved and played each frame.
+func _walk_pet(elapsed_ms: int) -> void:
+	var current: int = _pet_view.pet_id if is_instance_valid(_pet_view) else 0
+	if current != _wanted_pet_id:
+		if is_instance_valid(_pet_view):
+			_pet_view.queue_free()
+		_pet_view = null
+		var view: Control = get_node(^"preview/View")
+		(view.get_node(^"Pet") as CanvasItem).visible = false
+		(view.get_node(^"PetTag") as CanvasItem).visible = false
+		if _wanted_pet_id != 0:
+			var world: Node2D = view.get_node_or_null(^"PetWorld")
+			if world == null:
+				world = Node2D.new()
+				world.name = "PetWorld"
+				world.position = -view.position
+				view.add_child(world)
+				view.move_child(world, view.get_node(^"Avatar").get_index())
+			_pet_controller = PetMovementController.new(_walker.space, _walker)
+			_pet_controller.place_by_owner()
+			var data: PetData = Assets.pet(_wanted_pet_id)
+			_pet_view = PetView.create(_wanted_pet_id, data.pet_name if data != null else "", 0, _pet_controller)
+			world.add_child(_pet_view)
+			_say(_pet_view, PET_HELLO, PET_BALLOON_STYLE, -_pet_view.get_balloon_height())
+	if is_instance_valid(_pet_view):
+		_pet_controller.work(elapsed_ms)
+		_pet_view.tick(elapsed_ms)
+
+
 ## The attack key: the weapon's swing once (no targets in the preview).
 func _swing(avatar: Avatar) -> void:
 	var weapon: AvatarPartData = null
@@ -907,6 +944,7 @@ func _process(delta: float) -> void:
 	_walk_ms -= elapsed
 	if _walker != null:
 		_walk(avatar, elapsed)
+		_walk_pet(elapsed)
 	elif not playing and not avatar.is_playing_once() and avatar.action != avatar.stand_action:
 		avatar.show_action(avatar.stand_action, true)
 	avatar.advance(elapsed, _walker != null and _walker.input_y != 0)
