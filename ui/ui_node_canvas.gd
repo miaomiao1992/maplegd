@@ -34,3 +34,14 @@ static func text(holder: Control, font: Font, baseline: Vector2, shown: String, 
 	label.position = baseline - Vector2(0, font.get_ascent(font_size))
 	holder.add_child(label)
 	return label
+
+
+## Adds a [param color] rectangle [param area] (a 1-px tall one stands in for a horizontal line).
+static func rect(holder: Control, area: Rect2, color: Color) -> ColorRect:
+	var filled := ColorRect.new()
+	filled.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	filled.color = color
+	filled.position = area.position
+	filled.size = area.size
+	holder.add_child(filled)
+	return filled

@@ -8,6 +8,8 @@
 ## Only the text before the first menu item, list header or "#w" types out: the rest shows at once.
 ## Live (Heena's quest item): the underline row is the text cell's top + 14, 10 px below the bullet's top.
 ## [member scroll] moves the text up (the NPC dialog's scroll bar, 8 px a step); a change resets the hover.
+## The look is child nodes on an internal "Canvas" ([UiNodeCanvas]), made again after a change (deferred, once a
+## frame).
 class_name DialogTextView
 extends Control
 
@@ -52,12 +54,12 @@ var menu_items: Array[int] = []
 var revealed: int = 0:
 	set(value):
 		revealed = clampi(value, 0, _total)
-		queue_redraw()
+		_queue_rebuild()
 ## The keyboard-selected menu item (the first at the start), −1 for none.
 var selected: int = -1:
 	set(value):
 		selected = value
-		queue_redraw()
+		_queue_rebuild()
 ## How far glyphs sit below their cell's top (the NPC dialog's 15-px cells: 0, its ink 3 px below the cell, live
 ## 09-43-38; the 16-px layouts: [constant GLYPH_DROP]).
 var glyph_drop: int = GLYPH_DROP
@@ -65,7 +67,7 @@ var glyph_drop: int = GLYPH_DROP
 var bold_font: Font:
 	set(value):
 		_bold_font = value
-		queue_redraw()
+		_queue_rebuild()
 	get:
 		return _bold_font
 ## Where the layout's origin sits in this control (the NPC dialog: (−1, −1), its clip rect starting 1 px in).
@@ -81,7 +83,7 @@ var scroll: int = 0:
 			scroll = value
 			_set_hovered(-1)
 			_set_tip_piece(null)
-			queue_redraw()
+			_queue_rebuild()
 @export var bullet: Texture2D
 @export var hovered_bullet: Texture2D
 
@@ -93,6 +95,15 @@ var _tip_piece: DialogText.Piece
 var _pressed: int = -1
 var _font: Font
 var _bold_font: Font
+var _canvas: Control
+var _rebuild_queued: bool = false
+
+
+func _init() -> void:
+	_canvas = Control.new()
+	_canvas.name = "Canvas"
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_canvas, false, Node.INTERNAL_MODE_FRONT)
 
 
 func _ready() -> void:
@@ -100,6 +111,14 @@ func _ready() -> void:
 	_font = Assets.ui_font(DialogText.FONT_SIZE)
 	if _bold_font == null:
 		_bold_font = Assets.ui_font(DialogText.FONT_SIZE, true)
+	_queue_rebuild()
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_rebuild() -> void:
+	if not _rebuild_queued:
+		_rebuild_queued = true
+		_rebuild.call_deferred()
 
 
 static func _cost(piece: DialogText.Piece) -> int:
@@ -213,11 +232,14 @@ func _notification(what: int) -> void:
 func _set_hovered(item: int) -> void:
 	if item != _hovered:
 		_hovered = item
-		queue_redraw()
+		_queue_rebuild()
 
 
-func _draw() -> void:
-	draw_set_transform(origin + Vector2(0, -scroll))
+## The pieces as nodes: the revealed text, the icons, the bullets and the hovered / selected underlines.
+func _rebuild() -> void:
+	_rebuild_queued = false
+	UiNodeCanvas.clear(_canvas)
+	_canvas.position = origin + Vector2(0, -scroll)
 	var left: int = revealed
 	for index: int in pieces.size():
 		var piece: DialogText.Piece = pieces[index]
@@ -234,14 +256,14 @@ func _draw() -> void:
 				if not _in_view(piece, false):
 					continue
 				if font != null:
-					draw_string(font, at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)), shown,
-							HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE, piece.color)
+					UiNodeCanvas.text(_canvas, font, at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)),
+							shown, DialogText.FONT_SIZE, piece.color)
 				if piece.menu >= 0 and (piece.menu == _hovered or piece.menu == selected):
-					_draw_underline(piece)
+					_add_underline(piece)
 			DialogText.Kind.IMAGE:
 				if left <= 0 and revealed < _total or not _in_view(piece, true):
 					continue
-				draw_texture(piece.texture, at)
+				UiNodeCanvas.texture(_canvas, piece.texture, at)
 			DialogText.Kind.BULLET:
 				if left <= 0 and revealed < _total:
 					continue
@@ -252,7 +274,7 @@ func _draw() -> void:
 				if dot != null:
 					@warning_ignore("integer_division")
 					var y: int = _cell_top(piece) - 1 + (DialogText.FONT_HEIGHT - int(dot.get_size().y)) / 2
-					draw_texture(dot, Vector2(piece.rect.position.x + BULLET_X, y))
+					UiNodeCanvas.texture(_canvas, dot, Vector2(piece.rect.position.x + BULLET_X, y))
 
 
 ## Whether [param piece] passes the culling ([member cull_height]); an [param image] may cross the top edge.
@@ -266,14 +288,14 @@ func _in_view(piece: DialogText.Piece, image: bool) -> bool:
 
 
 ## The item's underline under text [param piece]: solid black when hovered, else dashed gray (selected).
-func _draw_underline(piece: DialogText.Piece) -> void:
-	var y: float = piece.rect.position.y + UNDERLINE_ROW + 0.5
+func _add_underline(piece: DialogText.Piece) -> void:
+	var y: float = piece.rect.position.y + UNDERLINE_ROW
 	var start: int = piece.rect.position.x
 	var end: int = piece.rect.end.x + UNDERLINE_EXTRA
 	if piece.menu == _hovered:
-		draw_line(Vector2(start, y), Vector2(end, y), HOVER_UNDERLINE_COLOR)
+		UiNodeCanvas.rect(_canvas, Rect2(start, y, end - start, 1), HOVER_UNDERLINE_COLOR)
 		return
 	var x: int = start
 	while x < end:
-		draw_line(Vector2(x, y), Vector2(mini(x + DASH, end), y), UNDERLINE_COLOR)
+		UiNodeCanvas.rect(_canvas, Rect2(x, y, mini(x + DASH, end) - x, 1), UNDERLINE_COLOR)
 		x += DASH_PERIOD
