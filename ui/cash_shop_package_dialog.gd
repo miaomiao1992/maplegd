@@ -74,12 +74,10 @@ func build_extras() -> void:
 	row.add_child(row_icon)
 	var row_name := Label.new()
 	row_name.name = "ItemName"
+	UiTheme.apply(row_name, UiTheme.BLACK_LABEL)
 	row_name.autowrap_mode = TextServer.AUTOWRAP_WORD
 	row_name.position = Vector2(layout.get_vector(ROOT + "entity/name"))
 	row_name.size = Vector2(NAME_WRAP, back.size.y)
-	row_name.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	row_name.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	row_name.add_theme_color_override(&"font_color", Color.BLACK)
 	row_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(row_name)
 	rows.add_child(row)

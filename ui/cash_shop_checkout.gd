@@ -21,9 +21,6 @@ const MAX_COUNT: int = 100
 const FONT_SIZE: int = 12
 const NAME_SIZE: int = 12
 const PRICE_SIZE: int = 12
-## The attention text: Arial 11 on 14 px lines (live).
-const DESC_SIZE: int = 11
-const DESC_LINE: int = 14
 const FINAL_COST: String = "Final Cost"
 const CURRENCY: String = "Maple Points"
 const ATTENTION: String = "Attention"
@@ -34,7 +31,6 @@ const ATTENTION_TEXT: String = (
 )
 const CONFIRM: String = "Are you sure you want to complete the purchase?"
 const ATTENTION_COLOR := Color8(0x2B, 0x4E, 0x7A)
-const TEXT_GRAY := Color8(0x8C, 0x8C, 0x8C)
 const DRAG_HEIGHT: float = 20.0
 
 var catalog: CashShopData
@@ -118,16 +114,12 @@ func build_extras() -> void:
 	var desc_rb := Vector2(layout.get_vector(ROOT + "tail/vector:posAttentionDesc_rb"))
 	var desc := Label.new()
 	desc.name = "AttentionText"
+	# Arial 11 #8C8C8C on 14 px lines (live).
+	UiTheme.apply(desc, UiTheme.GRAY_NOTE_LABEL)
 	desc.text = ATTENTION_TEXT
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	desc.position = desc_lt
 	desc.size = desc_rb - desc_lt
-	var desc_font: Font = Assets.ui_font(DESC_SIZE)
-	desc.add_theme_font_override(&"font", desc_font)
-	desc.add_theme_font_size_override(&"font_size", DESC_SIZE)
-	if desc_font != null:
-		desc.add_theme_constant_override(&"line_spacing", DESC_LINE - int(desc_font.get_height(DESC_SIZE)))
-	desc.add_theme_color_override(&"font_color", TEXT_GRAY)
 	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tail.add_child(desc)
 	tail.add_child(

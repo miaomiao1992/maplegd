@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="4_2p8hy"]
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="5_6ws31"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_d5eod"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="7_tl3n6"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_tl3n6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_219"]
 atlas = ExtResource("2_xmf50")
@@ -315,10 +315,8 @@ offset_left = 8.0
 offset_top = 59.0
 offset_right = 429.0
 offset_bottom = 117.0
-theme_override_constants/line_spacing = 0
-theme_override_fonts/font = ExtResource("7_tl3n6")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.54901963, 0.54901963, 0.54901963, 1)
+theme = ExtResource("7_tl3n6")
+theme_type_variation = &"GrayNoteLabel"
 text = "Purchasing virtual currency or a digital item only grants you a license to use the currency or item within MapleStory.
 For the full license details, please check the Terms of Service and End User License Agreement."
 autowrap_mode = 2
