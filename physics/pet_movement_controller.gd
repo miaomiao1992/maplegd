@@ -72,6 +72,7 @@ func update(elapsed_ms: int) -> void:
 		_record_path(elapsed_ms)
 		return
 	_steer_toward(dx)
+	_brake_at_ledge(elapsed_ms)
 	super.update(elapsed_ms)
 	# The base only picks the action on landing; a pet picks it every update, like an NPC.
 	move_action = _resolve_move_action(input_x, 0, move_action)
@@ -156,11 +157,27 @@ func _steer_toward(dx: float) -> void:
 ## Whether walking [param toward] would take the pet off the end of its foothold chain.
 func _at_ledge(toward: int) -> bool:
 	var forward: bool = (toward > 0) == (foothold.x2 >= foothold.x1)
+	return _edge_ahead(forward) <= LEDGE_MARGIN
+
+
+## How far the end of the foothold chain is along the foothold ([param forward]: toward x2), INF when a floor goes on.
+func _edge_ahead(forward: bool) -> float:
 	var ahead: Foothold = foothold.next if forward else foothold.prev
 	if ahead != null and ahead.is_floor():
-		return false
-	var edge_distance: float = foothold.length - foothold_distance if forward else foothold_distance
-	return edge_distance <= LEDGE_MARGIN
+		return INF
+	return foothold.length - foothold_distance if forward else foothold_distance
+
+
+## The pet never walks off a ledge (pets.md "Movement" 1), its braking slide included: when this update's slide
+## would pass the end of its foothold chain, it stops there.
+func _brake_at_ledge(elapsed_ms: int) -> void:
+	if foothold == null or foothold_speed == 0.0:
+		return
+	var edge: float = _edge_ahead(foothold_speed > 0.0)
+	if edge <= LEDGE_MARGIN + absf(foothold_speed) * elapsed_ms / 1000.0:
+		foothold_speed = 0.0
+		vx = 0.0
+		vy = 0.0
 
 
 func _resolve_move_action(horizontal: int, _vertical: int, current: int) -> int:
