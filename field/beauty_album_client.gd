@@ -3,7 +3,7 @@
 ## closes it), the requests with their questions, the result notices, and the films ("Use %s? This tab's slots will
 ## increase from %d to %d." SP 6247; full: SP 6244).
 class_name BeautyAlbumClient
-extends RefCounted
+extends FieldClient
 
 const NOTICES: Dictionary[int, String] = {
 	BeautyAlbum.NOT_IN_TOWN: "You can only use this in town.",
@@ -18,18 +18,8 @@ const TOO_SOON: String = "Try again in %d sec."
 const FILM_QUESTION: String = "Use %s?\r\nThis tab's slots will increase from %d to %d."
 
 var album: Dictionary = { }
-var _hud: Hud
-var _send: Callable
-## {"look", "gender", "equipment" (the Equipment window), "now_ms"} for the local character.
-var _get_self: Callable
 var _window: BeautyAlbumWindow
 var _last_request_ms: int = -BeautyAlbum.GAP_MS
-
-
-func _init(hud: Hud, send: Callable, get_self: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_self = get_self
 
 
 func toggle() -> void:
@@ -40,10 +30,10 @@ func toggle() -> void:
 	_window.action_requested.connect(_request)
 	_window.question_wanted.connect(
 		func(text: String, on_yes: Callable) -> void:
-			_hud.ask_yes_no(text, on_yes),
+			hud.ask_yes_no(text, on_yes),
 	)
 	_window.close_requested.connect(close)
-	_hud.show_beauty_album(_window)
+	hud.show_beauty_album(_window)
 	_refresh()
 
 
@@ -68,9 +58,9 @@ func _on_album_state(message: Dictionary) -> void:
 	_refresh()
 	var result: int = int(message.get("result", 0))
 	if result == BeautyAlbum.TOO_SOON:
-		_hud.show_notice(TOO_SOON % ceili(BeautyAlbum.GAP_MS / 1000.0))
+		hud.show_notice(TOO_SOON % ceili(BeautyAlbum.GAP_MS / 1000.0))
 	elif NOTICES.has(result):
-		_hud.show_notice(NOTICES[result])
+		hud.show_notice(NOTICES[result])
 
 
 ## A film from Cash-tab [param slot]: asks, then sends it (refused while its tab is full).
@@ -80,27 +70,26 @@ func use_film(slot: int, item_id: int) -> void:
 		return
 	var open: int = int((album.get(str(tab), { }) as Dictionary).get("open", BeautyAlbum.FREE_SLOTS))
 	if open >= BeautyAlbum.MAX_SLOTS[tab]:
-		_hud.show_notice(NOTICES[BeautyAlbum.FILMS_FULL])
+		hud.show_notice(NOTICES[BeautyAlbum.FILMS_FULL])
 		return
 	var item: ItemData = Assets.item(item_id)
-	_hud.ask_yes_no(
+	hud.ask_yes_no(
 		FILM_QUESTION % [item.item_name if item != null else "", open, open + 1],
 		func() -> void:
-			_send.call(Packet.beauty_album(BeautyAlbum.FILM, tab, slot)),
+			send(Packet.beauty_album(BeautyAlbum.FILM, tab, slot)),
 	)
 
 
 func _request(action: int, tab: int, slot: int) -> void:
 	var now: int = Time.get_ticks_msec()
 	if now - _last_request_ms < BeautyAlbum.GAP_MS:
-		_hud.show_notice(TOO_SOON % ceili((BeautyAlbum.GAP_MS - (now - _last_request_ms)) / 1000.0))
+		hud.show_notice(TOO_SOON % ceili((BeautyAlbum.GAP_MS - (now - _last_request_ms)) / 1000.0))
 		return
 	_last_request_ms = now
-	_send.call(Packet.beauty_album(action, tab, slot))
+	send(Packet.beauty_album(action, tab, slot))
 
 
 func _refresh() -> void:
 	if not is_instance_valid(_window):
 		return
-	var self_info: Dictionary = _get_self.call()
-	_window.set_album(album, self_info.get("look", []), int(self_info.get("gender", 0)))
+	_window.set_album(album, field.get_look(), field.player_stats.gender)

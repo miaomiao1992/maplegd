@@ -3,7 +3,7 @@
 ## claiming (a free slot in the item's tab, a question for items) and deleting letters, and the result notices.
 ## Each request needs the character alive and 500 ms since the last.
 class_name MailClient
-extends RefCounted
+extends FieldClient
 
 const NO_SLOTS: String = "The inventory does not have enough free slots.\r\nPlease double check and try again."
 const CLAIM_QUESTION: String = "Are you sure you want to claim the item on this character?"
@@ -18,18 +18,8 @@ const FAILED: String = "Failed to receive reward. Please try again."
 const REQUEST_GAP_MS: int = 500
 
 var mails: Array = []
-var _hud: Hud
-var _send: Callable
-## {"alive", "inventory"} for the local character.
-var _get_self: Callable
 var _window: MailboxWindow
 var _last_request_ms: int = -REQUEST_GAP_MS
-
-
-func _init(hud: Hud, send: Callable, get_self: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_self = get_self
 
 
 ## The Mailbox key or menu entry: opens or closes the window.
@@ -48,7 +38,7 @@ func toggle() -> void:
 			if _window == window:
 				_window = null,
 	)
-	_hud.show_mailbox(_window)
+	hud.show_mailbox(_window)
 
 
 ## The Mailbox messages from the server.
@@ -67,8 +57,8 @@ func _on_mail_list(message: Dictionary) -> void:
 
 
 func _refresh(keep_selection: bool) -> void:
-	if _hud.status_bar != null:
-		_hud.status_bar.set_unread_mail(mails.size())
+	if hud.status_bar != null:
+		hud.status_bar.set_unread_mail(mails.size())
 	if is_instance_valid(_window):
 		_window.set_mails(mails, keep_selection)
 
@@ -86,9 +76,8 @@ func _remove(mail_id: int) -> void:
 
 
 func _can_request() -> bool:
-	var own: Dictionary = _get_self.call()
-	if not bool(own.get("alive", true)):
-		_hud.show_notice(DEAD)
+	if field.player_stats.hp <= 0:
+		hud.show_notice(DEAD)
 		return false
 	var now: int = Time.get_ticks_msec()
 	if now - _last_request_ms < REQUEST_GAP_MS:
@@ -103,33 +92,33 @@ func _claim(mail: Dictionary) -> void:
 		return
 	if int(mail["type"]) == Mail.TYPE_ITEM:
 		var tab: int = ItemData.get_tab(int(mail["item_id"]))
-		var held: Dictionary = (_get_self.call()["inventory"] as Dictionary).get(tab, { })
+		var held: Dictionary = field.inventory.get(tab, { })
 		var used: int = held.keys().filter(
 			func(slot: Variant) -> bool:
 				return int(slot) > 0,
 		).size()
 		if used >= ItemWindow.get_slot_count(tab):
-			_hud.show_notice(NO_SLOTS)
+			hud.show_notice(NO_SLOTS)
 			return
-		_hud.ask_yes_no(
+		hud.ask_yes_no(
 			CLAIM_QUESTION,
 			func() -> void:
 				if _can_request():
-					_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM)),
+					send(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM)),
 		)
 		return
 	if _can_request():
-		_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM))
+		send(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM))
 
 
 ## Deletes letter [param mail] after the question; it leaves the list before the request.
 func _delete(mail: Dictionary) -> void:
-	_hud.ask_yes_no(
+	hud.ask_yes_no(
 		DELETE_QUESTION,
 		func() -> void:
 			if _can_request():
 				_remove(int(mail["id"]))
-				_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_DELETE)),
+				send(Packet.mail(int(mail["id"]), Packet.MAIL_DELETE)),
 	)
 
 
@@ -148,4 +137,4 @@ func _show_result(message: Dictionary) -> void:
 			text = NO_ITEM
 	if result in [Packet.MAIL_RESULT_ITEM, Packet.MAIL_RESULT_MESOS, Packet.MAIL_RESULT_EXP]:
 		_remove(int(message.get("mail_id", 0)))
-	_hud.show_notice(text)
+	hud.show_notice(text)

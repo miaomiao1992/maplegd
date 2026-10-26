@@ -8,7 +8,7 @@
 ## items left, and the next one starts until the count is done. Cancel, closing the window or a server error stop it;
 ## an error shows its notice (SP 5993, 6021-6027, 6046). The character can't move while crafting: it finishes or cancels first (live).
 class_name CraftingClient
-extends RefCounted
+extends FieldClient
 
 const REQUEST_GAP_MS: int = 500
 const FINISH_GAP_MS: int = 200
@@ -38,10 +38,6 @@ const SMILE: int = 2
 const CRY: int = 4
 const RESULT_EXPRESSION_MS: int = 2000
 
-var _hud: Hud
-var _send: Callable
-## {"player", "stats", "inventory" (tab → slots), "npcs"} for the local character.
-var _get_self: Callable
 var _window: CraftingWindow
 var _last_tab: int = 0
 var _last_request_ms: int = -REQUEST_GAP_MS
@@ -52,12 +48,6 @@ var _left: int = 0
 var _finish_at_ms: int = -1
 var _waiting: bool = false
 var _gauge: CraftingGauge
-
-
-func _init(hud: Hud, send: Callable, get_self: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_self = get_self
 
 
 func is_crafting() -> bool:
@@ -86,7 +76,7 @@ func open(profession: int) -> void:
 	if is_instance_valid(_window):
 		if not is_crafting():
 			_window.show_profession(profession)
-		_hud.raise_window(_window)
+		hud.raise_window(_window)
 		return
 	_window = CraftingWindow.create(profession)
 	_feed_window()
@@ -101,14 +91,14 @@ func open(profession: int) -> void:
 			if _window == window:
 				_window = null,
 	)
-	_hud.show_crafting(_window)
+	hud.show_crafting(_window)
 
 
 ## Stops the craft in progress (Cancel, the window closing, a map change).
 func cancel() -> void:
 	if not is_crafting():
 		return
-	_send.call(Packet.craft(Crafting.CANCEL))
+	send(Packet.craft(Crafting.CANCEL))
 	_stop()
 
 
@@ -136,8 +126,7 @@ func refresh() -> void:
 func tick(now_ms: int) -> void:
 	if not is_crafting():
 		return
-	var self_info: Dictionary = _get_self.call()
-	var player: Player = self_info.get("player")
+	var player: Player = field.player
 	if player != null and not player.avatar.is_playing_once():
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
 	if _gauge != null and is_instance_valid(_gauge):
@@ -149,7 +138,7 @@ func tick(now_ms: int) -> void:
 	if not _waiting and now_ms >= _finish_at_ms and now_ms - _last_finish_ms >= FINISH_GAP_MS:
 		_last_finish_ms = now_ms
 		_waiting = true
-		_send.call(Packet.craft(Crafting.FINISH))
+		send(Packet.craft(Crafting.FINISH))
 
 
 func _on_craft_requested(profession: int, key: int, additive: bool, count: int) -> void:
@@ -163,20 +152,17 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 	if not notice.is_empty():
 		# "Not near a tool" (SP 6027) is a chat line; CheckCanCraft's other failures are notices (audit P56-12).
 		if notice == CODE_TEXTS[Crafting.NOT_NEAR]:
-			_hud.chat_log.add_line(notice, ChatType.SYSTEM)
+			hud.chat_log.add_line(notice, ChatType.SYSTEM)
 		else:
-			_hud.show_notice(notice)
+			hud.show_notice(notice)
 		return
 	_last_request_ms = now
-	_send.call(
-		Packet.craft(Crafting.START, { "profession": profession, "key": key, "additive": additive, "count": count })
-	)
+	send(Packet.craft(Crafting.START, { "profession": profession, "key": key, "additive": additive, "count": count }))
 
 
 ## The client's checks before sending, in the client's order; the notice of the first failing one, "" when all pass.
 func _check(recipe: Dictionary, additive: bool, count: int) -> String:
-	var self_info: Dictionary = _get_self.call()
-	var stats: CharacterStats = self_info["stats"]
+	var stats: CharacterStats = field.player_stats
 	var wanted: int = maxi(count, 1)
 	for ingredient: Array in recipe["ingredients"]:
 		if _count_item(int(ingredient[0])) < int(ingredient[1]) * wanted:
@@ -201,7 +187,7 @@ func _on_result(message: Dictionary) -> void:
 		_stop()
 		# The server's refusals go to chat (type 11: OnCraftResult → ShowResultMessage(…, 0); audit P56-12); only
 		# the client's own pre-checks are modal.
-		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[Crafting.UNKNOWN]), ChatType.SYSTEM)
+		hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[Crafting.UNKNOWN]), ChatType.SYSTEM)
 		if crafting:
 			_set_expression(CRY)
 		return
@@ -212,8 +198,7 @@ func _on_result(message: Dictionary) -> void:
 			_begin_item()
 		Crafting.FINISH:
 			_waiting = false
-			var self_info: Dictionary = _get_self.call()
-			var player: Player = self_info.get("player")
+			var player: Player = field.player
 			if player != null:
 				Sfx.play(player, COMPLETED_SOUND)
 			_set_expression(SMILE)
@@ -229,21 +214,19 @@ func _on_result(message: Dictionary) -> void:
 
 ## A profession's new level and EXP: a level-up plays CraftingLevelUp.
 func _on_profession(message: Dictionary) -> void:
-	var self_info: Dictionary = _get_self.call()
-	var stats: CharacterStats = self_info["stats"]
+	var stats: CharacterStats = field.player_stats
 	var skill_id: int = int(message["skill_id"])
 	stats.skills[skill_id] = int(message["level"])
 	stats.profession_exp[skill_id] = int(message["exp"])
-	var player: Player = self_info.get("player")
+	var player: Player = field.player
 	if bool(message.get("leveled", false)) and player != null:
 		player.play_basic_effect("CraftingLevelUp", "Game/CraftingLevelUp")
 	_refresh()
 
 
 func _begin_item() -> void:
-	var self_info: Dictionary = _get_self.call()
-	var player: Player = self_info.get("player")
-	var now: int = int(self_info.get("now_ms", 0))
+	var player: Player = field.player
+	var now: int = field.time_ms
 	_finish_at_ms = now + int(_recipe["process_ms"])
 	_waiting = false
 	if player != null:
@@ -282,8 +265,7 @@ func _stop(completed: bool = false) -> void:
 
 
 func _set_expression(expression: int) -> void:
-	var self_info: Dictionary = _get_self.call()
-	var player: Player = self_info.get("player")
+	var player: Player = field.player
 	if player != null:
 		player.avatar.set_expression(expression, RESULT_EXPRESSION_MS)
 
@@ -291,8 +273,7 @@ func _set_expression(expression: int) -> void:
 func _feed_window() -> void:
 	if not is_instance_valid(_window):
 		return
-	var self_info: Dictionary = _get_self.call()
-	var stats: CharacterStats = self_info["stats"]
+	var stats: CharacterStats = field.player_stats
 	_window.levels = { }
 	_window.exps = { }
 	for profession: int in Crafting.PROFESSION_NAMES.size():
@@ -311,8 +292,7 @@ func _refresh() -> void:
 
 
 func _count_item(item_id: int) -> int:
-	var self_info: Dictionary = _get_self.call()
-	var inventory: Dictionary = self_info["inventory"]
+	var inventory: Dictionary = field.inventory
 	var total: int = 0
 	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
 	for slot: Variant in slots:
@@ -323,8 +303,7 @@ func _count_item(item_id: int) -> int:
 
 ## Whether the result's tab has a free slot or a stack of it with room (assumed: one result's worth).
 func _has_room(item_id: int) -> bool:
-	var self_info: Dictionary = _get_self.call()
-	var inventory: Dictionary = self_info["inventory"]
+	var inventory: Dictionary = field.inventory
 	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
 	var item: ItemData = Assets.item(item_id)
 	var slot_max: int = item.get_slot_max() if item != null else 1
@@ -338,12 +317,11 @@ func _has_room(item_id: int) -> bool:
 
 
 func _is_near_tool(profession: int) -> bool:
-	var self_info: Dictionary = _get_self.call()
-	var player: Player = self_info.get("player")
+	var player: Player = field.player
 	if player == null:
 		return false
 	var at := Vector2(player.controller.x, player.controller.y)
-	for npc: Npc in self_info.get("npcs", []):
+	for npc: Npc in field.npcs:
 		if (
 			is_instance_valid(npc) and npc.template_id == Crafting.get_station(profession)
 			and npc.visible and Crafting.is_near(at, npc.position)

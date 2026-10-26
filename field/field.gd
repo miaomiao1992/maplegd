@@ -1027,39 +1027,13 @@ func _add_hud() -> void:
 	maple_chat_client = MapleChatClient.new(hud, send, get_own_character_id)
 	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.maple_chat_wanted.connect(maple_chat_client.open)
-	trade_client = TradeClient.new(
-		hud,
-		send,
-		func() -> Dictionary:
-			return {
-				"name": player_stats.character_name,
-				"look": player.look if player != null else [],
-				"inventory": inventory,
-				"mesos": player_stats.meso,
-			},
-	)
-	trade_client.is_blacklisted = buddy_client.is_blacklisted
+	trade_client = TradeClient.new(self)
 	hud.trade_wanted.connect(trade_client.request)
-	mail_client = MailClient.new(
-		hud,
-		send,
-		func() -> Dictionary:
-			return { "alive": player_stats.hp > 0, "inventory": inventory },
-	)
+	mail_client = MailClient.new(self)
 	hud.mailbox_wanted.connect(mail_client.toggle)
-	crafting_client = CraftingClient.new(
-		hud,
-		send,
-		func() -> Dictionary:
-			return { "player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms },
-	)
+	crafting_client = CraftingClient.new(self)
 	hud.crafting_wanted.connect(crafting_client.toggle)
-	beauty_album_client = BeautyAlbumClient.new(
-		hud,
-		send,
-		func() -> Dictionary:
-			return { "look": player.look if player != null else [], "gender": player_stats.gender },
-	)
+	beauty_album_client = BeautyAlbumClient.new(self)
 	housing_client = HousingClient.new(self)
 	pet_client = PetClient.new(self)
 	cash_shop_client = CashShopClient.new(self)
@@ -1073,20 +1047,8 @@ func _add_hud() -> void:
 		func() -> void:
 			cash_shop_client.enter(),
 	)
-	mini_room_client = MiniRoomClient.new(hud, send)
-	mini_room_client.is_blacklisted = buddy_client.is_blacklisted
-	player_shop_client = PlayerShopClient.new(
-		hud,
-		send,
-		func() -> Dictionary:
-			return {
-				"inventory": inventory,
-				"mesos": player_stats.meso,
-				"alive": player_stats.hp > 0,
-				"map_allows_shop": data != null and int(data.info.properties.get("personalShop", 0)) != 0,
-			},
-	)
-	player_shop_client.is_blacklisted = buddy_client.is_blacklisted
+	mini_room_client = MiniRoomClient.new(self)
+	player_shop_client = PlayerShopClient.new(self)
 	report_client = ReportClient.new(
 		hud,
 		send,
@@ -1248,8 +1210,7 @@ func _add_hud() -> void:
 			send(Packet.set_pet_potion(kind, item_id)),
 	)
 	hud.equipment_window.notice_wanted.connect(hud.show_notice)
-	hud.look_source = func() -> Array:
-		return player.look if player != null else []
+	hud.look_source = get_look
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
@@ -3175,6 +3136,11 @@ func _get_minimap_others() -> Array:
 
 func get_own_character_id() -> int:
 	return connection.character_id if connection != null else 0
+
+
+## The local character's look (empty before it spawns).
+func get_look() -> Array:
+	return player.look if player != null else []
 
 
 ## Sends [param message] to the server (nothing without a connection).
