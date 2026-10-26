@@ -1017,7 +1017,7 @@ func _try_cash_item(slot: int) -> void:
 	if Palettes.is_palette(item_id):
 		start_palette_mode(slot, item_id)
 		return
-	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
+	if PlayerShops.PERMIT_LISTINGS.has(item_id):
 		store_permit_used.emit(slot, item_id)
 		return
 	if BeautyAlbum.FILMS.has(item_id):

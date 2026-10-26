@@ -142,10 +142,10 @@ func _confirm() -> void:
 	if bundles * per_bundle > owned:
 		notice_wanted.emit(MORE_THAN_OWNED)
 		return
-	if not whole and per_bundle > ServerPlayerShops.MAX_PER_BUNDLE:
-		notice_wanted.emit(BUNDLE_TOO_BIG % ServerPlayerShops.MAX_PER_BUNDLE)
+	if not whole and per_bundle > PlayerShops.MAX_PER_BUNDLE:
+		notice_wanted.emit(BUNDLE_TOO_BIG % PlayerShops.MAX_PER_BUNDLE)
 		return
-	if bundles * price > ServerPlayerShops.MAX_TOTAL_PRICE:
+	if bundles * price > PlayerShops.MAX_TOTAL_PRICE:
 		notice_wanted.emit(TOO_EXPENSIVE)
 		return
 	confirmed.emit(bundles, per_bundle, price)

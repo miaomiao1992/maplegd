@@ -68,7 +68,7 @@ func is_open() -> bool:
 
 ## Whether the open shop is yours and still being set up (an inventory item then goes to the To Sell dialog).
 func is_setting_up() -> bool:
-	return is_open() and _window.own_seat == 0 and _window.state == ServerPlayerShops.SETUP
+	return is_open() and _window.own_seat == 0 and _window.state == PlayerShops.SETUP
 
 
 ## A Store Permit in Cash tab [param slot] double-clicked: the map must allow shops, then the title.
@@ -157,7 +157,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.PLAYER_SHOP_EVENT_LISTINGS:
 			_window.set_listings(message.get("listings", []))
 		Packet.PLAYER_SHOP_EVENT_STATE:
-			_window.state = int(message.get("state", ServerPlayerShops.SETUP))
+			_window.state = int(message.get("state", PlayerShops.SETUP))
 			_window.refresh()
 		Packet.PLAYER_SHOP_EVENT_SOLD:
 			_sold_log = message.duplicate()
@@ -182,7 +182,7 @@ func _open(message: Dictionary) -> void:
 	chat_records = []
 	_window.title = str(message.get("title", ""))
 	_window.own_seat = int(message.get("slot", 0))
-	_window.state = int(message.get("state", ServerPlayerShops.SETUP))
+	_window.state = int(message.get("state", PlayerShops.SETUP))
 	_window.mesos = int(_get_self.call().get("mesos", 0))
 	_window.listings = message.get("listings", [])
 	_sold_log = message.duplicate() if message.has("sold") else { }
@@ -191,7 +191,7 @@ func _open(message: Dictionary) -> void:
 	_window.listing_activated.connect(
 		func(index: int) -> void:
 			if _window.own_seat == 0:
-				if _window.state == ServerPlayerShops.SETUP:
+				if _window.state == PlayerShops.SETUP:
 					_send.call(Packet.player_shop(Packet.PLAYER_SHOP_TAKE_BACK, { "index": index }))
 			else:
 				_buy(index),
@@ -270,7 +270,7 @@ func _toggle_sold() -> void:
 
 ## Buys from listing [param index]: one item asks Yes / No; a stack asks how many (whole bundles) and the total.
 func _buy(index: int) -> void:
-	if _window.state != ServerPlayerShops.OPEN or index >= _window.listings.size():
+	if _window.state != PlayerShops.OPEN or index >= _window.listings.size():
 		return
 	var listing: Dictionary = _window.listings[index]
 	var per_bundle: int = int(listing["item"][1])

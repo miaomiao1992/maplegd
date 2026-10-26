@@ -65,7 +65,7 @@ const INPUT: NodePath = ^"Input"
 var title: String = ""
 ## Your seat (0 = the owner) and the shop's state (1 setting up, 2 open).
 var own_seat: int = 0
-var state: int = ServerPlayerShops.SETUP
+var state: int = PlayerShops.SETUP
 var mesos: int = 0
 ## Per seat: {"name", "look"} or {}.
 var users: Array = [{ }, { }, { }, { }]
@@ -262,8 +262,8 @@ func refresh() -> void:
 		(get_node(button_name) as Control).visible = is_owner
 	for button_name: String in ["sellerinfo", "buy", "leave"]:
 		(get_node(button_name) as Control).visible = not is_owner
-	(get_node(^"storeopen") as TextureButton).disabled = state != ServerPlayerShops.SETUP or listings.is_empty()
-	(get_node(^"buy") as TextureButton).disabled = state != ServerPlayerShops.OPEN or selected < 0
+	(get_node(^"storeopen") as TextureButton).disabled = state != PlayerShops.SETUP or listings.is_empty()
+	(get_node(^"buy") as TextureButton).disabled = state != PlayerShops.OPEN or selected < 0
 	(get_node(^"sellerinfo") as TextureButton).disabled = true
 	for seat: int in range(1, SEATS):
 		var occupied: bool = seat < users.size() and not (users[seat] as Dictionary).is_empty()
