@@ -71,7 +71,10 @@ func test_reset_stat_by_reason() -> void:
 	assert_false(stats.has_stat(TemporaryStats.INDIE_PDD))
 
 
-## Expired: now − end > −margin; toggles (NO_END) never expire.
+## Expired: now − end > −margin; toggles (NO_END) never expire. The client
+## checks with no margin, so a stat ends the update after its end time
+## (buffs.md 12); the server passes SERVER_EXPIRY_MARGIN_MS, so it ends at its
+## end time (20116d6).
 func test_get_expired_with_margin() -> void:
 	var stats := TemporaryStats.new()
 	stats.set_stat(TemporaryStats.INDIE_PAD, 10, 1101004, 1000)
@@ -80,6 +83,11 @@ func test_get_expired_with_margin() -> void:
 	assert_eq(stats.get_expired(1000), [] as Array[Array])
 	assert_eq(stats.get_expired(1001), [[TemporaryStats.INDIE_PAD, 1101004]] as Array[Array])
 	assert_eq(stats.get_expired(1000, 1), [[TemporaryStats.INDIE_PAD, 1101004]] as Array[Array])
+	assert_eq(
+		stats.get_expired(1000, TemporaryStats.SERVER_EXPIRY_MARGIN_MS),
+		[[TemporaryStats.INDIE_PAD, 1101004]] as Array[Array],
+		"the server ends a stat at its end time",
+	)
 	assert_eq(stats.get_expired(999999).size(), 2)
 
 
