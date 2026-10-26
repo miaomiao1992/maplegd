@@ -53,17 +53,17 @@ static func find(world: WorldServer, session: ClientSession, message: Dictionary
 	var target_name: String = str(message.get("target", ""))
 	var target: ClientSession = world.find_session_by_name(target_name) if world != null else null
 	if target == null:
-		session.send_to_client(Packet.find_result(target_name, Packet.FIND_NOT_FOUND))
+		session.send_to_client(FindPackets.find_result(target_name, FindPackets.NOT_FOUND))
 	elif target.in_cash_shop:
 		session.send_to_client(
-			Packet.find_result(target.character.stats.character_name, Packet.FIND_CASH_SHOP, 0, target.channel)
+			FindPackets.find_result(target.character.stats.character_name, FindPackets.CASH_SHOP, 0, target.channel)
 		)
 	elif target.channel != session.channel:
 		session.send_to_client(
-			Packet.find_result(target.character.stats.character_name, Packet.FIND_OTHER_CHANNEL, 0, target.channel)
+			FindPackets.find_result(target.character.stats.character_name, FindPackets.OTHER_CHANNEL, 0, target.channel)
 		)
 	else:
 		var map_id: int = target.field.map_id if target.field != null else target.character.map_id
 		session.send_to_client(
-			Packet.find_result(target.character.stats.character_name, Packet.FIND_MAP, map_id, target.channel)
+			FindPackets.find_result(target.character.stats.character_name, FindPackets.MAP, map_id, target.channel)
 		)

@@ -59,7 +59,7 @@ func run_command(line: String) -> bool:
 		"/find":
 			# Open to everyone (the user's call; CW keeps it for GMs, players use the buddy list).
 			if not rest.is_empty():
-				send(Packet.find(rest))
+				send(FindPackets.find(rest))
 		_:
 			return false
 	return true
@@ -154,7 +154,7 @@ func _on_whisper_in(message: Dictionary) -> void:
 func _show_find(message: Dictionary) -> void:
 	var target: String = str(message["target"])
 	match int(message["kind"]):
-		Packet.FIND_MAP:
+		FindPackets.MAP:
 			var data: MapData = (
 				Assets.map_data(int(message["map_id"])) if Assets.has_map(int(message["map_id"])) else null
 			)
@@ -166,9 +166,9 @@ func _show_find(message: Dictionary) -> void:
 			if field.player_stats.is_gm():
 				where += " (%d)" % int(message["map_id"])
 			hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatType.GRAY)
-		Packet.FIND_OTHER_CHANNEL:
+		FindPackets.OTHER_CHANNEL:
 			_line(FOUND_OTHER_CHANNEL % [target, _channel_name(message)])
-		Packet.FIND_CASH_SHOP:
+		FindPackets.CASH_SHOP:
 			_line(FOUND_CASH_SHOP % target)
 		_:
 			_line(NOT_FOUND % target)

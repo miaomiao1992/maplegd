@@ -298,26 +298,26 @@ func test_find_buddy_tells_the_map_or_the_channel() -> void:
 	var replies: Array = request(ann, BuddyPackets.FIND, { "character_id": ben.character.id })
 	assert_eq(
 		replies[0],
-		[BuddyPackets.buddy_location(ben.character.id, Packet.FIND_MAP, Harness.HENESYS)],
+		[BuddyPackets.buddy_location(ben.character.id, FindPackets.MAP, Harness.HENESYS)],
 	)
 	replies = request(ann, BuddyPackets.FIND, { "character_id": cid.character.id })
 	assert_eq(
 		replies[0],
-		[BuddyPackets.buddy_location(cid.character.id, Packet.FIND_OTHER_CHANNEL, 0, "Windia-2")],
+		[BuddyPackets.buddy_location(cid.character.id, FindPackets.OTHER_CHANNEL, 0, "Windia-2")],
 	)
 
 
 func test_find_buddy_needs_to_be_listed_back() -> void:
 	add(ann, "Ben")
 	var replies: Array = request(ann, BuddyPackets.FIND, { "character_id": ben.character.id })
-	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, Packet.FIND_NOT_FOUND)])
+	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, FindPackets.NOT_FOUND)])
 
 
 func test_find_buddy_in_the_cash_shop() -> void:
 	befriend(ann, ben)
 	ben.in_cash_shop = true
 	var replies: Array = request(ann, BuddyPackets.FIND, { "character_id": ben.character.id })
-	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, Packet.FIND_CASH_SHOP)])
+	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, FindPackets.CASH_SHOP)])
 
 
 func test_buddy_chat_reaches_buddies_who_list_you_back() -> void:

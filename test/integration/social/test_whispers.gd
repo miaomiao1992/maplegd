@@ -31,7 +31,7 @@ func whisper(from: ClientSession, target: String, text: String) -> Array:
 
 
 func find(from: ClientSession, target: String) -> Array[Dictionary]:
-	return Social.exchange(harness, from, Packet.find(target), everyone())[everyone().find(from)]
+	return Social.exchange(harness, from, FindPackets.find(target), everyone())[everyone().find(from)]
 
 
 func test_a_whisper_reaches_the_target_on_the_same_channel() -> void:
@@ -97,14 +97,14 @@ func test_a_receiver_with_whispers_off_tells_the_sender() -> void:
 
 
 func test_find_names_the_map_on_the_same_channel() -> void:
-	assert_eq(find(ann, "BEN"), [Packet.find_result("Ben", Packet.FIND_MAP, Harness.HENESYS, 0)])
+	assert_eq(find(ann, "BEN"), [FindPackets.find_result("Ben", FindPackets.MAP, Harness.HENESYS, 0)])
 
 
 func test_find_names_another_channel() -> void:
-	assert_eq(find(ann, "cid"), [Packet.find_result("Cid", Packet.FIND_OTHER_CHANNEL, 0, 1)])
+	assert_eq(find(ann, "cid"), [FindPackets.find_result("Cid", FindPackets.OTHER_CHANNEL, 0, 1)])
 
 
 func test_find_in_the_cash_shop_or_nowhere() -> void:
 	ben.in_cash_shop = true
-	assert_eq(find(ann, "Ben"), [Packet.find_result("Ben", Packet.FIND_CASH_SHOP, 0, 0)])
-	assert_eq(find(ann, "Ghost"), [Packet.find_result("Ghost", Packet.FIND_NOT_FOUND)])
+	assert_eq(find(ann, "Ben"), [FindPackets.find_result("Ben", FindPackets.CASH_SHOP, 0, 0)])
+	assert_eq(find(ann, "Ghost"), [FindPackets.find_result("Ghost", FindPackets.NOT_FOUND)])

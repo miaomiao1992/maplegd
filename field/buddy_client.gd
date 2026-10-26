@@ -215,14 +215,14 @@ func _show_invite(requester_id: int, requester: String) -> void:
 ## "<where>" for a buddy's location answer: the map, Event Map, the channel's name or Cash Shop.
 func _describe_location(message: Dictionary) -> String:
 	match int(message["kind"]):
-		Packet.FIND_MAP:
+		FindPackets.MAP:
 			var map_id: int = int(message["map_id"])
 			if map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST:
 				return EVENT_MAP
 			var data: MapData = Assets.map_data(map_id) if Assets.has_map(map_id) else null
 			return data.map_name if data != null else str(map_id)
-		Packet.FIND_OTHER_CHANNEL:
+		FindPackets.OTHER_CHANNEL:
 			return str(message.get("channel_name", ""))
-		Packet.FIND_CASH_SHOP:
+		FindPackets.CASH_SHOP:
 			return CASH_SHOP
 	return ""

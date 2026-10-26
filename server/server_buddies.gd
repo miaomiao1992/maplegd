@@ -339,22 +339,22 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 func _find(session: ClientSession, character_id: int) -> void:
 	var other: ClientSession = _world.find_session_by_id(character_id)
 	if other == null or not _is_online_to(other.character, session.character.id):
-		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_NOT_FOUND))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, FindPackets.NOT_FOUND))
 	elif other.in_cash_shop:
 		# The footer's "name - Cash Shop" (social.md Whispers 6).
-		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_CASH_SHOP))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, FindPackets.CASH_SHOP))
 	elif other.channel != session.channel:
 		session.send_to_client(
 			BuddyPackets.buddy_location(
 				character_id,
-				Packet.FIND_OTHER_CHANNEL,
+				FindPackets.OTHER_CHANNEL,
 				0,
 				_world.get_channel_name(other.channel),
 			)
 		)
 	else:
 		var map_id: int = other.field.map_id if other.field != null else other.character.map_id
-		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_MAP, map_id))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, FindPackets.MAP, map_id))
 
 
 func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> void:

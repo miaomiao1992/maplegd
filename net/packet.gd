@@ -375,7 +375,7 @@ const GROUP_BUDDY: int = 0
 const GROUP_PARTY: int = 1
 ## Whispers and find (social.md "Whispers and find"): the request ("target", "text"), its result ("target", "found"),
 ## an arriving whisper ("name", "channel", "channel_name", "same_channel", "text"), a find request ("target") and its
-## answer ("target", "kind" FIND_*, "map_id", "channel").
+## answer ("target", "kind" [FindPackets], "map_id", "channel").
 const WHISPER: int = CLONE_OP_BASE + 112
 const WHISPER_RESULT: int = CLONE_OP_BASE + 113
 const WHISPER_IN: int = CLONE_OP_BASE + 114
@@ -384,10 +384,6 @@ const WHISPER_IN: int = CLONE_OP_BASE + 114
 const WHISPER_BLOCK: int = CLONE_OP_BASE + 155
 const FIND: int = CLONE_OP_BASE + 115
 const FIND_RESULT: int = CLONE_OP_BASE + 116
-const FIND_NOT_FOUND: int = 0
-const FIND_MAP: int = 1
-const FIND_OTHER_CHANNEL: int = 2
-const FIND_CASH_SHOP: int = 3
 ## Megaphones (social.md "Megaphones and notices"): the use ("slot", "item_id", "text", "whisper") and the line
 ## everyone gets ("kind" 0 megaphone / 1 super, "text" as "Name : text", "channel", "whisper").
 const MEGAPHONE: int = CLONE_OP_BASE + 117
@@ -415,8 +411,8 @@ const SHUTDOWN: int = CLONE_OP_BASE + 180
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
-## ("character_id", "name"), a buddy's login notice ("name") and a buddy's location ("character_id", "kind" FIND_*,
-## "map_id", "channel_name").
+## ("character_id", "name"), a buddy's login notice ("name") and a buddy's location ("character_id", "kind"
+## [FindPackets], "map_id", "channel_name").
 const BUDDY_REQUEST: int = CLONE_OP_BASE + 119
 const BUDDY_LIST: int = CLONE_OP_BASE + 120
 const BUDDY_RESULT: int = CLONE_OP_BASE + 121
@@ -1381,14 +1377,6 @@ static func whisper_in(
 
 static func whisper_block(sender_name: String) -> Dictionary:
 	return { "op": WHISPER_BLOCK, "name": sender_name }
-
-
-static func find(target: String) -> Dictionary:
-	return { "op": FIND, "target": target }
-
-
-static func find_result(target: String, kind: int, map_id: int = 0, channel: int = -1) -> Dictionary:
-	return { "op": FIND_RESULT, "target": target, "kind": kind, "map_id": map_id, "channel": channel }
 
 
 static func megaphone_sent() -> Dictionary:
