@@ -79,7 +79,48 @@ func test_social_defaults_before_loading_a_character() -> void:
 	assert_eq(options.get_value("whisper"), 1)
 	assert_eq(options.get_value("chat_timestamp"), 0)
 	assert_eq(options.get_value("hp_warning"), 10)
+
+
+## An unknown key is an error (503fab6): reading it gives 0, setting it does
+## nothing and announces no change.
+func test_unknown_keys_are_errors() -> void:
+	var options: GameOptions = make_loaded()
+	watch_signals(options)
 	assert_eq(options.get_value("no_such_option"), 0)
+	assert_push_error("Unknown option: no_such_option")
+	options.set_value("no_such_option", 3)
+	assert_push_error("Unknown option: no_such_option")
+	assert_signal_not_emitted(options, "changed")
+	assert_false(options.values.has("no_such_option"))
+	assert_false(options.social.has("no_such_option"))
+
+
+## The key constants name the config file's keys, and the defaults are keyed
+## by them.
+func test_key_constants_name_the_defaults() -> void:
+	assert_eq(GameOptions.DAMAGE_EFFECT, &"damage_effect")
+	assert_eq(GameOptions.VOLUME_BGM, &"volume_bgm")
+	assert_eq(GameOptions.DISCORD_PRESENCE, &"discord_presence")
+	assert_eq(GameOptions.HP_WARNING, &"hp_warning")
+	assert_eq(GameOptions.DEFAULTS[GameOptions.DAMAGE_EFFECT], [0, 0, 5])
+	assert_eq(GameOptions.SOCIAL_DEFAULTS[GameOptions.WHISPER], [1, 0, 1])
+	var options: GameOptions = make_loaded()
+	options.set_value(GameOptions.VOLUME_BGM, 7)
+	assert_eq(options.get_value("volume_bgm"), 7, "a constant and its string are the same key")
+
+
+## get_loaded gives the current options without loading any; setting the
+## instance announces it through GameOptions.events (503fab6).
+func test_instance_is_announced_and_get_loaded_does_not_load() -> void:
+	GameOptions.instance = null
+	assert_null(GameOptions.get_loaded())
+	assert_false(FileAccess.file_exists(TMP_PATH))
+	watch_signals(GameOptions.events)
+	var options: GameOptions = make_loaded()
+	GameOptions.instance = options
+	assert_signal_emitted_with_parameters(GameOptions.events, "instance_set", [options])
+	assert_same(GameOptions.get_loaded(), options)
+	assert_same(GameOptions.get_options(), options, "an instance is kept, not reloaded")
 
 
 func test_set_value_clamps_to_the_range() -> void:

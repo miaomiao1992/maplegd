@@ -78,3 +78,34 @@ func test_same_seeds_give_the_same_sequence() -> void:
 	var second: Array[int] = draw(CRand32.new(0xDEADBEEF, 0xCAFEBABE, 0x8BADF00D), 50)
 	assert_eq(first, second)
 	assert_snapshot("core/crand32_deadbeef_50", first)
+
+
+## ClientRandom.reseed restarts the four client generators in place from one
+## seed (a0a0354): the same seed gives the same draws, and the generators keep
+## their identity (callers hold them).
+func test_client_random_reseed_is_repeatable() -> void:
+	var generators: Array[CRand32] = [
+		ClientRandom.attacks,
+		ClientRandom.character,
+		ClientRandom.damage,
+		ClientRandom.damage_taken,
+	]
+	var saved: Array[Array] = []
+	for generator: CRand32 in generators:
+		saved.append([generator.seed1, generator.seed2, generator.seed3])
+	ClientRandom.reseed(5)
+	var first: Array = generators.map(
+		func(generator: CRand32) -> Array:
+			return draw(generator, 3),
+	)
+	ClientRandom.reseed(5)
+	var again: Array = generators.map(
+		func(generator: CRand32) -> Array:
+			return draw(generator, 3),
+	)
+	assert_eq(again, first)
+	assert_same(ClientRandom.damage, generators[2], "reseeded in place")
+	assert_ne(first[0], first[1], "each generator gets its own seeds")
+	assert_snapshot("core/client_random_reseed_5", first)
+	for index: int in generators.size():
+		generators[index].set_seeds(saved[index][0], saved[index][1], saved[index][2])
