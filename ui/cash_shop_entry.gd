@@ -93,7 +93,7 @@ func build_extras() -> void:
 	strike.color = STRIKE_COLOR
 	strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(strike)
-	var buy: TextureButton = _make_state_button(layout, ROOT + "btBuy")
+	var buy: TextureButton = make_state_button(layout, ROOT + "btBuy")
 	buy.name = "Buy"
 	add_child(buy)
 	var price: UiText = _make_text("Price", Vector2.ZERO)
@@ -107,7 +107,7 @@ func build_extras() -> void:
 	rate.font_size = RATE_SIZE
 	rate.color = DISCOUNT_COLOR
 	discount.add_child(rate)
-	var detail: TextureButton = _make_state_button(layout, ROOT + "btDetail")
+	var detail: TextureButton = make_state_button(layout, ROOT + "btDetail")
 	detail.name = "Detail"
 	add_child(detail)
 	var cart := TextureButton.new()
@@ -305,8 +305,10 @@ static func _make_text(text_name: String, at: Vector2) -> UiText:
 
 ## A button from a state group ("normal" / "pressed" / "disabled" / "mouseOver", each a one-frame animation), placed at
 ## −its origin.
-static func _make_state_button(layout: UiLayoutData, path: String) -> TextureButton:
+static func make_state_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var button := TextureButton.new()
+	# CW buttons take the keyboard focus only from code.
+	button.focus_mode = Control.FOCUS_NONE
 	var states: Dictionary = {
 		"normal": "texture_normal",
 		"pressed": "texture_pressed",

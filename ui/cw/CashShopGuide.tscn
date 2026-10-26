@@ -341,6 +341,7 @@ offset_left = 397.0
 offset_top = 402.0
 offset_right = 462.0
 offset_bottom = 421.0
+focus_mode = 0
 texture_normal = SubResource("AtlasTexture_536")
 texture_pressed = SubResource("AtlasTexture_537")
 texture_hover = SubResource("AtlasTexture_539")

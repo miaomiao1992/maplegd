@@ -414,8 +414,8 @@ func _show_palettes(layout: UiLayoutData) -> void:
 			var states: Dictionary = layout.get_button(
 				"%scolorPalette/%s/%s/button:%s%d" % [ROOT, key, list, list, index]
 			)
-			var checked: SpriteData = UiSceneBuilder._first_frame(states.get("checked")) if index == pick else null
-			var normal: SpriteData = UiSceneBuilder._first_frame(states.get("normal"))
+			var checked: SpriteData = UiSceneBuilder.first_frame(states.get("checked")) if index == pick else null
+			var normal: SpriteData = UiSceneBuilder.first_frame(states.get("normal"))
 			item.texture_normal = checked.texture if checked != null else (normal.texture if normal != null else null)
 	(get_node(^"BaseAmount") as UiText).text = AMOUNT_FORMAT % (100 - ratio)
 	(get_node(^"AddAmount") as UiText).text = AMOUNT_FORMAT % ratio

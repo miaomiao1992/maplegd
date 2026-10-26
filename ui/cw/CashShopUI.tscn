@@ -4583,6 +4583,7 @@ options = Array[String](["Newest", "NameDesc", "NameAsc"])
 
 [node name="Button" type="TextureButton" parent="cashLocker/Sort" unique_id=130877975]
 layout_mode = 0
+focus_mode = 0
 texture_normal = SubResource("AtlasTexture_155")
 texture_pressed = SubResource("AtlasTexture_155")
 texture_hover = SubResource("AtlasTexture_155")
@@ -5333,6 +5334,7 @@ options = Array[String](["Default", "NameDesc", "NameAsc"])
 
 [node name="Button" type="TextureButton" parent="itemInven/Sort" unique_id=844081640]
 layout_mode = 0
+focus_mode = 0
 texture_normal = SubResource("AtlasTexture_180")
 texture_pressed = SubResource("AtlasTexture_180")
 texture_hover = SubResource("AtlasTexture_180")

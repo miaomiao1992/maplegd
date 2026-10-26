@@ -36,6 +36,8 @@ static func create(layout: UiLayoutData, path: String, combo_options: Array[Stri
 	combo.border_color = _argb(str(layout.get_value(path + "/borderColor", "ff000000")).hex_to_int())
 	var button := TextureButton.new()
 	button.name = "Button"
+	# CW buttons take the keyboard focus only from code.
+	button.focus_mode = Control.FOCUS_NONE
 	var states: Dictionary = {
 		"normal": "texture_normal",
 		"pressed": "texture_pressed",

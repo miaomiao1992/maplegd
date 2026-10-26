@@ -77,7 +77,7 @@ func build_extras() -> void:
 	middle.position = Vector2(0, top.size.y)
 	middle.size = Vector2(top.size.x, maxf(text_at.y + y - margin - top.size.y, 0.0))
 	bottom.position = Vector2(0, middle.position.y + middle.size.y)
-	var confirm: TextureButton = CashShopEntry._make_state_button(layout, ROOT + "btConfirm")
+	var confirm: TextureButton = CashShopEntry.make_state_button(layout, ROOT + "btConfirm")
 	confirm.name = "Confirm"
 	confirm.position = bottom.position + Vector2(layout.get_vector(ROOT + "posConfirm"))
 	add_child(confirm)

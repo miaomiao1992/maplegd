@@ -99,7 +99,7 @@ static func make_state_button(layout: UiLayoutData, path: String) -> TextureButt
 	var button := TextureButton.new()
 	# CW buttons take the keyboard focus only from code.
 	button.focus_mode = Control.FOCUS_NONE
-	var normal: SpriteData = _first_frame(layout.get_animation(path + "/normal"))
+	var normal: SpriteData = first_frame(layout.get_animation(path + "/normal"))
 	if normal != null:
 		button.texture_normal = normal.texture
 	button.texture_pressed = _texture_of(layout.get_animation(path + "/pressed"))
@@ -153,7 +153,7 @@ static func _make_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var button := TextureButton.new()
 	# CW buttons take the keyboard focus only from code.
 	button.focus_mode = Control.FOCUS_NONE
-	var normal: SpriteData = _first_frame(states.get("normal"))
+	var normal: SpriteData = first_frame(states.get("normal"))
 	if normal != null:
 		button.texture_normal = normal.texture
 		button.position = -Vector2(normal.origin)
@@ -165,12 +165,13 @@ static func _make_button(layout: UiLayoutData, path: String) -> TextureButton:
 	return button
 
 
-static func _first_frame(animation: SpriteAnimationData) -> SpriteData:
+## The first frame of [param animation] (null when it's null or has none).
+static func first_frame(animation: SpriteAnimationData) -> SpriteData:
 	return animation.frames[0] if animation != null and not animation.frames.is_empty() else null
 
 
 static func _texture_of(animation: SpriteAnimationData) -> Texture2D:
-	var frame: SpriteData = _first_frame(animation)
+	var frame: SpriteData = first_frame(animation)
 	return frame.texture if frame != null else null
 
 

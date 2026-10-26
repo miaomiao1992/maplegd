@@ -286,7 +286,7 @@ func _make_row(layout: UiLayoutData) -> Control:
 	var count: UiText = _text("Count", "1", count_lt + Vector2(14, 0), NAME_SIZE, Color.BLACK)
 	row.add_child(count)
 	for button_name: String in ["btMinus", "btPlus"]:
-		var button: TextureButton = CashShopEntry._make_state_button(layout, ROOT + "entity/" + button_name)
+		var button: TextureButton = CashShopEntry.make_state_button(layout, ROOT + "entity/" + button_name)
 		button.name = button_name.trim_prefix("bt")
 		row.add_child(button)
 	var price: UiText = _text("Price", "", Vector2.ZERO, PRICE_SIZE, Color.WHITE)
