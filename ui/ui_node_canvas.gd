@@ -94,3 +94,14 @@ static func region(holder: Control, picture: Texture2D, area: Rect2, source: Rec
 		part.atlas = picture
 		part.region = source
 	return stretched(holder, part, area, tint)
+
+
+## Adds [param picture] repeated over [param area] from its top-left ([TiledTextureRect]: atlas frames tile too).
+static func tiled(holder: Control, picture: Texture2D, area: Rect2) -> TiledTextureRect:
+	var tiles := TiledTextureRect.new()
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tiles.texture = picture
+	tiles.position = area.position
+	tiles.size = area.size
+	holder.add_child(tiles)
+	return tiles

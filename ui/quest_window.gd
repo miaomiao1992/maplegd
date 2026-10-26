@@ -138,6 +138,16 @@ var _has_animated_icons: bool = false
 var _rows_layer: Control
 
 
+var _repaint_queued: bool = false
+
+
+## Makes the layer's nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_add_rows.call_deferred()
+
+
 static func create(client_quests: ClientQuests) -> QuestWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
 	var window: QuestWindow
@@ -207,7 +217,6 @@ static func _add(parent: Node, node: Control, node_name: String) -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_rows_layer = get_node(ROWS_LAYER)
-	_rows_layer.draw.connect(_draw_rows)
 	_scroll = get_node(SCROLL)
 	_scroll.scrolled.connect(func(_first: int) -> void: redraw())
 	_detail = get_node(DETAIL)
@@ -495,12 +504,14 @@ func redraw() -> void:
 		notice_rect.texture = notice.texture
 		notice_rect.size = notice.texture.get_size()
 		notice_rect.position = (NOTICE_AREA.position + (NOTICE_AREA.size - notice.texture.get_size()) / 2.0).floor()
-	_rows_layer.queue_redraw()
+	_queue_repaint()
 
 
 ## The visible rows: area headers (fill, BtMax / BtMin art, title and count), then quests (selection, checkbox, state
 ## icon, the type prefix and the name).
-func _draw_rows() -> void:
+func _add_rows() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_rows_layer)
 	if layout == null:
 		return
 	_has_animated_icons = false
@@ -517,40 +528,40 @@ func _draw_rows() -> void:
 		var row: Row = _rows[index]
 		var dy: float = ROW_PITCH * line
 		if row.header:
-			_rows_layer.draw_rect(Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
+			UiNodeCanvas.rect(_rows_layer, Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
 			var button: String = "BtMax" if _collapsed.get(row.area, false) else "BtMin"
 			var basic: UiLayoutData = Assets.ui_layout("Basic")
 			var animation: SpriteAnimationData = basic.get_animation(button + "/normal") if basic != null else null
 			if animation != null and not animation.frames.is_empty():
-				_rows_layer.draw_texture(animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
-			_draw_text(header_font, 12, HEADER_FORMAT % [get_area_title(row.area), row.count],
+				UiNodeCanvas.texture(_rows_layer, animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
+			_add_text(header_font, 12, HEADER_FORMAT % [get_area_title(row.area), row.count],
 					HEADER_TEXT_AT + Vector2(0, dy), Color.WHITE)
 			continue
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			_rows_layer.draw_rect(Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
+			UiNodeCanvas.rect(_rows_layer, Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
 		if _tab == Tab.IN_PROGRESS:
-			_draw_helper_check(row.quest_id, dy)
-		_draw_state_icon(row, dy, shift)
+			_add_helper_check(row.quest_id, dy)
+		_add_state_icon(row, dy, shift)
 		var x: float = NAME_AT.x + shift
 		var prefix: String = str(quest.info.get("type", ""))
 		if not prefix.is_empty() and prefix_font != null:
-			_draw_text(prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
+			_add_text(prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
 			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW_FONT_SIZE).x + 3
 		# 191 − p on Available / Completed, 171 − s − p on In Progress (ui-drawing.md quest list; p = the prefix's
 		# width + 3, s = the checkbox shift).
 		var prefix_room: float = x - NAME_AT.x - shift
 		var room: float = (NAME_WIDTH_IN_PROGRESS - shift if _tab == Tab.IN_PROGRESS else NAME_WIDTH) - prefix_room
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
-		_draw_text(font, ROW_FONT_SIZE, cut_text(font, ROW_FONT_SIZE, row_name, room), Vector2(x, NAME_AT.y + dy),
+		_add_text(font, ROW_FONT_SIZE, cut_text(font, ROW_FONT_SIZE, row_name, room), Vector2(x, NAME_AT.y + dy),
 				Color.WHITE if selected else NAME_COLOR)
 
 
 ## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
 ## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled), a control at
 ## (11, 55 + 21i) drawing its 12 × 12 art at + (2, 1).
-func _draw_helper_check(quest_id: int, dy: float) -> void:
+func _add_helper_check(quest_id: int, dy: float) -> void:
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	var boxes: SpriteAnimationData = basic.get_animation(CHECK_BOX) if basic != null else null
 	if boxes == null or boxes.frames.size() < 4:
@@ -558,10 +569,10 @@ func _draw_helper_check(quest_id: int, dy: float) -> void:
 	var on: bool = in_helper.call(quest_id)
 	var enabled: bool = on or can_add_to_helper.call(quest_id)
 	var frame: SpriteData = boxes.frames[(1 if on else 0) + (0 if enabled else 2)]
-	_rows_layer.draw_texture(frame.texture, CHECK_AT + Vector2(0, dy))
+	UiNodeCanvas.texture(_rows_layer, frame.texture, CHECK_AT + Vector2(0, dy))
 
 
-func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
+func _add_state_icon(row: Row, dy: float, shift: float) -> void:
 	var icon: String = STATE_ICONS[row.state]
 	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):
 		icon = VIEWED_ICON
@@ -569,11 +580,11 @@ func _draw_state_icon(row: Row, dy: float, shift: float) -> void:
 	if animation == null or animation.frames.is_empty():
 		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
 		if piece != null:
-			_rows_layer.draw_texture(piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
+			UiNodeCanvas.texture(_rows_layer, piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	_rows_layer.draw_texture(frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	UiNodeCanvas.texture(_rows_layer, frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
 
 
 ## [param animation]'s frame at [param time_ms], looping.
@@ -589,10 +600,9 @@ static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteDa
 	return animation.frames[-1]
 
 
-func _draw_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
+func _add_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
 	if font != null:
-		_rows_layer.draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				font_size, color)
+		UiNodeCanvas.text(_rows_layer, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)
 
 
 ## [param text] cut to [param width] px in [param font] ("..." when cut).

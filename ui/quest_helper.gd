@@ -170,8 +170,6 @@ func _ready() -> void:
 		opened = false
 		visible = false
 		save())
-	(get_node(CENTER) as Control).draw.connect(_draw_center)
-	(get_node(BODY) as Control).draw.connect(_draw_body)
 	refresh()
 
 
@@ -351,7 +349,7 @@ func _get_requirements(quest: QuestData) -> Array:
 	return lines
 
 
-## Rebuilds the size, the buttons and the drawing.
+## Rebuilds the size, the buttons and the strips and texts.
 func refresh() -> void:
 	if not is_node_ready():
 		return
@@ -378,9 +376,9 @@ func refresh() -> void:
 	(get_node(TITLE_NODE) as UiText).text = TITLE % listed.size()
 	_place_first_time()
 	for layer: NodePath in [CENTER, BODY]:
-		var node: Control = get_node(layer)
-		node.size = size
-		node.queue_redraw()
+		(get_node(layer) as Control).size = size
+	_add_center()
+	_add_body()
 	changed.emit()
 
 
@@ -432,8 +430,10 @@ func _on_delete(quest_id: int) -> void:
 	message_posted.emit(EXCLUDED % (quest.quest_name if quest != null else ""), ChatLog.GRAY)
 
 
-## The strips under the quest lines, one per 16-px line.
-func _draw_center() -> void:
+## The strips under the quest lines, one per 16-px line (made again on each refresh).
+func _add_center() -> void:
+	var strips: Control = get_node(CENTER)
+	UiNodeCanvas.clear(strips)
 	if layout == null:
 		return
 	@warning_ignore("integer_division")
@@ -441,15 +441,15 @@ func _draw_center() -> void:
 	# The client copies pieces onto its window canvas (no blending), so the 18-px strips spaced 16 px apart don't
 	# stack their alpha where they overlap: each draws only its 16 px here.
 	var center: SpriteData = layout.get_canvas(ROOT + "backgrndcenter")
-	var strips: Control = get_node(CENTER)
 	for row: int in rows:
 		if center != null:
-			strips.draw_texture_rect_region(center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
+			UiNodeCanvas.region(strips, center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
 					Rect2(0, 0, WIDTH, LINE))
 
 
-## The listed quests: each name, then its item and mob lines.
-func _draw_body() -> void:
+## The listed quests: each name, then its item and mob lines (made again on each refresh).
+func _add_body() -> void:
+	UiNodeCanvas.clear(get_node(BODY))
 	if layout == null or size.y <= MIN_HEIGHT:
 		return
 	var font: Font = Assets.ui_font(FONT_SIZE)
@@ -457,22 +457,22 @@ func _draw_body() -> void:
 	var y: int = FIRST_LINE
 	for quest_id: int in listed:
 		var quest: QuestData = Assets.quest(quest_id)
-		_draw_text(bold, QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), Vector2(TEXT_X, y))
+		_add_text(bold, QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), Vector2(TEXT_X, y))
 		var line_y: int = y + LINE
 		for requirement: Array in _get_requirements(quest):
 			var count: String = "%d / %d " % [requirement[0], requirement[1]]
 			var count_width: float = font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-			_draw_text(font, count, Vector2(TEXT_X, line_y))
-			_draw_text(font, QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
+			_add_text(font, count, Vector2(TEXT_X, line_y))
+			_add_text(font, QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
 					Vector2(TEXT_X + count_width, line_y))
 			line_y += LINE
 		y = line_y + LINE
 
 
-func _draw_text(font: Font, text: String, at: Vector2) -> void:
+func _add_text(font: Font, text: String, at: Vector2) -> void:
 	if font != null:
-		(get_node(BODY) as Control).draw_string(font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.BLACK)
+		UiNodeCanvas.text(get_node(BODY), font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text, FONT_SIZE,
+				Color.BLACK)
 
 
 ## The quest whose lines are under local y [param y], or 0.

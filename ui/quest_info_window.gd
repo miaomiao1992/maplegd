@@ -110,6 +110,16 @@ var _body: Control
 var _buttons: Dictionary[String, TextureButton] = {}
 
 
+var _repaint_queued: bool = false
+
+
+## Makes the layer's nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_add_body.call_deferred()
+
+
 static func create(quest_layout: UiLayoutData) -> QuestInfoWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
 	var window: QuestInfoWindow
@@ -172,12 +182,11 @@ func _add(node: CanvasItem, node_name: String) -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_body = get_node(BODY)
-	_body.draw.connect(_draw_body)
 	_portrait_player = get_node(PORTRAIT)
 	_scroll_bar = get_node(SCROLL)
 	_scroll_bar.scrolled.connect(func(first: int) -> void:
 		_scroll = first * SCROLL_STEP
-		_body.queue_redraw())
+		_queue_repaint())
 	for button_name: String in ["BtGiveup", "BtArlim", "BtClose"]:
 		_buttons[button_name] = get_node(button_name)
 	_buttons["BtClose"].pressed.connect(hide)
@@ -263,7 +272,7 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 			quest.quest_name, NAME_WIDTH)
 	(get_node(LEVEL) as UiText).text = _header
 	visible = true
-	_body.queue_redraw()
+	_queue_repaint()
 
 
 ## The NPC portrait's animation: the start NPC's while startable, else the completing NPC's (then the start NPC's);
@@ -320,7 +329,9 @@ func _add_section(texts: Array, boxed: bool, context: Dictionary, margin: int) -
 	_sections.append({"box": boxed, "entries": entries, "height": height})
 
 
-func _draw_body() -> void:
+func _add_body() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_body)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var bold: Font = Assets.ui_font(FONT_SIZE, true)
 	var top: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/t")
@@ -332,10 +343,10 @@ func _draw_body() -> void:
 		var text_top: int = y
 		if section["box"] and top != null and middle != null and bottom != null:
 			var bottom_y: int = y + height - bottom.texture.get_height()
-			_body.draw_texture(top.texture, Vector2(0, y))
-			_body.draw_texture_rect(middle.texture, Rect2(0, y + BOX_TEXT_TOP, middle.texture.get_width(),
-					bottom_y - y - BOX_TEXT_TOP), true)
-			_body.draw_texture(bottom.texture, Vector2(0, bottom_y))
+			UiNodeCanvas.texture(_body, top.texture, Vector2(0, y))
+			UiNodeCanvas.tiled(_body, middle.texture, Rect2(0, y + BOX_TEXT_TOP, middle.texture.get_width(),
+					bottom_y - y - BOX_TEXT_TOP))
+			UiNodeCanvas.texture(_body, bottom.texture, Vector2(0, bottom_y))
 			text_top += BOX_TEXT_TOP
 		for entry: Dictionary in section["entries"]:
 			var margin: int = entry["margin"]
@@ -343,12 +354,11 @@ func _draw_body() -> void:
 			for piece: DialogText.Piece in entry["pieces"]:
 				var at := Vector2(piece.rect.position) + origin
 				if piece.kind == DialogText.Kind.IMAGE:
-					_body.draw_texture(piece.texture, at)
+					UiNodeCanvas.texture(_body, piece.texture, at)
 				elif piece.kind == DialogText.Kind.TEXT:
 					var piece_font: Font = bold if piece.bold else font
 					if piece_font != null:
-						_body.draw_string(piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)),
-								piece.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, piece.color)
+						UiNodeCanvas.text(_body, piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)), piece.text, FONT_SIZE, piece.color)
 		y += height + SECTION_GAP
 
 
@@ -396,4 +406,4 @@ func _gui_input(event: InputEvent) -> void:
 	_scroll_bar.set_range(_scroll_bar.total, _scroll_bar.page, clampi(_scroll_bar.first + step, 0,
 			_scroll_bar.get_last_first()))
 	_scroll = _scroll_bar.first * SCROLL_STEP
-	_body.queue_redraw()
+	_queue_repaint()
