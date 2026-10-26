@@ -27,13 +27,6 @@ signal furniture_stood
 const BATTLE_LOCK_MS: int = 5000
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = "Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
-## The head bulb: its art and how high it hangs (quests.md 14a).
-const QUEST_BULB_UI: String = "QuestIcon"
-const QUEST_BULB: String = "12"
-const QUEST_BULB_TOP: int = -120
-const QUEST_BULB_RISE: int = -20
-
-
 ## The body and head ids of skin 0 ([constant AvatarLook.BODY_ID]; kept for the character creation window and the
 ## tests).
 const BODY_ID: int = AvatarLook.BODY_ID
@@ -50,8 +43,14 @@ const HEAD_ID: int = AvatarLook.HEAD_ID
 ]
 ## Level, job and ability points; the totals with equipment are worked out on [method spawn].
 @export var stats := CharacterStats.new()
-## Sitting on the map's seats, chairs and house furniture.
+## The parts of the character, helpers that [method tick] calls in its fixed order: the keys, attacks and skills,
+## its own moves, hits taken, seats, and the look.
+var input := PlayerInput.new(self)
+var combat := PlayerCombat.new(self)
+var mobility := PlayerMobility.new(self)
+var hits := PlayerHits.new(self)
 var seat := PlayerSeat.new(self)
+var wardrobe := PlayerLook.new(self)
 ## The hook the Sit key tries first ([member PlayerSeat.furniture_sit]; set by the field).
 var furniture_sit: Callable:
 	get:
@@ -67,7 +66,6 @@ var seats: Array[Vector2i]:
 ## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
 var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int:
 	return Packet.NO_PARTY_MASK
-var _quest_bulb: SpriteAnimationPlayer
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
 ## server's SKILL_COOLDOWN).
 var skill_cooldowns: Dictionary[int, Array] = { }
@@ -92,34 +90,22 @@ var battle_lock_until_ms: int = 0
 var channel_lock_until_ms: int = 0
 ## Where effects drawn above everything else go (set by the field); null draws them on the character.
 var top_layer: Node2D
-## The node in [member top_layer] that follows the character.
-var _top_anchor: Node2D
 ## The character's items as the server last reported them: tab → slot → [code][item id, count][/code] (the
 ## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = { }
 var body_attack := BodyAttack.new()
-## Taking hits: touches, mob attacks, obstacles and falls.
-var hits := PlayerHits.new(self)
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
-## The look's avatar, totals, shoe and transformation.
-var wardrobe := PlayerLook.new(self)
+## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
+var barehanded: bool = false
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
 ## The map's portals, set by the field.
 var portals: PortalList
-## Teleports, Rush's dash and the portals.
-var mobility := PlayerMobility.new(self)
 ## Field time of the latest tick.
 var field_time_ms: int = 0
-## Attacks, skills, buffs and the shots in flight.
-var combat := PlayerCombat.new(self)
-## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
-var barehanded: bool = false
-## The keys: held directions and the attack and skill requests.
-var input := PlayerInput.new(self)
 ## While the chat input has the keyboard, the character reads no keys ([member PlayerInput.keys_blocked]).
 var keys_blocked: bool:
 	get:
@@ -132,6 +118,11 @@ var frozen_field: bool:
 		return input.frozen_field
 	set(value):
 		input.frozen_field = value
+
+## The node in [member top_layer] that follows the character.
+var _top_anchor: Node2D
+## The head bulb, while shown.
+var _quest_bulb: QuestBulb
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -198,7 +189,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		_track(controller)
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
-	_place_quest_bulb()
+	if _quest_bulb != null:
+		_quest_bulb.place(avatar.get_height())
 	_place_disease_art()
 	_sync_after_tick()
 
@@ -326,8 +318,7 @@ func apply_sit(new_seat: int, new_chair: int) -> void:
 	seat.apply_sit(new_seat, new_chair)
 
 
-## The head bulb (quests.md 14a): UI/QuestIcon.img "12" centered over the character at
-## y = max(−120, −20 − the avatar's height), shown while a selfStart quest can start.
+## Shows or removes the head bulb (quests.md 14a; [QuestBulb]), shown while a selfStart quest can start.
 func set_quest_bulb(shown: bool) -> void:
 	if shown == (_quest_bulb != null):
 		return
@@ -335,29 +326,16 @@ func set_quest_bulb(shown: bool) -> void:
 		_quest_bulb.queue_free()
 		_quest_bulb = null
 		return
-	var icons: UiLayoutData = Assets.ui_layout(QUEST_BULB_UI)
-	# The bulb's controller-mode variant (ui.md "Controller" 6: 12 → 41).
-	var bulb: String = str(ClientQuests.CONTROLLER_ICONS[int(QUEST_BULB)]) if ControllerInput.mode else QUEST_BULB
-	var animation: SpriteAnimationData = icons.get_animation(bulb) if icons != null else null
-	if animation == null:
+	_quest_bulb = QuestBulb.create()
+	if _quest_bulb == null:
 		return
-	_quest_bulb = SpriteAnimationPlayer.new()
-	_quest_bulb.animation = animation
 	add_child(_quest_bulb)
-	_place_quest_bulb()
+	_quest_bulb.place(avatar.get_height())
 
 
 ## The bulb's current frame bounds in the field (a release inside opens its menu); empty without a bulb.
 func get_quest_bulb_rect() -> Rect2:
-	if _quest_bulb == null or _quest_bulb.animation == null or _quest_bulb.animation.frames.is_empty():
-		return Rect2()
-	var frame: SpriteData = _quest_bulb.animation.frames[0]
-	return Rect2(position + _quest_bulb.position - Vector2(frame.origin), frame.texture.get_size())
-
-
-func _place_quest_bulb() -> void:
-	if _quest_bulb != null:
-		_quest_bulb.position = Vector2(0, maxi(QUEST_BULB_TOP, QUEST_BULB_RISE - avatar.get_height()))
+	return _quest_bulb.get_field_rect(position) if _quest_bulb != null else Rect2()
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
