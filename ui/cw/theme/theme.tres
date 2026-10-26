@@ -1,0 +1,140 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="arial_11"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
+
+[sub_resource type="StyleBoxEmpty" id="BlackEdit"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="BlackEditInset"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+
+[sub_resource type="StyleBoxEmpty" id="BlackEditSmall"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="BlackEditSmallInset"]
+content_margin_left = 2.0
+
+[sub_resource type="StyleBoxFlat" id="BoxedEdit"]
+content_margin_left = 3.0
+content_margin_top = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.93333334, 0.93333334, 0.93333334, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64705884, 0.6313726, 0.59607846, 1)
+
+[sub_resource type="StyleBoxEmpty" id="CaretOnlyTextEdit"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="GrayEdit"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="HintEdit"]
+content_margin_left = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="HintEditNarrow"]
+content_margin_left = 3.0
+
+[sub_resource type="StyleBoxEmpty" id="LoginEdit"]
+content_margin_left = 6.0
+
+[sub_resource type="StyleBoxEmpty" id="LoginEditTight"]
+content_margin_left = 0.0
+
+[resource]
+BlackEdit/base_type = &"LineEdit"
+BlackEdit/colors/caret_color = Color(0, 0, 0, 1)
+BlackEdit/colors/font_color = Color(0, 0, 0, 1)
+BlackEdit/font_sizes/font_size = 12
+BlackEdit/fonts/font = ExtResource("arial_12")
+BlackEdit/styles/focus = SubResource("BlackEdit")
+BlackEdit/styles/normal = SubResource("BlackEdit")
+BlackEdit/styles/read_only = SubResource("BlackEdit")
+BlackEditInset/base_type = &"LineEdit"
+BlackEditInset/colors/caret_color = Color(0, 0, 0, 1)
+BlackEditInset/colors/font_color = Color(0, 0, 0, 1)
+BlackEditInset/font_sizes/font_size = 12
+BlackEditInset/fonts/font = ExtResource("arial_12")
+BlackEditInset/styles/focus = SubResource("BlackEditInset")
+BlackEditInset/styles/normal = SubResource("BlackEditInset")
+BlackEditInset/styles/read_only = SubResource("BlackEditInset")
+BlackEditSmall/base_type = &"LineEdit"
+BlackEditSmall/colors/caret_color = Color(0, 0, 0, 1)
+BlackEditSmall/colors/font_color = Color(0, 0, 0, 1)
+BlackEditSmall/font_sizes/font_size = 11
+BlackEditSmall/fonts/font = ExtResource("arial_11")
+BlackEditSmall/styles/focus = SubResource("BlackEditSmall")
+BlackEditSmall/styles/normal = SubResource("BlackEditSmall")
+BlackEditSmall/styles/read_only = SubResource("BlackEditSmall")
+BlackEditSmallInset/base_type = &"LineEdit"
+BlackEditSmallInset/colors/caret_color = Color(0, 0, 0, 1)
+BlackEditSmallInset/colors/font_color = Color(0, 0, 0, 1)
+BlackEditSmallInset/font_sizes/font_size = 11
+BlackEditSmallInset/fonts/font = ExtResource("arial_11")
+BlackEditSmallInset/styles/focus = SubResource("BlackEditSmallInset")
+BlackEditSmallInset/styles/normal = SubResource("BlackEditSmallInset")
+BlackEditSmallInset/styles/read_only = SubResource("BlackEditSmallInset")
+BoxedEdit/base_type = &"LineEdit"
+BoxedEdit/colors/caret_color = Color(0, 0, 0, 1)
+BoxedEdit/colors/font_color = Color(0, 0, 0, 1)
+BoxedEdit/font_sizes/font_size = 12
+BoxedEdit/fonts/font = ExtResource("arial_12")
+BoxedEdit/styles/focus = SubResource("BoxedEdit")
+BoxedEdit/styles/normal = SubResource("BoxedEdit")
+BoxedEdit/styles/read_only = SubResource("BoxedEdit")
+CaretOnlyTextEdit/base_type = &"TextEdit"
+CaretOnlyTextEdit/colors/caret_color = Color(0, 0, 0, 1)
+CaretOnlyTextEdit/colors/font_color = Color(1, 1, 1, 0)
+CaretOnlyTextEdit/colors/font_selected_color = Color(1, 1, 1, 0)
+CaretOnlyTextEdit/constants/line_spacing = -3
+CaretOnlyTextEdit/font_sizes/font_size = 11
+CaretOnlyTextEdit/fonts/font = ExtResource("arial_11")
+CaretOnlyTextEdit/styles/focus = SubResource("CaretOnlyTextEdit")
+CaretOnlyTextEdit/styles/normal = SubResource("CaretOnlyTextEdit")
+CaretOnlyTextEdit/styles/read_only = SubResource("CaretOnlyTextEdit")
+GrayEdit/base_type = &"LineEdit"
+GrayEdit/colors/caret_color = Color(0, 0, 0, 1)
+GrayEdit/colors/font_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
+GrayEdit/font_sizes/font_size = 12
+GrayEdit/fonts/font = ExtResource("arial_12")
+GrayEdit/styles/focus = SubResource("GrayEdit")
+GrayEdit/styles/normal = SubResource("GrayEdit")
+GrayEdit/styles/read_only = SubResource("GrayEdit")
+HintEdit/base_type = &"LineEdit"
+HintEdit/colors/caret_color = Color(0, 0, 0, 1)
+HintEdit/colors/font_color = Color(0, 0, 0, 1)
+HintEdit/colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+HintEdit/colors/font_uneditable_color = Color(0, 0, 0, 1)
+HintEdit/font_sizes/font_size = 12
+HintEdit/fonts/font = ExtResource("arial_12")
+HintEdit/styles/focus = SubResource("HintEdit")
+HintEdit/styles/normal = SubResource("HintEdit")
+HintEdit/styles/read_only = SubResource("HintEdit")
+HintEditNarrow/base_type = &"LineEdit"
+HintEditNarrow/colors/caret_color = Color(0, 0, 0, 1)
+HintEditNarrow/colors/font_color = Color(0, 0, 0, 1)
+HintEditNarrow/colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
+HintEditNarrow/font_sizes/font_size = 12
+HintEditNarrow/fonts/font = ExtResource("arial_12")
+HintEditNarrow/styles/focus = SubResource("HintEditNarrow")
+HintEditNarrow/styles/normal = SubResource("HintEditNarrow")
+LoginEdit/base_type = &"LineEdit"
+LoginEdit/colors/font_color = Color(1, 1, 1, 1)
+LoginEdit/constants/minimum_character_width = 0
+LoginEdit/font_sizes/font_size = 12
+LoginEdit/fonts/font = ExtResource("arial_12")
+LoginEdit/styles/focus = SubResource("LoginEdit")
+LoginEdit/styles/normal = SubResource("LoginEdit")
+LoginEdit/styles/read_only = SubResource("LoginEdit")
+LoginEditTight/base_type = &"LineEdit"
+LoginEditTight/colors/font_color = Color(1, 1, 1, 1)
+LoginEditTight/constants/minimum_character_width = 0
+LoginEditTight/font_sizes/font_size = 12
+LoginEditTight/fonts/font = ExtResource("arial_12")
+LoginEditTight/styles/focus = SubResource("LoginEditTight")
+LoginEditTight/styles/normal = SubResource("LoginEditTight")
+LoginEditTight/styles/read_only = SubResource("LoginEditTight")
