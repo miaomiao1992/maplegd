@@ -40,7 +40,7 @@ func register(router: MessageRouter) -> void:
 func bind_hud() -> void:
 	hud.info_requested.connect(
 		func(character_id: int) -> void:
-			send(Packet.character_info_request(character_id)),
+			send(FamePackets.character_info_request(character_id)),
 	)
 	field.party_client.changed.connect(refresh_party_bars)
 	field.party_client.changed.connect(hud.refresh_user_list)
@@ -247,7 +247,7 @@ func check_double_click(point: Vector2) -> void:
 	if target_id != 0:
 		click_target = target_id
 	if _character_clicks.press(click_target, Time.get_ticks_msec()):
-		field.connection.send(Packet.character_info_request(target_id, pet_owner != 0))
+		field.connection.send(FamePackets.character_info_request(target_id, pet_owner != 0))
 
 
 ## The character (another player, or the local one when [param with_self]) whose box holds [param point], or null.
@@ -292,7 +292,7 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 			"BtInfo",
 			func() -> void:
 				if find_id.call() != 0:
-					field.connection.send(Packet.character_info_request(find_id.call())),
+					field.connection.send(FamePackets.character_info_request(find_id.call())),
 		],
 		[
 			"BtSave",

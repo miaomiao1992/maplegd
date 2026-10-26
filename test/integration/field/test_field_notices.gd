@@ -27,7 +27,7 @@ func test_character_info_of_someone_on_the_map() -> void:
 	)
 	var asker: ClientSession = harness.join("Asker", Helpers.HENESYS)
 	harness.step(target)
-	harness.send(asker, Packet.character_info_request(target.character.id, true))
+	harness.send(asker, FamePackets.character_info_request(target.character.id, true))
 	var replies: Array[Dictionary] = harness.step(asker)
 	assert_eq(Harness.ops(replies), [Packet.CHARACTER_INFO] as Array[int])
 	var info: Dictionary = replies[0].duplicate()
@@ -41,7 +41,7 @@ func test_character_info_of_someone_on_the_map() -> void:
 func test_character_info_of_someone_elsewhere_is_ignored() -> void:
 	var target: ClientSession = harness.join("Away", Helpers.EMPTY_HOUSE)
 	var asker: ClientSession = harness.join("Asker", Helpers.HENESYS)
-	harness.send(asker, Packet.character_info_request(target.character.id))
+	harness.send(asker, FamePackets.character_info_request(target.character.id))
 	assert_eq(harness.step(asker), [] as Array[Dictionary])
 
 
@@ -54,10 +54,10 @@ func test_fame_raises_the_target_once_a_day() -> void:
 	var taker: ClientSession = harness.join("Taker", Helpers.HENESYS)
 	harness.step(giver)
 	Harness.take(taker)
-	harness.send(giver, Packet.fame(taker.character.id, true))
+	harness.send(giver, FamePackets.fame(taker.character.id, true))
 	var replies: Array[Dictionary] = harness.step(giver)
-	var given: Dictionary = Packet.fame_result(
-		Packet.FAME_RESULT_GIVEN,
+	var given: Dictionary = FamePackets.fame_result(
+		FamePackets.RESULT_GIVEN,
 		"Taker",
 		true,
 		1,
@@ -67,15 +67,15 @@ func test_fame_raises_the_target_once_a_day() -> void:
 	assert_eq(taker.character.stats.fame, 1)
 	var received: Array[Dictionary] = [
 		Packet.stat_changed({ "fame": 1 }),
-		Packet.fame_result(Packet.FAME_RESULT_RECEIVED, "Giver", true),
+		FamePackets.fame_result(FamePackets.RESULT_RECEIVED, "Giver", true),
 	]
 	assert_eq(Harness.take(taker), received)
 	var other: ClientSession = harness.join("Other", Helpers.HENESYS)
 	Harness.take(giver)
-	harness.send(giver, Packet.fame(other.character.id, false))
+	harness.send(giver, FamePackets.fame(other.character.id, false))
 	assert_eq(
 		harness.step(giver),
-		[Packet.fame_result(Packet.FAME_RESULT_TODAY)] as Array[Dictionary],
+		[FamePackets.fame_result(FamePackets.RESULT_TODAY)] as Array[Dictionary],
 	)
 	assert_eq(other.character.stats.fame, 0)
 
@@ -84,21 +84,21 @@ func test_fame_refusals() -> void:
 	var low: ClientSession = harness.join("Low", Helpers.HENESYS, Helpers.make_stats("Low", 9))
 	var target: ClientSession = harness.join("Target", Helpers.HENESYS)
 	Harness.take(low)
-	harness.send(low, Packet.fame(target.character.id, true))
+	harness.send(low, FamePackets.fame(target.character.id, true))
 	assert_eq(
 		harness.step(low),
-		[Packet.fame_result(Packet.FAME_RESULT_LOW_LEVEL)] as Array[Dictionary],
+		[FamePackets.fame_result(FamePackets.RESULT_LOW_LEVEL)] as Array[Dictionary],
 	)
-	harness.send(low, Packet.fame(low.character.id, true))
+	harness.send(low, FamePackets.fame(low.character.id, true))
 	assert_eq(
 		harness.step(low),
-		[Packet.fame_result(Packet.FAME_RESULT_BAD_NAME)] as Array[Dictionary],
+		[FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary],
 		"self",
 	)
-	harness.send(low, Packet.fame(424242, true))
+	harness.send(low, FamePackets.fame(424242, true))
 	assert_eq(
 		harness.step(low),
-		[Packet.fame_result(Packet.FAME_RESULT_BAD_NAME)] as Array[Dictionary],
+		[FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary],
 	)
 
 
@@ -109,12 +109,12 @@ func test_fame_for_the_same_target_waits_a_month() -> void:
 		Helpers.make_stats("Giver", 15),
 	)
 	var taker: ClientSession = harness.join("Taker", Helpers.HENESYS)
-	harness.send(giver, Packet.fame(taker.character.id, true))
+	harness.send(giver, FamePackets.fame(taker.character.id, true))
 	harness.step(giver)
 	# A new day, the same target.
 	ServerBuddies.get_social(giver.character)["fame_day"] = "2000-01-01"
-	harness.send(giver, Packet.fame(taker.character.id, true))
-	var expected: Array[Dictionary] = [Packet.fame_result(Packet.FAME_RESULT_THIS_MONTH)]
+	harness.send(giver, FamePackets.fame(taker.character.id, true))
+	var expected: Array[Dictionary] = [FamePackets.fame_result(FamePackets.RESULT_THIS_MONTH)]
 	assert_eq(harness.step(giver), expected)
 	assert_eq(taker.character.stats.fame, 1)
 

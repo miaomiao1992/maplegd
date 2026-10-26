@@ -84,7 +84,7 @@ static func create() -> CharacterInfoWindow:
 	return window
 
 
-## Shows [param info] ([method Packet.character_info]'s fields).
+## Shows [param info] ([method FamePackets.character_info]'s fields).
 func show_info(info: Dictionary, is_own: bool) -> void:
 	character_id = int(info["character_id"])
 	character_name = str(info["name"])

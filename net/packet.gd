@@ -460,8 +460,8 @@ const BUDDY_INVITE: int = CLONE_OP_BASE + 122
 const BUDDY_LOGIN: int = CLONE_OP_BASE + 123
 const BUDDY_LOCATION: int = CLONE_OP_BASE + 124
 ## Character info and fame (characters.md "Fame"): the info request ("character_id") and its answer ("character_id",
-## "name", "level", "job", "fame", "look"); a fame request ("character_id", "up") and its result ("result" FAME_*,
-## "name", "up", "fame", "character_id").
+## "name", "level", "job", "fame", "look"); a fame request ("character_id", "up") and its result ("result" RESULT_*,
+## "name", "up", "fame", "character_id"). Sub-codes and builders: [FamePackets].
 const CHARACTER_INFO_REQUEST: int = CLONE_OP_BASE + 125
 const CHARACTER_INFO: int = CLONE_OP_BASE + 126
 const FAME: int = CLONE_OP_BASE + 127
@@ -525,12 +525,6 @@ const MINI_ROOM_BALLOON: int = CLONE_OP_BASE + 138
 ## "listings", STATE "state", SOLD "sold" "total_sales" "total_received", RESULT "result").
 const PLAYER_SHOP: int = CLONE_OP_BASE + 139
 const PLAYER_SHOP_EVENT: int = CLONE_OP_BASE + 140
-const FAME_RESULT_GIVEN: int = 0
-const FAME_RESULT_BAD_NAME: int = 1
-const FAME_RESULT_LOW_LEVEL: int = 2
-const FAME_RESULT_TODAY: int = 3
-const FAME_RESULT_THIS_MONTH: int = 4
-const FAME_RESULT_RECEIVED: int = 5
 const INVITE_DECLINED: int = 0
 const INVITE_ACCEPTED: int = 1
 ## The invitee's client refused on its own: a dialog was open or the same invite is pending.
@@ -1512,63 +1506,6 @@ static func item_megaphone_line(double: bool, lines: Array[Dictionary], channel:
 
 static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:
 	return { "op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon }
-
-
-## [param show_pet]: the request came from a double-click on the pet, and the reply opens its panel (pets.md "The pet
-## panel").
-static func character_info_request(character_id: int, show_pet: bool = false) -> Dictionary:
-	return { "op": CHARACTER_INFO_REQUEST, "character_id": character_id, "show_pet": show_pet }
-
-
-## [param citizenship]: the character's citizenship record text ([constant Citizenship.RECORD]);
-## [param account_citizen]: whether any character of its account has citizenship; [param pet_info]: the summoned pet
-## ({"item_id", "name", "level", "closeness", "fullness", "equip"}; empty without one; ui-windows.md 846).
-static func character_info(
-	character_id: int,
-	character_name: String,
-	level: int,
-	job: int,
-	fame_value: int,
-	look: Array,
-	items: Array,
-	citizenship: String = "",
-	account_citizen: bool = false,
-	pet_info: Dictionary = { },
-) -> Dictionary:
-	return {
-		"op": CHARACTER_INFO,
-		"character_id": character_id,
-		"name": character_name,
-		"level": level,
-		"job": job,
-		"fame": fame_value,
-		"look": look,
-		"items": items,
-		"citizenship": citizenship,
-		"account_citizen": account_citizen,
-		"pet": pet_info,
-	}
-
-
-static func fame(character_id: int, up: bool) -> Dictionary:
-	return { "op": FAME, "character_id": character_id, "up": up }
-
-
-static func fame_result(
-	result: int,
-	character_name: String = "",
-	up: bool = true,
-	new_fame: int = 0,
-	character_id: int = 0,
-) -> Dictionary:
-	return {
-		"op": FAME_RESULT,
-		"result": result,
-		"name": character_name,
-		"up": up,
-		"fame": new_fame,
-		"character_id": character_id,
-	}
 
 
 static func group_chat(kind: int, recipients: Array, text: String) -> Dictionary:

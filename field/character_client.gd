@@ -84,7 +84,7 @@ func register(router: MessageRouter) -> void:
 func bind_hud() -> void:
 	hud.fame_wanted.connect(
 		func(character_id: int, up: bool) -> void:
-			send(Packet.fame(character_id, up)),
+			send(FamePackets.fame(character_id, up)),
 	)
 	hud.buff_tray.cancel_requested.connect(
 		func(skill_id: int) -> void:
@@ -499,20 +499,20 @@ func _show_fame_result(message: Dictionary) -> void:
 	var up: bool = bool(message.get("up", true))
 	var text: String = FAME_ERROR
 	match int(message["result"]):
-		Packet.FAME_RESULT_GIVEN:
+		FamePackets.RESULT_GIVEN:
 			text = (FAME_RAISED if up else FAME_DROPPED) % name_text
 			fame_blocked = true
 			hud.update_character_info_fame(int(message.get("character_id", 0)), int(message.get("fame", 0)))
-		Packet.FAME_RESULT_BAD_NAME:
+		FamePackets.RESULT_BAD_NAME:
 			text = FAME_BAD_NAME
-		Packet.FAME_RESULT_LOW_LEVEL:
+		FamePackets.RESULT_LOW_LEVEL:
 			text = FAME_LOW_LEVEL % Fame.MIN_LEVEL
-		Packet.FAME_RESULT_TODAY:
+		FamePackets.RESULT_TODAY:
 			text = FAME_TODAY
 			fame_blocked = true
-		Packet.FAME_RESULT_THIS_MONTH:
+		FamePackets.RESULT_THIS_MONTH:
 			text = FAME_THIS_MONTH
-		Packet.FAME_RESULT_RECEIVED:
+		FamePackets.RESULT_RECEIVED:
 			text = (FAME_WAS_RAISED if up else FAME_WAS_DROPPED) % [name_text, field.player_stats.character_name]
 	hud.chat_log.add_line(text, ChatType.SYSTEM)
 	hud.set_fame_blocked(fame_blocked)

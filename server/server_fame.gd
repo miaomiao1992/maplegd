@@ -15,7 +15,7 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 	if target == null:
 		return
 	var stats: CharacterStats = target.character.stats
-	var reply: Dictionary = Packet.character_info(
+	var reply: Dictionary = FamePackets.character_info(
 		target.character.id,
 		stats.character_name,
 		stats.level,
@@ -55,30 +55,30 @@ static func give(session: ClientSession, message: Dictionary) -> void:
 	var up: bool = bool(message.get("up", true))
 	var target: ClientSession = _find_in_map(session, int(message.get("character_id", 0)))
 	if target == null or target == session:
-		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_BAD_NAME))
+		session.send_to_client(FamePackets.fame_result(FamePackets.RESULT_BAD_NAME))
 		return
 	if giver.stats.level < Fame.MIN_LEVEL:
-		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_LOW_LEVEL))
+		session.send_to_client(FamePackets.fame_result(FamePackets.RESULT_LOW_LEVEL))
 		return
 	var social: Dictionary = ServerBuddies.get_social(giver)
 	var today: String = Time.get_date_string_from_system()
 	if str(social.get("fame_day", "")) == today:
-		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_TODAY))
+		session.send_to_client(FamePackets.fame_result(FamePackets.RESULT_TODAY))
 		return
 	var given: Dictionary = social.get_or_add("fame_log", { })
 	var now: int = int(Time.get_unix_time_from_system())
 	var key: String = str(target.character.id)
 	if given.has(key) and now - int(given[key]) < MONTH_SECONDS:
-		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_THIS_MONTH))
+		session.send_to_client(FamePackets.fame_result(FamePackets.RESULT_THIS_MONTH))
 		return
 	social["fame_day"] = today
 	given[key] = now
 	var stats: CharacterStats = target.character.stats
 	stats.fame += 1 if up else -1
 	target.send_to_client(Packet.stat_changed(target.character.get_stat_values(["fame"])))
-	target.send_to_client(Packet.fame_result(Packet.FAME_RESULT_RECEIVED, giver.stats.character_name, up))
+	target.send_to_client(FamePackets.fame_result(FamePackets.RESULT_RECEIVED, giver.stats.character_name, up))
 	session.send_to_client(
-		Packet.fame_result(Packet.FAME_RESULT_GIVEN, stats.character_name, up, stats.fame, target.character.id)
+		FamePackets.fame_result(FamePackets.RESULT_GIVEN, stats.character_name, up, stats.fame, target.character.id)
 	)
 
 
