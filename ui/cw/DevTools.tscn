@@ -3,53 +3,53 @@
 [ext_resource type="Script" path="res://ui/dev_tools_window.gd" id="1_67ryy"]
 [ext_resource type="Script" path="res://ui/dev_search_box.gd" id="2_nkcfa"]
 
-[node name="DevTools" type="Control" unique_id=1830832325]
+[node name="DevTools" type="Control" unique_id=329769948]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 460.0
-offset_bottom = 420.0
+offset_right = 540.0
+offset_bottom = 470.0
 script = ExtResource("1_67ryy")
 
-[node name="Panel" type="PanelContainer" parent="." unique_id=1545840693]
+[node name="Panel" type="PanelContainer" parent="." unique_id=570343095]
 layout_mode = 0
-offset_right = 460.0
-offset_bottom = 420.0
+offset_right = 540.0
+offset_bottom = 470.0
 
-[node name="Box" type="VBoxContainer" parent="Panel" unique_id=920281394]
+[node name="Box" type="VBoxContainer" parent="Panel" unique_id=1911312132]
 layout_mode = 2
 
-[node name="TitleBar" type="HBoxContainer" parent="Panel/Box" unique_id=782964657]
+[node name="TitleBar" type="HBoxContainer" parent="Panel/Box" unique_id=1115465178]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Panel/Box/TitleBar" unique_id=595005208]
+[node name="Title" type="Label" parent="Panel/Box/TitleBar" unique_id=256748135]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 text = "Dev Tools (F8)"
 
-[node name="Close" type="Button" parent="Panel/Box/TitleBar" unique_id=957334807]
+[node name="Close" type="Button" parent="Panel/Box/TitleBar" unique_id=2048646665]
 layout_mode = 2
 text = "X"
 
-[node name="Tabs" type="TabContainer" parent="Panel/Box" unique_id=1947055840]
+[node name="Tabs" type="TabContainer" parent="Panel/Box" unique_id=876879471]
 layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
 
-[node name="Rates" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=844389794]
+[node name="Rates" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1887679225]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="exp_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=300531229]
+[node name="exp_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=466962077]
 layout_mode = 2
 
-[node name="@Label@23" type="Label" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=434917455]
+[node name="@Label@188" type="Label" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=579757808]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "EXP rate"
 
-[node name="exp_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=2064410526]
+[node name="exp_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=842780696]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 max_value = 1000.0
@@ -57,15 +57,15 @@ step = 0.1
 value = 1.0
 suffix = "x"
 
-[node name="meso_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=908147790]
+[node name="meso_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=79338049]
 layout_mode = 2
 
-[node name="@Label@26" type="Label" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=892556067]
+[node name="@Label@191" type="Label" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=857019466]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Meso rate"
 
-[node name="meso_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=406504866]
+[node name="meso_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=349298706]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 max_value = 1000.0
@@ -73,15 +73,15 @@ step = 0.1
 value = 1.0
 suffix = "x"
 
-[node name="drop_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=24077848]
+[node name="drop_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=1118169771]
 layout_mode = 2
 
-[node name="@Label@29" type="Label" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=1789966707]
+[node name="@Label@194" type="Label" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=867703944]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Drop rate"
 
-[node name="drop_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=1256799437]
+[node name="drop_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=1902220642]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 max_value = 1000.0
@@ -89,217 +89,1077 @@ step = 0.1
 value = 1.0
 suffix = "x"
 
-[node name="drop_all" type="CheckButton" parent="Panel/Box/Tabs/Rates" unique_id=1577348741]
+[node name="drop_all" type="CheckButton" parent="Panel/Box/Tabs/Rates" unique_id=2081301441]
 layout_mode = 2
 text = "Mobs drop everything they can"
 
-[node name="Cheats" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=2066721860]
+[node name="Cheats" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=977848831]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="god_mode" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1392948815]
+[node name="god_mode" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1190439197]
 layout_mode = 2
 text = "Godmode (no damage, no MP spent)"
 
-[node name="sure_scrolls" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=849875087]
+[node name="sure_scrolls" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1387220144]
 layout_mode = 2
 text = "Scrolls always succeed"
 
-[node name="freeze_pet" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1257628259]
+[node name="freeze_pet" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1636776369]
 layout_mode = 2
 text = "Freeze pet fullness"
 
-[node name="Warp" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1862601143]
+[node name="Warp" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1939765356]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 2
 
-[node name="@Label@5" type="Label" parent="Panel/Box/Tabs/Warp" unique_id=596887263]
+[node name="@Label@5" type="Label" parent="Panel/Box/Tabs/Warp" unique_id=663790354]
 layout_mode = 2
 text = "Teleport to a map"
+autowrap_mode = 3
 
-[node name="map" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=2022093592]
+[node name="map" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=394232677]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
 categories = PackedStringArray("maps")
 placeholder = "Map name or id"
 
-[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/map" unique_id=930061023]
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/map" unique_id=1930414242]
 layout_mode = 2
 placeholder_text = "Map name or id"
 clear_button_enabled = true
 
-[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Warp/map" unique_id=73516590]
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Warp/map" unique_id=1686860546]
 visible = false
 top_level = true
 z_index = 10
 layout_mode = 2
 
-[node name="warp" type="Button" parent="Panel/Box/Tabs/Warp" unique_id=569179448]
+[node name="warp" type="Button" parent="Panel/Box/Tabs/Warp" unique_id=1541097574]
 layout_mode = 2
 text = "Teleport"
 
-[node name="@Label@8" type="Label" parent="Panel/Box/Tabs/Warp" unique_id=691977583]
+[node name="@Label@8" type="Label" parent="Panel/Box/Tabs/Warp" unique_id=1092385646]
 layout_mode = 2
 text = "Talk to an NPC"
+autowrap_mode = 3
 
-[node name="npc" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=2140024291]
+[node name="npc" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=1162973057]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
 categories = PackedStringArray("npcs")
 placeholder = "NPC name or id"
 
-[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/npc" unique_id=2005299289]
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/npc" unique_id=1632713492]
 layout_mode = 2
 placeholder_text = "NPC name or id"
 clear_button_enabled = true
 
-[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Warp/npc" unique_id=1779547797]
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Warp/npc" unique_id=450202213]
 visible = false
 top_level = true
 z_index = 10
 layout_mode = 2
 
-[node name="talk" type="Button" parent="Panel/Box/Tabs/Warp" unique_id=1714725865]
+[node name="talk" type="Button" parent="Panel/Box/Tabs/Warp" unique_id=363164356]
 layout_mode = 2
 text = "Talk"
 
-[node name="Spawn" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=2065952711]
+[node name="Spawn" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=102848143]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 3
 
-[node name="@Label@11" type="Label" parent="Panel/Box/Tabs/Spawn" unique_id=1462603749]
+[node name="@Label@11" type="Label" parent="Panel/Box/Tabs/Spawn" unique_id=246419140]
 layout_mode = 2
 text = "Spawn a mob at your position"
+autowrap_mode = 3
 
-[node name="mob" type="VBoxContainer" parent="Panel/Box/Tabs/Spawn" unique_id=207945296]
+[node name="mob" type="VBoxContainer" parent="Panel/Box/Tabs/Spawn" unique_id=1104131503]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
 categories = PackedStringArray("mobs")
 placeholder = "Mob name or id"
 
-[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Spawn/mob" unique_id=1993530935]
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Spawn/mob" unique_id=884827828]
 layout_mode = 2
 placeholder_text = "Mob name or id"
 clear_button_enabled = true
 
-[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Spawn/mob" unique_id=236818998]
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Spawn/mob" unique_id=48338625]
 visible = false
 top_level = true
 z_index = 10
 layout_mode = 2
 
-[node name="mob_count_row" type="HBoxContainer" parent="Panel/Box/Tabs/Spawn" unique_id=1494528189]
+[node name="mob_count_row" type="HBoxContainer" parent="Panel/Box/Tabs/Spawn" unique_id=1918860326]
 layout_mode = 2
 
-[node name="@Label@14" type="Label" parent="Panel/Box/Tabs/Spawn/mob_count_row" unique_id=1144100582]
+[node name="@Label@14" type="Label" parent="Panel/Box/Tabs/Spawn/mob_count_row" unique_id=1534094829]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Amount"
 
-[node name="mob_count" type="SpinBox" parent="Panel/Box/Tabs/Spawn/mob_count_row" unique_id=339670676]
+[node name="mob_count" type="SpinBox" parent="Panel/Box/Tabs/Spawn/mob_count_row" unique_id=636303513]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 min_value = 1.0
 value = 1.0
 
-[node name="spawn" type="Button" parent="Panel/Box/Tabs/Spawn" unique_id=63233326]
+[node name="spawn" type="Button" parent="Panel/Box/Tabs/Spawn" unique_id=1514954054]
 layout_mode = 2
 text = "Spawn"
 
-[node name="Items" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1317281550]
+[node name="Items" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1097235625]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 4
 
-[node name="@Label@17" type="Label" parent="Panel/Box/Tabs/Items" unique_id=1762550532]
+[node name="@Label@17" type="Label" parent="Panel/Box/Tabs/Items" unique_id=1836774906]
 layout_mode = 2
 text = "Make an item"
+autowrap_mode = 3
 
-[node name="item" type="VBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1799106409]
+[node name="item" type="VBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1161808110]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
 categories = PackedStringArray("items", "equips")
 placeholder = "Item name or id"
 
-[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Items/item" unique_id=2054577696]
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Items/item" unique_id=1992114671]
 layout_mode = 2
 placeholder_text = "Item name or id"
 clear_button_enabled = true
 
-[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Items/item" unique_id=276186136]
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Items/item" unique_id=9208780]
 visible = false
 top_level = true
 z_index = 10
 layout_mode = 2
 
-[node name="item_count_row" type="HBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1127207830]
+[node name="item_count_row" type="HBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1346719602]
 layout_mode = 2
 
-[node name="@Label@20" type="Label" parent="Panel/Box/Tabs/Items/item_count_row" unique_id=2106672969]
+[node name="@Label@20" type="Label" parent="Panel/Box/Tabs/Items/item_count_row" unique_id=141605586]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Amount"
 
-[node name="item_count" type="SpinBox" parent="Panel/Box/Tabs/Items/item_count_row" unique_id=1781714165]
+[node name="item_count" type="SpinBox" parent="Panel/Box/Tabs/Items/item_count_row" unique_id=1843103765]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 min_value = 1.0
 max_value = 9999.0
 value = 1.0
 
-[node name="best" type="CheckButton" parent="Panel/Box/Tabs/Items" unique_id=2010892005]
+[node name="best" type="CheckButton" parent="Panel/Box/Tabs/Items" unique_id=744256166]
 layout_mode = 2
 text = "Equips get the highest stat rolls"
 
-[node name="ItemButtons" type="HBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=60795814]
+[node name="ItemButtons" type="HBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1528686791]
 layout_mode = 2
 
-[node name="give" type="Button" parent="Panel/Box/Tabs/Items/ItemButtons" unique_id=1513450495]
+[node name="give" type="Button" parent="Panel/Box/Tabs/Items/ItemButtons" unique_id=1296470062]
 layout_mode = 2
 text = "Put in inventory"
 
-[node name="drop" type="Button" parent="Panel/Box/Tabs/Items/ItemButtons" unique_id=1483940414]
+[node name="drop" type="Button" parent="Panel/Box/Tabs/Items/ItemButtons" unique_id=2039141994]
 layout_mode = 2
 text = "Drop at my feet"
 
-[node name="Control" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=852629418]
+[node name="Control" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1609755772]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 5
 
-[node name="pickup" type="CheckButton" parent="Panel/Box/Tabs/Control" unique_id=1007879370]
+[node name="pickup" type="CheckButton" parent="Panel/Box/Tabs/Control" unique_id=99361074]
 layout_mode = 2
 text = "Player pickup: hold left click on a player to drag, let go to throw"
 
-[node name="vacuum" type="CheckButton" parent="Panel/Box/Tabs/Control" unique_id=564245817]
+[node name="vacuum" type="CheckButton" parent="Panel/Box/Tabs/Control" unique_id=951851526]
 layout_mode = 2
 text = "Mob vacuum: every mob on the map follows the cursor (Mouse 4)"
 
-[node name="Debug" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=207572971]
+[node name="Character" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=561469606]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 6
 
-[node name="debug_info" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=5747301]
+[node name="Refresh" type="Button" parent="Panel/Box/Tabs/Character" unique_id=757175246]
+layout_mode = 2
+text = "Fill in from my character"
+
+[node name="Tabs" type="TabContainer" parent="Panel/Box/Tabs/Character" unique_id=1593885628]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Stats" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=620903736]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats" unique_id=599164965]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="job_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=485698152]
+layout_mode = 2
+
+[node name="@Label@40" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/job_row" unique_id=265755626]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Job"
+
+[node name="job" type="OptionButton" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/job_row" unique_id=60535440]
+layout_mode = 2
+selected = 0
+item_count = 15
+popup/item_0/text = "Beginner (0)"
+popup/item_0/id = 0
+popup/item_1/text = "Swordsman (100)"
+popup/item_1/id = 100
+popup/item_2/text = "Fighter (110)"
+popup/item_2/id = 110
+popup/item_3/text = "Page (120)"
+popup/item_3/id = 120
+popup/item_4/text = "Spearman (130)"
+popup/item_4/id = 130
+popup/item_5/text = "Magician (200)"
+popup/item_5/id = 200
+popup/item_6/text = "Wizard (Fire,Poison) (210)"
+popup/item_6/id = 210
+popup/item_7/text = "Wizard (Ice,Lightning) (220)"
+popup/item_7/id = 220
+popup/item_8/text = "Cleric (230)"
+popup/item_8/id = 230
+popup/item_9/text = "Archer (300)"
+popup/item_9/id = 300
+popup/item_10/text = "Hunter (310)"
+popup/item_10/id = 310
+popup/item_11/text = "Crossbowman (320)"
+popup/item_11/id = 320
+popup/item_12/text = "Rogue (400)"
+popup/item_12/id = 400
+popup/item_13/text = "Assassin (410)"
+popup/item_13/id = 410
+popup/item_14/text = "Bandit (420)"
+popup/item_14/id = 420
+
+[node name="level_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1773654942]
+layout_mode = 2
+
+[node name="@Label@51" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/level_row" unique_id=1324818058]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Level"
+
+[node name="level" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/level_row" unique_id=1446575678]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 200.0
+value = 1.0
+
+[node name="strength_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1702542113]
+layout_mode = 2
+
+[node name="@Label@54" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/strength_row" unique_id=1493227163]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "STR"
+
+[node name="strength" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/strength_row" unique_id=1613859070]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="dexterity_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=2001262539]
+layout_mode = 2
+
+[node name="@Label@57" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/dexterity_row" unique_id=55675588]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "DEX"
+
+[node name="dexterity" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/dexterity_row" unique_id=865367116]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="intelligence_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=709379115]
+layout_mode = 2
+
+[node name="@Label@60" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/intelligence_row" unique_id=1526406753]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "INT"
+
+[node name="intelligence" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/intelligence_row" unique_id=510130053]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="luck_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1708687747]
+layout_mode = 2
+
+[node name="@Label@63" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/luck_row" unique_id=1042802328]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "LUK"
+
+[node name="luck" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/luck_row" unique_id=1229753152]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="ap_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1574578296]
+layout_mode = 2
+
+[node name="@Label@66" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/ap_row" unique_id=635773768]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "AP"
+
+[node name="ap" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/ap_row" unique_id=1786491522]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="sp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1389130127]
+layout_mode = 2
+
+[node name="@Label@69" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/sp_row" unique_id=553021732]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "SP (this job)"
+
+[node name="sp" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/sp_row" unique_id=1435708439]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 32767.0
+
+[node name="hp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1088594910]
+layout_mode = 2
+
+[node name="@Label@72" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/hp_row" unique_id=403352743]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "HP"
+
+[node name="hp" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/hp_row" unique_id=1445211243]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 500000.0
+
+[node name="mp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=707879167]
+layout_mode = 2
+
+[node name="@Label@75" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/mp_row" unique_id=1884756308]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "MP"
+
+[node name="mp" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/mp_row" unique_id=367707210]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 500000.0
+
+[node name="max_hp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1688647465]
+layout_mode = 2
+
+[node name="@Label@78" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/max_hp_row" unique_id=1575395283]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Max HP (base)"
+
+[node name="max_hp" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/max_hp_row" unique_id=121559212]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 500000.0
+value = 1.0
+
+[node name="max_mp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=193436983]
+layout_mode = 2
+
+[node name="@Label@81" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/max_mp_row" unique_id=1050155817]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Max MP (base)"
+
+[node name="max_mp" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/max_mp_row" unique_id=82679527]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 500000.0
+
+[node name="fame_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=857641490]
+layout_mode = 2
+
+[node name="@Label@84" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/fame_row" unique_id=162625852]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Fame"
+
+[node name="fame" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Stats/List/fame_row" unique_id=561128078]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -30000.0
+max_value = 30000.0
+
+[node name="apply_stats" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Stats/List" unique_id=1574037339]
+layout_mode = 2
+text = "Apply stats"
+
+[node name="Overrides" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=805008886]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides" unique_id=1861794584]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="@Label@87" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1296778723]
+layout_mode = 2
+text = "Checked stats replace the computed ones (after equipment, skills and buffs)."
+autowrap_mode = 3
+
+[node name="total_strength_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=464922640]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_strength_row" unique_id=582838533]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "STR"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_strength_row" unique_id=1856033011]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_dexterity_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1259383625]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_dexterity_row" unique_id=523702828]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "DEX"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_dexterity_row" unique_id=636776604]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_intelligence_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=202059052]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_intelligence_row" unique_id=1705453277]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "INT"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_intelligence_row" unique_id=164161766]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_luck_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=748476398]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_luck_row" unique_id=620042070]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "LUK"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_luck_row" unique_id=365516741]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_max_hp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=950430199]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_max_hp_row" unique_id=653168420]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Max HP"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_max_hp_row" unique_id=1098862504]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_max_mp_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1088858702]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_max_mp_row" unique_id=2078643908]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Max MP"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_max_mp_row" unique_id=543684176]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="weapon_attack_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1259946405]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/weapon_attack_row" unique_id=1053303631]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Weapon ATT"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/weapon_attack_row" unique_id=202055162]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="attack_power_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1760536246]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/attack_power_row" unique_id=46928650]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Attack power"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/attack_power_row" unique_id=1231463962]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="magic_attack_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=624932837]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/magic_attack_row" unique_id=289479027]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Magic ATT"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/magic_attack_row" unique_id=531379996]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="physical_defense_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1662790897]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/physical_defense_row" unique_id=324930121]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Weapon DEF"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/physical_defense_row" unique_id=515337736]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="magic_defense_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1563018422]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/magic_defense_row" unique_id=1969365220]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Magic DEF"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/magic_defense_row" unique_id=1879705871]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="accuracy_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=505914438]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/accuracy_row" unique_id=1461013033]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Accuracy"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/accuracy_row" unique_id=1030827266]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="avoidability_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1180450765]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/avoidability_row" unique_id=1242912246]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Avoidability"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/avoidability_row" unique_id=1129732414]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="critical_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1952924883]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/critical_rate_row" unique_id=1905247282]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Critical rate %"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/critical_rate_row" unique_id=510121556]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="critical_damage_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1860572598]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/critical_damage_row" unique_id=1210173042]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Critical damage %"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/critical_damage_row" unique_id=268434460]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_speed_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=986310947]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_speed_row" unique_id=1481716375]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Speed %"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_speed_row" unique_id=1254344036]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="total_jump_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1665100854]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_jump_row" unique_id=1489431318]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Jump %"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/total_jump_row" unique_id=621501741]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = -32768.0
+max_value = 500000.0
+
+[node name="attack_speed_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1901103938]
+layout_mode = 2
+
+[node name="on" type="CheckButton" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/attack_speed_row" unique_id=105807276]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Attack speed (0-12)"
+
+[node name="value" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List/attack_speed_row" unique_id=1374877271]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 12.0
+
+[node name="apply_overrides" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Overrides/List" unique_id=1101639482]
+layout_mode = 2
+text = "Apply overrides"
+
+[node name="Look" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=1229093235]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 2
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look" unique_id=1112744283]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="skin_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=320605204]
+layout_mode = 2
+
+[node name="@Label@124" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Look/List/skin_row" unique_id=1752134769]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Skin"
+
+[node name="skin" type="OptionButton" parent="Panel/Box/Tabs/Character/Tabs/Look/List/skin_row" unique_id=169875475]
+layout_mode = 2
+selected = 0
+item_count = 7
+popup/item_0/text = "Light Skin (0)"
+popup/item_0/id = 0
+popup/item_1/text = "Tan Skin (1)"
+popup/item_1/id = 1
+popup/item_2/text = "Dark Skin (2)"
+popup/item_2/id = 2
+popup/item_3/text = "Pale Skin (3)"
+popup/item_3/id = 3
+popup/item_4/text = "Blue Gray Skin (4)"
+popup/item_4/id = 4
+popup/item_5/text = "Ghostly Skin (5)"
+popup/item_5/id = 5
+popup/item_6/text = "Fair Skin (6)"
+popup/item_6/id = 6
+
+[node name="@Label@135" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=367711211]
+layout_mode = 2
+text = "Face"
+autowrap_mode = 3
+
+[node name="face" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=690668863]
+layout_mode = 2
+script = ExtResource("2_nkcfa")
+categories = PackedStringArray("faces")
+placeholder = "Face name or id (empty: keep)"
+
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Look/List/face" unique_id=1736921223]
+layout_mode = 2
+placeholder_text = "Face name or id (empty: keep)"
+clear_button_enabled = true
+
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Character/Tabs/Look/List/face" unique_id=2078484183]
+visible = false
+top_level = true
+z_index = 10
+layout_mode = 2
+
+[node name="@Label@138" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=734439486]
+layout_mode = 2
+text = "Hair"
+autowrap_mode = 3
+
+[node name="hair" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=460535093]
+layout_mode = 2
+script = ExtResource("2_nkcfa")
+categories = PackedStringArray("hair")
+placeholder = "Hair name or id (empty: keep)"
+
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Look/List/hair" unique_id=121203961]
+layout_mode = 2
+placeholder_text = "Hair name or id (empty: keep)"
+clear_button_enabled = true
+
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Character/Tabs/Look/List/hair" unique_id=2102592264]
+visible = false
+top_level = true
+z_index = 10
+layout_mode = 2
+
+[node name="apply_look" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=1485224328]
+layout_mode = 2
+text = "Apply look"
+
+[node name="Buffs" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=356737734]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 3
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Buffs" unique_id=1611899671]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="@Label@141" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List" unique_id=1792518725]
+layout_mode = 2
+text = "Give yourself a skill's buff (any skill with one)"
+autowrap_mode = 3
+
+[node name="buff" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List" unique_id=1450671714]
+layout_mode = 2
+script = ExtResource("2_nkcfa")
+categories = PackedStringArray("skills")
+placeholder = "Skill name or id"
+
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List/buff" unique_id=380293416]
+layout_mode = 2
+placeholder_text = "Skill name or id"
+clear_button_enabled = true
+
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List/buff" unique_id=1668756012]
+visible = false
+top_level = true
+z_index = 10
+layout_mode = 2
+
+[node name="buff_level_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List" unique_id=1655135188]
+layout_mode = 2
+
+[node name="@Label@144" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List/buff_level_row" unique_id=160349977]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Level"
+
+[node name="buff_level" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List/buff_level_row" unique_id=1415080643]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 30.0
+value = 20.0
+
+[node name="give_buff" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List" unique_id=992284853]
+layout_mode = 2
+text = "Give buff"
+
+[node name="Quests" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=447407113]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 4
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Quests" unique_id=22162122]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="quest" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=1631585447]
+layout_mode = 2
+script = ExtResource("2_nkcfa")
+categories = PackedStringArray("quests")
+placeholder = "Quest name or id"
+
+[node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Quests/List/quest" unique_id=399318508]
+layout_mode = 2
+placeholder_text = "Quest name or id"
+clear_button_enabled = true
+
+[node name="Matches" type="ItemList" parent="Panel/Box/Tabs/Character/Tabs/Quests/List/quest" unique_id=1114010451]
+visible = false
+top_level = true
+z_index = 10
+layout_mode = 2
+
+[node name="state" type="OptionButton" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=121773578]
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "Not started"
+popup/item_0/id = 0
+popup/item_1/text = "Started"
+popup/item_1/id = 1
+popup/item_2/text = "Completed"
+popup/item_2/id = 2
+
+[node name="@Label@159" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=1916913450]
+layout_mode = 2
+text = "Progress while started (the quest's record value, e.g. mob counts \"003\")"
+autowrap_mode = 3
+
+[node name="value" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=922221037]
+layout_mode = 2
+
+[node name="apply_quest" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=826416056]
+layout_mode = 2
+text = "Apply quest"
+
+[node name="Slots" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=593912411]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 5
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots" unique_id=1043425448]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="tab_1_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=1228397810]
+layout_mode = 2
+
+[node name="@Label@160" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_1_row" unique_id=1990188690]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Equip slots"
+
+[node name="tab_1" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_1_row" unique_id=1467891853]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 24.0
+
+[node name="tab_2_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=428260452]
+layout_mode = 2
+
+[node name="@Label@163" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_2_row" unique_id=1335767963]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Use slots"
+
+[node name="tab_2" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_2_row" unique_id=864460362]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 24.0
+
+[node name="tab_3_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=1708047257]
+layout_mode = 2
+
+[node name="@Label@166" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_3_row" unique_id=1930766390]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Set-up slots"
+
+[node name="tab_3" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_3_row" unique_id=149400678]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 24.0
+
+[node name="tab_4_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=110049064]
+layout_mode = 2
+
+[node name="@Label@169" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_4_row" unique_id=2138417938]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Etc slots"
+
+[node name="tab_4" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_4_row" unique_id=1899360757]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 24.0
+
+[node name="tab_5_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=512693599]
+layout_mode = 2
+
+[node name="@Label@172" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_5_row" unique_id=982823567]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Cash slots"
+
+[node name="tab_5" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/tab_5_row" unique_id=1345725032]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 24.0
+
+[node name="storage_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=879053271]
+layout_mode = 2
+
+[node name="@Label@175" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/storage_row" unique_id=134905981]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Storage slots"
+
+[node name="storage" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Slots/List/storage_row" unique_id=1857672051]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 150.0
+value = 4.0
+
+[node name="apply_slots" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Slots/List" unique_id=992882309]
+layout_mode = 2
+text = "Apply slots"
+
+[node name="Pet" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=608978894]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 6
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Pet" unique_id=1962254915]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="@Label@178" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=344774838]
+layout_mode = 2
+text = "The summoned pet"
+autowrap_mode = 3
+
+[node name="pet_name" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=412544150]
+layout_mode = 2
+placeholder_text = "Name (empty: keep)"
+
+[node name="pet_level_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=1859811230]
+layout_mode = 2
+
+[node name="@Label@179" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/pet_level_row" unique_id=1412778373]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Level"
+
+[node name="pet_level" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/pet_level_row" unique_id=1787408696]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 30.0
+value = 1.0
+
+[node name="closeness_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=1119632111]
+layout_mode = 2
+
+[node name="@Label@182" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/closeness_row" unique_id=1185640301]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Closeness"
+
+[node name="closeness" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/closeness_row" unique_id=1770080862]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 30000.0
+
+[node name="fullness_row" type="HBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=120075848]
+layout_mode = 2
+
+[node name="@Label@185" type="Label" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/fullness_row" unique_id=410065904]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Fullness"
+
+[node name="fullness" type="SpinBox" parent="Panel/Box/Tabs/Character/Tabs/Pet/List/fullness_row" unique_id=1633135592]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+value = 100.0
+
+[node name="apply_pet" type="Button" parent="Panel/Box/Tabs/Character/Tabs/Pet/List" unique_id=1070481678]
+layout_mode = 2
+text = "Apply pet"
+
+[node name="Debug" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1735394556]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 7
+
+[node name="debug_info" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=1188741367]
 layout_mode = 2
 text = "Show debug info (position, foothold, FPS, ping…)"
 
-[node name="hitboxes" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=608699471]
+[node name="hitboxes" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=259400128]
 layout_mode = 2
 text = "Show hitboxes, footholds and ladders"
 
-[node name="zoom_row" type="HBoxContainer" parent="Panel/Box/Tabs/Debug" unique_id=267319800]
+[node name="zoom_row" type="HBoxContainer" parent="Panel/Box/Tabs/Debug" unique_id=1356148386]
 layout_mode = 2
 
-[node name="@Label@32" type="Label" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=1598971208]
+[node name="@Label@197" type="Label" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=2102111669]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "Camera zoom"
 
-[node name="zoom" type="SpinBox" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=1787982570]
+[node name="zoom" type="SpinBox" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=1307084680]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 min_value = 0.25

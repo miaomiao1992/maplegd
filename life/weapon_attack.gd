@@ -104,6 +104,8 @@ const MAX_SPEED: int = 10
 const CLASSIC_WORLD_MIN_SPEED: int = 0
 const CLASSIC_WORLD_MAX_SPEED: int = 12
 const DEFAULT_SPEED: int = 6
+## An admin's attack speed override (the dev tools; 0-12), -1 for none: every swing uses it.
+static var override_speed: int = -1
 ## Frames last (speed + SPEED_OFFSET) / SPEED_DIVISOR of their normal length.
 const SPEED_OFFSET: int = 10
 const SPEED_DIVISOR: float = 16.0
@@ -204,6 +206,8 @@ static func get_delay_scale(weapon: AvatarPartData, job: int = 0, bonus: int = 0
 ## How much longer than normal attack frames last at attack speed [param speed] (the frame scale stops at speed
 ## 10 even where the speed itself reaches 12; combat.md 7).
 static func get_speed_scale(speed: int) -> float:
+	if override_speed >= 0:
+		speed = override_speed
 	return (mini(speed, MAX_SCALED_SPEED) + SPEED_OFFSET) / SPEED_DIVISOR
 
 

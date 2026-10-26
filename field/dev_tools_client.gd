@@ -50,11 +50,22 @@ func handle(message: Dictionary) -> bool:
 		return false
 	admin = bool(message.get("admin", false))
 	settings = message.get("settings", {})
+	_apply_overrides()
 	if not admin:
 		close()
 	elif window != null:
 		window.show_settings(settings)
 	return true
+
+
+## The server's stat overrides and attack speed, applied to this client's own stats and swings.
+func _apply_overrides() -> void:
+	var overrides: Dictionary = settings.get("stat_overrides", {}) if admin else {}
+	WeaponAttack.override_speed = int(settings.get("attack_speed", -1)) if admin else -1
+	if _field.player_stats != null:
+		_field.player_stats.overrides = overrides.duplicate()
+	if _field.player != null:
+		_field.player.apply_stat_change({})
 
 
 ## F8: opens or closes the window (admins only, in the game).
@@ -81,12 +92,40 @@ func toggle() -> void:
 			_send.call(Packet.dev(Packet.DEV_ITEM, {"item_id": item_id, "count": count, "best": best, "drop": drop})))
 		window.pickup_toggled.connect(func(on: bool) -> void: pickup = on)
 		window.vacuum_toggled.connect(set_vacuum)
+		window.stats_requested.connect(func(values: Dictionary) -> void:
+			_send.call(Packet.dev(Packet.DEV_STATS, {"values": values})))
+		window.look_requested.connect(func(skin: int, face: int, hair: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_LOOK, {"skin": skin, "face": face, "hair": hair})))
+		window.buff_requested.connect(func(skill_id: int, level: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_BUFF, {"skill_id": skill_id, "level": level})))
+		window.quest_requested.connect(func(quest_id: int, state: int, value: String) -> void:
+			_send.call(Packet.dev(Packet.DEV_QUEST, {"quest_id": quest_id, "state": state, "value": value})))
+		window.slots_requested.connect(func(slots: Dictionary, storage: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_SLOTS, {"slots": slots, "storage": storage})))
+		window.pet_requested.connect(func(values: Dictionary) -> void:
+			_send.call(Packet.dev(Packet.DEV_PET, values)))
+		window.refresh_requested.connect(_fill_character)
 		window.close_requested.connect(close)
 		_field.hud.add_dev_tools_window(window, close)
 	window.show_settings(settings)
 	window.show_views(debug_info, _field.show_debug, zoom, pickup, vacuum)
+	_fill_character()
 	window.visible = true
 	_field.hud.raise_window(window)
+
+
+## Fills the Character tab from the character as this client knows it.
+func _fill_character() -> void:
+	if window == null or _field.player_stats == null:
+		return
+	# The skin is the body part's id past the base body.
+	var look: Dictionary = {}
+	if _field.player != null:
+		for entry: Array in _field.player.look:
+			if str(entry[0]).is_empty() and int(entry[1]) >= Player.BODY_ID and int(entry[1]) < Player.HEAD_ID:
+				look["skin"] = int(entry[1]) - Player.BODY_ID
+	window.show_character(_field.player_stats, settings, look, ItemWindow.slot_counts,
+			ServerStorage.DEFAULT_SLOTS, {})
 
 
 func close() -> void:

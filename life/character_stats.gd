@@ -27,6 +27,10 @@ const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_at
 		"magic_defense", "accuracy", "avoidability", "total_speed", "total_jump"]
 
 ## The character's own values ([method to_data]): the exported base stats, skills and SP.
+## The computed stats the dev tools may override.
+const OVERRIDABLE: Array[String] = ["total_strength", "total_dexterity", "total_intelligence", "total_luck",
+	"total_max_hp", "total_max_mp", "weapon_attack", "attack_power", "magic_attack", "physical_defense",
+	"magic_defense", "accuracy", "avoidability", "critical_rate", "critical_damage", "total_speed", "total_jump"]
 const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", "dexterity", "intelligence", "luck",
 		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp", "profession_exp",
 		"hp_mp_ap", "ap_max_hp", "ap_max_mp"]
@@ -72,6 +76,8 @@ var hp: int = -1
 var mp: int = -1
 
 ## The totals, set by [method compute]: the stats with equipment, then what they give.
+## The final values an admin's dev tools put in place of the computed ones ([constant OVERRIDABLE] name → value).
+var overrides: Dictionary = {}
 var total_max_hp: int = 0
 var total_max_mp: int = 0
 var total_strength: int = 0
@@ -226,6 +232,10 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	for key: String in BUFFED_TOTALS:
 		unbuffed[key] = int(get(key))
 	_apply_temporary()
+	for key: String in overrides:
+		set(key, int(overrides[key]))
+	hp = mini(hp, total_max_hp)
+	mp = mini(mp, total_max_mp)
 
 
 ## Adds the passive skills for a weapon of [param weapon_type] (decomp/spec/skills.md 15-16): the psd sums

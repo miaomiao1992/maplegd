@@ -420,6 +420,18 @@ const DEV_DRAG: String = "drag"
 const DEV_VACUUM: String = "vacuum"
 ## "x", "y": the vacuum's cursor (every mob on the map snaps there)
 const DEV_VACUUM_AT: String = "vacuum_at"
+## "values": base stats by CharacterStats name ("sp": the current job's book)
+const DEV_STATS: String = "stats"
+## "skin", "face", "hair"
+const DEV_LOOK: String = "look"
+## "skill_id", "level"
+const DEV_BUFF: String = "buff"
+## "quest_id", "state" (QuestRecords.State), "value"
+const DEV_QUEST: String = "quest"
+## "slots": inventory tab → slot count, "storage": the storage's slot count
+const DEV_SLOTS: String = "slots"
+## "name", "level", "closeness", "fullness" of the summoned pet
+const DEV_PET: String = "pet"
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request

@@ -20,12 +20,18 @@ var god_mode: bool = false
 var sure_scrolls: bool = false
 ## The summoned pet's fullness doesn't drop.
 var freeze_pet: bool = false
+## Final stat values that replace the computed ones ([member CharacterStats.overrides]): name → value.
+var stat_overrides: Dictionary = {}
+## The attack speed every swing uses (0-12), -1 for the weapon's own.
+var attack_speed: int = -1
 
 
 func to_dictionary() -> Dictionary:
 	var values: Dictionary = {}
 	for key: String in RATES + FLAGS:
 		values[key] = get(key)
+	values["stat_overrides"] = stat_overrides.duplicate()
+	values["attack_speed"] = attack_speed
 	return values
 
 
@@ -37,3 +43,10 @@ func apply(values: Dictionary) -> void:
 	for key: String in FLAGS:
 		if values.has(key):
 			set(key, bool(values[key]))
+	if values.has("stat_overrides") and values["stat_overrides"] is Dictionary:
+		stat_overrides.clear()
+		for key: Variant in values["stat_overrides"]:
+			if str(key) in CharacterStats.OVERRIDABLE:
+				stat_overrides[str(key)] = int(values["stat_overrides"][key])
+	if values.has("attack_speed"):
+		attack_speed = clampi(int(values["attack_speed"]), -1, WeaponAttack.CLASSIC_WORLD_MAX_SPEED)

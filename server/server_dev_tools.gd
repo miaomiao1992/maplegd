@@ -35,7 +35,27 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 	match str(message.get("action", "")):
 		Packet.DEV_SETTINGS:
 			session.character.dev.apply(message.get("settings", {}))
+			session.character.stats.overrides = session.character.dev.stat_overrides
+			session.character.refresh_stats()
 			send_state(session)
+		Packet.DEV_STATS:
+			_set_stats(session, message.get("values", {}))
+		Packet.DEV_LOOK:
+			_set_look(session, message)
+		Packet.DEV_BUFF:
+			var skill: SkillData = Assets.skill(int(message.get("skill_id", 0)))
+			var level: int = clampi(int(message.get("level", 1)), 1, skill.get_max_level() if skill != null else 1)
+			if skill == null or TemporaryStats.get_skill_values(skill, level).is_empty():
+				_notice(session, "That skill gives no buff.")
+			else:
+				ServerBuffs._set_skill_stats(server, session, skill, level)
+		Packet.DEV_QUEST:
+			_set_quest(session, int(message.get("quest_id", 0)), int(message.get("state", 0)),
+					str(message.get("value", "")))
+		Packet.DEV_SLOTS:
+			_set_slots(session, message)
+		Packet.DEV_PET:
+			_set_pet(session, message)
 		Packet.DEV_WARP:
 			var map_id: int = int(message.get("map_id", 0))
 			if Assets.has_map(map_id):
@@ -112,6 +132,89 @@ static func _make_item(server: GameServer, session: ClientSession, item_id: int,
 				continue
 		if session.field != null:
 			session.field._drop_from_character(character, item_id, per_piece, 0, character.x, character.y, stats)
+
+
+## The base stats that may be set, with their limits.
+const STAT_LIMITS: Dictionary = {"job": [0, 999], "strength": [0, 32767], "dexterity": [0, 32767],
+	"intelligence": [0, 32767], "luck": [0, 32767], "ap": [0, 32767], "sp": [0, 32767], "level": [1, 200], "hp": [0, 500000],
+	"mp": [0, 500000], "max_hp": [1, 500000], "max_mp": [0, 500000], "fame": [-30000, 30000]}
+
+
+## Sets the base stats in [param values] (within [constant STAT_LIMITS]; "sp" is the current job's book) and sends
+## them. The job comes first, so "sp" goes to the new job's book.
+static func _set_stats(session: ClientSession, values: Dictionary) -> void:
+	var stats: CharacterStats = session.character.stats
+	var changed: Array[String] = []
+	for key: String in STAT_LIMITS:
+		if not values.has(key):
+			continue
+		var value: int = clampi(int(values[key]), int(STAT_LIMITS[key][0]), int(STAT_LIMITS[key][1]))
+		if key == "sp":
+			stats.sp[stats.job] = value
+		elif key == "job":
+			if not StatusBar.JOB_NAMES.has(value):
+				continue
+			stats.job = value
+		else:
+			stats.set(key, value)
+		changed.append(key)
+	session.character.refresh_stats()
+	for key: String in ["hp", "mp"]:
+		if key not in changed:
+			changed.append(key)
+	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+
+
+## Sets the skin, face and hair (only the ones given and converted).
+static func _set_look(session: ClientSession, message: Dictionary) -> void:
+	var look: Dictionary = session.character.appearance.duplicate()
+	for key: String in ["skin", "face", "hair"]:
+		if message.has(key) and int(message[key]) >= 0:
+			look[key] = int(message[key])
+	ServerBeauty.set_appearance(session, look)
+
+
+## Puts quest [param quest_id] in [param state] (QuestRecords.State) with progress [param value] and sends it.
+static func _set_quest(session: ClientSession, quest_id: int, state: int, value: String) -> void:
+	if Assets.quest(quest_id) == null:
+		_notice(session, "Quest %d doesn't exist." % quest_id)
+		return
+	state = clampi(state, QuestRecords.State.NOT_STARTED, QuestRecords.State.COMPLETED)
+	# Not started takes a set value to drop a completion too; completed keeps when (Unix seconds).
+	var record: Variant = 1
+	if state == QuestRecords.State.STARTED:
+		record = value
+	elif state == QuestRecords.State.COMPLETED:
+		record = int(Time.get_unix_time_from_system())
+	session.character.quests.apply(quest_id, state as QuestRecords.State, record)
+	session.send_to_client(Packet.quest_record(quest_id, state, record))
+
+
+## Sets the inventory tabs' slot counts ("slots": tab → count) and the storage's ("storage").
+static func _set_slots(session: ClientSession, message: Dictionary) -> void:
+	var inventory: Inventory = session.character.inventory
+	var slots: Dictionary = message.get("slots", {})
+	for tab: Variant in slots:
+		if int(tab) in ItemData.Tab.values():
+			inventory.slot_counts[int(tab)] = clampi(int(slots[tab]), 1, Inventory.MAX_SLOTS)
+	session.send_to_client(Packet.inventory_slots(inventory.slot_counts))
+	if message.has("storage"):
+		session.character.storage["slots"] = clampi(int(message["storage"]), 1, Inventory.MAX_SLOTS)
+
+
+## Sets the summoned pet's name, level, closeness and fullness.
+static func _set_pet(session: ClientSession, message: Dictionary) -> void:
+	var pet: Dictionary = ServerPets.get_pet(session.character)
+	if pet.is_empty():
+		_notice(session, "No pet is out.")
+		return
+	if message.has("name") and not str(message["name"]).strip_edges().is_empty():
+		pet["name"] = str(message["name"]).strip_edges().left(12)
+	for key: String in ["level", "closeness", "fullness"]:
+		if message.has(key):
+			pet[key] = maxi(int(message[key]), 0 if key != "level" else 1)
+	pet["fullness"] = mini(int(pet.get("fullness", 0)), ServerPets.MAX_FULLNESS)
+	ServerPets._send_pet_item(session)
 
 
 static func _notice(session: ClientSession, text: String) -> void:
