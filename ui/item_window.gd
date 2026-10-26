@@ -1032,7 +1032,7 @@ func _try_cash_item(slot: int) -> void:
 	if WeatherItems.is_weather(item):
 		weather_requested.emit(slot, item_id)
 		return
-	if ServerStatReset.is_reset(item_id):
+	if StatReset.is_reset(item_id):
 		stat_reset_requested.emit(slot, item_id)
 		return
 	if item_id == Pets.PREMIUM_FOOD:

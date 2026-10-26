@@ -1836,7 +1836,7 @@ func _handle_message(message: Dictionary) -> void:
 			if hud.item_window != null:
 				hud.item_window.refresh()
 		Packet.STAT_RESET_RESULT:
-			var ap_result: bool = int(message["item_id"]) == ServerStatReset.AP_RESET
+			var ap_result: bool = int(message["item_id"]) == StatReset.AP_RESET
 			if message["success"]:
 				hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
 			else:
@@ -2520,11 +2520,11 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 func _ask_stat_reset(slot: int, item_id: int) -> void:
 	if player_stats == null or player_stats.hp <= 0:
 		return
-	var ap: bool = item_id == ServerStatReset.AP_RESET
-	if ap and player_stats.level < ServerStatReset.AP_RESET_LEVEL:
+	var ap: bool = item_id == StatReset.AP_RESET
+	if ap and player_stats.level < StatReset.AP_RESET_LEVEL:
 		hud.show_notice(AP_RESET_LEVEL_LOW)
 		return
-	if not ServerStatReset.can_use(player_stats, item_id):
+	if not StatReset.can_use(player_stats, item_id):
 		hud.show_notice(AP_RESET_NOTHING if ap else SP_RESET_NOTHING)
 		return
 	hud.ask_yes_no(
