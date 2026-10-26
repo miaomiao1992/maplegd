@@ -41,22 +41,26 @@ const COUNTED_CASH_ITEM: int = 5180000
 ## The item shown (0 for none) and how many.
 var item_id: int = 0:
 	set(value):
-		item_id = value
-		_queue_repaint()
+		if value != item_id:
+			item_id = value
+			_queue_repaint()
 var count: int = 0:
 	set(value):
-		count = value
-		_queue_repaint()
+		if value != count:
+			count = value
+			_queue_repaint()
 ## Dimmed with Item.img's "disabled2" (a palette's ineligible Deco items: items.md 10; the look is M).
 var dimmed: bool = false:
 	set(value):
-		dimmed = value
-		_queue_repaint()
+		if value != dimmed:
+			dimmed = value
+			_queue_repaint()
 ## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
 var data: Dictionary = { }:
 	set(value):
-		data = value
-		_queue_repaint()
+		if value != data:
+			data = value
+			_queue_repaint()
 ## The running cooldown's "cooltime" frame drawn over the slot (at −its origin), or null.
 var cooldown: SpriteData:
 	set(value):

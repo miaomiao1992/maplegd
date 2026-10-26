@@ -182,6 +182,15 @@ var _last_hp: int = -1
 var _last_mp: int = -1
 ## Per gauge: the cut of its layer it shows ([method _fill]).
 var _cuts: Dictionary[String, AtlasTexture] = { }
+## Per gauge: the width (in UI pixels) of the cut last shown; [method _fill] skips an unchanged one.
+var _cut_widths: Dictionary[String, float] = { }
+## The nodes updated every redraw, looked up once in [method _ready]: per gauge its layer, its full art and its number.
+var _gauge_rects: Dictionary[String, TextureRect] = { }
+var _gauge_art: Dictionary[String, Texture2D] = { }
+var _numbers: Dictionary[String, UiDigitText] = { }
+var _level_text: UiDigitText
+var _name_text: UiText
+var _job_text: UiText
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
 
@@ -331,6 +340,14 @@ func _ready() -> void:
 		return
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for gauge: String in GAUGES:
+		_gauge_rects[gauge] = get_piece(GAUGES[gauge][0]) as TextureRect
+		var art: SpriteData = layout.get_canvas(GAUGES[gauge][0])
+		_gauge_art[gauge] = art.texture if art != null else null
+		_numbers[gauge] = get_node_or_null("gauge/Number" + GAUGES[gauge][2]) as UiDigitText
+	_level_text = get_node(LEVEL)
+	_name_text = get_node(NAME)
+	_job_text = get_node(JOB)
 	# The new-mail alert draws over the Mailbox button (HUD-10; audit P56-09): the saved scene has it under.
 	var alert: Node = get_piece(MAIL_ALERT)
 	var mailbox: Node = get_node_or_null(^"button_Mailbox")
@@ -561,25 +578,29 @@ static func _slid(slide: Array) -> float:
 	return lerpf(slide[0], slide[1], clampf(slide[2] / GAUGE_SLIDE_MS, 0.0, 1.0))
 
 
-## Shows [param ratio] of the gauge: the gauge layer cut to that width.
+## Shows [param ratio] of the gauge: the gauge layer cut to that width (nothing to do when the cut is unchanged).
 func _fill(gauge: String, ratio: float) -> void:
-	var rect: TextureRect = get_piece(GAUGES[gauge][0]) as TextureRect
+	var rect: TextureRect = _gauge_rects.get(gauge)
 	if rect == null or rect.texture == null:
 		return
-	var full: Texture2D = layout.get_canvas(GAUGES[gauge][0]).texture
+	var full: Texture2D = _gauge_art[gauge]
 	# Cropped from the right, rounded at device pixels (live 2× readings; the rounding itself is in Gr2D).
 	var ui_scale: float = get_global_transform_with_canvas().get_scale().x
 	var width: float = roundf(full.get_width() * ratio * ui_scale) / ui_scale
-	rect.visible = ratio > 0.0 and width > 0.0
+	var shown: bool = ratio > 0.0 and width > 0.0
+	if shown and rect.visible and _cut_widths.get(gauge, -1.0) == width:
+		return
+	rect.visible = shown
 	if not rect.visible:
 		return
 	_cuts[gauge] = TextureCut.cut(full, Rect2(0.0, 0.0, width, full.get_height()), _cuts.get(gauge))
+	_cut_widths[gauge] = width
 	rect.texture = _cuts[gauge]
 	rect.size = Vector2(width, full.get_height())
 
 
 func _get_number(gauge: String) -> UiDigitText:
-	return get_node("gauge/Number" + GAUGES[gauge][2]) as UiDigitText
+	return _numbers[gauge]
 
 
 ## The texts and the EXP gauge, at the bar's 200 ms redraw.
@@ -589,10 +610,10 @@ func _refresh() -> void:
 	var ratio: float = _get_exp_ratio()
 	_fill("exp", ratio)
 	_get_number("exp").text = _get_exp_text(ratio)
-	(get_node(LEVEL) as UiDigitText).text = str(stats.level)
+	_level_text.text = str(stats.level)
 	_place_level()
-	(get_node(NAME) as UiText).text = stats.character_name
-	(get_node(JOB) as UiText).text = JOB_NAMES.get(stats.job, "")
+	_name_text.text = stats.character_name
+	_job_text.text = JOB_NAMES.get(stats.job, "")
 	(get_node(AP_ALERT) as CanvasItem).visible = stats.ap > 0
 	var unspent: int = 0
 	for book: int in CharacterGrowth.get_books(stats.job):
@@ -603,7 +624,7 @@ func _refresh() -> void:
 ## The level's digits are 1 px apart, their top at "vector:posNumberLv" and centered where a single digit would
 ## stand from it (measured on 33 live CW screenshots: level 9 spans x 56-67, levels 14-30 x 50-73, all from y 49).
 func _place_level() -> void:
-	var level: UiDigitText = get_node(LEVEL)
+	var level: UiDigitText = _level_text
 	var digit_width: int = 0
 	for glyph: SpriteData in level.glyphs.values():
 		if glyph.texture != null:

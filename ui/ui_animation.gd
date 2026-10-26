@@ -17,6 +17,8 @@ signal finished
 @export var keep_last: bool = false
 
 var _elapsed_ms: float = 0.0
+## The frame [method _draw] last drew: a redraw is queued only when the frame to show changes.
+var _drawn_frame: SpriteData
 
 
 func _init() -> void:
@@ -45,11 +47,14 @@ func _process(delta: float) -> void:
 		playing = false
 		visible = keep_last
 		finished.emit()
-	queue_redraw()
+	# Hidden, only the time runs on (Godot redraws the node when it shows again).
+	if is_visible_in_tree() and _current_frame() != _drawn_frame:
+		queue_redraw()
 
 
 func _draw() -> void:
 	var frame: SpriteData = _current_frame()
+	_drawn_frame = frame
 	if frame != null and frame.texture != null:
 		draw_texture(frame.texture, -Vector2(frame.origin))
 		# The node has no size and draws at −origin, so the renderer is told where the frame really is; otherwise a
