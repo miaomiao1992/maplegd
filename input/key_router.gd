@@ -18,6 +18,8 @@ extends Node
 ## New settings arrived, or the active preset changed.
 signal settings_changed
 
+## Every router is in this group (the debug keys leave the keys they bind alone).
+const GROUP: StringName = &"key_routers"
 ## Faces play at most this often.
 const FACE_GAP_MS: int = 2000
 ## The keys a face still works from while typing: F1-F12.
@@ -100,6 +102,10 @@ var _applied_actions: Dictionary = { }
 var _last_face_ms: int = -FACE_GAP_MS
 
 
+func _init() -> void:
+	add_to_group(GROUP)
+
+
 ## Rebuilds the input map's movement, jump, attack and pick-up actions from [member key_map], when their keys
 ## changed: rebuilding an action releases it, so a key held across a map change would stop counting.
 func apply_actions() -> void:
@@ -142,6 +148,14 @@ func is_bound_to(key: InputEventKey, binding_type: int, id: int) -> bool:
 		return false
 	var binding: Array = key_map.get_binding(scan)
 	return int(binding[0]) == binding_type and int(binding[1]) == id
+
+
+## Whether the active preset binds [param key]'s physical key to anything.
+func is_key_bound(key: InputEventKey) -> bool:
+	var scan: int = ScanCodes.from_event(key)
+	if scan < 0 or key_map == null:
+		return false
+	return int(key_map.get_binding(scan)[0]) != KeyMapData.Type.NONE
 
 
 ## The key repeating now, −1 for none.

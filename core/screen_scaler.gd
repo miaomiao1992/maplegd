@@ -2,8 +2,8 @@
 ## World above 1366x768 (autoload "ScreenScaler"). The running scene moves into [member world_viewport]; the
 ## window itself keeps its full size, so a UI added to it later is drawn at the full resolution.
 ##
-## The "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS]. It also holds the game's
-## cursor ([GameCursor]), drawn above everything.
+## In debug builds the "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS] when no game
+## key takes it. It also holds the game's cursor ([GameCursor]), drawn above everything.
 extends Node
 
 ## The resolution (and so the world size) changed.
@@ -46,10 +46,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if world_viewport == null:
 		return
-	if event.is_action_pressed(&"cycle_resolution"):
-		set_resolution(ScreenResolution.get_next(ScreenResolution.resolution))
-		get_viewport().set_input_as_handled()
-		return
 	# Mouse events go to the world only when the UI didn't take them (_unhandled_input).
 	if not event is InputEventMouse:
 		world_viewport.push_input(event)
@@ -61,6 +57,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var to_world := Vector2(world_viewport.size) / get_viewport().get_visible_rect().size
 	world_viewport.push_input(event.xformed_by(Transform2D.IDENTITY.scaled(to_world)), true)
+
+
+## The debug-only resolution key ("cycle_resolution"), after the game's keys had their go: a key the character's
+## key map binds (F10 opens the Shortcut menu by default) keeps its binding. The step goes through [GameOptions],
+## so the Options window shows it (not saved).
+func _unhandled_key_input(event: InputEvent) -> void:
+	if world_viewport == null or not OS.is_debug_build() or not event.is_action_pressed(&"cycle_resolution"):
+		return
+	if _is_game_key(event as InputEventKey):
+		return
+	var options: GameOptions = GameOptions.get_options()
+	var next: Vector2i = ScreenResolution.get_next(ScreenResolution.resolution)
+	options.set_value("resolution", ScreenResolution.RESOLUTIONS.find(next))
+	options.apply_display()
+	get_viewport().set_input_as_handled()
+
+
+## Whether a [KeyRouter] in play binds [param key]'s physical key.
+func _is_game_key(key: InputEventKey) -> bool:
+	for router: Node in get_tree().get_nodes_in_group(KeyRouter.GROUP):
+		if (router as KeyRouter).is_key_bound(key):
+			return true
+	return false
 
 
 ## Adds [param layer] (a HUD) to the window, drawn at the window's own pixels over the world view (which may not
