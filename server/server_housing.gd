@@ -306,8 +306,11 @@ func on_enter(session: ClientSession) -> void:
 				"state": true}))
 
 
-## A character left a house field: it stands up from any seat.
+## A character left a house field (a map change or a disconnect): it stands up from any seat and stops decorating.
 func on_leave(field: ServerField, character_id: int) -> void:
+	if field.house_editors.has(character_id):
+		field.house_editors.erase(character_id)
+		field.broadcast(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": character_id, "state": false}))
 	for serial: Variant in field.furniture_state.keys():
 		var state: Dictionary = field.furniture_state[serial]
 		if int(state.get("kind", 0)) == FURNITURE_SEAT and character_id in (state.get("seated", []) as Array):
