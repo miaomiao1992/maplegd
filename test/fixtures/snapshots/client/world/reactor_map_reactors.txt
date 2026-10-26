@@ -1,0 +1,1 @@
+[[1, 1, 0, Vector2i(3402, 437), false], [2, 1, 0, Vector2i(1563, 435), false], [3, 1, 0, Vector2i(2144, -45), false], [4, 1, 0, Vector2i(2848, -525), false], [5, 1, 0, Vector2i(2006, -1066), false]]
