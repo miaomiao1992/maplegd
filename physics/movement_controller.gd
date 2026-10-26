@@ -788,7 +788,7 @@ func _collision_detect_float(
 	var hit_before: Foothold = null
 	var hit_x: float = 0.0
 	var hit_y: float = 0.0
-	var nothing_below: bool = ClientRules.classic_world and space.find_foothold_below(x1, y1)[0] == null
+	var nothing_below: bool = ClientRules.classic_world and space.floor_below(x1, y1) == null
 	for candidate: Foothold in space.find_footholds(x0, y0, x1, y1):
 		if not (
 			candidate.is_floor() or candidate.group == space.base_group or candidate.group == group or nothing_below
@@ -846,7 +846,7 @@ func _collision_detect_float(
 				hit_before = before
 	if hit_after == null or hit_before == null:
 		if nothing_below and rescue_from_below:
-			var above: Foothold = space.find_floor_at_or_above(x1, y1, y1 - RESCUE_SEARCH_HEIGHT)[0]
+			var above: Foothold = space.floor_at_or_above(x1, y1, y1 - RESCUE_SEARCH_HEIGHT)
 			if above != null:
 				_land_rescued(above, used)
 				return true

@@ -139,11 +139,10 @@ func can_jump_toward(toward: int) -> bool:
 		near_depth = maxi(home.y + 75, near_depth)
 		far_depth = maxi(home.y + 100, far_depth)
 	var below: bool = (
-		space.find_foothold_below(near_x, at_y, near_depth)[0] != null
-		and space.find_foothold_below(far_x, at_y, far_depth)[0] != null
+		space.floor_below(near_x, at_y, near_depth) != null and space.floor_below(far_x, at_y, far_depth) != null
 	)
-	var near_ledge: Foothold = space.find_floor_at_or_above(near_x, at_y, at_y - 75)[0]
-	var far_ledge: Foothold = space.find_floor_at_or_above(far_x, at_y, at_y - 100)[0]
+	var near_ledge: Foothold = space.floor_at_or_above(near_x, at_y, at_y - 75)
+	var far_ledge: Foothold = space.floor_at_or_above(far_x, at_y, at_y - 100)
 	var above: bool = near_ledge != null and far_ledge != null
 	var low_enough: bool = true
 	if home_foothold != null and above:
@@ -160,7 +159,7 @@ func can_jump_toward(toward: int) -> bool:
 func can_drop_down() -> bool:
 	var at_y: int = int(y)
 	var deepest: int = mini(home.y + 80, at_y + 200) if home_foothold != null else at_y
-	return space.find_foothold_below(int(x), at_y + 5, deepest)[0] != null
+	return space.floor_below(int(x), at_y + 5, deepest) != null
 
 
 ## Starts chasing [param chased] (or stops when null) for a random 180-240 seconds.

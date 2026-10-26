@@ -7,6 +7,8 @@ const CELL_SIZE: int = 256
 ## How far to the side of a ladder or rope the character can be and still grab it.
 const LADDER_REACH: int = 20
 const V83_LADDER_REACH: int = 10
+## A cell without footholds (read only, shared by the queries).
+const NO_FOOTHOLDS: Array = []
 
 ## Global physics constants every [MovementController] in this space uses.
 var constants: PhysicsConstants
@@ -40,6 +42,9 @@ var _cells: Dictionary = { }
 ## Range of cells that hold any foothold; queries never look outside it.
 var _min_cell := Vector2i(0x7FFFFFFF, 0x7FFFFFFF)
 var _max_cell := Vector2i(-0x80000000, -0x80000000)
+## The latest [method find_footholds] query's number: a foothold it collected holds it in
+## [member Foothold.query_stamp], so one spanning several cells is collected once.
+var _query_stamp: int = 0
 
 
 func _init(map: MapData, physics_constants: PhysicsConstants) -> void:
@@ -106,52 +111,96 @@ func find_footholds(x1: int, y1: int, x2: int, y2: int) -> Array[Foothold]:
 	var max_x: int = maxi(x1, x2)
 	var min_y: int = mini(y1, y2)
 	var max_y: int = maxi(y1, y2)
-	var found: Dictionary = { }
+	_query_stamp += 1
+	var result: Array[Foothold] = []
 	var first_cell := Vector2i(maxi(_cell_of(min_x), _min_cell.x), maxi(_cell_of(min_y), _min_cell.y))
 	var last_cell := Vector2i(mini(_cell_of(max_x), _max_cell.x), mini(_cell_of(max_y), _max_cell.y))
 	for cell_x: int in range(first_cell.x, last_cell.x + 1):
 		for cell_y: int in range(first_cell.y, last_cell.y + 1):
-			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), []):
+			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), NO_FOOTHOLDS):
+				if foothold.query_stamp == _query_stamp:
+					continue
 				if (
 					mini(foothold.x1, foothold.x2) <= max_x and maxi(foothold.x1, foothold.x2) >= min_x
 					and mini(foothold.y1, foothold.y2) <= max_y and maxi(foothold.y1, foothold.y2) >= min_y
 				):
-					found[foothold.id] = foothold
-	var ids: Array = found.keys()
-	ids.sort()
-	var result: Array[Foothold] = []
-	for id: int in ids:
-		result.append(found[id])
+					foothold.query_stamp = _query_stamp
+					result.append(foothold)
+	result.sort_custom(_is_lower_id)
 	return result
 
 
 ## Returns the nearest floor at or below ([param x], [param y]) and its height, as
-## [code][foothold, y][/code]; the foothold is null when there is none.
+## [code][foothold, y][/code]; the foothold is null when there is none ([method floor_below] without the array).
 func find_foothold_below(x: int, y: int, max_y: int = 0x7FFFFFFF) -> Array:
+	var best: Foothold = floor_below(x, y, max_y)
+	return [best, best.height_at(x) if best != null else max_y]
+
+
+## The nearest floor at or below ([param x], [param y]) above [param max_y] (its height is
+## [method Foothold.height_at] x), or null. Of floors at the same height the lowest id wins, as in id order.
+func floor_below(x: int, y: int, max_y: int = 0x7FFFFFFF) -> Foothold:
 	var best: Foothold = null
 	var best_y: int = max_y
-	for foothold: Foothold in find_footholds(x - 1, y - 1, x + 1, max_y):
-		if foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x:
-			var height: int = foothold.height_at(x)
-			if height >= y and height < best_y:
-				best = foothold
-				best_y = height
-	return [best, best_y]
+	var min_x: int = x - 1
+	var max_x: int = x + 1
+	var low: int = mini(y - 1, max_y)
+	var high: int = maxi(y - 1, max_y)
+	var first_cell := Vector2i(maxi(_cell_of(min_x), _min_cell.x), maxi(_cell_of(low), _min_cell.y))
+	var last_cell := Vector2i(mini(_cell_of(max_x), _max_cell.x), mini(_cell_of(high), _max_cell.y))
+	for cell_x: int in range(first_cell.x, last_cell.x + 1):
+		for cell_y: int in range(first_cell.y, last_cell.y + 1):
+			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), NO_FOOTHOLDS):
+				if not (foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x):
+					continue
+				if not (
+					mini(foothold.y1, foothold.y2) <= high and maxi(foothold.y1, foothold.y2) >= low
+					and foothold.x1 <= max_x and foothold.x2 >= min_x
+				):
+					continue
+				var height: int = foothold.height_at(x)
+				if height >= y and (height < best_y or (height == best_y and best != null and foothold.id < best.id)):
+					best = foothold
+					best_y = height
+	return best
 
 
 ## Returns the nearest floor at or above ([param x], [param y]) and its height, as
 ## [code][foothold or null, height][/code] (v83 0xA4549D; only floors, i.e. x1 < x2). With [param min_y] only
 ## floors lower than it count (Classic World's CWvsPhysicalSpace2D::FindFootholdAbove 0x142E626B0).
+## [method floor_at_or_above] without the array.
 func find_floor_at_or_above(x: int, y: int, min_y: int = -0x80000000) -> Array:
+	var best: Foothold = floor_at_or_above(x, y, min_y)
+	return [best, best.height_at(x) if best != null else min_y]
+
+
+## The nearest floor at or above ([param x], [param y]) below [param min_y] (its height is
+## [method Foothold.height_at] x), or null (see [method find_floor_at_or_above]). Of floors at the same height the
+## lowest id wins, as in id order.
+func floor_at_or_above(x: int, y: int, min_y: int = -0x80000000) -> Foothold:
 	var best: Foothold = null
 	var best_y: int = min_y
-	for foothold: Foothold in find_footholds(x - 1, _min_cell.y * CELL_SIZE, x + 1, y + 1):
-		if foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x:
-			var height: int = foothold.height_at(x)
-			if height <= y and height > best_y:
-				best = foothold
-				best_y = height
-	return [best, best_y]
+	var min_x: int = x - 1
+	var max_x: int = x + 1
+	var low: int = mini(_min_cell.y * CELL_SIZE, y + 1)
+	var high: int = maxi(_min_cell.y * CELL_SIZE, y + 1)
+	var first_cell := Vector2i(maxi(_cell_of(min_x), _min_cell.x), maxi(_cell_of(low), _min_cell.y))
+	var last_cell := Vector2i(mini(_cell_of(max_x), _max_cell.x), mini(_cell_of(high), _max_cell.y))
+	for cell_x: int in range(first_cell.x, last_cell.x + 1):
+		for cell_y: int in range(first_cell.y, last_cell.y + 1):
+			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), NO_FOOTHOLDS):
+				if not (foothold.x1 < foothold.x2 and foothold.x1 <= x and foothold.x2 >= x):
+					continue
+				if not (
+					mini(foothold.y1, foothold.y2) <= high and maxi(foothold.y1, foothold.y2) >= low
+					and foothold.x1 <= max_x and foothold.x2 >= min_x
+				):
+					continue
+				var height: int = foothold.height_at(x)
+				if height <= y and (height > best_y or (height == best_y and best != null and foothold.id < best.id)):
+					best = foothold
+					best_y = height
+	return best
 
 
 ## Where the line from ([param x0], [param y0]) to ([param x1], [param y1]) first crosses a foothold that blocks
@@ -260,6 +309,10 @@ func _insert(foothold: Foothold) -> void:
 			if not _cells.has(key):
 				_cells[key] = []
 			_cells[key].append(foothold)
+
+
+static func _is_lower_id(a: Foothold, b: Foothold) -> bool:
+	return a.id < b.id
 
 
 static func _cell_of(coordinate: int) -> int:

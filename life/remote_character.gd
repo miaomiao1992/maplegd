@@ -276,6 +276,8 @@ func _get_ball(message: Dictionary, skill: SkillData, skill_level: int) -> Sprit
 
 ## Moves the projectiles in flight and removes the ones that arrived (as the local character's).
 func _update_shots() -> void:
+	if _shots.is_empty():
+		return
 	for entry: Array in _shots.duplicate():
 		var elapsed: int = _now_ms - int(entry[4])
 		if elapsed < 0:

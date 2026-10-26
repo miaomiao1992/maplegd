@@ -1433,6 +1433,8 @@ func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
 ## that arrived (the ball, 0x140E38500: straight from its start to its end).
 func _update_shots(frame_ms: int) -> void:
+	if _shots.is_empty():
+		return
 	for entry: ShotFlight in _shots.duplicate():
 		var shot: CharacterAttack.Shot = entry.shot
 		var elapsed: int = frame_ms - entry.leaves_ms

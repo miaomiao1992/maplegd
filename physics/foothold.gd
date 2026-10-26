@@ -33,6 +33,8 @@ var force: float = 0.0
 var cant_through: bool
 ## True when the character can't down-jump from it.
 var forbid_fall_down: bool
+## The last [method PhysicalSpace.find_footholds] query that collected it (so it is collected once).
+var query_stamp: int = 0
 
 
 func _init(data: FootholdData) -> void:

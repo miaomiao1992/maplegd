@@ -229,6 +229,8 @@ func _queue(attack: MobAttackData, now_ms: int, area: Rect2i, facing_left: bool)
 ## [param drawn_ms]. Returns the hits.
 func process(now_ms: int, body: Rect2i, on_foothold: bool, drawn_ms: int = -1) -> Array[Hit]:
 	var hits: Array[Hit] = []
+	if bullets.is_empty() and pending.is_empty():
+		return hits
 	for bullet: Bullet in bullets.duplicate():
 		if now_ms - bullet.end_ms >= 0:
 			bullets.erase(bullet)

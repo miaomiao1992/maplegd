@@ -886,6 +886,10 @@ func _update_bullet_views() -> void:
 ## server hasn't killed reacts unless it still is from the last hit (0x66B6FC with a hit action); a killed mob
 ## dies with its last hit.
 func _take_hits(now_ms: int, player: Player) -> void:
+	if _hits.is_empty():
+		if _killed and not _dead:
+			_die()
+		return
 	for hit: QueuedHit in _hits.duplicate():
 		if now_ms - hit.due_ms < 0:
 			continue
