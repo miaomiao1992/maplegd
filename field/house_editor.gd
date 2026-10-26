@@ -48,7 +48,7 @@ func open(pieces: Array) -> void:
 	active = true
 	_saved = pieces.duplicate(true)
 	working = pieces.duplicate(true)
-	_housing.send(Packet.housing(ServerHousing.EDIT_MODE, { "enter": true }))
+	_housing.send(Packet.housing(Housing.EDIT_MODE, { "enter": true }))
 	_set_world_hidden(true)
 	if _field.camera != null:
 		_field.camera.free_center = _field.camera.position
@@ -60,7 +60,7 @@ func open(pieces: Array) -> void:
 	_window.remove_all_requested.connect(_remove_all)
 	_window.expand_requested.connect(
 		func(category: int) -> void:
-			_housing.send(Packet.housing(ServerHousing.EXPAND, { "category": category })),
+			_housing.send(Packet.housing(Housing.EXPAND, { "category": category })),
 	)
 	_window.save_requested.connect(_ask_save)
 	_window.cancel_requested.connect(_ask_cancel)
@@ -74,7 +74,7 @@ func close(tell: bool = true) -> void:
 		return
 	active = false
 	if tell:
-		_housing.send(Packet.housing(ServerHousing.EDIT_MODE, { "enter": false }))
+		_housing.send(Packet.housing(Housing.EDIT_MODE, { "enter": false }))
 	_clear_ghost()
 	if is_instance_valid(_panel):
 		_panel.queue_free()
@@ -162,7 +162,7 @@ func get_stored() -> Array:
 	var setup: Dictionary = _field.inventory.get(ItemData.Tab.SETUP, { })
 	for slot: Variant in setup:
 		var entry: Array = setup[slot]
-		if int(slot) > 0 and ServerHousing.get_category(int(entry[0])) >= 0:
+		if int(slot) > 0 and Housing.get_category(int(entry[0])) >= 0:
 			counts[int(entry[0])] = int(counts.get(int(entry[0]), 0)) + int(entry[1])
 	for piece: Dictionary in _saved:
 		counts[int(piece["item"])] = int(counts.get(int(piece["item"]), 0)) + 1
@@ -177,8 +177,8 @@ func get_stored() -> Array:
 
 func is_valid(item: ItemData, at: Vector2) -> bool:
 	return (
-		ServerHousing.is_inside_grid(_field.data, item, Vector2i(at))
-		and (ServerHousing.get_category(item.id) == ServerHousing.CATEGORY_DECOR or _floor_below(at) != null)
+		Housing.is_inside_grid(_field.data, item, Vector2i(at))
+		and (Housing.get_category(item.id) == Housing.CATEGORY_DECOR or _floor_below(at) != null)
 	)
 
 
@@ -206,19 +206,19 @@ func _place_ghost() -> void:
 	if _ghost == null or not is_valid(_ghost.item, _ghost.position):
 		return
 	# Past the category's limit: "You cannot place any more items of this type." (SP 6280; housing.md 12).
-	var category: int = ServerHousing.get_category(_ghost.item.id)
-	var limits: Array = ServerHousing.get_limits(_housing.house)
+	var category: int = Housing.get_category(_ghost.item.id)
+	var limits: Array = Housing.get_limits(_housing.house)
 	var placed: int = working \
 			.filter(
 		func(piece: Dictionary) -> bool:
-			return ServerHousing.get_category(int(piece["item"])) == category,
+			return Housing.get_category(int(piece["item"])) == category,
 	) \
 			.size()
 	if category >= 0 and category < limits.size() and placed >= int(limits[category]):
-		_housing.show_result(ServerHousing.RESULT_CATEGORY_FULL)
+		_housing.show_result(Housing.RESULT_CATEGORY_FULL)
 		return
 	var at: Vector2 = _ghost.position
-	if ServerHousing.get_category(_ghost.item.id) != ServerHousing.CATEGORY_DECOR:
+	if Housing.get_category(_ghost.item.id) != Housing.CATEGORY_DECOR:
 		at.y = float(_floor_below(at))
 	working.append({ "serial": 0, "item": _ghost.item.id, "x": int(at.x), "y": int(at.y), "z": NEW_Z, "flip": false })
 	Sfx.play(_ghost, PLACE_SOUND)
@@ -237,7 +237,7 @@ func _move_piece(index: int, at: Vector2) -> void:
 	_reset_if_active(piece)
 	var item: ItemData = Assets.item(int(piece["item"]))
 	var target: Vector2 = at.round()
-	if item != null and ServerHousing.get_category(item.id) != ServerHousing.CATEGORY_DECOR:
+	if item != null and Housing.get_category(item.id) != Housing.CATEGORY_DECOR:
 		var floor_y: Variant = _floor_below(target)
 		if floor_y != null:
 			target.y = float(floor_y)
@@ -256,7 +256,7 @@ func _reset_if_active(piece: Dictionary) -> void:
 	var serial: int = int(piece.get("serial", 0))
 	if serial != 0 and _housing.active_serials.has(serial):
 		_housing.active_serials.erase(serial)
-		_housing.send(Packet.housing(ServerHousing.RESET_FURNITURE, { "serial": serial }))
+		_housing.send(Packet.housing(Housing.RESET_FURNITURE, { "serial": serial }))
 
 
 func _piece_at(at: Vector2) -> int:
@@ -352,11 +352,11 @@ func _remove_all(functional: bool) -> void:
 		REMOVE_FUNCTIONAL_QUESTION if functional else REMOVE_DECO_QUESTION,
 		func() -> void:
 			for piece: Dictionary in working:
-				if (ServerHousing.get_category(int(piece["item"])) == ServerHousing.CATEGORY_DECOR) != functional:
+				if (Housing.get_category(int(piece["item"])) == Housing.CATEGORY_DECOR) != functional:
 					_reset_if_active(piece)
 			working = working.filter(
 				func(piece: Dictionary) -> bool:
-					return (ServerHousing.get_category(int(piece["item"])) == ServerHousing.CATEGORY_DECOR) == functional,
+					return (Housing.get_category(int(piece["item"])) == Housing.CATEGORY_DECOR) == functional,
 			)
 			_selected = -1
 			_refresh()
@@ -402,7 +402,7 @@ func _save(stay: bool) -> void:
 				"flip": bool(piece["flip"]),
 			}
 		)
-	_housing.send(Packet.housing(ServerHousing.DECORATION_SAVE, { "pieces": pieces }))
+	_housing.send(Packet.housing(Housing.DECORATION_SAVE, { "pieces": pieces }))
 
 
 func _refresh() -> void:
@@ -412,7 +412,7 @@ func _refresh() -> void:
 
 func _refresh_window() -> void:
 	if is_instance_valid(_window):
-		_window.set_contents(get_stored(), working, _housing.house.get("limits", ServerHousing.START_LIMITS), _selected)
+		_window.set_contents(get_stored(), working, _housing.house.get("limits", Housing.START_LIMITS), _selected)
 
 
 func _set_world_hidden(hidden: bool) -> void:

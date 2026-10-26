@@ -182,7 +182,7 @@ func _ready() -> void:
 		if int((_characters[index] as Dictionary).get("id", 0)) == int(data.get("resident_id", 0)):
 			resident_index = index
 	_resident = _fill_combo(RESIDENT, names, resident_index)
-	_access = _fill_combo(ACCESS, ACCESS_NAMES, int(data.get("access", ServerHousing.ACCESS_OPEN)))
+	_access = _fill_combo(ACCESS, ACCESS_NAMES, int(data.get("access", Housing.ACCESS_OPEN)))
 	_access.chosen.connect(
 		func(_index: int) -> void:
 			_refresh(),
@@ -212,7 +212,7 @@ func _ready() -> void:
 		int(start["year"]),
 	]
 	var counts: Array = data.get("counts", [0, 0, 0, 0])
-	var limits: Array = data.get("limits", ServerHousing.START_LIMITS)
+	var limits: Array = data.get("limits", Housing.START_LIMITS)
 	for index: int in COUNT_AT.size():
 		(get_node("Content/Count%d" % index) as UiText).text = "%d / %d" % [int(counts[index]), int(limits[index])]
 	_refresh()
@@ -257,7 +257,7 @@ func _fill_combo(path: NodePath, names: Array[String], index: int) -> UiComboBox
 
 ## The Set Password button follows the access; the home name and resident show while not being edited.
 func _refresh() -> void:
-	_set_password.disabled = _access.selected != ServerHousing.ACCESS_PASSWORD
+	_set_password.disabled = _access.selected != Housing.ACCESS_PASSWORD
 	var home_name: UiText = get_node(HOME_NAME)
 	home_name.text = str(data.get("home_name", ""))
 	home_name.visible = not _name_edit.visible
@@ -286,10 +286,7 @@ func _ask_password() -> void:
 
 func _confirm() -> void:
 	var access: int = _access.selected
-	if (
-		access == ServerHousing.ACCESS_PASSWORD and _new_password.is_empty()
-		and not bool(data.get("has_password", false))
-	):
+	if (access == Housing.ACCESS_PASSWORD and _new_password.is_empty() and not bool(data.get("has_password", false))):
 		var notice := NoticeDialog.show_text(NO_PASSWORD)
 		get_parent().add_child(notice)
 		return

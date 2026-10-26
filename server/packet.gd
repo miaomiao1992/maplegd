@@ -566,8 +566,8 @@ const APPEARANCE: int = CLONE_OP_BASE + 146
 ## the Cash tab) and the album ("action", "result", "tab", "album": tab → {"open", "slots": slot → look id}).
 const BEAUTY_ALBUM: int = CLONE_OP_BASE + 147
 const BEAUTY_ALBUM_STATE: int = CLONE_OP_BASE + 148
-## Housing ([ServerHousing]): a request ("action" ServerHousing.VISIT … EXPAND with its fields) and an event
-## ("action" ServerHousing.EVENT_RESULT … EVENT_FURNITURE_STATE with its fields).
+## Housing ([ServerHousing]): a request ("action" Housing.VISIT … EXPAND with its fields) and an event
+## ("action" Housing.EVENT_RESULT … EVENT_FURNITURE_STATE with its fields).
 const HOUSING: int = CLONE_OP_BASE + 149
 const HOUSING_EVENT: int = CLONE_OP_BASE + 150
 ## Pets ([ServerPets]): a request ("action" ServerPets.Action with its fields) and an event ("action"

@@ -59,7 +59,7 @@ const CLOSE: NodePath = ^"BtClose"
 ## [item id, count] the Set Up tab offers, the placed pieces (index → piece) and the limits.
 var stored: Array = []
 var placed: Array = []
-var limits: Array = ServerHousing.START_LIMITS.duplicate()
+var limits: Array = Housing.START_LIMITS.duplicate()
 var selected: int = -1
 var _layout: UiLayoutData
 var _grids: Dictionary[String, Dictionary] = { }
@@ -216,7 +216,7 @@ func refresh() -> void:
 	for entry: Array in EXPAND_BUTTONS:
 		var category: int = entry[1]
 		_remove_buttons[str(entry[0])].disabled = (
-			category >= limits.size() or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
+			category >= limits.size() or int(limits[category]) >= int(Housing.EXPANSIONS[category]["max"])
 		)
 	for key: String in _grids:
 		var grid: Dictionary = _grids[key]
@@ -240,8 +240,8 @@ func _get_lists() -> Dictionary:
 	var deco: Array = []
 	var functional: Array = []
 	for index: int in placed.size():
-		var category: int = ServerHousing.get_category(int((placed[index] as Dictionary)["item"]))
-		if category == ServerHousing.CATEGORY_DECOR:
+		var category: int = Housing.get_category(int((placed[index] as Dictionary)["item"]))
+		if category == Housing.CATEGORY_DECOR:
 			deco.append(index)
 		elif category >= 0:
 			functional.append(index)
@@ -351,7 +351,7 @@ func _update_count(digits: Control, count: int) -> void:
 func _update_counts(lists: Dictionary) -> void:
 	var category_counts: Array[int] = [(lists["deco"] as Array).size(), 0, 0, 0]
 	for index: int in lists["functional"]:
-		category_counts[ServerHousing.get_category(int((placed[index] as Dictionary)["item"]))] += 1
+		category_counts[Housing.get_category(int((placed[index] as Dictionary)["item"]))] += 1
 	_set_right_text(
 		get_node(DECO_COUNT),
 		"%d/%d" % [category_counts[0], int(limits[0])],

@@ -19,15 +19,15 @@ func talk() -> void:
 	var house: Dictionary = housing.get_house_here(session)
 	if house.is_empty():
 		return
-	var limits: Array = ServerHousing.get_limits(house)
-	var rule: Dictionary = ServerHousing.EXPANSIONS[category]
+	var limits: Array = Housing.get_limits(house)
+	var rule: Dictionary = Housing.EXPANSIONS[category]
 	var current: int = int(limits[category])
 	var target: int = current + int(rule["step"])
 	var name: String = ServerHousing.CATEGORY_NAMES[category]
 	if target > int(rule["max"]):
 		await say(todo(FULL_TEXT % name))
 		return
-	var steps_done: int = int((current - ServerHousing.START_LIMITS[category]) / float(rule["step"]))
+	var steps_done: int = int((current - Housing.START_LIMITS[category]) / float(rule["step"]))
 	var grade: int = int(rule["grade"]) + int(rule["grade_step"]) * steps_done
 	var town: int = int(house["town"])
 	if (

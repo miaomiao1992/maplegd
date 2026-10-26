@@ -393,9 +393,9 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	var owner: int = ServerHousing.get_owner_key(session)
 	var item: ItemData = Assets.item(HOME_SCROLL)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
-	var code: int = ServerHousing.RESULT_OK
+	var code: int = Housing.RESULT_OK
 	if housing.get_house(owner).is_empty():
-		code = ServerHousing.RESULT_NO_HOUSE
+		code = Housing.RESULT_NO_HOUSE
 	elif (
 		session.field.house_owner != 0 or (info != null and info.field_limit & MapInfoData.FieldLimit.NO_RETURN_SCROLL)
 	):
@@ -404,8 +404,8 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 		code = 15
 	elif int(character.inventory.tabs[ItemData.Tab.USE].get(slot, [0])[0]) != HOME_SCROLL:
 		code = 1
-	if code != ServerHousing.RESULT_OK:
-		session.send_to_client(Packet.housing_event(ServerHousing.EVENT_RESULT, { "code": code }))
+	if code != Housing.RESULT_OK:
+		session.send_to_client(Packet.housing_event(Housing.EVENT_RESULT, { "code": code }))
 		unlock(session)
 		return
 	consume(session, ItemData.Tab.USE, slot)

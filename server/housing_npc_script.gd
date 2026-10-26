@@ -70,7 +70,7 @@ func _register(housing: ServerHousing) -> void:
 	if await ask_yes_no(todo(REGISTRAR_CONFIRM)) != YES:
 		return
 	match housing.relinquish(session):
-		ServerHousing.RESULT_OK:
+		Housing.RESULT_OK:
 			await say(todo(REGISTRAR_DONE))
-		ServerHousing.RESULT_REMOVE_ITEMS:
+		Housing.RESULT_REMOVE_ITEMS:
 			await say(REMOVE_ITEMS)

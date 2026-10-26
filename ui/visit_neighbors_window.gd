@@ -40,7 +40,7 @@ const SCROLL: NodePath = ^"Scroll"
 const SEARCH: NodePath = ^"Search"
 const CLOSE: NodePath = ^"BtClose"
 
-var tab: int = ServerHousing.LIST_RANDOM
+var tab: int = Housing.LIST_RANDOM
 var rows: Array = []
 var _layout: UiLayoutData
 var _scroll: UiScrollBar
@@ -135,7 +135,7 @@ func _ready() -> void:
 		func() -> void:
 			close_requested.emit(),
 	)
-	_show_tab(ServerHousing.LIST_RANDOM)
+	_show_tab(Housing.LIST_RANDOM)
 
 
 ## The server's list [param list]: shown when that tab is open.
@@ -206,10 +206,10 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 func _show_tab(index: int) -> void:
 	tab = index
 	rows = []
-	_search.visible = tab == ServerHousing.LIST_SEARCH
+	_search.visible = tab == Housing.LIST_SEARCH
 	_search.text = ""
 	# Random on opening; Social is the server's in CW (the clone asks for it too).
-	if tab != ServerHousing.LIST_SEARCH:
+	if tab != Housing.LIST_SEARCH:
 		list_requested.emit(tab, "")
 	_update_tabs()
 	_refresh_rows()
@@ -226,8 +226,8 @@ func _update_tabs() -> void:
 			rect.texture = canvas.texture
 			rect.position = Vector2(TAB_WIDTH * index, TAB_BOTTOM - canvas.texture.get_height())
 			rect.size = canvas.texture.get_size()
-	(get_node(SEARCH_BOX) as CanvasItem).visible = tab == ServerHousing.LIST_SEARCH
-	(get_node(GUIDE_GROUP) as CanvasItem).visible = tab != ServerHousing.LIST_SEARCH
+	(get_node(SEARCH_BOX) as CanvasItem).visible = tab == Housing.LIST_SEARCH
+	(get_node(GUIDE_GROUP) as CanvasItem).visible = tab != Housing.LIST_SEARCH
 
 
 func _refresh_rows() -> void:
@@ -243,7 +243,7 @@ func _refresh_rows() -> void:
 		if button.visible:
 			var entry: Dictionary = rows[index]
 			button.disabled = (
-				int(entry.get("access", 0)) == ServerHousing.ACCESS_LOCKED and not bool(entry.get("own", false))
+				int(entry.get("access", 0)) == Housing.ACCESS_LOCKED and not bool(entry.get("own", false))
 			)
 			_update_row(row_node, entry)
 
@@ -263,13 +263,13 @@ func _update_row(row_node: Control, entry: Dictionary) -> void:
 		badge_rect.size = badge.texture.get_size()
 	(row_node.get_node(^"HomeName") as UiText).text = str(entry.get("home_name", ""))
 	(row_node.get_node(^"Resident") as UiText).text = str(entry.get("resident_name", ""))
-	var access: int = int(entry.get("access", ServerHousing.ACCESS_OPEN))
+	var access: int = int(entry.get("access", Housing.ACCESS_OPEN))
 	var status: SpriteData = (
 		_layout.get_canvas(ROOT
 			+ ("icon_lock"
-				if access == ServerHousing.ACCESS_LOCKED
+				if access == Housing.ACCESS_LOCKED
 				else "icon_key"))
-		if access != ServerHousing.ACCESS_OPEN
+		if access != Housing.ACCESS_OPEN
 		else null
 	)
 	var status_rect: TextureRect = row_node.get_node(^"Status")
@@ -294,7 +294,7 @@ func _on_search(typed: String) -> void:
 	if not WhisperClient._is_valid_name(wanted) or now - _last_search_ms < SEARCH_GAP_MS:
 		return
 	_last_search_ms = now
-	list_requested.emit(ServerHousing.LIST_SEARCH, wanted)
+	list_requested.emit(Housing.LIST_SEARCH, wanted)
 
 
 func _gui_input(event: InputEvent) -> void:
