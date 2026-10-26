@@ -65,7 +65,6 @@ static func get_tab(item_id: int, cash: bool = false) -> Tab:
 	return Tab.DECO if cash and tab == Tab.EQUIP else tab
 
 
-## How many fit in one slot.
 ## Whether it restores HP or MP (a stat-change item).
 func restores_hp_or_mp() -> bool:
 	return spec.has("hp") or spec.has("mp") or spec.has("hpR") or spec.has("mpR")
@@ -82,6 +81,7 @@ func fits_pet_potion(mp: bool) -> bool:
 	)
 
 
+## How many fit in one slot.
 func get_slot_max() -> int:
 	return int(info.get("slotMax", DEFAULT_SLOT_MAX)) if ItemData.get_tab(id) != Tab.EQUIP else 1
 
@@ -111,7 +111,6 @@ func get_sell_price(quantity: int) -> int:
 	return get_price() * quantity
 
 
-## Whether [param item_id] is a chair (Set-up 301xxxx).
 ## Where return scroll [param item] used on [param map_id] leads, or why it can't go: [target map, refusal],
 ## the refusal "" when allowed, else "map" (SP 182: field limit bits 5 / 8, the current map, no return map) or
 ## "place" (SP 2119: another continent without ignoreContinent, an unknown map). Continents: [method
@@ -171,6 +170,7 @@ static func is_morph_item(item: ItemData) -> bool:
 	return item.id / 10000 == MORPH_PREFIX or int(item.info.get("morphItem", 0)) != 0
 
 
+## Whether [param item_id] is a chair (Set-up 301xxxx).
 static func is_chair(item_id: int) -> bool:
 	@warning_ignore("integer_division")
 	return item_id / 10000 == 301

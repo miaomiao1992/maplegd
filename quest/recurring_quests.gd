@@ -26,7 +26,7 @@ static func get_group(quest_id: int) -> Dictionary:
 
 ## The quests [param group] offers now, from quest-ex [param ex].
 static func get_offered(group: Dictionary, ex: Dictionary) -> PackedInt32Array:
-	var values: Dictionary = Citizenship.parse(str(ex.get(int(group["qr_id"]), "")))
+	var values: Dictionary = QuestRecords.parse_ex(str(ex.get(int(group["qr_id"]), "")))
 	var offered := PackedInt32Array()
 	for id: String in str(values.get(str(group["qr_key"]), "")).split(SEPARATOR, false):
 		offered.append(int(id))

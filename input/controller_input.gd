@@ -24,8 +24,6 @@ signal layer_changed(layer: int)
 
 const STICK_DEAD_ZONE: float = 0.5
 const TRIGGER_DOWN: float = 0.5
-const REPEAT_DELAY_MS: int = 500
-const REPEAT_MS: int = 33
 const CURSOR_SPEED: float = 48.0
 const RAMP_START: float = 0.15
 const RAMP_MS: float = 800.0
@@ -51,8 +49,6 @@ const BUTTONS: Dictionary[JoyButton, int] = {
 	JOY_BUTTON_START: KeyMapData.Pad.MENU,
 	JOY_BUTTON_BACK: KeyMapData.Pad.VIEW,
 }
-## The left stick's directions → the movement actions.
-const MOVES: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 ## Controller mode, for the art that switches with it (the cursor, the quest icons).
 static var mode: bool = false
@@ -144,7 +140,7 @@ func _process(delta: float) -> void:
 		if down and not _held_codes.has(button):
 			_press(button, now)
 		elif down and now >= int(_repeat_at_ms.get(button, now + 1)):
-			_repeat_at_ms[button] = now + REPEAT_MS
+			_repeat_at_ms[button] = now + KeyRouter.REPEAT_MS
 			_repeat(button)
 		elif not down and _held_codes.has(button):
 			_release(button, false, true)
@@ -185,7 +181,7 @@ func _press(button: int, now: int) -> void:
 	_set_mode(true)
 	var code: int = KeyMapData.get_pad_code(button, layer)
 	_held_codes[button] = code
-	_repeat_at_ms[button] = now + REPEAT_DELAY_MS
+	_repeat_at_ms[button] = now + KeyRouter.REPEAT_DELAY_MS
 	# LB / RB cycle a window's tabs while one is open.
 	if button in [KeyMapData.Pad.LB, KeyMapData.Pad.RB] and cycle_tab.call(-1 if button == KeyMapData.Pad.LB else 1):
 		_repeat_at_ms.erase(button)
@@ -212,7 +208,7 @@ func _repeat(button: int) -> void:
 func _release(button: int, keep_down: bool = false, key_up: bool = false) -> void:
 	var binding: Array = _get_map().get_binding(int(_held_codes[button]))
 	if key_up and key_router != null and int(_held_codes[button]) >= 0:
-		key_router.run_pad_key_up(binding)
+		key_router.run_key_up(binding)
 	var action: StringName = _get_move(binding)
 	if action != &"" and _actions.has(action):
 		_actions[action] -= 1
@@ -254,8 +250,9 @@ func _read_move(device: int) -> void:
 	var x: float = _axis(device, JOY_AXIS_LEFT_X)
 	var y: float = _axis(device, JOY_AXIS_LEFT_Y)
 	var wanted: Array[bool] = [x <= -STICK_DEAD_ZONE, x >= STICK_DEAD_ZONE, y <= -STICK_DEAD_ZONE, y >= STICK_DEAD_ZONE]
-	for index: int in MOVES.size():
-		var action: StringName = MOVES[index]
+	# The left stick's directions, in KeyRouter.MOVE_ACTIONS' order.
+	for index: int in KeyRouter.MOVE_ACTIONS.size():
+		var action: StringName = KeyRouter.MOVE_ACTIONS[index]
 		if wanted[index] == bool(_moving.get(action, false)):
 			continue
 		_moving[action] = wanted[index]

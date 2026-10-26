@@ -96,14 +96,18 @@ const KEYS: Dictionary[int, Array] = {
 	90: [KEY_ALT, KEY_LOCATION_RIGHT],
 }
 
+## [constant KEYS] reversed: Vector2i(physical keycode, location) → scan code (built on first use).
+static var _by_key: Dictionary[Vector2i, int] = { }
+
 
 ## The scan code of key event [param key], -1 for a key Classic World doesn't bind.
 static func from_event(key: InputEventKey) -> int:
-	for scan: int in KEYS:
-		var entry: Array = KEYS[scan]
-		if key.physical_keycode == entry[0] and (entry[1] == KEY_LOCATION_UNSPECIFIED or key.location == entry[1]):
-			return scan
-	return -1
+	if _by_key.is_empty():
+		for scan: int in KEYS:
+			_by_key[Vector2i(KEYS[scan][0], KEYS[scan][1])] = scan
+	# A key without sides matches at any location; Shift, Ctrl and Alt only at theirs.
+	var any_side: int = _by_key.get(Vector2i(key.physical_keycode, KEY_LOCATION_UNSPECIFIED), -1)
+	return any_side if any_side >= 0 else _by_key.get(Vector2i(key.physical_keycode, key.location), -1)
 
 
 ## A key event for scan code [param scan] (for the input map), or null.

@@ -48,6 +48,28 @@ static func get_mob_count(progress: String, index: int) -> int:
 	return progress.substr(from, 3).to_int() if progress.length() >= from + 3 else 0
 
 
+## A quest-ex record's keys and values: "a=1;b=2" → {"a": "1", "b": "2"} (a pair without "=" is skipped).
+static func parse_ex(text: String) -> Dictionary:
+	var values: Dictionary = { }
+	for pair: String in text.split(";", false):
+		var parts: PackedStringArray = pair.split("=", true, 1)
+		if parts.size() == 2:
+			values[parts[0]] = parts[1]
+	return values
+
+
+## [param values] as a quest-ex record's text, keys sorted.
+static func format_ex(values: Dictionary) -> String:
+	var keys: Array = values.keys()
+	keys.sort()
+	return ";".join(
+		keys.map(
+			func(key: Variant) -> String:
+				return "%s=%s" % [key, values[key]],
+		)
+	)
+
+
 ## [param progress] with mob entry [param index]'s count set to [param count] (0..999), padded to [param entries].
 static func set_mob_count(progress: String, index: int, count: int, entries: int) -> String:
 	var padded: String = progress

@@ -27,19 +27,22 @@ const FUNCTION_KEYS: Array[int] = [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 87, 8
 ## StringPool 3949.
 const NOT_ALONE: String = "This skill cannot be used by itself."
 ## The repeat delay and interval: CW's clamp(250 × (delay + 1), 250, 1000) and clamp(400 − 12 × speed, 33, 400) of
-## Windows' keyboard settings, at their defaults (M: the clone doesn't read the OS settings).
+## Windows' keyboard settings, at their defaults (M: the clone doesn't read the OS settings). A held controller
+## button repeats the same way ([ControllerInput]).
 const REPEAT_DELAY_MS: int = 500
 const REPEAT_MS: int = 33
+## The movement actions, held while their keys (or the controller's stick and buttons) are.
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 ## The actions [member action_handler] takes (the moves stay held input-map actions).
 const PRESS_ACTIONS: Array[int] = [KeyMapData.ACTION_JUMP, KeyMapData.ACTION_ATTACK, KeyMapData.ACTION_PICK_UP]
 
 ## The input map's action for each action id (type 5): the field reads only the moves from it (jump, attack and
 ## pick up go through [member action_handler]); the Cash Shop's preview reads them all.
 const ACTIONS: Dictionary[int, StringName] = {
-	KeyMapData.ACTION_LEFT: &"move_left",
-	KeyMapData.ACTION_RIGHT: &"move_right",
-	KeyMapData.ACTION_UP: &"move_up",
-	KeyMapData.ACTION_DOWN: &"move_down",
+	KeyMapData.ACTION_LEFT: MOVE_ACTIONS[0],
+	KeyMapData.ACTION_RIGHT: MOVE_ACTIONS[1],
+	KeyMapData.ACTION_UP: MOVE_ACTIONS[2],
+	KeyMapData.ACTION_DOWN: MOVE_ACTIONS[3],
 	KeyMapData.ACTION_JUMP: &"jump",
 	KeyMapData.ACTION_ATTACK: &"attack",
 	KeyMapData.ACTION_PICK_UP: &"pick_up",
@@ -158,11 +161,6 @@ func is_key_bound(key: InputEventKey) -> bool:
 	return int(key_map.get_binding(scan)[0]) != KeyMapData.Type.NONE
 
 
-## The key repeating now, −1 for none.
-func get_repeating_key() -> int:
-	return _repeat_scan
-
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_repeat_scan = -1
@@ -199,7 +197,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or key_map == null:
 		return
 	if not key.pressed:
-		_run_key_up(key)
+		var released: int = ScanCodes.from_event(key)
+		if released >= 0 and run_key_up(key_map.get_binding(released)):
+			get_viewport().set_input_as_handled()
 		return
 	# The OS's own repeats are ignored: the generator above makes them (ui-windows.md "Keys in play").
 	if key.echo:
@@ -212,20 +212,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_repeat_scan = scan
 		_repeat_at_ms = Time.get_ticks_msec() + REPEAT_DELAY_MS
 	if _dispatch(scan, false):
-		get_viewport().set_input_as_handled()
-
-
-## The chat-target functions act when their key is let go.
-func _run_key_up(key: InputEventKey) -> void:
-	var scan: int = ScanCodes.from_event(key)
-	if scan < 0:
-		return
-	var binding: Array = key_map.get_binding(scan)
-	if (
-		int(binding[0]) == KeyMapData.Type.MENU
-		and int(binding[1]) in KeyMapData.KEY_UP_MENUS and not menus_blocked.call()
-	):
-		menu_handler.call(int(binding[1]))
 		get_viewport().set_input_as_handled()
 
 
@@ -249,13 +235,16 @@ func run_pad_binding(binding: Array, repeat: bool = false) -> bool:
 	return _run(binding, -1, repeat)
 
 
-## A controller button's [param binding] went up: the chat-target functions act then, as a key's do.
-func run_pad_key_up(binding: Array) -> void:
+## A key's or a controller button's [param binding] went up: the chat-target functions act then. True when one
+## did.
+func run_key_up(binding: Array) -> bool:
 	if (
-		int(binding[0]) == KeyMapData.Type.MENU
-		and int(binding[1]) in KeyMapData.KEY_UP_MENUS and not menus_blocked.call()
+		int(binding[0]) != KeyMapData.Type.MENU
+		or int(binding[1]) not in KeyMapData.KEY_UP_MENUS or menus_blocked.call()
 	):
-		menu_handler.call(int(binding[1]))
+		return false
+	menu_handler.call(int(binding[1]))
+	return true
 
 
 ## Runs [param binding] of key [param scan] (−1 for a pad button), a press or a [param repeat]: true when the key
@@ -298,7 +287,7 @@ func _run(binding: Array, scan: int, repeat: bool) -> bool:
 				if not quiet.call():
 					npc_chat_handler.call()
 				return true
-			elif int(binding[1]) == KeyMapData.ACTION_SIT:
+			if int(binding[1]) == KeyMapData.ACTION_SIT:
 				sit_handler.call()
 				return true
 	return false

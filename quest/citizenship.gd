@@ -34,31 +34,19 @@ const GRADE_NAMES: Array[String] = [
 const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
 
 
-## The record's keys and values: "a=1;b=2" → {"a": "1", "b": "2"}.
+## The record's keys and values ([method QuestRecords.parse_ex]; kept for the server's callers).
 static func parse(text: String) -> Dictionary:
-	var values: Dictionary = { }
-	for pair: String in text.split(";", false):
-		var parts: PackedStringArray = pair.split("=", true, 1)
-		if parts.size() == 2:
-			values[parts[0]] = parts[1]
-	return values
+	return QuestRecords.parse_ex(text)
 
 
-## [param values] as the record's text, keys sorted.
+## [param values] as the record's text ([method QuestRecords.format_ex]; kept for the server's callers).
 static func format(values: Dictionary) -> String:
-	var keys: Array = values.keys()
-	keys.sort()
-	return ";".join(
-		keys.map(
-			func(key: Variant) -> String:
-				return "%s=%s" % [key, values[key]],
-		)
-	)
+	return QuestRecords.format_ex(values)
 
 
 ## [param town]'s {"state", "grade", "contribution"} in record text [param text].
 static func get_town(text: String, town: int) -> Dictionary:
-	var values: Dictionary = parse(text)
+	var values: Dictionary = QuestRecords.parse_ex(text)
 	return {
 		"state": int(values.get("st%d" % town, NEVER)),
 		"grade": int(values.get("gr%d" % town, 0)),
