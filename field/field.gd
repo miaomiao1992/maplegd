@@ -36,10 +36,6 @@ const CANNOT_TELEPORT: String = "You cannot teleport from here."
 ## Channel change messages (login-and-channels.md "Channel change" 3, 5). Assumed until traced: they go to the chat
 ## log as system lines, and the generic refusal's wording.
 const IN_BATTLE: String = "You can't do that during battle. Please try again in %d sec."
-const CANNOT_ON_MAP: String = "You cannot do that on this map."
-const CANNOT_CHANGE_CHANNEL: String = "You cannot move to the requested channel."
-## The channel change's exclusive gate: 500 ms since the last reply.
-const CHANNEL_GATE_MS: int = 500
 ## Reactor hits (field.md "Reactors"): a skill reaches a reactor whose box widened by this holds the character, and
 ## lands this long after; footholds shorter than this don't place reactors.
 const SKILL_REACH := Vector2i(60, 10)
@@ -50,11 +46,6 @@ const SPAWN_RAISE: int = 10
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
-const LOGIN_STAGE: String = "res://login/login_stage.tscn"
-## The Logout question (login-and-channels.md "Logout to character select").
-const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
-## SP 6052: the system menu's Quit.
-const QUIT_QUESTION: String = "Are you sure you want to quit?"
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
@@ -136,6 +127,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## Channel changes, logout and quitting ([ChannelClient]).
+var channel_client: ChannelClient
 ## The local character's state messages and requests ([CharacterClient]).
 var character_client: CharacterClient
 ## The map's NPCs: lines, talking, script dialogs, shops and storage ([NpcClient]).
@@ -292,7 +285,8 @@ func _make_components() -> void:
 	quest_client = QuestClient.new(self)
 	npc_client = NpcClient.new(self)
 	character_client = CharacterClient.new(self)
-	_components = [field_effects, chat_client, item_use, quest_client, npc_client, character_client]
+	channel_client = ChannelClient.new(self)
+	_components = [field_effects, chat_client, item_use, quest_client, npc_client, character_client, channel_client]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -843,27 +837,6 @@ func _add_hud() -> void:
 			else:
 				player_shop_client.offer_item(tab, slot, at),
 	)
-	# Quit: closing the connection makes the server save the character (Quit Game sends nothing), then the game
-	# closes.
-	hud.quit_wanted.connect(
-		func() -> void:
-			hud.ask_yes_no(
-				QUIT_QUESTION,
-				func() -> void:
-					if connection != null:
-						connection.close()
-						connection = null
-					get_tree().quit(),
-			),
-	)
-	hud.logout_wanted.connect(
-		func() -> void:
-			hud.ask_yes_no(
-				LOGOUT_QUESTION,
-				func() -> void:
-					send(Packet.logout()),
-			),
-	)
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
@@ -941,7 +914,6 @@ func _add_hud() -> void:
 			send(Packet.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
-	hud.channel_window_wanted.connect(_open_channel_window)
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
@@ -1064,8 +1036,6 @@ func _register_handlers() -> void:
 		Packet.MOB_HP_INDICATOR: _on_mob_hp_indicator,
 		Packet.DROP_ENTER_FIELD: _on_drop_entered,
 		Packet.DROP_LEAVE_FIELD: _on_drop_leave_field,
-		Packet.GO_TO_SELECT: _on_go_to_select,
-		Packet.SHUTDOWN: _on_shutdown,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
 		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
 		Packet.USER_ENTER: _add_remote_character,
@@ -1079,9 +1049,6 @@ func _register_handlers() -> void:
 		Packet.USER_EMOTION: _on_user_emotion,
 		Packet.USER_CHAIR: _on_user_chair,
 		Packet.USER_LOOK: _on_user_look,
-		Packet.WORLD_LIST: _on_world_list,
-		Packet.CHANNEL_CHANGE_REFUSED: _on_channel_change_refused,
-		Packet.CHANNEL_CHANGED: _on_channel_changed,
 		Packet.SET_FIELD: _on_set_field,
 	}
 	for op: int in handlers:
@@ -1210,17 +1177,6 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 			Sfx.play(self, "Game/PickUpItem")
 
 
-func _on_go_to_select(message: Dictionary) -> void:
-	# Only a non-empty re-login token goes back (an empty one does nothing).
-	if not str(message.get("token", "")).is_empty():
-		_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
-
-
-func _on_shutdown(_message: Dictionary) -> void:
-	# The server is going down: the client closes.
-	get_tree().quit()
-
-
 func _on_auto_screenshot(message: Dictionary) -> void:
 	hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
 
@@ -1307,34 +1263,6 @@ func _on_user_look(message: Dictionary) -> void:
 		changed.set_look(message["look"])
 		if message.has("rings") and not (message["rings"] as Dictionary).is_empty():
 			changed.set_rings(message["rings"])
-
-
-func _on_world_list(message: Dictionary) -> void:
-	# A character that didn't come through the login screen learns its world here.
-	var worlds: Array = message.get("worlds", [])
-	if world_channels.is_empty() and not worlds.is_empty():
-		world_id = int(worlds[0].get("id", 0))
-		world_name = str(worlds[0].get("name", ""))
-		world_channels = worlds[0].get("channels", [])
-
-
-func _on_channel_change_refused(message: Dictionary) -> void:
-	hud.exclusive_gate.clear()
-	_show_channel_refusal(int(message["reason"]))
-
-
-func _on_channel_changed(message: Dictionary) -> void:
-	# A stage change lifts the fame block (characters.md "Fame" 3).
-	character_client.fame_blocked = false
-	# The server moved the character: the map is entered again on the new channel, which sends the whole
-	# character as on a first login.
-	channel = int(message["channel"])
-	hud.exclusive_gate.clear()
-	# The character arrives at the chase position: the nearest spawn point (login-and-channels.md 6).
-	var chase: Variant = null
-	if message.has("x"):
-		chase = Vector2i(int(message["x"]), int(message["y"]))
-	transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
 
 
 func _on_set_field(message: Dictionary) -> void:
@@ -1458,21 +1386,6 @@ func _on_drop_entered(message: Dictionary) -> void:
 	drops[drop.id] = drop
 
 
-## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
-## character select"), and the field goes.
-func _return_to_select(world: int, last_channel: int) -> void:
-	var stage: LoginStage = load(LOGIN_STAGE).instantiate() as LoginStage
-	stage.connection = connection
-	stage.relogin_world = world
-	stage.relogin_channel = last_channel
-	connection = null
-	var parent: Node = get_parent()
-	parent.add_child(stage)
-	if get_tree().current_scene == self:
-		get_tree().current_scene = stage
-	queue_free()
-
-
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
 func _on_action_key(id: int, repeat: bool) -> void:
 	if player == null:
@@ -1593,58 +1506,6 @@ func _add_remote_character(info: Dictionary) -> void:
 	LifeDrawOrder.sort(container)
 	if pet_client != null:
 		pet_client.show_remote(character_id, info.get("pet", { }))
-
-
-## The channel window's key or the Menu's Channel entry: refused while a dialog is open, and on a map that forbids
-## migration (login-and-channels.md "Channel change" 1).
-func _open_channel_window() -> void:
-	if hud.is_modal_open() or hud.is_npc_dialog_open() or hud.is_trade_window_open() or world_channels.is_empty():
-		return
-	# Modal: the channel key does nothing while it shows (ui-windows.md 77).
-	if hud.channel_window != null and hud.channel_window.visible:
-		return
-	if _forbids_migration():
-		hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
-		return
-	var window: ChannelWindow = hud.show_channel_window(world_id, world_channels, channel)
-	if not window.change_requested.is_connected(_request_channel_change):
-		window.change_requested.connect(_request_channel_change)
-
-
-## The client's checks before a channel change goes out, in order (login-and-channels.md "Channel change" 3): the
-## exclusive gate (silent), the battle lock (not for GMs), the map's no-migrate limit. The window has closed already,
-## so a refusal shows without it (ui-windows.md 77).
-func _request_channel_change(target: int) -> void:
-	hud.close_channel_window()
-	if player == null or connection == null:
-		return
-	if not hud.exclusive_gate.can_send(player.stats.hp > 0, CHANNEL_GATE_MS):
-		return
-	var locked_ms: int = player.channel_lock_until_ms - Time.get_ticks_msec()
-	if locked_ms > 0 and not player_stats.is_gm():
-		hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatType.SYSTEM)
-		return
-	if _forbids_migration():
-		hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
-		return
-	# Not while crafting (login-and-channels.md "Channel change" 3.5; silent, M).
-	if crafting_client != null and crafting_client.is_crafting():
-		return
-	hud.exclusive_gate.begin(player.stats.hp > 0, CHANNEL_GATE_MS)
-	connection.send(Packet.change_channel(target))
-
-
-func _forbids_migration() -> bool:
-	return get_field_limit() & MapInfoData.FieldLimit.NO_MIGRATE != 0
-
-
-## The server's refusal of a channel change (login-and-channels.md "Channel change" 5).
-func _show_channel_refusal(reason: int) -> void:
-	match reason:
-		Packet.CHANNEL_REFUSED_ON_MAP:
-			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
-		_:
-			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatType.SYSTEM)
 
 
 ## A double-click on a character (the local one or another player) asks for its Character Info (ui-windows.md 35;
