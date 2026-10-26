@@ -11,6 +11,8 @@
 ## while the Final Attack proc (CTS 101's n) is that skill, else SkillIcon's "Disable/1" red tint; re-checked every
 ## frame, and a re-shown outline continues its loop (ui.md "Controller" 6). [member gray_copy] draws a grayed copy
 ## (a layer slot repeating Jump, ui.md "Controller" 7e).
+## The look is nodes made once on an internal canvas, filled after a change: a running cooldown fills them again only
+## when its sweep frame or shown number changes. Only quick-slot skills and Final Attack skills process per frame.
 class_name KeySlot
 extends Control
 
@@ -35,18 +37,24 @@ const MINUTES_TOP: float = 1.0
 const EFFECT_UI: String = "QuickSlot"
 const EFFECT: String = "triggerEffect"
 const UNARMED: String = "Disable/1"
+## [method _get_cooldown_look] without a cooldown running.
+const NO_COOLDOWN := Vector2i(-1, 0)
 
 ## [type, id] ([enum KeyMapData.Type]).
 var binding: Array = [KeyMapData.Type.NONE, 0]:
 	set(value):
 		binding = value
+		_update_processing()
 		_queue_repaint()
 ## The key binding image (for the function icons).
 var layout: UiLayoutData
 ## The character's items (tab → slot → [item id, count]) and stats, for counts and usability.
 var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
-var quick_slot: bool = false
+var quick_slot: bool = false:
+	set(value):
+		quick_slot = value
+		_update_processing()
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms].
 var cooldowns: Dictionary[int, Array] = { }
 ## Draws the icon grayed (a duplicate Jump on a trigger layer).
@@ -57,20 +65,40 @@ var gray_copy: bool = false:
 
 var _effect := UiAnimation.new()
 var _unarmed := TextureRect.new()
+## Whether the binding is a Final Attack skill (its outline or tint is re-checked every frame).
+var _final_attack: bool = false
+## The cooldown look last filled: (sweep frame, number) from [method _get_cooldown_look].
+var _cooldown_look := NO_COOLDOWN
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+## Filled by [method _make_canvas] (declared first: initializers run in order).
+var _count_digits: Array[TextureRect] = []
+var _number_digits: Array[TextureRect] = []
+
+## The internal holder of the look's nodes ([UiNodeCanvas]), in drawing order: the icon, the count's digits, the cash
+## badge, the cooldown sweep, then the cooldown number's digits (more made when a longer number shows). The first look
+## is made at the end of the frame.
 var _canvas: Control = _make_canvas()
+var _icon: TextureRect
+var _cash: TextureRect
+var _sweep: TextureRect
 var _repaint_queued: bool = false
 
 
 func _make_canvas() -> Control:
 	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_icon = UiNodeCanvas.pooled_texture(canvas)
+	for index: int in str(MAX_COUNT).length():
+		_count_digits.append(UiNodeCanvas.pooled_texture(canvas))
+	_cash = UiNodeCanvas.pooled_texture(canvas)
+	_sweep = UiNodeCanvas.pooled_texture(canvas)
+	for index: int in 2:
+		_number_digits.append(UiNodeCanvas.pooled_texture(canvas))
 	_queue_repaint()
 	return canvas
 
 
-## Makes the nodes again at the end of the frame (once, however many changes).
+## Fills the nodes at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
@@ -98,6 +126,8 @@ func _ready() -> void:
 	if tint != null:
 		_unarmed.texture = tint.texture
 		_unarmed.position = -Vector2(tint.origin)
+	# Entering the tree turned processing on (the script has _process).
+	_update_processing()
 
 
 ## The texture a binding draws (the function icon, or the skill's or item's icon), and its origin.
@@ -124,10 +154,11 @@ static func get_icon(key_binding: Array, key_layout: UiLayoutData, use_disabled:
 	return null
 
 
-## The look as nodes on the internal canvas (made again after a change).
+## Fills the nodes on the internal canvas (the ones the look doesn't use hidden).
 func _repaint() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_canvas)
+	UiNodeCanvas.hide_from(_canvas, 0)
+	_cooldown_look = NO_COOLDOWN
 	var type: int = int(binding[0])
 	if type == KeyMapData.Type.NONE:
 		return
@@ -138,8 +169,8 @@ func _repaint() -> void:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
-	UiNodeCanvas.texture(
-		_canvas,
+	UiNodeCanvas.show_texture(
+		_icon,
 		sprite.texture,
 		Vector2(0, SIZE.y) - Vector2(sprite.origin),
 		GRAYED if grayed else Color.WHITE,
@@ -151,7 +182,7 @@ func _repaint() -> void:
 		var item_layout: UiLayoutData = Assets.ui_layout(ItemSlot.ITEM_UI)
 		var cash: SpriteData = item_layout.get_canvas(ItemSlot.CASH_BADGE) if item_layout != null else null
 		if cash != null:
-			UiNodeCanvas.texture(_canvas, cash.texture, SIZE - Vector2(cash.origin))
+			UiNodeCanvas.show_texture(_cash, cash.texture, SIZE - Vector2(cash.origin))
 	if quick_slot and type == KeyMapData.Type.SKILL:
 		_add_cooldown()
 
@@ -163,46 +194,62 @@ static func _grays_when_empty(item_id: int) -> bool:
 	return group == 301 or group == 516
 
 
-func _process(_delta: float) -> void:
-	if quick_slot and int(binding[0]) == KeyMapData.Type.SKILL and cooldowns.has(int(binding[1])):
-		_queue_repaint()
+## Processes only a binding that can change by itself: a quick-slot skill (its cooldown) or a Final Attack skill.
+func _update_processing() -> void:
+	var skill_bound: bool = int(binding[0]) == KeyMapData.Type.SKILL
+	var skill: SkillData = Assets.skill(int(binding[1])) if skill_bound else null
+	_final_attack = skill != null and skill.is_final_attack()
+	set_process(skill_bound and (quick_slot or _final_attack))
 	_show_final_attack()
+
+
+func _process(_delta: float) -> void:
+	if quick_slot and _get_cooldown_look() != _cooldown_look:
+		_queue_repaint()
+	if _final_attack:
+		_show_final_attack()
 
 
 ## The Final Attack outline (armed) or red tint (not armed) on a Final Attack skill's slot.
 func _show_final_attack() -> void:
-	var final_attack: bool = false
-	if int(binding[0]) == KeyMapData.Type.SKILL:
-		var skill: SkillData = Assets.skill(int(binding[1]))
-		final_attack = skill != null and skill.is_final_attack()
-	var armed: bool = final_attack and stats != null and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) == int(
+	var armed: bool = _final_attack and stats != null and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) == int(
 			binding[1]
 		)
 	_effect.visible = armed
-	_unarmed.visible = final_attack and not armed
+	_unarmed.visible = _final_attack and not armed
 
 
-## The sweep and the time left of the skill's cooldown, if it has one running.
-func _add_cooldown() -> void:
+## The quick-slot skill's cooldown as it shows: (the sweep frame, the number: whole minutes as −m, whole seconds as
+## s, 0 for none); [constant NO_COOLDOWN] without one running.
+func _get_cooldown_look() -> Vector2i:
 	var cooldown: Array = cooldowns.get(int(binding[1]), [])
 	if cooldown.is_empty():
-		return
+		return NO_COOLDOWN
 	var total: int = int(cooldown[1])
 	var left: int = int(cooldown[0]) - Time.get_ticks_msec()
 	if left <= 0 or total <= 0:
+		return NO_COOLDOWN
+	var frame: int = clampi(int(float(total - left) / total * SWEEP_LAST_FRAME), 0, SWEEP_LAST_FRAME)
+	@warning_ignore("integer_division")
+	var number: int = -(left / 60000) if left >= 60000 else left / 1000
+	return Vector2i(frame, number)
+
+
+## The sweep and the time left of the skill's cooldown, if it has one running (remembered as the shown look).
+func _add_cooldown() -> void:
+	_cooldown_look = _get_cooldown_look()
+	if _cooldown_look == NO_COOLDOWN:
 		return
 	var sweep_layout: UiLayoutData = Assets.ui_layout(SWEEP_UI)
-	var frame: int = clampi(int(float(total - left) / total * SWEEP_LAST_FRAME), 0, SWEEP_LAST_FRAME)
+	var frame: int = _cooldown_look.x
 	var sweep: SpriteData = sweep_layout.get_named_frame(SWEEP, str(frame)) if sweep_layout != null else null
 	if sweep != null and sweep.texture != null:
-		UiNodeCanvas.texture(_canvas, sweep.texture, -Vector2(sweep.origin))
-	if left >= 60000:
-		@warning_ignore("integer_division")
-		_add_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
-	elif left >= 1000:
-		@warning_ignore("integer_division")
+		UiNodeCanvas.show_texture(_sweep, sweep.texture, -Vector2(sweep.origin))
+	if _cooldown_look.y < 0:
+		_add_number(str(-_cooldown_look.y), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
+	elif _cooldown_look.y > 0:
 		_add_number(
-			str(left / 1000),
+			str(_cooldown_look.y),
 			Assets.ui_layout(COOLDOWN_UI),
 			COOLDOWN_DIGITS % COOLDOWN_STYLE,
 			COOLDOWN_OVERLAP,
@@ -230,9 +277,11 @@ func _add_number(text: String, digits: UiLayoutData, digits_path: String, overla
 	var at := Vector2(MINUTES_RIGHT - width, MINUTES_TOP)
 	if centered:
 		at = Vector2(1.0 + floorf((SIZE.x - width) / 2.0), floorf((SIZE.y - height) / 2.0) + 1.0)
-	for glyph: Texture2D in glyphs:
-		UiNodeCanvas.texture(_canvas, glyph, at)
-		at.x += glyph.get_width() - overlap
+	while _number_digits.size() < glyphs.size():
+		_number_digits.append(UiNodeCanvas.pooled_texture(_canvas))
+	for index: int in glyphs.size():
+		UiNodeCanvas.show_texture(_number_digits[index], glyphs[index], at)
+		at.x += glyphs[index].get_width() - overlap
 
 
 ## The item's total across the inventory.
@@ -255,9 +304,11 @@ func _add_count(count: int) -> void:
 	if digits == null:
 		return
 	var x: float = COUNT_AT.x
+	var shown: int = 0
 	for digit: String in str(count):
 		var glyph: SpriteData = digits.get_canvas("%s/%s" % [DIGITS, digit])
 		if glyph == null or glyph.texture == null:
 			continue
-		UiNodeCanvas.texture(_canvas, glyph.texture, Vector2(x, COUNT_AT.y) - Vector2(glyph.origin))
+		UiNodeCanvas.show_texture(_count_digits[shown], glyph.texture, Vector2(x, COUNT_AT.y) - Vector2(glyph.origin))
+		shown += 1
 		x += glyph.texture.get_width()
