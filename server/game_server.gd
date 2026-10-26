@@ -647,7 +647,7 @@ static func _get_recovery(stats: CharacterStats, item: ItemData, stat: String, m
 func _on_death(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	# Death ends a trade (social.md "Trade" 11).
-	trades.cancel(session, Packet.TRADE_RESULT_CANCELED)
+	trades.cancel(session, TradePackets.RESULT_CANCELED)
 	var stats: CharacterStats = character.stats
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	var protected: bool = info != null and (info.town or info.field_limit & MapInfoData.FieldLimit.NO_EXP_LOSS != 0)

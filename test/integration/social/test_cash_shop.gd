@@ -103,18 +103,18 @@ func test_entering_is_refused_with_unspent_ap_dead_or_inside() -> void:
 
 
 func test_entering_ends_a_trade() -> void:
-	harness.send(other, Packet.trade(Packet.TRADE_INVITE, { "character_id": shopper.character.id }))
+	harness.send(other, TradePackets.trade(TradePackets.INVITE, { "character_id": shopper.character.id }))
 	harness.tick()
-	harness.send(shopper, Packet.trade(Packet.TRADE_ACCEPT, { "trade_id": 1 }))
+	harness.send(shopper, TradePackets.trade(TradePackets.ACCEPT, { "trade_id": 1 }))
 	Social.drain(harness, [shopper, other])
 	enter()
 	assert_false(harness.server.trades.is_trading(shopper))
 	var to_other: Dictionary = Social.event(
 		Harness.take(other),
 		Packet.TRADE_EVENT,
-		Packet.TRADE_EVENT_RESULT,
+		TradePackets.EVENT_RESULT,
 	)
-	assert_eq(int(to_other["result"]), Packet.TRADE_RESULT_MOVED)
+	assert_eq(int(to_other["result"]), TradePackets.RESULT_MOVED)
 
 
 func test_leaving_sends_the_character_back_to_its_map() -> void:

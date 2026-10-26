@@ -151,7 +151,7 @@ func test_the_title_keeps_50_characters_without_trailing_spaces() -> void:
 func test_create_while_in_a_room_or_trading_is_refused() -> void:
 	create()
 	assert_eq(refusal(create()[0]), Packet.MINI_ROOM_UNABLE)
-	harness.send(visitor, Packet.trade(Packet.TRADE_INVITE, { "character_id": host.character.id }))
+	harness.send(visitor, TradePackets.trade(TradePackets.INVITE, { "character_id": host.character.id }))
 	Social.drain(harness, everyone())
 	Social.give(visitor, OMOK_SET)
 	var replies: Array = act(
@@ -610,10 +610,10 @@ func test_leave_after_this_game_toggles_and_leaves_at_the_end() -> void:
 
 func test_a_trade_invite_from_a_room_is_refused() -> void:
 	create()
-	harness.send(host, Packet.trade(Packet.TRADE_INVITE, { "character_id": visitor.character.id }))
+	harness.send(host, TradePackets.trade(TradePackets.INVITE, { "character_id": visitor.character.id }))
 	var replies: Array[Dictionary] = harness.step(host)
-	var refused: Dictionary = Social.event(replies, Packet.TRADE_EVENT, Packet.TRADE_EVENT_REFUSED)
-	assert_eq(int(refused["reason"]), Packet.TRADE_REFUSED_LATER)
+	var refused: Dictionary = Social.event(replies, Packet.TRADE_EVENT, TradePackets.EVENT_REFUSED)
+	assert_eq(int(refused["reason"]), TradePackets.REFUSED_LATER)
 
 
 func test_match_cards_starts_with_the_board_faces() -> void:

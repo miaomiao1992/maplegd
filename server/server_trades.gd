@@ -57,26 +57,26 @@ static func get_fee(amount: int) -> int:
 ## A trade request from [param session] ([constant Packet.TRADE]).
 func handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		Packet.TRADE_INVITE:
+		TradePackets.INVITE:
 			_invite(session, int(message.get("character_id", 0)))
-		Packet.TRADE_ACCEPT:
+		TradePackets.ACCEPT:
 			_accept(session, int(message.get("trade_id", 0)))
-		Packet.TRADE_DECLINE:
+		TradePackets.DECLINE:
 			_decline(
 				session,
 				int(message.get("trade_id", 0)),
-				int(message.get("reason", Packet.TRADE_REFUSED_DECLINED)),
+				int(message.get("reason", TradePackets.REFUSED_DECLINED)),
 			)
-		Packet.TRADE_PUT_ITEM:
+		TradePackets.PUT_ITEM:
 			_put_item(session, message)
-		Packet.TRADE_PUT_MESOS:
+		TradePackets.PUT_MESOS:
 			_put_mesos(session, int(message.get("amount", 0)))
-		Packet.TRADE_CHAT:
+		TradePackets.CHAT:
 			_chat(session, str(message.get("text", "")))
-		Packet.TRADE_CONFIRM:
+		TradePackets.CONFIRM:
 			_confirm(session)
-		Packet.TRADE_CANCEL:
-			cancel(session, Packet.TRADE_RESULT_PARTNER_CANCELED)
+		TradePackets.CANCEL:
+			cancel(session, TradePackets.RESULT_PARTNER_CANCELED)
 
 
 ## Whether [param session]'s character is in a trade (or inviting).
@@ -95,47 +95,49 @@ func cancel(session: ClientSession, result: int) -> void:
 	var side: int = trade.get_side(session)
 	_return_all(trade)
 	_close(trade)
-	session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_RESULT, { "result": Packet.TRADE_RESULT_LEFT }))
+	session.send_to_client(TradePackets.trade_event(TradePackets.EVENT_RESULT, { "result": TradePackets.RESULT_LEFT }))
 	var partner: ClientSession = trade.sessions[1 - side]
 	if partner != null and trade.started:
-		partner.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_RESULT, { "result": result }))
+		partner.send_to_client(TradePackets.trade_event(TradePackets.EVENT_RESULT, { "result": result }))
 
 
 ## [param session] left its map or the game: its trade ends.
 func on_left_map(session: ClientSession) -> void:
-	cancel(session, Packet.TRADE_RESULT_MOVED)
+	cancel(session, TradePackets.RESULT_MOVED)
 
 
 ## Opens [param session]'s room (it waits alone) and invites [param target_id] from the same map; a missing,
 ## busy or GM target is refused with a chat line and the room stays open alone (social.md "Trade" 1-2).
 func _invite(session: ClientSession, target_id: int) -> void:
 	if is_trading(session) or _server.mini_rooms.is_in_room(session) or _server.player_shops.is_in_shop(session):
-		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED, { "reason": Packet.TRADE_REFUSED_LATER }))
+		session.send_to_client(
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_LATER })
+		)
 		return
 	var trade := Trade.new(_next_id)
 	_next_id += 1
 	trade.sessions[0] = session
 	_trades[trade.id] = trade
 	_trade_of[session.character.id] = trade
-	session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_OPENED, { "partner": { } }))
+	session.send_to_client(TradePackets.trade_event(TradePackets.EVENT_OPENED, { "partner": { } }))
 	var target: ClientSession = _find_in_map(session, target_id)
 	if target == null or target == session:
 		session.send_to_client(
-			Packet.trade_event(Packet.TRADE_EVENT_REFUSED, { "reason": Packet.TRADE_REFUSED_NOT_FOUND })
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_NOT_FOUND })
 		)
 		return
 	# A busy target refuses as busy.
 	if is_trading(target) or _server.mini_rooms.is_in_room(target) or _server.player_shops.is_in_shop(target):
 		session.send_to_client(
-			Packet.trade_event(
-				Packet.TRADE_EVENT_REFUSED,
-				{ "reason": Packet.TRADE_REFUSED_BUSY, "name": target.character.stats.character_name },
+			TradePackets.trade_event(
+				TradePackets.EVENT_REFUSED,
+				{ "reason": TradePackets.REFUSED_BUSY, "name": target.character.stats.character_name },
 			)
 		)
 		return
 	target.send_to_client(
-		Packet.trade_event(
-			Packet.TRADE_EVENT_INVITED,
+		TradePackets.trade_event(
+			TradePackets.EVENT_INVITED,
 			{ "trade_id": trade.id, "name": session.character.stats.character_name },
 		)
 	)
@@ -145,13 +147,15 @@ func _accept(session: ClientSession, trade_id: int) -> void:
 	var trade: Trade = _trades.get(trade_id)
 	var inviter: ClientSession = trade.sessions[0] if trade != null else null
 	if trade == null or trade.started or is_trading(session) or inviter.field != session.field:
-		session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_REFUSED, { "reason": Packet.TRADE_REFUSED_LATER }))
+		session.send_to_client(
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_LATER })
+		)
 		return
 	trade.sessions[1] = session
 	trade.started = true
 	_trade_of[session.character.id] = trade
-	session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_OPENED, { "partner": _describe(inviter) }))
-	inviter.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_JOINED, { "partner": _describe(session) }))
+	session.send_to_client(TradePackets.trade_event(TradePackets.EVENT_OPENED, { "partner": _describe(inviter) }))
+	inviter.send_to_client(TradePackets.trade_event(TradePackets.EVENT_JOINED, { "partner": _describe(session) }))
 
 
 ## The invitee declined: the inviter hears it and its room waits on alone.
@@ -160,11 +164,11 @@ func _decline(session: ClientSession, trade_id: int, reason: int) -> void:
 	var trade: Trade = _trades.get(trade_id)
 	if trade == null or trade.started:
 		return
-	if not reason in [Packet.TRADE_REFUSED_DECLINED, Packet.TRADE_REFUSED_NOT_ACCEPTING, Packet.TRADE_REFUSED_BUSY]:
-		reason = Packet.TRADE_REFUSED_DECLINED
+	if not reason in [TradePackets.REFUSED_DECLINED, TradePackets.REFUSED_NOT_ACCEPTING, TradePackets.REFUSED_BUSY]:
+		reason = TradePackets.REFUSED_DECLINED
 	trade.sessions[0].send_to_client(
-		Packet.trade_event(
-			Packet.TRADE_EVENT_REFUSED,
+		TradePackets.trade_event(
+			TradePackets.EVENT_REFUSED,
 			{ "reason": reason, "name": session.character.stats.character_name },
 		)
 	)
@@ -207,7 +211,10 @@ func _put_item(session: ClientSession, message: Dictionary) -> void:
 	_send_both(
 		trade,
 		func(viewer: int) -> Dictionary:
-			return Packet.trade_event(Packet.TRADE_EVENT_ITEM, { "own": viewer == side, "cell": cell, "item": entry }),
+			return TradePackets.trade_event(
+				TradePackets.EVENT_ITEM,
+				{ "own": viewer == side, "cell": cell, "item": entry },
+			),
 	)
 
 
@@ -237,7 +244,10 @@ func _put_mesos(session: ClientSession, amount: int) -> void:
 	_send_both(
 		trade,
 		func(viewer: int) -> Dictionary:
-			return Packet.trade_event(Packet.TRADE_EVENT_MESOS, { "own": viewer == side, "amount": trade.mesos[side] }),
+			return TradePackets.trade_event(
+				TradePackets.EVENT_MESOS,
+				{ "own": viewer == side, "amount": trade.mesos[side] },
+			),
 	)
 
 
@@ -250,8 +260,8 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 	_send_both(
 		trade,
 		func(viewer: int) -> Dictionary:
-			return Packet.trade_event(
-				Packet.TRADE_EVENT_CHAT,
+			return TradePackets.trade_event(
+				TradePackets.EVENT_CHAT,
 				{ "own": viewer == side, "name": session.character.stats.character_name, "text": text },
 			),
 	)
@@ -268,23 +278,23 @@ func _confirm(session: ClientSession) -> void:
 	trade.confirmed[side] = true
 	var partner: ClientSession = trade.sessions[1 - side]
 	if not trade.confirmed[1 - side]:
-		partner.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_PARTNER_CONFIRMED))
+		partner.send_to_client(TradePackets.trade_event(TradePackets.EVENT_PARTNER_CONFIRMED))
 		return
 	_complete(trade)
 
 
 ## Swaps both offers when each side can take the other's; otherwise everything goes back with the reason.
 func _complete(trade: Trade) -> void:
-	var result: int = Packet.TRADE_RESULT_SUCCESS
+	var result: int = TradePackets.RESULT_SUCCESS
 	for side: int in 2:
 		var problem: int = _check_receive(trade.sessions[side], trade.items[1 - side], trade.mesos[1 - side])
-		if problem != Packet.TRADE_RESULT_SUCCESS:
+		if problem != TradePackets.RESULT_SUCCESS:
 			result = problem
-	if result != Packet.TRADE_RESULT_SUCCESS:
+	if result != TradePackets.RESULT_SUCCESS:
 		_return_all(trade)
 		_close(trade)
 		for session: ClientSession in trade.sessions:
-			session.send_to_client(Packet.trade_event(Packet.TRADE_EVENT_RESULT, { "result": result }))
+			session.send_to_client(TradePackets.trade_event(TradePackets.EVENT_RESULT, { "result": result }))
 		return
 	for side: int in 2:
 		var session: ClientSession = trade.sessions[side]
@@ -295,8 +305,8 @@ func _complete(trade: Trade) -> void:
 			session.character.add_mesos(received)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 		session.send_to_client(
-			Packet.trade_event(
-				Packet.TRADE_EVENT_RESULT,
+			TradePackets.trade_event(
+				TradePackets.EVENT_RESULT,
 				{ "result": result, "offered": offered, "received": received },
 			)
 		)
@@ -315,16 +325,16 @@ func _check_receive(session: ClientSession, cells: Array, mesos: int) -> int:
 			continue
 		var item: ItemData = Assets.item(int(entry[0]))
 		if item == null:
-			return Packet.TRADE_RESULT_FAILED
+			return TradePackets.RESULT_FAILED
 		if int(item.info.get("only", 0)) != 0 and (session.character.inventory.has(item.id) or item.id in seen):
-			return Packet.TRADE_RESULT_ONE_OF_A_KIND
+			return TradePackets.RESULT_ONE_OF_A_KIND
 		seen.append(item.id)
 		var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 		if trial.add(item.id, int(entry[1]), item.get_slot_max(), stats).is_empty():
-			return Packet.TRADE_RESULT_FAILED
+			return TradePackets.RESULT_FAILED
 	if session.character.stats.meso + mesos - get_fee(mesos) > ServerCharacter.MESO_CAP:
-		return Packet.TRADE_RESULT_MESO_CAP
-	return Packet.TRADE_RESULT_SUCCESS
+		return TradePackets.RESULT_MESO_CAP
+	return TradePackets.RESULT_SUCCESS
 
 
 func _give_items(session: ClientSession, cells: Array) -> void:

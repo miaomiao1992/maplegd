@@ -62,7 +62,7 @@ func request(character_id: int) -> void:
 	if not hud.exclusive_gate.begin(true):
 		return
 	_invite_pending = true
-	send(Packet.trade(Packet.TRADE_INVITE, { "character_id": character_id }))
+	send(TradePackets.trade(TradePackets.INVITE, { "character_id": character_id }))
 
 
 ## An inventory item handed to the trade: a double-click ([param at] infinite → the first free cell) or a drop at
@@ -88,8 +88,8 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 			return
 		_last_put_ms = now
 		send(
-			Packet.trade(
-				Packet.TRADE_PUT_ITEM,
+			TradePackets.trade(
+				TradePackets.PUT_ITEM,
 				{ "tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity, "cell": cell },
 			)
 		)
@@ -121,19 +121,19 @@ func register(router: MessageRouter) -> void:
 ## A trade event from the server.
 func _on_trade_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
-	if _invite_pending and action in [Packet.TRADE_EVENT_OPENED, Packet.TRADE_EVENT_REFUSED]:
+	if _invite_pending and action in [TradePackets.EVENT_OPENED, TradePackets.EVENT_REFUSED]:
 		_invite_pending = false
 		hud.exclusive_gate.clear()
 	match action:
-		Packet.TRADE_EVENT_OPENED:
+		TradePackets.EVENT_OPENED:
 			_open(message.get("partner", { }))
-		Packet.TRADE_EVENT_JOINED:
+		TradePackets.EVENT_JOINED:
 			if is_open():
 				var partner: Dictionary = message.get("partner", { })
 				_window.set_character(TradeWindow.SIDE_OTHER, str(partner.get("name", "")), partner.get("look", []))
-		Packet.TRADE_EVENT_INVITED:
+		TradePackets.EVENT_INVITED:
 			_show_invite(int(message["trade_id"]), str(message.get("name", "")))
-		Packet.TRADE_EVENT_ITEM:
+		TradePackets.EVENT_ITEM:
 			if is_open():
 				var entry: Array = message.get("item", [])
 				_window.set_item(
@@ -142,38 +142,38 @@ func _on_trade_event(message: Dictionary) -> void:
 					int(entry[0]) if not entry.is_empty() else 0,
 					int(entry[1]) if not entry.is_empty() else 0,
 				)
-		Packet.TRADE_EVENT_MESOS:
+		TradePackets.EVENT_MESOS:
 			if is_open():
 				_window.set_mesos(
 					TradeWindow.SIDE_OWN if bool(message.get("own")) else TradeWindow.SIDE_OTHER,
 					int(message.get("amount", 0)),
 				)
-		Packet.TRADE_EVENT_CHAT:
+		TradePackets.EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if is_open() and not is_blacklisted(sender):
 				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_chat_line(sender, str(message.get("text", "")), bool(message.get("own")))
-		Packet.TRADE_EVENT_PARTNER_CONFIRMED:
+		TradePackets.EVENT_PARTNER_CONFIRMED:
 			if is_open():
 				_window.set_locked(TradeWindow.SIDE_OTHER)
-		Packet.TRADE_EVENT_REFUSED:
+		TradePackets.EVENT_REFUSED:
 			hud.chat_log.add_line(
 				_get_refusal_text(int(message.get("reason", 0)), str(message.get("name", ""))),
 				ChatType.SYSTEM,
 			)
-		Packet.TRADE_EVENT_RESULT:
+		TradePackets.EVENT_RESULT:
 			_show_result(message)
 
 
 func _get_refusal_text(reason: int, name_text: String) -> String:
 	match reason:
-		Packet.TRADE_REFUSED_NOT_FOUND:
+		TradePackets.REFUSED_NOT_FOUND:
 			return NOT_FOUND
-		Packet.TRADE_REFUSED_BUSY:
+		TradePackets.REFUSED_BUSY:
 			return BUSY % name_text
-		Packet.TRADE_REFUSED_DECLINED:
+		TradePackets.REFUSED_DECLINED:
 			return DENIED % name_text
-		Packet.TRADE_REFUSED_NOT_ACCEPTING:
+		TradePackets.REFUSED_NOT_ACCEPTING:
 			return NOT_ACCEPTING % name_text
 	return LATER
 
@@ -205,7 +205,7 @@ func _ask_trade() -> void:
 		func() -> void:
 			if is_open() and _window.can_offer():
 				_window.set_locked(TradeWindow.SIDE_OWN)
-				send(Packet.trade(Packet.TRADE_CONFIRM)),
+				send(TradePackets.trade(TradePackets.CONFIRM)),
 	)
 
 
@@ -221,7 +221,7 @@ func _ask_mesos() -> void:
 			if amount > field.player_stats.meso:
 				hud.show_notice(NOT_ENOUGH_MESOS)
 			elif amount > 0 and is_open():
-				send(Packet.trade(Packet.TRADE_PUT_MESOS, { "amount": amount })),
+				send(TradePackets.trade(TradePackets.PUT_MESOS, { "amount": amount })),
 		MESO_DIGITS,
 	)
 
@@ -229,7 +229,7 @@ func _ask_mesos() -> void:
 ## CANCEL, Esc or the close: leaves the room (no notice for yourself).
 func _leave() -> void:
 	if is_open():
-		send(Packet.trade(Packet.TRADE_CANCEL))
+		send(TradePackets.trade(TradePackets.CANCEL))
 		_close()
 
 
@@ -244,21 +244,21 @@ func _close() -> void:
 func _show_result(message: Dictionary) -> void:
 	var text: String = ""
 	match int(message.get("result", 0)):
-		Packet.TRADE_RESULT_SUCCESS:
+		TradePackets.RESULT_SUCCESS:
 			var offered: int = int(message.get("offered", 0))
 			var received: int = int(message.get("received", 0))
 			text = SUCCESS_AFTER_FEES % received if received < offered else SUCCESS
-		Packet.TRADE_RESULT_CANCELED:
+		TradePackets.RESULT_CANCELED:
 			text = CANCELED
-		Packet.TRADE_RESULT_PARTNER_CANCELED:
+		TradePackets.RESULT_PARTNER_CANCELED:
 			text = PARTNER_CANCELED
-		Packet.TRADE_RESULT_MOVED:
+		TradePackets.RESULT_MOVED:
 			text = DIFFERENT_MAP
-		Packet.TRADE_RESULT_FAILED:
+		TradePackets.RESULT_FAILED:
 			text = UNSUCCESSFUL
-		Packet.TRADE_RESULT_ONE_OF_A_KIND:
+		TradePackets.RESULT_ONE_OF_A_KIND:
 			text = ONE_OF_A_KIND
-		Packet.TRADE_RESULT_MESO_CAP:
+		TradePackets.RESULT_MESO_CAP:
 			text = MESO_LIMIT
 	if text.is_empty() or not is_open():
 		_close()
@@ -278,15 +278,20 @@ func _show_result(message: Dictionary) -> void:
 ## An invite from [param inviter]: a blacklisted inviter or an open trade declines at once; OK joins, Cancel
 ## declines, expiry sends nothing.
 func _show_invite(trade_id: int, inviter: String) -> void:
-	var decline: Dictionary = Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id })
+	var decline: Dictionary = TradePackets.trade(TradePackets.DECLINE, { "trade_id": trade_id })
 	# Trade Requests off or a blacklisted inviter → not accepting (SP 457); already trading → busy (SP 455;
 	# ui-windows.md 73b).
 	if is_blacklisted(inviter) or not GameOptions.get_options().is_on(GameOptions.TRADE):
-		send(Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id, "reason": Packet.TRADE_REFUSED_NOT_ACCEPTING }))
+		send(
+			TradePackets.trade(
+				TradePackets.DECLINE,
+				{ "trade_id": trade_id, "reason": TradePackets.REFUSED_NOT_ACCEPTING },
+			)
+		)
 		return
 	# Busy (SP 455) with any item dialog open: a trade or mini-game room, a shop, storage, a modal dialog.
 	if is_open() or hud.is_trade_window_open() or hud.is_modal_open():
-		send(Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id, "reason": Packet.TRADE_REFUSED_BUSY }))
+		send(TradePackets.trade(TradePackets.DECLINE, { "trade_id": trade_id, "reason": TradePackets.REFUSED_BUSY }))
 		return
 	var notice: RequestNotice = hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)
 	notice.answered.connect(
@@ -294,7 +299,7 @@ func _show_invite(trade_id: int, inviter: String) -> void:
 			if not accepted:
 				send(decline)
 			elif not is_open():
-				send(Packet.trade(Packet.TRADE_ACCEPT, { "trade_id": trade_id })),
+				send(TradePackets.trade(TradePackets.ACCEPT, { "trade_id": trade_id })),
 	)
 
 
@@ -311,4 +316,4 @@ func _send_chat(text: String) -> void:
 					_window.restore_input(text)
 				return
 			_last_chat_ms = now
-			send(Packet.trade(Packet.TRADE_CHAT, { "text": text }))
+			send(TradePackets.trade(TradePackets.CHAT, { "text": text }))

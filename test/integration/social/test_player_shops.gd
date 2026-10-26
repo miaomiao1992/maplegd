@@ -162,7 +162,7 @@ func test_create_while_in_a_shop_or_trading_is_unable() -> void:
 	create()
 	assert_eq(refusal(create()[0]), Packet.PLAYER_SHOP_UNABLE)
 	var permit: int = Social.give(buyer, PERMIT)
-	harness.send(buyer, Packet.trade(Packet.TRADE_INVITE, { "character_id": other.character.id }))
+	harness.send(buyer, TradePackets.trade(TradePackets.INVITE, { "character_id": other.character.id }))
 	Social.drain(harness, everyone())
 	var replies: Array = act(buyer, Packet.PLAYER_SHOP_CREATE, { "slot": permit, "title": "x" })
 	assert_eq(refusal(replies[1]), Packet.PLAYER_SHOP_UNABLE)

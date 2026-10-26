@@ -147,7 +147,7 @@ func test_a_trade_invite_shows_a_notice_and_ok_opens_the_window() -> void:
 	client.step(3)
 	client.harness.send(
 		bob,
-		Packet.trade(Packet.TRADE_INVITE, { "character_id": client.connection.character_id }),
+		TradePackets.trade(TradePackets.INVITE, { "character_id": client.connection.character_id }),
 	)
 	client.step(3)
 	var notices: Array[RequestNotice] = client.request_notices()
@@ -163,7 +163,7 @@ func test_a_trade_invite_shows_a_notice_and_ok_opens_the_window() -> void:
 	var accepts: Array[Dictionary] = client.sent_with_op(Packet.TRADE)
 	assert_eq(accepts.size(), 1)
 	if not accepts.is_empty():
-		assert_eq(int(accepts[0]["action"]), Packet.TRADE_ACCEPT)
+		assert_eq(int(accepts[0]["action"]), TradePackets.ACCEPT)
 		assert_true(accepts[0].has("trade_id"))
 	client.step(3)
 	await wait_process_frames(2)
@@ -180,7 +180,7 @@ func test_a_trade_invite_shows_a_notice_and_ok_opens_the_window() -> void:
 	# Bob's side of the server sees the room open too.
 	var opened: Array[Dictionary] = []
 	for message: Dictionary in ServerHarness.with_op(ServerHarness.take(bob), Packet.TRADE_EVENT):
-		if int(message.get("action", -1)) == Packet.TRADE_EVENT_JOINED:
+		if int(message.get("action", -1)) == TradePackets.EVENT_JOINED:
 			opened.append(message)
 	assert_eq(opened.size(), 1, "Bob is told Hero joined")
 
