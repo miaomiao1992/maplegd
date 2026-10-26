@@ -13,7 +13,8 @@
 # raised the error and the run goes on.
 #
 # Exit codes: 0 green, 1 failing tests, 3 stuck in the debugger (-d),
-# 4 a script didn't load or nothing ran, 124 timed out.
+# 4 a script didn't load or nothing ran, 124 timed out; any other code is
+# Godot's own exit (a crash, e.g. on quit), which fails the run too.
 GODOT="${GODOT:-$APPDATA/Godot/app_userdata/Godots/versions/Godot_v4_8-beta1_win64_exe/Godot_v4.8-beta1_win64_console.exe}"
 MAX_BREAKS="${MAX_BREAKS:-300}"
 cd "$(dirname "$0")/.." || exit 2
@@ -56,5 +57,11 @@ elif ! clean | grep -q "= Run Summary"; then
 	echo "FAILED: GUT printed no run summary."
 	[ "$status" = 0 ] && status=4
 fi
+# Any other code is Godot's own: e.g. a crash on quit after a green summary
+# (0afc493 fixed one that exited 139).
+case "$status" in
+	0 | 1 | 3 | 4 | 124) ;;
+	*) echo "FAILED: Godot exited with $status (a crash?), whatever the summary says." ;;
+esac
 echo "exit $status (full log: $LOG)"
 exit "$status"
