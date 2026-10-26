@@ -649,3 +649,17 @@ func userlist(case: int) -> void:
 		8:
 			client.blacklist.resize(3)
 			_rows_click(blacklist, Vector2(30, 51 + 4))
+
+
+func weather(case: int) -> void:
+	var items: Array[int] = [5120000, 5120001, 5120006, 5120002, 5120008, 5120007, 5120003, 5120004, 5120005]
+	var steps: Array[int] = [30, 30, 90, 10, 200, 45, 60, 120, 75]
+	seed(1234 + case)
+	var view := WeatherView.new()
+	view.size = Vector2(800, 600)
+	viewport.add_child(view)
+	view.set_process(false)
+	view.start(Assets.item(items[case]))
+	for step: int in steps[case]:
+		view.call("_process", 1.0 / 60.0 + 0.0013 * (step % 5))
+	print("children ", view.get_child_count())
