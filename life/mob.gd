@@ -35,8 +35,6 @@ const ANIMATIONS: Dictionary = {
 	MoveAction.JUMP: &"jump",
 	MoveAction.FLY: &"fly",
 }
-## Frames advance by this much every tick (CMob 0x666205).
-const FRAME_STEP_MS: int = 30
 ## Damage numbers show this far above the mob's head, each further line of a multi-line hit higher still
 ## (0x6691D3).
 const DAMAGE_NUMBER_RAISE: int = 15
@@ -93,6 +91,8 @@ static var local_character_id: int = 0
 var stat_effects := MobStatEffects.new(self)
 ## The HP gauge and the name tag.
 var info_view := MobInfoView.new(self)
+## The frame clock of the animation shown.
+var animator := MobAnimator.new(self)
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -104,9 +104,6 @@ var _effect_due_ms: int = -1
 var _effect_mirrored: bool = false
 ## Sprites of the projectiles in flight.
 var _bullet_views: Dictionary = { }
-var _animation: SpriteAnimationData
-var _frame: int = 0
-var _frame_left_ms: int = 0
 ## Hits waiting to land, and when the mob may react to a hit again (CMob +243).
 var _hits: Array[QueuedHit] = []
 var _hit_until_ms: int = 0
@@ -922,50 +919,43 @@ func _send(sent_action: int, path: Array = []) -> void:
 func _follow_movement() -> void:
 	_facing_left = MoveAction.is_facing_left(playback.move_action)
 	var shown: SpriteAnimationData = _move_animation()
-	if shown != _animation:
+	if shown != animator.animation:
 		_set_animation(shown)
 	_show_frame()
 
 
-## Advances the animation by one tick (0x666205): a frame lasts its delay rounded up to whole ticks; when an
-## action's last frame ends the action is over.
+## Advances the animation by one tick ([method MobAnimator.step]): when the last frame ends a death is over, an
+## action is over (back to the move animation), and the move animation loops.
 func _step_frame() -> void:
-	if _animation == null or _animation.frames.is_empty():
-		return
-	_frame_left_ms -= FRAME_STEP_MS
-	if _frame_left_ms > 0:
-		var delay: int = maxi(_animation.frames[_frame].delay, 1)
-		sprite.set_frame_progress(1.0 - float(_frame_left_ms) / delay)
-		return
-	var next: int = _frame + 1
-	if next >= _animation.frames.size():
-		if _dead:
-			died.emit()
-			_animation = null
-			return
-		if action >= 0:
-			action = -1
-			_facing_left = MoveAction.is_facing_left(playback.move_action)
-			_set_animation(_move_animation())
-			return
-		next = 0
-	_frame = next
-	_frame_left_ms = _animation.frames[_frame].delay
-	_show_frame()
+	match animator.step():
+		MobAnimator.Step.NEXT_FRAME:
+			_show_frame()
+		MobAnimator.Step.ENDED:
+			if _dead:
+				died.emit()
+				animator.stop()
+				return
+			if action >= 0:
+				action = -1
+				_facing_left = MoveAction.is_facing_left(playback.move_action)
+				_set_animation(_move_animation())
+				return
+			animator.loop()
+			_show_frame()
 
 
 ## Starts [param animation] from its first frame (0x664990 / 0x6657DE).
 func _set_animation(animation: SpriteAnimationData) -> void:
-	_animation = animation
-	_frame = 0
-	_frame_left_ms = animation.frames[0].delay if animation != null and not animation.frames.is_empty() else 0
+	animator.start(animation)
 	_show_frame()
 
 
 func _show_frame() -> void:
-	sprite.show_frame(_animation, _frame)
-	if _animation != null and _frame < _animation.frames.size():
-		var head: Variant = _animation.frames[_frame].get_property("head")
+	var animation: SpriteAnimationData = animator.animation
+	var frame: int = animator.frame
+	sprite.show_frame(animation, frame)
+	if animation != null and frame < animation.frames.size():
+		var head: Variant = animation.frames[frame].get_property("head")
 		if head is Vector2i:
 			head_point = head
 	sprite.scale.x = 1.0 if is_facing_left() else -1.0
