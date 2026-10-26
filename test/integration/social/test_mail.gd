@@ -11,6 +11,7 @@ var ann: ClientSession
 
 
 func before_each() -> void:
+	GameServer.unix_time_override = -1.0
 	harness = Harness.new()
 	ann = Social.join_all(harness, ["Ann"], Harness.HENESYS, 100)[0]
 
@@ -154,3 +155,15 @@ func test_the_whole_list_is_sent_on_entering_the_game() -> void:
 	var listed: Dictionary = Harness.first_op(Harness.take(ann), Packet.MAIL_LIST)
 	assert_false(bool(listed["append"]))
 	assert_eq((listed["mails"] as Array).size(), 1)
+
+
+func after_each() -> void:
+	GameServer.unix_time_override = -1.0
+
+
+## A mail is dated by the server clock (GameServer.get_unix_time, ac2dff2).
+func test_mail_dates_follow_the_server_clock() -> void:
+	GameServer.unix_time_override = 1793030164.0
+	var mail: Dictionary = ServerMail.make(ServerMail.TYPE_ITEM, "S", "T", "B", { }, 7)
+	assert_eq(int(mail["received"]), 1793030164)
+	assert_eq(int(mail["expires"]), 1793030164 + 7 * ServerMail.DAY_SECONDS)

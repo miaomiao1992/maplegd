@@ -18,6 +18,7 @@ var guest: ClientSession
 
 
 func before_each() -> void:
+	GameServer.unix_time_override = -1.0
 	harness = Harness.new()
 	var joined: Array[ClientSession] = Social.join_all(
 		harness,
@@ -414,3 +415,25 @@ func test_the_home_scroll_takes_you_home() -> void:
 	assert_eq(owner_session.character.inventory.count_item(GameServer.HOME_SCROLL), 1)
 	var moved: Dictionary = Harness.first_op(replies, Packet.SET_FIELD)
 	assert_between(int(moved["map_id"]), 88000000, 88000999)
+
+
+func after_each() -> void:
+	GameServer.unix_time_override = -1.0
+
+
+## The like day is the server clock's date (GameServer.get_unix_time,
+## ac2dff2): one like a day, and the next day counts again.
+func test_a_like_the_next_day_counts_again() -> void:
+	buy_house()
+	go_in(owner_session, owner_key())
+	go_in(guest, owner_key())
+	Social.drain(harness, [owner_session, guest])
+	GameServer.unix_time_override = 1793030164.0
+	request(guest, ServerHousing.LIKE)
+	assert_eq(guest.character.social["house_like_day"], "2026-10-26")
+	GameServer.unix_time_override = 1793030164.0 + 8 * 3600
+	assert_eq(result_code(request(guest, ServerHousing.LIKE)), ServerHousing.RESULT_LIKED_TODAY)
+	GameServer.unix_time_override = 1793030164.0 + 9 * 3600
+	request(guest, ServerHousing.LIKE)
+	assert_eq(int(housing().get_house(owner_key())["likes"]), 2, "past midnight UTC")
+	assert_eq(guest.character.social["house_like_day"], "2026-10-27")

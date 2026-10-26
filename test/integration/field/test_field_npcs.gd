@@ -21,6 +21,7 @@ var harness: Harness
 
 func before_each() -> void:
 	seed(23)
+	GameServer.unix_time_override = -1.0
 	harness = Harness.new()
 
 
@@ -238,3 +239,48 @@ func test_recurring_picks_hold_for_their_period() -> void:
 	var picked: Array[Dictionary] = Harness.with_op(replies, Packet.QUEST_EX)
 	assert_eq(picked.size(), 1)
 	assert_eq(int(picked[0]["quest_id"]), 510001)
+
+
+func after_each() -> void:
+	GameServer.unix_time_override = -1.0
+
+
+## The pools' periods follow the server clock (GameServer.get_unix_time,
+## ac2dff2): the next day re-picks the daily pools only; the next Monday the
+## weekly ones too.
+func test_recurring_pools_repick_when_their_period_passes() -> void:
+	var types: Dictionary[int, String] = { }
+	for group: Variant in RecurringQuests.get_groups():
+		types[int(group["qr_id"])] = str(group["type"])
+	# Monday 2026-10-26 15:56 UTC.
+	var monday: float = 1793030164.0
+	GameServer.unix_time_override = monday
+	var session: ClientSession = Helpers.connect_to(harness, "Regular")
+	var daily: Array = []
+	for record: int in session.character.quests.ex:
+		if types.get(record, "") != "weekly":
+			daily.append(record)
+	daily.sort()
+	assert_false(daily.is_empty())
+	for days: int in [1, 7]:
+		GameServer.unix_time_override = monday + days * 86400
+		harness.server.set_field(session, Helpers.EMPTY_HOUSE)
+		harness.step(session)
+		var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.EMPTY_HOUSE)
+		var repicked: Array = Harness.with_op(replies, Packet.QUEST_EX).map(
+			func(message: Dictionary) -> int:
+				return int(message["quest_id"]),
+		)
+		repicked.sort()
+		var expected: Array = (
+			daily
+			if days == 1
+			else types
+			.keys()
+			.filter(
+				func(record: int) -> bool:
+					return session.character.quests.ex.has(record),
+			)
+		)
+		expected.sort()
+		assert_eq(repicked, expected, "%d day(s) later" % days)

@@ -1,8 +1,8 @@
 ## Crafting (server/server_crafting.gd, item/crafting.gd; ui-windows.md 84):
 ## the start checks (recipe, profession level, tool, materials, mesos), the
-## count, busy / cancel / early finish, map changes, and profession EXP.
-## A finished craft can't be driven here: it waits ProcessTimeMS (3 s or
-## more) of real time (Time.get_ticks_msec), not server time.
+## count, busy / cancel / early and on-time finishes, map changes, cooldowns
+## (by GameServer.get_unix_time) and profession EXP. A craft is timed in server
+## time (ac2dff2), so ticking the harness finishes it.
 extends "res://test/fixtures/cw_test.gd"
 
 const Social = preload("res://test/integration/social/social_helpers.gd")
@@ -18,12 +18,17 @@ var crafter: ClientSession
 
 
 func before_each() -> void:
+	GameServer.unix_time_override = -1.0
 	harness = Harness.new()
 	crafter = Social.join_all(harness, ["Crafter"], Harness.HENESYS, 1000)[0]
 
 
 ## Learns smithing and stands next to its tool (a house's crafting piece
 ## stands in for the station NPC).
+func after_each() -> void:
+	GameServer.unix_time_override = -1.0
+
+
 func ready_to_craft(ore: int = 10) -> void:
 	crafter.character.stats.skills[SMITHING_SKILL] = 1
 	crafter.field.house_npcs.append(
@@ -187,3 +192,53 @@ func test_max_count_takes_the_scarcest_input() -> void:
 	assert_eq(Crafting.get_max_count(recipe, count_of, 1000, false), 4)
 	assert_eq(Crafting.get_max_count(recipe, count_of, 299, false), 2)
 	assert_eq(Crafting.get_max_count(recipe, count_of, 0, false), 0)
+
+
+func finish() -> Array[Dictionary]:
+	harness.send(crafter, Packet.craft(ServerCrafting.FINISH))
+	return harness.step(crafter)
+
+
+## Recipe 1000 takes 3000 ms; a finish within FINISH_SLACK_MS of that counts.
+## Each finish makes one ingot from 5 ore and 100 mesos, gives 3 EXP, and the
+## craft goes on until its count is done.
+func test_a_craft_finishes_in_server_time() -> void:
+	ready_to_craft()
+	start(2)
+	var meso: int = crafter.character.stats.meso
+	harness.tick(3000 - ServerCrafting.FINISH_SLACK_MS)
+	var first: Array[Dictionary] = finish()
+	assert_eq(
+		Harness.first_op(first, Packet.CRAFT_RESULT),
+		Packet.craft_result(
+			ServerCrafting.FINISH,
+			ServerCrafting.SUCCESS,
+			{ "key": RECIPE, "item_id": 4010100, "item_count": 1, "exp": 3, "left": 1 },
+		),
+	)
+	assert_eq(crafter.character.inventory.count_item(4010100), 1)
+	assert_eq(crafter.character.inventory.count_item(ORE), 5)
+	assert_eq(crafter.character.stats.meso, meso - 100)
+	assert_eq(int(crafter.crafting["left"]), 1, "the next one starts now")
+	assert_eq(code_of(finish()), ServerCrafting.TRY_AGAIN, "too early for the second")
+	assert_eq(crafter.crafting, { })
+
+
+func test_the_last_craft_ends_the_run() -> void:
+	ready_to_craft(5)
+	start(1)
+	harness.tick(3000)
+	assert_eq(code_of(finish()), ServerCrafting.SUCCESS)
+	assert_eq(crafter.crafting, { })
+	assert_eq(crafter.character.inventory.count_item(ORE), 0)
+
+
+## A recorded cooldown (Unix seconds in social "craft_cooldowns") refuses a
+## start until the server clock passes it. No live recipe has one.
+func test_a_cooldown_blocks_starting_until_it_ends() -> void:
+	ready_to_craft()
+	GameServer.unix_time_override = 1000000.0
+	crafter.character.social["craft_cooldowns"] = { str(RECIPE): 1000060 }
+	assert_eq(code_of(start()), ServerCrafting.TRY_AGAIN)
+	GameServer.unix_time_override = 1000060.0
+	assert_eq(code_of(start()), ServerCrafting.SUCCESS)
