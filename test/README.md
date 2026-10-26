@@ -160,10 +160,6 @@ admins. Tests of player-only behavior set `session.local = false`.
 These are logged in `../docs/code-quality.md`. Each test pins today's behavior and must be flipped
 when the fix lands.
 
-- `net/message_codec.gd`: `round_trip` only rejects objects in debug builds; in a release build an
-  object travels as its instance id (B8). Pinned in `unit/net/test_message_codec.gd`.
-- `core/crand32.gd`: `CRand32.new()` with zero seeds returns 0 forever (B13). Pinned in
-  `unit/core/test_crand32.gd`.
 - `server/inventory.gd`: Sort uses `sort_custom`, which isn't stable, so equal item ids come out in
   any order.
 - `server/server_trades.gd`: a character with a pending invite isn't busy and can get more invites.
@@ -175,5 +171,6 @@ when the fix lands.
 
 Already resolved, with the tests flipped to match: pets now stop at ledges while braking (B15,
 4beaf04); the server ends buffs at their end time and ignores the client-run `/help`, `/find` and
-`/trade` (20116d6). A mob that can't turn always attacking facing left is intended CW behavior
+`/trade` (20116d6); messages with objects are refused in every build and all-zero `CRand32`
+seeds are refused (B8, B13; a0a0354). A mob that can't turn always attacking facing left is intended CW behavior
 (only noFlip templates can't turn; B14).

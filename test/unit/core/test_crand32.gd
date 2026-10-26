@@ -43,7 +43,16 @@ func test_sequence_from_all_ones() -> void:
 ## Seeds below each generator's low-bit mask collapse to zero (a property of Tausworthe steps).
 func test_tiny_seeds_degenerate_to_zero() -> void:
 	assert_eq(draw(CRand32.new(1, 2, 3), 4), [0, 0, 0, 0])
-	assert_eq(draw(CRand32.new(), 4), [0, 0, 0, 0])
+
+
+## All-zero seeds (the default arguments) would give 0 forever, so debug builds
+## refuse them (B13, a0a0354).
+func test_all_zero_seeds_are_refused() -> void:
+	var generator := CRand32.new()
+	if OS.is_debug_build():
+		assert_engine_error("CRand32 seeds of all 0 only ever give 0.")
+	generator.set_seeds(5, 6, 7)
+	assert_eq([generator.seed1, generator.seed2, generator.seed3], [5, 6, 7])
 
 
 func test_seeds_are_masked_to_32_bits() -> void:

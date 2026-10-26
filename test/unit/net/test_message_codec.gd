@@ -99,13 +99,9 @@ func test_find_untransferable_reports_the_first_bad_value() -> void:
 	assert_eq(MessageCodec.find_untransferable(message), "/b")
 
 
-## In debug builds the trip reports an object with the message's op. The object never arrives:
-## without full objects, var_to_bytes sends its instance id, which decodes as an EncodedObjectAsID.
-func test_round_trip_reports_objects_and_sends_only_their_id() -> void:
-	var sent := RefCounted.new()
-	var travelled: Dictionary = MessageCodec.round_trip({ "op": 77, "who": sent })
-	if OS.is_debug_build():
-		assert_push_error("Message op 77 carries /who")
-	var arrived: Variant = travelled.get("who")
-	assert_true(arrived is EncodedObjectAsID, "only the id travels")
-	assert_eq((arrived as EncodedObjectAsID).object_id, sent.get_instance_id())
+## A message carrying an object is refused in every build (B8, a0a0354): an
+## error names it with the op, and an empty message arrives instead.
+func test_round_trip_refuses_messages_with_objects() -> void:
+	var travelled: Dictionary = MessageCodec.round_trip({ "op": 77, "who": RefCounted.new() })
+	assert_push_error("Message op 77 carries /who")
+	assert_eq(travelled, { })
