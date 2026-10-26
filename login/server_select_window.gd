@@ -42,7 +42,7 @@ const GAUGE_SIZE := Vector2(58, 9)
 const RING_OFFSET := Vector2(-6, -5)
 ## The world plank text when the server sends no name.
 const UNNAMED_WORLD: String = "World %d"
-## Channel status values ([enum LoginServer.ChannelStatus]).
+## Channel status values ([enum LoginCodes.ChannelStatus]).
 const UNSELECTABLE: int = 1
 const CLOSED: int = 2
 

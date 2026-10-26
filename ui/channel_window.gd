@@ -44,7 +44,7 @@ const CELLS: NodePath = ^"Cells"
 const CHANGE: NodePath = ^"BtChange"
 const CANCEL: NodePath = ^"BtCancel"
 const CLOSE: NodePath = ^"BtClose"
-## Channel status values ([enum LoginServer.ChannelStatus]).
+## Channel status values ([enum LoginCodes.ChannelStatus]).
 const UNSELECTABLE: int = 1
 const CLOSED: int = 2
 

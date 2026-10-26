@@ -5,54 +5,20 @@
 class_name LoginServer
 extends RefCounted
 
-## Login results (login-and-channels.md "Login" 2; the clone's own numbers, the client picks the notice).
-enum LoginResult {
-	OK = 0,
-	BLOCKED_ID = 1,
-	WRONG_PASSWORD = 2,
-	NOT_REGISTERED = 3,
-	ALREADY_LOGGED_IN = 4,
-	TROUBLE = 5,
-}
-## Name check results (characters.md "Name rules").
-enum NameResult {
-	AVAILABLE = 0,
-	IN_USE = 1,
-	CANNOT_USE = 2,
-	CANNOT_PROCESS = 3,
-}
-## Creation results (characters.md "Creation" 6).
-enum CreateResult {
-	OK = 0,
-	NO_SLOTS = 1,
-	TIMEOUT = 2,
-	CANNOT_USE_NAME = 3,
-	UNAVAILABLE_CLASS = 4,
-	RESTRICTED = 5,
-}
-## Deletion results (characters.md "Deletion").
-## HOUSE_OWNER: the account's last character in a world where it owns a house (housing.md 2; CW's result 66).
-enum DeleteResult {
-	RESERVED = 0,
-	CANCELLED = 1,
-	DELETED = 2,
-	TOO_SOON = 3,
-	FAILED = 4,
-	HOUSE_OWNER = 5,
-}
-## Character list and select results.
-enum SelectResult {
-	OK = 0,
-	FAILED = 1,
-	DELETION_PENDING = 2,
-}
+## Aliases of [LoginCodes] kept for the tests and files being edited elsewhere.
+# gdlint-ignore-next-line constant-name
+const LoginResult = LoginCodes.LoginResult
+# gdlint-ignore-next-line constant-name
+const NameResult = LoginCodes.NameResult
+# gdlint-ignore-next-line constant-name
+const CreateResult = LoginCodes.CreateResult
+# gdlint-ignore-next-line constant-name
+const DeleteResult = LoginCodes.DeleteResult
+# gdlint-ignore-next-line constant-name
+const SelectResult = LoginCodes.SelectResult
+# gdlint-ignore-next-line constant-name
+const ChannelStatus = LoginCodes.ChannelStatus
 
-## Channel status values (the channel status message).
-enum ChannelStatus {
-	NORMAL = 0,
-	UNSELECTABLE = 1,
-	CLOSED = 2,
-}
 
 ## At most this many characters per account and world (characters.md "Character list" 1).
 const SLOTS: int = 3
@@ -182,24 +148,24 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 func _login(session: ClientSession, account_name: String, password: String) -> void:
 	var store: CharacterStore = _world.store
 	if store == null or account_name.is_empty():
-		session.send_to_client(Packet.login_result(LoginResult.TROUBLE))
+		session.send_to_client(Packet.login_result(LoginCodes.LoginResult.TROUBLE))
 		return
 	var account: Dictionary = store.find_account(account_name)
 	if account.is_empty():
 		if not auto_register:
-			session.send_to_client(Packet.login_result(LoginResult.NOT_REGISTERED))
+			session.send_to_client(Packet.login_result(LoginCodes.LoginResult.NOT_REGISTERED))
 			return
 		var salt: String = Crypto.new().generate_random_bytes(SALT_BYTES).hex_encode()
 		if store.create_account(account_name, hash_password(password, salt), salt) == 0:
-			session.send_to_client(Packet.login_result(LoginResult.TROUBLE))
+			session.send_to_client(Packet.login_result(LoginCodes.LoginResult.TROUBLE))
 			return
 		account = store.find_account(account_name)
 	elif not check_password(account, password):
-		session.send_to_client(Packet.login_result(LoginResult.WRONG_PASSWORD))
+		session.send_to_client(Packet.login_result(LoginCodes.LoginResult.WRONG_PASSWORD))
 		return
 	var account_id: int = int(account["id"])
 	if _logged_in.has(account_id):
-		session.send_to_client(Packet.login_result(LoginResult.ALREADY_LOGGED_IN))
+		session.send_to_client(Packet.login_result(LoginCodes.LoginResult.ALREADY_LOGGED_IN))
 		return
 	_logged_in[account_id] = session
 	session.account_id = account_id
@@ -207,7 +173,7 @@ func _login(session: ClientSession, account_name: String, password: String) -> v
 	session.account_data = account.get("data", { })
 	session.send_to_client(
 		Packet.login_result(
-			LoginResult.OK,
+			LoginCodes.LoginResult.OK,
 			account_id,
 			str(account["name"]),
 			bool(session.account_data.get("gm", false)),
@@ -218,7 +184,7 @@ func _login(session: ClientSession, account_name: String, password: String) -> v
 ## Picks a world and channel and sends its character list.
 func _select_channel(session: ClientSession, world: int, channel: int) -> void:
 	if not _has_channel(world, channel):
-		session.send_to_client(Packet.character_list(SelectResult.FAILED, [], 0, SLOTS))
+		session.send_to_client(Packet.character_list(LoginCodes.SelectResult.FAILED, [], 0, SLOTS))
 		return
 	session.world = world
 	session.channel = channel
@@ -236,7 +202,7 @@ func _send_channel_status(session: ClientSession, world: int) -> void:
 				{
 					"id": channel.channel_id,
 					"load": get_load(world, channel.channel_id),
-					"status": ChannelStatus.NORMAL,
+					"status": LoginCodes.ChannelStatus.NORMAL,
 				}
 			)
 	session.send_to_client(Packet.channel_status(world, channels))
@@ -264,34 +230,34 @@ func _send_character_list(session: ClientSession) -> void:
 		entries.append(make_entry(record))
 	var last_selected: Dictionary = session.account_data.get("last_selected", { })
 	session.send_to_client(
-		Packet.character_list(SelectResult.OK, entries, int(last_selected.get(session.world, 0)), SLOTS)
+		Packet.character_list(LoginCodes.SelectResult.OK, entries, int(last_selected.get(session.world, 0)), SLOTS)
 	)
 
 
-func _check_name(character_name: String) -> NameResult:
+func _check_name(character_name: String) -> LoginCodes.NameResult:
 	if _rules == null:
-		return NameResult.CANNOT_PROCESS
+		return LoginCodes.NameResult.CANNOT_PROCESS
 	if not CreationRules.is_name_well_formed(character_name) or _rules.is_name_forbidden(character_name):
-		return NameResult.CANNOT_USE
+		return LoginCodes.NameResult.CANNOT_USE
 	if not _world.store.find_character(character_name).is_empty():
-		return NameResult.IN_USE
-	return NameResult.AVAILABLE
+		return LoginCodes.NameResult.IN_USE
+	return LoginCodes.NameResult.AVAILABLE
 
 
 ## Makes a beginner from [param choice] (the name, gender, look and the four stats) after checking every rule.
 func _create(session: ClientSession, choice: Dictionary) -> void:
 	if session.world < 0:
-		session.send_to_client(Packet.create_result(CreateResult.RESTRICTED))
+		session.send_to_client(Packet.create_result(LoginCodes.CreateResult.RESTRICTED))
 		return
 	if _world.store.list_characters(session.account_id, session.world).size() >= SLOTS:
-		session.send_to_client(Packet.create_result(CreateResult.NO_SLOTS))
+		session.send_to_client(Packet.create_result(LoginCodes.CreateResult.NO_SLOTS))
 		return
 	var character_name: String = str(choice.get("name", ""))
-	if _check_name(character_name) != NameResult.AVAILABLE:
-		session.send_to_client(Packet.create_result(CreateResult.CANNOT_USE_NAME))
+	if _check_name(character_name) != LoginCodes.NameResult.AVAILABLE:
+		session.send_to_client(Packet.create_result(LoginCodes.CreateResult.CANNOT_USE_NAME))
 		return
 	if not _rules.is_choice_allowed(choice):
-		session.send_to_client(Packet.create_result(CreateResult.UNAVAILABLE_CLASS))
+		session.send_to_client(Packet.create_result(LoginCodes.CreateResult.UNAVAILABLE_CLASS))
 		return
 	var stats := CharacterStats.new()
 	stats.character_name = character_name
@@ -312,22 +278,24 @@ func _create(session: ClientSession, choice: Dictionary) -> void:
 		character.to_data(START_MAP),
 	)
 	if character_id == 0:
-		session.send_to_client(Packet.create_result(CreateResult.CANNOT_USE_NAME))
+		session.send_to_client(Packet.create_result(LoginCodes.CreateResult.CANNOT_USE_NAME))
 		return
-	session.send_to_client(Packet.create_result(CreateResult.OK, make_entry(_world.store.get_character(character_id))))
+	session.send_to_client(
+		Packet.create_result(LoginCodes.CreateResult.OK, make_entry(_world.store.get_character(character_id)))
+	)
 
 
 ## The deletion steps: reserve (records the time), cancel, and delete once the wait has passed.
 func _delete(session: ClientSession, op: int, character_id: int) -> void:
 	var record: Dictionary = _own_character(session, character_id)
 	if record.is_empty():
-		session.send_to_client(Packet.delete_result(character_id, DeleteResult.FAILED))
+		session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.FAILED))
 		return
 	var data: Dictionary = record["data"]
 	var reserved_at: int = int(data.get("delete_reserved_at", 0))
 	var now: int = int(Time.get_unix_time_from_system())
 	if op != Packet.DELETE_CANCEL and _is_last_of_house_owner(session):
-		session.send_to_client(Packet.delete_result(character_id, DeleteResult.HOUSE_OWNER))
+		session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.HOUSE_OWNER))
 		return
 	match op:
 		Packet.DELETE_RESERVE:
@@ -335,18 +303,22 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 				reserved_at = now
 				data["delete_reserved_at"] = reserved_at
 				_world.store.save_character(character_id, data)
-			session.send_to_client(Packet.delete_result(character_id, DeleteResult.RESERVED, reserved_at))
+			session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.RESERVED, reserved_at))
 		Packet.DELETE_CANCEL:
 			data.erase("delete_reserved_at")
 			_world.store.save_character(character_id, data)
-			session.send_to_client(Packet.delete_result(character_id, DeleteResult.CANCELLED))
+			session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.CANCELLED))
 		Packet.DELETE_CHARACTER:
 			var wait: int = DELETE_WAIT_HIGH_S if int(record["level"]) > DELETE_WAIT_LEVEL else DELETE_WAIT_LOW_S
 			if reserved_at == 0 or now < reserved_at + wait:
-				session.send_to_client(Packet.delete_result(character_id, DeleteResult.TOO_SOON, reserved_at))
+				session.send_to_client(
+					Packet.delete_result(character_id, LoginCodes.DeleteResult.TOO_SOON, reserved_at)
+				)
 				return
-			var result: DeleteResult = (
-				DeleteResult.DELETED if _world.store.delete_character(character_id) else DeleteResult.FAILED
+			var result: LoginCodes.DeleteResult = (
+				LoginCodes.DeleteResult.DELETED if _world.store.delete_character(character_id) else LoginCodes
+				.DeleteResult
+				.FAILED
 			)
 			session.send_to_client(Packet.delete_result(character_id, result))
 
@@ -364,10 +336,10 @@ func _is_last_of_house_owner(session: ClientSession) -> bool:
 func _select(session: ClientSession, character_id: int) -> void:
 	var record: Dictionary = _own_character(session, character_id)
 	if record.is_empty():
-		session.send_to_client(Packet.select_result(SelectResult.FAILED))
+		session.send_to_client(Packet.select_result(LoginCodes.SelectResult.FAILED))
 		return
 	if int((record["data"] as Dictionary).get("delete_reserved_at", 0)) != 0:
-		session.send_to_client(Packet.select_result(SelectResult.DELETION_PENDING))
+		session.send_to_client(Packet.select_result(LoginCodes.SelectResult.DELETION_PENDING))
 		return
 	var last_selected: Dictionary = session.account_data.get("last_selected", { })
 	last_selected[session.world] = character_id
@@ -375,7 +347,7 @@ func _select(session: ClientSession, character_id: int) -> void:
 	_world.store.save_account(session.account_id, session.account_data)
 	var character: ServerCharacter = ServerCharacter.from_data(character_id, record["data"])
 	_get_channel(session.channel).enter_game(session, character)
-	session.send_to_client(Packet.select_result(SelectResult.OK, character_id, character.map_id))
+	session.send_to_client(Packet.select_result(LoginCodes.SelectResult.OK, character_id, character.map_id))
 
 
 ## [param character_id]'s record when it belongs to [param session]'s account and world, else an empty dictionary.

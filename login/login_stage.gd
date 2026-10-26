@@ -303,7 +303,7 @@ func _handle(message: Dictionary) -> void:
 	match int(message.get("op", -1)):
 		Packet.LOGIN_RESULT:
 			var result: int = int(message["result"])
-			if result == LoginServer.LoginResult.OK:
+			if result == LoginCodes.LoginResult.OK:
 				_enter_step(Step.SERVER_SELECT, MOVE_MS[Step.SERVER_SELECT])
 				connection.send(Packet.world_list_request())
 			else:
@@ -326,7 +326,7 @@ func _handle(message: Dictionary) -> void:
 				return
 			(_window as ServerSelectWindow).show_channels(int(message["world"]), message["channels"])
 		Packet.CHARACTER_LIST:
-			if int(message["result"]) != LoginServer.SelectResult.OK:
+			if int(message["result"]) != LoginCodes.SelectResult.OK:
 				show_notice("cannotProcessRequest")
 				return
 			_entries = message["characters"]
@@ -345,7 +345,7 @@ func _handle(message: Dictionary) -> void:
 		Packet.DELETE_RESULT:
 			_on_delete_result(int(message["character_id"]), int(message["result"]), int(message["reserved_at"]))
 		Packet.SELECT_RESULT:
-			if int(message["result"]) == LoginServer.SelectResult.OK:
+			if int(message["result"]) == LoginCodes.SelectResult.OK:
 				_enter_game(int(message["character_id"]), int(message["map_id"]))
 			else:
 				show_notice("cannotProcessRequest")
@@ -367,13 +367,13 @@ func _fade_in_after(delay_ms: float) -> void:
 
 func _login_notice(result: int) -> String:
 	match result:
-		LoginServer.LoginResult.WRONG_PASSWORD:
+		LoginCodes.LoginResult.WRONG_PASSWORD:
 			return "incorrectPassword"
-		LoginServer.LoginResult.NOT_REGISTERED:
+		LoginCodes.LoginResult.NOT_REGISTERED:
 			return "notRegisteredID"
-		LoginServer.LoginResult.ALREADY_LOGGED_IN:
+		LoginCodes.LoginResult.ALREADY_LOGGED_IN:
 			return "loginAlready"
-		LoginServer.LoginResult.BLOCKED_ID:
+		LoginCodes.LoginResult.BLOCKED_ID:
 			return "blockedID"
 	return "loginTroubleAskSupport"
 
@@ -394,7 +394,7 @@ func _on_new() -> void:
 
 func _on_name_checked(result: int) -> void:
 	match result:
-		LoginServer.NameResult.AVAILABLE:
+		LoginCodes.NameResult.AVAILABLE:
 			# "This name is available. Would you like to create a character?": OK creates it, Cancel keeps the name.
 			show_notice(
 				"availableName",
@@ -403,9 +403,9 @@ func _on_name_checked(result: int) -> void:
 					if yes and _window is NewCharWindow:
 						connection.send(Packet.create_character((_window as NewCharWindow).get_choice())),
 			)
-		LoginServer.NameResult.IN_USE:
+		LoginCodes.NameResult.IN_USE:
 			show_notice("alreadyUsedName")
-		LoginServer.NameResult.CANNOT_USE:
+		LoginCodes.NameResult.CANNOT_USE:
 			show_notice("cannotUseThisName")
 		_:
 			show_notice("cannotProcessRequest")
@@ -413,17 +413,17 @@ func _on_name_checked(result: int) -> void:
 
 func _on_created(result: int, entry: Dictionary) -> void:
 	match result:
-		LoginServer.CreateResult.OK:
+		LoginCodes.CreateResult.OK:
 			_entries.append(entry)
 			_last_selected = int(entry["id"])
 			_enter_step(Step.CHAR_SELECT, CREATION_MOVE_MS)
-		LoginServer.CreateResult.NO_SLOTS:
+		LoginCodes.CreateResult.NO_SLOTS:
 			show_notice("insufficientCharacterSlot")
-		LoginServer.CreateResult.CANNOT_USE_NAME:
+		LoginCodes.CreateResult.CANNOT_USE_NAME:
 			show_notice("cannotUseThisName")
-		LoginServer.CreateResult.UNAVAILABLE_CLASS:
+		LoginCodes.CreateResult.UNAVAILABLE_CLASS:
 			show_notice("unavailableClass")
-		LoginServer.CreateResult.TIMEOUT:
+		LoginCodes.CreateResult.TIMEOUT:
 			show_notice("loginTimeout")
 		_:
 			show_notice("cannotProcessRequest")
@@ -443,22 +443,22 @@ func _ask_delete(character_id: int) -> void:
 func _on_delete_result(character_id: int, result: int, reserved_at: int) -> void:
 	var characters := _window as CharSelectWindow
 	match result:
-		LoginServer.DeleteResult.RESERVED:
+		LoginCodes.DeleteResult.RESERVED:
 			_set_entry_reserved(character_id, reserved_at)
 			if characters != null:
 				characters.set_reserved(character_id, reserved_at)
-		LoginServer.DeleteResult.CANCELLED:
+		LoginCodes.DeleteResult.CANCELLED:
 			_set_entry_reserved(character_id, 0)
 			if characters != null:
 				characters.set_reserved(character_id, 0)
-		LoginServer.DeleteResult.DELETED:
+		LoginCodes.DeleteResult.DELETED:
 			_entries = _entries.filter(
 				func(entry: Dictionary) -> bool:
 					return int(entry["id"]) != character_id,
 			)
 			if characters != null:
 				characters.set_characters(_entries, _last_selected)
-		LoginServer.DeleteResult.HOUSE_OWNER:
+		LoginCodes.DeleteResult.HOUSE_OWNER:
 			_notices.add_child(LoginStatusDialog.create(LoginStatusDialog.HOUSE_OWNER_TEXT))
 		_:
 			show_notice("cannotProcessRequest")
