@@ -196,8 +196,8 @@ func test_opening_storage() -> void:
 	assert_eq(harness.step(session), [] as Array[Dictionary], "already open")
 	var reopened: ClientSession = harness.join("Second", PARK)
 	harness.send(reopened, Helpers.talk(PARK, KEEPER))
-	var expected: Dictionary = Packet.storage_result(
-		Packet.STORAGE_OPENED,
+	var expected: Dictionary = StoragePackets.storage_result(
+		StoragePackets.OPENED,
 		{ "npc_id": KEEPER, "slots": StorageRules.DEFAULT_SLOTS, "mesos": 0, "items": { } },
 	)
 	assert_eq(harness.step(reopened), [expected] as Array[Dictionary])
@@ -205,13 +205,13 @@ func test_opening_storage() -> void:
 
 func test_storing_an_item_takes_the_fee() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 500, { RED_POTION: 5 })
-	harness.send(session, Packet.storage_put(ItemData.Tab.USE, 1, RED_POTION, 3))
+	harness.send(session, StoragePackets.storage_put(ItemData.Tab.USE, 1, RED_POTION, 3))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }),
 		Packet.stat_changed({ "meso": 400 }),
-		Packet.storage_result(
-			Packet.STORAGE_PUT_DONE,
+		StoragePackets.storage_result(
+			StoragePackets.PUT_DONE,
 			{
 				"npc_id": KEEPER,
 				"slots": StorageRules.DEFAULT_SLOTS,
@@ -225,19 +225,19 @@ func test_storing_an_item_takes_the_fee() -> void:
 
 func test_store_refusals() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 50, { RED_POTION: 5, 4000000: 1 })
-	harness.send(session, Packet.storage_put(ItemData.Tab.USE, 1, RED_POTION, 1))
-	var no_fee: Dictionary = Packet.storage_result(Packet.STORAGE_NO_FEE, { "fee": 100 })
+	harness.send(session, StoragePackets.storage_put(ItemData.Tab.USE, 1, RED_POTION, 1))
+	var no_fee: Dictionary = StoragePackets.storage_result(StoragePackets.NO_FEE, { "fee": 100 })
 	assert_eq(harness.step(session), [no_fee] as Array[Dictionary])
 	session.character.stats.meso = 500
-	harness.send(session, Packet.storage_put(ItemData.Tab.ETC, 1, 4000000, 1))
-	var unknown: Array[Dictionary] = [Packet.storage_result(Packet.STORAGE_UNKNOWN_ERROR)]
+	harness.send(session, StoragePackets.storage_put(ItemData.Tab.ETC, 1, 4000000, 1))
+	var unknown: Array[Dictionary] = [StoragePackets.storage_result(StoragePackets.UNKNOWN_ERROR)]
 	assert_eq(harness.step(session), unknown, "quest items")
 	session.character.storage["slots"] = 1
 	(session.character.storage["items"] as Dictionary)[ItemData.Tab.ETC] = [[4000001, 1]]
-	harness.send(session, Packet.storage_put(ItemData.Tab.USE, 1, RED_POTION, 1))
+	harness.send(session, StoragePackets.storage_put(ItemData.Tab.USE, 1, RED_POTION, 1))
 	assert_eq(
 		harness.step(session),
-		[Packet.storage_result(Packet.STORAGE_FULL)] as Array[Dictionary],
+		[StoragePackets.storage_result(StoragePackets.FULL)] as Array[Dictionary],
 	)
 	assert_eq(session.character.stats.meso, 500)
 
@@ -245,37 +245,37 @@ func test_store_refusals() -> void:
 func test_taking_an_item_back() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 0)
 	(session.character.storage["items"] as Dictionary)[ItemData.Tab.USE] = [[RED_POTION, 5]]
-	harness.send(session, Packet.storage_get(ItemData.Tab.USE, 0, 2))
+	harness.send(session, StoragePackets.storage_get(ItemData.Tab.USE, 0, 2))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(replies[0], Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }))
-	assert_eq(int(replies[1]["code"]), Packet.STORAGE_GOT, "no get fee: no meso change")
+	assert_eq(int(replies[1]["code"]), StoragePackets.GOT, "no get fee: no meso change")
 	assert_eq(session.character.storage["items"], { ItemData.Tab.USE: [[RED_POTION, 3]] })
-	harness.send(session, Packet.storage_get(ItemData.Tab.USE, 0, 9))
+	harness.send(session, StoragePackets.storage_get(ItemData.Tab.USE, 0, 9))
 	harness.step(session)
 	assert_eq(session.character.storage["items"], { }, "an emptied tab goes away")
 	assert_eq(session.character.inventory.count_item(RED_POTION), 5)
-	harness.send(session, Packet.storage_get(ItemData.Tab.USE, 0, 1))
-	assert_eq(int(harness.step(session)[0]["code"]), Packet.STORAGE_UNKNOWN_ERROR)
+	harness.send(session, StoragePackets.storage_get(ItemData.Tab.USE, 0, 1))
+	assert_eq(int(harness.step(session)[0]["code"]), StoragePackets.UNKNOWN_ERROR)
 
 
 func test_storage_mesos() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 1000)
-	harness.send(session, Packet.storage_mesos(-300))
+	harness.send(session, StoragePackets.storage_mesos(-300))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(replies[0], Packet.stat_changed({ "meso": 700 }))
-	assert_eq(int(replies[1]["code"]), Packet.STORAGE_MESOS_DONE)
+	assert_eq(int(replies[1]["code"]), StoragePackets.MESOS_DONE)
 	assert_eq(int(session.character.storage["mesos"]), 300)
-	harness.send(session, Packet.storage_mesos(301))
+	harness.send(session, StoragePackets.storage_mesos(301))
 	assert_eq(
 		int(harness.step(session)[0]["code"]),
-		Packet.STORAGE_UNKNOWN_ERROR,
+		StoragePackets.UNKNOWN_ERROR,
 		"more than stored",
 	)
-	harness.send(session, Packet.storage_mesos(-701))
-	assert_eq(int(harness.step(session)[0]["code"]), Packet.STORAGE_NO_MESOS, "more than held")
-	harness.send(session, Packet.storage_mesos(0))
-	assert_eq(int(harness.step(session)[0]["code"]), Packet.STORAGE_UNKNOWN_ERROR)
-	harness.send(session, Packet.storage_mesos(300))
+	harness.send(session, StoragePackets.storage_mesos(-701))
+	assert_eq(int(harness.step(session)[0]["code"]), StoragePackets.NO_MESOS, "more than held")
+	harness.send(session, StoragePackets.storage_mesos(0))
+	assert_eq(int(harness.step(session)[0]["code"]), StoragePackets.UNKNOWN_ERROR)
+	harness.send(session, StoragePackets.storage_mesos(300))
 	harness.step(session)
 	assert_eq(session.character.stats.meso, 1000)
 
@@ -286,11 +286,11 @@ func test_storage_sort_and_close() -> void:
 		[2000003, 1],
 		[RED_POTION, 2],
 	]
-	harness.send(session, Packet.storage_sort())
+	harness.send(session, StoragePackets.storage_sort())
 	var sorted: Dictionary = harness.step(session)[0]
-	assert_eq(int(sorted["code"]), Packet.STORAGE_SORTED)
+	assert_eq(int(sorted["code"]), StoragePackets.SORTED)
 	assert_eq(sorted["items"], { ItemData.Tab.USE: [[RED_POTION, 2], [2000003, 1]] })
-	harness.send(session, Packet.storage_close())
-	harness.send(session, Packet.storage_sort())
+	harness.send(session, StoragePackets.storage_close())
+	harness.send(session, StoragePackets.storage_sort())
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.storage_npc, 0)

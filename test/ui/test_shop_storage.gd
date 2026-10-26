@@ -92,11 +92,11 @@ func _storage_message() -> Dictionary:
 	ServerStorage.open(_session(), STORAGE_NPC)
 	ServerHarness.take(_session())
 	var red_potion: int = _slot_of(ItemData.Tab.USE, 2000000)
-	harness.send(_session(), Packet.storage_put(ItemData.Tab.USE, red_potion, 2000000, 10))
+	harness.send(_session(), StoragePackets.storage_put(ItemData.Tab.USE, red_potion, 2000000, 10))
 	harness.step(_session())
 	var etc: int = _slot_of(ItemData.Tab.ETC, 4000000)
-	harness.send(_session(), Packet.storage_put(ItemData.Tab.ETC, etc, 4000000, 12))
-	harness.send(_session(), Packet.storage_mesos(-5000))
+	harness.send(_session(), StoragePackets.storage_put(ItemData.Tab.ETC, etc, 4000000, 12))
+	harness.send(_session(), StoragePackets.storage_mesos(-5000))
 	var last: Dictionary = { }
 	for message: Dictionary in harness.step(_session()):
 		if int(message["op"]) == Packet.STORAGE_RESULT:

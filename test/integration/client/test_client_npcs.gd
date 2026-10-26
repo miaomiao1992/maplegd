@@ -263,7 +263,7 @@ func test_storage_deposit_and_withdraw_round_trip() -> void:
 			func(message: Dictionary) -> int:
 				return int(message["type"]),
 		),
-		[Packet.STORAGE_PUT, Packet.STORAGE_GET],
+		[StoragePackets.PUT, StoragePackets.GET],
 	)
 	assert_eq(Helpers.count_item(client, RED_POTION), 7)
 	assert_snapshot(
@@ -275,5 +275,5 @@ func test_storage_deposit_and_withdraw_round_trip() -> void:
 	assert_false(client.field.hud.is_trade_window_open())
 	assert_eq(
 		int(client.sent_with_op(Packet.STORAGE_REQUEST)[-1]["type"]),
-		int(Packet.storage_close()["type"]),
+		int(StoragePackets.storage_close()["type"]),
 	)

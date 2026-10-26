@@ -277,22 +277,22 @@ func _open_storage(message: Dictionary) -> void:
 	storage.set_contents(message)
 	storage.get_requested.connect(
 		func(tab: int, index: int, quantity: int) -> void:
-			field.connection.send(Packet.storage_get(tab, index, quantity)),
+			field.connection.send(StoragePackets.storage_get(tab, index, quantity)),
 	)
 	storage.put_requested.connect(
 		func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-			field.connection.send(Packet.storage_put(tab, slot, item_id, quantity)),
+			field.connection.send(StoragePackets.storage_put(tab, slot, item_id, quantity)),
 	)
 	storage.sort_requested.connect(
 		func() -> void:
-			field.connection.send(Packet.storage_sort()),
+			field.connection.send(StoragePackets.storage_sort()),
 	)
 	storage.mesos_requested.connect(
 		func(amount: int) -> void:
-			field.connection.send(Packet.storage_mesos(amount)),
+			field.connection.send(StoragePackets.storage_mesos(amount)),
 	)
 	var close: Callable = func() -> void:
-		field.connection.send(Packet.storage_close())
+		field.connection.send(StoragePackets.storage_close())
 		hud.close_trade_window()
 	# Portable Storage asks first (SP 6263; Cancel keeps it open).
 	storage.close_requested.connect(
@@ -312,7 +312,7 @@ func _on_shop_result(message: Dictionary) -> void:
 
 
 func _on_storage_result(message: Dictionary) -> void:
-	if int(message["code"]) == Packet.STORAGE_OPENED:
+	if int(message["code"]) == StoragePackets.OPENED:
 		_open_storage(message)
 	elif hud.trade_window is StorageWindow:
 		(hud.trade_window as StorageWindow).show_result(message)

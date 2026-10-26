@@ -195,26 +195,6 @@ const SHOP_RESULT: int = CLONE_OP_BASE + 39
 const STORAGE_RESULT: int = CLONE_OP_BASE + 40
 ## A storage request (npcs.md "Client and server": get, put, sort, mesos or close, by "type").
 const STORAGE_REQUEST: int = CLONE_OP_BASE + 41
-## STORAGE_REQUEST types.
-const STORAGE_GET: int = 0
-const STORAGE_PUT: int = 1
-const STORAGE_SORT: int = 2
-const STORAGE_MESOS: int = 3
-const STORAGE_CLOSE: int = 4
-## STORAGE_RESULT codes (CW numbering, npcs.md "Storage" 10).
-const STORAGE_GOT: int = 9
-const STORAGE_INVENTORY_FULL: int = 10
-const STORAGE_NO_MESOS: int = 11
-const STORAGE_ONE_OF_A_KIND: int = 12
-const STORAGE_PUT_DONE: int = 13
-const STORAGE_SORTED: int = 15
-const STORAGE_NO_FEE: int = 16
-const STORAGE_FULL: int = 17
-const STORAGE_MESOS_DONE: int = 19
-const STORAGE_MESO_LIMIT: int = 21
-const STORAGE_CANT_STORE_MESOS: int = 22
-const STORAGE_OPENED: int = 24
-const STORAGE_UNKNOWN_ERROR: int = 14
 ## A quest request (decomp/spec/quests.md "Actions": the action, the quest, the NPC, the reward selection; CW send 337).
 const QUEST_ACTION: int = CLONE_OP_BASE + 42
 ## Server → client: one quest record changed (quests.md "Records" 5: quest, state, progress or completion time).
@@ -860,44 +840,6 @@ static func script_portal(portal_name: String, x: int, y: int) -> Dictionary:
 ## A refused transfer: [param reason] (TRANSFER_* constants) and, for reasons 3 and 5, [param text].
 static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 	return { "op": TRANSFER_IGNORED, "reason": reason, "text": text }
-
-
-## A storage result [param code]; with [param contents] (from [method ServerStorage.get_contents]: "npc_id",
-## "slots", "mesos", "items" per tab) for the codes that carry them.
-static func storage_result(code: int, contents: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": STORAGE_RESULT, "code": code }
-	message.merge(contents)
-	return message
-
-
-## Takes the item at [param index] of the stored [param tab] items ([param quantity] of a stack).
-static func storage_get(tab: int, index: int, quantity: int) -> Dictionary:
-	return { "op": STORAGE_REQUEST, "type": STORAGE_GET, "tab": tab, "index": index, "quantity": quantity }
-
-
-## Stores [param quantity] from [param tab] slot [param slot] ([param item_id]).
-static func storage_put(tab: int, slot: int, item_id: int, quantity: int) -> Dictionary:
-	return {
-		"op": STORAGE_REQUEST,
-		"type": STORAGE_PUT,
-		"tab": tab,
-		"slot": slot,
-		"item_id": item_id,
-		"quantity": quantity,
-	}
-
-
-static func storage_sort() -> Dictionary:
-	return { "op": STORAGE_REQUEST, "type": STORAGE_SORT }
-
-
-## Moves mesos: [param amount] > 0 withdraws, < 0 deposits.
-static func storage_mesos(amount: int) -> Dictionary:
-	return { "op": STORAGE_REQUEST, "type": STORAGE_MESOS, "amount": amount }
-
-
-static func storage_close() -> Dictionary:
-	return { "op": STORAGE_REQUEST, "type": STORAGE_CLOSE }
 
 
 ## A quest request: [param action] (QUEST_* above) on [param quest_id] at NPC [param npc_id] ([param x], [param y] the

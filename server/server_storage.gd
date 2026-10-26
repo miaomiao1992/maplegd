@@ -45,7 +45,7 @@ static func is_keeper(npc_id: int) -> bool:
 ## Opens storage at keeper [param npc_id].
 static func open(session: ClientSession, npc_id: int) -> void:
 	session.character.storage_npc = npc_id
-	session.send_to_client(Packet.storage_result(Packet.STORAGE_OPENED, get_contents(session)))
+	session.send_to_client(StoragePackets.storage_result(StoragePackets.OPENED, get_contents(session)))
 
 
 ## What the client shows: the keeper, the slot count, the mesos and the items per tab.
@@ -65,29 +65,29 @@ static func handle(session: ClientSession, message: Dictionary) -> void:
 		return
 	var code: int
 	match int(message.get("type", -1)):
-		Packet.STORAGE_GET:
+		StoragePackets.GET:
 			code = _withdraw_item(session, message)
-		Packet.STORAGE_PUT:
+		StoragePackets.PUT:
 			code = _store_item(session, message)
-		Packet.STORAGE_SORT:
+		StoragePackets.SORT:
 			code = _sort(session)
-		Packet.STORAGE_MESOS:
+		StoragePackets.MESOS:
 			code = _move_mesos(session, int(message.get("amount", 0)))
-		Packet.STORAGE_CLOSE:
+		StoragePackets.CLOSE:
 			close(session)
 			return
 		_:
 			return
 	var with_contents: bool = code in [
-		Packet.STORAGE_GOT,
-		Packet.STORAGE_PUT_DONE,
-		Packet.STORAGE_SORTED,
-		Packet.STORAGE_MESOS_DONE,
+		StoragePackets.GOT,
+		StoragePackets.PUT_DONE,
+		StoragePackets.SORTED,
+		StoragePackets.MESOS_DONE,
 	]
 	var contents: Dictionary = get_contents(session) if with_contents else { }
-	if code == Packet.STORAGE_NO_FEE:
+	if code == StoragePackets.NO_FEE:
 		contents = { "fee": _get_fee(session, "trunkPut") }
-	session.send_to_client(Packet.storage_result(code, contents))
+	session.send_to_client(StoragePackets.storage_result(code, contents))
 
 
 ## Closes the character's storage (a map change, a disconnect).
@@ -129,22 +129,22 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 	var entries: Array = (storage["items"] as Dictionary).get(tab, [])
 	var index: int = int(message.get("index", -1))
 	if index < 0 or index >= entries.size():
-		return Packet.STORAGE_UNKNOWN_ERROR
+		return StoragePackets.UNKNOWN_ERROR
 	var entry: Array = entries[index]
 	var item: ItemData = Assets.item(int(entry[0]))
 	if item == null:
-		return Packet.STORAGE_UNKNOWN_ERROR
+		return StoragePackets.UNKNOWN_ERROR
 	var quantity: int = clampi(int(message.get("quantity", 1)), 1, int(entry[1]))
 	if int(item.info.get("only", 0)) != 0 and session.character.inventory.has(item.id):
-		return Packet.STORAGE_ONE_OF_A_KIND
+		return StoragePackets.ONE_OF_A_KIND
 	var fee: int = _get_fee(session, "trunkGet")
 	var stats: CharacterStats = session.character.stats
 	if fee > stats.meso:
-		return Packet.STORAGE_NO_MESOS
+		return StoragePackets.NO_MESOS
 	var item_stats: Dictionary = entry[2] if entry.size() > 2 else { }
 	var changed: Dictionary = session.character.inventory.add(item.id, quantity, item.get_slot_max(), item_stats)
 	if changed.is_empty():
-		return Packet.STORAGE_INVENTORY_FULL
+		return StoragePackets.INVENTORY_FULL
 	if quantity < int(entry[1]):
 		entry[1] = int(entry[1]) - quantity
 	else:
@@ -155,7 +155,7 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.STORAGE_GOT
+	return StoragePackets.GOT
 
 
 ## Stores [code]quantity[/code] from an inventory slot (a rechargeable stack goes whole), for the keeper's put fee.
@@ -166,16 +166,16 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	var slot: int = int(message.get("slot", 0))
 	var held: Array = inventory.tabs.get(tab, { }).get(slot, [])
 	if slot <= 0 or held.is_empty() or int(held[0]) != int(message.get("item_id", 0)):
-		return Packet.STORAGE_UNKNOWN_ERROR
+		return StoragePackets.UNKNOWN_ERROR
 	var item: ItemData = Assets.item(int(held[0]))
 	if item == null or _is_unstorable(item):
-		return Packet.STORAGE_UNKNOWN_ERROR
+		return StoragePackets.UNKNOWN_ERROR
 	if _count_items(storage) >= int(storage["slots"]):
-		return Packet.STORAGE_FULL
+		return StoragePackets.FULL
 	var fee: int = _get_fee(session, "trunkPut")
 	var stats: CharacterStats = session.character.stats
 	if fee > stats.meso:
-		return Packet.STORAGE_NO_FEE
+		return StoragePackets.NO_FEE
 	var quantity: int = (
 		int(held[1])
 		if ItemData.is_rechargeable(item.id)
@@ -192,7 +192,7 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	GameServer.consume(session, tab, slot, quantity)
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.STORAGE_PUT_DONE
+	return StoragePackets.PUT_DONE
 
 
 ## Items the client marks as unstorable (npcs.md "Storage" 4): trade-blocked, storage-blocked and quest items.
@@ -207,7 +207,7 @@ static func _sort(session: ClientSession) -> int:
 			func(a: Array, b: Array) -> bool:
 				return int(a[0]) < int(b[0]),
 		)
-	return Packet.STORAGE_SORTED
+	return StoragePackets.SORTED
 
 
 ## Withdraws [param amount] mesos (> 0) or deposits −amount (< 0), neither side past the cap (npcs.md "Storage" 8).
@@ -216,18 +216,18 @@ static func _move_mesos(session: ClientSession, amount: int) -> int:
 	var stats: CharacterStats = session.character.stats
 	var stored: int = int(storage["mesos"])
 	if amount == 0:
-		return Packet.STORAGE_UNKNOWN_ERROR
+		return StoragePackets.UNKNOWN_ERROR
 	if amount > 0:
 		if amount > stored:
-			return Packet.STORAGE_UNKNOWN_ERROR
+			return StoragePackets.UNKNOWN_ERROR
 		if stats.meso + amount > ServerCharacter.MESO_CAP:
-			return Packet.STORAGE_MESO_LIMIT
+			return StoragePackets.MESO_LIMIT
 	else:
 		if -amount > stats.meso:
-			return Packet.STORAGE_NO_MESOS
+			return StoragePackets.NO_MESOS
 		if stored - amount > ServerCharacter.MESO_CAP:
-			return Packet.STORAGE_CANT_STORE_MESOS
+			return StoragePackets.CANT_STORE_MESOS
 	storage["mesos"] = stored - amount
 	session.character.add_mesos(amount)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.STORAGE_MESOS_DONE
+	return StoragePackets.MESOS_DONE
