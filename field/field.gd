@@ -3657,7 +3657,7 @@ func _run_command(line: String) -> bool:
 		"/help":
 			var gm: bool = dev_tools != null and dev_tools.admin
 			hud.chat_log.add_line("Commands:", ChatType.SYSTEM)
-			for entry: Array in ServerCommands.COMMANDS:
+			for entry: Array in ChatCommands.COMMANDS:
 				if gm or not bool(entry[3]):
 					hud.chat_log.add_line(
 						"%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
