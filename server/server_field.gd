@@ -275,7 +275,7 @@ func tick(now_ms: int) -> void:
 			if mob.temporary.reset_stat(int(entry[0]), int(entry[1])):
 				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 		if not removed.is_empty():
-			_broadcast(Packet.mob_stat_reset(mob.id, removed))
+			_broadcast(MobPackets.mob_stat_reset(mob.id, removed))
 	if not data.ship.is_empty():
 		var docked: bool = is_ship_docked()
 		if docked != ship_docked:
@@ -302,9 +302,9 @@ func set_vacuum(session: ClientSession) -> void:
 	for mob: ServerMob in mobs.values():
 		if mob.controller != session:
 			if mob.controller != null:
-				mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+				mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
 			mob.controller = session
-			session.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL))
+			session.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL))
 
 
 ## The mob vacuum's cursor: every living mob on the map snaps to ([param x], [param y]) (kept within the map), on
@@ -318,7 +318,7 @@ func vacuum_to(x: int, y: int) -> void:
 		mob.y = y
 		mob.foothold_id = 0
 		var snap: Array = [MovePath.KIND_SNAP, x, y, 0, 0, 0, 0, 0, MovePath.PLAYBACK_STEP_MS]
-		_broadcast(Packet.mob_moved(mob.id, -1, [snap]))
+		_broadcast(MobPackets.mob_moved(mob.id, -1, [snap]))
 
 
 ## Spawns mob template [param template_id] at ([param x], [param y]) on [param foothold], from spawn point
@@ -376,7 +376,7 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	mob.y = int(message.get("y", mob.y))
 	mob.foothold_id = int(message.get("foothold_id", mob.foothold_id))
 	var action: int = int(message.get("action", 0))
-	var relayed: Dictionary = Packet.mob_moved(mob.id, action, path)
+	var relayed: Dictionary = MobPackets.mob_moved(mob.id, action, path)
 	for other: ClientSession in sessions:
 		if other != session:
 			other.send_to_client(relayed)
@@ -391,7 +391,7 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 		_spread_disease(mob, used)
 	var skill: MobSkillData = answer["skill"]
 	session.send_to_client(
-		Packet.mob_ctrl_ack(
+		MobPackets.mob_ctrl_ack(
 			mob.id,
 			answer["attack_allowed"],
 			answer["mp"],
@@ -492,7 +492,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 				if character.stats.get_skill_level(passive) > 0:
 					_debuff(mob, passive, character.stats.get_skill_level(passive), session)
 		if not damages.is_empty() and not mob.data.is_boss():
-			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
+			session.send_to_client(MobPackets.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:
 		ServerPassives.on_critical(_server, session)
@@ -850,7 +850,7 @@ func _assign_controller(mob: ServerMob) -> void:
 	if mob.attacks_first():
 		mob.aggro = true
 		level = Packet.CONTROL_CHASE
-	mob.controller.send_to_client(Packet.mob_change_controller(mob.id, level))
+	mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, level))
 
 
 ## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: its
@@ -873,7 +873,7 @@ func kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 					mob.id,
 				)
 	mobs.erase(mob.id)
-	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED))
+	_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_KILLED))
 	_free_point(mob)
 	_give_exp(mob)
 	# The killer's quests count the kill (assumed: CW's rule for who gets the credit isn't specified).
@@ -1138,7 +1138,7 @@ func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	if mob.damage(damage, session.character.id):
 		kill(mob, session, 0)
 	elif not mob.data.is_boss():
-		session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
+		session.send_to_client(MobPackets.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 
 
 ## A mob attack that hit [param session]'s character: an attack with a "disease" (and "level") gives it that
@@ -1178,11 +1178,11 @@ func _use_mob_skill(mob: ServerMob, skill: MobSkillData) -> void:
 	for target: ServerMob in MobSkills.get_targets(mob, skill, mobs.values()):
 		if skill.skill_id == MobSkills.HEAL:
 			var healed: int = MobSkills.heal(target, skill)
-			_broadcast(Packet.mob_damaged(target.id, -healed))
-			_broadcast(Packet.mob_affected(target.id, MobSkills.get_reason(skill)))
+			_broadcast(MobPackets.mob_damaged(target.id, -healed))
+			_broadcast(MobPackets.mob_affected(target.id, MobSkills.get_reason(skill)))
 			continue
 		var landed: Array = MobSkills.apply_buff(target, skill, _server.now_ms)
-		_broadcast(Packet.mob_stat_set(target.id, landed[0], landed[1]))
+		_broadcast(MobPackets.mob_stat_set(target.id, landed[0], landed[1]))
 
 
 ## A disease skill (buffs.md 9) the mob used: every character in its box (mirrored by the mob's facing) that passes
@@ -1276,12 +1276,12 @@ func _current_mob_stats(mob: ServerMob) -> Dictionary:
 			var entry: Array = temporary.indie[stat][reason]
 			reasons[reason] = [int(entry[0]), 0, maxi(int(entry[1]) - _server.now_ms, 0)]
 		indie[stat] = reasons
-	return Packet.mob_stat_set(mob.id, regular, indie, temporary.extras.duplicate())
+	return MobPackets.mob_stat_set(mob.id, regular, indie, temporary.extras.duplicate())
 
 
 func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
 	var point: SpawnPoint = points[mob.spawn_point] if mob.spawn_point >= 0 else null
-	return Packet.mob_enter_field(
+	return MobPackets.mob_enter_field(
 		mob.id,
 		mob.data.id,
 		mob.x,
@@ -1322,7 +1322,7 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSes
 		not (landed[0] as Dictionary).is_empty() or not (landed[1] as Dictionary).is_empty()
 		or not (landed[3] as Array).is_empty()
 	):
-		_broadcast(Packet.mob_stat_set(mob.id, landed[0], landed[1], landed[2], landed[3]))
+		_broadcast(MobPackets.mob_stat_set(mob.id, landed[0], landed[1], landed[2], landed[3]))
 	var skill: SkillData = Assets.skill(skill_id)
 	var caster_id: int = session.character.id
 	if skill == null or not TemporaryStats.MOB_SKILL_STATS.has(skill_id):
@@ -1346,7 +1346,7 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSes
 			regular[stat] = [values[stat], skill_id, duration]
 			if extra != 0:
 				extras[stat] = extra
-	_broadcast(Packet.mob_stat_set(mob.id, regular, indie, extras))
+	_broadcast(MobPackets.mob_stat_set(mob.id, regular, indie, extras))
 
 
 ## Removes [param mob] quietly (no EXP or drops): a house's training dummy when its furniture moves.
@@ -1355,8 +1355,8 @@ func remove_mob(mob: ServerMob) -> void:
 		return
 	mobs.erase(mob.id)
 	if mob.controller != null:
-		mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
-	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
+		mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+	_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
 
 
 ## Removes the mobs whose "removeAfter" ran out (mobs.md Data: Orange Slime's 180 s): they leave with the removal
@@ -1368,8 +1368,8 @@ func _remove_timed_out(now_ms: int) -> void:
 		mobs.erase(mob.id)
 		# A quiet removal keeps a controlled mob until its control is released (mobs.md 25): release it first.
 		if mob.controller != null:
-			mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
-		_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
+			mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+		_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
 		_free_point(mob)
 
 
@@ -1410,7 +1410,7 @@ func _tick_dots(now_ms: int) -> void:
 			# A caster who left the map takes the DoT along (assumed); the clients stop showing it.
 			if not caster in sessions:
 				mob.dots.erase(key)
-				_broadcast(Packet.mob_stat_reset(mob.id, { }, [[key.x, key.y]]))
+				_broadcast(MobPackets.mob_stat_reset(mob.id, { }, [[key.x, key.y]]))
 				continue
 			dot["ticks"] = int(dot["ticks"]) - 1
 			dot["next_ms"] = int(dot["next_ms"]) + int(dot["interval_ms"])

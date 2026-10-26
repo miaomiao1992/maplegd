@@ -27,7 +27,7 @@ func test_attack_lowers_mob_hp_and_sends_the_indicator() -> void:
 	assert_eq(mob.hp, 92)
 	assert_eq(mob.damage_by, { session.character.id: 50 } as Dictionary[int, int])
 	# 92 / 142 = 64 %.
-	assert_eq(replies, [Packet.mob_hp_indicator(mob.id, 64)] as Array[Dictionary])
+	assert_eq(replies, [MobPackets.mob_hp_indicator(mob.id, 64)] as Array[Dictionary])
 	assert_true(mob.aggro, "the controller's hit provokes the mob")
 
 
@@ -79,7 +79,7 @@ func test_kill_removes_the_mob_and_gives_exp_with_a_level_up() -> void:
 	assert_eq(stats.mp, session.character.get_max_mp())
 	assert_eq(
 		Harness.first_op(replies, Packet.MOB_LEAVE_FIELD),
-		Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED),
+		MobPackets.mob_leave_field(mob.id, Packet.DEAD_KILLED),
 	)
 	assert_eq(Harness.first_op(replies, Packet.MESSAGE), MessagePackets.inc_exp(15, true, false, 0))
 	var changes: Array[Dictionary] = Harness.with_op(replies, Packet.STAT_CHANGED)
@@ -175,12 +175,12 @@ func test_mob_move_is_relayed_and_acknowledged() -> void:
 	var path: Array = [[0, mob.x + 5, mob.y, 0, 0, 2, mob.foothold_id, 0, 30]]
 	harness.send(
 		controller,
-		Packet.mob_move(mob.id, -1, 0, false, mob.x + 5, mob.y, mob.foothold_id, path),
+		MobPackets.mob_move(mob.id, -1, 0, false, mob.x + 5, mob.y, mob.foothold_id, path),
 	)
 	harness.tick()
 	assert_eq(mob.x, int(path[0][1]))
-	assert_eq(Harness.take(other), [Packet.mob_moved(mob.id, -1, path)] as Array[Dictionary])
-	var ack: Dictionary = Packet.mob_ctrl_ack(mob.id, false, mob.mp, 0, 0)
+	assert_eq(Harness.take(other), [MobPackets.mob_moved(mob.id, -1, path)] as Array[Dictionary])
+	var ack: Dictionary = MobPackets.mob_ctrl_ack(mob.id, false, mob.mp, 0, 0)
 	assert_eq(Harness.take(controller), [ack] as Array[Dictionary])
 
 
@@ -190,7 +190,7 @@ func test_mob_move_from_a_non_controller_is_ignored() -> void:
 	harness.step(other)
 	var mob: ServerMob = Helpers.first_mob(other)
 	var x: int = mob.x
-	harness.send(other, Packet.mob_move(mob.id, -1, 0, false, x + 50, mob.y, mob.foothold_id))
+	harness.send(other, MobPackets.mob_move(mob.id, -1, 0, false, x + 50, mob.y, mob.foothold_id))
 	assert_eq(harness.step(other), [] as Array[Dictionary])
 	assert_eq(mob.x, x)
 
@@ -200,9 +200,9 @@ func test_provoked_mob_may_attack() -> void:
 	var mob: ServerMob = Helpers.first_mob(session)
 	harness.send(session, Helpers.melee([Helpers.target(mob.id, [1])]))
 	harness.step(session)
-	harness.send(session, Packet.mob_move(mob.id, -1, 0, true, mob.x, mob.y, mob.foothold_id))
+	harness.send(session, MobPackets.mob_move(mob.id, -1, 0, true, mob.x, mob.y, mob.foothold_id))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [Packet.mob_ctrl_ack(mob.id, true, mob.mp, 0, 0)] as Array[Dictionary])
+	assert_eq(replies, [MobPackets.mob_ctrl_ack(mob.id, true, mob.mp, 0, 0)] as Array[Dictionary])
 
 
 func test_skill_attack_spends_mp_and_its_item() -> void:
@@ -229,7 +229,7 @@ func test_skill_attack_spends_mp_and_its_item() -> void:
 	var expected: Array[Dictionary] = [
 		Packet.stat_changed({ "hp": 50, "mp": 2 }),
 		InventoryPackets.inventory_operation(ItemData.Tab.ETC, { 1: [SNAIL_SHELL, 2] }),
-		Packet.mob_hp_indicator(mob.id, 92),
+		MobPackets.mob_hp_indicator(mob.id, 92),
 	]
 	assert_eq(replies, expected)
 

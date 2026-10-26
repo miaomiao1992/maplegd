@@ -827,7 +827,7 @@ func _send(sent_action: int, path: Array = []) -> void:
 	move_state = MoveState.SENT
 	if send_message.is_valid():
 		send_message.call(
-			Packet.mob_move(
+			MobPackets.mob_move(
 				object_id,
 				sent_action,
 				_used_skill.skill_id if _used_skill != null else 0,

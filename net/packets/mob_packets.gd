@@ -1,0 +1,133 @@
+## Mobs' messages (mob-lifecycle-cw.md): entering, leaving, control, movement, damage, HP, mob stats and the
+## debug spawn. The appear, dead and control types stay in [Packet].
+## The ops stay in [Packet], the op registry.
+class_name MobPackets
+extends RefCounted
+
+
+## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on
+## [param foothold_id], facing right when [param facing_right], with its home point, [param appear_type] and its
+## [param option] (a revived mob's parent id; a summon's delay).
+static func mob_enter_field(
+	mob_id: int,
+	template_id: int,
+	x: int,
+	y: int,
+	foothold_id: int,
+	facing_right: bool,
+	home_x: int,
+	home_y: int,
+	home_foothold_id: int,
+	appear_type: int,
+	hp: int,
+	option: int = 0,
+) -> Dictionary:
+	return {
+		"op": Packet.MOB_ENTER_FIELD,
+		"id": mob_id,
+		"template_id": template_id,
+		"x": x,
+		"y": y,
+		"foothold_id": foothold_id,
+		"facing_right": facing_right,
+		"home_x": home_x,
+		"home_y": home_y,
+		"home_foothold_id": home_foothold_id,
+		"appear_type": appear_type,
+		"hp": hp,
+		"option": option,
+	}
+
+
+static func mob_leave_field(mob_id: int, dead_type: int) -> Dictionary:
+	return { "op": Packet.MOB_LEAVE_FIELD, "id": mob_id, "dead_type": dead_type }
+
+
+static func mob_change_controller(mob_id: int, level: int) -> Dictionary:
+	return { "op": Packet.MOB_CHANGE_CONTROLLER, "id": mob_id, "level": level }
+
+
+## The answer to a move: whether the mob may attack next, its MP, and a skill it should use (0 for none).
+static func mob_ctrl_ack(mob_id: int, attack_allowed: bool, mp: int, skill_id: int, skill_level: int) -> Dictionary:
+	return {
+		"op": Packet.MOB_CTRL_ACK,
+		"id": mob_id,
+		"attack_allowed": attack_allowed,
+		"mp": mp,
+		"skill_id": skill_id,
+		"skill_level": skill_level,
+	}
+
+
+static func debug_spawn_mob(template_id: int, x: int, y: int, foothold_id: int) -> Dictionary:
+	return { "op": Packet.DEBUG_SPAWN_MOB, "template_id": template_id, "x": x, "y": y, "foothold_id": foothold_id }
+
+
+## The server's damage on a mob (mobs.md 12): a negative [param damage] is a heal, shown as a blue number.
+static func mob_damaged(mob_id: int, damage: int) -> Dictionary:
+	return { "op": Packet.MOB_DAMAGED, "id": mob_id, "damage": damage }
+
+
+## A mob skill's art played once on a mob (mobs.md 12): [param reason] = the skill id | level << 16.
+static func mob_affected(mob_id: int, reason: int) -> Dictionary:
+	return { "op": Packet.MOB_AFFECTED, "id": mob_id, "reason": reason }
+
+
+static func mob_hp_indicator(mob_id: int, percent: int) -> Dictionary:
+	return { "op": Packet.MOB_HP_INDICATOR, "id": mob_id, "percent": percent }
+
+
+## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether
+## it wants to attack next, and where it is.
+static func mob_move(
+	mob_id: int,
+	action: int,
+	skill_id: int,
+	wants_attack: bool,
+	x: int,
+	y: int,
+	foothold_id: int,
+	path: Array = [],
+) -> Dictionary:
+	return {
+		"op": Packet.MOB_MOVE,
+		"id": mob_id,
+		"action": action,
+		"skill_id": skill_id,
+		"wants_attack": wants_attack,
+		"x": x,
+		"y": y,
+		"foothold_id": foothold_id,
+		"path": path,
+	}
+
+
+## A controlled mob's move relayed to another client: the action it carries and the path's elements
+## ([method MovePath.Element.to_array]).
+static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
+	return { "op": Packet.MOB_MOVED, "id": mob_id, "action": action, "path": path }
+
+
+## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
+## [param dots]: the DoT entries set ({"caster_id", "skill_id", "damage", "interval_ms", "ticks"}; buffs.md 26).
+static func mob_stat_set(
+	mob_id: int,
+	regular: Dictionary,
+	indie: Dictionary,
+	extras: Dictionary = { },
+	dots: Array = [],
+) -> Dictionary:
+	return {
+		"op": Packet.MOB_STAT_SET,
+		"id": mob_id,
+		"regular": regular,
+		"indie": indie,
+		"extras": extras,
+		"dots": dots,
+	}
+
+
+## Mob [param mob_id]'s stats reset: stat → the reasons removed.
+## [param dots]: the DoTs that ended early, as [caster id, skill id] pairs.
+static func mob_stat_reset(mob_id: int, stats: Dictionary, dots: Array = []) -> Dictionary:
+	return { "op": Packet.MOB_STAT_RESET, "id": mob_id, "stats": stats, "dots": dots }

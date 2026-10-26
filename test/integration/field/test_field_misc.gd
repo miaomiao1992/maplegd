@@ -142,7 +142,7 @@ func test_ship_request_on_a_map_without_a_ship() -> void:
 
 func test_debug_mob_spawn_in_a_debug_build() -> void:
 	var session: ClientSession = harness.join("Debugger", Helpers.HENESYS)
-	harness.send(session, Packet.debug_spawn_mob(Helpers.MOB_TUTORIAL, 100, 0, 0))
+	harness.send(session, MobPackets.debug_spawn_mob(Helpers.MOB_TUTORIAL, 100, 0, 0))
 	var replies: Array[Dictionary] = harness.step(session)
 	if OS.is_debug_build():
 		assert_eq(session.field.mobs.size(), 1)

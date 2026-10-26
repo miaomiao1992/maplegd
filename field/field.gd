@@ -1254,7 +1254,7 @@ func _spawn_extra_mobs() -> void:
 		var x: int = int(player.controller.x) + offset
 		var below: Array = space.find_foothold_below(x, int(player.controller.y) - 60)
 		if below[0] != null:
-			connection.send(Packet.debug_spawn_mob(extra_mobs[index], x, int(below[1]), (below[0] as Foothold).id))
+			connection.send(MobPackets.debug_spawn_mob(extra_mobs[index], x, int(below[1]), (below[0] as Foothold).id))
 
 
 ## Hides the map and stops it (the Cash Shop shows instead), or shows it again.
