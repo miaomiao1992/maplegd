@@ -131,7 +131,7 @@ func _give(gifts: Array) -> void:
 			trial.get_free_slot(ItemData.get_tab(item.id)) != 0
 			if int(gift[2]) > 0
 			else not trial \
-					.add(item.id, int(gift[1]), item.get_slot_max(), _make_stats(item)) \
+					.add(item.id, int(gift[1]), item.get_slot_max(), Inventory.make_item_stats(item)) \
 					.is_empty()
 		)
 		if not fits:
@@ -149,8 +149,7 @@ func _give(gifts: Array) -> void:
 		if int(gift[2]) > 0:
 			_give_expiring(item, int(gift[1]), int(gift[2]))
 		else:
-			var changed: Dictionary = inventory.add(item.id, int(gift[1]), item.get_slot_max(), _make_stats(item))
-			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
+			GameServer.give_item(session, item.id, int(gift[1]))
 		lines.append([item.id, int(gift[1])])
 	session.send_to_client(Packet.quest_items_effect(lines))
 	server.save_character(session)
@@ -161,7 +160,7 @@ func _give_expiring(item: ItemData, count: int, days: int) -> void:
 	var item_tab: int = ItemData.get_tab(item.id)
 	var inventory: Inventory = get_character().inventory
 	var free: int = inventory.get_free_slot(item_tab)
-	var data: Dictionary = _make_stats(item)
+	var data: Dictionary = Inventory.make_item_stats(item)
 	data[ServerCashShop.EXPIRE_KEY] = int(Time.get_unix_time_from_system() * 1000.0) + days * ServerCashShop.DAY_MS
 	inventory.tabs[item_tab][free] = [item.id, count, data]
 	session.send_to_client(Packet.inventory_operation(item_tab, { free: inventory.tabs[item_tab][free] }))
@@ -172,10 +171,5 @@ func _use_up() -> bool:
 	var slots: Dictionary = get_character().inventory.tabs[tab]
 	if not slots.has(slot) or int(slots[slot][0]) != item_id:
 		return false
-	get_character().inventory.take(tab, slot, 1)
-	session.send_to_client(Packet.inventory_operation(tab, { slot: slots.get(slot, [item_id, 0]) }))
+	GameServer.consume(session, tab, slot)
 	return true
-
-
-static func _make_stats(item: ItemData) -> Dictionary:
-	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else { }

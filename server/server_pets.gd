@@ -275,7 +275,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 				script.slot = int(message["slot"])
 				ServerNpcs.run_script(server, session, script, WaterOfLifeScript.NPC)
 			else:
-				session.send_to_client(Packet.stat_changed({ }, true))
+				GameServer.unlock(session)
 
 
 ## Summons the pet in Cash slot [param slot], or puts it away when it's the one out (pets.md "Summoning" 3-4).
@@ -284,11 +284,11 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	var character: ServerCharacter = session.character
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
 	if entry.is_empty() or not is_pet(int(entry[0])):
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if slot == character.pet_slot:
 		put_away(session, Hidden.SILENT)
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if entry.size() < 3:
 		entry.append(make_pet(int(entry[0])))
@@ -303,7 +303,7 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 		session.send_to_client(
 			Packet.pet_event(Event.HIDDEN, { "character_id": character.id, "reason": reason, "slot": slot })
 		)
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if character.pet_slot != 0:
 		put_away(session, Hidden.SILENT)
@@ -322,7 +322,7 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 		var others: Dictionary = get_remote_info(character)
 		others["character_id"] = character.id
 		session.field.broadcast_others(session, Packet.pet_event(Event.SHOWN, others))
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.unlock(session)
 	# The first summon of a new pet (closeness 0, a pet that can be revived) gets Cloy's intro.
 	var data: PetData = Assets.pet(int(entry[0]))
 	if (
@@ -405,15 +405,14 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 	var food_tab: int = ItemData.get_tab(item_id)
 	var slots: Dictionary = character.inventory.tabs[food_tab]
 	if pet.is_empty() or food == null or not is_food(item_id) or int(slots.get(slot, [0])[0]) != item_id:
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if not food_fits(food, pet_id):
 		session.send_to_client(Packet.pet_event(Event.NO_FOOD_PET, { }))
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
-	character.inventory.take(food_tab, slot, 1)
-	session.send_to_client(Packet.inventory_operation(food_tab, { slot: slots.get(slot, [item_id, 0]) }))
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.consume(session, food_tab, slot)
+	GameServer.unlock(session)
 	var data: PetData = Assets.pet(pet_id)
 	# Premium Pet Food feeds a pet at up to full (pets.md 2a0); the others need it below full.
 	var success: bool = int(pet.get("fullness", 0)) < MAX_FULLNESS or item_id == PREMIUM_FOOD
@@ -532,20 +531,14 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.unlock(session)
 	if pet.is_empty() or entry.is_empty() or int(entry[0]) != NAME_TAG:
 		return
 	var trimmed: String = new_name.strip_edges()
 	if not is_valid_name(trimmed):
 		session.send_to_client(Packet.pet_event(Event.BAD_NAME, { }))
 		return
-	character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(
-		Packet.inventory_operation(
-			ItemData.Tab.CASH,
-			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [NAME_TAG, 0]) },
-		)
-	)
+	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["name"] = trimmed
 	_send_pet_item(session)
 	var event: Dictionary = { "character_id": character.id, "name": trimmed }
@@ -569,7 +562,7 @@ static func _add_skill(server: GameServer, session: ClientSession, slot: int) ->
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.unlock(session)
 	if entry.is_empty():
 		return
 	var item_id: int = int(entry[0])
@@ -581,13 +574,7 @@ static func _add_skill(server: GameServer, session: ClientSession, slot: int) ->
 	):
 		session.send_to_client(Packet.pet_event(Event.NO_SKILL_PET, { }))
 		return
-	character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(
-		Packet.inventory_operation(
-			ItemData.Tab.CASH,
-			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0]) },
-		)
-	)
+	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["skill"] = skill | flag
 	_send_pet_item(session)
 	session.send_to_client(

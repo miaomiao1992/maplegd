@@ -43,7 +43,7 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 		or (not field.weather.is_empty() and server.now_ms - int(field.weather["started_ms"]) < START_GAP_MS)
 	)
 	if refused:
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])

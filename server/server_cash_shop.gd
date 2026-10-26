@@ -213,15 +213,7 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 	):
 		session.send_to_client(Packet.cash_shop_event(Event.REFUSED, { "reason": 2 }))
 		return
-	ServerNpcs.stop(session)
-	ServerCrafting.stop(session)
-	ServerShops.close(session)
-	ServerStorage.close(session)
-	server.trades.on_left_map(session)
-	server.mini_rooms.leave(session)
-	server.player_shops.leave(session)
-	if session.field != null:
-		session.field.remove_session(session)
+	server.leave_field(session)
 	session.in_cash_shop = true
 	session.send_to_client(
 		Packet.cash_shop_event(

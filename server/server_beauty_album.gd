@@ -101,13 +101,7 @@ static func _use_film(session: ClientSession, slot: int) -> int:
 	var entry: Dictionary = get_album(character)[str(tab)]
 	if int(entry["open"]) >= MAX_SLOTS[tab]:
 		return FILMS_FULL
-	var taken: Array = character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(
-		Packet.inventory_operation(
-			ItemData.Tab.CASH,
-			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [int(entry_item[0]), 0]) },
-		)
-	)
+	var taken: Array = GameServer.consume(session, ItemData.Tab.CASH, slot)
 	if taken.is_empty():
 		return NO_ITEM
 	entry["open"] = int(entry["open"]) + 1

@@ -36,12 +36,23 @@ func has(item_id: int) -> bool:
 
 ## How many of item [param item_id] the inventory holds (worn equipment not counted).
 func count_item(item_id: int) -> int:
+	return count_in(tabs, item_id)
+
+
+## How many of item [param item_id] the inventory [param inventory_tabs] ([member tabs]' form) holds in the item's
+## tab; worn equipment (negative positions) counts only with [param worn].
+static func count_in(inventory_tabs: Dictionary, item_id: int, worn: bool = false) -> int:
 	var total: int = 0
-	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
+	var slots: Dictionary = inventory_tabs.get(ItemData.get_tab(item_id), { })
 	for slot: Variant in slots:
-		if int(slot) > 0 and int(slots[slot][0]) == item_id:
+		if (worn or int(slot) > 0) and int(slots[slot][0]) == item_id:
 			total += int(slots[slot][1])
 	return total
+
+
+## A new item's own data: an equip's stats ([method EquipSlots.make_stats], no variance), none for other items.
+static func make_item_stats(item: ItemData) -> Dictionary:
+	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else { }
 
 
 ## Moves the stack in [param tab] slot [param source] to [param destination] (decomp/spec/items.md 7: the server

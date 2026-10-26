@@ -33,7 +33,7 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 		entry.is_empty() or int(entry[0]) != item_id or not is_reset(item_id)
 		or stats.hp <= 0 or not can_use(stats, item_id)
 	):
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		if is_reset(item_id):
 			session.send_to_client(Packet.stat_reset_result(item_id, false))
 		return

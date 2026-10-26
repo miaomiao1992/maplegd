@@ -204,10 +204,8 @@ func _put_item(session: ClientSession, message: Dictionary) -> void:
 	var entry: Array = [item.id, quantity]
 	if held.size() > 2:
 		entry.append((held[2] as Dictionary).duplicate(true))
-	inventory.take(tab, slot, quantity)
+	GameServer.consume(session, tab, slot, quantity)
 	cells[cell] = entry
-	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
-	session.send_to_client(Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [item.id, 0] }))
 	_send_both(
 		trade,
 		func(viewer: int) -> Dictionary:
@@ -232,7 +230,7 @@ func _put_mesos(session: ClientSession, amount: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	if trade.confirmed[side] or amount <= 0 or amount > stats.meso or trade.mesos[side] + amount > MESO_OFFER_CAP:
 		return
-	stats.meso -= amount
+	session.character.add_mesos(-amount)
 	trade.mesos[side] += amount
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	_send_both(
@@ -293,7 +291,7 @@ func _complete(trade: Trade) -> void:
 		var offered: int = trade.mesos[1 - side]
 		var received: int = offered - get_fee(offered)
 		if received > 0:
-			session.character.stats.meso += received
+			session.character.add_mesos(received)
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 		session.send_to_client(
 			Packet.trade_event(
@@ -323,7 +321,7 @@ func _check_receive(session: ClientSession, cells: Array, mesos: int) -> int:
 		var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 		if trial.add(item.id, int(entry[1]), item.get_slot_max(), stats).is_empty():
 			return Packet.TRADE_RESULT_FAILED
-	if session.character.stats.meso + mesos - get_fee(mesos) > ServerShops.MESO_CAP:
+	if session.character.stats.meso + mesos - get_fee(mesos) > ServerCharacter.MESO_CAP:
 		return Packet.TRADE_RESULT_MESO_CAP
 	return Packet.TRADE_RESULT_SUCCESS
 
@@ -346,7 +344,7 @@ func _return_all(trade: Trade) -> void:
 			continue
 		_give_items(session, trade.items[side])
 		if trade.mesos[side] > 0:
-			session.character.stats.meso += trade.mesos[side]
+			session.character.add_mesos(trade.mesos[side])
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 		trade.mesos[side] = 0
 		var cells: Array = trade.items[side]

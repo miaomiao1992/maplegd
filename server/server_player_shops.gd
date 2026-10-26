@@ -231,9 +231,7 @@ func _add_listing(shop: Shop, message: Dictionary) -> void:
 	var entry: Array = [item.id, per_bundle]
 	if held.size() > 2:
 		entry.append((held[2] as Dictionary).duplicate(true))
-	inventory.take(tab, slot, bundles * per_bundle)
-	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
-	session.send_to_client(Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [item.id, 0] }))
+	GameServer.consume(session, tab, slot, bundles * per_bundle)
 	shop.listings.append({ "item": entry, "bundles": bundles, "price": price })
 	_send_listings(shop)
 
@@ -266,7 +264,7 @@ func _buy(shop: Shop, seat: int, index: int, bundles: int) -> void:
 		return
 	var owner: ClientSession = shop.seats[0]
 	var received: int = total - get_fee(total)
-	if owner.character.stats.meso + received > ServerShops.MESO_CAP:
+	if owner.character.stats.meso + received > ServerCharacter.MESO_CAP:
 		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_SELLER_CAP)
 		return
 	var item: Array = listing["item"]
@@ -278,9 +276,9 @@ func _buy(shop: Shop, seat: int, index: int, bundles: int) -> void:
 	if not _give(buyer, bought):
 		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_FULL)
 		return
-	buyer.character.stats.meso -= total
+	buyer.character.add_mesos(-total)
 	buyer.send_to_client(Packet.stat_changed(buyer.character.get_stat_values(["meso"])))
-	owner.character.stats.meso += received
+	owner.character.add_mesos(received)
 	owner.send_to_client(Packet.stat_changed(owner.character.get_stat_values(["meso"])))
 	listing["bundles"] = int(listing["bundles"]) - bundles
 	shop.total_sales += total

@@ -78,11 +78,11 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	var mp_cost: int = skill.get_value(level, "mpCon") if skill != null else 0
 	refused = refused or (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp
 	if refused:
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
 		cancel(session, skill_id)
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	character.spend(hp_cost, mp_cost)
 	character.last_active_ms = server.now_ms

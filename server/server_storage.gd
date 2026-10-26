@@ -8,7 +8,6 @@ extends RefCounted
 ## Slots a new storage has (docs/roadmap/cw-systems.md 13: 50 per the Mr. Lee page; the 5-slot coupons up to 150
 ## aren't modeled).
 const DEFAULT_SLOTS: int = 50
-const MESO_CAP: int = ServerShops.MESO_CAP
 
 
 ## A new, empty storage: {"slots", "mesos", "items": tab → Array of [item id, count] or [item id, 1, stats]}.
@@ -30,7 +29,7 @@ static func open_portable(session: ClientSession, slot: int) -> void:
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
 	var item: ItemData = Assets.item(PORTABLE_STORAGE)
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.unlock(session)
 	if (
 		entry.is_empty() or int(entry[0]) != PORTABLE_STORAGE or item == null
 		or character.stats.hp <= 0 or character.conversation != null or now < character.portable_storage_ready
@@ -168,7 +167,7 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 		entries.remove_at(index)
 	if entries.is_empty():
 		(storage["items"] as Dictionary).erase(tab)
-	stats.meso -= fee
+	session.character.add_mesos(-fee)
 	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
@@ -201,14 +200,12 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	var entry: Array = [item.id, quantity]
 	if held.size() > 2:
 		entry.append((held[2] as Dictionary).duplicate(true))
-	inventory.take(tab, slot, quantity)
 	var items: Dictionary = storage["items"]
 	if not items.has(tab):
 		items[tab] = []
 	(items[tab] as Array).append(entry)
-	stats.meso -= fee
-	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
-	session.send_to_client(Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [item.id, 0] }))
+	session.character.add_mesos(-fee)
+	GameServer.consume(session, tab, slot, quantity)
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.STORAGE_PUT_DONE
@@ -239,14 +236,14 @@ static func _move_mesos(session: ClientSession, amount: int) -> int:
 	if amount > 0:
 		if amount > stored:
 			return Packet.STORAGE_UNKNOWN_ERROR
-		if stats.meso + amount > MESO_CAP:
+		if stats.meso + amount > ServerCharacter.MESO_CAP:
 			return Packet.STORAGE_MESO_LIMIT
 	else:
 		if -amount > stats.meso:
 			return Packet.STORAGE_NO_MESOS
-		if stored - amount > MESO_CAP:
+		if stored - amount > ServerCharacter.MESO_CAP:
 			return Packet.STORAGE_CANT_STORE_MESOS
 	storage["mesos"] = stored - amount
-	stats.meso += amount
+	session.character.add_mesos(amount)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.STORAGE_MESOS_DONE

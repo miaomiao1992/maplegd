@@ -211,15 +211,7 @@ func leave_game(session: ClientSession) -> void:
 	if session.character == null:
 		return
 	save_character(session)
-	ServerNpcs.stop(session)
-	ServerCrafting.stop(session)
-	ServerShops.close(session)
-	ServerStorage.close(session)
-	trades.on_left_map(session)
-	mini_rooms.leave(session)
-	player_shops.leave(session)
-	if session.field != null:
-		session.field.remove_session(session)
+	leave_field(session)
 	sessions.erase(session)
 	if world != null:
 		world.parties.on_leave_game(session, session.migrating)
@@ -230,6 +222,52 @@ func leave_game(session: ClientSession) -> void:
 	session.character = null
 	session.field = null
 	session.pending_map_id = -1
+
+
+## Takes [param session]'s character out of its field (a map change, the Cash Shop, leaving the game): any
+## conversation, shop, storage or craft ends (their windows are gone on the client), it leaves its trade, mini room
+## and player shop, then the field.
+func leave_field(session: ClientSession) -> void:
+	ServerNpcs.stop(session)
+	ServerCrafting.stop(session)
+	ServerShops.close(session)
+	ServerStorage.close(session)
+	trades.on_left_map(session)
+	mini_rooms.leave(session)
+	player_shops.leave(session)
+	if session.field != null:
+		session.field.remove_session(session)
+
+
+## Answers a request that changes nothing, so the client may send the next one (an empty "exclusive" stat change).
+static func unlock(session: ClientSession) -> void:
+	session.send_to_client(Packet.stat_changed({ }, true))
+
+
+## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger) and sends the slot as it
+## is now ([item id, 0] once emptied); [param exclusive] also frees the client's pending request. Returns the taken
+## [item id, count]; empty, and nothing is sent, when the slot is empty.
+static func consume(session: ClientSession, tab: int, slot: int, count: int = 1, exclusive: bool = false) -> Array:
+	var inventory: Inventory = session.character.inventory
+	var taken: Array = inventory.take(tab, slot, count)
+	if not taken.is_empty():
+		var left: Array = inventory.tabs.get(tab, { }).get(slot, [int(taken[0]), 0])
+		session.send_to_client(Packet.inventory_operation(tab, { slot: left }, exclusive))
+	return taken
+
+
+## Gives [param count] of [param item_id] and sends the changed slots: [param stats] is the item's own data, by
+## default a new item's ([method Inventory.make_item_stats]: an equip's stats). Returns the changed slots; empty,
+## and nothing changes, when the item is unknown or doesn't fit.
+static func give_item(session: ClientSession, item_id: int, count: int, stats: Variant = null) -> Dictionary:
+	var item: ItemData = Assets.item(item_id)
+	if item == null:
+		return { }
+	var data: Dictionary = Inventory.make_item_stats(item) if stats == null else stats
+	var changed: Dictionary = session.character.inventory.add(item_id, count, item.get_slot_max(), data)
+	if not changed.is_empty():
+		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	return changed
 
 
 ## Logout to character select: the character is saved and leaves the game; the connection stays with the login
@@ -327,20 +365,14 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 		code = 1
 	if code != ServerHousing.RESULT_OK:
 		session.send_to_client(Packet.housing_event(ServerHousing.EVENT_RESULT, { "code": code }))
-		session.send_to_client(Packet.stat_changed({ }, true))
+		unlock(session)
 		return
-	character.inventory.take(ItemData.Tab.USE, slot, 1)
-	session.send_to_client(
-		Packet.inventory_operation(
-			ItemData.Tab.USE,
-			{ slot: character.inventory.tabs[ItemData.Tab.USE].get(slot, [HOME_SCROLL, 0]) },
-		)
-	)
+	consume(session, ItemData.Tab.USE, slot)
 	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
 	if seconds > 0:
 		character.cooldowns[HOME_SCROLL] = now_ms + seconds * 1000
 		session.send_to_client(Packet.item_cooldown(HOME_SCROLL, false, seconds * 1000))
-	session.send_to_client(Packet.stat_changed({ }, true))
+	unlock(session)
 	housing.visit(self, session, owner, "")
 
 
@@ -506,11 +538,9 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 		):
 		refused = true
 	if refused:
-		session.send_to_client(Packet.stat_changed({ }, true))
+		unlock(session)
 		return
-	character.inventory.take(ItemData.Tab.USE, slot, 1)
-	var left: Array = slots.get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: left }))
+	consume(session, ItemData.Tab.USE, slot)
 	var stats: CharacterStats = character.stats
 	var max_hp: int = character.get_max_hp()
 	var max_mp: int = character.get_max_mp()
@@ -556,7 +586,7 @@ func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
 	var pet: Dictionary = ServerPets.get_pet(session.character)
 	var skill: int = int(pet.get("skill", 0))
 	if pet.is_empty() or not skill & (ServerPets.SKILL_CONSUME_HP | ServerPets.SKILL_CONSUME_MP):
-		session.send_to_client(Packet.stat_changed({ }, true))
+		unlock(session)
 		return
 	_use_item(session, message, true)
 
@@ -605,9 +635,7 @@ func _use_safety_charm(session: ClientSession) -> bool:
 	var slots: Dictionary = session.character.inventory.tabs[ItemData.Tab.CASH]
 	for slot: int in slots:
 		if int(slots[slot][0]) == SAFETY_CHARM:
-			session.character.inventory.take(ItemData.Tab.CASH, slot, 1)
-			var left: Array = slots.get(slot, [SAFETY_CHARM, 0])
-			session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: left }))
+			consume(session, ItemData.Tab.CASH, slot)
 			return true
 	return false
 
@@ -837,15 +865,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				return
 			session.pending_map_id = -1
 			# A map change ends any conversation, shop, storage or craft (their windows are gone on the client).
-			ServerNpcs.stop(session)
-			ServerCrafting.stop(session)
-			ServerShops.close(session)
-			ServerStorage.close(session)
-			trades.on_left_map(session)
-			mini_rooms.leave(session)
-			player_shops.leave(session)
-			if session.field != null:
-				session.field.remove_session(session)
+			leave_field(session)
 			# Where the character appears, for the others in the map.
 			var at: Dictionary = message.get("at", { })
 			if not at.is_empty():
@@ -991,7 +1011,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.handle_pickup(session, message)
 			else:
-				session.send_to_client(Packet.stat_changed({ }, true))
+				unlock(session)
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)

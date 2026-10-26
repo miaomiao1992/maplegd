@@ -92,18 +92,12 @@ static func _claim(server: GameServer, session: ClientSession, mail: Dictionary)
 			var stats: Dictionary = mail.get("stats", { })
 			if stats.is_empty() and ItemData.get_tab(item.id) == ItemData.Tab.EQUIP:
 				stats = EquipSlots.make_stats(item.info)
-			var changed: Dictionary = character.inventory.add(
-				item.id,
-				maxi(int(mail["count"]), 1),
-				item.get_slot_max(),
-				stats,
-			)
-			if changed.is_empty():
+			if GameServer.give_item(session, item.id, maxi(int(mail["count"]), 1), stats).is_empty():
 				return Packet.MAIL_RESULT_NO_ITEM
-			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
 			return Packet.MAIL_RESULT_ITEM
 		TYPE_MESOS:
-			character.stats.meso = mini(character.stats.meso + int(mail["mesos"]), ServerShops.MESO_CAP)
+			# Anything past the cap is lost.
+			character.add_mesos(mini(int(mail["mesos"]), ServerCharacter.MESO_CAP - character.stats.meso))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
 			return Packet.MAIL_RESULT_MESOS
 		TYPE_EXP:

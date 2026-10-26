@@ -35,10 +35,7 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])
 	var info: Dictionary = Assets.item(scroll_id).info
-	character.inventory.take(ItemData.Tab.USE, scroll_slot, 1)
-	session.send_to_client(
-		Packet.inventory_operation(ItemData.Tab.USE, { scroll_slot: use_slots.get(scroll_slot, [scroll_id, 0]) })
-	)
+	GameServer.consume(session, ItemData.Tab.USE, scroll_slot)
 	# An admin's sure scrolls always succeed.
 	var result: Result = (
 		Result.SUCCEEDED

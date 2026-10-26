@@ -401,9 +401,7 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, { })
 	if not slots.has(slot) or int(slots[slot][0]) != int(bullet[1]):
 		return
-	session.character.inventory.take(ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
-	var left: Array = slots.get(slot, [int(bullet[1]), 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: left }))
+	GameServer.consume(session, ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
 
 
 ## An attack by [param session]'s character: its skill's cost is spent, every mob it reaches is provoked and
@@ -594,9 +592,7 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 		count = int(character.inventory.tabs[tab][slot][1])
 	var entry: Array = character.inventory.tabs[tab][slot]
 	var stats: Dictionary = entry[2] if entry.size() > 2 else { }
-	var taken: Array = character.inventory.take(tab, slot, count)
-	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(tab, { slot: left }, true))
+	var taken: Array = GameServer.consume(session, tab, slot, count, true)
 	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)
 
 
@@ -608,7 +604,7 @@ func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 		character.stats.hp <= 0 or _is_drop_limited() or amount < MESO_DROP_MIN
 		or amount > mini(character.stats.meso, MESO_DROP_MAX)
 	):
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	character.stats.meso -= amount
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
@@ -677,7 +673,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 		return
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	pick_up_for(session, drop, false)
 
@@ -753,7 +749,7 @@ func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
 func _refuse_pickup(session: ClientSession, result: int) -> void:
 	session.send_to_client(Packet.pickup_result(result))
-	session.send_to_client(Packet.stat_changed({ }, true))
+	GameServer.unlock(session)
 
 
 ## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in

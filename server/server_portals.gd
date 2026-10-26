@@ -17,7 +17,7 @@ const REACH_Y: int = 100
 static func transfer(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var portal: PortalData = _find_usable(session, message)
 	if portal == null or portal.type in PortalList.SCRIPT_TYPES:
-		_unlock(session)
+		GameServer.unlock(session)
 		return
 	if (
 		portal.target_map == PortalList.NO_MAP
@@ -25,7 +25,7 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 	):
 		# In-map teleports are the client's; nothing to do but unlock. Changeable portals (pt 4 / 5) always
 		# transfer, even to their own map.
-		_unlock(session)
+		GameServer.unlock(session)
 		return
 	if not Assets.has_map(portal.target_map):
 		session.send_to_client(Packet.transfer_ignored(Packet.TRANSFER_CLOSED))
@@ -38,7 +38,7 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 static func run_script(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var portal: PortalData = _find_usable(session, message)
 	if portal == null or portal.script_name.is_empty() or portal.type not in PortalList.SCRIPT_TYPES:
-		_unlock(session)
+		GameServer.unlock(session)
 		return
 	var path: String = SCRIPT_PATH % portal.script_name
 	var script: PortalScript = (load(path) as GDScript).new() as PortalScript if ResourceLoader.exists(path) else null
@@ -51,7 +51,7 @@ static func run_script(server: GameServer, session: ClientSession, message: Dict
 	script.portal = portal
 	script.enter()
 	if not script.answered:
-		_unlock(session)
+		GameServer.unlock(session)
 
 
 ## The portal named in [param message] when the character is alive, in a field and near it; else null.
@@ -64,8 +64,3 @@ static func _find_usable(session: ClientSession, message: Dictionary) -> PortalD
 	if absi(int(message.get("x", 0)) - portal.x) > REACH_X or absi(int(message.get("y", 0)) - portal.y) > REACH_Y:
 		return null
 	return portal
-
-
-## Answers a request that leads nowhere, so the client may send the next one (an "exclusive" stat change).
-static func _unlock(session: ClientSession) -> void:
-	session.send_to_client(Packet.stat_changed({ }, true))

@@ -168,13 +168,9 @@ func change_job(job: int) -> void:
 	session.send_to_client(Packet.inc_sp(job, int(stats.sp.get(job, 0)) - sp_before))
 
 
-## How many of [param item_id] the character holds.
+## How many of [param item_id] the character holds (worn equipment counted).
 func count_item(item_id: int) -> int:
-	var held: int = 0
-	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), { }).values():
-		if int(entry[0]) == item_id:
-			held += int(entry[1])
-	return held
+	return Inventory.count_in(session.character.inventory.tabs, item_id, true)
 
 
 ## The character's HP and maximum HP.
@@ -210,12 +206,11 @@ func give_quest_item(item_id: int, count: int = 1) -> bool:
 	return true
 
 
-## Gives (or, negative, takes) [param amount] mesos; false (and nothing changes) when the character can't pay.
+## Gives (or, negative, takes) [param amount] mesos; false (and nothing changes) when the character can't pay or
+## would pass the meso cap ([method ServerCharacter.add_mesos]).
 func gain_mesos(amount: int) -> bool:
-	var stats: CharacterStats = session.character.stats
-	if stats.meso + amount < 0:
+	if not session.character.add_mesos(amount):
 		return false
-	stats.meso += amount
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return true
 
@@ -227,15 +222,7 @@ func get_quest_state(quest_id: int) -> QuestRecords.State:
 
 ## Gives [param count] of [param item_id] (equipment as new items); false when it doesn't fit.
 func give_item(item_id: int, count: int = 1) -> bool:
-	var item: ItemData = Assets.item(item_id)
-	if item == null:
-		return false
-	var stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item_id) != 0 else { }
-	var changed: Dictionary = session.character.inventory.add(item_id, count, item.get_slot_max(), stats)
-	if changed.is_empty():
-		return false
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
-	return true
+	return not GameServer.give_item(session, item_id, count).is_empty()
 
 
 ## Takes [param count] of [param item_id]; false (and nothing taken) when the character has fewer.

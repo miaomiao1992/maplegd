@@ -4,6 +4,9 @@
 class_name ServerCharacter
 extends RefCounted
 
+## The most mesos a character may carry, and a storage hold (npcs.md "Storage" 8; the same 64-bit cap).
+const MESO_CAP: int = 499_999_999_999
+
 var id: int = 0
 var stats: CharacterStats
 ## An admin's dev-tool switches ([ServerDevTools]; never saved).
@@ -277,6 +280,16 @@ func take_damage(amount: int) -> Array[String]:
 	if mp_loss > 0:
 		changed.append("mp")
 	return changed
+
+
+## Gives (or, negative, takes) [param amount] mesos: false, and nothing changes, when the total would drop below 0
+## or pass [constant MESO_CAP]. The caller sends the change.
+func add_mesos(amount: int) -> bool:
+	var total: int = stats.meso + amount
+	if total < 0 or total > MESO_CAP:
+		return false
+	stats.meso = total
+	return true
 
 
 ## Spends [param hp_cost] HP and [param mp_cost] MP (a skill's cost; never below 0).

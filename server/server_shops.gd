@@ -7,8 +7,8 @@ extends RefCounted
 
 const SECONDS_PER_DAY: int = 86400
 const TABLE_PATH: String = "res://server/data/shop_table_cw.tres"
-## The most mesos a character may carry (npcs.md "Storage" 8; the same 64-bit cap).
-const MESO_CAP: int = 499_999_999_999
+## The most mesos a character may carry ([constant ServerCharacter.MESO_CAP]).
+const MESO_CAP: int = ServerCharacter.MESO_CAP
 
 static var _table: ShopTableData
 
@@ -171,16 +171,13 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 	var cost: int = get_price(session.character, session.character.shop_npc, row) * quantity
 	var stats: CharacterStats = session.character.stats
 	# The cost must lie in 1 .. 499,999,999,999 (npcs.md Shops 5).
-	if cost < 1 or cost > MESO_CAP:
+	if cost < 1 or cost > ServerCharacter.MESO_CAP:
 		return Packet.SHOP_UNKNOWN_ERROR
 	if cost > stats.meso:
 		return Packet.SHOP_NO_MESOS
-	var item_stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(row.item_id) != 0 else { }
-	var changed: Dictionary = session.character.inventory.add(row.item_id, count, item.get_slot_max(), item_stats)
-	if changed.is_empty():
+	if GameServer.give_item(session, row.item_id, count).is_empty():
 		return Packet.SHOP_INVENTORY_FULL
-	stats.meso -= cost
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(row.item_id), changed))
+	session.character.add_mesos(-cost)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.SHOP_OK
 
@@ -203,22 +200,17 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	)
 	var gain: int = item.get_sell_price(quantity)
 	var stats: CharacterStats = session.character.stats
-	if stats.meso + gain > MESO_CAP:
+	if stats.meso + gain > ServerCharacter.MESO_CAP:
 		return Packet.SHOP_TOO_MANY_MESOS
 	var sold: Array = [int(held[0]), quantity]
 	if held.size() > 2:
 		sold.append((held[2] as Dictionary).duplicate(true))
-	var taken: Array = inventory.take(tab, slot, quantity)
-	if taken.is_empty():
+	if GameServer.consume(session, tab, slot, quantity).is_empty():
 		return Packet.SHOP_UNKNOWN_ERROR
 	# One-of-a-kind items can't be bought back (SP 1207).
 	if not ItemData.is_one_of_a_kind(int(sold[0])):
 		get_buy_back(session.character).append({ "entry": sold, "price": gain })
-	stats.meso += gain
-	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
-	session.send_to_client(
-		Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [int(held[0]), 0] })
-	)
+	session.character.add_mesos(gain)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.SHOP_OK
 
@@ -247,17 +239,10 @@ static func _buy_back(session: ClientSession, index: int) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	if price > stats.meso:
 		return Packet.SHOP_NO_MESOS
-	var changed: Dictionary = session.character.inventory.add(
-		item.id,
-		int(entry[1]),
-		item.get_slot_max(),
-		entry[2] if entry.size() > 2 else { },
-	)
-	if changed.is_empty():
+	if GameServer.give_item(session, item.id, int(entry[1]), entry[2] if entry.size() > 2 else { }).is_empty():
 		return Packet.SHOP_INVENTORY_FULL
 	buy_back.remove_at(index)
-	stats.meso -= price
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
+	session.character.add_mesos(-price)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.SHOP_OK
 
@@ -283,7 +268,7 @@ static func _recharge(session: ClientSession, slot: int) -> int:
 	var stats: CharacterStats = session.character.stats
 	if cost > stats.meso:
 		return Packet.SHOP_NO_MESOS
-	stats.meso -= cost
+	session.character.add_mesos(-cost)
 	held[1] = item.get_slot_max()
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))

@@ -33,7 +33,7 @@ static func exchange(server: GameServer, session: ClientSession, slot: int) -> v
 		slot < 1 or item == null or int(item.info.get("cash", 0)) == 0
 		or not is_exchangeable(entry) or inventory.get_free_slot(ItemData.Tab.USE) == 0
 	):
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	var stamp: ItemData = Assets.item(STAMP)
 	var added: Dictionary = inventory.add(
@@ -42,7 +42,7 @@ static func exchange(server: GameServer, session: ClientSession, slot: int) -> v
 		stamp.get_slot_max() if stamp != null else ItemData.DEFAULT_SLOT_MAX,
 	)
 	if added.is_empty():
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	deco.erase(slot)
 	server.save_character(session)
@@ -63,18 +63,12 @@ static func use(server: GameServer, session: ClientSession, slot: int) -> void:
 			var cash_slot: int = give_expiring(session, palette, 1, COUPON_ITEM_DAYS)
 			if cash_slot == 0:
 				session.send_to_client(Packet.notice_line(AuroraStampShopScript.CASH_FULL))
-				session.send_to_client(Packet.stat_changed({ }, true))
+				GameServer.unlock(session)
 				return
-			inventory.take(ItemData.Tab.USE, slot, 1)
-			session.send_to_client(
-				Packet.inventory_operation(
-					ItemData.Tab.USE,
-					{ slot: inventory.tabs[ItemData.Tab.USE].get(slot, [item_id, 0]) },
-				)
-			)
+			GameServer.consume(session, ItemData.Tab.USE, slot)
 			server.save_character(session)
 		_:
-			session.send_to_client(Packet.stat_changed({ }, true))
+			GameServer.unlock(session)
 
 
 ## Puts [param count] of [param item_id] lasting [param days] in the first free slot of its tab as one stack (its

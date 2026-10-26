@@ -284,7 +284,7 @@ static func _can_pay(session: ClientSession, money: int) -> bool:
 	if meso + money < 0:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_NO_MESOS))
 		return false
-	if meso + money > ServerShops.MESO_CAP:
+	if meso + money > ServerCharacter.MESO_CAP:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_MESO_CAP))
 		return false
 	return true
@@ -299,7 +299,7 @@ static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, m
 	if not lines.is_empty():
 		session.send_to_client(Packet.quest_items_effect(lines))
 	if money != 0:
-		character.stats.meso += money
+		character.add_mesos(money)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
 		session.send_to_client(Packet.inc_meso(money))
 	if fame != 0:
@@ -388,7 +388,7 @@ static func _plan_items(session: ClientSession, act: Dictionary, selection: int,
 		var changed: Dictionary = (
 			trial.take_item(item_id, -count)
 			if count < 0
-			else trial.add(item_id, count, item.get_slot_max(), _make_stats(item))
+			else trial.add(item_id, count, item.get_slot_max(), Inventory.make_item_stats(item))
 		)
 		if changed.is_empty():
 			return Packet.QUEST_INVENTORY_FULL if count > 0 else Packet.QUEST_UNKNOWN_ERROR
@@ -405,24 +405,17 @@ static func _give_items(session: ClientSession, rows: Array[Dictionary], lines: 
 		var item: ItemData = Assets.item(item_id)
 		if item == null:
 			continue
-		var changed: Dictionary = (
-			character.inventory.take_item(item_id, -count)
-			if count < 0
-			else character \
-					.inventory \
-					.add(item_id, count, item.get_slot_max(), _make_stats(item))
-		)
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+		if count < 0:
+			var changed: Dictionary = character.inventory.take_item(item_id, -count)
+			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+		else:
+			GameServer.give_item(session, item_id, count)
 		lines.append([item_id, count])
 
 
 ## Whether reward row [param entry] is for [param character]'s job and gender.
 static func _fits(entry: Dictionary, character: ServerCharacter) -> bool:
 	return QuestData.fits_entry(entry, character.stats.job, character.stats.gender)
-
-
-static func _make_stats(item: ItemData) -> Dictionary:
-	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else { }
 
 
 ## Teaches Act/1's skills ("skill": index → {"id", "skillLevel", "masterLevel", "job" list}).

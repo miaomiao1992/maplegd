@@ -51,7 +51,7 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 		or not is_palette(palette_id) or not get_refusal(palette_id, entry).is_empty()
 	):
 		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.PALETTE_FAILED, { }))
-		session.send_to_client(Packet.stat_changed({ }, true))
+		GameServer.unlock(session)
 		return
 	if entry.size() < 3:
 		entry.append({ })
@@ -62,11 +62,8 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 		data.erase(Dye.DATA_KEY)
 	else:
 		data[Dye.DATA_KEY] = new_dye
-	inventory.take(ItemData.Tab.CASH, palette_slot, 1)
+	GameServer.consume(session, ItemData.Tab.CASH, palette_slot)
 	server.save_character(session)
-	session.send_to_client(
-		Packet.inventory_operation(ItemData.Tab.CASH, { palette_slot: cash.get(palette_slot, [palette_id, 0]) })
-	)
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { deco_slot: entry }, true))
 	session.send_to_client(
 		Packet.cash_shop_event(
