@@ -36,11 +36,6 @@ const CANNOT_TELEPORT: String = "You cannot teleport from here."
 ## Channel change messages (login-and-channels.md "Channel change" 3, 5). Assumed until traced: they go to the chat
 ## log as system lines, and the generic refusal's wording.
 const IN_BATTLE: String = "You can't do that during battle. Please try again in %d sec."
-## Reactor hits (field.md "Reactors"): a skill reaches a reactor whose box widened by this holds the character, and
-## lands this long after; footholds shorter than this don't place reactors.
-const SKILL_REACH := Vector2i(60, 10)
-const SKILL_HIT_DELAY_MS: int = 800
-const MIN_REACTOR_FOOTHOLD: float = 8.0
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
@@ -50,11 +45,6 @@ const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are inc
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
 const BUFF_EXPIRED_MARGIN_MS: int = 100
-## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
-const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
-## A drop is asked for again only this long after the last request for it, and requests are this far apart.
-const PICKUP_RETRY_MS: int = 3000
-const PICKUP_GAP_MS: int = 30
 ## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
 const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
 ## The user menu's Friend on a buddy (SP 1016).
@@ -115,8 +105,6 @@ var player: Player
 var mobs: Array[Mob] = []
 ## The drops on the map, by id, in the order they appeared.
 var drops: Dictionary[int, DropView] = { }
-## Drops that left the field but still play their pickup flight or fade (they free themselves when done).
-var _leaving_drops: Array[DropView] = []
 ## The map's reactors by object id.
 var reactors: Dictionary[int, ReactorView] = { }
 ## The connection to the server (in this process unless [member server_address] names one).
@@ -127,6 +115,12 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## The map's reactors and the hits on them ([FieldReactors]).
+var field_reactors: FieldReactors
+## The map's drops and the character's pickups ([FieldDrops]).
+var field_drops: FieldDrops
+## The map's mobs as the server sends them ([FieldMobs]).
+var field_mobs: FieldMobs
 ## Channel changes, logout and quitting ([ChannelClient]).
 var channel_client: ChannelClient
 ## The local character's state messages and requests ([CharacterClient]).
@@ -222,15 +216,6 @@ var _entered_ms: int = 0
 var _reserved_portal: PortalData
 ## The character's look, kept across map changes.
 var _player_look: Array = []
-## The mobs on the map by their object id, and the killed ones still playing their death.
-var _mobs_by_id: Dictionary[int, Mob] = { }
-var _dying_mobs: Dictionary[int, Mob] = { }
-## Revived mobs waiting for their parent's death to end, by the parent's object id.
-var _revive_waiting: Dictionary[int, Array] = { }
-## Summoned mobs waiting: [mob, the effect (null once started), field time the effect starts, time the mob appears].
-var _summon_waiting: Array[Array] = []
-## When each drop may be asked for again.
-var _pickup_retry_ms: Dictionary[int, int] = { }
 
 
 func _ready() -> void:
@@ -286,7 +271,21 @@ func _make_components() -> void:
 	npc_client = NpcClient.new(self)
 	character_client = CharacterClient.new(self)
 	channel_client = ChannelClient.new(self)
-	_components = [field_effects, chat_client, item_use, quest_client, npc_client, character_client, channel_client]
+	field_mobs = FieldMobs.new(self)
+	field_drops = FieldDrops.new(self)
+	field_reactors = FieldReactors.new(self)
+	_components = [
+		field_effects,
+		chat_client,
+		item_use,
+		quest_client,
+		npc_client,
+		character_client,
+		channel_client,
+		field_mobs,
+		field_drops,
+		field_reactors,
+	]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -523,7 +522,7 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 ## Starts ticking [param mob] (already spawned in a life container).
 func add_mob(mob: Mob) -> void:
 	_follow_layer(mob, mob.playback)
-	mob.died.connect(_on_mob_died.bind(mob))
+	mob.died.connect(field_mobs.on_mob_died.bind(mob))
 	mob.damage_shown.connect(show_damage)
 	mobs.append(mob)
 	LifeDrawOrder.sort(mob.get_parent())
@@ -642,17 +641,12 @@ func _change_map() -> void:
 	content = null
 	map = null
 	mobs.clear()
-	_mobs_by_id.clear()
-	_dying_mobs.clear()
-	_revive_waiting.clear()
-	_summon_waiting.clear()
 	drops.clear()
-	_leaving_drops.clear()
-	_pickup_retry_ms.clear()
 	npcs.clear()
 	remote_characters.clear()
 	_room_balloons.clear()
-	# The parts let go of the map (reports forget who left, the server ends a craft, the house and the pets go).
+	# The parts let go of the map (reports forget who left, the server ends a craft, the house and the pets go;
+	# the mobs, drops and other players' lists empty).
 	for client: FieldClient in _clients:
 		client.on_map_left()
 	# The server sends the members' HP again on entering the next map.
@@ -666,16 +660,6 @@ func _change_map() -> void:
 	load_map(_transfer_map_id)
 	_screen_fade.unfreeze()
 	_fade_in_ms = 0.0
-
-
-func _on_mob_died(mob: Mob) -> void:
-	_dying_mobs.erase(mob.object_id)
-	for child: Mob in _revive_waiting.get(mob.object_id, []):
-		if is_instance_valid(child):
-			child.reveal()
-	_revive_waiting.erase(mob.object_id)
-	mobs.erase(mob)
-	mob.queue_free()
 
 
 ## Returns the node that holds objects standing in [param layer].
@@ -729,7 +713,7 @@ func _on_tick() -> void:
 			for request: Dictionary in regen.tick(time_ms, player):
 				connection.send(request)
 		_ask_buff_expired()
-	_release_summons()
+	field_mobs.release_summons()
 	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
@@ -739,11 +723,11 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
-	for index: int in range(_leaving_drops.size() - 1, -1, -1):
-		if is_instance_valid(_leaving_drops[index]):
-			_leaving_drops[index].tick(elapsed_ms)
+	for index: int in range(field_drops.leaving.size() - 1, -1, -1):
+		if is_instance_valid(field_drops.leaving[index]):
+			field_drops.leaving[index].tick(elapsed_ms)
 		else:
-			_leaving_drops.remove_at(index)
+			field_drops.leaving.remove_at(index)
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
 		LifeDrawOrder.sort(get_life_container(index))
@@ -1021,21 +1005,6 @@ func _register_handlers() -> void:
 	for component: FieldClient in _components:
 		component.register(router)
 	var handlers: Dictionary[int, Callable] = {
-		Packet.MOB_ENTER_FIELD: _on_mob_entered,
-		Packet.MOB_LEAVE_FIELD: _on_mob_leave_field,
-		Packet.MOB_DAMAGED: _on_mob_damaged,
-		Packet.MOB_AFFECTED: _on_mob_affected,
-		Packet.MOB_CHANGE_CONTROLLER: _on_mob_change_controller,
-		Packet.MOB_MOVED: _on_mob_moved,
-		Packet.MOB_CTRL_ACK: _on_mob_ctrl_ack,
-		Packet.MOB_STAT_SET: _on_mob_stat_set,
-		Packet.MOB_STAT_RESET: _on_mob_stat_reset,
-		Packet.REACTOR_ENTER: _on_reactor_entered,
-		Packet.REACTOR_CHANGE: _on_reactor_change,
-		Packet.REACTOR_LEAVE: _on_reactor_leave,
-		Packet.MOB_HP_INDICATOR: _on_mob_hp_indicator,
-		Packet.DROP_ENTER_FIELD: _on_drop_entered,
-		Packet.DROP_LEAVE_FIELD: _on_drop_leave_field,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
 		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
 		Packet.USER_ENTER: _add_remote_character,
@@ -1057,124 +1026,6 @@ func _register_handlers() -> void:
 
 func _on_mini_room_balloon(message: Dictionary) -> void:
 	_set_room_balloon(int(message["character_id"]), message.get("balloon", { }))
-
-
-func _on_mob_leave_field(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	_mobs_by_id.erase(int(message["id"]))
-	if mob == null:
-		return
-	if int(message["dead_type"]) == Packet.DEAD_KILLED:
-		_dying_mobs[mob.object_id] = mob
-		mob.kill()
-	else:
-		_on_mob_died(mob)
-
-
-func _on_mob_damaged(message: Dictionary) -> void:
-	var damaged: Mob = _mobs_by_id.get(int(message["id"]))
-	if damaged != null:
-		damaged.show_server_damage(int(message["damage"]))
-
-
-func _on_mob_affected(message: Dictionary) -> void:
-	var affected: Mob = _mobs_by_id.get(int(message["id"]))
-	if affected != null:
-		affected.play_mob_skill_once(int(message["reason"]))
-
-
-func _on_mob_change_controller(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob == null:
-		return
-	mob.set_controlled(int(message["level"]) != Packet.CONTROL_RELEASE)
-	# Control level 2 makes the mob chase the character at once (it attacks on sight).
-	if player != null and int(message["level"]) == Packet.CONTROL_CHASE:
-		mob.provoke(player)
-
-
-func _on_mob_moved(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob != null and not mob.controlled:
-		mob.receive_move(int(message["action"]), message["path"])
-
-
-func _on_mob_ctrl_ack(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob != null:
-		mob.receive_answer(
-			bool(message["attack_allowed"]),
-			int(message["mp"]),
-			int(message["skill_id"]),
-			int(message["skill_level"]),
-		)
-
-
-func _on_mob_stat_set(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob != null:
-		character_client.set_stats(mob.temporary, message)
-		mob.refresh_stat_effects()
-		mob.add_dots(message.get("dots", []), time_ms)
-
-
-func _on_mob_stat_reset(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob != null:
-		for stat: int in message["stats"]:
-			for reason: int in message["stats"][stat]:
-				mob.temporary.reset_stat(stat, reason)
-		mob.remove_dots(message.get("dots", []))
-		mob.refresh_stat_effects()
-
-
-func _on_reactor_change(message: Dictionary) -> void:
-	var changed: ReactorView = reactors.get(int(message["object_id"]))
-	if changed != null:
-		var own: bool = is_own(int(message["owner_id"]))
-		changed.change_state(
-			int(message["state"]),
-			int(message["hit_delay"]),
-			int(message["event"]),
-			int(message["next_hit_ms"]),
-			own,
-			time_ms,
-		)
-
-
-func _on_reactor_leave(message: Dictionary) -> void:
-	var leaving: ReactorView = reactors.get(int(message["object_id"]))
-	if leaving != null:
-		# It stays listed (and ticking) until its last animation ends and it frees itself.
-		leaving.leave(int(message["state"]), time_ms)
-
-
-func _on_mob_hp_indicator(message: Dictionary) -> void:
-	var mob: Mob = _mobs_by_id.get(int(message["id"]))
-	if mob != null:
-		mob.show_hp_indicator(int(message["percent"]))
-
-
-func _on_drop_leave_field(message: Dictionary) -> void:
-	var drop: DropView = drops.get(int(message["id"]))
-	drops.erase(int(message["id"]))
-	_pickup_retry_ms.erase(int(message["id"]))
-	if is_instance_valid(drop):
-		# A picked-up drop flies to its picker; only the local character's pickup makes the sound (drops.md 8).
-		var picker_id: int = int(message.get("character_id", 0))
-		var own: bool = connection == null or picker_id == connection.character_id
-		var picker: Node2D = player if connection == null else get_character(picker_id)
-		var leave_type: int = int(message["type"])
-		# A pet's pickup flies to the pet (drops.md 5).
-		if leave_type == Packet.DROP_LEAVE_PET:
-			picker = pet_client.get_view(picker_id) if pet_client != null else null
-			leave_type = Packet.DROP_LEAVE_PICKED_UP
-		drop.leave(leave_type, picker)
-		# Still ticked while it flies to its picker or fades.
-		if drop.state == DropView.State.LEAVING:
-			_leaving_drops.append(drop)
-		if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
-			Sfx.play(self, "Game/PickUpItem")
 
 
 func _on_auto_screenshot(message: Dictionary) -> void:
@@ -1236,13 +1087,13 @@ func _on_user_temporary_reset(message: Dictionary) -> void:
 func _on_user_attack(message: Dictionary) -> void:
 	var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 	if attacker != null:
-		attacker.play_attack(message, _mobs_by_id, time_ms)
+		attacker.play_attack(message, field_mobs.by_id, time_ms)
 
 
 func _on_user_hurt(message: Dictionary) -> void:
 	var hurt: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 	if hurt != null:
-		hurt.show_hurt(message, _mobs_by_id.get(int(message["mob_id"])))
+		hurt.show_hurt(message, field_mobs.by_id.get(int(message["mob_id"])))
 
 
 func _on_user_emotion(message: Dictionary) -> void:
@@ -1298,94 +1149,6 @@ func _ask_buff_expired() -> void:
 	connection.send(Packet.buff_expired())
 
 
-## A mob entered the map (MOB_ENTER_FIELD): it spawns where the server says, its spawn point being its home.
-func _on_mob_entered(message: Dictionary) -> void:
-	var mob: Mob = Assets.instantiate_mob(int(message["template_id"]))
-	if mob == null:
-		push_warning("Mob %d has not been converted." % int(message["template_id"]))
-		return
-	var foothold: Foothold = space.get_foothold(int(message["foothold_id"]))
-	get_life_container(foothold.layer if foothold != null else 0).add_child(mob)
-	mob.object_id = int(message["id"])
-	mob.send_message = connection.send
-	# The server says separately whether this client controls it.
-	mob.controlled = false
-	mob.spawn(
-		mob.get_template(),
-		space,
-		int(message["x"]),
-		foothold,
-		bool(message["facing_right"]),
-		int(message["y"]),
-		Vector2i(int(message["home_x"]), int(message["home_y"])),
-		space.get_foothold(int(message["home_foothold_id"])),
-	)
-	add_mob(mob)
-	_mobs_by_id[mob.object_id] = mob
-	var parent_id: int = int(message.get("option", 0))
-	if int(message["appear_type"]) == Packet.APPEAR_REGEN:
-		# No live mob has a "regen" object, so a regenerating mob just fades in (mobs.md 3); −1 shows at once.
-		mob.fade_in()
-	elif int(message["appear_type"]) == Packet.APPEAR_REVIVED and _mobs_by_id.has(parent_id):
-		mob.hold()
-		(_revive_waiting.get_or_add(parent_id, []) as Array).append(mob)
-	elif int(message["appear_type"]) >= 0:
-		_summon(mob, int(message["appear_type"]), int(message.get("option", 0)))
-
-
-## A summoned mob (appear type ≥ 0; mobs.md 3, lifecycle_mob.md): Effect/Summon.img/<type> starts option ms
-## after the spawn, once, unflipped, at the spawn point and just in front of the mob (like its hit effects); the mob
-## stays hidden, harmless, untargetable and still until option + the effect's "delay" ms, then shows at full
-## opacity at once (with no delay it shows as the effect starts). The effect's sound (Sound/Summon.img/<type>) is
-## missing for every live summon type.
-func _summon(mob: Mob, effect_type: int, option: int) -> void:
-	var effects: SpriteAnimationSetData = Assets.effect(FieldEffectsClient.SUMMON_EFFECT)
-	var effect: SpriteAnimationData = effects.get_animation(str(effect_type)) if effects != null else null
-	var delay: int = int(effect.properties.get("delay", 0)) if effect != null else 0
-	if option + delay > 0:
-		mob.hold()
-	_summon_waiting.append([mob, effect, time_ms + option, time_ms + option + delay])
-	_release_summons()
-
-
-## Starts the summon effects and shows the summoned mobs whose time has come.
-func _release_summons() -> void:
-	for entry: Array in _summon_waiting.duplicate():
-		var mob: Mob = entry[0] if is_instance_valid(entry[0]) else null
-		if mob == null:
-			_summon_waiting.erase(entry)
-			continue
-		if entry[1] != null and time_ms >= int(entry[2]):
-			var effect: OneShotEffect = OneShotEffect.play(mob.get_parent(), entry[1], Vector2(mob.shown_position))
-			if effect != null:
-				effect.set_meta(LifeDrawOrder.OWNER_META, mob)
-				effect.set_meta(LifeDrawOrder.SIDE_META, 1)
-			entry[1] = null
-		if time_ms >= int(entry[3]):
-			mob.appear()
-		if entry[1] == null and time_ms >= int(entry[3]):
-			_summon_waiting.erase(entry)
-
-
-## A drop entered the map (DROP_ENTER_FIELD): it shows in the layer and zMass of the ground it lands on, above the
-## life there ([LifeDrawOrder]). A new drop's arc starts where this client shows its (dying) source mob (drops.md 5).
-func _on_drop_entered(message: Dictionary) -> void:
-	var source: Mob = _dying_mobs.get(int(message["source_id"]), _mobs_by_id.get(int(message["source_id"])))
-	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
-		message = message.duplicate()
-		message["from_x"] = source.shown_position.x
-		message["from_y"] = source.shown_position.y
-	var drop := DropView.new()
-	drop.name = &"Drop%d" % int(message["id"])
-	drop.setup(message)
-	var below: Array = space.find_foothold_below(drop.landing.x, drop.landing.y - 1)
-	var container: Node2D = get_life_container(below[0].layer if below[0] != null else 0)
-	drop.set_meta(LifeDrawOrder.Z_MASS_META, below[0].group if below[0] != null else 0)
-	container.add_child(drop)
-	LifeDrawOrder.sort(container)
-	drops[drop.id] = drop
-
-
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
 func _on_action_key(id: int, repeat: bool) -> void:
 	if player == null:
@@ -1401,52 +1164,7 @@ func _on_action_key(id: int, repeat: bool) -> void:
 				if not repeat:
 					hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatType.SYSTEM)
 			elif not player.keys_blocked and not player.is_stunned() and not player.frozen_field:
-				_try_pick_up()
-
-
-## Asks the server for the first drop in the pickup box around the character's feet, at most every
-## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
-## to the server.
-func _try_pick_up() -> void:
-	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms apart.
-	if not hud.exclusive_gate.can_send(player.stats.hp > 0, PICKUP_GAP_MS):
-		return
-	if MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD:
-		return
-	var feet := Vector2i(int(player.controller.x), int(player.controller.y))
-	var box := Rect2i(feet + PICKUP_BOX.position, PICKUP_BOX.size)
-	for drop: DropView in drops.values():
-		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
-			continue
-		if time_ms - int(_pickup_retry_ms.get(drop.id, time_ms)) < 0 or not _may_pick_up(drop):
-			continue
-		_pickup_retry_ms[drop.id] = time_ms + PICKUP_RETRY_MS
-		hud.exclusive_gate.begin(player.stats.hp > 0, PICKUP_GAP_MS)
-		connection.send(Packet.drop_pickup(drop.id, feet.x, feet.y))
-		return
-
-
-## Whether the local character may try for [param drop] (drops.md 14): no pickUpBlock item, and an owned drop only
-## when it has no source or the character owns it, a party drop by the party (and the leader-loot rule); free drops
-## always pass. Owner types 3-5 are 0-2 for explosive drops.
-func _may_pick_up(drop: DropView) -> bool:
-	if drop.meso == 0:
-		var item: ItemData = Assets.item(drop.item_id)
-		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
-			return false
-	if drop.own_type % 3 == Packet.OWN_FREE or drop.source_id == 0:
-		return true
-	if drop.own_type % 3 == Packet.OWN_OWNER:
-		return is_own(drop.owner_id)
-	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
-	# here (drops.md 14, 17).
-	var party: Dictionary = party_client.party
-	if party.is_empty() or int(party["party_id"]) != drop.owner_id:
-		return false
-	var leader_id: int = int(party["leader_id"])
-	return (
-		not bool(party["leader_loot"]) or leader_id == connection.character_id or not remote_characters.has(leader_id)
-	)
+				field_drops.try_pick_up()
 
 
 ## Drops the tombstone when the character turns dead and takes it away when it revives (a character already dead
@@ -1755,91 +1473,6 @@ func _play_bgm(bgm_name: String) -> void:
 	bgm.play(bgm_name)
 
 
-## A reactor entered: it shows in the layer and zMass of the foothold whose midpoint is nearest it (map-rendering
-## z rules; footholds shorter than 8 px are skipped).
-func _on_reactor_entered(message: Dictionary) -> void:
-	var template: ReactorTemplate = ReactorTemplate.load_template(int(message["template_id"]))
-	if template == null:
-		return
-	var at := Vector2i(int(message["x"]), int(message["y"]))
-	var nearest: Foothold = null
-	var best: float = INF
-	for foothold: Foothold in space.footholds.values():
-		if foothold.length < MIN_REACTOR_FOOTHOLD:
-			continue
-		var distance: float = Vector2(at).distance_squared_to(
-			Vector2(foothold.x1 + foothold.x2, foothold.y1 + foothold.y2) / 2.0
-		)
-		if distance < best:
-			best = distance
-			nearest = foothold
-	var view := ReactorView.new()
-	view.object_id = int(message["object_id"])
-	view.set_meta(LifeDrawOrder.Z_MASS_META, nearest.group if nearest != null else 0)
-	get_life_container(nearest.layer if nearest != null else 0).add_child(view)
-	view.enter(template, at, int(message["state"]), bool(message["flipped"]), time_ms)
-	reactors[view.object_id] = view
-	view.tree_exiting.connect(
-		func() -> void:
-			if reactors.get(view.object_id) == view:
-				reactors.erase(view.object_id),
-	)
-
-
-## An attack the character played may hit reactors (field.md "Reactors" 2, 3): a basic melee swing that hit no mob
-## hits one reactor its range overlaps; an attack skill hits every reactor whose widened box holds the character.
-func _on_swung(swing: CharacterAttack.Swing) -> void:
-	if player == null or connection == null or reactors.is_empty():
-		return
-	var facing_left: bool = MoveAction.is_facing_left(player.controller.move_action)
-	var option: int = (int(player.controller.foothold != null) << 1) | int(facing_left)
-	var user := Vector2i(int(player.controller.x), int(player.controller.y))
-	if swing.skill == null:
-		if swing.magic or not swing.shots.is_empty() or not swing.targets.is_empty() or not swing.area.has_area():
-			return
-		var hit: ReactorView = _pick_reactor(swing.area, facing_left, user.x)
-		if hit != null:
-			_hit_reactor(hit, option, swing.hit_ms, 0, facing_left)
-		return
-	var type: int = int(swing.skill.info.get("type", 0))
-	var damage: int = swing.skill.get_value(swing.skill_level, "damage") if swing.skill_level > 0 else 2
-	if type < 1 or type > 4 or damage < 2:
-		return
-	for view: ReactorView in reactors.values():
-		if not view.can_be_hit(time_ms):
-			continue
-		var box: Rect2i = view.get_box()
-		var widened := Rect2i(box.position - SKILL_REACH, box.size + SKILL_REACH * 2)
-		if widened.has_point(user):
-			_hit_reactor(view, option, SKILL_HIT_DELAY_MS, swing.skill.id, facing_left)
-
-
-## The reactor a basic swing over [param area] hits: of the ready ones it strictly overlaps, facing right the first
-## whose center is at or right of the character, else the last.
-func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
-	var last: ReactorView = null
-	for view: ReactorView in reactors.values():
-		if not view.can_be_hit(time_ms):
-			continue
-		var box: Rect2i = view.get_box()
-		var overlap: bool = (
-			maxi(box.position.x, area.position.x) < mini(box.end.x, area.end.x)
-			and maxi(box.position.y, area.position.y) < mini(box.end.y, area.end.y)
-		)
-		if not overlap:
-			continue
-		@warning_ignore("integer_division")
-		if not facing_left and box.position.x + box.size.x / 2 >= user_x:
-			return view
-		last = view
-	return last
-
-
-func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
-	connection.send(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
-	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, time_ms)
-
-
 ## The field limits that act on entering: close every window, open the minimap in full.
 func _apply_entry_limits() -> void:
 	var limit: int = get_field_limit()
@@ -2044,7 +1677,7 @@ func _spawn_player() -> void:
 		return hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
 	player.frozen_field = data.info != null and int(data.info.properties.get("fieldType", 0)) == TRUTH_BOOTH_FIELD_TYPE
 	player.portal_entered.connect(_on_portal_entered)
-	player.swung.connect(_on_swung)
+	player.swung.connect(field_reactors.on_swung)
 	player.seats = data.seats
 	player.sit_requested.connect(
 		func(seat: int, chair: int) -> void:
@@ -2096,7 +1729,7 @@ func follow_layer(node: Node2D, controller: MovementController) -> void:
 
 ## Whether the local character (or its pet) may try for [param drop] ([method _may_pick_up]).
 func may_pick_up(drop: DropView) -> bool:
-	return _may_pick_up(drop)
+	return field_drops.may_pick_up(drop)
 
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
