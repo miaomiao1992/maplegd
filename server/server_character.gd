@@ -158,27 +158,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 ## What other players see of the character: its body, head, face and hair, then the worn items (a cash cover
 ## replacing the normal item in its slot), as [category, item id] pairs.
 func get_look() -> Array:
-	var skin: int = int(appearance.get("skin", 0))
-	var look: Array = [
-		["", AvatarLook.BODY_ID + skin],
-		["", AvatarLook.HEAD_ID + skin],
-		["Face", int(appearance.get("face", 20000))],
-		["Hair", int(appearance.get("hair", 30000))],
-	]
-	var covers: Dictionary = inventory.tabs.get(ItemData.Tab.DECO, { })
-	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
-		var slots: Dictionary = inventory.tabs.get(tab, { })
-		for slot: Variant in slots:
-			if int(slot) >= 0:
-				continue
-			if tab == ItemData.Tab.EQUIP and covers.has(int(slot) - EquipSlots.CASH_OFFSET):
-				continue
-			var item_id: int = int((slots[slot] as Array)[0])
-			# The pet's equip is drawn on the pet ([method ServerPets.get_remote_info]).
-			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
-				continue
-			look.append(EquipSlots.look_entry(slots[slot]))
-	return look
+	return AvatarLook.build(appearance, inventory.tabs)
 
 
 ## The enter message's character block for the others in the map.

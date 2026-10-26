@@ -8,6 +8,48 @@ const BODY_ID: int = 2000
 const HEAD_ID: int = 12000
 ## The ring slots, in the order their styles are read.
 const RING_SLOTS: Array[int] = [12, 13, 15, 16]
+## The face and hair a look without them wears (a new character's defaults).
+const DEFAULT_FACE: int = 20000
+const DEFAULT_HAIR: int = 30000
+
+
+## The look of [param appearance] ({"skin", "face", "hair"}) wearing what inventory tabs [param tabs] have
+## equipped ([method get_base_parts] + [method get_worn_parts]): what the select screen, the player and the others
+## in the map draw.
+static func build(appearance: Dictionary, tabs: Dictionary) -> Array:
+	return get_base_parts(appearance) + get_worn_parts(tabs)
+
+
+## The body, head, face and hair of [param appearance] ({"skin", "face", "hair"}); the face and hair default to
+## [constant DEFAULT_FACE] and [constant DEFAULT_HAIR].
+static func get_base_parts(appearance: Dictionary) -> Array:
+	var skin: int = int(appearance.get("skin", 0))
+	return [
+		["", BODY_ID + skin],
+		["", HEAD_ID + skin],
+		["Face", int(appearance.get("face", DEFAULT_FACE))],
+		["Hair", int(appearance.get("hair", DEFAULT_HAIR))],
+	]
+
+
+## The worn items of inventory tabs [param tabs] (the negative Equip / Deco positions) as look entries
+## ([method EquipSlots.look_entry]): a cash item hides the normal one of its slot, and the pet's equip is left out
+## (it's drawn on the pet).
+static func get_worn_parts(tabs: Dictionary) -> Array:
+	var parts: Array = []
+	var covers: Dictionary = tabs.get(ItemData.Tab.DECO, { })
+	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
+		var slots: Dictionary = tabs.get(tab, { })
+		for slot: Variant in slots:
+			if int(slot) >= 0:
+				continue
+			if tab == ItemData.Tab.EQUIP and covers.has(int(slot) - EquipSlots.CASH_OFFSET):
+				continue
+			var item_id: int = int((slots[slot] as Array)[0])
+			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
+				continue
+			parts.append(EquipSlots.look_entry(slots[slot]))
+	return parts
 
 
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles") over inventory

@@ -1717,13 +1717,7 @@ func _take_damage(
 ## Takes [param appearance] ({"skin", "face", "hair"}) over the look's body, head, face and hair; the equipment
 ## stays.
 func set_appearance(appearance: Dictionary) -> void:
-	var skin: int = int(appearance.get("skin", 0))
-	var parts: Array = [
-		["", AvatarLook.BODY_ID + skin],
-		["", AvatarLook.HEAD_ID + skin],
-		["Face", int(appearance.get("face", 20000))],
-		["Hair", int(appearance.get("hair", 30000))],
-	]
+	var parts: Array = AvatarLook.get_base_parts(appearance)
 	look = parts + look.filter(
 		func(entry: Array) -> bool:
 			return EquipSlots.get_slot(int(entry[1])) != 0,
@@ -1962,19 +1956,7 @@ func refresh_equipment() -> void:
 		func(entry: Array) -> bool:
 			return EquipSlots.get_slot(int(entry[1])) == 0,
 	)
-	var cash_slots: Dictionary = inventory.get(ItemData.Tab.DECO, { })
-	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
-		var slots: Dictionary = inventory.get(tab, { })
-		for slot: int in slots:
-			if slot >= 0:
-				continue
-			var item_id: int = int(slots[slot][0])
-			if tab == ItemData.Tab.EQUIP and cash_slots.has(slot - EquipSlots.CASH_OFFSET):
-				continue
-			# The pet's equip is drawn on the pet.
-			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:
-				continue
-			new_look.append(EquipSlots.look_entry(slots[slot]))
+	new_look.append_array(AvatarLook.get_worn_parts(inventory))
 	look = new_look
 	if avatar != null:
 		_dress()

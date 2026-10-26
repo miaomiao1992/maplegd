@@ -47,7 +47,7 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 	# A resisted (or immune) element blocks the whole debuff (P4-07).
 	if DamageFormulas.get_element_rate(skill, mob.data, mob.temporary) < 1.0:
 		return [regular, indie, extras, dots]
-	var boss: bool = int(mob.data.get_info("boss", 0)) != 0
+	var boss: bool = mob.data.is_boss()
 	var entry: Dictionary = DEBUFFS.get(skill_id, { })
 	if skill_id in SLOW_SKILLS and _is_slowed_by_slow(mob):
 		entry = { }

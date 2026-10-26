@@ -116,25 +116,12 @@ func tick() -> void:
 			session.send_to_server(message)
 
 
-## A character's list entry: its id, name, stats, look and the time its deletion was reserved (0 for none).
+## A character's list entry: its id, name, stats, look (the in-game one, [method AvatarLook.build]) and the time
+## its deletion was reserved (0 for none).
 func make_entry(record: Dictionary) -> Dictionary:
 	var data: Dictionary = record["data"]
 	var stats: Dictionary = data.get("stats", { })
-	var look: Array = []
-	var appearance: Dictionary = data.get("appearance", { })
-	if not appearance.is_empty():
-		var skin: int = int(appearance.get("skin", 0))
-		look = [
-			["", AvatarLook.BODY_ID + skin],
-			["", AvatarLook.HEAD_ID + skin],
-			["Face", int(appearance.get("face", 0))],
-			["Hair", int(appearance.get("hair", 0))],
-		]
-	var worn: Dictionary = (data.get("inventory", { }) as Dictionary).get(ItemData.Tab.EQUIP, { })
-	for slot: Variant in worn:
-		if int(slot) < 0:
-			var item_id: int = int((worn[slot] as Array)[0])
-			look.append([EquipSlots.get_category(item_id), item_id])
+	var look: Array = AvatarLook.build(data.get("appearance", { }), data.get("inventory", { }))
 	return {
 		"id": record["id"],
 		"name": record["name"],

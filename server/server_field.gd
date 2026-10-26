@@ -489,7 +489,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			for passive: int in MobDebuffs.ON_HIT_PASSIVES:
 				if character.stats.get_skill_level(passive) > 0:
 					_debuff(mob, passive, character.stats.get_skill_level(passive), session)
-		if not damages.is_empty() and int(mob.data.get_info("boss", 0)) == 0:
+		if not damages.is_empty() and not mob.data.is_boss():
 			session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:
@@ -1141,7 +1141,7 @@ func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	var damage: int = clampi(int(message.get("reflect", 0)), 1, most)
 	if mob.damage(damage, session.character.id):
 		kill(mob, session, 0)
-	elif int(mob.data.get_info("boss", 0)) == 0:
+	elif not mob.data.is_boss():
 		session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 
 
