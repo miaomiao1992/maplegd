@@ -145,10 +145,7 @@ func add_controller() -> void:
 			show_pad_style(),
 	)
 	# CW re-checks every update; a pad plugged in or out changes "Always Cross-Style" at once (audit OPT-10).
-	Input.joy_connection_changed.connect(
-		func(_device: int, _connected: bool) -> void:
-			show_pad_style(),
-	)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	GameOptions.get_options().applied.connect(show_pad_style)
 
 
@@ -290,3 +287,7 @@ func toggle_mute() -> void:
 	)
 	if not muting and all_muted:
 		_hud.chat_log.add_line(ALL_MUTED, ChatType.SYSTEM)
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	show_pad_style()
