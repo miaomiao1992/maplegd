@@ -262,7 +262,7 @@ func _show_system_message(message: Dictionary) -> void:
 	var text: String = ""
 	var color := Color.WHITE
 	match int(message["type"]):
-		Packet.MESSAGE_INC_EXP:
+		MessagePackets.INC_EXP:
 			# In chat (quest rewards): the base line goes to the chat log, gray (exp.md 4; Phase 3 audit QST-01).
 			if bool(message.get("in_chat", false)):
 				hud.chat_log.add_line(EXP_MESSAGE % int(message["exp"]), ChatType.GRAY)
@@ -276,13 +276,13 @@ func _show_system_message(message: Dictionary) -> void:
 				hud.side_messages.add_line(text, color)
 				text = PARTY_EXP_MESSAGE % int(message["party"])
 				color = SideMessages.EXP_COLOR
-		Packet.MESSAGE_INC_MESO:
+		MessagePackets.INC_MESO:
 			var mesos: int = int(message["amount"])
 			hud.chat_log.add_line((MESO_GAINED % mesos) if mesos > 0 else (MESO_LOST % mesos), ChatType.GRAY)
-		Packet.MESSAGE_INC_FAME:
+		MessagePackets.INC_FAME:
 			var fame: int = int(message["amount"])
 			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatType.GRAY)
-		Packet.MESSAGE_DROP_PICKUP:
+		MessagePackets.DROP_PICKUP:
 			match int(message["result"]):
 				Packet.PICKUP_MESOS:
 					text = MESO_MESSAGE % int(message["count"])
@@ -298,7 +298,7 @@ func _show_system_message(message: Dictionary) -> void:
 					text = UNAVAILABLE_MESSAGE
 				Packet.PICKUP_MESO_CAP:
 					text = MESO_CAP_MESSAGE
-		Packet.MESSAGE_INC_SP:
+		MessagePackets.INC_SP:
 			# The chat log, gray; the level is the job's grade (exp.md 16).
 			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatType.GRAY)
 	if not text.is_empty():

@@ -34,7 +34,7 @@ func _on_drop_entered(message: Dictionary) -> void:
 		int(message["source_id"]),
 		field.field_mobs.by_id.get(int(message["source_id"])),
 	)
-	if source != null and int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
+	if source != null and int(message["enter_type"]) == DropPackets.ENTER_NEW:
 		message = message.duplicate()
 		message["from_x"] = source.shown_position.x
 		message["from_y"] = source.shown_position.y
@@ -60,14 +60,14 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 		var picker: Node2D = field.player if field.connection == null else field.get_character(picker_id)
 		var leave_type: int = int(message["type"])
 		# A pet's pickup flies to the pet (drops.md 5).
-		if leave_type == Packet.DROP_LEAVE_PET:
+		if leave_type == DropPackets.LEAVE_PET:
 			picker = field.pet_client.get_view(picker_id) if field.pet_client != null else null
-			leave_type = Packet.DROP_LEAVE_PICKED_UP
+			leave_type = DropPackets.LEAVE_PICKED_UP
 		drop.leave(leave_type, picker)
 		# Still ticked while it flies to its picker or fades.
 		if drop.state == DropView.State.LEAVING:
 			leaving.append(drop)
-		if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
+		if leave_type == DropPackets.LEAVE_PICKED_UP and own:
 			Sfx.play(field, "Game/PickUpItem")
 
 
@@ -89,7 +89,7 @@ func try_pick_up() -> void:
 			continue
 		_pickup_retry_ms[drop.id] = field.time_ms + PICKUP_RETRY_MS
 		hud.exclusive_gate.begin(field.player.stats.hp > 0, PICKUP_GAP_MS)
-		field.connection.send(Packet.drop_pickup(drop.id, feet.x, feet.y))
+		field.connection.send(DropPackets.drop_pickup(drop.id, feet.x, feet.y))
 		return
 
 

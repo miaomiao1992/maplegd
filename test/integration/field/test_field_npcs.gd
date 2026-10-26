@@ -185,7 +185,7 @@ func test_completing_a_quest_gives_its_rewards() -> void:
 	assert_true(
 		UserEffectPackets.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies
 	)
-	assert_true(Packet.inc_exp(10, true, true) in replies)
+	assert_true(MessagePackets.inc_exp(10, true, true) in replies)
 	assert_eq(replies[-2], UserEffectPackets.quest_clear_effect())
 	assert_eq(replies[-1], QuestPackets.quest_result(QuestPackets.SUCCESS, TODD_QUEST, PETER, 0))
 

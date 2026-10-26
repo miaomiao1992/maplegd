@@ -596,7 +596,7 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 	var book_exp: int = int(item.spec.get("exp", 0))
 	if book_exp > 0:
 		changed.append_array(character.gain_exp(book_exp, exp_table))
-		session.send_to_client(Packet.inc_exp(book_exp, true))
+		session.send_to_client(MessagePackets.inc_exp(book_exp, true))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:

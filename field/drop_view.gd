@@ -88,7 +88,7 @@ func setup(message: Dictionary) -> void:
 			@warning_ignore("integer_division")
 			_sprite.position = Vector2(first.origin - Vector2i(size.x / 2, size.y))
 	add_child(_sprite)
-	if int(message["enter_type"]) == Packet.DROP_ENTER_NEW:
+	if int(message["enter_type"]) == DropPackets.ENTER_NEW:
 		_from = Vector2(int(message["from_x"]), int(message["from_y"]))
 		_point = _from
 		_delay_ms = int(message["delay_ms"])
@@ -116,10 +116,10 @@ func is_pickable() -> bool:
 ## Leaves the field (DROP_LEAVE_FIELD): expiring fades it out, being picked up flies it to [param picker]
 ## (if any), anything else removes it at once.
 func leave(leave_type: int, picker: Node2D = null) -> void:
-	if leave_type == Packet.DROP_LEAVE_EXPIRE or (leave_type == Packet.DROP_LEAVE_PICKED_UP and picker != null):
+	if leave_type == DropPackets.LEAVE_EXPIRE or (leave_type == DropPackets.LEAVE_PICKED_UP and picker != null):
 		state = State.LEAVING
 		_elapsed_ms = 0
-		_leave_target = picker if leave_type == Packet.DROP_LEAVE_PICKED_UP else null
+		_leave_target = picker if leave_type == DropPackets.LEAVE_PICKED_UP else null
 		_leave_from = _point
 		visible = true
 	else:

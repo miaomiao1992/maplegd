@@ -161,7 +161,7 @@ func change_job(job: int) -> void:
 	stats.mp = session.character.get_max_mp()
 	changed.append_array(["hp", "mp"])
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
-	session.send_to_client(Packet.inc_sp(job, int(stats.sp.get(job, 0)) - sp_before))
+	session.send_to_client(MessagePackets.inc_sp(job, int(stats.sp.get(job, 0)) - sp_before))
 
 
 ## How many of [param item_id] the character holds (worn equipment counted).
@@ -190,7 +190,7 @@ func gain_exp(amount: int) -> void:
 	var character: ServerCharacter = session.character
 	var changed: Array[String] = character.gain_exp(amount, server.exp_table)
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
-	session.send_to_client(Packet.inc_exp(amount, true, true))
+	session.send_to_client(MessagePackets.inc_exp(amount, true, true))
 
 
 ## Gives [param count] of [param item_id] like [method give_item], with the quest-style gray chat line

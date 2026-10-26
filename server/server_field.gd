@@ -194,7 +194,7 @@ func add_session(session: ClientSession) -> void:
 			InventoryPackets.weather(int(weather["item_id"]), weather["name"], weather["text"], seconds)
 		)
 	for drop: ServerDrop in drops.values():
-		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
+		session.send_to_client(_drop_packet(drop, DropPackets.ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
 		if reactor["alive"]:
 			session.send_to_client(_reactor_enter_packet(reactor))
@@ -290,7 +290,7 @@ func tick(now_ms: int) -> void:
 	for drop: ServerDrop in drops.values():
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
-			_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_EXPIRE))
+			_broadcast(DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE))
 
 
 ## An admin's mob vacuum ([ServerDevTools]): [param session] takes control of every mob on the map (and of new
@@ -660,7 +660,7 @@ func drop_from_character(
 	drop.ready_ms = _server.now_ms
 	drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
 	drops[drop.id] = drop
-	_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, x, y, 0))
+	_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, x, y, 0))
 
 
 ## Map chat: relayed to everyone on the map, the sender included, as a log line and a balloon; empty lines are
@@ -713,7 +713,7 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 				_refuse_pickup(session, Packet.PICKUP_MESO_CAP)
 			return
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), not by_pet))
-		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
+		session.send_to_client(MessagePackets.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
@@ -740,10 +740,14 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 		session.send_to_client(
 			InventoryPackets.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet)
 		)
-		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
+		session.send_to_client(MessagePackets.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
 	_broadcast(
-		Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PET if by_pet else Packet.DROP_LEAVE_PICKED_UP, character.id)
+		DropPackets.drop_leave_field(
+			drop.id,
+			DropPackets.LEAVE_PET if by_pet else DropPackets.LEAVE_PICKED_UP,
+			character.id,
+		)
 	)
 
 
@@ -775,7 +779,7 @@ func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
 
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
 func _refuse_pickup(session: ClientSession, result: int) -> void:
-	session.send_to_client(Packet.pickup_result(result))
+	session.send_to_client(MessagePackets.pickup_result(result))
 	GameServer.unlock(session)
 
 
@@ -954,7 +958,7 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 	if share + bonus <= 0:
 		return
 	var changed: Array[String] = character.gain_exp(share + bonus, _server.exp_table)
-	session.send_to_client(Packet.inc_exp(share, best, false, bonus))
+	session.send_to_client(MessagePackets.inc_exp(share, best, false, bonus))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 
 
@@ -1002,7 +1006,7 @@ func drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		drop.ready_ms = _server.now_ms + delay_ms
 		drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
 		drops[drop.id] = drop
-		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, mob.x, mob.y, delay_ms))
+		_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, mob.x, mob.y, delay_ms))
 
 
 ## Drops a broken reactor's loot for [param owner] (the drop table's reactor rows: NiaMeowDB's lists with Cosmic's
@@ -1053,7 +1057,7 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
 		drop.ready_ms = _server.now_ms + delay_ms
 		drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
 		drops[drop.id] = drop
-		_broadcast(_drop_packet(drop, Packet.DROP_ENTER_NEW, int(reactor["x"]), int(reactor["y"]), delay_ms))
+		_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, int(reactor["x"]), int(reactor["y"]), delay_ms))
 		x += REACTOR_DROP_SPACING
 		delay_ms += REACTOR_DROP_GAP_MS
 
@@ -1294,7 +1298,7 @@ func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
 
 
 func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:
-	return Packet.drop_enter_field(
+	return DropPackets.drop_enter_field(
 		enter_type,
 		drop.id,
 		drop.item_id,

@@ -54,8 +54,8 @@ func test_quest_item_drops_for_its_quest_owner() -> void:
 	assert_eq(drop.ready_ms, harness.server.now_ms + 200)
 	assert_eq(drop.expire_ms, drop.ready_ms + ServerField.DROP_EXPIRE_MS)
 	var shown: Dictionary = Harness.first_op(replies, Packet.DROP_ENTER_FIELD)
-	var expected: Dictionary = Packet.drop_enter_field(
-		Packet.DROP_ENTER_NEW,
+	var expected: Dictionary = DropPackets.drop_enter_field(
+		DropPackets.ENTER_NEW,
 		drop.id,
 		drop.item_id,
 		0,
@@ -80,9 +80,9 @@ func test_pickup_before_the_drop_lands_is_refused() -> void:
 	harness.send(session, Helpers.melee([Helpers.target(mob.id, [10, 10, 10])]))
 	harness.step(session)
 	var drop: ServerDrop = _only_drop(session)
-	harness.send(session, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var expected: Array[Dictionary] = [
-		Packet.pickup_result(Packet.PICKUP_UNAVAILABLE),
+		MessagePackets.pickup_result(Packet.PICKUP_UNAVAILABLE),
 		Packet.stat_changed({ }, true),
 	]
 	assert_eq(harness.step(session), expected)
@@ -96,16 +96,16 @@ func test_pickup_gives_the_item_and_removes_the_drop() -> void:
 	Helpers.kill(harness, session, Helpers.first_mob(session))
 	var drop: ServerDrop = _only_drop(session)
 	Harness.take(watcher)
-	harness.send(session, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var replies: Array[Dictionary] = harness.step(session)
-	var leave: Dictionary = Packet.drop_leave_field(
+	var leave: Dictionary = DropPackets.drop_leave_field(
 		drop.id,
-		Packet.DROP_LEAVE_PICKED_UP,
+		DropPackets.LEAVE_PICKED_UP,
 		session.character.id,
 	)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.ETC, { 1: [Helpers.TUTORIAL_DROP, 1] }, true),
-		Packet.pickup_result(Packet.PICKUP_ITEM, Helpers.TUTORIAL_DROP, 1),
+		MessagePackets.pickup_result(Packet.PICKUP_ITEM, Helpers.TUTORIAL_DROP, 1),
 		leave,
 	]
 	assert_eq(replies, expected)
@@ -121,7 +121,7 @@ func test_pickup_out_of_reach_only_unlocks() -> void:
 	var drop: ServerDrop = _only_drop(session)
 	harness.send(
 		session,
-		Packet.drop_pickup(drop.id, drop.x + ServerField.PICKUP_REACH + 1, drop.y),
+		DropPackets.drop_pickup(drop.id, drop.x + ServerField.PICKUP_REACH + 1, drop.y),
 	)
 	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
 	assert_true(session.field.drops.has(drop.id))
@@ -136,10 +136,10 @@ func test_another_character_cannot_take_an_owned_drop() -> void:
 	Helpers.kill(harness, looter, Helpers.first_mob(looter))
 	var drop: ServerDrop = _only_drop(looter)
 	Harness.take(thief)
-	harness.send(thief, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(thief, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	harness.tick()
 	var expected: Array[Dictionary] = [
-		Packet.pickup_result(Packet.PICKUP_UNAVAILABLE),
+		MessagePackets.pickup_result(Packet.PICKUP_UNAVAILABLE),
 		Packet.stat_changed({ }, true),
 	]
 	assert_eq(Harness.take(thief), expected)
@@ -151,9 +151,9 @@ func test_quest_item_no_longer_needed_cannot_be_picked_up() -> void:
 	Helpers.kill(harness, session, Helpers.first_mob(session))
 	var drop: ServerDrop = _only_drop(session)
 	Helpers.give(session, Helpers.TUTORIAL_DROP, 3)
-	harness.send(session, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], Packet.pickup_result(Packet.PICKUP_UNAVAILABLE))
+	assert_eq(replies[0], MessagePackets.pickup_result(Packet.PICKUP_UNAVAILABLE))
 	assert_eq(session.character.inventory.count_item(Helpers.TUTORIAL_DROP), 3)
 
 
@@ -184,11 +184,11 @@ func test_meso_drop_and_pickup_by_another_character() -> void:
 	assert_eq(drop.source_id, 0)
 	assert_eq(drop.x, 50)
 	Harness.take(finder)
-	harness.send(finder, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(finder, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	harness.tick()
 	var picked: Array[Dictionary] = Harness.take(finder)
 	assert_eq(picked[0], Packet.stat_changed({ "meso": 100 }, true))
-	assert_eq(picked[1], Packet.pickup_result(Packet.PICKUP_MESOS, 0, 100))
+	assert_eq(picked[1], MessagePackets.pickup_result(Packet.PICKUP_MESOS, 0, 100))
 	assert_eq(finder.character.stats.meso, 100)
 
 
@@ -292,9 +292,9 @@ func test_pickup_with_a_full_tab_is_refused() -> void:
 	var drop: ServerDrop = _only_drop(session)
 	for index: int in Inventory.SLOTS_PER_TAB:
 		Helpers.give(session, 2000001, 100)
-	harness.send(session, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var expected: Array[Dictionary] = [
-		Packet.pickup_result(Packet.PICKUP_INVENTORY_FULL),
+		MessagePackets.pickup_result(Packet.PICKUP_INVENTORY_FULL),
 		Packet.stat_changed({ }, true),
 	]
 	assert_eq(harness.step(session), expected)
@@ -315,7 +315,7 @@ func test_drop_expires_after_three_minutes() -> void:
 	var replies: Array[Dictionary] = harness.step(session, 1)
 	assert_eq(
 		replies,
-		[Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_EXPIRE)] as Array[Dictionary],
+		[DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE)] as Array[Dictionary],
 	)
 	assert_true(session.field.drops.is_empty())
 
@@ -332,7 +332,7 @@ func test_newcomer_sees_drops_already_there() -> void:
 	var late: ClientSession = Helpers.connect_to(harness, "Late")
 	var replies: Array[Dictionary] = Helpers.enter(harness, late, Helpers.HENESYS)
 	var shown: Dictionary = Harness.first_op(replies, Packet.DROP_ENTER_FIELD)
-	assert_eq(int(shown["enter_type"]), Packet.DROP_ENTER_EXISTING)
+	assert_eq(int(shown["enter_type"]), DropPackets.ENTER_EXISTING)
 	assert_eq(int(shown["id"]), drop.id)
 	assert_eq(int(shown["delay_ms"]), 0)
 
@@ -396,10 +396,10 @@ func test_meso_pickup_past_the_cap_is_refused_and_the_drop_stays() -> void:
 	capped.character.stats.meso = ServerCharacter.MESO_CAP - 99
 	harness.tick(1000)
 	Harness.take(capped)
-	harness.send(capped, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(capped, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	assert_eq(
 		harness.step(capped),
-		[Packet.pickup_result(Packet.PICKUP_MESO_CAP), Packet.stat_changed({ }, true)]
+		[MessagePackets.pickup_result(Packet.PICKUP_MESO_CAP), Packet.stat_changed({ }, true)]
 		as Array[Dictionary],
 	)
 	assert_eq(capped.character.stats.meso, ServerCharacter.MESO_CAP - 99)
@@ -408,7 +408,7 @@ func test_meso_pickup_past_the_cap_is_refused_and_the_drop_stays() -> void:
 	assert_eq(Harness.take(capped), [] as Array[Dictionary], "a pet's refusal is silent")
 	assert_true(capped.field.drops.has(drop.id))
 	capped.character.stats.meso = ServerCharacter.MESO_CAP - 100
-	harness.send(capped, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.send(capped, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	harness.step(capped)
 	assert_eq(capped.character.stats.meso, ServerCharacter.MESO_CAP, "exactly to the cap is fine")
 	assert_false(capped.field.drops.has(drop.id))

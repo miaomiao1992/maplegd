@@ -416,16 +416,16 @@ func test_party_members_split_a_kill_by_level_and_damage_with_a_bonus() -> void:
 	var kills: Dictionary = kill_pig(leader, member)
 	# Pool 13; 80% by level (equal), 20% by damage (100 / 28 of 128); bonus
 	# 10% for a 2nd member + 5% for a 2nd attacker, at least 1.
-	assert_eq(kills["leader"], [Packet.inc_exp(7, true, false, 1)])
-	assert_eq(kills["member"], [Packet.inc_exp(6, false, false, 1)])
+	assert_eq(kills["leader"], [MessagePackets.inc_exp(7, true, false, 1)])
+	assert_eq(kills["member"], [MessagePackets.inc_exp(6, false, false, 1)])
 	assert_eq(leader.character.stats.experience, 8)
 	assert_eq(member.character.stats.experience, 7)
 
 
 func test_attackers_without_a_party_get_their_own_damage_share() -> void:
 	var kills: Dictionary = kill_pig(leader, member)
-	assert_eq(kills["leader"], [Packet.inc_exp(10, true, false, 0)])
-	assert_eq(kills["member"], [Packet.inc_exp(3, false, false, 0)])
+	assert_eq(kills["leader"], [MessagePackets.inc_exp(10, true, false, 0)])
+	assert_eq(kills["member"], [MessagePackets.inc_exp(3, false, false, 0)])
 
 
 func test_an_idle_member_on_the_map_shares_the_level_part() -> void:
@@ -465,6 +465,6 @@ func kill_pig(first: ClientSession, second: ClientSession) -> Dictionary:
 func exp_lines(messages: Array[Dictionary]) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	for message: Dictionary in Harness.with_op(messages, Packet.MESSAGE):
-		if int(message["type"]) == Packet.MESSAGE_INC_EXP:
+		if int(message["type"]) == MessagePackets.INC_EXP:
 			lines.append(message)
 	return lines

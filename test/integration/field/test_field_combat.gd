@@ -81,7 +81,7 @@ func test_kill_removes_the_mob_and_gives_exp_with_a_level_up() -> void:
 		Harness.first_op(replies, Packet.MOB_LEAVE_FIELD),
 		Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED),
 	)
-	assert_eq(Harness.first_op(replies, Packet.MESSAGE), Packet.inc_exp(15, true, false, 0))
+	assert_eq(Harness.first_op(replies, Packet.MESSAGE), MessagePackets.inc_exp(15, true, false, 0))
 	var changes: Array[Dictionary] = Harness.with_op(replies, Packet.STAT_CHANGED)
 	assert_eq(changes.size(), 1)
 	assert_snapshot("field/combat_level_up_stats", changes[0])
@@ -130,8 +130,8 @@ func test_exp_is_shared_by_damage_between_two_attackers() -> void:
 	# Each is a party of one: 15 × 100 / 142 = 10.56 → 11 (the best attacker), 15 × 42 / 142 → 4.
 	var to_first: Array[Dictionary] = Harness.take(first)
 	var to_second: Array[Dictionary] = Harness.take(second)
-	assert_eq(Harness.first_op(to_first, Packet.MESSAGE), Packet.inc_exp(11, true, false, 0))
-	assert_eq(Harness.first_op(to_second, Packet.MESSAGE), Packet.inc_exp(4, false, false, 0))
+	assert_eq(Harness.first_op(to_first, Packet.MESSAGE), MessagePackets.inc_exp(11, true, false, 0))
+	assert_eq(Harness.first_op(to_second, Packet.MESSAGE), MessagePackets.inc_exp(4, false, false, 0))
 	assert_eq(first.character.stats.experience, 11)
 	assert_eq(second.character.stats.experience, 4)
 

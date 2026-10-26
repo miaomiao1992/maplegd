@@ -297,17 +297,17 @@ static func _can_pay(session: ClientSession, money: int) -> bool:
 static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, money: int, fame: int) -> void:
 	var character: ServerCharacter = session.character
 	if gained_exp > 0:
-		session.send_to_client(Packet.inc_exp(gained_exp, true, true))
+		session.send_to_client(MessagePackets.inc_exp(gained_exp, true, true))
 	if not lines.is_empty():
 		session.send_to_client(UserEffectPackets.quest_items_effect(lines))
 	if money != 0:
 		character.add_mesos(money)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
-		session.send_to_client(Packet.inc_meso(money))
+		session.send_to_client(MessagePackets.inc_meso(money))
 	if fame != 0:
 		character.stats.fame += fame
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["fame"])))
-		session.send_to_client(Packet.inc_fame(fame))
+		session.send_to_client(MessagePackets.inc_fame(fame))
 
 
 ## The lost-items request (quests.md 13): for a started quest, near the NPC, the start's plain item rows the

@@ -414,15 +414,6 @@ const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 
 
-## MESSAGE types.
-const MESSAGE_DROP_PICKUP: int = 0
-const MESSAGE_INC_EXP: int = 3
-## SP gained ("job" and "sp"; decomp/spec/exp.md 16).
-const MESSAGE_INC_SP: int = 4
-## Fame and mesos gained or lost (quest rewards and costs; the chat log, gray).
-const MESSAGE_INC_FAME: int = 5
-const MESSAGE_INC_MESO: int = 6
-
 ## MOB_ENTER_FIELD appear types: placed or respawned normally, or summoned by a mob skill (its effect number,
 ## ≥ 0, is sent instead).
 const APPEAR_NORMAL: int = -1
@@ -438,21 +429,13 @@ const CONTROL_RELEASE: int = 0
 const CONTROL: int = 1
 const CONTROL_CHASE: int = 2
 
-## DROP_ENTER_FIELD enter types: a new drop (arc and sound), or one already on the ground.
-const DROP_ENTER_NEW: int = 1
-const DROP_ENTER_EXISTING: int = 2
 ## Drop owner types: the owner only, the party, anyone.
 const OWN_OWNER: int = 0
 const OWN_PARTY: int = 1
 const OWN_FREE: int = 2
-## DROP_LEAVE_FIELD types: expired (fades), picked up (flies to the character).
-const DROP_LEAVE_EXPIRE: int = 0
-const DROP_LEAVE_PICKED_UP: int = 2
-## Picked up by the owner's pet (drops.md 5: character id and pet index): flies to the pet.
-const DROP_LEAVE_PET: int = 5
 
-## Pickup result types (MESSAGE_DROP_PICKUP; drops.md 25): mesos, an item, "can't get any more items", "can't pick
-## up", and mesos refused at the meso cap (SP 4791).
+## Pickup result types ([constant MessagePackets.DROP_PICKUP]; drops.md 25): mesos, an item, "can't get any more
+## items", "can't pick up", and mesos refused at the meso cap (SP 4791).
 const PICKUP_MESOS: int = 1
 const PICKUP_ITEM: int = 0
 const PICKUP_INVENTORY_FULL: int = -1
@@ -532,43 +515,6 @@ static func mob_hp_indicator(mob_id: int, percent: int) -> Dictionary:
 	return { "op": MOB_HP_INDICATOR, "id": mob_id, "percent": percent }
 
 
-## A drop enters the field: an item (or [param meso] mesos when non-zero) landing at ([param x], [param y]),
-## flying there from ([param from_x], [param from_y]) after [param delay_ms].
-static func drop_enter_field(
-	enter_type: int,
-	drop_id: int,
-	item_id: int,
-	meso: int,
-	owner_id: int,
-	own_type: int,
-	x: int,
-	y: int,
-	source_id: int,
-	from_x: int,
-	from_y: int,
-	delay_ms: int,
-) -> Dictionary:
-	return {
-		"op": DROP_ENTER_FIELD,
-		"enter_type": enter_type,
-		"id": drop_id,
-		"item_id": item_id,
-		"meso": meso,
-		"owner_id": owner_id,
-		"own_type": own_type,
-		"x": x,
-		"y": y,
-		"source_id": source_id,
-		"from_x": from_x,
-		"from_y": from_y,
-		"delay_ms": delay_ms,
-	}
-
-
-static func drop_leave_field(drop_id: int, leave_type: int, character_id: int = 0) -> Dictionary:
-	return { "op": DROP_LEAVE_FIELD, "id": drop_id, "type": leave_type, "character_id": character_id }
-
-
 ## Changed character stats, by [CharacterStats] property name (e.g. "hp", "experience", "level").
 ## Changed character stats; [param exclusive] clears the client's pending exclusive request (it must be set after
 ## an item use, or the client blocks every later use: decomp/spec/items.md "Client and server").
@@ -617,28 +563,6 @@ static func notice(text: String) -> Dictionary:
 
 static func auto_screenshot(delay_ms: int) -> Dictionary:
 	return { "op": AUTO_SCREENSHOT, "delay_ms": delay_ms }
-
-
-## [param in_chat]: the base line goes to the chat log instead of the side messages (quest rewards; exp.md 4).
-## [param party]: the party bonus ("Bonus EXP for PARTY", exp.md 4), 0 for none.
-static func inc_exp(amount: int, white: bool, in_chat: bool = false, party: int = 0) -> Dictionary:
-	return { "op": MESSAGE, "type": MESSAGE_INC_EXP, "exp": amount, "white": white, "in_chat": in_chat, "party": party }
-
-
-static func inc_meso(amount: int) -> Dictionary:
-	return { "op": MESSAGE, "type": MESSAGE_INC_MESO, "amount": amount }
-
-
-static func inc_fame(amount: int) -> Dictionary:
-	return { "op": MESSAGE, "type": MESSAGE_INC_FAME, "amount": amount }
-
-
-static func inc_sp(job: int, sp: int) -> Dictionary:
-	return { "op": MESSAGE, "type": MESSAGE_INC_SP, "job": job, "sp": sp }
-
-
-static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dictionary:
-	return { "op": MESSAGE, "type": MESSAGE_DROP_PICKUP, "result": result, "item_id": item_id, "count": count }
 
 
 static func shutdown() -> Dictionary:
@@ -718,10 +642,6 @@ static func user_hit(
 		"attack": attack_index,
 		"reflect": reflect,
 	}
-
-
-static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:
-	return { "op": DROP_PICKUP, "id": drop_id, "x": x, "y": y }
 
 
 ## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
