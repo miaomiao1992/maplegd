@@ -48,6 +48,11 @@ func test_tiny_seeds_degenerate_to_zero() -> void:
 ## All-zero seeds (the default arguments) would give 0 forever, so debug builds
 ## refuse them (B13, a0a0354).
 func test_all_zero_seeds_are_refused() -> void:
+	# With a debugger attached (-d) a failed assert stops at the debug> prompt
+	# instead of raising an error, so the run would never end.
+	if EngineDebugger.is_active():
+		pending("asserts break into the debugger under -d")
+		return
 	var generator := CRand32.new()
 	if OS.is_debug_build():
 		assert_engine_error("CRand32 seeds of all 0 only ever give 0.")

@@ -83,6 +83,8 @@ func test_mesos_gives_and_takes() -> void:
 	assert_eq(Harness.take(target), [Packet.stat_changed({ "meso": 500 })] as Array[Dictionary])
 	_run(admin, "/mesos Target -900")
 	assert_eq(target.character.stats.meso, 0, "never below 0")
+	_run(admin, "/mesos Target 999999999999999")
+	assert_eq(target.character.stats.meso, ServerCharacter.MESO_CAP, "never past the meso cap")
 	assert_eq(
 		_run(admin, "/mesos Target lots"),
 		[_line("Usage: /mesos <name> <amount>")] as Array[Dictionary],

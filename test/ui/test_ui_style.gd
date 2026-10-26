@@ -148,7 +148,10 @@ static func describe_theme(theme: Theme) -> Array:
 		var entry: Dictionary = { "type": type, "base": theme.get_type_variation_base(type) }
 		for font_name: StringName in theme.get_font_list(type):
 			var font: Font = theme.get_font(font_name, type)
-			entry["font/" + font_name] = font.resource_path.get_file() if font != null else null
+			var file_name: Variant = null
+			if font != null:
+				file_name = font.resource_path.get_file()
+			entry["font/" + font_name] = file_name
 		for size_name: StringName in theme.get_font_size_list(type):
 			entry["size/" + size_name] = theme.get_font_size(size_name, type)
 		for color_name: StringName in theme.get_color_list(type):
