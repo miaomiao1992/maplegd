@@ -35,6 +35,6 @@ func talk() -> void:
 		)
 		if take_item(SPORE):
 			quests.apply(SPORE_QUEST, QuestRecords.State.STARTED, ANALYZED)
-			session.send_to_client(Packet.quest_record(SPORE_QUEST, QuestRecords.State.STARTED, ANALYZED))
+			session.send_to_client(QuestPackets.quest_record(SPORE_QUEST, QuestRecords.State.STARTED, ANALYZED))
 		return
 	await super()

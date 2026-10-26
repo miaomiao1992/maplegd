@@ -215,7 +215,7 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 		var values: Dictionary = QuestRecords.parse_ex(str(session.character.quests.ex.get(quest_id, "")))
 		values[CashShopRules.LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
 		session.character.quests.ex[quest_id] = QuestRecords.format_ex(values)
-		session.send_to_client(Packet.quest_ex(quest_id, session.character.quests.ex[quest_id]))
+		session.send_to_client(QuestPackets.quest_ex(quest_id, session.character.quests.ex[quest_id]))
 	save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.BOUGHT, { "sn": sn, "records": records }))
 	send_balance(session)

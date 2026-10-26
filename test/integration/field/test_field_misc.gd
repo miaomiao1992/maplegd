@@ -78,14 +78,14 @@ func test_effect_item_turns_on_and_off() -> void:
 	)
 	harness.send(session, Packet.effect_item_use(0, 0))
 	replies = harness.step(session)
-	assert_eq(replies, [Packet.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
+	assert_eq(replies, [QuestPackets.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
 
 
 func test_effect_item_not_held_turns_it_off() -> void:
 	var session: ClientSession = harness.join("Without", Helpers.HENESYS)
 	harness.send(session, Packet.effect_item_use(EFFECT_ITEM, 1))
-	assert_eq(harness.step(session), [Packet.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
+	assert_eq(harness.step(session), [QuestPackets.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
 
 

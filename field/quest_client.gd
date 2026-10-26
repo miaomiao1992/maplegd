@@ -61,7 +61,7 @@ func bind_hud() -> void:
 			hud.ask_yes_no(
 				QuestInfoWindow.FORFEIT_QUESTION,
 				func() -> void:
-					send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id)),
+					send(QuestPackets.quest_action(QuestPackets.FORFEIT, quest_id)),
 			),
 	)
 
@@ -222,10 +222,16 @@ func _run_auto_start() -> void:
 		if field.connection != null and field.player != null:
 			var quest: QuestData = Assets.quest(quest_id)
 			var action: int = (
-				Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") else Packet.QUEST_START
+				QuestPackets.START_SCRIPT if quest != null and quest.start_check.has("startscript") else QuestPackets.START
 			)
 			field.connection.send(
-				Packet.quest_action(action, quest_id, 0, int(field.player.controller.x), int(field.player.controller.y))
+				QuestPackets.quest_action(
+					action,
+					quest_id,
+					0,
+					int(field.player.controller.x),
+					int(field.player.controller.y),
+				)
 			)
 	if not (found["announce"] as Array).is_empty():
 		hud.chat_log.add_line(QUEST_ARRIVED, ChatType.GRAY)
@@ -350,13 +356,13 @@ func _on_quest_record(message: Dictionary) -> void:
 
 func _on_quest_result(message: Dictionary) -> void:
 	_flush_quest_records()
-	if int(message["code"]) == Packet.QUEST_SUCCESS:
+	if int(message["code"]) == QuestPackets.SUCCESS:
 		field.quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
 	var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
 	match int(message["code"]):
-		Packet.QUEST_INVENTORY_FULL:
+		QuestPackets.INVENTORY_FULL:
 			text = _get_quest_full_text(int(message["quest_id"]))
-		Packet.QUEST_EXPIRED:
+		QuestPackets.EXPIRED:
 			var expired: QuestData = Assets.quest(int(message["quest_id"]))
 			hud.chat_log.add_line(QUEST_EXPIRED % (expired.quest_name if expired != null else ""), ChatType.GRAY)
 	if not text.is_empty():

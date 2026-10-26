@@ -315,7 +315,7 @@ func test_dev_quest_and_slots() -> void:
 	var replies: Array[Dictionary] = harness.step(admin)
 	assert_eq(
 		replies,
-		[Packet.quest_record(1005, QuestRecords.State.STARTED, "002")] as Array[Dictionary],
+		[QuestPackets.quest_record(1005, QuestRecords.State.STARTED, "002")] as Array[Dictionary],
 	)
 	harness.send(
 		admin,

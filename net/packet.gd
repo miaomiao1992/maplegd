@@ -468,25 +468,6 @@ const FIELD_EFFECT_SCREEN: int = 4
 const FIELD_EFFECT_SOUND: int = 7
 const SHIP_DOCKED: int = 0
 const SHIP_AWAY: int = 2
-## QUEST_ACTION actions.
-const QUEST_RESTORE_ITEM: int = 0
-const QUEST_START: int = 1
-const QUEST_COMPLETE: int = 2
-const QUEST_FORFEIT: int = 3
-## A quest's start, end or fail script (quests.md 4-6).
-const QUEST_START_SCRIPT: int = 4
-const QUEST_END_SCRIPT: int = 5
-const QUEST_FAIL_SCRIPT: int = 6
-const QUEST_SUCCESS_ACK: int = 7
-## QUEST_RESULT codes (CW numbering).
-const QUEST_TIMERS_STARTED: int = 8
-const QUEST_TIMERS_ENDED: int = 9
-const QUEST_SUCCESS: int = 12
-const QUEST_UNKNOWN_ERROR: int = 13
-const QUEST_INVENTORY_FULL: int = 14
-const QUEST_NO_MESOS: int = 15
-const QUEST_MESO_CAP: int = 16
-const QUEST_EXPIRED: int = 20
 
 
 ## MESSAGE types.
@@ -842,37 +823,6 @@ static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 	return { "op": TRANSFER_IGNORED, "reason": reason, "text": text }
 
 
-## A quest request: [param action] (QUEST_* above) on [param quest_id] at NPC [param npc_id] ([param x], [param y] the
-## character), [param selection] the chosen reward item (−1 for none).
-static func quest_action(
-	action: int,
-	quest_id: int,
-	npc_id: int = 0,
-	x: int = 0,
-	y: int = 0,
-	selection: int = -1,
-) -> Dictionary:
-	return {
-		"op": QUEST_ACTION,
-		"action": action,
-		"quest_id": quest_id,
-		"npc_id": npc_id,
-		"x": x,
-		"y": y,
-		"selection": selection,
-	}
-
-
-## Quest [param quest_id]'s record became [param state] ([enum QuestRecords.State]) with [param value].
-static func quest_record(quest_id: int, state: int, value: Variant) -> Dictionary:
-	return { "op": QUEST_RECORD, "quest_id": quest_id, "state": state, "value": value }
-
-
-## A quest result [param code]; success carries the NPC and the next quest.
-static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_quest: int = 0) -> Dictionary:
-	return { "op": QUEST_RESULT, "code": code, "quest_id": quest_id, "npc_id": npc_id, "next_quest": next_quest }
-
-
 static func teleport_report(from: PortalData, to: PortalData, collision: bool) -> Dictionary:
 	return {
 		"op": TELEPORT_REPORT,
@@ -966,16 +916,6 @@ static func clock_destroy() -> Dictionary:
 	return { "op": CLOCK_DESTROY }
 
 
-## Every quest record: started (id → progress) and completed (id → time).
-static func quest_records(started: Dictionary, completed: Dictionary, ex: Dictionary = { }) -> Dictionary:
-	return {
-		"op": QUEST_RECORDS,
-		"started": started.duplicate(),
-		"completed": completed.duplicate(),
-		"ex": ex.duplicate(),
-	}
-
-
 static func craft(action: int, extra: Dictionary = { }) -> Dictionary:
 	return _with_action(CRAFT, action, extra)
 
@@ -1024,10 +964,6 @@ static func appearance_changed(values: Dictionary) -> Dictionary:
 
 static func profession(skill_id: int, level: int, points: int, leveled: bool) -> Dictionary:
 	return { "op": PROFESSION, "skill_id": skill_id, "level": level, "exp": points, "leveled": leveled }
-
-
-static func quest_ex(quest_id: int, value: String) -> Dictionary:
-	return { "op": QUEST_EX, "quest_id": quest_id, "value": value }
 
 
 static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:

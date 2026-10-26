@@ -219,7 +219,7 @@ static func _set_quest(session: ClientSession, quest_id: int, state: int, value:
 	elif state == QuestRecords.State.COMPLETED:
 		record = int(Time.get_unix_time_from_system())
 	session.character.quests.apply(quest_id, state as QuestRecords.State, record)
-	session.send_to_client(Packet.quest_record(quest_id, state, record))
+	session.send_to_client(QuestPackets.quest_record(quest_id, state, record))
 
 
 ## Sets the inventory tabs' slot counts ("slots": tab → count) and the storage's ("storage").

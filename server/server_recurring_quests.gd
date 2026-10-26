@@ -25,7 +25,7 @@ static func refresh(session: ClientSession, random: RandomNumberGenerator) -> vo
 		values[str(pool["qr_key"])] = str(picked) if picked != 0 else ""
 		values[PERIOD_KEY] = period
 		character.quests.ex[qr_id] = QuestRecords.format_ex(values)
-		session.send_to_client(Packet.quest_ex(qr_id, character.quests.ex[qr_id]))
+		session.send_to_client(QuestPackets.quest_ex(qr_id, character.quests.ex[qr_id]))
 
 
 ## The period a pick holds for: the date for dailies, the week (from Monday 00:00) for weeklies.

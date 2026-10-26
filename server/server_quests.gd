@@ -33,7 +33,7 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 ## Sends every record (the first stage after connecting).
 static func send_all(session: ClientSession) -> void:
 	var records: QuestRecords = session.character.quests
-	session.send_to_client(Packet.quest_records(records.started, records.completed, records.ex))
+	session.send_to_client(QuestPackets.quest_records(records.started, records.completed, records.ex))
 
 
 ## A quest request.
@@ -42,19 +42,19 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 	if quest == null or session.field == null:
 		return
 	match int(message.get("action", -1)):
-		Packet.QUEST_START:
+		QuestPackets.START:
 			start(session, quest, message)
-		Packet.QUEST_COMPLETE:
+		QuestPackets.COMPLETE:
 			complete(server, session, quest, message)
-		Packet.QUEST_START_SCRIPT:
+		QuestPackets.START_SCRIPT:
 			_run_script(server, session, quest, message, quest.start_check, "startscript", false)
-		Packet.QUEST_END_SCRIPT:
+		QuestPackets.END_SCRIPT:
 			_run_script(server, session, quest, message, quest.complete_check, "endscript", true)
-		Packet.QUEST_FAIL_SCRIPT:
+		QuestPackets.FAIL_SCRIPT:
 			_run_script(server, session, quest, message, quest.complete_check, "failscript", false)
-		Packet.QUEST_RESTORE_ITEM:
+		QuestPackets.RESTORE_ITEM:
 			_restore(session, quest, message)
-		Packet.QUEST_FORFEIT:
+		QuestPackets.FORFEIT:
 			_forfeit(server, session, quest, message)
 
 
@@ -74,7 +74,7 @@ static func _forfeit(server: GameServer, session: ClientSession, quest: QuestDat
 		if not changed.is_empty():
 			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
 	character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
-	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
+	session.send_to_client(QuestPackets.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
 	var script_name: String = str(quest.info.get("resignScript", ""))
 	if not script_name.is_empty() and character.conversation == null:
 		_launch_script(server, session, quest, message, script_name)
@@ -162,7 +162,7 @@ static func count_kill(session: ClientSession, mob_id: int) -> void:
 				changed = true
 		if changed:
 			records.apply(quest_id, QuestRecords.State.STARTED, progress)
-			session.send_to_client(Packet.quest_record(quest_id, QuestRecords.State.STARTED, progress))
+			session.send_to_client(QuestPackets.quest_record(quest_id, QuestRecords.State.STARTED, progress))
 
 
 ## Whether the character may get a drop of quest item [param item_id]: one of its started quests asks for it and
@@ -192,33 +192,33 @@ static func start(
 	anywhere: bool = false,
 ) -> bool:
 	if quest.start_check.has("startscript") and not scripted:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_started: bool = (
 		int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 or anywhere
 	)
 	if not self_started and not _is_npc_near(session, npc_id, message):
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var context: QuestChecks.Context = make_context(session)
 	if QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC if self_started else npc_id) != QuestChecks.OK:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var start_money: int = int(quest.start_act.get("money", 0))
 	if not _can_pay(session, start_money):
 		return false
 	var lines: Array = []
 	var code: int = _apply_items(session, quest.start_act, -1, lines)
-	if code != Packet.QUEST_SUCCESS:
-		session.send_to_client(Packet.quest_result(code, quest.id))
+	if code != QuestPackets.SUCCESS:
+		session.send_to_client(QuestPackets.quest_result(code, quest.id))
 		return false
 	_send_gains(session, 0, lines, start_money, 0)
 	var mobs: int = QuestData.get_entries(quest.complete_check, "mob").size()
 	var progress: String = "000".repeat(mobs)
 	session.character.quests.apply(quest.id, QuestRecords.State.STARTED, progress)
-	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.STARTED, progress))
-	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, 0))
+	session.send_to_client(QuestPackets.quest_record(quest.id, QuestRecords.State.STARTED, progress))
+	session.send_to_client(QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, 0))
 	return true
 
 
@@ -234,16 +234,16 @@ static func complete(
 	anywhere: bool = false,
 ) -> bool:
 	if quest.complete_check.has("endscript") and not scripted:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
 	var self_completed: bool = int(quest.info.get("selfComplete", 0)) != 0 or anywhere
 	if not self_completed and not _is_npc_near(session, npc_id, message):
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var context: QuestChecks.Context = make_context(session)
 	if QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC if self_completed else npc_id) != QuestChecks.OK:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
 	var act: Dictionary = quest.complete_act
 	var character: ServerCharacter = session.character
@@ -252,12 +252,12 @@ static func complete(
 		return false
 	var rows: Array[Dictionary] = []
 	var code: int = _plan_items(session, act, int(message.get("selection", -1)), rows)
-	if code != Packet.QUEST_SUCCESS:
-		session.send_to_client(Packet.quest_result(code, quest.id))
+	if code != QuestPackets.SUCCESS:
+		session.send_to_client(QuestPackets.quest_result(code, quest.id))
 		return false
 	# CW's order: the record update, then the inventory and stat changes, then the result (quests.md Rewards 3).
 	character.quests.apply(quest.id, QuestRecords.State.COMPLETED, context.now)
-	session.send_to_client(Packet.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
+	session.send_to_client(QuestPackets.quest_record(quest.id, QuestRecords.State.COMPLETED, context.now))
 	var lines: Array = []
 	_give_items(session, rows, lines)
 	var reward_exp: int = int(act.get("exp", 0))
@@ -274,7 +274,9 @@ static func complete(
 	_give_skills(session, act)
 	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, the user 2026-10-23).
 	session.send_to_client(Packet.quest_clear_effect())
-	session.send_to_client(Packet.quest_result(Packet.QUEST_SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0))))
+	session.send_to_client(
+		QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0)))
+	)
 	return true
 
 
@@ -282,10 +284,10 @@ static func complete(
 static func _can_pay(session: ClientSession, money: int) -> bool:
 	var meso: int = session.character.stats.meso
 	if meso + money < 0:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_NO_MESOS))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.NO_MESOS))
 		return false
 	if meso + money > ServerCharacter.MESO_CAP:
-		session.send_to_client(Packet.quest_result(Packet.QUEST_MESO_CAP))
+		session.send_to_client(QuestPackets.quest_result(QuestPackets.MESO_CAP))
 		return false
 	return true
 
@@ -328,8 +330,8 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 			missing[str(missing.size())] = { "id": item_id, "count": short }
 	if not missing.is_empty():
 		var code: int = _apply_items(session, { "item": missing }, -1)
-		if code != Packet.QUEST_SUCCESS:
-			session.send_to_client(Packet.quest_result(code, quest.id))
+		if code != QuestPackets.SUCCESS:
+			session.send_to_client(QuestPackets.quest_result(code, quest.id))
 
 
 ## Gives and takes [param act]'s items, all or nothing ([method _plan_items], then [method _give_items]): rows for
@@ -339,7 +341,7 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 static func _apply_items(session: ClientSession, act: Dictionary, selection: int, lines: Array = []) -> int:
 	var rows: Array[Dictionary] = []
 	var code: int = _plan_items(session, act, selection, rows)
-	if code == Packet.QUEST_SUCCESS:
+	if code == QuestPackets.SUCCESS:
 		_give_items(session, rows, lines)
 	return code
 
@@ -373,7 +375,7 @@ static func _plan_items(session: ClientSession, act: Dictionary, selection: int,
 				break
 	if not chosen.is_empty():
 		if selection < 0 or selection >= chosen.size():
-			return Packet.QUEST_UNKNOWN_ERROR
+			return QuestPackets.UNKNOWN_ERROR
 		rows.append(chosen[selection])
 	# Try everything on a copy first: either it all fits, or nothing changes.
 	var trial := Inventory.new()
@@ -391,8 +393,8 @@ static func _plan_items(session: ClientSession, act: Dictionary, selection: int,
 			else trial.add(item_id, count, item.get_slot_max(), Inventory.make_item_stats(item))
 		)
 		if changed.is_empty():
-			return Packet.QUEST_INVENTORY_FULL if count > 0 else Packet.QUEST_UNKNOWN_ERROR
-	return Packet.QUEST_SUCCESS
+			return QuestPackets.INVENTORY_FULL if count > 0 else QuestPackets.UNKNOWN_ERROR
+	return QuestPackets.SUCCESS
 
 
 ## Gives and takes [param rows] (planned by [method _plan_items]), sending each inventory change; [param lines]

@@ -36,7 +36,7 @@ func test_joining_needs_level_12() -> void:
 	assert_eq(
 		Harness.take(ann),
 		[
-			Packet.quest_ex(Citizenship.RECORD, "ct1=0;gr1=1;st1=1"),
+			QuestPackets.quest_ex(Citizenship.RECORD, "ct1=0;gr1=1;st1=1"),
 			Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, HENESYS, 0),
 		],
 	)

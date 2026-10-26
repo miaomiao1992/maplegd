@@ -135,16 +135,16 @@ func open_quest(quest_id: int, npc_id: int) -> void:
 ## Rule 6: Say/0's lines as Says, the last an Accept / Decline; Accept sends the start, Decline shows Say/0/no.
 func _start(quest: QuestData, npc_id: int) -> void:
 	if quest.start_check.has("startscript"):
-		_send_action(Packet.QUEST_START_SCRIPT, quest, npc_id, -1)
+		_send_action(QuestPackets.START_SCRIPT, quest, npc_id, -1)
 		return
 	if int(quest.info.get("autoAccept", 0)) != 0:
-		_send_action(Packet.QUEST_START, quest, npc_id, -1)
+		_send_action(QuestPackets.START, quest, npc_id, -1)
 		return
 	if not quest.say.has("0"):
 		return
 	var lines: PackedStringArray = QuestData.get_lines(quest.say["0"])
 	if lines.is_empty():
-		_send_action(Packet.QUEST_START, quest, npc_id, -1)
+		_send_action(QuestPackets.START, quest, npc_id, -1)
 		return
 	if not await _say_or_quiz(npc_id, quest.say["0"], lines.slice(0, lines.size() - 1)):
 		return
@@ -152,7 +152,7 @@ func _start(quest: QuestData, npc_id: int) -> void:
 	if answer == null or int(answer) == NpcDialogs.CLOSED:
 		return
 	if int(answer) == NpcDialogs.YES:
-		_send_action(Packet.QUEST_START, quest, npc_id, -1)
+		_send_action(QuestPackets.START, quest, npc_id, -1)
 	else:
 		await _say_chain(npc_id, QuestData.get_lines((quest.say["0"] as Dictionary).get("no", { })))
 
@@ -160,7 +160,7 @@ func _start(quest: QuestData, npc_id: int) -> void:
 ## Rule 10: Say/1's lines, the last with the reward blocks (an AskMenu when an item is to be chosen).
 func _complete(quest: QuestData, npc_id: int) -> void:
 	if quest.complete_check.has("endscript"):
-		_send_action(Packet.QUEST_END_SCRIPT, quest, npc_id, -1)
+		_send_action(QuestPackets.END_SCRIPT, quest, npc_id, -1)
 		return
 	var lines: PackedStringArray = QuestData.get_lines(quest.say.get("1", { }))
 	var choices: Array[Dictionary] = _get_choice_items(quest)
@@ -176,7 +176,7 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 		or act.has("citizenshipContr") or not QuestData.get_entries(act, "skill").is_empty()
 	)
 	if lines.is_empty() and not has_rewards:
-		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
+		_send_action(QuestPackets.COMPLETE, quest, npc_id, -1)
 		return
 	if not await _say_or_quiz(npc_id, quest.say.get("1", { }), lines.slice(0, maxi(lines.size() - 1, 0))):
 		return
@@ -184,17 +184,17 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 	if not choices.is_empty():
 		var pick: Variant = await _ask(npc_id, NpcDialogs.ASK_MENU, last + rewards, { })
 		if pick != null and int(pick) >= 0:
-			_send_action(Packet.QUEST_COMPLETE, quest, npc_id, int(pick))
+			_send_action(QuestPackets.COMPLETE, quest, npc_id, int(pick))
 		return
 	var ok: Variant = await _ask(npc_id, NpcDialogs.SAY, last + rewards, { "prev": false, "next": false })
 	if ok != null and int(ok) != NpcDialogs.CLOSED:
-		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
+		_send_action(QuestPackets.COMPLETE, quest, npc_id, -1)
 
 
 ## Rule 12: only the first failing check's stop line (stop/<key>, then stop/default, then the NPC's d0).
 func _show_in_progress(quest: QuestData, npc_id: int) -> void:
 	if quest.complete_check.has("failscript"):
-		_send_action(Packet.QUEST_FAIL_SCRIPT, quest, npc_id, -1)
+		_send_action(QuestPackets.FAIL_SCRIPT, quest, npc_id, -1)
 		return
 	var code: int = QuestChecks.check_complete(quest, quests.context, npc_id)
 	var stops: Dictionary = (
@@ -209,8 +209,8 @@ func _show_in_progress(quest: QuestData, npc_id: int) -> void:
 	if code == QuestChecks.COMPLETE_NPC and not lost.is_empty() and _is_start_item_lost(quest):
 		if await _say_chain(npc_id, lost):
 			send.call(
-				Packet.quest_action(
-					Packet.QUEST_RESTORE_ITEM,
+				QuestPackets.quest_action(
+					QuestPackets.RESTORE_ITEM,
 					quest.id,
 					npc_id,
 					get_position.call().x,
@@ -240,7 +240,7 @@ func on_success(quest_id: int, next_quest: int) -> void:
 	var quest: QuestData = Assets.quest(quest_id)
 	var node: Variant = quest.say.get(part, { }) if quest != null else { }
 	await _say_chain(npc_id, QuestData.get_lines((node as Dictionary).get("yes", { }) if node is Dictionary else { }))
-	send.call(Packet.quest_action(Packet.QUEST_SUCCESS_ACK, quest_id))
+	send.call(QuestPackets.quest_action(QuestPackets.SUCCESS_ACK, quest_id))
 	if next_quest > 0:
 		var next: QuestData = Assets.quest(next_quest)
 		if next != null and QuestChecks.check_start(next, quests.context, npc_id) == QuestChecks.OK:
@@ -250,9 +250,9 @@ func on_success(quest_id: int, next_quest: int) -> void:
 func _send_action(action: int, quest: QuestData, npc_id: int, selection: int) -> void:
 	var at: Vector2i = get_position.call()
 	# Starts (plain or scripted) say Say/0's lines on success, completions Say/1's.
-	var starting: bool = action == Packet.QUEST_START or action == Packet.QUEST_START_SCRIPT
+	var starting: bool = action == QuestPackets.START or action == QuestPackets.START_SCRIPT
 	_pending = [quest.id, npc_id, "0" if starting else "1"]
-	send.call(Packet.quest_action(action, quest.id, npc_id, at.x, at.y, selection))
+	send.call(QuestPackets.quest_action(action, quest.id, npc_id, at.x, at.y, selection))
 
 
 ## Whether a quest item [param quest]'s start gave is no longer held (quests.md 13).

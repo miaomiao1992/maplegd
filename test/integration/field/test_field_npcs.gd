@@ -27,7 +27,7 @@ func before_each() -> void:
 
 func _quest(action: int, quest_id: int, npc_id: int) -> Dictionary:
 	var at: Vector2i = Helpers.npc_position(Helpers.MUSHROOM_EAST, npc_id)
-	return Packet.quest_action(action, quest_id, npc_id, at.x, at.y)
+	return QuestPackets.quest_action(action, quest_id, npc_id, at.x, at.y)
 
 
 func test_string_talk_npc_says_its_line() -> void:
@@ -127,11 +127,11 @@ func test_cab_without_the_fare_says_so() -> void:
 
 func test_starting_a_quest_at_its_npc() -> void:
 	var session: ClientSession = harness.join("Hunter", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
-		Packet.quest_record(TODD_QUEST, QuestRecords.State.STARTED, "000"),
-		Packet.quest_result(Packet.QUEST_SUCCESS, TODD_QUEST, TODD, 0),
+		QuestPackets.quest_record(TODD_QUEST, QuestRecords.State.STARTED, "000"),
+		QuestPackets.quest_result(QuestPackets.SUCCESS, TODD_QUEST, TODD, 0),
 	]
 	assert_eq(replies, expected)
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.STARTED)
@@ -139,15 +139,15 @@ func test_starting_a_quest_at_its_npc() -> void:
 
 func test_quest_start_refusals() -> void:
 	var session: ClientSession = harness.join("Refused", Helpers.MUSHROOM_EAST)
-	var unknown: Array[Dictionary] = [Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR)]
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, PETER))
+	var unknown: Array[Dictionary] = [QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR)]
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, PETER))
 	assert_eq(harness.step(session), unknown, "the wrong NPC")
-	var far: Dictionary = _quest(Packet.QUEST_START, TODD_QUEST, TODD)
+	var far: Dictionary = _quest(QuestPackets.START, TODD_QUEST, TODD)
 	far["x"] = int(far["x"]) + ServerNpcs.TALK_RANGE
 	harness.send(session, far)
 	assert_eq(harness.step(session), unknown, "too far from the NPC")
 	session.character.stats.job = 100
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	# (The job change also asks for the job-change screenshot in the same tick.)
 	assert_eq(harness.step(session)[0], unknown[0], "beginners only")
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.NOT_STARTED)
@@ -155,7 +155,7 @@ func test_quest_start_refusals() -> void:
 
 func test_kills_count_toward_the_quest() -> void:
 	var session: ClientSession = harness.join("Counter", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	harness.step(session)
 	var progress: Array = []
 	for index: int in 4:
@@ -167,12 +167,12 @@ func test_kills_count_toward_the_quest() -> void:
 
 func test_completing_a_quest_gives_its_rewards() -> void:
 	var session: ClientSession = harness.join("Finisher", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	harness.step(session)
 	for index: int in 3:
 		Helpers.kill(harness, session, Helpers.first_mob(session))
 	Helpers.give(session, Helpers.TUTORIAL_DROP, 3)
-	harness.send(session, _quest(Packet.QUEST_COMPLETE, TODD_QUEST, PETER))
+	harness.send(session, _quest(QuestPackets.COMPLETE, TODD_QUEST, PETER))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.COMPLETED)
 	assert_eq(session.character.inventory.count_item(Helpers.TUTORIAL_DROP), 0)
@@ -187,39 +187,39 @@ func test_completing_a_quest_gives_its_rewards() -> void:
 	)
 	assert_true(Packet.inc_exp(10, true, true) in replies)
 	assert_eq(replies[-2], Packet.quest_clear_effect())
-	assert_eq(replies[-1], Packet.quest_result(Packet.QUEST_SUCCESS, TODD_QUEST, PETER, 0))
+	assert_eq(replies[-1], QuestPackets.quest_result(QuestPackets.SUCCESS, TODD_QUEST, PETER, 0))
 
 
 func test_completion_refused_without_the_requirements() -> void:
 	var session: ClientSession = harness.join("Early", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	harness.step(session)
 	Helpers.give(session, Helpers.TUTORIAL_DROP, 3)
-	harness.send(session, _quest(Packet.QUEST_COMPLETE, TODD_QUEST, PETER))
-	var unknown: Array[Dictionary] = [Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR)]
+	harness.send(session, _quest(QuestPackets.COMPLETE, TODD_QUEST, PETER))
+	var unknown: Array[Dictionary] = [QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR)]
 	assert_eq(harness.step(session), unknown, "no kills yet")
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.STARTED)
 
 
 func test_forfeiting_a_started_quest() -> void:
 	var session: ClientSession = harness.join("Quitter", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.START, TODD_QUEST, TODD))
 	harness.step(session)
-	harness.send(session, _quest(Packet.QUEST_FORFEIT, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.FORFEIT, TODD_QUEST, TODD))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[Packet.quest_record(TODD_QUEST, QuestRecords.State.NOT_STARTED, false)]
+		[QuestPackets.quest_record(TODD_QUEST, QuestRecords.State.NOT_STARTED, false)]
 		as Array[Dictionary],
 	)
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.NOT_STARTED)
-	harness.send(session, _quest(Packet.QUEST_FORFEIT, TODD_QUEST, TODD))
+	harness.send(session, _quest(QuestPackets.FORFEIT, TODD_QUEST, TODD))
 	assert_eq(harness.step(session), [] as Array[Dictionary], "only a started quest")
 
 
 func test_unknown_quest_is_ignored() -> void:
 	var session: ClientSession = harness.join("Unknown", Helpers.MUSHROOM_EAST)
-	harness.send(session, _quest(Packet.QUEST_START, 99999999, TODD))
+	harness.send(session, _quest(QuestPackets.START, 99999999, TODD))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 

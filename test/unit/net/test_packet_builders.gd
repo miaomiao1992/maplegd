@@ -241,7 +241,7 @@ func test_merging_builders_keep_op_and_copy_input() -> void:
 
 func test_quest_records_are_copies() -> void:
 	var started: Dictionary = { 1: "0" }
-	var message: Dictionary = Packet.quest_records(started, { })
+	var message: Dictionary = QuestPackets.quest_records(started, { })
 	started[2] = "1"
 	assert_eq(message["started"], { 1: "0" })
 	assert_eq(message["ex"], { })

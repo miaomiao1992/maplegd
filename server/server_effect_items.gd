@@ -41,6 +41,6 @@ static func _set_active(session: ClientSession, item_id: int) -> void:
 	var character: ServerCharacter = session.character
 	character.effect_item = item_id
 	character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex({ EffectItems.KEY: item_id }) if item_id != 0 else ""
-	session.send_to_client(Packet.quest_ex(EffectItems.RECORD, character.quests.ex[EffectItems.RECORD]))
+	session.send_to_client(QuestPackets.quest_ex(EffectItems.RECORD, character.quests.ex[EffectItems.RECORD]))
 	if session.field != null:
 		session.field.broadcast_others(session, Packet.effect_item(character.id, item_id))

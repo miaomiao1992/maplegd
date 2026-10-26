@@ -56,7 +56,7 @@ static func set_town(session: ClientSession, town: int, fields: Dictionary) -> v
 		if fields.has(entry[0]):
 			values["%s%d" % [entry[1], town]] = str(int(fields[entry[0]]))
 	character.quests.ex[Citizenship.RECORD] = QuestRecords.format_ex(values)
-	session.send_to_client(Packet.quest_ex(Citizenship.RECORD, character.quests.ex[Citizenship.RECORD]))
+	session.send_to_client(QuestPackets.quest_ex(Citizenship.RECORD, character.quests.ex[Citizenship.RECORD]))
 
 
 ## Adds [param amount] contribution to [param town] (the active town when 0): the line and effect 83. Nothing for
