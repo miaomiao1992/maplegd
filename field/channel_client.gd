@@ -86,7 +86,7 @@ func _request_channel_change(target: int) -> void:
 	if field.crafting_client != null and field.crafting_client.is_crafting():
 		return
 	hud.exclusive_gate.begin(field.player.stats.hp > 0, CHANNEL_GATE_MS)
-	field.connection.send(Packet.change_channel(target))
+	field.connection.send(ChannelPackets.change_channel(target))
 
 
 func _forbids_migration() -> bool:
@@ -96,7 +96,7 @@ func _forbids_migration() -> bool:
 ## The server's refusal of a channel change (login-and-channels.md "Channel change" 5).
 func _show_channel_refusal(reason: int) -> void:
 	match reason:
-		Packet.CHANNEL_REFUSED_ON_MAP:
+		ChannelPackets.REFUSED_ON_MAP:
 			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		_:
 			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatType.SYSTEM)

@@ -132,7 +132,7 @@ func test_channel_change_moves_the_character_to_the_other_channel() -> void:
 	session.character.stats.meso = 1234
 	var character: ServerCharacter = session.character
 	var old_field: ServerField = session.field
-	harness.send(session, Packet.change_channel(1))
+	harness.send(session, ChannelPackets.change_channel(1))
 	var replies: Array[Dictionary] = harness.step(session)
 	var changed: Dictionary = replies[-1]
 	assert_eq(int(changed["op"]), Packet.CHANNEL_CHANGED)
@@ -159,9 +159,9 @@ func test_channel_change_lands_at_the_nearest_spawn_point() -> void:
 	session.character.x = 3000
 	session.character.y = -100
 	var nearest: PortalData = harness.server.get_nearest_spawn_point(session)
-	harness.send(session, Packet.change_channel(1))
+	harness.send(session, ChannelPackets.change_channel(1))
 	var changed: Dictionary = Harness.first_op(harness.step(session), Packet.CHANNEL_CHANGED)
-	var expected: Dictionary = Packet.channel_changed(
+	var expected: Dictionary = ChannelPackets.channel_changed(
 		1,
 		Helpers.HENESYS,
 		nearest.portal_name,
@@ -173,15 +173,15 @@ func test_channel_change_lands_at_the_nearest_spawn_point() -> void:
 func test_channel_change_refusals() -> void:
 	harness = Harness.new(2)
 	var session: ClientSession = harness.join("Stuck", Helpers.HENESYS)
-	var refused: Array[Dictionary] = [Packet.channel_change_refused(Packet.CHANNEL_REFUSED)]
-	harness.send(session, Packet.change_channel(0))
+	var refused: Array[Dictionary] = [ChannelPackets.channel_change_refused(ChannelPackets.REFUSED)]
+	harness.send(session, ChannelPackets.change_channel(0))
 	assert_eq(harness.step(session), refused, "the same channel")
-	harness.send(session, Packet.change_channel(2))
+	harness.send(session, ChannelPackets.change_channel(2))
 	assert_eq(harness.step(session), refused, "no such channel")
-	harness.send(session, Packet.change_channel(-1))
+	harness.send(session, ChannelPackets.change_channel(-1))
 	assert_eq(harness.step(session), refused, "a negative channel")
 	session.character.stats.hp = 0
-	harness.send(session, Packet.change_channel(1))
+	harness.send(session, ChannelPackets.change_channel(1))
 	assert_eq(harness.step(session), refused, "dead")
 	assert_eq(session.channel, 0)
 
@@ -189,8 +189,8 @@ func test_channel_change_refusals() -> void:
 func test_channel_change_refused_on_a_no_migrate_map() -> void:
 	harness = Harness.new(2)
 	var session: ClientSession = harness.join("Farmer", Helpers.PIG_FARM)
-	harness.send(session, Packet.change_channel(1))
-	var expected: Array[Dictionary] = [Packet.channel_change_refused(Packet.CHANNEL_REFUSED_ON_MAP)]
+	harness.send(session, ChannelPackets.change_channel(1))
+	var expected: Array[Dictionary] = [ChannelPackets.channel_change_refused(ChannelPackets.REFUSED_ON_MAP)]
 	assert_eq(harness.step(session), expected)
 	assert_eq(session.channel, 0)
 

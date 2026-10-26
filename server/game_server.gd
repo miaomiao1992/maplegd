@@ -968,7 +968,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
 			else:
-				session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED))
+				session.send_to_client(ChannelPackets.channel_change_refused(ChannelPackets.REFUSED))
 		Packet.LOGOUT:
 			_logout(session)
 		Packet.DEBUG_SPAWN_MOB:

@@ -228,7 +228,7 @@ func test_the_last_member_leaving_ends_the_room() -> void:
 
 func test_a_channel_change_keeps_the_room() -> void:
 	room_with_ben()
-	harness.send(ben, Packet.change_channel(1))
+	harness.send(ben, ChannelPackets.change_channel(1))
 	harness.tick()
 	assert_eq(chat_rooms().get_room(ben.character.id), 1)
 	assert_eq(names_in(Harness.take(ann)), ["Ann", "Ben"] as Array[String])

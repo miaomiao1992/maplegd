@@ -361,7 +361,7 @@ func test_blacklisting_an_unknown_name_or_yourself_is_not_registered() -> void:
 
 func test_moving_into_a_buddys_channel_sends_the_login_notice() -> void:
 	befriend(ann, cid)
-	harness.send(cid, Packet.change_channel(0))
+	harness.send(cid, ChannelPackets.change_channel(0))
 	harness.tick()
 	var to_ann: Array[Dictionary] = Harness.take(ann)
 	assert_eq(Harness.with_op(to_ann, Packet.BUDDY_LOGIN), [BuddyPackets.buddy_login("Cid")])
@@ -370,7 +370,7 @@ func test_moving_into_a_buddys_channel_sends_the_login_notice() -> void:
 
 func test_moving_away_sends_no_login_notice() -> void:
 	befriend(ann, ben)
-	harness.send(ben, Packet.change_channel(1))
+	harness.send(ben, ChannelPackets.change_channel(1))
 	harness.tick()
 	var to_ann: Array[Dictionary] = Harness.take(ann)
 	assert_eq(Harness.with_op(to_ann, Packet.BUDDY_LOGIN), [] as Array[Dictionary])

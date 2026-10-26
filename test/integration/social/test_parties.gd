@@ -403,7 +403,7 @@ func test_entering_another_map_updates_the_party_map() -> void:
 
 func test_a_channel_change_keeps_the_member_online_on_its_new_channel() -> void:
 	make_party()
-	harness.send(member, Packet.change_channel(1))
+	harness.send(member, ChannelPackets.change_channel(1))
 	harness.tick()
 	var party: ServerParty = parties().get_party(member.character.id)
 	assert_true(party.is_online(member.character.id))

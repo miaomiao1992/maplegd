@@ -262,7 +262,7 @@ func test_item_megaphone_text_is_its_first_line() -> void:
 
 
 func test_channel_changed_unpacks_the_position() -> void:
-	var message: Dictionary = Packet.channel_changed(2, 100, "sp", Vector2i(-3, 7))
+	var message: Dictionary = ChannelPackets.channel_changed(2, 100, "sp", Vector2i(-3, 7))
 	assert_eq([message["x"], message["y"]], [-3, 7])
 	assert_false(message.has("chase"))
 

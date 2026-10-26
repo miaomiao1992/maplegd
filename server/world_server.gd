@@ -167,11 +167,11 @@ func change_channel(session: ClientSession, target: int) -> void:
 		from == null or target < 0 or target >= channels.size() or target == session.channel
 		or session.character == null or session.character.stats.hp <= 0
 	):
-		session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED))
+		session.send_to_client(ChannelPackets.channel_change_refused(ChannelPackets.REFUSED))
 		return
 	var data: MapData = session.field.data if session.field != null else null
 	if data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE:
-		session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED_ON_MAP))
+		session.send_to_client(ChannelPackets.channel_change_refused(ChannelPackets.REFUSED_ON_MAP))
 		return
 	var character: ServerCharacter = session.character
 	var map_id: int = session.field.map_id if session.field != null else character.map_id
@@ -186,5 +186,5 @@ func change_channel(session: ClientSession, target: int) -> void:
 	channels[target].enter_game(session, character)
 	session.migrating = false
 	session.send_to_client(
-		Packet.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp", landing)
+		ChannelPackets.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp", landing)
 	)

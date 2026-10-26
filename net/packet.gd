@@ -445,9 +445,6 @@ const INVITE_BUSY: int = 2
 ## The invitee's client refused on its own: its "accept party invites" option is off (or the inviter is blacklisted).
 const INVITE_BLOCKED: int = 3
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
-## Its reasons (login-and-channels.md "Channel change" 5): 1 can't move there, 15 not on this map.
-const CHANNEL_REFUSED: int = 1
-const CHANNEL_REFUSED_ON_MAP: int = 15
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 
 
@@ -581,26 +578,6 @@ static func world_select(world: int) -> Dictionary:
 ## empty when the world can't be picked.
 static func channel_status(world: int, channels: Array) -> Dictionary:
 	return { "op": CHANNEL_STATUS, "world": world, "channels": channels }
-
-
-static func change_channel(channel: int) -> Dictionary:
-	return { "op": CHANGE_CHANNEL, "channel": channel }
-
-
-static func channel_change_refused(reason: int) -> Dictionary:
-	return { "op": CHANNEL_CHANGE_REFUSED, "reason": reason }
-
-
-## [param chase]: where the character stands (x, y), overriding the portal on arrival (field.md "Entering a map" 2).
-static func channel_changed(channel: int, map_id: int, portal_name: String, chase: Vector2i) -> Dictionary:
-	return {
-		"op": CHANNEL_CHANGED,
-		"channel": channel,
-		"map_id": map_id,
-		"portal_name": portal_name,
-		"x": chase.x,
-		"y": chase.y,
-	}
 
 
 static func channel_select(world: int, channel: int) -> Dictionary:

@@ -262,7 +262,7 @@ func test_a_channel_change_moves_the_client_to_the_other_channel() -> void:
 	assert_false(window.visible, "the window closes on the request")
 	assert_eq(
 		client.sent_with_op(Packet.CHANGE_CHANNEL),
-		[Packet.change_channel(1)] as Array[Dictionary],
+		[ChannelPackets.change_channel(1)] as Array[Dictionary],
 	)
 	var moved: bool = false
 	for attempt: int in 60:
