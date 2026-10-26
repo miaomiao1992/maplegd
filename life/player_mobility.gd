@@ -58,8 +58,9 @@ func try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = _player.stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	if (
-		skill == null or MoveAction.get_action(_player.controller.move_action) == MoveAction.DEAD or _teleport_pending
-		or _player.field_time_ms - _teleport_cooldown_until_ms < 0 or not _player.passes_field_gate(skill, now_ms)
+		skill == null or MoveAction.get_action(_player.controller.move_action) == MoveAction.DEAD
+		or _teleport_pending or _player.field_time_ms - _teleport_cooldown_until_ms < 0
+		or not _player.combat.passes_field_gate(skill, now_ms)
 	):
 		return
 	var dx: int = int(_player.input.is_held(&"move_right")) - int(_player.input.is_held(&"move_left"))
@@ -69,7 +70,7 @@ func try_teleport_skill(skill_id: int, now_ms: int) -> void:
 		dy = -dy
 	if dx == 0 and dy == 0:
 		return
-	if not _player.can_pay(skill, skill_level, now_ms):
+	if not _player.combat.can_pay(skill, skill_level, now_ms):
 		return
 	var at: Vector2i = _player.controller.get_position()
 	var distance: int = skill.get_value(skill_level, "range")
@@ -84,7 +85,7 @@ func try_teleport_skill(skill_id: int, now_ms: int) -> void:
 		target = _find_teleport_target(distance, dx, dy)
 	if target == null:
 		return
-	_player.pay(0, skill.get_value(skill_level, "mpCon"))
+	_player.combat.pay(0, skill.get_value(skill_level, "mpCon"))
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		OneShotEffect.play(_player, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
@@ -256,8 +257,9 @@ func enter_key_portal() -> void:
 ## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
 func enter_touched_portal() -> void:
 	var portal: PortalData = (
-		_player.portals.find_touch_portal(int(_player.controller.x), int(_player.controller.y)) if _player.portals
-		!= null else null
+		_player.portals.find_touch_portal(int(_player.controller.x), int(_player.controller.y))
+		if _player.portals != null
+		else null
 	)
 	# One request per touch: standing on it doesn't ask again (Phase 3 audit FLD-01).
 	if portal != null and portal != _touched_portal:
