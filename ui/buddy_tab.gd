@@ -545,7 +545,7 @@ func _on_rows_input(event: InputEvent) -> void:
 			selected_id = int(entry["id"])
 			_location = ""
 			if buddy_client.is_online(entry):
-				buddy_client.request(Packet.BUDDY_FIND, { "character_id": selected_id })
+				buddy_client.request(BuddyPackets.FIND, { "character_id": selected_id })
 	refresh()
 
 
@@ -656,7 +656,7 @@ func _delete_group(group: String) -> void:
 	question_wanted.emit(
 		DELETE_GROUP_QUESTION % [group, Buddies.DEFAULT_GROUP],
 		func() -> void:
-			buddy_client.request(Packet.BUDDY_DELETE_GROUP, { "group": group }),
+			buddy_client.request(BuddyPackets.DELETE_GROUP, { "group": group }),
 	)
 
 
@@ -669,14 +669,14 @@ func _move_group(group: String, step: int) -> void:
 		return
 	order[index] = order[other]
 	order[other] = group
-	buddy_client.request(Packet.BUDDY_ORDER, { "groups": order })
+	buddy_client.request(BuddyPackets.ORDER, { "groups": order })
 
 
 func _open_memo(entry: Dictionary) -> void:
 	var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
 	dialog.confirmed.connect(
 		func(memo: String, _unused: String) -> void:
-			buddy_client.request(Packet.BUDDY_MEMO, { "character_id": int(entry["id"]), "memo": memo }),
+			buddy_client.request(BuddyPackets.MEMO, { "character_id": int(entry["id"]), "memo": memo }),
 	)
 	dialog_wanted.emit(dialog)
 
@@ -688,8 +688,8 @@ func _open_panel(group: String) -> void:
 	_panel.confirmed.connect(
 		func(old_name: String, new_name: String, ids: Array) -> void:
 			if not old_name.is_empty() and old_name != new_name:
-				buddy_client.request(Packet.BUDDY_RENAME_GROUP, { "group": old_name, "new_name": new_name })
-			buddy_client.request(Packet.BUDDY_MOVE, { "character_ids": ids, "group": new_name }),
+				buddy_client.request(BuddyPackets.RENAME_GROUP, { "group": old_name, "new_name": new_name })
+			buddy_client.request(BuddyPackets.MOVE, { "character_ids": ids, "group": new_name }),
 	)
 	_panel.notice_wanted.connect(notice_wanted.emit)
 	_panel.closed.connect(refresh)
@@ -710,10 +710,10 @@ func _on_button(button_name: String) -> void:
 				question_wanted.emit(
 					DELETE_QUESTION % entry["name"],
 					func() -> void:
-						buddy_client.request(Packet.BUDDY_DELETE, { "character_id": int(entry["id"]) }),
+						buddy_client.request(BuddyPackets.DELETE, { "character_id": int(entry["id"]) }),
 				)
 		"mystatus":
-			buddy_client.request(Packet.BUDDY_INVISIBLE, { "on": not buddy_client.invisible })
+			buddy_client.request(BuddyPackets.INVISIBLE, { "on": not buddy_client.invisible })
 		"creategroup":
 			_open_panel("")
 		"whisper":

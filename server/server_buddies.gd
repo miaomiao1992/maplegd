@@ -30,29 +30,29 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var social: Dictionary = get_social(character)
 	match int(message.get("action", -1)):
-		Packet.BUDDY_ADD:
+		BuddyPackets.ADD:
 			_add(
 				session,
 				str(message.get("name", "")),
 				str(message.get("group", Buddies.DEFAULT_GROUP)),
 				str(message.get("memo", "")),
 			)
-		Packet.BUDDY_REPLY:
+		BuddyPackets.REPLY:
 			_reply(
 				session,
 				int(message.get("character_id", 0)),
 				bool(message.get("accept", false)),
 				bool(message.get("auto", false)),
 			)
-		Packet.BUDDY_DELETE:
+		BuddyPackets.DELETE:
 			_remove_entry(social["buddies"], int(message.get("character_id", 0)))
 			send_list(session)
-		Packet.BUDDY_MEMO:
+		BuddyPackets.MEMO:
 			var entry: Dictionary = _find_entry(social["buddies"], int(message.get("character_id", 0)))
 			if not entry.is_empty():
 				entry["memo"] = str(message.get("memo", "")).left(MEMO_MAX)
 			send_list(session)
-		Packet.BUDDY_MOVE:
+		BuddyPackets.MOVE:
 			var group: String = _clean_group(str(message.get("group", "")))
 			if group.is_empty():
 				return
@@ -62,7 +62,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 					entry["group"] = group
 			_add_group(social, group)
 			send_list(session)
-		Packet.BUDDY_RENAME_GROUP:
+		BuddyPackets.RENAME_GROUP:
 			var old_name: String = str(message.get("group", ""))
 			var new_name: String = _clean_group(str(message.get("new_name", "")))
 			if old_name == Buddies.DEFAULT_GROUP or new_name.is_empty() or new_name == Buddies.DEFAULT_GROUP:
@@ -74,7 +74,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 			if old_name in order:
 				order[order.find(old_name)] = new_name
 			send_list(session)
-		Packet.BUDDY_DELETE_GROUP:
+		BuddyPackets.DELETE_GROUP:
 			var group: String = str(message.get("group", ""))
 			if group == Buddies.DEFAULT_GROUP:
 				return
@@ -83,7 +83,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 					entry["group"] = Buddies.DEFAULT_GROUP
 			(social["groups"] as Array).erase(group)
 			send_list(session)
-		Packet.BUDDY_ORDER:
+		BuddyPackets.ORDER:
 			var order: Array = []
 			for group: Variant in message.get("groups", []):
 				if str(group) in social["groups"] and not str(group) in order:
@@ -91,21 +91,21 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 			if order.size() == (social["groups"] as Array).size():
 				social["groups"] = order
 			send_list(session)
-		Packet.BUDDY_INVISIBLE:
+		BuddyPackets.INVISIBLE:
 			social["invisible"] = bool(message.get("on", false))
 			send_list(session)
 			_refresh_buddies_of(character)
-		Packet.BUDDY_FIND:
+		BuddyPackets.FIND:
 			_find(session, int(message.get("character_id", 0)))
-		Packet.BLACKLIST_ADD:
+		BuddyPackets.BLACKLIST_ADD:
 			_blacklist_add(session, str(message.get("name", "")), str(message.get("memo", "")))
-		Packet.BLACKLIST_DELETE:
+		BuddyPackets.BLACKLIST_DELETE:
 			var blacklist: Array = social["blacklist"]
 			for index: int in range(blacklist.size() - 1, -1, -1):
 				if str(blacklist[index]["name"]).nocasecmp_to(str(message.get("name", ""))) == 0:
 					blacklist.remove_at(index)
 			send_list(session)
-		Packet.BLACKLIST_MEMO:
+		BuddyPackets.BLACKLIST_MEMO:
 			for entry: Dictionary in social["blacklist"]:
 				if str(entry["name"]).nocasecmp_to(str(message.get("name", ""))) == 0:
 					entry["memo"] = str(message.get("memo", "")).left(MEMO_MAX)
@@ -130,13 +130,13 @@ func on_enter_game(session: ClientSession, previous_channel: int) -> void:
 	send_list(session)
 	var social: Dictionary = get_social(session.character)
 	for request: Dictionary in social["incoming"]:
-		session.send_to_client(Packet.buddy_invite(int(request["id"]), str(request["name"])))
+		session.send_to_client(BuddyPackets.buddy_invite(int(request["id"]), str(request["name"])))
 	if social["invisible"]:
 		return
 	for other: ClientSession in _get_online_buddies_of(session.character):
 		# The login notice: offline → online, or an online buddy moving into your channel (social.md Buddy 5).
 		if previous_channel < 0 or (other.channel == session.channel and previous_channel != session.channel):
-			other.send_to_client(Packet.buddy_login(session.character.stats.character_name))
+			other.send_to_client(BuddyPackets.buddy_login(session.character.stats.character_name))
 		send_list(other)
 
 
@@ -175,7 +175,7 @@ func send_list(session: ClientSession) -> void:
 		)
 		entries.append(record)
 	session.send_to_client(
-		Packet.buddy_list(
+		BuddyPackets.buddy_list(
 			int(social["capacity"]),
 			social["groups"],
 			entries,
@@ -225,30 +225,30 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 	if group.is_empty():
 		group = Buddies.DEFAULT_GROUP
 	if name_text.nocasecmp_to(character.stats.character_name) == 0:
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_SELF))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_SELF))
 		return
 	var target: ClientSession = _world.find_session_by_name(name_text)
 	var stored: Dictionary = _world.store.find_character(name_text) if target == null and _world.store != null else { }
 	if target == null and stored.is_empty():
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_REGISTERED))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED))
 		return
 	var target_id: int = target.character.id if target != null else int(stored["id"])
 	var target_name: String = target.character.stats.character_name if target != null else str(stored["name"])
 	var existing: Dictionary = _find_entry(social["buddies"], target_id)
 	if not existing.is_empty():
 		session.send_to_client(
-			Packet.buddy_result(
+			BuddyPackets.buddy_result(
 				(
-					Packet.BUDDY_RESULT_ALREADY_WAITING
+					BuddyPackets.RESULT_ALREADY_WAITING
 					if existing.get("requested", false)
-					else Packet.BUDDY_RESULT_ALREADY_BUDDY
+					else BuddyPackets.RESULT_ALREADY_BUDDY
 				),
 				target_name,
 			)
 		)
 		return
 	if is_blacklisted(character, target_name):
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_BLACKLISTED, target_name))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_BLACKLISTED, target_name))
 		return
 	var target_social: Dictionary = (
 		get_social(target.character)
@@ -260,15 +260,15 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 		target.character.stats.is_gm() if target != null else int(stored.get("job", 0)) % 1000 / 100 in GM_BRANCHES
 	)
 	if target_gm:
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_GM))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_GM))
 		return
 	if (social["buddies"] as Array).size() >= int(social["capacity"]):
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_LIST_FULL))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_LIST_FULL))
 		return
 	if (target_social.get("buddies", []) as Array).size() >= int(
 		target_social.get("capacity", Buddies.DEFAULT_CAPACITY)
 	):
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_THEIR_LIST_FULL))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_THEIR_LIST_FULL))
 		return
 	(
 		social["buddies"] as Array
@@ -279,10 +279,10 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 		var incoming: Array = get_social(target.character)["incoming"]
 		if _find_entry(incoming, character.id).is_empty():
 			incoming.append(request)
-		target.send_to_client(Packet.buddy_invite(character.id, character.stats.character_name))
+		target.send_to_client(BuddyPackets.buddy_invite(character.id, character.stats.character_name))
 	else:
 		_append_offline_request(target_id, request)
-	session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_SENT, target_name))
+	session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_SENT, target_name))
 	send_list(session)
 
 
@@ -300,10 +300,10 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 			_remove_entry(get_social(requester.character)["buddies"], session.character.id)
 			# Declined by the target's client on its own (Friend Requests off) reads differently (SP 4675).
 			requester.send_to_client(
-				Packet.buddy_result(
-					(Packet.BUDDY_RESULT_NOT_ACCEPTING
+				BuddyPackets.buddy_result(
+					(BuddyPackets.RESULT_NOT_ACCEPTING
 						if automatic
-						else Packet.BUDDY_RESULT_DECLINED),
+						else BuddyPackets.RESULT_DECLINED),
 					session.character.stats.character_name,
 				)
 			)
@@ -312,7 +312,7 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 			_patch_offline_requester(requester_id, session.character.id, false)
 		return
 	if (social["buddies"] as Array).size() >= int(social["capacity"]):
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_LIST_FULL))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_LIST_FULL))
 		return
 	if _find_entry(social["buddies"], requester_id).is_empty():
 		(
@@ -339,17 +339,22 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 func _find(session: ClientSession, character_id: int) -> void:
 	var other: ClientSession = _world.find_session_by_id(character_id)
 	if other == null or not _is_online_to(other.character, session.character.id):
-		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_NOT_FOUND))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_NOT_FOUND))
 	elif other.in_cash_shop:
 		# The footer's "name - Cash Shop" (social.md Whispers 6).
-		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_CASH_SHOP))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_CASH_SHOP))
 	elif other.channel != session.channel:
 		session.send_to_client(
-			Packet.buddy_location(character_id, Packet.FIND_OTHER_CHANNEL, 0, _world.get_channel_name(other.channel))
+			BuddyPackets.buddy_location(
+				character_id,
+				Packet.FIND_OTHER_CHANNEL,
+				0,
+				_world.get_channel_name(other.channel),
+			)
 		)
 	else:
 		var map_id: int = other.field.map_id if other.field != null else other.character.map_id
-		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_MAP, map_id))
+		session.send_to_client(BuddyPackets.buddy_location(character_id, Packet.FIND_MAP, map_id))
 
 
 func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> void:
@@ -360,7 +365,7 @@ func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> 
 		or (_world.store != null and not _world.store.find_character(name_text).is_empty())
 	)
 	if not exists or name_text.nocasecmp_to(session.character.stats.character_name) == 0:
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_REGISTERED))
+		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED))
 		return
 	if is_blacklisted(session.character, name_text) or blacklist.size() >= Buddies.BLACKLIST_CAPACITY:
 		return

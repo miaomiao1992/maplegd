@@ -448,7 +448,7 @@ const DEV_QUEST: String = "quest"
 const DEV_SLOTS: String = "slots"
 ## "name", "level", "closeness", "fullness" of the summoned pet
 const DEV_PET: String = "pet"
-## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
+## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
 ## ("character_id", "name"), a buddy's login notice ("name") and a buddy's location ("character_id", "kind" FIND_*,
@@ -459,19 +459,6 @@ const BUDDY_RESULT: int = CLONE_OP_BASE + 121
 const BUDDY_INVITE: int = CLONE_OP_BASE + 122
 const BUDDY_LOGIN: int = CLONE_OP_BASE + 123
 const BUDDY_LOCATION: int = CLONE_OP_BASE + 124
-const BUDDY_ADD: int = 0
-const BUDDY_REPLY: int = 1
-const BUDDY_DELETE: int = 2
-const BUDDY_MEMO: int = 3
-const BUDDY_MOVE: int = 4
-const BUDDY_RENAME_GROUP: int = 5
-const BUDDY_DELETE_GROUP: int = 6
-const BUDDY_ORDER: int = 7
-const BUDDY_INVISIBLE: int = 8
-const BUDDY_FIND: int = 9
-const BLACKLIST_ADD: int = 10
-const BLACKLIST_DELETE: int = 11
-const BLACKLIST_MEMO: int = 12
 ## Character info and fame (characters.md "Fame"): the info request ("character_id") and its answer ("character_id",
 ## "name", "level", "job", "fame", "look"); a fame request ("character_id", "up") and its result ("result" FAME_*,
 ## "name", "up", "fame", "character_id").
@@ -544,18 +531,6 @@ const FAME_RESULT_LOW_LEVEL: int = 2
 const FAME_RESULT_TODAY: int = 3
 const FAME_RESULT_THIS_MONTH: int = 4
 const FAME_RESULT_RECEIVED: int = 5
-const BUDDY_RESULT_SENT: int = 0
-const BUDDY_RESULT_DECLINED: int = 1
-const BUDDY_RESULT_LIST_FULL: int = 2
-const BUDDY_RESULT_THEIR_LIST_FULL: int = 3
-const BUDDY_RESULT_ALREADY_BUDDY: int = 4
-const BUDDY_RESULT_ALREADY_WAITING: int = 5
-const BUDDY_RESULT_SELF: int = 6
-const BUDDY_RESULT_GM: int = 7
-const BUDDY_RESULT_NOT_REGISTERED: int = 8
-const BUDDY_RESULT_BLACKLISTED: int = 9
-## The target's Friend Requests option is off: its client declined on its own (SP 4675).
-const BUDDY_RESULT_NOT_ACCEPTING: int = 10
 const INVITE_DECLINED: int = 0
 const INVITE_ACCEPTED: int = 1
 ## The invitee's client refused on its own: a dialog was open or the same invite is pending.
@@ -1593,43 +1568,6 @@ static func fame_result(
 		"up": up,
 		"fame": new_fame,
 		"character_id": character_id,
-	}
-
-
-static func buddy_request(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(BUDDY_REQUEST, action, extra)
-
-
-static func buddy_list(capacity: int, groups: Array, entries: Array, invisible: bool, blacklist: Array) -> Dictionary:
-	return {
-		"op": BUDDY_LIST,
-		"capacity": capacity,
-		"groups": groups.duplicate(),
-		"entries": entries,
-		"invisible": invisible,
-		"blacklist": blacklist.duplicate(true),
-	}
-
-
-static func buddy_result(result: int, buddy_name: String = "") -> Dictionary:
-	return { "op": BUDDY_RESULT, "result": result, "name": buddy_name }
-
-
-static func buddy_invite(character_id: int, requester_name: String) -> Dictionary:
-	return { "op": BUDDY_INVITE, "character_id": character_id, "name": requester_name }
-
-
-static func buddy_login(buddy_name: String) -> Dictionary:
-	return { "op": BUDDY_LOGIN, "name": buddy_name }
-
-
-static func buddy_location(character_id: int, kind: int, map_id: int = 0, channel_name: String = "") -> Dictionary:
-	return {
-		"op": BUDDY_LOCATION,
-		"character_id": character_id,
-		"kind": kind,
-		"map_id": map_id,
-		"channel_name": channel_name,
 	}
 
 

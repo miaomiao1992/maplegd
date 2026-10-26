@@ -141,7 +141,7 @@ func add(name_text: String, group: String) -> void:
 	elif is_blacklisted(name_text):
 		hud.show_notice(BLACKLISTED % name_text)
 	else:
-		send(Packet.buddy_request(Packet.BUDDY_ADD, { "name": name_text, "group": group, "memo": "" }))
+		send(BuddyPackets.buddy_request(BuddyPackets.ADD, { "name": name_text, "group": group, "memo": "" }))
 
 
 ## Sends a buddy chat line to the buddies online on any channel, logging it at once (no balloon); with none, the
@@ -164,32 +164,32 @@ func send_chat(text: String) -> void:
 
 
 func request(action: int, extra: Dictionary = { }) -> void:
-	send(Packet.buddy_request(action, extra))
+	send(BuddyPackets.buddy_request(action, extra))
 
 
 func _show_result(result: int, name_text: String) -> void:
 	match result:
-		Packet.BUDDY_RESULT_SENT:
+		BuddyPackets.RESULT_SENT:
 			hud.chat_log.add_line(REQUEST_SENT % name_text, ChatType.SYSTEM)
-		Packet.BUDDY_RESULT_DECLINED:
+		BuddyPackets.RESULT_DECLINED:
 			hud.chat_log.add_line(DECLINED % name_text, ChatType.SYSTEM)
-		Packet.BUDDY_RESULT_LIST_FULL:
+		BuddyPackets.RESULT_LIST_FULL:
 			hud.show_notice(LIST_FULL)
-		Packet.BUDDY_RESULT_THEIR_LIST_FULL:
+		BuddyPackets.RESULT_THEIR_LIST_FULL:
 			hud.show_notice(THEIR_LIST_FULL)
-		Packet.BUDDY_RESULT_ALREADY_BUDDY:
+		BuddyPackets.RESULT_ALREADY_BUDDY:
 			hud.show_notice(ALREADY_BUDDY)
-		Packet.BUDDY_RESULT_ALREADY_WAITING:
+		BuddyPackets.RESULT_ALREADY_WAITING:
 			hud.show_notice(ALREADY_WAITING)
-		Packet.BUDDY_RESULT_SELF:
+		BuddyPackets.RESULT_SELF:
 			hud.show_notice(SELF)
-		Packet.BUDDY_RESULT_GM:
+		BuddyPackets.RESULT_GM:
 			hud.show_notice(GM)
-		Packet.BUDDY_RESULT_NOT_REGISTERED:
+		BuddyPackets.RESULT_NOT_REGISTERED:
 			hud.show_notice(NOT_REGISTERED)
-		Packet.BUDDY_RESULT_BLACKLISTED:
+		BuddyPackets.RESULT_BLACKLISTED:
 			hud.show_notice(BLACKLISTED % name_text)
-		Packet.BUDDY_RESULT_NOT_ACCEPTING:
+		BuddyPackets.RESULT_NOT_ACCEPTING:
 			hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatType.SYSTEM)
 		_:
 			hud.show_notice(UNKNOWN)
@@ -199,16 +199,16 @@ func _show_result(result: int, name_text: String) -> void:
 ## accepts and Cancel declines (expiry answers nothing).
 func _show_invite(requester_id: int, requester: String) -> void:
 	if is_blacklisted(requester):
-		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false })
+		request(BuddyPackets.REPLY, { "character_id": requester_id, "accept": false })
 		return
 	# Friend Requests off: declined on its own, which the requester reads as not accepting (SP 4675).
 	if not GameOptions.get_options().is_on(GameOptions.FRIEND_REQUEST):
-		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false, "auto": true })
+		request(BuddyPackets.REPLY, { "character_id": requester_id, "accept": false, "auto": true })
 		return
 	var notice: RequestNotice = hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
 	notice.answered.connect(
 		func(accepted: bool) -> void:
-			request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": accepted }),
+			request(BuddyPackets.REPLY, { "character_id": requester_id, "accept": accepted }),
 	)
 
 

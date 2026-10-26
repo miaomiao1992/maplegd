@@ -210,7 +210,10 @@ func _on_rows_input(event: InputEvent) -> void:
 						var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
 						dialog.confirmed.connect(
 							func(memo: String, _unused: String) -> void:
-								buddy_client.request(Packet.BLACKLIST_MEMO, { "name": entry["name"], "memo": memo }),
+								buddy_client.request(
+									BuddyPackets.BLACKLIST_MEMO,
+									{ "name": entry["name"], "memo": memo },
+								),
 						)
 						dialog_wanted.emit(dialog),
 				]
@@ -226,7 +229,10 @@ func _on_button(button_name: String) -> void:
 			add_wanted.emit()
 		"delete":
 			if selected >= 0:
-				buddy_client.request(Packet.BLACKLIST_DELETE, { "name": buddy_client.blacklist[selected]["name"] })
+				buddy_client.request(
+					BuddyPackets.BLACKLIST_DELETE,
+					{ "name": buddy_client.blacklist[selected]["name"] },
+				)
 
 
 ## The "Blacklist Information" tooltip of entry [param index] at the cursor [param at] (hidden for −1).

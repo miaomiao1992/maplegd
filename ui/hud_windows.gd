@@ -332,7 +332,7 @@ func open_blacklist_add(name_text: String = "") -> void:
 	dialog.confirmed.connect(
 		func(entered: String, memo: String) -> void:
 			if _hud.buddy_client.find_entry(entered).is_empty():
-				_hud.buddy_client.request(Packet.BLACKLIST_ADD, { "name": entered, "memo": memo })
+				_hud.buddy_client.request(BuddyPackets.BLACKLIST_ADD, { "name": entered, "memo": memo })
 			else:
 				_hud.show_notice(BuddyClient.ON_BUDDY_LIST % entered),
 	)
