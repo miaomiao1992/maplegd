@@ -1,7 +1,8 @@
 ## The background music (decomp/spec/audio.md "BGM"): one track at a time, changed by crossfading. A request for the
 ## track already playing keeps it going; a new one starts at once (at full volume with no fade-in) while the old one
-## fades out; an empty name fades the current one out. Map BGM: looped, fade-out 300 ms, fade-in 0. Its volume is
-## the BGM setting's ([method Sfx.bgm_volume]). Assumed: linear fades.
+## fades out; an empty name fades the current one out. Map BGM: looped, fade-out 300 ms, fade-in 0. It plays on
+## the BGM bus, whose volume is the BGM setting's ([method Sfx.apply_buses]); the player's own volume is only the
+## fades and the music mute. Assumed: linear fades.
 class_name Bgm
 extends Node
 
@@ -32,6 +33,7 @@ func play(track_name: String, fade_out_ms: int = MAP_FADE_OUT_MS, fade_in_ms: in
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_player = AudioStreamPlayer.new()
 	_player.stream = stream
+	_player.bus = Sfx.BGM_BUS
 	add_child(_player)
 	var volume: float = _get_volume()
 	if fade_in_ms > 0:
@@ -42,7 +44,7 @@ func play(track_name: String, fade_out_ms: int = MAP_FADE_OUT_MS, fade_in_ms: in
 	_player.play()
 
 
-## Applies a changed BGM setting to the playing track.
+## Applies the music mute to the playing track (the BGM setting itself is the bus's).
 func refresh_volume() -> void:
 	if _player != null:
 		_player.volume_db = linear_to_db(maxf(_get_volume(), 0.0001))
@@ -60,7 +62,7 @@ func set_muted(mute: bool, fade_in_ms: int = 0) -> void:
 
 
 func _get_volume() -> float:
-	return 0.0 if muted else Sfx.bgm_volume()
+	return 0.0 if muted else 1.0
 
 
 func _fade_out(player: AudioStreamPlayer, fade_ms: int) -> void:

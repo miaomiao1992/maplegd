@@ -8,10 +8,21 @@
 ##   up to 1000 px, else 40 (also with no character).
 ## - Settings (rule 16, Formulas): BGM, general / skill / mob SE each 0–19 (default 15) under a master (default 19);
 ##   the effective volume is 5 · (⌊v · m / 20⌋ + 1), 0 when muted.
+## - Buses (default_bus_layout.tres): each category plays on its own bus (BGM, General, Skill, Mob, all sent to
+##   Master), whose volume is its effective volume ([method apply_buses], on every options change), so a change
+##   reaches sounds already playing. The master setting is already inside each effective volume: Master stays at
+##   0 dB.
 class_name Sfx
 extends RefCounted
 
 enum Category { GENERAL, SKILL, MOB }
+
+## Each category's bus.
+const BUSES: Dictionary[Category, StringName] = {Category.GENERAL: &"General", Category.SKILL: &"Skill",
+	Category.MOB: &"Mob"}
+const BGM_BUS: StringName = &"BGM"
+## The quietest a bus is set (a 0 volume mutes it instead).
+const MIN_LINEAR: float = 0.0001
 
 const DEFAULT_SETTING: int = 15
 const DEFAULT_MASTER: int = 19
@@ -42,9 +53,18 @@ static func effective(setting: int, mute_key: String = "") -> int:
 	return 5 * (setting * master / 20 + 1)
 
 
-## The BGM's volume (0–1).
-static func bgm_volume() -> float:
-	return effective(bgm_setting, "bgm") / 100.0
+## Sets each category bus to its effective volume (muted at 0). Buses missing from the layout are skipped.
+static func apply_buses() -> void:
+	var volumes: Dictionary[StringName, int] = {BGM_BUS: effective(bgm_setting, "bgm"),
+		BUSES[Category.GENERAL]: effective(general_setting, "general"),
+		BUSES[Category.SKILL]: effective(skill_setting, "skill"), BUSES[Category.MOB]: effective(mob_setting, "mob")}
+	for bus: StringName in volumes:
+		var index: int = AudioServer.get_bus_index(bus)
+		if index < 0:
+			continue
+		var volume: float = volumes[bus] / 100.0
+		AudioServer.set_bus_mute(index, volume <= 0.0)
+		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, MIN_LINEAR)))
 
 
 ## Plays [param sound_name] from [param node]'s tree, unless it played less than [param gap_ms] ago. With a world
@@ -60,13 +80,17 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = 
 	if stream == null:
 		return
 	_last_played[sound_name] = now
-	var volume: float = _category_volume(sound_name) / 100.0 * scale
+	# A muted category plays nothing; else the category's volume is its bus's.
+	if _category_volume(sound_name) <= 0:
+		return
+	var volume: float = scale
 	if at != null:
 		volume *= get_distance_volume(at) / 100.0
 	if volume <= 0.0:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
+	player.bus = BUSES[_get_category(sound_name)]
 	player.volume_db = linear_to_db(volume)
 	player.finished.connect(player.queue_free)
 	# Deferred, with autoplay: the root may be busy adding children (a sound asked for while a map loads).

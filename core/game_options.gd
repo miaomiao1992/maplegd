@@ -191,6 +191,7 @@ func apply() -> void:
 	Sfx.skill_setting = get_value("volume_skill")
 	Sfx.muted = {"master": is_on("mute_master"), "bgm": is_on("mute_bgm"), "general": is_on("mute_se"),
 		"mob": is_on("mute_mob"), "skill": is_on("mute_skill")}
+	Sfx.apply_buses()
 	applied.emit()
 
 
