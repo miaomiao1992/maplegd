@@ -169,7 +169,9 @@ var npc_dialog: NpcDialog:
 	get:
 		return dialogs.npc_dialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
-var trade_window: Control
+var trade_window: Control:
+	get:
+		return rooms.trade_window
 ## The HUD's root (sized to the window at the UI scale) and its layers (see the class doc).
 var _root: Control
 var _overlay_layer: Control
@@ -200,11 +202,12 @@ var quest_notices := QuestProgressNotices.new()
 var weather_started_ms: int = -WeatherItems.START_GAP_MS
 ## The screen message lines ([ScreenMessages]).
 var screen_messages: ScreenMessages
-## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
-var cash_shop_stage: CashShopStage
+## The Cash Shop stage while it shows ([method show_cash_shop]).
+var cash_shop_stage: CashShopStage:
+	get:
+		return rooms.cash_shop_stage
 ## What Esc does in the Cash Shop when no dialog is open (asks to leave).
 var cash_shop_escape: Callable
-var _cash_shop_hidden: Array[CanvasItem] = []
 ## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
 ## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
 var world_overlay := Node2D.new()
@@ -218,6 +221,8 @@ var escape_stack: EscapeStack
 var placement: PlacementTracker
 ## The windows: adding, toggling and raising them ([HudWindows]).
 var windows: HudWindows
+## The shop and storage window, the Cash Shop, the right-click menus and the dev tools ([RoomHost]).
+var rooms: RoomHost
 
 
 ## A new HUD from its saved scene.
@@ -240,6 +245,8 @@ func _take_layers() -> void:
 	escape_stack = EscapeStack.new(_root)
 	placement = PlacementTracker.new(_root)
 	windows = HudWindows.new(self, _window_layer, _bar_layer, _popups, _root)
+	rooms = RoomHost.new(self, _window_layer, _menus, _popups, _root)
+	rooms.holds_released.connect(_release_holds)
 	menu_actions = MenuActions.new(self)
 	dialogs = DialogHost.new(_modal_layer, _window_layer, _root)
 	dialogs.key_router = key_router
@@ -430,10 +437,7 @@ func is_text_input_focused() -> bool:
 
 ## Adds the admin dev tools [param window] (hidden; Esc closes it through [param close]).
 func add_dev_tools_window(window: Control, close: Callable) -> void:
-	window.visible = false
-	_window_layer.add_child(window)
-	window.position = ((_root.size - window.size) / 2.0).floor()
-	escape_stack.track(window, close)
+	rooms.add_dev_tools_window(window, close)
 
 
 ## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
@@ -455,7 +459,7 @@ func show_ticker(text: String) -> void:
 
 ## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
 func add_overlay(overlay: Control) -> void:
-	_window_layer.add_child(overlay)
+	rooms.add_overlay(overlay)
 
 
 ## Shows the Character Info window for [param info] (made on first use; Esc closes it).
@@ -474,19 +478,13 @@ func set_fame_blocked(blocked: bool) -> void:
 
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
 func show_context_menu(items: Array[Array], at: Vector2) -> void:
-	var menu := UiContextMenu.open(items, at - _root.get_global_rect().position)
-	_menus.add_child(menu)
+	rooms.show_context_menu(items, at)
 
 
 ## Opens the user menu (a right-click on another character; ui.md 30) of [param items] at [param at] (the HUD
 ## window's pixels).
 func show_user_menu(items: Array[Array], at: Vector2) -> void:
-	var menu := UiContextMenu.open_user(
-		items,
-		_root.get_global_transform_with_canvas().affine_inverse() * at,
-		_root.size,
-	)
-	_menus.add_child(menu)
+	rooms.show_user_menu(items, at)
 
 
 ## Opens the Options window (modal, centered; ui-windows.md 73d), one at a time.
@@ -526,38 +524,17 @@ func show_notice(text: String) -> void:
 ## Shows the Cash Shop [param stage] centered over everything the field shows (the field's windows hide until
 ## [method close_cash_shop]).
 func show_cash_shop(stage: CashShopStage) -> void:
-	close_cash_shop()
-	_cash_shop_hidden.clear()
-	for item: CanvasItem in get_layer_items():
-		if item.visible:
-			_cash_shop_hidden.append(item)
-			item.visible = false
-	cash_shop_stage = stage
-	_window_layer.add_child(stage)
-	_place_cash_shop()
+	rooms.show_cash_shop(stage)
 
 
 ## Takes the Cash Shop away and shows the field's windows again.
 func close_cash_shop() -> void:
-	if is_instance_valid(cash_shop_stage):
-		cash_shop_stage.queue_free()
-	cash_shop_stage = null
-	for item: CanvasItem in _cash_shop_hidden:
-		if is_instance_valid(item):
-			item.visible = true
-	_cash_shop_hidden.clear()
+	rooms.close_cash_shop()
 
 
 ## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc.
 func show_cash_shop_dialog(dialog: Control) -> void:
-	_window_layer.add_child(dialog)
-	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
-	escape_stack.push(dialog, dialog.queue_free, false)
-
-
-func _place_cash_shop() -> void:
-	if is_instance_valid(cash_shop_stage):
-		cash_shop_stage.position = ((_root.size - CashShopStage.STAGE_SIZE) / 2.0).floor() + CashShopStage.STAGE_OFFSET
+	rooms.show_cash_shop_dialog(dialog)
 
 
 ## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs on Yes, [param on_no] on No.
@@ -575,20 +552,7 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 ## work, while the field locks the character's keys and clicks; ui-drawing.md "Shop behavior"), letting go of a
 ## dragged item; its prompts go to the number and yes / no dialogs, its notices to a notice dialog.
 func show_trade_window(window: Control) -> void:
-	close_trade_window()
-	trade_window = window
-	window.set(&"tool_tip_layer", _popups)
-	window.connect(&"notice_wanted", show_notice)
-	window.connect(&"number_wanted", ask_number)
-	window.connect(
-		&"confirm_wanted",
-		func(text: String, on_yes: Callable) -> void:
-			ask_yes_no(text, on_yes),
-	)
-	_release_holds()
-	_window_layer.add_child(window)
-	WindowPlacement.register(window)
-	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
+	rooms.show_trade_window(window)
 
 
 ## Shows a fading "Quest Complete!" notice for quest [param quest_name], above the ones already showing.
@@ -636,24 +600,17 @@ func _count_fade_notices() -> int:
 
 
 func is_trade_window_open() -> bool:
-	return is_instance_valid(trade_window) and not trade_window.is_queued_for_deletion()
+	return rooms.is_trade_window_open()
 
 
 ## Whether an item dialog is open: the NPC shop or storage, a trade or a player shop (items.md 5 Portable Storage 2).
 func is_item_dialog_open() -> bool:
-	if is_trade_window_open():
-		return true
-	for room: Node in escape_stack.windows:
-		if (room is TradeWindow or room is PlayerShopWindow) and not room.is_queued_for_deletion():
-			return true
-	return false
+	return rooms.is_item_dialog_open()
 
 
 ## Closes the shop or storage window (its Exit, Esc or a map change).
 func close_trade_window() -> void:
-	if is_instance_valid(trade_window):
-		trade_window.queue_free()
-	trade_window = null
+	rooms.close_trade_window()
 
 
 ## Shows the channel window ([method HudWindows.show_channel_window]).
@@ -975,7 +932,7 @@ func _fit() -> void:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
 	screen_messages.place()
-	_place_cash_shop()
+	rooms.place_cash_shop()
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
 	if old_screen != _root.size:
 		placement.restore_for_new_resolution()
