@@ -170,7 +170,7 @@ static func _give(server: GameServer, session: ClientSession, command: String, a
 			var stats: CharacterStats = target.character.stats
 			# A GM edit clamps to 0..the meso cap (CW mesos are 64-bit; drops.md 28).
 			stats.meso = clampi(stats.meso + amount, 0, ServerCharacter.MESO_CAP)
-			target.send_to_client(Packet.stat_changed(target.character.get_stat_values(["meso"])))
+			target.send_to_client(CharacterPackets.stat_changed(target.character.get_stat_values(["meso"])))
 			_reply(session, "%s now has %d mesos." % [target_name, stats.meso])
 		"mp":
 			var points: int = maxi(ServerCashShop.get_points(target) + amount, 0)
@@ -258,7 +258,7 @@ static func _heal(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	character.stats.hp = character.get_max_hp()
 	character.stats.mp = character.get_max_mp()
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp", "mp"])))
 
 
 ## /notice <text>: the scrolling notice for everyone in the world (kept for those who log in later); no text

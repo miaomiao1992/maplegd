@@ -1224,7 +1224,7 @@ func _spawn_player() -> void:
 	player.seats = data.seats
 	player.sit_requested.connect(
 		func(seat: int, chair: int) -> void:
-			send(Packet.sit(seat, chair)),
+			send(CharacterPackets.sit(seat, chair)),
 	)
 	# House furniture seats (housing.md 14).
 	player.furniture_sit = func() -> bool:

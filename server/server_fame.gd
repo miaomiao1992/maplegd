@@ -75,7 +75,7 @@ static func give(session: ClientSession, message: Dictionary) -> void:
 	given[key] = now
 	var stats: CharacterStats = target.character.stats
 	stats.fame += 1 if up else -1
-	target.send_to_client(Packet.stat_changed(target.character.get_stat_values(["fame"])))
+	target.send_to_client(CharacterPackets.stat_changed(target.character.get_stat_values(["fame"])))
 	target.send_to_client(FamePackets.fame_result(FamePackets.RESULT_RECEIVED, giver.stats.character_name, up))
 	session.send_to_client(
 		FamePackets.fame_result(FamePackets.RESULT_GIVEN, stats.character_name, up, stats.fame, target.character.id)

@@ -439,7 +439,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			session.send_to_client(SkillPackets.skill_cooldown(skill_id, cooltime))
 		if skill != null:
 			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
-			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+			session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp", "mp"])))
 			# An item cost (Three Snails' shell; skills.md 8) comes out of the inventory.
 			var item_id: int = skill.get_value(skill_level, "itemCon")
 			if item_id > 0:
@@ -624,7 +624,7 @@ func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 		GameServer.unlock(session)
 		return
 	character.stats.meso -= amount
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"]), true))
 	var x: int = int(message.get("x", character.x))
 	drop_from_character(character, 0, 1, amount, x, int(message.get("y", character.y)))
 
@@ -712,7 +712,7 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 			if not by_pet:
 				_refuse_pickup(session, Packet.PICKUP_MESO_CAP)
 			return
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), not by_pet))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"]), not by_pet))
 		session.send_to_client(MessagePackets.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
@@ -959,7 +959,7 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 		return
 	var changed: Array[String] = character.gain_exp(share + bonus, _server.exp_table)
 	session.send_to_client(MessagePackets.inc_exp(share, best, false, bonus))
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed)))
 
 
 ## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
@@ -1473,9 +1473,9 @@ func _relay_growth() -> void:
 		var stats: CharacterStats = session.character.stats
 		var relayed: Array = _relayed_growth.get(session, [stats.level, stats.job])
 		if stats.level > int(relayed[0]):
-			session.send_to_client(Packet.auto_screenshot(LEVEL_UP_SHOT_MS))
+			session.send_to_client(CharacterPackets.auto_screenshot(LEVEL_UP_SHOT_MS))
 		elif stats.job != int(relayed[1]):
-			session.send_to_client(Packet.auto_screenshot(JOB_CHANGED_SHOT_MS))
+			session.send_to_client(CharacterPackets.auto_screenshot(JOB_CHANGED_SHOT_MS))
 		if stats.level > int(relayed[0]):
 			broadcast_others(
 				session,

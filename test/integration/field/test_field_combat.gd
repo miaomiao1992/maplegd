@@ -86,7 +86,7 @@ func test_kill_removes_the_mob_and_gives_exp_with_a_level_up() -> void:
 	assert_eq(changes.size(), 1)
 	assert_snapshot("field/combat_level_up_stats", changes[0])
 	# The field's growth relay runs in the same tick: the level-up screenshot.
-	assert_true(Packet.auto_screenshot(ServerField.LEVEL_UP_SHOT_MS) in replies)
+	assert_true(CharacterPackets.auto_screenshot(ServerField.LEVEL_UP_SHOT_MS) in replies)
 
 
 func test_kill_snapshot_of_the_whole_reply() -> void:
@@ -227,7 +227,7 @@ func test_skill_attack_spends_mp_and_its_item() -> void:
 	assert_eq(session.character.stats.mp, 2, "5 MP − 3")
 	assert_eq(session.character.inventory.count_item(SNAIL_SHELL), 2)
 	var expected: Array[Dictionary] = [
-		Packet.stat_changed({ "hp": 50, "mp": 2 }),
+		CharacterPackets.stat_changed({ "hp": 50, "mp": 2 }),
 		InventoryPackets.inventory_operation(ItemData.Tab.ETC, { 1: [SNAIL_SHELL, 2] }),
 		MobPackets.mob_hp_indicator(mob.id, 92),
 	]

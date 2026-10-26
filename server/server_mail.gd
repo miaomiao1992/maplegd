@@ -93,10 +93,10 @@ static func _claim(server: GameServer, session: ClientSession, mail: Dictionary)
 		Mail.TYPE_MESOS:
 			# Anything past the cap is lost.
 			character.add_mesos(mini(int(mail["mesos"]), ServerCharacter.MESO_CAP - character.stats.meso))
-			session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+			session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"])))
 			return MailPackets.RESULT_MESOS
 		Mail.TYPE_EXP:
 			var changed: Array[String] = character.gain_exp(int(mail["exp"]), server.exp_table)
-			session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+			session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed)))
 			return MailPackets.RESULT_EXP
 	return MailPackets.RESULT_FAILED

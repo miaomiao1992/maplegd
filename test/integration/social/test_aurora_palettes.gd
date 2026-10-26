@@ -54,7 +54,7 @@ func test_an_exchangeable_crate_item_trades_for_one_stamp() -> void:
 
 func test_a_bound_item_or_a_full_use_tab_keeps_it() -> void:
 	var bound: int = put_deco(HAT, { })
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	assert_eq(act(CashShopRules.Action.EXCHANGE_STAMP, { "slot": bound }), refused)
 	var crate_item: int = put_deco(HAT, { Crates.EXCHANGEABLE_KEY: true }, 2)
 	Social.fill_tab(ann, USE, Social.RED_POTION)
@@ -99,7 +99,7 @@ func test_other_use_items_only_free_the_client() -> void:
 	var slot: int = Social.give(ann, Social.RED_POTION)
 	assert_eq(
 		act(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot }),
-		[Packet.stat_changed({ }, true)],
+		[CharacterPackets.stat_changed({ }, true)],
 	)
 
 
@@ -180,7 +180,7 @@ func test_a_refused_palette_is_kept() -> void:
 		replies,
 		[
 			CashShopPackets.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }),
-			Packet.stat_changed({ }, true),
+			CharacterPackets.stat_changed({ }, true),
 		],
 	)
 	assert_true(ann.character.inventory.has(Palettes.MYSTERY_PALETTE))

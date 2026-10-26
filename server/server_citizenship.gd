@@ -104,7 +104,7 @@ static func reactivate(session: ClientSession, town: int) -> bool:
 	if stats.meso < REACTIVATION_FEE or not join(session, town):
 		return false
 	stats.meso -= REACTIVATION_FEE
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return true
 
 

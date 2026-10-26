@@ -240,7 +240,7 @@ func _put_mesos(session: ClientSession, amount: int) -> void:
 		return
 	session.character.add_mesos(-amount)
 	trade.mesos[side] += amount
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	_send_both(
 		trade,
 		func(viewer: int) -> Dictionary:
@@ -303,7 +303,7 @@ func _complete(trade: Trade) -> void:
 		var received: int = offered - get_fee(offered)
 		if received > 0:
 			session.character.add_mesos(received)
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+			session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 		session.send_to_client(
 			TradePackets.trade_event(
 				TradePackets.EVENT_RESULT,
@@ -357,7 +357,7 @@ func _return_all(trade: Trade) -> void:
 		_give_items(session, trade.items[side])
 		if trade.mesos[side] > 0:
 			session.character.stats.meso += trade.mesos[side]
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+			session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 		trade.mesos[side] = 0
 		var cells: Array = trade.items[side]
 		cells.fill([])

@@ -194,7 +194,7 @@ static func _set_stats(session: ClientSession, values: Dictionary) -> void:
 	for key: String in ["hp", "mp"]:
 		if key not in changed:
 			changed.append(key)
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(changed)))
 
 
 ## Sets the skin, face and hair (only the ones given and converted).
@@ -250,4 +250,4 @@ static func _set_pet(session: ClientSession, message: Dictionary) -> void:
 
 
 static func _notice(session: ClientSession, text: String) -> void:
-	session.send_to_client(Packet.notice(text))
+	session.send_to_client(CharacterPackets.notice(text))

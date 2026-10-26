@@ -73,7 +73,7 @@ func test_buying_potions() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 5] }),
-		Packet.stat_changed({ "meso": 750 }),
+		CharacterPackets.stat_changed({ "meso": 750 }),
 		_result(ShopPackets.OK),
 	]
 	assert_eq(replies, expected)
@@ -135,7 +135,7 @@ func test_selling_and_buying_back() -> void:
 	harness.send(session, ShopPackets.shop_sell(ItemData.Tab.USE, 1, RED_POTION, 4))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 6] }))
-	assert_eq(replies[1], Packet.stat_changed({ "meso": price }))
+	assert_eq(replies[1], CharacterPackets.stat_changed({ "meso": price }))
 	assert_eq(replies[2], _result(ShopPackets.OK))
 	assert_eq(replies[3]["buy_back"], [{ "item_id": RED_POTION, "count": 4, "price": price }])
 	assert_eq(price, 20, "5 mesos each")
@@ -160,7 +160,7 @@ func test_recharging_stars() -> void:
 	# 400 missing × 0.3 a star = 120 mesos.
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [SUBI, 500] }),
-		Packet.stat_changed({ "meso": 880 }),
+		CharacterPackets.stat_changed({ "meso": 880 }),
 		_result(ShopPackets.OK),
 	]
 	assert_eq(replies, expected)
@@ -209,7 +209,7 @@ func test_storing_an_item_takes_the_fee() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }),
-		Packet.stat_changed({ "meso": 400 }),
+		CharacterPackets.stat_changed({ "meso": 400 }),
 		StoragePackets.storage_result(
 			StoragePackets.PUT_DONE,
 			{
@@ -262,7 +262,7 @@ func test_storage_mesos() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 1000)
 	harness.send(session, StoragePackets.storage_mesos(-300))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], Packet.stat_changed({ "meso": 700 }))
+	assert_eq(replies[0], CharacterPackets.stat_changed({ "meso": 700 }))
 	assert_eq(int(replies[1]["code"]), StoragePackets.MESOS_DONE)
 	assert_eq(int(session.character.storage["mesos"]), 300)
 	harness.send(session, StoragePackets.storage_mesos(301))

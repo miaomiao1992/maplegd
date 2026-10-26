@@ -38,4 +38,4 @@ static func _recover(server: GameServer, session: ClientSession, skill_id: int) 
 	stats.mp = mini(stats.mp + max_mp * skill.get_value(level, "y") / 100, max_mp)
 	if healed > 0:
 		session.send_to_client(UserEffectPackets.user_effect_heal(healed))
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp", "mp"])))

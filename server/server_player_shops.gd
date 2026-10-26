@@ -276,9 +276,9 @@ func _buy(shop: Shop, seat: int, index: int, bundles: int) -> void:
 		_send_result(buyer, PlayerShopPackets.RESULT_FULL)
 		return
 	buyer.character.add_mesos(-total)
-	buyer.send_to_client(Packet.stat_changed(buyer.character.get_stat_values(["meso"])))
+	buyer.send_to_client(CharacterPackets.stat_changed(buyer.character.get_stat_values(["meso"])))
 	owner.character.add_mesos(received)
-	owner.send_to_client(Packet.stat_changed(owner.character.get_stat_values(["meso"])))
+	owner.send_to_client(CharacterPackets.stat_changed(owner.character.get_stat_values(["meso"])))
 	listing["bundles"] = int(listing["bundles"]) - bundles
 	shop.total_sales += total
 	shop.total_received += received

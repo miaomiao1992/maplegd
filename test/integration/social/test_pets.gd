@@ -104,7 +104,7 @@ func test_summoning_shows_the_pet_to_everyone() -> void:
 	assert_eq(int(seen["character_id"]), owner_session.character.id)
 	assert_false(seen.has("pet"), "the others don't get the record")
 	assert_true(bool(record()["summoned"]))
-	assert_eq(Harness.with_op(replies[0], Packet.STAT_CHANGED), [Packet.stat_changed({ }, true)])
+	assert_eq(Harness.with_op(replies[0], Packet.STAT_CHANGED), [CharacterPackets.stat_changed({ }, true)])
 
 
 func test_the_first_summon_of_a_new_pet_opens_cloys_intro() -> void:
@@ -128,7 +128,7 @@ func test_summoning_the_pet_again_puts_it_away() -> void:
 
 func test_summoning_a_non_pet_slot_only_frees_the_client() -> void:
 	var replies: Array = act(Pets.Action.SUMMON, { "slot": 20 })
-	assert_eq(replies[0], [Packet.stat_changed({ }, true)])
+	assert_eq(replies[0], [CharacterPackets.stat_changed({ }, true)])
 
 
 func test_a_dead_pet_is_a_doll() -> void:
@@ -198,10 +198,10 @@ func test_feeding_a_hungry_pet_fills_it_and_raises_closeness() -> void:
 func test_food_needs_a_pet_and_the_right_slot() -> void:
 	var food_slot: int = Social.give(owner_session, PET_FOOD, 1)
 	var replies: Array = act(Pets.Action.FEED, { "slot": food_slot, "item_id": PET_FOOD })
-	assert_eq(replies[0], [Packet.stat_changed({ }, true)])
+	assert_eq(replies[0], [CharacterPackets.stat_changed({ }, true)])
 	summon()
 	replies = act(Pets.Action.FEED, { "slot": food_slot + 1, "item_id": PET_FOOD })
-	assert_eq(replies[0], [Packet.stat_changed({ }, true)])
+	assert_eq(replies[0], [CharacterPackets.stat_changed({ }, true)])
 	assert_eq(owner_session.character.inventory.count_item(PET_FOOD), 1)
 
 
@@ -317,7 +317,7 @@ func test_the_hp_pouch_uses_a_potion_only_with_the_skill() -> void:
 	)
 	assert_eq(
 		Social.exchange(harness, owner_session, message, everyone())[0],
-		[Packet.stat_changed({ }, true)],
+		[CharacterPackets.stat_changed({ }, true)],
 	)
 	pet()["skill"] = Pets.SKILL_CONSUME_HP
 	Social.exchange(harness, owner_session, message, everyone())

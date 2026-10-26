@@ -134,7 +134,7 @@ func clear(stage: int) -> void:
 		if session.character.id in members and session.character.stats.hp > 0:
 			var changed: Array[String] = session.character.gain_exp(CLEAR_EXP[stage - 1], server.exp_table)
 			session.send_to_client(MessagePackets.inc_exp(CLEAR_EXP[stage - 1], true, true))
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+			session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(changed)))
 
 
 ## A wrong answer on stage [param stage]: the wrong screen and the Failed sound.

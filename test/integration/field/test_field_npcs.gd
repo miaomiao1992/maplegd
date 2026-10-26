@@ -110,7 +110,7 @@ func test_cab_takes_a_beginner_to_lith_for_a_tenth() -> void:
 	assert_snapshot("field/npcs_cab_dialogs", dialogs)
 	assert_eq(session.character.stats.meso, 920, "800 / 10")
 	var last: Array[Dictionary] = ride[2]
-	assert_eq(last[0], Packet.stat_changed({ "meso": 920 }))
+	assert_eq(last[0], CharacterPackets.stat_changed({ "meso": 920 }))
 	assert_eq(int(last[-1]["op"]), Packet.SET_FIELD)
 	assert_eq(int(last[-1]["map_id"]), LITH_HARBOR)
 	assert_null(session.character.conversation)

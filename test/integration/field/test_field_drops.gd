@@ -83,7 +83,7 @@ func test_pickup_before_the_drop_lands_is_refused() -> void:
 	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var expected: Array[Dictionary] = [
 		MessagePackets.pickup_result(Packet.PICKUP_UNAVAILABLE),
-		Packet.stat_changed({ }, true),
+		CharacterPackets.stat_changed({ }, true),
 	]
 	assert_eq(harness.step(session), expected)
 	assert_true(session.field.drops.has(drop.id))
@@ -123,7 +123,7 @@ func test_pickup_out_of_reach_only_unlocks() -> void:
 		session,
 		DropPackets.drop_pickup(drop.id, drop.x + ServerField.PICKUP_REACH + 1, drop.y),
 	)
-	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	assert_true(session.field.drops.has(drop.id))
 
 
@@ -140,7 +140,7 @@ func test_another_character_cannot_take_an_owned_drop() -> void:
 	harness.tick()
 	var expected: Array[Dictionary] = [
 		MessagePackets.pickup_result(Packet.PICKUP_UNAVAILABLE),
-		Packet.stat_changed({ }, true),
+		CharacterPackets.stat_changed({ }, true),
 	]
 	assert_eq(Harness.take(thief), expected)
 
@@ -176,7 +176,7 @@ func test_meso_drop_and_pickup_by_another_character() -> void:
 	harness.send(dropper, InventoryPackets.meso_drop(100, 50, 0))
 	var replies: Array[Dictionary] = harness.step(dropper)
 	assert_eq(dropper.character.stats.meso, 400)
-	assert_eq(replies[0], Packet.stat_changed({ "meso": 400 }, true))
+	assert_eq(replies[0], CharacterPackets.stat_changed({ "meso": 400 }, true))
 	var drop: ServerDrop = _only_drop(dropper)
 	assert_eq(drop.meso, 100)
 	assert_eq(drop.item_id, 0)
@@ -187,7 +187,7 @@ func test_meso_drop_and_pickup_by_another_character() -> void:
 	harness.send(finder, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	harness.tick()
 	var picked: Array[Dictionary] = Harness.take(finder)
-	assert_eq(picked[0], Packet.stat_changed({ "meso": 100 }, true))
+	assert_eq(picked[0], CharacterPackets.stat_changed({ "meso": 100 }, true))
 	assert_eq(picked[1], MessagePackets.pickup_result(Packet.PICKUP_MESOS, 0, 100))
 	assert_eq(finder.character.stats.meso, 100)
 
@@ -198,7 +198,7 @@ func test_meso_drop_limits() -> void:
 		Helpers.HENESYS,
 		Helpers.make_stats("Limits", 1, 0, 50000),
 	)
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	harness.send(session, InventoryPackets.meso_drop(ServerField.MESO_DROP_MIN - 1, 0, 0))
 	assert_eq(harness.step(session), refused, "below the minimum")
 	harness.send(session, InventoryPackets.meso_drop(ServerField.MESO_DROP_MAX + 1, 0, 0))
@@ -223,7 +223,7 @@ func test_no_drop_map_refuses_meso_and_item_drops() -> void:
 		{ RED_POTION: 5 },
 	)
 	harness.send(session, InventoryPackets.meso_drop(100, 0, 0))
-	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	harness.send(session, InventoryPackets.item_move(ItemData.Tab.USE, 1, 0, 1))
 	var refused: Dictionary = InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true)
 	assert_eq(harness.step(session), [refused] as Array[Dictionary])
@@ -295,7 +295,7 @@ func test_pickup_with_a_full_tab_is_refused() -> void:
 	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var expected: Array[Dictionary] = [
 		MessagePackets.pickup_result(Packet.PICKUP_INVENTORY_FULL),
-		Packet.stat_changed({ }, true),
+		CharacterPackets.stat_changed({ }, true),
 	]
 	assert_eq(harness.step(session), expected)
 	assert_true(session.field.drops.has(drop.id))
@@ -399,7 +399,7 @@ func test_meso_pickup_past_the_cap_is_refused_and_the_drop_stays() -> void:
 	harness.send(capped, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	assert_eq(
 		harness.step(capped),
-		[MessagePackets.pickup_result(Packet.PICKUP_MESO_CAP), Packet.stat_changed({ }, true)]
+		[MessagePackets.pickup_result(Packet.PICKUP_MESO_CAP), CharacterPackets.stat_changed({ }, true)]
 		as Array[Dictionary],
 	)
 	assert_eq(capped.character.stats.meso, ServerCharacter.MESO_CAP - 99)

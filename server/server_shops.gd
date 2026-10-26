@@ -167,7 +167,7 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 	if GameServer.give_item(session, row.item_id, count).is_empty():
 		return ShopPackets.INVENTORY_FULL
 	session.character.add_mesos(-cost)
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return ShopPackets.OK
 
 
@@ -200,7 +200,7 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	if not ItemData.is_one_of_a_kind(int(sold[0])):
 		get_buy_back(session.character).append({ "entry": sold, "price": gain })
 	session.character.add_mesos(gain)
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return ShopPackets.OK
 
 
@@ -232,7 +232,7 @@ static func _buy_back(session: ClientSession, index: int) -> int:
 		return ShopPackets.INVENTORY_FULL
 	buy_back.remove_at(index)
 	session.character.add_mesos(-price)
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return ShopPackets.OK
 
 
@@ -260,5 +260,5 @@ static func _recharge(session: ClientSession, slot: int) -> int:
 	session.character.add_mesos(-cost)
 	held[1] = item.get_slot_max()
 	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return ShopPackets.OK

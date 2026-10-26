@@ -70,7 +70,7 @@ func test_a_face_coupon_of_the_current_face_is_refused() -> void:
 	styler.character.appearance["face"] = 22000
 	var slot: int = Social.give(styler, FACE_COUPON)
 	harness.send(styler, InventoryPackets.use_item(slot, FACE_COUPON))
-	assert_eq(harness.step(styler), [Packet.stat_changed({ }, true)])
+	assert_eq(harness.step(styler), [CharacterPackets.stat_changed({ }, true)])
 	assert_true(styler.character.inventory.has(FACE_COUPON))
 
 

@@ -276,7 +276,7 @@ func leave_field(session: ClientSession) -> void:
 
 ## Answers a request that changes nothing, so the client may send the next one (an empty "exclusive" stat change).
 static func unlock(session: ClientSession) -> void:
-	session.send_to_client(Packet.stat_changed({ }, true))
+	session.send_to_client(CharacterPackets.stat_changed({ }, true))
 
 
 ## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger) and sends the slot as it
@@ -470,7 +470,7 @@ func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
 		session.field.broadcast_others(session, UserPackets.user_chair(session.character.id, seat_id, chair_id))
 	session.character.seat_id = seat_id
 	session.character.chair_id = chair_id
-	session.send_to_client(Packet.sit_result(seat_id, chair_id))
+	session.send_to_client(CharacterPackets.sit_result(seat_id, chair_id))
 
 
 ## The clocks of the map [param session] just entered (field.md "Clocks"): a timeLimit map gets a type-2 timer
@@ -597,7 +597,7 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 	if book_exp > 0:
 		changed.append_array(character.gain_exp(book_exp, exp_table))
 		session.send_to_client(MessagePackets.inc_exp(book_exp, true))
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed), true))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed), true))
 	var seconds: int = int(item.info.get("useCooldown", 0))
 	if seconds > 0:
 		var group: int = _get_cooldown_group(item)
@@ -654,16 +654,16 @@ func _on_death(session: ClientSession) -> void:
 	# No charm is used where no EXP would be lost (fixed live on Aug 7; cw-systems.md 7).
 	character.charm_used = not protected and _use_safety_charm(session)
 	if character.charm_used:
-		session.send_to_client(Packet.safety_charm_used(SAFETY_CHARM))
+		session.send_to_client(CharacterPackets.safety_charm_used(SAFETY_CHARM))
 	elif not protected and exp_table != null:
 		var needed: int = exp_table.get_exp_to_next(stats.level)
 		var lost: int = mini(int(floorf(needed * (5.0 + 20.0 / maxi(stats.luck, 1)) / 100.0)), stats.experience)
 		stats.experience -= lost
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["experience"])))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["experience"])))
 		if lost > 0:
-			session.send_to_client(Packet.exp_changed(-lost))
+			session.send_to_client(CharacterPackets.exp_changed(-lost))
 	ServerBuffs.reset_all(session)
-	session.send_to_client(Packet.death_dialog(false))
+	session.send_to_client(CharacterPackets.death_dialog(false))
 
 
 ## Uses up a Safety Charm from the Cash tab, if there is one.
@@ -692,7 +692,7 @@ func _revive_in_town(session: ClientSession) -> void:
 		stats.hp = mini(REVIVE_HP, character.get_max_hp())
 	character.charm_used = false
 	# HP first: a character still at 0 HP on arrival would die again (decomp death.md 6).
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 	set_field(session, target)
 
 
@@ -722,7 +722,7 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		# A chair's recoveryHP adds to the tick while sitting on it (characters.md "Not settled"; Phase 3 audit LIF-06).
 		var chair_hp: int = _get_chair_recovery(character, "recoveryHP")
 		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate) + chair_hp, character.get_max_hp())
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
 		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
 		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 		return
@@ -741,7 +741,7 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		stats.mp + int(amount * rate) + _get_chair_recovery(character, "recoveryMP"),
 		character.get_max_mp(),
 	)
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["mp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["mp"])))
 
 
 ## Gathers or sorts one tab (decomp/spec/items.md 11; refused while dead) and sends every changed slot back as one
@@ -767,7 +767,7 @@ func _spend_ap(session: ClientSession, stat: String, amount: int) -> void:
 	var keys: Array[String] = ["ap"]
 	if character.stats.hp > 0 and CharacterGrowth.spend_ap(character.stats, stat, amount, random):
 		keys.append(stat)
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(keys), true))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(keys), true))
 
 
 ## Applies key binding changes to [param preset] (scan code → [type, id]; type 0 unbinds). Keys the client can't
@@ -801,7 +801,7 @@ func _change_key_map(session: ClientSession, preset: int, changes: Dictionary) -
 func _spend_sp(session: ClientSession, skill_id: int, count: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	if stats.hp > 0 and CharacterGrowth.spend_sp(stats, Assets.skill(skill_id), count):
-		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["sp"])))
+		session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["sp"])))
 		session.send_to_client(SkillPackets.skill_changed({ skill_id: int(stats.skills[skill_id]) }, true))
 	else:
 		session.send_to_client(SkillPackets.skill_changed({ }, true))
@@ -852,7 +852,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 		if world != null:
 			session.send_to_client(LoginPackets.world_list(world.get_world_list(), world.id))
 	session.send_to_client(
-		Packet.stat_changed(
+		CharacterPackets.stat_changed(
 			session
 			.character
 			.get_stat_values(["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])
@@ -1042,7 +1042,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			player_shops.leave(session)
 			var alive: bool = session.character.stats.hp > 0
 			var changed: Array[String] = session.character.take_damage(int(message.get("damage", 0)))
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+			session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(changed)))
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
 			elif session.field != null:

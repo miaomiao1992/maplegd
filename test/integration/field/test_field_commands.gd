@@ -69,7 +69,7 @@ func test_heal_restores_hp_and_mp() -> void:
 	admin.character.stats.mp = 0
 	assert_eq(
 		_run(admin, "/HEAL"),
-		[Packet.stat_changed({ "hp": 50, "mp": 5 })] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "hp": 50, "mp": 5 })] as Array[Dictionary],
 	)
 
 
@@ -80,7 +80,7 @@ func test_mesos_gives_and_takes() -> void:
 		_run(admin, "/mesos target 500"),
 		[_line("Target now has 500 mesos.")] as Array[Dictionary],
 	)
-	assert_eq(Harness.take(target), [Packet.stat_changed({ "meso": 500 })] as Array[Dictionary])
+	assert_eq(Harness.take(target), [CharacterPackets.stat_changed({ "meso": 500 })] as Array[Dictionary])
 	_run(admin, "/mesos Target -900")
 	assert_eq(target.character.stats.meso, 0, "never below 0")
 	_run(admin, "/mesos Target 999999999999999")
@@ -276,7 +276,7 @@ func test_dev_warp_and_bad_map() -> void:
 	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.EMPTY_HOUSE }))
 	assert_eq(harness.step(admin), [TransferPackets.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
 	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": 5 }))
-	assert_eq(harness.step(admin), [Packet.notice("Map 5 doesn't exist.")] as Array[Dictionary])
+	assert_eq(harness.step(admin), [CharacterPackets.notice("Map 5 doesn't exist.")] as Array[Dictionary])
 
 
 func test_dev_spawn_and_item() -> void:
@@ -291,7 +291,7 @@ func test_dev_spawn_and_item() -> void:
 	harness.send(admin, DevPackets.dev(DevPackets.SPAWN, { "mob_id": 123456, "count": 1 }))
 	assert_eq(
 		harness.step(admin),
-		[Packet.notice("Mob 123456 doesn't exist.")] as Array[Dictionary],
+		[CharacterPackets.notice("Mob 123456 doesn't exist.")] as Array[Dictionary],
 	)
 	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 2000000, "count": 250 }))
 	harness.step(admin)
@@ -350,7 +350,7 @@ func test_dev_talk_opens_a_shop_anywhere() -> void:
 	harness.send(admin, DevPackets.dev(DevPackets.TALK, { "npc_id": 212 }))
 	assert_eq(Harness.ops(harness.step(admin)), [Packet.SHOP_OPEN] as Array[int])
 	harness.send(admin, DevPackets.dev(DevPackets.TALK, { "npc_id": 205 }))
-	var refused: Dictionary = Packet.notice(
+	var refused: Dictionary = CharacterPackets.notice(
 		"NPC 205 has no script, shop or storage, or a talk is already open."
 	)
 	assert_eq(harness.step(admin), [refused] as Array[Dictionary])

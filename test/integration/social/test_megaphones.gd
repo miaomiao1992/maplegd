@@ -82,7 +82,7 @@ func test_no_remove_keeps_the_megaphone() -> void:
 
 
 func test_refusals_only_free_the_client() -> void:
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	assert_eq(shout(MEGAPHONE, "   ")[0], refused, "empty")
 	assert_eq(shout(MEGAPHONE, "x".repeat(61))[0], refused, "over 60")
 	ann.character.stats.level = 9

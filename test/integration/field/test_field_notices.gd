@@ -66,7 +66,7 @@ func test_fame_raises_the_target_once_a_day() -> void:
 	assert_eq(replies, [given] as Array[Dictionary])
 	assert_eq(taker.character.stats.fame, 1)
 	var received: Array[Dictionary] = [
-		Packet.stat_changed({ "fame": 1 }),
+		CharacterPackets.stat_changed({ "fame": 1 }),
 		FamePackets.fame_result(FamePackets.RESULT_RECEIVED, "Giver", true),
 	]
 	assert_eq(Harness.take(taker), received)
@@ -199,7 +199,7 @@ func test_megaphone_reaches_the_channel_only() -> void:
 func test_megaphone_refusals() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Quiet", 10)
 	var session: ClientSession = harness.join("Quiet", Helpers.HENESYS, stats, [], { MEGAPHONE: 1 })
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	harness.send(session, ChatPackets.megaphone(1, MEGAPHONE, "   ", false))
 	assert_eq(harness.step(session), refused, "empty text")
 	harness.send(
@@ -238,7 +238,7 @@ func test_weather_runs_on_the_map_for_30_seconds() -> void:
 
 func test_weather_refusals() -> void:
 	var session: ClientSession = harness.join("Dry", Helpers.HENESYS, null, [], { SNOW: 1 })
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	harness.send(session, InventoryPackets.weather_use(1, SNOW, ""))
 	assert_eq(harness.step(session), refused, "no text")
 	harness.send(session, InventoryPackets.weather_use(1, SNOW, "x".repeat(WeatherItems.MAX_LENGTH + 1)))

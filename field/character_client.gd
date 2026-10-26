@@ -127,7 +127,7 @@ func bind_hud() -> void:
 		return ammo.get_attack() if ammo != null else 0
 	hud.stat_window.ap_requested.connect(
 		func(stat: String, amount: int) -> void:
-			send(Packet.ability_up(stat, amount)),
+			send(CharacterPackets.ability_up(stat, amount)),
 	)
 
 

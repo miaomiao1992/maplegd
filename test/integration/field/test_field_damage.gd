@@ -48,7 +48,7 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 	harness.step(session)
 	var hit: Dictionary = Packet.user_hit(12, Packet.HIT_RESULT_HIT, 1, -1)
 	harness.send(session, hit)
-	assert_eq(harness.step(session), [Packet.stat_changed({ "hp": 38 })] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 38 })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 38)
 	var seen: Array[Dictionary] = Harness.take(watcher)
 	assert_eq(
@@ -69,7 +69,7 @@ func test_god_mode_takes_no_damage() -> void:
 	var session: ClientSession = harness.join("God", Helpers.EMPTY_HOUSE)
 	session.character.dev.god_mode = true
 	harness.send(session, Packet.user_hit(500))
-	assert_eq(harness.step(session), [Packet.stat_changed({ })] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 50)
 
 
@@ -90,7 +90,7 @@ func test_magic_guard_moves_part_of_the_damage_to_mp() -> void:
 	# 80 % of 20 comes off MP.
 	assert_eq(session.character.stats.hp, hp - 4)
 	assert_eq(session.character.stats.mp, mp - 16)
-	assert_eq(replies, [Packet.stat_changed({ "hp": hp - 4, "mp": mp - 16 })] as Array[Dictionary])
+	assert_eq(replies, [CharacterPackets.stat_changed({ "hp": hp - 4, "mp": mp - 16 })] as Array[Dictionary])
 
 
 func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
@@ -105,11 +105,11 @@ func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
 	assert_eq(session.character.stats.hp, 0)
 	assert_eq(session.character.stats.experience, needed - 1 - lost)
 	var expected: Array[Dictionary] = [
-		Packet.stat_changed({ "hp": 0 }),
-		Packet.stat_changed({ "experience": needed - 1 - lost }),
-		Packet.exp_changed(-lost),
+		CharacterPackets.stat_changed({ "hp": 0 }),
+		CharacterPackets.stat_changed({ "experience": needed - 1 - lost }),
+		CharacterPackets.exp_changed(-lost),
 		SkillPackets.temporary_stat_reset({ TemporaryStats.SPEED: [1002] }),
-		Packet.death_dialog(false),
+		CharacterPackets.death_dialog(false),
 	]
 	assert_eq(replies, expected)
 	assert_false(
@@ -123,7 +123,7 @@ func test_death_loss_never_goes_below_zero_exp() -> void:
 	harness.send(session, Packet.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.experience, 0)
-	assert_true(Packet.exp_changed(-3) in replies)
+	assert_true(CharacterPackets.exp_changed(-3) in replies)
 
 
 func test_death_in_a_town_loses_nothing() -> void:
@@ -133,7 +133,7 @@ func test_death_in_a_town_loses_nothing() -> void:
 	assert_eq(session.character.stats.experience, 100)
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "hp": 0 }), Packet.death_dialog(false)] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "hp": 0 }), CharacterPackets.death_dialog(false)] as Array[Dictionary],
 	)
 
 
@@ -161,10 +161,10 @@ func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 	harness.send(session, Packet.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
-		Packet.stat_changed({ "hp": 0 }),
+		CharacterPackets.stat_changed({ "hp": 0 }),
 		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 1: [SAFETY_CHARM, 1] }),
-		Packet.safety_charm_used(SAFETY_CHARM),
-		Packet.death_dialog(false),
+		CharacterPackets.safety_charm_used(SAFETY_CHARM),
+		CharacterPackets.death_dialog(false),
 	]
 	assert_eq(replies, expected)
 	assert_eq(session.character.stats.experience, 100)
@@ -173,7 +173,7 @@ func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 	replies = harness.step(session)
 	var max_hp: int = session.character.get_max_hp()
 	var max_mp: int = session.character.get_max_mp()
-	assert_eq(replies[0], Packet.stat_changed({ "hp": max_hp, "mp": max_mp }, true))
+	assert_eq(replies[0], CharacterPackets.stat_changed({ "hp": max_hp, "mp": max_mp }, true))
 	assert_eq(replies[1], TransferPackets.set_field(TOWNSTREET, ""))
 	assert_false(session.character.charm_used)
 
@@ -188,7 +188,7 @@ func test_revive_goes_to_the_return_map_with_50_hp() -> void:
 	var mp: int = session.character.stats.mp
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "hp": 50, "mp": mp }, true), TransferPackets.set_field(TOWNSTREET, "")],
+		[CharacterPackets.stat_changed({ "hp": 50, "mp": mp }, true), TransferPackets.set_field(TOWNSTREET, "")],
 	)
 	Helpers.follow(harness, session, replies)
 	assert_eq(session.field.map_id, TOWNSTREET)
@@ -215,36 +215,36 @@ func test_dead_characters_cannot_be_hit_to_death_twice() -> void:
 	harness.step(session)
 	var experience: int = session.character.stats.experience
 	harness.send(session, Packet.user_hit(10000))
-	assert_eq(harness.step(session), [Packet.stat_changed({ "hp": 0 })] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 0 })] as Array[Dictionary])
 	assert_eq(session.character.stats.experience, experience)
 
 
 func test_hp_regen_heals_ten_and_shows_the_number() -> void:
 	var session: ClientSession = harness.join("Rester", Helpers.EMPTY_HOUSE)
 	session.character.stats.hp = 20
-	harness.send(session, Packet.hp_regen(0, 0, 0))
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "hp": 30 }), UserEffectPackets.user_effect_heal(10)] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "hp": 30 }), UserEffectPackets.user_effect_heal(10)] as Array[Dictionary],
 	)
 	# Too soon after the last one: ignored.
-	harness.send(session, Packet.hp_regen(0, 0, 0))
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
 	assert_eq(harness.step(session, GameServer.REGEN_MIN_GAP_MS - 100), [] as Array[Dictionary])
-	harness.send(session, Packet.hp_regen(0, 0, 0))
-	assert_eq(harness.step(session, 100)[0], Packet.stat_changed({ "hp": 40 }))
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
+	assert_eq(harness.step(session, 100)[0], CharacterPackets.stat_changed({ "hp": 40 }))
 
 
 func test_hp_regen_follows_the_map_recovery_rate() -> void:
 	var session: ClientSession = harness.join("Sauna", SAUNA)
 	session.character.stats.hp = 20
-	harness.send(session, Packet.hp_regen(0, 0, 0))
-	assert_eq(harness.step(session)[0], Packet.stat_changed({ "hp": 40 }), "10 × 2.0")
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
+	assert_eq(harness.step(session)[0], CharacterPackets.stat_changed({ "hp": 40 }), "10 × 2.0")
 
 
 func test_hp_regen_at_full_hp_does_nothing() -> void:
 	var session: ClientSession = harness.join("Healthy", Helpers.EMPTY_HOUSE)
-	harness.send(session, Packet.hp_regen(0, 0, 0))
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 
@@ -252,43 +252,43 @@ func test_mp_regen_only_at_full_hp() -> void:
 	var session: ClientSession = harness.join("Thinker", Helpers.EMPTY_HOUSE)
 	session.character.stats.mp = 1
 	session.character.stats.hp = 49
-	harness.send(session, Packet.mp_regen())
+	harness.send(session, CharacterPackets.mp_regen())
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	session.character.stats.hp = 50
-	harness.send(session, Packet.mp_regen())
-	assert_eq(harness.step(session), [Packet.stat_changed({ "mp": 4 })] as Array[Dictionary])
+	harness.send(session, CharacterPackets.mp_regen())
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "mp": 4 })] as Array[Dictionary])
 
 
 func test_dead_characters_do_not_regenerate() -> void:
 	var session: ClientSession = harness.join("Corpse", Helpers.EMPTY_HOUSE)
 	session.character.stats.hp = 0
-	harness.send(session, Packet.hp_regen(0, 0, 0))
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 
 func test_chair_adds_its_recovery_to_the_regen() -> void:
 	var session: ClientSession = harness.join("Sitter", Helpers.HENESYS, null, [], { CHAIR: 1 })
-	harness.send(session, Packet.sit(-1, CHAIR))
-	assert_eq(harness.step(session), [Packet.sit_result(-1, CHAIR)] as Array[Dictionary])
+	harness.send(session, CharacterPackets.sit(-1, CHAIR))
+	assert_eq(harness.step(session), [CharacterPackets.sit_result(-1, CHAIR)] as Array[Dictionary])
 	assert_eq(session.character.chair_id, CHAIR)
 	session.character.stats.hp = 1
-	harness.send(session, Packet.hp_regen(0, 0, 0))
-	assert_eq(harness.step(session)[0], Packet.stat_changed({ "hp": 41 }), "1 + 10 + 30")
+	harness.send(session, CharacterPackets.hp_regen(0, 0, 0))
+	assert_eq(harness.step(session)[0], CharacterPackets.stat_changed({ "hp": 41 }), "1 + 10 + 30")
 
 
 func test_sitting_on_a_map_seat_and_standing_up() -> void:
 	var session: ClientSession = harness.join("Seated", Helpers.HENESYS)
 	var watcher: ClientSession = harness.join("Seer", Helpers.HENESYS)
 	harness.step(session)
-	harness.send(session, Packet.sit(3, 0))
-	assert_eq(harness.step(session), [Packet.sit_result(3, 0)] as Array[Dictionary])
+	harness.send(session, CharacterPackets.sit(3, 0))
+	assert_eq(harness.step(session), [CharacterPackets.sit_result(3, 0)] as Array[Dictionary])
 	assert_eq(session.character.seat_id, 3)
 	assert_eq(
 		Harness.take(watcher),
 		[UserPackets.user_chair(session.character.id, 3, 0)] as Array[Dictionary],
 	)
-	harness.send(session, Packet.sit(-1, 0))
-	assert_eq(harness.step(session), [Packet.sit_result(-1, 0)] as Array[Dictionary])
+	harness.send(session, CharacterPackets.sit(-1, 0))
+	assert_eq(harness.step(session), [CharacterPackets.sit_result(-1, 0)] as Array[Dictionary])
 	assert_eq(session.character.seat_id, -1)
 	assert_eq(
 		Harness.take(watcher),
@@ -299,10 +299,10 @@ func test_sitting_on_a_map_seat_and_standing_up() -> void:
 func test_unknown_seat_or_unheld_chair_stands_up() -> void:
 	var session: ClientSession = harness.join("Standing", Helpers.HENESYS)
 	var seats: int = Assets.map(Helpers.HENESYS).seats.size()
-	harness.send(session, Packet.sit(seats, 0))
-	assert_eq(harness.step(session), [Packet.sit_result(-1, 0)] as Array[Dictionary])
-	harness.send(session, Packet.sit(-1, CHAIR))
-	assert_eq(harness.step(session), [Packet.sit_result(-1, 0)] as Array[Dictionary])
+	harness.send(session, CharacterPackets.sit(seats, 0))
+	assert_eq(harness.step(session), [CharacterPackets.sit_result(-1, 0)] as Array[Dictionary])
+	harness.send(session, CharacterPackets.sit(-1, CHAIR))
+	assert_eq(harness.step(session), [CharacterPackets.sit_result(-1, 0)] as Array[Dictionary])
 	assert_eq(session.character.chair_id, 0)
 
 

@@ -58,12 +58,12 @@ func tick_with(
 	_hp_since_ms = _advance(_hp_since_ms, hp_ok, now_ms)
 	if hp_ok and now_ms - _hp_since_ms > INTERVAL_MS:
 		_hp_since_ms = now_ms
-		requests.append(Packet.hp_regen(ACTION_IDS.get(avatar_action, -1), position.x, position.y))
+		requests.append(CharacterPackets.hp_regen(ACTION_IDS.get(avatar_action, -1), position.x, position.y))
 	var mp_ok: bool = not dead and stats.mp < stats.total_max_mp
 	_mp_since_ms = _advance(_mp_since_ms, mp_ok, now_ms)
 	if mp_ok and now_ms - _mp_since_ms > INTERVAL_MS:
 		_mp_since_ms = now_ms
-		requests.append(Packet.mp_regen())
+		requests.append(CharacterPackets.mp_regen())
 	return requests
 
 

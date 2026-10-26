@@ -80,7 +80,7 @@ func buy(session: ClientSession, town: int) -> bool:
 	):
 		return false
 	character.stats.meso -= PRICE
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"])))
 	houses[owner] = {
 		"owner": owner,
 		"town": town,

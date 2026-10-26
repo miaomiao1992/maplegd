@@ -15,7 +15,7 @@ func before_each() -> void:
 
 ## The exclusive empty stat change that unlocks the client after a request that leads nowhere.
 func _unlock() -> Array[Dictionary]:
-	return [Packet.stat_changed({ }, true)] as Array[Dictionary]
+	return [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary]
 
 
 func test_portal_sends_the_character_to_its_target() -> void:

@@ -263,7 +263,7 @@ static func complete(
 	var reward_exp: int = int(act.get("exp", 0))
 	if reward_exp > 0:
 		var changed: Array[String] = character.gain_exp(reward_exp, server.exp_table)
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	# Contribution goes to the reward's own town, its formula in the grade held there (characters.md "Citizenship").
 	var contribution: Variant = act.get("citizenshipContr", { })
@@ -302,11 +302,11 @@ static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, m
 		session.send_to_client(UserEffectPackets.quest_items_effect(lines))
 	if money != 0:
 		character.add_mesos(money)
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"])))
 		session.send_to_client(MessagePackets.inc_meso(money))
 	if fame != 0:
 		character.stats.fame += fame
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["fame"])))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["fame"])))
 		session.send_to_client(MessagePackets.inc_fame(fame))
 
 

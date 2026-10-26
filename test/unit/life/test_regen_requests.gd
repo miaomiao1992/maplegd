@@ -54,10 +54,10 @@ func test_standing_sends_mp_then_hp_every_ten_seconds() -> void:
 	assert_eq(
 		sent,
 		[
-			[10020, Packet.mp_regen()],
-			[10050, Packet.hp_regen(2, AT.x, AT.y)],
-			[20040, Packet.mp_regen()],
-			[20070, Packet.hp_regen(2, AT.x, AT.y)],
+			[10020, CharacterPackets.mp_regen()],
+			[10050, CharacterPackets.hp_regen(2, AT.x, AT.y)],
+			[20040, CharacterPackets.mp_regen()],
+			[20070, CharacterPackets.hp_regen(2, AT.x, AT.y)],
 		],
 	)
 
@@ -66,7 +66,7 @@ func test_sitting_sends_its_action_id() -> void:
 	var sitting: Callable = func(_tick: int) -> Array:
 		return [AT, stand, &"sit", false]
 	var sent: Array = run(RegenRequests.new(), make_stats(10, 10), 400, sitting)
-	assert_eq(sent, [[10050, Packet.hp_regen(30, AT.x, AT.y)]])
+	assert_eq(sent, [[10050, CharacterPackets.hp_regen(30, AT.x, AT.y)]])
 
 
 func test_moving_or_attacking_resets_the_hp_timer() -> void:
@@ -75,14 +75,14 @@ func test_moving_or_attacking_resets_the_hp_timer() -> void:
 		var position: Vector2i = AT + Vector2i(1, 0) if tick >= 200 else AT
 		return [position, stand, &"stand1", tick == 300]
 	var sent: Array = run(RegenRequests.new(), make_stats(10, 10), 700, interrupted)
-	assert_eq(sent, [[(301 * TICK_MS) + 10020, Packet.hp_regen(2, AT.x + 1, AT.y)]])
+	assert_eq(sent, [[(301 * TICK_MS) + 10020, CharacterPackets.hp_regen(2, AT.x + 1, AT.y)]])
 
 
 func test_walking_sends_only_mp() -> void:
 	var walking: Callable = func(tick: int) -> Array:
 		return [AT + Vector2i(tick, 0), walk, &"walk1", false]
 	var sent: Array = run(RegenRequests.new(), make_stats(), 400, walking)
-	assert_eq(sent, [[10020, Packet.mp_regen()]])
+	assert_eq(sent, [[10020, CharacterPackets.mp_regen()]])
 
 
 ## A warrior with Improved HP Recovery skips the standing test; the action id
@@ -96,7 +96,7 @@ func test_warrior_exception_regenerates_while_walking() -> void:
 	var sent: Array = run(RegenRequests.new(), stats, 400, walking)
 	assert_eq(sent.size(), 1)
 	assert_eq(sent[0][0], 10020)
-	assert_eq(sent[0][1], Packet.hp_regen(-1, AT.x + 334, AT.y))
+	assert_eq(sent[0][1], CharacterPackets.hp_regen(-1, AT.x + 334, AT.y))
 	stats.job = 200
 	assert_eq(run(RegenRequests.new(), stats, 400, walking), [], "only warrior jobs")
 

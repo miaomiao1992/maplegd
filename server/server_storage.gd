@@ -154,7 +154,7 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 	session.character.add_mesos(-fee)
 	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item.id), changed))
 	if fee > 0:
-		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+		session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return StoragePackets.GOT
 
 
@@ -191,7 +191,7 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	session.character.add_mesos(-fee)
 	GameServer.consume(session, tab, slot, quantity)
 	if fee > 0:
-		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+		session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return StoragePackets.PUT_DONE
 
 
@@ -229,5 +229,5 @@ static func _move_mesos(session: ClientSession, amount: int) -> int:
 			return StoragePackets.CANT_STORE_MESOS
 	storage["mesos"] = stored - amount
 	session.character.add_mesos(amount)
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return StoragePackets.MESOS_DONE

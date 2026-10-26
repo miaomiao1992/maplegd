@@ -58,7 +58,7 @@ func test_npc_script_gain_mesos_is_capped() -> void:
 	assert_true(script.gain_mesos(100))
 	assert_eq(
 		Harness.take(session),
-		[Packet.stat_changed({ "meso": ServerCharacter.MESO_CAP })] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "meso": ServerCharacter.MESO_CAP })] as Array[Dictionary],
 	)
 
 
@@ -117,7 +117,7 @@ func test_consume_takes_from_a_slot_and_sends_what_is_left() -> void:
 func test_unlock_sends_an_empty_exclusive_stat_change() -> void:
 	var session: ClientSession = harness.join("Locked")
 	GameServer.unlock(session)
-	assert_eq(Harness.take(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(Harness.take(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 
 
 func test_leave_field_takes_the_character_out_of_its_map() -> void:

@@ -52,7 +52,7 @@ static func _heal(caster: ClientSession, session: ClientSession, skill: SkillDat
 		amount *= 1.0 + bless.get_value(caster_stats.temporary.get_n(TemporaryStats.BLESS), "x") / 100.0
 	var before: int = stats.hp
 	stats.hp = mini(stats.hp + int(amount), character.get_max_hp())
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
 	if stats.hp > before:
 		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 
@@ -120,7 +120,7 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	if cooltime > 0:
 		character.skill_cooldowns[skill_id] = server.now_ms + cooltime
 		session.send_to_client(SkillPackets.skill_cooldown(skill_id, cooltime))
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 
 
 ## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
@@ -221,7 +221,7 @@ static func _drain_poison(server: GameServer, session: ClientSession) -> void:
 		return
 	character.next_poison_ms = server.now_ms + POISON_TICK_MS
 	character.stats.hp = maxi(character.stats.hp - temporary.get_n(TemporaryStats.POISON), 1)
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
 
 
 ## Recovery heals its "x" HP each [constant RECOVERY_TICK_MS] while its stat lasts (alive, up to max HP), with the
@@ -239,7 +239,7 @@ static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 	var healed: int = mini(int(entry[0]), character.get_max_hp() - stats.hp)
 	stats.hp += healed
 	session.send_to_client(UserEffectPackets.user_effect_heal(healed))
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
 
 
 ## Sends every stat the character has, with what is left of each: on the first map after connecting (buffs.md 16;

@@ -168,7 +168,7 @@ func test_spending_ap_updates_the_stat_window() -> void:
 	hud.stat_window.ap_requested.emit("strength", 1)
 	client.step(3)
 	var requests: Array[Dictionary] = client.sent_with_op(Packet.ABILITY_UP)
-	assert_eq(requests, [Packet.ability_up("strength", 1)] as Array[Dictionary])
+	assert_eq(requests, [CharacterPackets.ability_up("strength", 1)] as Array[Dictionary])
 	assert_eq(client.field.player_stats.strength, 13)
 	assert_eq(client.field.player_stats.ap, 1)
 	await wait_process_frames(2)

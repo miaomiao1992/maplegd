@@ -144,7 +144,7 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(int(pair[0])), changed))
 	if int(recipe["meso"]) > 0:
 		character.stats.meso -= int(recipe["meso"])
-		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
+		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"])))
 	if int(recipe["cooldown_sec"]) > 0:
 		var cooldowns: Dictionary = character.social.get_or_add("craft_cooldowns", { })
 		cooldowns[str(recipe["key"])] = int(GameServer.get_unix_time()) + int(recipe["cooldown_sec"])

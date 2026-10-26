@@ -49,7 +49,7 @@ func talk() -> void:
 		"storage":
 			var storage: Dictionary = get_character().storage
 			if int(storage["slots"]) >= STORAGE_MAX:
-				session.send_to_client(Packet.notice(STORAGE_FULL))
+				session.send_to_client(CharacterPackets.notice(STORAGE_FULL))
 				return
 			if _use_up():
 				storage["slots"] = mini(int(storage["slots"]) + SLOT_STEP, STORAGE_MAX)
@@ -135,7 +135,7 @@ func _give(gifts: Array) -> void:
 					.is_empty()
 		)
 		if not fits:
-			session.send_to_client(Packet.notice(INVENTORY_FULL))
+			session.send_to_client(CharacterPackets.notice(INVENTORY_FULL))
 			return
 		if int(gift[2]) > 0:
 			trial.tabs[ItemData.get_tab(item.id)][trial.get_free_slot(ItemData.get_tab(item.id))] = [item.id, 1]

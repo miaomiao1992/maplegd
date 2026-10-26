@@ -41,11 +41,11 @@ func test_ap_raises_a_basic_stat() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Grower")
 	stats.ap = 5
 	var session: ClientSession = harness.join("Grower", Helpers.HENESYS, stats)
-	harness.send(session, Packet.ability_up("strength", 2))
+	harness.send(session, CharacterPackets.ability_up("strength", 2))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "ap": 3, "strength": 14 }, true)] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "ap": 3, "strength": 14 }, true)] as Array[Dictionary],
 	)
 
 
@@ -53,13 +53,13 @@ func test_ap_refusals_still_answer() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Broke")
 	stats.ap = 1
 	var session: ClientSession = harness.join("Broke", Helpers.HENESYS, stats)
-	var answer: Array[Dictionary] = [Packet.stat_changed({ "ap": 1 }, true)]
-	harness.send(session, Packet.ability_up("strength", 2))
+	var answer: Array[Dictionary] = [CharacterPackets.stat_changed({ "ap": 1 }, true)]
+	harness.send(session, CharacterPackets.ability_up("strength", 2))
 	assert_eq(harness.step(session), answer, "more than held")
-	harness.send(session, Packet.ability_up("level", 1))
+	harness.send(session, CharacterPackets.ability_up("level", 1))
 	assert_eq(harness.step(session), answer, "not an AP stat")
 	session.character.stats.hp = 0
-	harness.send(session, Packet.ability_up("strength", 1))
+	harness.send(session, CharacterPackets.ability_up("strength", 1))
 	assert_eq(harness.step(session), answer, "dead")
 	assert_eq(session.character.stats.strength, 12)
 
@@ -70,7 +70,7 @@ func test_ap_on_max_hp_rolls_seeded() -> void:
 	var session: ClientSession = harness.join("Tank", Helpers.HENESYS, stats)
 	var rolls: Array = []
 	for index: int in 5:
-		harness.send(session, Packet.ability_up("max_hp", 1))
+		harness.send(session, CharacterPackets.ability_up("max_hp", 1))
 		harness.step(session)
 		rolls.append(session.character.stats.max_hp)
 	assert_snapshot("field/skills_max_hp_ap_rolls", rolls)
@@ -86,7 +86,7 @@ func test_sp_raises_a_job_skill() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var sp: Dictionary[int, int] = { 100: 2 }
 	var expected: Array[Dictionary] = [
-		Packet.stat_changed({ "sp": sp }),
+		CharacterPackets.stat_changed({ "sp": sp }),
 		SkillPackets.skill_changed({ WARRIOR_BASE_SKILL: 1 }, true),
 	]
 	assert_eq(replies, expected)
@@ -159,7 +159,7 @@ func test_buff_skill_spends_mp_sets_the_stat_and_cooldown() -> void:
 	var expected: Array[Dictionary] = [
 		SkillPackets.temporary_stat_set({ TemporaryStats.SPEED: [10, NIMBLE_FEET, 10000] }, { }),
 		SkillPackets.skill_cooldown(NIMBLE_FEET, 180000),
-		Packet.stat_changed({ "hp": 50, "mp": 46 }, true),
+		CharacterPackets.stat_changed({ "hp": 50, "mp": 46 }, true),
 	]
 	assert_eq(replies, expected)
 	assert_eq(session.character.skill_cooldowns[NIMBLE_FEET], harness.server.now_ms + 180000)
@@ -195,7 +195,7 @@ func test_buff_expires_and_the_cooldown_ends() -> void:
 
 
 func test_buff_skill_refusals() -> void:
-	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
+	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	var session: ClientSession = _caster("Refused", { NIMBLE_FEET: 1 }, 0, 3)
 	harness.send(session, SkillPackets.skill_use(RECOVERY, 1, 0, 0))
 	assert_eq(harness.step(session), refused, "not learned")
@@ -214,7 +214,7 @@ func test_buff_skill_refusals() -> void:
 func test_attack_skill_is_not_a_buff() -> void:
 	var session: ClientSession = _caster("Attacker", { 1000: 1 })
 	harness.send(session, SkillPackets.skill_use(1000, 1, 0, 0))
-	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 
 
 func test_recovery_heals_every_five_seconds() -> void:
@@ -228,7 +228,7 @@ func test_recovery_heals_every_five_seconds() -> void:
 	var replies: Array[Dictionary] = harness.step(session, 1)
 	assert_eq(
 		replies,
-		[UserEffectPackets.user_effect_heal(4), Packet.stat_changed({ "hp": 14 })] as Array[Dictionary],
+		[UserEffectPackets.user_effect_heal(4), CharacterPackets.stat_changed({ "hp": 14 })] as Array[Dictionary],
 	)
 	harness.tick(ServerBuffs.RECOVERY_TICK_MS)
 	assert_eq(session.character.stats.hp, 18)
@@ -248,7 +248,7 @@ func test_toggle_skill_second_use_cancels() -> void:
 	var second: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		SkillPackets.temporary_stat_reset({ TemporaryStats.MAGIC_GUARD: [MAGIC_GUARD] }),
-		Packet.stat_changed({ }, true),
+		CharacterPackets.stat_changed({ }, true),
 	]
 	assert_eq(second, expected)
 	assert_eq(session.character.stats.mp, mp, "turning it off is free")

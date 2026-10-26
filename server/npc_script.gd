@@ -160,7 +160,7 @@ func change_job(job: int) -> void:
 	stats.hp = session.character.get_max_hp()
 	stats.mp = session.character.get_max_mp()
 	changed.append_array(["hp", "mp"])
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(changed)))
 	session.send_to_client(MessagePackets.inc_sp(job, int(stats.sp.get(job, 0)) - sp_before))
 
 
@@ -182,14 +182,14 @@ func get_max_hp() -> int:
 func change_hp(amount: int) -> void:
 	var character: ServerCharacter = session.character
 	character.stats.hp = clampi(character.stats.hp + amount, 0, character.get_max_hp())
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
 
 
 ## Gives [param amount] EXP with the quest-style gray chat line ("You received EXP (+n)").
 func gain_exp(amount: int) -> void:
 	var character: ServerCharacter = session.character
 	var changed: Array[String] = character.gain_exp(amount, server.exp_table)
-	session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
+	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed)))
 	session.send_to_client(MessagePackets.inc_exp(amount, true, true))
 
 
@@ -207,7 +207,7 @@ func give_quest_item(item_id: int, count: int = 1) -> bool:
 func gain_mesos(amount: int) -> bool:
 	if not session.character.add_mesos(amount):
 		return false
-	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
+	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
 	return true
 
 

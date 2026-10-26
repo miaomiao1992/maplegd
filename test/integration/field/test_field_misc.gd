@@ -123,14 +123,14 @@ func test_pet_potion_setting() -> void:
 func test_pet_pouch_needs_a_pet() -> void:
 	var session: ClientSession = harness.join("Petless", Helpers.HENESYS, null, [], { 2000000: 3 })
 	harness.send(session, PetPackets.pet(Pets.Action.POTION, { "slot": 1, "item_id": 2000000 }))
-	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	assert_eq(session.character.inventory.count_item(2000000), 3)
 
 
 func test_portable_storage_without_the_item_only_unlocks() -> void:
 	var session: ClientSession = harness.join("Porter", Helpers.HENESYS)
 	harness.send(session, InventoryPackets.portable_storage(1))
-	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
+	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	assert_eq(session.character.storage_npc, 0)
 
 

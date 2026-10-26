@@ -34,7 +34,7 @@ func before_each() -> void:
 
 
 func _refused() -> Array[Dictionary]:
-	return [Packet.stat_changed({ }, true)] as Array[Dictionary]
+	return [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary]
 
 
 func test_red_potion_heals_and_is_used_up() -> void:
@@ -50,7 +50,7 @@ func test_red_potion_heals_and_is_used_up() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }),
-		Packet.stat_changed({ "hp": 50, "mp": 5 }, true),
+		CharacterPackets.stat_changed({ "hp": 50, "mp": 5 }, true),
 	]
 	assert_eq(replies, expected, "100 HP, capped at the maximum")
 	assert_eq(session.character.inventory.count_item(RED_POTION), 2)
@@ -125,7 +125,7 @@ func test_summoning_sack_is_used_up_and_summons() -> void:
 	harness.send(session, InventoryPackets.use_item(1, 2100000))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [2100000, 0] }))
-	assert_eq(replies[-1], Packet.stat_changed({ "hp": 50, "mp": 5 }, true))
+	assert_eq(replies[-1], CharacterPackets.stat_changed({ "hp": 50, "mp": 5 }, true))
 	var summoned: Array = []
 	for mob_id: int in Helpers.mob_ids(session):
 		if mob_id not in before:
@@ -243,7 +243,7 @@ func test_script_item_gives_a_random_jewel() -> void:
 	var session: ClientSession = harness.join("Opener", Helpers.HENESYS, null, [], { JEWEL_BOX: 2 })
 	harness.send(session, InventoryPackets.script_item(ItemData.Tab.USE, 1, JEWEL_BOX))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], Packet.stat_changed({ }, true))
+	assert_eq(replies[0], CharacterPackets.stat_changed({ }, true))
 	assert_eq(replies[1], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [JEWEL_BOX, 1] }))
 	var gained: Dictionary = Harness.first_op(replies, Packet.USER_EFFECT)
 	var jewel: int = int(gained["entries"][0][0])
