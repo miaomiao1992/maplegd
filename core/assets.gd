@@ -5,11 +5,17 @@ extends RefCounted
 
 ## Asset roots are named this, then the client.
 const ASSET_ROOT_PREFIX: String = "assets_"
+## Classic World's converted data (the game's own).
+const CW_ROOT: String = "res://assets_cw"
+## v83's converted data (the v83 comparisons and replays).
+const V83_ROOT: String = "res://assets_v83"
 
 ## Folder holding the converted data; switch it (before loading anything) to use data from another client.
-static var root: String = "res://assets"
+static var root: String = CW_ROOT
 
 static var _cache: Dictionary = { }
+## Sound folder (under [member root]) → its file names, for [method has_exact_sound]; dropped with the field cache.
+static var _sound_folders: Dictionary[String, PackedStringArray] = { }
 ## The field generation each cache entry was last used in (see [method begin_field]).
 static var _used: Dictionary[String, int] = { }
 static var _generation: int = 0
@@ -45,12 +51,12 @@ static func get_map_template(map_id: int) -> int:
 
 ## The character creation rules (Etc/MakeCharInfo.img, Etc/ForbiddenName.img), or null when not converted.
 static func creation_rules() -> CreationRules:
-	return _load_quiet("%s/login/creation_rules.tres" % root) as CreationRules
+	return _load("%s/login/creation_rules.tres" % root, false) as CreationRules
 
 
 ## The instanced maps (Map/Map/FieldGenerator.img), or null when not converted.
 static func field_generator() -> FieldGeneratorData:
-	return _load_quiet("%s/map/field_generator.tres" % root) as FieldGeneratorData
+	return _load("%s/map/field_generator.tres" % root, false) as FieldGeneratorData
 
 
 ## The rules of map [param map_id] (an instance reads its template's): read from its scene when it has one, else its
@@ -71,9 +77,17 @@ static func map(map_id: int) -> MapData:
 
 ## Map [param map_id]'s converted data as the converter wrote it (its scene ignored), or null.
 static func map_data(map_id: int) -> MapData:
-	map_id = get_map_template(map_id)
-	var path: String = _map_data_path(map_id)
-	return _load(path) as MapData if ResourceLoader.exists(path) else null
+	return _load(_map_data_path(get_map_template(map_id)), false) as MapData
+
+
+## The login screen's map (the converter's --login output), or null when it isn't converted.
+static func login_map() -> MapData:
+	return _load("%s/map/login.tres" % root, false) as MapData
+
+
+## The Cash Shop preview's map (its stage, the pet's walk), or null when it isn't converted.
+static func cash_shop_preview_map() -> MapData:
+	return _load("%s/map/cash_shop_preview.tres" % root, false) as MapData
 
 
 ## Returns true when map [param map_id] has a scene or converted data.
@@ -165,9 +179,13 @@ static func sound(sound_name: String) -> AudioStream:
 static func has_exact_sound(sound_name: String) -> bool:
 	var path: String = "%s/sound/%s" % [root, sound_name]
 	var file_name: String = path.get_file()
-	if not DirAccess.dir_exists_absolute(path.get_base_dir()):
-		return false
-	for name: String in DirAccess.get_files_at(path.get_base_dir()):
+	var folder: String = path.get_base_dir()
+	if not _sound_folders.has(folder):
+		var names := PackedStringArray()
+		if DirAccess.dir_exists_absolute(folder):
+			names = ResourceLoader.list_directory(folder)
+		_sound_folders[folder] = names
+	for name: String in _sound_folders[folder]:
 		if name.get_basename() == file_name or name.get_basename().get_basename() == file_name:
 			return true
 	return false
@@ -175,14 +193,12 @@ static func has_exact_sound(sound_name: String) -> bool:
 
 ## Quest [param quest_id]'s data, or null.
 static func quest(quest_id: int) -> QuestData:
-	var path: String = "%s/quest/%d.tres" % [root, quest_id]
-	return _load(path) as QuestData if ResourceLoader.exists(path) else null
+	return _load("%s/quest/%d.tres" % [root, quest_id], false) as QuestData
 
 
 ## Every quest's id and the NPCs' quests, or null when quests aren't converted.
 static func quest_index() -> QuestIndexData:
-	var path: String = "%s/quest/index.tres" % root
-	return _load(path) as QuestIndexData if ResourceLoader.exists(path) else null
+	return _load("%s/quest/index.tres" % root, false) as QuestIndexData
 
 
 ## Reactor [param reactor_id]'s template image (Reactor/<id>.img), or null.
@@ -269,12 +285,12 @@ static func ui_font(size: int, bold: bool = false, face: String = "arial", antia
 	) as FontFile
 
 
-## Chat balloon style [param style] (e.g. "npc").
 ## Whether chat balloon [param style] was converted (the client shows no balloon for a style without art).
 static func has_chat_balloon(style: String) -> bool:
 	return ResourceLoader.exists("%s/ui/chat_balloon/%s.tres" % [root, style])
 
 
+## Chat balloon style [param style] (e.g. "npc").
 static func chat_balloon(style: String) -> ChatBalloonStyleData:
 	return _load("%s/ui/chat_balloon/%s.tres" % [root, style]) as ChatBalloonStyleData
 
@@ -322,6 +338,7 @@ static func evict_unused() -> int:
 			_cache.erase(key)
 			_used.erase(path)
 			dropped += 1
+	_sound_folders.clear()
 	Mob.clear_templates()
 	TextureCut.clear()
 	return dropped
@@ -337,19 +354,13 @@ static func _is_field_scoped(path: String) -> bool:
 	return false
 
 
-## [method _load] without the missing-asset warning (optional data).
-static func _load_quiet(path: String) -> Resource:
-	_used[path] = _generation
-	if not _cache.has(path):
-		_cache[path] = load(path) if ResourceLoader.exists(path) else null
-	return _cache[path]
-
-
-static func _load(path: String) -> Resource:
+## The resource at [param path] (cached), null when it doesn't exist; [param warn] false leaves out the
+## missing-asset warning (optional data).
+static func _load(path: String, warn: bool = true) -> Resource:
 	_used[path] = _generation
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
 		# The editor shows a missing sprite as such (e.g. while a template id is being typed).
-		if _cache[path] == null and not Engine.is_editor_hint():
+		if warn and _cache[path] == null and not Engine.is_editor_hint():
 			push_warning("Missing converted asset: %s" % path)
 	return _cache[path]
