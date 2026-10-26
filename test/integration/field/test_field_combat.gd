@@ -102,9 +102,9 @@ func test_level_up_is_shown_to_the_others() -> void:
 	Helpers.kill(harness, killer, Helpers.first_mob(killer))
 	harness.tick()
 	var seen: Array[Dictionary] = Harness.take(watcher)
-	var effect: Dictionary = Packet.user_effect_remote(
+	var effect: Dictionary = RemoteEffectPackets.user_effect_remote(
 		killer.character.id,
-		Packet.REMOTE_EFFECT_LEVEL_UP,
+		RemoteEffectPackets.LEVEL_UP,
 	)
 	assert_true(effect in seen)
 

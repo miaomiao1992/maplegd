@@ -254,15 +254,9 @@ const USER_LEAVE: int = CLONE_OP_BASE + 92
 const USER_MOVE: int = CLONE_OP_BASE + 93
 const USER_MOVED: int = CLONE_OP_BASE + 94
 const USER_LOOK: int = CLONE_OP_BASE + 95
-## A user effect on another player (remote-players.md 4-5): [constant REMOTE_EFFECT_LEVEL_UP] (no payload) or
-## [constant REMOTE_EFFECT_JOB_CHANGED] ("job").
+## A user effect on another player (remote-players.md 4-5): [constant RemoteEffectPackets.LEVEL_UP] (no payload) or
+## [constant RemoteEffectPackets.JOB_CHANGED] ("job").
 const USER_EFFECT_REMOTE: int = CLONE_OP_BASE + 97
-const REMOTE_EFFECT_LEVEL_UP: int = 0
-const REMOTE_EFFECT_JOB_CHANGED: int = 14
-## A skill used ("skill_id", "skill_level"): its use effect, pose and Use sound by distance.
-const REMOTE_EFFECT_SKILL_USE: int = 1
-## A party buff or Heal reached that player ("skill_id").
-const REMOTE_EFFECT_AFFECTED: int = 4
 ## Another player sat on a map seat or a chair, or stood up (seat −1, chair 0).
 const USER_CHAIR: int = CLONE_OP_BASE + 96
 ## An emote (remote-players.md 15): the local character's request ("expression", "duration_ms"; −1 = one pass) and
@@ -681,12 +675,6 @@ static func user_move(path: Array) -> Dictionary:
 
 static func user_moved(character_id: int, path: Array) -> Dictionary:
 	return { "op": USER_MOVED, "character_id": character_id, "path": path }
-
-
-static func user_effect_remote(character_id: int, type: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": USER_EFFECT_REMOTE, "character_id": character_id, "type": type }
-	message.merge(extra)
-	return message
 
 
 static func user_temporary_set(character_id: int, stats: Dictionary) -> Dictionary:

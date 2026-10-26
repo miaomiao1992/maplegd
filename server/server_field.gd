@@ -1473,11 +1473,18 @@ func _relay_growth() -> void:
 		elif stats.job != int(relayed[1]):
 			session.send_to_client(Packet.auto_screenshot(JOB_CHANGED_SHOT_MS))
 		if stats.level > int(relayed[0]):
-			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_LEVEL_UP))
+			broadcast_others(
+				session,
+				RemoteEffectPackets.user_effect_remote(session.character.id, RemoteEffectPackets.LEVEL_UP),
+			)
 		if stats.job != int(relayed[1]):
 			broadcast_others(
 				session,
-				Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_JOB_CHANGED, { "job": stats.job }),
+				RemoteEffectPackets.user_effect_remote(
+					session.character.id,
+					RemoteEffectPackets.JOB_CHANGED,
+					{ "job": stats.job },
+				),
 			)
 		# The party tab shows each member's level and job.
 		if (stats.level != int(relayed[0]) or stats.job != int(relayed[1])) and _server.world != null:

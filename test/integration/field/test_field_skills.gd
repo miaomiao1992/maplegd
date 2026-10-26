@@ -164,9 +164,9 @@ func test_buff_skill_spends_mp_sets_the_stat_and_cooldown() -> void:
 	assert_eq(replies, expected)
 	assert_eq(session.character.skill_cooldowns[NIMBLE_FEET], harness.server.now_ms + 180000)
 	var seen: Array[Dictionary] = Harness.take(watcher)
-	var cast: Dictionary = Packet.user_effect_remote(
+	var cast: Dictionary = RemoteEffectPackets.user_effect_remote(
 		session.character.id,
-		Packet.REMOTE_EFFECT_SKILL_USE,
+		RemoteEffectPackets.SKILL_USE,
 		{ "skill_id": NIMBLE_FEET, "skill_level": 1 },
 	)
 	var speed: Dictionary = Packet.user_temporary_set(

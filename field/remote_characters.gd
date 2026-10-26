@@ -139,15 +139,15 @@ func _on_user_effect_remote(message: Dictionary) -> void:
 	var shown_on: RemoteCharacter = characters.get(int(message["character_id"]))
 	if shown_on != null:
 		match int(message["type"]):
-			Packet.REMOTE_EFFECT_LEVEL_UP:
+			RemoteEffectPackets.LEVEL_UP:
 				# Skipped while the UI is hidden (Picture Mode; remote-players.md 4).
 				if not hud.picture_mode:
 					shown_on.play_level_up(field.free_effect_layer)
-			Packet.REMOTE_EFFECT_JOB_CHANGED:
+			RemoteEffectPackets.JOB_CHANGED:
 				shown_on.play_job_changed(int(message["job"]))
-			Packet.REMOTE_EFFECT_SKILL_USE:
+			RemoteEffectPackets.SKILL_USE:
 				shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
-			Packet.REMOTE_EFFECT_AFFECTED:
+			RemoteEffectPackets.AFFECTED:
 				shown_on.play_affected(int(message["skill_id"]))
 
 

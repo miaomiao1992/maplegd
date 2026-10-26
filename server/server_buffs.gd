@@ -90,9 +90,9 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	if session.field != null:
 		session.field.broadcast_others(
 			session,
-			Packet.user_effect_remote(
+			RemoteEffectPackets.user_effect_remote(
 				character.id,
-				Packet.REMOTE_EFFECT_SKILL_USE,
+				RemoteEffectPackets.SKILL_USE,
 				{ "skill_id": skill_id, "skill_level": level },
 			),
 		)
@@ -110,9 +110,9 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 			for other: ClientSession in target.field.sessions:
 				if other != target and other != session:
 					other.send_to_client(
-						Packet.user_effect_remote(
+						RemoteEffectPackets.user_effect_remote(
 							target.character.id,
-							Packet.REMOTE_EFFECT_AFFECTED,
+							RemoteEffectPackets.AFFECTED,
 							{ "skill_id": skill_id },
 						)
 					)
