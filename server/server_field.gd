@@ -703,7 +703,14 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 	if by_pet and (_server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character)):
 		return
 	if drop.meso > 0:
-		character.stats.meso += drop.meso
+		# At the meso cap the pickup is refused and the drop stays for others (drops.md 25, 28: CW refuses, never
+		# clamps); the picker sees SP 4791.
+		if not character.add_mesos(drop.meso):
+			if by_pet:
+				session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESO_CAP))
+			else:
+				_refuse_pickup(session, Packet.PICKUP_MESO_CAP)
+			return
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), not by_pet))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
 	else:

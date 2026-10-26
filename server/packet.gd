@@ -823,11 +823,13 @@ const DROP_LEAVE_PICKED_UP: int = 2
 ## Picked up by the owner's pet (drops.md 5: character id and pet index): flies to the pet.
 const DROP_LEAVE_PET: int = 5
 
-## Pickup result types (MESSAGE_DROP_PICKUP): mesos, an item, "can't get any more items", "can't pick up".
+## Pickup result types (MESSAGE_DROP_PICKUP; drops.md 25): mesos, an item, "can't get any more items", "can't pick
+## up", and mesos refused at the meso cap (SP 4791).
 const PICKUP_MESOS: int = 1
 const PICKUP_ITEM: int = 0
 const PICKUP_INVENTORY_FULL: int = -1
 const PICKUP_UNAVAILABLE: int = -2
+const PICKUP_MESO_CAP: int = 5
 
 
 ## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on

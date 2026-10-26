@@ -337,7 +337,8 @@ func _give_items(session: ClientSession, cells: Array) -> void:
 		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
 
 
-## Gives each side back its own offer.
+## Gives each side back its own offer. The mesos go straight back, past the cap if need be: they were the side's own
+## before it offered them, so a returned offer is never lost.
 func _return_all(trade: Trade) -> void:
 	for side: int in 2:
 		var session: ClientSession = trade.sessions[side]
@@ -345,7 +346,7 @@ func _return_all(trade: Trade) -> void:
 			continue
 		_give_items(session, trade.items[side])
 		if trade.mesos[side] > 0:
-			session.character.add_mesos(trade.mesos[side])
+			session.character.stats.meso += trade.mesos[side]
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 		trade.mesos[side] = 0
 		var cells: Array = trade.items[side]

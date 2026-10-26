@@ -220,6 +220,8 @@ const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
 	26: "Item cannot be obtained when incapacitated.",
 }
 const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
+## A meso pickup refused at the meso cap (pickup result 5, SP 4791; drops.md 25).
+const MESO_CAP_MESSAGE: String = "You can't pick up the mesos, because you've already reached your maximum amount."
 ## Quest results 14 and 20 (SP 2231, 2232, 3076, 2812).
 const QUEST_INVENTORY_FULL: String = "%s item inventory is full."
 const QUEST_OR: String = " or "
@@ -3887,6 +3889,8 @@ func _show_system_message(message: Dictionary) -> void:
 					text = INVENTORY_FULL_MESSAGE
 				Packet.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
+				Packet.PICKUP_MESO_CAP:
+					text = MESO_CAP_MESSAGE
 		Packet.MESSAGE_INC_SP:
 			# The chat log, gray; the level is the job's grade (exp.md 16).
 			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatType.GRAY)
