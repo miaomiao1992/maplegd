@@ -58,14 +58,21 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 			locker.erase(record)
 	var won: Array = []
 	for draw: int in count:
-		var pick: Dictionary = pick_item(crate_id, session.character.stats.gender)
+		var pick: Dictionary = pick_item(crate_id, session.character.stats.gender, server.random)
 		var item: ItemData = Assets.item(int(pick.get("item_id", 0)))
 		if item == null:
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
 		stats[EXCHANGEABLE_KEY] = true
 		locker.append(
-			{ "serial": randi() << 31 | randi(), "item_id": item.id, "sn": 0, "count": 1, "expire": 0, "data": stats }
+			{
+				"serial": GameServer.make_serial(server.random),
+				"item_id": item.id,
+				"sn": 0,
+				"count": 1,
+				"expire": 0,
+				"data": stats,
+			}
 		)
 		won.append([item.id, int(pick.get("tier", 0))])
 	ServerCashShop.save_account(server, session)
@@ -125,7 +132,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 	var won: Array = []
 	var changed_deco: Dictionary = { }
 	for draw: int in count:
-		var pick: Dictionary = pick_item(crate_id, character.stats.gender)
+		var pick: Dictionary = pick_item(crate_id, character.stats.gender, server.random)
 		var item_id: int = int(pick.get("item_id", 0))
 		var item: ItemData = Assets.item(item_id)
 		if item == null:

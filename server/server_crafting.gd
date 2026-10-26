@@ -32,7 +32,7 @@ const FINISH_SLACK_MS: int = 200
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
 		START:
-			_start(session, message)
+			_start(server, session, message)
 		FINISH:
 			_finish(server, session)
 		CANCEL:
@@ -44,7 +44,7 @@ static func stop(session: ClientSession) -> void:
 	session.crafting = { }
 
 
-static func _start(session: ClientSession, message: Dictionary) -> void:
+static func _start(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	if session.crafting.has("key"):
 		_reply(session, START, BUSY)
 		return
@@ -68,15 +68,10 @@ static func _start(session: ClientSession, message: Dictionary) -> void:
 	count = most if count < 0 else clampi(count, 1, mini(most, Crafting.MAX_COUNT))
 	var cooldowns: Dictionary = session.character.social.get_or_add("craft_cooldowns", { })
 	var ready_at: int = int(cooldowns.get(str(recipe["key"]), 0))
-	if int(Time.get_unix_time_from_system()) < ready_at:
+	if int(GameServer.get_unix_time()) < ready_at:
 		_reply(session, START, TRY_AGAIN)
 		return
-	session.crafting = {
-		"key": int(recipe["key"]),
-		"additive": additive,
-		"left": count,
-		"started_ms": Time.get_ticks_msec(),
-	}
+	session.crafting = { "key": int(recipe["key"]), "additive": additive, "left": count, "started_ms": server.now_ms }
 	_reply(session, START, SUCCESS, { "key": int(recipe["key"]), "count": count })
 
 
@@ -123,7 +118,7 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		_reply(session, FINISH, UNKNOWN)
 		return
 	var recipe: Dictionary = Crafting.get_recipe(int(session.crafting["key"]))
-	if Time.get_ticks_msec() - int(session.crafting["started_ms"]) < int(recipe["process_ms"]) - FINISH_SLACK_MS:
+	if server.now_ms - int(session.crafting["started_ms"]) < int(recipe["process_ms"]) - FINISH_SLACK_MS:
 		_reply(session, FINISH, TRY_AGAIN)
 		stop(session)
 		return
@@ -166,7 +161,7 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
 	if int(recipe["cooldown_sec"]) > 0:
 		var cooldowns: Dictionary = character.social.get_or_add("craft_cooldowns", { })
-		cooldowns[str(recipe["key"])] = int(Time.get_unix_time_from_system()) + int(recipe["cooldown_sec"])
+		cooldowns[str(recipe["key"])] = int(GameServer.get_unix_time()) + int(recipe["cooldown_sec"])
 	add_exp(session, int(recipe["profession"]), int(recipe["exp"]))
 	var left: int = int(session.crafting["left"]) - 1
 	_reply(
@@ -185,7 +180,7 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		stop(session)
 	else:
 		session.crafting["left"] = left
-		session.crafting["started_ms"] = Time.get_ticks_msec()
+		session.crafting["started_ms"] = server.now_ms
 
 
 ## Adds [param amount] crafting EXP to [param profession] (learning it at level 1 when new, as the masters' first

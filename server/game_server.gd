@@ -41,6 +41,8 @@ static var _local: GameServer
 
 ## The next in-process character id without a database, shared by every channel (ids are world-wide).
 static var _next_character_id: int = 1
+## A fixed wall clock (unix seconds) for tests; below 0 the system clock runs ([method get_unix_time]).
+static var unix_time_override: float = -1.0
 
 ## Server time, advanced by [method tick].
 var now_ms: int = 0
@@ -154,7 +156,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 		world.maple_chat.on_enter_game(session)
 	# The client never asks for its mail: the server pushes the list (ui-windows.md 79).
 	ServerMail.send_list(session)
-	ServerRecurringQuests.refresh(session)
+	ServerRecurringQuests.refresh(session, random)
 
 
 ## A new character's id: its database record's with a [member store] (made now, under [param character_name] or a
@@ -183,6 +185,28 @@ func save_character(session: ClientSession) -> void:
 		map_id = info.forced_return
 	if not store.save_character(session.character.id, session.character.to_data(map_id)):
 		push_error("Couldn't save character %d." % session.character.id)
+
+
+## The wall clock the server dates saved records with (unix seconds): the system's, or
+## [member unix_time_override] when set.
+static func get_unix_time() -> float:
+	return unix_time_override if unix_time_override >= 0.0 else Time.get_unix_time_from_system()
+
+
+## Shuffles [param items] in place with [param generator] (uniform, as [method Array.shuffle]).
+static func shuffle(items: Array, generator: RandomNumberGenerator) -> void:
+	for index: int in range(items.size() - 1, 0, -1):
+		var other: int = generator.randi_range(0, index)
+		var held: Variant = items[index]
+		items[index] = items[other]
+		items[other] = held
+
+
+## A random 62-bit serial for a locker record or a pet, drawn from [param generator] (the global generator when null).
+static func make_serial(generator: RandomNumberGenerator = null) -> int:
+	if generator == null:
+		return randi() << 31 | randi()
+	return generator.randi() << 31 | generator.randi()
 
 
 ## Saves every character on this channel and its account (nothing without a [member store]). Returns how many

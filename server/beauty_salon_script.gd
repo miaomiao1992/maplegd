@@ -72,7 +72,8 @@ func talk() -> void:
 	if Beauty.is_random(coupon):
 		if await ask_yes_no(todo(RANDOM_QUESTION % coupon)) != YES:
 			return
-		picked = choices[randi() % choices.size()]
+		var roll: int = server.random.randi() if server != null else randi()
+		picked = choices[roll % choices.size()]
 	else:
 		var item: ItemData = Assets.item(coupon)
 		var coupon_name: String = "#b%s#k" % item.item_name if item != null else ""

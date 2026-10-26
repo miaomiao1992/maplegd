@@ -24,7 +24,7 @@ static func make(
 	contents: Dictionary = { },
 	days: int = DEFAULT_DAYS,
 ) -> Dictionary:
-	var now: int = int(Time.get_unix_time_from_system())
+	var now: int = int(GameServer.get_unix_time())
 	var mail: Dictionary = {
 		"type": mail_type,
 		"sender": sender,

@@ -39,7 +39,7 @@ func talk() -> void:
 				if get_character().stats.gender == 1
 				else entry["pool"]
 			)
-			_give([pool.pick_random()])
+			_give([pool[server.random.randi_range(0, pool.size() - 1)]] if not pool.is_empty() else [null])
 		"choose":
 			await _choose()
 		"points":

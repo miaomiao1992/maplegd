@@ -11,9 +11,9 @@ const PERIOD_KEY: String = "period"
 
 
 ## Refreshes every pool for [param session]'s character whose period has passed.
-static func refresh(session: ClientSession) -> void:
+static func refresh(session: ClientSession, random: RandomNumberGenerator) -> void:
 	var character: ServerCharacter = session.character
-	var now: int = int(Time.get_unix_time_from_system())
+	var now: int = int(GameServer.get_unix_time())
 	for group: Variant in RecurringQuests.get_groups():
 		var pool: Dictionary = group
 		var qr_id: int = int(pool["qr_id"])
@@ -21,7 +21,7 @@ static func refresh(session: ClientSession) -> void:
 		var period: String = _get_period(pool, now)
 		if str(values.get(PERIOD_KEY, "")) == period and values.has(str(pool["qr_key"])):
 			continue
-		var picked: int = _pick(session, pool)
+		var picked: int = _pick(session, pool, random)
 		values[str(pool["qr_key"])] = str(picked) if picked != 0 else ""
 		values[PERIOD_KEY] = period
 		character.quests.ex[qr_id] = Citizenship.format(values)
@@ -35,7 +35,7 @@ static func _get_period(pool: Dictionary, now: int) -> String:
 	return Time.get_date_string_from_unix_time(now).replace("-", "")
 
 
-static func _pick(session: ClientSession, pool: Dictionary) -> int:
+static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumberGenerator) -> int:
 	var records: QuestRecords = session.character.quests
 	var first_greetings: Array = pool["do_not_repeat"]
 	var candidates: Array[int] = []
@@ -58,4 +58,4 @@ static func _pick(session: ClientSession, pool: Dictionary) -> int:
 			return QuestChecks.check_start(Assets.quest(quest_id), context, QuestChecks.ANY_NPC, true) == QuestChecks.OK,
 	)
 	var from: Array[int] = startable if not startable.is_empty() else candidates
-	return from[randi() % from.size()]
+	return from[random.randi() % from.size()]

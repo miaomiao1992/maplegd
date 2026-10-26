@@ -40,7 +40,7 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	var result: Result = (
 		Result.SUCCEEDED
 		if character.dev.sure_scrolls
-		else roll(int(info.get("success", 0)), int(info.get("cursed", 0)))
+		else roll(int(info.get("success", 0)), int(info.get("cursed", 0)), field.get_random())
 	)
 	var stats: Dictionary = equip_entry[2]
 	if result == Result.DESTROYED:
@@ -58,11 +58,12 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 
 
 ## The outcome of a scroll with [param success] % and [param cursed] % (items.md "Scroll outcome"): success when
-## the first roll is under it, else destroyed when the second roll is under "cursed", else failed.
-static func roll(success: int, cursed: int) -> Result:
-	if randi() % 100 < success:
+## the first roll is under it, else destroyed when the second roll is under "cursed", else failed. The rolls come
+## from [param random].
+static func roll(success: int, cursed: int, random: RandomNumberGenerator) -> Result:
+	if random.randi() % 100 < success:
 		return Result.SUCCEEDED
-	if cursed > 0 and randi() % 100 < cursed:
+	if cursed > 0 and random.randi() % 100 < cursed:
 		return Result.DESTROYED
 	return Result.FAILED
 

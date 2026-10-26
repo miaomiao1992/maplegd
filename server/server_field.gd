@@ -185,7 +185,7 @@ func add_session(session: ClientSession) -> void:
 	_server.party_quests.on_field_entered(session)
 	_server.mini_rooms.send_balloons(session)
 	# A day or week may have turned since the last pick.
-	ServerRecurringQuests.refresh(session)
+	ServerRecurringQuests.refresh(session, _server.random)
 	_server.player_shops.send_balloons(session)
 	if not weather.is_empty():
 		@warning_ignore("integer_division")
@@ -352,6 +352,11 @@ func spawn_mob(
 	_broadcast(_enter_packet(mob, appear_type))
 	_assign_controller(mob)
 	return mob
+
+
+## The channel's random generator (scroll rolls and other server draws).
+func get_random() -> RandomNumberGenerator:
+	return _server.random
 
 
 ## A controlled mob moved (CMob::SendMoveRequest): it is where the controller says, the move is relayed to the
@@ -802,7 +807,7 @@ func _fill_points(now_ms: int, appear_type: int = Packet.APPEAR_REGEN) -> void:
 	var capacity: int = int(
 		_count_ordinary_points() * minf(1.0, CAPACITY_BASE + CAPACITY_PER_PLAYER * maxi(sessions.size() - 1, 0))
 	)
-	ordinary.shuffle()
+	GameServer.shuffle(ordinary, _server.random)
 	for point: SpawnPoint in ordinary:
 		if alive >= capacity:
 			break

@@ -149,8 +149,9 @@ static func is_food(item_id: int) -> bool:
 
 ## A new pet's record for pet item [param item_id] (pets.md "The pet item"): the kind's name, level 1, closeness 0,
 ## full, alive for its info "life" days from [param now_unix_ms] (0: forever), its own skill flags (info
-## "pickupItem" → 0x1, "sweepForDrop" → 0x4), a random serial and not yet summoned.
-static func make_pet(item_id: int, now_unix_ms: int = -1) -> Dictionary:
+## "pickupItem" → 0x1, "sweepForDrop" → 0x4), a random serial (from [param random], the global generator when
+## null) and not yet summoned.
+static func make_pet(item_id: int, now_unix_ms: int = -1, random: RandomNumberGenerator = null) -> Dictionary:
 	var data: PetData = Assets.pet(item_id)
 	var info: Dictionary = data.info if data != null else { }
 	if now_unix_ms < 0:
@@ -166,7 +167,7 @@ static func make_pet(item_id: int, now_unix_ms: int = -1) -> Dictionary:
 		"fullness": MAX_FULLNESS,
 		"expire": now_unix_ms + days * DAY_MS if days > 0 else 0,
 		"skill": skill,
-		"serial": randi() << 31 | randi(),
+		"serial": GameServer.make_serial(random),
 		"summoned": false,
 	}
 
@@ -291,7 +292,7 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 		GameServer.unlock(session)
 		return
 	if entry.size() < 3:
-		entry.append(make_pet(int(entry[0])))
+		entry.append(make_pet(int(entry[0]), -1, server.random))
 	var pet: Dictionary = entry[2]
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	var reason: int = -1

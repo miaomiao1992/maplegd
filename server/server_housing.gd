@@ -172,7 +172,7 @@ func buy(session: ClientSession, town: int) -> bool:
 		"home_name": "%s's House" % character.stats.character_name,
 		"resident_id": character.id,
 		"resident_name": character.stats.character_name,
-		"start": int(Time.get_unix_time_from_system()),
+		"start": int(GameServer.get_unix_time()),
 		"access": ACCESS_OPEN,
 		"password": "",
 		"pet": 0,
@@ -447,7 +447,7 @@ func _like(session: ClientSession) -> void:
 	if int(house["owner"]) == own:
 		_result(session, RESULT_OWN_HOUSE_LIKE)
 		return
-	var today: String = Time.get_date_string_from_system(true)
+	var today: String = Time.get_date_string_from_unix_time(int(GameServer.get_unix_time()))
 	# One like a day per account (the account's data; the character's without an account).
 	var liked: Dictionary = session.account_data if session.account_id > 0 else session.character.social
 	if str(liked.get("house_like_day", "")) == today:

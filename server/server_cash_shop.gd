@@ -268,7 +268,7 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 	session.account_data[POINTS_KEY] = get_points(session) - price
 	var records: Array = []
 	for bought_sn: int in bought:
-		var record: Dictionary = make_record(catalog.commodities.get(bought_sn, { }), bought_sn)
+		var record: Dictionary = make_record(catalog.commodities.get(bought_sn, { }), bought_sn, server.random)
 		if not record.is_empty():
 			locker.append(record)
 			records.append(record.duplicate(true))
@@ -305,21 +305,22 @@ static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> 
 
 
 ## A new locker record for [param commodity] (SN [param sn]): a new serial, its count, the expiry from its "Period"
-## days (0: none) and a new pet's record or a new equip's stats (no variance: cash equips are fixed).
-static func make_record(commodity: Dictionary, sn: int) -> Dictionary:
+## days (0: none) and a new pet's record or a new equip's stats (no variance: cash equips are fixed). The serials
+## come from [param random] (the global generator when null).
+static func make_record(commodity: Dictionary, sn: int, random: RandomNumberGenerator = null) -> Dictionary:
 	var item_id: int = int(commodity.get("ItemId", 0))
 	if item_id == 0:
 		return { }
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
 	var data: Dictionary = { }
 	if ServerPets.is_pet(item_id):
-		data = ServerPets.make_pet(item_id, now)
+		data = ServerPets.make_pet(item_id, now, random)
 	elif EquipSlots.get_slot(item_id) != 0:
 		var item: ItemData = Assets.item(item_id)
 		data = EquipSlots.make_stats(item.info) if item != null else { }
 	var days: int = int(commodity.get("Period", 0))
 	return {
-		"serial": randi() << 31 | randi(),
+		"serial": GameServer.make_serial(random),
 		"item_id": item_id,
 		"sn": sn,
 		"count": maxi(int(commodity.get("Count", 1)), 1),
@@ -377,7 +378,7 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 	var expire: int = int(data.get(EXPIRE_KEY, 0))
 	data.erase(EXPIRE_KEY)
 	var record: Dictionary = {
-		"serial": randi() << 31 | randi(),
+		"serial": GameServer.make_serial(server.random),
 		"item_id": int(entry[0]),
 		"sn": 0,
 		"count": int(entry[1]),
