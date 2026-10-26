@@ -1496,7 +1496,8 @@ func _add_controller() -> void:
 	controller.has_dialog = func() -> bool:
 		return is_modal_open() or is_npc_dialog_open()
 	controller.get_cursor_state = func() -> int:
-		var cursor: GameCursor = get_node_or_null(^"/root/ScreenScaler/Cursor") as GameCursor
+		var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+		var cursor: GameCursor = scaler.cursor if scaler != null else null
 		return cursor.state if cursor != null else GameCursor.NORMAL
 	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc stack's.
 	controller.cycle_tab = func(step: int) -> bool:
@@ -1826,9 +1827,9 @@ func _ready() -> void:
 	_add_controller()
 	get_viewport().size_changed.connect(_fit)
 	# A UI Size change keeps the window's size (ui.md 14).
-	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler != null:
-		scaler.connect(&"resolution_changed", _fit)
+		scaler.resolution_changed.connect(_fit)
 	_fit()
 	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
 	# The login stage may still be connected (it hands over to the field in the same frame).

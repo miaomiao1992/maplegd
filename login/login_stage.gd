@@ -81,7 +81,7 @@ func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
 	_art = LoginArt.layout()
-	var data: MapData = load(Assets.root + "/map/login.tres") as MapData
+	var data: MapData = Assets.login_map()
 	if _art == null or data == null:
 		push_error("The login stage isn't converted (run the converter with --login).")
 		return

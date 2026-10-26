@@ -131,8 +131,7 @@ const PET_BALLOON_STYLE: String = "pet/0"
 const PET_BALLOON_GAP: int = 5
 const MAGNIFY_SCALE: float = 2.0
 const CHAT_LIMIT: int = 70
-## The preview's field and where the character starts without its "sp" portal.
-const PREVIEW_MAP: String = "%s/map/cash_shop_preview.tres"
+## Where the character starts without the preview field's "sp" portal ([method Assets.cash_shop_preview_map]).
 const SPAWN_FALLBACK := Vector2i(243, 262)
 const SPAWN_SEARCH_RISE: int = 60
 ## The body actions playAction skips (by prefix).
@@ -827,7 +826,7 @@ func _show_preview() -> void:
 	pet_off.visible = not pet_on.visible
 	pet_off.disabled = not has_pet
 	# A pet that appears greets (the following one once the field runs).
-	var static_pet: bool = _walker == null and not ResourceLoader.exists(PREVIEW_MAP % Assets.root)
+	var static_pet: bool = _walker == null and Assets.cash_shop_preview_map() == null
 	if pet_id != _shown_pet_id and pet_id != 0 and static_pet:
 		_say(
 			pet,
@@ -1092,9 +1091,7 @@ func _start_playing() -> void:
 
 ## The preview field (its footholds and ladder) with the character at its "sp" portal.
 func _start_walker() -> void:
-	var data: MapData = (
-		load(PREVIEW_MAP % Assets.root) as MapData if ResourceLoader.exists(PREVIEW_MAP % Assets.root) else null
-	)
+	var data: MapData = Assets.cash_shop_preview_map()
 	if data == null:
 		return
 	var space := PhysicalSpace.new(data, Assets.physics_constants())

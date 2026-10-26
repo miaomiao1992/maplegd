@@ -424,13 +424,13 @@ func _ready() -> void:
 			return player.position
 		return null
 	_set_up_quest_dialogs()
-	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
-	_fade_in_window = scaler != null and scaler.call(&"add_ui", _screen_fade)
+	_fade_in_window = scaler != null and scaler.add_ui(_screen_fade)
 	if not _fade_in_window:
 		add_child(_screen_fade)
 	if scaler != null:
-		scaler.connect(&"resolution_changed", _on_resolution_changed)
+		scaler.resolution_changed.connect(_on_resolution_changed)
 	if map_id != 0:
 		load_map(map_id)
 		# From the login screen the first map fades in from black, like a map change; Game/GameIn (audio.md 6) has
@@ -1506,8 +1506,8 @@ func _add_hud() -> void:
 		return housing_client != null and housing_client.is_in_house()
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
-	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
-	if scaler == null or not scaler.call(&"add_ui", hud):
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+	if scaler == null or not scaler.add_ui(hud):
 		add_child(hud)
 
 
