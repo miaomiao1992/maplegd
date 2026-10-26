@@ -76,7 +76,7 @@ func toggle() -> void:
 		window = DevToolsWindow.create()
 		window.settings_changed.connect(
 			func(values: Dictionary) -> void:
-				send(Packet.dev(Packet.DEV_SETTINGS, { "settings": values })),
+				send(DevPackets.dev(DevPackets.SETTINGS, { "settings": values })),
 		)
 		window.debug_info_toggled.connect(set_debug_info)
 		window.hitboxes_toggled.connect(field.set_physics_overlay)
@@ -86,19 +86,21 @@ func toggle() -> void:
 		)
 		window.warp_requested.connect(
 			func(map_id: int) -> void:
-				send(Packet.dev(Packet.DEV_WARP, { "map_id": map_id })),
+				send(DevPackets.dev(DevPackets.WARP, { "map_id": map_id })),
 		)
 		window.talk_requested.connect(
 			func(npc_id: int) -> void:
-				send(Packet.dev(Packet.DEV_TALK, { "npc_id": npc_id })),
+				send(DevPackets.dev(DevPackets.TALK, { "npc_id": npc_id })),
 		)
 		window.spawn_requested.connect(
 			func(mob_id: int, count: int) -> void:
-				send(Packet.dev(Packet.DEV_SPAWN, { "mob_id": mob_id, "count": count })),
+				send(DevPackets.dev(DevPackets.SPAWN, { "mob_id": mob_id, "count": count })),
 		)
 		window.item_requested.connect(
 			func(item_id: int, count: int, best: bool, drop: bool) -> void:
-				send(Packet.dev(Packet.DEV_ITEM, { "item_id": item_id, "count": count, "best": best, "drop": drop })),
+				send(
+					DevPackets.dev(DevPackets.ITEM, { "item_id": item_id, "count": count, "best": best, "drop": drop })
+				),
 		)
 		window.pickup_toggled.connect(
 			func(on: bool) -> void:
@@ -107,27 +109,27 @@ func toggle() -> void:
 		window.vacuum_toggled.connect(set_vacuum)
 		window.stats_requested.connect(
 			func(values: Dictionary) -> void:
-				send(Packet.dev(Packet.DEV_STATS, { "values": values })),
+				send(DevPackets.dev(DevPackets.STATS, { "values": values })),
 		)
 		window.look_requested.connect(
 			func(skin: int, face: int, hair: int) -> void:
-				send(Packet.dev(Packet.DEV_LOOK, { "skin": skin, "face": face, "hair": hair })),
+				send(DevPackets.dev(DevPackets.LOOK, { "skin": skin, "face": face, "hair": hair })),
 		)
 		window.buff_requested.connect(
 			func(skill_id: int, level: int) -> void:
-				send(Packet.dev(Packet.DEV_BUFF, { "skill_id": skill_id, "level": level })),
+				send(DevPackets.dev(DevPackets.BUFF, { "skill_id": skill_id, "level": level })),
 		)
 		window.quest_requested.connect(
 			func(quest_id: int, state: int, value: String) -> void:
-				send(Packet.dev(Packet.DEV_QUEST, { "quest_id": quest_id, "state": state, "value": value })),
+				send(DevPackets.dev(DevPackets.QUEST, { "quest_id": quest_id, "state": state, "value": value })),
 		)
 		window.slots_requested.connect(
 			func(slots: Dictionary, storage: int) -> void:
-				send(Packet.dev(Packet.DEV_SLOTS, { "slots": slots, "storage": storage })),
+				send(DevPackets.dev(DevPackets.SLOTS, { "slots": slots, "storage": storage })),
 		)
 		window.pet_requested.connect(
 			func(values: Dictionary) -> void:
-				send(Packet.dev(Packet.DEV_PET, values)),
+				send(DevPackets.dev(DevPackets.PET, values)),
 		)
 		window.refresh_requested.connect(_fill_character)
 		window.close_requested.connect(close)
@@ -198,7 +200,7 @@ func handle_input(event: InputEvent) -> bool:
 ## The mob vacuum on or off: the server hands every mob on the map to this client (or stops).
 func set_vacuum(on: bool) -> void:
 	vacuum = on
-	send(Packet.dev(Packet.DEV_VACUUM, { "on": on }))
+	send(DevPackets.dev(DevPackets.VACUUM, { "on": on }))
 
 
 ## A character under the cursor: the local player first, then the others.
@@ -224,8 +226,8 @@ func _let_go() -> void:
 		field.player.controller.release(_hold_velocity.x, _hold_velocity.y)
 	elif _held_id != 0:
 		send(
-			Packet.dev(
-				Packet.DEV_DRAG,
+			DevPackets.dev(
+				DevPackets.DRAG,
 				{
 					"character_id": _held_id,
 					"x": at.x,
@@ -264,8 +266,8 @@ func _hold(elapsed_ms: int) -> void:
 	if _hold_send_ms >= HOLD_SEND_MS:
 		_hold_send_ms = 0
 		send(
-			Packet.dev(
-				Packet.DEV_DRAG,
+			DevPackets.dev(
+				DevPackets.DRAG,
 				{ "character_id": _held_id, "x": at.x, "y": at.y, "vx": 0.0, "vy": 0.0, "held": true },
 			)
 		)
@@ -284,7 +286,7 @@ func _vacuum(elapsed_ms: int) -> void:
 	_vacuum_send_ms += elapsed_ms
 	if _vacuum_send_ms >= VACUUM_SEND_MS:
 		_vacuum_send_ms = 0
-		send(Packet.dev(Packet.DEV_VACUUM_AT, { "x": roundi(at.x), "y": roundi(at.y) }))
+		send(DevPackets.dev(DevPackets.VACUUM_AT, { "x": roundi(at.x), "y": roundi(at.y) }))
 
 
 ## This client's character held or thrown by an admin (DEV_HOLD).

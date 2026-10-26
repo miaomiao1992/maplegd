@@ -400,8 +400,8 @@ const MEGAPHONE_SENT: int = CLONE_OP_BASE + 171
 const REPORT: int = CLONE_OP_BASE + 172
 const REPORT_RESULT: int = CLONE_OP_BASE + 173
 const REPORT_STATE: int = CLONE_OP_BASE + 174
-## The admin dev tools ([ServerDevTools]; clone-only): a request ("action" DEV_*, its fields) and the state the server
-## sends ("admin", "settings" [DevSettings]).
+## The admin dev tools ([ServerDevTools]; clone-only): a request ("action" [DevPackets], its fields) and the state the
+## server sends ("admin", "settings" [DevSettings]).
 const DEV: int = CLONE_OP_BASE + 175
 const DEV_STATE: int = CLONE_OP_BASE + 176
 ## An admin's player pickup holds or throws this client's character ("x", "y", "vx", "vy", "held").
@@ -412,33 +412,6 @@ const COMMAND: int = CLONE_OP_BASE + 178
 const NOTICE_TICKER: int = CLONE_OP_BASE + 179
 ## The server shuts down: the client quits.
 const SHUTDOWN: int = CLONE_OP_BASE + 180
-const DEV_SETTINGS: String = "settings"
-## "map_id"
-const DEV_WARP: String = "warp"
-## "npc_id"
-const DEV_TALK: String = "talk"
-## "mob_id", "count"
-const DEV_SPAWN: String = "spawn"
-## "item_id", "count", "best", "drop"
-const DEV_ITEM: String = "item"
-## "character_id", "x", "y", "vx", "vy", "held"
-const DEV_DRAG: String = "drag"
-## "on": the admin takes control of every mob on the map (the client holds them at the cursor)
-const DEV_VACUUM: String = "vacuum"
-## "x", "y": the vacuum's cursor (every mob on the map snaps there)
-const DEV_VACUUM_AT: String = "vacuum_at"
-## "values": base stats by CharacterStats name ("sp": the current job's book)
-const DEV_STATS: String = "stats"
-## "skin", "face", "hair"
-const DEV_LOOK: String = "look"
-## "skill_id", "level"
-const DEV_BUFF: String = "buff"
-## "quest_id", "state" (QuestRecords.State), "value"
-const DEV_QUEST: String = "quest"
-## "slots": inventory tab → slot count, "storage": the storage's slot count
-const DEV_SLOTS: String = "slots"
-## "name", "level", "closeness", "fullness" of the summoned pet
-const DEV_PET: String = "pet"
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
@@ -1432,21 +1405,6 @@ static func notice_ticker(text: String) -> Dictionary:
 
 static func shutdown() -> Dictionary:
 	return { "op": SHUTDOWN }
-
-
-## A dev-tool request: [param action] (DEV_*) with its [param fields].
-static func dev(action: String, fields: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": DEV, "action": action }
-	message.merge(fields)
-	return message
-
-
-static func dev_state(admin: bool, settings: Dictionary) -> Dictionary:
-	return { "op": DEV_STATE, "admin": admin, "settings": settings }
-
-
-static func dev_hold(x: float, y: float, vx: float, vy: float, held: bool) -> Dictionary:
-	return { "op": DEV_HOLD, "x": x, "y": y, "vx": vx, "vy": vy, "held": held }
 
 
 static func item_megaphone(

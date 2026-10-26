@@ -22,7 +22,7 @@ static func is_admin(session: ClientSession) -> bool:
 ## Tells [param session] whether it is an admin and its current switches (on field entry and after a change).
 static func send_state(session: ClientSession) -> void:
 	var admin: bool = is_admin(session)
-	session.send_to_client(Packet.dev_state(admin, session.character.dev.to_dictionary() if admin else { }))
+	session.send_to_client(DevPackets.dev_state(admin, session.character.dev.to_dictionary() if admin else { }))
 
 
 ## A dev request ([constant Packet.DEV]) from [param session]; dropped unless it is an admin.
@@ -30,46 +30,46 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 	if not is_admin(session):
 		return
 	match str(message.get("action", "")):
-		Packet.DEV_SETTINGS:
+		DevPackets.SETTINGS:
 			session.character.dev.apply(message.get("settings", { }))
 			session.character.stats.overrides = session.character.dev.stat_overrides
 			session.character.refresh_stats()
 			send_state(session)
-		Packet.DEV_STATS:
+		DevPackets.STATS:
 			_set_stats(session, message.get("values", { }))
-		Packet.DEV_LOOK:
+		DevPackets.LOOK:
 			_set_look(session, message)
-		Packet.DEV_BUFF:
+		DevPackets.BUFF:
 			var skill: SkillData = Assets.skill(int(message.get("skill_id", 0)))
 			var level: int = clampi(int(message.get("level", 1)), 1, skill.get_max_level() if skill != null else 1)
 			if skill == null or TemporaryStats.get_skill_values(skill, level).is_empty():
 				_notice(session, "That skill gives no buff.")
 			else:
 				ServerBuffs.set_skill_stats(server, session, skill, level)
-		Packet.DEV_QUEST:
+		DevPackets.QUEST:
 			_set_quest(
 				session,
 				int(message.get("quest_id", 0)),
 				int(message.get("state", 0)),
 				str(message.get("value", "")),
 			)
-		Packet.DEV_SLOTS:
+		DevPackets.SLOTS:
 			_set_slots(session, message)
-		Packet.DEV_PET:
+		DevPackets.PET:
 			_set_pet(session, message)
-		Packet.DEV_WARP:
+		DevPackets.WARP:
 			var map_id: int = int(message.get("map_id", 0))
 			if Assets.has_map(map_id):
 				server.set_field(session, map_id)
 			else:
 				_notice(session, "Map %d doesn't exist." % map_id)
-		Packet.DEV_TALK:
+		DevPackets.TALK:
 			var npc_id: int = int(message.get("npc_id", 0))
 			if not ServerNpcs.talk_anywhere(server, session, npc_id):
 				_notice(session, "NPC %d has no script, shop or storage, or a talk is already open." % npc_id)
-		Packet.DEV_SPAWN:
+		DevPackets.SPAWN:
 			_spawn(session, int(message.get("mob_id", 0)), clampi(int(message.get("count", 1)), 1, MAX_SPAWN))
-		Packet.DEV_ITEM:
+		DevPackets.ITEM:
 			_make_item(
 				server,
 				session,
@@ -78,12 +78,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 				bool(message.get("best", false)),
 				bool(message.get("drop", false)),
 			)
-		Packet.DEV_DRAG:
+		DevPackets.DRAG:
 			_drag(session, message)
-		Packet.DEV_VACUUM:
+		DevPackets.VACUUM:
 			if session.field != null:
 				session.field.set_vacuum(session if bool(message.get("on", false)) else null)
-		Packet.DEV_VACUUM_AT:
+		DevPackets.VACUUM_AT:
 			if session.field != null and session.field.vacuum_session == session:
 				session.field.vacuum_to(int(message.get("x", 0)), int(message.get("y", 0)))
 
@@ -96,7 +96,7 @@ static func _drag(session: ClientSession, message: Dictionary) -> void:
 	for target: ClientSession in session.field.sessions:
 		if target.character != null and target.character.id == target_id:
 			target.send_to_client(
-				Packet.dev_hold(
+				DevPackets.dev_hold(
 					float(message.get("x", 0)),
 					float(message.get("y", 0)),
 					float(message.get("vx", 0)),

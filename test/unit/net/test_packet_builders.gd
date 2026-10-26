@@ -236,7 +236,7 @@ func test_merging_builders_keep_op_and_copy_input() -> void:
 	var stored: Dictionary = Packet.storage_result(Packet.STORAGE_GOT, contents)
 	assert_eq(stored, { "op": Packet.STORAGE_RESULT, "code": Packet.STORAGE_GOT, "mesos": 10 })
 	# The extra fields win over the builder's own on a clash (Dictionary.merge without overwrite).
-	assert_eq(Packet.dev("warp", { "op": 1 })["op"], Packet.DEV)
+	assert_eq(DevPackets.dev("warp", { "op": 1 })["op"], Packet.DEV)
 
 
 func test_quest_records_are_copies() -> void:

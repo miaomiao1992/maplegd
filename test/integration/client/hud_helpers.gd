@@ -119,13 +119,13 @@ static func command(client: ClientFixture, line: String, ticks: int = 3) -> void
 
 ## Sends the dev tools' base-stat change [param values] (an admin request).
 static func set_stats(client: ClientFixture, values: Dictionary, ticks: int = 3) -> void:
-	client.connection.send(Packet.dev(Packet.DEV_STATS, { "values": values }))
+	client.connection.send(DevPackets.dev(DevPackets.STATS, { "values": values }))
 	client.step(ticks)
 
 
 ## Makes [param count] of [param item_id] in the inventory (the dev tools).
 static func make_item(client: ClientFixture, item_id: int, count: int, ticks: int = 3) -> void:
-	client.connection.send(Packet.dev(Packet.DEV_ITEM, { "item_id": item_id, "count": count }))
+	client.connection.send(DevPackets.dev(DevPackets.ITEM, { "item_id": item_id, "count": count }))
 	client.step(ticks)
 
 

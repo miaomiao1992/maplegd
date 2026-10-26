@@ -226,8 +226,8 @@ func test_shutdown_tells_every_client() -> void:
 
 func test_dev_requests_from_a_player_are_dropped() -> void:
 	var player: ClientSession = _player("Player")
-	harness.send(player, Packet.dev(Packet.DEV_WARP, { "map_id": Helpers.EMPTY_HOUSE }))
-	harness.send(player, Packet.dev(Packet.DEV_SETTINGS, { "settings": { "god_mode": true } }))
+	harness.send(player, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.EMPTY_HOUSE }))
+	harness.send(player, DevPackets.dev(DevPackets.SETTINGS, { "settings": { "god_mode": true } }))
 	assert_eq(harness.step(player), [] as Array[Dictionary])
 	assert_false(player.character.dev.god_mode)
 
@@ -236,7 +236,7 @@ func test_dev_state_on_entry_hides_settings_from_players() -> void:
 	var player: ClientSession = Helpers.connect_to(harness, "Player")
 	player.local = false
 	var replies: Array[Dictionary] = Helpers.enter(harness, player, Helpers.HENESYS)
-	assert_eq(Harness.first_op(replies, Packet.DEV_STATE), Packet.dev_state(false, { }))
+	assert_eq(Harness.first_op(replies, Packet.DEV_STATE), DevPackets.dev_state(false, { }))
 
 
 func test_dev_settings_are_clamped_and_echoed() -> void:
@@ -247,13 +247,13 @@ func test_dev_settings_are_clamped_and_echoed() -> void:
 		"respawn_ms": -50,
 		"attack_speed": 99,
 	}
-	harness.send(admin, Packet.dev(Packet.DEV_SETTINGS, { "settings": settings }))
+	harness.send(admin, DevPackets.dev(DevPackets.SETTINGS, { "settings": settings }))
 	var replies: Array[Dictionary] = harness.step(admin)
 	var dev: DevSettings = admin.character.dev
 	assert_eq(dev.exp_rate, DevSettings.RATE_MAX)
 	assert_true(dev.god_mode)
 	assert_eq(dev.respawn_ms, -1)
-	assert_eq(replies, [Packet.dev_state(true, dev.to_dictionary())] as Array[Dictionary])
+	assert_eq(replies, [DevPackets.dev_state(true, dev.to_dictionary())] as Array[Dictionary])
 	assert_snapshot("field/commands_dev_settings", replies[0])
 
 
@@ -261,7 +261,7 @@ func test_dev_stats_sets_base_stats_within_limits() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	harness.send(
 		admin,
-		Packet.dev(Packet.DEV_STATS, { "values": { "level": 500, "strength": 40, "job": 777 } }),
+		DevPackets.dev(DevPackets.STATS, { "values": { "level": 500, "strength": 40, "job": 777 } }),
 	)
 	var replies: Array[Dictionary] = harness.step(admin)
 	assert_eq(admin.character.stats.level, 200)
@@ -273,9 +273,9 @@ func test_dev_stats_sets_base_stats_within_limits() -> void:
 
 func test_dev_warp_and_bad_map() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	harness.send(admin, Packet.dev(Packet.DEV_WARP, { "map_id": Helpers.EMPTY_HOUSE }))
+	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.EMPTY_HOUSE }))
 	assert_eq(harness.step(admin), [Packet.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
-	harness.send(admin, Packet.dev(Packet.DEV_WARP, { "map_id": 5 }))
+	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": 5 }))
 	assert_eq(harness.step(admin), [Packet.notice("Map 5 doesn't exist.")] as Array[Dictionary])
 
 
@@ -283,22 +283,22 @@ func test_dev_spawn_and_item() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	harness.send(
 		admin,
-		Packet.dev(Packet.DEV_SPAWN, { "mob_id": Helpers.MOB_TUTORIAL, "count": 3 }),
+		DevPackets.dev(DevPackets.SPAWN, { "mob_id": Helpers.MOB_TUTORIAL, "count": 3 }),
 	)
 	var spawned: Array[Dictionary] = harness.step(admin)
 	assert_eq(admin.field.mobs.size(), 3)
 	assert_eq(Harness.with_op(spawned, Packet.MOB_ENTER_FIELD).size(), 3)
-	harness.send(admin, Packet.dev(Packet.DEV_SPAWN, { "mob_id": 123456, "count": 1 }))
+	harness.send(admin, DevPackets.dev(DevPackets.SPAWN, { "mob_id": 123456, "count": 1 }))
 	assert_eq(
 		harness.step(admin),
 		[Packet.notice("Mob 123456 doesn't exist.")] as Array[Dictionary],
 	)
-	harness.send(admin, Packet.dev(Packet.DEV_ITEM, { "item_id": 2000000, "count": 250 }))
+	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 2000000, "count": 250 }))
 	harness.step(admin)
 	assert_eq(admin.character.inventory.count_item(2000000), 250)
 	harness.send(
 		admin,
-		Packet.dev(Packet.DEV_ITEM, { "item_id": 1302000, "count": 2, "drop": true }),
+		DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 2, "drop": true }),
 	)
 	harness.step(admin)
 	assert_eq(admin.field.drops.size(), 2, "equips one per piece, dropped")
@@ -311,7 +311,7 @@ func test_dev_quest_and_slots() -> void:
 		"state": QuestRecords.State.STARTED,
 		"value": "002",
 	}
-	harness.send(admin, Packet.dev(Packet.DEV_QUEST, fields))
+	harness.send(admin, DevPackets.dev(DevPackets.QUEST, fields))
 	var replies: Array[Dictionary] = harness.step(admin)
 	assert_eq(
 		replies,
@@ -319,7 +319,7 @@ func test_dev_quest_and_slots() -> void:
 	)
 	harness.send(
 		admin,
-		Packet.dev(Packet.DEV_SLOTS, { "slots": { ItemData.Tab.USE: 999 }, "storage": 0 }),
+		DevPackets.dev(DevPackets.SLOTS, { "slots": { ItemData.Tab.USE: 999 }, "storage": 0 }),
 	)
 	replies = harness.step(admin)
 	assert_eq(admin.character.inventory.get_slot_count(ItemData.Tab.USE), Inventory.MAX_SLOTS)
@@ -332,14 +332,14 @@ func test_dev_vacuum_takes_the_mobs_and_snaps_them() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.EMPTY_HOUSE)
 	harness.step(admin)
 	Harness.take(owner_session)
-	harness.send(admin, Packet.dev(Packet.DEV_VACUUM, { "on": true }))
+	harness.send(admin, DevPackets.dev(DevPackets.VACUUM, { "on": true }))
 	var replies: Array[Dictionary] = harness.step(admin)
 	assert_eq(Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER).size(), 4)
 	var released: Array[Dictionary] = Harness.take(owner_session)
 	assert_eq(Harness.with_op(released, Packet.MOB_CHANGE_CONTROLLER).size(), 4, "released")
 	for mob: ServerMob in admin.field.mobs.values():
 		assert_eq(mob.controller, admin)
-	harness.send(admin, Packet.dev(Packet.DEV_VACUUM_AT, { "x": -700, "y": 215 }))
+	harness.send(admin, DevPackets.dev(DevPackets.VACUUM_AT, { "x": -700, "y": 215 }))
 	harness.step(admin)
 	for mob: ServerMob in admin.field.mobs.values():
 		assert_eq(Vector2i(mob.x, mob.y), Vector2i(-700, 215))
@@ -347,9 +347,9 @@ func test_dev_vacuum_takes_the_mobs_and_snaps_them() -> void:
 
 func test_dev_talk_opens_a_shop_anywhere() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	harness.send(admin, Packet.dev(Packet.DEV_TALK, { "npc_id": 212 }))
+	harness.send(admin, DevPackets.dev(DevPackets.TALK, { "npc_id": 212 }))
 	assert_eq(Harness.ops(harness.step(admin)), [Packet.SHOP_OPEN] as Array[int])
-	harness.send(admin, Packet.dev(Packet.DEV_TALK, { "npc_id": 205 }))
+	harness.send(admin, DevPackets.dev(DevPackets.TALK, { "npc_id": 205 }))
 	var refused: Dictionary = Packet.notice(
 		"NPC 205 has no script, shop or storage, or a talk is already open."
 	)
