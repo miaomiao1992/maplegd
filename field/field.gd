@@ -40,15 +40,6 @@ const CANNOT_ON_MAP: String = "You cannot do that on this map."
 const CANNOT_CHANGE_CHANNEL: String = "You cannot move to the requested channel."
 ## The channel change's exclusive gate: 500 ms since the last reply.
 const CHANNEL_GATE_MS: int = 500
-## The disease chat lines (StringPool 2062, 2070, 2063, 2065, 2069, 2071; Slow has none).
-const DISEASE_LINES: Dictionary[int, String] = {
-	TemporaryStats.SEAL: "You skill has been sealed up, making you unable to use it.",
-	TemporaryStats.DARKNESS: "You have been cursed, so your attack misses.",
-	TemporaryStats.WEAKNESS: "You've been weakened, making you unable to jump.",
-	TemporaryStats.STUN: "You've been stunned and are temporarily unable to move.",
-	TemporaryStats.CURSE: "You've been cursed, so the amount of EXP you'll receive will decrease.",
-	TemporaryStats.POISON: "You have been poisoned, so your HP will slowly decrease.",
-}
 ## Reactor hits (field.md "Reactors"): a skill reaches a reactor whose box widened by this holds the character, and
 ## lands this long after; footholds shorter than this don't place reactors.
 const SKILL_REACH := Vector2i(60, 10)
@@ -56,11 +47,6 @@ const SKILL_HIT_DELAY_MS: int = 800
 const MIN_REACTOR_FOOTHOLD: float = 8.0
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
-## Quest gain lines (SP 223 / 228 mesos, 221 / 222 fame, 234 / 237 items, 26-29 tab names).
-const MESO_GAINED: String = "You have gained mesos (+%d)"
-const MESO_LOST: String = "You have lost mesos (%d)"
-const FAME_GAINED: String = "You have gained fame. (+%d)"
-const FAME_LOST: String = "You have lost fame (%d)"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
@@ -69,50 +55,20 @@ const LOGIN_STAGE: String = "res://login/login_stage.tscn"
 const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
 ## SP 6052: the system menu's Quit.
 const QUIT_QUESTION: String = "Are you sure you want to quit?"
-const EXP_LOST: String = "You have lost %d EXP for dying"
-const EXP_LOST_HINT: String = (
-	"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
-)
-const CHARM_SAVED: String = "The EXP did not drop after using %s item."
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
 const BUFF_EXPIRED_MARGIN_MS: int = 100
-const SAFETY_CHARM_NAME: String = "Safety Charm"
-const REVIVE_PENDING_MS: int = 2000
 ## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
 const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
 ## A drop is asked for again only this long after the last request for it, and requests are this far apart.
 const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
-## System message texts (StringPool 191, 223, 234, 240, 2118).
-const EXP_MESSAGE: String = "You received EXP (+%d)"
 ## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
 const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
-## A contribution gain (SP 6061).
-const CONTRIBUTION_LINE: String = "You have gained %s Contribution (+%d)"
 ## The user menu's Friend on a buddy (SP 1016).
 const ALREADY_BUDDY: String = "That character is already registered as your buddy."
 const DOUBLE_CLICK_MS: int = 500
-const FAME_RAISED: String = "You have raised '%s''s level of fame."
-const FAME_DROPPED: String = "You have dropped '%s''s level of fame."
-const FAME_BAD_NAME: String = "The user name is incorrectly entered."
-const FAME_LOW_LEVEL: String = "Users under level %d are unable to raise or lower fame."
-const FAME_TODAY: String = "You can't raise or drop a level of fame anymore for today."
-const FAME_THIS_MONTH: String = "You can't raise or drop a level of fame of that character anymore for this month."
-const FAME_WAS_RAISED: String = "'%s' has raised '%s''s level of fame."
-const FAME_WAS_DROPPED: String = "'%s' has dropped '%s''s level of fame."
-const FAME_ERROR: String = "The level of fame has neither been raised or dropped due to an unexpected error."
-## The party bonus line (SP 2624, exp.md 4).
-const PARTY_EXP_MESSAGE: String = "Bonus EXP for PARTY (+%d)"
-## The SP gained message (decomp/spec/exp.md 16: CW always uses this text).
-const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! (+%d)"
-const MESO_MESSAGE: String = "You have gained mesos (+%d)"
-const ITEM_MESSAGE: String = "%s x%d earned."
-const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
-const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
-## A meso pickup refused at the meso cap (pickup result 5, SP 4791; drops.md 25).
-const MESO_CAP_MESSAGE: String = "You can't pick up the mesos, because you've already reached your maximum amount."
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
 ## the clients differ); both are set on ready.
@@ -142,15 +98,13 @@ var quests := ClientQuests.new()
 ## The background music (crossfades; audio.md "BGM").
 var bgm := Bgm.new()
 ## The local character's name tag.
-var _player_tag: NameTag
+var player_tag: NameTag
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
 var skill_cooldowns: Dictionary[int, Array] = { }
 ## When the last "a buff has expired" request went out (field ms).
 var _buff_expired_asked_ms: int = -BUFF_EXPIRED_GAP_MS
-## Whether [member player_skill_keys] were bound already.
-var _debug_keys_sent: bool = false
 ## The HP / MP regeneration requests' timers (a new map starts them over).
 var regen := RegenRequests.new()
 ## The tombstone on the dead character, and until when a revive request blocks a new death dialog.
@@ -159,7 +113,6 @@ var tombstone: Tombstone
 var _hidden_portals: Array[MapPortal] = []
 ## The map's objects that hurt on contact.
 var _obstacles: Array[MapObject] = []
-var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
 
@@ -183,6 +136,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## The local character's state messages and requests ([CharacterClient]).
+var character_client: CharacterClient
 ## The map's NPCs: lines, talking, script dialogs, shops and storage ([NpcClient]).
 var npc_client: NpcClient
 ## The character's quests on the field ([QuestClient]).
@@ -235,8 +190,6 @@ var mini_room_client: MiniRoomClient
 var player_shop_client: PlayerShopClient
 ## The room balloons over owners, by character id.
 var _room_balloons: Dictionary[int, RoomBalloon] = { }
-## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
-var _fame_blocked: bool = false
 var _character_click_id: int = 0
 var _character_click_ms: int = 0
 ## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
@@ -338,7 +291,8 @@ func _make_components() -> void:
 	item_use = ItemUseClient.new(self)
 	quest_client = QuestClient.new(self)
 	npc_client = NpcClient.new(self)
-	_components = [field_effects, chat_client, item_use, quest_client, npc_client]
+	character_client = CharacterClient.new(self)
+	_components = [field_effects, chat_client, item_use, quest_client, npc_client, character_client]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -576,7 +530,7 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 func add_mob(mob: Mob) -> void:
 	_follow_layer(mob, mob.playback)
 	mob.died.connect(_on_mob_died.bind(mob))
-	mob.damage_shown.connect(_show_damage)
+	mob.damage_shown.connect(show_damage)
 	mobs.append(mob)
 	LifeDrawOrder.sort(mob.get_parent())
 
@@ -586,7 +540,7 @@ func _on_resolution_changed() -> void:
 		camera.refresh_view()
 
 
-func _show_damage(
+func show_damage(
 	value: int,
 	style: DamageNumber.Style,
 	at: Vector2i,
@@ -866,19 +820,15 @@ func _add_hud() -> void:
 	hud.request_info = func(character_id: int) -> void:
 		send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
-	party_client.changed.connect(_refresh_party_bars)
+	party_client.changed.connect(refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
 	hud.get_character_id = get_own_character_id
-	hud.party_view_changed.connect(_refresh_party_hp_window)
-	hud.fame_wanted.connect(
-		func(character_id: int, up: bool) -> void:
-			send(Packet.fame(character_id, up)),
-	)
+	hud.party_view_changed.connect(refresh_party_hp_window)
 	party_client.hp_changed.connect(
 		func(character_id: int, hp: int, max_hp: int) -> void:
 			_party_hp[character_id] = [hp, max_hp]
-			_refresh_party_bars(),
+			refresh_party_bars(),
 	)
 	hud.add_item_window(inventory, player_stats)
 	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
@@ -969,26 +919,6 @@ func _add_hud() -> void:
 			if player != null and not player.keys_blocked:
 				player.try_skill(skill_id, time_ms, mobs),
 	)
-	hud.buff_tray.cancel_requested.connect(
-		func(skill_id: int) -> void:
-			send(Packet.skill_cancel(skill_id)),
-	)
-	hud.quick_slot.bindings_dropped.connect(
-		func(changes: Dictionary) -> void:
-			send(Packet.change_key_map(hud.key_router.settings.active, changes)),
-	)
-	hud.quick_slot.pad_bindings_dropped.connect(
-		func(changes: Dictionary) -> void:
-			send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
-	)
-	hud.key_binding_window.changes_confirmed.connect(
-		func(preset: int, changes: Dictionary) -> void:
-			send(Packet.change_key_map(preset, changes)),
-	)
-	hud.key_binding_window.preset_wanted.connect(
-		func(preset: int) -> void:
-			send(Packet.select_key_preset(preset)),
-	)
 	hud.key_router.blocked = func() -> bool:
 		return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
@@ -1011,30 +941,7 @@ func _add_hud() -> void:
 			send(Packet.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
-	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
-		hud.refresh_quick_slot()
-		send(Packet.change_quick_slot_keys(keys))
-	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
-	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.channel_window_wanted.connect(_open_channel_window)
-	hud.preset_wanted.connect(
-		func(preset: int) -> void:
-			send(Packet.select_key_preset(preset)),
-	)
-	hud.skill_window.sp_requested.connect(
-		func(skill_id: int, count: int) -> void:
-			send(Packet.skill_up(skill_id, count)),
-	)
-	hud.stat_window.get_weapon_id = func() -> int:
-		return player.weapon.id if player != null and player.weapon != null else 0
-	hud.stat_window.get_projectile_attack = func() -> int:
-		var found: Array = player.find_bullet(1) if player != null else []
-		var ammo: BulletData = player.get_bullet(found) if player != null else null
-		return ammo.get_attack() if ammo != null else 0
-	hud.stat_window.ap_requested.connect(
-		func(stat: String, amount: int) -> void:
-			send(Packet.ability_up(stat, amount)),
-	)
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
@@ -1151,24 +1058,15 @@ func _register_handlers() -> void:
 		Packet.MOB_CTRL_ACK: _on_mob_ctrl_ack,
 		Packet.MOB_STAT_SET: _on_mob_stat_set,
 		Packet.MOB_STAT_RESET: _on_mob_stat_reset,
-		Packet.SIT_RESULT: _on_sit_result,
 		Packet.REACTOR_ENTER: _on_reactor_entered,
 		Packet.REACTOR_CHANGE: _on_reactor_change,
 		Packet.REACTOR_LEAVE: _on_reactor_leave,
 		Packet.MOB_HP_INDICATOR: _on_mob_hp_indicator,
 		Packet.DROP_ENTER_FIELD: _on_drop_entered,
 		Packet.DROP_LEAVE_FIELD: _on_drop_leave_field,
-		Packet.STAT_CHANGED: _on_stat_changed,
-		Packet.KEY_MAP: _apply_key_map,
 		Packet.GO_TO_SELECT: _on_go_to_select,
 		Packet.SHUTDOWN: _on_shutdown,
-		Packet.INVENTORY_SLOTS: _on_inventory_slots,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
-		Packet.KEY_PRESET: _on_key_preset,
-		Packet.SKILL_CHANGED: _on_skill_changed,
-		Packet.INVENTORY_OPERATION: _on_inventory_operation,
-		Packet.MESSAGE: _show_system_message,
-		Packet.DEATH_DIALOG: _on_death_dialog,
 		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
 		Packet.USER_ENTER: _add_remote_character,
 		Packet.USER_LEAVE: _on_user_leave,
@@ -1176,8 +1074,6 @@ func _register_handlers() -> void:
 		Packet.USER_EFFECT_REMOTE: _on_user_effect_remote,
 		Packet.USER_TEMPORARY_SET: _on_user_temporary_set,
 		Packet.USER_TEMPORARY_RESET: _on_user_temporary_reset,
-		Packet.CHARACTER_INFO: _on_character_info,
-		Packet.FAME_RESULT: _show_fame_result,
 		Packet.USER_ATTACK: _on_user_attack,
 		Packet.USER_HURT: _on_user_hurt,
 		Packet.USER_EMOTION: _on_user_emotion,
@@ -1186,15 +1082,7 @@ func _register_handlers() -> void:
 		Packet.WORLD_LIST: _on_world_list,
 		Packet.CHANNEL_CHANGE_REFUSED: _on_channel_change_refused,
 		Packet.CHANNEL_CHANGED: _on_channel_changed,
-		Packet.APPEARANCE: _on_appearance,
-		Packet.CHARACTER_DATA: _on_character_data,
 		Packet.SET_FIELD: _on_set_field,
-		Packet.EXP_CHANGED: _on_exp_changed,
-		Packet.SAFETY_CHARM_USED: _on_safety_charm_used,
-		Packet.TEMPORARY_STAT_SET: _set_temporary_stats,
-		Packet.TEMPORARY_STAT_RESET: _on_temporary_stat_reset,
-		Packet.USER_EFFECT: _on_user_effect,
-		Packet.SKILL_COOLDOWN: _on_skill_cooldown,
 	}
 	for op: int in handlers:
 		router.on(op, handlers[op])
@@ -1258,7 +1146,7 @@ func _on_mob_ctrl_ack(message: Dictionary) -> void:
 func _on_mob_stat_set(message: Dictionary) -> void:
 	var mob: Mob = _mobs_by_id.get(int(message["id"]))
 	if mob != null:
-		_set_stats(mob.temporary, message)
+		character_client.set_stats(mob.temporary, message)
 		mob.refresh_stat_effects()
 		mob.add_dots(message.get("dots", []), time_ms)
 
@@ -1271,11 +1159,6 @@ func _on_mob_stat_reset(message: Dictionary) -> void:
 				mob.temporary.reset_stat(stat, reason)
 		mob.remove_dots(message.get("dots", []))
 		mob.refresh_stat_effects()
-
-
-func _on_sit_result(message: Dictionary) -> void:
-	if player != null:
-		player.apply_sit(int(message["seat_id"]), int(message["chair_id"]))
 
 
 func _on_reactor_change(message: Dictionary) -> void:
@@ -1327,43 +1210,6 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 			Sfx.play(self, "Game/PickUpItem")
 
 
-func _on_stat_changed(message: Dictionary) -> void:
-	if (message["stats"] as Dictionary).has("meso"):
-		player_shop_client.set_mesos.call_deferred(int(message["stats"]["meso"]))
-		if crafting_client != null:
-			crafting_client.refresh.call_deferred()
-	# The Party HP window shows the character's own HP (once the change is applied).
-	if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
-		_refresh_party_hp_window.call_deferred()
-	# Only a real job change opens the skill window (entering a map resends every stat).
-	if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
-		hud.open_skill_window_on_job()
-	var old_level: int = player_stats.level
-	if player != null:
-		player.apply_stat_change(message["stats"])
-	else:
-		for key: String in message["stats"]:
-			player_stats.set(key, message["stats"][key])
-	# The quest helper opens on reaching level 2.
-	if int(message["stats"].get("level", 0)) == 2 and old_level < 2 and hud.quest_helper != null:
-		hud.quest_helper.visible = true
-	if message["stats"].has("level") or message["stats"].has("job"):
-		quest_client.refresh()
-	if message["stats"].has("character_name") and _player_tag != null:
-		_player_tag.lines = NameTag.character_lines(player_stats.character_name)
-	if message["stats"].has("meso"):
-		hud.item_window.refresh()
-		npc_client.refresh_trade_window()
-	_refresh_stat_window()
-	_refresh_skill_window()
-	# Stats decide which worn items are usable (the wearDisabled overlay).
-	if hud.equipment_window != null and hud.equipment_window.visible:
-		hud.equipment_window.refresh()
-	stats_changed.emit((message["stats"] as Dictionary).keys())
-	if message.get("exclusive", false):
-		hud.exclusive_gate.clear()
-
-
 func _on_go_to_select(message: Dictionary) -> void:
 	# Only a non-empty re-login token goes back (an empty one does nothing).
 	if not str(message.get("token", "")).is_empty():
@@ -1375,82 +1221,8 @@ func _on_shutdown(_message: Dictionary) -> void:
 	get_tree().quit()
 
 
-func _on_inventory_slots(message: Dictionary) -> void:
-	ItemWindow.slot_counts.clear()
-	for tab: Variant in message["counts"]:
-		ItemWindow.slot_counts[int(tab)] = int(message["counts"][tab])
-	if hud.item_window != null:
-		hud.item_window.refresh()
-
-
 func _on_auto_screenshot(message: Dictionary) -> void:
 	hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
-
-
-func _on_key_preset(message: Dictionary) -> void:
-	hud.key_router.select_preset(int(message["preset"]))
-	if hud.key_binding_window != null:
-		hud.key_binding_window.show_preset(int(message["preset"]))
-
-
-func _on_skill_changed(message: Dictionary) -> void:
-	var previous: Dictionary = player_stats.skills.duplicate()
-	for skill_id: int in message["skills"]:
-		player_stats.skills[skill_id] = int(message["skills"][skill_id])
-	if crafting_client != null:
-		crafting_client.on_skills_changed(message["skills"], previous)
-	if player != null:
-		player.apply_stat_change({ })
-	_refresh_skill_window()
-	# CW redraws the stat window from the live stats every frame (passives change its totals).
-	_refresh_stat_window()
-	if message.get("exclusive", false):
-		hud.exclusive_gate.clear()
-
-
-func _on_inventory_operation(message: Dictionary) -> void:
-	var held_before: Dictionary[int, int] = quest_client.count_touched(int(message["tab"]), message["slots"])
-	Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
-	quest_client.show_item_progress(held_before)
-	if crafting_client != null:
-		crafting_client.refresh()
-	if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
-		pet_client.on_cash_slots(message["slots"])
-	elif pet_client != null and int(message["tab"]) == ItemData.Tab.DECO:
-		pet_client.on_deco_slots()
-	# A chair leaving the inventory stands the character up.
-	if (
-		player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP
-		and not (inventory.get(ItemData.Tab.SETUP, { }) as Dictionary)
-		.values()
-		.any(
-			func(entry: Array) -> bool:
-				return int(entry[0]) == player.chair_id,
-		)
-	):
-		player.stand_up()
-	if player != null and (message["slots"] as Dictionary).keys().any(
-			func(slot: int) -> bool:
-				return slot < 0,
-		):
-		player.refresh_equipment()
-		_player_tag.style = player.get_ring_value("nameTag")
-	hud.item_window.refresh()
-	if hud.equipment_window != null:
-		hud.equipment_window.refresh()
-	hud.refresh_quick_slot()
-	npc_client.refresh_trade_window()
-	quest_client.refresh()
-	# Equipment and ammunition change the stat window's totals.
-	_refresh_stat_window()
-	if message.get("exclusive", false):
-		hud.exclusive_gate.clear()
-
-
-func _on_death_dialog(message: Dictionary) -> void:
-	# Ignored while alive, or while a revive request is pending.
-	if player != null and player.stats.hp <= 0 and time_ms >= _revive_pending_until_ms:
-		hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
 
 
 func _on_transfer_ignored(message: Dictionary) -> void:
@@ -1468,7 +1240,7 @@ func _on_user_leave(message: Dictionary) -> void:
 		remote_characters.erase(leaving.character_id)
 		_room_balloons.erase(leaving.character_id)
 		leaving.queue_free()
-		_refresh_party_hp_window()
+		refresh_party_hp_window()
 
 
 func _on_user_moved(message: Dictionary) -> void:
@@ -1503,16 +1275,6 @@ func _on_user_temporary_reset(message: Dictionary) -> void:
 	var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 	if unbuffed != null:
 		unbuffed.reset_temporary_stats(message["stats"])
-
-
-func _on_character_info(message: Dictionary) -> void:
-	var own_info: bool = is_own(int(message["character_id"]))
-	hud.show_character_info(
-		message,
-		own_info,
-		_fame_blocked,
-		not party_client.is_in_party() or party_client.is_leader(),
-	)
 
 
 func _on_user_attack(message: Dictionary) -> void:
@@ -1563,7 +1325,7 @@ func _on_channel_change_refused(message: Dictionary) -> void:
 
 func _on_channel_changed(message: Dictionary) -> void:
 	# A stage change lifts the fame block (characters.md "Fame" 3).
-	_fame_blocked = false
+	character_client.fame_blocked = false
 	# The server moved the character: the map is entered again on the new channel, which sends the whole
 	# character as on a first login.
 	channel = int(message["channel"])
@@ -1575,86 +1337,11 @@ func _on_channel_changed(message: Dictionary) -> void:
 	transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
 
 
-func _on_appearance(message: Dictionary) -> void:
-	if player != null:
-		player.set_appearance(message["appearance"])
-		beauty_album_client.refresh()
-
-
-func _on_character_data(message: Dictionary) -> void:
-	channel = int(message.get("channel", channel))
-	# The whole character on the first stage: a loaded one replaces the scene's starting stats.
-	player_stats.apply_data(message["stats"])
-	if player != null and not (message.get("appearance", { }) as Dictionary).is_empty():
-		player.set_appearance(message["appearance"])
-	if player != null:
-		player.apply_stat_change({ })
-	if _player_tag != null:
-		_player_tag.lines = NameTag.character_lines(player_stats.character_name)
-	stats_changed.emit((message["stats"] as Dictionary).keys())
-
-
 func _on_set_field(message: Dictionary) -> void:
 	hud.close_revive()
 	hud.close_trade_window()
 	hud.close_npc_dialog()
 	transfer_to(int(message["map_id"]), String(message["portal_name"]))
-
-
-func _on_exp_changed(message: Dictionary) -> void:
-	if int(message["delta"]) < 0:
-		hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatType.GRAY)
-		hud.chat_log.add_line(EXP_LOST_HINT, ChatType.SYSTEM)
-
-
-func _on_safety_charm_used(message: Dictionary) -> void:
-	var charm: ItemData = Assets.item(int(message["item_id"]))
-	hud.chat_log.add_line(CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME), ChatType.SYSTEM)
-
-
-func _on_temporary_stat_reset(message: Dictionary) -> void:
-	for stat: int in message["stats"]:
-		for reason: int in message["stats"][stat]:
-			player_stats.temporary.reset_stat(stat, reason)
-			if player != null and stat in TemporaryStats.DISEASES.values():
-				player.set_disease_art(reason, false)
-	_on_temporary_changed()
-
-
-func _on_user_effect(message: Dictionary) -> void:
-	if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
-		if (message["entries"] as Array).is_empty():
-			quest_client.show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
-		else:
-			quest_client.show_quest_items(message["entries"])
-	if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and player != null:
-		player.play_affected(int(message["skill_id"]))
-	if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
-		player.play_quest_clear()
-	if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
-		_show_citizenship_effect(message)
-	if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
-		# A character's heal never takes the damage style.
-		_show_damage(
-			int(message["amount"]),
-			DamageNumber.Style.HEALED,
-			player.get_damage_number_point(),
-			false,
-			false,
-			0,
-			false,
-		)
-
-
-func _on_skill_cooldown(message: Dictionary) -> void:
-	var length: int = int(message["duration_ms"])
-	if length > 0:
-		skill_cooldowns[int(message["skill_id"])] = [Time.get_ticks_msec() + length, length]
-	else:
-		skill_cooldowns.erase(int(message["skill_id"]))
-		if player != null:
-			player.end_skill_cooldown(int(message["skill_id"]))
-	hud.refresh_quick_slot()
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).
@@ -1670,67 +1357,6 @@ func _reveal_hidden_portals() -> void:
 	for portal: MapPortal in _hidden_portals:
 		if is_instance_valid(portal):
 			portal.set_revealed(portal == found)
-
-
-## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
-func _set_temporary_stats(message: Dictionary) -> void:
-	_set_stats(player_stats.temporary, message)
-	# A Final Attack proc plays its Use2 and effect (audio.md 13).
-	if message["regular"].has(TemporaryStats.FINAL_ATTACK) and player != null:
-		player.play_final_attack_ready(int(message["regular"][TemporaryStats.FINAL_ATTACK][0]))
-	# Diseases: their art, and their chat line on the local player (buffs.md 9).
-	for stat: int in message["regular"]:
-		if stat in DISEASE_LINES or stat == TemporaryStats.SLOW:
-			var reason: int = int(message["regular"][stat][1])
-			if player != null:
-				player.set_disease_art(reason, true)
-			if DISEASE_LINES.has(stat):
-				hud.chat_log.add_line(DISEASE_LINES[stat], ChatType.GRAY)
-	var lengths: Dictionary[int, int] = { }
-	for stat: int in message["regular"]:
-		# Diseases have no tray icon (buffs.md 9; Phase 3 audit LIF-05).
-		if stat in TemporaryStats.DISEASES.values() or stat == TemporaryStats.SLOW:
-			continue
-		var entry: Array = message["regular"][stat]
-		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
-	for stat: int in message["indie"]:
-		for reason: int in message["indie"][stat]:
-			lengths[reason] = maxi(
-				int(lengths.get(reason, TemporaryStats.NO_END)),
-				int(message["indie"][stat][reason][2]),
-			)
-	hud.buff_tray.note_set(lengths)
-	_on_temporary_changed()
-
-
-## Stores a set packet's stats in [param temporary], each ending its remaining time from now.
-func _set_stats(temporary: TemporaryStats, message: Dictionary) -> void:
-	for stat: int in message["regular"]:
-		var entry: Array = message["regular"][stat]
-		var length: int = int(entry[2])
-		temporary.set_stat(
-			stat,
-			int(entry[0]),
-			int(entry[1]),
-			TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length,
-			int(message["extras"].get(stat, 0)),
-		)
-	for stat: int in message["indie"]:
-		for reason: int in message["indie"][stat]:
-			var entry: Array = message["indie"][stat][reason]
-			var length: int = int(entry[2])
-			temporary.set_stat(
-				stat,
-				int(entry[0]),
-				reason,
-				TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]),
-			)
-
-
-func _on_temporary_changed() -> void:
-	if player != null:
-		player.apply_temporary_change()
-	_refresh_stat_window()
 
 
 ## Asks the server about expired buffs (buffs.md 12): while a stat (not a toggle) is within
@@ -1959,8 +1585,8 @@ func _add_remote_character(info: Dictionary) -> void:
 	remote_characters[character_id] = remote_character
 	if report_client != null:
 		report_client.on_user_entered(remote_character.character_name)
-	remote_character.damage_shown.connect(_show_damage)
-	_refresh_party_bars()
+	remote_character.damage_shown.connect(show_damage)
+	refresh_party_bars()
 	var container: Node2D = get_life_container(remote_character.get_layer())
 	container.add_child(remote_character)
 	_follow_layer(remote_character, remote_character.playback)
@@ -2019,12 +1645,6 @@ func _show_channel_refusal(reason: int) -> void:
 			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		_:
 			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatType.SYSTEM)
-
-
-## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
-func _revive_in_town() -> void:
-	_revive_pending_until_ms = time_ms + REVIVE_PENDING_MS
-	send(Packet.revive_in_town())
 
 
 ## A double-click on a character (the local one or another player) asks for its Character Info (ui-windows.md 35;
@@ -2182,49 +1802,6 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 	return items
 
 
-## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with
-## their sounds at the character; a contribution gain also shows "You have gained %s Contribution (+%d)" (type 6).
-func _show_citizenship_effect(message: Dictionary) -> void:
-	var grade_up: bool = int(message["type"]) == Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP
-	if player != null:
-		player.play_basic_effect(
-			"CitizenshipGradeUp" if grade_up else "CitizenshipGet",
-			"Game/CitizenshipGradeUp" if grade_up else "Game/CitizenshipGet",
-		)
-	var amount: int = int(message.get("amount", 0))
-	if not grade_up and amount > 0:
-		hud.chat_log.add_line(
-			CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
-			ChatType.GRAY,
-		)
-
-
-## A fame result (characters.md "Fame" 5): chat lines (type 11); a success or "today" blocks the buttons until the
-## next stage change, and a success shows the new fame in an open info window of that character.
-func _show_fame_result(message: Dictionary) -> void:
-	var name_text: String = str(message.get("name", ""))
-	var up: bool = bool(message.get("up", true))
-	var text: String = FAME_ERROR
-	match int(message["result"]):
-		Packet.FAME_RESULT_GIVEN:
-			text = (FAME_RAISED if up else FAME_DROPPED) % name_text
-			_fame_blocked = true
-			hud.update_character_info_fame(int(message.get("character_id", 0)), int(message.get("fame", 0)))
-		Packet.FAME_RESULT_BAD_NAME:
-			text = FAME_BAD_NAME
-		Packet.FAME_RESULT_LOW_LEVEL:
-			text = FAME_LOW_LEVEL % Fame.MIN_LEVEL
-		Packet.FAME_RESULT_TODAY:
-			text = FAME_TODAY
-			_fame_blocked = true
-		Packet.FAME_RESULT_THIS_MONTH:
-			text = FAME_THIS_MONTH
-		Packet.FAME_RESULT_RECEIVED:
-			text = (FAME_WAS_RAISED if up else FAME_WAS_DROPPED) % [name_text, player_stats.character_name]
-	hud.chat_log.add_line(text, ChatType.SYSTEM)
-	hud.set_fame_blocked(_fame_blocked)
-
-
 ## Whether the general battle lock holds (a recent attack or hit; not for GMs), telling the player how long
 ## ("You can't do that during battle…"): it keeps shops and the Cash Shop closed.
 func is_battle_locked() -> bool:
@@ -2269,6 +1846,11 @@ func get_own_character_id() -> int:
 	return connection.character_id if connection != null else 0
 
 
+## Tells the listeners which of the character's stats changed ([signal stats_changed]).
+func announce_stats_changed(keys: Array) -> void:
+	stats_changed.emit(keys)
+
+
 ## The local character's look (empty before it spawns).
 func get_look() -> Array:
 	return player.look if player != null else []
@@ -2310,25 +1892,6 @@ func get_field_limit() -> int:
 ## re-gaps.md A3).
 func _play_bgm(bgm_name: String) -> void:
 	bgm.play(bgm_name)
-
-
-## Takes the server's key settings. The first time, the scene's debug [member player_skill_keys] are bound on top
-## in the active preset (and sent to the server like any key change).
-func _apply_key_map(message: Dictionary) -> void:
-	var settings: KeySettingsData = KeySettingsData.from_data(message["settings"])
-	if not _debug_keys_sent and not player_skill_keys.is_empty():
-		_debug_keys_sent = true
-		var changes: Dictionary = { }
-		for key: Key in player_skill_keys:
-			for scan: int in ScanCodes.KEYS:
-				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
-					changes[scan] = [KeyMapData.Type.SKILL, player_skill_keys[key]]
-					settings.get_active().bindings[scan] = changes[scan]
-		send(Packet.change_key_map(settings.active, changes))
-	hud.key_router.settings = settings
-	if hud.equipment_window != null:
-		hud.equipment_window.pet_potions = settings.pet_potions.duplicate()
-		hud.equipment_window.refresh()
 
 
 ## A reactor entered: it shows in the layer and zMass of the foothold whose midpoint is nearest it (map-rendering
@@ -2425,18 +1988,6 @@ func _apply_entry_limits() -> void:
 		hud.minimap.set_state(MinimapWindow.State.MAX)
 
 
-## Shows the skills and SP again in the skill window.
-func _refresh_skill_window() -> void:
-	if hud.skill_window != null:
-		hud.skill_window.refresh()
-
-
-## Shows the stats again in the stat window.
-func _refresh_stat_window() -> void:
-	if hud.stat_window != null:
-		hud.stat_window.refresh()
-
-
 ## A party skill's mask (skills.md 19): 0x80 without a party; else bit 5 − slot for the character itself and for
 ## each member in the map, not dead, inside the skill level's box from the character (half-open, mirrored when
 ## facing right).
@@ -2472,7 +2023,7 @@ func _get_party_mask(skill: SkillData, skill_level: int) -> int:
 
 ## Puts the party HP bar over every other player in the map who is in the character's party (none over the character
 ## itself), filled from the last HP the server sent (empty before any).
-func _refresh_party_bars() -> void:
+func refresh_party_bars() -> void:
 	var member_ids: Array = party_client.get_members().map(
 		func(member: Dictionary) -> int:
 			return int(member["character_id"]),
@@ -2482,12 +2033,12 @@ func _refresh_party_bars() -> void:
 		if remote_character.party_bar != null and _party_hp.has(remote_character.character_id):
 			var hp: Array = _party_hp[remote_character.character_id]
 			remote_character.party_bar.set_hp(int(hp[0]), int(hp[1]))
-	_refresh_party_hp_window()
+	refresh_party_hp_window()
 
 
 ## The Party HP window's rows (ui-windows.md 55): each member in slot order, in the map when it is the character or
 ## another player here, its gauge from the character's own stats or the member's last HP.
-func _refresh_party_hp_window() -> void:
+func refresh_party_hp_window() -> void:
 	var rows: Array[Dictionary] = []
 	var own_id: int = get_own_character_id()
 	for member: Dictionary in party_client.get_members():
@@ -2510,63 +2061,6 @@ func _refresh_party_hp_window() -> void:
 			}
 		)
 	hud.show_party_hp(rows)
-
-
-## Shows a system message (MESSAGE) as a side message: EXP gained, or a pickup's result.
-func _show_system_message(message: Dictionary) -> void:
-	if player == null:
-		return
-	var text: String = ""
-	var color := Color.WHITE
-	match int(message["type"]):
-		Packet.MESSAGE_INC_EXP:
-			# In chat (quest rewards): the base line goes to the chat log, gray (exp.md 4; Phase 3 audit QST-01).
-			if bool(message.get("in_chat", false)):
-				hud.chat_log.add_line(EXP_MESSAGE % int(message["exp"]), ChatType.GRAY)
-				return
-			text = EXP_MESSAGE % int(message["exp"])
-			# Yellow unless the white flag is set (exp.md 4).
-			if not bool(message.get("white", false)):
-				color = SideMessages.EXP_COLOR
-			# The party bonus follows in the EXP yellow (SP 2624), only when there is one.
-			if int(message.get("party", 0)) > 0:
-				hud.side_messages.add_line(text, color)
-				text = PARTY_EXP_MESSAGE % int(message["party"])
-				color = SideMessages.EXP_COLOR
-		Packet.MESSAGE_INC_MESO:
-			var mesos: int = int(message["amount"])
-			hud.chat_log.add_line((MESO_GAINED % mesos) if mesos > 0 else (MESO_LOST % mesos), ChatType.GRAY)
-		Packet.MESSAGE_INC_FAME:
-			var fame: int = int(message["amount"])
-			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatType.GRAY)
-		Packet.MESSAGE_DROP_PICKUP:
-			match int(message["result"]):
-				Packet.PICKUP_MESOS:
-					text = MESO_MESSAGE % int(message["count"])
-				Packet.PICKUP_ITEM:
-					var item: ItemData = Assets.item(int(message["item_id"]))
-					text = ITEM_MESSAGE % [
-						item.item_name if item != null else str(message["item_id"]),
-						int(message["count"]),
-					]
-				Packet.PICKUP_INVENTORY_FULL:
-					text = INVENTORY_FULL_MESSAGE
-				Packet.PICKUP_UNAVAILABLE:
-					text = UNAVAILABLE_MESSAGE
-				Packet.PICKUP_MESO_CAP:
-					text = MESO_CAP_MESSAGE
-		Packet.MESSAGE_INC_SP:
-			# The chat log, gray; the level is the job's grade (exp.md 16).
-			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatType.GRAY)
-	if not text.is_empty():
-		hud.side_messages.add_line(text, color)
-
-
-## A job's grade for the SP message: 0 for a Beginner, 1 for a 1st job, then the 2nd job onward.
-static func _get_job_grade(job: int) -> int:
-	if job % 1000 == 0:
-		return 0
-	return 1 if job % 100 == 0 else job % 10 + 2
 
 
 ## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left
@@ -2660,16 +2154,16 @@ func _spawn_player() -> void:
 	get_life_container(0).add_child(player)
 	player.spawn(space, spawn_position.x, spawn_position.y)
 	# The tag (relative z 2) goes in first, so z-3 art restored below draws over it (map-rendering.md 14).
-	_player_tag = NameTag.for_character(player_stats.character_name)
-	_player_tag.style = player.get_ring_value("nameTag")
-	player.add_child(_player_tag)
+	player_tag = NameTag.for_character(player_stats.character_name)
+	player_tag.style = player.get_ring_value("nameTag")
+	player.add_child(player_tag)
 	# Diseases carry over a map change: their art comes back on the new character (Phase 3 audit LIF-05).
 	for stat: int in TemporaryStats.DISEASES.values() + [TemporaryStats.SLOW]:
 		if player_stats.temporary.regular.has(stat):
 			player.set_disease_art(player_stats.temporary.get_reason(stat), true)
 	player.portals = portals
 	player.map_info = data.info
-	player.damage_shown.connect(_show_damage)
+	player.damage_shown.connect(show_damage)
 	# Controller mode re-picks the NPCs' quest icons (their pad variants; M: CW picks them at the next refresh).
 	if not hud.controller.mode_changed.is_connected(quest_client.on_controller_mode):
 		hud.controller.mode_changed.connect(quest_client.on_controller_mode)
