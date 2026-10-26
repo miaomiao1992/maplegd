@@ -33,16 +33,16 @@ func album_request(action: int, tab: int, slot: int) -> Dictionary:
 
 
 func test_style_genders() -> void:
-	assert_eq(ServerBeauty.get_style_gender(30000), 0)
-	assert_eq(ServerBeauty.get_style_gender(31000), 1)
-	assert_eq(ServerBeauty.get_style_gender(32000), -1)
-	assert_eq(ServerBeauty.get_style_gender(21001), 1)
+	assert_eq(Beauty.get_style_gender(30000), 0)
+	assert_eq(Beauty.get_style_gender(31000), 1)
+	assert_eq(Beauty.get_style_gender(32000), -1)
+	assert_eq(Beauty.get_style_gender(21001), 1)
 
 
 func test_cosmetic_looks() -> void:
 	var hair: ItemData = Assets.item(HAIR_COUPON)
-	assert_true(ServerBeauty.is_cosmetic(hair))
-	assert_false(ServerBeauty.is_cosmetic(Assets.item(Social.RED_POTION)))
+	assert_true(Beauty.is_cosmetic(hair))
+	assert_false(Beauty.is_cosmetic(Assets.item(Social.RED_POTION)))
 	var look: Dictionary = ServerBeauty.get_cosmetic_look(styler.character, hair)
 	assert_eq(int(look["hair"]), 32000)
 	styler.character.appearance["hair"] = 32000

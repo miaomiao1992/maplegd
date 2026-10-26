@@ -237,10 +237,10 @@ func test_a_cooldown_commodity_waits_its_hours() -> void:
 func test_cooldown_hours_are_compared_in_seconds() -> void:
 	var commodity: Dictionary = { "cooldown": 2, "cooldownQuestID": 9 }
 	var ex: Dictionary = { 9: "lastBuy=1000" }
-	assert_true(ServerCashShop.is_cooling_down(ex, commodity, 1000 + 7199))
-	assert_false(ServerCashShop.is_cooling_down(ex, commodity, 1000 + 7200))
-	assert_false(ServerCashShop.is_cooling_down({ }, commodity, 0))
-	assert_false(ServerCashShop.is_cooling_down(ex, { }, 0))
+	assert_true(CashShopRules.is_cooling_down(ex, commodity, 1000 + 7199))
+	assert_false(CashShopRules.is_cooling_down(ex, commodity, 1000 + 7200))
+	assert_false(CashShopRules.is_cooling_down({ }, commodity, 0))
+	assert_false(CashShopRules.is_cooling_down(ex, { }, 0))
 
 
 func test_a_locker_record_moves_to_a_free_inventory_slot() -> void:
@@ -367,8 +367,8 @@ func test_crate_lists_and_picks() -> void:
 	var lists: Dictionary = ServerCashShop.get_crate_lists()
 	assert_eq(lists.keys(), [5222000, 5222001, 5222100])
 	assert_eq((lists[CRATE]["male"] as Array).size(), 50)
-	assert_true(ServerCrates.is_crate(CRATE))
-	assert_false(ServerCrates.is_crate(WEATHER_ID))
+	assert_true(Crates.is_crate(CRATE))
+	assert_false(Crates.is_crate(WEATHER_ID))
 	var random := RandomNumberGenerator.new()
 	random.seed = 99
 	var picks: Array = []

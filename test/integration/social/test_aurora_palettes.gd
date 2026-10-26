@@ -60,8 +60,8 @@ func test_a_bound_item_or_a_full_use_tab_keeps_it() -> void:
 	Social.fill_tab(ann, USE, Social.RED_POTION)
 	assert_eq(act(CashShopRules.Action.EXCHANGE_STAMP, { "slot": crate_item }), refused)
 	assert_true(ann.character.inventory.tabs[DECO].has(crate_item))
-	assert_false(ServerAurora.is_exchangeable([HAT, 1]))
-	assert_true(ServerAurora.is_exchangeable([HAT, 1, { Crates.EXCHANGEABLE_KEY: true }]))
+	assert_false(Aurora.is_exchangeable([HAT, 1]))
+	assert_true(Aurora.is_exchangeable([HAT, 1, { Crates.EXCHANGEABLE_KEY: true }]))
 
 
 func test_stamps_cannot_be_exchanged_inside_the_cash_shop() -> void:
@@ -144,38 +144,29 @@ func test_a_cleanser_takes_the_dye_off() -> void:
 
 func test_palette_refusals() -> void:
 	var label: String = Palettes.NOT_LABEL
-	assert_eq(ServerPalettes.get_refusal(Palettes.MYSTERY_PALETTE, []), label)
-	assert_eq(ServerPalettes.get_refusal(Palettes.MYSTERY_PALETTE, [HAT, 1, { }]), "")
+	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, []), label)
+	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [HAT, 1, { }]), "")
 	assert_eq(
-		ServerPalettes.get_refusal(
-			Palettes.MYSTERY_PALETTE,
-			[HAT, 1, { Crates.EXCHANGEABLE_KEY: true }],
-		),
+		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [HAT, 1, { Crates.EXCHANGEABLE_KEY: true }]),
 		label,
 		"still exchangeable",
 	)
 	assert_eq(
-		ServerPalettes.get_refusal(
-			Palettes.MYSTERY_PALETTE,
-			[HAT, 1, { CashShopRules.EXPIRE_KEY: 5 }],
-		),
+		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [HAT, 1, { CashShopRules.EXPIRE_KEY: 5 }]),
 		label,
 		"time-limited",
 	)
 	assert_eq(
-		ServerPalettes.get_refusal(Palettes.MYSTERY_PALETTE, [PLAIN_HAT, 1, { }]),
+		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [PLAIN_HAT, 1, { }]),
 		label,
 		"not dyeable",
 	)
 	assert_eq(
-		ServerPalettes.get_refusal(Palettes.MYSTERY_PALETTE, [Social.SWORD, 1, { }]),
+		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [Social.SWORD, 1, { }]),
 		label,
 		"not cash",
 	)
-	assert_eq(
-		ServerPalettes.get_refusal(Palettes.PALETTE_CLEANSER, [HAT, 1, { }]),
-		Palettes.NOT_DYED,
-	)
+	assert_eq(Palettes.get_refusal(Palettes.PALETTE_CLEANSER, [HAT, 1, { }]), Palettes.NOT_DYED)
 
 
 func test_a_refused_palette_is_kept() -> void:

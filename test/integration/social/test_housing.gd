@@ -321,7 +321,7 @@ func test_decoration_refusals() -> void:
 func test_furniture_categories() -> void:
 	var table: Dictionary = { }
 	for item_id: int in [3000000, 3010000, 3020000, 3030000, 3040000, 3990000, 2000000]:
-		table[item_id] = ServerHousing.get_category(item_id)
+		table[item_id] = Housing.get_category(item_id)
 	assert_eq(
 		table,
 		{ 3000000: 0, 3010000: -1, 3020000: 1, 3030000: 3, 3040000: 2, 3990000: -1, 2000000: -1 },

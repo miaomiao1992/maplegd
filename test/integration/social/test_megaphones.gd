@@ -43,11 +43,11 @@ func lines(messages: Array) -> Array[Dictionary]:
 
 
 func test_megaphone_ids() -> void:
-	assert_true(ServerMegaphones.is_megaphone(MEGAPHONE))
-	assert_true(ServerMegaphones.is_megaphone(SUPER))
-	assert_true(ServerMegaphones.is_megaphone(ITEM_MEGAPHONE))
-	assert_false(ServerMegaphones.is_megaphone(5070002))
-	assert_false(ServerMegaphones.is_megaphone(5080000))
+	assert_true(Megaphones.is_megaphone(MEGAPHONE))
+	assert_true(Megaphones.is_megaphone(SUPER))
+	assert_true(Megaphones.is_megaphone(ITEM_MEGAPHONE))
+	assert_false(Megaphones.is_megaphone(5070002))
+	assert_false(Megaphones.is_megaphone(5080000))
 
 
 func test_a_megaphone_reaches_its_channel_only() -> void:

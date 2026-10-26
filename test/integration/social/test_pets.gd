@@ -58,9 +58,9 @@ func test_a_new_pet_record() -> void:
 	assert_eq(int(made["expire"]), 1000 + 30 * ServerPets.DAY_MS)
 	assert_eq(int(made["skill"]), Pets.SKILL_PICKUP_ITEM)
 	assert_false(bool(made["summoned"]))
-	assert_true(ServerPets.is_dead(made, 1000 + 30 * ServerPets.DAY_MS))
-	assert_false(ServerPets.is_dead(made, 999 + 30 * ServerPets.DAY_MS))
-	assert_false(ServerPets.is_dead({ "expire": 0 }, 1), "0 lives forever")
+	assert_true(Pets.is_dead(made, 1000 + 30 * ServerPets.DAY_MS))
+	assert_false(Pets.is_dead(made, 999 + 30 * ServerPets.DAY_MS))
+	assert_false(Pets.is_dead({ "expire": 0 }, 1), "0 lives forever")
 
 
 func test_a_pet_given_to_the_inventory_gets_its_record() -> void:
@@ -71,12 +71,12 @@ func test_a_pet_given_to_the_inventory_gets_its_record() -> void:
 
 
 func test_pet_and_food_ids() -> void:
-	assert_true(ServerPets.is_pet(5000000))
-	assert_true(ServerPets.is_pet(5000099))
-	assert_false(ServerPets.is_pet(5000100))
-	assert_true(ServerPets.is_food(2120000))
-	assert_true(ServerPets.is_food(Pets.PREMIUM_FOOD))
-	assert_false(ServerPets.is_food(2000000))
+	assert_true(Pets.is_pet(5000000))
+	assert_true(Pets.is_pet(5000099))
+	assert_false(Pets.is_pet(5000100))
+	assert_true(Pets.is_food(2120000))
+	assert_true(Pets.is_food(Pets.PREMIUM_FOOD))
+	assert_false(Pets.is_food(2000000))
 	assert_true(ServerPets.food_fits(Assets.item(PET_FOOD), KITTY))
 	assert_false(ServerPets.food_fits(Assets.item(PET_FOOD), 5000099))
 
@@ -275,10 +275,10 @@ func test_a_name_tag_renames_the_pet() -> void:
 
 
 func test_bad_pet_names_are_refused() -> void:
-	assert_true(ServerPets.is_valid_name("Kit Kat"))
-	assert_false(ServerPets.is_valid_name(""))
-	assert_false(ServerPets.is_valid_name("a b c"), "two spaces")
-	assert_false(ServerPets.is_valid_name("a".repeat(13)))
+	assert_true(Pets.is_valid_name("Kit Kat"))
+	assert_false(Pets.is_valid_name(""))
+	assert_false(Pets.is_valid_name("a b c"), "two spaces")
+	assert_false(Pets.is_valid_name("a".repeat(13)))
 	var tag: int = Social.give(owner_session, Pets.NAME_TAG)
 	summon()
 	var replies: Array = act(Pets.Action.NAME, { "slot": tag, "name": "a b c" })
