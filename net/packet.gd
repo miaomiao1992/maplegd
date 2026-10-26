@@ -666,16 +666,6 @@ static func sit_result(seat_id: int, chair_id: int) -> Dictionary:
 	return { "op": SIT_RESULT, "seat_id": seat_id, "chair_id": chair_id }
 
 
-static func craft(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(CRAFT, action, extra)
-
-
-static func craft_result(action: int, code: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": CRAFT_RESULT, "action": action, "code": code }
-	message.merge(extra)
-	return message
-
-
 static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
 	return { "op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot }
 
@@ -686,10 +676,6 @@ static func beauty_album_state(action: int, result: int, tab: int, album: Dictio
 
 static func appearance_changed(values: Dictionary) -> Dictionary:
 	return { "op": APPEARANCE, "appearance": values }
-
-
-static func profession(skill_id: int, level: int, points: int, leveled: bool) -> Dictionary:
-	return { "op": PROFESSION, "skill_id": skill_id, "level": level, "exp": points, "leveled": leveled }
 
 
 static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:

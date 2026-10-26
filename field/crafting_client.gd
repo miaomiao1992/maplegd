@@ -99,7 +99,7 @@ func open(profession: int) -> void:
 func cancel() -> void:
 	if not is_crafting():
 		return
-	send(Packet.craft(Crafting.CANCEL))
+	send(CraftPackets.craft(Crafting.CANCEL))
 	_stop()
 
 
@@ -144,7 +144,7 @@ func tick(now_ms: int) -> void:
 	if not _waiting and now_ms >= _finish_at_ms and now_ms - _last_finish_ms >= FINISH_GAP_MS:
 		_last_finish_ms = now_ms
 		_waiting = true
-		send(Packet.craft(Crafting.FINISH))
+		send(CraftPackets.craft(Crafting.FINISH))
 
 
 func _on_craft_requested(profession: int, key: int, additive: bool, count: int) -> void:
@@ -163,7 +163,12 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 			hud.show_notice(notice)
 		return
 	_last_request_ms = now
-	send(Packet.craft(Crafting.START, { "profession": profession, "key": key, "additive": additive, "count": count }))
+	send(
+		CraftPackets.craft(
+			Crafting.START,
+			{ "profession": profession, "key": key, "additive": additive, "count": count },
+		)
+	)
 
 
 ## The client's checks before sending, in the client's order; the notice of the first failing one, "" when all pass.

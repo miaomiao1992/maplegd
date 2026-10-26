@@ -46,7 +46,7 @@ func ready_to_craft(ore: int = 10) -> void:
 func start(count: int = 1, key: int = RECIPE, profession: int = SMITHING) -> Array[Dictionary]:
 	harness.send(
 		crafter,
-		Packet.craft(
+		CraftPackets.craft(
 			Crafting.START,
 			{ "profession": profession, "key": key, "additive": false, "count": count },
 		),
@@ -62,7 +62,7 @@ func test_a_ready_crafter_starts_the_most_it_can() -> void:
 	ready_to_craft()
 	assert_eq(
 		start(-1),
-		[Packet.craft_result(Crafting.START, Crafting.SUCCESS, { "key": RECIPE, "count": 2 })],
+		[CraftPackets.craft_result(Crafting.START, Crafting.SUCCESS, { "key": RECIPE, "count": 2 })],
 	)
 	assert_eq(int(crafter.crafting["left"]), 2)
 
@@ -103,21 +103,21 @@ func test_a_second_start_is_busy() -> void:
 func test_finishing_too_early_stops_the_craft() -> void:
 	ready_to_craft()
 	start()
-	harness.send(crafter, Packet.craft(Crafting.FINISH))
-	assert_eq(harness.step(crafter), [Packet.craft_result(Crafting.FINISH, Crafting.TRY_AGAIN)])
+	harness.send(crafter, CraftPackets.craft(Crafting.FINISH))
+	assert_eq(harness.step(crafter), [CraftPackets.craft_result(Crafting.FINISH, Crafting.TRY_AGAIN)])
 	assert_eq(crafter.crafting, { })
 	assert_eq(crafter.character.inventory.count_item(ORE), 10)
 
 
 func test_finishing_without_a_craft_is_unknown() -> void:
-	harness.send(crafter, Packet.craft(Crafting.FINISH))
-	assert_eq(harness.step(crafter), [Packet.craft_result(Crafting.FINISH, Crafting.UNKNOWN)])
+	harness.send(crafter, CraftPackets.craft(Crafting.FINISH))
+	assert_eq(harness.step(crafter), [CraftPackets.craft_result(Crafting.FINISH, Crafting.UNKNOWN)])
 
 
 func test_cancel_and_map_changes_stop_the_craft() -> void:
 	ready_to_craft()
 	start()
-	harness.send(crafter, Packet.craft(Crafting.CANCEL))
+	harness.send(crafter, CraftPackets.craft(Crafting.CANCEL))
 	assert_eq(harness.step(crafter), [] as Array[Dictionary])
 	assert_eq(crafter.crafting, { })
 	start()
@@ -133,7 +133,7 @@ func test_profession_exp_learns_the_profession_at_level_one() -> void:
 		Harness.take(crafter),
 		[
 			Packet.skill_changed({ SMITHING_SKILL: 1 }),
-			Packet.profession(SMITHING_SKILL, 1, 3, false),
+			CraftPackets.profession(SMITHING_SKILL, 1, 3, false),
 		],
 	)
 
@@ -144,7 +144,7 @@ func test_profession_exp_levels_up_when_the_character_level_allows() -> void:
 	ServerCrafting.add_exp(crafter, SMITHING, 10)
 	assert_eq(int(crafter.character.stats.skills[SMITHING_SKILL]), 2)
 	assert_eq(int(crafter.character.stats.profession_exp[SMITHING_SKILL]), 5)
-	assert_eq(Harness.take(crafter)[-1], Packet.profession(SMITHING_SKILL, 2, 5, true))
+	assert_eq(Harness.take(crafter)[-1], CraftPackets.profession(SMITHING_SKILL, 2, 5, true))
 
 
 func test_profession_exp_stops_at_full_below_the_level_needed() -> void:
@@ -183,7 +183,7 @@ func test_max_count_takes_the_scarcest_input() -> void:
 
 
 func finish() -> Array[Dictionary]:
-	harness.send(crafter, Packet.craft(Crafting.FINISH))
+	harness.send(crafter, CraftPackets.craft(Crafting.FINISH))
 	return harness.step(crafter)
 
 
@@ -198,7 +198,7 @@ func test_a_craft_finishes_in_server_time() -> void:
 	var first: Array[Dictionary] = finish()
 	assert_eq(
 		Harness.first_op(first, Packet.CRAFT_RESULT),
-		Packet.craft_result(
+		CraftPackets.craft_result(
 			Crafting.FINISH,
 			Crafting.SUCCESS,
 			{ "key": RECIPE, "item_id": 4010100, "item_count": 1, "exp": 3, "left": 1 },
