@@ -31,20 +31,38 @@ const PADDING: int = 4
 var lines: Array = []:
 	set(value):
 		lines = value
-		queue_redraw()
+		_queue_repaint()
 ## The name line's Label Ring style (0 for the plain box).
 var style: int = 0:
 	set(value):
 		style = value
-		queue_redraw()
+		_queue_repaint()
 ## The NameTag.img folder [member style] is in ("pet/" for a pet's tag).
 var style_prefix: String = "":
 	set(value):
 		style_prefix = value
-		queue_redraw()
+		_queue_repaint()
 
 
 ## A tag for a character named [param character_name] in guild [param guild] (empty for none).
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 static func for_character(character_name: String, guild: String = "") -> NameTag:
 	var tag := NameTag.new()
 	tag.lines = character_lines(character_name, guild)
@@ -63,7 +81,10 @@ static func for_npc(data: NpcData) -> NameTag:
 	return tag
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var top: int = TOP
 	for index: int in lines.size():
 		var line: Array = lines[index]
@@ -77,7 +98,7 @@ func _draw() -> void:
 			continue
 		var text_width: int = roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 		if index == 0 and style > 0:
-			var used: int = _draw_styled(font, font_size, text, text_width, top)
+			var used: int = _add_styled(font, font_size, text, text_width, top)
 			if used > 0:
 				top += used + GAP
 				continue
@@ -87,19 +108,18 @@ func _draw() -> void:
 		var left: int = -(width / 2)
 		var color: Color = line_style[2]
 		if index == 0 and style == WHITE_LABEL_STYLE:
-			_draw_box(Rect2i(left, top, width, height), WHITE_LABEL_COLOR)
+			_add_box(Rect2i(left, top, width, height), WHITE_LABEL_COLOR)
 			color = Color.BLACK
 		else:
-			_draw_box(Rect2i(left, top, width, height), BOX_COLOR)
+			_add_box(Rect2i(left, top, width, height), BOX_COLOR)
 		@warning_ignore("integer_division")
 		var x: int = left + width / 2 - text_width / 2
-		draw_string(font, Vector2(x, top + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-				color)
+		UiNodeCanvas.text(_canvas, font, Vector2(x, top + font.get_ascent(font_size)), text, font_size, color)
 		top += height + GAP
 
 
 ## The name in Label Ring art from [param top] down; returns its height (0 when the style has no art).
-func _draw_styled(font: Font, font_size: int, text: String, text_width: int, top: int) -> int:
+func _add_styled(font: Font, font_size: int, text: String, text_width: int, top: int) -> int:
 	var art: UiLayoutData = Assets.ui_layout(STYLE_UI)
 	if art == null:
 		return 0
@@ -119,25 +139,24 @@ func _draw_styled(font: Font, font_size: int, text: String, text_width: int, top
 	var total: int = left_width + text_width + int(right_piece.texture.get_width())
 	@warning_ignore("integer_division")
 	var text_at := Vector2i(-(total / 2) + left_width, top - plaque_top)
-	draw_texture(left_piece.texture, Vector2(text_at - left_piece.origin))
+	UiNodeCanvas.texture(_canvas, left_piece.texture, Vector2(text_at - left_piece.origin))
 	var middle_width: int = int(middle.texture.get_width())
 	var x: int = 0
 	while x < text_width:
 		var part: int = mini(middle_width, text_width - x)
 		var at := Vector2(text_at.x + x, text_at.y - middle.origin.y)
-		draw_texture_rect_region(middle.texture, Rect2(at, Vector2(part, middle.texture.get_height())),
+		UiNodeCanvas.region(_canvas, middle.texture, Rect2(at, Vector2(part, middle.texture.get_height())),
 				Rect2(0, 0, part, middle.texture.get_height()))
 		x += part
-	draw_texture(right_piece.texture, Vector2(text_at + Vector2i(text_width, 0) - right_piece.origin))
+	UiNodeCanvas.texture(_canvas, right_piece.texture, Vector2(text_at + Vector2i(text_width, 0) - right_piece.origin))
 	var argb: int = int(art.values.get("%s%d/clr" % [style_prefix, style], -1)) & 0xFFFFFFFF
 	var color := Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
-	draw_string(font, Vector2(text_at.x, text_at.y + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			font_size, color)
+	UiNodeCanvas.text(_canvas, font, Vector2(text_at.x, text_at.y + font.get_ascent(font_size)), text, font_size, color)
 	return plaque_bottom - plaque_top
 
 
 ## [param box] without its 4 corner pixels, in [param color].
-func _draw_box(box: Rect2i, color: Color) -> void:
-	draw_rect(Rect2(box.position.x + 1, box.position.y, box.size.x - 2, 1), color)
-	draw_rect(Rect2(box.position.x, box.position.y + 1, box.size.x, box.size.y - 2), color)
-	draw_rect(Rect2(box.position.x + 1, box.end.y - 1, box.size.x - 2, 1), color)
+func _add_box(box: Rect2i, color: Color) -> void:
+	UiNodeCanvas.rect(_canvas, Rect2(box.position.x + 1, box.position.y, box.size.x - 2, 1), color)
+	UiNodeCanvas.rect(_canvas, Rect2(box.position.x, box.position.y + 1, box.size.x, box.size.y - 2), color)
+	UiNodeCanvas.rect(_canvas, Rect2(box.position.x + 1, box.end.y - 1, box.size.x - 2, 1), color)

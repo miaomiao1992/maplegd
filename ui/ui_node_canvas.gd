@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## An internal "Canvas" child of [param owner], under its other children (not saved with a scene).
-static func make_canvas(owner: Control) -> Control:
+static func make_canvas(owner: CanvasItem) -> Control:
 	var canvas := Control.new()
 	canvas.name = "Canvas"
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,15 +67,18 @@ static func outline(holder: Control, area: Rect2, color: Color) -> void:
 	rect(holder, Rect2(area.end.x - 1, area.position.y + 1, 1, area.size.y - 2), color)
 
 
-## Adds [param picture] stretched over [param area], tinted by [param tint].
+## Adds [param picture] stretched over [param area], tinted by [param tint]. A negative width or height flips it and
+## keeps the position, as draw_texture_rect does (a tooltip too short for its frame's middle row).
 static func stretched(holder: Control, picture: Texture2D, area: Rect2, tint: Color = Color.WHITE) -> TextureRect:
 	var shown_rect := TextureRect.new()
 	shown_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shown_rect.texture = picture
 	shown_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shown_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	shown_rect.flip_h = area.size.x < 0.0
+	shown_rect.flip_v = area.size.y < 0.0
 	shown_rect.position = area.position
-	shown_rect.size = area.size
+	shown_rect.size = area.size.abs()
 	shown_rect.modulate = tint
 	holder.add_child(shown_rect)
 	return shown_rect

@@ -176,6 +176,26 @@ var _dye_lines: Array[Array] = []
 var _preview_height: float = 0.0
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -230,9 +250,9 @@ static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: St
 	return key
 
 
-## Draws UIToolTip.img's "Item/Frame2" 9-slice over [param rect] on [param canvas]: corners as they are, edges
+## Adds UIToolTip.img's "Item/Frame2" 9-slice over [param rect] to [param holder]: corners as they are, edges
 ## and center stretched between them.
-static func draw_frame2(canvas: CanvasItem, frame: UiLayoutData, rect: Rect2) -> void:
+static func add_frame2(holder: Control, frame: UiLayoutData, rect: Rect2) -> void:
 	var corner_sprite: SpriteData = frame.get_canvas(FRAME2 + "/nw")
 	if corner_sprite == null:
 		return
@@ -246,8 +266,8 @@ static func draw_frame2(canvas: CanvasItem, frame: UiLayoutData, rect: Rect2) ->
 		@warning_ignore("integer_division")
 		var row: int = index / 3
 		if piece != null:
-			canvas.draw_texture_rect(piece.texture, Rect2(rect.position + Vector2(columns[index % 3], rows[row]),
-					Vector2(widths[index % 3], heights[row])), false)
+			UiNodeCanvas.stretched(holder, piece.texture, Rect2(rect.position + Vector2(columns[index % 3], rows[row]),
+					Vector2(widths[index % 3], heights[row])))
 
 
 func _is_equip() -> bool:
@@ -337,7 +357,7 @@ func _lay_out() -> void:
 	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
 			+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
 	size = Vector2(EQUIP_WIDTH, height)
-	queue_redraw()
+	_queue_repaint()
 
 
 ## The shadow under the doubled icon (every item's), smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
@@ -477,7 +497,7 @@ func _lay_out_item(name_text: String) -> void:
 	# Every item's doubled icon has the smoothed shadow under it, not only equipment's (live 2026-10-22: Elixir,
 	# Subi Throwing Stars).
 	_add_shadow(ITEM_ICON_ANCHOR + Vector2(0, _get_pet_shift()))
-	queue_redraw()
+	_queue_repaint()
 
 
 ## The "Usable Until" line of an item whose [param data] carries an "expire" (empty without one).
@@ -549,92 +569,95 @@ static func get_pet_command_lines(pet: PetData) -> Array[String]:
 	return lines
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if item == null or _frame == null:
 		return
 	if _is_equip():
-		_draw_equip()
+		_add_equip()
 	else:
-		_draw_item()
+		_add_item()
 
 
-func _draw_equip() -> void:
+func _add_equip() -> void:
 	var top: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/top")
 	var line: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/line")
 	var bottom: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/bottom")
 	if line != null:
-		draw_texture_rect(line.texture, Rect2(0, LINE_AREA, EQUIP_WIDTH, size.y - LINE_AREA - BOTTOM), false)
+		UiNodeCanvas.stretched(_canvas, line.texture, Rect2(0, LINE_AREA, EQUIP_WIDTH, size.y - LINE_AREA - BOTTOM))
 	if top != null:
-		draw_texture(top.texture, Vector2.ZERO)
+		UiNodeCanvas.texture(_canvas, top.texture, Vector2.ZERO)
 	if bottom != null:
-		draw_texture(bottom.texture, Vector2(0, size.y - BOTTOM))
+		UiNodeCanvas.texture(_canvas, bottom.texture, Vector2(0, size.y - BOTTOM))
 	var upgraded: bool = int(instance.get(EquipSlots.UPGRADES, 0)) > 0
 	var name_color: Color = UPGRADED if upgraded else WHITE
 	if _name_lines.size() == 1:
-		_draw_dot(DOT_TITLE, NAME_DOT_AT)
-		_draw_text(_name_lines[0], NAME_AT, _title_font, 14, name_color)
+		_add_dot(DOT_TITLE, NAME_DOT_AT)
+		_add_text(_name_lines[0], NAME_AT, _title_font, 14, name_color)
 	else:
 		for index: int in _name_lines.size():
 			var width: float = _title_font.get_string_size(_name_lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			_draw_text(_name_lines[index], Vector2(floorf((EQUIP_WIDTH - width) / 2.0), NAME_AT.y + NAME_LINE * index),
+			_add_text(_name_lines[index], Vector2(floorf((EQUIP_WIDTH - width) / 2.0), NAME_AT.y + NAME_LINE * index),
 					_title_font, 14, name_color)
 	if not _flags.is_empty():
 		var flag_width: float = _font.get_string_size(_flags, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		_draw_text(_flags, Vector2(floorf((EQUIP_WIDTH - flag_width) / 2.0),
+		_add_text(_flags, Vector2(floorf((EQUIP_WIDTH - flag_width) / 2.0),
 				LINE_AREA + NAME_LINE * _name_lines.size()), _font, 12, FLAG)
 	var y0: float = _get_icon_top()
-	_draw_icon(Vector2(ICON_BASE_X, y0), Vector2(ICON_ANCHOR.x, y0 + ICON_ANCHOR.y), false)
-	_draw_requirements(y0)
-	_draw_jobs(y0)
+	_add_icon(Vector2(ICON_BASE_X, y0), Vector2(ICON_ANCHOR.x, y0 + ICON_ANCHOR.y), false)
+	_add_requirements(y0)
+	_add_jobs(y0)
 	var dotline: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/dotline")
 	if dotline != null:
-		draw_texture(dotline.texture, Vector2(0, y0 + ICON_BLOCK))
+		UiNodeCanvas.texture(_canvas, dotline.texture, Vector2(0, y0 + ICON_BLOCK))
 	var y: float = y0 + ICON_BLOCK + STATS_GAP
 	for runs: Array in _lines:
-		_draw_dot(DOT_LINE, Vector2(LINE_DOT_AT.x, y + LINE_DOT_AT.y))
+		_add_dot(DOT_LINE, Vector2(LINE_DOT_AT.x, y + LINE_DOT_AT.y))
 		var x: float = LINE_X
 		for run: Array in runs:
 			var font: Font = run[2]
 			var font_size: int = 11 if font == _small else 12
 			# The smaller font sits on the same baseline.
-			_draw_text(run[0], Vector2(x, y + (1.0 if font == _small else 0.0)), font, font_size, run[1])
+			_add_text(run[0], Vector2(x, y + (1.0 if font == _small else 0.0)), font, font_size, run[1])
 			x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		y += LINE_PITCH
 	for runs: Array in _dye_lines:
 		var x: float = DYE_X
 		for run: Array in runs:
-			_draw_text(run[0], Vector2(x, y), _font, 12, run[1])
+			_add_text(run[0], Vector2(x, y), _font, 12, run[1])
 			x += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		y += LINE_PITCH
-	_draw_description(Vector2(DESCRIPTION_X, y + _preview_height))
+	_add_description(Vector2(DESCRIPTION_X, y + _preview_height))
 
 
-func _draw_item() -> void:
-	draw_frame2(self, _frame, Rect2(Vector2.ZERO, size))
+func _add_item() -> void:
+	add_frame2(_canvas, _frame, Rect2(Vector2.ZERO, size))
 	var shift := Vector2(0, _get_pet_shift())
 	if _pet_rows.is_empty():
-		_draw_dot(DOT_TITLE, ITEM_DOT_AT)
-		_draw_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
+		_add_dot(DOT_TITLE, ITEM_DOT_AT)
+		_add_text(_name_lines[0], ITEM_NAME_AT, _title_font, 14, WHITE)
 	else:
 		# A pet's title and its rows are centered (pets.md "The pet tooltip" 1-3).
 		var title_width: float = _title_font.get_string_size(_name_lines[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		_draw_text(_name_lines[0], Vector2(floorf((size.x - title_width) / 2.0), ITEM_NAME_AT.y), _title_font, 14, WHITE)
+		_add_text(_name_lines[0], Vector2(floorf((size.x - title_width) / 2.0), ITEM_NAME_AT.y), _title_font, 14, WHITE)
 		for index: int in _pet_rows.size():
 			var row_width: float = _font.get_string_size(_pet_rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			_draw_text(_pet_rows[index][0], Vector2(floorf((size.x - row_width) / 2.0),
+			_add_text(_pet_rows[index][0], Vector2(floorf((size.x - row_width) / 2.0),
 					PET_ROWS_TOP + PET_ROW_PITCH * index), _font, 12, _pet_rows[index][1])
-	_draw_icon(ITEM_ICON_BASE + shift, ITEM_ICON_ANCHOR + shift, false)
+	_add_icon(ITEM_ICON_BASE + shift, ITEM_ICON_ANCHOR + shift, false)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION + shift
 	if required > 0:
 		# Red when the character's level is short.
 		var glyph_set: String = "Cannot" if required > _get_have("reqLEV") else "Can"
-		_draw_glyph(glyph_set, "reqLEV", ITEM_REQ_AT)
+		_add_glyph(glyph_set, "reqLEV", ITEM_REQ_AT)
 		var x: float = ITEM_REQ_DIGITS_X
 		for digit: String in str(required):
-			x += _draw_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y)) + REQ_DIGIT_GAP
+			x += _add_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y)) + REQ_DIGIT_GAP
 		description_at.y = ITEM_REQ_DESCRIPTION_Y + shift.y
-	_draw_description(description_at)
+	_add_description(description_at)
 
 
 ## How far a pet's title rows push the icon block and the description down (0 without them).
@@ -652,10 +675,10 @@ func _is_untradable() -> bool:
 
 ## The icon base at [param base_at] and, with [param with_icon], the item's raw icon doubled, its origin at
 ## [param anchor] (equipment adds its icon as a child over its shadow).
-func _draw_icon(base_at: Vector2, anchor: Vector2, with_icon: bool = true) -> void:
+func _add_icon(base_at: Vector2, anchor: Vector2, with_icon: bool = true) -> void:
 	var base: SpriteData = _frame.get_canvas(ICON_BASE)
 	if base != null:
-		draw_texture(base.texture, base_at)
+		UiNodeCanvas.texture(_canvas, base.texture, base_at)
 	if not with_icon:
 		return
 	var icon: SpriteAnimationData = item.icon_raw if item.icon_raw != null else item.icon
@@ -663,20 +686,20 @@ func _draw_icon(base_at: Vector2, anchor: Vector2, with_icon: bool = true) -> vo
 		return
 	var frame: SpriteData = icon.frames[0]
 	var at: Vector2 = anchor - Vector2(frame.origin) * ICON_SCALE
-	draw_texture_rect(frame.texture, Rect2(at, frame.texture.get_size() * ICON_SCALE), false)
+	UiNodeCanvas.stretched(_canvas, frame.texture, Rect2(at, frame.texture.get_size() * ICON_SCALE))
 
 
 ## The REQ rows: each label and number in the Can (met), Cannot (unmet) or Disabled (no requirement) glyphs.
-func _draw_requirements(y0: float) -> void:
+func _add_requirements(y0: float) -> void:
 	for index: int in REQUIREMENTS.size():
 		var required: int = int(item.info.get(REQUIREMENTS[index][1], 0))
 		var have: int = _get_have(REQUIREMENTS[index][0])
 		var glyph_set: String = "Disabled" if required <= 0 else ("Cannot" if required > have else "Can")
 		var y: float = y0 + REQ_Y + REQ_PITCH * index
-		_draw_glyph(glyph_set, REQUIREMENTS[index][0], Vector2(REQ_X, y))
+		_add_glyph(glyph_set, REQUIREMENTS[index][0], Vector2(REQ_X, y))
 		var x: float = REQ_DIGITS_X
 		for digit: String in str(maxi(required, 0)):
-			x += _draw_glyph(glyph_set, digit, Vector2(x, y)) + REQ_DIGIT_GAP
+			x += _add_glyph(glyph_set, digit, Vector2(x, y)) + REQ_DIGIT_GAP
 
 
 ## The character's value a requirement is compared with.
@@ -700,43 +723,42 @@ func _get_have(requirement: String) -> int:
 
 
 ## Draws glyph [param glyph] of set [param glyph_set] at [param at] (its top-left); returns its width.
-func _draw_glyph(glyph_set: String, glyph: String, at: Vector2) -> float:
+func _add_glyph(glyph_set: String, glyph: String, at: Vector2) -> float:
 	var sprite: SpriteData = _frame.get_canvas((GLYPHS % glyph_set) + "/" + glyph)
 	if sprite == null or sprite.texture == null:
 		return 0.0
-	draw_texture(sprite.texture, at)
+	UiNodeCanvas.texture(_canvas, sprite.texture, at)
 	return sprite.texture.get_width()
 
 
 ## The job row: Beginner, Warrior, Magician, Bowman, Thief, each enabled when the item's "reqJob" allows it.
-func _draw_jobs(y0: float) -> void:
+func _add_jobs(y0: float) -> void:
 	var required: int = int(item.info.get("reqJob", 0))
 	for index: int in JOB_COUNT:
 		var allowed: bool = required <= 0 if index == 0 \
 				else required >= 0 and (required == 0 or required & (1 << (index - 1)) != 0)
 		var sprite: SpriteData = _frame.get_canvas(JOBS % ["enable" if allowed else "disable", index])
 		if sprite != null:
-			draw_texture(sprite.texture, Vector2(JOB_X, y0 + JOB_ROW) - Vector2(sprite.origin))
+			UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(JOB_X, y0 + JOB_ROW) - Vector2(sprite.origin))
 
 
-func _draw_description(at: Vector2) -> void:
+func _add_description(at: Vector2) -> void:
 	var y: float = at.y
 	for runs: Array in _description:
 		var x: float = at.x
 		for run: Array in runs:
-			_draw_text(run[0], Vector2(x, y), _font, 12, run[1])
+			_add_text(run[0], Vector2(x, y), _font, 12, run[1])
 			x += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		y += LINE_PITCH
 
 
-func _draw_dot(path: String, at: Vector2) -> void:
+func _add_dot(path: String, at: Vector2) -> void:
 	var dot: SpriteData = _dots.get_canvas(path) if _dots != null else null
 	if dot != null:
-		draw_texture(dot.texture, at)
+		UiNodeCanvas.texture(_canvas, dot.texture, at)
 
 
 ## [param text] with its cell's top-left at [param at].
-func _draw_text(text: String, at: Vector2, font: Font, font_size: int, color: Color) -> void:
+func _add_text(text: String, at: Vector2, font: Font, font_size: int, color: Color) -> void:
 	if font != null:
-		draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-				color)
+		UiNodeCanvas.text(_canvas, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)

@@ -19,6 +19,26 @@ var _font: Font
 var _frame: UiLayoutData
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -34,15 +54,17 @@ static func show_text(shown: String) -> LineToolTip:
 	return tool_tip
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if _frame != null:
-		ItemToolTip.draw_frame2(self, _frame, Rect2(Vector2.ZERO, size))
+		ItemToolTip.add_frame2(_canvas, _frame, Rect2(Vector2.ZERO, size))
 	if _font == null:
 		return
 	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var at := Vector2(floorf((size.x - width) / 2.0), floorf((size.y - FONT_HEIGHT) / 2.0))
-	draw_string(_font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-			Color.WHITE)
+	UiNodeCanvas.text(_canvas, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), text, FONT_SIZE, Color.WHITE)
 
 
 ## Puts [param tool_tip] at [param layer]'s cursor + [param offset], kept on the screen.

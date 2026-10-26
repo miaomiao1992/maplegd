@@ -25,6 +25,26 @@ var lines: PackedStringArray = []
 var _portal: bool = false
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
@@ -49,7 +69,7 @@ func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 	size = Vector2(width + SIDE_ROOM, height)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	queue_redraw()
+	_queue_repaint()
 
 
 ## Shows a portal's target [param title] at [param cursor] (the portal box).
@@ -59,38 +79,40 @@ func show_portal(title: String, cursor: Vector2) -> void:
 	size = Vector2(maxi(PORTAL_MIN_WIDTH, _width(Assets.ui_font(FONT_SIZE), title) + PORTAL_ROOM), PORTAL_HEIGHT)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	queue_redraw()
+	_queue_repaint()
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or lines.is_empty():
 		return
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:
-		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
+		ItemToolTip.add_frame2(_canvas, frame, Rect2(Vector2.ZERO, size))
 	if _portal:
-		_draw_centered(font, lines[0], PORTAL_TEXT_TOP)
+		_add_centered(font, lines[0], PORTAL_TEXT_TOP)
 		return
 	var font_height: int = FONT_HEIGHT
 	@warning_ignore("integer_division")
 	var pad: int = font_height / 2
-	_draw_centered(font, lines[0], pad)
+	_add_centered(font, lines[0], pad)
 	if lines.size() < 2:
 		return
 	var art: UiLayoutData = Assets.ui_layout("Tooltip")
 	var divider: SpriteData = art.get_canvas("WorldMap/Line") if art != null else null
 	if divider != null:
-		draw_texture_rect(divider.texture, Rect2(LINE_AT_X, pad + font_height + 2, size.x - 2 * LINE_AT_X,
-				divider.texture.get_height()), false)
-	_draw_centered(font, lines[1], pad + font_height + 5)
+		UiNodeCanvas.stretched(_canvas, divider.texture, Rect2(LINE_AT_X, pad + font_height + 2, size.x - 2 * LINE_AT_X,
+				divider.texture.get_height()))
+	_add_centered(font, lines[1], pad + font_height + 5)
 
 
-func _draw_centered(font: Font, text: String, top: int) -> void:
+func _add_centered(font: Font, text: String, top: int) -> void:
 	@warning_ignore("integer_division")
 	var x: int = (int(size.x) - _width(font, text)) / 2
-	draw_string(font, Vector2(x, top + font.get_ascent(FONT_SIZE)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-			Color.WHITE)
+	UiNodeCanvas.text(_canvas, font, Vector2(x, top + font.get_ascent(FONT_SIZE)), text, FONT_SIZE, Color.WHITE)
 
 
 static func _width(font: Font, text: String) -> int:

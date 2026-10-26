@@ -33,6 +33,26 @@ var _single: bool = false
 var _text_at := TEXT_AT
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
@@ -53,7 +73,7 @@ func show_text(text: String, cursor: Vector2) -> void:
 		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	queue_redraw()
+	_queue_repaint()
 
 
 ## The one-line name box (the NPC dialog's icon names; ui-drawing.md "NPC dialog scrolling, icon names, codes"):
@@ -66,7 +86,7 @@ func show_name(text: String, cursor: Vector2, offset: Vector2 = CURSOR_OFFSET) -
 	size = Vector2(maxf(_get_width(font) + NAME_WIDTH_ROOM, NAME_MIN_WIDTH), font_height + SINGLE_HEIGHT_ROOM)
 	global_position = (cursor + offset).floor()
 	visible = true
-	queue_redraw()
+	_queue_repaint()
 
 
 ## Shows [param text] as a text box with [param margin], its top-left at [param at] (canvas coordinates).
@@ -80,7 +100,7 @@ func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void
 			2 * margin) + BOX_ROOM
 	global_position = at.floor()
 	visible = true
-	queue_redraw()
+	_queue_repaint()
 
 
 func _get_width(font: Font) -> float:
@@ -104,26 +124,28 @@ func _set_lines(text: String) -> void:
 	_single = _lines.size() == 1
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or _lines.is_empty():
 		return
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:
-		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
+		ItemToolTip.add_frame2(_canvas, frame, Rect2(Vector2.ZERO, size))
 	if _single:
 		var top: float = floorf((size.y - font.get_height(FONT_SIZE)) / 2.0)
-		_draw_runs(font, _lines[0], Vector2(floorf((size.x - _width(font, _lines[0])) / 2.0), top))
+		_add_runs(font, _lines[0], Vector2(floorf((size.x - _width(font, _lines[0])) / 2.0), top))
 		return
 	for index: int in _lines.size():
-		_draw_runs(font, _lines[index], _text_at + Vector2(0, LINE_PITCH * index))
+		_add_runs(font, _lines[index], _text_at + Vector2(0, LINE_PITCH * index))
 
 
-func _draw_runs(font: Font, runs: Array, at: Vector2) -> void:
+func _add_runs(font: Font, runs: Array, at: Vector2) -> void:
 	var x: float = at.x
 	for run: Array in runs:
-		draw_string(font, Vector2(x, at.y + font.get_ascent(FONT_SIZE)), run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
-				run[1])
+		UiNodeCanvas.text(_canvas, font, Vector2(x, at.y + font.get_ascent(FONT_SIZE)), run[0], FONT_SIZE, run[1])
 		x += font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 
 

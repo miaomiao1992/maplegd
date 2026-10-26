@@ -19,6 +19,26 @@ var _pieces: Array = []
 var _title_height: int = 0
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -63,19 +83,23 @@ func set_text(description: String, tool_title: String = "") -> void:
 		_title_height = roundi(font.get_height(TITLE_SIZE))
 		height = 22 + _title_height + int(laid["height"])
 	size = Vector2(width, height)
-	queue_redraw()
+	_queue_repaint()
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:
-		ItemToolTip.draw_frame2(self, frame, Rect2(Vector2.ZERO, size))
+		ItemToolTip.add_frame2(_canvas, frame, Rect2(Vector2.ZERO, size))
 	var top: float = TEXT_AT.y
 	if not title.is_empty():
 		var title_font: Font = Assets.ui_font(TITLE_SIZE)
 		var title_width: float = title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
-		draw_string(title_font, Vector2(floorf((size.x - title_width) / 2.0), top + title_font.get_ascent(TITLE_SIZE)),
-				title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, Color.WHITE)
+		UiNodeCanvas.text(_canvas, title_font,
+				Vector2(floorf((size.x - title_width) / 2.0), top + title_font.get_ascent(TITLE_SIZE)), title, TITLE_SIZE,
+				Color.WHITE)
 		top += _title_height + 8
 	var font: Font = Assets.ui_font(DialogText.FONT_SIZE)
 	var bold: Font = Assets.ui_font(DialogText.FONT_SIZE, true)
@@ -83,7 +107,7 @@ func _draw() -> void:
 		var at := Vector2(piece.rect.position) + Vector2(TEXT_AT.x, top)
 		if piece.kind == DialogText.Kind.TEXT:
 			var piece_font: Font = bold if piece.bold else font
-			draw_string(piece_font, at + Vector2(0, piece_font.get_ascent(DialogText.FONT_SIZE)), piece.text,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, DialogText.FONT_SIZE, piece.color)
+			UiNodeCanvas.text(_canvas, piece_font, at + Vector2(0, piece_font.get_ascent(DialogText.FONT_SIZE)),
+					piece.text, DialogText.FONT_SIZE, piece.color)
 		elif piece.kind == DialogText.Kind.IMAGE:
-			draw_texture(piece.texture, at)
+			UiNodeCanvas.texture(_canvas, piece.texture, at)
