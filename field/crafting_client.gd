@@ -112,16 +112,10 @@ func cancel() -> void:
 	_stop()
 
 
-## A crafting message from the server; false for other messages.
-func handle(message: Dictionary) -> bool:
-	match int(message.get("op", -1)):
-		Packet.CRAFT_RESULT:
-			_on_result(message)
-		Packet.PROFESSION:
-			_on_profession(message)
-		_:
-			return false
-	return true
+## The crafting messages from the server.
+func register(router: MessageRouter) -> void:
+	router.on(Packet.CRAFT_RESULT, _on_result)
+	router.on(Packet.PROFESSION, _on_profession)
 
 
 ## A new profession skill (the skill-record change): the window opens on its tab (ui-windows.md 84).

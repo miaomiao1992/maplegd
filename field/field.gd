@@ -298,6 +298,8 @@ var _leaving_drops: Array[DropView] = []
 var reactors: Dictionary[int, ReactorView] = { }
 ## The connection to the server (in this process unless [member server_address] names one).
 var connection: ServerConnection
+## Hands each server message to its handlers ([method _register_handlers]).
+var router := MessageRouter.new()
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
 static var server_address: String = ""
 ## The world the character plays in, its channels as the login's world list said (the channel window shows only
@@ -914,7 +916,7 @@ func _on_tick() -> void:
 		if connection != null:
 			if data != null:
 				for message: Dictionary in connection.receive():
-					_handle_message(message)
+					router.dispatch(message)
 			connection.tick(GameClock.TICK_MS)
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
@@ -926,7 +928,7 @@ func _on_tick() -> void:
 		hud.quest_helper.expire(Time.get_ticks_msec())
 	if connection != null:
 		for message: Dictionary in connection.receive():
-			_handle_message(message)
+			router.dispatch(message)
 	if player != null:
 		player.keys_blocked = (
 			hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
@@ -1434,6 +1436,7 @@ func _add_hud() -> void:
 		return housing_client != null and housing_client.is_in_house()
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
+	_register_handlers()
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler == null or not scaler.add_ui(hud):
 		add_child(hud)
@@ -1452,7 +1455,7 @@ func _make_connection() -> ServerConnection:
 func _enter_server() -> void:
 	if connection != null and _changed_map:
 		for message: Dictionary in connection.receive():
-			_handle_message(message)
+			router.dispatch(message)
 	elif connection == null:
 		var worn: Array[int] = []
 		for entry: Array in player.look:
@@ -1488,576 +1491,742 @@ func _enter_server() -> void:
 	)
 
 
-## Handles a [param message] from the server.
-func _handle_message(message: Dictionary) -> void:
-	if dev_tools != null and dev_tools.handle(message):
+## Registers the message handlers in the order the field has always handed messages on: the clients (the Cash
+## Shop sees SET_FIELD before the field moves), the room balloons, the buddies, then the field's own table. Every
+## op has one handler except SET_FIELD.
+func _register_handlers() -> void:
+	dev_tools.register(router)
+	cash_shop_client.register(router)
+	party_client.register(router)
+	whisper_client.register(router)
+	maple_chat_client.register(router)
+	trade_client.register(router)
+	report_client.register(router)
+	crafting_client.register(router)
+	beauty_album_client.register(router)
+	housing_client.register(router)
+	pet_client.register(router)
+	mail_client.register(router)
+	mini_room_client.register(router)
+	player_shop_client.register(router)
+	router.on(Packet.MINI_ROOM_BALLOON, _on_mini_room_balloon)
+	buddy_client.register(router)
+	var handlers: Dictionary[int, Callable] = {
+		Packet.MOB_ENTER_FIELD: _on_mob_entered,
+		Packet.MOB_LEAVE_FIELD: _on_mob_leave_field,
+		Packet.SCROLL_RESULT: _show_scroll_result,
+		Packet.MOB_DAMAGED: _on_mob_damaged,
+		Packet.MOB_AFFECTED: _on_mob_affected,
+		Packet.MOB_CHANGE_CONTROLLER: _on_mob_change_controller,
+		Packet.MOB_MOVED: _on_mob_moved,
+		Packet.MOB_CTRL_ACK: _on_mob_ctrl_ack,
+		Packet.MOB_STAT_SET: _on_mob_stat_set,
+		Packet.MOB_STAT_RESET: _on_mob_stat_reset,
+		Packet.NPC_DIALOG: _show_npc_dialog,
+		Packet.SIT_RESULT: _on_sit_result,
+		Packet.REACTOR_ENTER: _on_reactor_entered,
+		Packet.REACTOR_CHANGE: _on_reactor_change,
+		Packet.REACTOR_LEAVE: _on_reactor_leave,
+		Packet.SHIP_STATE: _on_ship_state,
+		Packet.SHIP_MOVE: _on_ship_move,
+		Packet.CLOCK: _on_clock,
+		Packet.CLOCK_DESTROY: _on_clock_destroy,
+		Packet.QUEST_EX: _on_quest_ex,
+		Packet.NOTICE_LINE: _on_notice_line,
+		Packet.QUEST_RECORDS: _on_quest_records,
+		Packet.QUEST_RECORD: _on_quest_record,
+		Packet.QUEST_RESULT: _on_quest_result,
+		Packet.SHOP_OPEN: _open_shop,
+		Packet.SHOP_RESULT: _on_shop_result,
+		Packet.STORAGE_RESULT: _on_storage_result,
+		Packet.MOB_HP_INDICATOR: _on_mob_hp_indicator,
+		Packet.DROP_ENTER_FIELD: _on_drop_entered,
+		Packet.DROP_LEAVE_FIELD: _on_drop_leave_field,
+		Packet.STAT_CHANGED: _on_stat_changed,
+		Packet.KEY_MAP: _apply_key_map,
+		Packet.EFFECT_ITEM: _on_effect_item,
+		Packet.GO_TO_SELECT: _on_go_to_select,
+		Packet.NOTICE_TICKER: _on_notice_ticker,
+		Packet.SHUTDOWN: _on_shutdown,
+		Packet.NOTICE: _on_notice,
+		Packet.CHAT_LINE: _on_chat_line,
+		Packet.INVENTORY_SLOTS: _on_inventory_slots,
+		Packet.STAT_RESET_RESULT: _on_stat_reset_result,
+		Packet.WEATHER: _on_weather,
+		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
+		Packet.KEY_PRESET: _on_key_preset,
+		Packet.SKILL_CHANGED: _on_skill_changed,
+		Packet.INVENTORY_OPERATION: _on_inventory_operation,
+		Packet.MESSAGE: _show_system_message,
+		Packet.USER_CHAT: _show_user_chat,
+		Packet.DEATH_DIALOG: _on_death_dialog,
+		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
+		Packet.USER_ENTER: _add_remote_character,
+		Packet.USER_LEAVE: _on_user_leave,
+		Packet.USER_MOVED: _on_user_moved,
+		Packet.USER_EFFECT_REMOTE: _on_user_effect_remote,
+		Packet.USER_TEMPORARY_SET: _on_user_temporary_set,
+		Packet.USER_TEMPORARY_RESET: _on_user_temporary_reset,
+		Packet.MEGAPHONE_SENT: _on_megaphone_sent,
+		Packet.MEGAPHONE_LINE: _on_megaphone_line,
+		Packet.CHARACTER_INFO: _on_character_info,
+		Packet.FAME_RESULT: _show_fame_result,
+		Packet.GROUP_CHAT_LINE: _on_group_chat_line,
+		Packet.USER_ATTACK: _on_user_attack,
+		Packet.USER_HURT: _on_user_hurt,
+		Packet.USER_EMOTION: _on_user_emotion,
+		Packet.USER_CHAIR: _on_user_chair,
+		Packet.USER_LOOK: _on_user_look,
+		Packet.WORLD_LIST: _on_world_list,
+		Packet.CHANNEL_CHANGE_REFUSED: _on_channel_change_refused,
+		Packet.CHANNEL_CHANGED: _on_channel_changed,
+		Packet.APPEARANCE: _on_appearance,
+		Packet.CHARACTER_DATA: _on_character_data,
+		Packet.SET_FIELD: _on_set_field,
+		Packet.EXP_CHANGED: _on_exp_changed,
+		Packet.SAFETY_CHARM_USED: _on_safety_charm_used,
+		Packet.TEMPORARY_STAT_SET: _set_temporary_stats,
+		Packet.TEMPORARY_STAT_RESET: _on_temporary_stat_reset,
+		Packet.USER_EFFECT: _on_user_effect,
+		Packet.SKILL_COOLDOWN: _on_skill_cooldown,
+		Packet.ITEM_COOLDOWN: _on_item_cooldown,
+		Packet.FIELD_EFFECT: _show_field_effect,
+	}
+	for op: int in handlers:
+		router.on(op, handlers[op])
+
+
+func _on_mini_room_balloon(message: Dictionary) -> void:
+	_set_room_balloon(int(message["character_id"]), message.get("balloon", { }))
+
+
+func _on_mob_leave_field(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	_mobs_by_id.erase(int(message["id"]))
+	if mob == null:
 		return
-	if cash_shop_client != null and cash_shop_client.handle(message):
+	if int(message["dead_type"]) == Packet.DEAD_KILLED:
+		_dying_mobs[mob.object_id] = mob
+		mob.kill()
+	else:
+		_on_mob_died(mob)
+
+
+func _on_mob_damaged(message: Dictionary) -> void:
+	var damaged: Mob = _mobs_by_id.get(int(message["id"]))
+	if damaged != null:
+		damaged.show_server_damage(int(message["damage"]))
+
+
+func _on_mob_affected(message: Dictionary) -> void:
+	var affected: Mob = _mobs_by_id.get(int(message["id"]))
+	if affected != null:
+		affected.play_mob_skill_once(int(message["reason"]))
+
+
+func _on_mob_change_controller(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob == null:
 		return
-	if party_client != null and party_client.handle(message):
+	mob.set_controlled(int(message["level"]) != Packet.CONTROL_RELEASE)
+	# Control level 2 makes the mob chase the character at once (it attacks on sight).
+	if player != null and int(message["level"]) == Packet.CONTROL_CHASE:
+		mob.provoke(player)
+
+
+func _on_mob_moved(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob != null and not mob.controlled:
+		mob.receive_move(int(message["action"]), message["path"])
+
+
+func _on_mob_ctrl_ack(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob != null:
+		mob.receive_answer(
+			bool(message["attack_allowed"]),
+			int(message["mp"]),
+			int(message["skill_id"]),
+			int(message["skill_level"]),
+		)
+
+
+func _on_mob_stat_set(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob != null:
+		_set_stats(mob.temporary, message)
+		mob.refresh_stat_effects()
+		mob.add_dots(message.get("dots", []), time_ms)
+
+
+func _on_mob_stat_reset(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob != null:
+		for stat: int in message["stats"]:
+			for reason: int in message["stats"][stat]:
+				mob.temporary.reset_stat(stat, reason)
+		mob.remove_dots(message.get("dots", []))
+		mob.refresh_stat_effects()
+
+
+func _on_sit_result(message: Dictionary) -> void:
+	if player != null:
+		player.apply_sit(int(message["seat_id"]), int(message["chair_id"]))
+
+
+func _on_reactor_change(message: Dictionary) -> void:
+	var changed: ReactorView = reactors.get(int(message["object_id"]))
+	if changed != null:
+		var own: bool = is_own(int(message["owner_id"]))
+		changed.change_state(
+			int(message["state"]),
+			int(message["hit_delay"]),
+			int(message["event"]),
+			int(message["next_hit_ms"]),
+			own,
+			time_ms,
+		)
+
+
+func _on_reactor_leave(message: Dictionary) -> void:
+	var leaving: ReactorView = reactors.get(int(message["object_id"]))
+	if leaving != null:
+		# It stays listed (and ticking) until its last animation ends and it frees itself.
+		leaving.leave(int(message["state"]), time_ms)
+
+
+func _on_ship_state(message: Dictionary) -> void:
+	if _ship != null:
+		var state: int = int(message["state"])
+		if state in [0, 1, 6]:
+			_ship.arrive()
+		elif state in [2, 5]:
+			_ship.leave()
+
+
+func _on_ship_move(message: Dictionary) -> void:
+	if _ship != null:
+		if [int(message["target"]), int(message["value"])] == [12, 6]:
+			_ship.arrive()
+		elif [int(message["target"]), int(message["value"])] == [8, 2]:
+			_ship.leave()
+
+
+func _on_clock_destroy(_message: Dictionary) -> void:
+	hud.remove_field_timer()
+
+
+func _on_quest_ex(message: Dictionary) -> void:
+	quests.records.ex[int(message["quest_id"])] = str(message["value"])
+	_refresh_quest_context()
+	_refresh_quests()
+
+
+func _on_notice_line(message: Dictionary) -> void:
+	hud.chat_log.add_line(str(message["text"]), ChatType.NOTICE)
+
+
+func _on_quest_records(message: Dictionary) -> void:
+	for quest_id: Variant in message.get("ex", { }):
+		quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
+	for quest_id: int in message["started"]:
+		quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
+	for quest_id: int in message["completed"]:
+		quests.records.apply(quest_id, QuestRecords.State.COMPLETED, message["completed"][quest_id])
+	_refresh_quest_context()
+	quests.refresh_completable([], true)
+	_refresh_quests()
+
+
+func _on_quest_record(message: Dictionary) -> void:
+	# Outside towns updates wait for the next 1000 ms flush or quest result (quests.md 6).
+	if data.info != null and data.info.town:
+		_apply_quest_record(message)
+	else:
+		_deferred_records.append(message)
+
+
+func _on_quest_result(message: Dictionary) -> void:
+	_flush_quest_records()
+	if int(message["code"]) == Packet.QUEST_SUCCESS:
+		quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
+	var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
+	match int(message["code"]):
+		Packet.QUEST_INVENTORY_FULL:
+			text = _get_quest_full_text(int(message["quest_id"]))
+		Packet.QUEST_EXPIRED:
+			var expired: QuestData = Assets.quest(int(message["quest_id"]))
+			hud.chat_log.add_line(QUEST_EXPIRED % (expired.quest_name if expired != null else ""), ChatType.GRAY)
+	if not text.is_empty():
+		hud.show_notice(text)
+	_update_quest_icons()
+
+
+func _on_shop_result(message: Dictionary) -> void:
+	var shop := hud.trade_window as ShopWindow
+	if shop != null:
+		shop.show_result(int(message["code"]), int(message.get("level", 0)))
+
+
+func _on_storage_result(message: Dictionary) -> void:
+	if int(message["code"]) == Packet.STORAGE_OPENED:
+		_open_storage(message)
+	elif hud.trade_window is StorageWindow:
+		(hud.trade_window as StorageWindow).show_result(message)
+
+
+func _on_mob_hp_indicator(message: Dictionary) -> void:
+	var mob: Mob = _mobs_by_id.get(int(message["id"]))
+	if mob != null:
+		mob.show_hp_indicator(int(message["percent"]))
+
+
+func _on_drop_leave_field(message: Dictionary) -> void:
+	var drop: DropView = drops.get(int(message["id"]))
+	drops.erase(int(message["id"]))
+	_pickup_retry_ms.erase(int(message["id"]))
+	if is_instance_valid(drop):
+		# A picked-up drop flies to its picker; only the local character's pickup makes the sound (drops.md 8).
+		var picker_id: int = int(message.get("character_id", 0))
+		var own: bool = connection == null or picker_id == connection.character_id
+		var picker: Node2D = player if connection == null else get_character(picker_id)
+		var leave_type: int = int(message["type"])
+		# A pet's pickup flies to the pet (drops.md 5).
+		if leave_type == Packet.DROP_LEAVE_PET:
+			picker = pet_client.get_view(picker_id) if pet_client != null else null
+			leave_type = Packet.DROP_LEAVE_PICKED_UP
+		drop.leave(leave_type, picker)
+		# Still ticked while it flies to its picker or fades.
+		if drop.state == DropView.State.LEAVING:
+			_leaving_drops.append(drop)
+		if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
+			Sfx.play(self, "Game/PickUpItem")
+
+
+func _on_stat_changed(message: Dictionary) -> void:
+	if (message["stats"] as Dictionary).has("meso"):
+		player_shop_client.set_mesos.call_deferred(int(message["stats"]["meso"]))
+		if crafting_client != null:
+			crafting_client.refresh.call_deferred()
+	# The Party HP window shows the character's own HP (once the change is applied).
+	if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
+		_refresh_party_hp_window.call_deferred()
+	# Only a real job change opens the skill window (entering a map resends every stat).
+	if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
+		hud.open_skill_window_on_job()
+	var old_level: int = player_stats.level
+	if player != null:
+		player.apply_stat_change(message["stats"])
+	else:
+		for key: String in message["stats"]:
+			player_stats.set(key, message["stats"][key])
+	# The quest helper opens on reaching level 2.
+	if int(message["stats"].get("level", 0)) == 2 and old_level < 2 and hud.quest_helper != null:
+		hud.quest_helper.visible = true
+	if message["stats"].has("level") or message["stats"].has("job"):
+		_refresh_quests()
+	if message["stats"].has("character_name") and _player_tag != null:
+		_player_tag.lines = NameTag.character_lines(player_stats.character_name)
+	if message["stats"].has("meso"):
+		hud.item_window.refresh()
+		_refresh_trade_window()
+	_refresh_stat_window()
+	_refresh_skill_window()
+	# Stats decide which worn items are usable (the wearDisabled overlay).
+	if hud.equipment_window != null and hud.equipment_window.visible:
+		hud.equipment_window.refresh()
+	stats_changed.emit((message["stats"] as Dictionary).keys())
+	if message.get("exclusive", false):
+		hud.exclusive_gate.clear()
+
+
+func _on_effect_item(message: Dictionary) -> void:
+	var shown_on: CharacterView = get_character(int(message["character_id"]))
+	if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
+		shown_on.set_effect_item(int(message["item_id"]))
+
+
+func _on_go_to_select(message: Dictionary) -> void:
+	# Only a non-empty re-login token goes back (an empty one does nothing).
+	if not str(message.get("token", "")).is_empty():
+		_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
+
+
+func _on_notice_ticker(message: Dictionary) -> void:
+	hud.show_ticker(str(message.get("text", "")))
+
+
+func _on_shutdown(_message: Dictionary) -> void:
+	# The server is going down: the client closes.
+	get_tree().quit()
+
+
+func _on_notice(message: Dictionary) -> void:
+	hud.show_notice(str(message["text"]))
+
+
+func _on_chat_line(message: Dictionary) -> void:
+	hud.chat_log.add_line(str(message["text"]), int(message["type"]))
+
+
+func _on_inventory_slots(message: Dictionary) -> void:
+	ItemWindow.slot_counts.clear()
+	for tab: Variant in message["counts"]:
+		ItemWindow.slot_counts[int(tab)] = int(message["counts"][tab])
+	if hud.item_window != null:
+		hud.item_window.refresh()
+
+
+func _on_stat_reset_result(message: Dictionary) -> void:
+	var ap_result: bool = int(message["item_id"]) == StatReset.AP_RESET
+	if message["success"]:
+		hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
+	else:
+		hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
+
+
+func _on_weather(message: Dictionary) -> void:
+	hud.show_weather(
+		int(message["item_id"]),
+		str(message.get("name", "")),
+		str(message.get("text", "")),
+		int(message.get("seconds", 0)),
+	)
+
+
+func _on_auto_screenshot(message: Dictionary) -> void:
+	hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
+
+
+func _on_key_preset(message: Dictionary) -> void:
+	hud.key_router.select_preset(int(message["preset"]))
+	if hud.key_binding_window != null:
+		hud.key_binding_window.show_preset(int(message["preset"]))
+
+
+func _on_skill_changed(message: Dictionary) -> void:
+	var previous: Dictionary = player_stats.skills.duplicate()
+	for skill_id: int in message["skills"]:
+		player_stats.skills[skill_id] = int(message["skills"][skill_id])
+	if crafting_client != null:
+		crafting_client.on_skills_changed(message["skills"], previous)
+	if player != null:
+		player.apply_stat_change({ })
+	_refresh_skill_window()
+	# CW redraws the stat window from the live stats every frame (passives change its totals).
+	_refresh_stat_window()
+	if message.get("exclusive", false):
+		hud.exclusive_gate.clear()
+
+
+func _on_inventory_operation(message: Dictionary) -> void:
+	var held_before: Dictionary[int, int] = _count_touched(int(message["tab"]), message["slots"])
+	Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
+	_show_item_progress(held_before)
+	if crafting_client != null:
+		crafting_client.refresh()
+	if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
+		pet_client.on_cash_slots(message["slots"])
+	elif pet_client != null and int(message["tab"]) == ItemData.Tab.DECO:
+		pet_client.on_deco_slots()
+	# A chair leaving the inventory stands the character up.
+	if (
+		player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP
+		and not (inventory.get(ItemData.Tab.SETUP, { }) as Dictionary)
+		.values()
+		.any(
+			func(entry: Array) -> bool:
+				return int(entry[0]) == player.chair_id,
+		)
+	):
+		player.stand_up()
+	if player != null and (message["slots"] as Dictionary).keys().any(
+			func(slot: int) -> bool:
+				return slot < 0,
+		):
+		player.refresh_equipment()
+		_player_tag.style = player.get_ring_value("nameTag")
+	hud.item_window.refresh()
+	if hud.equipment_window != null:
+		hud.equipment_window.refresh()
+	hud.refresh_quick_slot()
+	_refresh_trade_window()
+	_refresh_quests()
+	# Equipment and ammunition change the stat window's totals.
+	_refresh_stat_window()
+	if message.get("exclusive", false):
+		hud.exclusive_gate.clear()
+
+
+func _on_death_dialog(message: Dictionary) -> void:
+	# Ignored while alive, or while a revive request is pending.
+	if player != null and player.stats.hp <= 0 and time_ms >= _revive_pending_until_ms:
+		hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
+
+
+func _on_transfer_ignored(message: Dictionary) -> void:
+	hud.exclusive_gate.clear()
+	_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
+
+
+func _on_user_leave(message: Dictionary) -> void:
+	if pet_client != null:
+		pet_client.on_remote_left(int(message["character_id"]))
+	var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if leaving != null:
+		if report_client != null:
+			report_client.on_user_left(leaving.character_name, Time.get_ticks_msec())
+		remote_characters.erase(leaving.character_id)
+		_room_balloons.erase(leaving.character_id)
+		leaving.queue_free()
+		_refresh_party_hp_window()
+
+
+func _on_user_moved(message: Dictionary) -> void:
+	var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if moving != null:
+		moving.receive_move(message["path"])
+
+
+func _on_user_effect_remote(message: Dictionary) -> void:
+	var shown_on: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if shown_on != null:
+		match int(message["type"]):
+			Packet.REMOTE_EFFECT_LEVEL_UP:
+				# Skipped while the UI is hidden (Picture Mode; remote-players.md 4).
+				if not hud.picture_mode:
+					shown_on.play_level_up(free_effect_layer)
+			Packet.REMOTE_EFFECT_JOB_CHANGED:
+				shown_on.play_job_changed(int(message["job"]))
+			Packet.REMOTE_EFFECT_SKILL_USE:
+				shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
+			Packet.REMOTE_EFFECT_AFFECTED:
+				shown_on.play_affected(int(message["skill_id"]))
+
+
+func _on_user_temporary_set(message: Dictionary) -> void:
+	var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if buffed != null:
+		buffed.set_temporary_stats(message["stats"])
+
+
+func _on_user_temporary_reset(message: Dictionary) -> void:
+	var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if unbuffed != null:
+		unbuffed.reset_temporary_stats(message["stats"])
+
+
+func _on_megaphone_sent(_message: Dictionary) -> void:
+	hud.close_megaphone_dialog()
+	if is_instance_valid(_item_megaphone):
+		_item_megaphone.queue_free()
+
+
+func _on_megaphone_line(message: Dictionary) -> void:
+	# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
+	# the sender's channel badge. A blacklisted sender's are dropped.
+	# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
+	# (090000000-099999999; social.md "Megaphones and notices" 3).
+	if (
+		map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST
+		and (player_stats == null or not player_stats.is_gm())
+	):
 		return
-	if whisper_client != null and whisper_client.handle(message):
+	if int(message["kind"]) == Megaphones.KIND_ITEM:
+		_show_item_megaphone(message)
 		return
-	if maple_chat_client != null and maple_chat_client.handle(message):
+	if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
 		return
-	if trade_client != null and trade_client.handle(message):
+	if int(message["kind"]) == Megaphones.KIND_SUPER:
+		hud.chat_log.add_chat_line(
+			str(message["text"]),
+			ChatType.SUPER_MEGAPHONE,
+			_megaphone_sender(message),
+			_megaphone_said(message),
+			{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]) },
+		)
+	else:
+		hud.chat_log.add_chat_line(
+			str(message["text"]),
+			ChatType.MEGAPHONE,
+			_megaphone_sender(message),
+			_megaphone_said(message),
+		)
+
+
+func _on_character_info(message: Dictionary) -> void:
+	var own_info: bool = is_own(int(message["character_id"]))
+	hud.show_character_info(
+		message,
+		own_info,
+		_fame_blocked,
+		not party_client.is_in_party() or party_client.is_leader(),
+	)
+
+
+func _on_group_chat_line(message: Dictionary) -> void:
+	# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
+	# line in the buddy color, without one. A blacklisted sender's are dropped.
+	if buddy_client.is_blacklisted(str(message["name"])):
 		return
-	if report_client != null and int(message.get("op", -1)) in [Packet.REPORT_STATE, Packet.REPORT_RESULT]:
-		report_client.handle(message)
-		return
-	if crafting_client != null and crafting_client.handle(message):
-		return
-	if beauty_album_client != null and beauty_album_client.handle(message):
-		return
-	if housing_client != null and housing_client.handle(message):
-		return
-	if pet_client != null and pet_client.handle(message):
-		return
-	if mail_client != null and mail_client.handle(message):
-		return
-	if mini_room_client != null and mini_room_client.handle(message):
-		return
-	if player_shop_client != null and player_shop_client.handle(message):
-		return
-	if int(message["op"]) == Packet.MINI_ROOM_BALLOON:
-		_set_room_balloon(int(message["character_id"]), message.get("balloon", { }))
-		return
-	if buddy_client != null and buddy_client.handle(message):
-		return
-	match int(message["op"]):
-		Packet.MOB_ENTER_FIELD:
-			_on_mob_entered(message)
-		Packet.MOB_LEAVE_FIELD:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			_mobs_by_id.erase(int(message["id"]))
-			if mob == null:
-				return
-			if int(message["dead_type"]) == Packet.DEAD_KILLED:
-				_dying_mobs[mob.object_id] = mob
-				mob.kill()
-			else:
-				_on_mob_died(mob)
-		Packet.SCROLL_RESULT:
-			_show_scroll_result(message)
-		Packet.MOB_DAMAGED:
-			var damaged: Mob = _mobs_by_id.get(int(message["id"]))
-			if damaged != null:
-				damaged.show_server_damage(int(message["damage"]))
-		Packet.MOB_AFFECTED:
-			var affected: Mob = _mobs_by_id.get(int(message["id"]))
-			if affected != null:
-				affected.play_mob_skill_once(int(message["reason"]))
-		Packet.MOB_CHANGE_CONTROLLER:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob == null:
-				return
-			mob.set_controlled(int(message["level"]) != Packet.CONTROL_RELEASE)
-			# Control level 2 makes the mob chase the character at once (it attacks on sight).
-			if player != null and int(message["level"]) == Packet.CONTROL_CHASE:
-				mob.provoke(player)
-		Packet.MOB_MOVED:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob != null and not mob.controlled:
-				mob.receive_move(int(message["action"]), message["path"])
-		Packet.MOB_CTRL_ACK:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob != null:
-				mob.receive_answer(
-					bool(message["attack_allowed"]),
-					int(message["mp"]),
-					int(message["skill_id"]),
-					int(message["skill_level"]),
-				)
-		Packet.MOB_STAT_SET:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob != null:
-				_set_stats(mob.temporary, message)
-				mob.refresh_stat_effects()
-				mob.add_dots(message.get("dots", []), time_ms)
-		Packet.MOB_STAT_RESET:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob != null:
-				for stat: int in message["stats"]:
-					for reason: int in message["stats"][stat]:
-						mob.temporary.reset_stat(stat, reason)
-				mob.remove_dots(message.get("dots", []))
-				mob.refresh_stat_effects()
-		Packet.NPC_DIALOG:
-			_show_npc_dialog(message)
-		Packet.SIT_RESULT:
-			if player != null:
-				player.apply_sit(int(message["seat_id"]), int(message["chair_id"]))
-		Packet.REACTOR_ENTER:
-			_on_reactor_entered(message)
-		Packet.REACTOR_CHANGE:
-			var changed: ReactorView = reactors.get(int(message["object_id"]))
-			if changed != null:
-				var own: bool = is_own(int(message["owner_id"]))
-				changed.change_state(
-					int(message["state"]),
-					int(message["hit_delay"]),
-					int(message["event"]),
-					int(message["next_hit_ms"]),
-					own,
-					time_ms,
-				)
-		Packet.REACTOR_LEAVE:
-			var leaving: ReactorView = reactors.get(int(message["object_id"]))
-			if leaving != null:
-				# It stays listed (and ticking) until its last animation ends and it frees itself.
-				leaving.leave(int(message["state"]), time_ms)
-		Packet.SHIP_STATE:
-			if _ship != null:
-				var state: int = int(message["state"])
-				if state in [0, 1, 6]:
-					_ship.arrive()
-				elif state in [2, 5]:
-					_ship.leave()
-		Packet.SHIP_MOVE:
-			if _ship != null:
-				if [int(message["target"]), int(message["value"])] == [12, 6]:
-					_ship.arrive()
-				elif [int(message["target"]), int(message["value"])] == [8, 2]:
-					_ship.leave()
-		Packet.CLOCK:
-			_on_clock(message)
-		Packet.CLOCK_DESTROY:
-			hud.remove_field_timer()
-		Packet.QUEST_EX:
-			quests.records.ex[int(message["quest_id"])] = str(message["value"])
-			_refresh_quest_context()
-			_refresh_quests()
-		Packet.NOTICE_LINE:
-			hud.chat_log.add_line(str(message["text"]), ChatType.NOTICE)
-		Packet.QUEST_RECORDS:
-			for quest_id: Variant in message.get("ex", { }):
-				quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
-			for quest_id: int in message["started"]:
-				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
-			for quest_id: int in message["completed"]:
-				quests.records.apply(quest_id, QuestRecords.State.COMPLETED, message["completed"][quest_id])
-			_refresh_quest_context()
-			quests.refresh_completable([], true)
-			_refresh_quests()
-		Packet.QUEST_RECORD:
-			# Outside towns updates wait for the next 1000 ms flush or quest result (quests.md 6).
-			if data.info != null and data.info.town:
-				_apply_quest_record(message)
-			else:
-				_deferred_records.append(message)
-		Packet.QUEST_RESULT:
-			_flush_quest_records()
-			if int(message["code"]) == Packet.QUEST_SUCCESS:
-				quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
-			var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
-			match int(message["code"]):
-				Packet.QUEST_INVENTORY_FULL:
-					text = _get_quest_full_text(int(message["quest_id"]))
-				Packet.QUEST_EXPIRED:
-					var expired: QuestData = Assets.quest(int(message["quest_id"]))
-					hud.chat_log.add_line(
-						QUEST_EXPIRED % (expired.quest_name if expired != null else ""),
-						ChatType.GRAY,
-					)
-			if not text.is_empty():
-				hud.show_notice(text)
-			_update_quest_icons()
-		Packet.SHOP_OPEN:
-			_open_shop(message)
-		Packet.SHOP_RESULT:
-			var shop := hud.trade_window as ShopWindow
-			if shop != null:
-				shop.show_result(int(message["code"]), int(message.get("level", 0)))
-		Packet.STORAGE_RESULT:
-			if int(message["code"]) == Packet.STORAGE_OPENED:
-				_open_storage(message)
-			elif hud.trade_window is StorageWindow:
-				(hud.trade_window as StorageWindow).show_result(message)
-		Packet.MOB_HP_INDICATOR:
-			var mob: Mob = _mobs_by_id.get(int(message["id"]))
-			if mob != null:
-				mob.show_hp_indicator(int(message["percent"]))
-		Packet.DROP_ENTER_FIELD:
-			_on_drop_entered(message)
-		Packet.DROP_LEAVE_FIELD:
-			var drop: DropView = drops.get(int(message["id"]))
-			drops.erase(int(message["id"]))
-			_pickup_retry_ms.erase(int(message["id"]))
-			if is_instance_valid(drop):
-				# A picked-up drop flies to its picker; only the local character's pickup makes the sound (drops.md 8).
-				var picker_id: int = int(message.get("character_id", 0))
-				var own: bool = connection == null or picker_id == connection.character_id
-				var picker: Node2D = player if connection == null else get_character(picker_id)
-				var leave_type: int = int(message["type"])
-				# A pet's pickup flies to the pet (drops.md 5).
-				if leave_type == Packet.DROP_LEAVE_PET:
-					picker = pet_client.get_view(picker_id) if pet_client != null else null
-					leave_type = Packet.DROP_LEAVE_PICKED_UP
-				drop.leave(leave_type, picker)
-				# Still ticked while it flies to its picker or fades.
-				if drop.state == DropView.State.LEAVING:
-					_leaving_drops.append(drop)
-				if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
-					Sfx.play(self, "Game/PickUpItem")
-		Packet.STAT_CHANGED:
-			if (message["stats"] as Dictionary).has("meso"):
-				player_shop_client.set_mesos.call_deferred(int(message["stats"]["meso"]))
-				if crafting_client != null:
-					crafting_client.refresh.call_deferred()
-			# The Party HP window shows the character's own HP (once the change is applied).
-			if party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
-				_refresh_party_hp_window.call_deferred()
-			# Only a real job change opens the skill window (entering a map resends every stat).
-			if message["stats"].has("job") and int(message["stats"]["job"]) != player_stats.job:
-				hud.open_skill_window_on_job()
-			var old_level: int = player_stats.level
-			if player != null:
-				player.apply_stat_change(message["stats"])
-			else:
-				for key: String in message["stats"]:
-					player_stats.set(key, message["stats"][key])
-			# The quest helper opens on reaching level 2.
-			if int(message["stats"].get("level", 0)) == 2 and old_level < 2 and hud.quest_helper != null:
-				hud.quest_helper.visible = true
-			if message["stats"].has("level") or message["stats"].has("job"):
-				_refresh_quests()
-			if message["stats"].has("character_name") and _player_tag != null:
-				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
-			if message["stats"].has("meso"):
-				hud.item_window.refresh()
-				_refresh_trade_window()
-			_refresh_stat_window()
-			_refresh_skill_window()
-			# Stats decide which worn items are usable (the wearDisabled overlay).
-			if hud.equipment_window != null and hud.equipment_window.visible:
-				hud.equipment_window.refresh()
-			stats_changed.emit((message["stats"] as Dictionary).keys())
-			if message.get("exclusive", false):
-				hud.exclusive_gate.clear()
-		Packet.KEY_MAP:
-			_apply_key_map(message)
-		Packet.EFFECT_ITEM:
-			var shown_on: CharacterView = get_character(int(message["character_id"]))
-			if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
-				shown_on.set_effect_item(int(message["item_id"]))
-		Packet.GO_TO_SELECT:
-			# Only a non-empty re-login token goes back (an empty one does nothing).
-			if not str(message.get("token", "")).is_empty():
-				_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
-		Packet.NOTICE_TICKER:
-			hud.show_ticker(str(message.get("text", "")))
-		Packet.SHUTDOWN:
-			# The server is going down: the client closes.
-			get_tree().quit()
-		Packet.NOTICE:
-			hud.show_notice(str(message["text"]))
-		Packet.CHAT_LINE:
-			hud.chat_log.add_line(str(message["text"]), int(message["type"]))
-		Packet.INVENTORY_SLOTS:
-			ItemWindow.slot_counts.clear()
-			for tab: Variant in message["counts"]:
-				ItemWindow.slot_counts[int(tab)] = int(message["counts"][tab])
-			if hud.item_window != null:
-				hud.item_window.refresh()
-		Packet.STAT_RESET_RESULT:
-			var ap_result: bool = int(message["item_id"]) == StatReset.AP_RESET
-			if message["success"]:
-				hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
-			else:
-				hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
-		Packet.WEATHER:
-			hud.show_weather(
-				int(message["item_id"]),
-				str(message.get("name", "")),
-				str(message.get("text", "")),
-				int(message.get("seconds", 0)),
-			)
-		Packet.AUTO_SCREENSHOT:
-			hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
-		Packet.KEY_PRESET:
-			hud.key_router.select_preset(int(message["preset"]))
-			if hud.key_binding_window != null:
-				hud.key_binding_window.show_preset(int(message["preset"]))
-		Packet.SKILL_CHANGED:
-			var previous: Dictionary = player_stats.skills.duplicate()
-			for skill_id: int in message["skills"]:
-				player_stats.skills[skill_id] = int(message["skills"][skill_id])
-			if crafting_client != null:
-				crafting_client.on_skills_changed(message["skills"], previous)
-			if player != null:
-				player.apply_stat_change({ })
-			_refresh_skill_window()
-			# CW redraws the stat window from the live stats every frame (passives change its totals).
-			_refresh_stat_window()
-			if message.get("exclusive", false):
-				hud.exclusive_gate.clear()
-		Packet.INVENTORY_OPERATION:
-			var held_before: Dictionary[int, int] = _count_touched(int(message["tab"]), message["slots"])
-			Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
-			_show_item_progress(held_before)
-			if crafting_client != null:
-				crafting_client.refresh()
-			if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
-				pet_client.on_cash_slots(message["slots"])
-			elif pet_client != null and int(message["tab"]) == ItemData.Tab.DECO:
-				pet_client.on_deco_slots()
-			# A chair leaving the inventory stands the character up.
-			if (
-				player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP
-				and not (inventory.get(ItemData.Tab.SETUP, { }) as Dictionary)
-				.values()
-				.any(
-					func(entry: Array) -> bool:
-						return int(entry[0]) == player.chair_id,
-				)
-			):
-				player.stand_up()
-			if player != null and (message["slots"] as Dictionary).keys().any(
-					func(slot: int) -> bool:
-						return slot < 0,
-				):
-				player.refresh_equipment()
-				_player_tag.style = player.get_ring_value("nameTag")
-			hud.item_window.refresh()
-			if hud.equipment_window != null:
-				hud.equipment_window.refresh()
-			hud.refresh_quick_slot()
-			_refresh_trade_window()
-			_refresh_quests()
-			# Equipment and ammunition change the stat window's totals.
-			_refresh_stat_window()
-			if message.get("exclusive", false):
-				hud.exclusive_gate.clear()
-		Packet.MESSAGE:
-			_show_system_message(message)
-		Packet.USER_CHAT:
-			_show_user_chat(message)
-		Packet.DEATH_DIALOG:
-			# Ignored while alive, or while a revive request is pending.
-			if player != null and player.stats.hp <= 0 and time_ms >= _revive_pending_until_ms:
-				hud.show_revive(bool(message["on_the_spot"]), _revive_in_town)
-		Packet.TRANSFER_IGNORED:
-			hud.exclusive_gate.clear()
-			_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
-		Packet.USER_ENTER:
-			_add_remote_character(message)
-		Packet.USER_LEAVE:
-			if pet_client != null:
-				pet_client.on_remote_left(int(message["character_id"]))
-			var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if leaving != null:
-				if report_client != null:
-					report_client.on_user_left(leaving.character_name, Time.get_ticks_msec())
-				remote_characters.erase(leaving.character_id)
-				_room_balloons.erase(leaving.character_id)
-				leaving.queue_free()
-				_refresh_party_hp_window()
-		Packet.USER_MOVED:
-			var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if moving != null:
-				moving.receive_move(message["path"])
-		Packet.USER_EFFECT_REMOTE:
-			var shown_on: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if shown_on != null:
-				match int(message["type"]):
-					Packet.REMOTE_EFFECT_LEVEL_UP:
-						# Skipped while the UI is hidden (Picture Mode; remote-players.md 4).
-						if not hud.picture_mode:
-							shown_on.play_level_up(free_effect_layer)
-					Packet.REMOTE_EFFECT_JOB_CHANGED:
-						shown_on.play_job_changed(int(message["job"]))
-					Packet.REMOTE_EFFECT_SKILL_USE:
-						shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
-					Packet.REMOTE_EFFECT_AFFECTED:
-						shown_on.play_affected(int(message["skill_id"]))
-		Packet.USER_TEMPORARY_SET:
-			var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if buffed != null:
-				buffed.set_temporary_stats(message["stats"])
-		Packet.USER_TEMPORARY_RESET:
-			var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if unbuffed != null:
-				unbuffed.reset_temporary_stats(message["stats"])
-		Packet.MEGAPHONE_SENT:
-			hud.close_megaphone_dialog()
-			if is_instance_valid(_item_megaphone):
-				_item_megaphone.queue_free()
-		Packet.MEGAPHONE_LINE:
-			# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
-			# the sender's channel badge. A blacklisted sender's are dropped.
-			# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
-			# (090000000-099999999; social.md "Megaphones and notices" 3).
-			if (
-				map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST
-				and (player_stats == null or not player_stats.is_gm())
-			):
-				return
-			if int(message["kind"]) == Megaphones.KIND_ITEM:
-				_show_item_megaphone(message)
-				return
-			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
-				return
-			if int(message["kind"]) == Megaphones.KIND_SUPER:
-				hud.chat_log.add_chat_line(
-					str(message["text"]),
-					ChatType.SUPER_MEGAPHONE,
-					_megaphone_sender(message),
-					_megaphone_said(message),
-					{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]) },
-				)
-			else:
-				hud.chat_log.add_chat_line(
-					str(message["text"]),
-					ChatType.MEGAPHONE,
-					_megaphone_sender(message),
-					_megaphone_said(message),
-				)
-		Packet.CHARACTER_INFO:
-			var own_info: bool = is_own(int(message["character_id"]))
-			hud.show_character_info(
-				message,
-				own_info,
-				_fame_blocked,
-				not party_client.is_in_party() or party_client.is_leader(),
-			)
-		Packet.FAME_RESULT:
-			_show_fame_result(message)
-		Packet.GROUP_CHAT_LINE:
-			# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
-			# line in the buddy color, without one. A blacklisted sender's are dropped.
-			if buddy_client.is_blacklisted(str(message["name"])):
-				return
-			# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
-			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
-				hud.chat_log.add_chat_line(
-					BuddyClient.CHAT_LINE % [message["name"], message["text"]],
-					ChatType.BUDDY,
-					str(message["name"]),
-					str(message["text"]),
-				)
-			if int(message["kind"]) == Packet.GROUP_PARTY:
-				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
-				hud.chat_log.add_chat_line(line, ChatType.PARTY, str(message["name"]), str(message["text"]))
-				_show_balloon(int(message["character_id"]), line)
-		Packet.USER_ATTACK:
-			var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if attacker != null:
-				attacker.play_attack(message, _mobs_by_id, time_ms)
-		Packet.USER_HURT:
-			var hurt: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if hurt != null:
-				hurt.show_hurt(message, _mobs_by_id.get(int(message["mob_id"])))
-		Packet.USER_EMOTION:
-			var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if emoting != null:
-				emoting.show_emotion(int(message["expression"]), int(message["duration_ms"]))
-		Packet.USER_CHAIR:
-			var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if sitter != null:
-				sitter.set_seat(int(message["seat_id"]), int(message["chair_id"]))
-		Packet.USER_LOOK:
-			var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-			if changed != null:
-				changed.set_look(message["look"])
-				if message.has("rings") and not (message["rings"] as Dictionary).is_empty():
-					changed.set_rings(message["rings"])
-		Packet.WORLD_LIST:
-			# A character that didn't come through the login screen learns its world here.
-			var worlds: Array = message.get("worlds", [])
-			if world_channels.is_empty() and not worlds.is_empty():
-				world_id = int(worlds[0].get("id", 0))
-				world_name = str(worlds[0].get("name", ""))
-				world_channels = worlds[0].get("channels", [])
-		Packet.CHANNEL_CHANGE_REFUSED:
-			hud.exclusive_gate.clear()
-			_show_channel_refusal(int(message["reason"]))
-		Packet.CHANNEL_CHANGED:
-			# A stage change lifts the fame block (characters.md "Fame" 3).
-			_fame_blocked = false
-			# The server moved the character: the map is entered again on the new channel, which sends the whole
-			# character as on a first login.
-			channel = int(message["channel"])
-			hud.exclusive_gate.clear()
-			# The character arrives at the chase position: the nearest spawn point (login-and-channels.md 6).
-			var chase: Variant = null
-			if message.has("x"):
-				chase = Vector2i(int(message["x"]), int(message["y"]))
-			transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
-		Packet.APPEARANCE:
-			if player != null:
-				player.set_appearance(message["appearance"])
-				beauty_album_client.refresh()
-		Packet.CHARACTER_DATA:
-			channel = int(message.get("channel", channel))
-			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
-			player_stats.apply_data(message["stats"])
-			if player != null and not (message.get("appearance", { }) as Dictionary).is_empty():
-				player.set_appearance(message["appearance"])
-			if player != null:
-				player.apply_stat_change({ })
-			if _player_tag != null:
-				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
-			stats_changed.emit((message["stats"] as Dictionary).keys())
-		Packet.SET_FIELD:
-			hud.close_revive()
-			hud.close_trade_window()
-			hud.close_npc_dialog()
-			transfer_to(int(message["map_id"]), String(message["portal_name"]))
-		Packet.EXP_CHANGED:
-			if int(message["delta"]) < 0:
-				hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatType.GRAY)
-				hud.chat_log.add_line(EXP_LOST_HINT, ChatType.SYSTEM)
-		Packet.SAFETY_CHARM_USED:
-			var charm: ItemData = Assets.item(int(message["item_id"]))
-			hud.chat_log.add_line(
-				CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
-				ChatType.SYSTEM,
-			)
-		Packet.TEMPORARY_STAT_SET:
-			_set_temporary_stats(message)
-		Packet.TEMPORARY_STAT_RESET:
-			for stat: int in message["stats"]:
-				for reason: int in message["stats"][stat]:
-					player_stats.temporary.reset_stat(stat, reason)
-					if player != null and stat in TemporaryStats.DISEASES.values():
-						player.set_disease_art(reason, false)
-			_on_temporary_changed()
-		Packet.USER_EFFECT:
-			if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
-				if (message["entries"] as Array).is_empty():
-					_show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
-				else:
-					_show_quest_items(message["entries"])
-			if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and player != null:
-				player.play_affected(int(message["skill_id"]))
-			if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
-				player.play_quest_clear()
-			if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
-				_show_citizenship_effect(message)
-			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
-				# A character's heal never takes the damage style.
-				_show_damage(
-					int(message["amount"]),
-					DamageNumber.Style.HEALED,
-					player.get_damage_number_point(),
-					false,
-					false,
-					0,
-					false,
-				)
-		Packet.SKILL_COOLDOWN:
-			var length: int = int(message["duration_ms"])
-			if length > 0:
-				skill_cooldowns[int(message["skill_id"])] = [Time.get_ticks_msec() + length, length]
-			else:
-				skill_cooldowns.erase(int(message["skill_id"]))
-				if player != null:
-					player.end_skill_cooldown(int(message["skill_id"]))
-			hud.refresh_quick_slot()
-		Packet.ITEM_COOLDOWN:
-			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]), int(message["duration_ms"]))
-		Packet.FIELD_EFFECT:
-			_show_field_effect(message)
+	# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
+	if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
+		hud.chat_log.add_chat_line(
+			BuddyClient.CHAT_LINE % [message["name"], message["text"]],
+			ChatType.BUDDY,
+			str(message["name"]),
+			str(message["text"]),
+		)
+	if int(message["kind"]) == Packet.GROUP_PARTY:
+		var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
+		hud.chat_log.add_chat_line(line, ChatType.PARTY, str(message["name"]), str(message["text"]))
+		_show_balloon(int(message["character_id"]), line)
+
+
+func _on_user_attack(message: Dictionary) -> void:
+	var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if attacker != null:
+		attacker.play_attack(message, _mobs_by_id, time_ms)
+
+
+func _on_user_hurt(message: Dictionary) -> void:
+	var hurt: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if hurt != null:
+		hurt.show_hurt(message, _mobs_by_id.get(int(message["mob_id"])))
+
+
+func _on_user_emotion(message: Dictionary) -> void:
+	var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if emoting != null:
+		emoting.show_emotion(int(message["expression"]), int(message["duration_ms"]))
+
+
+func _on_user_chair(message: Dictionary) -> void:
+	var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if sitter != null:
+		sitter.set_seat(int(message["seat_id"]), int(message["chair_id"]))
+
+
+func _on_user_look(message: Dictionary) -> void:
+	var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
+	if changed != null:
+		changed.set_look(message["look"])
+		if message.has("rings") and not (message["rings"] as Dictionary).is_empty():
+			changed.set_rings(message["rings"])
+
+
+func _on_world_list(message: Dictionary) -> void:
+	# A character that didn't come through the login screen learns its world here.
+	var worlds: Array = message.get("worlds", [])
+	if world_channels.is_empty() and not worlds.is_empty():
+		world_id = int(worlds[0].get("id", 0))
+		world_name = str(worlds[0].get("name", ""))
+		world_channels = worlds[0].get("channels", [])
+
+
+func _on_channel_change_refused(message: Dictionary) -> void:
+	hud.exclusive_gate.clear()
+	_show_channel_refusal(int(message["reason"]))
+
+
+func _on_channel_changed(message: Dictionary) -> void:
+	# A stage change lifts the fame block (characters.md "Fame" 3).
+	_fame_blocked = false
+	# The server moved the character: the map is entered again on the new channel, which sends the whole
+	# character as on a first login.
+	channel = int(message["channel"])
+	hud.exclusive_gate.clear()
+	# The character arrives at the chase position: the nearest spawn point (login-and-channels.md 6).
+	var chase: Variant = null
+	if message.has("x"):
+		chase = Vector2i(int(message["x"]), int(message["y"]))
+	transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
+
+
+func _on_appearance(message: Dictionary) -> void:
+	if player != null:
+		player.set_appearance(message["appearance"])
+		beauty_album_client.refresh()
+
+
+func _on_character_data(message: Dictionary) -> void:
+	channel = int(message.get("channel", channel))
+	# The whole character on the first stage: a loaded one replaces the scene's starting stats.
+	player_stats.apply_data(message["stats"])
+	if player != null and not (message.get("appearance", { }) as Dictionary).is_empty():
+		player.set_appearance(message["appearance"])
+	if player != null:
+		player.apply_stat_change({ })
+	if _player_tag != null:
+		_player_tag.lines = NameTag.character_lines(player_stats.character_name)
+	stats_changed.emit((message["stats"] as Dictionary).keys())
+
+
+func _on_set_field(message: Dictionary) -> void:
+	hud.close_revive()
+	hud.close_trade_window()
+	hud.close_npc_dialog()
+	transfer_to(int(message["map_id"]), String(message["portal_name"]))
+
+
+func _on_exp_changed(message: Dictionary) -> void:
+	if int(message["delta"]) < 0:
+		hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatType.GRAY)
+		hud.chat_log.add_line(EXP_LOST_HINT, ChatType.SYSTEM)
+
+
+func _on_safety_charm_used(message: Dictionary) -> void:
+	var charm: ItemData = Assets.item(int(message["item_id"]))
+	hud.chat_log.add_line(CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME), ChatType.SYSTEM)
+
+
+func _on_temporary_stat_reset(message: Dictionary) -> void:
+	for stat: int in message["stats"]:
+		for reason: int in message["stats"][stat]:
+			player_stats.temporary.reset_stat(stat, reason)
+			if player != null and stat in TemporaryStats.DISEASES.values():
+				player.set_disease_art(reason, false)
+	_on_temporary_changed()
+
+
+func _on_user_effect(message: Dictionary) -> void:
+	if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
+		if (message["entries"] as Array).is_empty():
+			_show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
+		else:
+			_show_quest_items(message["entries"])
+	if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and player != null:
+		player.play_affected(int(message["skill_id"]))
+	if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
+		player.play_quest_clear()
+	if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
+		_show_citizenship_effect(message)
+	if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
+		# A character's heal never takes the damage style.
+		_show_damage(
+			int(message["amount"]),
+			DamageNumber.Style.HEALED,
+			player.get_damage_number_point(),
+			false,
+			false,
+			0,
+			false,
+		)
+
+
+func _on_skill_cooldown(message: Dictionary) -> void:
+	var length: int = int(message["duration_ms"])
+	if length > 0:
+		skill_cooldowns[int(message["skill_id"])] = [Time.get_ticks_msec() + length, length]
+	else:
+		skill_cooldowns.erase(int(message["skill_id"]))
+		if player != null:
+			player.end_skill_cooldown(int(message["skill_id"]))
+	hud.refresh_quick_slot()
+
+
+func _on_item_cooldown(message: Dictionary) -> void:
+	hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]), int(message["duration_ms"]))
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).

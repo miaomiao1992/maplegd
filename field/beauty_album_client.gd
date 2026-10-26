@@ -58,9 +58,12 @@ func refresh() -> void:
 	_refresh()
 
 
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.BEAUTY_ALBUM_STATE:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.BEAUTY_ALBUM_STATE, _on_album_state)
+
+
+## The album (on entering, after every request) and the request's result.
+func _on_album_state(message: Dictionary) -> void:
 	album = (message.get("album", { }) as Dictionary).duplicate(true)
 	_refresh()
 	var result: int = int(message.get("result", 0))
@@ -68,7 +71,6 @@ func handle(message: Dictionary) -> bool:
 		_hud.show_notice(TOO_SOON % ceili(BeautyAlbum.GAP_MS / 1000.0))
 	elif NOTICES.has(result):
 		_hud.show_notice(NOTICES[result])
-	return true
 
 
 ## A film from Cash-tab [param slot]: asks, then sends it (refused while its tab is full).

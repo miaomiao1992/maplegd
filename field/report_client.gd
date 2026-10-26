@@ -98,23 +98,28 @@ func on_map_changed() -> void:
 	recent.clear()
 
 
-func handle(message: Dictionary) -> void:
-	match int(message.get("op", -1)):
-		Packet.REPORT_STATE:
-			limit = int(message.get("limit", 0))
-			used = int(message.get("used", 0))
-			is_open = bool(message.get("open", false))
-		Packet.REPORT_RESULT:
-			var code: int = int(message.get("code", 0))
-			if code == Packet.REPORT_SUCCESS:
-				limit = int(message.get("limit", limit))
-				used = int(message.get("used", used))
-				var left: int = maxi(limit - used, 0)
-				_hud.show_notice(SUCCESS % left if left > 0 else SUCCESS_LAST)
-			elif code == Packet.REPORT_HOURS:
-				_hud.show_notice(FAILURES[code] % [int(message.get("from", 0)), int(message.get("to", 0))])
-			elif FAILURES.has(code):
-				_hud.show_notice(FAILURES[code])
+func register(router: MessageRouter) -> void:
+	router.on(Packet.REPORT_STATE, _on_report_state)
+	router.on(Packet.REPORT_RESULT, _on_report_result)
+
+
+func _on_report_state(message: Dictionary) -> void:
+	limit = int(message.get("limit", 0))
+	used = int(message.get("used", 0))
+	is_open = bool(message.get("open", false))
+
+
+func _on_report_result(message: Dictionary) -> void:
+	var code: int = int(message.get("code", 0))
+	if code == Packet.REPORT_SUCCESS:
+		limit = int(message.get("limit", limit))
+		used = int(message.get("used", used))
+		var left: int = maxi(limit - used, 0)
+		_hud.show_notice(SUCCESS % left if left > 0 else SUCCESS_LAST)
+	elif code == Packet.REPORT_HOURS:
+		_hud.show_notice(FAILURES[code] % [int(message.get("from", 0)), int(message.get("to", 0))])
+	elif FAILURES.has(code):
+		_hud.show_notice(FAILURES[code])
 
 
 ## The window passed its checks and closed: reporting closed or yourself stop here (nothing sent); else the report

@@ -90,10 +90,12 @@ func run_command(line: String) -> bool:
 	return true
 
 
-## A MapleChat event from the server; false for other messages.
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.MAPLE_CHAT_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.MAPLE_CHAT_EVENT, _on_maple_chat_event)
+
+
+## A MapleChat event from the server.
+func _on_maple_chat_event(message: Dictionary) -> void:
 	var event_room: int = int(message.get("room_id", 0))
 	match int(message.get("action", -1)):
 		Packet.MAPLE_CHAT_EVENT_OPENED, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT:
@@ -119,7 +121,6 @@ func handle(message: Dictionary) -> bool:
 		Packet.MAPLE_CHAT_EVENT_DECLINED:
 			if event_room == room_id and _window != null:
 				_window.add_system_line(DECLINED % message.get("name", ""))
-	return true
 
 
 func _get_error_text(result: int) -> String:

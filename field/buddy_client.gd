@@ -88,32 +88,43 @@ func find_entry(name_text: String) -> Dictionary:
 	return { }
 
 
-## Handles a buddy message; false for any other.
-func handle(message: Dictionary) -> bool:
-	match int(message["op"]):
-		Packet.BUDDY_LIST:
-			capacity = int(message["capacity"])
-			groups = message["groups"]
-			entries = message["entries"]
-			invisible = bool(message["invisible"])
-			blacklist = message["blacklist"]
-			changed.emit()
-		Packet.BUDDY_RESULT:
-			_show_result(int(message["result"]), str(message.get("name", "")))
-		Packet.BUDDY_INVITE:
-			_show_invite(int(message["character_id"]), str(message["name"]))
-		Packet.BUDDY_LOGIN:
-			# Friend Login off: no notice (ui-windows.md 73b).
-			if not GameOptions.get_options().is_on(GameOptions.FRIEND_LOGIN):
-				return true
-			var buddy: String = str(message["name"])
-			_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
-			_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatType.SYSTEM)
-		Packet.BUDDY_LOCATION:
-			location_found.emit(int(message["character_id"]), _describe_location(message))
-		_:
-			return false
-	return true
+## The buddy messages from the server.
+func register(router: MessageRouter) -> void:
+	router.on(Packet.BUDDY_LIST, _on_buddy_list)
+	router.on(Packet.BUDDY_RESULT, _on_buddy_result)
+	router.on(Packet.BUDDY_INVITE, _on_buddy_invite)
+	router.on(Packet.BUDDY_LOGIN, _on_buddy_login)
+	router.on(Packet.BUDDY_LOCATION, _on_buddy_location)
+
+
+func _on_buddy_list(message: Dictionary) -> void:
+	capacity = int(message["capacity"])
+	groups = message["groups"]
+	entries = message["entries"]
+	invisible = bool(message["invisible"])
+	blacklist = message["blacklist"]
+	changed.emit()
+
+
+func _on_buddy_result(message: Dictionary) -> void:
+	_show_result(int(message["result"]), str(message.get("name", "")))
+
+
+func _on_buddy_invite(message: Dictionary) -> void:
+	_show_invite(int(message["character_id"]), str(message["name"]))
+
+
+func _on_buddy_login(message: Dictionary) -> void:
+	# Friend Login off: no notice (ui-windows.md 73b).
+	if not GameOptions.get_options().is_on(GameOptions.FRIEND_LOGIN):
+		return
+	var buddy: String = str(message["name"])
+	_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
+	_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatType.SYSTEM)
+
+
+func _on_buddy_location(message: Dictionary) -> void:
+	location_found.emit(int(message["character_id"]), _describe_location(message))
 
 
 ## Asks to add [param name_text] to [param group] after the client's checks (social.md Buddy 7a, in order).

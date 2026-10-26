@@ -132,19 +132,21 @@ func enter(balloon: Dictionary) -> void:
 		_send.call(Packet.mini_room(Packet.MINI_ROOM_ENTER, { "room_id": room_id }))
 
 
-## A mini-room event; false for other messages.
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.MINI_ROOM_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.MINI_ROOM_EVENT, _on_mini_room_event)
+
+
+## A mini-room event.
+func _on_mini_room_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
 	if action == Packet.MINI_ROOM_EVENT_ENTERED:
 		_open(message)
-		return true
+		return
 	if action == Packet.MINI_ROOM_EVENT_ENTER_FAILED:
 		_hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[Packet.MINI_ROOM_UNABLE]))
-		return true
+		return
 	if not is_open():
-		return true
+		return
 	match action:
 		Packet.MINI_ROOM_EVENT_SEAT:
 			_on_seat(message)
@@ -202,7 +204,6 @@ func handle(message: Dictionary) -> bool:
 			_set_turn(int(message.get("turn", 0)))
 		Packet.MINI_ROOM_EVENT_GAME_OVER:
 			_on_game_over(message)
-	return true
 
 
 ## Advances the turn timer and the card reveals (the field calls it every frame).

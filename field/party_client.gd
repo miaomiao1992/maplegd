@@ -100,21 +100,21 @@ func find_member(member_name: String) -> Dictionary:
 	return { }
 
 
-## Handles a party message from the server; false for any other message.
-func handle(message: Dictionary) -> bool:
-	match int(message["op"]):
-		Packet.PARTY_DATA:
-			party = message["party"]
-			changed.emit()
-		Packet.PARTY_RESULT:
-			_show_result(message)
-		Packet.PARTY_INVITE:
-			_show_invite(message)
-		Packet.PARTY_HP:
-			hp_changed.emit(int(message["character_id"]), int(message["hp"]), int(message["max_hp"]))
-		_:
-			return false
-	return true
+## The party messages from the server.
+func register(router: MessageRouter) -> void:
+	router.on(Packet.PARTY_DATA, _on_party_data)
+	router.on(Packet.PARTY_RESULT, _show_result)
+	router.on(Packet.PARTY_INVITE, _show_invite)
+	router.on(Packet.PARTY_HP, _on_party_hp)
+
+
+func _on_party_data(message: Dictionary) -> void:
+	party = message["party"]
+	changed.emit()
+
+
+func _on_party_hp(message: Dictionary) -> void:
+	hp_changed.emit(int(message["character_id"]), int(message["hp"]), int(message["max_hp"]))
 
 
 ## Runs a party slash command (social.md "Slash commands"); false when [param line] isn't one.

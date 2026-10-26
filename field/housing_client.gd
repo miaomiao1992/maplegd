@@ -103,9 +103,11 @@ func on_map_left() -> void:
 		editor = null
 
 
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.HOUSING_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.HOUSING_EVENT, _on_housing_event)
+
+
+func _on_housing_event(message: Dictionary) -> void:
 	match int(message.get("action", 0)):
 		Housing.EVENT_HOUSE_INFO:
 			house = (message.get("house", { }) as Dictionary).duplicate(true)
@@ -130,7 +132,6 @@ func handle(message: Dictionary) -> bool:
 		Housing.EVENT_RESULT:
 			_end_visit()
 			show_result(int(message.get("code", 0)), str(message.get("name", "")))
-	return true
 
 
 ## The Sit key's furniture seat: true when it asked to sit (the nearest free seat in range).

@@ -117,38 +117,39 @@ func send_line(text: String) -> void:
 		_hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
 
 
-## Handles a whisper or find message; false for any other.
-func handle(message: Dictionary) -> bool:
-	match int(message["op"]):
-		Packet.WHISPER_RESULT:
-			_pending = false
-			var target: String = str(message["target"])
-			if bool(message.get("found", false)):
-				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
-			elif bool(message.get("blocked", false)):
-				_hud.chat_log.add_line(BLOCKED % target, ChatType.WHISPER)
-			else:
-				# A failed whisper still echoes the line, then SP 133.
-				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
-				_line(NOT_FOUND % target)
-		Packet.WHISPER_IN:
-			var sender: String = str(message["name"])
-			# Whispers off: dropped and the sender told (ui-windows.md 73b); a GM's still arrives.
-			if not GameOptions.get_options().is_on(GameOptions.WHISPER) and not bool(message.get("gm", false)):
-				_send.call(Packet.whisper_block(sender))
-				return true
-			_remember(sender)
-			var shown: String = (
-				RECEIVED_LINE % [sender, message["text"]]
-				if bool(message.get("same_channel", true))
-				else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
-			)
-			_hud.chat_log.add_line(shown, ChatType.WHISPER)
-		Packet.FIND_RESULT:
-			_show_find(message)
-		_:
-			return false
-	return true
+## The whisper and find messages.
+func register(router: MessageRouter) -> void:
+	router.on(Packet.WHISPER_RESULT, _on_whisper_result)
+	router.on(Packet.WHISPER_IN, _on_whisper_in)
+	router.on(Packet.FIND_RESULT, _show_find)
+
+
+func _on_whisper_result(message: Dictionary) -> void:
+	_pending = false
+	var target: String = str(message["target"])
+	if bool(message.get("found", false)):
+		_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
+	elif bool(message.get("blocked", false)):
+		_hud.chat_log.add_line(BLOCKED % target, ChatType.WHISPER)
+	else:
+		# A failed whisper still echoes the line, then SP 133.
+		_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
+		_line(NOT_FOUND % target)
+
+
+func _on_whisper_in(message: Dictionary) -> void:
+	var sender: String = str(message["name"])
+	# Whispers off: dropped and the sender told (ui-windows.md 73b); a GM's still arrives.
+	if not GameOptions.get_options().is_on(GameOptions.WHISPER) and not bool(message.get("gm", false)):
+		_send.call(Packet.whisper_block(sender))
+		return
+	_remember(sender)
+	var shown: String = (
+		RECEIVED_LINE % [sender, message["text"]]
+		if bool(message.get("same_channel", true))
+		else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
+	)
+	_hud.chat_log.add_line(shown, ChatType.WHISPER)
 
 
 func _show_find(message: Dictionary) -> void:

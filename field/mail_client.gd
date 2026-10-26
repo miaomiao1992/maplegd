@@ -51,21 +51,19 @@ func toggle() -> void:
 	_hud.show_mailbox(_window)
 
 
-## A Mailbox message from the server; false for other messages.
-func handle(message: Dictionary) -> bool:
-	match int(message.get("op", -1)):
-		Packet.MAIL_LIST:
-			var append: bool = bool(message.get("append", false))
-			if append:
-				mails.append_array(message.get("mails", []))
-			else:
-				mails = (message.get("mails", []) as Array).duplicate(true)
-			_refresh(append)
-		Packet.MAIL_RESULT:
-			_show_result(message)
-		_:
-			return false
-	return true
+## The Mailbox messages from the server.
+func register(router: MessageRouter) -> void:
+	router.on(Packet.MAIL_LIST, _on_mail_list)
+	router.on(Packet.MAIL_RESULT, _show_result)
+
+
+func _on_mail_list(message: Dictionary) -> void:
+	var append: bool = bool(message.get("append", false))
+	if append:
+		mails.append_array(message.get("mails", []))
+	else:
+		mails = (message.get("mails", []) as Array).duplicate(true)
+	_refresh(append)
 
 
 func _refresh(keep_selection: bool) -> void:

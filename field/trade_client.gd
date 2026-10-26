@@ -114,10 +114,12 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 		send_put.call(count)
 
 
-## A trade event from the server; false for other messages.
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.TRADE_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.TRADE_EVENT, _on_trade_event)
+
+
+## A trade event from the server.
+func _on_trade_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
 	if _invite_pending and action in [Packet.TRADE_EVENT_OPENED, Packet.TRADE_EVENT_REFUSED]:
 		_invite_pending = false
@@ -161,7 +163,6 @@ func handle(message: Dictionary) -> bool:
 			)
 		Packet.TRADE_EVENT_RESULT:
 			_show_result(message)
-	return true
 
 
 func _get_refusal_text(reason: int, name_text: String) -> String:

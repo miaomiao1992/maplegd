@@ -117,19 +117,21 @@ func offer_item(tab: int, slot: int, at: Vector2) -> void:
 	_hud.show_dialog(dialog)
 
 
-## A player-shop event; false for other messages.
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.PLAYER_SHOP_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.PLAYER_SHOP_EVENT, _on_player_shop_event)
+
+
+## A player-shop event.
+func _on_player_shop_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
 	if action == Packet.PLAYER_SHOP_EVENT_ENTERED:
 		_open(message)
-		return true
+		return
 	if action == Packet.PLAYER_SHOP_EVENT_ENTER_FAILED:
 		_hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[Packet.PLAYER_SHOP_UNABLE]))
-		return true
+		return
 	if not is_open():
-		return true
+		return
 	match action:
 		Packet.PLAYER_SHOP_EVENT_SEAT:
 			var slot: int = int(message.get("slot", 0))
@@ -167,7 +169,6 @@ func handle(message: Dictionary) -> bool:
 			var text: String = RESULTS.get(int(message.get("result", 0)), "")
 			if not text.is_empty():
 				_hud.show_notice(text)
-	return true
 
 
 ## Your mesos changed (the window shows them).

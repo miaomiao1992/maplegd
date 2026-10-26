@@ -137,14 +137,19 @@ func enter() -> void:
 	_send.call(Packet.cash_shop(CashShopRules.Action.ENTER))
 
 
-func handle(message: Dictionary) -> bool:
-	var op: int = int(message.get("op", -1))
-	# Leaving: the server's set-field takes the client back to its map.
-	if op == Packet.SET_FIELD and is_open():
+## SET_FIELD goes to the shop before the field's own handler (which moves the character).
+func register(router: MessageRouter) -> void:
+	router.on(Packet.SET_FIELD, _on_set_field)
+	router.on(Packet.CASH_SHOP_EVENT, _on_cash_shop_event)
+
+
+## Leaving: the server's set-field takes the client back to its map (the field handles it next).
+func _on_set_field(_message: Dictionary) -> void:
+	if is_open():
 		_close()
-		return false
-	if op != Packet.CASH_SHOP_EVENT:
-		return false
+
+
+func _on_cash_shop_event(message: Dictionary) -> void:
 	match int(message.get("action", -1)):
 		CashShopRules.Event.STAGE:
 			_open()
@@ -240,7 +245,6 @@ func handle(message: Dictionary) -> bool:
 	# A leave asked while a request was pending goes out once it is answered.
 	if _leave_queued and not _is_request_pending():
 		_leave_queued_now()
-	return true
 
 
 ## A Deco item right-clicked (items.md 10): a cash item (else nothing), a free Use slot (SP 660), exchangeable (SP

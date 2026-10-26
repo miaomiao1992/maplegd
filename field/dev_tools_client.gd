@@ -42,12 +42,13 @@ func _init(field: Field, send: Callable) -> void:
 	_tick_count_then = GameClock.tick_count
 
 
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) == Packet.DEV_HOLD:
-		apply_hold(message)
-		return true
-	if int(message.get("op", -1)) != Packet.DEV_STATE:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.DEV_HOLD, apply_hold)
+	router.on(Packet.DEV_STATE, _on_dev_state)
+
+
+## Whether this character may use the tools, and the server's switches (DEV_STATE).
+func _on_dev_state(message: Dictionary) -> void:
 	admin = bool(message.get("admin", false))
 	settings = message.get("settings", { })
 	_apply_overrides()
@@ -55,7 +56,6 @@ func handle(message: Dictionary) -> bool:
 		close()
 	elif window != null:
 		window.show_settings(settings)
-	return true
 
 
 ## The server's stat overrides and attack speed, applied to this client's own stats and swings.

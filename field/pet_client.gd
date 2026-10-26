@@ -288,9 +288,11 @@ func try_command(text: String) -> void:
 			return
 
 
-func handle(message: Dictionary) -> bool:
-	if int(message.get("op", -1)) != Packet.PET_EVENT:
-		return false
+func register(router: MessageRouter) -> void:
+	router.on(Packet.PET_EVENT, _on_pet_event)
+
+
+func _on_pet_event(message: Dictionary) -> void:
 	var owner_id: int = int(message.get("character_id", 0))
 	var own: bool = _field.connection == null or owner_id == _field.connection.character_id
 	match int(message.get("action", -1)):
@@ -343,7 +345,6 @@ func handle(message: Dictionary) -> bool:
 			_hud.show_notice(NO_SKILL_PET)
 		Pets.Event.BAD_NAME:
 			_hud.show_notice(BAD_NAME)
-	return true
 
 
 ## A Cash-tab update: keeps the local pet's record (its closeness, fullness and level) current.
