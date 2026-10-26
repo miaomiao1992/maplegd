@@ -451,8 +451,6 @@ const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_REFUSED: int = 1
 const CHANNEL_REFUSED_ON_MAP: int = 15
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
-const SHIP_DOCKED: int = 0
-const SHIP_AWAY: int = 2
 
 
 ## MESSAGE types.
@@ -783,19 +781,6 @@ static func safety_charm_used(item_id: int) -> Dictionary:
 
 static func death_dialog(on_the_spot: bool) -> Dictionary:
 	return { "op": DEATH_DIALOG, "on_the_spot": on_the_spot }
-
-
-static func ship_request() -> Dictionary:
-	return { "op": SHIP_REQUEST }
-
-
-static func ship_state(state: int) -> Dictionary:
-	return { "op": SHIP_STATE, "state": state, "value": 0 }
-
-
-## The ship arriving (12, 6) or leaving (8, 2).
-static func ship_move(arriving: bool) -> Dictionary:
-	return { "op": SHIP_MOVE, "target": 12 if arriving else 8, "value": 6 if arriving else 2 }
 
 
 ## Sits on seat [param seat_id] or chair [param chair_id] (both none: stands up).

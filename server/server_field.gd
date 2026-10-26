@@ -278,7 +278,7 @@ func tick(now_ms: int) -> void:
 		var docked: bool = is_ship_docked()
 		if docked != ship_docked:
 			ship_docked = docked
-			_broadcast(Packet.ship_move(docked))
+			_broadcast(ShipPackets.ship_move(docked))
 	for reactor: Dictionary in reactors.values():
 		if not reactor["alive"] and int(reactor["respawn_ms"]) > 0 and now_ms >= int(reactor["respawn_ms"]):
 			reactor["alive"] = true

@@ -57,7 +57,7 @@ func add_map_effects() -> void:
 ## A map with a ship asks the server where it is (once the map is entered).
 func request_ship() -> void:
 	if _ship != null:
-		send(Packet.ship_request())
+		send(ShipPackets.ship_request())
 
 
 ## The map's bounds: its view range where set, else its footholds' extent.

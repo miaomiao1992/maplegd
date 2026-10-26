@@ -136,7 +136,7 @@ func test_portable_storage_without_the_item_only_unlocks() -> void:
 
 func test_ship_request_on_a_map_without_a_ship() -> void:
 	var session: ClientSession = harness.join("Sailor", Helpers.HENESYS)
-	harness.send(session, Packet.ship_request())
+	harness.send(session, ShipPackets.ship_request())
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 

@@ -193,9 +193,9 @@ func test_transfer_targets_portal_or_revive() -> void:
 
 ## field.md "Ships and instanced maps" 3: (12, 6) arrive, (8, 2) leave.
 func test_ship_move_targets() -> void:
-	assert_eq([Packet.ship_move(true)["target"], Packet.ship_move(true)["value"]], [12, 6])
-	assert_eq([Packet.ship_move(false)["target"], Packet.ship_move(false)["value"]], [8, 2])
-	assert_eq(Packet.ship_state(1)["value"], 0)
+	assert_eq([ShipPackets.ship_move(true)["target"], ShipPackets.ship_move(true)["value"]], [12, 6])
+	assert_eq([ShipPackets.ship_move(false)["target"], ShipPackets.ship_move(false)["value"]], [8, 2])
+	assert_eq(ShipPackets.ship_state(1)["value"], 0)
 
 
 func test_user_attack_relays_the_attack_op_as_type() -> void:
