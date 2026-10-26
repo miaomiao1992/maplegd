@@ -5,6 +5,7 @@ class_name TradeClient
 extends RefCounted
 
 ## Invite results (chat lines, type 11).
+const CHAT_GAP_MS: int = 200
 const NOT_FOUND: String = "Unable to find the character."
 const BUSY: String = "'%s' is doing something else right now."
 const DENIED: String = "'%s' has denied the invitation."
@@ -40,6 +41,8 @@ var _hud: Hud
 var _throttle := ChatThrottle.new()
 ## The invite's busy gate is held until its answer.
 var _invite_pending: bool = false
+## When the last trade chat line went out (the 200 ms gap; social.md Trade 8).
+var _last_chat_ms: int = -CHAT_GAP_MS
 var _send: Callable
 ## The local character's name, look, inventory and mesos.
 var _get_self: Callable
@@ -260,9 +263,16 @@ func _show_invite(trade_id: int, inviter: String) -> void:
 
 
 ## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
+## A line within 200 ms of the last goes back into the edit, as the chat input's does (social.md Trade 8).
 func _send_chat(text: String) -> void:
-	match _throttle.check(text, Time.get_ticks_msec()):
+	var now: int = Time.get_ticks_msec()
+	match _throttle.check(text, now):
 		ChatThrottle.Verdict.REFUSED:
 			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
 		ChatThrottle.Verdict.SEND:
+			if now - _last_chat_ms < CHAT_GAP_MS:
+				if is_open():
+					_window.restore_input(text)
+				return
+			_last_chat_ms = now
 			_send.call(Packet.trade(Packet.TRADE_CHAT, {"text": text}))

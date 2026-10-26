@@ -387,12 +387,19 @@ func _on_button(button_name: String) -> void:
 			pass
 
 
+## Puts [param text] back into the edit (a line sent too soon after the last).
+func restore_input(text: String) -> void:
+	_input.text = text
+	_input.caret_column = text.length()
+
+
 func _on_submitted(text: String) -> void:
 	if text.strip_edges().is_empty():
 		_input.release_focus()
 		return
-	chat_requested.emit(text)
+	# Cleared first: a too-early line is put back by the handler.
 	_input.clear()
+	chat_requested.emit(text)
 
 
 func _gui_input(event: InputEvent) -> void:
