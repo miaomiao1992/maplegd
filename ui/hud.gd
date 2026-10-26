@@ -143,7 +143,10 @@ var invite_to_party: Callable = func(_name_text: String) -> void:
 ## Asks for a character's Character Info by id (the buddy menu's INFO; the server answers for the same map).
 var request_info: Callable = func(_character_id: int) -> void:
 	pass
-var field_timer: FieldTimer
+## The field timer while one runs ([method show_field_timer]).
+var field_timer: FieldTimer:
+	get:
+		return fade_notices.field_timer
 var equipment_window: EquipmentWindow:
 	get:
 		return windows.equipment_window
@@ -223,6 +226,8 @@ var placement: PlacementTracker
 var windows: HudWindows
 ## The shop and storage window, the Cash Shop, the right-click menus and the dev tools ([RoomHost]).
 var rooms: RoomHost
+## The fade notices, the ticker and the field timer ([FadeNoticeStack]).
+var fade_notices: FadeNoticeStack
 
 
 ## A new HUD from its saved scene.
@@ -247,6 +252,7 @@ func _take_layers() -> void:
 	windows = HudWindows.new(self, _window_layer, _bar_layer, _popups, _root)
 	rooms = RoomHost.new(self, _window_layer, _menus, _popups, _root)
 	rooms.holds_released.connect(_release_holds)
+	fade_notices = FadeNoticeStack.new(_notices, _window_layer, _overlay_layer, _root)
 	menu_actions = MenuActions.new(self)
 	dialogs = DialogHost.new(_modal_layer, _window_layer, _root)
 	dialogs.key_router = key_router
@@ -442,19 +448,12 @@ func add_dev_tools_window(window: Control, close: Callable) -> void:
 
 ## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
 static var ticker_text: String = ""
-var _ticker: NoticeTicker
 
 
 ## Shows the scrolling notice [param text] above the windows ("" hides it).
 func show_ticker(text: String) -> void:
 	ticker_text = text
-	if _ticker == null:
-		if text.is_empty():
-			return
-		_ticker = NoticeTicker.create()
-		_window_layer.add_child(_ticker)
-	_window_layer.move_child(_ticker, -1)
-	_ticker.show_text(text)
+	fade_notices.show_ticker(text)
 
 
 ## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
@@ -557,14 +556,11 @@ func show_trade_window(window: Control) -> void:
 
 ## Shows a fading "Quest Complete!" notice for quest [param quest_name], above the ones already showing.
 func show_quest_complete(quest_name: String) -> void:
-	_notices.add_child(QuestCompleteNotice.create(quest_name, _root.size, _count_fade_notices()))
-	# Every fading request notice plays Invite as it's made (quests.md 16; audio.md 11).
-	Sfx.play(_root, "UI/Invite")
+	fade_notices.show_quest_complete(quest_name)
 
 
-## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
-## fade notices already showing, with the Invite sound unless [param silent] (the MapleChat invite; audio.md 11);
-## connect to its [signal RequestNotice.answered].
+## Shows a request notice ([method FadeNoticeStack.show_request_notice]); connect to its
+## [signal RequestNotice.answered].
 func show_request_notice(
 	first: String,
 	second: String,
@@ -573,30 +569,7 @@ func show_request_notice(
 	buttons: bool = true,
 	silent: bool = false,
 ) -> RequestNotice:
-	var notice: RequestNotice = RequestNotice.create(
-		first,
-		second,
-		icon,
-		_root.size,
-		_count_fade_notices(),
-		background,
-		buttons,
-	)
-	_notices.add_child(notice)
-	if not silent:
-		Sfx.play(_root, "UI/Invite")
-	return notice
-
-
-## How many fade notices (quest complete, requests) show now: each new one sits 5 px higher (ui.md 31d).
-func _count_fade_notices() -> int:
-	return _notices \
-			.get_children() \
-			.filter(
-		func(node: Node) -> bool:
-			return (node is QuestCompleteNotice or node is RequestNotice) and not node.is_queued_for_deletion(),
-	) \
-			.size()
+	return fade_notices.show_request_notice(first, second, icon, background, buttons, silent)
 
 
 func is_trade_window_open() -> bool:
@@ -678,18 +651,11 @@ func get_layer_items(with_popups: bool = false) -> Array[CanvasItem]:
 
 ## Shows the field timer (one at a time), [param seconds] long on the clock [param get_now] (field ms).
 func show_field_timer(seconds: int, get_now: Callable) -> void:
-	remove_field_timer()
-	field_timer = FieldTimer.create()
-	field_timer.get_now = get_now
-	_overlay_layer.add_child(field_timer)
-	_overlay_layer.move_child(field_timer, 0)
-	field_timer.start(seconds)
+	fade_notices.show_field_timer(seconds, get_now)
 
 
 func remove_field_timer() -> void:
-	if field_timer != null:
-		field_timer.queue_free()
-		field_timer = null
+	fade_notices.remove_field_timer()
 
 
 ## Adds the quest helper (open, collapsed while empty).
