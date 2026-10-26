@@ -372,7 +372,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		)
 		character_info_window.party_requested.connect(
 			func(name_text: String) -> void:
-				_hud.invite_to_party.call(name_text),
+				_hud.party_invite_requested.emit(name_text),
 		)
 		character_info_window.trade_requested.connect(
 			func(character_id: int) -> void:
@@ -576,12 +576,19 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 		var buddy_tab: BuddyTab = user_list_window.get_node(UserListWindow.BUDDY)
 		var blacklist_tab: BlacklistTab = user_list_window.get_node(UserListWindow.BLACKLIST)
 		buddy_tab.buddy_client = _hud.buddy_client
-		buddy_tab.hud = _hud
 		buddy_tab.get_map_name = _hud.get_map_name
-		buddy_tab.whisper = _hud.whisper_to
-		buddy_tab.invite = _hud.invite_to_party
+		buddy_tab.whisper_wanted.connect(_hud.whisper_requested.emit)
+		buddy_tab.party_invite_wanted.connect(_hud.party_invite_requested.emit)
+		buddy_tab.info_wanted.connect(_hud.info_requested.emit)
+		buddy_tab.context_menu_wanted.connect(_hud.show_context_menu)
+		buddy_tab.notice_wanted.connect(_hud.show_notice)
+		buddy_tab.question_wanted.connect(_hud.ask_yes_no)
+		buddy_tab.dialog_wanted.connect(_hud.show_dialog)
+		buddy_tab.add_wanted.connect(open_buddy_add)
 		blacklist_tab.buddy_client = _hud.buddy_client
-		blacklist_tab.hud = _hud
+		blacklist_tab.context_menu_wanted.connect(_hud.show_context_menu)
+		blacklist_tab.dialog_wanted.connect(_hud.show_dialog)
+		blacklist_tab.add_wanted.connect(open_blacklist_add)
 		user_list_window.own_id = _hud.get_character_id
 		user_list_window.show_hp = show_party_hp_window
 		user_list_window.position = USER_LIST_POSITION

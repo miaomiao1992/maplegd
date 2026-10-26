@@ -11,7 +11,7 @@
 class_name Hud
 extends CanvasLayer
 
-# The HUD's components (MenuActions, HudWindows) emit these.
+# The HUD's components (MenuActions, HudWindows) and the user list's tabs emit these.
 @warning_ignore_start("unused_signal")
 ## A Keyset key asked for key preset [param preset].
 signal preset_wanted(preset: int)
@@ -42,6 +42,14 @@ signal quit_wanted
 signal picture_mode_changed(on: bool)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
+## Whisper [param name_text] (the buddy list's whisper, its double-click and menu).
+signal whisper_requested(name_text: String)
+## Invite [param name_text] to the party (the buddy menu's Party, Character Info's party button).
+signal party_invite_requested(name_text: String)
+## Character Info of [param character_id] (the buddy menu's INFO; the server answers for the same map).
+signal info_requested(character_id: int)
+## Esc in the Cash Shop with no dialog open: ask to leave (login-and-channels.md "Cash Shop" 5).
+signal cash_shop_leave_requested
 @warning_ignore_restore("unused_signal")
 
 ## Field effect screens play this far from the screen center.
@@ -128,17 +136,9 @@ var buddy_client: BuddyClient
 ## The local character's id (set by the field).
 var get_character_id: Callable = func() -> int:
 	return 0
-## The current map's name, whispering a name and inviting a name to the party (set by the field; the buddy list
-## uses them).
+## The current map's name (set by the field; the buddy list shows it).
 var get_map_name: Callable = func() -> String:
 	return ""
-var whisper_to: Callable = func(_name_text: String) -> void:
-	pass
-var invite_to_party: Callable = func(_name_text: String) -> void:
-	pass
-## Asks for a character's Character Info by id (the buddy menu's INFO; the server answers for the same map).
-var request_info: Callable = func(_character_id: int) -> void:
-	pass
 ## The field timer while one runs ([method show_field_timer]).
 var field_timer: FieldTimer:
 	get:
@@ -209,8 +209,6 @@ var screen_messages: ScreenMessages
 var cash_shop_stage: CashShopStage:
 	get:
 		return rooms.cash_shop_stage
-## What Esc does in the Cash Shop when no dialog is open (asks to leave).
-var cash_shop_escape: Callable
 ## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
 ## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
 var world_overlay := Node2D.new()
@@ -715,8 +713,9 @@ func close_top_window() -> bool:
 		KeyDrag.end()
 	if escape_stack.is_empty():
 		# In the Cash Shop, Esc asks to leave (login-and-channels.md "Cash Shop" 5).
-		if is_instance_valid(cash_shop_stage) and cash_shop_escape.is_valid() and not dialogs.has_modals():
-			cash_shop_escape.call()
+		var leaving: bool = not cash_shop_leave_requested.get_connections().is_empty()
+		if is_instance_valid(cash_shop_stage) and leaving and not dialogs.has_modals():
+			cash_shop_leave_requested.emit()
 			return true
 		return false
 	return escape_stack.close_top()

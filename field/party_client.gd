@@ -86,7 +86,7 @@ func find_member(member_name: String) -> Dictionary:
 
 ## The user list's party invites and its Party tab.
 func bind_hud() -> void:
-	hud.invite_to_party = invite
+	hud.party_invite_requested.connect(invite)
 	hud.party_client = self
 
 

@@ -24,6 +24,21 @@
 class_name BuddyTab
 extends Control
 
+## Whisper [param name_text] (an online buddy's double-click, the menu's Whisper, the whisper button).
+signal whisper_wanted(name_text: String)
+## Invite [param name_text] to the party (the buddy menu's Party).
+signal party_invite_wanted(name_text: String)
+## Character Info of [param character_id] (the buddy menu's INFO).
+signal info_wanted(character_id: int)
+## A right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
+signal context_menu_wanted(items: Array[Array], at: Vector2)
+## A notice, a yes / no question ([param on_yes] runs on Yes) and a modal dialog (the memo) for the window's host.
+signal notice_wanted(text: String)
+signal question_wanted(text: String, on_yes: Callable)
+signal dialog_wanted(dialog: Control)
+## The add button: the buddy add dialog.
+signal add_wanted
+
 enum Kind {
 	HEADER,
 	ROW,
@@ -164,14 +179,9 @@ static var _collapsed: Dictionary[String, bool] = { }
 static var _collapsed_loaded: bool = false
 
 var buddy_client: BuddyClient
-var hud: Hud
-## The local character's id, its map's name, and the whisper and party invite actions (set by the window's host).
+## The local character's map's name (set by the window's host).
 var get_map_name: Callable = func() -> String:
 	return ""
-var whisper: Callable = func(_name_text: String) -> void:
-	pass
-var invite: Callable = func(_name_text: String) -> void:
-	pass
 var selected_id: int = 0
 ## The list's items in order (laid out by each refresh).
 var _layout_items: Array[ListItem] = []
@@ -542,7 +552,7 @@ func _on_rows_input(event: InputEvent) -> void:
 ## A double-click: an online buddy is whispered, an offline one's memo opens.
 func _activate(entry: Dictionary) -> void:
 	if buddy_client.is_online(entry):
-		whisper.call(str(entry["name"]))
+		whisper_wanted.emit(str(entry["name"]))
 	else:
 		_open_memo(entry)
 
@@ -555,7 +565,7 @@ func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 			[
 				"BtInfo",
 				func() -> void:
-					hud.request_info.call(int(entry["id"])),
+					info_wanted.emit(int(entry["id"])),
 			]
 		)
 		items.append(
@@ -569,7 +579,7 @@ func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 			[
 				"BtParty",
 				func() -> void:
-					invite.call(str(entry["name"])),
+					party_invite_wanted.emit(str(entry["name"])),
 			]
 		)
 		items.append(
@@ -583,7 +593,7 @@ func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 			[
 				"BtWhisper",
 				func() -> void:
-					whisper.call(str(entry["name"])),
+					whisper_wanted.emit(str(entry["name"])),
 			]
 		)
 	else:
@@ -594,7 +604,7 @@ func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 					_open_memo(entry),
 			]
 		)
-	hud.show_context_menu(items, at)
+	context_menu_wanted.emit(items, at)
 
 
 func _open_group_menu(group: String, at: Vector2) -> void:
@@ -629,21 +639,21 @@ func _open_group_menu(group: String, at: Vector2) -> void:
 					_move_group(group, 1),
 			]
 		)
-	hud.show_context_menu(items, at)
+	context_menu_wanted.emit(items, at)
 
 
 func _edit_group(group: String) -> void:
 	if group == Buddies.DEFAULT_GROUP:
-		hud.show_notice(DEFAULT_LOCKED % group)
+		notice_wanted.emit(DEFAULT_LOCKED % group)
 		return
 	_open_panel(group)
 
 
 func _delete_group(group: String) -> void:
 	if group == Buddies.DEFAULT_GROUP:
-		hud.show_notice(DEFAULT_LOCKED % group)
+		notice_wanted.emit(DEFAULT_LOCKED % group)
 		return
-	hud.ask_yes_no(
+	question_wanted.emit(
 		DELETE_GROUP_QUESTION % [group, Buddies.DEFAULT_GROUP],
 		func() -> void:
 			buddy_client.request(Packet.BUDDY_DELETE_GROUP, { "group": group }),
@@ -668,7 +678,7 @@ func _open_memo(entry: Dictionary) -> void:
 		func(memo: String, _unused: String) -> void:
 			buddy_client.request(Packet.BUDDY_MEMO, { "character_id": int(entry["id"]), "memo": memo }),
 	)
-	hud.show_dialog(dialog)
+	dialog_wanted.emit(dialog)
 
 
 func _open_panel(group: String) -> void:
@@ -681,7 +691,7 @@ func _open_panel(group: String) -> void:
 				buddy_client.request(Packet.BUDDY_RENAME_GROUP, { "group": old_name, "new_name": new_name })
 			buddy_client.request(Packet.BUDDY_MOVE, { "character_ids": ids, "group": new_name }),
 	)
-	_panel.notice_wanted.connect(hud.show_notice)
+	_panel.notice_wanted.connect(notice_wanted.emit)
 	_panel.closed.connect(refresh)
 	_panel.tree_exited.connect(refresh)
 	# Beside the window (Buddy/Group/wndOffset from its right edge).
@@ -693,11 +703,11 @@ func _open_panel(group: String) -> void:
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"add":
-			hud.open_buddy_add()
+			add_wanted.emit()
 		"delete":
 			var entry: Dictionary = _get_selected()
 			if not entry.is_empty():
-				hud.ask_yes_no(
+				question_wanted.emit(
 					DELETE_QUESTION % entry["name"],
 					func() -> void:
 						buddy_client.request(Packet.BUDDY_DELETE, { "character_id": int(entry["id"]) }),
@@ -709,7 +719,7 @@ func _on_button(button_name: String) -> void:
 		"whisper":
 			var entry: Dictionary = _get_selected()
 			if not entry.is_empty():
-				whisper.call(str(entry["name"]))
+				whisper_wanted.emit(str(entry["name"]))
 
 
 ## Reads the collapsed groups once.

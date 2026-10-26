@@ -38,8 +38,10 @@ func register(router: MessageRouter) -> void:
 ## The party view (overhead bars, the Party HP window), character info requests, the chat senders' user menu and
 ## the minimap's other players.
 func bind_hud() -> void:
-	hud.request_info = func(character_id: int) -> void:
-		send(Packet.character_info_request(character_id))
+	hud.info_requested.connect(
+		func(character_id: int) -> void:
+			send(Packet.character_info_request(character_id)),
+	)
 	field.party_client.changed.connect(refresh_party_bars)
 	field.party_client.changed.connect(hud.refresh_user_list)
 	hud.party_view_changed.connect(refresh_party_hp_window)

@@ -10,6 +10,13 @@
 class_name BlacklistTab
 extends Control
 
+## A right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
+signal context_menu_wanted(items: Array[Array], at: Vector2)
+## A modal dialog to show (the memo).
+signal dialog_wanted(dialog: Control)
+## The add button: the blacklist add dialog.
+signal add_wanted
+
 const ROOT: String = "Blacklist/"
 const LIST_RECT := Rect2(8, 57, 281, 270)
 const COUNT_RIGHT := Vector2(272, 10)
@@ -31,7 +38,6 @@ const COUNT_GLYPHS: int = 9
 
 var _tool_tip: TextToolTip
 var buddy_client: BuddyClient
-var hud: Hud
 ## The selected entry's index (−1 for none).
 var selected: int = -1
 ## The Rows layer's nodes, in drawing order: the title, the count's glyphs, the head, a body per row in sight, the
@@ -196,7 +202,7 @@ func _on_rows_input(event: InputEvent) -> void:
 	refresh()
 	if click.button_index == MOUSE_BUTTON_RIGHT and selected >= 0:
 		var entry: Dictionary = buddy_client.blacklist[selected]
-		hud.show_context_menu(
+		context_menu_wanted.emit(
 			[
 				[
 					"BtMemo",
@@ -206,7 +212,7 @@ func _on_rows_input(event: InputEvent) -> void:
 							func(memo: String, _unused: String) -> void:
 								buddy_client.request(Packet.BLACKLIST_MEMO, { "name": entry["name"], "memo": memo }),
 						)
-						hud.show_dialog(dialog),
+						dialog_wanted.emit(dialog),
 				]
 			]
 			as Array[Array],
@@ -217,7 +223,7 @@ func _on_rows_input(event: InputEvent) -> void:
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"add":
-			hud.open_blacklist_add()
+			add_wanted.emit()
 		"delete":
 			if selected >= 0:
 				buddy_client.request(Packet.BLACKLIST_DELETE, { "name": buddy_client.blacklist[selected]["name"] })

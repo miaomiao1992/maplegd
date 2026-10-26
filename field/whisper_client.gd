@@ -113,7 +113,7 @@ func bind_hud() -> void:
 		func() -> void:
 			run_command("/w"),
 	)
-	hud.whisper_to = choose
+	hud.whisper_requested.connect(choose)
 
 
 ## The whisper and find messages.

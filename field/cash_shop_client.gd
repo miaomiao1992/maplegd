@@ -130,7 +130,7 @@ func enter() -> void:
 
 ## The Cash Shop button, key and Escape, and the inventory window's crates, stamps and palettes.
 func bind_hud() -> void:
-	hud.cash_shop_escape = ask_leave
+	hud.cash_shop_leave_requested.connect(ask_leave)
 	hud.status_bar.button_clicked.connect(
 		func(button_name: String) -> void:
 			if button_name == "CashShop":
