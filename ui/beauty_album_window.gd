@@ -30,7 +30,6 @@ const ROOT: String = "beautyAlbum/"
 const SLOTS_PER_PAGE: int = 6
 const SLOT_STEP := Vector2(110, 145)
 const TAB_WIDTH: float = 111.0
-const TAB_LEFT: float = 11.0
 const COUNT_SIZE: int = 12
 const PAGE_SIZE: int = 12
 const MAX_PAGES: int = 4
@@ -90,14 +89,33 @@ func build_extras() -> void:
 	size = background.size
 	var content: Control = _add_group(self, String(CONTENT))
 	content.size = size
+	# Each tab clicks over its 111 px of the strip (tab/lt to tab/rb); its looks (the art at the tab's left, its y
+	# from the origin) each carry the saved / open counts at tab/cnt and tab/total from the art's top left.
+	var strip_lt := Vector2(layout.get_vector(ROOT + "tab/lt"))
+	var strip_rb := Vector2(layout.get_vector(ROOT + "tab/rb"))
+	var tabs: Array[UiTab] = []
 	for index: int in BeautyAlbum.TABS.size():
-		var tab_node: Control = _add_group(content, "Tab%d" % index)
-		tab_node.position.x = layout.get_vector(ROOT + "tab/lt").x + TAB_WIDTH * index
-		_add_rect(tab_node, "Art")
-		for count_name: String in ["Saved", "Open"]:
-			var count: UiText = _make_text(count_name, COUNT_SIZE, Color.WHITE, Vector2.ZERO)
-			count.font = Assets.ui_font(COUNT_SIZE, true, "arial", true)
-			tab_node.add_child(count)
+		var tab_node := UiTab.new()
+		tab_node.name = "Tab%d" % index
+		tab_node.index = index
+		tab_node.position = Vector2(strip_lt.x + TAB_WIDTH * index, strip_lt.y)
+		tab_node.size = Vector2(TAB_WIDTH, strip_rb.y - strip_lt.y)
+		if index == BeautyAlbum.TABS.size() - 1:
+			tab_node.size.x = strip_rb.x - tab_node.position.x
+		content.add_child(tab_node)
+		tabs.append(tab_node)
+		for state: String in ["normal", "selected"]:
+			var art: TextureRect = _add_rect(tab_node, state.capitalize())
+			_place(art, layout.get_canvas(ROOT + "tab/%s/%d" % [state, index]))
+			art.position = Vector2(0.0, art.position.y - strip_lt.y)
+			for count_name: String in ["Saved", "Open"]:
+				var count: UiText = _make_text(count_name, COUNT_SIZE, Color.WHITE, Vector2.ZERO)
+				count.font = Assets.ui_font(COUNT_SIZE, true, "arial", true)
+				count.position = Vector2(
+					layout.get_vector(ROOT + ("tab/cnt" if count_name == "Saved" else "tab/total"))
+				)
+				art.add_child(count)
+	UiTab.group(tabs)
 	for index: int in SLOTS_PER_PAGE:
 		var slot: Control = _add_group(content, "Slot%d" % index)
 		slot.position = _get_offset(index)
@@ -155,7 +173,17 @@ func _ready() -> void:
 		func() -> void:
 			close_requested.emit(),
 	)
+	for index: int in BeautyAlbum.TABS.size():
+		(get_node(CONTENT).get_node("Tab%d" % index) as UiTab).chosen.connect(_on_tab_chosen)
 	refresh()
+
+
+## A click on tab [param picked] (the tab plays the tab sound): its first page.
+func _on_tab_chosen(picked: int) -> void:
+	if picked != tab:
+		tab = picked
+		page = 0
+		refresh()
 
 
 func set_album(new_album: Dictionary, new_look: Array, new_gender: int) -> void:
@@ -268,24 +296,19 @@ func _get_buttons(index: int) -> Control:
 	return get_node("Buttons%d" % index)
 
 
-## Each tab's art (selected or not; at the tab's left, its y from the origin) and its saved / open counts in two
-## digits at tab/cnt and tab/total from the art's top left.
+## Each tab's look (selected or not) and its saved / open counts in two digits.
 func _update_tabs() -> void:
-	var count_at := Vector2(_layout.get_vector(ROOT + "tab/cnt"))
-	var total_at := Vector2(_layout.get_vector(ROOT + "tab/total"))
 	for index: int in BeautyAlbum.TABS.size():
-		var tab_node: Control = get_node(CONTENT).get_node("Tab%d" % index)
-		var state: String = "selected" if index == tab else "normal"
-		var art: TextureRect = tab_node.get_node(^"Art")
-		_place(art, _layout.get_canvas(ROOT + "tab/%s/%d" % [state, index]))
-		art.position.x = 0.0
+		var tab_node: UiTab = get_node(CONTENT).get_node("Tab%d" % index)
+		tab_node.show_selected(index == tab)
 		var entry: Dictionary = album.get(str(index), { })
-		var saved_text: UiText = tab_node.get_node(^"Saved")
-		saved_text.text = "%02d" % (entry.get("slots", { }) as Dictionary).size()
-		saved_text.position = art.position + count_at
-		var open_text: UiText = tab_node.get_node(^"Open")
-		open_text.text = "%02d" % int(entry.get("open", BeautyAlbum.FREE_SLOTS))
-		open_text.position = art.position + total_at
+		for look_name: String in ["Normal", "Selected"]:
+			(tab_node.get_node(look_name + "/Saved") as UiText).text = (
+				"%02d" % (entry.get("slots", { }) as Dictionary).size()
+			)
+			(tab_node.get_node(look_name + "/Open") as UiText).text = (
+				"%02d" % int(entry.get("open", BeautyAlbum.FREE_SLOTS))
+			)
 
 
 ## The pager: one number per page with the separators between, centered in the strip, the current page bold.
@@ -419,17 +442,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		if click.pressed:
-			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab/lt"))
-			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab/rb"))
-			if Rect2(tab_lt, tab_rb - tab_lt).has_point(click.position):
-				var picked: int = clampi(int((click.position.x - TAB_LEFT) / TAB_WIDTH), 0, BeautyAlbum.TABS.size() - 1)
-				if picked != tab:
-					tab = picked
-					page = 0
-					Sfx.play(self, "UI/Tab")
-					refresh()
-			else:
-				try_start_drag(click.position)
+			try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
 	if drag_to(motion):

@@ -195,8 +195,8 @@ var _has_animated_icons: bool = false
 var _rows_layer: Control
 ## The visible lines' nodes, top to bottom.
 var _line_views: Array[LineView] = []
-## The tabs' art: per tab, its enabled and its disabled piece.
-var _tab_pieces: Array[CanvasItem] = []
+## The tab strip.
+var _tabs: Array[UiTab] = []
 
 var _repaint_queued: bool = false
 
@@ -226,9 +226,8 @@ static func create(client_quests: ClientQuests) -> QuestWindow:
 	return window
 
 
-## Adds the window's nodes (saved with its scene): the background, each tab's enabled and disabled art
-## ("Tabs/Enabled<i>", "Tabs/Disabled<i>"), the empty tab's notice, the rows' layer, the scroll bar, BtDetail and
-## BtClose.
+## Adds the window's nodes (saved with its scene): the background, the tabs ("Tabs/Tab<i>", each with its
+## enabled and disabled art), the empty tab's notice, the rows' layer, the scroll bar, BtDetail and BtClose.
 func build_extras() -> void:
 	var art: UiLayoutData = Assets.ui_layout(UI_NAME)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -238,9 +237,19 @@ func build_extras() -> void:
 	var tabs := Control.new()
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add(self, tabs, "Tabs")
-	for tab: int in TAB_X.size():
-		_add(tabs, _piece(art, "%s/Tab/enabled/%d" % [ROOT, tab]), "Enabled%d" % tab)
-		_add(tabs, _piece(art, "%s/Tab/disabled/%d" % [ROOT, tab]), "Disabled%d" % tab)
+	for index: int in TAB_X.size():
+		var tab := UiTab.new()
+		tab.index = index
+		tab.normal_look = ^"Disabled"
+		tab.selected_look = ^"Enabled"
+		tab.position = Vector2(TAB_X[index], TAB_TOP)
+		tab.size = TAB_SIZE
+		_add(tabs, tab, "Tab%d" % index)
+		for state: String in ["enabled", "disabled"]:
+			var look: TextureRect = _piece(art, "%s/Tab/%s/%d" % [ROOT, state, index])
+			look.position -= tab.position
+			_add(tab, look, state.capitalize())
+	UiTab.group(tabs.get_children())
 	var notice := TextureRect.new()
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add(self, notice, String(NOTICE))
@@ -280,9 +289,10 @@ func _ready() -> void:
 	_rows_layer = get_node(ROWS_LAYER)
 	for line: int in ROWS:
 		_line_views.append(LineView.new(_rows_layer))
-	for tab: int in TAB_X.size():
-		_tab_pieces.append(get_node("Tabs/Enabled%d" % tab) as CanvasItem)
-		_tab_pieces.append(get_node("Tabs/Disabled%d" % tab) as CanvasItem)
+	for index: int in TAB_X.size():
+		var tab: UiTab = get_node("Tabs/Tab%d" % index)
+		tab.chosen.connect(_show_tab)
+		_tabs.append(tab)
 	_scroll = get_node(SCROLL)
 	_scroll.scrolled.connect(
 		func(_first: int) -> void:
@@ -477,7 +487,14 @@ func cycle_tab(step: int) -> void:
 func _select_tab(tab: int) -> void:
 	if tab == _tab:
 		return
-	Sfx.play(self, "UI/Tab")
+	UiTab.play_sound(self)
+	_show_tab(tab)
+
+
+## Shows tab [param tab] (a click on it; the tab plays the tab sound).
+func _show_tab(tab: int) -> void:
+	if tab == _tab:
+		return
 	_tab = tab
 	_selected = -1
 	_scroll.set_range(0, ROWS, 0)
@@ -588,9 +605,8 @@ static func get_area_color(area: int) -> Color:
 func redraw() -> void:
 	if layout == null or not is_node_ready():
 		return
-	for tab: int in TAB_X.size():
-		_tab_pieces[tab * 2].visible = tab == _tab
-		_tab_pieces[tab * 2 + 1].visible = tab != _tab
+	for tab: UiTab in _tabs:
+		tab.show_selected(tab.index == _tab)
 	var notice_rect: TextureRect = get_node(NOTICE)
 	var notice: SpriteData = layout.get_canvas("%s/notice%d" % [ROOT, _tab])
 	notice_rect.visible = _rows.is_empty() and notice != null
@@ -766,10 +782,6 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	for tab: int in TAB_X.size():
-		if Rect2(Vector2(TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
-			_select_tab(tab)
-			return
 	if try_start_drag(click.position):
 		return
 	var line: int = int(floorf((click.position.y - ROW_TOP) / ROW_PITCH))

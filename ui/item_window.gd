@@ -316,17 +316,21 @@ func build_extras() -> void:
 		slots.add_child(slot)
 	var tabs := _add_group(TABS)
 	for index: int in ItemData.Tab.size():
-		var tab := Control.new()
+		# The click area takes in the selected tab's raised top row.
+		var tab := UiTab.new()
 		tab.name = "Tab%d" % (index + 1)
-		tab.position = TAB_POSITION + Vector2(TAB_SIZE.x * index, 0.0)
-		tab.size = TAB_SIZE
-		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for look: Array in [["Disabled", TABS_DISABLED, 0], ["Enabled", TABS_ENABLED, -TAB_RAISE]]:
+		tab.index = index
+		tab.normal_look = ^"Disabled"
+		tab.selected_look = ^"Enabled"
+		tab.position = TAB_POSITION + Vector2(TAB_SIZE.x * index, -TAB_RAISE)
+		tab.size = TAB_SIZE + Vector2(0.0, TAB_RAISE)
+		for look: Array in [["Disabled", TABS_DISABLED, TAB_RAISE], ["Enabled", TABS_ENABLED, 0]]:
 			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%d" % [look[1], index])
 			rect.name = look[0]
 			rect.position = Vector2(0.0, look[2])
 			tab.add_child(rect)
 		tabs.add_child(tab)
+	UiTab.group(tabs.get_children())
 	var scroll_bar := UiScrollBar.new()
 	scroll_bar.name = String(SCROLL_BAR)
 	scroll_bar.pieces = SCROLL_PIECES
@@ -390,6 +394,8 @@ func _ready() -> void:
 		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(entry[0])) as TextureButton
 		if button != null:
 			button.pressed.connect(_arrange.bind(entry[1]))
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.chosen.connect(_on_tab_chosen)
 	refresh()
 
 
@@ -402,10 +408,7 @@ func refresh() -> void:
 		GameCursor.dragging = false
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 	scroll_bar.set_range(ceili(float(_get_slot_count()) / COLUMNS), ROWS, scroll_bar.first)
-	for tab: Node in get_node(TABS).get_children():
-		var current: bool = tab.get_index() + ItemData.Tab.EQUIP == current_tab
-		(tab.get_node(^"Enabled") as CanvasItem).visible = current
-		(tab.get_node(^"Disabled") as CanvasItem).visible = not current
+	_show_tabs()
 	(get_node(MESO) as UiText).text = TextFormat.group_digits(stats.meso) if stats != null else ""
 	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
 		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
@@ -422,7 +425,25 @@ func cycle_tab(step: int) -> void:
 func select_tab(tab: int) -> void:
 	if tab == current_tab or _held_slot != 0:
 		return
-	Sfx.play(self, "UI/Tab")
+	UiTab.play_sound(self)
+	_show_tab(tab)
+
+
+## A tab was clicked: it shows unless an item is held (the tab strip keeps the current tab then).
+func _on_tab_chosen(index: int) -> void:
+	var tab: int = index + ItemData.Tab.EQUIP
+	if tab == current_tab or _held_slot != 0:
+		_show_tabs()
+		return
+	_show_tab(tab)
+
+
+func _show_tabs() -> void:
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.show_selected(tab.index + ItemData.Tab.EQUIP == current_tab)
+
+
+func _show_tab(tab: int) -> void:
 	current_tab = tab
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 	scroll_bar.set_range(scroll_bar.total, ROWS, 0)
@@ -512,7 +533,6 @@ func _gui_input(event: InputEvent) -> void:
 	if button != null and button.pressed:
 		match button.button_index:
 			MOUSE_BUTTON_LEFT:
-				var tab: int = _get_tab_at(button.position)
 				var slot: int = _get_slot_at(button.position)
 				if _clicks.press_at(button.position, Time.get_ticks_msec()) and _held_slot != 0:
 					var held: int = _held_slot
@@ -552,8 +572,6 @@ func _gui_input(event: InputEvent) -> void:
 							or (item_id >= MiniRooms.OMOK_FIRST and item_id <= MiniRooms.OMOK_LAST)
 						):
 							game_item_used.emit(item_id)
-				elif tab != 0:
-					select_tab(tab)
 				elif slot != 0:
 					_click_slot(slot)
 				elif DRAG_REGION.has_point(button.position):
@@ -717,14 +735,11 @@ func end_palette_mode() -> void:
 	_show_slots()
 
 
-## A click in the use mode: true when it was handled here (anything but a tab click).
+## A click in the use mode: true when it was handled here (anything but a tab click, which the tabs take).
 func _palette_click(button: InputEventMouseButton) -> bool:
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		end_palette_mode()
 		return true
-	var tab: int = _get_tab_at(button.position)
-	if tab != 0:
-		return false
 	var slot: int = _get_slot_at(button.position)
 	var palette_slot: int = _palette_slot
 	var palette_id: int = _palette_id
@@ -1171,12 +1186,3 @@ func _update_tool_tip() -> void:
 		stats,
 		current_tab == ItemData.Tab.EQUIP,
 	)
-
-
-## The tab under [param at], 0 for none.
-func _get_tab_at(at: Vector2) -> int:
-	for tab: Control in get_node(TABS).get_children():
-		var rect := Rect2(tab.position - Vector2(0.0, TAB_RAISE), tab.size + Vector2(0.0, TAB_RAISE))
-		if rect.has_point(at):
-			return tab.get_index() + ItemData.Tab.EQUIP
-	return 0

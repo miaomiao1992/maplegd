@@ -116,17 +116,18 @@ func build_extras() -> void:
 	var tabs := _add_group(TABS)
 	var tab_at := Vector2(layout.get_vector(TAB_AT))
 	for index: int in TAB_COUNT:
-		var tab := Control.new()
+		var tab := UiTab.new()
 		tab.name = "Tab%d" % (index + 1)
+		tab.index = index
 		tab.position = tab_at + Vector2(TAB_WIDTH * index, 0.0)
 		tab.size = Vector2(TAB_WIDTH, 19)
-		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for look: Array in [["Normal", TAB_NORMAL, TAB_DROP], ["Selected", TAB_SELECTED, 0.0]]:
 			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%d" % [look[1], index])
 			rect.name = look[0]
 			rect.position = Vector2(0.0, look[2])
 			tab.add_child(rect)
 		tabs.add_child(tab)
+	UiTab.group(tabs.get_children())
 	var icon := TextureRect.new()
 	icon.name = String(BOOK_ICON)
 	icon.position = Vector2(layout.get_vector(BOOK_ICON_AT))
@@ -235,6 +236,8 @@ func _ready() -> void:
 		func(_first: int) -> void:
 			_show_entries(),
 	)
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.chosen.connect(_on_tab_chosen)
 	refresh()
 
 
@@ -254,12 +257,9 @@ func refresh() -> void:
 	var books: Array[int] = CharacterGrowth.get_books(stats.job)
 	if book not in books:
 		book = books[-1]
-	for tab: Node in get_node(TABS).get_children():
-		var index: int = tab.get_index()
-		(tab as CanvasItem).visible = index < books.size()
-		var selected: bool = index < books.size() and books[index] == book
-		(tab.get_node(^"Selected") as CanvasItem).visible = selected
-		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.visible = tab.index < books.size()
+		tab.show_selected(tab.index < books.size() and books[tab.index] == book)
 	var data: SkillBookData = Assets.skill_book(book)
 	(get_node(BOOK_ICON) as TextureRect).texture = data.icon.texture if data != null and data.icon != null else null
 	var book_name: UiText = get_node(BOOK_NAME)
@@ -354,9 +354,6 @@ func _gui_input(event: InputEvent) -> void:
 			return
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		_start_skill_drag(button.position)
-		var tab: int = _get_tab_at(button.position)
-		if tab >= 0:
-			_select_book(CharacterGrowth.get_books(stats.job)[tab])
 		accept_event()
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		end_drag()
@@ -454,17 +451,17 @@ func cycle_tab(step: int) -> void:
 
 func _select_book(new_book: int) -> void:
 	if new_book != book:
-		Sfx.play(self, "UI/Tab")
+		UiTab.play_sound(self)
+	_show_book(new_book)
+
+
+## A click on tab [param index] (the tab plays the tab sound): its book, from the top (the shown one too).
+func _on_tab_chosen(index: int) -> void:
+	if stats != null:
+		_show_book(CharacterGrowth.get_books(stats.job)[index])
+
+
+func _show_book(new_book: int) -> void:
 	book = new_book
 	(get_node(SCROLL_BAR) as UiScrollBar).set_range(0, ROWS, 0)
 	refresh()
-
-
-func _get_tab_at(at: Vector2) -> int:
-	if stats == null:
-		return -1
-	for tab: Node in get_node(TABS).get_children():
-		var control := tab as Control
-		if control.visible and Rect2(control.position, control.size).has_point(at):
-			return control.get_index()
-	return -1

@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="52_8n1x6"]
 [ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="53_qh3ux"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Skill.png" id="atlas_1"]
+[ext_resource type="Script" path="res://ui/ui_tab.gd" id="7_522mg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3_4b2th"]
 atlas = ExtResource("atlas_1")
@@ -396,6 +397,8 @@ origin = Vector2i(16, 16)
 script = ExtResource("10_4x6h4")
 frames = Array[ExtResource("8_8h8h1")]([SubResource("Resource_59"), SubResource("Resource_60"), SubResource("Resource_61"), SubResource("Resource_62"), SubResource("Resource_63"), SubResource("Resource_64"), SubResource("Resource_65"), SubResource("Resource_66"), SubResource("Resource_67"), SubResource("Resource_68"), SubResource("Resource_69"), SubResource("Resource_70"), SubResource("Resource_71"), SubResource("Resource_72"), SubResource("Resource_73"), SubResource("Resource_74")])
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_v1qk3"]
+
 [node name="Skill" type="Control" unique_id=393918393]
 layout_mode = 3
 anchors_preset = 0
@@ -669,13 +672,19 @@ texture = SubResource("AtlasTexture_50_kx2dd")
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=279878147]
-anchors_preset = 0
+[node name="Tab1" type="TextureButton" parent="Tabs" unique_id=279878147]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 23.0
 offset_right = 38.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_v1qk3")
+script = ExtResource("7_522mg")
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=478509246]
 layout_mode = 0
@@ -694,13 +703,19 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_22_17u5g")
 expand_mode = 1
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=566404836]
-anchors_preset = 0
+[node name="Tab2" type="TextureButton" parent="Tabs" unique_id=566404836]
+layout_mode = 0
 offset_left = 38.0
 offset_top = 23.0
 offset_right = 71.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_v1qk3")
+script = ExtResource("7_522mg")
+index = 1
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=1021882345]
 layout_mode = 0
@@ -719,13 +734,19 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_23_vvpp7")
 expand_mode = 1
 
-[node name="Tab3" type="Control" parent="Tabs" unique_id=1453564921]
-anchors_preset = 0
+[node name="Tab3" type="TextureButton" parent="Tabs" unique_id=1453564921]
+layout_mode = 0
 offset_left = 71.0
 offset_top = 23.0
 offset_right = 104.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_v1qk3")
+script = ExtResource("7_522mg")
+index = 2
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab3" unique_id=1011643546]
 layout_mode = 0
@@ -744,13 +765,19 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_24_4tr8d")
 expand_mode = 1
 
-[node name="Tab4" type="Control" parent="Tabs" unique_id=1638558750]
-anchors_preset = 0
+[node name="Tab4" type="TextureButton" parent="Tabs" unique_id=1638558750]
+layout_mode = 0
 offset_left = 104.0
 offset_top = 23.0
 offset_right = 137.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_v1qk3")
+script = ExtResource("7_522mg")
+index = 3
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab4" unique_id=678960825]
 layout_mode = 0
@@ -769,13 +796,19 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_25_mwtrp")
 expand_mode = 1
 
-[node name="Tab5" type="Control" parent="Tabs" unique_id=511678424]
-anchors_preset = 0
+[node name="Tab5" type="TextureButton" parent="Tabs" unique_id=511678424]
+layout_mode = 0
 offset_left = 137.0
 offset_top = 23.0
 offset_right = 170.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_v1qk3")
+script = ExtResource("7_522mg")
+index = 4
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab5" unique_id=760206012]
 layout_mode = 0

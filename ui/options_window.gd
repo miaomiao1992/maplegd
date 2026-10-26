@@ -279,14 +279,24 @@ func build_extras() -> void:
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tabs)
 	for index: int in TABS.size():
+		# Each tab clicks over its 71 px of the strip.
+		var tab_button := UiTab.new()
+		tab_button.name = "Tab%d" % index
+		tab_button.index = index
+		tab_button.normal_look = ^"Disabled"
+		tab_button.selected_look = ^"Enabled"
+		tab_button.position = TAB_STRIP.position + Vector2(TAB_PITCH * index, 0.0)
+		tab_button.size = Vector2(TAB_PITCH, TAB_STRIP.size.y)
+		tabs.add_child(tab_button)
 		for state: String in ["disabled", "enabled"]:
 			var art: SpriteData = layout.get_named_frame("tab/" + state, str(index))
 			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "")
-			rect.name = "%s%d" % [state.capitalize(), index]
+			rect.name = state.capitalize()
 			rect.texture = art.texture
 			rect.size = art.texture.get_size()
-			rect.position = -Vector2(art.origin)
-			tabs.add_child(rect)
+			rect.position = -Vector2(art.origin) - tab_button.position
+			tab_button.add_child(rect)
+	UiTab.group(tabs.get_children())
 	for tab_name: String in TABS:
 		_build_tab(tab_name)
 	for button_name: String in ["OK", "Cancel", "Close"]:
@@ -441,6 +451,8 @@ func _ready() -> void:
 		Hud.add_button_sounds(button)
 	# A click focuses any button too (73d), so Tab goes on from it and Space presses it again.
 	for button: Node in find_children("*", "TextureButton", true, false):
+		if button is UiTab:
+			continue
 		var focused_button := button as TextureButton
 		focused_button.gui_input.connect(
 			func(event: InputEvent) -> void:
@@ -452,6 +464,8 @@ func _ready() -> void:
 					_focus = focused_button
 					_burst_focused = false,
 		)
+	for index: int in TABS.size():
+		(get_node("Tabs/Tab%d" % index) as UiTab).chosen.connect(_on_tab_chosen)
 	(get_node(^"OK") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(_ask_save)
 	(get_node(^"Close") as TextureButton).pressed.connect(_ask_save)
@@ -468,16 +482,23 @@ func _get_control(path: String) -> Control:
 
 ## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
 func cycle_tab(step: int) -> void:
-	Sfx.play(self, "UI/Tab")
+	UiTab.play_sound(self)
 	show_tab(posmod(tab + step, TABS.size()))
+
+
+## A click on tab [param index] (the tab plays the tab sound): like any press in the window it drops the burst
+## edit's focus.
+func _on_tab_chosen(index: int) -> void:
+	_burst_focused = false
+	if index != tab:
+		show_tab(index)
 
 
 ## Shows tab [param index] (its art, its controls; the tab strip's selected tab).
 func show_tab(index: int) -> void:
 	tab = index
 	for other: int in TABS.size():
-		(get_node("Tabs/Enabled%d" % other) as CanvasItem).visible = other == index
-		(get_node("Tabs/Disabled%d" % other) as CanvasItem).visible = other != index
+		(get_node("Tabs/Tab%d" % other) as UiTab).show_selected(other == index)
 		(get_node(TABS[other].capitalize()) as CanvasItem).visible = other == index
 	_tool_tip.visible = false
 	# A tab switch drops the focus (CW keeps it on a hidden control; the RE's advice).
@@ -764,13 +785,7 @@ func _gui_input(event: InputEvent) -> void:
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
 			_burst_focused = false
-			if TAB_STRIP.has_point(button.position):
-				var index: int = int((button.position.x - TAB_STRIP.position.x) / TAB_PITCH)
-				if index != tab and index < TABS.size():
-					Sfx.play(self, "UI/Tab")
-					show_tab(index)
-			else:
-				try_start_drag(button.position)
+			try_start_drag(button.position)
 		else:
 			end_drag()
 		accept_event()

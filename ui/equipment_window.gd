@@ -154,16 +154,21 @@ func build_extras() -> void:
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tabs)
 	for index: int in TAB_NAMES.size():
-		var tab := Control.new()
+		var tab := UiTab.new()
 		tab.name = TAB_NAMES[index]
-		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.index = index
 		tabs.add_child(tab)
 		for look: String in ["normal", "selected"]:
 			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/%s/%d" % [TAB_PIECES, look, index])
 			rect.name = look.capitalize()
-			# Bottom-aligned to y 42 (selected 19 tall at y 23, normal 18 at y 24).
-			rect.position = Vector2(TAB_X[index], TAB_BOTTOM - rect.size.y)
 			tab.add_child(rect)
+		# Bottom-aligned to y 42 (selected 19 tall at y 23, normal 18 at y 24); the click area is the selected one's.
+		var selected: TextureRect = tab.get_node(^"Selected")
+		tab.position = Vector2(TAB_X[index], TAB_BOTTOM - selected.size.y)
+		tab.size = selected.size
+		for rect: TextureRect in tab.get_children():
+			rect.position = Vector2(0.0, selected.size.y - rect.size.y)
+	UiTab.group(tabs.get_children())
 	var child := Control.new()
 	child.name = String(CHILD)
 	child.position = CHILD_AT
@@ -266,6 +271,8 @@ func _ready() -> void:
 			if not visible:
 				_let_go(),
 	)
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.chosen.connect(_show_tab)
 	refresh()
 
 
@@ -278,10 +285,8 @@ static func get_position_of(slot_name: String, tab: int) -> int:
 func refresh() -> void:
 	if not is_node_ready():
 		return
-	for tab: Node in get_node(TABS).get_children():
-		var selected: bool = tab.get_index() == current_tab
-		(tab.get_node(^"Selected") as CanvasItem).visible = selected
-		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.show_selected(tab.index == current_tab)
 	var equip_tab: Dictionary = inventory.get(ItemData.Tab.EQUIP, { })
 	for page: Node in get_node(CHILD).get_children():
 		var page_tab: int = page.get_index()
@@ -341,8 +346,14 @@ func cycle_tab(step: int) -> void:
 
 func select_tab(tab: int) -> void:
 	if tab != current_tab:
+		UiTab.play_sound(self)
+		_show_tab(tab)
+
+
+## Shows tab [param tab] (a click on a tab; the tab sound is the tab's).
+func _show_tab(tab: int) -> void:
+	if tab != current_tab:
 		_let_go()
-		Sfx.play(self, "UI/Tab")
 		if current_tab == BEAUTY_TAB:
 			beauty_tab_left.emit()
 		current_tab = tab
@@ -367,14 +378,6 @@ func _get_slot_at(at: Vector2) -> ItemSlot:
 	return null
 
 
-func _get_tab_at(at: Vector2) -> int:
-	for tab: Node in get_node(TABS).get_children():
-		var rect: TextureRect = tab.get_node(^"Selected")
-		if Rect2(rect.position, rect.size).has_point(at):
-			return tab.get_index()
-	return -1
-
-
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
@@ -388,10 +391,6 @@ func _gui_input(event: InputEvent) -> void:
 
 func _on_press(at: Vector2) -> void:
 	var double: bool = _clicks.press_at(at, Time.get_ticks_msec())
-	var tab: int = _get_tab_at(at)
-	if tab >= 0:
-		select_tab(tab)
-		return
 	var slot: ItemSlot = _get_slot_at(at)
 	if slot != null and String(slot.name) in PET_POTION_SLOTS:
 		_on_pet_potion_press(slot)

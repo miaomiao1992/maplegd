@@ -12,6 +12,7 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="10_cuiop"]
 [ext_resource type="Script" path="res://ui/options_combo_box.gd" id="11_bmgtk"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="12_jmkg0"]
+[ext_resource type="Script" path="res://ui/ui_tab.gd" id="7_iaalp"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("3_yhs14")
@@ -1743,6 +1744,8 @@ region = Rect2(365, 433, 12, 12)
 atlas = ExtResource("12_jmkg0")
 region = Rect2(351, 433, 12, 12)
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_1d3iw"]
+
 [node name="KeyBindings" type="Control" unique_id=623616531]
 layout_mode = 3
 anchors_preset = 0
@@ -3002,13 +3005,19 @@ mouse_filter = 2
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=1494437888]
-anchors_preset = 0
+[node name="Tab1" type="TextureButton" parent="Tabs" unique_id=1494437888]
+layout_mode = 0
 offset_left = 9.0
 offset_top = 24.0
-offset_right = 9.0
-offset_bottom = 24.0
-mouse_filter = 2
+offset_right = 119.0
+offset_bottom = 45.0
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_1d3iw")
+script = ExtResource("7_iaalp")
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab1" unique_id=204028247]
 layout_mode = 0
@@ -3022,13 +3031,19 @@ layout_mode = 0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_5")
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=1407973201]
-anchors_preset = 0
+[node name="Tab2" type="TextureButton" parent="Tabs" unique_id=1407973201]
+layout_mode = 0
 offset_left = 119.0
 offset_top = 24.0
-offset_right = 119.0
-offset_bottom = 24.0
-mouse_filter = 2
+offset_right = 229.0
+offset_bottom = 45.0
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_1d3iw")
+script = ExtResource("7_iaalp")
+index = 1
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Tab2" unique_id=934013064]
 layout_mode = 0

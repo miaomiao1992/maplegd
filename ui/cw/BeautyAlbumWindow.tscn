@@ -7,6 +7,7 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_gbiha"]
 [ext_resource type="Script" path="res://avatar/avatar.gd" id="6_ttbqg"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="7_1400b"]
+[ext_resource type="Script" path="res://ui/ui_tab.gd" id="3_ikf8w"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_27"]
 atlas = ExtResource("2_v0k7v")
@@ -140,6 +141,32 @@ region = Rect2(365, 433, 12, 12)
 atlas = ExtResource("7_1400b")
 region = Rect2(351, 433, 12, 12)
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_ay1l3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(451, 642, 111, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(112, 642, 111, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_32"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(564, 642, 111, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_29"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(225, 642, 111, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(1, 671, 111, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_30"]
+atlas = ExtResource("2_v0k7v")
+region = Rect2(338, 642, 111, 21)
+
 [node name="BeautyAlbumWindow" type="Control" unique_id=1115592563]
 layout_mode = 3
 anchors_preset = 0
@@ -161,68 +188,212 @@ offset_right = 355.0
 offset_bottom = 381.0
 mouse_filter = 2
 
-[node name="Tab0" type="Control" parent="Content" unique_id=1162483865]
-anchors_preset = 0
+[node name="Tab0" type="TextureButton" parent="Content" unique_id=1162483865]
+layout_mode = 0
 offset_left = 11.0
-offset_right = 11.0
-mouse_filter = 2
-
-[node name="Art" type="TextureRect" parent="Content/Tab0" unique_id=72986688]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Saved" type="Control" parent="Content/Tab0" unique_id=1760063773]
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("3_ta8jn")
-font = ExtResource("4_ikf8w")
-
-[node name="Open" type="Control" parent="Content/Tab0" unique_id=2051616185]
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("3_ta8jn")
-font = ExtResource("4_ikf8w")
-
-[node name="Tab1" type="Control" parent="Content" unique_id=1770897912]
-anchors_preset = 0
-offset_left = 122.0
+offset_top = 20.0
 offset_right = 122.0
-mouse_filter = 2
+offset_bottom = 45.0
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_ay1l3")
+script = ExtResource("3_ikf8w")
+metadata/ui_sounds = true
 
-[node name="Art" type="TextureRect" parent="Content/Tab1" unique_id=1755766427]
+[node name="Normal" type="TextureRect" parent="Content/Tab0" unique_id=948340680]
 layout_mode = 0
+offset_top = 5.0
+offset_right = 111.0
+offset_bottom = 25.0
 mouse_filter = 2
+texture = SubResource("AtlasTexture_31")
 
-[node name="Saved" type="Control" parent="Content/Tab1" unique_id=1425306174]
+[node name="Saved" type="Control" parent="Content/Tab0/Normal" unique_id=316302182]
 anchors_preset = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Open" type="Control" parent="Content/Tab1" unique_id=1913808552]
+[node name="Open" type="Control" parent="Content/Tab0/Normal" unique_id=958332037]
 anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Tab2" type="Control" parent="Content" unique_id=530195565]
+[node name="Selected" type="TextureRect" parent="Content/Tab0" unique_id=1667710931]
+layout_mode = 0
+offset_top = 4.0
+offset_right = 111.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_28")
+
+[node name="Saved" type="Control" parent="Content/Tab0/Selected" unique_id=89101986]
 anchors_preset = 0
-offset_left = 233.0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Open" type="Control" parent="Content/Tab0/Selected" unique_id=1874898869]
+anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Tab1" type="TextureButton" parent="Content" unique_id=1770897912]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 20.0
 offset_right = 233.0
-mouse_filter = 2
+offset_bottom = 45.0
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_ay1l3")
+script = ExtResource("3_ikf8w")
+index = 1
+metadata/ui_sounds = true
 
-[node name="Art" type="TextureRect" parent="Content/Tab2" unique_id=66201529]
+[node name="Normal" type="TextureRect" parent="Content/Tab1" unique_id=852178349]
 layout_mode = 0
+offset_top = 5.0
+offset_right = 111.0
+offset_bottom = 25.0
 mouse_filter = 2
+texture = SubResource("AtlasTexture_32")
 
-[node name="Saved" type="Control" parent="Content/Tab2" unique_id=1883747076]
+[node name="Saved" type="Control" parent="Content/Tab1/Normal" unique_id=2070102637]
 anchors_preset = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")
 
-[node name="Open" type="Control" parent="Content/Tab2" unique_id=1377787166]
+[node name="Open" type="Control" parent="Content/Tab1/Normal" unique_id=2114232434]
 anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Selected" type="TextureRect" parent="Content/Tab1" unique_id=598133042]
+layout_mode = 0
+offset_top = 4.0
+offset_right = 111.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_29")
+
+[node name="Saved" type="Control" parent="Content/Tab1/Selected" unique_id=647809559]
+anchors_preset = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Open" type="Control" parent="Content/Tab1/Selected" unique_id=211721011]
+anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Tab2" type="TextureButton" parent="Content" unique_id=530195565]
+layout_mode = 0
+offset_left = 233.0
+offset_top = 20.0
+offset_right = 342.0
+offset_bottom = 45.0
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_ay1l3")
+script = ExtResource("3_ikf8w")
+index = 2
+metadata/ui_sounds = true
+
+[node name="Normal" type="TextureRect" parent="Content/Tab2" unique_id=632854463]
+layout_mode = 0
+offset_top = 5.0
+offset_right = 111.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_33")
+
+[node name="Saved" type="Control" parent="Content/Tab2/Normal" unique_id=700517209]
+anchors_preset = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Open" type="Control" parent="Content/Tab2/Normal" unique_id=341425937]
+anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Selected" type="TextureRect" parent="Content/Tab2" unique_id=528059406]
+layout_mode = 0
+offset_top = 4.0
+offset_right = 111.0
+offset_bottom = 25.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_30")
+
+[node name="Saved" type="Control" parent="Content/Tab2/Selected" unique_id=162779348]
+anchors_preset = 0
+offset_left = 53.0
+offset_top = 4.0
+offset_right = 53.0
+offset_bottom = 4.0
+mouse_filter = 2
+script = ExtResource("3_ta8jn")
+font = ExtResource("4_ikf8w")
+
+[node name="Open" type="Control" parent="Content/Tab2/Selected" unique_id=165318221]
+anchors_preset = 0
+offset_left = 74.0
+offset_top = 4.0
+offset_right = 74.0
+offset_bottom = 4.0
 mouse_filter = 2
 script = ExtResource("3_ta8jn")
 font = ExtResource("4_ikf8w")

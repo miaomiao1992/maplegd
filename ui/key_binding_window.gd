@@ -287,10 +287,10 @@ func build_extras() -> void:
 	var tabs := _add_group(TABS)
 	var tab_at := Vector2(layout.get_vector(TAB_AT))
 	for index: int in 2:
-		var tab := Control.new()
+		var tab := UiTab.new()
 		tab.name = "Tab%d" % (index + 1)
+		tab.index = index
 		tab.position = tab_at + Vector2(TAB_WIDTH * index, 0)
-		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for look: Array in [["Normal", TAB_NORMAL, 1.0], ["Selected", TAB_SELECTED, 0.0]]:
 			var frame: SpriteData = layout.get_named_frame(look[1], str(index))
 			var rect := TextureRect.new()
@@ -299,7 +299,11 @@ func build_extras() -> void:
 			rect.position = Vector2(0, look[2])
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tab.add_child(rect)
+			# The click area is the selected tab's art.
+			if look[0] == "Selected" and frame != null:
+				tab.size = frame.texture.get_size()
 		tabs.add_child(tab)
+	UiTab.group(tabs.get_children())
 	var slots := _add_group(SLOTS)
 	var labels := _add_group(LABELS)
 	for scan: int in SLOT_POSITIONS:
@@ -388,6 +392,11 @@ func _ready() -> void:
 	var close := get_node_or_null(CLOSE) as TextureButton
 	if close != null:
 		close.pressed.connect(ask_close)
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.chosen.connect(
+			func(index: int) -> void:
+				_show_view(index as View),
+		)
 
 
 func _connect(path: String, action: Callable) -> void:
@@ -425,8 +434,15 @@ func get_key_map() -> KeyMapData:
 func select_view(new_view: View) -> void:
 	if new_view == view:
 		return
+	UiTab.play_sound(self)
+	_show_view(new_view)
+
+
+## A click on tab [param index] (the tab plays the tab sound).
+func _show_view(new_view: View) -> void:
+	if new_view == view:
+		return
 	# Edits and a carried binding stay across the switch (ui.md "Controller" 7e).
-	Sfx.play(self, "UI/Tab")
 	view = new_view
 	refresh()
 
@@ -493,10 +509,8 @@ func refresh() -> void:
 			if look != null and not look.frames.is_empty():
 				button.texture_normal = look.frames[0].texture
 	(get_node(HELD) as KeySlot).binding = _held if not _held.is_empty() else [KeyMapData.Type.NONE, 0]
-	for tab: Node in get_node(TABS).get_children():
-		var selected: bool = tab.get_index() == int(view)
-		(tab.get_node(^"Selected") as CanvasItem).visible = selected
-		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.show_selected(tab.index == int(view))
 
 
 ## Palette slot [param index]'s function ([type, id]): "pid/<index>" ("pid_controller/<index>" in the controller
@@ -554,11 +568,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_left_click(at: Vector2, scan: int) -> void:
-	for tab: Node in get_node(TABS).get_children():
-		var rect: TextureRect = tab.get_node(^"Selected")
-		if Rect2((tab as Control).position + rect.position, rect.size).has_point(at):
-			select_view(tab.get_index() as View)
-			return
 	var now: int = Time.get_ticks_msec()
 	var double: bool = scan >= 0 and _clicks.is_double(scan, now)
 	_clicks.record(scan, now)

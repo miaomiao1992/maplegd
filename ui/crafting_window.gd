@@ -242,6 +242,8 @@ func _ready() -> void:
 				close_requested.emit(),
 		)
 	_tool_tip = get_node(TOOL_TIP)
+	for tab: UiTab in get_node(TABS).get_children():
+		tab.chosen.connect(_on_tab_chosen)
 	show_profession(profession)
 
 
@@ -307,11 +309,26 @@ func get_level() -> int:
 func _build_tabs(layout: UiLayoutData, content: Control) -> void:
 	var tabs: Control = _add_group(content, "Tabs")
 	tabs.position = Vector2(layout.get_vector("tab:category/lt"))
+	# Each tab clicks over its 88 px of the strip (tab:category/lt to rb), its looks bottom-aligned to TAB_BOTTOM;
+	# no tab sound here.
+	var strip_height: float = layout.get_vector("tab:category/rb").y - tabs.position.y
 	for index: int in Crafting.PROFESSION_NAMES.size():
-		var tab := TextureRect.new()
+		var tab := UiTab.new()
 		tab.name = "Tab%d" % index
-		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.index = index
+		tab.sound = false
+		tab.position = Vector2(TAB_WIDTH * index, 0.0)
+		tab.size = Vector2(TAB_WIDTH, strip_height)
 		tabs.add_child(tab)
+		for state: String in ["normal", "selected"]:
+			var look := TextureRect.new()
+			look.name = state.capitalize()
+			look.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var canvas: SpriteData = layout.get_canvas("tab:category/%s/%d" % [state, index])
+			var height: float = float(canvas.texture.get_height()) if canvas != null else 0.0
+			CraftingEntry.place(look, canvas, Vector2(0.0, TAB_BOTTOM - height))
+			tab.add_child(look)
+	UiTab.group(tabs.get_children())
 
 
 func _build_header(layout: UiLayoutData, content: Control) -> void:
@@ -487,11 +504,8 @@ func _update_content() -> void:
 
 func _update_tabs() -> void:
 	var tabs: Control = get_node(TABS)
-	for index: int in tabs.get_child_count():
-		var state: String = "selected" if index == profession else "normal"
-		var canvas: SpriteData = _layout.get_canvas("tab:category/%s/%d" % [state, index])
-		var height: float = float(canvas.texture.get_height()) if canvas != null else 0.0
-		CraftingEntry.place(tabs.get_child(index), canvas, Vector2(TAB_WIDTH * index, TAB_BOTTOM - height))
+	for tab: UiTab in tabs.get_children():
+		tab.show_selected(tab.index == profession)
 
 
 func _update_header() -> void:
@@ -676,7 +690,7 @@ func _gui_input(event: InputEvent) -> void:
 		if click.pressed:
 			if click.position.y < drag_height:
 				start_drag(click.position)
-			elif not _pick_tab(click.position) and not crafting:
+			elif not crafting:
 				_pick_recipe(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
@@ -691,15 +705,12 @@ func _get_list_rect() -> Rect2:
 	return Rect2(lt, Vector2(_layout.get_vector("vector:recipeList_rb")) - lt)
 
 
-func _pick_tab(at: Vector2) -> bool:
-	var lt := Vector2(_layout.get_vector("tab:category/lt"))
-	var rb := Vector2(_layout.get_vector("tab:category/rb"))
-	if not Rect2(lt, rb - lt).has_point(at):
-		return false
-	var index: int = int((at.x - lt.x) / TAB_WIDTH)
-	if index != profession and not crafting and index < Crafting.PROFESSION_NAMES.size():
+## A click on tab [param index]: its profession, unless a craft is under way (the strip keeps the shown tab).
+func _on_tab_chosen(index: int) -> void:
+	if index != profession and not crafting:
 		show_profession(index)
-	return true
+	else:
+		_update_tabs()
 
 
 func _pick_recipe(at: Vector2) -> void:

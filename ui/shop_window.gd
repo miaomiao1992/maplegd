@@ -169,8 +169,9 @@ static func create() -> ShopWindow:
 	return window
 
 
-## Adds the nodes the image doesn't have: Buy, Sell and Exit, a Recharge button per sell row and the two scroll
-## bars; the image's other pieces (tabs, bars, icons, button states) are hidden, drawn by the script.
+## Adds the nodes the image doesn't have: Buy, Sell and Exit, a Recharge button per sell row, the two scroll
+## bars and the tab strips ("BuyTabs/Tab0" and "Tab4" (buy back), "SellTabs/Tab0".."Tab3"); the image's other
+## pieces (bars, icons, button states) are hidden, drawn by the script.
 func build_extras() -> void:
 	var group: Node = get_node_or_null(ROOT)
 	for child: Node in group.get_children() if group != null else []:
@@ -197,6 +198,47 @@ func build_extras() -> void:
 		scroll_bar.position = Vector2(bar[1], SCROLL_TOP)
 		scroll_bar.size = Vector2(15, SCROLL_LENGTH)
 		add_child(scroll_bar)
+	var buy_tabs: Array[UiTab] = []
+	for tab: int in [BUY_TAB_ALL, BUY_TAB_BACK]:
+		var piece: SpriteData = layout.get_canvas("%s/TabBuy/enabled/%d" % [ROOT, tab])
+		buy_tabs.append(_make_tab("TabBuy", tab, Rect2(-Vector2(piece.origin), BUY_TAB_SIZE)))
+	_add_strip("BuyTabs", buy_tabs)
+	var sell_tabs: Array[UiTab] = []
+	for tab: int in SELL_TABS.size():
+		sell_tabs.append(_make_tab("TabSell", tab, Rect2(Vector2(SELL_TAB_X[tab], TAB_TOP), TAB_SIZE)))
+	_add_strip("SellTabs", sell_tabs)
+
+
+## A tab of strip [param strip] ("TabBuy" / "TabSell"), clicked over [param area]: its enabled and disabled art at
+## −their origins.
+func _make_tab(strip: String, index: int, area: Rect2) -> UiTab:
+	var tab := UiTab.new()
+	tab.name = "Tab%d" % index
+	tab.index = index
+	tab.normal_look = ^"Disabled"
+	tab.selected_look = ^"Enabled"
+	tab.position = area.position
+	tab.size = area.size
+	for look: String in ["disabled", "enabled"]:
+		var piece: SpriteData = layout.get_canvas("%s/%s/%s/%d" % [ROOT, strip, look, index])
+		var rect := TextureRect.new()
+		rect.name = look.capitalize()
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.texture = piece.texture
+		rect.size = piece.texture.get_size()
+		rect.position = -Vector2(piece.origin) - area.position
+		tab.add_child(rect)
+	return tab
+
+
+func _add_strip(strip_name: String, tabs: Array[UiTab]) -> void:
+	var strip := Control.new()
+	strip.name = strip_name
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(strip)
+	for tab: UiTab in tabs:
+		strip.add_child(tab)
+	UiTab.group(tabs)
 
 
 func _first_origin(path: String) -> Vector2i:
@@ -227,6 +269,10 @@ func _ready() -> void:
 			func(_first: int) -> void:
 				refresh(),
 		)
+	for tab: UiTab in get_node(^"BuyTabs").get_children():
+		tab.chosen.connect(_on_buy_tab_chosen)
+	for tab: UiTab in get_node(^"SellTabs").get_children():
+		tab.chosen.connect(_on_sell_tab_chosen)
 	add_figures(self, npc_id, &"shop" if npc_id == SHOP_ACTION_NPC else &"stand", NPC_AT, avatar_parts, AVATAR_AT)
 	refresh()
 
@@ -349,11 +395,11 @@ func _add_content() -> void:
 	# A citizenship town's shop shows the town's background (characters.md "Citizenship" 7).
 	if town_background != 0:
 		_add_piece("%s/citizenshipBackgrnd/%d" % [ROOT, town_background], Vector2.ZERO)
-	_add_piece("%s/TabBuy/%s/0" % [ROOT, "enabled" if _buy_tab == BUY_TAB_ALL else "disabled"], Vector2.ZERO)
-	if not buy_back.is_empty():
-		_add_piece("%s/TabBuy/%s/4" % [ROOT, "enabled" if _buy_tab == BUY_TAB_BACK else "disabled"], Vector2.ZERO)
-	for tab: int in SELL_TABS.size():
-		_add_piece("%s/TabSell/%s/%d" % [ROOT, "enabled" if tab == _sell_tab else "disabled", tab], Vector2.ZERO)
+	for tab: UiTab in get_node(^"BuyTabs").get_children():
+		tab.visible = tab.index == BUY_TAB_ALL or not buy_back.is_empty()
+		tab.show_selected(tab.index == _buy_tab)
+	for tab: UiTab in get_node(^"SellTabs").get_children():
+		tab.show_selected(tab.index == _sell_tab)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var meso_icon: SpriteData = layout.get_canvas(ROOT + "/meso")
 	var first_buy: int = (get_node(^"BuyScroll") as UiScrollBar).first
@@ -491,27 +537,6 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	for tab: int in [BUY_TAB_ALL, BUY_TAB_BACK]:
-		var piece: SpriteData = layout.get_canvas("%s/TabBuy/enabled/%d" % [ROOT, tab])
-		var shown: bool = tab == BUY_TAB_ALL or not buy_back.is_empty()
-		if shown and piece != null and Rect2(-Vector2(piece.origin), BUY_TAB_SIZE).has_point(click.position):
-			if tab != _buy_tab:
-				Sfx.play(self, "UI/Tab")
-				_buy_tab = tab
-				_buy_selected = -1
-				(get_node(^"BuyScroll") as UiScrollBar).set_range(0, ROWS, 0)
-				refresh()
-			return
-	for tab: int in SELL_TABS.size():
-		if Rect2(Vector2(SELL_TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
-			if tab != _sell_tab:
-				Sfx.play(self, "UI/Tab")
-				_sell_tab = tab
-				_sell_selected = -1
-				var bar: UiScrollBar = get_node(^"SellScroll")
-				bar.set_range(0, ROWS, 0)
-				refresh()
-			return
 	var row: int = _get_row_at(click.position.y)
 	if row < 0:
 		return
@@ -529,6 +554,25 @@ func _gui_input(event: InputEvent) -> void:
 			if _clicks.press("sell%d" % index, now):
 				_sell()
 	_queue_repaint()
+
+
+## A click on buy tab [param tab] (the tab plays the tab sound).
+func _on_buy_tab_chosen(tab: int) -> void:
+	if tab != _buy_tab:
+		_buy_tab = tab
+		_buy_selected = -1
+		(get_node(^"BuyScroll") as UiScrollBar).set_range(0, ROWS, 0)
+		refresh()
+
+
+## A click on sell tab [param tab] (the tab plays the tab sound).
+func _on_sell_tab_chosen(tab: int) -> void:
+	if tab != _sell_tab:
+		_sell_tab = tab
+		_sell_selected = -1
+		var bar: UiScrollBar = get_node(^"SellScroll")
+		bar.set_range(0, ROWS, 0)
+		refresh()
 
 
 ## The pane row under y, or −1.

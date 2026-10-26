@@ -77,8 +77,23 @@ func build_extras() -> void:
 	content.size = size
 	var tabs: Control = _add_group(content, "Tabs")
 	tabs.position = Vector2(layout.get_vector(ROOT + "tab:category/lt"))
+	# Each tab clicks over its 107 px of the strip (tab:category/lt to rb), its looks bottom-aligned to TAB_BOTTOM.
+	var strip_size := Vector2(layout.get_vector(ROOT + "tab:category/rb")) - tabs.position
 	for index: int in TABS:
-		_add_rect(tabs, "Tab%d" % index)
+		var tab_button := UiTab.new()
+		tab_button.name = "Tab%d" % index
+		tab_button.index = index
+		tab_button.position = Vector2(TAB_WIDTH * index, 0.0)
+		tab_button.size = Vector2(TAB_WIDTH if index < TABS - 1 else strip_size.x - TAB_WIDTH * index, strip_size.y)
+		tabs.add_child(tab_button)
+		for state: String in ["normal", "selected"]:
+			var canvas: SpriteData = layout.get_canvas(ROOT + "tab:category/%s/%d" % [state, index])
+			var rect: TextureRect = _add_rect(tab_button, state.capitalize())
+			if canvas != null:
+				rect.texture = canvas.texture
+				rect.position = Vector2(0.0, TAB_BOTTOM - canvas.texture.get_height())
+				rect.size = canvas.texture.get_size()
+	UiTab.group(tabs.get_children())
 	content.add_child(_make_placed_canvas(layout, ROOT + "layer:search", "SearchBox"))
 	var guide: Control = _add_group(content, "Guide")
 	guide.add_child(_make_placed_canvas(layout, ROOT + "layer:icon_like1", "Heart"))
@@ -138,6 +153,12 @@ func _ready() -> void:
 		func() -> void:
 			close_requested.emit(),
 	)
+	for tab_button: UiTab in get_node(TAB_GROUP).get_children():
+		tab_button.chosen.connect(
+			func(picked: int) -> void:
+				if picked != tab:
+					_show_tab(picked),
+		)
 	_show_tab(Housing.LIST_RANDOM)
 
 
@@ -220,15 +241,8 @@ func _show_tab(index: int) -> void:
 
 func _update_tabs() -> void:
 	var tabs: Control = get_node(TAB_GROUP)
-	for index: int in TABS:
-		var state: String = "selected" if index == tab else "normal"
-		var canvas: SpriteData = _layout.get_canvas(ROOT + "tab:category/%s/%d" % [state, index])
-		var rect: TextureRect = tabs.get_child(index)
-		rect.visible = canvas != null
-		if canvas != null:
-			rect.texture = canvas.texture
-			rect.position = Vector2(TAB_WIDTH * index, TAB_BOTTOM - canvas.texture.get_height())
-			rect.size = canvas.texture.get_size()
+	for tab_button: UiTab in tabs.get_children():
+		tab_button.show_selected(tab_button.index == tab)
 	(get_node(SEARCH_BOX) as CanvasItem).visible = tab == Housing.LIST_SEARCH
 	(get_node(GUIDE_GROUP) as CanvasItem).visible = tab != Housing.LIST_SEARCH
 
@@ -315,15 +329,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
 		end_drag()
 		if click.pressed:
-			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab:category/lt"))
-			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab:category/rb"))
-			if Rect2(tab_lt, tab_rb - tab_lt).has_point(click.position):
-				var picked: int = clampi(int((click.position.x - tab_lt.x) / TAB_WIDTH), 0, TABS - 1)
-				if picked != tab:
-					Sfx.play(self, "UI/Tab")
-					_show_tab(picked)
-			else:
-				try_start_drag(click.position)
+			try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
 	if drag_to(motion):

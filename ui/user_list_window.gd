@@ -119,12 +119,23 @@ func build_extras() -> void:
 	second.name = String(BACKGROUND2)
 	second.position = -Vector2(layout.get_canvas("layer:backgrnd2").origin)
 	add_child(second)
+	var tabs: Array[UiTab] = []
 	for slot: int in TAB_X.size():
+		# The click area is the selected tab's (59 × 21 at y 23); no tab sound here.
+		var tab_button := UiTab.new()
+		tab_button.name = "Tab%d" % slot
+		tab_button.index = slot
+		tab_button.sound = false
+		tab_button.position = Vector2(TAB_X[slot], SELECTED_TAB_TOP)
+		tab_button.size = TAB_SIZE
 		for state: String in ["normal", "selected"]:
 			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "tab:mainTab/%s/%d" % [state, slot])
-			rect.name = "Tab%d%s" % [slot, state.capitalize()]
-			rect.position = Vector2(TAB_X[slot], SELECTED_TAB_TOP if state == "selected" else TAB_TOP)
-			add_child(rect)
+			rect.name = state.capitalize()
+			rect.position = Vector2(0, (SELECTED_TAB_TOP if state == "selected" else TAB_TOP) - SELECTED_TAB_TOP)
+			tab_button.add_child(rect)
+		add_child(tab_button)
+		tabs.append(tab_button)
+	UiTab.group(tabs)
 	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
 	close.name = String(CLOSE)
 	close.position = CLOSE_AT
@@ -195,6 +206,11 @@ func _ready() -> void:
 			if _tool_tip != null:
 				_tool_tip.visible = false,
 	)
+	for slot: int in TAB_X.size():
+		(get_node("Tab%d" % slot) as UiTab).chosen.connect(
+			func(index: int) -> void:
+				select_tab(index as Tab),
+		)
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
 	close.pressed.connect(
@@ -230,8 +246,7 @@ func refresh() -> void:
 	if not is_inside_tree():
 		return
 	for slot: int in TAB_X.size():
-		(get_node("Tab%dNormal" % slot) as CanvasItem).visible = slot != tab
-		(get_node("Tab%dSelected" % slot) as CanvasItem).visible = slot == tab
+		(get_node("Tab%d" % slot) as UiTab).show_selected(slot == tab)
 	(get_node(BACKGROUND2) as CanvasItem).visible = tab == Tab.BLACKLIST
 	(get_node(PARTY) as CanvasItem).visible = tab == Tab.PARTY
 	var buddy: BuddyTab = get_node(BUDDY)
@@ -411,11 +426,6 @@ func _gui_input(event: InputEvent) -> void:
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
 		end_drag()
 		if click.pressed:
-			for slot: int in TAB_X.size():
-				if Rect2(Vector2(TAB_X[slot], SELECTED_TAB_TOP), TAB_SIZE).has_point(click.position):
-					select_tab(slot as Tab)
-					accept_event()
-					return
 			try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion

@@ -120,7 +120,8 @@ static func create() -> StorageWindow:
 	return window
 
 
-## Adds the scroll bars; the image's tabs and marks are hidden, drawn by the script.
+## Adds the scroll bars, the Get pane's tab ("GetTab", always selected) and the Put pane's tab strip ("PutTabs/Tab0"
+## .."Tab3"); the image's tabs and marks are hidden, drawn by the script.
 func build_extras() -> void:
 	var group: Node = get_node_or_null(ROOT)
 	for child: Node in group.get_children() if group != null else []:
@@ -137,6 +138,31 @@ func build_extras() -> void:
 		scroll_bar.position = Vector2(layout.get_vector("%s/%s" % [ROOT, bar[1]]))
 		scroll_bar.size = Vector2(15, SCROLL_LENGTH)
 		add_child(scroll_bar)
+	var get_tab: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "/tab:get/selected/0")
+	get_tab.name = "GetTab"
+	get_tab.position = _get_tab_at("get", 0, true)
+	add_child(get_tab)
+	var strip := Control.new()
+	strip.name = "PutTabs"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(strip)
+	for index: int in PUT_TABS.size():
+		# The click area is the selected look's.
+		var tab := UiTab.new()
+		tab.name = "Tab%d" % index
+		tab.index = index
+		tab.position = _get_tab_at("put", index, true)
+		tab.size = TAB_SIZE
+		for selected: bool in [false, true]:
+			var look: TextureRect = UiSceneBuilder.make_canvas(
+				layout,
+				"%s/tab:put/%s/%d" % [ROOT, "selected" if selected else "normal", index],
+			)
+			look.name = "Selected" if selected else "Normal"
+			look.position = _get_tab_at("put", index, selected) - tab.position
+			tab.add_child(look)
+		strip.add_child(tab)
+	UiTab.group(strip.get_children())
 
 
 func _ready() -> void:
@@ -166,6 +192,8 @@ func _ready() -> void:
 			func(_first: int) -> void:
 				_queue_repaint(),
 		)
+	for tab: UiTab in get_node(^"PutTabs").get_children():
+		tab.chosen.connect(_on_put_tab_chosen)
 	# The NPC faces right at "npc_cb", the character left at "avatar_cb" (ui-drawing.md "Storage behavior").
 	ShopWindow.add_figures(
 		self,
@@ -238,9 +266,8 @@ func _add_content() -> void:
 	UiNodeCanvas.clear(_canvas)
 	if layout == null:
 		return
-	_add_tab("get", 0, true)
-	for tab: int in PUT_TABS.size():
-		_add_tab("put", tab, tab == _put_tab)
+	for tab: UiTab in get_node(^"PutTabs").get_children():
+		tab.show_selected(tab.index == _put_tab)
 	var list: Array = _get_stored_list()
 	var first_get: int = (get_node(^"GetScroll") as UiScrollBar).first * COLUMNS
 	var disabled: SpriteData = layout.get_canvas(ROOT + "/disabled")
@@ -275,15 +302,6 @@ func _add_content() -> void:
 			TextFormat.group_digits(stats.meso if stats != null else 0),
 			Vector2(layout.get_vector(ROOT + "/vector:myMeso")),
 		)
-
-
-## Draws tab [param index] of tab control [param control] ("get" / "put"), selected or not.
-func _add_tab(control: String, index: int, selected: bool) -> void:
-	var piece: SpriteData = layout.get_canvas(
-		"%s/tab:%s/%s/%d" % [ROOT, control, "selected" if selected else "normal", index]
-	)
-	if piece != null:
-		UiNodeCanvas.texture(_canvas, piece.texture, _get_tab_at(control, index, selected))
 
 
 ## Where a tab of a "tab:" control is drawn: the control's "lt" plus the tab's offset from the first tab (the canvas
@@ -352,15 +370,6 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	for tab: int in PUT_TABS.size():
-		if Rect2(_get_tab_at("put", tab, true), TAB_SIZE).has_point(click.position):
-			if tab != _put_tab:
-				Sfx.play(self, "UI/Tab")
-			_put_tab = tab
-			_put_selected = -1
-			(get_node(^"PutScroll") as UiScrollBar).set_range(0, ROWS, 0)
-			refresh()
-			return
 	var now: int = Time.get_ticks_msec()
 	var get_cell: int = _get_cell_at("gridGet_lt", click.position)
 	if get_cell >= 0:
@@ -375,6 +384,15 @@ func _gui_input(event: InputEvent) -> void:
 		if _put_selected >= 0 and _clicks.press("put%d" % slot, now):
 			_put_item()
 	_queue_repaint()
+
+
+## A click on put tab [param tab] (the tab plays the tab sound on a change): the tab from its top, nothing
+## selected (the shown tab too).
+func _on_put_tab_chosen(tab: int) -> void:
+	_put_tab = tab
+	_put_selected = -1
+	(get_node(^"PutScroll") as UiScrollBar).set_range(0, ROWS, 0)
+	refresh()
 
 
 ## The grid cell under [param at] (0..29), or −1.

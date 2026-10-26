@@ -11,6 +11,7 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/tahoma_11.fnt" id="123_f5xcf"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Item.png" id="atlas_1"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="atlas_2"]
+[ext_resource type="Script" path="res://ui/ui_tab.gd" id="8_x8k3f"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3_e3gkc"]
 atlas = ExtResource("atlas_1")
@@ -982,6 +983,8 @@ origin = Vector2i(0, -29)
 script = ExtResource("31_bwfdj")
 frames = Array[ExtResource("24_xdjk1")]([SubResource("Resource_221"), SubResource("Resource_222"), SubResource("Resource_223"), SubResource("Resource_224"), SubResource("Resource_225"), SubResource("Resource_226"), SubResource("Resource_227"), SubResource("Resource_228"), SubResource("Resource_229"), SubResource("Resource_230"), SubResource("Resource_231"), SubResource("Resource_232"), SubResource("Resource_233"), SubResource("Resource_234"), SubResource("Resource_235"), SubResource("Resource_236")])
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_632ej"]
+
 [node name="Item" type="Control" unique_id=966486340]
 layout_mode = 3
 anchors_preset = 0
@@ -1792,152 +1795,200 @@ offset_right = 209.0
 offset_bottom = 289.0
 mouse_filter = 2
 
-[node name="Tab1" type="Control" parent="Tabs" unique_id=886164507]
-anchors_preset = 0
+[node name="Tab1" type="TextureButton" parent="Tabs" unique_id=886164507]
+layout_mode = 0
 offset_left = 5.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 38.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab1" unique_id=1014723370]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_32_cswf6")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab1" unique_id=487516442]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_25_bciqr")
 expand_mode = 1
 
-[node name="Tab2" type="Control" parent="Tabs" unique_id=662411310]
-anchors_preset = 0
+[node name="Tab2" type="TextureButton" parent="Tabs" unique_id=662411310]
+layout_mode = 0
 offset_left = 38.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 71.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+index = 1
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab2" unique_id=552407581]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_33_fpwyk")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab2" unique_id=2023646692]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_26_ii4ph")
 expand_mode = 1
 
-[node name="Tab3" type="Control" parent="Tabs" unique_id=1303916296]
-anchors_preset = 0
+[node name="Tab3" type="TextureButton" parent="Tabs" unique_id=1303916296]
+layout_mode = 0
 offset_left = 71.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 104.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+index = 2
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab3" unique_id=300598074]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_34_phxj2")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab3" unique_id=383872102]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_27_omday")
 expand_mode = 1
 
-[node name="Tab4" type="Control" parent="Tabs" unique_id=326708915]
-anchors_preset = 0
+[node name="Tab4" type="TextureButton" parent="Tabs" unique_id=326708915]
+layout_mode = 0
 offset_left = 104.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 137.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+index = 3
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab4" unique_id=1038691466]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_35_pgdp3")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab4" unique_id=413312729]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_28_app1n")
 expand_mode = 1
 
-[node name="Tab5" type="Control" parent="Tabs" unique_id=1250881024]
-anchors_preset = 0
+[node name="Tab5" type="TextureButton" parent="Tabs" unique_id=1250881024]
+layout_mode = 0
 offset_left = 137.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 170.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+index = 4
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab5" unique_id=861494330]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_36_cbxum")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab5" unique_id=666087841]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_29_w2hru")
 expand_mode = 1
 
-[node name="Tab6" type="Control" parent="Tabs" unique_id=177084067]
-anchors_preset = 0
+[node name="Tab6" type="TextureButton" parent="Tabs" unique_id=177084067]
+layout_mode = 0
 offset_left = 170.0
-offset_top = 24.0
+offset_top = 23.0
 offset_right = 203.0
 offset_bottom = 42.0
-mouse_filter = 2
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_632ej")
+script = ExtResource("8_x8k3f")
+index = 5
+normal_look = NodePath("Disabled")
+selected_look = NodePath("Enabled")
+metadata/ui_sounds = true
 
 [node name="Disabled" type="TextureRect" parent="Tabs/Tab6" unique_id=878286300]
 layout_mode = 0
+offset_top = 1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_37_5jt07")
 expand_mode = 1
 
 [node name="Enabled" type="TextureRect" parent="Tabs/Tab6" unique_id=53142565]
 layout_mode = 0
-offset_top = -1.0
 offset_right = 33.0
-offset_bottom = 18.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_30_xe3v0")
 expand_mode = 1

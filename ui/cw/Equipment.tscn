@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/item_slot.gd" id="7_5e65t"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Item.png" id="8_1tva0"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="9_uhtcf"]
+[ext_resource type="Script" path="res://ui/ui_tab.gd" id="7_1tva0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("3_wurrv")
@@ -553,6 +554,8 @@ region = Rect2(365, 433, 12, 12)
 [sub_resource type="AtlasTexture" id="AtlasTexture_246"]
 atlas = ExtResource("9_uhtcf")
 region = Rect2(351, 433, 12, 12)
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_5yshh"]
 
 [node name="Equipment" type="Control" unique_id=592651397]
 layout_mode = 3
@@ -1390,74 +1393,95 @@ mouse_filter = 2
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Equip" type="Control" parent="Tabs" unique_id=451860]
-anchors_preset = 0
-mouse_filter = 2
+[node name="Equip" type="TextureButton" parent="Tabs" unique_id=451860]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 23.0
+offset_right = 38.0
+offset_bottom = 42.0
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_5yshh")
+script = ExtResource("7_1tva0")
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Equip" unique_id=912507137]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 24.0
-offset_right = 38.0
-offset_bottom = 42.0
+offset_top = 1.0
+offset_right = 33.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_5")
 expand_mode = 1
 
 [node name="Selected" type="TextureRect" parent="Tabs/Equip" unique_id=1345076885]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 23.0
-offset_right = 38.0
-offset_bottom = 42.0
+offset_right = 33.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_2")
 expand_mode = 1
 
-[node name="Deco" type="Control" parent="Tabs" unique_id=66261236]
-anchors_preset = 0
-mouse_filter = 2
+[node name="Deco" type="TextureButton" parent="Tabs" unique_id=66261236]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 23.0
+offset_right = 71.0
+offset_bottom = 42.0
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_5yshh")
+script = ExtResource("7_1tva0")
+index = 1
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Deco" unique_id=1948456362]
 layout_mode = 0
-offset_left = 38.0
-offset_top = 24.0
-offset_right = 71.0
-offset_bottom = 42.0
+offset_top = 1.0
+offset_right = 33.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_6")
 expand_mode = 1
 
 [node name="Selected" type="TextureRect" parent="Tabs/Deco" unique_id=503428998]
 layout_mode = 0
-offset_left = 38.0
-offset_top = 23.0
-offset_right = 71.0
-offset_bottom = 42.0
+offset_right = 33.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_3")
 expand_mode = 1
 
-[node name="Beauty" type="Control" parent="Tabs" unique_id=21955311]
-anchors_preset = 0
-mouse_filter = 2
+[node name="Beauty" type="TextureButton" parent="Tabs" unique_id=21955311]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 23.0
+offset_right = 111.0
+offset_bottom = 42.0
+focus_mode = 0
+toggle_mode = true
+action_mode = 0
+button_group = SubResource("ButtonGroup_5yshh")
+script = ExtResource("7_1tva0")
+index = 2
+metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Tabs/Beauty" unique_id=945923062]
 layout_mode = 0
-offset_left = 71.0
-offset_top = 24.0
-offset_right = 111.0
-offset_bottom = 42.0
+offset_top = 1.0
+offset_right = 40.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_7")
 expand_mode = 1
 
 [node name="Selected" type="TextureRect" parent="Tabs/Beauty" unique_id=955598683]
 layout_mode = 0
-offset_left = 71.0
-offset_top = 23.0
-offset_right = 111.0
-offset_bottom = 42.0
+offset_right = 40.0
+offset_bottom = 19.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_4")
 expand_mode = 1
