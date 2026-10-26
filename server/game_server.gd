@@ -877,7 +877,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	ServerEffectItems.restore(session)
 	var storage_wait: int = session.character.portable_storage_ready - int(Time.get_unix_time_from_system() * 1000.0)
 	if storage_wait > 0:
-		session.send_to_client(Packet.item_cooldown(ServerStorage.PORTABLE_STORAGE, false, storage_wait))
+		session.send_to_client(Packet.item_cooldown(StorageRules.PORTABLE_STORAGE, false, storage_wait))
 	# A house: its info, layout and furniture state (housing.md 5).
 	get_housing().on_enter(session)
 	# The pet comes along: the owner's client makes it again by the character.

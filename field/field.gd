@@ -2394,7 +2394,7 @@ func _on_drop_entered(message: Dictionary) -> void:
 ## Portable Storage after its Yes (items.md "Portable Storage"): busy, dead or within 500 ms → SP 246; cooling down
 ## → SP 3999 with the time left; under its reqLevel → SP 2207; an item window open → SP 132 (chat).
 func _use_portable_storage(slot: int) -> void:
-	var item: ItemData = Assets.item(ServerStorage.PORTABLE_STORAGE)
+	var item: ItemData = Assets.item(StorageRules.PORTABLE_STORAGE)
 	if connection == null or item == null:
 		return
 	if not hud.exclusive_gate.can_send(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS):
@@ -3604,7 +3604,7 @@ func _open_storage(message: Dictionary) -> void:
 	# Portable Storage asks first (SP 6263; Cancel keeps it open).
 	storage.close_requested.connect(
 		func() -> void:
-			if storage.npc_id == ServerStorage.PORTABLE_STORAGE_NPC:
+			if storage.npc_id == StorageRules.PORTABLE_STORAGE_NPC:
 				hud.ask_yes_no(PORTABLE_STORAGE_CLOSE, close)
 			else:
 				close.call(),

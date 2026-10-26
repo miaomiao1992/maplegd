@@ -1038,7 +1038,7 @@ func _try_cash_item(slot: int) -> void:
 	if item_id == Pets.PREMIUM_FOOD:
 		pet_food_used.emit(slot, item_id)
 		return
-	if item_id == ServerStorage.PORTABLE_STORAGE:
+	if item_id == StorageRules.PORTABLE_STORAGE:
 		portable_storage_requested.emit(slot)
 		return
 	if EffectItems.is_effect_item(item_id):

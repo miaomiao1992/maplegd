@@ -470,7 +470,7 @@ func _put_item() -> void:
 	var slot: int = _put_selected
 	var fee: int = _get_fee("trunkPut")
 	var npc: NpcData = Assets.npc(npc_id)
-	var discount: int = ServerStorage.get_citizen_discount(npc, citizenship) if npc != null else 0
+	var discount: int = StorageRules.get_citizen_discount(npc, citizenship) if npc != null else 0
 	fee = Citizenship.apply_discount(fee, discount)
 	var question: String = PUT_CONFIRM
 	if fee > 0:

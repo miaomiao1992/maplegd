@@ -154,7 +154,7 @@ func _fill_character() -> void:
 		for entry: Array in _field.player.look:
 			if str(entry[0]).is_empty() and int(entry[1]) >= AvatarLook.BODY_ID and int(entry[1]) < AvatarLook.HEAD_ID:
 				look["skin"] = int(entry[1]) - AvatarLook.BODY_ID
-	window.show_character(_field.player_stats, settings, look, ItemWindow.slot_counts, ServerStorage.DEFAULT_SLOTS, { })
+	window.show_character(_field.player_stats, settings, look, ItemWindow.slot_counts, StorageRules.DEFAULT_SLOTS, { })
 
 
 func close() -> void:
