@@ -5,7 +5,9 @@
 ## Filter buttons narrow a category by its type, job, area…; the search matches names fuzzily or ids by digits, and
 ## [code]column<op>value[/code] tokens filter ([code]lv>=30[/code], [code]job:archer[/code]). Column titles sort
 ## (their arrow), resize (their edge), filter (double-click) and hide or freeze (right-click). Selecting a row
-## inspects its resource; double-clicking opens its scene (or shows its file); clicking a sound plays it.
+## inspects its resource; double-clicking opens its scene (or shows its file); clicking a sound plays it. A drop's
+## right-click menu removes it from the drop table (and lists it in removed_drops.tsv, so rebuilds leave it out);
+## a drop's chance, counts or meso values edited in the Inspector are saved and listed in edited_drops.tsv the same way.
 extends MarginContainer
 
 const Namespace := preload("res://addons/data_browser/yard/namespace.gd")
@@ -51,7 +53,19 @@ const MAX_FACET_VALUES: int = 40
 ## A filter token: a column key or title, an operator, a value.
 const FILTER_PATTERN: String = "^([A-Za-z_.%]+)(>=|<=|!=|=|:|>|<)(.+)$"
 
-enum MenuId { INSPECT, OPEN_SCENE, SHOW_FILE, COPY_ID, COPY_NAME, COPY_PATH }
+enum MenuId { INSPECT, OPEN_SCENE, SHOW_FILE, COPY_ID, COPY_NAME, COPY_PATH, REMOVE_DROP = 7 }
+
+## The drops removed by hand, beside the data tools/build_drop_table.py builds the drop table from (it skips them);
+## relative to the project folder.
+const REMOVED_DROPS_FILE: String = "../docs/roadmap/data/drops/removed_drops.tsv"
+const REMOVED_DROPS_HEADER: String = "kind\towner_id\titem_id\towner\titem\tremoved"
+## The drop values edited by hand in the Inspector (tools/build_drop_table.py applies them over the built ones).
+const EDITED_DROPS_FILE: String = "../docs/roadmap/data/drops/edited_drops.tsv"
+const EDITED_DROPS_HEADER: String = "kind\towner_id\titem_id\tfield\tvalue\towner\titem\tedited"
+const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
+## The fields whose edits the builder keeps: a drop's, and a mob's or reactor's mesos (item id 0).
+const KEPT_ITEM_FIELDS: PackedStringArray = ["chance", "min_count", "max_count", "observed"]
+const KEPT_MESO_FIELDS: PackedStringArray = ["meso_chance", "meso_min", "meso_max"]
 enum HeaderMenuId { HIDE, FREEZE, RESET_WIDTHS }
 
 @onready var _columns_menu: MenuButton = %Columns
@@ -69,6 +83,8 @@ enum HeaderMenuId { HIDE, FREEZE, RESET_WIDTHS }
 @onready var _header_menu: PopupMenu = %HeaderMenu
 @onready var _search_delay: Timer = %SearchDelay
 @onready var _player: AudioStreamPlayer = %Player
+@onready var _remove_dialog: ConfirmationDialog = %RemoveDialog
+@onready var _edit_delay: Timer = %EditDelay
 
 ## Set by the plugin before adding the screen; the scene opened for editing stays an empty layout.
 var plugin_owned: bool = false
@@ -89,6 +105,11 @@ var _page_images: Dictionary[String, Image] = {}
 var _swatches: Dictionary[String, Texture2D] = {}
 var _base_row_height: float = 0.0
 var _menu_row: Dictionary = {}
+## The drop row the remove dialog asks about.
+var _removing_row: Dictionary = {}
+## Inspector edits to the drop table waiting to be saved: "kind|owner|item|field" -> [kind, owner id, item id, field].
+var _pending_edits: Dictionary = {}
+var _table_edited: bool = false
 var _header_column: StringName = &""
 ## Settings kept outside the editor (screenshot tests), where there is no project metadata.
 var _local_settings: Dictionary = {}
@@ -106,6 +127,7 @@ func _ready() -> void:
 		_clear_filters.icon = get_theme_icon(&"Clear", &"EditorIcons")
 		_search.right_icon = get_theme_icon(&"Search", &"EditorIcons")
 		EditorInterface.get_resource_filesystem().filesystem_changed.connect(_on_filesystem_changed)
+		EditorInterface.get_inspector().property_edited.connect(_on_inspector_property_edited)
 	IconCellType.loader = _icon
 	_table.editable = false
 	_base_row_height = _table.row_height
@@ -804,6 +826,7 @@ func _on_table_cell_right_selected(row_id: StringName, _col: StringName, _mouse_
 		return
 	var scene: String = _menu_row.get("scene", "")
 	_menu.set_item_disabled(_menu.get_item_index(MenuId.OPEN_SCENE), scene == "" or not ResourceLoader.exists(scene))
+	_menu.set_item_disabled(_menu.get_item_index(MenuId.REMOVE_DROP), not _can_remove(_menu_row))
 	_popup_at_mouse(_menu)
 
 
@@ -822,6 +845,297 @@ func _on_row_menu_id_pressed(id: int) -> void:
 			DisplayServer.clipboard_set(str(_menu_row["name"]))
 		MenuId.COPY_PATH:
 			DisplayServer.clipboard_set(str(_menu_row["path"]))
+		MenuId.REMOVE_DROP:
+			_ask_remove(_menu_row)
+
+
+#region Removing drops
+
+## Drop rows can be removed (they know where they sit in the drop table).
+func _can_remove(row: Dictionary) -> bool:
+	return _category == "drops" and (row.get("focus", []) as Array).size() >= 2
+
+
+## The value of a row's column [param key], or null.
+func _row_value(row: Dictionary, key: String) -> Variant:
+	var columns: Array = _load_index(_category).get("columns", [])
+	for column: int in columns.size():
+		if columns[column]["key"] == key:
+			return row["values"][column]
+	return null
+
+
+func _ask_remove(row: Dictionary) -> void:
+	if not _can_remove(row):
+		return
+	_removing_row = row
+	_remove_dialog.dialog_text = ("Remove %s from %s's drops?\n\nThis saves %s and lists the drop in %s, "
+			+ "so rebuilding the table leaves it out. Delete that line and rebuild to bring it back.") % [
+			row["name"], _row_value(row, "owner"), str(row["path"]).get_file(), REMOVED_DROPS_FILE.get_file()]
+	_remove_dialog.popup_centered()
+
+
+func _on_remove_dialog_confirmed() -> void:
+	_remove_drop(_removing_row)
+	_removing_row = {}
+
+
+## Removes a drop row's entry from the drop table and saves it, lists it in removed_drops.tsv, and updates the index.
+func _remove_drop(row: Dictionary) -> void:
+	var focus: Array = row.get("focus", [])
+	var table: Resource = load(row["path"])
+	var group: Resource = _follow(table, focus.slice(0, 2)) if table != null else null
+	if group == null:
+		push_error("Data screen: %s has no drops at %s" % [row["path"], focus.slice(0, 2)])
+		return
+	var item_id: int = 0
+	if focus.size() >= 4:
+		var number: int = int(focus[3])
+		var items: Array = group.get(&"items")
+		var expected: Variant = _row_value(row, "item")
+		if number >= items.size() or expected == null or int(items[number].get(&"item_id")) != int(expected):
+			push_error("Data screen: the drop table changed since the index was built; reload and try again")
+			return
+		item_id = int(expected)
+		items.remove_at(number)
+		group.set(&"items", items)
+	else:
+		# The mesos row: the group drops no mesos any more.
+		group.set(&"meso_chance", 0.0)
+		group.set(&"meso_min", 0)
+		group.set(&"meso_max", 0)
+		group.set(&"meso_source", "")
+	var error: Error = ResourceSaver.save(table)
+	if error != OK:
+		push_error("Data screen: can't save %s (%s)" % [row["path"], error_string(error)])
+		return
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().update_file(row["path"])
+	var kind: String = "reactor" if str(focus[0]) == "reactors" else "mob"
+	_record_removed(kind, int(focus[1]), item_id, str(_row_value(row, "owner")), str(row["name"]))
+	_drop_index_row(row, focus)
+	if Engine.is_editor_hint():
+		EditorInterface.edit_resource(group)
+
+
+## Appends the drop to removed_drops.tsv (with its header when the file is new).
+func _record_removed(kind: String, owner_id: int, item_id: int, owner: String, item: String) -> void:
+	var path: String = ProjectSettings.globalize_path("res://").path_join(REMOVED_DROPS_FILE).simplify_path()
+	var is_new: bool = not FileAccess.file_exists(path)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE if is_new else FileAccess.READ_WRITE)
+	if file == null:
+		push_error("Data screen: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
+		return
+	if is_new:
+		file.store_line(REMOVED_DROPS_HEADER)
+	file.seek_end()
+	var fields: PackedStringArray = [kind, str(owner_id), str(item_id), owner.replace("\t", " "),
+			item.replace("\t", " "), Time.get_date_string_from_system()]
+	file.store_line("\t".join(fields))
+
+
+## Takes the row out of the loaded index (and the file), shifting the later entries of the same group down one.
+func _drop_index_row(row: Dictionary, focus: Array) -> void:
+	var index: Dictionary = _load_index(_category)
+	var rows: Array = index["rows"]
+	rows.erase(row)
+	if focus.size() >= 4:
+		for other: Dictionary in rows:
+			var other_focus: Array = other.get("focus", [])
+			if (other_focus.size() >= 4 and str(other_focus[0]) == str(focus[0])
+					and int(other_focus[1]) == int(focus[1]) and int(other_focus[3]) > int(focus[3])):
+				other_focus[3] = int(other_focus[3]) - 1
+	var path: String = _index_path(_category)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(index))
+		file.close()
+		_index_times[_category] = FileAccess.get_modified_time(path)
+	_fill_categories()
+	_show_category()
+
+#endregion
+
+
+#region Editing drops
+
+## Notes an Inspector edit to an entry of the drop table (saved, listed and shown once the edits pause).
+func _on_inspector_property_edited(property: String) -> void:
+	var edited: Object = EditorInterface.get_inspector().get_edited_object()
+	if not edited is Resource or not (edited as Resource).resource_path.begins_with(DROP_TABLE_PATH + "::"):
+		return
+	var place: Dictionary = _drop_place(edited)
+	if place.is_empty():
+		return
+	_table_edited = true
+	_edit_delay.start()
+	var kept: PackedStringArray = KEPT_MESO_FIELDS if place["item_id"] == 0 else KEPT_ITEM_FIELDS
+	if property not in kept:
+		push_warning("Data screen: the drop table is saved, but a rebuild resets %s (only %s are kept)"
+				% [property, ", ".join(kept)])
+		return
+	var key: String = "%s|%d|%d|%s" % [place["kind"], place["owner_id"], place["item_id"], property]
+	_pending_edits[key] = [place["kind"], place["owner_id"], place["item_id"], property]
+
+
+## Where [param edited] sits in the drop table: kind ("mob" / "reactor"), owner_id, item_id (0 for a whole
+## mob's or reactor's drops, which hold its mesos), group (its MobDropsData) and focus (its index path); or {}.
+func _drop_place(edited: Object) -> Dictionary:
+	var table: Resource = load(DROP_TABLE_PATH)
+	for key: String in ["mobs", "reactors"]:
+		var groups: Dictionary = table.get(key)
+		for owner_id: int in groups:
+			var group: Resource = groups[owner_id]
+			var kind: String = "mob" if key == "mobs" else "reactor"
+			if group == edited:
+				return {"kind": kind, "owner_id": owner_id, "item_id": 0, "group": group, "focus": [key, owner_id]}
+			if not edited is DropEntryData:
+				continue
+			var items: Array = group.get(&"items")
+			var number: int = items.find(edited)
+			if number >= 0:
+				return {"kind": kind, "owner_id": owner_id, "item_id": int(edited.get(&"item_id")), "group": group,
+						"focus": [key, owner_id, "items", number]}
+	return {}
+
+
+func _on_edit_delay_timeout() -> void:
+	if not _table_edited:
+		return
+	_table_edited = false
+	var table: Resource = load(DROP_TABLE_PATH)
+	var error: Error = ResourceSaver.save(table)
+	if error != OK:
+		push_error("Data screen: can't save %s (%s)" % [DROP_TABLE_PATH, error_string(error)])
+		return
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().update_file(DROP_TABLE_PATH)
+	var edits: Array = _pending_edits.values()
+	_pending_edits.clear()
+	if edits.is_empty():
+		return
+	_record_edits(table, edits)
+	_update_drop_rows(table, edits)
+
+
+## The value of a drop field as edited_drops.tsv keeps it.
+func _value_text(value: Variant) -> String:
+	if value is bool:
+		return "true" if value else "false"
+	return str(value)
+
+
+## Writes [param edits] into edited_drops.tsv, each replacing an earlier line for the same drop and field.
+func _record_edits(table: Resource, edits: Array) -> void:
+	var path: String = ProjectSettings.globalize_path("res://").path_join(EDITED_DROPS_FILE).simplify_path()
+	var lines: Dictionary = {}
+	if FileAccess.file_exists(path):
+		for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+			var fields: PackedStringArray = line.strip_edges(false, true).split("\t")
+			if fields.size() >= 5 and fields[0] != "kind":
+				lines["|".join(fields.slice(0, 4))] = line.strip_edges(false, true)
+	var drops: Dictionary = _load_index("drops")
+	for edit: Array in edits:
+		var kind: String = edit[0]
+		var owner_id: int = edit[1]
+		var item_id: int = edit[2]
+		var field: String = edit[3]
+		var group: Resource = table.get("mobs" if kind == "mob" else "reactors").get(owner_id)
+		var target: Resource = group
+		if item_id != 0:
+			target = null
+			for entry: Resource in group.get(&"items"):
+				if int(entry.get(&"item_id")) == item_id:
+					target = entry
+					break
+		if target == null:
+			continue
+		var row: Dictionary = _find_drop_row(drops, "mobs" if kind == "mob" else "reactors", owner_id, item_id, group)
+		var owner: String = str(_drop_row_value(drops, row, "owner")) if not row.is_empty() else str(owner_id)
+		var item: String = str(row.get("name", "Mesos" if item_id == 0 else str(item_id)))
+		var fields: PackedStringArray = [kind, str(owner_id), str(item_id), field, _value_text(target.get(field)),
+				owner.replace("\t", " "), item.replace("\t", " "), Time.get_date_string_from_system()]
+		lines["|".join(fields.slice(0, 4))] = "\t".join(fields)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("Data screen: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
+		return
+	file.store_line(EDITED_DROPS_HEADER)
+	for line: String in lines.values():
+		file.store_line(line)
+
+
+## The drops index row of an owner's item (item id 0: its mesos row), or {}.
+func _find_drop_row(drops: Dictionary, key: String, owner_id: int, item_id: int, group: Resource) -> Dictionary:
+	var number: int = -1
+	if item_id != 0:
+		var items: Array = group.get(&"items")
+		for position: int in items.size():
+			if int(items[position].get(&"item_id")) == item_id:
+				number = position
+				break
+	for row: Dictionary in drops.get("rows", []):
+		var focus: Array = row.get("focus", [])
+		if focus.size() < 2 or str(focus[0]) != key or int(focus[1]) != owner_id:
+			continue
+		if (item_id == 0 and focus.size() == 2) or (item_id != 0 and focus.size() >= 4 and int(focus[3]) == number):
+			return row
+	return {}
+
+
+func _drop_row_value(drops: Dictionary, row: Dictionary, key: String) -> Variant:
+	var columns: Array = drops.get("columns", [])
+	for column: int in columns.size():
+		if columns[column]["key"] == key:
+			return row["values"][column]
+	return null
+
+
+func _set_drop_row_value(drops: Dictionary, row: Dictionary, key: String, value: Variant) -> void:
+	var columns: Array = drops.get("columns", [])
+	for column: int in columns.size():
+		if columns[column]["key"] == key:
+			row["values"][column] = value
+
+
+## Shows the edited chances, counts and confirmations in the drops index (and its file).
+func _update_drop_rows(table: Resource, edits: Array) -> void:
+	var drops: Dictionary = _load_index("drops")
+	if drops.is_empty():
+		return
+	for edit: Array in edits:
+		var key: String = "mobs" if edit[0] == "mob" else "reactors"
+		var group: Resource = table.get(key).get(edit[1])
+		var row: Dictionary = _find_drop_row(drops, key, edit[1], edit[2], group)
+		if row.is_empty():
+			continue
+		var chance: float
+		var low: int
+		var high: int
+		if edit[2] == 0:
+			chance = group.get(&"meso_chance")
+			low = group.get(&"meso_min")
+			high = group.get(&"meso_max")
+		else:
+			var entry: Resource = _follow(table, row["focus"])
+			chance = entry.get(&"chance")
+			low = entry.get(&"min_count")
+			high = entry.get(&"max_count")
+			var confirmed: bool = (entry.get(&"observed") or entry.get(&"in_msea_reference")
+					or float(entry.get(&"community_up")) > float(entry.get(&"community_down")))
+			_set_drop_row_value(drops, row, "confirmed", "Yes" if confirmed else "No")
+		_set_drop_row_value(drops, row, "chance", snappedf(chance * 100.0, 0.0001))
+		_set_drop_row_value(drops, row, "count", str(low) if low == high else "%d-%d" % [low, high])
+	var path: String = _index_path("drops")
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(drops))
+		file.close()
+		_index_times["drops"] = FileAccess.get_modified_time(path)
+	if _category == "drops":
+		_refresh_rows()
+
+#endregion
 
 
 func _on_table_header_right_clicked(column: StringName) -> void:
