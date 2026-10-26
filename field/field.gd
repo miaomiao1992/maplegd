@@ -2004,7 +2004,7 @@ func _handle_message(message: Dictionary) -> void:
 			if buddy_client.is_blacklisted(str(message["name"])):
 				return
 			# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
-			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on("friend_chat"):
+			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
 				hud.chat_log.add_chat_line(
 					BuddyClient.CHAT_LINE % [message["name"], message["text"]],
 					ChatType.BUDDY,

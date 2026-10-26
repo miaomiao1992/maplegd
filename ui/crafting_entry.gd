@@ -15,7 +15,7 @@ const LOCK_AT := Vector2(3, 3)
 const FONT_SIZE: int = 12
 ## The icon shadow is lighter here than in the inventory (fitted to the live screenshot: about 0.57 of its alpha, L).
 const SHADOW_TINT := Color(1, 1, 1, 0.57)
-const GRAY_SHADER: String = "res://ui/crafting_disabled.gdshader"
+const GRAY_SHADER: Shader = preload("res://ui/crafting_disabled.gdshader")
 
 
 ## A new entry of [param layout]'s ItemEntry art with its nodes, empty.
@@ -53,7 +53,7 @@ static func make(layout: UiLayoutData) -> CraftingEntry:
 ## out ≈ 0.68 × box + 0.32 × luma, L).
 static func make_gray_material() -> ShaderMaterial:
 	var gray := ShaderMaterial.new()
-	gray.shader = load(GRAY_SHADER)
+	gray.shader = GRAY_SHADER
 	return gray
 
 

@@ -306,7 +306,7 @@ func _show_result(message: Dictionary) -> void:
 ## whose OK accepts and Cancel declines; letting it expire answers nothing.
 func _show_invite(message: Dictionary) -> void:
 	var inviter_id: int = int(message["inviter_id"])
-	if is_blacklisted.call(str(message["name"])) or not GameOptions.get_options().is_on("party_invite"):
+	if is_blacklisted.call(str(message["name"])) or not GameOptions.get_options().is_on(GameOptions.PARTY_INVITE):
 		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_BLOCKED))
 		return
 	if is_instance_valid(_invite_notice):
@@ -316,7 +316,7 @@ func _show_invite(message: Dictionary) -> void:
 	_invite_notice.answered.connect(
 		func(accepted: bool) -> void:
 			# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
-			if accepted and not GameOptions.get_options().is_on("party_invite"):
+			if accepted and not GameOptions.get_options().is_on(GameOptions.PARTY_INVITE):
 				return
 			_send.call(Packet.party_reply(inviter_id, Packet.INVITE_ACCEPTED if accepted else Packet.INVITE_DECLINED)),
 	)

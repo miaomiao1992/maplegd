@@ -617,7 +617,7 @@ func _add_view(view: PetView, owner_node: Node2D, movement: MovementController) 
 
 ## Pets Back: behind the owner (side −1), or off: no side, so the pet sorts at its own key.
 static func _set_draw_side(view: PetView) -> void:
-	if GameOptions.get_options().is_on("pet_back"):
+	if GameOptions.get_options().is_on(GameOptions.PET_BACK):
 		view.set_meta(LifeDrawOrder.SIDE_META, -1)
 	elif view.has_meta(LifeDrawOrder.SIDE_META):
 		view.remove_meta(LifeDrawOrder.SIDE_META)

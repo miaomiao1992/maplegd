@@ -163,12 +163,12 @@ func get_process_type() -> int:
 	return int(properties.get("processtype", 0))
 
 
-## The process types (WZ "processtype" plus "additional_process").
 ## Whether the skill reaches party members in its box: a party buff, or Heal (skills.md 19).
 func is_party_skill() -> bool:
 	return id == HEAL or PARTY_BUFF_PROCESS in get_process_types()
 
 
+## The process types (WZ "processtype" plus "additional_process").
 func get_process_types() -> Array[int]:
 	var result: Array[int] = []
 	if properties.has("processtype"):

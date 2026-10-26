@@ -558,7 +558,7 @@ func show_hp_indicator(percent: int) -> void:
 ## alive, each only while Enemy Info has its bit (ui-windows.md 73b: 1 Name, 2 HP, 3 both; read every frame).
 func _show_mob_info() -> void:
 	var alive: bool = _hp_gauge.is_alive()
-	var mob_info: int = GameOptions.get_options().get_value("mob_info")
+	var mob_info: int = GameOptions.get_options().get_value(GameOptions.MOB_INFO)
 	_hp_gauge.visible = alive and mob_info & HP_INFO_BIT != 0 and int(data.get_info("hideHP", 0)) == 0
 	if _hp_gauge.visible:
 		var body: Rect2i = get_body_area()

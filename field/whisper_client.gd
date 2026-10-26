@@ -113,7 +113,7 @@ func send_line(text: String) -> void:
 	_pending = true
 	_pending_text = text
 	_send.call(Packet.whisper(partner, text))
-	if not GameOptions.get_options().is_on("whisper"):
+	if not GameOptions.get_options().is_on(GameOptions.WHISPER):
 		_hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
 
 
@@ -134,7 +134,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.WHISPER_IN:
 			var sender: String = str(message["name"])
 			# Whispers off: dropped and the sender told (ui-windows.md 73b); a GM's still arrives.
-			if not GameOptions.get_options().is_on("whisper") and not bool(message.get("gm", false)):
+			if not GameOptions.get_options().is_on(GameOptions.WHISPER) and not bool(message.get("gm", false)):
 				_send.call(Packet.whisper_block(sender))
 				return true
 			_remember(sender)

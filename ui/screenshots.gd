@@ -43,11 +43,11 @@ func press(now_ms: int) -> void:
 		return
 	var options: GameOptions = GameOptions.get_options()
 	var stamp: String = _get_stamp()
-	if not options.is_on("shot_burst"):
+	if not options.is_on(GameOptions.SHOT_BURST):
 		_save(SHOT_NAME % stamp)
 		return
 	_bursting = true
-	for index: int in options.get_value("shot_count"):
+	for index: int in options.get_value(GameOptions.SHOT_COUNT):
 		if index > 0:
 			await get_tree().create_timer(BURST_INTERVAL_MS / 1000.0).timeout
 			if not is_inside_tree():
@@ -62,8 +62,11 @@ func _save(file_name: String) -> void:
 	if image == null:
 		return
 	var options: GameOptions = GameOptions.get_options()
-	var extension: String = ".jpg" if options.get_value("shot_format") == FORMAT_JPEG else ".png"
-	var path: String = get_free_path(get_folder(options.get_value("shot_location")).path_join(file_name), extension)
+	var extension: String = ".jpg" if options.get_value(GameOptions.SHOT_FORMAT) == FORMAT_JPEG else ".png"
+	var path: String = get_free_path(
+		get_folder(options.get_value(GameOptions.SHOT_LOCATION)).path_join(file_name),
+		extension,
+	)
 	if extension == ".jpg":
 		image.save_jpg(path, JPEG_QUALITY)
 	else:
@@ -95,7 +98,7 @@ static func get_folder(location: int) -> String:
 
 ## A server-asked auto shot (Maple_A_<time>) after [param delay_ms] (≤ 0: now), when Auto Screenshot is on.
 func take_auto(delay_ms: int) -> void:
-	if not GameOptions.get_options().is_on("shot_auto"):
+	if not GameOptions.get_options().is_on(GameOptions.SHOT_AUTO):
 		return
 	if delay_ms > 0:
 		await get_tree().create_timer(delay_ms / 1000.0).timeout

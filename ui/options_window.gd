@@ -242,7 +242,7 @@ static func get_resolution_name(index: int, full_screen: bool) -> String:
 ## The rows shown (73c): the current mode's resolutions first, then the other mode's, only those the display fits
 ## (the current one always).
 func _get_resolution_rows() -> Array[Vector2i]:
-	var current := Vector2i(_options.get_value("resolution"), _options.get_value("fullscreen"))
+	var current := Vector2i(_options.get_value(GameOptions.RESOLUTION), _options.get_value(GameOptions.FULLSCREEN))
 	var rows: Array[Vector2i] = []
 	for full_screen: int in [current.y, 1 - current.y]:
 		for index: int in ScreenResolution.RESOLUTIONS.size():
@@ -701,8 +701,10 @@ func _show_tool_tip(text: String, box: Rect2) -> void:
 ## OK: applies and saves every control (73d), unless the map refuses a new resolution (SP 4691: closes unsaved).
 func _confirm() -> void:
 	var resolution_changed: bool = (
-		_pending.get("resolution", _options.get_value("resolution")) != _options.get_value("resolution")
-		or _pending.get("fullscreen", _options.get_value("fullscreen")) != _options.get_value("fullscreen")
+		_pending.get("resolution", _options.get_value(GameOptions.RESOLUTION))
+		!= _options.get_value(GameOptions.RESOLUTION)
+		or _pending.get("fullscreen", _options.get_value(GameOptions.FULLSCREEN))
+		!= _options.get_value(GameOptions.FULLSCREEN)
 	)
 	if resolution_changed and is_resolution_locked.call():
 		_options.restore(_snapshot)
@@ -712,13 +714,13 @@ func _confirm() -> void:
 	# A mode the display can't show reverts the resolution, and the rest still saves (SP 4387).
 	var chosen: Vector2i = ScreenResolution.RESOLUTIONS[
 		clampi(
-			int(_pending.get("resolution", _options.get_value("resolution"))),
+			int(_pending.get("resolution", _options.get_value(GameOptions.RESOLUTION))),
 			0,
 			ScreenResolution.RESOLUTIONS.size() - 1,
 		)
 	]
 	if resolution_changed and not _fits_display(chosen):
-		var full_screen: bool = int(_pending.get("fullscreen", _options.get_value("fullscreen"))) != 0
+		var full_screen: bool = int(_pending.get("fullscreen", _options.get_value(GameOptions.FULLSCREEN))) != 0
 		notice_wanted.emit(UNSUPPORTED_MODE % [chosen.x, chosen.y, FULL_SCREEN_MODE if full_screen else WINDOWED_MODE])
 		_pending.erase("resolution")
 		_pending.erase("fullscreen")

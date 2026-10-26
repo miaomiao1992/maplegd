@@ -226,7 +226,7 @@ func _close() -> void:
 func _show_invite(invite_room: int, inviter: String) -> void:
 	var decline: Dictionary = Packet.maple_chat(Packet.MAPLE_CHAT_DECLINE, { "room_id": invite_room, "name": inviter })
 	# Chat Invites off declines at once, as by hand (ui-windows.md 73b).
-	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on("chat_invite"):
+	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on(GameOptions.CHAT_INVITE):
 		_send.call(decline)
 		return
 	# The only silent request notice (audio.md 11).

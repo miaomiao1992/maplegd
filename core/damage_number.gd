@@ -128,7 +128,7 @@ func setup(
 
 ## The Damage Skin Effects option (0–5).
 static func get_effect() -> int:
-	return GameOptions.get_options().get_value("damage_effect")
+	return GameOptions.get_options().get_value(GameOptions.DAMAGE_EFFECT)
 
 
 ## Whether mob numbers stand at one spot (Blade: no line step).

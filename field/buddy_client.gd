@@ -104,7 +104,7 @@ func handle(message: Dictionary) -> bool:
 			_show_invite(int(message["character_id"]), str(message["name"]))
 		Packet.BUDDY_LOGIN:
 			# Friend Login off: no notice (ui-windows.md 73b).
-			if not GameOptions.get_options().is_on("friend_login"):
+			if not GameOptions.get_options().is_on(GameOptions.FRIEND_LOGIN):
 				return true
 			var buddy: String = str(message["name"])
 			_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
@@ -191,7 +191,7 @@ func _show_invite(requester_id: int, requester: String) -> void:
 		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false })
 		return
 	# Friend Requests off: declined on its own, which the requester reads as not accepting (SP 4675).
-	if not GameOptions.get_options().is_on("friend_request"):
+	if not GameOptions.get_options().is_on(GameOptions.FRIEND_REQUEST):
 		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false, "auto": true })
 		return
 	var notice: RequestNotice = _hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)

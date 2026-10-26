@@ -494,7 +494,7 @@ func apply_character_options() -> void:
 		return
 	var options: GameOptions = GameOptions.get_options()
 	quick_slot.three_rows = options.is_on("quick_slot_3_rows")
-	quick_slot.set_shown_at_once(not options.is_on("quick_slot_hidden"))
+	quick_slot.set_shown_at_once(not options.is_on(GameOptions.QUICK_SLOT_HIDDEN))
 	refresh_quick_slot()
 
 
@@ -1533,8 +1533,8 @@ func _add_controller() -> void:
 func _show_pad_style() -> void:
 	if quick_slot == null:
 		return
-	var slots: int = GameOptions.get_options().get_value("dpad_slots")
-	var active: bool = GameOptions.get_options().is_on("controller") and controller.is_pad_connected()
+	var slots: int = GameOptions.get_options().get_value(GameOptions.DPAD_SLOTS)
+	var active: bool = GameOptions.get_options().is_on(GameOptions.CONTROLLER) and controller.is_pad_connected()
 	var cross: bool = active and (slots == DPAD_CROSS or (slots != DPAD_STANDARD and controller.controller_mode))
 	quick_slot.show_pad(cross, controller.layer)
 
@@ -1738,8 +1738,8 @@ func _place_screen_message() -> void:
 ## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
 func _toggle_mute() -> void:
 	var options: GameOptions = GameOptions.get_options()
-	var muting: bool = not options.is_on("mute_master")
-	options.set_value("mute_master", 1 if muting else 0)
+	var muting: bool = not options.is_on(GameOptions.MUTE_MASTER)
+	options.set_value(GameOptions.MUTE_MASTER, 1 if muting else 0)
 	options.apply()
 	options.save()
 	var all_muted: bool = MUTE_CHANNELS.all(

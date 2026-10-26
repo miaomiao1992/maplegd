@@ -126,7 +126,7 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
 	if (
-		not GameOptions.get_options().is_on("controller")
+		not GameOptions.get_options().is_on(GameOptions.CONTROLLER)
 		or (pads.is_empty() and test_pad.is_empty()) or _get_map() == null
 	):
 		_release_all()
@@ -152,7 +152,7 @@ func _process(delta: float) -> void:
 func _read_triggers(device: int) -> void:
 	var axes: Array[JoyAxis] = [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
 	var layers: Array[int] = [KeyMapData.PAD_LT_LAYER, KeyMapData.PAD_RT_LAYER]
-	var toggle: bool = GameOptions.get_options().is_on("trigger_mode")
+	var toggle: bool = GameOptions.get_options().is_on(GameOptions.TRIGGER_MODE)
 	for index: int in 2:
 		var down: bool = _axis(device, axes[index]) >= TRIGGER_DOWN
 		if down and not _triggers[index]:
@@ -287,7 +287,7 @@ func _move_cursor(device: int, delta: float) -> void:
 			stick.x = 0.0
 	if stick == Vector2.ZERO:
 		return
-	var sensitivity: float = GameOptions.get_options().get_value("stick_sensitivity") / 100.0
+	var sensitivity: float = GameOptions.get_options().get_value(GameOptions.STICK_SENSITIVITY) / 100.0
 	var viewport: Viewport = get_viewport()
 	var ui_scale: float = ScreenResolution.get_ui_scale(viewport.get_visible_rect().size)
 	var step: Vector2 = stick * CURSOR_SPEED * sensitivity * ramp * delta * POLL_FPS * ui_scale + _cursor_rest

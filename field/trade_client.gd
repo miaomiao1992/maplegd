@@ -281,7 +281,7 @@ func _show_invite(trade_id: int, inviter: String) -> void:
 	var decline: Dictionary = Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id })
 	# Trade Requests off or a blacklisted inviter → not accepting (SP 457); already trading → busy (SP 455;
 	# ui-windows.md 73b).
-	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on("trade"):
+	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on(GameOptions.TRADE):
 		_send.call(
 			Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id, "reason": Packet.TRADE_REFUSED_NOT_ACCEPTING })
 		)
