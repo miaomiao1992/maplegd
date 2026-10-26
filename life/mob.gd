@@ -233,12 +233,10 @@ func spawn(
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
 	if home != Vector2i.ZERO and home_foothold != null and not data.is_boss():
 		controller.set_home(home, home_foothold)
-	controller.path = MovePath.new()
-	controller.path.begin(x, y, 0, 0)
+	controller.begin_path(x, y)
 	playback = MovementController.new(space)
 	playback.place(x, y, 0.0, 0.0, controller.move_action, foothold)
-	playback.path = MovePath.new()
-	playback.path.begin(x, y, 0, 0)
+	playback.begin_path(x, y)
 	sprite = SpriteAnimationPlayer.new()
 	sprite.autoplay = false
 	add_child(sprite)
@@ -480,8 +478,7 @@ func receive_answer(attack_allowed: bool, new_mp: int, skill_id: int, skill_leve
 func set_controlled(value: bool) -> void:
 	if value and not controlled:
 		controller.place(roundi(playback.x), roundi(playback.y), 0.0, 0.0, playback.move_action, playback.foothold)
-		controller.path = MovePath.new()
-		controller.path.begin(roundi(playback.x), roundi(playback.y), 0, 0)
+		controller.begin_path(roundi(playback.x), roundi(playback.y))
 		move_state = MoveState.ANSWERED
 	controlled = value
 

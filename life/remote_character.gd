@@ -56,8 +56,7 @@ func setup(info: Dictionary, space: PhysicalSpace) -> void:
 	playback.place(x, y, 0.0, 0.0, action, foothold)
 	if foothold_id < 0:
 		playback.ladder_rope = space.get_ladder_rope(-foothold_id)
-	playback.path = MovePath.new()
-	playback.path.begin(x, y, 0, 0)
+	playback.begin_path(x, y)
 	_add_avatar(Avatar.new())
 	set_look(info.get("look", []))
 	set_seat(int(info.get("seat", -1)), int(info.get("chair", 0)))

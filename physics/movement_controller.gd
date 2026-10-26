@@ -114,6 +114,13 @@ func _init(physical_space: PhysicalSpace) -> void:
 	bottom = space.bottom
 
 
+## Starts recording a new [member path] from ([param start_x], [param start_y]) at rest (a spawn, or taking over a
+## copy that plays a path back).
+func begin_path(start_x: int, start_y: int) -> void:
+	path = MovePath.new()
+	path.begin(start_x, start_y, 0, 0)
+
+
 ## Moves to ([param new_x], [param new_y]) and stops there, letting go of any foothold, ladder or rope (the
 ## user's IWzVector2D::Move, 0x9B5E7F: portals and teleports). The object then falls onto what lies below; its
 ## layer and move action stay until it lands.
