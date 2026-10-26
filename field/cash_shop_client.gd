@@ -274,7 +274,7 @@ func exchange_for_stamp(slot: int) -> void:
 ## Cleanser shows its window, whose OK sends.
 func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
-	var refusal: String = ServerPalettes.get_refusal(palette_id, entry)
+	var refusal: String = Palettes.get_refusal(palette_id, entry)
 	if not refusal.is_empty():
 		_hud.show_notice(refusal)
 		return
@@ -287,7 +287,7 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		_send.call(
 			Packet.cash_shop(CashShopRules.Action.USE_PALETTE, { "palette_slot": palette_slot, "deco_slot": deco_slot })
 		)
-	if palette_id == ServerPalettes.PALETTE_CLEANSER:
+	if palette_id == Palettes.PALETTE_CLEANSER:
 		var window: PaletteWindow = PaletteWindow.create(true)
 		window.show_change(item_id, _field.player.look if _field.player != null else [], old_dye, { })
 		window.confirmed.connect(send)
@@ -313,7 +313,7 @@ func _show_palette_result(message: Dictionary) -> void:
 	var part: String = PaletteWindow.get_part_name(item_id)
 	var item_name: String = item.item_name if item != null else ""
 	_hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatType.SYSTEM)
-	if int(message.get("palette_id", 0)) == ServerPalettes.PALETTE_CLEANSER:
+	if int(message.get("palette_id", 0)) == Palettes.PALETTE_CLEANSER:
 		_hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
 		return
 	var window: PaletteWindow = PaletteWindow.create(false)

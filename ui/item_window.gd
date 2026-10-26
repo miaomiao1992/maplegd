@@ -459,7 +459,7 @@ func _show_slots() -> void:
 		# A palette's use mode dims the Deco items it can't be used on.
 		slot_node.dimmed = (
 			_palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0
-			and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
+			and not Palettes.get_refusal(_palette_id, entry).is_empty()
 		)
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	_show_held()
@@ -713,9 +713,7 @@ func _is_pet_food(slot: int) -> bool:
 func start_palette_mode(slot: int, palette_id: int) -> void:
 	_palette_slot = slot
 	_palette_id = palette_id
-	GameCursor.forced_state = (
-		MYSTERY_PALETTE_CURSOR if palette_id == ServerPalettes.MYSTERY_PALETTE else CLEANSER_CURSOR
-	)
+	GameCursor.forced_state = (MYSTERY_PALETTE_CURSOR if palette_id == Palettes.MYSTERY_PALETTE else CLEANSER_CURSOR)
 	_show_slots()
 
 
@@ -1017,7 +1015,7 @@ func _try_cash_item(slot: int) -> void:
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
-	if ServerPalettes.is_palette(item_id):
+	if Palettes.is_palette(item_id):
 		start_palette_mode(slot, item_id)
 		return
 	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
