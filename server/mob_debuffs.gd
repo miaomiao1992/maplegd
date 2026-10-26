@@ -156,5 +156,5 @@ static func _steal_buff(session: ClientSession, skill: SkillData, level: int, no
 	var stats: CharacterStats = session.character.stats
 	stats.temporary.set_stat(TemporaryStats.INDIE_PAD, value, STEAL, now_ms + STEAL_BUFF_MS)
 	session.send_to_client(
-		Packet.temporary_stat_set({ }, { TemporaryStats.INDIE_PAD: { STEAL: [value, 0, STEAL_BUFF_MS] } })
+		SkillPackets.temporary_stat_set({ }, { TemporaryStats.INDIE_PAD: { STEAL: [value, 0, STEAL_BUFF_MS] } })
 	)

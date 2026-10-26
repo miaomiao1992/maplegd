@@ -434,7 +434,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			if character.skill_cooldowns.has(skill_id):
 				return
 			character.skill_cooldowns[skill_id] = _server.now_ms + cooltime
-			session.send_to_client(Packet.skill_cooldown(skill_id, cooltime))
+			session.send_to_client(SkillPackets.skill_cooldown(skill_id, cooltime))
 		if skill != null:
 			character.spend(skill.get_value(skill_level, "hpCon"), skill.get_value(skill_level, "mpCon"))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"])))
@@ -528,7 +528,7 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 			_server.now_ms + duration,
 		)
 		session.send_to_client(
-			Packet.temporary_stat_set({ TemporaryStats.FINAL_ATTACK: [learned_id, learned_id, duration] }, { })
+			SkillPackets.temporary_stat_set({ TemporaryStats.FINAL_ATTACK: [learned_id, learned_id, duration] }, { })
 		)
 		return
 
@@ -1156,7 +1156,7 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 	var value: int = skill.x if stat in [TemporaryStats.DARKNESS, TemporaryStats.POISON, TemporaryStats.SLOW] else 1
 	var duration: int = skill.time * 1000
 	session.character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
-	session.send_to_client(Packet.temporary_stat_set({ stat: [value, reason, duration] }, { }))
+	session.send_to_client(SkillPackets.temporary_stat_set({ stat: [value, reason, duration] }, { }))
 
 
 ## Tells everyone in the field [param character_id]'s scroll result (items.md "Scrolling" 4).

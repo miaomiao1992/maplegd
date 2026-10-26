@@ -108,7 +108,7 @@ func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
 		Packet.stat_changed({ "hp": 0 }),
 		Packet.stat_changed({ "experience": needed - 1 - lost }),
 		Packet.exp_changed(-lost),
-		Packet.temporary_stat_reset({ TemporaryStats.SPEED: [1002] }),
+		SkillPackets.temporary_stat_reset({ TemporaryStats.SPEED: [1002] }),
 		Packet.death_dialog(false),
 	]
 	assert_eq(replies, expected)

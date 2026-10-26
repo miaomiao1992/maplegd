@@ -29,5 +29,5 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 	else:
 		var cleared: Dictionary = CharacterGrowth.reset_sp(stats)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["sp"])))
-		session.send_to_client(Packet.skill_changed(cleared, true))
+		session.send_to_client(SkillPackets.skill_changed(cleared, true))
 	session.send_to_client(Packet.stat_reset_result(item_id, true))

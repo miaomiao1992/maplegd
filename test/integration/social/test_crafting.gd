@@ -132,7 +132,7 @@ func test_profession_exp_learns_the_profession_at_level_one() -> void:
 	assert_eq(
 		Harness.take(crafter),
 		[
-			Packet.skill_changed({ SMITHING_SKILL: 1 }),
+			SkillPackets.skill_changed({ SMITHING_SKILL: 1 }),
 			CraftPackets.profession(SMITHING_SKILL, 1, 3, false),
 		],
 	)

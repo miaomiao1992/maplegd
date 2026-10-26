@@ -802,9 +802,9 @@ func _spend_sp(session: ClientSession, skill_id: int, count: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	if stats.hp > 0 and CharacterGrowth.spend_sp(stats, Assets.skill(skill_id), count):
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["sp"])))
-		session.send_to_client(Packet.skill_changed({ skill_id: int(stats.skills[skill_id]) }, true))
+		session.send_to_client(SkillPackets.skill_changed({ skill_id: int(stats.skills[skill_id]) }, true))
 	else:
-		session.send_to_client(Packet.skill_changed({ }, true))
+		session.send_to_client(SkillPackets.skill_changed({ }, true))
 
 
 static func _is_int(value: Variant) -> bool:

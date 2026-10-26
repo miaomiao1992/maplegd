@@ -88,7 +88,7 @@ func bind_hud() -> void:
 	)
 	hud.buff_tray.cancel_requested.connect(
 		func(skill_id: int) -> void:
-			send(Packet.skill_cancel(skill_id)),
+			send(SkillPackets.skill_cancel(skill_id)),
 	)
 	hud.quick_slot.bindings_dropped.connect(
 		func(changes: Dictionary) -> void:
@@ -117,7 +117,7 @@ func bind_hud() -> void:
 	)
 	hud.skill_window.sp_requested.connect(
 		func(skill_id: int, count: int) -> void:
-			send(Packet.skill_up(skill_id, count)),
+			send(SkillPackets.skill_up(skill_id, count)),
 	)
 	hud.stat_window.get_weapon_id = func() -> int:
 		return field.player.weapon.id if field.player != null and field.player.weapon != null else 0

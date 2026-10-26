@@ -187,7 +187,7 @@ func test_buff_item_sets_its_stat_and_expires() -> void:
 	var expired: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		expired,
-		[Packet.temporary_stat_reset({ TemporaryStats.PAD: [-ATTACK_PILL] })] as Array[Dictionary],
+		[SkillPackets.temporary_stat_reset({ TemporaryStats.PAD: [-ATTACK_PILL] })] as Array[Dictionary],
 	)
 	assert_false(temporary.has_stat(TemporaryStats.PAD))
 
@@ -314,4 +314,4 @@ func test_sp_reset_clears_the_job_skills() -> void:
 	assert_eq(int(session.character.stats.skills.get(1000, 0)), 1, "beginner skills stay")
 	assert_eq(int(session.character.stats.sp[100]), 7)
 	assert_eq(replies[-1], Packet.stat_reset_result(SP_RESET, true))
-	assert_true(Packet.skill_changed({ 1000000: 0 }, true) in replies)
+	assert_true(SkillPackets.skill_changed({ 1000000: 0 }, true) in replies)

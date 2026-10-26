@@ -188,7 +188,7 @@ func test_spending_sp_updates_the_skill_window() -> void:
 	client.step(3)
 	assert_eq(
 		client.sent_with_op(Packet.SKILL_UP),
-		[Packet.skill_up(THREE_SNAILS, 1)] as Array[Dictionary],
+		[SkillPackets.skill_up(THREE_SNAILS, 1)] as Array[Dictionary],
 	)
 	assert_eq(int(client.field.player_stats.skills.get(THREE_SNAILS, 0)), 1)
 	await wait_process_frames(2)

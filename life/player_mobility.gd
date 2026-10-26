@@ -90,7 +90,7 @@ func try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	if effects != null:
 		OneShotEffect.play(_player, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
 	_player.play_skill_use_sound(skill_id, skill_level)
-	_player.send_request(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+	_player.send_request(SkillPackets.skill_use(skill_id, skill_level, at.x, at.y))
 	_teleport_cooldown_until_ms = now_ms + TELEPORT_COOLDOWN_MS
 	_teleport_pending = true
 	_teleport_target = target

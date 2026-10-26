@@ -195,7 +195,7 @@ static func add_exp(session: ClientSession, profession: int, amount: int) -> voi
 	stats.skills[skill_id] = level
 	stats.profession_exp[skill_id] = points
 	if learned or leveled:
-		session.send_to_client(Packet.skill_changed({ skill_id: level }))
+		session.send_to_client(SkillPackets.skill_changed({ skill_id: level }))
 	session.send_to_client(CraftPackets.profession(skill_id, level, points, leveled))
 
 

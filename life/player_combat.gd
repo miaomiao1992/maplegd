@@ -178,7 +178,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if _player.is_in_dark_sight():
 		if not dark_sight_cancel_sent:
 			dark_sight_cancel_sent = true
-			_player.send_request(Packet.skill_cancel(TemporaryStats.DARK_SIGHT_SKILL))
+			_player.send_request(SkillPackets.skill_cancel(TemporaryStats.DARK_SIGHT_SKILL))
 		return
 	var facing_left: bool = MoveAction.is_facing_left(_player.controller.move_action)
 	var prone: bool = MoveAction.get_action(_player.controller.move_action) == MoveAction.PRONE
@@ -454,7 +454,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		return
 	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
 	if skill_id in TemporaryStats.TOGGLES and not _player.stats.temporary.get_stats_of(skill_id).is_empty():
-		_player.send_request(Packet.skill_cancel(skill_id))
+		_player.send_request(SkillPackets.skill_cancel(skill_id))
 		return
 	if not can_pay(skill, skill_level, now_ms):
 		return
@@ -476,7 +476,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	_check_same_spot(skill, skill_level)
 	_player.play_skill_use_sound(skill_id, skill_level)
 	var mask: int = _player.get_party_mask.call(skill, skill_level) if skill.is_party_skill() else 0
-	_player.send_request(Packet.skill_use(skill_id, skill_level, at.x, at.y, mask))
+	_player.send_request(SkillPackets.skill_use(skill_id, skill_level, at.x, at.y, mask))
 
 
 ## Heal (skills.md 28): the request gap, no one-time action, not on a rope or ladder, not dead (all silent); MP short
@@ -511,7 +511,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	_play_swing(swing, now_ms)
 	var at: Vector2i = _player.controller.get_position()
 	_player.send_request(
-		Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, _player.get_party_mask.call(skill, skill_level))
+		SkillPackets.skill_use(SkillData.HEAL, skill_level, at.x, at.y, _player.get_party_mask.call(skill, skill_level))
 	)
 
 

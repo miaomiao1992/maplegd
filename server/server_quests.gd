@@ -441,7 +441,7 @@ static func _give_skills(session: ClientSession, act: Dictionary) -> void:
 		stats.skills[skill_id] = level
 		learned[skill_id] = level
 	if not learned.is_empty():
-		session.send_to_client(Packet.skill_changed(learned))
+		session.send_to_client(SkillPackets.skill_changed(learned))
 
 
 static func _is_npc_near(session: ClientSession, npc_id: int, message: Dictionary) -> bool:

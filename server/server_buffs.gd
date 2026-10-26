@@ -119,7 +119,7 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	var cooltime: int = skill.get_value(level, "cooltimeMS")
 	if cooltime > 0:
 		character.skill_cooldowns[skill_id] = server.now_ms + cooltime
-		session.send_to_client(Packet.skill_cooldown(skill_id, cooltime))
+		session.send_to_client(SkillPackets.skill_cooldown(skill_id, cooltime))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 
 
@@ -145,7 +145,7 @@ static func set_skill_stats(server: GameServer, session: ClientSession, skill: S
 				extras[stat] = extra
 	if skill.id == RECOVERY:
 		session.character.next_recovery_ms = server.now_ms + RECOVERY_TICK_MS
-	session.send_to_client(Packet.temporary_stat_set(regular, indie, extras))
+	session.send_to_client(SkillPackets.temporary_stat_set(regular, indie, extras))
 
 
 ## A buff item was used: its stats for its "time" (ms), the reason −item id, replacing the same stats' older
@@ -162,7 +162,7 @@ static func use_item(server: GameServer, session: ClientSession, item: ItemData)
 			indie[stat] = { -item.id: [values[stat], 0, duration] }
 		else:
 			regular[stat] = [values[stat], -item.id, duration]
-	session.send_to_client(Packet.temporary_stat_set(regular, indie, { }))
+	session.send_to_client(SkillPackets.temporary_stat_set(regular, indie, { }))
 
 
 ## Removes every stat [param skill_id] holds (a cancel request or a toggle's second use) and sends the reset;
@@ -174,7 +174,7 @@ static func cancel(session: ClientSession, skill_id: int) -> void:
 		if temporary.reset_stat(stat, skill_id):
 			removed[stat] = [skill_id]
 	if not removed.is_empty():
-		session.send_to_client(Packet.temporary_stat_reset(removed))
+		session.send_to_client(SkillPackets.temporary_stat_reset(removed))
 
 
 ## Removes every temporary stat the character has (death: CW clears them while dead, field.md 4-6) and sends the
@@ -188,7 +188,7 @@ static func reset_all(session: ClientSession) -> void:
 		removed.get_or_add(stat, []).append_array(temporary.indie[stat].keys())
 	temporary.clear()
 	if not removed.is_empty():
-		session.send_to_client(Packet.temporary_stat_reset(removed))
+		session.send_to_client(SkillPackets.temporary_stat_reset(removed))
 
 
 ## Every update: resets the stats whose time is up, heals Recovery's ticks and ends the cooldowns that ran out.
@@ -200,13 +200,13 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 		if temporary.reset_stat(int(entry[0]), int(entry[1])):
 			removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 	if not removed.is_empty():
-		session.send_to_client(Packet.temporary_stat_reset(removed))
+		session.send_to_client(SkillPackets.temporary_stat_reset(removed))
 	_heal_recovery(server, session)
 	_drain_poison(server, session)
 	for skill_id: int in character.skill_cooldowns.keys():
 		if server.now_ms >= character.skill_cooldowns[skill_id]:
 			character.skill_cooldowns.erase(skill_id)
-			session.send_to_client(Packet.skill_cooldown(skill_id, 0))
+			session.send_to_client(SkillPackets.skill_cooldown(skill_id, 0))
 
 
 ## Poison drains its n HP every [constant POISON_TICK_MS] while it lasts, never below 1 HP (buffs.md 9: "the server
@@ -259,7 +259,7 @@ static func send_all(server: GameServer, session: ClientSession) -> void:
 			var entry: Array = temporary.indie[stat][reason]
 			entries[reason] = [entry[0], 0, _get_left(server, int(entry[1]))]
 		indie[stat] = entries
-	session.send_to_client(Packet.temporary_stat_set(regular, indie, temporary.extras.duplicate()))
+	session.send_to_client(SkillPackets.temporary_stat_set(regular, indie, temporary.extras.duplicate()))
 
 
 static func _get_left(server: GameServer, end: int) -> int:

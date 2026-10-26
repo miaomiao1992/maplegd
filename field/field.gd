@@ -972,7 +972,7 @@ func _ask_buff_expired() -> void:
 	if player_stats.temporary.get_expired(time_ms, BUFF_EXPIRED_MARGIN_MS).is_empty():
 		return
 	_buff_expired_asked_ms = time_ms
-	connection.send(Packet.buff_expired())
+	connection.send(SkillPackets.buff_expired())
 
 
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
