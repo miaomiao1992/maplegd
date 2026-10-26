@@ -10,7 +10,7 @@ extends RefCounted
 static func set_appearance(session: ClientSession, appearance: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	character.appearance = appearance.duplicate()
-	session.send_to_client(Packet.appearance_changed(character.appearance))
+	session.send_to_client(BeautyAlbumPackets.appearance_changed(character.appearance))
 	if session.field != null:
 		session.field.broadcast_others(session, Packet.user_look(character.id, character.get_look()))
 

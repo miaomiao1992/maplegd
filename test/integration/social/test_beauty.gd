@@ -27,7 +27,7 @@ func before_each() -> void:
 
 
 func album_request(action: int, tab: int, slot: int) -> Dictionary:
-	harness.send(styler, Packet.beauty_album(action, tab, slot))
+	harness.send(styler, BeautyAlbumPackets.beauty_album(action, tab, slot))
 	var replies: Array[Dictionary] = harness.step(styler, BeautyAlbum.GAP_MS)
 	return Harness.first_op(replies, Packet.BEAUTY_ALBUM_STATE)
 
@@ -106,9 +106,9 @@ func test_a_slot_past_the_open_ones_is_not_open() -> void:
 
 
 func test_requests_three_seconds_apart() -> void:
-	harness.send(styler, Packet.beauty_album(BeautyAlbum.SAVE, 0, 0))
+	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.SAVE, 0, 0))
 	harness.tick()
-	harness.send(styler, Packet.beauty_album(BeautyAlbum.SAVE, 2, 0))
+	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.SAVE, 2, 0))
 	var replies: Array[Dictionary] = harness.step(styler)
 	var states: Array[Dictionary] = Harness.with_op(replies, Packet.BEAUTY_ALBUM_STATE)
 	assert_eq(int(states[-1]["result"]), BeautyAlbum.TOO_SOON)

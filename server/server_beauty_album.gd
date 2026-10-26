@@ -21,7 +21,7 @@ static func get_album(character: ServerCharacter) -> Dictionary:
 
 ## Sends the album with [param result] for [param action] (0 for none).
 static func send(session: ClientSession, action: int = 0, result: int = BeautyAlbum.OK, tab: int = 0) -> void:
-	session.send_to_client(Packet.beauty_album_state(action, result, tab, get_album(session.character)))
+	session.send_to_client(BeautyAlbumPackets.beauty_album_state(action, result, tab, get_album(session.character)))
 
 
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:

@@ -666,18 +666,6 @@ static func sit_result(seat_id: int, chair_id: int) -> Dictionary:
 	return { "op": SIT_RESULT, "seat_id": seat_id, "chair_id": chair_id }
 
 
-static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
-	return { "op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot }
-
-
-static func beauty_album_state(action: int, result: int, tab: int, album: Dictionary) -> Dictionary:
-	return { "op": BEAUTY_ALBUM_STATE, "action": action, "result": result, "tab": tab, "album": album.duplicate(true) }
-
-
-static func appearance_changed(values: Dictionary) -> Dictionary:
-	return { "op": APPEARANCE, "appearance": values }
-
-
 static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:
 	return { "op": USER_EFFECT, "type": type, "town": town, "amount": amount }
 

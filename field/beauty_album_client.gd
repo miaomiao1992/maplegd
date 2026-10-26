@@ -83,7 +83,7 @@ func use_film(slot: int, item_id: int) -> void:
 	hud.ask_yes_no(
 		FILM_QUESTION % [item.item_name if item != null else "", open, open + 1],
 		func() -> void:
-			send(Packet.beauty_album(BeautyAlbum.FILM, tab, slot)),
+			send(BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, tab, slot)),
 	)
 
 
@@ -93,7 +93,7 @@ func _request(action: int, tab: int, slot: int) -> void:
 		hud.show_notice(TOO_SOON % ceili((BeautyAlbum.GAP_MS - (now - _last_request_ms)) / 1000.0))
 		return
 	_last_request_ms = now
-	send(Packet.beauty_album(action, tab, slot))
+	send(BeautyAlbumPackets.beauty_album(action, tab, slot))
 
 
 func _refresh() -> void:
