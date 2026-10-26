@@ -33,13 +33,12 @@ const RESERVED_TRANSFER_GAP_MS: int = 200
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
 const CANNOT_TELEPORT: String = "You cannot teleport from here."
-## Channel change messages (login-and-channels.md "Channel change" 3, 5). Assumed until traced: they go to the chat
-## log as system lines, and the generic refusal's wording.
+## The battle lock's line ([method is_battle_locked]; login-and-channels.md "Channel change" 3, 5). Assumed until
+## traced: it goes to the chat log as a system line.
 const IN_BATTLE: String = "You can't do that during battle. Please try again in %d sec."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
-## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
-## request blocks a new dialog, and the Safety Charm.
+## The pick-up key while dead (decomp/spec/field.md "Death and revive"; death.md): its text (StringPool, chat log).
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
@@ -70,8 +69,7 @@ const BUFF_EXPIRED_MARGIN_MS: int = 100
 var inventory: Dictionary[int, Dictionary] = { }
 ## The character's quests: records, the NPCs' quest lists and icons.
 var quests := ClientQuests.new()
-## The map's background music, kept playing across maps that use the same track.
-## The background music (crossfades; audio.md "BGM").
+## The map's background music, kept playing across maps that use the same track (crossfades; audio.md "BGM").
 var bgm := Bgm.new()
 ## The local character's name tag.
 var player_tag: NameTag
@@ -83,7 +81,7 @@ var skill_cooldowns: Dictionary[int, Array] = { }
 var _buff_expired_asked_ms: int = -BUFF_EXPIRED_GAP_MS
 ## The HP / MP regeneration requests' timers (a new map starts them over).
 var regen := RegenRequests.new()
-## The tombstone on the dead character, and until when a revive request blocks a new death dialog.
+## The tombstone on the dead character.
 var tombstone: Tombstone
 ## The map's hidden portals (pt 10 / 11), revealed near the character.
 var _hidden_portals: Array[MapPortal] = []
@@ -516,7 +514,7 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 
 ## Starts ticking [param mob] (already spawned in a life container).
 func add_mob(mob: Mob) -> void:
-	_follow_layer(mob, mob.playback)
+	follow_layer(mob, mob.playback)
 	mob.died.connect(field_mobs.on_mob_died.bind(mob))
 	mob.damage_shown.connect(show_damage)
 	mobs.append(mob)
@@ -600,7 +598,8 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 func _is_reserved_transfer_ready() -> bool:
 	if _reserved_portal == null or player == null:
 		return false
-	var on_portal: bool = portals.find_key_portal(int(player.controller.x), int(player.controller.y)) == _reserved_portal
+	var under: PortalData = portals.find_key_portal(int(player.controller.x), int(player.controller.y))
+	var on_portal: bool = under == _reserved_portal
 	return hud.exclusive_gate.can_send(player.stats.hp > 0, RESERVED_TRANSFER_GAP_MS) and on_portal
 
 
@@ -1113,7 +1112,7 @@ func _spawn_life() -> void:
 			placed.reparent(container, false)
 		var npc: Npc = placed
 		npc.spawn(space)
-		_follow_layer(npc, npc.playback)
+		follow_layer(npc, npc.playback)
 		npc.spoke.connect(npc_client.on_npc_spoke.bind(npc))
 		npc.get_citizen_line = npc_client.get_citizen_line
 		npcs.append(npc)
@@ -1139,7 +1138,7 @@ func add_npc(npc_id: int, at: Vector2i) -> Npc:
 	var container: Node2D = get_life_container(foothold.layer if foothold != null else 0)
 	container.add_child(npc)
 	npc.spawn(space)
-	_follow_layer(npc, npc.playback)
+	follow_layer(npc, npc.playback)
 	npc.spoke.connect(npc_client.on_npc_spoke.bind(npc))
 	npcs.append(npc)
 	LifeDrawOrder.sort(container)
@@ -1239,8 +1238,7 @@ func _spawn_player() -> void:
 	player.controller.path.begin(int(player.controller.x), int(player.controller.y), 0, 0)
 	player.controller.move_path_sent.connect(_on_move_path_sent)
 	player.controller.force_flush_check = _is_reserved_transfer_ready
-	# There is no chat window yet to show system messages in.
-	_follow_layer(player, player.controller)
+	follow_layer(player, player.controller)
 	player.reparent(get_life_container(player.controller.layer), false)
 
 
@@ -1264,19 +1262,14 @@ func set_world_hidden(world_hidden: bool) -> void:
 		content.process_mode = Node.PROCESS_MODE_DISABLED if world_hidden else Node.PROCESS_MODE_INHERIT
 
 
-## Keeps [param node] in the life container of [param controller]'s layer.
-func follow_layer(node: Node2D, controller: MovementController) -> void:
-	_follow_layer(node, controller)
-
-
-## Whether the local character (or its pet) may try for [param drop] ([method _may_pick_up]).
+## Whether the local character (or its pet) may try for [param drop] ([method FieldDrops.may_pick_up]).
 func may_pick_up(drop: DropView) -> bool:
 	return field_drops.may_pick_up(drop)
 
 
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
 ## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
-func _follow_layer(node: Node2D, controller: MovementController) -> void:
+func follow_layer(node: Node2D, controller: MovementController) -> void:
 	controller.layer_changed.connect(
 		func(layer: int) -> void:
 			_move_to_layer.call_deferred(node, get_life_container(layer)),
