@@ -68,7 +68,7 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 			{ "serial": randi() << 31 | randi(), "item_id": item.id, "sn": 0, "count": 1, "expire": 0, "data": stats }
 		)
 		won.append([item.id, int(pick.get("tier", 0))])
-	ServerCashShop._save_account(server, session)
+	ServerCashShop.save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.LOCKER, { "records": locker.duplicate(true) }))
 	session.send_to_client(
 		Packet.cash_shop_event(

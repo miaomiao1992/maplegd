@@ -504,8 +504,8 @@ func _end_cooldowns() -> void:
 ## [param from_pet]: the pet's pouch, which skips the item's own cooldown (pets.md "HP / MP pouch" 6).
 func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = false) -> void:
 	var character: ServerCharacter = session.character
-	var slot: int = int(message["slot"])
-	var item_id: int = int(message["item_id"])
+	var slot: int = int(message.get("slot", 0))
+	var item_id: int = int(message.get("item_id", 0))
 	var slots: Dictionary = character.inventory.tabs[ItemData.Tab.USE]
 	var item: ItemData = Assets.item(item_id)
 	if item_id == HOME_SCROLL:
@@ -763,7 +763,11 @@ func _change_key_map(session: ClientSession, preset: int, changes: Dictionary) -
 		return
 	var settings: KeySettingsData = session.character.key_settings
 	var bindings: Dictionary[int, Array] = settings.controller.bindings if pad else settings.presets[preset].bindings
-	for scan: int in changes:
+	for key: Variant in changes:
+		# A malformed change (not a code → [type, id] pair) is ignored.
+		if not key is int or not changes[key] is Array or (changes[key] as Array).size() < 2:
+			continue
+		var scan: int = key
 		# The controller map takes pad codes (the left stick and the stick clicks aren't bindable).
 		if pad and (scan < 0 or scan >= KeySettingsData.CONTROLLER_CODES):
 			continue
@@ -788,13 +792,18 @@ func _spend_sp(session: ClientSession, skill_id: int, count: int) -> void:
 		session.send_to_client(Packet.skill_changed({ }, true))
 
 
+static func _is_int(value: Variant) -> bool:
+	return value is int
+
+
 ## The id an item's cooldown is kept under: its shared group, or itself.
 static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
 
 
 func _handle(session: ClientSession, message: Dictionary) -> void:
-	match int(message.get("op", -1)):
+	var op: int = int(message.get("op", -1))
+	match op:
 		Packet.PARTY_REQUEST:
 			if world != null:
 				world.parties.handle_request(session, message)
@@ -847,7 +856,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.BEAUTY_ALBUM:
 			ServerBeautyAlbum.handle(self, session, message)
 		Packet.HOUSING:
-			ServerHousing.handle(self, session, message)
+			get_housing().handle(self, session, message)
 		Packet.CASH_SHOP:
 			ServerCashShop.handle(self, session, message)
 		Packet.PET:
@@ -864,38 +873,40 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			_logout(session)
 		Packet.DEBUG_SPAWN_MOB:
 			# A debug scene's extra mobs (debug builds only).
-			if OS.is_debug_build() and session.field != null:
+			var template_id: int = int(message.get("template_id", 0))
+			if OS.is_debug_build() and session.field != null and template_id > 0:
 				var field: ServerField = session.field
 				field.spawn_mob(
-					int(message["template_id"]),
-					int(message["x"]),
-					int(message["y"]),
-					field.space.get_foothold(int(message["foothold_id"])),
+					template_id,
+					int(message.get("x", 0)),
+					int(message.get("y", 0)),
+					field.space.get_foothold(int(message.get("foothold_id", 0))),
 					false,
 					-1,
 				)
 		Packet.ENTER_FIELD:
 			var first_stage: bool = session.field == null
+			var map_id: int = int(message.get("map_id", -1))
 			# After the first stage a client only enters the map the server sent it to.
-			if not first_stage and int(message["map_id"]) != session.pending_map_id:
+			if map_id < 0 or (not first_stage and map_id != session.pending_map_id):
 				return
 			# A loaded character starts in the map it was saved in: the client is sent there first.
 			var saved_map: int = session.character.map_id
-			if first_stage and saved_map > 0 and saved_map != int(message["map_id"]) and Assets.has_map(saved_map):
+			if first_stage and saved_map > 0 and saved_map != map_id and Assets.has_map(saved_map):
 				set_field(session, saved_map)
 				return
 			session.pending_map_id = -1
 			# A map change ends any conversation, shop, storage or craft (their windows are gone on the client).
 			leave_field(session)
 			# Where the character appears, for the others in the map.
-			var at: Dictionary = message.get("at", { })
+			var at: Dictionary = message.get("at", { }) if message.get("at") is Dictionary else { }
 			if not at.is_empty():
 				session.character.x = int(at.get("x", 0))
 				session.character.y = int(at.get("y", 0))
 				session.character.action = int(at.get("action", 0))
 				session.character.foothold = int(at.get("foothold", 0))
-			get_field(int(message["map_id"])).add_session(session)
-			session.character.map_id = int(message["map_id"])
+			get_field(map_id).add_session(session)
+			session.character.map_id = map_id
 			_start_clocks(session)
 			# The first stage brings the whole character (a loaded one replaces what the client started with).
 			if first_stage:
@@ -969,11 +980,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				)
 		Packet.TELEPORT_REPORT:
 			# Both portals must be in the map; the target becomes the character's position.
-			if session.field != null and session.field.has_portal(str(message["from"])) and session.field.has_portal(
-					str(message["to"])
-				):
-				session.character.x = int(message["to_x"])
-				session.character.y = int(message["to_y"])
+			var from: String = str(message.get("from", ""))
+			var to: String = str(message.get("to", ""))
+			if session.field != null and session.field.has_portal(from) and session.field.has_portal(to):
+				session.character.x = int(message.get("to_x", session.character.x))
+				session.character.y = int(message.get("to_y", session.character.y))
 		Packet.SHIP_REQUEST:
 			if session.field != null and not session.field.data.ship.is_empty():
 				var docked: bool = session.field.is_ship_docked()
@@ -1000,8 +1011,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# The others see the hit, its miss or guard (remote-players.md 21).
 			if session.field != null:
 				session.field.broadcast_others(session, Packet.user_hurt(session.character.id, message))
-			if int(message.get("result", Packet.HIT_RESULT_HIT)) != Packet.HIT_RESULT_HIT:
-				if int(message["result"]) == Packet.HIT_RESULT_MISS:
+			var result: int = int(message.get("result", Packet.HIT_RESULT_HIT))
+			if result != Packet.HIT_RESULT_HIT:
+				if result == Packet.HIT_RESULT_MISS:
 					ServerPassives.on_avoid(self, session)
 				return
 			session.character.last_active_ms = now_ms
@@ -1009,7 +1021,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# 2026-10-26).
 			player_shops.leave(session)
 			var alive: bool = session.character.stats.hp > 0
-			var changed: Array[String] = session.character.take_damage(int(message["damage"]))
+			var changed: Array[String] = session.character.take_damage(int(message.get("damage", 0)))
 			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(changed)))
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
@@ -1042,9 +1054,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.USE_ITEM:
 			_use_item(session, message)
 		Packet.HP_REGEN, Packet.MP_REGEN:
-			_regenerate(session, int(message["op"]) == Packet.HP_REGEN)
+			_regenerate(session, op == Packet.HP_REGEN)
 		Packet.GATHER_ITEMS, Packet.SORT_ITEMS:
-			_arrange_items(session, int(message["tab"]), int(message["op"]) == Packet.SORT_ITEMS)
+			_arrange_items(session, int(message.get("tab", -1)), op == Packet.SORT_ITEMS)
 		Packet.MESO_DROP:
 			if session.field != null:
 				session.field.handle_meso_drop(session, message)
@@ -1052,19 +1064,24 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.handle_chat(session, message)
 		Packet.ABILITY_UP:
-			_spend_ap(session, str(message["stat"]), int(message["amount"]))
+			_spend_ap(session, str(message.get("stat", "")), int(message.get("amount", 0)))
 		Packet.CHANGE_KEY_MAP:
-			_change_key_map(session, int(message["preset"]), message["changes"])
+			var changes: Variant = message.get("changes")
+			if changes is Dictionary:
+				_change_key_map(session, int(message.get("preset", -1)), changes)
 		Packet.SELECT_KEY_PRESET:
-			var preset: int = int(message["preset"])
+			var preset: int = int(message.get("preset", -1))
 			if preset >= 0 and preset < KeySettingsData.PRESETS:
 				session.character.key_settings.active = preset
 				session.send_to_client(Packet.key_preset(preset))
 		Packet.SET_PET_POTION:
 			_set_pet_potion(session, int(message.get("kind", -1)), int(message.get("item_id", 0)))
 		Packet.CHANGE_QUICK_SLOT_KEYS:
-			var keys: Array = message["keys"]
-			if keys.size() == KeyMapData.CLASSIC_QUICK_SLOTS.size():
+			var keys: Variant = message.get("keys")
+			if (
+				keys is Array and (keys as Array).size() == KeyMapData.CLASSIC_QUICK_SLOTS.size()
+				and (keys as Array).all(_is_int)
+			):
 				session.character.key_settings.quick_slot_keys.assign(keys)
 		Packet.NPC_TALK:
 			ServerNpcs.talk(self, session, message)
@@ -1079,11 +1096,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.SKILL_USE:
 			ServerBuffs.use_skill(self, session, message)
 		Packet.SKILL_CANCEL:
-			ServerBuffs.cancel(session, int(message["skill_id"]))
+			ServerBuffs.cancel(session, int(message.get("skill_id", 0)))
 		Packet.BUFF_EXPIRED:
 			# The update resets what has expired; the request needs no answer of its own.
 			pass
 		Packet.SKILL_UP:
-			_spend_sp(session, int(message["skill_id"]), int(message["count"]))
+			_spend_sp(session, int(message.get("skill_id", 0)), int(message.get("count", 0)))
 		_:
 			push_warning("The server can't handle message %s." % message)

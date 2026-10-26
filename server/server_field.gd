@@ -357,23 +357,26 @@ func spawn_mob(
 ## A controlled mob moved (CMob::SendMoveRequest): it is where the controller says, the move is relayed to the
 ## other clients (mobs.md 11), and the answer says whether it may attack, its MP and a skill to use.
 func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
-	var mob: ServerMob = mobs.get(int(message["id"]))
-	if mob == null or mob.controller != session:
+	var mob: ServerMob = mobs.get(int(message.get("id", 0)))
+	var sent: Variant = message.get("path", [])
+	if mob == null or mob.controller != session or not sent is Array:
 		return
+	var path: Array = sent
 	# Under an admin's mob vacuum the mobs are where its cursor snaps them, not where their AI walks.
 	if vacuum_session == session:
 		return
-	mob.x = int(message["x"])
-	mob.y = int(message["y"])
-	mob.foothold_id = int(message["foothold_id"])
-	var relayed: Dictionary = Packet.mob_moved(mob.id, int(message["action"]), message.get("path", []))
+	mob.x = int(message.get("x", mob.x))
+	mob.y = int(message.get("y", mob.y))
+	mob.foothold_id = int(message.get("foothold_id", mob.foothold_id))
+	var action: int = int(message.get("action", 0))
+	var relayed: Dictionary = Packet.mob_moved(mob.id, action, path)
 	for other: ClientSession in sessions:
 		if other != session:
 			other.send_to_client(relayed)
 	var answer: Dictionary = mob.handle_move(
-		int(message["action"]),
-		int(message["skill_id"]),
-		bool(message["wants_attack"]),
+		action,
+		int(message.get("skill_id", 0)),
+		bool(message.get("wants_attack", false)),
 		_server.now_ms,
 	)
 	var used: MobSkillData = answer.get("used")
@@ -442,12 +445,17 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
 	# The others see the attack as the attacker sent it, with its type (remote-players.md 20).
 	broadcast_others(session, Packet.user_attack(character.id, message))
-	_take_ammo(session, message.get("bullet", []))
+	var bullet: Variant = message.get("bullet", [])
+	_take_ammo(session, bullet if bullet is Array else [])
 	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
 	var no_damage: bool = used != null and SkillData.CLEARED_DAMAGE_PROCESS in used.get_process_types()
 	var critical: bool = false
-	for target: Dictionary in message.get("targets", []):
-		var mob: ServerMob = mobs.get(int(target["id"]))
+	var targets: Variant = message.get("targets", [])
+	for entry: Variant in targets if targets is Array else []:
+		if not entry is Dictionary:
+			continue
+		var target: Dictionary = entry
+		var mob: ServerMob = mobs.get(int(target.get("id", 0)))
 		if mob == null:
 			continue
 		if mob.controller == session:
@@ -462,7 +470,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if true in target.get("critical", []):
 			critical = true
 		if killed:
-			_kill(mob, session, last_delay)
+			kill(mob, session, last_delay)
 			continue
 		var landed: bool = damages.any(
 			func(value: Variant) -> bool:
@@ -526,14 +534,16 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 ## inventory operation.
 func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	var tab: int = int(message["tab"])
+	var tab: int = int(message.get("tab", 0))
 	if character.stats.hp <= 0:
 		session.send_to_client(Packet.inventory_operation(tab, { }, true))
 		return
-	var source: int = int(message["source"])
-	var destination: int = int(message["destination"])
+	var source: int = int(message.get("source", 0))
+	var destination: int = int(message.get("destination", 0))
 	if destination == 0:
-		_drop_from_inventory(session, tab, source, int(message["count"]), int(message["x"]), int(message["y"]))
+		var x: int = int(message.get("x", character.x))
+		var y: int = int(message.get("y", character.y))
+		_drop_from_inventory(session, tab, source, int(message.get("count", 1)), x, y)
 		return
 	if (tab == ItemData.Tab.EQUIP or tab == ItemData.Tab.DECO) and (source < 0 or destination < 0):
 		var moved: Dictionary = (
@@ -593,13 +603,13 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	var entry: Array = character.inventory.tabs[tab][slot]
 	var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 	var taken: Array = GameServer.consume(session, tab, slot, count, true)
-	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)
+	drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)
 
 
 ## A meso drop: [constant MESO_DROP_MIN] .. min(mesos, [constant MESO_DROP_MAX]), not while dead.
 func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	var amount: int = int(message["amount"])
+	var amount: int = int(message.get("amount", 0))
 	if (
 		character.stats.hp <= 0 or _is_drop_limited() or amount < MESO_DROP_MIN
 		or amount > mini(character.stats.meso, MESO_DROP_MAX)
@@ -608,7 +618,8 @@ func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 		return
 	character.stats.meso -= amount
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
-	_drop_from_character(character, 0, 1, amount, int(message["x"]), int(message["y"]))
+	var x: int = int(message.get("x", character.x))
+	drop_from_character(character, 0, 1, amount, x, int(message.get("y", character.y)))
 
 
 ## Whether the map forbids dropping (field-limit bit 22).
@@ -616,9 +627,27 @@ func _is_drop_limited() -> bool:
 	return data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_DROP != 0
 
 
+## Kept for server_dev_tools.gd until it calls [method drop_from_character].
+func _drop_from_character(
+	character: ServerCharacter,
+	item_id: int,
+	count: int,
+	meso: int,
+	x: int,
+	y: int,
+	stats: Dictionary = { },
+) -> void:
+	drop_from_character(character, item_id, count, meso, x, y, stats)
+
+
+## Kept for server_commands.gd until it calls [method kill].
+func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
+	kill(mob, killer, delay_ms)
+
+
 ## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
 ## [param stats]: an equip's own stats.
-func _drop_from_character(
+func drop_from_character(
 	character: ServerCharacter,
 	item_id: int,
 	count: int,
@@ -648,7 +677,7 @@ func _drop_from_character(
 ## Map chat: relayed to everyone on the map, the sender included, as a log line and a balloon; empty lines are
 ## dropped.
 func handle_chat(session: ClientSession, message: Dictionary) -> void:
-	var text: String = String(message.get("text", "")).left(CHAT_MAX_LENGTH)
+	var text: String = str(message.get("text", "")).left(CHAT_MAX_LENGTH)
 	# Only printable ASCII can be typed; a line with anything else isn't from a real client.
 	if text.strip_edges().is_empty() or not TextFilter.is_all_typable(text):
 		return
@@ -666,13 +695,14 @@ func handle_chat(session: ClientSession, message: Dictionary) -> void:
 
 ## A pickup request: the drop goes to the character when it may have it and it fits; mesos are added at once.
 func handle_pickup(session: ClientSession, message: Dictionary) -> void:
-	var drop: ServerDrop = drops.get(int(message["id"]))
+	var drop: ServerDrop = drops.get(int(message.get("id", 0)))
 	var character: ServerCharacter = session.character
 	# Every answer clears the client's exclusive request (drops.md 26), refusals with an empty stat change.
 	if drop == null or _server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character):
 		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 		return
-	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
+	var at := Vector2i(int(message.get("x", character.x)), int(message.get("y", character.y)))
+	if (at - Vector2i(drop.x, drop.y)).length() > PICKUP_REACH:
 		GameServer.unlock(session)
 		return
 	pick_up_for(session, drop, false)
@@ -825,7 +855,7 @@ func _assign_controller(mob: ServerMob) -> void:
 ## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: its
 ## "revive" mobs spawn (before it leaves, so the clients hold them until its death ends; mobs.md 5), it leaves
 ## (dying), its point waits to refill, its EXP is shared and its drops fall.
-func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
+func kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 	var revive: Variant = mob.data.get_info("revive", { })
 	if revive is Dictionary:
 		for index: int in revive.size():
@@ -847,7 +877,7 @@ func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 	_give_exp(mob)
 	# The killer's quests count the kill (assumed: CW's rule for who gets the credit isn't specified).
 	ServerQuests.count_kill(killer, mob.data.id)
-	_drop_loot(mob, killer.character, delay_ms)
+	drop_loot(mob, killer.character, delay_ms)
 
 
 ## Gives out [param mob]'s EXP (osmsdataexplorer.com "EXP", verified by the community; exp.md 6): each party (a
@@ -935,7 +965,7 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 ## them fall for [param owner], landing on the floor below [constant DROP_SPACING] apart, after [param delay_ms].
 ## Quest items drop only for an owner whose started quest still needs them, and a one-of-a-kind ("only") item not
 ## when the owner already holds it (drops.md 27).
-func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
+func drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
 	if table == null:
 		return
@@ -1103,9 +1133,9 @@ func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	)
 	if most <= 0:
 		return
-	var damage: int = clampi(int(message["reflect"]), 1, most)
+	var damage: int = clampi(int(message.get("reflect", 0)), 1, most)
 	if mob.damage(damage, session.character.id):
-		_kill(mob, session, 0)
+		kill(mob, session, 0)
 	elif int(mob.data.get_info("boss", 0)) == 0:
 		session.send_to_client(Packet.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 
@@ -1386,7 +1416,7 @@ func _tick_dots(now_ms: int) -> void:
 			if int(dot["ticks"]) <= 0:
 				mob.dots.erase(key)
 			if mob.damage(int(dot["damage"]), caster.character.id) and mobs.has(mob.id):
-				_kill(mob, caster, 0)
+				kill(mob, caster, 0)
 				break
 
 
@@ -1399,9 +1429,10 @@ func field_effect(subtype: int, fields: Dictionary = { }) -> void:
 ## The local character's movement path: its last element is where the character is now; the path goes to the
 ## others in the map to play back (movement.md "Client and server").
 func handle_user_move(session: ClientSession, message: Dictionary) -> void:
-	var path: Array = message.get("path", [])
-	if path.is_empty():
+	var sent: Variant = message.get("path", [])
+	if not sent is Array or (sent as Array).is_empty():
 		return
+	var path: Array = sent
 	var last: MovePath.Element = MovePath.Element.from_array(path[-1])
 	var character: ServerCharacter = session.character
 	character.x = last.x

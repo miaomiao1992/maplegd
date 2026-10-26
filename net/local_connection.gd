@@ -15,16 +15,18 @@ var _session: ClientSession
 var _login: LoginServer
 
 
-func _init(server: GameServer = null) -> void:
+## A connection to [param server] (the local one by default); with [param login], one that starts at that login
+## server ([method open_login]).
+func _init(server: GameServer = null, login: LoginServer = null) -> void:
 	_server = server if server != null else GameServer.get_local()
+	_login = login
+	if _login != null:
+		_session = _login.connect_client()
 
 
 ## A connection that starts at the in-process login server, like a network client at the login screen.
 static func open_login() -> LocalConnection:
-	var connection := LocalConnection.new()
-	connection._login = get_local_login()
-	connection._session = connection._login.connect_client()
-	return connection
+	return LocalConnection.new(null, get_local_login())
 
 
 ## The in-process login server, made on first use with its database ([constant LOCAL_DATABASE]).

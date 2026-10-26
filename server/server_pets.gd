@@ -421,7 +421,7 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 	var entry: Dictionary = PetData.get_for_level(data.foods, int(pet.get("level", 1))) if data != null else { }
 	_react(server, session, Reaction.FOOD, item_id, success, entry, false)
 	add_closeness(server, session, int(food.spec.get("incTameness", 0)) if success else -FULL_FOOD_LOSS)
-	_send_pet_item(session)
+	send_pet_item(session)
 
 
 ## Whether pet food [param food] lists pet [param pet_id] (its spec's "0", "1", … ids; a food listing none feeds any).
@@ -485,14 +485,19 @@ static func add_closeness(server: GameServer, session: ClientSession, amount: in
 	session.send_to_client(Packet.pet_event(Event.CLOSENESS, { "amount": after - before }))
 	if gained and session.field != null:
 		session.field.broadcast(Packet.pet_event(Event.LEVEL_UP, { "character_id": session.character.id }))
-	_send_pet_item(session)
+	send_pet_item(session)
 	# Only a level is worth a save of its own; the autosave and leaving the game keep the rest.
 	if gained:
 		server.save_character(session)
 
 
-## Resends the summoned pet's Cash slot (its record changed).
+## Kept for server_dev_tools.gd until it calls [method send_pet_item].
 static func _send_pet_item(session: ClientSession) -> void:
+	send_pet_item(session)
+
+
+## Resends the summoned pet's Cash slot (its record changed).
+static func send_pet_item(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	if character.pet_slot == 0:
 		return
@@ -541,7 +546,7 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 		return
 	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["name"] = trimmed
-	_send_pet_item(session)
+	send_pet_item(session)
 	var event: Dictionary = { "character_id": character.id, "name": trimmed }
 	if session.field != null:
 		session.field.broadcast(Packet.pet_event(Event.NAME, event))
@@ -577,7 +582,7 @@ static func _add_skill(server: GameServer, session: ClientSession, slot: int) ->
 		return
 	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["skill"] = skill | flag
-	_send_pet_item(session)
+	send_pet_item(session)
 	session.send_to_client(
 		Packet.pet_event(Event.SKILL_ADDED, { "item_id": item_id, "name": str(pet.get("name", "")) })
 	)
@@ -615,8 +620,8 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	var fullness: int = int(pet.get("fullness", MAX_FULLNESS)) - hunger
 	if fullness <= HUNGRY_FULLNESS:
 		pet["fullness"] = HOME_FULLNESS
-		_send_pet_item(session)
+		send_pet_item(session)
 		put_away(session, Hidden.HUNGER)
 	else:
 		pet["fullness"] = fullness
-		_send_pet_item(session)
+		send_pet_item(session)

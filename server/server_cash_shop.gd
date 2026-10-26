@@ -187,7 +187,7 @@ static func get_points(session: ClientSession) -> int:
 ## Sets the account's Maple Points (the clone's grant: editing the account) and saves the account.
 static func set_points(server: GameServer, session: ClientSession, points: int) -> void:
 	session.account_data[POINTS_KEY] = maxi(points, 0)
-	_save_account(server, session)
+	save_account(server, session)
 
 
 ## The account's cash locker records: {"serial", "item_id", "sn", "count", "expire" (unix ms, 0 for none), "data"
@@ -281,7 +281,7 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 		values[LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
 		session.character.quests.ex[quest_id] = Citizenship.format(values)
 		session.send_to_client(Packet.quest_ex(quest_id, session.character.quests.ex[quest_id]))
-	_save_account(server, session)
+	save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(Event.BOUGHT, { "sn": sn, "records": records }))
 	send_balance(session)
 
@@ -352,7 +352,7 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 		data[EXPIRE_KEY] = int(record["expire"])
 	slots[slot] = [item_id, int(record["count"]), data] if not data.is_empty() else [item_id, int(record["count"])]
 	locker.remove_at(index)
-	_save_account(server, session)
+	save_account(server, session)
 	server.save_character(session)
 	session.send_to_client(Packet.inventory_operation(tab, { slot: slots[slot] }))
 	session.send_to_client(Packet.cash_shop_event(Event.TO_INVENTORY, { "serial": serial, "tab": tab, "slot": slot }))
@@ -386,7 +386,7 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 	}
 	slots.erase(slot)
 	get_locker(session).append(record)
-	_save_account(server, session)
+	save_account(server, session)
 	server.save_character(session)
 	session.send_to_client(Packet.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
 	session.send_to_client(Packet.cash_shop_event(Event.TO_LOCKER, { "record": record.duplicate(true) }))
@@ -400,7 +400,7 @@ static func _delete(server: GameServer, session: ClientSession, serial: int) -> 
 		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
 		return
 	locker.remove_at(index)
-	_save_account(server, session)
+	save_account(server, session)
 	session.send_to_client(Packet.cash_shop_event(Event.DELETED, { "serial": serial }))
 
 
@@ -451,7 +451,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 					},
 				)
 			)
-			_save_account(server, session)
+			save_account(server, session)
 
 
 static func _find(locker: Array, serial: int) -> int:
@@ -461,6 +461,12 @@ static func _find(locker: Array, serial: int) -> int:
 	return -1
 
 
+## Kept for server_commands.gd until it calls [method save_account].
 static func _save_account(server: GameServer, session: ClientSession) -> void:
+	save_account(server, session)
+
+
+## Saves [param session]'s account data (its Maple Points, locker and the like) when there is a store.
+static func save_account(server: GameServer, session: ClientSession) -> void:
 	if session.account_id > 0 and server.store != null:
 		server.store.save_account(session.account_id, session.account_data)

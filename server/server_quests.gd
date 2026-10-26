@@ -424,7 +424,10 @@ static func _give_skills(session: ClientSession, act: Dictionary) -> void:
 	var learned: Dictionary = { }
 	for entry: Dictionary in QuestData.get_entries(act, "skill"):
 		var jobs: Variant = entry.get("job", { })
-		if jobs is Dictionary and not (jobs as Dictionary).is_empty() and not QuestChecks._job_allowed(jobs, stats.job):
+		if (
+			jobs is Dictionary and not (jobs as Dictionary).is_empty()
+			and not QuestChecks.is_job_allowed(jobs, stats.job)
+		):
 			continue
 		var skill_id: int = int(entry.get("id", 0))
 		# A profession's entry gives crafting EXP ("exp"), learning it at level 1 when new (the masters' quests).

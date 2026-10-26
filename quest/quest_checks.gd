@@ -110,7 +110,7 @@ static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_
 		return START_FAME
 	if not is_permanent_event(quest.id) and not _in_time_window(check, context.now):
 		return START_TIME_WINDOW
-	if check.has("job") and not _job_allowed(check["job"], context.job):
+	if check.has("job") and not is_job_allowed(check["job"], context.job):
 		return START_JOB
 	for entry: Dictionary in QuestData.get_entries(check, "item"):
 		if not _holds(context, entry):
@@ -224,7 +224,7 @@ static func _in_time_window(check: Dictionary, now: int) -> bool:
 
 
 ## Whether [param job] is in a "job" list (index → job id).
-static func _job_allowed(jobs: Variant, job: int) -> bool:
+static func is_job_allowed(jobs: Variant, job: int) -> bool:
 	if jobs is not Dictionary:
 		return true
 	for value: Variant in (jobs as Dictionary).values():

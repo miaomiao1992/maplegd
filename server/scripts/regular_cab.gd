@@ -40,7 +40,7 @@ func talk() -> void:
 	var beginner: bool = get_job() == 0
 	var text: String = (beginner_menu if beginner else menu) + "#b"
 	for index: int in destinations.size():
-		text += "\r\n#L%d##m%d# (%s mesos)#l" % [index, destinations[index][0], _format(_fare(index, beginner))]
+		text += "\r\n#L%d##m%d# (%s mesos)#l" % [index, destinations[index][0], format_amount(_fare(index, beginner))]
 	var choice: int = await ask_menu(text)
 	if choice < 0 or choice >= destinations.size():
 		return
@@ -49,7 +49,7 @@ func talk() -> void:
 	var answer: int = await ask_yes_no(
 		todo(
 			"You don't have anything else to do here, huh? Do you really want to go "
-			+ "to #b#m%d##k? It'll cost you #b%s mesos#k." % [map_id, _format(fare)]
+			+ "to #b#m%d##k? It'll cost you #b%s mesos#k." % [map_id, format_amount(fare)]
 		)
 	)
 	if answer == NO:
@@ -76,11 +76,11 @@ func _fare(index: int, beginner: bool) -> int:
 	return fare
 
 
-## [param amount] with thousands separators ("1,200").
-static func _format(amount: int) -> String:
-	var digits: String = str(amount)
+## [param amount] with thousands separators ("1,200", "-1,200").
+static func format_amount(amount: int) -> String:
+	var digits: String = str(absi(amount))
 	var result: String = ""
 	while digits.length() > 3:
 		result = "," + digits.substr(digits.length() - 3) + result
 		digits = digits.substr(0, digits.length() - 3)
-	return digits + result
+	return ("-" if amount < 0 else "") + digits + result

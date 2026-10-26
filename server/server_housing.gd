@@ -200,34 +200,36 @@ func relinquish(session: ClientSession) -> int:
 	return RESULT_OK
 
 
-static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
-	var housing: ServerHousing = server.get_housing()
+## A housing request from [param session] (this registry is [method GameServer.get_housing]'s).
+func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", 0)):
 		VISIT:
-			housing.visit(server, session, int(message.get("owner", 0)), str(message.get("password", "")))
+			visit(server, session, int(message.get("owner", 0)), str(message.get("password", "")))
 		NEIGHBORS:
-			housing.send_neighbors(session, int(message.get("list", LIST_RANDOM)), str(message.get("name", "")))
+			send_neighbors(session, int(message.get("list", LIST_RANDOM)), str(message.get("name", "")))
 		LIKE:
-			housing._like(session)
+			_like(session)
 		MANAGE_SAVE:
-			housing._save_management(session, message)
+			_save_management(session, message)
 		KICK_ALL:
-			housing._kick_all(server, session)
+			_kick_all(server, session)
 		DECORATION_SAVE:
-			housing._save_decoration(session, message.get("pieces", []))
+			var pieces: Variant = message.get("pieces", [])
+			if pieces is Array:
+				_save_decoration(session, pieces)
 		EDIT_MODE:
-			housing._edit_mode(session, bool(message.get("enter", false)))
+			_edit_mode(session, bool(message.get("enter", false)))
 		USE_FURNITURE:
-			housing._use_furniture(
+			_use_furniture(
 				session,
 				int(message.get("serial", 0)),
 				int(message.get("kind", 0)),
 				int(message.get("value", 0)),
 			)
 		RESET_FURNITURE:
-			housing._reset_furniture(session, int(message.get("serial", 0)))
+			_reset_furniture(session, int(message.get("serial", 0)))
 		EXPAND:
-			housing._expand(server, session, int(message.get("category", 0)))
+			_expand(server, session, int(message.get("category", 0)))
 
 
 ## The house of the field [param session] stands in (by its owner), {} outside houses.

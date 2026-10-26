@@ -28,7 +28,7 @@ func talk() -> void:
 	var answer: int = await ask_yes_no(
 		todo(
 			question + "The ant tunnel is located deep inside the dungeon at the "
-			+ "center of Victoria Island. Would you like to go there for #b%s mesos#k?" % RegularCab._format(fare)
+			+ "center of Victoria Island. Would you like to go there for #b%s mesos#k?" % RegularCab.format_amount(fare)
 		)
 	)
 	if answer == NO:

@@ -104,7 +104,7 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 		if skill_id == SkillData.HEAL:
 			_heal(session, target, skill, level, targets.size())
 		elif not movement:
-			_set_skill_stats(server, target, skill, level)
+			set_skill_stats(server, target, skill, level)
 		if target != session:
 			target.send_to_client(Packet.user_effect_affected(skill_id))
 			for other: ClientSession in target.field.sessions:
@@ -123,8 +123,13 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 
 
-## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
+## Kept for server_commands.gd and server_dev_tools.gd until they call [method set_skill_stats].
 static func _set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
+	set_skill_stats(server, session, skill, level)
+
+
+## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
+static func set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	var duration: int = (
 		TemporaryStats.NO_END if skill.id in TemporaryStats.TOGGLES else skill.get_value(level, "time") * 1000
