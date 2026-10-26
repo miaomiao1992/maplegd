@@ -25,8 +25,8 @@ func send_mail(mail_type: int, contents: Dictionary) -> int:
 	return int(ann.character.mail[-1]["id"])
 
 
-func claim(mail_id: int, action: int = Packet.MAIL_CLAIM) -> Array[Dictionary]:
-	harness.send(ann, Packet.mail(mail_id, action))
+func claim(mail_id: int, action: int = MailPackets.CLAIM) -> Array[Dictionary]:
+	harness.send(ann, MailPackets.mail(mail_id, action))
 	return harness.step(ann)
 
 
@@ -75,7 +75,7 @@ func test_claiming_an_item_adds_it_and_removes_the_mail() -> void:
 	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.SNAIL_SHELL, "count": 25 })
 	Harness.take(ann)
 	var replies: Array[Dictionary] = claim(mail_id)
-	assert_eq(mail_result(replies), Packet.MAIL_RESULT_ITEM)
+	assert_eq(mail_result(replies), MailPackets.RESULT_ITEM)
 	assert_eq(ann.character.inventory.count_item(Social.SNAIL_SHELL), 25)
 	assert_eq(ann.character.mail, [] as Array[Dictionary])
 	assert_eq(int(Harness.first_op(replies, Packet.MAIL_RESULT)["mail"]["count"]), 25)
@@ -91,7 +91,7 @@ func test_a_claimed_equip_without_stats_gets_fresh_ones() -> void:
 
 func test_claiming_mesos_is_capped() -> void:
 	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 500 })
-	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_MESOS)
+	assert_eq(mail_result(claim(mail_id)), MailPackets.RESULT_MESOS)
 	assert_eq(ann.character.stats.meso, 600)
 	ann.character.stats.meso = ServerCharacter.MESO_CAP - 10
 	claim(send_mail(Mail.TYPE_MESOS, { "mesos": 500 }))
@@ -100,43 +100,43 @@ func test_claiming_mesos_is_capped() -> void:
 
 func test_claiming_exp_gives_it() -> void:
 	var mail_id: int = send_mail(Mail.TYPE_EXP, { "exp": 5 })
-	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_EXP)
+	assert_eq(mail_result(claim(mail_id)), MailPackets.RESULT_EXP)
 	assert_eq(ann.character.stats.experience, 5)
 
 
 func test_a_full_tab_keeps_the_mail() -> void:
 	Social.fill_tab(ann, ItemData.Tab.ETC, Social.BLUE_SHELL)
 	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.SNAIL_SHELL, "count": 1 })
-	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_NO_ITEM)
+	assert_eq(mail_result(claim(mail_id)), MailPackets.RESULT_NO_ITEM)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_a_second_one_of_a_kind_item_keeps_the_mail() -> void:
 	Social.give(ann, Social.ZAKUM_HELMET)
 	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.ZAKUM_HELMET, "count": 1 })
-	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_NO_ITEM)
+	assert_eq(mail_result(claim(mail_id)), MailPackets.RESULT_NO_ITEM)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_a_letter_cannot_be_claimed_but_can_be_deleted() -> void:
 	var letter: int = send_mail(Mail.TYPE_LETTER, { })
-	assert_eq(mail_result(claim(letter)), Packet.MAIL_RESULT_FAILED)
+	assert_eq(mail_result(claim(letter)), MailPackets.RESULT_FAILED)
 	assert_eq(ann.character.mail.size(), 1)
-	assert_eq(claim(letter, Packet.MAIL_DELETE), [] as Array[Dictionary])
+	assert_eq(claim(letter, MailPackets.DELETE), [] as Array[Dictionary])
 	assert_eq(ann.character.mail.size(), 0)
 
 
 func test_only_letters_can_be_deleted() -> void:
 	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 1 })
-	claim(mail_id, Packet.MAIL_DELETE)
+	claim(mail_id, MailPackets.DELETE)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_unknown_mail_or_a_dead_character_fails() -> void:
-	assert_eq(claim(42), [Packet.mail_result(Packet.MAIL_RESULT_FAILED, 42)])
+	assert_eq(claim(42), [MailPackets.mail_result(MailPackets.RESULT_FAILED, 42)])
 	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 1 })
 	ann.character.stats.hp = 0
-	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_FAILED)
+	assert_eq(mail_result(claim(mail_id)), MailPackets.RESULT_FAILED)
 
 
 func test_the_whole_list_is_sent_on_entering_the_game() -> void:

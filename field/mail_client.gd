@@ -109,11 +109,11 @@ func _claim(mail: Dictionary) -> void:
 			CLAIM_QUESTION,
 			func() -> void:
 				if _can_request():
-					send(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM)),
+					send(MailPackets.mail(int(mail["id"]), MailPackets.CLAIM)),
 		)
 		return
 	if _can_request():
-		send(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM))
+		send(MailPackets.mail(int(mail["id"]), MailPackets.CLAIM))
 
 
 ## Deletes letter [param mail] after the question; it leaves the list before the request.
@@ -123,7 +123,7 @@ func _delete(mail: Dictionary) -> void:
 		func() -> void:
 			if _can_request():
 				_remove(int(mail["id"]))
-				send(Packet.mail(int(mail["id"]), Packet.MAIL_DELETE)),
+				send(MailPackets.mail(int(mail["id"]), MailPackets.DELETE)),
 	)
 
 
@@ -132,14 +132,14 @@ func _show_result(message: Dictionary) -> void:
 	var mail: Dictionary = message.get("mail", { })
 	var text: String = FAILED
 	match result:
-		Packet.MAIL_RESULT_ITEM:
+		MailPackets.RESULT_ITEM:
 			text = GOT_ITEM
-		Packet.MAIL_RESULT_MESOS:
+		MailPackets.RESULT_MESOS:
 			text = GOT_MESOS % TextFormat.group_digits(int(mail.get("mesos", 0)))
-		Packet.MAIL_RESULT_EXP:
+		MailPackets.RESULT_EXP:
 			text = GOT_EXP % int(mail.get("exp", 0))
-		Packet.MAIL_RESULT_NO_ITEM:
+		MailPackets.RESULT_NO_ITEM:
 			text = NO_ITEM
-	if result in [Packet.MAIL_RESULT_ITEM, Packet.MAIL_RESULT_MESOS, Packet.MAIL_RESULT_EXP]:
+	if result in [MailPackets.RESULT_ITEM, MailPackets.RESULT_MESOS, MailPackets.RESULT_EXP]:
 		_remove(int(message.get("mail_id", 0)))
 	hud.show_notice(text)

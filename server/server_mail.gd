@@ -44,12 +44,12 @@ static func send(character: ServerCharacter, mail: Dictionary, session: ClientSe
 	character.social["next_mail_id"] = int(stored["id"]) + 1
 	character.mail.append(stored)
 	if session != null:
-		session.send_to_client(Packet.mail_list([stored], true))
+		session.send_to_client(MailPackets.mail_list([stored], true))
 
 
 ## The whole list, on entering the game.
 static func send_list(session: ClientSession) -> void:
-	session.send_to_client(Packet.mail_list(session.character.mail, false))
+	session.send_to_client(MailPackets.mail_list(session.character.mail, false))
 
 
 ## A Mailbox request ([constant Packet.MAIL]: "mail_id", "action" claim / delete).
@@ -61,17 +61,17 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			return int(entry["id"]) == mail_id,
 	)
 	if index < 0 or character.stats.hp <= 0:
-		session.send_to_client(Packet.mail_result(Packet.MAIL_RESULT_FAILED, mail_id))
+		session.send_to_client(MailPackets.mail_result(MailPackets.RESULT_FAILED, mail_id))
 		return
 	var mail: Dictionary = character.mail[index]
-	if int(message.get("action", 0)) == Packet.MAIL_DELETE:
+	if int(message.get("action", 0)) == MailPackets.DELETE:
 		if int(mail["type"]) == Mail.TYPE_LETTER:
 			character.mail.remove_at(index)
 		return
 	var result: int = _claim(server, session, mail)
-	if result != Packet.MAIL_RESULT_FAILED and result != Packet.MAIL_RESULT_NO_ITEM:
+	if result != MailPackets.RESULT_FAILED and result != MailPackets.RESULT_NO_ITEM:
 		character.mail.remove_at(index)
-	session.send_to_client(Packet.mail_result(result, mail_id, mail))
+	session.send_to_client(MailPackets.mail_result(result, mail_id, mail))
 
 
 ## Gives [param mail]'s contents; the result for the client's line.
@@ -81,22 +81,22 @@ static func _claim(server: GameServer, session: ClientSession, mail: Dictionary)
 		Mail.TYPE_ITEM:
 			var item: ItemData = Assets.item(int(mail["item_id"]))
 			if item == null:
-				return Packet.MAIL_RESULT_FAILED
+				return MailPackets.RESULT_FAILED
 			if int(item.info.get("only", 0)) != 0 and character.inventory.has(item.id):
-				return Packet.MAIL_RESULT_NO_ITEM
+				return MailPackets.RESULT_NO_ITEM
 			var stats: Dictionary = mail.get("stats", { })
 			if stats.is_empty() and ItemData.get_tab(item.id) == ItemData.Tab.EQUIP:
 				stats = EquipSlots.make_stats(item.info)
 			if GameServer.give_item(session, item.id, maxi(int(mail["count"]), 1), stats).is_empty():
-				return Packet.MAIL_RESULT_NO_ITEM
-			return Packet.MAIL_RESULT_ITEM
+				return MailPackets.RESULT_NO_ITEM
+			return MailPackets.RESULT_ITEM
 		Mail.TYPE_MESOS:
 			# Anything past the cap is lost.
 			character.add_mesos(mini(int(mail["mesos"]), ServerCharacter.MESO_CAP - character.stats.meso))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
-			return Packet.MAIL_RESULT_MESOS
+			return MailPackets.RESULT_MESOS
 		Mail.TYPE_EXP:
 			var changed: Array[String] = character.gain_exp(int(mail["exp"]), server.exp_table)
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
-			return Packet.MAIL_RESULT_EXP
-	return Packet.MAIL_RESULT_FAILED
+			return MailPackets.RESULT_EXP
+	return MailPackets.RESULT_FAILED
