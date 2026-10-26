@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="5_cc4c7"]
 [ext_resource type="Script" path="res://avatar/avatar.gd" id="6_685im"]
 [ext_resource type="Script" path="res://ui/room_chat_log.gd" id="7_b5u8u"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_4fkp3"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_62ssm")
@@ -343,15 +344,6 @@ region = Rect2(408, 725, 39, 17)
 [sub_resource type="AtlasTexture" id="AtlasTexture_54"]
 atlas = ExtResource("2_62ssm")
 region = Rect2(367, 725, 39, 17)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4fkp3"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rtdq1"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b85ve"]
-content_margin_left = 0.0
 
 [node name="MapleChatWindow" type="Control" unique_id=327840156]
 layout_mode = 3
@@ -847,13 +839,8 @@ metadata/id = 2004
 
 [node name="Input" type="LineEdit" parent="." unique_id=402715457]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_4fkp3")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_rtdq1")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_b85ve")
-theme_override_fonts/font = ExtResource("4_ee5a1")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("7_4fkp3")
+theme_type_variation = &"BlackEdit"
 max_length = 70
 keep_editing_on_text_submit = true
 context_menu_enabled = false

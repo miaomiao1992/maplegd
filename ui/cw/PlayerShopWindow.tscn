@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://avatar/avatar.gd" id="5_jga8u"]
 [ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="6_sj5ew"]
 [ext_resource type="Script" path="res://ui/room_chat_log.gd" id="7_rg2do"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="8_v3ahn"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("2_lst41")
@@ -43,15 +44,6 @@ region = Rect2(403, 751, 89, 19)
 [sub_resource type="AtlasTexture" id="AtlasTexture_7"]
 atlas = ExtResource("2_lst41")
 region = Rect2(494, 751, 89, 19)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0slpj"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v3ahn"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gre5j"]
-content_margin_left = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_10"]
 atlas = ExtResource("2_lst41")
@@ -963,13 +955,8 @@ offset_left = 240.0
 offset_top = 387.0
 offset_right = 451.0
 offset_bottom = 402.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_0slpj")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_v3ahn")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_gre5j")
-theme_override_fonts/font = ExtResource("4_b1cxe")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("8_v3ahn")
+theme_type_variation = &"BlackEdit"
 max_length = 70
 keep_editing_on_text_submit = true
 context_menu_enabled = false

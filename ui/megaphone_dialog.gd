@@ -23,9 +23,8 @@ const EDIT_AT := Vector2(20, 56)
 const EDIT_SIZE := Vector2(224, 18)
 const CHECK_AT := Vector2(19, 94)
 ## Live (2026-10-25 megaphone captures): the check box art sits 2 px right and 1 px below its box, and the edit's text
-## 1 px lower than the LineEdit centers it.
+## 1 px lower than the LineEdit centers it ([constant UiTheme.BLACK_EDIT_INSET]).
 const CHECK_SHIFT := Vector2(2, 1)
-const EDIT_TEXT_DROP: float = 1.0
 const OK_FROM_CORNER := Vector2(106, 30)
 const CANCEL_FROM_CORNER := Vector2(56, 30)
 const MAX_LENGTH: int = 60
@@ -72,15 +71,9 @@ func build_extras() -> void:
 	var edit := LineEdit.new()
 	edit.name = String(EDIT)
 	edit.max_length = MAX_LENGTH
-	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 2.0
-		style.content_margin_top = EDIT_TEXT_DROP
-		edit.add_theme_stylebox_override(style_name, style)
+	UiTheme.apply(edit, UiTheme.BLACK_EDIT_INSET)
+	edit.position = EDIT_AT
+	edit.size = EDIT_SIZE
 	add_child(edit)
 	var check := UiCheckBox.new()
 	check.name = String(CHECK)
@@ -106,10 +99,6 @@ func _ready() -> void:
 			check.checked = not check.checked,
 	)
 	var edit: LineEdit = get_node(EDIT)
-	# Sized here: before entering the tree it would keep the theme's minimum height.
-	edit.position = EDIT_AT
-	edit.custom_minimum_size = Vector2.ZERO
-	edit.size = EDIT_SIZE
 	edit.text_submitted.connect(
 		func(_text: String) -> void:
 			_confirm(),

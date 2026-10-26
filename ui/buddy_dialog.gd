@@ -32,7 +32,6 @@ const MEMO_HINT: String = "Please enter a memo."
 const NICKNAME_HINT: String = "Please enter a nickname."
 const ACCOUNT_FRIEND: String = "Account Friend"
 const ACCOUNT_FRIEND_COLOR := Color8(0xCC, 0x33, 0x66)
-const HINT_COLOR := Color8(0xA5, 0xA5, 0xA5)
 const WIDTH: float = 266.0
 const FONT_SIZE: int = 12
 const LINE_PITCH: float = 15.0
@@ -128,8 +127,6 @@ func _ready() -> void:
 	for edit: Node in holder.get_children():
 		if edit is LineEdit:
 			LoginArt.ascii_only(edit)
-			# Saved a few px taller (its minimum outside the tree), so sized again here.
-			(edit as LineEdit).size = EDIT_SIZE
 	var account_friend: UiCheckBox = holder.get_node_or_null(^"AccountFriend")
 	if account_friend != null:
 		# Not saved with the scene: the box stays off (character buddies only).
@@ -227,22 +224,10 @@ static func _add_edit(holder: Control, edit_name: String, at: Vector2, hint: Str
 	holder.add_child(box)
 	var edit := LineEdit.new()
 	edit.name = edit_name
+	UiTheme.apply(edit, UiTheme.HINT_EDIT)
 	edit.max_length = max_length
 	edit.placeholder_text = hint
-	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"font_placeholder_color", HINT_COLOR)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	edit.add_theme_color_override(&"font_uneditable_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 4.0
-		edit.add_theme_stylebox_override(style_name, style)
-	# Outside the tree the overrides reach the minimum size only after this (else the size clamps to 31 px).
-	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
 	edit.position = at
-	edit.custom_minimum_size = Vector2.ZERO
 	edit.size = EDIT_SIZE
 	holder.add_child(edit)
 	return edit

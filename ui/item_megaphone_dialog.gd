@@ -30,8 +30,6 @@ const NO_ITEM: String = "You have not selected an item.\r\nAre you sure you stil
 const MAX_LENGTH: int = 60
 const NAME_WIDTH: int = 159
 const GUIDE_SIZE: int = 11
-## The message edits' font (live: Arial 11; the plain Megaphone's is 12).
-const EDIT_SIZE: int = 11
 ## Live: the names sit 2 px right and 2 px below ItemNamePos; the check box art 2 px right and 1 px below its box.
 const NAME_SHIFT := Vector2(2, 2)
 const CHECK_SHIFT := Vector2(2, 1)
@@ -113,15 +111,11 @@ func build_extras() -> void:
 			var edit := LineEdit.new()
 			edit.name = "Message%d" % index
 			edit.max_length = MAX_LENGTH
-			edit.add_theme_font_override(&"font", Assets.ui_font(EDIT_SIZE))
-			edit.add_theme_font_size_override(&"font_size", EDIT_SIZE)
-			edit.add_theme_color_override(&"font_color", Color.BLACK)
-			edit.add_theme_color_override(&"caret_color", Color.BLACK)
-			var text_at := Vector2(layout.get_vector("%s/edit:Message%d/ptText" % [root, index + 1]))
-			for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-				var style := StyleBoxEmpty.new()
-				style.content_margin_left = text_at.x
-				edit.add_theme_stylebox_override(style_name, style)
+			# Live: Arial 11 (the plain Megaphone's is 12), the text at ptText's x (2 in both layouts).
+			UiTheme.apply(edit, UiTheme.BLACK_EDIT_SMALL_INSET)
+			var edit_lt := Vector2(layout.get_vector("%s/edit:Message%d/lt" % [root, index + 1]))
+			edit.position = edit_lt
+			edit.size = Vector2(layout.get_vector("%s/edit:Message%d/rb" % [root, index + 1])) - edit_lt
 			group.add_child(edit)
 		var check := UiCheckBox.new()
 		check.name = "Whisper"
@@ -139,14 +133,8 @@ func _ready() -> void:
 	(get_node(NodePath(DOUBLE)) as CanvasItem).visible = double
 	var group: Control = get_node(NodePath(root))
 	size = (group.get_node(^"Background") as Control).size
-	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	for index: int in _get_slot_count():
 		var edit: LineEdit = group.get_node(NodePath("Message%d" % index))
-		var lt := Vector2(layout.get_vector("%s/edit:Message%d/lt" % [root, index + 1]))
-		# Sized here: before entering the tree it would keep the theme's minimum height.
-		edit.position = lt
-		edit.custom_minimum_size = Vector2.ZERO
-		edit.size = Vector2(layout.get_vector("%s/edit:Message%d/rb" % [root, index + 1])) - lt
 		edit.text_submitted.connect(
 			func(_text: String) -> void:
 				_confirm(),

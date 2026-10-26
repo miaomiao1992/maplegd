@@ -2,39 +2,12 @@
 
 [ext_resource type="Script" path="res://ui/player_shop_sell_dialog.gd" id="1_1hx3s"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/PlayerShop.png" id="2_vrjgx"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="3_6h2qi"]
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="4_55kgn"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="3_6h2qi"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_62"]
 atlas = ExtResource("2_vrjgx")
 region = Rect2(238, 471, 235, 145)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ukxdt"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c3g0g"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_32wkt"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c2wch"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_l48oy"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8uxnj"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wtgut"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_oek60"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_t21qa"]
-content_margin_left = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_63"]
 atlas = ExtResource("2_vrjgx")
@@ -101,13 +74,8 @@ offset_left = 123.0
 offset_top = 34.0
 offset_right = 224.0
 offset_bottom = 49.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_ukxdt")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_c3g0g")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_32wkt")
-theme_override_fonts/font = ExtResource("3_6h2qi")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("3_6h2qi")
+theme_type_variation = &"BlackEdit"
 max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false
@@ -118,13 +86,8 @@ offset_left = 123.0
 offset_top = 54.0
 offset_right = 224.0
 offset_bottom = 69.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_c2wch")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_l48oy")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_8uxnj")
-theme_override_fonts/font = ExtResource("3_6h2qi")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("3_6h2qi")
+theme_type_variation = &"BlackEdit"
 max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false
@@ -135,13 +98,8 @@ offset_left = 123.0
 offset_top = 74.0
 offset_right = 224.0
 offset_bottom = 89.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_wtgut")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_oek60")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_t21qa")
-theme_override_fonts/font = ExtResource("3_6h2qi")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("3_6h2qi")
+theme_type_variation = &"BlackEdit"
 max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false

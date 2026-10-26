@@ -36,7 +36,6 @@ const CHAT_WRAP_PREFIX: String = "  "
 ## The text's offset inside chat_lt (measured from live screenshots).
 const CHAT_INSET := Vector2(2, 2)
 const CHAT_WRAP_WIDTH: float = 222.0
-const EDIT_COLOR := Color8(0x55, 0x55, 0x55)
 const NAME_FONT_SIZE: int = 11
 const NAME_WIDTH: float = 83.0
 const LOCK_COLOR := Color(1, 1, 1, 0x80 / 255.0)
@@ -162,10 +161,9 @@ func build_extras() -> void:
 	add_child(scroll)
 	var input: LineEdit = RoomChatLog.make_input(INPUT_LIMIT)
 	input.name = String(INPUT)
-	input.add_theme_color_override(&"font_color", EDIT_COLOR)
+	UiTheme.apply(input, UiTheme.GRAY_EDIT)
 	var edit_lt := Vector2(layout.get_vector(ROOT + "vector:editChat_lt"))
 	input.position = edit_lt
-	input.custom_minimum_size = Vector2.ZERO
 	input.size = Vector2(layout.get_vector(ROOT + "vector:editChat_rb")) - edit_lt
 	add_child(input)
 	for button_name: String in ["trade", "reset", "coin", "enter", "claim"]:

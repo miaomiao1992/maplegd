@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Housing.png" id="2_gtdnm"]
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="3_kn1vo"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_mqyun"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="5_pjasg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_81"]
 atlas = ExtResource("2_gtdnm")
@@ -108,15 +109,6 @@ region = Rect2(513, 942, 12, 12)
 [sub_resource type="AtlasTexture" id="AtlasTexture_100"]
 atlas = ExtResource("2_gtdnm")
 region = Rect2(499, 942, 12, 12)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ahux0"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pjasg"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_axv8a"]
-content_margin_left = 0.0
 
 [node name="HouseSelectionPanel" type="Control" unique_id=1399355576]
 z_index = 200
@@ -294,13 +286,8 @@ offset_left = 47.0
 offset_top = 19.0
 offset_right = 91.0
 offset_bottom = 34.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_ahux0")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_pjasg")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_axv8a")
-theme_override_fonts/font = ExtResource("4_mqyun")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("5_pjasg")
+theme_type_variation = &"BlackEdit"
 max_length = 3
 keep_editing_on_text_submit = true
 context_menu_enabled = false

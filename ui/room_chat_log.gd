@@ -41,17 +41,7 @@ static func make_plain_input(limit: int) -> LineEdit:
 	input.max_length = limit
 	input.keep_editing_on_text_submit = true
 	input.context_menu_enabled = false
-	input.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	input.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	input.add_theme_color_override(&"font_color", Color.BLACK)
-	input.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 0.0
-		input.add_theme_stylebox_override(style_name, style)
-	# Outside the tree the overrides don't reach the minimum size yet (it stays the default theme's 31 px), so a size
-	# set before saving would be clamped.
-	input.notification(Control.NOTIFICATION_THEME_CHANGED)
+	UiTheme.apply(input, UiTheme.BLACK_EDIT)
 	return input
 
 

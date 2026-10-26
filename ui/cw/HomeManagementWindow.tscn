@@ -7,19 +7,11 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="5_oxdkm"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_w4gfb"]
 [ext_resource type="Script" path="res://ui/ui_combo_box.gd" id="7_lrowi"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_xr1vd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_10"]
 atlas = ExtResource("2_h53ad")
 region = Rect2(182, 1, 341, 341)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xr1vd"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4tawj"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phq0l"]
-content_margin_left = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_11"]
 atlas = ExtResource("2_h53ad")
@@ -382,13 +374,8 @@ offset_left = 138.0
 offset_top = 45.0
 offset_right = 288.0
 offset_bottom = 65.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_xr1vd")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_4tawj")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_phq0l")
-theme_override_fonts/font = ExtResource("6_w4gfb")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("7_xr1vd")
+theme_type_variation = &"BlackEdit"
 max_length = 20
 keep_editing_on_text_submit = true
 context_menu_enabled = false

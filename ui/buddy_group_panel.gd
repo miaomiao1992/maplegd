@@ -71,21 +71,10 @@ func build_extras() -> void:
 	add_child(head)
 	var edit := LineEdit.new()
 	edit.name = "Edit"
+	UiTheme.apply(edit, UiTheme.HINT_EDIT_NARROW)
 	edit.placeholder_text = HINT
 	edit.max_length = ServerBuddies.GROUP_NAME_MAX
-	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"font_placeholder_color", OFFLINE_COLOR)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 3.0
-		edit.add_theme_stylebox_override(style_name, style)
-	# Outside the tree the overrides reach the minimum size only after this (else the size clamps to 31 px).
-	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
 	edit.position = EDIT_RECT.position
-	edit.custom_minimum_size = Vector2.ZERO
 	edit.size = EDIT_RECT.size
 	add_child(edit)
 	var rows := Control.new()
@@ -112,8 +101,6 @@ func _ready() -> void:
 	if not has_node(ROWS):
 		return
 	_edit = get_node(^"Edit")
-	# Saved a few px taller (its minimum outside the tree), so sized again here.
-	_edit.size = EDIT_RECT.size
 	_edit.text = old_name
 	LoginArt.ascii_only(_edit)
 	_edit.text_changed.connect(

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="7_nqy1f"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="8_oa2ib"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_24.fnt" id="9_hvgy1"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="10_c3tr7"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_989"]
 atlas = ExtResource("4_o1rhk")
@@ -541,12 +542,6 @@ region = Rect2(1993, 1449, 16, 17)
 [sub_resource type="AtlasTexture" id="AtlasTexture_1118"]
 atlas = ExtResource("4_o1rhk")
 region = Rect2(1975, 1449, 16, 17)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_25g6p"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1120"]
 atlas = ExtResource("4_o1rhk")
@@ -1370,13 +1365,8 @@ color = Color(0, 0, 0, 1)
 
 [node name="Name" type="LineEdit" parent="." unique_id=1482345140]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_25g6p")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_25g6p")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_25g6p")
-theme_override_fonts/font = ExtResource("8_oa2ib")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_constants/minimum_character_width = 0
+theme = ExtResource("10_c3tr7")
+theme_type_variation = &"LoginEditTight"
 max_length = 12
 flat = true
 

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets_cw/ui/UserList.png" id="2_uvs07"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="3_qqord"]
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="4_ms42l"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="3_ms42l"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_56"]
 atlas = ExtResource("2_uvs07")
@@ -20,12 +21,6 @@ region = Rect2(453, 530, 222, 18)
 [sub_resource type="AtlasTexture" id="AtlasTexture_67"]
 atlas = ExtResource("2_uvs07")
 region = Rect2(1, 530, 218, 21)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m33cu"]
-content_margin_left = 3.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rir76"]
-content_margin_left = 3.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_59"]
 atlas = ExtResource("2_uvs07")
@@ -109,14 +104,9 @@ layout_mode = 0
 offset_left = 8.0
 offset_top = 45.0
 offset_right = 228.0
-offset_bottom = 76.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_m33cu")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_rir76")
-theme_override_fonts/font = ExtResource("3_qqord")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 68.0
+theme = ExtResource("3_ms42l")
+theme_type_variation = &"HintEditNarrow"
 placeholder_text = "Please enter a group name."
 max_length = 16
 

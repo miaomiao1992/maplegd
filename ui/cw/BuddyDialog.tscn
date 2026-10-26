@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets_cw/ui/UserList.png" id="6_a1w4b"]
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="7_eqxtu"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="8_hiscf"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_hiscf"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_10"]
 atlas = ExtResource("2_2r0js")
@@ -24,15 +25,6 @@ region = Rect2(1, 103, 266, 81)
 [sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("6_a1w4b")
 region = Rect2(221, 530, 230, 19)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_u4epp"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_as7kd"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j6868"]
-content_margin_left = 4.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_89"]
 atlas = ExtResource("8_hiscf")
@@ -85,42 +77,6 @@ region = Rect2(1, 637, 266, 20)
 [sub_resource type="AtlasTexture" id="AtlasTexture_15"]
 atlas = ExtResource("2_2r0js")
 region = Rect2(1, 1, 266, 100)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gm32l"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ios2s"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c1bk5"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yctlw"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j7dwp"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_krlgh"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qbboo"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4sap5"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2usk6"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5x1mv"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nx156"]
-content_margin_left = 4.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q5dog"]
-content_margin_left = 4.0
 
 [node name="BuddyDialog" type="Control" unique_id=486150925]
 layout_mode = 3
@@ -204,16 +160,9 @@ layout_mode = 0
 offset_left = 17.0
 offset_top = 78.0
 offset_right = 247.0
-offset_bottom = 101.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_u4epp")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_as7kd")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_j6868")
-theme_override_fonts/font = ExtResource("4_344hy")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 97.0
+theme = ExtResource("7_hiscf")
+theme_type_variation = &"HintEdit"
 placeholder_text = "Please enter a character name."
 max_length = 12
 
@@ -322,15 +271,8 @@ offset_left = 17.0
 offset_top = 44.0
 offset_right = 247.0
 offset_bottom = 63.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_gm32l")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_ios2s")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_c1bk5")
-theme_override_fonts/font = ExtResource("4_344hy")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("7_hiscf")
+theme_type_variation = &"HintEdit"
 max_length = 12
 editable = false
 
@@ -349,16 +291,9 @@ layout_mode = 0
 offset_left = 17.0
 offset_top = 66.0
 offset_right = 247.0
-offset_bottom = 89.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_yctlw")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_j7dwp")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_krlgh")
-theme_override_fonts/font = ExtResource("4_344hy")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 85.0
+theme = ExtResource("7_hiscf")
+theme_type_variation = &"HintEdit"
 placeholder_text = "Please enter a memo."
 max_length = 200
 
@@ -457,16 +392,9 @@ layout_mode = 0
 offset_left = 17.0
 offset_top = 64.0
 offset_right = 247.0
-offset_bottom = 87.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_qbboo")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_4sap5")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_2usk6")
-theme_override_fonts/font = ExtResource("4_344hy")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 83.0
+theme = ExtResource("7_hiscf")
+theme_type_variation = &"HintEdit"
 placeholder_text = "Please enter a character name."
 max_length = 12
 
@@ -485,16 +413,9 @@ layout_mode = 0
 offset_left = 17.0
 offset_top = 86.0
 offset_right = 247.0
-offset_bottom = 109.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_5x1mv")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_nx156")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_q5dog")
-theme_override_fonts/font = ExtResource("4_344hy")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_uneditable_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0.64705884, 0.64705884, 0.64705884, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 105.0
+theme = ExtResource("7_hiscf")
+theme_type_variation = &"HintEdit"
 placeholder_text = "Please enter a nickname."
 max_length = 12
 

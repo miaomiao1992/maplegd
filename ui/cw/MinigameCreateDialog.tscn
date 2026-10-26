@@ -7,28 +7,11 @@
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="5_aso78"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_mlklf"]
 [ext_resource type="Script" path="res://ui/ui_combo_box.gd" id="7_wo2p2"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="5_mlklf"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_5che8")
 region = Rect2(269, 422, 266, 181)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0bgqe"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jugyc"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5c5sl"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3ewbf"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e24dp"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sdpyn"]
-content_margin_left = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_89"]
 atlas = ExtResource("6_mlklf")
@@ -73,24 +56,6 @@ region = Rect2(412, 258, 41, 20)
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("2_5che8")
 region = Rect2(1, 422, 266, 208)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6fhaq"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p0st"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b64iq"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6n2tp"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rivnf"]
-content_margin_left = 0.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8jiqd"]
-content_margin_left = 0.0
 
 [node name="MinigameCreateDialog" type="Control" unique_id=2131243989]
 layout_mode = 3
@@ -139,13 +104,8 @@ offset_left = 24.0
 offset_top = 50.0
 offset_right = 243.0
 offset_bottom = 65.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_0bgqe")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_jugyc")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_5c5sl")
-theme_override_fonts/font = ExtResource("4_dj1vc")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("5_mlklf")
+theme_type_variation = &"BlackEdit"
 max_length = 30
 keep_editing_on_text_submit = true
 context_menu_enabled = false
@@ -180,13 +140,8 @@ offset_left = 118.0
 offset_top = 113.0
 offset_right = 246.0
 offset_bottom = 128.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_3ewbf")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_e24dp")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_sdpyn")
-theme_override_fonts/font = ExtResource("4_dj1vc")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("5_mlklf")
+theme_type_variation = &"BlackEdit"
 max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false
@@ -268,13 +223,8 @@ offset_left = 24.0
 offset_top = 50.0
 offset_right = 242.0
 offset_bottom = 65.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_6fhaq")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_5p0st")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_b64iq")
-theme_override_fonts/font = ExtResource("4_dj1vc")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("5_mlklf")
+theme_type_variation = &"BlackEdit"
 max_length = 30
 keep_editing_on_text_submit = true
 context_menu_enabled = false
@@ -309,13 +259,8 @@ offset_left = 118.0
 offset_top = 140.0
 offset_right = 246.0
 offset_bottom = 155.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_6n2tp")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_rivnf")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_8jiqd")
-theme_override_fonts/font = ExtResource("4_dj1vc")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme = ExtResource("5_mlklf")
+theme_type_variation = &"BlackEdit"
 max_length = 12
 keep_editing_on_text_submit = true
 context_menu_enabled = false

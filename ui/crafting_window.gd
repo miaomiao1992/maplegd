@@ -401,16 +401,7 @@ func _make_count_edit(layout: UiLayoutData) -> LineEdit:
 	edit.max_length = COUNT_LIMIT
 	edit.keep_editing_on_text_submit = true
 	edit.context_menu_enabled = false
-	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxEmpty.new()
-		style.content_margin_left = 0.0
-		edit.add_theme_stylebox_override(style_name, style)
-	# The overrides reach the minimum size only after this outside the tree (else the size clamps to 31 px).
-	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
+	UiTheme.apply(edit, UiTheme.BLACK_EDIT)
 	var lt := Vector2(layout.get_vector("edit:count/lt"))
 	edit.position = lt + COUNT_TEXT_OFFSET
 	edit.size = Vector2(layout.get_vector("edit:count/rb")) - lt

@@ -25,8 +25,6 @@ const WRAP_WIDTH: float = 230.0
 const FONT_SIZE: int = 12
 const EDIT_SIZE := Vector2(222, 18)
 const EDIT_FROM_BOTTOM: float = 63.0
-const EDIT_FILL := Color8(0xEE, 0xEE, 0xEE)
-const EDIT_BORDER := Color8(0xA5, 0xA1, 0x98)
 const OK_FROM_CORNER := Vector2(104, 31)
 const CANCEL_FROM_CORNER := Vector2(55, 31)
 const MAX_LENGTH: int = 12
@@ -83,19 +81,8 @@ func build_extras() -> void:
 	var edit := LineEdit.new()
 	edit.name = String(EDIT)
 	edit.max_length = MAX_LENGTH
-	edit.add_theme_font_override(&"font", Assets.ui_font(FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	for style_name: StringName in [&"normal", &"focus", &"read_only"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = EDIT_FILL
-		style.border_color = EDIT_BORDER
-		style.set_border_width_all(1)
-		style.content_margin_left = 3.0
-		style.content_margin_top = 0.0
-		style.content_margin_bottom = 0.0
-		edit.add_theme_stylebox_override(style_name, style)
+	UiTheme.apply(edit, UiTheme.BOXED_EDIT)
+	edit.size = EDIT_SIZE
 	add_child(edit)
 	for entry: Array in [[OK, "BtOK2"], [CANCEL, "BtCancel2"]]:
 		var button: TextureButton = UiSceneBuilder.make_state_button(basic, entry[1])
@@ -123,10 +110,7 @@ func _ready() -> void:
 	center.size = Vector2(WIDTH, height - BOTTOM_HEIGHT - top.size.y)
 	bottom.position = Vector2(0, height - BOTTOM_HEIGHT)
 	var edit: LineEdit = get_node(EDIT)
-	# Sized here: before entering the tree it would keep the theme's minimum height.
 	edit.position = Vector2(21, height - EDIT_FROM_BOTTOM)
-	edit.custom_minimum_size = Vector2.ZERO
-	edit.size = EDIT_SIZE
 	edit.max_length = text_limit
 	edit.text = last_name if remembers else ""
 	edit.caret_column = edit.text.length()

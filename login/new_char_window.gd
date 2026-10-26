@@ -139,17 +139,9 @@ func _add(parent: Node, node: Control, node_name: String) -> Control:
 ## starts 1 px in (the glyphs' own bearing), its baseline 11 px below the box's top (measured live).
 func _make_name_edit() -> LineEdit:
 	var edit := LineEdit.new()
-	var font: Font = Assets.ui_font(NAME_SIZE)
 	edit.max_length = int(_art.get_value(ART + "edit:edit_name/maxlen", CreationRules.NAME_MAX_LENGTH))
 	edit.flat = true
-	edit.add_theme_font_override(&"font", font)
-	edit.add_theme_font_size_override(&"font_size", NAME_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.WHITE)
-	edit.add_theme_constant_override(&"minimum_character_width", 0)
-	var empty := StyleBoxEmpty.new()
-	empty.set_content_margin_all(0)
-	for style: StringName in [&"normal", &"focus", &"read_only"]:
-		edit.add_theme_stylebox_override(style, empty)
+	UiTheme.apply(edit, UiTheme.LOGIN_EDIT_TIGHT)
 	return edit
 
 
@@ -201,8 +193,7 @@ func _ready() -> void:
 	_refresh()
 
 
-## Places and sizes the name box here, in the tree with its overrides (the default theme's minimum height would stick
-## otherwise).
+## Places and sizes the name box from the art and its font's metrics.
 func _size_name_edit() -> void:
 	var top_left := Vector2(_art.get_vector(ART + "edit:edit_name/lt"))
 	var bottom_right := Vector2(_art.get_vector(ART + "edit:edit_name/rb"))

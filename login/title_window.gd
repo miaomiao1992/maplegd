@@ -26,7 +26,6 @@ const CHECK: NodePath = ^"Check"
 const SAVE_LABEL: NodePath = ^"SaveLabel"
 const EDIT_SIZE := Vector2(186, 28)
 const EDIT_INSET: int = 6
-const EDIT_FONT_SIZE: int = 12
 const ACCOUNT_MAX: int = 64
 const PASSWORD_MAX: int = 16
 ## The password mask ([S] in the spec; asterisks as v83 and the launcher's masked ID show).
@@ -87,17 +86,12 @@ func _add(node: Control, node_name: String) -> void:
 
 func _make_edit(at: Vector2, max_length: int) -> LineEdit:
 	var edit := LineEdit.new()
+	# The theme puts its text EDIT_INSET px in.
+	UiTheme.apply(edit, UiTheme.LOGIN_EDIT)
 	edit.position = at - Vector2(EDIT_INSET, EDIT_INSET)
+	edit.size = EDIT_SIZE
 	edit.max_length = max_length
 	edit.flat = true
-	edit.add_theme_font_override(&"font", Assets.ui_font(EDIT_FONT_SIZE))
-	edit.add_theme_font_size_override(&"font_size", EDIT_FONT_SIZE)
-	edit.add_theme_color_override(&"font_color", Color.WHITE)
-	edit.add_theme_constant_override(&"minimum_character_width", 0)
-	var style := StyleBoxEmpty.new()
-	style.content_margin_left = EDIT_INSET
-	for box: StringName in [&"normal", &"focus", &"read_only"]:
-		edit.add_theme_stylebox_override(box, style)
 	return edit
 
 
@@ -106,9 +100,7 @@ func _ready() -> void:
 	_account = get_node(ACCOUNT)
 	_password = get_node(PASSWORD)
 	_check = get_node(CHECK)
-	# Sized here, in the tree with their overrides, or the default theme's minimum height sticks.
 	for edit: LineEdit in [_account, _password]:
-		edit.size = EDIT_SIZE
 		LoginArt.ascii_only(edit)
 		edit.text_submitted.connect(
 			func(_text: String) -> void:

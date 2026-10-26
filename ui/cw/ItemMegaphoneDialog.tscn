@@ -8,19 +8,11 @@
 [ext_resource type="Script" path="res://ui/ui_text.gd" id="6_68of8"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="7_ruwwl"]
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="8_nbyp5"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="8_wdpn4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_19"]
 atlas = ExtResource("2_6ns4g")
 region = Rect2(257, 1, 238, 216)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wdpn4"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6md0o"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_l6vxa"]
-content_margin_left = 2.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_20"]
 atlas = ExtResource("2_6ns4g")
@@ -57,24 +49,6 @@ region = Rect2(1, 524, 65, 19)
 [sub_resource type="AtlasTexture" id="AtlasTexture_36"]
 atlas = ExtResource("2_6ns4g")
 region = Rect2(1, 1, 254, 230)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rctxl"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rrm0n"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8rfgm"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7txth"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_unh8u"]
-content_margin_left = 2.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rlbdv"]
-content_margin_left = 2.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_28"]
 atlas = ExtResource("2_6ns4g")
@@ -163,13 +137,12 @@ max_width = 159
 
 [node name="Message0" type="LineEdit" parent="ItemMegaphone1" unique_id=642860854]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_wdpn4")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_6md0o")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_l6vxa")
-theme_override_fonts/font = ExtResource("4_wirno")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_left = 18.0
+offset_top = 129.0
+offset_right = 220.0
+offset_bottom = 148.0
+theme = ExtResource("8_wdpn4")
+theme_type_variation = &"BlackEditSmallInset"
 max_length = 60
 
 [node name="Whisper" type="Control" parent="ItemMegaphone1" unique_id=1533269522]
@@ -256,13 +229,12 @@ max_width = 159
 
 [node name="Message0" type="LineEdit" parent="ItemMegaphone2" unique_id=604985423]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_rctxl")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_rrm0n")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_8rfgm")
-theme_override_fonts/font = ExtResource("4_wirno")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_left = 64.0
+offset_top = 92.0
+offset_right = 238.0
+offset_bottom = 110.0
+theme = ExtResource("8_wdpn4")
+theme_type_variation = &"BlackEditSmallInset"
 max_length = 60
 
 [node name="Slot1" type="Control" parent="ItemMegaphone2" unique_id=1112990721]
@@ -287,13 +259,12 @@ max_width = 159
 
 [node name="Message1" type="LineEdit" parent="ItemMegaphone2" unique_id=1019311789]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_7txth")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_unh8u")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_rlbdv")
-theme_override_fonts/font = ExtResource("4_wirno")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_left = 64.0
+offset_top = 145.0
+offset_right = 238.0
+offset_bottom = 163.0
+theme = ExtResource("8_wdpn4")
+theme_type_variation = &"BlackEditSmallInset"
 max_length = 60
 
 [node name="Whisper" type="Control" parent="ItemMegaphone2" unique_id=1218168270]

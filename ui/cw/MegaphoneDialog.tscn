@@ -6,6 +6,7 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="4_lof4q"]
 [ext_resource type="Script" path="res://ui/ui_check_box.gd" id="5_cu83j"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="6_ae2r6"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="5_ae2r6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_3s0mj")
@@ -14,18 +15,6 @@ region = Rect2(1, 391, 266, 131)
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("2_3s0mj")
 region = Rect2(1, 233, 266, 156)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yv3r7"]
-content_margin_left = 2.0
-content_margin_top = 1.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bu6e3"]
-content_margin_left = 2.0
-content_margin_top = 1.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fm62e"]
-content_margin_left = 2.0
-content_margin_top = 1.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_89"]
 atlas = ExtResource("6_ae2r6")
@@ -112,13 +101,12 @@ font = ExtResource("4_lof4q")
 
 [node name="Edit" type="LineEdit" parent="." unique_id=1561534241]
 layout_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_yv3r7")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_bu6e3")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_fm62e")
-theme_override_fonts/font = ExtResource("4_lof4q")
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_left = 20.0
+offset_top = 56.0
+offset_right = 244.0
+offset_bottom = 74.0
+theme = ExtResource("5_ae2r6")
+theme_type_variation = &"BlackEditInset"
 max_length = 60
 
 [node name="Whisper" type="Control" parent="." unique_id=1740382171]
