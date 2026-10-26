@@ -704,11 +704,10 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 		return
 	if drop.meso > 0:
 		# At the meso cap the pickup is refused and the drop stays for others (drops.md 25, 28: CW refuses, never
-		# clamps); the picker sees SP 4791.
+		# clamps); the character sees SP 4791. A pet's refusal is silent like its others (it retries every 3 s, so
+		# a message would repeat in chat; a pet's request isn't exclusive, so nothing needs clearing).
 		if not character.add_mesos(drop.meso):
-			if by_pet:
-				session.send_to_client(Packet.pickup_result(Packet.PICKUP_MESO_CAP))
-			else:
+			if not by_pet:
 				_refuse_pickup(session, Packet.PICKUP_MESO_CAP)
 			return
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), not by_pet))
