@@ -11,7 +11,7 @@
 ## price, sold-out art), the avatars, tags, names, title, mesos and fee texts, the scroll bars, the chat log, the edit
 ## and the buttons.
 class_name PlayerShopWindow
-extends Control
+extends MapleWindow
 
 signal button_pressed(button_name: String)
 signal chat_requested(text: String)
@@ -77,9 +77,12 @@ var _avatars: Array[Avatar] = []
 var _list_scroll: UiScrollBar
 var _log: RoomChatLog
 var _input: LineEdit
-var _grab: Variant = null
 var _last_click_ms: int = 0
 var _last_click_row: int = -1
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> PlayerShopWindow:
@@ -413,7 +416,7 @@ func _on_submitted(text: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		var top_left: Vector2 = _vector("vector:entitylist_lt")
 		var bottom_right: Vector2 = _vector("vector:entitylist_rb")
 		if Rect2(top_left, bottom_right - top_left).has_point(click.position):
@@ -427,13 +430,12 @@ func _gui_input(event: InputEvent) -> void:
 				_last_click_ms = now
 				selected = index
 				refresh()
-		elif click.position.y < DRAG_HEIGHT:
-			_grab = click.position
+		else:
+			try_start_drag(click.position)
 	elif click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 	if click != null:
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()

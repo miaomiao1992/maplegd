@@ -11,7 +11,7 @@
 ## Double-clicking the selected slot gets / puts it; the wheel scrolls the grid under the cursor; the window drags
 ## by y < 85 (ui-drawing.md "Storage behavior"). Missing: the trade-block marks.
 class_name StorageWindow
-extends Control
+extends MapleWindow
 
 signal get_requested(tab: int, index: int, quantity: int)
 signal put_requested(tab: int, slot: int, item_id: int, quantity: int)
@@ -92,12 +92,14 @@ var _pending: bool = false
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click: String = ""
 
 var _repaint_queued: bool = false
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 ## Makes the layer's nodes again at the end of the frame (once, however many changes).
@@ -327,20 +329,17 @@ func _add_right(font: Font, text: String, right_top: Vector2) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		if _dragging:
-			position = WindowPlacement.drag(self, motion, _drag_offset)
+		if drag_to(motion):
 			return
 		_update_tool_tip(motion.position)
 		return
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
-		_dragging = false
+		end_drag()
 		return
 	if click == null or not click.pressed:
 		return
-	if click.button_index == MOUSE_BUTTON_LEFT and click.position.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = click.position
+	if click.button_index == MOUSE_BUTTON_LEFT and try_start_drag(click.position):
 		accept_event()
 		return
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:

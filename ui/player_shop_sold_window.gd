@@ -6,7 +6,7 @@
 ## (res://ui/<client>/PlayerShopSoldWindow.tscn, made by [method build_extras]) holds the art, the 4 entry rows (icon
 ## and three lines), the scroll bar and the close button.
 class_name PlayerShopSoldWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 
@@ -30,7 +30,10 @@ var total_sales: int = 0
 var total_received: int = 0
 var _layout: UiLayoutData
 var _scroll: UiScrollBar
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> PlayerShopSoldWindow:
@@ -167,13 +170,4 @@ func _show_entries() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

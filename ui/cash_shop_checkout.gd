@@ -9,7 +9,7 @@
 ## and Cancel (369, 154). The texts are the live screenshot's (their StringPool ids aren't known). Its scene
 ## (res://ui/<client>/CashShopCheckout.tscn, made by [method build_extras]) holds one row, copied per commodity.
 class_name CashShopCheckout
-extends Control
+extends MapleWindow
 
 ## Buy pressed: commodity SN → quantity.
 signal bought(counts: Dictionary)
@@ -36,7 +36,10 @@ const DRAG_HEIGHT: float = 20.0
 var catalog: CashShopData
 ## The rows: SN → quantity, in order.
 var counts: Dictionary = { }
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> CashShopCheckout:
@@ -313,13 +316,4 @@ static func _text(text_name: String, text: String, at: Vector2, font_size: int, 
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

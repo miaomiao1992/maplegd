@@ -11,7 +11,7 @@
 ## full). A click picks it up; a click on an inventory slot then takes it off there ([method take_held]). An
 ## inventory item held over a slot is put on that slot's part ([member inventory_held]).
 class_name EquipmentWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 ## The Beauty tab's Beauty Album button, and leaving the Beauty tab (it closes the album).
@@ -119,13 +119,14 @@ var _held_pet_potion: int = -1
 var _line_tip: LineToolTip
 var _line_text: String = ""
 
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 ## The worn item picked up: its position (0 for none).
 var _held_position: int = 0
 var _last_press_ms: int = -DOUBLE_CLICK_MS
 var _last_press_at := Vector2.ZERO
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> EquipmentWindow:
@@ -261,8 +262,8 @@ func _ready() -> void:
 	visibility_changed.connect(
 		func() -> void:
 			var parent := get_parent() as Control
-			if visible and not _placed and parent != null:
-				_placed = true
+			if visible and not placed and parent != null:
+				placed = true
 				position = ((parent.size - size) / 2.0).floor()
 			if not visible:
 				_let_go(),
@@ -382,11 +383,9 @@ func _gui_input(event: InputEvent) -> void:
 		if button.pressed:
 			_on_press(button.position)
 		else:
-			_dragging = false
+			end_drag()
 		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	drag_to(event as InputEventMouseMotion)
 
 
 func _on_press(at: Vector2) -> void:
@@ -415,8 +414,7 @@ func _on_press(at: Vector2) -> void:
 			_take_off(position_of)
 		return
 	if slot == null:
-		_dragging = at.y < DRAG_HEIGHT
-		_drag_offset = at
+		try_start_drag(at)
 		return
 	var held: Array = inventory_held.call()
 	if not held.is_empty():

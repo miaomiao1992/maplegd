@@ -14,7 +14,7 @@
 ## window drags by y < 64. After a sale a "Buy Back" tab (x 64) lists the stacks sold this session, each with its
 ## count and what it paid, bought back at that price after "Are you sure you want to buy it?" (live 2026-10-22).
 class_name ShopWindow
-extends Control
+extends MapleWindow
 
 signal buy_requested(index: int, item_id: int, quantity: int)
 signal sell_requested(tab: int, slot: int, item_id: int, quantity: int)
@@ -143,10 +143,12 @@ var _last_click_row: String = ""
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 
 var _repaint_queued: bool = false
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 ## Makes the layer's nodes again at the end of the frame (once, however many changes).
@@ -427,11 +429,11 @@ func _add_content() -> void:
 		_add_text(meso_font, MESO_FONT_SIZE, mesos, Vector2(MESO_RIGHT - meso_width, MESO_TOP), NORMAL_COLOR)
 
 
-## Draws image piece [param path] at −its origin, or at [param at] when [param placed].
-func _add_piece(path: String, at: Vector2, placed: bool = false) -> void:
+## Draws image piece [param path] at −its origin, or at [param at] when [param at_given].
+func _add_piece(path: String, at: Vector2, at_given: bool = false) -> void:
 	var piece: SpriteData = layout.get_canvas(path)
 	if piece != null:
-		UiNodeCanvas.texture(_canvas, piece.texture, at if placed else -Vector2(piece.origin))
+		UiNodeCanvas.texture(_canvas, piece.texture, at if at_given else -Vector2(piece.origin))
 
 
 func _add_item_icon(item_id: int, anchor: Vector2) -> void:
@@ -467,20 +469,17 @@ static func _get_item_name(item_id: int) -> String:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		if _dragging:
-			position = WindowPlacement.drag(self, motion, _drag_offset)
+		if drag_to(motion):
 			return
 		_update_tool_tip(motion.position)
 		return
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
-		_dragging = false
+		end_drag()
 		return
 	if click == null or not click.pressed:
 		return
-	if click.button_index == MOUSE_BUTTON_LEFT and click.position.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = click.position
+	if click.button_index == MOUSE_BUTTON_LEFT and try_start_drag(click.position):
 		accept_event()
 		return
 	if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:

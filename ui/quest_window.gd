@@ -23,7 +23,7 @@
 ## art, the notice, the scroll bar and the buttons; the rows are [constant ROWS] sets of nodes made once on its "Rows"
 ## layer ([QuestWindow.LineView]), filled after a change; in between only the animated icons' frames change.
 class_name QuestWindow
-extends Control
+extends MapleWindow
 
 ## The close button was pressed.
 signal close_requested
@@ -187,11 +187,8 @@ var _tab: int = Tab.AVAILABLE
 var _rows: Array[Row] = []
 var _collapsed: Dictionary[int, bool] = { }
 var _selected: int = -1
-var _placed: bool = false
 ## The checkbox row a press began on (−1: none), toggled when the release lands on it too.
 var _pressed_check: int = -1
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _scroll: UiScrollBar
 var _detail: TextureButton
 var _has_animated_icons: bool = false
@@ -202,6 +199,10 @@ var _line_views: Array[LineView] = []
 var _tab_pieces: Array[CanvasItem] = []
 
 var _repaint_queued: bool = false
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 ## Fills the rows' nodes at the end of the frame (once, however many changes).
@@ -304,8 +305,8 @@ func _on_visibility_changed() -> void:
 		# The panel closes with the list (Esc or the Quest key).
 		info_window.visible = false
 		return
-	if not _placed:
-		_placed = true
+	if not placed:
+		placed = true
 		position = FIRST_POSITION
 
 
@@ -734,14 +735,13 @@ func _show_text(label: UiText, font: Font, font_size: int, text: String, at: Vec
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	if drag_to(motion):
 		return
 	var click := event as InputEventMouseButton
 	if click == null:
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
-		_dragging = false
+		end_drag()
 		# The In Progress checkbox toggles on the button's release over the checkbox it was pressed on.
 		if _pressed_check >= 0 and _check_line_at(click.position) == _pressed_check:
 			var checked: Row = (
@@ -770,9 +770,7 @@ func _gui_input(event: InputEvent) -> void:
 		if Rect2(Vector2(TAB_X[tab], TAB_TOP), TAB_SIZE).has_point(click.position):
 			_select_tab(tab)
 			return
-	if click.position.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = click.position
+	if try_start_drag(click.position):
 		return
 	var line: int = int(floorf((click.position.y - ROW_TOP) / ROW_PITCH))
 	if line < 0 or line >= ROWS or click.position.x < 10 or click.position.x > 221:

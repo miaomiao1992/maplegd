@@ -13,7 +13,7 @@
 ## the result art, the avatars, the marks, tags, score panels and texts, the chat log, its scroll bar, the edit and the
 ## buttons.
 class_name MinigameWindow
-extends Control
+extends MapleWindow
 
 signal chat_requested(text: String)
 ## A button: "start", "ready", "draw", "forfeit", "expel", "undo", "leave".
@@ -106,7 +106,10 @@ var _layout: UiLayoutData
 var _avatars: Array[Avatar] = [null, null]
 var _log: RoomChatLog
 var _input: LineEdit
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> MinigameWindow:
@@ -450,9 +453,9 @@ func _on_submitted(text: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.position.y < DRAG_HEIGHT:
-			_grab = click.position
+		end_drag()
+		if click.position.y < drag_height:
+			start_drag(click.position)
 		elif in_game and kind == Packet.MINI_ROOM_OMOK:
 			var cell: Vector2i = get_cell_at(click.position)
 			if cell.x >= 0:
@@ -462,10 +465,9 @@ func _gui_input(event: InputEvent) -> void:
 			if index >= 0:
 				card_clicked.emit(index)
 	elif click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 	if click != null:
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()

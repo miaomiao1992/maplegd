@@ -100,9 +100,13 @@ static func save_option(id: int, value: Variant, _screen: Vector2) -> void:
 	config.save(CONFIG_PATH)
 
 
-## Window [param id]'s saved option (uiOpt<id>, at the root), or [param default]. [param _screen] is unused.
+## Window [param id]'s saved option (uiOpt<id>, at the root), or [param default] (which may be null). [param _screen]
+## is unused.
 static func load_option(id: int, _screen: Vector2, default: Variant) -> Variant:
-	return _get_config().get_value(ROOT_SECTION, "uiOpt%d" % id, default)
+	var config: ConfigFile = _get_config()
+	if not config.has_section_key(ROOT_SECTION, "uiOpt%d" % id):
+		return default
+	return config.get_value(ROOT_SECTION, "uiOpt%d" % id)
 
 
 ## Window [param id]'s saved position at the [param screen] resolution, clamped into ui.md 10's range, or null

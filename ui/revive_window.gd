@@ -6,7 +6,7 @@
 ## button moves right by "vector:town_center"'s x (58). Centered on screen, not modal, no keys, dragged anywhere off the
 ## buttons and kept on screen.
 class_name ReviveWindow
-extends Control
+extends MapleWindow
 
 ## REVIVE IN TOWN / REVIVE ON THE SPOT was clicked (the host decides whether the request goes out).
 signal town_pressed
@@ -36,8 +36,6 @@ const TOWN_SHIFT: String = "vector:town_center"
 
 var _spot_frames: Array[Texture2D] = []
 var _frame_ms: float = 0.0
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 
 
 ## The revive window for the current client: its saved scene, else one built from the converted image. Reviving on
@@ -156,9 +154,8 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = button.pressed
-		_drag_offset = button.position
+		end_drag()
+		if button.pressed:
+			start_drag(button.position)
 		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	drag_to(event as InputEventMouseMotion)

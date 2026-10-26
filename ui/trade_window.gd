@@ -12,7 +12,7 @@
 ## its top 20 px (assumed). Its scene (res://ui/<client>/TradeWindow.tscn, made by [method build_extras]) holds
 ## every part; the names, mesos, locks, items and chat are filled at run time.
 class_name TradeWindow
-extends Control
+extends MapleWindow
 
 signal trade_pressed
 signal cancel_pressed
@@ -73,7 +73,10 @@ var _avatars: Array[Avatar] = [null, null]
 var _slots: Array[Array] = [[], []]
 var _log: RoomChatLog
 var _input: LineEdit
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> TradeWindow:
@@ -420,13 +423,4 @@ func _on_submitted(text: String) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

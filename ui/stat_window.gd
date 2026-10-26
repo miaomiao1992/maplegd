@@ -16,7 +16,7 @@
 ## its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*, decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the
 ## mouse; a new field restarts the delay and leaving hides it. Missing: the cut name's own tooltip.
 class_name StatWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 ## Spend [param amount] AP on [param stat] (a [CharacterStats] property).
@@ -169,9 +169,10 @@ var tool_tip_layer: Control
 var _tool_tip: UiToolTip
 var _hovered: int = -1
 var _hovered_since_ms: int = 0
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> StatWindow:
@@ -301,9 +302,9 @@ func _hide_tool_tip() -> void:
 ## Centers Main on the screen the first time the window shows.
 func _place_first_time() -> void:
 	var parent := get_parent() as Control
-	if _placed or not visible or parent == null:
+	if placed or not visible or parent == null:
 		return
-	_placed = true
+	placed = true
 	position = ((parent.size - size) / 2.0).floor()
 
 
@@ -455,8 +456,7 @@ func _ask_amount(stat: String, stat_name: String) -> void:
 func _on_main_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = button.pressed and button.position.y < DRAG_HEIGHT
-		_drag_offset = button.position
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+		end_drag()
+		if button.pressed:
+			try_start_drag(button.position)
+	drag_to(event as InputEventMouseMotion)

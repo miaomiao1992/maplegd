@@ -29,7 +29,7 @@
 ## stat-change items (200, 201, 202, 205 xxxx) are used that way; ammo does nothing, and return scrolls (their own
 ## request) and scrolls (a target pick) aren't converted yet.
 class_name ItemWindow
-extends Control
+extends MapleWindow
 
 ## The window wants to close (its close button).
 signal close_requested
@@ -271,8 +271,6 @@ var release_equipment_held: Callable = func() -> void:
 ## 500 ms from the server's last answer, uses 200).
 var gate := ExclusiveGate.new()
 
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
 ## The palette in use mode (its Cash slot and id; 0 for none).
@@ -562,8 +560,7 @@ func _gui_input(event: InputEvent) -> void:
 				elif slot != 0:
 					_click_slot(slot)
 				elif DRAG_REGION.has_point(button.position):
-					_dragging = true
-					_drag_offset = button.position
+					start_drag(button.position)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				var step: int = -1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 				var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
@@ -571,7 +568,7 @@ func _gui_input(event: InputEvent) -> void:
 				_show_slots()
 		accept_event()
 	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = false
+		end_drag()
 	elif (
 		button != null and button.button_index == MOUSE_BUTTON_RIGHT
 		and _held_slot == 0 and current_tab == ItemData.Tab.DECO
@@ -581,9 +578,7 @@ func _gui_input(event: InputEvent) -> void:
 		if right_slot != 0 and inventory.get(ItemData.Tab.DECO, { }).has(right_slot):
 			stamp_exchange_wanted.emit(right_slot)
 		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	drag_to(event as InputEventMouseMotion)
 
 
 ## A click outside the window while holding an item drops it on the field (a click on another window would hand it

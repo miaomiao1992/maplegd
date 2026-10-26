@@ -21,7 +21,7 @@
 ## on A / B / X / Y / the D-pad also goes on that button's LT and RT layer slots, which can't be overwritten while their
 ## base button holds Jump.
 class_name KeyBindingWindow
-extends Control
+extends MapleWindow
 
 ## Ask the host for a yes / no question; [param on_yes] or [param on_no] runs.
 signal question_wanted(text: String, on_yes: Callable, on_no: Callable)
@@ -257,11 +257,12 @@ var _sent_quick_slot_keys: Array[int] = []
 ## The binding on the cursor and the key it came from (−1: the palette or outside).
 var _held: Array = []
 var _held_from: int = -1
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _last_click_ms: int = 0
 var _last_click_scan: int = -1
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> KeyBindingWindow:
@@ -401,8 +402,8 @@ func _on_visibility_changed() -> void:
 		put_back_held()
 		return
 	# First open at the default table's spot for window id 5 (ui.md 11: k = 12, (15k, 15k)).
-	if not _placed:
-		_placed = true
+	if not placed:
+		placed = true
 		position = DEFAULT_POSITION
 	if settings == null:
 		return
@@ -538,10 +539,8 @@ func _gui_input(event: InputEvent) -> void:
 			_on_left_click(button.position, scan)
 		accept_event()
 	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = false
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+		end_drag()
+	drag_to(event as InputEventMouseMotion)
 
 
 ## A click outside the window while a binding is held drops it there.
@@ -583,9 +582,7 @@ func _on_left_click(at: Vector2, scan: int) -> void:
 	if palette >= 0:
 		_click_palette(palette)
 		return
-	if at.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = at
+	try_start_drag(at)
 
 
 func _click_key(scan: int) -> void:

@@ -1879,26 +1879,15 @@ func _restore_placement(window: Control) -> void:
 	if not is_instance_valid(window) or _restored.has(window):
 		return
 	var saved: Variant = WindowPlacement.load_saved(_placement_ids[window], _root.size)
+	var maple_window := window as MapleWindow
 	if saved != null:
 		# The window's own first placement must not run again over it.
-		if "_placed" in window:
-			window.set("_placed", true)
+		if maple_window != null:
+			maple_window.placed = true
 		window.position = saved
-	# The quest helper's collapsed state is its option (uiOpt13; missing = collapsed).
-	if window is QuestHelper:
-		var helper := window as QuestHelper
-		var saved_collapsed: bool = int(WindowPlacement.load_option(_placement_ids[window], _root.size, 1)) != 0
-		if saved_collapsed != helper.collapsed:
-			helper.collapsed = saved_collapsed
-			helper.refresh()
-	# The minimap's state is its saved option (uiOpt4).
-	if window is MinimapWindow:
-		var minimap_window := window as MinimapWindow
-		var saved_state: int = int(
-			WindowPlacement.load_option(_placement_ids[window], _root.size, minimap_window.state)
-		)
-		if saved_state != minimap_window.state:
-			minimap_window.set_state(saved_state as MinimapWindow.State)
+	# A window's saved option (the quest helper's collapsed state, uiOpt13; the minimap's state, uiOpt4).
+	if maple_window != null:
+		maple_window.apply_saved_option(WindowPlacement.load_option(_placement_ids[window], _root.size, null))
 	_restored[window] = true
 
 

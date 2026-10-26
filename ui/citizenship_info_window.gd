@@ -12,7 +12,7 @@
 ## [method build_extras]) holds the art, the empty cover with its text, both rows (labels, values, gauge, percent,
 ## grade-up icon, badges), the scroll bar and the hide button.
 class_name CitizenshipInfoWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 
@@ -45,10 +45,13 @@ const HIDE: NodePath = ^"Hide"
 var records: Dictionary = { }
 var level: int = 0
 var _layout: UiLayoutData
-var _grab: Variant = null
 var _gauge_tip: TextToolTip
 var _icon_ms: float = 0.0
 var _scroll: UiScrollBar
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> CitizenshipInfoWindow:
@@ -349,16 +352,8 @@ func _update_badge(row_node: Control, group: String, grade: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
+	handle_title_drag(event)
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
 	if motion != null:
 		_update_gauge_tip(motion.position)
 

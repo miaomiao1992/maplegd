@@ -11,7 +11,7 @@
 ## tooltip; [method show_map] sizes the border to the image and fills the spots, and "Markers" holds the animated
 ## ring and arrow.
 class_name WorldMapWindow
-extends Control
+extends MapleWindow
 
 ## The close button was pressed.
 signal close_requested
@@ -47,15 +47,16 @@ var _helper: UiLayoutData
 ## The spots: {"at": Vector2 (window), "type": int, "maps": Array[int], "title": String}.
 var _spots: Array[Dictionary] = []
 var _current_spot: int = -1
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _tool_tip: WorldMapToolTip
 var _close: TextureButton
 var _markers: Control
 ## The current spot's ring and arrow.
 var _ring: TextureRect
 var _arrow: TextureRect
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> WorldMapWindow:
@@ -168,8 +169,8 @@ func show_map(shown_image: String, map_id: int) -> void:
 		)
 	_place_spots()
 	_markers.size = size
-	if not _placed:
-		_placed = true
+	if not placed:
+		placed = true
 		# Centered by default at every resolution (ui.md 11): the client centers an 800 × 600 box, giving (283, 84) at
 		# 1366 × 768 whatever the art's size (M).
 		position = ((WindowPlacement.get_screen(self) - DEFAULT_BOX) / 2.0).floor()
@@ -288,9 +289,7 @@ func get_spot_at(at: Vector2) -> int:
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		if _dragging:
-			position = WindowPlacement.drag(self, motion, _drag_offset)
-		else:
+		if not drag_to(motion):
 			_update_tool_tip(motion.position)
 		accept_event()
 		return
@@ -299,10 +298,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	accept_event()
 	if not click.pressed:
-		_dragging = false
-	elif click.position.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = click.position
+		end_drag()
+	else:
+		try_start_drag(click.position)
 
 
 func _notification(what: int) -> void:

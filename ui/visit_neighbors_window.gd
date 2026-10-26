@@ -8,7 +8,7 @@
 ## Its scene (res://ui/<client>/VisitNeighborsWindow.tscn, made by [method build_extras]) holds the art, the tabs, the
 ## search box and guide, the five rows, the scroll bar, the Visit buttons, the search edit and the close button.
 class_name VisitNeighborsWindow
-extends Control
+extends MapleWindow
 
 signal list_requested(list: int, wanted: String)
 signal visit_requested(owner: int, access: int, own: bool)
@@ -48,7 +48,10 @@ var _first: int = 0
 var _search: LineEdit
 var _visit_buttons: Array[TextureButton] = []
 var _last_search_ms: int = -SEARCH_GAP_MS
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> VisitNeighborsWindow:
@@ -310,7 +313,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		if click.pressed:
 			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab:category/lt"))
 			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab:category/rb"))
@@ -319,10 +322,9 @@ func _gui_input(event: InputEvent) -> void:
 				if picked != tab:
 					Sfx.play(self, "UI/Tab")
 					_show_tab(picked)
-			elif click.position.y < DRAG_HEIGHT:
-				_grab = click.position
+			else:
+				try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()

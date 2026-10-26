@@ -15,7 +15,7 @@
 ## [SkillToolTip] at once at the cursor + (0, 20), following the mouse and kept on screen. Missing: the cut book
 ## name's tooltip, dragging skills to keys.
 class_name SkillWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 ## Spend [param count] SP on [param skill_id].
@@ -85,9 +85,10 @@ var tool_tip_layer: Control
 var _tool_tip: SkillToolTip
 ## The row under the mouse, -1 for none.
 var _hovered_row: int = -1
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> SkillWindow:
@@ -240,9 +241,9 @@ func _ready() -> void:
 ## Centers the window the first time it shows (assumed, as the stat window).
 func _place_first_time() -> void:
 	var parent := get_parent() as Control
-	if _placed or not visible or parent == null:
+	if placed or not visible or parent == null:
 		return
-	_placed = true
+	placed = true
 	position = ((parent.size - size) / 2.0).floor()
 
 
@@ -358,8 +359,9 @@ func _gui_input(event: InputEvent) -> void:
 			_select_book(CharacterGrowth.get_books(stats.job)[tab])
 		accept_event()
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = button.pressed and button.position.y < DRAG_HEIGHT
-		_drag_offset = button.position
+		end_drag()
+		if button.pressed:
+			try_start_drag(button.position)
 	elif button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
 		var step: int = -1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1
@@ -369,8 +371,7 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null:
 		_set_hovered_row(_get_row_at(motion.position))
 		_place_tool_tip()
-		if _dragging:
-			position = WindowPlacement.drag(self, motion, _drag_offset)
+		drag_to(motion)
 
 
 func _notification(what: int) -> void:

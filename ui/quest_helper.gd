@@ -17,7 +17,7 @@
 ## 2026-10-23). Assumed: it opens at its default spot ((1142, 50) at 1366 × 768, else
 ## (W − 224, H − 718)); nothing is saved across sessions; no hover tooltips yet (the full name, "Register").
 class_name QuestHelper
-extends Control
+extends MapleWindow
 
 ## The list changed (the quest window's checkboxes and the detail's helper button follow it).
 signal changed
@@ -91,9 +91,6 @@ var added_ms: Dictionary[int, int] = { }
 ## Quests BtDelete excluded from auto adds this session.
 var excluded: Dictionary[int, bool] = { }
 
-var _placed: bool = false
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click_quest: int = -1
 var _bt_auto: TextureButton
@@ -416,9 +413,9 @@ func _content_height() -> int:
 
 func _place_first_time() -> void:
 	var parent := get_parent() as Control
-	if _placed or parent == null or parent.size == Vector2.ZERO:
+	if placed or parent == null or parent.size == Vector2.ZERO:
 		return
-	_placed = true
+	placed = true
 	var screen := Vector2i(parent.size)
 	position = Vector2(DEFAULT_SPOTS.get(screen, Vector2i(screen.x - 224, screen.y - 718)))
 
@@ -432,10 +429,27 @@ func _on_max() -> void:
 	_save_collapsed()
 
 
+## The collapsed state (uiOpt13).
+func get_saved_option() -> Variant:
+	return int(collapsed)
+
+
+## Takes the saved collapsed state [param value] (none saved: collapsed).
+func apply_saved_option(value: Variant) -> void:
+	var saved_collapsed: bool = int(value if value != null else 1) != 0
+	if saved_collapsed != collapsed:
+		collapsed = saved_collapsed
+		refresh()
+
+
 ## Saves the collapsed state as window 13's option (uiOpt13: per machine, ui.md 10).
 func _save_collapsed() -> void:
 	if get_parent() != null:
-		WindowPlacement.save_option(WindowPlacement.Id.QUEST_HELPER, int(collapsed), WindowPlacement.get_screen(self))
+		WindowPlacement.save_option(
+			WindowPlacement.Id.QUEST_HELPER,
+			get_saved_option(),
+			WindowPlacement.get_screen(self),
+		)
 
 
 func _on_delete(quest_id: int) -> void:
@@ -518,8 +532,7 @@ func _quest_at(y: float) -> int:
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	if drag_to(motion):
 		accept_event()
 		return
 	var click := event as InputEventMouseButton
@@ -527,11 +540,10 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	accept_event()
 	if not click.pressed:
-		_dragging = false
+		end_drag()
 		return
 	if click.position.y < (MIN_HEIGHT if size.y <= MIN_HEIGHT else TOP_HEIGHT):
-		_dragging = true
-		_drag_offset = click.position
+		start_drag(click.position)
 		return
 	var quest_id: int = _quest_at(click.position.y)
 	if quest_id == 0:

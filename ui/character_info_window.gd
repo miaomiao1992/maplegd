@@ -14,7 +14,7 @@
 ## (res://ui/<client>/CharacterInfoWindow.tscn, made by [method build_extras]) holds the art, the avatar, the texts
 ## and the buttons; the pet panel and the item list are their own scenes.
 class_name CharacterInfoWindow
-extends Control
+extends MapleWindow
 
 signal fame_requested(character_id: int, up: bool)
 signal party_requested(name_text: String)
@@ -65,11 +65,14 @@ var own: bool = false
 var fame_blocked: bool = false
 ## Whether the local character may invite (no party, or the leader).
 var can_invite: bool = true
-var _grab: Variant = null
 var _avatar: Avatar
 var _item_list: CharacterItemList
 var _background: TextureRect
 var _pet_panel: PetInfoPanel
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> CharacterInfoWindow:
@@ -283,13 +286,4 @@ func _on_button(button_name: String) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

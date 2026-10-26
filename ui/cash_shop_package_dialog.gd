@@ -6,7 +6,7 @@
 ## (Arial 12 black, wrapped at 140); "button:close" (379, 6) closes it, a hover shows the item's tooltip. Its scene
 ## (res://ui/<client>/CashShopPackageDialog.tscn, made by [method build_extras]) holds one row, copied per item.
 class_name CashShopPackageDialog
-extends Control
+extends MapleWindow
 
 const UI_NAME: String = "CashShopUI"
 const SCENE_NAME: String = "CashShopPackageDialog"
@@ -21,9 +21,12 @@ const DRAG_HEIGHT: float = 20.0
 ## A row's hover box (the entity's 188 × 41).
 const ROW_SIZE := Vector2(188, 41)
 
-var _grab: Variant = null
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> CashShopPackageDialog:
@@ -158,16 +161,8 @@ static func _text(text_name: String, at: Vector2, font_size: int, color: Color, 
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
+	handle_title_drag(event)
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
 	if motion != null:
 		_update_tip(motion.position)
 

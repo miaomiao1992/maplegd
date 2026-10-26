@@ -26,7 +26,7 @@
 ## Answers go out through [signal answered]: Say NEXT / PREV (OK = Next), YesNo and Accept YES / NO, Menu the item,
 ## AskNumber / AskText the value, and null when End Chat or Esc closed it.
 class_name NpcDialog
-extends Control
+extends MapleWindow
 
 ## The player answered (null: the dialog was closed); the dialog then frees itself.
 signal answered(type: int, answer: Variant)
@@ -148,7 +148,6 @@ var _input_text: String = ""
 var _input_selected: bool = true
 var _blink_ms: float = 0.0
 var _reveal_ms: float = 0.0
-var _drag_from: Variant = null
 var _answered: bool = false
 ## The keyboard-focused button, or null.
 var _focused: TextureButton
@@ -159,6 +158,10 @@ var _portrait_frame: int = -1
 var _portrait_ms: float = 0.0
 ## The portrait is mirrored unless the dialog's param has bit 0x08 (npcs.md "Script dialogs" 6, H 2026-10-23).
 var _portrait_mirrored: bool = true
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 ## A dialog of [param dialog_type] from NPC [param npc_id] showing [param text]; [param extra] holds the type's
@@ -587,6 +590,11 @@ func _scroll_to_step(first: int) -> void:
 	_text_view().scroll = bar.first * SCROLL_STEP
 
 
+## A drag step moves the dialog with the cursor, unsnapped.
+func _get_drag_position(motion: InputEventMouseMotion, grab: Vector2) -> Vector2:
+	return (position + motion.position - grab).round()
+
+
 func _gui_input(event: InputEvent) -> void:
 	# The wheel over the dialog scrolls the text a step a notch.
 	var wheel := event as InputEventMouseButton
@@ -603,16 +611,14 @@ func _gui_input(event: InputEvent) -> void:
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
 			_text_view().reveal_all()
-			_drag_from = null
-			if button.position.y < DRAG_HEIGHT:
-				_drag_from = button.position
+			end_drag()
+			try_start_drag(button.position)
 		else:
-			_drag_from = null
+			end_drag()
 		accept_event()
 		return
 	var motion := event as InputEventMouseMotion
-	if motion != null and _drag_from != null:
-		position = (position + motion.position - (_drag_from as Vector2)).round()
+	if drag_to(motion):
 		accept_event()
 
 

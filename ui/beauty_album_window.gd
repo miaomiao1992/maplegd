@@ -14,7 +14,7 @@
 ## [method build_extras]) holds the art, the tabs with their counts, the six slots (art, gender mark, swatch, name), the
 ## page count, each slot's clipped avatar and buttons, and the close button.
 class_name BeautyAlbumWindow
-extends Control
+extends MapleWindow
 
 signal action_requested(action: int, tab: int, slot: int)
 signal question_wanted(text: String, on_yes: Callable)
@@ -63,7 +63,10 @@ var gender: int = 0
 var tab: int = 0
 var page: int = 0
 var _layout: UiLayoutData
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> BeautyAlbumWindow:
@@ -411,7 +414,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		if click.pressed and _pick_page(click.position):
 			accept_event()
 			return
@@ -425,12 +428,11 @@ func _gui_input(event: InputEvent) -> void:
 					page = 0
 					Sfx.play(self, "UI/Tab")
 					refresh()
-			elif click.position.y < DRAG_HEIGHT:
-				_grab = click.position
+			else:
+				try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()
 	elif motion != null:
 		_update_locked_tip(motion.position, motion.global_position)

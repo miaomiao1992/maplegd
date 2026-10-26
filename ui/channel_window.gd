@@ -8,7 +8,7 @@
 ## the arrows move, skipping cells that can't be picked; it drags by its top 22 px. It shows only what the login's
 ## world list said.
 class_name ChannelWindow
-extends Control
+extends MapleWindow
 
 ## The player picked [param channel] to move to.
 signal change_requested(channel: int)
@@ -53,8 +53,10 @@ var _channels: Array = []
 var _current: int = -1
 var _selected: int = -1
 var _hovered: int = -1
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> ChannelWindow:
@@ -286,8 +288,7 @@ func _notification(what: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = WindowPlacement.drag(self, motion, _drag_offset)
+	if drag_to(motion):
 		accept_event()
 		return
 	var click := event as InputEventMouseButton
@@ -295,7 +296,6 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	accept_event()
 	if not click.pressed:
-		_dragging = false
-	elif click.position.y < DRAG_HEIGHT:
-		_dragging = true
-		_drag_offset = click.position
+		end_drag()
+	else:
+		try_start_drag(click.position)

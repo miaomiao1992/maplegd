@@ -9,7 +9,7 @@
 ## with SP 4691, closing the window unsaved. The scene (res://ui/<client>/Options.tscn, made by [method build_extras])
 ## holds every piece.
 class_name OptionsWindow
-extends Control
+extends MapleWindow
 
 ## Asks Yes / No [param text] (SP 6051): [param on_yes] / [param on_no] answer it.
 signal question_wanted(text: String, on_yes: Callable, on_no: Callable)
@@ -199,12 +199,14 @@ var _options: GameOptions
 var _snapshot: Dictionary = { }
 ## Values set in the window and not yet applied (the non-live controls), by key.
 var _pending: Dictionary[String, int] = { }
-var _dragging: bool = false
-var _drag_from := Vector2.ZERO
 var _tool_tip: TextToolTip
 var _burst_focused: bool = false
 ## The focused check, combo or slider (73d: a click focuses it, Tab / Shift+Tab cycle the shown tab's; no look).
 var _focus: Control
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> OptionsWindow:
@@ -752,6 +754,11 @@ func _close() -> void:
 	queue_free()
 
 
+## A drag step moves the window with the cursor, unsnapped.
+func _get_drag_position(motion: InputEventMouseMotion, grab: Vector2) -> Vector2:
+	return (position + motion.position - grab).floor()
+
+
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
@@ -762,16 +769,13 @@ func _gui_input(event: InputEvent) -> void:
 				if index != tab and index < TABS.size():
 					Sfx.play(self, "UI/Tab")
 					show_tab(index)
-			elif button.position.y < DRAG_HEIGHT:
-				_dragging = true
-				_drag_from = button.position
+			else:
+				try_start_drag(button.position)
 		else:
-			_dragging = false
+			end_drag()
 		accept_event()
 		return
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = (position + motion.position - _drag_from).floor()
+	drag_to(event as InputEventMouseMotion)
 
 
 func _input(event: InputEvent) -> void:

@@ -12,7 +12,7 @@
 ## meso and letter icons, title, time), the detail's icon, texts and body holder, the scroll bars, the buttons and
 ## the empty notice; the body's text pieces are made per mail.
 class_name MailboxWindow
-extends Control
+extends MapleWindow
 
 signal claim_requested(mail: Dictionary)
 signal delete_requested(mail: Dictionary)
@@ -57,7 +57,10 @@ var _body_scroll: UiScrollBar
 var _body: Array = []
 var _body_first: int = 0
 var _empty_layer: TextureRect
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> MailboxWindow:
@@ -449,7 +452,7 @@ func _on_button(button_name: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		var row_origin: Vector2 = _get_vector(LIST + "pos/vector:itemIcon") - Vector2(1, 1)
 		var row: int = floori((click.position.y - row_origin.y) / ROW_PITCH)
 		var in_list: bool = (
@@ -459,13 +462,12 @@ func _gui_input(event: InputEvent) -> void:
 		if in_list and _list_scroll.first + row < mails.size():
 			selected = _list_scroll.first + row
 			refresh()
-		elif click.position.y < DRAG_HEIGHT:
-			_grab = click.position
+		else:
+			try_start_drag(click.position)
 	elif click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 	if click != null:
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()

@@ -18,7 +18,7 @@
 ## (res://ui/<client>/UserListWindow.tscn, made by [method build_extras]) holds the art, tabs, buttons and labels;
 ## the rows are nodes on its "Party/Rows" holder.
 class_name UserListWindow
-extends Control
+extends MapleWindow
 
 signal close_requested
 ## The Display HP box was toggled.
@@ -90,7 +90,10 @@ var show_hp: bool = true
 var selected_id: int = 0
 var _layout: UiLayoutData
 var _font: Font
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> UserListWindow:
@@ -406,19 +409,17 @@ func _on_button(button_name: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		if click.pressed:
 			for slot: int in TAB_X.size():
 				if Rect2(Vector2(TAB_X[slot], SELECTED_TAB_TOP), TAB_SIZE).has_point(click.position):
 					select_tab(slot as Tab)
 					accept_event()
 					return
-			if click.position.y < DRAG_HEIGHT:
-				_grab = click.position
+			try_start_drag(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()
 
 

@@ -29,7 +29,7 @@
 ## margins, the scrolled canvas (one [AtlasTexture] whose region follows the scroll) and a pool of markers, reused and
 ## hidden when not needed.
 class_name MinimapWindow
-extends Control
+extends MapleWindow
 
 ## The player wants the World Map.
 signal world_map_requested
@@ -148,8 +148,6 @@ var _shown_markers: int = 0
 var _bt_map: TextureButton
 var _bt_max: TextureButton
 var _bt_min: TextureButton
-var _dragging: bool = false
-var _drag_offset := Vector2.ZERO
 var _tool_tip: MinimapToolTip
 ## The last hover found a portal (its own tooltip box).
 var _hovering_portal: bool = false
@@ -268,6 +266,11 @@ func set_map(data: MapData) -> void:
 	_place_markers()
 
 
+## A drag step snaps as every window's does, then stays on the screen.
+func _get_drag_position(motion: InputEventMouseMotion, grab: Vector2) -> Vector2:
+	return _clamp_to_screen(super(motion, grab))
+
+
 ## Keeps [param at] on the screen: the minimap is the only window clamped so (x in 0 .. W − w, y in 0 .. H − h;
 ## ui.md 9).
 func _clamp_to_screen(at: Vector2) -> Vector2:
@@ -275,11 +278,23 @@ func _clamp_to_screen(at: Vector2) -> Vector2:
 	return Vector2(clampf(at.x, 0.0, maxf(screen.x - size.x, 0.0)), clampf(at.y, 0.0, maxf(screen.y - size.y, 0.0)))
 
 
+## The minimap's state (uiOpt4).
+func get_saved_option() -> Variant:
+	return int(state)
+
+
+## Takes the saved state [param value] (none saved: the current one stays).
+func apply_saved_option(value: Variant) -> void:
+	var saved_state: int = int(value) if value != null else state
+	if saved_state != state:
+		set_state(saved_state as State)
+
+
 ## Changes to [param new_state] (State), saved as the window's uiOpt4 for this resolution.
 func set_state(new_state: State) -> void:
 	state = new_state
 	if get_parent() != null:
-		WindowPlacement.save_option(WindowPlacement.Id.MINIMAP, int(state), WindowPlacement.get_screen(self))
+		WindowPlacement.save_option(WindowPlacement.Id.MINIMAP, get_saved_option(), WindowPlacement.get_screen(self))
 	_relayout()
 	_place_markers()
 
@@ -668,8 +683,7 @@ func _get_portal_target(portal: PortalData) -> String:
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		position = _clamp_to_screen(WindowPlacement.drag(self, motion, _drag_offset))
+	if drag_to(motion):
 		accept_event()
 		return
 	if motion != null:
@@ -680,7 +694,6 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	accept_event()
 	if not click.pressed:
-		_dragging = false
+		end_drag()
 	else:
-		_dragging = true
-		_drag_offset = click.position
+		start_drag(click.position)

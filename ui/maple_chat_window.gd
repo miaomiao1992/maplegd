@@ -10,7 +10,7 @@
 ## lamps, the buttons, the scroll bar and three tag slots, each a tag, an avatar and a name) plus the shared edit and
 ## log, which move to the shown mode.
 class_name MapleChatWindow
-extends Control
+extends MapleWindow
 
 signal send_requested(text: String)
 signal invite_requested
@@ -61,13 +61,16 @@ var own_id: int = 0
 var members: Array = []
 var _page: int = 0
 var _new_chat: bool = false
-var _grab: Variant = null
 var _layout: UiLayoutData
 var _input: LineEdit
 ## The room log (kept across mode switches, like the input).
 var _log: RoomChatLog
 ## The scroll bars already given to the log.
 var _attached: Array[UiScrollBar] = []
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> MapleChatWindow:
@@ -379,13 +382,4 @@ func _on_input_key(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

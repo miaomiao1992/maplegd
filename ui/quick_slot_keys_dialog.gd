@@ -9,7 +9,7 @@
 ## revert (SP 1092) when something changed. The host centers it the first time (assumed: kept above the key binding
 ## window).
 class_name QuickSlotKeysDialog
-extends Control
+extends MapleWindow
 
 signal question_wanted(text: String, on_yes: Callable, on_no: Callable)
 ## Confirmed: the quick slot's 32 keys (when they changed) and the 3-row option.
@@ -121,7 +121,6 @@ var three_rows: bool = false
 var _original: Array[int] = []
 var _original_three_rows: bool = false
 var _waiting: int = -1
-var _placed: bool = false
 
 
 static func create() -> QuickSlotKeysDialog:
@@ -194,8 +193,8 @@ func _ready() -> void:
 	visibility_changed.connect(
 		func() -> void:
 			var parent := get_parent() as Control
-			if visible and not _placed and parent != null:
-				_placed = true
+			if visible and not placed and parent != null:
+				placed = true
 				position = ((parent.size - size) / 2.0).floor(),
 	)
 

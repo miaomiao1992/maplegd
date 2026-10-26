@@ -5,7 +5,7 @@
 ## (25, 40) plus the paragraph's top, the lines 16 apart (live) and the paragraphs marginText 10 apart. Its scene
 ## (res://ui/<client>/CashShopGuide.tscn, made by [method build_extras]) holds every line.
 class_name CashShopGuide
-extends Control
+extends MapleWindow
 
 const UI_NAME: String = "CashShopUI"
 const SCENE_NAME: String = "CashShopGuide"
@@ -17,7 +17,9 @@ const RED := Color8(0xFF, 0x66, 0x00)
 const MESSAGES: int = 11
 const DRAG_HEIGHT: float = 20.0
 
-var _grab: Variant = null
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> CashShopGuide:
@@ -93,13 +95,4 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
-		if click.pressed and click.position.y < DRAG_HEIGHT:
-			_grab = click.position
-		accept_event()
-	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
-		accept_event()
+	handle_title_drag(event)

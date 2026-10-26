@@ -22,7 +22,7 @@
 ## the art, tabs, header, the not-learned page, the list and panel entries, the buttons, the count box and the
 ## tooltip; [method refresh] fills and shows them.
 class_name CraftingWindow
-extends Control
+extends MapleWindow
 
 signal craft_requested(profession: int, key: int, additive: bool, count: int)
 signal cancel_requested
@@ -124,7 +124,10 @@ var _count_edit: LineEdit
 var _buttons: Dictionary[String, TextureButton] = { }
 var _tool_tip: MinimapToolTip
 var _gray: Material
-var _grab: Variant = null
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create(start_profession: int) -> CraftingWindow:
@@ -669,18 +672,16 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		if click.pressed:
-			if click.position.y < DRAG_HEIGHT:
-				_grab = click.position
+			if click.position.y < drag_height:
+				start_drag(click.position)
 			elif not _pick_tab(click.position) and not crafting:
 				_pick_recipe(click.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		if _grab != null:
-			position = WindowPlacement.drag(self, motion, _grab)
-		else:
+		if not drag_to(motion):
 			_update_tool_tip(motion.position)
 		accept_event()
 

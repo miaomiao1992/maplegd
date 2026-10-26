@@ -11,7 +11,7 @@
 ## scene (res://ui/<client>/PartyHpWindow.tscn, made by [method build_extras]) holds the frame and six rows (icon,
 ## name, bar, fill, graduation); [method set_rows] fills and places them.
 class_name PartyHpWindow
-extends Control
+extends MapleWindow
 
 const UI_NAME: String = "PartyHP"
 const SCENE_NAME: String = "PartyHpWindow"
@@ -40,8 +40,6 @@ const ROWS: NodePath = ^"Rows"
 
 ## One row per member, in slot order: {"character_id", "name", "leader", "online", "in_map", "fill"}.
 var rows: Array[Dictionary] = []
-var _placed: bool = false
-var _grab: Variant = null
 
 
 static func create() -> PartyHpWindow:
@@ -149,8 +147,8 @@ func _resize() -> void:
 		widest = maxf(widest, font.get_string_size(str(row["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 	var shown: int = mini(rows.size(), MAX_ROWS)
 	size = Vector2(maxf(MIN_WIDTH, ceilf(widest) + NAME_MARGIN), shown * ROW_HEIGHT + ROW_GAP)
-	if not _placed and get_parent() is Control:
-		_placed = true
+	if not placed and get_parent() is Control:
+		placed = true
 		position = (get_parent() as Control).size - DEFAULT_FROM_CORNER
 	_place_frame()
 	var holder: Control = get_node(ROWS)
@@ -217,11 +215,10 @@ func _place_frame() -> void:
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		_grab = null
+		end_drag()
 		if button.pressed:
-			_grab = button.position
+			start_drag(button.position)
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and _grab != null:
-		position = WindowPlacement.drag(self, motion, _grab)
+	if drag_to(motion):
 		accept_event()
