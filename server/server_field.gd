@@ -1223,12 +1223,12 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 		reactor["alive"] = false
 		var time: int = int(reactor["time"])
 		reactor["respawn_ms"] = now + time * 1000 if time > 0 else 0
-		_broadcast(Packet.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
+		_broadcast(ReactorPackets.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
 		_drop_reactor_loot(reactor, session.character)
 		return
 	reactor["next_hit_ms"] = now + delay
 	_broadcast(
-		Packet.reactor_change(
+		ReactorPackets.reactor_change(
 			reactor["object_id"],
 			next,
 			reactor["x"],
@@ -1242,7 +1242,7 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 
 
 func _reactor_enter_packet(reactor: Dictionary) -> Dictionary:
-	return Packet.reactor_enter(
+	return ReactorPackets.reactor_enter(
 		reactor["object_id"],
 		(reactor["template"] as ReactorTemplate).id,
 		reactor["state"],

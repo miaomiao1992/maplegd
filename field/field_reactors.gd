@@ -119,5 +119,5 @@ func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
 
 
 func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
-	field.connection.send(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
+	field.connection.send(ReactorPackets.reactor_hit(view.object_id, option, delay_ms, skill_id))
 	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, field.time_ms)

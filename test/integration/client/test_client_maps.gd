@@ -66,12 +66,12 @@ func test_hitting_a_reactor_changes_its_state_until_it_breaks() -> void:
 	var view: ReactorView = field.reactors[1]
 	var states: Array = []
 	for hit: int in 3:
-		client.connection.send(Packet.reactor_hit(1, 0, 0, 0))
+		client.connection.send(ReactorPackets.reactor_hit(1, 0, 0, 0))
 		client.step(34)
 		states.append([view.state, int(server.reactors[1]["state"])])
 	assert_eq(states, [[1, 1], [2, 2], [3, 3]], "client and server states per hit")
 	assert_true(field.drops.is_empty(), "no loot before it breaks")
-	client.connection.send(Packet.reactor_hit(1, 0, 0, 0))
+	client.connection.send(ReactorPackets.reactor_hit(1, 0, 0, 0))
 	client.step(3)
 	assert_false(bool(server.reactors[1]["alive"]), "the fourth hit breaks it")
 	assert_true(field.reactors.has(1), "listed while its last hit plays")

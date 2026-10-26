@@ -34,7 +34,7 @@ func test_hitting_a_reactor_until_it_breaks() -> void:
 	var reactor: Dictionary = session.field.reactors[1]
 	var trail: Array = []
 	for index: int in 10:
-		harness.send(session, Packet.reactor_hit(1, 0, 0, 0))
+		harness.send(session, ReactorPackets.reactor_hit(1, 0, 0, 0))
 		var replies: Array[Dictionary] = harness.step(session, 1000)
 		trail.append(Harness.ops(replies))
 		if not reactor["alive"]:
@@ -51,7 +51,7 @@ func test_reactor_hit_before_it_fades_in_is_ignored() -> void:
 	var session: ClientSession = harness.join("Hasty", REACTOR_MAP)
 	var reactor: Dictionary = session.field.reactors[1]
 	reactor["entered_ms"] = harness.server.now_ms
-	harness.send(session, Packet.reactor_hit(1, 0, 0, 0))
+	harness.send(session, ReactorPackets.reactor_hit(1, 0, 0, 0))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(int(reactor["state"]), 0)
 
