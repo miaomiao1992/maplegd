@@ -42,27 +42,33 @@ var _once: StringName = &""
 ## [param new_movement].
 static func create(new_pet_id: int, new_name: String, new_equip_id: int, new_movement: MovementController) -> PetView:
 	var view := PetView.new()
-	view.pet_id = new_pet_id
-	view.data = Assets.pet(new_pet_id)
-	view.name = "Pet"
-	view.movement = new_movement
-	view._body = Node2D.new()
-	view._body.name = "Body"
-	view.add_child(view._body)
-	view._body.add_child(view._sprite)
-	view._body.add_child(view._equip_sprite)
-	view._sprite.finished.connect(view._on_once_finished)
-	view.name_tag = NameTag.new()
-	# A pet with info "nameTag" uses UI/NameTag.img/pet/<n> (live: only 5000008-5000010); the rest the plain box.
-	if view.data != null and view.data.info.has("nameTag"):
-		view.name_tag.style_prefix = "pet/"
-		view.name_tag.style = int(view.data.info["nameTag"])
-	view.add_child(view.name_tag)
-	view.set_pet_name(new_name)
-	view.set_equip(new_equip_id)
-	view._track(new_movement)
-	view._show(DEFAULT_ACTION)
+	view.setup(new_pet_id, new_name, new_equip_id, new_movement)
 	return view
+
+
+## Sets up a new view as pet [param new_pet_id] called [param new_name] wearing [param new_equip_id] (0 for
+## none), moved by [param new_movement] (see [method create]).
+func setup(new_pet_id: int, new_name: String, new_equip_id: int, new_movement: MovementController) -> void:
+	pet_id = new_pet_id
+	data = Assets.pet(new_pet_id)
+	name = "Pet"
+	movement = new_movement
+	_body = Node2D.new()
+	_body.name = "Body"
+	add_child(_body)
+	_body.add_child(_sprite)
+	_body.add_child(_equip_sprite)
+	_sprite.finished.connect(_on_once_finished)
+	name_tag = NameTag.new()
+	# A pet with info "nameTag" uses UI/NameTag.img/pet/<n> (live: only 5000008-5000010); the rest the plain box.
+	if data != null and data.info.has("nameTag"):
+		name_tag.style_prefix = "pet/"
+		name_tag.style = int(data.info["nameTag"])
+	add_child(name_tag)
+	set_pet_name(new_name)
+	set_equip(new_equip_id)
+	_track(new_movement)
+	_show(DEFAULT_ACTION)
 
 
 func set_pet_name(new_name: String) -> void:

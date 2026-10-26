@@ -28,21 +28,26 @@ var _sprite := Sprite2D.new()
 ## A tombstone for a character at ([param x], [param y]) in [param space]; [param landed] skips the fall.
 static func drop(space: PhysicalSpace, x: int, y: int, landed: bool) -> Tombstone:
 	var tomb := Tombstone.new()
+	tomb.setup(space, x, y, landed)
+	return tomb
+
+
+## Sets up a new tombstone for a character at ([param x], [param y]) in [param space] (see [method drop]).
+func setup(space: PhysicalSpace, x: int, y: int, landed: bool) -> void:
 	var effects: SpriteAnimationSetData = Assets.effect(EFFECT)
 	if effects != null:
-		tomb._fall = effects.get_animation(FALL)
-		tomb._land = effects.get_animation(LAND)
-	tomb.landing = Vector2(x, y)
+		_fall = effects.get_animation(FALL)
+		_land = effects.get_animation(LAND)
+	landing = Vector2(x, y)
 	for side: int in SEARCH_SIDES:
 		var below: Array = space.find_foothold_below(x + side, y - SEARCH_RAISE)
 		if below[0] != null and int(below[1]) - (y - SEARCH_RAISE) <= SEARCH_DEPTH:
-			tomb.landing = Vector2(x + side, int(below[1]))
+			landing = Vector2(x + side, int(below[1]))
 			break
-	tomb._elapsed_ms = FALL_MS if landed else 0.0
-	tomb._sprite.centered = false
-	tomb.add_child(tomb._sprite)
-	tomb._show()
-	return tomb
+	_elapsed_ms = FALL_MS if landed else 0.0
+	_sprite.centered = false
+	add_child(_sprite)
+	_show()
 
 
 func _process(delta: float) -> void:

@@ -44,16 +44,17 @@ var rings: Dictionary = { }
 ## A character from an enter message's block ([method Packet.user_enter]) in [param space].
 static func create(info: Dictionary, space: PhysicalSpace) -> RemoteCharacter:
 	var character := RemoteCharacter.new()
-	character.character_id = int(info.get("character_id", 0))
-	character.character_name = str(info.get("name", ""))
-	character.level = int(info.get("level", 0))
-	character.job = int(info.get("job", 0))
-	character.name = "User%d" % character.character_id
-	character._spawn(info, space)
+	character.setup(info, space)
 	return character
 
 
-func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
+## Sets up a new character from an enter message's block (see [method create]).
+func setup(info: Dictionary, space: PhysicalSpace) -> void:
+	character_id = int(info.get("character_id", 0))
+	character_name = str(info.get("name", ""))
+	level = int(info.get("level", 0))
+	job = int(info.get("job", 0))
+	name = "User%d" % character_id
 	var x: int = int(info.get("x", 0))
 	var y: int = int(info.get("y", 0))
 	var action: int = int(info.get("action", 0))

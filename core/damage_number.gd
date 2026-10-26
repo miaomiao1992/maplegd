@@ -89,24 +89,41 @@ static func show_at(
 	if images == null:
 		return null
 	var number := DamageNumber.new()
-	# A character's Miss and guard never take the style; a mob's Miss only Blade's lack of rise.
-	var effect: int = get_effect() if styled and not (value == 0 and style != Style.DEALT) else 0
-	number._motion = effect % 3 as Motion
-	number._mini = effect >= MINI_FROM and value != 0
-	number._miss = value == 0
-	number._side = 1.0 if randi() % 2 == 0 else -1.0
-	var built: bool = (
-		number._build_miss(images, style, at, guard)
-		if value == 0
-		else number._build_digits(images, value, style, at, critical and style == Style.DEALT)
-	)
-	if not built:
+	if not number.setup(images, value, style, at, critical, guard, delay_ms, styled):
 		number.free()
 		return null
-	number._elapsed_ms = -delay_ms
-	number.visible = delay_ms <= 0
 	parent.add_child(number)
 	return number
+
+
+## Sets up a new number with the arguments of [method show_at] (minus the parent). Returns false when the client
+## data has no images for it.
+func setup(
+	images: DamageNumberData,
+	value: int,
+	style: Style,
+	at: Vector2i,
+	critical: bool = false,
+	guard: bool = false,
+	delay_ms: int = 0,
+	styled: bool = true,
+) -> bool:
+	# A character's Miss and guard never take the style; a mob's Miss only Blade's lack of rise.
+	var effect: int = get_effect() if styled and not (value == 0 and style != Style.DEALT) else 0
+	_motion = effect % 3 as Motion
+	_mini = effect >= MINI_FROM and value != 0
+	_miss = value == 0
+	_side = 1.0 if randi() % 2 == 0 else -1.0
+	var built: bool = (
+		_build_miss(images, style, at, guard)
+		if value == 0
+		else _build_digits(images, value, style, at, critical and style == Style.DEALT)
+	)
+	if not built:
+		return false
+	_elapsed_ms = -delay_ms
+	visible = delay_ms <= 0
+	return true
 
 
 ## The Damage Skin Effects option (0–5).
