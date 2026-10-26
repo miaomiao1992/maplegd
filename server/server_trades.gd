@@ -33,8 +33,6 @@ class Trade:
 
 
 const CELLS: int = 9
-## The most mesos one side may offer (social.md "Trade" 5).
-const MESO_OFFER_CAP: int = 499_999_999_999
 ## The fee on received mesos (social.md "Trade" 11: a flat 5%, rounded down; no tiers or minimum).
 const FEE_PERCENT: int = 5
 const TEXT_LIMIT: int = 70
@@ -228,7 +226,7 @@ func _put_mesos(session: ClientSession, amount: int) -> void:
 		return
 	var side: int = trade.get_side(session)
 	var stats: CharacterStats = session.character.stats
-	if trade.confirmed[side] or amount <= 0 or amount > stats.meso or trade.mesos[side] + amount > MESO_OFFER_CAP:
+	if trade.confirmed[side] or amount <= 0 or amount > stats.meso or trade.mesos[side] + amount > Trades.MESO_OFFER_CAP:
 		return
 	session.character.add_mesos(-amount)
 	trade.mesos[side] += amount

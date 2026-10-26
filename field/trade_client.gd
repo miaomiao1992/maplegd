@@ -216,7 +216,7 @@ func _ask_mesos() -> void:
 		HOW_MUCH,
 		0,
 		0,
-		ServerTrades.MESO_OFFER_CAP,
+		Trades.MESO_OFFER_CAP,
 		func(amount: int) -> void:
 			if amount > int(_get_self.call()["mesos"]):
 				_hud.show_notice(NOT_ENOUGH_MESOS)
