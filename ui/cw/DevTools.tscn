@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/dev_tools_window.gd" id="1_sbo6f"]
+
+[node name="DevTools" type="Control" unique_id=2057729990]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 460.0
+offset_bottom = 420.0
+script = ExtResource("1_sbo6f")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=341690635]
+layout_mode = 0
+offset_right = 460.0
+offset_bottom = 420.0
+
+[node name="Box" type="VBoxContainer" parent="Panel" unique_id=1291855432]
+layout_mode = 2
+
+[node name="TitleBar" type="HBoxContainer" parent="Panel/Box" unique_id=382992015]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Box/TitleBar" unique_id=1060186900]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+text = "Dev Tools (F8)"
+
+[node name="Close" type="Button" parent="Panel/Box/TitleBar" unique_id=949430393]
+layout_mode = 2
+text = "X"
+
+[node name="Tabs" type="TabContainer" parent="Panel/Box" unique_id=319516927]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Rates" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=726343366]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="exp_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=1579822865]
+layout_mode = 2
+
+[node name="@Label@5" type="Label" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=1067866705]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "EXP rate"
+
+[node name="exp_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/exp_rate_row" unique_id=972550185]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 1000.0
+step = 0.1
+value = 1.0
+suffix = "x"
+
+[node name="meso_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=253061509]
+layout_mode = 2
+
+[node name="@Label@8" type="Label" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=1195236628]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Meso rate"
+
+[node name="meso_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/meso_rate_row" unique_id=930466491]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 1000.0
+step = 0.1
+value = 1.0
+suffix = "x"
+
+[node name="drop_rate_row" type="HBoxContainer" parent="Panel/Box/Tabs/Rates" unique_id=483749779]
+layout_mode = 2
+
+[node name="@Label@11" type="Label" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=1095907501]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Drop rate"
+
+[node name="drop_rate" type="SpinBox" parent="Panel/Box/Tabs/Rates/drop_rate_row" unique_id=1009120699]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+max_value = 1000.0
+step = 0.1
+value = 1.0
+suffix = "x"
+
+[node name="drop_all" type="CheckButton" parent="Panel/Box/Tabs/Rates" unique_id=651398306]
+layout_mode = 2
+text = "Mobs drop everything they can"
+
+[node name="Cheats" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=2089400726]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="god_mode" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=16161478]
+layout_mode = 2
+text = "Godmode (no damage, no MP spent)"
+
+[node name="sure_scrolls" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1280713866]
+layout_mode = 2
+text = "Scrolls always succeed"
+
+[node name="freeze_pet" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=561679390]
+layout_mode = 2
+text = "Freeze pet fullness"
+
+[node name="Debug" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=1382174122]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="debug_info" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=838865548]
+layout_mode = 2
+text = "Show debug info (position, foothold, FPS, ping…)"
+
+[node name="hitboxes" type="CheckButton" parent="Panel/Box/Tabs/Debug" unique_id=131279890]
+layout_mode = 2
+text = "Show hitboxes, footholds and ladders"
+
+[node name="zoom_row" type="HBoxContainer" parent="Panel/Box/Tabs/Debug" unique_id=949591690]
+layout_mode = 2
+
+[node name="@Label@14" type="Label" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=1092619637]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Camera zoom"
+
+[node name="zoom" type="SpinBox" parent="Panel/Box/Tabs/Debug/zoom_row" unique_id=485888024]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+min_value = 0.25
+max_value = 4.0
+step = 0.05
+value = 1.0
+suffix = "x"

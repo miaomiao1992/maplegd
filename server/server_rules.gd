@@ -9,6 +9,9 @@ extends RefCounted
 const RULES_FILE: String = "res://server_rules.cfg"
 
 static var randomize_hp_mp: bool = true
+## Accounts that may use the admin dev tools whatever their GM flag ([code][admin] accounts[/code], names in any
+## case; stored lowercase): how the first admin is made.
+static var admin_accounts: PackedStringArray = []
 static var _loaded: bool = false
 
 
@@ -21,6 +24,9 @@ static func load_file(path: String = RULES_FILE) -> void:
 	if file.load(path) != OK:
 		return
 	randomize_hp_mp = bool(file.get_value("hp_mp", "randomize", randomize_hp_mp))
+	admin_accounts.clear()
+	for account: Variant in file.get_value("admin", "accounts", []):
+		admin_accounts.append(str(account).to_lower())
 
 
 ## A max HP / MP gain in [param low] .. [param high]: rolled with [param random], or [param high] when the rule is

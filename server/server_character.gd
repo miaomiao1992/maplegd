@@ -6,6 +6,8 @@ extends RefCounted
 
 var id: int = 0
 var stats: CharacterStats
+## An admin's dev-tool switches ([ServerDevTools]; never saved).
+var dev := DevSettings.new()
 var inventory := Inventory.new()
 ## Running item cooldowns: item id (or shared group id) → when it ends (server ms).
 var cooldowns: Dictionary[int, int] = {}
@@ -238,6 +240,9 @@ func get_max_mp() -> int:
 ## Takes [param amount] damage (HP never below 0). Under Magic Guard trunc(amount × n / 100) of it, at most the
 ## MP left, comes off MP instead (decomp/spec/buffs.md "Formulas"). Returns the stats it changed.
 func take_damage(amount: int) -> Array[String]:
+	# An admin's godmode takes nothing.
+	if dev.god_mode:
+		return []
 	amount = maxi(amount, 0)
 	var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
 	@warning_ignore("integer_division")
@@ -253,7 +258,9 @@ func take_damage(amount: int) -> Array[String]:
 ## Spends [param hp_cost] HP and [param mp_cost] MP (a skill's cost; never below 0).
 func spend(hp_cost: int, mp_cost: int) -> void:
 	stats.hp = maxi(stats.hp - maxi(hp_cost, 0), 0)
-	stats.mp = maxi(stats.mp - maxi(mp_cost, 0), 0)
+	# An admin's godmode spends no MP.
+	if not dev.god_mode:
+		stats.mp = maxi(stats.mp - maxi(mp_cost, 0), 0)
 
 
 ## The values of [param keys] (stat names), for a stat change message.

@@ -44,6 +44,7 @@ func join(starting_stats: CharacterStats, equipment: Array[int], items: Dictiona
 	if _session != null:
 		return
 	_session = _server.connect_client(starting_stats, equipment, items)
+	_session.local = true
 	character_id = _session.character.id
 
 

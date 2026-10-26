@@ -301,6 +301,8 @@ var maple_chat_client: MapleChatClient
 ## Trade: the room, its window and invites.
 var trade_client: TradeClient
 var report_client: ReportClient
+## The admin dev tools (F8; [DevToolsClient]).
+var dev_tools: DevToolsClient
 ## The Mailbox's mail and window.
 var mail_client: MailClient
 ## Crafting (the Crafting Journal and the craft in progress).
@@ -445,6 +447,8 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if mini_room_client != null:
 		mini_room_client.tick()
+	if dev_tools != null:
+		dev_tools.process(int(delta * 1000.0))
 	if _fade_out_ms >= 0.0:
 		_fade_out_ms += delta * 1000.0
 		# The client recomputes the brightness from the elapsed time before each frame it draws.
@@ -464,6 +468,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# F8: the admin dev tools.
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F8 and dev_tools != null:
+		dev_tools.toggle()
+		get_viewport().set_input_as_handled()
+		return
 	# The house edit mode takes the map's mouse and keys (housing.md 15-17).
 	if housing_client != null and housing_client.editor != null and housing_client.editor.active \
 			and (event is InputEventMouse or event is InputEventKey):
@@ -498,10 +508,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if npc != null:
 			_click_npc(npc)
 	if event.is_action_pressed(&"toggle_debug"):
-		show_debug = not show_debug
-		var overlay: Node = _content.get_node_or_null(^"PhysicsDebugOverlay") if _content != null else null
-		if overlay != null:
-			overlay.visible = show_debug
+		set_physics_overlay(not show_debug)
+
+
+## Shows or hides the physics debug overlay (hitboxes, footholds, ladders; the debug key and the dev tools).
+func set_physics_overlay(on: bool) -> void:
+	show_debug = on
+	var overlay: Node = _content.get_node_or_null(^"PhysicsDebugOverlay") if _content != null else null
+	if overlay != null:
+		overlay.visible = show_debug
 
 
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
@@ -892,6 +907,9 @@ func _get_world_transform() -> Transform2D:
 
 func _add_hud() -> void:
 	GameCursor.world_hover = _is_npc_under
+	dev_tools = DevToolsClient.new(self, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message))
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
@@ -1282,6 +1300,8 @@ func _enter_server() -> void:
 
 ## Handles a [param message] from the server.
 func _handle_message(message: Dictionary) -> void:
+	if dev_tools != null and dev_tools.handle(message):
+		return
 	if cash_shop_client != null and cash_shop_client.handle(message):
 		return
 	if party_client != null and party_client.handle(message):

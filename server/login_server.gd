@@ -171,6 +171,7 @@ func _login(session: ClientSession, account_name: String, password: String) -> v
 		return
 	_logged_in[account_id] = session
 	session.account_id = account_id
+	session.account_name = str(account["name"])
 	session.account_data = account.get("data", {})
 	session.send_to_client(Packet.login_result(LoginResult.OK, account_id, str(account["name"]),
 			bool(session.account_data.get("gm", false))))

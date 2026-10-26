@@ -10,6 +10,10 @@ var world: int = -1
 var channel: int = -1
 ## The account's own data (last world, last selected characters, GM flag).
 var account_data: Dictionary = {}
+## The logged-in account's name ("" before login or for a direct connect).
+var account_name: String = ""
+## A session of the in-process server (offline play), not a network client.
+var local: bool = false
 ## The field the character is in, or null.
 var field: ServerField
 ## The map the server last sent the client to (SET_FIELD), which its next ENTER_FIELD must name; -1 for none.

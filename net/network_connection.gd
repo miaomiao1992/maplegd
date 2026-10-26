@@ -58,6 +58,11 @@ func tick(_elapsed_ms: int) -> void:
 	_poll()
 
 
+## The round trip to the server (ENet's estimate, ms), 0 while not connected.
+func get_ping_ms() -> int:
+	return int(_peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)) if _peer != null else 0
+
+
 func close() -> void:
 	if _host == null:
 		return

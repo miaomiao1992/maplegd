@@ -399,6 +399,11 @@ const REPORT_HOURS: int = 69
 const REPORT_OTHER_CHANNEL: int = 70
 const REPORT_FALSE_CITED: int = 71
 const REPORT_SELF: int = 72
+## The admin dev tools ([ServerDevTools]; clone-only): a request ("action" DEV_*, its fields) and the state the server
+## sends ("admin", "settings" [DevSettings]).
+const DEV: int = CLONE_OP_BASE + 175
+const DEV_STATE: int = CLONE_OP_BASE + 176
+const DEV_SETTINGS: String = "settings"
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
@@ -1486,6 +1491,17 @@ static func report_result(code: int, limit: int = 0, used: int = 0) -> Dictionar
 
 static func report_state(limit: int, used: int, is_open: bool) -> Dictionary:
 	return {"op": REPORT_STATE, "limit": limit, "used": used, "open": is_open}
+
+
+## A dev-tool request: [param action] (DEV_*) with its [param fields].
+static func dev(action: String, fields: Dictionary = {}) -> Dictionary:
+	var message: Dictionary = {"op": DEV, "action": action}
+	message.merge(fields)
+	return message
+
+
+static func dev_state(admin: bool, settings: Dictionary) -> Dictionary:
+	return {"op": DEV_STATE, "admin": admin, "settings": settings}
 
 
 static func item_megaphone(slot: int, item_id: int, lines: PackedStringArray, links: Array,

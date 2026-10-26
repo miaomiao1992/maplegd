@@ -772,6 +772,10 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 		share = share * rate / 100
 		@warning_ignore("integer_division")
 		bonus = bonus * rate / 100
+	# An admin's EXP rate.
+	if character.dev.exp_rate != 1.0:
+		share = roundi(share * character.dev.exp_rate)
+		bonus = roundi(bonus * character.dev.exp_rate)
 	if share + bonus <= 0:
 		return
 	var changed: Array[String] = character.gain_exp(share + bonus, _server.exp_table)
@@ -789,12 +793,17 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		return
 	# [item id, mesos, count] per drop.
 	var loot: Array[Array] = []
-	if table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance:
-		loot.append([0, _server.random.randi_range(table.meso_min, table.meso_max), 0])
+	# An admin's switches: drop chances times its drop rate, mesos times its meso rate, or everything at once
+	# (rows without a rate included; quest items still only while needed).
+	var dev: DevSettings = owner.dev if owner != null else DevSettings.new()
+	if table.meso_max > 0 and (dev.drop_all or table.meso_chance > 0.0
+			and _server.random.randf() < table.meso_chance * dev.drop_rate):
+		loot.append([0, maxi(roundi(_server.random.randi_range(table.meso_min, table.meso_max) * dev.meso_rate), 1),
+				0])
 	for entry: DropEntryData in table.items:
 		if not _can_drop_for(entry.item_id, owner):
 			continue
-		if entry.chance > 0.0 and _server.random.randf() < entry.chance:
+		if dev.drop_all or entry.chance > 0.0 and _server.random.randf() < entry.chance * dev.drop_rate:
 			loot.append([entry.item_id, 0, _server.random.randi_range(entry.min_count, entry.max_count)])
 	for index: int in loot.size():
 		@warning_ignore("integer_division")

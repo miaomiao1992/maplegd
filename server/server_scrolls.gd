@@ -33,7 +33,9 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	character.inventory.take(ItemData.Tab.USE, scroll_slot, 1)
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE,
 			{scroll_slot: use_slots.get(scroll_slot, [scroll_id, 0])}))
-	var result: Result = roll(int(info.get("success", 0)), int(info.get("cursed", 0)))
+	# An admin's sure scrolls always succeed.
+	var result: Result = Result.SUCCEEDED if character.dev.sure_scrolls \
+			else roll(int(info.get("success", 0)), int(info.get("cursed", 0)))
 	var stats: Dictionary = equip_entry[2]
 	if result == Result.DESTROYED:
 		equips.erase(position)

@@ -516,6 +516,9 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	if is_dead(pet):
 		put_away(session, Hidden.DOLL, true)
 		return
+	# An admin's frozen fullness: no hunger tick.
+	if character.dev.freeze_pet:
+		return
 	var data: PetData = Assets.pet(get_pet_id(character))
 	var hunger: int = maxi(int(data.info.get("hungry", 1)) if data != null else 1, 1)
 	var fullness: int = int(pet.get("fullness", MAX_FULLNESS)) - hunger

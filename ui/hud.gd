@@ -668,9 +668,25 @@ func raise_window(window: Control) -> void:
 	_raise_popups()
 
 
-## Whether a window's text edit (MapleChat's input) has the keyboard.
+## Whether a window's text edit (MapleChat's input, the Report details) has the keyboard.
 func is_text_input_focused() -> bool:
-	return _root.get_viewport().gui_get_focus_owner() is LineEdit
+	var focused: Control = _root.get_viewport().gui_get_focus_owner()
+	return focused is LineEdit or focused is TextEdit
+
+
+## Adds the admin dev tools [param window] (hidden; Esc closes it through [param close]).
+func add_dev_tools_window(window: Control, close: Callable) -> void:
+	window.visible = false
+	_root.add_child(window)
+	window.position = ((_root.size - window.size) / 2.0).floor()
+	_track_escape(window, close)
+	_raise_popups()
+
+
+## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
+func add_overlay(overlay: Control) -> void:
+	_root.add_child(overlay)
+	_raise_popups()
 
 
 ## Shows the Character Info window for [param info] (made on first use; Esc closes it).
