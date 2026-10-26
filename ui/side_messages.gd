@@ -20,19 +20,21 @@ const SHADOW_COLOR := Color.BLACK
 var _lines: Array[Array] = []
 var _font: Font
 
-
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+## The internal holder of the strips' nodes ([UiNodeCanvas]): per strip, top to bottom, its shadow then its text,
+## made once and filled after a change.
 var _canvas: Control = _make_canvas()
 var _repaint_queued: bool = false
 
 
 func _make_canvas() -> Control:
 	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	for strip: int in MAX_LINES * 2:
+		UiNodeCanvas.pooled_text(canvas)
 	_queue_repaint()
 	return canvas
 
 
-## Makes the nodes again at the end of the frame (once, however many changes).
+## Fills the strips at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
@@ -66,20 +68,26 @@ func _process(delta: float) -> void:
 	_queue_repaint()
 
 
-## The look as nodes on the internal canvas (made again after a change).
+## Fills the strips from the lines: the newest in the bottom strip, a short list at the bottom, the rest hidden.
 func _repaint() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_canvas)
 	if _font == null:
 		_font = Assets.ui_font(TEXT_SIZE)
 		if _font == null:
 			_font = ThemeDB.fallback_font
 	var ascent: float = _font.get_ascent(TEXT_SIZE)
-	for index: int in _lines.size():
+	var first_strip: int = MAX_LINES - _lines.size()
+	for strip: int in MAX_LINES:
+		var shadow: UiText = _canvas.get_child(strip * 2)
+		var label: UiText = _canvas.get_child(strip * 2 + 1)
+		var index: int = strip - first_strip
+		if index < 0:
+			shadow.visible = false
+			label.visible = false
+			continue
 		var line: Array = _lines[index]
 		var alpha: float = 1.0 - clampf(float(line[2]) / float(line[3]), 0.0, 1.0)
 		var width: float = _font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-		# The newest line always takes the bottom strip; a short list sits at the bottom.
-		var at := Vector2(WIDTH - width, LINE_HEIGHT * (MAX_LINES - _lines.size() + index) + ascent)
-		UiNodeCanvas.text(_canvas, _font, at + Vector2.ONE, line[0], TEXT_SIZE, Color(SHADOW_COLOR, alpha))
-		UiNodeCanvas.text(_canvas, _font, at, line[0], TEXT_SIZE, Color(line[1], alpha))
+		var at := Vector2(WIDTH - width, LINE_HEIGHT * strip + ascent)
+		UiNodeCanvas.show_text(shadow, _font, at + Vector2.ONE, line[0], TEXT_SIZE, Color(SHADOW_COLOR, alpha))
+		UiNodeCanvas.show_text(label, _font, at, line[0], TEXT_SIZE, Color(line[1], alpha))

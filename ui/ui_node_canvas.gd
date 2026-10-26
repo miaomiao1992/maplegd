@@ -47,6 +47,74 @@ static func text(holder: Control, font: Font, baseline: Vector2, shown: String, 
 	return label
 
 
+## Adds a hidden [TextureRect] to [param holder], for [method show_texture] to fill later (a pooled node made once
+## and reused instead of made again per refresh).
+static func pooled_texture(holder: Control) -> TextureRect:
+	var shown_rect := TextureRect.new()
+	shown_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shown_rect.visible = false
+	holder.add_child(shown_rect)
+	return shown_rect
+
+
+## Shows [param shown_rect] (made by [method texture] or [method pooled_texture]) as [param picture] with its
+## top-left at [param at], tinted by [param tint], as [method texture] would have made it.
+static func show_texture(shown_rect: TextureRect, picture: Texture2D, at: Vector2, tint: Color = Color.WHITE) -> void:
+	shown_rect.texture = picture
+	shown_rect.size = picture.get_size()
+	shown_rect.position = at
+	shown_rect.modulate = tint
+	shown_rect.visible = true
+
+
+## Adds a hidden [UiText] to [param holder], for [method show_text] to fill later.
+static func pooled_text(holder: Control) -> UiText:
+	var label := UiText.new()
+	label.visible = false
+	holder.add_child(label)
+	return label
+
+
+## Shows [param label] (made by [method text] or [method pooled_text]) as [method text] would have made it.
+static func show_text(
+	label: UiText,
+	font: Font,
+	baseline: Vector2,
+	shown: String,
+	font_size: int,
+	color: Color,
+) -> void:
+	label.font = font
+	label.font_size = font_size
+	label.color = color
+	label.text = shown
+	label.position = baseline - Vector2(0, font.get_ascent(font_size))
+	label.visible = true
+
+
+## Adds a hidden [ColorRect] to [param holder], for [method show_rect] to fill later.
+static func pooled_rect(holder: Control) -> ColorRect:
+	var filled := ColorRect.new()
+	filled.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	filled.visible = false
+	holder.add_child(filled)
+	return filled
+
+
+## Shows [param filled] (made by [method rect] or [method pooled_rect]) as a [param color] rectangle [param area].
+static func show_rect(filled: ColorRect, area: Rect2, color: Color) -> void:
+	filled.color = color
+	filled.position = area.position
+	filled.size = area.size
+	filled.visible = true
+
+
+## Hides the children of [param holder] from [param from] on (the pooled nodes a refill didn't use).
+static func hide_from(holder: Node, from: int) -> void:
+	for index: int in range(from, holder.get_child_count()):
+		(holder.get_child(index) as CanvasItem).visible = false
+
+
 ## Adds a [param color] rectangle [param area] (a 1-px tall one stands in for a horizontal line).
 static func rect(holder: Control, area: Rect2, color: Color) -> ColorRect:
 	var filled := ColorRect.new()
