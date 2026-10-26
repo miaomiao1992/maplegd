@@ -192,8 +192,10 @@ func show_balloon(character_id: int, line: String) -> void:
 		if is_instance_valid(player_balloon):
 			player_balloon.queue_free()
 		# A worn Chat Ring's style; a style without art shows no balloon at all (social.md "Balloon styles").
-		var style: String = DEAD_BALLOON_STYLE if field.player.controller.dead else str(
-			field.player.get_ring_value("chatBalloon")
+		var style: String = (
+			DEAD_BALLOON_STYLE
+			if field.player.controller.dead
+			else str(field.player.get_ring_value("chatBalloon"))
 		)
 		if not Assets.has_chat_balloon(style):
 			return

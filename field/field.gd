@@ -60,8 +60,6 @@ const MIN_REACTOR_FOOTHOLD: float = 8.0
 const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb icon on your screen."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
-## A direct cosmetic coupon's question (SP 1126).
-const COSMETIC_QUESTION: String = "Would you like to use #b%s#k?"
 ## Chat balloon style NPCs speak in (0x6D271F).
 const NPC_BALLOON_STYLE: String = "npc"
 ## How near the local character must be to hear an NPC's citizen lines (npcs.md 5).
@@ -73,8 +71,6 @@ const NPC_KEY_RANGE: float = 200.0
 ## A click talks at most this often; the NPC Chat key at most every [constant NPC_KEY_GAP_MS].
 const NPC_CLICK_GAP_MS: int = 200
 const NPC_KEY_GAP_MS: int = 500
-## A meso drop needs a foothold this far above the character's feet or lower.
-const MESO_DROP_FLOOR_RISE: int = 10
 ## Quest gain lines (SP 223 / 228 mesos, 221 / 222 fame, 234 / 237 items, 26-29 tab names).
 const MESO_GAINED: String = "You have gained mesos (+%d)"
 const MESO_LOST: String = "You have lost mesos (%d)"
@@ -95,67 +91,20 @@ const QUEST_EFFECT: String = "quest"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
-## The reset scrolls' texts (items.md "Special consumables" 3): SP 2207, 3592, 3591, the questions 3583 / 3582, the
-## results 3587 / 3588 (AP) and 3585 / 3586 (SP).
-const AP_RESET_LEVEL_LOW: String = "Your level is too low to use the selected item."
-const AP_RESET_NOTHING: String = "The scroll cannot be used because\nyou don't have any AP that can be reset."
-const SP_RESET_NOTHING: String = "Unable to use scroll.\nYou have no SP to reset."
-const AP_RESET_ASK: String = "Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
-const SP_RESET_ASK: String = "Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
-const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of your AP."
-const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
-const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
-const SP_RESET_FAILED: String = "SP Reset Scroll failed."
-## Portable Storage's request gap, SP 3999 and SP 132.
-const PORTABLE_STORAGE_GAP_MS: int = 500
-const PORTABLE_STORAGE_COOLING: String = "Currently on Cooldown. You can use it again after %s."
-const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
 const LOGIN_STAGE: String = "res://login/login_stage.tscn"
 ## The Logout question (login-and-channels.md "Logout to character select").
 const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
 ## SP 6052: the system menu's Quit.
 const QUIT_QUESTION: String = "Are you sure you want to quit?"
-## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
-const PORTABLE_STORAGE_ASK: String = (
-	"Once used, Portable Storage cannot be\nused again for 1 hour.\n"
-	+ "Are you sure you want to use the\nPortable Storage?"
-)
 const PORTABLE_STORAGE_CLOSE: String = (
 	"Once closed, Portable Storage cannot be\nused again until the cooldown has\n"
 	+ "passed.\nAre you sure you want to close it?"
 )
-## An effect item turns on or off at most 2000 ms after the last turn-on.
-const EFFECT_ITEM_GAP_MS: int = 2000
-## SP 180 and SP 1114 (field.md "Weather" 1).
-const WEATHER_RUNNING: String = "The effect is taking place right now.\nPlease try it later."
-const WEATHER_PROMPT: String = "Please enter the attached message"
-## The reset scrolls' request gaps.
-const AP_RESET_GAP_MS: int = 500
-const SP_RESET_GAP_MS: int = 200
-## SP 4874: a weather template without the sender's text.
-const WEATHER_CONFIRM: String = "Are you sure you want to use it?"
 const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = (
 	"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
 )
 const CHARM_SAVED: String = "The EXP did not drop after using %s item."
-## Scroll result lines by result code: [named (both ids known), id-less] (SP 438 / 437, 440 / 439, 442 / 441,
-## 3540 / 3539; items.md "Scrolling" 5).
-const SCROLL_LINES: Dictionary = {
-	Scrolls.Result.SUCCEEDED: [
-		"The %s lights up, and its mysterious energies transfer to %s.",
-		"The scroll lights up, and then its mysterious power has been transferred to the item.",
-	],
-	Scrolls.Result.FAILED: [
-		"The %s lights up, but nothing happens to %s.",
-		"The scroll lights up, but the item winds up as if nothing happened.",
-	],
-	Scrolls.Result.DESTROYED: [
-		"The power of %s has destroyed %s.",
-		"The item is destroyed due to the overwhelming power of the scroll.",
-	],
-	Scrolls.Result.CANNOT_USE: ["In %s, you cannot use %s.", "Cannot be used on this item."],
-}
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
@@ -282,6 +231,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## Using items from the inventory window ([ItemUseClient]).
+var item_use: ItemUseClient
 ## Map, group and megaphone chat, the chat input and slash commands ([ChatClient]).
 var chat_client: ChatClient
 ## The map's clouds, ship and clock, field effects, the field timer and weather.
@@ -369,8 +320,6 @@ var _fade_in_ms: float = -1.0
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
 var _entered_ms: int = 0
-## When the last effect item was turned on (Time.get_ticks_msec).
-var _effect_item_on_ms: int = -EFFECT_ITEM_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
 ## on it.
 var _reserved_portal: PortalData
@@ -435,7 +384,8 @@ func _ready() -> void:
 func _make_components() -> void:
 	field_effects = FieldEffectsClient.new(self)
 	chat_client = ChatClient.new(self)
-	_components = [field_effects, chat_client]
+	item_use = ItemUseClient.new(self)
+	_components = [field_effects, chat_client, item_use]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -1029,9 +979,6 @@ func _add_hud() -> void:
 			else:
 				player_shop_client.offer_item(tab, slot, at),
 	)
-	hud.item_window.weather_requested.connect(_ask_weather)
-	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
-	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
 	# Quit: closing the connection makes the server save the character (Quit Game sends nothing), then the game
 	# closes.
 	hud.quit_wanted.connect(
@@ -1052,19 +999,6 @@ func _add_hud() -> void:
 				func() -> void:
 					send(Packet.logout()),
 			),
-	)
-	hud.item_window.portable_storage_requested.connect(
-		func(slot: int) -> void:
-			hud.ask_yes_no(
-				PORTABLE_STORAGE_ASK,
-				func() -> void:
-					_use_portable_storage(slot),
-			),
-	)
-	hud.item_window.script_item_used.connect(
-		func(tab: int, slot: int, item_id: int) -> void:
-			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
-				connection.send(Packet.script_item(tab, slot, item_id)),
 	)
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
@@ -1202,85 +1136,15 @@ func _add_hud() -> void:
 		func(stat: String, amount: int) -> void:
 			send(Packet.ability_up(stat, amount)),
 	)
-	hud.item_window.move_requested.connect(_on_item_move_requested)
-	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
-	hud.item_window.chair_requested.connect(
-		func(item_id: int) -> void:
-			if player != null:
-				player.use_chair(item_id),
-	)
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
-	hud.item_window.scroll_requested.connect(
-		func(scroll_slot: int, tab: int, equip_position: int) -> void:
-			send(Packet.scroll(scroll_slot, tab, equip_position)),
-	)
-	hud.item_window.use_requested.connect(
-		func(slot: int, item_id: int) -> void:
-			if connection != null:
-				Sfx.play_item_use(self, item_id)
-				connection.send(Packet.use_item(slot, item_id)),
-	)
-	hud.item_window.message_wanted.connect(
-		func(text: String) -> void:
-			hud.chat_log.add_line(text, ChatType.SYSTEM),
-	)
-	hud.item_window.notice_wanted.connect(hud.show_notice)
-	hud.item_window.arrange_requested.connect(
-		func(tab: int, sorted: bool) -> void:
-			send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
-	)
-	hud.item_window.question_wanted.connect(hud.ask_yes_no)
-	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	hud.item_window.film_used.connect(beauty_album_client.use_film)
 	hud.item_window.crate_used.connect(cash_shop_client.use_crate)
 	hud.item_window.stamp_exchange_wanted.connect(cash_shop_client.exchange_for_stamp)
 	hud.item_window.palette_target_chosen.connect(cash_shop_client.use_palette)
-	hud.item_window.stamp_item_used.connect(
-		func(slot: int, _item_id: int) -> void:
-			connection.send(Packet.cash_shop(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot })),
-	)
 	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)
 	hud.item_window.pet_food_used.connect(pet_client.feed)
-	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
-	hud.item_window.has_floor_below = func() -> bool:
-		return player != null and player.controller.space.find_foothold_below(
-				int(player.controller.x),
-				int(player.controller.y) - MESO_DROP_FLOOR_RISE,
-			)[0] != null
-	hud.item_window.get_field_limit = func() -> int:
-		return player.controller.space.field_limit if player != null else 0
-	hud.item_window.get_map_id = func() -> int:
-		return map_id
-	# In the client's order: an attack or skill playing (SP 166), then already transformed or climbing (silent).
-	hud.item_window.get_morph_refusal = func() -> int:
-		if player == null:
-			return ItemWindow.MORPH_SILENT
-		if player.avatar.is_playing_once():
-			return ItemWindow.MORPH_BUSY
-		if player.is_morphed() or player.controller.ladder_rope != null:
-			return ItemWindow.MORPH_SILENT
-		return ItemWindow.MORPH_OK
-	hud.item_window.get_map_info = func() -> MapInfoData:
-		return player.map_info if player != null else null
-	hud.item_window.can_use_cosmetic = func(item: ItemData) -> bool:
-		var style: int = int(item.spec.get("cosmetic", 0))
-		@warning_ignore("integer_division")
-		var is_hair: bool = style / 10000 == 3
-		var gender: int = Beauty.get_style_gender(style)
-		if style <= 0 or player == null or (is_hair and gender != -1 and gender != player_stats.gender):
-			return false
-		for entry: Variant in player.look:
-			if str((entry as Array)[0]) == ("Hair" if is_hair else "Face") and int((entry as Array)[1]) == style:
-				return false
-		return true
-	hud.item_window.get_citizenship_town = func() -> int:
-		return Citizenship.get_active_town(quests.records.ex.get(Citizenship.RECORD, ""))
-	hud.item_window.is_in_house = func() -> bool:
-		return housing_client != null and housing_client.is_in_house()
-	hud.item_window.is_dead = func() -> bool:
-		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	_clients = [
 		dev_tools,
 		cash_shop_client,
@@ -1381,7 +1245,6 @@ func _register_handlers() -> void:
 	var handlers: Dictionary[int, Callable] = {
 		Packet.MOB_ENTER_FIELD: _on_mob_entered,
 		Packet.MOB_LEAVE_FIELD: _on_mob_leave_field,
-		Packet.SCROLL_RESULT: _show_scroll_result,
 		Packet.MOB_DAMAGED: _on_mob_damaged,
 		Packet.MOB_AFFECTED: _on_mob_affected,
 		Packet.MOB_CHANGE_CONTROLLER: _on_mob_change_controller,
@@ -1406,11 +1269,9 @@ func _register_handlers() -> void:
 		Packet.DROP_LEAVE_FIELD: _on_drop_leave_field,
 		Packet.STAT_CHANGED: _on_stat_changed,
 		Packet.KEY_MAP: _apply_key_map,
-		Packet.EFFECT_ITEM: _on_effect_item,
 		Packet.GO_TO_SELECT: _on_go_to_select,
 		Packet.SHUTDOWN: _on_shutdown,
 		Packet.INVENTORY_SLOTS: _on_inventory_slots,
-		Packet.STAT_RESET_RESULT: _on_stat_reset_result,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
 		Packet.KEY_PRESET: _on_key_preset,
 		Packet.SKILL_CHANGED: _on_skill_changed,
@@ -1443,7 +1304,6 @@ func _register_handlers() -> void:
 		Packet.TEMPORARY_STAT_RESET: _on_temporary_stat_reset,
 		Packet.USER_EFFECT: _on_user_effect,
 		Packet.SKILL_COOLDOWN: _on_skill_cooldown,
-		Packet.ITEM_COOLDOWN: _on_item_cooldown,
 	}
 	for op: int in handlers:
 		router.on(op, handlers[op])
@@ -1668,12 +1528,6 @@ func _on_stat_changed(message: Dictionary) -> void:
 		hud.exclusive_gate.clear()
 
 
-func _on_effect_item(message: Dictionary) -> void:
-	var shown_on: CharacterView = get_character(int(message["character_id"]))
-	if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
-		shown_on.set_effect_item(int(message["item_id"]))
-
-
 func _on_go_to_select(message: Dictionary) -> void:
 	# Only a non-empty re-login token goes back (an empty one does nothing).
 	if not str(message.get("token", "")).is_empty():
@@ -1691,14 +1545,6 @@ func _on_inventory_slots(message: Dictionary) -> void:
 		ItemWindow.slot_counts[int(tab)] = int(message["counts"][tab])
 	if hud.item_window != null:
 		hud.item_window.refresh()
-
-
-func _on_stat_reset_result(message: Dictionary) -> void:
-	var ap_result: bool = int(message["item_id"]) == StatReset.AP_RESET
-	if message["success"]:
-		hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
-	else:
-		hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
 
 
 func _on_auto_screenshot(message: Dictionary) -> void:
@@ -1975,10 +1821,6 @@ func _on_skill_cooldown(message: Dictionary) -> void:
 	hud.refresh_quick_slot()
 
 
-func _on_item_cooldown(message: Dictionary) -> void:
-	hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]), int(message["duration_ms"]))
-
-
 ## Shows the hidden portals the character is near (field.md Portals 7).
 func _reveal_hidden_portals() -> void:
 	if _hidden_portals.is_empty():
@@ -1992,30 +1834,6 @@ func _reveal_hidden_portals() -> void:
 	for portal: MapPortal in _hidden_portals:
 		if is_instance_valid(portal):
 			portal.set_revealed(portal == found)
-
-
-## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4-5), on arrival: the scrolling character plays
-## Enchant/Success or Enchant/Failure (everyone sees it; only the local one hears it), and the local character gets
-## the light-red line, naming both items when both ids are known (the 3540 form names the equip, then the scroll).
-func _show_scroll_result(message: Dictionary) -> void:
-	var result: int = int(message["result"])
-	# Everyone in the map sees a scroll result (remote-players.md 6); only the user hears it and reads the line.
-	if connection == null or int(message["character_id"]) != connection.character_id:
-		var scrolled: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-		if scrolled != null and result != Scrolls.Result.CANNOT_USE:
-			scrolled.play_scroll_result(result == Scrolls.Result.SUCCEEDED, false)
-		return
-	if player != null:
-		player.play_scroll_result(result == Scrolls.Result.SUCCEEDED, true)
-	var scroll: ItemData = Assets.item(int(message["scroll_id"]))
-	var equip: ItemData = Assets.item(int(message["equip_id"]))
-	var lines: Array = SCROLL_LINES.get(result, SCROLL_LINES[Scrolls.Result.CANNOT_USE])
-	if scroll == null or equip == null:
-		hud.chat_log.add_line(lines[1], ChatType.SYSTEM)
-	elif result == Scrolls.Result.CANNOT_USE:
-		hud.chat_log.add_line(lines[0] % [equip.item_name, scroll.item_name], ChatType.SYSTEM)
-	else:
-		hud.chat_log.add_line(lines[0] % [scroll.item_name, equip.item_name], ChatType.SYSTEM)
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
@@ -2178,41 +1996,6 @@ func _on_drop_entered(message: Dictionary) -> void:
 	drops[drop.id] = drop
 
 
-## Asks the server for the first drop in the pickup box around the character's feet, at most every
-## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
-## to the server.
-## Portable Storage after its Yes (items.md "Portable Storage"): busy, dead or within 500 ms → SP 246; cooling down
-## → SP 3999 with the time left; under its reqLevel → SP 2207; an item window open → SP 132 (chat).
-func _use_portable_storage(slot: int) -> void:
-	var item: ItemData = Assets.item(StorageRules.PORTABLE_STORAGE)
-	if connection == null or item == null:
-		return
-	if not hud.exclusive_gate.can_send(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS):
-		hud.show_notice(PetClient.BUSY)
-		return
-	var left_ms: int = hud.item_window.get_cooldown_left(item)
-	if left_ms > 0:
-		hud.show_notice(PORTABLE_STORAGE_COOLING % _format_wait(left_ms))
-		return
-	if player_stats.level < int(item.info.get("reqLevel", 0)):
-		hud.show_notice(AP_RESET_LEVEL_LOW)
-		return
-	# Any item dialog open refuses it (chat SP 132; items.md 5 Portable Storage 2).
-	if hud.is_item_dialog_open():
-		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatType.SYSTEM)
-		return
-	hud.exclusive_gate.begin(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS)
-	connection.send(Packet.portable_storage(slot))
-
-
-## [param ms] as the cooldown text (M: CW's time format isn't pinned): "N min" or, under a minute, "N sec".
-static func _format_wait(ms: int) -> String:
-	@warning_ignore("integer_division")
-	var seconds: int = ceili(ms / 1000.0)
-	@warning_ignore("integer_division")
-	return "%d min" % ceili(seconds / 60.0) if seconds >= 60 else "%d sec" % seconds
-
-
 ## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
 ## character select"), and the field goes.
 func _return_to_select(world: int, last_channel: int) -> void:
@@ -2226,79 +2009,6 @@ func _return_to_select(world: int, last_channel: int) -> void:
 	if get_tree().current_scene == self:
 		get_tree().current_scene = stage
 	queue_free()
-
-
-## An effect item (ui-windows.md item keys, 501): pressing the one that is on turns it off; refused while
-## transformed (the transform notice) and, silently, within 2000 ms of the last turn-on. Shown at once.
-func _toggle_effect_item(item_id: int, slot: int) -> void:
-	if player == null or player.refuse_while_morphed():
-		return
-	var now: int = Time.get_ticks_msec()
-	if now - _effect_item_on_ms < EFFECT_ITEM_GAP_MS:
-		return
-	var shown: int = 0 if player.effect_item_id == item_id else item_id
-	if shown != 0:
-		_effect_item_on_ms = now
-	player.set_effect_item(shown)
-	send(Packet.effect_item_use(shown, slot))
-
-
-## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
-## Yes / No and the request through the exclusive gate, 500 ms apart for AP and 200 ms for SP (silent; items.md
-## "Special consumables" 3).
-func _ask_stat_reset(slot: int, item_id: int) -> void:
-	if player_stats == null or player_stats.hp <= 0:
-		return
-	var ap: bool = item_id == StatReset.AP_RESET
-	if ap and player_stats.level < StatReset.AP_RESET_LEVEL:
-		hud.show_notice(AP_RESET_LEVEL_LOW)
-		return
-	if not StatReset.can_use(player_stats, item_id):
-		hud.show_notice(AP_RESET_NOTHING if ap else SP_RESET_NOTHING)
-		return
-	hud.ask_yes_no(
-		AP_RESET_ASK if ap else SP_RESET_ASK,
-		func() -> void:
-			var gap_ms: int = AP_RESET_GAP_MS if ap else SP_RESET_GAP_MS
-			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0, gap_ms):
-				connection.send(Packet.stat_reset(slot, item_id)),
-	)
-
-
-## A weather item: refused within 2000 ms of the last weather (SP 180) and on field-limit bit 14 maps (SP 182);
-## then the attached message (SP 1114; empty cancels), or "Are you sure you want to use it?" (SP 4874) for a
-## template without "%s", goes with the use; a request within 500 ms of the last says SP 246, and a sent one plays
-## UseShopItem (field.md "Weather" 1). The chat ban's Yes / No (SP 1338) isn't there: the clone has no chat bans.
-func _ask_weather(slot: int, item_id: int) -> void:
-	if Time.get_ticks_msec() - hud.weather_started_ms < WeatherItems.START_GAP_MS:
-		hud.show_notice(WEATHER_RUNNING)
-		return
-	if hud.item_window.get_field_limit.call() & MapInfoData.FieldLimit.NO_WEATHER:
-		hud.show_notice(ItemWindow.NOT_ON_THIS_MAP)
-		return
-	var send_use: Callable = func(text: String) -> void:
-		if connection == null:
-			return
-		if not hud.exclusive_gate.begin(player_stats.hp > 0):
-			hud.show_notice(PetClient.BUSY)
-			return
-		connection.send(Packet.weather_use(slot, item_id, text))
-		Sfx.play(self, "Game/UseShopItem")
-	var item: ItemData = Assets.item(item_id)
-	if item != null and not item.message.contains("%s"):
-		hud.ask_yes_no(
-			WEATHER_CONFIRM,
-			func() -> void:
-				send_use.call(""),
-		)
-		return
-	hud.ask_text(
-		WEATHER_PROMPT,
-		WeatherItems.MAX_LENGTH,
-		func(text: String) -> void:
-			if not text.is_empty():
-				send_use.call(text),
-	)
 
 
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
@@ -2319,6 +2029,9 @@ func _on_action_key(id: int, repeat: bool) -> void:
 				_try_pick_up()
 
 
+## Asks the server for the first drop in the pickup box around the character's feet, at most every
+## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
+## to the server.
 func _try_pick_up() -> void:
 	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms apart.
 	if not hud.exclusive_gate.can_send(player.stats.hp > 0, PICKUP_GAP_MS):
@@ -2359,16 +2072,6 @@ func _may_pick_up(drop: DropView) -> bool:
 	return (
 		not bool(party["leader_loot"]) or leader_id == connection.character_id or not remote_characters.has(leader_id)
 	)
-
-
-## Sends an inventory window's move or drop; a drop happens where the character stands.
-func _on_item_move_requested(tab: int, source: int, destination: int, count: int) -> void:
-	if connection == null:
-		return
-	var at := Vector2i.ZERO
-	if player != null:
-		at = Vector2i(int(player.controller.x), int(player.controller.y))
-	connection.send(Packet.item_move(tab, source, destination, count, at.x, at.y))
 
 
 ## Drops the tombstone when the character turns dead and takes it away when it revives (a character already dead
@@ -2488,13 +2191,6 @@ func _revive_in_town() -> void:
 	send(Packet.revive_in_town())
 
 
-## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
-func _on_meso_drop_requested(amount: int) -> void:
-	if connection == null or player == null:
-		return
-	connection.send(Packet.meso_drop(amount, int(player.controller.x), int(player.controller.y)))
-
-
 ## Whether an NPC is under the window pixel [param at] (the world view stretches over the whole window).
 func _is_npc_under(at: Vector2) -> bool:
 	return _npc_under(at) != null
@@ -2507,7 +2203,6 @@ func _npc_under(at: Vector2) -> Npc:
 	return _npc_at(get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size))
 
 
-## The NPC covering world point [param point], or null (the first placed wins).
 ## A double-click on a character (the local one or another player) asks for its Character Info (ui-windows.md 35;
 ## assumed: the box is the avatar's width around its feet and its height up).
 func _check_character_double_click(point: Vector2) -> void:
@@ -2706,6 +2401,7 @@ func _show_fame_result(message: Dictionary) -> void:
 	hud.set_fame_blocked(_fame_blocked)
 
 
+## The NPC covering world point [param point], or null (the first placed wins).
 func _npc_at(point: Vector2) -> Npc:
 	for npc: Npc in npcs:
 		if is_instance_valid(npc) and npc.covers(point):
@@ -2941,29 +2637,6 @@ func _show_beauty_dialog(message: Dictionary) -> void:
 				reply.call(1),
 		)
 		hud.show_dialog(result)
-
-
-## A direct cosmetic coupon's preview: the look before and with the coupon's style, then [param use] on Confirm.
-func _show_cosmetic_preview(item_id: int, use: Callable) -> void:
-	var item: ItemData = Assets.item(item_id)
-	if player == null or item == null:
-		return
-	var style: int = int(item.spec.get("cosmetic", 0))
-	@warning_ignore("integer_division")
-	var kind: String = Beauty.HAIR if style / 10000 == 3 else Beauty.FACE
-	var preview := BeautyResultDialog.create(
-		0,
-		COSMETIC_QUESTION % item.item_name,
-		player.look,
-		Beauty.swap_look(player.look, kind, style),
-		true,
-	)
-	preview.answered.connect(
-		func(confirmed: bool) -> void:
-			if confirmed:
-				use.call(),
-	)
-	hud.show_dialog(preview)
 
 
 func _show_contract(message: Dictionary) -> void:
