@@ -21,6 +21,11 @@ func get_info(key: String, default: Variant = null) -> Variant:
 	return info.get(key, default)
 
 
+## Whether the template is a boss (info "boss").
+func is_boss() -> bool:
+	return int(get_info("boss", 0)) != 0
+
+
 ## Returns the animation for [param action], or null when the mob does not have it.
 func get_animation(action: StringName) -> SpriteAnimationData:
 	return animations.get(action) as SpriteAnimationData

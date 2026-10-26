@@ -272,7 +272,7 @@ func spawn(
 	if y == NO_Y:
 		y = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
-	if home != Vector2i.ZERO and home_foothold != null and int(data.get_info("boss", 0)) == 0:
+	if home != Vector2i.ZERO and home_foothold != null and not data.is_boss():
 		controller.set_home(home, home_foothold)
 	controller.path = MovePath.new()
 	controller.path.begin(x, y, 0, 0)
@@ -301,7 +301,7 @@ func provoke(player: Player) -> void:
 ## chase it, so it wanders and picks no attacks; touch damage still applies (buffs.md 24).
 func is_disordered() -> bool:
 	return (
-		controlled and int(data.get_info("boss", 0)) == 0 and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0
+		controlled and not data.is_boss() and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0
 		and int(temporary.extras.get(TemporaryStats.MOB_DISORDER, 0)) == local_character_id
 	)
 
@@ -313,12 +313,12 @@ func _drops_chase(player: Player) -> bool:
 	return is_disordered() or (controlled and player != null and player.is_in_dark_sight())
 
 
-## Whether a Stun or Freeze holds the mob (buffs.md 21).
 ## Whether it was killed (playing its death or gone).
 func is_dead() -> bool:
 	return _dead
 
 
+## Whether a Stun or Freeze holds the mob (buffs.md 21).
 func is_stunned() -> bool:
 	return temporary.has_stat(TemporaryStats.MOB_STUN) or temporary.has_stat(TemporaryStats.MOB_FREEZE)
 
@@ -490,9 +490,10 @@ func _get_pos_point(pos: int) -> Vector2i:
 		2:
 			return _head
 		3:
-			if frame != null and frame.properties.has("lt") and frame.properties.has("rb"):
+			if frame != null and BodyAttack.has_frame_bounds(frame):
+				var bounds: Rect2i = BodyAttack.get_frame_bounds(frame)
 				@warning_ignore("integer_division")
-				return ((frame.get_property("lt") as Vector2i) + (frame.get_property("rb") as Vector2i)) / 2
+				return (bounds.position + bounds.end) / 2
 	return Vector2i.ZERO
 
 
@@ -539,7 +540,7 @@ func receive_move(sent_action: int, path: Array) -> void:
 ## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others; bosses ignore it
 ## (mobs.md 13). The first one builds the name tag (ui-drawing.md "Mobs"), unless the mob is hideName.
 func show_hp_indicator(percent: int) -> void:
-	if _hp_gauge == null or data == null or int(data.get_info("boss", 0)) != 0:
+	if _hp_gauge == null or data == null or data.is_boss():
 		return
 	_hp_gauge.add_indicator(percent, _field_time_ms)
 	if _name_tag == null and int(data.get_info("hideName", 0)) == 0:
@@ -705,10 +706,9 @@ func queue_hit(
 ## rect (0x664559 without sweep).
 func get_body_area() -> Rect2i:
 	var frame: SpriteData = sprite.get_current_frame()
-	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
+	if frame == null or not BodyAttack.has_frame_bounds(frame):
 		return Rect2i()
-	var top_left: Vector2i = frame.get_property("lt")
-	var bounds := Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	var bounds: Rect2i = BodyAttack.get_frame_bounds(frame)
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_position)
 
 
@@ -725,10 +725,9 @@ func _get_sound_point() -> Vector2:
 ## attack test, 0x678476 → 0x664559, and where hit effects are kept). Empty when the frame has none.
 func get_hit_area() -> Rect2i:
 	var frame: SpriteData = sprite.get_current_frame()
-	if frame == null or not frame.properties.has("lt") or not frame.properties.has("rb"):
+	if frame == null or not BodyAttack.has_frame_bounds(frame):
 		return Rect2i()
-	var top_left: Vector2i = frame.get_property("lt")
-	var bounds := Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	var bounds: Rect2i = BodyAttack.get_frame_bounds(frame)
 	if not bounds.has_area():
 		return Rect2i()
 	return BodyAttack.get_mob_part_area(bounds, is_facing_left(), shown_position, shown_previous)
@@ -769,10 +768,7 @@ func get_touch_areas() -> Array[Rect2i]:
 	for part: Rect2i in BodyAttack.get_frame_parts(frame):
 		if part.has_area():
 			areas.append(BodyAttack.get_mob_part_area(part, is_facing_left(), shown_position, shown_position))
-	var bounds := Rect2i()
-	if frame.properties.has("lt") and frame.properties.has("rb"):
-		var top_left: Vector2i = frame.get_property("lt")
-		bounds = Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+	var bounds: Rect2i = BodyAttack.get_frame_bounds(frame)
 	if bounds.has_area():
 		areas.append(BodyAttack.get_mob_area(bounds, is_facing_left(), shown_position, shown_position))
 	return areas
@@ -915,7 +911,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 				if (
 					hit.knockback_type == 1
 					and (
-						(int(data.get_info("boss", 0)) != 0 and int(data.get_info("pushableBoss", 0)) == 0)
+						(data.is_boss() and int(data.get_info("pushableBoss", 0)) == 0)
 						or hit.damage < int(data.get_info("pushed", 0))
 					)
 				):

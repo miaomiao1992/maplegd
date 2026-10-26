@@ -106,6 +106,19 @@ static func get_mob_part_area(part: Rect2i, facing_left: bool, shown: Vector2i, 
 	return Rect2i(part.position + shown, part.size).merge(Rect2i(part.position + shown_previous, part.size))
 
 
+## Whether [param frame] has bounds (its "lt" and "rb").
+static func has_frame_bounds(frame: SpriteData) -> bool:
+	return frame.properties.has("lt") and frame.properties.has("rb")
+
+
+## The bounds of [param frame] (its "lt" to "rb", facing left), or an empty rect at the origin without them.
+static func get_frame_bounds(frame: SpriteData) -> Rect2i:
+	if not has_frame_bounds(frame):
+		return Rect2i()
+	var top_left: Vector2i = frame.get_property("lt")
+	return Rect2i(top_left, (frame.get_property("rb") as Vector2i) - top_left)
+
+
 ## Returns the extra body rects of [param frame] (WZ "rect/0", "rect/1"... up to the first gap, facing left); a
 ## part without bounds is an empty rect (0x40C831).
 static func get_frame_parts(frame: SpriteData) -> Array[Rect2i]:

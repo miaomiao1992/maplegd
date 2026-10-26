@@ -70,9 +70,6 @@ static func create(mob_name: String, level: int) -> MobNameTag:
 
 ## The badge's level for mob [param mob_id] with template [param data] (0: none).
 static func get_badge_level(data: MobData, mob_id: int) -> int:
-	if (
-		data == null or int(data.get_info("hideLevel", 0)) != 0
-		or int(data.get_info("boss", 0)) != 0 or mob_id >= NO_BADGE_FROM_ID
-	):
+	if (data == null or int(data.get_info("hideLevel", 0)) != 0 or data.is_boss() or mob_id >= NO_BADGE_FROM_ID):
 		return 0
 	return int(data.get_info("level", 0))

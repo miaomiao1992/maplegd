@@ -2,8 +2,8 @@
 ## straight down from [constant FALL_HEIGHT] px above its landing point in [constant FALL_MS], playing "fall" once,
 ## then shows "land". A character already dead when shown gets "land" at once. It lands on a foothold below the
 ## character's (x, y − 20) within [constant SEARCH_DEPTH] px, else at x + 15, then x − 15, else at the character's y.
-## The field puts it just behind the character and removes it when the character revives or the map changes. The
-## tombstone sound (Sound/Game.img/Tombstone) waits for sound.
+## The field puts it just behind the character and removes it when the character revives or the map changes; whoever
+## drops it plays the Tombstone sound (Sound/Game.img/Tombstone).
 class_name Tombstone
 extends Node2D
 

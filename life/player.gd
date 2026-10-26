@@ -211,8 +211,6 @@ const HEAD_ID: int = 12000
 ]
 ## Level, job and ability points; the totals with equipment are worked out on [method spawn].
 @export var stats := CharacterStats.new()
-## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
-## they never run out.
 ## Whether the character sits, and on which seat (−1 none; the chair is [member CharacterView.chair_id]).
 var sitting: bool = false
 ## On a house furniture seat (housing.md 14): the seat's action (sit, or prone to lie) while seated, and the hook the
@@ -310,7 +308,6 @@ var _spot_cooltime_skills := SpotCounter.new(SAME_SPOT_COOLTIME_LIMIT)
 var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
 ## Classic World's skill reuse map (CUserLocal +19048): when each skill can be used again, by skill id.
 var _skill_reuse_until_ms: Dictionary[int, int] = { }
-## When the unusable-weapon message was last shown (CUserLocal +18796).
 ## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
 var barehanded: bool = false
 ## While the chat input has the keyboard, the character reads no keys.
@@ -454,6 +451,11 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	_play_swing(swing, now_ms)
 
 
+## Stunned (buffs.md 9): no moving, jumping, attacking, skills, portals, sitting or pickup, all silent.
+func is_stunned() -> bool:
+	return stats.temporary.has_stat(TemporaryStats.STUN)
+
+
 ## Uses skill [param skill_id] at [param now_ms] (Classic World DoActiveSkill 0x1429C50E0), when the
 ## character has it and could attack: the weapon must fit it, and it costs its "hpCon" HP (refused unless
 ## the character has more) and "mpCon" MP (refused unless it has as much). Only attack skills are handled:
@@ -472,11 +474,6 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 ## same-spot limiter refuses ([method _check_same_spot]): Three Snails' old magic path counts the attempt, the
 ## skill engine only checks first and counts a skill that went ahead (steps 10000015 and 50000005). An
 ## unusable weapon ([member CharacterStats.weapon_usable]) counts as none.
-## Stunned (buffs.md 9): no moving, jumping, attacking, skills, portals, sitting or pickup, all silent.
-func is_stunned() -> bool:
-	return stats.temporary.has_stat(TemporaryStats.STUN)
-
-
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6); so is any use on a
 	# Truth Booth field, whatever path it comes from (key or skill window).
@@ -1587,7 +1584,7 @@ func _roll_reflect(mob: Mob) -> Array:
 	)
 
 
-## Whether a hit's knockback is cancelled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
+## Whether a hit's knockback is canceled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
 ## Will for spearmen while it is on; CRand32 % 100 < its "prop"). The stance effect and the attacks' "ignoreStance"
 ## roll aren't modeled (no art for Dagger Mastery; no live attack has the key).
 func _rolls_stance() -> bool:

@@ -82,7 +82,6 @@ func get_foothold(id: int) -> Foothold:
 	return footholds.get(id)
 
 
-## Returns [min x, max x] of foothold group [param group].
 ## Returns the ladder or rope with [param id], or null.
 func get_ladder_rope(id: int) -> LadderRopeData:
 	for ladder: LadderRopeData in ladder_ropes:
@@ -91,6 +90,7 @@ func get_ladder_rope(id: int) -> LadderRopeData:
 	return null
 
 
+## Returns [min x, max x] of foothold group [param group].
 func get_group_range(group: int) -> Vector2i:
 	return _group_ranges.get(group, Vector2i(0x7FFFFFFF, -0x80000000))
 

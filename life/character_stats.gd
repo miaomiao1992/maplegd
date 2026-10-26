@@ -7,8 +7,6 @@
 class_name CharacterStats
 extends Resource
 
-## The highest a stat can be raised while creating a character.
-const NEW_CHARACTER_MAX_STAT: int = 12
 ## Base critical rate and critical damage, in percent.
 const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
@@ -102,7 +100,7 @@ const DATA_KEYS: Array[String] = [
 ## Job id (0 beginner, 100 warrior, 200 magician, 300 bowman, 400 thief, ...).
 @export var job: int = 0
 ## Each stat's ability points. A new character has 4 in each and 9 more to spend, but no stat above
-## [constant NEW_CHARACTER_MAX_STAT] while creating it; the default spends them on STR, then DEX.
+## 12 while creating it; the default spends them on STR, then DEX.
 @export var strength: int = 12
 @export var dexterity: int = 5
 @export var intelligence: int = 4

@@ -144,7 +144,7 @@ static func roll_attack(
 			defense = 0
 	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
 	var immune: bool = is_physically_immune(mob, mob_stats)
-	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var no_auto_hit: bool = mob.is_boss()
 	var always_hits: bool = skill != null and SkillData.ALWAYS_HIT_PROCESS in skill.get_process_types()
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
@@ -239,7 +239,7 @@ static func roll_magic(
 	var mob_level: int = int(mob.get_info("level", 0))
 	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
 	var mob_avoid: int = get_mob_avoid(mob, mob_stats)
-	var no_auto_hit: bool = int(mob.get_info("boss", 0)) != 0
+	var no_auto_hit: bool = mob.is_boss()
 	var always_hits: bool = skill != null and SkillData.ALWAYS_HIT_PROCESS in skill.get_process_types()
 	var gap: int = maxi(0, mob_level - stats.level)
 	var accuracy: float = 100.0 * stats.accuracy / (10 * gap + 255)
