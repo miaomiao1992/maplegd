@@ -106,6 +106,16 @@ func send_line(text: String) -> void:
 		hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
 
 
+## The Whisper key and the user list's whispers.
+func bind_hud() -> void:
+	# The Whisper key asks for the name, like /w alone.
+	hud.whisper_wanted.connect(
+		func() -> void:
+			run_command("/w"),
+	)
+	hud.whisper_to = choose
+
+
 ## The whisper and find messages.
 func register(router: MessageRouter) -> void:
 	router.on(Packet.WHISPER_RESULT, _on_whisper_result)

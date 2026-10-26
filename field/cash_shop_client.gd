@@ -128,6 +128,23 @@ func enter() -> void:
 	send(Packet.cash_shop(CashShopRules.Action.ENTER))
 
 
+## The Cash Shop button, key and Escape, and the inventory window's crates, stamps and palettes.
+func bind_hud() -> void:
+	hud.cash_shop_escape = ask_leave
+	hud.status_bar.button_clicked.connect(
+		func(button_name: String) -> void:
+			if button_name == "CashShop":
+				enter(),
+	)
+	hud.cash_shop_wanted.connect(
+		func() -> void:
+			enter(),
+	)
+	hud.item_window.crate_used.connect(use_crate)
+	hud.item_window.stamp_exchange_wanted.connect(exchange_for_stamp)
+	hud.item_window.palette_target_chosen.connect(use_palette)
+
+
 ## SET_FIELD goes to the shop before the field's own handler (which moves the character).
 func register(router: MessageRouter) -> void:
 	router.on(Packet.SET_FIELD, _on_set_field)

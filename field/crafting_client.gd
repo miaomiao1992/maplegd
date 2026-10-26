@@ -102,6 +102,11 @@ func cancel() -> void:
 	_stop()
 
 
+## The Crafting Journal key.
+func bind_hud() -> void:
+	hud.crafting_wanted.connect(toggle)
+
+
 ## The crafting messages from the server.
 func register(router: MessageRouter) -> void:
 	router.on(Packet.CRAFT_RESULT, _on_result)

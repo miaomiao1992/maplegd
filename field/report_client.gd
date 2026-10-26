@@ -93,6 +93,17 @@ func _get_map_users() -> Array[String]:
 	return names
 
 
+## The Claim key and the rooms' Claim buttons.
+func bind_hud() -> void:
+	hud.report_wanted.connect(
+		func() -> void:
+			open(hud.chat_log.records),
+	)
+	var rooms: Array = [field.trade_client, field.maple_chat_client, field.mini_room_client, field.player_shop_client]
+	for room: Variant in rooms:
+		room.report_wanted.connect(open)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.REPORT_STATE, _on_report_state)
 	router.on(Packet.REPORT_RESULT, _on_report_result)

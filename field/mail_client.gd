@@ -41,6 +41,11 @@ func toggle() -> void:
 	hud.show_mailbox(_window)
 
 
+## The Mailbox key.
+func bind_hud() -> void:
+	hud.mailbox_wanted.connect(toggle)
+
+
 ## The Mailbox messages from the server.
 func register(router: MessageRouter) -> void:
 	router.on(Packet.MAIL_LIST, _on_mail_list)

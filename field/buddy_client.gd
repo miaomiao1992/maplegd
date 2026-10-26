@@ -82,6 +82,12 @@ func find_entry(name_text: String) -> Dictionary:
 	return { }
 
 
+## The user list's buddy and blacklist tabs.
+func bind_hud() -> void:
+	hud.buddy_client = self
+	changed.connect(hud.refresh_user_list)
+
+
 ## The buddy messages from the server.
 func register(router: MessageRouter) -> void:
 	router.on(Packet.BUDDY_LIST, _on_buddy_list)

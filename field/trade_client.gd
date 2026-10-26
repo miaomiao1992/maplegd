@@ -99,6 +99,21 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 		send_put.call(count)
 
 
+## Trade requests from the HUD; the inventory window's offers to an open trade (or to your shop being set up).
+func bind_hud() -> void:
+	hud.trade_wanted.connect(request)
+	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
+	hud.item_window.is_trading = func() -> bool:
+		return is_open() or field.player_shop_client.is_setting_up()
+	hud.item_window.trade_put_requested.connect(
+		func(tab: int, slot: int, at: Vector2) -> void:
+			if is_open():
+				put_item(tab, slot, at)
+			else:
+				field.player_shop_client.offer_item(tab, slot, at),
+	)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.TRADE_EVENT, _on_trade_event)
 

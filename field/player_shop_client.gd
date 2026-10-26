@@ -110,6 +110,11 @@ func offer_item(tab: int, slot: int, at: Vector2) -> void:
 	hud.show_dialog(dialog)
 
 
+## The inventory window's store permits.
+func bind_hud() -> void:
+	hud.item_window.store_permit_used.connect(open_from_permit)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.PLAYER_SHOP_EVENT, _on_player_shop_event)
 

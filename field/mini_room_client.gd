@@ -123,6 +123,11 @@ func enter(balloon: Dictionary) -> void:
 		send(Packet.mini_room(Packet.MINI_ROOM_ENTER, { "room_id": room_id }))
 
 
+## The inventory window's game sets (a room from the item).
+func bind_hud() -> void:
+	hud.item_window.game_item_used.connect(create_from_item)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.MINI_ROOM_EVENT, _on_mini_room_event)
 

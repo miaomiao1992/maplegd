@@ -84,6 +84,12 @@ func find_member(member_name: String) -> Dictionary:
 	return { }
 
 
+## The user list's party invites and its Party tab.
+func bind_hud() -> void:
+	hud.invite_to_party = invite
+	hud.party_client = self
+
+
 ## The party messages from the server.
 func register(router: MessageRouter) -> void:
 	router.on(Packet.PARTY_DATA, _on_party_data)

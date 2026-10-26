@@ -283,6 +283,23 @@ func try_command(text: String) -> void:
 			return
 
 
+## The equipment window's pet potion slots and the inventory window's pet items and food.
+func bind_hud() -> void:
+	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
+	hud.equipment_window.get_pet_skill = get_skill
+	pet_changed.connect(hud.equipment_window.refresh)
+	hud.equipment_window.pet_potion_set.connect(
+		func(kind: int, item_id: int) -> void:
+			hud.key_router.settings.pet_potions[kind] = item_id
+			# A new potion explains itself (SP 2416 / 2417, type 11).
+			if item_id != 0:
+				hud.chat_log.add_line(POTION_SET[kind], ChatType.SYSTEM)
+			send(Packet.set_pet_potion(kind, item_id)),
+	)
+	hud.item_window.pet_item_used.connect(use_pet_item)
+	hud.item_window.pet_food_used.connect(feed)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.PET_EVENT, _on_pet_event)
 

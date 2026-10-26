@@ -76,6 +76,11 @@ func run_command(line: String) -> bool:
 	return true
 
 
+## The MapleChat key.
+func bind_hud() -> void:
+	hud.maple_chat_wanted.connect(open)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.MAPLE_CHAT_EVENT, _on_maple_chat_event)
 

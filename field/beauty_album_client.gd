@@ -48,6 +48,13 @@ func refresh() -> void:
 	_refresh()
 
 
+## The equipment window's Beauty Album tab and the inventory window's films.
+func bind_hud() -> void:
+	hud.equipment_window.beauty_album_wanted.connect(toggle)
+	hud.equipment_window.beauty_tab_left.connect(close)
+	hud.item_window.film_used.connect(use_film)
+
+
 func register(router: MessageRouter) -> void:
 	router.on(Packet.BEAUTY_ALBUM_STATE, _on_album_state)
 

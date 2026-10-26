@@ -742,82 +742,63 @@ func _add_hud() -> void:
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(ExpTableData.PATH) as ExpTableData
+	_make_clients()
+	_add_windows()
+	_clients = [
+		dev_tools,
+		cash_shop_client,
+		party_client,
+		whisper_client,
+		maple_chat_client,
+		trade_client,
+		report_client,
+		crafting_client,
+		beauty_album_client,
+		housing_client,
+		pet_client,
+		mail_client,
+		mini_room_client,
+		player_shop_client,
+		buddy_client,
+	]
+	_clients.append_array(_components)
+	# Each part connects to the HUD's windows (all made by now), in message order.
+	for client: FieldClient in _clients:
+		client.bind_hud()
+	_register_handlers()
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+	if scaler == null or not scaler.add_ui(hud):
+		add_child(hud)
+
+
+## Makes the field's clients (parties, whispers, buddies, the rooms, the Cash Shop…), in this order.
+func _make_clients() -> void:
 	party_client = PartyClient.new(self)
 	whisper_client = WhisperClient.new(self)
-	# The Whisper key asks for the name, like /w alone.
-	hud.whisper_wanted.connect(
-		func() -> void:
-			whisper_client.run_command("/w"),
-	)
 	buddy_client = BuddyClient.new(self)
-	hud.buddy_client = buddy_client
 	maple_chat_client = MapleChatClient.new(self)
-	hud.maple_chat_wanted.connect(maple_chat_client.open)
 	trade_client = TradeClient.new(self)
-	hud.trade_wanted.connect(trade_client.request)
 	mail_client = MailClient.new(self)
-	hud.mailbox_wanted.connect(mail_client.toggle)
 	crafting_client = CraftingClient.new(self)
-	hud.crafting_wanted.connect(crafting_client.toggle)
 	beauty_album_client = BeautyAlbumClient.new(self)
 	housing_client = HousingClient.new(self)
 	pet_client = PetClient.new(self)
 	cash_shop_client = CashShopClient.new(self)
-	hud.cash_shop_escape = cash_shop_client.ask_leave
-	hud.status_bar.button_clicked.connect(
-		func(button_name: String) -> void:
-			if button_name == "CashShop":
-				cash_shop_client.enter(),
-	)
-	hud.cash_shop_wanted.connect(
-		func() -> void:
-			cash_shop_client.enter(),
-	)
 	mini_room_client = MiniRoomClient.new(self)
 	player_shop_client = PlayerShopClient.new(self)
 	report_client = ReportClient.new(self)
-	hud.report_wanted.connect(
-		func() -> void:
-			report_client.open(hud.chat_log.records),
-	)
-	for room: Variant in [trade_client, maple_chat_client, mini_room_client, player_shop_client]:
-		room.report_wanted.connect(report_client.open)
+
+
+## Makes the HUD's windows and connects the field's own parts of them (the keys, the minimap, the skills); the
+## clients and components connect theirs afterwards ([method FieldClient.bind_hud]).
+func _add_windows() -> void:
 	hud.get_map_name = func() -> String:
 		return data.map_name if data != null else ""
-	hud.whisper_to = whisper_client.choose
-	hud.invite_to_party = party_client.invite
-	buddy_client.changed.connect(hud.refresh_user_list)
-	hud.party_client = party_client
 	hud.get_character_id = get_own_character_id
 	hud.add_item_window(inventory, player_stats)
-	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
-	hud.item_window.is_trading = func() -> bool:
-		return trade_client.is_open() or player_shop_client.is_setting_up()
-	hud.item_window.store_permit_used.connect(player_shop_client.open_from_permit)
-	hud.item_window.game_item_used.connect(mini_room_client.create_from_item)
-	hud.item_window.trade_put_requested.connect(
-		func(tab: int, slot: int, at: Vector2) -> void:
-			if trade_client.is_open():
-				trade_client.put_item(tab, slot, at)
-			else:
-				player_shop_client.offer_item(tab, slot, at),
-	)
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
-	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
-	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
-	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
-	hud.equipment_window.get_pet_skill = pet_client.get_skill
-	pet_client.pet_changed.connect(hud.equipment_window.refresh)
-	hud.equipment_window.pet_potion_set.connect(
-		func(kind: int, item_id: int) -> void:
-			hud.key_router.settings.pet_potions[kind] = item_id
-			# A new potion explains itself (SP 2416 / 2417, type 11).
-			if item_id != 0:
-				hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatType.SYSTEM)
-			send(Packet.set_pet_potion(kind, item_id)),
-	)
 	hud.equipment_window.notice_wanted.connect(hud.show_notice)
 	hud.look_source = get_look
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
@@ -870,36 +851,6 @@ func _add_hud() -> void:
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
-	hud.item_window.film_used.connect(beauty_album_client.use_film)
-	hud.item_window.crate_used.connect(cash_shop_client.use_crate)
-	hud.item_window.stamp_exchange_wanted.connect(cash_shop_client.exchange_for_stamp)
-	hud.item_window.palette_target_chosen.connect(cash_shop_client.use_palette)
-	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)
-	hud.item_window.pet_food_used.connect(pet_client.feed)
-	_clients = [
-		dev_tools,
-		cash_shop_client,
-		party_client,
-		whisper_client,
-		maple_chat_client,
-		trade_client,
-		report_client,
-		crafting_client,
-		beauty_album_client,
-		housing_client,
-		pet_client,
-		mail_client,
-		mini_room_client,
-		player_shop_client,
-		buddy_client,
-	]
-	_clients.append_array(_components)
-	for component: FieldClient in _components:
-		component.bind_hud()
-	_register_handlers()
-	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
-	if scaler == null or not scaler.add_ui(hud):
-		add_child(hud)
 
 
 ## The connection to make: over the network to [member server_address], else the in-process server.
