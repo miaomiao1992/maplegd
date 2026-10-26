@@ -37,7 +37,7 @@ func test_joining_needs_level_12() -> void:
 		Harness.take(ann),
 		[
 			QuestPackets.quest_ex(Citizenship.RECORD, "ct1=0;gr1=1;st1=1"),
-			Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, HENESYS, 0),
+			UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, HENESYS, 0),
 		],
 	)
 
@@ -67,7 +67,7 @@ func test_contribution_goes_to_the_active_town_with_its_effect() -> void:
 	assert_eq(int(ServerCitizenship.get_town(ann.character, HENESYS)["contribution"]), 25)
 	assert_eq(
 		Harness.with_op(Harness.take(ann), Packet.USER_EFFECT),
-		[Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, HENESYS, 25)],
+		[UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, HENESYS, 25)],
 	)
 
 
@@ -101,7 +101,7 @@ func test_promotion_needs_level_and_contribution() -> void:
 	assert_eq(int(ServerCitizenship.get_town(ann.character, HENESYS)["grade"]), 2)
 	assert_eq(
 		Harness.with_op(Harness.take(ann), Packet.USER_EFFECT),
-		[Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP, HENESYS, 0)],
+		[UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GRADE_UP, HENESYS, 0)],
 	)
 
 

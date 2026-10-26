@@ -226,7 +226,7 @@ func test_hp_regen_heals_ten_and_shows_the_number() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "hp": 30 }), Packet.user_effect_heal(10)] as Array[Dictionary],
+		[Packet.stat_changed({ "hp": 30 }), UserEffectPackets.user_effect_heal(10)] as Array[Dictionary],
 	)
 	# Too soon after the last one: ignored.
 	harness.send(session, Packet.hp_regen(0, 0, 0))

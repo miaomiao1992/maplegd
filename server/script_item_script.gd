@@ -151,7 +151,7 @@ func _give(gifts: Array) -> void:
 		else:
 			GameServer.give_item(session, item.id, int(gift[1]))
 		lines.append([item.id, int(gift[1])])
-	session.send_to_client(Packet.quest_items_effect(lines))
+	session.send_to_client(UserEffectPackets.quest_items_effect(lines))
 	server.save_character(session)
 
 

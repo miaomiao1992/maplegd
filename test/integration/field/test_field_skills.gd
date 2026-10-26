@@ -228,7 +228,7 @@ func test_recovery_heals_every_five_seconds() -> void:
 	var replies: Array[Dictionary] = harness.step(session, 1)
 	assert_eq(
 		replies,
-		[Packet.user_effect_heal(4), Packet.stat_changed({ "hp": 14 })] as Array[Dictionary],
+		[UserEffectPackets.user_effect_heal(4), Packet.stat_changed({ "hp": 14 })] as Array[Dictionary],
 	)
 	harness.tick(ServerBuffs.RECOVERY_TICK_MS)
 	assert_eq(session.character.stats.hp, 18)

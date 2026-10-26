@@ -54,7 +54,7 @@ static func _heal(caster: ClientSession, session: ClientSession, skill: SkillDat
 	stats.hp = mini(stats.hp + int(amount), character.get_max_hp())
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 	if stats.hp > before:
-		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
+		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 
 
 ## A party skill's mask without a party, and the number of slot bits (skills.md 19).
@@ -106,7 +106,7 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 		elif not movement:
 			set_skill_stats(server, target, skill, level)
 		if target != session:
-			target.send_to_client(Packet.user_effect_affected(skill_id))
+			target.send_to_client(UserEffectPackets.user_effect_affected(skill_id))
 			for other: ClientSession in target.field.sessions:
 				if other != target and other != session:
 					other.send_to_client(
@@ -238,7 +238,7 @@ static func _heal_recovery(server: GameServer, session: ClientSession) -> void:
 		return
 	var healed: int = mini(int(entry[0]), character.get_max_hp() - stats.hp)
 	stats.hp += healed
-	session.send_to_client(Packet.user_effect_heal(healed))
+	session.send_to_client(UserEffectPackets.user_effect_heal(healed))
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 
 

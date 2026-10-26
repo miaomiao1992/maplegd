@@ -70,7 +70,7 @@ static func add_contribution(session: ClientSession, amount: int, town: int = 0)
 	if town == 0 or int(record["state"]) == Citizenship.NEVER:
 		return
 	set_town(session, town, { "contribution": int(record["contribution"]) + amount })
-	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, amount))
+	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, amount))
 
 
 ## Joins [param town] (grade 1), or comes back to it with its banked grade and contribution; any other active town
@@ -94,7 +94,7 @@ static func join(session: ClientSession, town: int) -> bool:
 			"contribution": int(record["contribution"]),
 		},
 	)
-	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, 0))
+	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, 0))
 	return true
 
 
@@ -120,7 +120,7 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 	if not Citizenship.can_promote(grade, character.stats.level, int(record["contribution"])):
 		return false
 	set_town(session, town, { "grade": grade + 1 })
-	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP, town, 0))
+	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GRADE_UP, town, 0))
 	if grade + 1 == Citizenship.MAX_GRADE and server.world != null:
 		var line: Dictionary = ChatPackets.notice_line(
 			HONOR_ANNOUNCEMENT % [character.stats.character_name, Citizenship.TOWN_NAMES[town]]

@@ -183,10 +183,10 @@ func test_completing_a_quest_gives_its_rewards() -> void:
 	assert_eq(int(replies[0]["state"]), QuestRecords.State.COMPLETED)
 	assert_snapshot("field/npcs_todd_complete_ops", Harness.ops(replies))
 	assert_true(
-		Packet.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies
+		UserEffectPackets.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies
 	)
 	assert_true(Packet.inc_exp(10, true, true) in replies)
-	assert_eq(replies[-2], Packet.quest_clear_effect())
+	assert_eq(replies[-2], UserEffectPackets.quest_clear_effect())
 	assert_eq(replies[-1], QuestPackets.quest_result(QuestPackets.SUCCESS, TODD_QUEST, PETER, 0))
 
 

@@ -144,21 +144,9 @@ const TEMPORARY_STAT_SET: int = CLONE_OP_BASE + 26
 const TEMPORARY_STAT_RESET: int = CLONE_OP_BASE + 27
 ## A skill's server cooldown started (its length) or ended (0) (skills.md 11).
 const SKILL_COOLDOWN: int = CLONE_OP_BASE + 28
-## A user effect on the character: [constant USER_EFFECT_HEAL] shows a heal number (decomp/spec/buffs.md "Using a
+## A user effect on the character: [constant UserEffectPackets.HEAL] shows a heal number (decomp/spec/buffs.md "Using a
 ## buff": type 16 with the amount; CW's opcodes are 728 for the user, 694 for others).
 const USER_EFFECT: int = CLONE_OP_BASE + 29
-const USER_EFFECT_HEAL: int = 16
-## The items a quest gave and took (CW user effect 8): "entries" = [item id, count] each.
-const USER_EFFECT_QUEST_ITEMS: int = 8
-## The quest-clear user effect (CW type 15, no payload; quests.md 1c): Game/QuestClear and BasicEff's QuestClear art
-## (none live).
-const USER_EFFECT_QUEST_CLEAR: int = 15
-## A party buff or Heal reached the character ("skill_id"): the skill's "affected" once (buffs.md; CW type 4).
-const USER_EFFECT_AFFECTED: int = 4
-## Citizenship (characters.md "Citizenship" 4): a contribution gain or joining (83; "town", "amount", the chat line
-## when the amount isn't 0) and a promotion (84; "town").
-const USER_EFFECT_CITIZENSHIP_GET: int = 83
-const USER_EFFECT_CITIZENSHIP_GRADE_UP: int = 84
 ## A mob's temporary stats set / reset (buffs.md "Packets": CMob::OnStatSet / OnStatReset; the clone's own ids).
 const MOB_STAT_SET: int = CLONE_OP_BASE + 30
 const MOB_STAT_RESET: int = CLONE_OP_BASE + 31
@@ -641,10 +629,6 @@ static func sit_result(seat_id: int, chair_id: int) -> Dictionary:
 	return { "op": SIT_RESULT, "seat_id": seat_id, "chair_id": chair_id }
 
 
-static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:
-	return { "op": USER_EFFECT, "type": type, "town": town, "amount": amount }
-
-
 static func ability_up(stat: String, amount: int) -> Dictionary:
 	return { "op": ABILITY_UP, "stat": stat, "amount": amount }
 
@@ -669,16 +653,6 @@ static func inc_meso(amount: int) -> Dictionary:
 
 static func inc_fame(amount: int) -> Dictionary:
 	return { "op": MESSAGE, "type": MESSAGE_INC_FAME, "amount": amount }
-
-
-static func quest_items_effect(entries: Array) -> Dictionary:
-	return { "op": USER_EFFECT, "type": USER_EFFECT_QUEST_ITEMS, "entries": entries }
-
-
-## User effect 8 with no items (quests.md 1c): [param message] for the side messages when not empty, and
-## Effect/Quest.img/[param effect] as a free effect on the character when ≥ 0 (no sound).
-static func quest_effect(message: String, effect: int) -> Dictionary:
-	return { "op": USER_EFFECT, "type": USER_EFFECT_QUEST_ITEMS, "entries": [], "message": message, "effect": effect }
 
 
 static func inc_sp(job: int, sp: int) -> Dictionary:
@@ -859,15 +833,3 @@ static func mob_stat_set(
 ## [param dots]: the DoTs that ended early, as [caster id, skill id] pairs.
 static func mob_stat_reset(mob_id: int, stats: Dictionary, dots: Array = []) -> Dictionary:
 	return { "op": MOB_STAT_RESET, "id": mob_id, "stats": stats, "dots": dots }
-
-
-static func quest_clear_effect() -> Dictionary:
-	return { "op": USER_EFFECT, "type": USER_EFFECT_QUEST_CLEAR }
-
-
-static func user_effect_affected(skill_id: int) -> Dictionary:
-	return { "op": USER_EFFECT, "type": USER_EFFECT_AFFECTED, "skill_id": skill_id }
-
-
-static func user_effect_heal(amount: int) -> Dictionary:
-	return { "op": USER_EFFECT, "type": USER_EFFECT_HEAL, "amount": amount }

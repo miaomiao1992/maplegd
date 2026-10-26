@@ -273,7 +273,7 @@ static func complete(
 		ServerCitizenship.add_contribution(session, Citizenship.get_reward(contribution, grade), town)
 	_give_skills(session, act)
 	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, the user 2026-10-23).
-	session.send_to_client(Packet.quest_clear_effect())
+	session.send_to_client(UserEffectPackets.quest_clear_effect())
 	session.send_to_client(
 		QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0)))
 	)
@@ -299,7 +299,7 @@ static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, m
 	if gained_exp > 0:
 		session.send_to_client(Packet.inc_exp(gained_exp, true, true))
 	if not lines.is_empty():
-		session.send_to_client(Packet.quest_items_effect(lines))
+		session.send_to_client(UserEffectPackets.quest_items_effect(lines))
 	if money != 0:
 		character.add_mesos(money)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))

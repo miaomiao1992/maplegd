@@ -425,18 +425,18 @@ func _on_temporary_changed() -> void:
 
 
 func _on_user_effect(message: Dictionary) -> void:
-	if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
+	if int(message["type"]) == UserEffectPackets.QUEST_ITEMS:
 		if (message["entries"] as Array).is_empty():
 			field.quest_client.show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
 		else:
 			field.quest_client.show_quest_items(message["entries"])
-	if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and field.player != null:
+	if int(message["type"]) == UserEffectPackets.AFFECTED and field.player != null:
 		field.player.play_affected(int(message["skill_id"]))
-	if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and field.player != null:
+	if int(message["type"]) == UserEffectPackets.QUEST_CLEAR and field.player != null:
 		field.player.play_quest_clear()
-	if int(message["type"]) in [Packet.USER_EFFECT_CITIZENSHIP_GET, Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP]:
+	if int(message["type"]) in [UserEffectPackets.CITIZENSHIP_GET, UserEffectPackets.CITIZENSHIP_GRADE_UP]:
 		_show_citizenship_effect(message)
-	if int(message["type"]) == Packet.USER_EFFECT_HEAL and field.player != null:
+	if int(message["type"]) == UserEffectPackets.HEAL and field.player != null:
 		# A character's heal never takes the damage style.
 		field.show_damage(
 			int(message["amount"]),
@@ -452,7 +452,7 @@ func _on_user_effect(message: Dictionary) -> void:
 ## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with
 ## their sounds at the character; a contribution gain also shows "You have gained %s Contribution (+%d)" (type 6).
 func _show_citizenship_effect(message: Dictionary) -> void:
-	var grade_up: bool = int(message["type"]) == Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP
+	var grade_up: bool = int(message["type"]) == UserEffectPackets.CITIZENSHIP_GRADE_UP
 	if field.player != null:
 		field.player.play_basic_effect(
 			"CitizenshipGradeUp" if grade_up else "CitizenshipGet",

@@ -724,7 +724,7 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate) + chair_hp, character.get_max_hp())
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp"])))
 		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
-		session.send_to_client(Packet.user_effect_heal(stats.hp - before))
+		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 		return
 	# MP regenerates only once HP is full (live, user 2026-10-23: while both are short, only HP recovers; then +3 MP
 	# every 10 s, with no number shown).

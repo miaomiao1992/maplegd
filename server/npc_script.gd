@@ -198,7 +198,7 @@ func gain_exp(amount: int) -> void:
 func give_quest_item(item_id: int, count: int = 1) -> bool:
 	if not give_item(item_id, count):
 		return false
-	session.send_to_client(Packet.quest_items_effect([[item_id, count]]))
+	session.send_to_client(UserEffectPackets.quest_items_effect([[item_id, count]]))
 	return true
 
 
