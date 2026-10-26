@@ -9,7 +9,7 @@
 ## (`colorvar`) item that is bound, i.e. no longer exchangeable for Aurora Stamps (ui-drawing.md "Icon badges, the dye
 ## line and the dye preview"; CW draws it in every item icon).
 class_name ItemSlot
-extends Control
+extends NodeCanvasControl
 
 const SLOT_SIZE := Vector2(32, 32)
 const ICON_BASE := Vector2(0, 32)
@@ -43,30 +43,30 @@ var item_id: int = 0:
 	set(value):
 		if value != item_id:
 			item_id = value
-			_queue_repaint()
+			queue_repaint()
 var count: int = 0:
 	set(value):
 		if value != count:
 			count = value
-			_queue_repaint()
+			queue_repaint()
 ## Dimmed with Item.img's "disabled2" (a palette's ineligible Deco items: items.md 10; the look is M).
 var dimmed: bool = false:
 	set(value):
 		if value != dimmed:
 			dimmed = value
-			_queue_repaint()
+			queue_repaint()
 ## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
 var data: Dictionary = { }:
 	set(value):
 		if value != data:
 			data = value
-			_queue_repaint()
+			queue_repaint()
 ## The running cooldown's "cooltime" frame drawn over the slot (at −its origin), or null.
 var cooldown: SpriteData:
 	set(value):
 		if value != cooldown:
 			cooldown = value
-			_queue_repaint()
+			queue_repaint()
 ## False in the equipment window, which draws no counts.
 var show_count: bool = true
 ## Draws the count whatever the item (the Cash Shop's inventory panel), and where it starts.
@@ -83,25 +83,8 @@ var shadow_alpha_twice: bool = false
 static var _faded_shadows: Dictionary[Texture2D, Texture2D] = { }
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super(false)
 	size = SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -135,7 +118,6 @@ static func get_icon(id: int) -> SpriteData:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	if item_id == 0:
 		return

@@ -7,7 +7,7 @@
 ## A portal's tooltip is the portal-tooltip builder's (ui-drawing.md minimap "A portal" → Size): W = max(180, title
 ## + 20), H = 29 (the font metric + 20), the title centered with its cell at y 10 (live 2026-10-25_09-34-17).
 class_name MinimapToolTip
-extends Control
+extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
@@ -25,27 +25,8 @@ var lines: PackedStringArray = []
 var _portal: bool = false
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
 	z_index = 100
@@ -69,7 +50,7 @@ func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 	size = Vector2(width + SIDE_ROOM, height)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 ## Shows a portal's target [param title] at [param cursor] (the portal box).
@@ -79,12 +60,11 @@ func show_portal(title: String, cursor: Vector2) -> void:
 	size = Vector2(maxi(PORTAL_MIN_WIDTH, _width(Assets.ui_font(FONT_SIZE), title) + PORTAL_ROOM), PORTAL_HEIGHT)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or lines.is_empty():

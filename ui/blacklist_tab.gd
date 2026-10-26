@@ -5,8 +5,8 @@
 ## x 2 and 2k + 1 at x 141), each over "list_body", the highlight "Member/selected" (136 × 18) on the selected entry
 ## and its name at (column + 7, y + 2) cut to 130 px, then "list_tail". A right-click opens MEMO. Assumed: rows start
 ## under the head at y 51. Hovering an entry shows the "Blacklist Information" tooltip (SP 953) with its name and
-## memo. The list's nodes are made once on its "Rows" layer and filled per refresh; only the rows the list's height
-## shows have nodes (the list doesn't scroll).
+## memo. The list's nodes are saved on its "Rows" layer (made by [method build_extras]) and filled per refresh; only
+## the rows the list's height shows have nodes (the list doesn't scroll).
 class_name BlacklistTab
 extends Control
 
@@ -54,6 +54,18 @@ func build_extras(layout: UiLayoutData) -> void:
 	rows.size = LIST_RECT.size
 	rows.clip_contents = true
 	add_child(rows)
+	UiNodeCanvas.pooled_texture(rows).name = "Title"
+	for index: int in COUNT_GLYPHS:
+		UiNodeCanvas.pooled_texture(rows).name = "Count%d" % index
+	UiNodeCanvas.pooled_texture(rows).name = "Head"
+	# The rows whose top is inside the list (the rest are clipped away).
+	var shown_rows: int = ceili((LIST_RECT.size.y - ROWS_TOP) / ROW_HEIGHT)
+	for row: int in shown_rows:
+		UiNodeCanvas.pooled_texture(rows).name = "Body%d" % row
+	UiNodeCanvas.pooled_texture(rows).name = "Tail"
+	for index: int in shown_rows * COLUMNS.size():
+		UiNodeCanvas.pooled_texture(rows).name = "Highlight%d" % index
+		UiNodeCanvas.pooled_text(rows).name = "Name%d" % index
 	var scroll := UiScrollBar.new()
 	scroll.name = String(SCROLL)
 	scroll.pieces = "VScr4"
@@ -68,18 +80,17 @@ func build_extras(layout: UiLayoutData) -> void:
 
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
-	_title = UiNodeCanvas.pooled_texture(rows)
+	_title = rows.get_node(^"Title")
 	for index: int in COUNT_GLYPHS:
-		_count_glyphs.append(UiNodeCanvas.pooled_texture(rows))
-	_head = UiNodeCanvas.pooled_texture(rows)
-	# The rows whose top is inside the list (the rest are clipped away).
+		_count_glyphs.append(rows.get_node("Count%d" % index))
+	_head = rows.get_node(^"Head")
 	var shown_rows: int = ceili((LIST_RECT.size.y - ROWS_TOP) / ROW_HEIGHT)
 	for row: int in shown_rows:
-		_bodies.append(UiNodeCanvas.pooled_texture(rows))
-	_tail = UiNodeCanvas.pooled_texture(rows)
+		_bodies.append(rows.get_node("Body%d" % row))
+	_tail = rows.get_node(^"Tail")
 	for index: int in shown_rows * COLUMNS.size():
-		_highlights.append(UiNodeCanvas.pooled_texture(rows))
-		_names.append(UiNodeCanvas.pooled_text(rows))
+		_highlights.append(rows.get_node("Highlight%d" % index))
+		_names.append(rows.get_node("Name%d" % index))
 	rows.gui_input.connect(_on_rows_input)
 	rows.mouse_exited.connect(
 		func() -> void:

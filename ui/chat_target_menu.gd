@@ -4,7 +4,7 @@
 ## (4, 9 + 18i), no hover highlight, all always shown. A left press in row i (y 5 + 18i, 18 tall) picks that target;
 ## a press outside, Esc or Enter closes it unchanged.
 class_name ChatTargetMenu
-extends Control
+extends NodeCanvasControl
 
 ## Target [param target] (0 All, 1 Buddy, 2 Group, 3 Party) was picked.
 signal chosen(target: int)
@@ -21,25 +21,8 @@ var layout: UiLayoutData
 var _font: Font
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super(false)
 	size = Vector2(WIDTH, HEAD_HEIGHT * 2.0 + ROW_HEIGHT * ENTRIES.size())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -48,7 +31,6 @@ func _init() -> void:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	if layout == null:
 		return

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/side_messages.gd" id="1_tl7if"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="2_3vm5d"]
+
+[node name="SideMessages" type="Control" unique_id=650482504]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 340.0
+offset_bottom = 84.0
+mouse_filter = 2
+script = ExtResource("1_tl7if")
+
+[node name="Shadow0" type="Control" parent="." unique_id=1726546108]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line0" type="Control" parent="." unique_id=645124476]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Shadow1" type="Control" parent="." unique_id=1886507411]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line1" type="Control" parent="." unique_id=1220135385]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Shadow2" type="Control" parent="." unique_id=836598742]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line2" type="Control" parent="." unique_id=1701319113]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Shadow3" type="Control" parent="." unique_id=273556413]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line3" type="Control" parent="." unique_id=111943756]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Shadow4" type="Control" parent="." unique_id=608390071]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line4" type="Control" parent="." unique_id=1749153698]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Shadow5" type="Control" parent="." unique_id=711414916]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")
+
+[node name="Line5" type="Control" parent="." unique_id=1623101776]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_3vm5d")

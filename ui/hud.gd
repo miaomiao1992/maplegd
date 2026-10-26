@@ -147,7 +147,7 @@ var look_source: Callable = func() -> Array:
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
-var side_messages := SideMessages.new()
+var side_messages := SideMessages.create()
 ## The buff icons (top-right, behind the windows).
 var buff_tray := BuffTray.new()
 ## The chat log, kept from map to map.

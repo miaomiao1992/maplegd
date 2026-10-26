@@ -14,7 +14,7 @@
 ## The look is nodes made once on an internal canvas, filled after a change: a running cooldown fills them again only
 ## when its sweep frame or shown number changes. Only quick-slot skills and Final Attack skills process per frame.
 class_name KeySlot
-extends Control
+extends NodeCanvasControl
 
 const SIZE := Vector2(32, 32)
 const ICONS: String = "icon"
@@ -45,7 +45,7 @@ var binding: Array = [KeyMapData.Type.NONE, 0]:
 	set(value):
 		binding = value
 		_update_processing()
-		_queue_repaint()
+		queue_repaint()
 ## The key binding image (for the function icons).
 var layout: UiLayoutData
 ## The character's items (tab → slot → [item id, count]) and stats, for counts and usability.
@@ -61,7 +61,7 @@ var cooldowns: Dictionary[int, Array] = { }
 var gray_copy: bool = false:
 	set(value):
 		gray_copy = value
-		_queue_repaint()
+		queue_repaint()
 
 var _effect := UiAnimation.new()
 var _unarmed := TextureRect.new()
@@ -71,41 +71,29 @@ var _final_attack: bool = false
 var _cooldown_look := NO_COOLDOWN
 
 
-## Filled by [method _make_canvas] (declared first: initializers run in order).
+## Filled by [method _build_canvas].
 var _count_digits: Array[TextureRect] = []
 var _number_digits: Array[TextureRect] = []
 
-## The internal holder of the look's nodes ([UiNodeCanvas]), in drawing order: the icon, the count's digits, the cash
-## badge, the cooldown sweep, then the cooldown number's digits (more made when a longer number shows). The first look
-## is made at the end of the frame.
-var _canvas: Control = _make_canvas()
 var _icon: TextureRect
 var _cash: TextureRect
 var _sweep: TextureRect
-var _repaint_queued: bool = false
 
 
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_icon = UiNodeCanvas.pooled_texture(canvas)
+## The look's nodes, made once, in drawing order: the icon, the count's digits, the cash badge, the cooldown sweep,
+## then the cooldown number's digits (more made when a longer number shows).
+func _build_canvas() -> void:
+	_icon = UiNodeCanvas.pooled_texture(_canvas)
 	for index: int in str(MAX_COUNT).length():
-		_count_digits.append(UiNodeCanvas.pooled_texture(canvas))
-	_cash = UiNodeCanvas.pooled_texture(canvas)
-	_sweep = UiNodeCanvas.pooled_texture(canvas)
+		_count_digits.append(UiNodeCanvas.pooled_texture(_canvas))
+	_cash = UiNodeCanvas.pooled_texture(_canvas)
+	_sweep = UiNodeCanvas.pooled_texture(_canvas)
 	for index: int in 2:
-		_number_digits.append(UiNodeCanvas.pooled_texture(canvas))
-	_queue_repaint()
-	return canvas
-
-
-## Fills the nodes at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
+		_number_digits.append(UiNodeCanvas.pooled_texture(_canvas))
 
 
 func _init() -> void:
+	super(false)
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_effect.name = "FinalAttackEffect"
@@ -156,7 +144,6 @@ static func get_icon(key_binding: Array, key_layout: UiLayoutData, use_disabled:
 
 ## Fills the nodes on the internal canvas (the ones the look doesn't use hidden).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.hide_from(_canvas, 0)
 	_cooldown_look = NO_COOLDOWN
 	var type: int = int(binding[0])
@@ -205,7 +192,7 @@ func _update_processing() -> void:
 
 func _process(_delta: float) -> void:
 	if quick_slot and _get_cooldown_look() != _cooldown_look:
-		_queue_repaint()
+		queue_repaint()
 	if _final_attack:
 		_show_final_attack()
 

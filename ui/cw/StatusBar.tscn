@@ -1037,6 +1037,1226 @@ offset_bottom = 7.0
 script = ExtResource("3_6r6b5")
 background = SubResource("AtlasTexture_4_s1u6p")
 
+[node name="Canvas" type="Control" parent="ChatLog" unique_id=914915949]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="ChatLog/Canvas" unique_id=625422089]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Row0" type="Control" parent="ChatLog/Canvas" unique_id=1195232424]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row0" unique_id=1206939037]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row0" unique_id=1748526439]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row0" unique_id=615658394]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row0" unique_id=259977188]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row0" unique_id=865887862]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row0" unique_id=710424227]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row0" unique_id=1038159616]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row0" unique_id=294767389]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row0" unique_id=679531863]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row0" unique_id=1016466815]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row1" type="Control" parent="ChatLog/Canvas" unique_id=971283168]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row1" unique_id=326699425]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row1" unique_id=359301664]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row1" unique_id=1371816845]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row1" unique_id=1229078185]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row1" unique_id=546087649]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row1" unique_id=2029888639]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row1" unique_id=161113963]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row1" unique_id=837619434]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row1" unique_id=368549566]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row1" unique_id=887720325]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row2" type="Control" parent="ChatLog/Canvas" unique_id=377681049]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row2" unique_id=812804176]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row2" unique_id=462692344]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row2" unique_id=186732409]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row2" unique_id=978514590]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row2" unique_id=772646644]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row2" unique_id=1714888870]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row2" unique_id=1105575016]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row2" unique_id=2039531213]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row2" unique_id=1947439072]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row2" unique_id=1282681110]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row3" type="Control" parent="ChatLog/Canvas" unique_id=1010381580]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row3" unique_id=1787335762]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row3" unique_id=713334500]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row3" unique_id=92335034]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row3" unique_id=1204181875]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row3" unique_id=767519142]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row3" unique_id=2095768752]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row3" unique_id=821330440]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row3" unique_id=1343170880]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row3" unique_id=2143455518]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row3" unique_id=833475308]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row4" type="Control" parent="ChatLog/Canvas" unique_id=1253545799]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row4" unique_id=1606377910]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row4" unique_id=1772784604]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row4" unique_id=401476389]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row4" unique_id=1387267352]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row4" unique_id=287497761]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row4" unique_id=1738033514]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row4" unique_id=1706328286]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row4" unique_id=1205764187]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row4" unique_id=587123245]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row4" unique_id=195045436]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row5" type="Control" parent="ChatLog/Canvas" unique_id=567494542]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row5" unique_id=21809091]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row5" unique_id=828845651]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row5" unique_id=951091030]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row5" unique_id=1897227546]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row5" unique_id=2136394522]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row5" unique_id=1863044705]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row5" unique_id=1111344471]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row5" unique_id=1077343364]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row5" unique_id=219221020]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row5" unique_id=453944947]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row6" type="Control" parent="ChatLog/Canvas" unique_id=136583526]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row6" unique_id=835147598]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row6" unique_id=51269651]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row6" unique_id=363457984]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row6" unique_id=140647048]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row6" unique_id=644265695]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row6" unique_id=1423397268]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row6" unique_id=2027966440]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row6" unique_id=1919320355]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row6" unique_id=1336794725]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row6" unique_id=699420843]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row7" type="Control" parent="ChatLog/Canvas" unique_id=1811271584]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row7" unique_id=120933258]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1036303525]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1040565636]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1865136730]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1066025758]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1207425673]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row7" unique_id=1119726522]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row7" unique_id=1755254617]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row7" unique_id=60711750]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row7" unique_id=110537704]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row8" type="Control" parent="ChatLog/Canvas" unique_id=242740917]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row8" unique_id=466699335]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row8" unique_id=776596785]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row8" unique_id=2078067515]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row8" unique_id=227922386]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row8" unique_id=2061517782]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row8" unique_id=223559872]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row8" unique_id=601108206]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row8" unique_id=1344064987]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row8" unique_id=1670395237]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row8" unique_id=536546496]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row9" type="Control" parent="ChatLog/Canvas" unique_id=496213002]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row9" unique_id=552755255]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row9" unique_id=1486425143]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row9" unique_id=137861216]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row9" unique_id=1873245795]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row9" unique_id=604709182]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row9" unique_id=1135137415]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row9" unique_id=1469883108]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row9" unique_id=974676267]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row9" unique_id=162411129]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row9" unique_id=586489488]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row10" type="Control" parent="ChatLog/Canvas" unique_id=838560857]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row10" unique_id=1122847112]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row10" unique_id=209039002]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row10" unique_id=1486520710]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row10" unique_id=2123425567]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row10" unique_id=503307845]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row10" unique_id=1317863072]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row10" unique_id=760180924]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row10" unique_id=179814740]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row10" unique_id=1642401933]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row10" unique_id=1404979959]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row11" type="Control" parent="ChatLog/Canvas" unique_id=1169321646]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row11" unique_id=824660243]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row11" unique_id=629728852]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row11" unique_id=45205976]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row11" unique_id=1351427155]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row11" unique_id=1668216968]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row11" unique_id=695654590]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row11" unique_id=1003073641]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row11" unique_id=2127397104]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row11" unique_id=1966547142]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row11" unique_id=783809107]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row12" type="Control" parent="ChatLog/Canvas" unique_id=1987982444]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row12" unique_id=1505150421]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row12" unique_id=1338975822]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row12" unique_id=1668608679]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row12" unique_id=1999346954]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row12" unique_id=1882150478]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row12" unique_id=45796285]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row12" unique_id=1186999383]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row12" unique_id=611688157]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row12" unique_id=1266195180]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row12" unique_id=2087160064]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row13" type="Control" parent="ChatLog/Canvas" unique_id=1720046635]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row13" unique_id=746778280]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row13" unique_id=1900091681]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row13" unique_id=2128656062]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row13" unique_id=593684058]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row13" unique_id=2089743635]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row13" unique_id=1484805181]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row13" unique_id=914163439]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row13" unique_id=869398463]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row13" unique_id=1645906029]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row13" unique_id=785322137]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row14" type="Control" parent="ChatLog/Canvas" unique_id=1318213304]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row14" unique_id=618587201]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row14" unique_id=666721943]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row14" unique_id=99631254]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row14" unique_id=573892425]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row14" unique_id=1262321033]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row14" unique_id=2112170440]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row14" unique_id=1674286696]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row14" unique_id=2066350233]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row14" unique_id=1506764093]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row14" unique_id=209204856]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row15" type="Control" parent="ChatLog/Canvas" unique_id=476451510]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row15" unique_id=1419669569]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row15" unique_id=144229620]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row15" unique_id=1299859722]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row15" unique_id=48173574]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row15" unique_id=208435282]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row15" unique_id=435383623]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row15" unique_id=1127298861]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row15" unique_id=765042561]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row15" unique_id=1639715851]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row15" unique_id=799969324]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row16" type="Control" parent="ChatLog/Canvas" unique_id=354311158]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row16" unique_id=713457691]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row16" unique_id=1465946276]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row16" unique_id=1485171770]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row16" unique_id=1818302938]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row16" unique_id=902637110]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row16" unique_id=1128201228]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row16" unique_id=1517064456]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row16" unique_id=1043312402]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row16" unique_id=4278989]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row16" unique_id=1999274138]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row17" type="Control" parent="ChatLog/Canvas" unique_id=1986304699]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row17" unique_id=15188822]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row17" unique_id=780292996]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row17" unique_id=683792469]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row17" unique_id=1159844941]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row17" unique_id=1895910]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row17" unique_id=1803942080]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row17" unique_id=2074123777]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row17" unique_id=41981796]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row17" unique_id=408447609]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row17" unique_id=1886899264]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row18" type="Control" parent="ChatLog/Canvas" unique_id=1261591981]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row18" unique_id=53268070]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row18" unique_id=1628201961]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row18" unique_id=1304202811]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row18" unique_id=61206190]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row18" unique_id=1190793633]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row18" unique_id=1518765447]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row18" unique_id=643392803]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row18" unique_id=1116741168]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row18" unique_id=1804578732]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row18" unique_id=844371109]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Row19" type="Control" parent="ChatLog/Canvas" unique_id=450549214]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Back" type="ColorRect" parent="ChatLog/Canvas/Row19" unique_id=1756757950]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Time" type="Control" parent="ChatLog/Canvas/Row19" unique_id=801726921]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Text" type="Control" parent="ChatLog/Canvas/Row19" unique_id=1532350986]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Span" type="Control" parent="ChatLog/Canvas/Row19" unique_id=1712245067]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="SpanShifted" type="Control" parent="ChatLog/Canvas/Row19" unique_id=1867754665]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="After" type="Control" parent="ChatLog/Canvas/Row19" unique_id=1673911051]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Prefix" type="Control" parent="ChatLog/Canvas/Row19" unique_id=352798574]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("46_n41nj")
+
+[node name="Badge" type="TextureRect" parent="ChatLog/Canvas/Row19" unique_id=1151878437]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit0" type="TextureRect" parent="ChatLog/Canvas/Row19" unique_id=593566516]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Digit1" type="TextureRect" parent="ChatLog/Canvas/Row19" unique_id=206472251]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="ResizeArt" type="TextureRect" parent="ChatLog/Canvas" unique_id=162512914]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Preview" type="ColorRect" parent="ChatLog/Canvas" unique_id=653669031]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
 [node name="ScrollBar" type="Control" parent="ChatLog" unique_id=1340513549]
 anchors_preset = 0
 offset_left = 551.0

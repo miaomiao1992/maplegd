@@ -5,7 +5,7 @@
 ## from y 10 + the title's font height + 8, wrapping at W − 30. H = the title's font height + 20, plus the
 ## description's height + 8. Not drawn yet: party member rows.
 class_name WorldMapToolTip
-extends Control
+extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const TITLE_SIZE: int = 14
@@ -30,27 +30,8 @@ var _bold_title: bool = false
 var _title_width: int = 0
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
 	z_index = 100
@@ -89,12 +70,11 @@ func show_text(shown_title: String, description: String, cursor: Vector2) -> voi
 	at.y = clampf(at.y, 0.0, maxf(screen.y - height - 1, 0.0))
 	global_position = at
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame != null:

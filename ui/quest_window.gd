@@ -80,15 +80,28 @@ class LineView:
 	var animation: SpriteAnimationData
 
 
-	func _init(layer: Control) -> void:
-		header_fill = UiNodeCanvas.pooled_rect(layer)
-		header_button = UiNodeCanvas.pooled_texture(layer)
-		header_text = UiNodeCanvas.pooled_text(layer)
-		selection = UiNodeCanvas.pooled_rect(layer)
-		check = UiNodeCanvas.pooled_texture(layer)
-		icon = UiNodeCanvas.pooled_texture(layer)
-		prefix = UiNodeCanvas.pooled_text(layer)
-		name_text = UiNodeCanvas.pooled_text(layer)
+	## The nodes of saved line [param line] (made by [method build]).
+	func _init(line: Control) -> void:
+		header_fill = line.get_node(^"HeaderFill")
+		header_button = line.get_node(^"HeaderButton")
+		header_text = line.get_node(^"HeaderText")
+		selection = line.get_node(^"Selection")
+		check = line.get_node(^"Check")
+		icon = line.get_node(^"Icon")
+		prefix = line.get_node(^"Prefix")
+		name_text = line.get_node(^"Name")
+
+
+	## Adds a line's nodes to [param line], hidden, in drawing order.
+	static func build(line: Control) -> void:
+		UiNodeCanvas.pooled_rect(line).name = "HeaderFill"
+		UiNodeCanvas.pooled_texture(line).name = "HeaderButton"
+		UiNodeCanvas.pooled_text(line).name = "HeaderText"
+		UiNodeCanvas.pooled_rect(line).name = "Selection"
+		UiNodeCanvas.pooled_texture(line).name = "Check"
+		UiNodeCanvas.pooled_texture(line).name = "Icon"
+		UiNodeCanvas.pooled_text(line).name = "Prefix"
+		UiNodeCanvas.pooled_text(line).name = "Name"
 
 
 	## Hides every node (an empty line).
@@ -192,7 +205,6 @@ var _pressed_check: int = -1
 var _scroll: UiScrollBar
 var _detail: TextureButton
 var _has_animated_icons: bool = false
-var _rows_layer: Control
 ## The visible lines' nodes, top to bottom.
 var _line_views: Array[LineView] = []
 ## The tab strip.
@@ -227,7 +239,8 @@ static func create(client_quests: ClientQuests) -> QuestWindow:
 
 
 ## Adds the window's nodes (saved with its scene): the background, the tabs ("Tabs/Tab<i>", each with its
-## enabled and disabled art), the empty tab's notice, the rows' layer, the scroll bar, BtDetail and BtClose.
+## enabled and disabled art), the empty tab's notice, the rows' layer with a [QuestWindow.LineView]'s nodes per line
+## ("Rows/Line<i>"), the scroll bar, BtDetail and BtClose.
 func build_extras() -> void:
 	var art: UiLayoutData = Assets.ui_layout(UI_NAME)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -257,6 +270,11 @@ func build_extras() -> void:
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.size = size
 	_add(self, rows, String(ROWS_LAYER))
+	for line: int in ROWS:
+		var line_group := Control.new()
+		line_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_add(rows, line_group, "Line%d" % line)
+		LineView.build(line_group)
 	var scroll := UiScrollBar.new()
 	scroll.pieces = SCROLL_PIECES
 	scroll.position = SCROLL_AT
@@ -286,9 +304,8 @@ static func _add(parent: Node, node: Control, node_name: String) -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_rows_layer = get_node(ROWS_LAYER)
 	for line: int in ROWS:
-		_line_views.append(LineView.new(_rows_layer))
+		_line_views.append(LineView.new(get_node(ROWS_LAYER).get_node("Line%d" % line)))
 	for index: int in TAB_X.size():
 		var tab: UiTab = get_node("Tabs/Tab%d" % index)
 		tab.chosen.connect(_show_tab)

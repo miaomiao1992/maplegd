@@ -9,7 +9,7 @@
 ## with the item's iconRaw centered on it (ignoring origins) and shows the item tooltip.
 ## Each icon is a [BuffTray.IconView] of nodes made once (more when more buffs show) and filled in place.
 class_name BuffTray
-extends Control
+extends NodeCanvasControl
 
 
 ## One buff icon's nodes on the internal canvas, in drawing order: the icon, the CoolTime shade and the time's digits
@@ -97,27 +97,8 @@ var _blink_start: Dictionary[int, int] = { }
 var _views: Array[IconView] = []
 
 
-## The internal holder of the icons' nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Fills the nodes at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -129,14 +110,14 @@ func note_set(lengths: Dictionary[int, int]) -> void:
 			continue
 		_order.erase(reason)
 		_order.append(reason)
-	_queue_repaint()
+	queue_repaint()
 
 
 func _process(delta: float) -> void:
 	_since_update_ms += delta * 1000.0
 	if _since_update_ms >= UPDATE_MS:
 		_since_update_ms = 0.0
-		_queue_repaint()
+		queue_repaint()
 	_update_tool_tip()
 
 
@@ -167,7 +148,6 @@ func _get_icon_position(index: int) -> Vector2:
 
 ## Fills the icons' nodes (the unused ones hidden).
 func _repaint() -> void:
-	_repaint_queued = false
 	var ends: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
 	var now: int = get_now.call()
 	var shown: Array[int] = _get_shown()

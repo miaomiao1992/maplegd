@@ -43,17 +43,28 @@ class RowView:
 	var digits: Array[TextureRect] = []
 
 
-	func _init(holder: Control) -> void:
-		back = UiNodeCanvas.pooled_rect(holder)
-		time = UiNodeCanvas.pooled_text(holder)
-		text = UiNodeCanvas.pooled_text(holder)
-		span = UiNodeCanvas.pooled_text(holder)
-		span_shifted = UiNodeCanvas.pooled_text(holder)
-		after = UiNodeCanvas.pooled_text(holder)
-		prefix = UiNodeCanvas.pooled_text(holder)
-		badge = UiNodeCanvas.pooled_texture(holder)
+	## The nodes of saved row [param row] (made by [method build]).
+	func _init(row: Control) -> void:
+		back = row.get_node(^"Back")
+		time = row.get_node(^"Time")
+		text = row.get_node(^"Text")
+		span = row.get_node(^"Span")
+		span_shifted = row.get_node(^"SpanShifted")
+		after = row.get_node(^"After")
+		prefix = row.get_node(^"Prefix")
+		badge = row.get_node(^"Badge")
 		for index: int in 2:
-			digits.append(UiNodeCanvas.pooled_texture(holder))
+			digits.append(row.get_node("Digit%d" % index))
+
+
+	## Adds a row's nodes to [param row], hidden, in drawing order.
+	static func build(row: Control) -> void:
+		UiNodeCanvas.pooled_rect(row).name = "Back"
+		for text_name: String in ["Time", "Text", "Span", "SpanShifted", "After", "Prefix"]:
+			UiNodeCanvas.pooled_text(row).name = text_name
+		UiNodeCanvas.pooled_texture(row).name = "Badge"
+		for index: int in 2:
+			UiNodeCanvas.pooled_texture(row).name = "Digit%d" % index
 
 
 	## Hides every node (an empty row).
@@ -175,18 +186,6 @@ func _init() -> void:
 	_font = Assets.ui_font(FONT_SIZE)
 	if _font == null:
 		_font = ThemeDB.fallback_font
-	_canvas = Control.new()
-	_canvas.name = "Canvas"
-	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_canvas, false, Node.INTERNAL_MODE_FRONT)
-	_background_rect = UiNodeCanvas.pooled_texture(_canvas)
-	_background_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_background_rect.stretch_mode = TextureRect.STRETCH_SCALE
-	@warning_ignore("integer_division")
-	for row: int in MAX_HEIGHT / ROW_HEIGHT:
-		_row_views.append(RowView.new(_canvas))
-	_resize_art = UiNodeCanvas.pooled_texture(_canvas)
-	_preview = UiNodeCanvas.pooled_rect(_canvas)
 
 
 ## Fills the rows' nodes at the end of the frame (once, however many changes).
@@ -196,8 +195,27 @@ func _queue_repaint() -> void:
 		_fill_rows.call_deferred()
 
 
-## Adds the scroll bar as a child node (the status bar's scene saves it).
+## Adds the look's nodes and the scroll bar as child nodes (the status bar's scene saves them): under the bar, the
+## "Canvas" holder with the background, a [ChatLogView.RowView]'s nodes per row that can show ("Row<i>"), the resize
+## art and the preview.
 func build() -> void:
+	var canvas := Control.new()
+	canvas.name = "Canvas"
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(canvas)
+	var background_rect: TextureRect = UiNodeCanvas.pooled_texture(canvas)
+	background_rect.name = "Background"
+	background_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	@warning_ignore("integer_division")
+	for row: int in MAX_HEIGHT / ROW_HEIGHT:
+		var row_group := Control.new()
+		row_group.name = "Row%d" % row
+		row_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		canvas.add_child(row_group)
+		RowView.build(row_group)
+	UiNodeCanvas.pooled_texture(canvas).name = "ResizeArt"
+	UiNodeCanvas.pooled_rect(canvas).name = "Preview"
 	var scroll_bar := UiScrollBar.new()
 	scroll_bar.name = "ScrollBar"
 	scroll_bar.pieces_ui = SCROLL_BAR_UI
@@ -208,6 +226,13 @@ func build() -> void:
 
 
 func _ready() -> void:
+	_canvas = get_node(^"Canvas")
+	_background_rect = _canvas.get_node(^"Background")
+	for row: Node in _canvas.get_children():
+		if row.name.begins_with("Row"):
+			_row_views.append(RowView.new(row))
+	_resize_art = _canvas.get_node(^"ResizeArt")
+	_preview = _canvas.get_node(^"Preview")
 	_scroll_bar.scrolled.connect(
 		func(_first: int) -> void:
 			_queue_repaint(),
@@ -365,6 +390,9 @@ func _count_fitting(text: String, x: float) -> int:
 ## log hidden), then the resize art and the preview.
 func _fill_rows() -> void:
 	_repaint_queued = false
+	# Not ready yet: _ready lays the log out and fills the rows.
+	if _canvas == null:
+		return
 	_background_rect.visible = background != null
 	if background != null:
 		# The background runs to the window's bottom (live: it darkens the rows down to the status bar's border).

@@ -13,7 +13,7 @@
 ## The look is nodes made once on an internal canvas: a [UiText] per character (each at its own pen, as the client
 ## draws them) re-laid after an edit, and the caret, which a [Timer] blinks.
 class_name ChatInput
-extends Control
+extends NodeCanvasControl
 
 ## A line passed the checks: the field sends it as map chat.
 signal submitted(text: String)
@@ -85,36 +85,22 @@ var _last_send_ms: int = -SEND_GAP_MS
 var _throttle := ChatThrottle.new()
 
 
-## Filled by [method _make_canvas] (declared first: initializers run in order).
+## Filled by [method _build_canvas].
 var _glyphs: Array[UiText] = []
 
-## The internal holder of the look's nodes ([UiNodeCanvas]): the characters' texts (one per character that can be
-## typed, more made if a longer line comes back from the history), then the caret. The first look is made at the end
-## of the frame.
-var _canvas: Control = _make_canvas()
 var _caret_rect: ColorRect
-var _repaint_queued: bool = false
 
 
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
+## The look's nodes, made once: the characters' texts (one per character that can be typed, more made if a
+## longer line comes back from the history), then the caret.
+func _build_canvas() -> void:
 	for index: int in MAX_LENGTH:
-		_glyphs.append(UiNodeCanvas.pooled_text(canvas))
-	_caret_rect = UiNodeCanvas.pooled_rect(canvas)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Lays the text and the caret out again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
+		_glyphs.append(UiNodeCanvas.pooled_text(_canvas))
+	_caret_rect = UiNodeCanvas.pooled_rect(_canvas)
 
 
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	visible = false
@@ -138,7 +124,7 @@ func select_target(new_target: int) -> void:
 	_caret = 0
 	_scroll = 0.0
 	open()
-	_queue_repaint()
+	queue_repaint()
 
 
 ## Opens the box for typing.
@@ -149,7 +135,7 @@ func open() -> void:
 	visible = true
 	_restart_blink()
 	_history_index = _history.size()
-	_queue_repaint()
+	queue_repaint()
 	typing_changed.emit(true)
 
 
@@ -163,7 +149,7 @@ func close() -> void:
 	_scroll = 0.0
 	visible = shown_unfocused
 	_blink.stop()
-	_queue_repaint()
+	queue_repaint()
 	typing_changed.emit(false)
 
 
@@ -227,7 +213,7 @@ func _handle_key(key: InputEventKey) -> void:
 		if not key.echo:
 			_submit()
 			# The box empties (or gets a too-early line back) at once.
-			_queue_repaint()
+			queue_repaint()
 		return
 	match key.keycode:
 		KEY_ESCAPE:
@@ -270,7 +256,7 @@ func _handle_key(key: InputEventKey) -> void:
 				_insert(char(key.unicode))
 	if typing:
 		_restart_blink()
-	_queue_repaint()
+	queue_repaint()
 
 
 ## Inserts [param typed] at the caret, keeping only what can be typed ([TextFilter]).
@@ -362,7 +348,6 @@ func _get_advance(code: int) -> float:
 
 ## Lays the text out (a [UiText] per character at its pen, scrolled to keep the caret in view) and places the caret.
 func _repaint() -> void:
-	_repaint_queued = false
 	var caret_x: float = _measure(_caret)
 	# Keep the caret in view.
 	if caret_x - _scroll > size.x - 1.0:

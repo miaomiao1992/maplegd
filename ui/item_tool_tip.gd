@@ -11,7 +11,7 @@
 ##
 ## The host places it at the cursor + (0, 20), kept on screen, and moves it with the mouse.
 class_name ItemToolTip
-extends Control
+extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const DOT_UI: String = "Tooltip"
@@ -243,27 +243,8 @@ var _dye_lines: Array[Array] = []
 var _preview_height: float = 0.0
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -443,7 +424,7 @@ func _lay_out() -> void:
 		+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
 	)
 	size = Vector2(EQUIP_WIDTH, height)
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The shadow under the doubled icon (every item's), smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
@@ -592,7 +573,7 @@ func _lay_out_item(name_text: String) -> void:
 	# Every item's doubled icon has the smoothed shadow under it, not only equipment's (live 2026-10-22: Elixir,
 	# Subi Throwing Stars).
 	_add_shadow(ITEM_ICON_ANCHOR + Vector2(0, _get_pet_shift()))
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The "Usable Until" line of an item whose [param data] carries an "expire" (empty without one).
@@ -663,7 +644,6 @@ static func get_pet_command_lines(pet: PetData) -> Array[String]:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	if item == null or _frame == null:
 		return

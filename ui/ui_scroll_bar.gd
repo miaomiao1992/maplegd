@@ -4,7 +4,7 @@
 ## Piece states: 0 normal, 1 pressed, 2 mouse over. Arrows step one row and a click on the base jumps a page
 ## (assumed, as are the thumb's proportional travel and the disabled look).
 class_name UiScrollBar
-extends Control
+extends NodeCanvasControl
 
 signal scrolled(first: int)
 
@@ -39,26 +39,6 @@ var _drag_from_y: float = 0.0
 var _drag_from_first: int = 0
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _ready() -> void:
 	if _enabled.is_empty() and not pieces.is_empty():
 		var layout: UiLayoutData = Assets.ui_layout(pieces_ui)
@@ -77,7 +57,7 @@ func set_pieces(layout: UiLayoutData, path: String) -> void:
 			size.y = base.texture.get_height()
 		else:
 			size.x = base.texture.get_width()
-	_queue_repaint()
+	queue_repaint()
 
 
 ## [param texture]'s length along the bar.
@@ -99,7 +79,7 @@ func set_range(new_total: int, new_page: int, new_first: int) -> void:
 	total = new_total
 	page = maxi(new_page, 1)
 	first = clampi(new_first, 0, get_last_first())
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The first row shown when scrolled to the end.
@@ -113,7 +93,6 @@ func is_scrollable() -> bool:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	var look: Dictionary = _enabled if is_scrollable() else _disabled
 	var prev: Texture2D = _get_texture(look, "prev")
@@ -206,7 +185,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _held == "thumb":
 			Sfx.play(self, CLICK_SOUND)
 		_held = ""
-		_queue_repaint()
+		queue_repaint()
 		return
 	var piece: String = _get_piece_at(button.position.x if horizontal else button.position.y)
 	match piece:
@@ -223,7 +202,7 @@ func _gui_input(event: InputEvent) -> void:
 	_held = piece
 	_repeat_left_ms = repeat_ms
 	set_process(repeat_ms > 0)
-	_queue_repaint()
+	queue_repaint()
 	accept_event()
 
 
@@ -265,7 +244,7 @@ func _scroll_to(row: int) -> void:
 	if clamped == first:
 		return
 	first = clamped
-	_queue_repaint()
+	queue_repaint()
 	scrolled.emit(first)
 
 
@@ -275,7 +254,7 @@ func _set_hovered(piece: String) -> void:
 		if piece == "thumb":
 			Sfx.play(self, OVER_SOUND)
 		_hovered = piece
-		_queue_repaint()
+		queue_repaint()
 
 
 func _notification(what: int) -> void:

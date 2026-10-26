@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="3_357ud"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="4_hbu4p"]
 [ext_resource type="Script" path="res://ui/ui_tab.gd" id="3_hbu4p"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="4_jac6o"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_74"]
 atlas = ExtResource("2_ymr64")
@@ -71,6 +72,7 @@ atlas = ExtResource("4_hbu4p")
 region = Rect2(351, 433, 12, 12)
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_j18ea"]
+
 
 [node name="QuestWindow" type="Control" unique_id=2074464129]
 layout_mode = 3
@@ -199,6 +201,664 @@ anchors_preset = 0
 offset_right = 247.0
 offset_bottom = 398.0
 mouse_filter = 2
+
+[node name="Line0" type="Control" parent="Rows" unique_id=101504017]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line0" unique_id=552130374]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line0" unique_id=2024110169]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line0" unique_id=695771486]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line0" unique_id=1515639625]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line0" unique_id=2116904694]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line0" unique_id=99437582]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line0" unique_id=256508636]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line0" unique_id=577282971]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line1" type="Control" parent="Rows" unique_id=1195534773]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line1" unique_id=634898851]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line1" unique_id=1846902469]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line1" unique_id=293854963]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line1" unique_id=228783316]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line1" unique_id=1395564620]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line1" unique_id=1186953556]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line1" unique_id=1718410247]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line1" unique_id=286589964]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line2" type="Control" parent="Rows" unique_id=1958607961]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line2" unique_id=240525651]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line2" unique_id=584919177]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line2" unique_id=1023093111]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line2" unique_id=252587287]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line2" unique_id=865815207]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line2" unique_id=1962494741]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line2" unique_id=163597167]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line2" unique_id=1695775484]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line3" type="Control" parent="Rows" unique_id=1372618771]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line3" unique_id=711083355]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line3" unique_id=1071883984]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line3" unique_id=848899919]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line3" unique_id=1073033927]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line3" unique_id=53127390]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line3" unique_id=2065185856]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line3" unique_id=62070284]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line3" unique_id=1740320765]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line4" type="Control" parent="Rows" unique_id=1549344118]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line4" unique_id=829791945]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line4" unique_id=1953636942]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line4" unique_id=905018560]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line4" unique_id=829950885]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line4" unique_id=1273378020]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line4" unique_id=1604147533]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line4" unique_id=1309849508]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line4" unique_id=1392162715]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line5" type="Control" parent="Rows" unique_id=1441250349]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line5" unique_id=1100525249]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line5" unique_id=404356111]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line5" unique_id=1542082110]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line5" unique_id=334704844]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line5" unique_id=949407411]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line5" unique_id=156940970]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line5" unique_id=1214217892]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line5" unique_id=1582874908]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line6" type="Control" parent="Rows" unique_id=2095583784]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line6" unique_id=1719517970]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line6" unique_id=1374296700]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line6" unique_id=877892466]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line6" unique_id=1198756120]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line6" unique_id=975350297]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line6" unique_id=136583691]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line6" unique_id=918210709]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line6" unique_id=395824371]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line7" type="Control" parent="Rows" unique_id=435899073]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line7" unique_id=1356032731]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line7" unique_id=1362060566]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line7" unique_id=689514263]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line7" unique_id=1105546580]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line7" unique_id=330723205]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line7" unique_id=2082204091]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line7" unique_id=521779454]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line7" unique_id=2065279066]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line8" type="Control" parent="Rows" unique_id=99756856]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line8" unique_id=928359795]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line8" unique_id=876076382]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line8" unique_id=983042447]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line8" unique_id=559716670]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line8" unique_id=712074120]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line8" unique_id=1145005967]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line8" unique_id=1128232160]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line8" unique_id=957091456]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line9" type="Control" parent="Rows" unique_id=1049547523]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line9" unique_id=1445953768]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line9" unique_id=1564247385]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line9" unique_id=1402358584]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line9" unique_id=307228660]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line9" unique_id=969320397]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line9" unique_id=939704111]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line9" unique_id=2047182188]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line9" unique_id=2142425828]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line10" type="Control" parent="Rows" unique_id=1248830321]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line10" unique_id=1221246602]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line10" unique_id=960239139]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line10" unique_id=1428551700]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line10" unique_id=1668785358]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line10" unique_id=1658264079]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line10" unique_id=275861982]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line10" unique_id=1190048757]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line10" unique_id=1863153742]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line11" type="Control" parent="Rows" unique_id=1706157564]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line11" unique_id=495947430]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line11" unique_id=960247328]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line11" unique_id=412828678]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line11" unique_id=1808424436]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line11" unique_id=1030692168]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line11" unique_id=113432326]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line11" unique_id=41939821]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line11" unique_id=1786719971]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line12" type="Control" parent="Rows" unique_id=540246465]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line12" unique_id=1769493294]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line12" unique_id=1281854821]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line12" unique_id=855656907]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line12" unique_id=977767029]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line12" unique_id=1750482651]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line12" unique_id=1393554770]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line12" unique_id=919416584]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line12" unique_id=252675837]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Line13" type="Control" parent="Rows" unique_id=1796132882]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="HeaderFill" type="ColorRect" parent="Rows/Line13" unique_id=1999412082]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderButton" type="TextureRect" parent="Rows/Line13" unique_id=933973003]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeaderText" type="Control" parent="Rows/Line13" unique_id=1816789613]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Selection" type="ColorRect" parent="Rows/Line13" unique_id=973005832]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Check" type="TextureRect" parent="Rows/Line13" unique_id=1308647663]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Rows/Line13" unique_id=1350447576]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Prefix" type="Control" parent="Rows/Line13" unique_id=1075603507]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
+
+[node name="Name" type="Control" parent="Rows/Line13" unique_id=666587910]
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("4_jac6o")
 
 [node name="ScrollBar" type="Control" parent="." unique_id=1888080112]
 anchors_preset = 0

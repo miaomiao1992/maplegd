@@ -6,7 +6,7 @@
 ## [method show_box] is the text box with another margin m at a fixed point, one line or more: text at (m + 5, m + 8),
 ## W = longest line + 2m + 5, H = text height + 2m + 10 (the Options window's tooltips use m 0; ui-windows.md 73d).
 class_name TextToolTip
-extends Control
+extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
@@ -33,27 +33,8 @@ var _single: bool = false
 var _text_at := TEXT_AT
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
 	z_index = 100
@@ -73,7 +54,7 @@ func show_text(text: String, cursor: Vector2) -> void:
 		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
 	global_position = (cursor + CURSOR_OFFSET).floor()
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 ## The one-line name box (the NPC dialog's icon names; ui-drawing.md "NPC dialog scrolling, icon names, codes"):
@@ -86,7 +67,7 @@ func show_name(text: String, cursor: Vector2, offset: Vector2 = CURSOR_OFFSET) -
 	size = Vector2(maxf(_get_width(font) + NAME_WIDTH_ROOM, NAME_MIN_WIDTH), font_height + SINGLE_HEIGHT_ROOM)
 	global_position = (cursor + offset).floor()
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 ## Shows [param text] as a text box with [param margin], its top-left at [param at] (canvas coordinates).
@@ -102,7 +83,7 @@ func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void
 	)
 	global_position = at.floor()
 	visible = true
-	_queue_repaint()
+	queue_repaint()
 
 
 func _get_width(font: Font) -> float:
@@ -128,7 +109,6 @@ func _set_lines(text: String) -> void:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if font == null or _lines.is_empty():

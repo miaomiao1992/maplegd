@@ -3,7 +3,7 @@
 ## it. The equipment window's Beauty slots ("Light Skin") and the empty pants slot under an overall use it; the host
 ## shows it at the cursor + (0, 20), kept on screen.
 class_name LineToolTip
-extends Control
+extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
@@ -18,27 +18,8 @@ var _font: Font
 var _frame: UiLayoutData
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
-var _canvas: Control = _make_canvas()
-var _repaint_queued: bool = false
-
-
-func _make_canvas() -> Control:
-	var canvas: Control = UiNodeCanvas.make_canvas(self)
-	_queue_repaint()
-	# The look follows the size (a drawn control redrew on a resize).
-	resized.connect(_queue_repaint)
-	return canvas
-
-
-## Makes the nodes again at the end of the frame (once, however many changes).
-func _queue_repaint() -> void:
-	if not _repaint_queued:
-		_repaint_queued = true
-		_repaint.call_deferred()
-
-
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -56,7 +37,6 @@ static func show_text(shown: String) -> LineToolTip:
 
 ## The look as nodes on the internal canvas (made again after a change).
 func _repaint() -> void:
-	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
 	if _frame != null:
 		ItemToolTip.add_frame2(_canvas, _frame, Rect2(Vector2.ZERO, size))

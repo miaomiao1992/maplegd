@@ -92,6 +92,7 @@ const WINDOW_SCRIPTS: Dictionary = {
 	"PaletteResultWindow": "res://ui/palette_window.gd",
 	"PaletteRestoreWindow": "res://ui/palette_window.gd",
 	"Options": "res://ui/options_window.gd",
+	"SideMessages": "res://ui/side_messages.gd",
 }
 
 
