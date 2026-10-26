@@ -9,8 +9,26 @@
 ##   (squib0 1 every 200 ms, squib1 5 every 1000 ms, squib2 3 every 500 ms, squib3 2 every 300 ms, squib4 1 every
 ##   200 ms).
 ## - Ending: each particle fades out over 1–2 s.
+## A falling particle is a [Sprite2D] child scaled to its square and turned about the square's center, placed every
+## frame (lighter than a Control per particle; same pixels).
 class_name WeatherView
 extends Control
+
+
+## One falling particle: its sprite and where it is in its fall, sway and spin.
+class Particle:
+	var sprite: Sprite2D
+	## The drawn square's size (s × s, or the canvas's own size with "noresize").
+	var extent: Vector2
+	var center: Vector2
+	var velocity: Vector2
+	var side: float
+	var sway_ms: float
+	var spin_ms: float
+	## The turn in x (a Vector2 keeps it 32-bit, as a Control's rotation was) and the sprite's scale to the square.
+	var turn := Vector2.ZERO
+	var scale: Vector2
+
 
 const UI_NAME: String = "MapHelper"
 const PATH_PREFIX: String = "Map/MapHelper.img/"
@@ -41,8 +59,7 @@ const SQUIBS: Array[Array] = [[1, 200], [5, 1000], [3, 500], [2, 300], [1, 200]]
 ## The weather item showing (0 for none).
 var item_id: int = 0
 
-## Falling particles: {"node", "center", "velocity", "size", "sway_ms", "spin_ms"}.
-var _particles: Array[Dictionary] = []
+var _particles: Array[Particle] = []
 var _layout: UiLayoutData
 var _node_path: String = ""
 var _type: int = 0
@@ -95,8 +112,8 @@ func start(item: ItemData) -> void:
 func stop() -> void:
 	item_id = 0
 	_fireworks_left_s = 0.0
-	for particle: Dictionary in _particles:
-		var node: CanvasItem = particle["node"]
+	for particle: Particle in _particles:
+		var node: CanvasItem = particle.sprite
 		var tween: Tween = node.create_tween()
 		tween.tween_property(node, ^"modulate:a", 0.0, FADE_MIN_S + randf())
 		tween.tween_callback(node.queue_free)
@@ -135,46 +152,47 @@ func _get_canvases(path: String = _node_path) -> Array[SpriteData]:
 
 
 func _add_particle(canvas: SpriteData, resize: bool) -> void:
-	var piece := TextureRect.new()
-	piece.texture = canvas.texture
-	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var particle := Particle.new()
+	var sprite := Sprite2D.new()
+	sprite.texture = canvas.texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var side: int = SIZE_BASE + (randi() % 4) * (randi() % 4)
-	if resize:
-		piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		piece.stretch_mode = TextureRect.STRETCH_SCALE
-		piece.size = Vector2(side, side)
-	else:
-		piece.size = canvas.texture.get_size()
-	piece.pivot_offset = piece.size / 2.0
-	add_child(piece)
+	particle.extent = Vector2(side, side) if resize else canvas.texture.get_size()
+	sprite.centered = false
+	particle.scale = particle.extent / canvas.texture.get_size()
+	sprite.scale = particle.scale
+	add_child(sprite)
+	particle.sprite = sprite
 	var fall_s: float = FALL_TIME / side / 1000.0
-	_particles.append(
-		{
-			"node": piece,
-			"center": Vector2(randf() * size.x, randf() * size.y),
-			"velocity": Vector2(randf_range(-DRIFT, DRIFT), size.y / 2.0) / fall_s,
-			"size": float(side),
-			"sway_ms": randf() * SWAY_MS,
-			"spin_ms": float(SPIN_MIN_MS + randi() % SPIN_SPREAD_MS) if _type == TYPE_SPINNING else 0.0,
-		}
-	)
+	particle.center = Vector2(randf() * size.x, randf() * size.y)
+	particle.velocity = Vector2(randf_range(-DRIFT, DRIFT), size.y / 2.0) / fall_s
+	particle.side = float(side)
+	particle.sway_ms = randf() * SWAY_MS
+	particle.spin_ms = float(SPIN_MIN_MS + randi() % SPIN_SPREAD_MS) if _type == TYPE_SPINNING else 0.0
+	_particles.append(particle)
 
 
 func _process(delta: float) -> void:
 	if _fireworks_left_s > 0.0:
 		_fire(delta)
-	for particle: Dictionary in _particles:
-		var center: Vector2 = particle["center"] + (particle["velocity"] as Vector2) * delta
+	for particle: Particle in _particles:
+		var center: Vector2 = particle.center + particle.velocity * delta
 		center = Vector2(fposmod(center.x, maxf(size.x, 1.0)), fposmod(center.y, maxf(size.y, 1.0)))
-		particle["center"] = center
-		particle["sway_ms"] = fmod(float(particle["sway_ms"]) + delta * 1000.0, SWAY_MS)
-		var angle: float = float(particle["sway_ms"]) / SWAY_MS * TAU
-		var radius: float = float(particle["size"]) / 2.0
-		var node: TextureRect = particle["node"]
-		node.position = (center + Vector2(cos(angle), sin(angle) * SWAY_FLATTEN) * radius - node.size / 2.0).floor()
-		if float(particle["spin_ms"]) > 0.0:
-			node.rotation = fmod(node.rotation + delta * 1000.0 / float(particle["spin_ms"]) * TAU, TAU)
+		particle.center = center
+		particle.sway_ms = fmod(particle.sway_ms + delta * 1000.0, SWAY_MS)
+		var angle: float = particle.sway_ms / SWAY_MS * TAU
+		var radius: float = particle.side / 2.0
+		var sprite: Sprite2D = particle.sprite
+		var top_left: Vector2 = (
+			center + Vector2(cos(angle), sin(angle) * SWAY_FLATTEN) * radius - particle.extent / 2.0
+		).floor()
+		if particle.spin_ms > 0.0:
+			particle.turn.x = fmod(particle.turn.x + delta * 1000.0 / particle.spin_ms * TAU, TAU)
+		# Turned about the square's center (as a Control turns about its pivot), then scaled to the square.
+		var pivot: Vector2 = particle.extent / 2.0
+		var turned := Transform2D(particle.turn.x, Vector2.ONE, 0.0, pivot).translated_local(-pivot)
+		turned.origin += top_left
+		sprite.transform = turned * Transform2D(0.0, particle.scale, 0.0, Vector2.ZERO)
 
 
 ## The fireworks' emitters.
