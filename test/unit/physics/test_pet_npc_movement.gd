@@ -170,6 +170,26 @@ func test_walking_npc_stays_in_its_range() -> void:
 			assert_true(action == MoveAction.WALK or action == MoveAction.STAND)
 
 
+## With its generator seeded (NpcMovementController.random, 62f6be3) the idle
+## and stroll decisions are repeatable: the trace is pinned. Seed 5 strolls to
+## both ends of its 50..250 range within 12 s.
+func test_seeded_npc_stroll_trace() -> void:
+	var traces: Array = []
+	for run: int in 2:
+		var npc := NpcMovementController.new(_henesys)
+		npc.random.seed = 5
+		npc.setup(true, 50, 250)
+		npc.place(112, 274, 0.0, 0.0, 0, _ground(142))
+		traces.append(Helpers.run(npc, 400))
+	assert_eq(traces[1], traces[0], "the same seed gives the same stroll")
+	var xs: Array = traces[0].map(
+		func(state: Array) -> float:
+			return state[0],
+	)
+	assert_eq([xs.min(), xs.max()], [50.0, 250.0], "it reaches both ends of its range")
+	assert_snapshot("physics/npc_stroll_seed_5", traces[0])
+
+
 func test_walking_npc_chunk_runs_until_ready() -> void:
 	var npc := NpcMovementController.new(_henesys)
 	npc.setup(true, 50, 250)

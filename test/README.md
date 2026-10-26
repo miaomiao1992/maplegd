@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,350 tests in 95 scripts, plus 364 snapshot files; a full run takes about 40 s.
+accident. About 1,370 tests in 98 scripts, plus about 370 snapshot files; a full run takes about 40 s.
 
 ## Running
 
@@ -123,11 +123,11 @@ shows the first line that differs.
 
 | Area | Tests | What it pins |
 |---|---|---|
-| `unit/life` | 224 | Every public `DamageFormulas` function with seeded `CRand32`; exact values were cross-checked against an independent CRand32: a basic swing, Energy Bolt, a touch hit and Invincible. Also `CharacterStats` totals, requirements and data round trip, passives, temporary stats, `CharacterGrowth` (level up, job advance, AP/SP, both HP/MP roll rules), the EXP table, and weapon, body and mob attack rules. |
+| `unit/life` | 231 | Every public `DamageFormulas` function with seeded `CRand32`; exact values were cross-checked against an independent CRand32: a basic swing, Energy Bolt, a touch hit and Invincible. Also `CharacterStats` totals, requirements and data round trip, passives, temporary stats, `CharacterGrowth` (level up, job advance, AP/SP, both HP/MP roll rules), the EXP table, weapon, body and mob attack rules, and the HP / MP regen request timers (`RegenRequests.tick_with`). |
 | `unit/net` | 36 | All ~212 `Packet` builders: op, network round trip, no objects, snapshot. A guard test fails when a builder is added or renamed without a case. Also op-constant uniqueness, CW opcode numbers and `MessageCodec`. |
-| `unit/core` | 68 | CRand32 sequences; easing; text filter; screen resolutions; TextureCut; sprite and damage-number data; `GameOptions` with a redirected config; CW asset lookups; Sfx volume formulas; Discord art keys. |
+| `unit/core` | 80 | CRand32 sequences and `ClientRandom.reseed`; `TextFormat`; easing; text filter; screen resolutions; TextureCut; sprite and damage-number data; `GameOptions` with a redirected config; CW asset lookups; Sfx volume formulas; Discord art keys. |
 | `unit/server` | 92 | `Inventory`, Omok and Match Cards rules, mob debuffs, `ServerRules`, the drop, shop, EXP and script-item tables, `SqliteStore` and `LoginServer` on a temporary database. |
-| `unit/physics` | 109 | Player, mob, pet and NPC movement traces on real CW maps (Henesys, Hunting Ground I, steep and forbidFallDown floors): walking, jumping, falling, down-jump, ladders and ropes, slopes, knockback, mob wander, chase and fly, the pet following its owner. Also `PhysicalSpace` queries, `Foothold` and `MovePath`. |
+| `unit/physics` | 110 | Player, mob, pet and NPC movement traces on real CW maps (Henesys, Hunting Ground I, steep and forbidFallDown floors): walking, jumping, falling, down-jump, ladders and ropes, slopes, knockback, mob wander, chase and fly, the pet following its owner, a seeded NPC stroll. Also `PhysicalSpace` queries, `Foothold` and `MovePath`. |
 | `unit/item`, `quest`, `skill`, `input`, `avatar` | 113 | `EquipSlots`, `ItemData`, crafting, beauty and the cash shop listing; quest start/complete codes for every quest, records, recurring pools and citizenship; a skill table over all converted skills; key maps; ColorMix, Dye and FaceExpression. |
 | `integration/field` | 256 | Map entry and transfers; channel change; combat, EXP split, level up and respawns; drops and pickup; damage, death, revive and regen; potions, buffs and cooldowns; inventory, equipment and scrolls; AP and SP; shops, storage, NPC scripts and quests; fame, reports and notices; GM commands; the Kerning party quest; the login server. |
 | `integration/social` | 361 | Trades; Omok and Match Cards rooms; player shops; parties and the EXP split; buddies across channels; whispers; MapleChat; mail; housing; pets; the cash shop and crates; crafting starts; beauty; citizenship; megaphones; Aurora and palettes. |
@@ -142,8 +142,6 @@ admins. Tests of player-only behavior set `session.local = false`.
 |---|---|---|
 | `life/player.gd`, `mob.gd`, `npc.gd`, `remote_character.gd`, views and gauges; most of `CharacterAttack` (`start`, `shoot`, `cast`, `rush` take Mob nodes) | Need a running `Field` with live nodes | Split the rules out of the nodes into functions that take plain values |
 | `field/field.gd` and the `field/*_client.gd` scripts | Need a running `Field` and a connection | Same: a field that can run on a stub connection |
-| `life/regen_requests.gd` | `tick()` takes a `Player` | `tick()` taking plain values (position, move action, avatar action, playing-once flag, stats) |
-| Walking NPC traces (`physics/npc_movement_controller.gd`) | Private, unseeded `_random`; only roll-independent rules are pinned | A public seedable generator, like the mob controllers' |
 | Random mob debuffs (prop rolls, DoT, Steal), crate draws, `Dye.random()`, random beauty coupons, pet and locker serials, spawn shuffle, scroll rolls, Final Attack and disease rolls, recurring quest picks | Global `randi()` / `randf()`; tests `seed()` the global generator where they can | Pass `GameServer.random` (or another injected generator) through (B19 in `../docs/code-quality.md`) |
 | Finishing a craft (`ServerCrafting`) | Timed with `Time.get_ticks_msec()`, and recipes take 3 s or more of real time | Use `server.now_ms` (B18) |
 | Day-based limits: fame per day, report limit, shop buy-back day, house likes, mail expiry, recurring quest days | Follow the wall clock | An injectable clock (B20) |
