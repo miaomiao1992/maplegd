@@ -1,0 +1,8 @@
+Dictionary[String, int]({
+"Equip": 0,
+"Inven": 1,
+"Key": 9,
+"Mailbox": 58,
+"Skill": 3,
+"Stat": 2
+})

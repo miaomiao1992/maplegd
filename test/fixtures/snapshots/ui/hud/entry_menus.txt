@@ -1,0 +1,17 @@
+Dictionary[String, int]({
+"menu/Channel": 45,
+"menu/Claim": -4,
+"menu/GameOpt": -1,
+"menu/KeyBindings": 9,
+"menu/Logout": -2,
+"menu/Quit": -3,
+"shortcut/Comm": 4,
+"shortcut/Crafting": 55,
+"shortcut/Equip": 0,
+"shortcut/Item": 1,
+"shortcut/Mailbox": 58,
+"shortcut/Messenger": 6,
+"shortcut/Party": 19,
+"shortcut/Skill": 3,
+"shortcut/Stat": 2
+})
