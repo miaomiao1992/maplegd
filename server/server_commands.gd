@@ -65,7 +65,7 @@ static func run(server: GameServer, session: ClientSession, line: String) -> voi
 	var rest: String = line.strip_edges().substr(words[0].length()).strip_edges()
 	match command:
 		"uptime":
-			_reply(session, "Server uptime: %s." % _duration(Time.get_ticks_msec() - _world(server).started_ms))
+			_reply(session, "Server uptime: %s." % _duration(_get_uptime_ms(server)))
 		"online":
 			_online(server, session)
 		"mesos", "mp", "citizenship":
@@ -118,6 +118,12 @@ static func _world(server: GameServer) -> WorldServer:
 	return server.world
 
 
+## How long the server has run: the world's time since it started, a lone channel's server time.
+static func _get_uptime_ms(server: GameServer) -> int:
+	var world: WorldServer = _world(server)
+	return Time.get_ticks_msec() - world.started_ms if world != null else server.now_ms
+
+
 static func _duration(ms: int) -> String:
 	@warning_ignore("integer_division")
 	var seconds: int = ms / 1000
@@ -168,7 +174,7 @@ static func _give(server: GameServer, session: ClientSession, command: String, a
 		"mp":
 			var points: int = maxi(ServerCashShop.get_points(target) + amount, 0)
 			target.account_data[ServerCashShop.POINTS_KEY] = points
-			ServerCashShop._save_account(server, target)
+			ServerCashShop.save_account(server, target)
 			ServerCashShop.send_balance(target)
 			_reply(session, "%s now has %d Maple Points." % [target_name, points])
 		"citizenship":
@@ -183,7 +189,7 @@ static func _buff(server: GameServer, session: ClientSession) -> void:
 	for entry: Array in BUFF_SKILLS:
 		var skill: SkillData = Assets.skill(int(entry[0]))
 		if skill != null:
-			ServerBuffs._set_skill_stats(
+			ServerBuffs.set_skill_stats(
 				server,
 				session,
 				skill,
@@ -222,7 +228,7 @@ static func _kill_all(session: ClientSession) -> void:
 			continue
 		mob.damage_by[session.character.id] = int(mob.damage_by.get(session.character.id, 0)) + mob.hp
 		mob.hp = 0
-		field._kill(mob, session, 0)
+		field.kill(mob, session, 0)
 		killed += 1
 	_reply(session, "Killed %d mobs." % killed)
 
@@ -286,27 +292,18 @@ static func _get_account(server: GameServer, session: ClientSession, target_name
 	_reply(session, "%s (offline): account %s." % [record["name"], account.get("name", "?")])
 
 
-## Saves every online character and account of the world. Returns how many characters it saved.
+## Saves every online character and account of the world (a lone channel's own). Returns how many characters it
+## saved.
 static func save_all(server: GameServer) -> int:
 	var world: WorldServer = _world(server)
-	var saved: int = 0
-	for channel: GameServer in world.channels if world != null else [server]:
-		for other: ClientSession in channel.sessions:
-			if other.character == null:
-				continue
-			channel.save_character(other)
-			if other.account_id > 0 and channel.store != null:
-				channel.store.save_account(other.account_id, other.account_data)
-			saved += 1
-	return saved
+	return world.save_all() if world != null else server.save_sessions()
 
 
 ## /shutdown (saving first) and /forceshutdown: every client is told to quit, then the process stops.
 static func _shutdown(server: GameServer, save: bool) -> void:
 	if save:
 		save_all(server)
-	var world: WorldServer = _world(server)
-	for other: ClientSession in world.get_all_sessions() if world != null else server.sessions:
+	for other: ClientSession in server.get_world_sessions():
 		other.send_to_client(Packet.shutdown())
 	if on_shutdown.is_valid():
 		on_shutdown.call(save)
@@ -320,8 +317,7 @@ static func _set_gm(server: GameServer, session: ClientSession, account_name: St
 		return
 	store.set_account_gm(int(account["id"]), true)
 	# Online now: its sessions get the flag (and the dev tools) at once.
-	var world: WorldServer = _world(server)
-	for other: ClientSession in world.get_all_sessions() if world != null else server.sessions:
+	for other: ClientSession in server.get_world_sessions():
 		if other.account_id == int(account["id"]):
 			other.account_data["gm"] = true
 			ServerDevTools.send_state(other)

@@ -35,8 +35,16 @@ const SLOW_SKILLS: Array[int] = [2101002, 2201002]
 
 
 ## Puts [param skill_id]'s debuff on [param mob], hit by [param session]'s character at [param now_ms]: returns
-## [regular, indie, extras, dots] for the mob stat-set message (all empty when nothing landed).
-static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSession, now_ms: int) -> Array:
+## [regular, indie, extras, dots] for the mob stat-set message (all empty when nothing landed). The chance rolls draw
+## from [param random] (the global generator when null).
+static func apply(
+	mob: ServerMob,
+	skill_id: int,
+	level: int,
+	session: ClientSession,
+	now_ms: int,
+	random: RandomNumberGenerator = null,
+) -> Array:
 	var regular: Dictionary = { }
 	var indie: Dictionary = { }
 	var extras: Dictionary = { }
@@ -53,7 +61,10 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 		entry = { }
 	if skill_id == STEAL and mob.stolen:
 		entry = { }
-	if not entry.is_empty() and (not entry.get("prop", false) or randi() % 100 < skill.get_value(level, "prop")):
+	if (
+		not entry.is_empty()
+		and (not entry.get("prop", false) or _roll_percent(random) < skill.get_value(level, "prop"))
+	):
 		var duration: int = _get_duration(skill, level, str(entry.get("duration", "time")))
 		for stat_value: Array in entry["stats"]:
 			var stat: int = int(stat_value[0])
@@ -68,8 +79,8 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 		if skill_id == STEAL:
 			mob.stolen = true
 			_steal_buff(session, skill, level, now_ms)
-	if skill_id in DOT_SKILLS and not boss and randi() % 100 < skill.get_value(level, "prop", 100):
-		var dot: Dictionary = make_dot(session.character.stats, skill, level, mob)
+	if skill_id in DOT_SKILLS and not boss and _roll_percent(random) < skill.get_value(level, "prop", 100):
+		var dot: Dictionary = make_dot(session.character.stats, skill, level, mob, random)
 		if not dot.is_empty():
 			mob.set_dot(skill_id, session, dot, now_ms)
 			dots.append(
@@ -86,15 +97,28 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 
 ## A DoT entry for [param skill] at [param level] on [param mob] (buffs.md 26): the damage per tick by
 ## [method DamageFormulas.roll_dot], interval dotInterval s, ticks dotTime / dotInterval. Empty when the mob is
-## immune.
-static func make_dot(stats: CharacterStats, skill: SkillData, level: int, mob: ServerMob) -> Dictionary:
+## immune. The damage roll draws from [param random] (the global generator when null).
+static func make_dot(
+	stats: CharacterStats,
+	skill: SkillData,
+	level: int,
+	mob: ServerMob,
+	random: RandomNumberGenerator = null,
+) -> Dictionary:
 	var interval: int = maxi(skill.get_value(level, "dotInterval", 1), 1)
 	@warning_ignore("integer_division")
 	var ticks: int = skill.get_value(level, "dotTime") / interval
-	var damage: int = int(DamageFormulas.roll_dot(stats, skill, level, mob.data, mob.temporary, randi() % 100)[0])
+	var damage: int = int(
+		DamageFormulas.roll_dot(stats, skill, level, mob.data, mob.temporary, _roll_percent(random))[0]
+	)
 	if damage <= 0 or ticks <= 0:
 		return { }
 	return { "damage": damage, "interval_ms": interval * 1000, "ticks": ticks }
+
+
+## A percent roll (0-99) from [param random], or from the global generator when null.
+static func _roll_percent(random: RandomNumberGenerator) -> int:
+	return (random.randi() if random != null else randi()) % 100
 
 
 ## Whether one of the Slow skills already slows [param mob].

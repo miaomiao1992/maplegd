@@ -45,7 +45,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			if skill == null or TemporaryStats.get_skill_values(skill, level).is_empty():
 				_notice(session, "That skill gives no buff.")
 			else:
-				ServerBuffs._set_skill_stats(server, session, skill, level)
+				ServerBuffs.set_skill_stats(server, session, skill, level)
 		Packet.DEV_QUEST:
 			_set_quest(
 				session,
@@ -151,7 +151,7 @@ static func _make_item(
 				session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
 				continue
 		if session.field != null:
-			session.field._drop_from_character(character, item_id, per_piece, 0, character.x, character.y, stats)
+			session.field.drop_from_character(character, item_id, per_piece, 0, character.x, character.y, stats)
 
 
 ## The base stats that may be set, with their limits.
@@ -246,7 +246,7 @@ static func _set_pet(session: ClientSession, message: Dictionary) -> void:
 		if message.has(key):
 			pet[key] = maxi(int(message[key]), 0 if key != "level" else 1)
 	pet["fullness"] = mini(int(pet.get("fullness", 0)), ServerPets.MAX_FULLNESS)
-	ServerPets._send_pet_item(session)
+	ServerPets.send_pet_item(session)
 
 
 static func _notice(session: ClientSession, text: String) -> void:

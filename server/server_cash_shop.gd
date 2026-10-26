@@ -404,11 +404,6 @@ static func _find(locker: Array, serial: int) -> int:
 	return -1
 
 
-## Kept for server_commands.gd until it calls [method save_account].
-static func _save_account(server: GameServer, session: ClientSession) -> void:
-	save_account(server, session)
-
-
 ## Saves [param session]'s account data (its Maple Points, locker and the like) when there is a store.
 static func save_account(server: GameServer, session: ClientSession) -> void:
 	if session.account_id > 0 and server.store != null:

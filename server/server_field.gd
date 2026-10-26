@@ -632,24 +632,6 @@ func _is_drop_limited() -> bool:
 	return data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_DROP != 0
 
 
-## Kept for server_dev_tools.gd until it calls [method drop_from_character].
-func _drop_from_character(
-	character: ServerCharacter,
-	item_id: int,
-	count: int,
-	meso: int,
-	x: int,
-	y: int,
-	stats: Dictionary = { },
-) -> void:
-	drop_from_character(character, item_id, count, meso, x, y, stats)
-
-
-## Kept for server_commands.gd until it calls [method kill].
-func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
-	kill(mob, killer, delay_ms)
-
-
 ## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
 ## [param stats]: an equip's own stats.
 func drop_from_character(

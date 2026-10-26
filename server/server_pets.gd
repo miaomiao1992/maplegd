@@ -92,7 +92,8 @@ static func make_pet(item_id: int, now_unix_ms: int = -1, random: RandomNumberGe
 	if now_unix_ms < 0:
 		now_unix_ms = int(Time.get_unix_time_from_system() * 1000.0)
 	var days: int = int(info.get("life", 0))
-	var skill: int = (Pets.SKILL_PICKUP_ITEM if int(info.get("pickupItem", 0)) != 0 else 0) | (
+	var pickup: bool = data != null and data.has_pickup_item()
+	var skill: int = (Pets.SKILL_PICKUP_ITEM if pickup else 0) | (
 		Pets.SKILL_DROP_SWEEP if int(info.get("sweepForDrop", 0)) != 0 else 0
 	)
 	return {
@@ -412,11 +413,6 @@ static func add_closeness(server: GameServer, session: ClientSession, amount: in
 	# Only a level is worth a save of its own; the autosave and leaving the game keep the rest.
 	if gained:
 		server.save_character(session)
-
-
-## Kept for server_dev_tools.gd until it calls [method send_pet_item].
-static func _send_pet_item(session: ClientSession) -> void:
-	send_pet_item(session)
 
 
 ## Resends the summoned pet's Cash slot (its record changed).

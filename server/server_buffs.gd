@@ -123,11 +123,6 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["hp", "mp"]), true))
 
 
-## Kept for server_commands.gd and server_dev_tools.gd until they call [method set_skill_stats].
-static func _set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
-	set_skill_stats(server, session, skill, level)
-
-
 ## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
 static func set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
