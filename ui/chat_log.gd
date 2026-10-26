@@ -11,22 +11,9 @@ const MAX_LINES: int = 500
 const TRIM_TO: int = 100
 const MAX_RECORDS: int = 200
 
-## Log types (decomp/notes/research_passes/social_chat.md "Types in use").
-const NORMAL: int = 0
-## Gray lines (type 6), e.g. the EXP lost on death.
-const GRAY: int = 6
-const WHISPER: int = 1
-const PARTY: int = 2
-const BUDDY: int = 3
-const NOTICE: int = 9
-const ADMIN: int = 10
-const SYSTEM: int = 11
-const MEGAPHONE: int = 12
-const SUPER_MEGAPHONE: int = 13
-const ITEM_MEGAPHONE: int = 15
-const DOUBLE_ITEM_MEGAPHONE: int = 37
-## A weather item's message ("Name : text"; field.md "Weather" 2).
-const WEATHER: int = 31
+## Log types live in [ChatType]; these two stay for the chat log view and the tests.
+const WHISPER: int = ChatType.WHISPER
+const SYSTEM: int = ChatType.SYSTEM
 
 ## Text color by type (ChatLine__GetFont_q, decomp/spec/ui-drawing.md "Chat"; ARGB there); types missing here are
 ## white. 1 (whisper) and 3 (buddy) come from the user palette, here its defaults; 4 and 5 too (their palette
@@ -96,7 +83,7 @@ var records: Array[Dictionary] = []
 
 ## Adds [param text] as the newest line of [param type], stamped with the local time.
 ## [param extras]: a megaphone line's badge ({"channel", "whisper"}), drawn after its "Name :" prefix.
-func add_line(text: String, type: int = NORMAL, extras: Dictionary = { }) -> void:
+func add_line(text: String, type: int = ChatType.NORMAL, extras: Dictionary = { }) -> void:
 	var now: Dictionary = Time.get_time_dict_from_system()
 	lines.append([type, text, "[%02d:%02d]" % [now["hour"], now["minute"]], extras])
 	_counts[type] = _counts.get(type, 0) + 1
@@ -127,7 +114,7 @@ func _trim(type: int) -> void:
 
 
 static func get_text_color(type: int) -> Color:
-	return TEXT_COLORS[SYSTEM] if type >= SYSTEM_VARIANT else TEXT_COLORS.get(type, Color.WHITE)
+	return TEXT_COLORS[ChatType.SYSTEM] if type >= SYSTEM_VARIANT else TEXT_COLORS.get(type, Color.WHITE)
 
 
 ## The type's background, transparent when it has none.

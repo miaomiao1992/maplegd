@@ -169,7 +169,7 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 	if not notice.is_empty():
 		# "Not near a tool" (SP 6027) is a chat line; CheckCanCraft's other failures are notices (audit P56-12).
 		if notice == CODE_TEXTS[ServerCrafting.NOT_NEAR]:
-			_hud.chat_log.add_line(notice, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(notice, ChatType.SYSTEM)
 		else:
 			_hud.show_notice(notice)
 		return
@@ -210,7 +210,7 @@ func _on_result(message: Dictionary) -> void:
 		_stop()
 		# The server's refusals go to chat (type 11: OnCraftResult → ShowResultMessage(…, 0); audit P56-12); only
 		# the client's own pre-checks are modal.
-		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[ServerCrafting.UNKNOWN]), ChatLog.SYSTEM)
+		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[ServerCrafting.UNKNOWN]), ChatType.SYSTEM)
 		if crafting:
 			_set_expression(CRY)
 		return

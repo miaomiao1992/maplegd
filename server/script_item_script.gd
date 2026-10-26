@@ -53,7 +53,7 @@ func talk() -> void:
 				return
 			if _use_up():
 				storage["slots"] = mini(int(storage["slots"]) + SLOT_STEP, STORAGE_MAX)
-				session.send_to_client(Packet.chat_line(STORAGE_DONE, ChatLog.GRAY))
+				session.send_to_client(Packet.chat_line(STORAGE_DONE, ChatType.GRAY))
 		"slots":
 			await _expand_tab()
 		"read":

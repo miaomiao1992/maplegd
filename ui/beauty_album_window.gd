@@ -198,7 +198,7 @@ func _get_slot_look(kind: String, value: int) -> Array:
 	var slot_look: Array = []
 	for entry: Variant in look:
 		var pair: Array = entry
-		if pair[0] == "" and int(pair[1]) < Player.HEAD_ID + 1000:
+		if pair[0] == "" and int(pair[1]) < AvatarLook.HEAD_ID + 1000:
 			slot_look.append(pair.duplicate())
 	for part: Array in ALBUM_OUTFIT:
 		slot_look.append(part.duplicate())

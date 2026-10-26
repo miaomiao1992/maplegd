@@ -123,7 +123,7 @@ static func avatar(look: Array) -> Avatar:
 ## The look of a character: its body, head, face and hair from [param skin], [param face] and [param hair], plus
 ## [param worn] item ids.
 static func make_look(skin: int, face: int, hair: int, worn: Array) -> Array:
-	var look: Array = [["", Player.BODY_ID + skin], ["", Player.HEAD_ID + skin], ["Face", face], ["Hair", hair]]
+	var look: Array = [["", AvatarLook.BODY_ID + skin], ["", AvatarLook.HEAD_ID + skin], ["Face", face], ["Hair", hair]]
 	for item_id: Variant in worn:
 		look.append([EquipSlots.get_category(int(item_id)), int(item_id)])
 	return look

@@ -160,8 +160,8 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 func get_look() -> Array:
 	var skin: int = int(appearance.get("skin", 0))
 	var look: Array = [
-		["", Player.BODY_ID + skin],
-		["", Player.HEAD_ID + skin],
+		["", AvatarLook.BODY_ID + skin],
+		["", AvatarLook.HEAD_ID + skin],
 		["Face", int(appearance.get("face", 20000))],
 		["Hair", int(appearance.get("hair", 30000))],
 	]
@@ -206,8 +206,8 @@ func get_user_info() -> Dictionary:
 ## The worn Chat / Label Rings' styles others draw ({"chatBalloon", "nameTag"}; 0 for none; audit P56-09).
 func get_ring_values() -> Dictionary:
 	return {
-		"chatBalloon": Player.get_ring_value_in(inventory.tabs, "chatBalloon"),
-		"nameTag": Player.get_ring_value_in(inventory.tabs, "nameTag"),
+		"chatBalloon": AvatarLook.get_ring_value(inventory.tabs, "chatBalloon"),
+		"nameTag": AvatarLook.get_ring_value(inventory.tabs, "nameTag"),
 	}
 
 

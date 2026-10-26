@@ -1300,7 +1300,7 @@ func _add_hud() -> void:
 			hud.key_router.settings.pet_potions[kind] = item_id
 			# A new potion explains itself (SP 2416 / 2417, type 11).
 			if item_id != 0:
-				hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatLog.SYSTEM)
+				hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatType.SYSTEM)
 			if connection != null:
 				connection.send(Packet.set_pet_potion(kind, item_id)),
 	)
@@ -1395,7 +1395,7 @@ func _add_hud() -> void:
 			if connection != null:
 				connection.send(Packet.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void:
-		hud.chat_log.add_line(text, ChatLog.SYSTEM)
+		hud.chat_log.add_line(text, ChatType.SYSTEM)
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
@@ -1448,7 +1448,7 @@ func _add_hud() -> void:
 	)
 	hud.item_window.message_wanted.connect(
 		func(text: String) -> void:
-			hud.chat_log.add_line(text, ChatLog.SYSTEM),
+			hud.chat_log.add_line(text, ChatType.SYSTEM),
 	)
 	hud.item_window.notice_wanted.connect(hud.show_notice)
 	hud.item_window.arrange_requested.connect(
@@ -1700,7 +1700,7 @@ func _handle_message(message: Dictionary) -> void:
 			_refresh_quest_context()
 			_refresh_quests()
 		Packet.NOTICE_LINE:
-			hud.chat_log.add_line(str(message["text"]), ChatLog.NOTICE)
+			hud.chat_log.add_line(str(message["text"]), ChatType.NOTICE)
 		Packet.QUEST_RECORDS:
 			for quest_id: Variant in message.get("ex", { }):
 				quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
@@ -1727,7 +1727,10 @@ func _handle_message(message: Dictionary) -> void:
 					text = _get_quest_full_text(int(message["quest_id"]))
 				Packet.QUEST_EXPIRED:
 					var expired: QuestData = Assets.quest(int(message["quest_id"]))
-					hud.chat_log.add_line(QUEST_EXPIRED % (expired.quest_name if expired != null else ""), ChatLog.GRAY)
+					hud.chat_log.add_line(
+						QUEST_EXPIRED % (expired.quest_name if expired != null else ""),
+						ChatType.GRAY,
+					)
 			if not text.is_empty():
 				hud.show_notice(text)
 			_update_quest_icons()
@@ -1973,7 +1976,7 @@ func _handle_message(message: Dictionary) -> void:
 			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
 				hud.chat_log.add_chat_line(
 					str(message["text"]),
-					ChatLog.SUPER_MEGAPHONE,
+					ChatType.SUPER_MEGAPHONE,
 					_megaphone_sender(message),
 					_megaphone_said(message),
 					{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]) },
@@ -1981,7 +1984,7 @@ func _handle_message(message: Dictionary) -> void:
 			else:
 				hud.chat_log.add_chat_line(
 					str(message["text"]),
-					ChatLog.MEGAPHONE,
+					ChatType.MEGAPHONE,
 					_megaphone_sender(message),
 					_megaphone_said(message),
 				)
@@ -2004,13 +2007,13 @@ func _handle_message(message: Dictionary) -> void:
 			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on("friend_chat"):
 				hud.chat_log.add_chat_line(
 					BuddyClient.CHAT_LINE % [message["name"], message["text"]],
-					ChatLog.BUDDY,
+					ChatType.BUDDY,
 					str(message["name"]),
 					str(message["text"]),
 				)
 			if int(message["kind"]) == Packet.GROUP_PARTY:
 				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
-				hud.chat_log.add_chat_line(line, ChatLog.PARTY, str(message["name"]), str(message["text"]))
+				hud.chat_log.add_chat_line(line, ChatType.PARTY, str(message["name"]), str(message["text"]))
 				_show_balloon(int(message["character_id"]), line)
 		Packet.USER_ATTACK:
 			var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
@@ -2078,13 +2081,13 @@ func _handle_message(message: Dictionary) -> void:
 			transfer_to(int(message["map_id"]), String(message["portal_name"]))
 		Packet.EXP_CHANGED:
 			if int(message["delta"]) < 0:
-				hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatLog.GRAY)
-				hud.chat_log.add_line(EXP_LOST_HINT, ChatLog.SYSTEM)
+				hud.chat_log.add_line(EXP_LOST % -int(message["delta"]), ChatType.GRAY)
+				hud.chat_log.add_line(EXP_LOST_HINT, ChatType.SYSTEM)
 		Packet.SAFETY_CHARM_USED:
 			var charm: ItemData = Assets.item(int(message["item_id"]))
 			hud.chat_log.add_line(
 				CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
-				ChatLog.SYSTEM,
+				ChatType.SYSTEM,
 			)
 		Packet.TEMPORARY_STAT_SET:
 			_set_temporary_stats(message)
@@ -2218,11 +2221,11 @@ func _show_scroll_result(message: Dictionary) -> void:
 	var equip: ItemData = Assets.item(int(message["equip_id"]))
 	var lines: Array = SCROLL_LINES.get(result, SCROLL_LINES[ServerScrolls.Result.CANNOT_USE])
 	if scroll == null or equip == null:
-		hud.chat_log.add_line(lines[1], ChatLog.SYSTEM)
+		hud.chat_log.add_line(lines[1], ChatType.SYSTEM)
 	elif result == ServerScrolls.Result.CANNOT_USE:
-		hud.chat_log.add_line(lines[0] % [equip.item_name, scroll.item_name], ChatLog.SYSTEM)
+		hud.chat_log.add_line(lines[0] % [equip.item_name, scroll.item_name], ChatType.SYSTEM)
 	else:
-		hud.chat_log.add_line(lines[0] % [scroll.item_name, equip.item_name], ChatLog.SYSTEM)
+		hud.chat_log.add_line(lines[0] % [scroll.item_name, equip.item_name], ChatType.SYSTEM)
 
 
 ## The server set temporary stats (TEMPORARY_STAT_SET): each ends its remaining time from now.
@@ -2238,7 +2241,7 @@ func _set_temporary_stats(message: Dictionary) -> void:
 			if player != null:
 				player.set_disease_art(reason, true)
 			if DISEASE_LINES.has(stat):
-				hud.chat_log.add_line(DISEASE_LINES[stat], ChatLog.GRAY)
+				hud.chat_log.add_line(DISEASE_LINES[stat], ChatType.GRAY)
 	var lengths: Dictionary[int, int] = { }
 	for stat: int in message["regular"]:
 		# Diseases have no tray icon (buffs.md 9; Phase 3 audit LIF-05).
@@ -2406,7 +2409,7 @@ func _use_portable_storage(slot: int) -> void:
 		return
 	# Any item dialog open refuses it (chat SP 132; items.md 5 Portable Storage 2).
 	if hud.is_item_dialog_open():
-		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatLog.SYSTEM)
+		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatType.SYSTEM)
 		return
 	hud.exclusive_gate.begin(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS)
 	connection.send(Packet.portable_storage(slot))
@@ -2455,7 +2458,7 @@ func _toggle_effect_item(item_id: int, slot: int) -> void:
 ## each with the channel badge; the server's "Name : text" gets the item's own name wrapped round the message part
 ## (SP 2972 "[%s] %s": "Name : [Item] text"); a press on the row shows the item.
 func _show_item_megaphone(message: Dictionary) -> void:
-	var type: int = ChatLog.DOUBLE_ITEM_MEGAPHONE if message.get("double", false) else ChatLog.ITEM_MEGAPHONE
+	var type: int = ChatType.DOUBLE_ITEM_MEGAPHONE if message.get("double", false) else ChatType.ITEM_MEGAPHONE
 	for line: Dictionary in message.get("lines", []):
 		var text: String = str(line["text"])
 		if buddy_client.is_blacklisted(text.get_slice(" : ", 0)):
@@ -2582,7 +2585,7 @@ func _on_action_key(id: int, repeat: bool) -> void:
 			if player.controller.dead:
 				# Once per press (M: CW's repeats would print it every 33 ms).
 				if not repeat:
-					hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatLog.SYSTEM)
+					hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatType.SYSTEM)
 			elif not player.keys_blocked and not player.is_stunned() and not player.frozen_field:
 				_try_pick_up()
 
@@ -2675,7 +2678,7 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 		_:
 			return
 	if not text.is_empty():
-		hud.chat_log.add_line(text, ChatLog.SYSTEM)
+		hud.chat_log.add_line(text, ChatType.SYSTEM)
 
 
 ## Another player entering the map (field.md "Other players entering and leaving"): ignored for the local
@@ -2710,7 +2713,7 @@ func _open_channel_window() -> void:
 	if hud.channel_window != null and hud.channel_window.visible:
 		return
 	if _forbids_migration():
-		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		return
 	var window: ChannelWindow = hud.show_channel_window(world_id, world_channels, channel)
 	if not window.change_requested.is_connected(_request_channel_change):
@@ -2728,10 +2731,10 @@ func _request_channel_change(target: int) -> void:
 		return
 	var locked_ms: int = player.channel_lock_until_ms - Time.get_ticks_msec()
 	if locked_ms > 0 and not player_stats.is_gm():
-		hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatLog.SYSTEM)
+		hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatType.SYSTEM)
 		return
 	if _forbids_migration():
-		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		return
 	# Not while crafting (login-and-channels.md "Channel change" 3.5; silent, M).
 	if crafting_client != null and crafting_client.is_crafting():
@@ -2748,9 +2751,9 @@ func _forbids_migration() -> bool:
 func _show_channel_refusal(reason: int) -> void:
 	match reason:
 		WorldServer.REFUSED_ON_MAP:
-			hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		_:
-			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatLog.SYSTEM)
+			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatType.SYSTEM)
 
 
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
@@ -2954,7 +2957,7 @@ func _show_citizenship_effect(message: Dictionary) -> void:
 	if not grade_up and amount > 0:
 		hud.chat_log.add_line(
 			CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
-			ChatLog.GRAY,
+			ChatType.GRAY,
 		)
 
 
@@ -2980,7 +2983,7 @@ func _show_fame_result(message: Dictionary) -> void:
 			text = FAME_THIS_MONTH
 		Packet.FAME_RESULT_RECEIVED:
 			text = (FAME_WAS_RAISED if up else FAME_WAS_DROPPED) % [name_text, player_stats.character_name]
-	hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.chat_log.add_line(text, ChatType.SYSTEM)
 	hud.set_fame_blocked(_fame_blocked)
 
 
@@ -3056,7 +3059,7 @@ func is_battle_locked() -> bool:
 	var locked_ms: int = player.battle_lock_until_ms - Time.get_ticks_msec()
 	if locked_ms <= 0:
 		return false
-	hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatLog.SYSTEM)
+	hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatType.SYSTEM)
 	return true
 
 
@@ -3133,7 +3136,7 @@ func _get_dialog_context() -> Dictionary:
 ## 72 its result.
 func _show_npc_dialog(message: Dictionary) -> void:
 	var type: int = int(message["type"])
-	if type >= CitizenshipContractWindow.OATH and type <= CitizenshipContractWindow.GRADE_UPDATE:
+	if type >= Citizenship.CONTRACT_OATH and type <= Citizenship.CONTRACT_GRADE_UPDATE:
 		_show_contract(message)
 		return
 	if type == NpcScript.STYLE_CHOICE or type == NpcScript.STYLE_RESULT:
@@ -3502,7 +3505,7 @@ func _run_auto_start() -> void:
 				Packet.quest_action(action, quest_id, 0, int(player.controller.x), int(player.controller.y))
 			)
 	if not (found["announce"] as Array).is_empty():
-		hud.chat_log.add_line(QUEST_ARRIVED, ChatLog.GRAY)
+		hud.chat_log.add_line(QUEST_ARRIVED, ChatType.GRAY)
 		Sfx.play(self, "Game/QuestAlert")
 
 
@@ -3653,12 +3656,12 @@ func _run_command(line: String) -> bool:
 	match words[0].to_lower():
 		"/help":
 			var gm: bool = dev_tools != null and dev_tools.admin
-			hud.chat_log.add_line("Commands:", ChatLog.SYSTEM)
+			hud.chat_log.add_line("Commands:", ChatType.SYSTEM)
 			for entry: Array in ServerCommands.COMMANDS:
 				if gm or not bool(entry[3]):
 					hud.chat_log.add_line(
 						"%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
-						ChatLog.SYSTEM,
+						ChatType.SYSTEM,
 					)
 			return true
 		"/trade":
@@ -3668,7 +3671,7 @@ func _run_command(line: String) -> bool:
 					return true
 			hud.chat_log.add_line(
 				"%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
-				ChatLog.SYSTEM,
+				ChatType.SYSTEM,
 			)
 			return true
 	return false
@@ -3685,7 +3688,7 @@ func _show_user_chat(message: Dictionary) -> void:
 	if flags & Packet.CHAT_LOG:
 		hud.chat_log.add_chat_line(
 			line,
-			ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL,
+			ChatType.ADMIN if message["admin"] else ChatType.NORMAL,
 			str(message["name"]),
 			str(message["text"]),
 		)
@@ -3853,7 +3856,7 @@ func _show_system_message(message: Dictionary) -> void:
 		Packet.MESSAGE_INC_EXP:
 			# In chat (quest rewards): the base line goes to the chat log, gray (exp.md 4; Phase 3 audit QST-01).
 			if bool(message.get("in_chat", false)):
-				hud.chat_log.add_line(EXP_MESSAGE % int(message["exp"]), ChatLog.GRAY)
+				hud.chat_log.add_line(EXP_MESSAGE % int(message["exp"]), ChatType.GRAY)
 				return
 			text = EXP_MESSAGE % int(message["exp"])
 			# Yellow unless the white flag is set (exp.md 4).
@@ -3866,10 +3869,10 @@ func _show_system_message(message: Dictionary) -> void:
 				color = SideMessages.EXP_COLOR
 		Packet.MESSAGE_INC_MESO:
 			var mesos: int = int(message["amount"])
-			hud.chat_log.add_line((MESO_GAINED % mesos) if mesos > 0 else (MESO_LOST % mesos), ChatLog.GRAY)
+			hud.chat_log.add_line((MESO_GAINED % mesos) if mesos > 0 else (MESO_LOST % mesos), ChatType.GRAY)
 		Packet.MESSAGE_INC_FAME:
 			var fame: int = int(message["amount"])
-			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatLog.GRAY)
+			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatType.GRAY)
 		Packet.MESSAGE_DROP_PICKUP:
 			match int(message["result"]):
 				Packet.PICKUP_MESOS:
@@ -3886,7 +3889,7 @@ func _show_system_message(message: Dictionary) -> void:
 					text = UNAVAILABLE_MESSAGE
 		Packet.MESSAGE_INC_SP:
 			# The chat log, gray; the level is the job's grade (exp.md 16).
-			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatLog.GRAY)
+			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatType.GRAY)
 	if not text.is_empty():
 		hud.side_messages.add_line(text, color)
 
@@ -3929,7 +3932,7 @@ func _show_quest_items(entries: Array) -> void:
 			if count > 0
 			else (ITEM_LOST % [item_name, -count, tab])
 		)
-		hud.chat_log.add_line(line, ChatLog.GRAY)
+		hud.chat_log.add_line(line, ChatType.GRAY)
 
 
 ## A job's grade for the SP message: 0 for a Beginner, 1 for a 1st job, then the 2nd job onward.
@@ -4015,7 +4018,7 @@ func _spawn_player() -> void:
 			player.request_skill(skill)
 	player.skill_cooldowns = skill_cooldowns
 	player.show_message = func(text: String) -> void:
-		hud.chat_log.add_line(text, ChatLog.SYSTEM)
+		hud.chat_log.add_line(text, ChatType.SYSTEM)
 	player.show_notice = hud.show_notice
 	# Each map's new character: its party skills and Heal reach the party members.
 	player.get_party_mask = _get_party_mask

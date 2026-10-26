@@ -1678,7 +1678,7 @@ func show_weather(item_id: int, character_name: String, text: String, seconds: i
 			seconds,
 			_root.size.x,
 		)
-	chat_log.add_line("%s : %s" % [character_name, text], ChatLog.WEATHER)
+	chat_log.add_line("%s : %s" % [character_name, text], ChatType.WEATHER)
 
 
 ## A map change drops the old map's weather at once.
@@ -1746,7 +1746,7 @@ func _toggle_mute() -> void:
 			return options.is_on(option),
 	)
 	if not muting and all_muted:
-		chat_log.add_line(ALL_MUTED, ChatLog.SYSTEM)
+		chat_log.add_line(ALL_MUTED, ChatType.SYSTEM)
 
 
 ## A click anywhere but a key target ends a skill carry (the carried item ends with its inventory hold).
@@ -1820,7 +1820,7 @@ func _ready() -> void:
 	screenshots.name = "Screenshots"
 	screenshots.refused.connect(
 		func(text: String) -> void:
-			chat_log.add_line(text, ChatLog.SYSTEM),
+			chat_log.add_line(text, ChatType.SYSTEM),
 	)
 	add_child(screenshots)
 	_add_controller()

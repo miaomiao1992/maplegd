@@ -1219,7 +1219,7 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 	var now: int = _server.now_ms
 	if (
 		reactor.is_empty() or not reactor["alive"]
-		or now < int(reactor["entered_ms"]) + ReactorView.ENTER_FADE_MS or now < int(reactor["next_hit_ms"])
+		or now < int(reactor["entered_ms"]) + ReactorTemplate.ENTER_FADE_MS or now < int(reactor["next_hit_ms"])
 	):
 		return
 	var option: int = int(message.get("option", 0))

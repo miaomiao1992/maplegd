@@ -138,7 +138,7 @@ static func _find(command: String) -> Array:
 
 
 static func _reply(session: ClientSession, text: String) -> void:
-	session.send_to_client(Packet.chat_line(text, ChatLog.SYSTEM))
+	session.send_to_client(Packet.chat_line(text, ChatType.SYSTEM))
 
 
 static func _world(server: GameServer) -> WorldServer:

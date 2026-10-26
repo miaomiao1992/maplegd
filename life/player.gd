@@ -193,12 +193,10 @@ const QUEST_BULB_TOP: int = -120
 const QUEST_BULB_RISE: int = -20
 
 
-## The ring slots, in the order their styles are read.
-const RING_SLOTS: Array[int] = [12, 13, 15, 16]
-
-## The body and head ids of skin 0 (each skin adds its number; characters.md).
-const BODY_ID: int = 2000
-const HEAD_ID: int = 12000
+## The body and head ids of skin 0 ([constant AvatarLook.BODY_ID]; kept for the character creation window and the
+## tests).
+const BODY_ID: int = AvatarLook.BODY_ID
+const HEAD_ID: int = AvatarLook.HEAD_ID
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
 @export var look: Array = [
 	["", 2000],
@@ -1721,8 +1719,8 @@ func _take_damage(
 func set_appearance(appearance: Dictionary) -> void:
 	var skin: int = int(appearance.get("skin", 0))
 	var parts: Array = [
-		["", BODY_ID + skin],
-		["", HEAD_ID + skin],
+		["", AvatarLook.BODY_ID + skin],
+		["", AvatarLook.HEAD_ID + skin],
 		["Face", int(appearance.get("face", 20000))],
 		["Hair", int(appearance.get("hair", 30000))],
 	]
@@ -1953,22 +1951,7 @@ func _place_quest_bulb() -> void:
 ## The worn rings' [param key] ("chatBalloon", "nameTag"; decomp/spec/social.md "Balloon styles"): over ring slots
 ## 12, 13, 15 and 16, each slot's shown ring (its cash one first), the last that has the key wins; 0 for none.
 func get_ring_value(key: String) -> int:
-	return get_ring_value_in(inventory, key)
-
-
-## [method get_ring_value] over inventory tabs [param tabs] (the server's character too).
-static func get_ring_value_in(tabs: Dictionary, key: String) -> int:
-	var found: int = 0
-	for slot: int in RING_SLOTS:
-		for place: Array in [[ItemData.Tab.DECO, -(EquipSlots.CASH_OFFSET + slot)], [ItemData.Tab.EQUIP, -slot]]:
-			var slots: Dictionary = tabs.get(place[0], { })
-			if not slots.has(place[1]):
-				continue
-			var item: ItemData = Assets.item(int(slots[place[1]][0]))
-			if item != null and item.info.has(key):
-				found = int(item.info[key])
-			break
-	return found
+	return AvatarLook.get_ring_value(inventory, key)
 
 
 ## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,

@@ -29,19 +29,19 @@ func talk() -> void:
 		return
 	if int(record["state"]) != Citizenship.NEVER:
 		if get_mesos() < ServerCitizenship.REACTIVATION_FEE:
-			await say(todo(NO_FEE % UiFormat.group_digits(ServerCitizenship.REACTIVATION_FEE)))
+			await say(todo(NO_FEE % TextFormat.group_digits(ServerCitizenship.REACTIVATION_FEE)))
 			return
 		if await contract(
-			CitizenshipContractWindow.REACTIVATION,
+			Citizenship.CONTRACT_REACTIVATION,
 			{ "town": town, "grade": int(record["grade"]), "fee": ServerCitizenship.REACTIVATION_FEE },
 		) == YES:
 			contract_result(ServerCitizenship.reactivate(session, town))
 		return
 	if active != 0:
-		if await contract(CitizenshipContractWindow.TRANSFER, { "town": town, "old_town": active }) == YES:
+		if await contract(Citizenship.CONTRACT_TRANSFER, { "town": town, "old_town": active }) == YES:
 			contract_result(ServerCitizenship.join(session, town))
 		return
-	if await contract(CitizenshipContractWindow.OATH, { "town": town }) == YES:
+	if await contract(Citizenship.CONTRACT_OATH, { "town": town }) == YES:
 		contract_result(ServerCitizenship.join(session, town))
 
 
@@ -59,14 +59,14 @@ func _serve_citizen(record: Dictionary) -> void:
 					% [
 						Citizenship.get_grade_name(grade + 1),
 						Citizenship.get_required_level(grade + 1),
-						UiFormat.group_digits(Citizenship.get_required_contribution(grade + 1)),
+						TextFormat.group_digits(Citizenship.get_required_contribution(grade + 1)),
 					]
 				)
 			)
 			return
-		if await contract(CitizenshipContractWindow.GRADE_UPDATE, { "town": town, "grade": grade + 1 }) == YES:
+		if await contract(Citizenship.CONTRACT_GRADE_UPDATE, { "town": town, "grade": grade + 1 }) == YES:
 			contract_result(ServerCitizenship.promote(server, session))
 	elif choice == 1:
-		if await contract(CitizenshipContractWindow.RENUNCIATION, { "town": town, "grade": grade }) == YES:
+		if await contract(Citizenship.CONTRACT_RENUNCIATION, { "town": town, "grade": grade }) == YES:
 			ServerCitizenship.renounce(session)
 			contract_result(true)

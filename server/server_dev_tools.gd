@@ -184,7 +184,7 @@ static func _set_stats(session: ClientSession, values: Dictionary) -> void:
 		if key == "sp":
 			stats.sp[stats.job] = value
 		elif key == "job":
-			if not StatusBar.JOB_NAMES.has(value):
+			if not CharacterStats.JOB_NAMES.has(value):
 				continue
 			stats.job = value
 		else:

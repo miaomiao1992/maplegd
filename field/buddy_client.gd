@@ -108,7 +108,7 @@ func handle(message: Dictionary) -> bool:
 				return true
 			var buddy: String = str(message["name"])
 			_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
-			_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatType.SYSTEM)
 		Packet.BUDDY_LOCATION:
 			location_found.emit(int(message["character_id"]), _describe_location(message))
 		_:
@@ -141,12 +141,12 @@ func send_chat(text: String) -> void:
 		if is_online(entry):
 			recipients.append(int(entry["id"]))
 	if recipients.is_empty():
-		_hud.chat_log.add_line(NO_BUDDIES, ChatLog.BUDDY)
+		_hud.chat_log.add_line(NO_BUDDIES, ChatType.BUDDY)
 		return
 	_send.call(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
 	_hud.chat_log.add_chat_line(
 		CHAT_LINE % [_get_character_name.call(), text],
-		ChatLog.BUDDY,
+		ChatType.BUDDY,
 		_get_character_name.call(),
 		text,
 	)
@@ -159,9 +159,9 @@ func request(action: int, extra: Dictionary = { }) -> void:
 func _show_result(result: int, name_text: String) -> void:
 	match result:
 		Packet.BUDDY_RESULT_SENT:
-			_hud.chat_log.add_line(REQUEST_SENT % name_text, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(REQUEST_SENT % name_text, ChatType.SYSTEM)
 		Packet.BUDDY_RESULT_DECLINED:
-			_hud.chat_log.add_line(DECLINED % name_text, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(DECLINED % name_text, ChatType.SYSTEM)
 		Packet.BUDDY_RESULT_LIST_FULL:
 			_hud.show_notice(LIST_FULL)
 		Packet.BUDDY_RESULT_THEIR_LIST_FULL:
@@ -179,7 +179,7 @@ func _show_result(result: int, name_text: String) -> void:
 		Packet.BUDDY_RESULT_BLACKLISTED:
 			_hud.show_notice(BLACKLISTED % name_text)
 		Packet.BUDDY_RESULT_NOT_ACCEPTING:
-			_hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatType.SYSTEM)
 		_:
 			_hud.show_notice(UNKNOWN)
 

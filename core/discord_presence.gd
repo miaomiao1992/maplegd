@@ -157,7 +157,7 @@ func _field_activity(field: Field) -> Dictionary:
 	var activity: Dictionary = { "timestamps": { "start": _mode_start } }
 	if stats != null and not stats.character_name.is_empty():
 		activity["details"] = (
-			CHARACTER_LINE % [stats.character_name, stats.level, str(StatusBar.JOB_NAMES.get(stats.job, ""))]
+			CHARACTER_LINE % [stats.character_name, stats.level, str(CharacterStats.JOB_NAMES.get(stats.job, ""))]
 		).strip_edges()
 	var assets: Dictionary = {
 		"small_image": DiscordAssets.world_image(field.world_id),

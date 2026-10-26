@@ -131,10 +131,10 @@ static func swap_look(look: Array, kind: String, value: int) -> Array:
 				if pair[0] == "Face":
 					pair[1] = value
 			"skin":
-				if pair[0] == "" and int(pair[1]) < Player.HEAD_ID:
-					pair[1] = Player.BODY_ID + value
-				elif pair[0] == "" and int(pair[1]) < Player.HEAD_ID + 1000:
-					pair[1] = Player.HEAD_ID + value
+				if pair[0] == "" and int(pair[1]) < AvatarLook.HEAD_ID:
+					pair[1] = AvatarLook.BODY_ID + value
+				elif pair[0] == "" and int(pair[1]) < AvatarLook.HEAD_ID + 1000:
+					pair[1] = AvatarLook.HEAD_ID + value
 		swapped.append(pair)
 	return swapped
 

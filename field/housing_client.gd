@@ -484,10 +484,10 @@ func show_result(code: int, name: String = "") -> void:
 			_management.queue_free()
 		return
 	if code == ServerHousing.RESULT_SAVED:
-		_hud.chat_log.add_line(SAVED, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(SAVED, ChatType.SYSTEM)
 		return
 	if code in MAP_NOTICE_CODES:
 		_hud.show_notice(MAP_NOTICE)
 		return
 	var text: String = RESULT_TEXTS.get(code, UNKNOWN)
-	_hud.chat_log.add_line(text % name if "%s" in text else text, ChatLog.SYSTEM)
+	_hud.chat_log.add_line(text % name if "%s" in text else text, ChatType.SYSTEM)

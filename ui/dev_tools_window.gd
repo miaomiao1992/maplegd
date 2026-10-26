@@ -186,8 +186,8 @@ static func _build_character(page: Control) -> void:
 	job_row.add_child(job_label)
 	var job := OptionButton.new()
 	job.name = "job"
-	for job_id: int in StatusBar.JOB_NAMES:
-		job.add_item("%s (%d)" % [StatusBar.JOB_NAMES[job_id], job_id], job_id)
+	for job_id: int in CharacterStats.JOB_NAMES:
+		job.add_item("%s (%d)" % [CharacterStats.JOB_NAMES[job_id], job_id], job_id)
 	job_row.add_child(job)
 	for row: Array in STAT_ROWS:
 		_add_spin_row(stats, row[0], row[1], row[2], row[3], 1, 0)

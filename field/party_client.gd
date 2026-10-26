@@ -243,7 +243,7 @@ func send_chat(text: String) -> bool:
 	_send.call(Packet.group_chat(Packet.GROUP_PARTY, recipients, text))
 	_hud.chat_log.add_chat_line(
 		CHAT_LINE % [_get_character_name.call(), text],
-		ChatLog.PARTY,
+		ChatType.PARTY,
 		_get_character_name.call(),
 		text,
 	)
@@ -323,4 +323,4 @@ func _show_invite(message: Dictionary) -> void:
 
 
 func _system_line(text: String) -> void:
-	_hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	_hud.chat_log.add_line(text, ChatType.SYSTEM)

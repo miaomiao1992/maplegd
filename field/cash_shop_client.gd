@@ -129,7 +129,7 @@ func enter() -> void:
 		return
 	var info: MapInfoData = _field.data.info if _field.data != null else null
 	if info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT:
-		_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		return
 	if not _hud.exclusive_gate.can_send(true, 500):
 		return
@@ -153,7 +153,7 @@ func handle(message: Dictionary) -> bool:
 				stage.style_pools = message.get("style_pools", { })
 		ServerCashShop.Event.REFUSED:
 			_hud.exclusive_gate.clear()
-			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		ServerCashShop.Event.BALANCE:
 			points = int(message.get("points", 0))
 			if stage != null:
@@ -218,7 +218,7 @@ func handle(message: Dictionary) -> bool:
 			if bool(message.get("in_shop", false)):
 				_hud.show_notice(EXPIRED_SHOP % expired_name)
 			else:
-				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatLog.SYSTEM)
+				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatType.SYSTEM)
 		ServerCashShop.Event.PALETTE_RESULT:
 			_show_palette_result(message)
 		ServerCashShop.Event.PALETTE_FAILED:
@@ -317,7 +317,7 @@ func _show_palette_result(message: Dictionary) -> void:
 	var item: ItemData = Assets.item(item_id)
 	var part: String = PaletteWindow.get_part_name(item_id)
 	var item_name: String = item.item_name if item != null else ""
-	_hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatLog.SYSTEM)
+	_hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatType.SYSTEM)
 	if int(message.get("palette_id", 0)) == ServerPalettes.PALETTE_CLEANSER:
 		_hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
 		return
@@ -564,8 +564,8 @@ func _show_detail(sn: int) -> void:
 				appearance["hair"] = int(entry[1])
 			elif entry[0] == "Face":
 				appearance["face"] = int(entry[1])
-			elif int(entry[1]) >= Player.BODY_ID and int(entry[1]) < Player.BODY_ID + 100:
-				appearance["skin"] = int(entry[1]) - Player.BODY_ID
+			elif int(entry[1]) >= AvatarLook.BODY_ID and int(entry[1]) < AvatarLook.BODY_ID + 100:
+				appearance["skin"] = int(entry[1]) - AvatarLook.BODY_ID
 		var choices: Array[int] = Beauty.get_choices(item_id, appearance, _field.player_stats.gender)
 		var item: ItemData = Assets.item(item_id)
 		var text: String = COUPON_TEXTS.get(item_id, COUPON_TEXTS.get(kind, ""))

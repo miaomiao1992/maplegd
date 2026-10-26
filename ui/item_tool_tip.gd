@@ -522,7 +522,9 @@ func _lay_out_dye() -> void:
 	)
 	var mannequin := Avatar.new()
 	mannequin.name = "DyePreview"
-	mannequin.wear([["", Player.BODY_ID], ["", Player.HEAD_ID], [EquipSlots.get_category(item.id), item.id, dye]])
+	mannequin.wear(
+		[["", AvatarLook.BODY_ID], ["", AvatarLook.HEAD_ID], [EquipSlots.get_category(item.id), item.id, dye]]
+	)
 	mannequin.show_action(mannequin.stand_action, true)
 	add_child(mannequin)
 	var drawn: float = float(mannequin.get_height())

@@ -37,6 +37,24 @@ const MORPH_MIN_SPEED: int = 80
 const MORPH_MAX_SPEED: int = 140
 const MORPH_MAX_JUMP: int = 120
 const BASE_JUMP: int = 100
+## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
+const JOB_NAMES: Dictionary = {
+	0: "Beginner",
+	100: "Swordsman",
+	110: "Fighter",
+	120: "Page",
+	130: "Spearman",
+	200: "Magician",
+	210: "Wizard (Fire,Poison)",
+	220: "Wizard (Ice,Lightning)",
+	230: "Cleric",
+	300: "Archer",
+	310: "Hunter",
+	320: "Crossbowman",
+	400: "Rogue",
+	410: "Assassin",
+	420: "Bandit",
+}
 ## The totals temporary stats change ([member unbuffed] keeps them without).
 const BUFFED_TOTALS: Array[String] = [
 	"weapon_attack",

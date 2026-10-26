@@ -117,24 +117,8 @@ const MAIL_ALERT: String = "alertNewMail"
 const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
 const ALERT_BUTTONS: Dictionary = { "AlertAP": "button:Stat", "AlertSP": "button:Skill" }
-## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
-const JOB_NAMES: Dictionary = {
-	0: "Beginner",
-	100: "Swordsman",
-	110: "Fighter",
-	120: "Page",
-	130: "Spearman",
-	200: "Magician",
-	210: "Wizard (Fire,Poison)",
-	220: "Wizard (Ice,Lightning)",
-	230: "Cleric",
-	300: "Archer",
-	310: "Hunter",
-	320: "Crossbowman",
-	400: "Rogue",
-	410: "Assassin",
-	420: "Bandit",
-}
+## Job names by job id ([constant CharacterStats.JOB_NAMES]; kept for the buddy list).
+const JOB_NAMES: Dictionary = CharacterStats.JOB_NAMES
 ## The nodes [method build_extras] adds.
 const LEVEL: NodePath = ^"Level"
 const NAME: NodePath = ^"Name"
@@ -494,7 +478,7 @@ func _show_chat_preview() -> void:
 	if chat_log != null:
 		lines = chat_log.lines
 	var index: int = lines.size() - 1 if _chat_preview < 0 else _chat_preview
-	var line: Array = lines[index] if index >= 0 else [ChatLog.NORMAL, ""]
+	var line: Array = lines[index] if index >= 0 else [ChatType.NORMAL, ""]
 	var chat_line: UiText = get_node(CHAT_LINE)
 	chat_line.text = line[1]
 	chat_line.color = ChatLog.get_text_color(line[0])
@@ -612,7 +596,7 @@ func _refresh() -> void:
 	_level_text.text = str(stats.level)
 	_place_level()
 	_name_text.text = stats.character_name
-	_job_text.text = JOB_NAMES.get(stats.job, "")
+	_job_text.text = CharacterStats.JOB_NAMES.get(stats.job, "")
 	(get_node(AP_ALERT) as CanvasItem).visible = stats.ap > 0
 	var unspent: int = 0
 	for book: int in CharacterGrowth.get_books(stats.job):

@@ -6,7 +6,6 @@
 class_name ReactorView
 extends Node2D
 
-const ENTER_FADE_MS: int = 800
 const LEAVE_HIT_MS: int = 400
 
 var object_id: int
@@ -38,7 +37,7 @@ func enter(reactor_template: ReactorTemplate, at: Vector2i, start_state: int, is
 	flipped = is_flipped
 	_entered_ms = now_ms
 	_now_ms = now_ms
-	next_hit_ms = now_ms + ENTER_FADE_MS
+	next_hit_ms = now_ms + ReactorTemplate.ENTER_FADE_MS
 	_show_idle(now_ms)
 
 
@@ -98,7 +97,7 @@ func _queue_hit(event: int, next: int, start_ms: int, then_leave: bool) -> void:
 ## Advances to field time [param now_ms].
 func tick(now_ms: int) -> void:
 	_now_ms = now_ms
-	modulate.a = clampf(float(now_ms - _entered_ms) / ENTER_FADE_MS, 0.0, 1.0)
+	modulate.a = clampf(float(now_ms - _entered_ms) / ReactorTemplate.ENTER_FADE_MS, 0.0, 1.0)
 	if _busy_until_ms >= 0 and now_ms >= _busy_until_ms and _pending.is_empty():
 		_busy_until_ms = -1
 		busy = false

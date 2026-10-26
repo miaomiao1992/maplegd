@@ -152,8 +152,8 @@ func _fill_character() -> void:
 	var look: Dictionary = { }
 	if _field.player != null:
 		for entry: Array in _field.player.look:
-			if str(entry[0]).is_empty() and int(entry[1]) >= Player.BODY_ID and int(entry[1]) < Player.HEAD_ID:
-				look["skin"] = int(entry[1]) - Player.BODY_ID
+			if str(entry[0]).is_empty() and int(entry[1]) >= AvatarLook.BODY_ID and int(entry[1]) < AvatarLook.HEAD_ID:
+				look["skin"] = int(entry[1]) - AvatarLook.BODY_ID
 	window.show_character(_field.player_stats, settings, look, ItemWindow.slot_counts, ServerStorage.DEFAULT_SLOTS, { })
 
 

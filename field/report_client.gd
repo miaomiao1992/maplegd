@@ -9,7 +9,7 @@ const RECENT_MAX: int = 3
 ## The records' estimated size cap: name + text + extra + 7 per line (social.md "Report" 6).
 const RECORD_BUDGET: int = 1600
 const RECORD_OVERHEAD: int = 7
-const WHISPER_KIND: int = ChatLog.WHISPER
+const WHISPER_KIND: int = ChatType.WHISPER
 ## SP 2353 / 2354 / 2356 / 2359 and the failure codes' texts (String/StringPool).
 const SUCCESS: String = "Report successful. \nYou can make %d more report(s) today."
 const SUCCESS_LAST: String = "The report has been successfully made.\nYou may not report for the rest of the day."

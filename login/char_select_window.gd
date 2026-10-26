@@ -327,7 +327,7 @@ func _open_board(entry: Dictionary, slot: Vector2) -> void:
 		panel.add_child(info)
 	var stats: Dictionary = entry.get("stats", { })
 	var values: Dictionary = {
-		"job": StatusBar.JOB_NAMES.get(int(entry.get("job", 0)), ""),
+		"job": CharacterStats.JOB_NAMES.get(int(entry.get("job", 0)), ""),
 		"level": str(entry.get("level", 1)),
 		"str": str(stats.get("strength", 4)),
 		"dex": str(stats.get("dexterity", 4)),

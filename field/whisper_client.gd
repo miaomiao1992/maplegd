@@ -124,12 +124,12 @@ func handle(message: Dictionary) -> bool:
 			_pending = false
 			var target: String = str(message["target"])
 			if bool(message.get("found", false)):
-				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatLog.WHISPER)
+				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
 			elif bool(message.get("blocked", false)):
-				_hud.chat_log.add_line(BLOCKED % target, ChatLog.WHISPER)
+				_hud.chat_log.add_line(BLOCKED % target, ChatType.WHISPER)
 			else:
 				# A failed whisper still echoes the line, then SP 133.
-				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatLog.WHISPER)
+				_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
 				_line(NOT_FOUND % target)
 		Packet.WHISPER_IN:
 			var sender: String = str(message["name"])
@@ -143,7 +143,7 @@ func handle(message: Dictionary) -> bool:
 				if bool(message.get("same_channel", true))
 				else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
 			)
-			_hud.chat_log.add_line(shown, ChatLog.WHISPER)
+			_hud.chat_log.add_line(shown, ChatType.WHISPER)
 		Packet.FIND_RESULT:
 			_show_find(message)
 		_:
@@ -165,7 +165,7 @@ func _show_find(message: Dictionary) -> void:
 			)
 			if _is_gm.call():
 				where += " (%d)" % int(message["map_id"])
-			_hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatLog.GRAY)
+			_hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatType.GRAY)
 		Packet.FIND_OTHER_CHANNEL:
 			_line(FOUND_OTHER_CHANNEL % [target, _channel_name(message)])
 		Packet.FIND_CASH_SHOP:
@@ -201,4 +201,4 @@ static func _is_valid_name(name_text: String) -> bool:
 
 
 func _line(text: String) -> void:
-	_hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	_hud.chat_log.add_line(text, ChatType.SYSTEM)

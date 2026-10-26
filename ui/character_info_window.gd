@@ -255,7 +255,7 @@ func _show_texts() -> void:
 	var badge: TextureRect = get_node(BADGE)
 	badge.texture = badge_art.texture if badge_art != null else null
 	badge.size = badge_art.texture.get_size() if badge_art != null else Vector2.ZERO
-	var values: Array[String] = [str(level), str(StatusBar.JOB_NAMES.get(job, "")), str(fame), NO_GUILD]
+	var values: Array[String] = [str(level), str(CharacterStats.JOB_NAMES.get(job, "")), str(fame), NO_GUILD]
 	for index: int in values.size():
 		(get_node("Value%d" % index) as UiText).text = values[index]
 

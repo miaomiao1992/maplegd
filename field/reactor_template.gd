@@ -12,6 +12,8 @@ const TYPE_AIR_RIGHT: int = 3
 const TYPE_AIR_LEFT: int = 4
 const TYPE_ALSO_HIT: int = 13
 const MAX_STATES: int = 64
+## A reactor fades in over this long on entering and can't be hit before it ends (field.md "Reactors").
+const ENTER_FADE_MS: int = 800
 
 var id: int
 var layout: UiLayoutData

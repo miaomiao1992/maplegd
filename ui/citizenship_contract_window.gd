@@ -17,23 +17,18 @@ signal answered(accepted: bool)
 const UI_NAME: String = "Citizenship"
 const SCENE_NAME: String = "CitizenshipContractWindow"
 const ROOT: String = "contract/"
-const OATH: int = 67
-const TRANSFER: int = 68
-const REACTIVATION: int = 69
-const RENUNCIATION: int = 70
-const GRADE_UPDATE: int = 71
 const HEADLINES: Dictionary[int, String] = {
-	OATH: "Do you solemnly swear to become a proud citizen of %s?",
-	TRANSFER: "Welcome to %s! Would you like to start your new citizenship here?",
-	REACTIVATION: "Welcome back! Would you like to resume your citizenship in %s?",
-	RENUNCIATION: "Are you sure you want to renounce your citizenship in %s?",
-	GRADE_UPDATE: "Under the protection and authority of #e%s#n, your Citizenship grade has been officially upgraded.\r\nThis promotion recognizes your outstanding service and commitment to our community.\r\nYour influence in #e%s#n continues to grow alongside its prosperity.",
+	Citizenship.CONTRACT_OATH: "Do you solemnly swear to become a proud citizen of %s?",
+	Citizenship.CONTRACT_TRANSFER: "Welcome to %s! Would you like to start your new citizenship here?",
+	Citizenship.CONTRACT_REACTIVATION: "Welcome back! Would you like to resume your citizenship in %s?",
+	Citizenship.CONTRACT_RENUNCIATION: "Are you sure you want to renounce your citizenship in %s?",
+	Citizenship.CONTRACT_GRADE_UPDATE: "Under the protection and authority of #e%s#n, your Citizenship grade has been officially upgraded.\r\nThis promotion recognizes your outstanding service and commitment to our community.\r\nYour influence in #e%s#n continues to grow alongside its prosperity.",
 }
 const TERMS: Dictionary[int, String] = {
-	OATH: "#e[Terms & Conditions]#n\r\n- You may only contribute to one town at a time.\r\n- Your activity in this town begins now as a registered citizen.\r\n- You may renounce your citizenship at any time.",
-	TRANSFER: "#e[Warning & Conditions]#n\r\n- Your journey in %s starts today!\r\n- Citizenship in %s (Grade, Home, and Perks) will be frozen.\r\n- A Meso fee will be charged if you choose to return to %s later.",
-	REACTIVATION: "#e[Notice]#n\r\n- Reactivation Fee: %s Mesos\r\n- Your previous Grade and Perks will be fully restored.\r\n- If you have an active citizenship elsewhere, it will be frozen.",
-	RENUNCIATION: "#e[Warning & Conditions]#n\r\n- Grade and Contribution will be locked until you return.\r\n- Home entry and Specialty Shop access will be suspended.\r\n- A Meso fee will be charged to return to %s later.",
+	Citizenship.CONTRACT_OATH: "#e[Terms & Conditions]#n\r\n- You may only contribute to one town at a time.\r\n- Your activity in this town begins now as a registered citizen.\r\n- You may renounce your citizenship at any time.",
+	Citizenship.CONTRACT_TRANSFER: "#e[Warning & Conditions]#n\r\n- Your journey in %s starts today!\r\n- Citizenship in %s (Grade, Home, and Perks) will be frozen.\r\n- A Meso fee will be charged if you choose to return to %s later.",
+	Citizenship.CONTRACT_REACTIVATION: "#e[Notice]#n\r\n- Reactivation Fee: %s Mesos\r\n- Your previous Grade and Perks will be fully restored.\r\n- If you have an active citizenship elsewhere, it will be frozen.",
+	Citizenship.CONTRACT_RENUNCIATION: "#e[Warning & Conditions]#n\r\n- Grade and Contribution will be locked until you return.\r\n- Home entry and Specialty Shop access will be suspended.\r\n- A Meso fee will be charged to return to %s later.",
 }
 const CITIZEN: String = "Citizen"
 const APPOINTED_BY: String = "Appointed by"
@@ -65,7 +60,7 @@ const STAMP: NodePath = ^"Stamp"
 const REGULAR_PIECE: NodePath = ^"Regular"
 const BOLD_PIECE: NodePath = ^"Bold"
 
-var kind: int = OATH
+var kind: int = Citizenship.CONTRACT_OATH
 ## The town, the old town (a transfer), the grade, the fee (a reactivation) and the clerk's name.
 var town: int = 0
 var old_town: int = 0
@@ -190,7 +185,7 @@ func _ready() -> void:
 func _on_unrolled() -> void:
 	_unrolled = true
 	(get_node(CONTENT) as CanvasItem).visible = true
-	_terms_scroll.visible = kind != GRADE_UPDATE
+	_terms_scroll.visible = kind != Citizenship.CONTRACT_GRADE_UPDATE
 	for button: TextureButton in _buttons:
 		button.visible = true
 
@@ -211,7 +206,7 @@ func show_result(success: bool) -> void:
 		queue_free()
 		return
 	var stamp: UiAnimation = get_node(STAMP)
-	var key: String = "stampPos/vector:4" if kind == GRADE_UPDATE else "stampPos/vector:0"
+	var key: String = "stampPos/vector:4" if kind == Citizenship.CONTRACT_GRADE_UPDATE else "stampPos/vector:0"
 	stamp.position = Vector2(_layout.get_vector(ROOT + key))
 	stamp.play_once()
 	get_tree().create_timer(CLOSE_AFTER_MS / 1000.0).timeout.connect(queue_free)
@@ -245,7 +240,7 @@ func _town_name(which: int) -> String:
 ## Fills the contents for the kind: the title, the town, the headline, and the terms or the grade update.
 func _fill_contents() -> void:
 	var title_art: SpriteAnimationData = _layout.get_animation(ROOT + "title")
-	var index: int = clampi(kind - OATH, 0, 4)
+	var index: int = clampi(kind - Citizenship.CONTRACT_OATH, 0, 4)
 	var title: TextureRect = get_node(TITLE)
 	var frame: SpriteData = title_art.frames[index] if title_art != null and index < title_art.frames.size() else null
 	title.visible = frame != null
@@ -261,7 +256,7 @@ func _fill_contents() -> void:
 	var colors: Array = DialogText.COLORS.duplicate()
 	colors[0] = TEXT_COLOR
 	var headline: String = HEADLINES[kind]
-	if kind == GRADE_UPDATE:
+	if kind == Citizenship.CONTRACT_GRADE_UPDATE:
 		headline = headline % [clerk_name, _town_name(town)]
 	else:
 		headline = headline % _town_name(town)
@@ -275,18 +270,18 @@ func _fill_contents() -> void:
 		body_lt,
 		body_rb,
 	)
-	(get_node(GRADE) as CanvasItem).visible = kind == GRADE_UPDATE
-	(get_node(TERMS_GROUP) as CanvasItem).visible = kind != GRADE_UPDATE
-	if kind == GRADE_UPDATE:
+	(get_node(GRADE) as CanvasItem).visible = kind == Citizenship.CONTRACT_GRADE_UPDATE
+	(get_node(TERMS_GROUP) as CanvasItem).visible = kind != Citizenship.CONTRACT_GRADE_UPDATE
+	if kind == Citizenship.CONTRACT_GRADE_UPDATE:
 		_fill_grade()
 	elif TERMS.has(kind):
 		var terms: String = TERMS[kind]
 		match kind:
-			TRANSFER:
+			Citizenship.CONTRACT_TRANSFER:
 				terms = terms % [_town_name(town), _town_name(old_town), _town_name(old_town)]
-			REACTIVATION:
+			Citizenship.CONTRACT_REACTIVATION:
 				terms = terms % TextFormat.group_digits(fee)
-			RENUNCIATION:
+			Citizenship.CONTRACT_RENUNCIATION:
 				terms = terms % _town_name(town)
 		var terms_lt := Vector2(_layout.get_vector(ROOT + "vector:body2_lt"))
 		var terms_rb := Vector2(_layout.get_vector(ROOT + "vector:body2_rb"))

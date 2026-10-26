@@ -335,7 +335,7 @@ func _show_rows() -> void:
 			else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
 		)
 		_add_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
-		_add_text(rows, str(StatusBar.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)
+		_add_text(rows, str(CharacterStats.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)
 		_add_text(rows, str(int(member["level"])), top + LEVEL_AT, 0.0, color)
 
 
@@ -443,7 +443,7 @@ func _update_tool_tip(local: Vector2, at: Vector2) -> void:
 		var member: Dictionary = members[index]
 		var columns: Array[Array] = [
 			[NAME_AT.x, NAME_WIDTH, str(member["name"])],
-			[JOB_AT.x, JOB_WIDTH, str(StatusBar.JOB_NAMES.get(int(member["job"]), ""))],
+			[JOB_AT.x, JOB_WIDTH, str(CharacterStats.JOB_NAMES.get(int(member["job"]), ""))],
 		]
 		for column: Array in columns:
 			if (

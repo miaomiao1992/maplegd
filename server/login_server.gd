@@ -125,8 +125,8 @@ func make_entry(record: Dictionary) -> Dictionary:
 	if not appearance.is_empty():
 		var skin: int = int(appearance.get("skin", 0))
 		look = [
-			["", Player.BODY_ID + skin],
-			["", Player.HEAD_ID + skin],
+			["", AvatarLook.BODY_ID + skin],
+			["", AvatarLook.HEAD_ID + skin],
 			["Face", int(appearance.get("face", 0))],
 			["Hair", int(appearance.get("hair", 0))],
 		]

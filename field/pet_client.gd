@@ -97,7 +97,7 @@ const HIDDEN_TEXTS: Dictionary[int, String] = {
 }
 const SPEECH_LINE: String = "%s : %s"
 ## The pet's chat log type (pets.md "Speech and actions" 4: type 31; drawn as an ordinary line here).
-const SPEECH_LOG: int = ChatLog.NORMAL
+const SPEECH_LOG: int = ChatType.NORMAL
 const BALLOON_MS: float = 5000.0
 const BALLOON_GAP_MS: int = 1000
 ## SP 3009: a pet's spawn line.
@@ -319,12 +319,12 @@ func handle(message: Dictionary) -> bool:
 			var shown_name: String = str(record.get("name", ""))
 			_hud.chat_log.add_line(
 				(CLOSENESS_UP if amount > 0 else CLOSENESS_DOWN) % [shown_name, amount],
-				ChatLog.SYSTEM,
+				ChatType.SYSTEM,
 			)
 		ServerPets.Event.POUCH:
 			item_pouch = bool(message.get("on", true))
 			if not bool(message.get("sync", false)):
-				_hud.chat_log.add_line(POUCH_ON if item_pouch else POUCH_OFF, ChatLog.SYSTEM)
+				_hud.chat_log.add_line(POUCH_ON if item_pouch else POUCH_OFF, ChatType.SYSTEM)
 		ServerPets.Event.NAME:
 			var named_view: PetView = get_view(owner_id)
 			if named_view != null:
@@ -338,7 +338,7 @@ func handle(message: Dictionary) -> bool:
 		ServerPets.Event.SKILL_ADDED:
 			var text: String = SKILL_ADDED.get(int(message.get("item_id", 0)), "")
 			if not text.is_empty():
-				_hud.chat_log.add_line(text % str(message.get("name", "")), ChatLog.SYSTEM)
+				_hud.chat_log.add_line(text % str(message.get("name", "")), ChatType.SYSTEM)
 		ServerPets.Event.NO_SKILL_PET:
 			_hud.show_notice(NO_SKILL_PET)
 		ServerPets.Event.BAD_NAME:
@@ -502,7 +502,7 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 	if slots.is_empty():
 		if now_ms - _none_left_ms > POTION_MESSAGE_MS:
 			_none_left_ms = now_ms
-			_hud.chat_log.add_line(POTION_NONE_LEFT[kind], ChatLog.SYSTEM)
+			_hud.chat_log.add_line(POTION_NONE_LEFT[kind], ChatType.SYSTEM)
 		return PotionCheck.REFUSED
 	slots.sort()
 	# "Running low" counts before this use and shows even when the use is then refused.
@@ -516,7 +516,7 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 		_running_low_ms = TIMER_RESET
 	elif now_ms - _running_low_ms > POTION_MESSAGE_MS:
 		_running_low_ms = now_ms
-		_hud.chat_log.add_line(POTION_RUNNING_LOW[kind], ChatLog.SYSTEM)
+		_hud.chat_log.add_line(POTION_RUNNING_LOW[kind], ChatType.SYSTEM)
 	# The pouch ignores the item's own cooldown; a map's potion ban refuses it silently.
 	var field_limit: int = _field.data.info.field_limit if _field.data != null and _field.data.info != null else 0
 	if (
@@ -587,13 +587,13 @@ func _hide_local(reason: int, expired: bool = false) -> void:
 	record = { }
 	pet_changed.emit()
 	if reason == ServerPets.Hidden.HUNGER:
-		_hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatType.SYSTEM)
 	elif reason == ServerPets.Hidden.DOLL and expired:
-		_hud.chat_log.add_line(TURNED_DOLL % shown_name, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(TURNED_DOLL % shown_name, ChatType.SYSTEM)
 	elif reason == ServerPets.Hidden.DOLL:
 		_hud.show_notice(DOLL)
 	elif HIDDEN_TEXTS.has(reason):
-		_hud.chat_log.add_line(HIDDEN_TEXTS[reason], ChatLog.SYSTEM)
+		_hud.chat_log.add_line(HIDDEN_TEXTS[reason], ChatType.SYSTEM)
 
 
 func _hide_remote(owner_id: int) -> void:
@@ -665,7 +665,7 @@ func _react(owner_id: int, message: Dictionary) -> void:
 	):
 		var food: int = int(message.get("index", 0))
 		var item: ItemData = Assets.item(food)
-		_hud.chat_log.add_line(FOOD_LEFT % [item.item_name if item != null else "", _count_item(food)], ChatLog.SYSTEM)
+		_hud.chat_log.add_line(FOOD_LEFT % [item.item_name if item != null else "", _count_item(food)], ChatType.SYSTEM)
 
 
 ## A pet that appears says SP 3009 "Hello!" (its spawn line, login-and-channels.md 7: in the field and the Cash Shop

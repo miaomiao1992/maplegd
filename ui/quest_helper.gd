@@ -425,7 +425,7 @@ func _place_first_time() -> void:
 
 func _on_max() -> void:
 	if listed.is_empty():
-		message_posted.emit(EMPTY, ChatLog.SYSTEM)
+		message_posted.emit(EMPTY, ChatType.SYSTEM)
 		return
 	collapsed = false
 	refresh()
@@ -442,7 +442,7 @@ func _on_delete(quest_id: int) -> void:
 	var quest: QuestData = Assets.quest(quest_id)
 	excluded[quest_id] = true
 	_remove(quest_id)
-	message_posted.emit(EXCLUDED % (quest.quest_name if quest != null else ""), ChatLog.GRAY)
+	message_posted.emit(EXCLUDED % (quest.quest_name if quest != null else ""), ChatType.GRAY)
 
 
 ## The strips under the quest lines, one per 16-px line (made again on each refresh).

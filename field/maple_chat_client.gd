@@ -84,7 +84,7 @@ func run_command(line: String) -> bool:
 	if words.is_empty() or not words[0].to_lower() in COMMANDS:
 		return false
 	if words.size() > 1 and words[1].strip_edges() == "/?":
-		_hud.chat_log.add_line(HELP, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(HELP, ChatType.SYSTEM)
 	else:
 		open()
 	return true

@@ -72,7 +72,7 @@ func is_open() -> bool:
 ## (500 ms exclusive request; social.md Trade 1): its answer, the window opening or a refusal, ends it.
 func request(character_id: int) -> void:
 	if is_open() or _hud.is_modal_open():
-		_hud.chat_log.add_line(TRY_LATER, ChatLog.SYSTEM)
+		_hud.chat_log.add_line(TRY_LATER, ChatType.SYSTEM)
 		return
 	if not _hud.exclusive_gate.begin(true):
 		return
@@ -157,7 +157,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.TRADE_EVENT_REFUSED:
 			_hud.chat_log.add_line(
 				_get_refusal_text(int(message.get("reason", 0)), str(message.get("name", ""))),
-				ChatLog.SYSTEM,
+				ChatType.SYSTEM,
 			)
 		Packet.TRADE_EVENT_RESULT:
 			_show_result(message)

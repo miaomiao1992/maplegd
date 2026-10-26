@@ -30,6 +30,13 @@ const GRADE_NAMES: Array[String] = [
 	"Guardian of the Village",
 	"Citizen of Honor",
 ]
+## The contract dialogs the clerk opens (NPC dialog types 67-71; [CitizenshipContractWindow]): the oath, a
+## transfer, a reactivation, a renunciation and a grade update.
+const CONTRACT_OATH: int = 67
+const CONTRACT_TRANSFER: int = 68
+const CONTRACT_REACTIVATION: int = 69
+const CONTRACT_RENUNCIATION: int = 70
+const CONTRACT_GRADE_UPDATE: int = 71
 ## The quest window's reward icon (quests.md, the reward lines).
 const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
 

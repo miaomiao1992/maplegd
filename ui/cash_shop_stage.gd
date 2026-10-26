@@ -799,7 +799,7 @@ func _show_preview() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if stats != null:
 		var job: UiText = preview.get_node(^"JobName")
-		job.text = str(StatusBar.JOB_NAMES.get(stats.job, ""))
+		job.text = str(CharacterStats.JOB_NAMES.get(stats.job, ""))
 		job.position.x = float(layout.get_vector("preview/vector:jobName").x) - floorf(_width(job.font, job.text) / 2.0)
 		var char_name: UiText = preview.get_node(^"CharName")
 		char_name.text = stats.character_name
@@ -909,7 +909,7 @@ func _try_one(item_id: int, sn: int) -> void:
 	if EquipSlots.get_slot(item_id) != 0 and stats != null and not stats.fits_gender(item_id):
 		var hud: Hud = _find_hud()
 		if hud != null:
-			hud.chat_log.add_line(WRONG_GENDER, ChatLog.SYSTEM)
+			hud.chat_log.add_line(WRONG_GENDER, ChatType.SYSTEM)
 		return
 	if ServerPets.is_pet(item_id):
 		tried = tried.filter(
