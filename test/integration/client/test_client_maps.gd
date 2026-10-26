@@ -230,13 +230,13 @@ func test_field_effects_play_their_animations() -> void:
 	var session: ClientSession = World.own_session(client)
 	var on_map: int = _one_shots(field.map)
 	session.send_to_client(
-		Packet.field_effect(Packet.FIELD_EFFECT_SUMMON, { "n": 0, "x": 0, "y": 0 })
+		FieldEffectPackets.field_effect(FieldEffectPackets.SUMMON, { "n": 0, "x": 0, "y": 0 })
 	)
 	client.step(1)
 	assert_eq(_one_shots(field.map), on_map + 1, "the summon animation plays")
 	var on_hud: int = _one_shots(field.hud)
 	session.send_to_client(
-		Packet.field_effect(Packet.FIELD_EFFECT_SCREEN, { "path": "quest/party/clear" })
+		FieldEffectPackets.field_effect(FieldEffectPackets.SCREEN, { "path": "quest/party/clear" })
 	)
 	client.step(1)
 	assert_eq(_one_shots(field.hud), on_hud + 1, "the effect screen plays")

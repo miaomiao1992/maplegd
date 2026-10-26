@@ -1413,10 +1413,10 @@ func _tick_dots(now_ms: int) -> void:
 				break
 
 
-## Shows field effect [param subtype] ([constant Packet.FIELD_EFFECT_SUMMON] …) with [param fields] to everyone in
+## Shows field effect [param subtype] ([constant FieldEffectPackets.SUMMON] …) with [param fields] to everyone in
 ## the map (scripts call this; field.md "Field effects and KPQ" 1).
 func field_effect(subtype: int, fields: Dictionary = { }) -> void:
-	_broadcast(Packet.field_effect(subtype, fields))
+	_broadcast(FieldEffectPackets.field_effect(subtype, fields))
 
 
 ## The local character's movement path: its last element is where the character is now; the path goes to the

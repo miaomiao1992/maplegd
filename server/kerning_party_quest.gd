@@ -120,16 +120,16 @@ func on_field_entered(session: ClientSession, stage: int) -> void:
 	@warning_ignore("integer_division")
 	session.send_to_client(Packet.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
 	if cleared.get(stage, false):
-		session.send_to_client(Packet.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, { "name": GATE }))
+		session.send_to_client(FieldEffectPackets.field_effect(FieldEffectPackets.OBJECT_SHOW, { "name": GATE }))
 
 
 ## Stage [param stage] is cleared: the clear screen and sound, the gate opens, the members there get the EXP.
 func clear(stage: int) -> void:
 	cleared[stage] = true
 	var field: ServerField = server.get_field(get_map(stage))
-	field.field_effect(Packet.FIELD_EFFECT_SCREEN, { "path": CLEAR_SCREEN })
-	field.field_effect(Packet.FIELD_EFFECT_SOUND, { "name": CLEAR_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
-	field.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, { "name": GATE })
+	field.field_effect(FieldEffectPackets.SCREEN, { "path": CLEAR_SCREEN })
+	field.field_effect(FieldEffectPackets.SOUND, { "name": CLEAR_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
+	field.field_effect(FieldEffectPackets.OBJECT_SHOW, { "name": GATE })
 	for session: ClientSession in field.sessions:
 		if session.character.id in members and session.character.stats.hp > 0:
 			var changed: Array[String] = session.character.gain_exp(CLEAR_EXP[stage - 1], server.exp_table)
@@ -140,8 +140,8 @@ func clear(stage: int) -> void:
 ## A wrong answer on stage [param stage]: the wrong screen and the Failed sound.
 func fail(stage: int) -> void:
 	var field: ServerField = server.get_field(get_map(stage))
-	field.field_effect(Packet.FIELD_EFFECT_SCREEN, { "path": WRONG_SCREEN })
-	field.field_effect(Packet.FIELD_EFFECT_SOUND, { "name": WRONG_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
+	field.field_effect(FieldEffectPackets.SCREEN, { "path": WRONG_SCREEN })
+	field.field_effect(FieldEffectPackets.SOUND, { "name": WRONG_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
 
 
 ## Whether the members standing on stage [param stage]'s spots match its answer: exactly three members, each on

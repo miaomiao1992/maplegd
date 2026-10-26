@@ -112,8 +112,8 @@ func test_clearing_a_stage_gives_the_members_there_exp() -> void:
 	var replies: Array[Dictionary] = Harness.take(members[1])
 	assert_true(Packet.inc_exp(KerningPartyQuest.CLEAR_EXP[0], true, true) in replies)
 	assert_eq(members[1].character.stats.experience, KerningPartyQuest.CLEAR_EXP[0])
-	var gate: Dictionary = Packet.field_effect(
-		Packet.FIELD_EFFECT_OBJECT_SHOW,
+	var gate: Dictionary = FieldEffectPackets.field_effect(
+		FieldEffectPackets.OBJECT_SHOW,
 		{ "name": KerningPartyQuest.GATE },
 	)
 	assert_true(gate in replies)

@@ -86,7 +86,7 @@ func _get_map_bounds() -> Rect2i:
 ## and delay fields are ignored.
 func _show_field_effect(message: Dictionary) -> void:
 	match int(message["subtype"]):
-		Packet.FIELD_EFFECT_SUMMON:
+		FieldEffectPackets.SUMMON:
 			var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
 			if effects != null:
 				OneShotEffect.play(
@@ -94,11 +94,11 @@ func _show_field_effect(message: Dictionary) -> void:
 					effects.get_animation(str(message.get("n", 0))),
 					Vector2(int(message["x"]), int(message["y"])),
 				)
-		Packet.FIELD_EFFECT_TREMBLE:
+		FieldEffectPackets.TREMBLE:
 			if field.camera != null:
 				field.camera.tremble(bool(message.get("heavy", false)), int(message.get("delay_ms", 0)))
-		Packet.FIELD_EFFECT_OBJECT_SHOW, Packet.FIELD_EFFECT_OBJECT_HIDE:
-			var shown: bool = int(message["subtype"]) == Packet.FIELD_EFFECT_OBJECT_SHOW
+		FieldEffectPackets.OBJECT_SHOW, FieldEffectPackets.OBJECT_HIDE:
+			var shown: bool = int(message["subtype"]) == FieldEffectPackets.OBJECT_SHOW
 			var object_name: String = str(message.get("name", ""))
 			var prefix: bool = bool(message.get("prefix", false))
 			for object: MapObject in field.map.find_children("*", "MapObject", true, false):
@@ -108,11 +108,11 @@ func _show_field_effect(message: Dictionary) -> void:
 					and (own_name == object_name or (prefix and own_name.begins_with(object_name)))
 				):
 					object.set_named_shown(shown)
-		Packet.FIELD_EFFECT_SCREEN:
+		FieldEffectPackets.SCREEN:
 			var screens: SpriteAnimationSetData = Assets.effect(MAP_EFFECT)
 			if screens != null:
 				hud.play_screen_effect(screens.get_animation(str(message.get("path", ""))))
-		Packet.FIELD_EFFECT_SOUND:
+		FieldEffectPackets.SOUND:
 			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5); its volume capped at
 			# 128 (100 = full), and a delay > 0 plays it that much later (field.md "Field effects" 1).
 			var sound_name: String = str(message.get("name", ""))
