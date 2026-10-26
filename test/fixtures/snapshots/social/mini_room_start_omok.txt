@@ -1,0 +1,61 @@
+[[{
+"action": 7,
+"first": 0,
+"op": 100137
+}, {
+"action": 5,
+"line": 0,
+"name": "",
+"op": 100137
+}, {
+"balloon": {
+"board": 0,
+"in_game": true,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"action": 7,
+"first": 0,
+"op": 100137
+}, {
+"action": 5,
+"line": 0,
+"name": "",
+"op": 100137
+}, {
+"balloon": {
+"board": 0,
+"in_game": true,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"balloon": {
+"board": 0,
+"in_game": true,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}]]

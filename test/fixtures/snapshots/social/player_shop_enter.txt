@@ -1,0 +1,69 @@
+[[{
+"action": 2,
+"op": 100140,
+"slot": 1,
+"user": {
+"character_id": "<P1>",
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Buyer"
+}
+}, {
+"balloon": {
+"kind": 3,
+"max": 3,
+"open": true,
+"permit": 5140000,
+"room_id": 1,
+"title": "Cheap shells",
+"users": 1
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"action": 0,
+"listings": [{
+"bundles": 5,
+"item": [4000001, 10],
+"price": 1000
+}],
+"max_listings": 12,
+"op": 100140,
+"permit": 5140000,
+"shop_id": 1,
+"slot": 1,
+"state": 2,
+"title": "Cheap shells",
+"users": [{
+"character_id": "<P0>",
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Seller"
+}, {
+"character_id": "<P1>",
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Buyer"
+}, {}, {}]
+}, {
+"balloon": {
+"kind": 3,
+"max": 3,
+"open": true,
+"permit": 5140000,
+"room_id": 1,
+"title": "Cheap shells",
+"users": 1
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"balloon": {
+"kind": 3,
+"max": 3,
+"open": true,
+"permit": 5140000,
+"room_id": 1,
+"title": "Cheap shells",
+"users": 1
+},
+"character_id": "<P0>",
+"op": 100138
+}]]

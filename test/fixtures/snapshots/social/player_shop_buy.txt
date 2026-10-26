@@ -1,0 +1,51 @@
+[[{
+"exclusive": false,
+"op": 126,
+"stats": {
+"meso": 11940
+}
+}, {
+"action": 5,
+"listings": [{
+"bundles": 3,
+"item": [4000001, 10],
+"price": 1000
+}],
+"op": 100140
+}, {
+"action": 7,
+"op": 100140,
+"sold": [{
+"buyer": "Buyer",
+"item_id": 4000001,
+"price": 2000,
+"quantity": 20
+}],
+"total_received": 1940,
+"total_sales": 2000
+}], [{
+"exclusive": false,
+"op": 100001,
+"slots": {
+1: [4000001, 20]
+},
+"tab": 4
+}, {
+"exclusive": false,
+"op": 126,
+"stats": {
+"meso": 8000
+}
+}, {
+"action": 5,
+"listings": [{
+"bundles": 3,
+"item": [4000001, 10],
+"price": 1000
+}],
+"op": 100140
+}, {
+"action": 8,
+"op": 100140,
+"result": 0
+}], []]

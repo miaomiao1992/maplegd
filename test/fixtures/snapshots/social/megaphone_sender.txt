@@ -1,0 +1,16 @@
+Array[Dictionary]([{
+"exclusive": true,
+"op": 100001,
+"slots": {
+1: [5070000, 0]
+},
+"tab": 5
+}, {
+"op": 100171
+}, {
+"channel": 0,
+"kind": 0,
+"op": 100118,
+"text": "Ann : hello channel",
+"whisper": false
+}])

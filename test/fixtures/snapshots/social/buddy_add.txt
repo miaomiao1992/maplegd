@@ -1,0 +1,25 @@
+[[{
+"name": "Ben",
+"op": 100121,
+"result": 0
+}, {
+"blacklist": [],
+"capacity": 50,
+"entries": [{
+"channel": -1,
+"group": "Pals",
+"id": "<P1>",
+"job": 0,
+"level": 10,
+"memo": "met in Henesys",
+"name": "Ben",
+"requested": true
+}],
+"groups": ["Pals"],
+"invisible": false,
+"op": 100120
+}], [{
+"character_id": "<P0>",
+"name": "Ann",
+"op": 100122
+}], []]

@@ -1,0 +1,39 @@
+[Array[Dictionary]([{
+"exclusive": false,
+"op": 100001,
+"slots": {
+1: [2000000, 5]
+},
+"tab": 2
+}, {
+"exclusive": false,
+"op": 126,
+"stats": {
+"meso": 19
+}
+}, {
+"action": 8,
+"offered": 19,
+"op": 100132,
+"received": 19,
+"result": 9
+}]), Array[Dictionary]([{
+"exclusive": false,
+"op": 100001,
+"slots": {
+1: [4000001, 10]
+},
+"tab": 4
+}, {
+"exclusive": false,
+"op": 126,
+"stats": {
+"meso": 1931
+}
+}, {
+"action": 8,
+"offered": 1000,
+"op": 100132,
+"received": 950,
+"result": 9
+}])]

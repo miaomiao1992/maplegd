@@ -1,0 +1,31 @@
+[[{
+"action": 0,
+"op": 100130,
+"result": 0,
+"room_id": 1
+}, {
+"action": 4,
+"members": [{
+"character_id": "<P0>",
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Ann",
+"slot": 0
+}, {
+"character_id": 0,
+"slot": 1
+}, {
+"character_id": 0,
+"slot": 2
+}, {
+"character_id": 0,
+"slot": 3
+}, {
+"character_id": 0,
+"slot": 4
+}, {
+"character_id": 0,
+"slot": 5
+}],
+"op": 100130,
+"room_id": 1
+}], [], []]

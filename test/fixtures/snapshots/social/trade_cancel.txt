@@ -1,0 +1,22 @@
+[Array[Dictionary]([{
+"exclusive": false,
+"op": 100001,
+"slots": {
+1: [4000001, 10]
+},
+"tab": 4
+}, {
+"exclusive": false,
+"op": 126,
+"stats": {
+"meso": 1000
+}
+}, {
+"action": 8,
+"op": 100132,
+"result": 2
+}]), Array[Dictionary]([{
+"action": 8,
+"op": 100132,
+"result": 3
+}])]

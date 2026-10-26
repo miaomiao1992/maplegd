@@ -1,0 +1,67 @@
+[[{
+"character_id": "<P1>",
+"flag": false,
+"name": "Member",
+"op": 100107,
+"result": 12
+}, {
+"op": 100106,
+"party": {
+"leader_id": "<P0>",
+"leader_loot": false,
+"members": [{
+"channel": 0,
+"character_id": "<P0>",
+"job": 0,
+"level": 10,
+"map_id": 10001000,
+"name": "Leader"
+}, {
+"channel": 0,
+"character_id": "<P1>",
+"job": 0,
+"level": 10,
+"map_id": 10001000,
+"name": "Member"
+}],
+"party_id": 1
+}
+}, {
+"character_id": "<P1>",
+"hp": 50,
+"max_hp": 50,
+"op": 100109
+}], [{
+"character_id": "<P1>",
+"flag": false,
+"name": "Member",
+"op": 100107,
+"result": 12
+}, {
+"op": 100106,
+"party": {
+"leader_id": "<P0>",
+"leader_loot": false,
+"members": [{
+"channel": 0,
+"character_id": "<P0>",
+"job": 0,
+"level": 10,
+"map_id": 10001000,
+"name": "Leader"
+}, {
+"channel": 0,
+"character_id": "<P1>",
+"job": 0,
+"level": 10,
+"map_id": 10001000,
+"name": "Member"
+}],
+"party_id": 1
+}
+}, {
+"character_id": "<P0>",
+"hp": 50,
+"max_hp": 50,
+"op": 100109
+}], []]

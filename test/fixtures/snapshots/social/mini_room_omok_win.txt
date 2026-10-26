@@ -1,0 +1,85 @@
+[[{
+"action": 8,
+"color": 1,
+"op": 100137,
+"x": 4,
+"y": 0
+}, {
+"action": 15,
+"op": 100137,
+"records": [{
+"draws": 0,
+"losses": 0,
+"points": 2010,
+"wins": 1
+}, {
+"draws": 0,
+"losses": 1,
+"points": 1990,
+"wins": 0
+}],
+"winner": 0
+}, {
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"action": 8,
+"color": 1,
+"op": 100137,
+"x": 4,
+"y": 0
+}, {
+"action": 15,
+"op": 100137,
+"records": [{
+"draws": 0,
+"losses": 0,
+"points": 2010,
+"wins": 1
+}, {
+"draws": 0,
+"losses": 1,
+"points": 1990,
+"wins": 0
+}],
+"winner": 0
+}, {
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}]]

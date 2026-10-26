@@ -1,0 +1,28 @@
+[[{
+"op": 100106,
+"party": {
+"leader_id": "<P0>",
+"leader_loot": false,
+"members": [{
+"channel": 0,
+"character_id": "<P0>",
+"job": 0,
+"level": 10,
+"map_id": 10001000,
+"name": "Leader"
+}],
+"party_id": 1
+}
+}, {
+"character_id": 0,
+"flag": false,
+"name": "Member",
+"op": 100107,
+"result": 8
+}], [{
+"inviter_id": "<P0>",
+"job": 0,
+"level": 10,
+"name": "Leader",
+"op": 100108
+}], []]

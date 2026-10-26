@@ -1,0 +1,92 @@
+[[{
+"action": 2,
+"op": 100137,
+"slot": 1,
+"user": {
+"character_id": "<P1>",
+"job": 0,
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Visitor",
+"record": {
+"draws": 0,
+"losses": 0,
+"points": 2000,
+"wins": 0
+}
+}
+}, {
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"action": 0,
+"board": 0,
+"kind": 1,
+"op": 100137,
+"piece": 0,
+"ready": false,
+"room_id": 1,
+"slot": 1,
+"title": "Play me",
+"users": [{
+"character_id": "<P0>",
+"job": 0,
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Owner",
+"record": {
+"draws": 0,
+"losses": 0,
+"points": 2000,
+"wins": 0
+}
+}, {
+"character_id": "<P1>",
+"job": 0,
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
+"name": "Visitor",
+"record": {
+"draws": 0,
+"losses": 0,
+"points": 2000,
+"wins": 0
+}
+}]
+}, {
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}], [{
+"balloon": {
+"board": 0,
+"in_game": false,
+"kind": 1,
+"max": 2,
+"piece": 0,
+"private": false,
+"room_id": 1,
+"title": "Play me",
+"users": 2
+},
+"character_id": "<P0>",
+"op": 100138
+}]]
