@@ -95,7 +95,7 @@ func is_open() -> bool:
 func create_from_item(item_id: int) -> void:
 	if is_open():
 		return
-	var kind: int = Packet.MINI_ROOM_MATCH_CARDS if item_id == ServerMiniRooms.CARDS_ITEM else Packet.MINI_ROOM_OMOK
+	var kind: int = Packet.MINI_ROOM_MATCH_CARDS if item_id == MiniRooms.CARDS_ITEM else Packet.MINI_ROOM_OMOK
 	var dialog := MinigameCreateDialog.ask(kind)
 	dialog.confirmed.connect(
 		func(title: String, is_private: bool, password: String, board: int) -> void:
@@ -124,7 +124,7 @@ func enter(balloon: Dictionary) -> void:
 	if bool(balloon.get("private", false)):
 		_hud.ask_text(
 			ENTER_PASSWORD,
-			ServerMiniRooms.PASSWORD_LIMIT,
+			MiniRooms.PASSWORD_LIMIT,
 			func(password: String) -> void:
 				_send.call(Packet.mini_room(Packet.MINI_ROOM_ENTER, { "room_id": room_id, "password": password })),
 		)

@@ -46,15 +46,10 @@ class Room:
 
 const SEATS: int = 2
 const TITLE_LIMIT: int = 50
-const PASSWORD_LIMIT: int = 12
 const TEXT_LIMIT: int = 70
 ## The records' starting points and the change per game (assumed; CW keeps the rule on its server).
 const START_POINTS: int = 2000
 const WIN_POINTS: int = 10
-## The Omok sets and the deck (social.md "Mini games" 1).
-const OMOK_FIRST: int = 4080000
-const OMOK_LAST: int = 4080005
-const CARDS_ITEM: int = 4080100
 ## Field limit bit 7: no mini games (social.md "Mini games" 2).
 const NO_MINIGAME_LIMIT: int = 0x80
 
@@ -133,8 +128,8 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 		TITLE_LIMIT
 	)
 	var valid_item: bool = (
-		(kind == Packet.MINI_ROOM_OMOK and item_id >= OMOK_FIRST and item_id <= OMOK_LAST)
-		or (kind == Packet.MINI_ROOM_MATCH_CARDS and item_id == CARDS_ITEM)
+		(kind == Packet.MINI_ROOM_OMOK and item_id >= MiniRooms.OMOK_FIRST and item_id <= MiniRooms.OMOK_LAST)
+		or (kind == Packet.MINI_ROOM_MATCH_CARDS and item_id == MiniRooms.CARDS_ITEM)
 	)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	if (

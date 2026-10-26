@@ -553,8 +553,8 @@ func _gui_input(event: InputEvent) -> void:
 						var entry: Array = inventory.get(ItemData.Tab.ETC, { }).get(held, [])
 						var item_id: int = int(entry[0]) if not entry.is_empty() else 0
 						if (
-							item_id == ServerMiniRooms.CARDS_ITEM
-							or (item_id >= ServerMiniRooms.OMOK_FIRST and item_id <= ServerMiniRooms.OMOK_LAST)
+							item_id == MiniRooms.CARDS_ITEM
+							or (item_id >= MiniRooms.OMOK_FIRST and item_id <= MiniRooms.OMOK_LAST)
 						):
 							game_item_used.emit(item_id)
 				elif tab != 0:
