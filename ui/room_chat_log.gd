@@ -1,7 +1,8 @@
 ## A room's chat log (MapleChat, trade): colored lines wrapped at the control's width (by character, or by word with
-## [member wrap_words]; each wrapped row starts with [member wrap_prefix]), [member line_pitch] px apart, Arial 12. It keeps every line for the room; a [UiScrollBar]
-## given to [method attach_scroll] pages it and the wheel steps one row. A new line scrolls to the end when the view
-## was at the end. Each visible row is a [UiText] child ("Row<i>"), made to match the height.
+## [member wrap_words]; each wrapped row starts with [member wrap_prefix]), [member line_pitch] px apart, Arial 12. It
+## keeps every line for the room; a [UiScrollBar] given to [method attach_scroll] pages it and the wheel steps one row.
+## A new line scrolls to the end when the view was at the end. Each visible row is a [UiText] child ("Row<i>"), made to
+## match the height.
 class_name RoomChatLog
 extends Control
 

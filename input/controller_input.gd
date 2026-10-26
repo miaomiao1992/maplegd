@@ -129,7 +129,10 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
-	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) or _get_map() == null:
+	if (
+		not GameOptions.get_options().is_on("controller")
+		or (pads.is_empty() and test_pad.is_empty()) or _get_map() == null
+	):
 		_release_all()
 		return
 	var device: int = pads[0] if not pads.is_empty() else -1

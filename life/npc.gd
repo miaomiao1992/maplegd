@@ -192,10 +192,10 @@ func is_gesturing() -> bool:
 	return action > -1
 
 
-## Picks what to send (0x6D2C8C) as (action, line): nothing (-1, -1) while the wait runs or its balloon shows
-## (npcs.md "Placement and movement" 4); otherwise a new wait starts and one of the gestures that aren't special (with one of its lines, if any) or one of the plain
-## lines is picked. The pick skips the gesture whose action number equals the shop gesture's index, as the
-## client compares them.
+## Picks what to send (0x6D2C8C) as (action, line): nothing (-1, -1) while the wait runs or its balloon shows (npcs.md
+## "Placement and movement" 4); otherwise a new wait starts and one of the gestures that aren't special (with one of its
+## lines, if any) or one of the plain lines is picked. The pick skips the gesture whose action number equals the shop
+## gesture's index, as the client compares them.
 func _pick_gesture() -> Vector2i:
 	if _gesture_wait_ms > 0 or is_instance_valid(chat_balloon):
 		return Vector2i(-1, -1)

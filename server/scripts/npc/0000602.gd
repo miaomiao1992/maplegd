@@ -1,4 +1,5 @@
-## Chrishrama, Sleepywood's Arcforge master (CW script "chrishrama_602"): its String "d1" once quest 80023 is done, else "d0" ([NpcStringTalk]).
+## Chrishrama, Sleepywood's Arcforge master (CW script "chrishrama_602"): its String "d1" once quest 80023 is done, else
+## "d0" ([NpcStringTalk]).
 extends NpcStringTalk
 
 

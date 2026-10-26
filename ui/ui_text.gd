@@ -50,7 +50,9 @@ func _draw() -> void:
 		return
 	var shown: String = text
 	if max_width > 0:
-		while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width:
+		while (
+			shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width
+		):
 			shown = shown.left(-1)
 	var baseline := Vector2(0.0, font.get_ascent(font_size))
 	if align_right:

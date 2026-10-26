@@ -1,14 +1,14 @@
 ## The MapleChat window (social.md "MapleChat" 5c-6; UI/MapleChat.img, window 27) in its three modes: normal
 ## ("MapleChat", 342 × 291, name tags), max ("MapleChat_Max", 342 × 387, the tags under the members' avatars; the mode
 ## it opens in) and min ("MapleChat_Min", 186 × 24, a new-chat lamp at (115, 7)). Min steps max → normal → min, max
-## steps min → normal → max; switching keeps the top-left corner. Tags: 3 per page from "userinfo_lt", 89 + 2 apart,
-## you first ("NameTag/0"), the others in slot order ("NameTag/1-3" by position), then "empty"; prev / next page
-## between the two pages. The [RoomChatLog] keeps the room's lines (wrapped ones start with 4 spaces), 14 px apart,
-## colored by the sender's position. Enter sends (no local echo); Enter on an empty input or Esc there gives focus back to the
-## window. Close (and Esc, assumed) asks before leaving. Dragged by its top 20 px (assumed). Its scene
-## (res://ui/<client>/MapleChatWindow.tscn, made by [method build_extras]) holds one container per mode (the art,
-## the lamps, the buttons, the scroll bar and three tag slots, each a tag, an avatar and a name) plus the shared
-## edit and log, which move to the shown mode.
+## steps min → normal → max; switching keeps the top-left corner. Tags: 3 per page from "userinfo_lt", 89 + 2 apart, you
+## first ("NameTag/0"), the others in slot order ("NameTag/1-3" by position), then "empty"; prev / next page between the
+## two pages. The [RoomChatLog] keeps the room's lines (wrapped ones start with 4 spaces), 14 px apart, colored by the
+## sender's position. Enter sends (no local echo); Enter on an empty input or Esc there gives focus back to the window.
+## Close (and Esc, assumed) asks before leaving. Dragged by its top 20 px (assumed). Its scene
+## (res://ui/<client>/MapleChatWindow.tscn, made by [method build_extras]) holds one container per mode (the art, the
+## lamps, the buttons, the scroll bar and three tag slots, each a tag, an avatar and a name) plus the shared edit and
+## log, which move to the shown mode.
 class_name MapleChatWindow
 extends Control
 

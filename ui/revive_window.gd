@@ -1,9 +1,9 @@
 ## The revive window (decomp/spec/ui-drawing.md Part 5, field.md "Death and revive"; UI/Revive.img), on its scene
 ## (res://ui/<client>/Revive.tscn, the image's pieces plus the nodes [method build_extras] adds): "You have died." in
-## Arial 13 bold white, left-aligned in "vector:msg_lt" – "vector:msg_rb" and centered in its height; REVIVE IN TOWN
-## and the animated REVIVE ON THE SPOT (its two normal frames 300 ms apart), labeled in Arial 10 white (pressed
-## #FFD3B1, disabled #DADADA; centered on the face, M). Without the on-the-spot grant the spot button is hidden and the
-## town button moves right by "vector:town_center"'s x (58). Centered on screen, not modal, no keys, dragged anywhere off the
+## Arial 13 bold white, left-aligned in "vector:msg_lt" – "vector:msg_rb" and centered in its height; REVIVE IN TOWN and
+## the animated REVIVE ON THE SPOT (its two normal frames 300 ms apart), labeled in Arial 10 white (pressed #FFD3B1,
+## disabled #DADADA; centered on the face, M). Without the on-the-spot grant the spot button is hidden and the town
+## button moves right by "vector:town_center"'s x (58). Centered on screen, not modal, no keys, dragged anywhere off the
 ## buttons and kept on screen.
 class_name ReviveWindow
 extends Control

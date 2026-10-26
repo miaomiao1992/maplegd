@@ -1,11 +1,11 @@
 ## The buff icons in the top-right corner (decomp/spec/ui.md 51-54, ui-drawing.md "Buff icon tray"; measured on live
-## CW): one icon per buff (reason), the newest leftmost (a recast moves it there; Dark Sight keeps its place), icon n
-## at (W − 35 − 32 × (n % per row), 3 + 32 × (n / per row)), touching. Each draws the skill's icon at alpha 210, with
+## CW): one icon per buff (reason), the newest leftmost (a recast moves it there; Dark Sight keeps its place), icon n at
+## (W − 35 − 32 × (n % per row), 3 + 32 × (n / per row)), touching. Each draws the skill's icon at alpha 210, with
 ## SkillIcon's "CoolTime/k" shade rising as it runs out (k = min(15, left / (length / 16))); the time left in whole
 ## minutes from 60 s (Basic's ItemNo digits from (0, 20)), whole seconds from 5 s (QuickSlot's yellow
-## "skillCooldownNumber/2" digits centered, overlapping 2 px), nothing under 5 s; once it drops to 3 s the icon fades 210 → 64
-## every 500 ms. Hovering shows the skill tooltip at the cursor (kept on screen); right-clicking asks to cancel the
-## buff (at most every 200 ms). Redrawn every 90 ms. An item buff (reason −item id) draws BuffIcon.img IconBase/0
+## "skillCooldownNumber/2" digits centered, overlapping 2 px), nothing under 5 s; once it drops to 3 s the icon fades
+## 210 → 64 every 500 ms. Hovering shows the skill tooltip at the cursor (kept on screen); right-clicking asks to cancel
+## the buff (at most every 200 ms). Redrawn every 90 ms. An item buff (reason −item id) draws BuffIcon.img IconBase/0
 ## with the item's iconRaw centered on it (ignoring origins) and shows the item tooltip.
 class_name BuffTray
 extends Control
@@ -57,7 +57,8 @@ var tool_tip_layer: Control
 
 ## Composed item-buff icons by item id (null: no art).
 var _item_icons: Dictionary[int, Texture2D] = { }
-## Reasons, oldest first (icon n counts from the right), and each one's full length (ms; [constant TemporaryStats.NO_END] for toggles).
+## Reasons, oldest first (icon n counts from the right), and each one's full length (ms;
+## [constant TemporaryStats.NO_END] for toggles).
 var _order: Array[int] = []
 var _lengths: Dictionary[int, int] = { }
 var _since_update_ms: float = 0.0

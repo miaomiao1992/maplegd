@@ -756,8 +756,8 @@ func _refuse_pickup(session: ClientSession, result: int) -> void:
 	session.send_to_client(Packet.stat_changed({ }, true))
 
 
-## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in random order, once their
-## cooldown is over) up to the capacity for the characters in the field.
+## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in
+## random order, once their cooldown is over) up to the capacity for the characters in the field.
 func _fill_points(now_ms: int, appear_type: int = Packet.APPEAR_REGEN) -> void:
 	var ordinary: Array[SpawnPoint] = []
 	var alive: int = 0

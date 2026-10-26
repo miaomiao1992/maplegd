@@ -1,26 +1,25 @@
 ## The key binding window (decomp/spec/ui-windows.md 25-34 and "Binding by drag", ui-drawing.md "Key bindings";
 ## UI/KeyBindings.img), on its scene (res://ui/<client>/KeyBindings.tscn): the image's background, keyboard art and
-## buttons plus the nodes [method build_extras] adds (the two view tabs, a [KeySlot] and its key label per bindable
-## key, the 54-slot palette, the held binding and the close button). Bound keys draw their binding; the key label
-## ("key/<code>", the right-hand Shift / Ctrl / Alt reusing the left-hand ones) sits on top at the slot + (2, 3)
-## (Space + (0, 3)). The palette shows "pid/<k>"'s function at (13 + 34(k % 18), 301 + 34(k / 18)) while it isn't
-## bound in the shown preset.
-## Editing works on the shown preset, which play reads at once; CONFIRM sends the changed keys and closes, CANCEL
-## asks (SP 1758) and reverts the shown keyboard preset (then SP 1756 for other unsaved maps), the close button asks to save (SP 1756: Yes sends, No reverts; live CW, where the RE
-## read "keeps them unsent"), CLEAR ALL asks (SP 1757) and unbinds every key. A preset button asks to save first, then asks
-## the server to make that preset active; the window follows the server's answer.
-## Binding by drag: a click picks a binding up (from a key, or a function from the palette), drawn at 50 % alpha at
-## the cursor; a click on a key binds it there (removing it from every other key first; the key's old binding comes
-## onto the cursor), a click on the palette unbinds it, a click outside the window unbinds a skill or item and puts a
-## function back. A right-click or double-click on a key unbinds it.
-## DEFAULT opens the [DefaultKeyDialog]: the chosen set replaces the shown preset (and the quick-slot keys when it
-## is the active preset), sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog].
-## The Controller tab (ui.md "Controller" 7) shows "backgrnd_controller" and edits the controller map the same way:
-## a slot per pad button and trigger-layer button (no key labels), the "pid_controller" palette, the D-Pad Slots
-## combo (applied on CONFIRM) and the plate labels; no preset or Quick Slot Keys buttons (ui.md "Controller"
-## 7a-7f). CONFIRM sends both views' edits; DEFAULT there asks (SP 1759) and restores the client's pad map; CLEAR
-## ALL there removes the palette's functions. Jump dropped on A / B / X / Y / the D-pad also goes on that button's
-## LT and RT layer slots, which can't be overwritten while their base button holds Jump.
+## buttons plus the nodes [method build_extras] adds (the two view tabs, a [KeySlot] and its key label per bindable key,
+## the 54-slot palette, the held binding and the close button). Bound keys draw their binding; the key label
+## ("key/<code>", the right-hand Shift / Ctrl / Alt reusing the left-hand ones) sits on top at the slot + (2, 3) (Space
+## + (0, 3)). The palette shows "pid/<k>"'s function at (13 + 34(k % 18), 301 + 34(k / 18)) while it isn't bound in the
+## shown preset. Editing works on the shown preset, which play reads at once; CONFIRM sends the changed keys and closes,
+## CANCEL asks (SP 1758) and reverts the shown keyboard preset (then SP 1756 for other unsaved maps), the close button
+## asks to save (SP 1756: Yes sends, No reverts; live CW, where the RE read "keeps them unsent"), CLEAR ALL asks (SP
+## 1757) and unbinds every key. A preset button asks to save first, then asks the server to make that preset active; the
+## window follows the server's answer. Binding by drag: a click picks a binding up (from a key, or a function from the
+## palette), drawn at 50 % alpha at the cursor; a click on a key binds it there (removing it from every other key first;
+## the key's old binding comes onto the cursor), a click on the palette unbinds it, a click outside the window unbinds a
+## skill or item and puts a function back. A right-click or double-click on a key unbinds it. DEFAULT opens the
+## [DefaultKeyDialog]: the chosen set replaces the shown preset (and the quick-slot keys when it is the active preset),
+## sent with the next CONFIRM. QUICK SLOTS KEYS opens the [QuickSlotKeysDialog]. The Controller tab (ui.md "Controller"
+## 7) shows "backgrnd_controller" and edits the controller map the same way: a slot per pad button and trigger-layer
+## button (no key labels), the "pid_controller" palette, the D-Pad Slots combo (applied on CONFIRM) and the plate
+## labels; no preset or Quick Slot Keys buttons (ui.md "Controller" 7a-7f). CONFIRM sends both views' edits; DEFAULT
+## there asks (SP 1759) and restores the client's pad map; CLEAR ALL there removes the palette's functions. Jump dropped
+## on A / B / X / Y / the D-pad also goes on that button's LT and RT layer slots, which can't be overwritten while their
+## base button holds Jump.
 class_name KeyBindingWindow
 extends Control
 

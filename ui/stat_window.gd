@@ -5,16 +5,16 @@
 ## "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at their vectors. Detail shows
 ## the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the unbuffed ones: above in red as
 ## "total (+n)", below in blue as "total (−n)", so equipment never colors them; attack is red when it differs and never
-## blue (the detail values; buffs don't touch STR..LUK yet). Every AP button is enabled while AP > 0: + spends one point, "all"
-## asks "How many AP would you like to use for %s?" (1 .. AP, AP offered), each through the exclusive request gate (500 ms from the last reply);
-## the caps are the server's. Main and Detail match a live screenshot (2026-10-20, a level-2 beginner) pixel for pixel.
-## Main opens centered the first time, then where it was left, and is dragged by its top 25 rows, snapping to the screen
-## edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181, main.y), its layout 58 px lower, "backgrnd" unused)
-## follows Main, can't be dragged, is toggled by Main's detail button and closed by its own, and stays open across
-## Main's closes. Hovering STR..LUK (their label, "Label_lt" to "Label_rb"; 139 × 14 from "strTT"… before 2026-10-21) or
-## a Detail field (its "TT" vector + 61 × 14) for 500 ms shows its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*,
-## decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the mouse; a new field restarts the delay and
-## leaving hides it. Missing: the cut name's own tooltip.
+## blue (the detail values; buffs don't touch STR..LUK yet). Every AP button is enabled while AP > 0: + spends one
+## point, "all" asks "How many AP would you like to use for %s?" (1 .. AP, AP offered), each through the exclusive
+## request gate (500 ms from the last reply); the caps are the server's. Main and Detail match a live screenshot
+## (2026-10-20, a level-2 beginner) pixel for pixel. Main opens centered the first time, then where it was left, and is
+## dragged by its top 25 rows, snapping to the screen edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181,
+## main.y), its layout 58 px lower, "backgrnd" unused) follows Main, can't be dragged, is toggled by Main's detail
+## button and closed by its own, and stays open across Main's closes. Hovering STR..LUK (their label, "Label_lt" to
+## "Label_rb"; 139 × 14 from "strTT"… before 2026-10-21) or a Detail field (its "TT" vector + 61 × 14) for 500 ms shows
+## its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*, decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the
+## mouse; a new field restarts the delay and leaving hides it. Missing: the cut name's own tooltip.
 class_name StatWindow
 extends Control
 

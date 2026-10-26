@@ -1,6 +1,7 @@
 ## A character's or a mob's temporary stats (buffs and debuffs; decomp/spec/buffs.md), kept the same way by the
 ## server, which sets and resets them, and by the client, which only reads them. Two kinds, by stat number:
-## - indie stats (below [member first_regular]: 83 for characters, 11 for mobs): per stat, a list of reason → [value, end ms], summed; a new
+## - indie stats (below [member first_regular]: 83 for characters, 11 for mobs): per stat, a list of reason → [value,
+## end ms], summed; a new
 ##   entry with the same reason (a recast) replaces the old one (rule 3);
 ## - regular stats: one [n, r, end ms] per stat, the last set wins (rule 4).
 ## An end of [constant NO_END] never expires (the toggles). Which skill sets which stat is [constant SKILL_STATS]

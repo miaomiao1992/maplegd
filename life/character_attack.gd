@@ -393,13 +393,13 @@ static func shoot_skill(
 
 
 ## Casts spell [param skill] at [param skill_level] with [param weapon] from a character at [param at] facing
-## [param facing_left] (Classic World TryDoingMagicAttack 0x14292F930 → 0x1429323F0, single-target spells):
-## from [constant MAGIC_START] in front of the character at [constant SHOT_HEIGHT] above its feet, the first
-## of [param mobs] in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its
-## "attackCount" lines. A magic ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is a projectile like
-## a shot: stopped by the terrain of [param space], launched when the action's hit lands, its lines landing when it
-## arrives (120 ms apart without process 134); other spells land when the hit lands. Spells play at the base speed 6 whatever the weapon (0x14292F930). Returns null
-## when the weapon can't cast it.
+## [param facing_left] (Classic World TryDoingMagicAttack 0x14292F930 → 0x1429323F0, single-target spells): from
+## [constant MAGIC_START] in front of the character at [constant SHOT_HEIGHT] above its feet, the first of [param mobs]
+## in 20 px bands out to the spell's "range" ([constant MAGIC_RANGE] without one) takes its "attackCount" lines. A magic
+## ball ([constant SkillData.MAGIC_BALL_PROCESS], Energy Bolt) is a projectile like a shot: stopped by the terrain of
+## [param space], launched when the action's hit lands, its lines landing when it arrives (120 ms apart without process
+## 134); other spells land when the hit lands. Spells play at the base speed 6 whatever the weapon (0x14292F930).
+## Returns null when the weapon can't cast it.
 static func cast(
 	weapon: AvatarPartData,
 	avatar: Avatar,

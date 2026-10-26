@@ -16,6 +16,9 @@ func talk() -> void:
 		true,
 	) != NEXT:
 		return
-	if await ask_accept(todo("Could you go there and look around the entrance for me? Bring back anything you find.")) != YES:
+	if (
+		await ask_accept(todo("Could you go there and look around the entrance for me? Bring back anything you find."))
+		!= YES
+	):
 		return
 	start_quest()

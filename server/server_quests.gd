@@ -100,7 +100,10 @@ static func _run_script(
 	var context: QuestChecks.Context = make_context(session)
 	var records: QuestRecords = character.quests
 	if key == "startscript":
-		if QuestChecks.check_start(quest, context, npc_id if _needs_npc(quest) else QuestChecks.ANY_NPC) != QuestChecks.OK:
+		if (
+			QuestChecks.check_start(quest, context, npc_id if _needs_npc(quest) else QuestChecks.ANY_NPC)
+			!= QuestChecks.OK
+		):
 			return
 	elif records.get_state(quest.id) != QuestRecords.State.STARTED:
 		return

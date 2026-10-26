@@ -1,34 +1,31 @@
 ## The inventory window (decomp/spec/ui-windows.md "Inventory", UI/Item.img), on its scene
-## (res://ui/<client>/Item.tscn): the image's pieces plus the nodes [method build_extras] adds (the six tabs, a grid
-## of [ItemSlot]s with the Basic "VScr4" scroll bar, the mesos and Basic's "BtClose"), all editable there. This
-## script fills them in. The window is dragged by its title bar.
-## Measured on live CW screenshots (2026-10-20, UI at 2×): the tabs at (5 + 33 × i, 24), the current one 1 px higher
-## in its "enabled" look; the mesos in GDI Tahoma 11 black, comma-grouped, ending at "AutoBuild/vector:Meso" x with
-## the cell top at its y; "BtClose" at (190, 6). Assumed: the title bar's drag region and the wheel scrolling one
-## row.
-## Moving items (decomp/spec/items.md 7-9): a left click picks an item up (its icon then follows the cursor, its base
-## at the cursor + (−16, +16)), a click on another slot of the tab asks the server to move it there (the server
-## swaps or merges; nothing is predicted), a click on the same slot puts it back and a click outside the window drops
-## it on the field. Requests are 500 ms apart and refused while dead. A drop (decomp/spec/items.md 9, `d_drop.c`) is
-## refused on maps with field-limit bit 22 ("You cannot drop the item here." in the chat log) and for cash, noDrop
-## and a few hard-coded items ("You can't drop this item." in a notice); quest items, Set-up items (301xxxx) and
-## tradeBlock items ask yes / no first, in that order. Equipment, cash items and stars drop as one; other stacks ask
-## "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin button (items.md 10) shows "You
-## can't do it once you're dead." while dead, else asks how many mesos to drop (10 .. min(mesos, 10,000), 10
-## offered); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
-## carried ("You don't have enough Mesos." in a notice) and a foothold under the character (else the bit-22 line).
-## A chair (301xxxx) double-clicked in the Set-up tab or used from a hotkey asks the field to sit on it
-## ([signal chair_requested]).
-## Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks the server to use it, if
-## the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or its shared group)
-## off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second ago), no
-## request pending and 200 ms since the server's last answer (HP > 0 is a silent check). Refusals are error lines in
-## the chat log. A double-click whose character is in the dead action shows "You can't do it once you're dead." in
-## a notice first (reachable only by dying between the two presses: the pick-up itself needs HP > 0). The request stays pending until an
-## exclusive stat change or inventory operation, or a map change (no timeout). Running cooldowns shade the slot with
-## "cooltime" (a bottom-anchored shade shrinking from the top) over the icon and count, Use and Cash tabs only.
-## A double-click is a second press within 500 ms and 4 px of the first: the first press picked the item up, the
-## second puts it back without a move and uses it (decomp/notes/research_passes/items_use_followup.md). Only
+## (res://ui/<client>/Item.tscn): the image's pieces plus the nodes [method build_extras] adds (the six tabs, a grid of
+## [ItemSlot]s with the Basic "VScr4" scroll bar, the mesos and Basic's "BtClose"), all editable there. This script
+## fills them in. The window is dragged by its title bar. Measured on live CW screenshots (2026-10-20, UI at 2×): the
+## tabs at (5 + 33 × i, 24), the current one 1 px higher in its "enabled" look; the mesos in GDI Tahoma 11 black,
+## comma-grouped, ending at "AutoBuild/vector:Meso" x with the cell top at its y; "BtClose" at (190, 6). Assumed: the
+## title bar's drag region and the wheel scrolling one row. Moving items (decomp/spec/items.md 7-9): a left click picks
+## an item up (its icon then follows the cursor, its base at the cursor + (−16, +16)), a click on another slot of the
+## tab asks the server to move it there (the server swaps or merges; nothing is predicted), a click on the same slot
+## puts it back and a click outside the window drops it on the field. Requests are 500 ms apart and refused while dead.
+## A drop (decomp/spec/items.md 9, `d_drop.c`) is refused on maps with field-limit bit 22 ("You cannot drop the item
+## here." in the chat log) and for cash, noDrop and a few hard-coded items ("You can't drop this item." in a notice);
+## quest items, Set-up items (301xxxx) and tradeBlock items ask yes / no first, in that order. Equipment, cash items and
+## stars drop as one; other stacks ask "How many will you drop?" (1 .. the stack, the whole stack offered). The Coin
+## button (items.md 10) shows "You can't do it once you're dead." while dead, else asks how many mesos to drop (10 ..
+## min(mesos, 10,000), 10 offered); OK checks, in order: the request gate with 200 ms (silent), bit 22 and the mesos
+## carried ("You don't have enough Mesos." in a notice) and a foothold under the character (else the bit-22 line). A
+## chair (301xxxx) double-clicked in the Set-up tab or used from a hotkey asks the field to sit on it
+## ([signal chair_requested]). Using items (decomp/spec/items.md "Using items"): a double-click on a Use-tab item asks
+## the server to use it, if the client's checks pass: alive, level ≥ "reqLevel" ("Your level is too low…"), the item (or
+## its shared group) off cooldown ("You cannot use that item yet.", skipped when the last such line was under a second
+## ago), no request pending and 200 ms since the server's last answer (HP > 0 is a silent check). Refusals are error
+## lines in the chat log. A double-click whose character is in the dead action shows "You can't do it once you're dead."
+## in a notice first (reachable only by dying between the two presses: the pick-up itself needs HP > 0). The request
+## stays pending until an exclusive stat change or inventory operation, or a map change (no timeout). Running cooldowns
+## shade the slot with "cooltime" (a bottom-anchored shade shrinking from the top) over the icon and count, Use and Cash
+## tabs only. A double-click is a second press within 500 ms and 4 px of the first: the first press picked the item up,
+## the second puts it back without a move and uses it (decomp/notes/research_passes/items_use_followup.md). Only
 ## stat-change items (200, 201, 202, 205 xxxx) are used that way; ammo does nothing, and return scrolls (their own
 ## request) and scrolls (a target pick) aren't converted yet.
 class_name ItemWindow

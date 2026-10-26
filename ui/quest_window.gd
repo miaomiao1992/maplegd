@@ -1,7 +1,7 @@
 ## The quest list window (decomp/spec/ui-drawing.md "Quest window" and "Quest window behavior", quests.md "Quest
 ## window"; UI/Quest.img/Quest/list): 246 × 397, three tabs (Available, In Progress, Completed; live CW has no
-## Recommended tab) at x 6 / 78 / 150, y 24 (the others 1 px lower), up to 14 rows every 21 px from y 53 with the VScr4 scroll bar at
-## (225, 50), 314 tall, and Basic's BtClose at (227, 7).
+## Recommended tab) at x 6 / 78 / 150, y 24 (the others 1 px lower), up to 14 rows every 21 px from y 53 with the VScr4
+## scroll bar at (225, 50), 314 tall, and Basic's BtClose at (227, 7).
 ## - Each tab groups its rows by area (a QuestCategory entry): a header "%s (%d)" (Arial 12 white on the group's
 ##   color/sub, a +/- button to collapse it) over its rows (Arial 11 #333333, the selected one white on #336699).
 ##   Areas follow the group order, then the group's area list (areas no group lists are Normal's, by title); rows
@@ -673,7 +673,9 @@ static func cut_text(font: Font, font_size: int, text: String, width: float) -> 
 	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
 		return text
 	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+	while (
+		shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width
+	):
 		shown = shown.left(-1)
 	return shown + "..."
 

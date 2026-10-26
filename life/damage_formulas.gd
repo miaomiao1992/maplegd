@@ -328,7 +328,10 @@ static func roll_hit_taken(
 ## The share of a touch Invincible takes off (combat.md 47; buffs.md "Formulas"): its level's x / 100 for Clerics
 ## (jobs 230-232) only; 0 without it, or when x / 100 falls outside 0..0.5 (skipped, not clamped).
 static func get_invincible_rate(stats: CharacterStats) -> float:
-	if not stats.temporary.has_stat(TemporaryStats.INVINCIBLE) or stats.job < INVINCIBLE_JOBS.x or stats.job > INVINCIBLE_JOBS.y:
+	if (
+		not stats.temporary.has_stat(TemporaryStats.INVINCIBLE)
+		or stats.job < INVINCIBLE_JOBS.x or stats.job > INVINCIBLE_JOBS.y
+	):
 		return 0.0
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
 	if skill == null:

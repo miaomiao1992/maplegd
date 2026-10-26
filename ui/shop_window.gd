@@ -463,7 +463,9 @@ static func _cut(font: Font, text: String, width: int) -> String:
 	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= width:
 		return text
 	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
+	while (
+		shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
+	):
 		shown = shown.left(-1)
 	return shown + "..."
 

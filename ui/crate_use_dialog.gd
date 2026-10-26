@@ -1,10 +1,10 @@
 ## The Mystery Fashion Crate use dialog (decomp/spec/items.md 6, 10 "Crate use dialog"; UI/UIGachapon.img/UseDlg):
-## modal, centered. "t" (17), "c" (20) tiled once per 20 px of text, "s" (49); the question (Arial 11 white, "use"
-## in #E4FF00) wrapped at lineWidth 200, 16 + lineSpace 2 apart, 2 px under msg (72, 15) (live). Draw 1, Draw All and Close sit at their
-## origins below "s"'s top (the InGame_USE_N art: (123, 24), (191, 24), (259, 24)); Draw All, and the use_n badge
-## with min(owned, 5) centered on use_n_text (244, 14) (GyeokdongRg bold 10: Arial bold, L), only from 2 owned.
-## No crate icon. Esc closes it. Its scene (res://ui/<client>/CrateUseDialog.tscn, made by [method build_extras])
-## holds two text lines and every piece; [method show_crate] fills them.
+## modal, centered. "t" (17), "c" (20) tiled once per 20 px of text, "s" (49); the question (Arial 11 white, "use" in
+## #E4FF00) wrapped at lineWidth 200, 16 + lineSpace 2 apart, 2 px under msg (72, 15) (live). Draw 1, Draw All and Close
+## sit at their origins below "s"'s top (the InGame_USE_N art: (123, 24), (191, 24), (259, 24)); Draw All, and the use_n
+## badge with min(owned, 5) centered on use_n_text (244, 14) (GyeokdongRg bold 10: Arial bold, L), only from 2 owned. No
+## crate icon. Esc closes it. Its scene (res://ui/<client>/CrateUseDialog.tscn, made by [method build_extras]) holds two
+## text lines and every piece; [method show_crate] fills them.
 class_name CrateUseDialog
 extends Control
 

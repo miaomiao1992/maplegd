@@ -1,15 +1,14 @@
-## The citizenship contract (characters.md "Citizenship" 5, 9; UI/Citizenship.img/contract, 434 × 350): the clerk's
-## oath (67), transfer (68), reactivation (69), renunciation (70) and grade update (71). The background unrolls
-## (8 frames), then shows the kind's title art at −origin, the town (Arial 20 bold #54280E) centered on (216, 66)
-## over its "villageLine", the headline (SP 6085-6089; Arial 12, "#e" runs in Arial 14 bold) centered in
-## (54, 72)-(378, 164) around y 113, and the terms (SP 6090-6093; Arial 13) in (65, 180)-(370, 264), 5 rows with a
-## VScr4 bar at (366, 174). A grade update has no terms: the new badge at 2× on (102, 225) with "Citizen", "Appointed by"
-## and "New rank assigned" beside it (their places aren't read: L). OK answers yes (both buttons disable), Cancel / Esc
-## no. On a success the stamp plays at (312, 120) ((312, 213) for a grade update), and the window closes 2 s later.
-## Its scene (res://ui/<client>/CitizenshipContractWindow.tscn, made by [method build_extras]) holds the unrolling
-## background, the title, village line and town, the headline and terms (each with a regular and a bold template
-## piece, copied once per laid-out piece), the grade update's badge and lines, the scroll bar, the buttons and the
-## stamp.
+## The citizenship contract (characters.md "Citizenship" 5, 9; UI/Citizenship.img/contract, 434 × 350): the clerk's oath
+## (67), transfer (68), reactivation (69), renunciation (70) and grade update (71). The background unrolls (8 frames),
+## then shows the kind's title art at −origin, the town (Arial 20 bold #54280E) centered on (216, 66) over its
+## "villageLine", the headline (SP 6085-6089; Arial 12, "#e" runs in Arial 14 bold) centered in (54, 72)-(378, 164)
+## around y 113, and the terms (SP 6090-6093; Arial 13) in (65, 180)-(370, 264), 5 rows with a VScr4 bar at (366, 174).
+## A grade update has no terms: the new badge at 2× on (102, 225) with "Citizen", "Appointed by" and "New rank assigned"
+## beside it (their places aren't read: L). OK answers yes (both buttons disable), Cancel / Esc no. On a success the
+## stamp plays at (312, 120) ((312, 213) for a grade update), and the window closes 2 s later. Its scene
+## (res://ui/<client>/CitizenshipContractWindow.tscn, made by [method build_extras]) holds the unrolling background, the
+## title, village line and town, the headline and terms (each with a regular and a bold template piece, copied once per
+## laid-out piece), the grade update's badge and lines, the scroll bar, the buttons and the stamp.
 class_name CitizenshipContractWindow
 extends Control
 

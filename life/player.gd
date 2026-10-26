@@ -479,7 +479,10 @@ func is_stunned() -> bool:
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6); so is any use on a
 	# Truth Booth field, whatever path it comes from (key or skill window).
-	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or frozen_field or refuse_while_morphed():
+	if (
+		stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned()
+		or sitting or frozen_field or refuse_while_morphed()
+	):
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
@@ -676,13 +679,13 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	_play_swing(swing, now_ms)
 
 
-## Uses buff or toggle skill [param skill_id] (decomp/spec/skills.md 5, 13, 19-20): the client sets no stat
-## itself; it plays the skill's action (its first "action", none without one) and effect, sends the request through
-## no other buff request for [constant BUFF_REQUEST_GAP_MS] and spends the cost locally; the server's answer sets
-## the stats. Buffs work in the air and on ladders and ropes (posing "ladder2" / "rope2" there). Refused: while dead
-## (not while another action plays: CW has no action gate for buffs); silently within the reuse delay; with a message on the server cooldown or a weapon the
-## skill doesn't take; with the cost message without the HP / MP ([method _can_pay]). A toggle that is on
-## sends only the cancel, free. Iron Body and Magic Armor draw an afterimage instead of an effect.
+## Uses buff or toggle skill [param skill_id] (decomp/spec/skills.md 5, 13, 19-20): the client sets no stat itself; it
+## plays the skill's action (its first "action", none without one) and effect, sends the request through no other buff
+## request for [constant BUFF_REQUEST_GAP_MS] and spends the cost locally; the server's answer sets the stats. Buffs
+## work in the air and on ladders and ropes (posing "ladder2" / "rope2" there). Refused: while dead (not while another
+## action plays: CW has no action gate for buffs); silently within the reuse delay; with a message on the server
+## cooldown or a weapon the skill doesn't take; with the cost message without the HP / MP ([method _can_pay]). A toggle
+## that is on sends only the cancel, free. Iron Body and Magic Armor draw an afterimage instead of an effect.
 func _try_buff(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null

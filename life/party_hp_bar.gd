@@ -1,7 +1,7 @@
-## The HP bar over another party member in the map (social.md "Party" 12; formulas "Party HP bar fill"): a
-## 52 × 10 box of ColorRects: black, white at (1, 1, 50, 8), black at (2, 2, 48, 6), then the fill: red #FF0000 at (3, 3, w, 4)
-## with a #A00000 line at (3, 6, w, 1), w = floor(46 × min(hp, max) / max). It sits at the feet + (−26, −89), among
-## the character's own layers like the name tag. Never over the local character.
+## The HP bar over another party member in the map (social.md "Party" 12; formulas "Party HP bar fill"): a 52 × 10 box
+## of ColorRects: black, white at (1, 1, 50, 8), black at (2, 2, 48, 6), then the fill: red #FF0000 at (3, 3, w, 4) with
+## a #A00000 line at (3, 6, w, 1), w = floor(46 × min(hp, max) / max). It sits at the feet + (−26, −89), among the
+## character's own layers like the name tag. Never over the local character.
 class_name PartyHpBar
 extends Node2D
 

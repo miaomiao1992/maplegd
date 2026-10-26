@@ -1,11 +1,11 @@
 ## The Character Info window's pet panel (ui-windows.md 37; UI/CharacterInfo.img/PetInfo, live 2026-10-24_12-49-43):
 ## docked at the window's "wndOffset" (0, 155) over its tall background. Its "backgrnd_detail" at (8, 7); the pet
-## standing (stand0, facing left) with its feet at "pet" (67, 90) and its name centered on x 67 at "name" y 100
-## (Arial 12 white); type (the kind's name), level, closeness and fullness at x 208 on rows 8 / 27 / 46 / 65
-## (Arial 12 black) with "TYPE", "LEVEL", "CLOSENESS", "FULLNESS" centered on x 163 ("labelOffset" −45; Arial 11
-## white, as the window's own labels); the pet's equip at "equip" (129, 85), laid out as an item-list entry (the box
-## is in the detail art; the icon centered on x 18 with its base at y 33, the name at (43, 1), "ReqLv" at (43, 19) and
-## the level at (79, 19)); "button:hide" (245, 133) folds the panel. Its scene (res://ui/<client>/PetInfoPanel.tscn, made by
+## standing (stand0, facing left) with its feet at "pet" (67, 90) and its name centered on x 67 at "name" y 100 (Arial
+## 12 white); type (the kind's name), level, closeness and fullness at x 208 on rows 8 / 27 / 46 / 65 (Arial 12 black)
+## with "TYPE", "LEVEL", "CLOSENESS", "FULLNESS" centered on x 163 ("labelOffset" −45; Arial 11 white, as the window's
+## own labels); the pet's equip at "equip" (129, 85), laid out as an item-list entry (the box is in the detail art; the
+## icon centered on x 18 with its base at y 33, the name at (43, 1), "ReqLv" at (43, 19) and the level at (79, 19));
+## "button:hide" (245, 133) folds the panel. Its scene (res://ui/<client>/PetInfoPanel.tscn, made by
 ## [method build_extras]) holds every node; [method show_pet] fills them.
 class_name PetInfoPanel
 extends Control

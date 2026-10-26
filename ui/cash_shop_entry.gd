@@ -1,13 +1,13 @@
 ## One commodity in the Cash Shop's grid (login-and-channels.md "The Cash Shop window" 3; UI/CashShopUI.img/saleEntry,
 ## 235 × 87; live 2026-10-24_18-55-25): the back, the item's icon doubled at posIcon (12, 76) (its origin's base), the
-## name at posName (90, 11) cut with "..." before the quantity "(n)" right-aligned at posQuantity (223, 11) (both Arial 12
-## black), the original price struck through right-aligned at posOriginalPrice (222, 36) when discounted, the price on
-## the buy button (90, 55) 134 × 21 (centered), the discount label (discountRateBack at posDiscountRateLabel (86, 52)
-## with "n%" at +posDiscountRateText (12, 1)), the tag (new / sale / hot / event by "Class") at (8, 6), the gender
-## mark at (68, 68) for a gendered item, the cart check (62, 9) and the details button (10, 62) on packages. A
-## selected entry shows the cyan frame (chkCoupon/checked at (−2, −2): live 2026-10-24_18-56-36, not its lt
-## (−4, −3)). An empty cell shows "empty". Its scene (res://ui/<client>/CashShopEntry.tscn, made by
-## [method build_extras]) holds the nodes; [method show_commodity] fills them.
+## name at posName (90, 11) cut with "..." before the quantity "(n)" right-aligned at posQuantity (223, 11) (both Arial
+## 12 black), the original price struck through right-aligned at posOriginalPrice (222, 36) when discounted, the price
+## on the buy button (90, 55) 134 × 21 (centered), the discount label (discountRateBack at posDiscountRateLabel (86, 52)
+## with "n%" at +posDiscountRateText (12, 1)), the tag (new / sale / hot / event by "Class") at (8, 6), the gender mark
+## at (68, 68) for a gendered item, the cart check (62, 9) and the details button (10, 62) on packages. A selected entry
+## shows the cyan frame (chkCoupon/checked at (−2, −2): live 2026-10-24_18-56-36, not its lt (−4, −3)). An empty cell
+## shows "empty". Its scene (res://ui/<client>/CashShopEntry.tscn, made by [method build_extras]) holds the nodes;
+## [method show_commodity] fills them.
 class_name CashShopEntry
 extends Control
 

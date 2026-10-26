@@ -78,7 +78,10 @@ func handle_request(session: ClientSession, message: Dictionary) -> void:
 			_remove(party, target, Packet.PARTY_RESULT_EXPELLED)
 		Packet.PARTY_CHANGE_LEADER:
 			var target: int = int(message.get("character_id", 0))
-			if party == null or party.leader_id != character.id or target == character.id or not party.is_online(target):
+			if (
+				party == null or party.leader_id != character.id
+				or target == character.id or not party.is_online(target)
+			):
 				session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_CANNOT_CHANGE_LEADER))
 				return
 			# Refused silently on maps with the "no leader change" field limit (social.md "Party" 7).

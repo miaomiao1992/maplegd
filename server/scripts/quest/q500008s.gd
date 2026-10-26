@@ -8,7 +8,10 @@ const ELLINIA_STATION: int = 10002090
 
 
 func talk() -> void:
-	if await say(todo("I've just finished my latest research, and it needs to go across the sea."), false, true) != NEXT:
+	if (
+		await say(todo("I've just finished my latest research, and it needs to go across the sea."), false, true)
+		!= NEXT
+	):
 		return
 	if await ask_accept(
 		todo(

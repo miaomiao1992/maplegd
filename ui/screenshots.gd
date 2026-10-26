@@ -1,10 +1,11 @@
-## The screenshot key (key function 47, ScrLk by default; decomp/spec/ui-windows.md 73b): a shot is the whole
-## screen with the UI, saved as Maple_<YYMMDD_hhmmss> (another one in the same second gets "(1)", …) in the Options
-## window's format (1 .jpg, 2 .png) and folder (0 user://screenshots, 1 the Desktop, 2 "C:"), with no feedback. A press within 500 ms of the last does nothing; the
-## 4th press in a row each within 1000 ms of the one before is refused (SP 2047). Burst mode takes the count's shots
-## 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is refused. A shot is the whole
-## window, the UI and the game cursor included (live shots, per the user). Auto shots (Maple_A_<time>) come from the
-## server (on a level up or a job change) after its delay. Assumed (M): the local clock stands in for the server's.
+## The screenshot key (key function 47, ScrLk by default; decomp/spec/ui-windows.md 73b): a shot is the whole screen
+## with the UI, saved as Maple_<YYMMDD_hhmmss> (another one in the same second gets "(1)", …) in the Options window's
+## format (1 .jpg, 2 .png) and folder (0 user://screenshots, 1 the Desktop, 2 "C:"), with no feedback. A press within
+## 500 ms of the last does nothing; the 4th press in a row each within 1000 ms of the one before is refused (SP 2047).
+## Burst mode takes the count's shots 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is
+## refused. A shot is the whole window, the UI and the game cursor included (live shots, per the user). Auto shots
+## (Maple_A_<time>) come from the server (on a level up or a job change) after its delay. Assumed (M): the local clock
+## stands in for the server's.
 class_name Screenshots
 extends Node
 

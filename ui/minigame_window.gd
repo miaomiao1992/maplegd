@@ -1,17 +1,17 @@
-## The mini-game window (social.md "Mini games" 5-8; UI/Minigame.img, 598 × 419, both games): the board on the left,
-## the players on the right (the owner, seat 0, at the left card). The room title at (397, 9); the turn frame
-## "Common/turn" at (381, 32) / (495, 32) for the seat to move; the owner's mark at (456, 40); name tags nameTag0 at
-## (385, 124) and nameTag1 (or emptyTag) at (499, 124) with the names (Arial 12 white, cut to 83 px) centered on
-## x 429 / 543 at y 126; the avatars standing with their feet at (423, 120) / (538, 120); the score panels at
-## (383, 149) / (497, 149) (the visitor's only with two users) with the points right-aligned at x 449 / 563, y 151, and
-## W / L / D at x 455 / 569, y 169 / 186 / 203 (Arial 12 black). In a game the bottom bar shows "It's %s's turn." at
-## (17, 393) and "Time left : %d sec." at (270, 393) (Arial 12 white). The chat log is (385, 258) 207 × 105 (16 px
-## lines, wrapped at 189). Omok cells are clicked in [12 + 24x, 26 + 24x) × [33 + 24y, 47 + 24y) and drawn at
-## (24x + 8, 24y + 29); Match Cards boards 0 / 1 / 2 have 4 / 5 / 6 columns from (80, 119) / (51, 85) / (23, 40), 56 × 69
-## apart. The result art "Common/win|lose|draw" shows at (65, 151) after a game. Its scene
-## (res://ui/<client>/MinigameWindow.tscn, made by [method build_extras]) holds both games' backgrounds, the turn
-## frames, the board holder (its stones or cards are made as the game changes), the result art, the avatars, the
-## marks, tags, score panels and texts, the chat log, its scroll bar, the edit and the buttons.
+## The mini-game window (social.md "Mini games" 5-8; UI/Minigame.img, 598 × 419, both games): the board on the left, the
+## players on the right (the owner, seat 0, at the left card). The room title at (397, 9); the turn frame "Common/turn"
+## at (381, 32) / (495, 32) for the seat to move; the owner's mark at (456, 40); name tags nameTag0 at (385, 124) and
+## nameTag1 (or emptyTag) at (499, 124) with the names (Arial 12 white, cut to 83 px) centered on x 429 / 543 at y 126;
+## the avatars standing with their feet at (423, 120) / (538, 120); the score panels at (383, 149) / (497, 149) (the
+## visitor's only with two users) with the points right-aligned at x 449 / 563, y 151, and W / L / D at x 455 / 569, y
+## 169 / 186 / 203 (Arial 12 black). In a game the bottom bar shows "It's %s's turn." at (17, 393) and "Time left : %d
+## sec." at (270, 393) (Arial 12 white). The chat log is (385, 258) 207 × 105 (16 px lines, wrapped at 189). Omok cells
+## are clicked in [12 + 24x, 26 + 24x) × [33 + 24y, 47 + 24y) and drawn at (24x + 8, 24y + 29); Match Cards boards 0 / 1
+## / 2 have 4 / 5 / 6 columns from (80, 119) / (51, 85) / (23, 40), 56 × 69 apart. The result art "Common/win|lose|draw"
+## shows at (65, 151) after a game. Its scene (res://ui/<client>/MinigameWindow.tscn, made by [method build_extras])
+## holds both games' backgrounds, the turn frames, the board holder (its stones or cards are made as the game changes),
+## the result art, the avatars, the marks, tags, score panels and texts, the chat log, its scroll bar, the edit and the
+## buttons.
 class_name MinigameWindow
 extends Control
 

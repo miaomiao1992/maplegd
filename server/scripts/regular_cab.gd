@@ -1,10 +1,10 @@
 ## A cab driver's conversation, following Nexon's taxi scripts (OpenMG v12, Scripts/taxi.s, translated from the
-## Portuguese): the greeting, a menu of destinations with their fares (Beginners pay a tenth), a Yes / No question,
-## then the fare is paid and the character goes to the destination's "cab00" portal (the spawn point when the map
-## has none; "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos with another.
-## A town's own cab gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of the
-## Beginner fare, assumed). Each cab extends this with its destinations. CW's server scripts aren't public, so the lines are tagged
-## TODO_DIALOG until the live dialog is transcribed.
+## Portuguese): the greeting, a menu of destinations with their fares (Beginners pay a tenth), a Yes / No question, then
+## the fare is paid and the character goes to the destination's "cab00" portal (the spawn point when the map has none;
+## "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos with another. A town's own cab
+## gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of the Beginner fare, assumed). Each
+## cab extends this with its destinations. CW's server scripts aren't public, so the lines are tagged TODO_DIALOG until
+## the live dialog is transcribed.
 class_name RegularCab
 extends NpcScript
 

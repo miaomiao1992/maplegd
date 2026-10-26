@@ -1,20 +1,18 @@
-## The Beauty Album (items.md "Beauty, crates and stamps" 5, 10; UI/Equipment.img/beautyAlbum, 355 × 381, window
-## 1622), opened from the Equipment window's Beauty tab beside it. Tabs Hair / Face / Skin, 111 px wide from the tab
-## strip's left (tab/lt: x 11 / 122 / 233; the art's y origin puts the selected one at y 24, the others at 25), each
-## with its "saved / open" counts in two digits at tab/cnt (53, 4) and tab/total (74, 4) inside it (Arial 12 bold
-## antialiased white; live: "03/03"; the slotCount vectors go unused). Six slots a page, slot i at (14 + 110 × (i % 3),
-## 58 + 145 × (i / 3)) (the vectors below are slot 0's):
-## an open slot's back (else the locked art); a saved look shows an avatar in the character's skin, the fixed outfit
-## and only that part (no face on the Hair tab, bald on the others; standing, facing left) with its feet 2 px left of (74, 153)
-## (live), clipped to (16, 58)-(113, 162), its name cut with "..." to the (21, 165)-(115, 179) box and centered in it
-## (Arial 12 black; a hair's color before it: "Black Unkempt..." live), the gender mark at (99, 152) and the color
-## swatch's top left at (24, 149) (its origin ignored, live); an
-## empty open slot "Empty" (SP 6234) and Save, a filled one Apply and Delete (105, 63). The pager "1 / 2 / 3 / 4"
-## (Arial 12 black, the current page bold) centered in the page strip (14, 354)–(342, 370) (live); a click on a
-## number or the wheel turns pages. Apply and Delete ask
-## first (SP 6238 / 6239). Its scene (res://ui/<client>/BeautyAlbumWindow.tscn, made by [method build_extras]) holds
-## the art, the tabs with their counts, the six slots (art, gender mark, swatch, name), the page count, each slot's
-## clipped avatar and buttons, and the close button.
+## The Beauty Album (items.md "Beauty, crates and stamps" 5, 10; UI/Equipment.img/beautyAlbum, 355 × 381, window 1622),
+## opened from the Equipment window's Beauty tab beside it. Tabs Hair / Face / Skin, 111 px wide from the tab strip's
+## left (tab/lt: x 11 / 122 / 233; the art's y origin puts the selected one at y 24, the others at 25), each with its
+## "saved / open" counts in two digits at tab/cnt (53, 4) and tab/total (74, 4) inside it (Arial 12 bold antialiased
+## white; live: "03/03"; the slotCount vectors go unused). Six slots a page, slot i at (14 + 110 × (i % 3), 58 + 145 ×
+## (i / 3)) (the vectors below are slot 0's): an open slot's back (else the locked art); a saved look shows an avatar in
+## the character's skin, the fixed outfit and only that part (no face on the Hair tab, bald on the others; standing,
+## facing left) with its feet 2 px left of (74, 153) (live), clipped to (16, 58)-(113, 162), its name cut with "..." to
+## the (21, 165)-(115, 179) box and centered in it (Arial 12 black; a hair's color before it: "Black Unkempt..." live),
+## the gender mark at (99, 152) and the color swatch's top left at (24, 149) (its origin ignored, live); an empty open
+## slot "Empty" (SP 6234) and Save, a filled one Apply and Delete (105, 63). The pager "1 / 2 / 3 / 4" (Arial 12 black,
+## the current page bold) centered in the page strip (14, 354)–(342, 370) (live); a click on a number or the wheel turns
+## pages. Apply and Delete ask first (SP 6238 / 6239). Its scene (res://ui/<client>/BeautyAlbumWindow.tscn, made by
+## [method build_extras]) holds the art, the tabs with their counts, the six slots (art, gender mark, swatch, name), the
+## page count, each slot's clipped avatar and buttons, and the close button.
 class_name BeautyAlbumWindow
 extends Control
 

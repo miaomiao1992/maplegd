@@ -37,14 +37,13 @@ var channel_id: int = 0
 ## and Improved MP Recovery (magicians).
 const HP_RECOVERY_SKILL: int = 1000000
 const MP_RECOVERY_SKILL: int = 2000000
-## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones;
-## the MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full)
-## plus Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than [constant REGEN_MIN_GAP_MS]
-## are ignored (the client sends after more than 10 s; some slack for timing).
-## Death (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and
-## revive" 7); a Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town
-## otherwise restores this much HP (the classic amount; CW's isn't known). A map without a return map sends the
-## character back to the same map.
+## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones; the
+## MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full) plus
+## Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than
+## [constant REGEN_MIN_GAP_MS] are ignored (the client sends after more than 10 s; some slack for timing). Death
+## (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and revive" 7); a
+## Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town otherwise restores this
+## much HP (the classic amount; CW's isn't known). A map without a return map sends the character back to the same map.
 const SAFETY_CHARM: int = 5130000
 const REVIVE_HP: int = 50
 const NO_RETURN_MAP: int = 999999999
@@ -318,7 +317,9 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	var code: int = ServerHousing.RESULT_OK
 	if housing.get_house(owner).is_empty():
 		code = ServerHousing.RESULT_NO_HOUSE
-	elif session.field.house_owner != 0 or (info != null and info.field_limit & MapInfoData.FieldLimit.NO_RETURN_SCROLL):
+	elif (
+		session.field.house_owner != 0 or (info != null and info.field_limit & MapInfoData.FieldLimit.NO_RETURN_SCROLL)
+	):
 		code = 19
 	elif character.cooldowns.has(HOME_SCROLL):
 		code = 15

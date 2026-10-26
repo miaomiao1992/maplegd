@@ -1,9 +1,9 @@
 ## The side messages (decomp/spec/ui.md 61): EXP, mesos and items gained and other system lines, at most
-## [constant MAX_LINES] strips of [constant WIDTH] × [constant LINE_HEIGHT], the newest always in the bottom one.
-## Each line's text is right-aligned in its strip (cut on the left when wider), with a 1 px opaque black shadow, and
-## fades linearly from full opacity to nothing over its whole life ([constant LIFE_MS] unless given). A new line
-## moves the others up a strip; past the cap the oldest goes at once. The host anchors the strips to the screen's bottom-right corner.
-## The font (Arial 12) isn't in the spec; it matches live screenshots.
+## [constant MAX_LINES] strips of [constant WIDTH] × [constant LINE_HEIGHT], the newest always in the bottom one. Each
+## line's text is right-aligned in its strip (cut on the left when wider), with a 1 px opaque black shadow, and fades
+## linearly from full opacity to nothing over its whole life ([constant LIFE_MS] unless given). A new line moves the
+## others up a strip; past the cap the oldest goes at once. The host anchors the strips to the screen's bottom-right
+## corner. The font (Arial 12) isn't in the spec; it matches live screenshots.
 class_name SideMessages
 extends Control
 
