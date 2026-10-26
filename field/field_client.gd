@@ -25,6 +25,11 @@ func register(_router: MessageRouter) -> void:
 	pass
 
 
+## Connects this part to the HUD's windows (once, when the field builds its HUD).
+func bind_hud() -> void:
+	pass
+
+
 ## The character is leaving its map (the next one loads right after).
 func on_map_left() -> void:
 	pass

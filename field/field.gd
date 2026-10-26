@@ -73,11 +73,6 @@ const NPC_KEY_RANGE: float = 200.0
 ## A click talks at most this often; the NPC Chat key at most every [constant NPC_KEY_GAP_MS].
 const NPC_CLICK_GAP_MS: int = 200
 const NPC_KEY_GAP_MS: int = 500
-## Chat balloon style users speak in: their balloon id's, "0" for a new character (decomp/spec/social.md); the dead
-## speak in "dead".
-const DEAD_BALLOON_STYLE: String = "dead"
-## Another player's balloon (their Chat Ring isn't known yet: the plain style).
-const DEFAULT_BALLOON_STYLE: String = "0"
 ## A meso drop needs a foothold this far above the character's feet or lower.
 const MESO_DROP_FLOOR_RISE: int = 10
 ## Quest gain lines (SP 223 / 228 mesos, 221 / 222 fame, 234 / 237 items, 26-29 tab names).
@@ -167,8 +162,6 @@ const BUFF_EXPIRED_GAP_MS: int = 200
 const BUFF_EXPIRED_MARGIN_MS: int = 100
 const SAFETY_CHARM_NAME: String = "Safety Charm"
 const REVIVE_PENDING_MS: int = 2000
-## Map chat logs as "name : text" (decomp/spec/social.md "Receiving map chat").
-const CHAT_LINE: String = "%s : %s"
 ## The pickup box around the character's feet: x ± 25, y − 50 .. + 10 (CDropPool::TryPickUpDrop 0x1417FFA30).
 const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
 ## A drop is asked for again only this long after the last request for it, and requests are this far apart.
@@ -192,10 +185,6 @@ const FAME_THIS_MONTH: String = "You can't raise or drop a level of fame of that
 const FAME_WAS_RAISED: String = "'%s' has raised '%s''s level of fame."
 const FAME_WAS_DROPPED: String = "'%s' has dropped '%s''s level of fame."
 const FAME_ERROR: String = "The level of fame has neither been raised or dropped due to an unexpected error."
-## The chat input's buddy, group and party targets.
-const BUDDY_TARGET: int = 1
-const GROUP_TARGET: int = 2
-const PARTY_TARGET: int = 3
 ## The party bonus line (SP 2624, exp.md 4).
 const PARTY_EXP_MESSAGE: String = "Bonus EXP for PARTY (+%d)"
 ## The SP gained message (decomp/spec/exp.md 16: CW always uses this text).
@@ -293,6 +282,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## Map, group and megaphone chat, the chat input and slash commands ([ChatClient]).
+var chat_client: ChatClient
 ## The map's clouds, ship and clock, field effects, the field timer and weather.
 var field_effects: FieldEffectsClient
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
@@ -353,8 +344,6 @@ var _npc_key_ms: int = -NPC_KEY_GAP_MS
 var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
-## The balloon over the local character, replaced by its next line.
-var player_balloon: ChatBalloon
 var damage_number_layer: Node2D
 ## Effects with no owner, at absolute z 398500 (map-rendering.md 13b).
 var free_effect_layer: Node2D
@@ -380,12 +369,6 @@ var _fade_in_ms: float = -1.0
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
 var _entered_ms: int = 0
-## SP 2972: an item megaphone's message with its item's name.
-## An item megaphone's linked item, drawn faux-bold in the chat log.
-const ITEM_SPAN: String = "[%s]"
-const ITEM_MEGAPHONE_GAP_MS: int = 500
-## The open Item Megaphone dialog, if any.
-var _item_megaphone: ItemMegaphoneDialog
 ## When the last effect item was turned on (Time.get_ticks_msec).
 var _effect_item_on_ms: int = -EFFECT_ITEM_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
@@ -451,7 +434,8 @@ func _ready() -> void:
 ## Makes the field's components (before the first map loads: they own parts of each map).
 func _make_components() -> void:
 	field_effects = FieldEffectsClient.new(self)
-	_components = [field_effects]
+	chat_client = ChatClient.new(self)
+	_components = [field_effects, chat_client]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -971,7 +955,6 @@ func _add_hud() -> void:
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(ExpTableData.PATH) as ExpTableData
-	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	party_client = PartyClient.new(self)
 	whisper_client = WhisperClient.new(self)
 	# The Whisper key asks for the name, like /w alone.
@@ -1019,30 +1002,6 @@ func _add_hud() -> void:
 	hud.request_info = func(character_id: int) -> void:
 		send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
-	var chat_input: ChatInput = hud.status_bar.chat_input
-	whisper_client.partner_chosen.connect(
-		func(partner: String) -> void:
-			chat_input.whisper_name = partner
-			chat_input.select_target(ChatInput.WHISPER_TARGET),
-	)
-	chat_input.is_target_enabled = func(candidate: int) -> bool:
-		match candidate:
-			PARTY_TARGET:
-				return party_client.is_in_party()
-			ChatInput.WHISPER_TARGET:
-				return not whisper_client.partner.is_empty()
-			GROUP_TARGET:
-				return false
-		return true
-	chat_input.command_entered.connect(
-		func(line: String) -> void:
-			if (
-				not party_client.run_command(line) and not maple_chat_client.run_command(line)
-				and not pet_client.run_command(line) and not whisper_client.run_command(line) and not _run_command(line)
-			):
-				# The rest are the server's (ServerCommands).
-				send(Packet.command(line)),
-	)
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
@@ -1057,8 +1016,6 @@ func _add_hud() -> void:
 			_party_hp[character_id] = [hp, max_hp]
 			_refresh_party_bars(),
 	)
-	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
-	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
 	hud.item_window.is_trading = func() -> bool:
@@ -1109,22 +1066,9 @@ func _add_hud() -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 				connection.send(Packet.script_item(tab, slot, item_id)),
 	)
-	hud.item_window.item_megaphone_requested.connect(_open_item_megaphone)
-	hud.item_window.megaphone_requested.connect(
-		func(slot: int, item_id: int) -> void:
-			hud.ask_megaphone(
-				item_id % 10 == Megaphones.KIND_SUPER,
-				func(text: String, whisper: bool) -> void:
-					if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
-						# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
-						Sfx.play(self, "Game/UseShopItem")
-						connection.send(Packet.megaphone(slot, item_id, text, whisper)),
-			),
-	)
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
-	hud.status_bar.item_link_clicked.connect(hud.show_item_link)
 	# A chat line's sender: the user menu by right-click; a megaphone's whisper badge starts a whisper.
 	# The chat sender's menu is the user menu's mode 1: no Trade, nothing greyed, for senders anywhere.
 	hud.status_bar.sender_menu_wanted.connect(
@@ -1135,11 +1079,6 @@ func _add_hud() -> void:
 						return entry[0] != "BtTrade",
 				)
 				hud.show_user_menu(items, at),
-	)
-	hud.status_bar.badge_whisper_wanted.connect(
-		func(sender: String) -> void:
-			if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-				whisper_client.ask_for(sender),
 	)
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
@@ -1360,6 +1299,8 @@ func _add_hud() -> void:
 		buddy_client,
 	]
 	_clients.append_array(_components)
+	for component: FieldClient in _components:
+		component.bind_hud()
 	_register_handlers()
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler == null or not scaler.add_ui(hud):
@@ -1454,7 +1395,6 @@ func _register_handlers() -> void:
 		Packet.REACTOR_CHANGE: _on_reactor_change,
 		Packet.REACTOR_LEAVE: _on_reactor_leave,
 		Packet.QUEST_EX: _on_quest_ex,
-		Packet.NOTICE_LINE: _on_notice_line,
 		Packet.QUEST_RECORDS: _on_quest_records,
 		Packet.QUEST_RECORD: _on_quest_record,
 		Packet.QUEST_RESULT: _on_quest_result,
@@ -1468,10 +1408,7 @@ func _register_handlers() -> void:
 		Packet.KEY_MAP: _apply_key_map,
 		Packet.EFFECT_ITEM: _on_effect_item,
 		Packet.GO_TO_SELECT: _on_go_to_select,
-		Packet.NOTICE_TICKER: _on_notice_ticker,
 		Packet.SHUTDOWN: _on_shutdown,
-		Packet.NOTICE: _on_notice,
-		Packet.CHAT_LINE: _on_chat_line,
 		Packet.INVENTORY_SLOTS: _on_inventory_slots,
 		Packet.STAT_RESET_RESULT: _on_stat_reset_result,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
@@ -1479,7 +1416,6 @@ func _register_handlers() -> void:
 		Packet.SKILL_CHANGED: _on_skill_changed,
 		Packet.INVENTORY_OPERATION: _on_inventory_operation,
 		Packet.MESSAGE: _show_system_message,
-		Packet.USER_CHAT: _show_user_chat,
 		Packet.DEATH_DIALOG: _on_death_dialog,
 		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
 		Packet.USER_ENTER: _add_remote_character,
@@ -1488,11 +1424,8 @@ func _register_handlers() -> void:
 		Packet.USER_EFFECT_REMOTE: _on_user_effect_remote,
 		Packet.USER_TEMPORARY_SET: _on_user_temporary_set,
 		Packet.USER_TEMPORARY_RESET: _on_user_temporary_reset,
-		Packet.MEGAPHONE_SENT: _on_megaphone_sent,
-		Packet.MEGAPHONE_LINE: _on_megaphone_line,
 		Packet.CHARACTER_INFO: _on_character_info,
 		Packet.FAME_RESULT: _show_fame_result,
-		Packet.GROUP_CHAT_LINE: _on_group_chat_line,
 		Packet.USER_ATTACK: _on_user_attack,
 		Packet.USER_HURT: _on_user_hurt,
 		Packet.USER_EMOTION: _on_user_emotion,
@@ -1621,10 +1554,6 @@ func _on_quest_ex(message: Dictionary) -> void:
 	_refresh_quests()
 
 
-func _on_notice_line(message: Dictionary) -> void:
-	hud.chat_log.add_line(str(message["text"]), ChatType.NOTICE)
-
-
 func _on_quest_records(message: Dictionary) -> void:
 	for quest_id: Variant in message.get("ex", { }):
 		quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
@@ -1751,21 +1680,9 @@ func _on_go_to_select(message: Dictionary) -> void:
 		_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
 
 
-func _on_notice_ticker(message: Dictionary) -> void:
-	hud.show_ticker(str(message.get("text", "")))
-
-
 func _on_shutdown(_message: Dictionary) -> void:
 	# The server is going down: the client closes.
 	get_tree().quit()
-
-
-func _on_notice(message: Dictionary) -> void:
-	hud.show_notice(str(message["text"]))
-
-
-func _on_chat_line(message: Dictionary) -> void:
-	hud.chat_log.add_line(str(message["text"]), int(message["type"]))
 
 
 func _on_inventory_slots(message: Dictionary) -> void:
@@ -1906,44 +1823,6 @@ func _on_user_temporary_reset(message: Dictionary) -> void:
 		unbuffed.reset_temporary_stats(message["stats"])
 
 
-func _on_megaphone_sent(_message: Dictionary) -> void:
-	hud.close_megaphone_dialog()
-	if is_instance_valid(_item_megaphone):
-		_item_megaphone.queue_free()
-
-
-func _on_megaphone_line(message: Dictionary) -> void:
-	# Megaphone lines (social.md "Megaphones and notices" 2): type 12 on the channel, the super's type 13 with
-	# the sender's channel badge. A blacklisted sender's are dropped.
-	# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
-	# (090000000-099999999; social.md "Megaphones and notices" 3).
-	if (
-		map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST
-		and (player_stats == null or not player_stats.is_gm())
-	):
-		return
-	if int(message["kind"]) == Megaphones.KIND_ITEM:
-		_show_item_megaphone(message)
-		return
-	if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
-		return
-	if int(message["kind"]) == Megaphones.KIND_SUPER:
-		hud.chat_log.add_chat_line(
-			str(message["text"]),
-			ChatType.SUPER_MEGAPHONE,
-			_megaphone_sender(message),
-			_megaphone_said(message),
-			{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]) },
-		)
-	else:
-		hud.chat_log.add_chat_line(
-			str(message["text"]),
-			ChatType.MEGAPHONE,
-			_megaphone_sender(message),
-			_megaphone_said(message),
-		)
-
-
 func _on_character_info(message: Dictionary) -> void:
 	var own_info: bool = is_own(int(message["character_id"]))
 	hud.show_character_info(
@@ -1952,25 +1831,6 @@ func _on_character_info(message: Dictionary) -> void:
 		_fame_blocked,
 		not party_client.is_in_party() or party_client.is_leader(),
 	)
-
-
-func _on_group_chat_line(message: Dictionary) -> void:
-	# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
-	# line in the buddy color, without one. A blacklisted sender's are dropped.
-	if buddy_client.is_blacklisted(str(message["name"])):
-		return
-	# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
-	if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
-		hud.chat_log.add_chat_line(
-			BuddyClient.CHAT_LINE % [message["name"], message["text"]],
-			ChatType.BUDDY,
-			str(message["name"]),
-			str(message["text"]),
-		)
-	if int(message["kind"]) == Packet.GROUP_PARTY:
-		var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
-		hud.chat_log.add_chat_line(line, ChatType.PARTY, str(message["name"]), str(message["text"]))
-		_show_balloon(int(message["character_id"]), line)
 
 
 func _on_user_attack(message: Dictionary) -> void:
@@ -2381,66 +2241,6 @@ func _toggle_effect_item(item_id: int, slot: int) -> void:
 		_effect_item_on_ms = now
 	player.set_effect_item(shown)
 	send(Packet.effect_item_use(shown, slot))
-
-
-## An item megaphone's line(s) (social.md "Item megaphone details"): type 15 (37 for the Double Item Megaphone),
-## each with the channel badge; the server's "Name : text" gets the item's own name wrapped round the message part
-## (SP 2972 "[%s] %s": "Name : [Item] text"); a press on the row shows the item.
-func _show_item_megaphone(message: Dictionary) -> void:
-	var type: int = ChatType.DOUBLE_ITEM_MEGAPHONE if message.get("double", false) else ChatType.ITEM_MEGAPHONE
-	for line: Dictionary in message.get("lines", []):
-		var text: String = str(line["text"])
-		if buddy_client.is_blacklisted(text.get_slice(" : ", 0)):
-			return
-		var link: Dictionary = line.get("item", { })
-		var item: ItemData = Assets.item(int(link.get("item_id", 0))) if not link.is_empty() else null
-		var cut: int = text.find(" : ")
-		var span: String = ""
-		if item != null and cut >= 0:
-			span = ITEM_SPAN % item.item_name
-			text = text.left(cut + 3) + span + " " + text.substr(cut + 3)
-		hud.chat_log.add_line(
-			text,
-			type,
-			{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]), "item": link, "span": span },
-		)
-
-
-## The Item Megaphone dialog for the megaphone in Cash [param slot] (modeless; social.md "Megaphones and notices"
-## 1): an inventory item held on the cursor drops into its slot(s); OK sends the line(s) and links.
-func _open_item_megaphone(slot: int, item_id: int) -> void:
-	if is_instance_valid(_item_megaphone):
-		_item_megaphone.queue_free()
-	var dialog := ItemMegaphoneDialog.create(item_id in Megaphones.DOUBLE_ITEM)
-	dialog.inventory = inventory
-	dialog.stats = player_stats
-	# Inventory items (any tab) and worn equipment drop in.
-	dialog.get_held = func() -> Array:
-		var held: Array = hud.item_window.get_held()
-		return held if not held.is_empty() else hud.equipment_window.get_held()
-	dialog.release_held = func() -> void:
-		hud.item_window.release_held()
-		hud.equipment_window.release_held()
-	dialog.notice_wanted.connect(hud.show_notice)
-	dialog.question_wanted.connect(
-		func(text: String, on_yes: Callable) -> void:
-			hud.ask_yes_no(text, on_yes),
-	)
-	dialog.confirmed.connect(
-		func(lines: PackedStringArray, links: Array, whisper: bool) -> void:
-			if connection == null:
-				return
-			# A request within 500 ms: SP 246.
-			if not hud.exclusive_gate.can_send(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS):
-				hud.show_notice(PetClient.BUSY)
-				return
-			hud.exclusive_gate.begin(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
-			Sfx.play(self, "Game/UseShopItem")
-			# The dialog closes when the line goes out (MEGAPHONE_SENT).
-			connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)),
-	)
-	hud.show_window(dialog)
-	_item_megaphone = dialog
 
 
 ## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
@@ -3543,72 +3343,6 @@ func _refresh_stat_window() -> void:
 		hud.stat_window.refresh()
 
 
-## Sends a line typed in the chat input as map chat.
-func _on_chat_submitted(text: String) -> void:
-	send(Packet.chat(text))
-	# The line may be a command for the pet (it's still sent as chat; pets.md "Speech and actions" 1).
-	if pet_client != null:
-		pet_client.try_command(text)
-
-
-## A megaphone line's sender and words ("Name : text").
-static func _megaphone_sender(message: Dictionary) -> String:
-	return str(message["text"]).get_slice(" : ", 0)
-
-
-static func _megaphone_said(message: Dictionary) -> String:
-	var text: String = str(message["text"])
-	var cut: int = text.find(" : ")
-	return text.substr(cut + 3) if cut >= 0 else text
-
-
-## The client's own commands: /help (GM commands too for admins) and /trade <name> (a player on this map).
-func _run_command(line: String) -> bool:
-	var words: PackedStringArray = line.strip_edges().split(" ", false, 1)
-	var rest: String = words[1].strip_edges() if words.size() > 1 else ""
-	match words[0].to_lower():
-		"/help":
-			var gm: bool = dev_tools != null and dev_tools.admin
-			hud.chat_log.add_line("Commands:", ChatType.SYSTEM)
-			for entry: Array in ChatCommands.COMMANDS:
-				if gm or not bool(entry[3]):
-					hud.chat_log.add_line(
-						"%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
-						ChatType.SYSTEM,
-					)
-			return true
-		"/trade":
-			var partner: RemoteCharacter = find_remote_by_name(rest)
-			if partner != null:
-				trade_client.request(partner.character_id)
-				return true
-			hud.chat_log.add_line(
-				"%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
-				ChatType.SYSTEM,
-			)
-			return true
-	return false
-
-
-## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
-## is shown so far, so other users' lines are only logged.
-func _show_user_chat(message: Dictionary) -> void:
-	# A blacklisted user's chat is dropped (social.md Buddy 8).
-	if buddy_client != null and buddy_client.is_blacklisted(str(message["name"])):
-		return
-	var flags: int = int(message["flags"])
-	var line: String = CHAT_LINE % [message["name"], message["text"]]
-	if flags & Packet.CHAT_LOG:
-		hud.chat_log.add_chat_line(
-			line,
-			ChatType.ADMIN if message["admin"] else ChatType.NORMAL,
-			str(message["name"]),
-			str(message["text"]),
-		)
-	if flags & Packet.CHAT_BALLOON:
-		_show_balloon(int(message["character_id"]), line)
-
-
 ## A party skill's mask (skills.md 19): 0x80 without a party; else bit 5 − slot for the character itself and for
 ## each member in the map, not dead, inside the skill level's box from the character (half-open, mirrored when
 ## facing right).
@@ -3682,62 +3416,6 @@ func _refresh_party_hp_window() -> void:
 			}
 		)
 	hud.show_party_hp(rows)
-
-
-## Shows [param line] in a balloon over the character [param character_id] (the local one or another player in the
-## map), replacing its last one.
-func _show_balloon(character_id: int, line: String) -> void:
-	var own: bool = is_own(character_id)
-	# Another player's line shows over it.
-	var speaker: RemoteCharacter = remote_characters.get(character_id)
-	if not own and speaker != null:
-		if speaker.has_meta(&"balloon") and is_instance_valid(speaker.get_meta(&"balloon")):
-			(speaker.get_meta(&"balloon") as Node).queue_free()
-		# Their Chat Ring's style, or the dead balloon (audit P56-09), as for the character's own.
-		var remote_style: String = (
-			DEAD_BALLOON_STYLE
-			if speaker.is_dead()
-			else str(int(speaker.rings.get("chatBalloon", 0)))
-		)
-		if Assets.has_chat_balloon(remote_style):
-			speaker.set_meta(
-				&"balloon",
-				ChatBalloon.show_over(
-					chat_balloon_layer,
-					Assets.chat_balloon(remote_style),
-					line,
-					speaker,
-					Vector2i(0, -speaker.avatar.get_height()),
-				),
-			)
-		return
-	if own and player != null:
-		if is_instance_valid(player_balloon):
-			player_balloon.queue_free()
-		# A worn Chat Ring's style; a style without art shows no balloon at all (social.md "Balloon styles").
-		var style: String = DEAD_BALLOON_STYLE if player.controller.dead else str(player.get_ring_value("chatBalloon"))
-		if not Assets.has_chat_balloon(style):
-			return
-		player_balloon = ChatBalloon.show_over(
-			chat_balloon_layer,
-			Assets.chat_balloon(style),
-			line,
-			player,
-			Vector2i(0, -player.avatar.get_height()),
-		)
-
-
-## A chat line for a target other than All: party lines go to the party (logged at once, with a balloon over the
-## character); buddy and group chat aren't built yet.
-func _on_group_chat_submitted(to_target: int, text: String) -> void:
-	if to_target == ChatInput.WHISPER_TARGET:
-		whisper_client.send_line(text)
-		return
-	if to_target == BUDDY_TARGET:
-		buddy_client.send_chat(text)
-		return
-	if to_target == PARTY_TARGET and party_client.send_chat(text) and connection != null:
-		_show_balloon(connection.character_id, PartyClient.CHAT_LINE % [player_stats.character_name, text])
 
 
 ## Result 14's notice (quests.md result 14; Phase 3 audit QST-07): "%s item inventory is full." with the tabs of the
