@@ -90,8 +90,10 @@ Each area folder may have its own helper script (`life_helpers.gd`, `physics_hel
   write fixed paths when their windows enter the tree, and tests can't redirect a constant.
   - GUT's pre-run hook backs those files (and `user://options.cfg`) up; the post-run hook restores
     them byte for byte.
-  - A run that crashed leaves its backup under `user://gut_tmp/user_files_backup`, and the next
-    run restores it first.
+  - A run that crashed (or didn't compile) leaves its backup under
+    `user://gut_tmp/user_files_backup`. The next run restores it first if the backup is less than
+    10 minutes old; otherwise it drops the backup with a warning, since the player may have
+    changed their settings since then.
   - Don't play the game while the suite runs: its own saves to those files would be undone.
 - **Style.** The GDQuest formatter and linter, tabs, up to 100 columns, US spelling:
 

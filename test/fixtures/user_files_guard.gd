@@ -5,8 +5,8 @@
 ## its post-run hook ([code]post_run.gd[/code]) calls [method restore].
 ##
 ## The backup lives on disk under [constant BACKUP_DIR] until the restore, so
-## a run that crashed is repaired by the next run's [method save] (which
-## restores the leftover backup before taking a new one).
+## a run that crashed (or didn't compile) is repaired by the next run's
+## [method save] when that comes within [constant LEFTOVER_MAX_AGE_S].
 extends RefCounted
 
 ## The constant paths game code writes on its own (ui/window_placement.gd,
@@ -22,12 +22,21 @@ const BACKUP_DIR: String = "user://gut_tmp/user_files_backup"
 const COMPLETE_MARK: String = "complete"
 ## Marks a guarded file that didn't exist when the backup was taken.
 const MISSING_SUFFIX: String = ".missing"
+## A crashed run's backup is restored only this soon after (seconds).
+const LEFTOVER_MAX_AGE_S: int = 600
 
 
-## Backs up every guarded file (first restoring a backup a crashed run left).
+## Backs up every guarded file. A backup a crashed run left is restored first
+## when it is recent; an older one is dropped, since the player may have
+## changed their settings since then.
 static func save() -> void:
-	if FileAccess.file_exists(_backup_path(COMPLETE_MARK)):
-		restore()
+	var mark: String = _backup_path(COMPLETE_MARK)
+	if FileAccess.file_exists(mark):
+		var age: int = int(Time.get_unix_time_from_system()) - FileAccess.get_modified_time(mark)
+		if age <= LEFTOVER_MAX_AGE_S:
+			restore()
+		else:
+			push_warning("Dropped a %d s old settings backup a crashed test run left." % age)
 	_clear_backup()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BACKUP_DIR))
 	for path: String in GUARDED:
