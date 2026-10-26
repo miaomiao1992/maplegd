@@ -202,6 +202,8 @@ var _snapshot: Dictionary = { }
 var _pending: Dictionary[String, int] = { }
 var _tool_tip: TextToolTip
 var _burst_focused: bool = false
+## Whether this is the topmost modal (only it takes keys; the HUD's [DialogHost] keeps it up to date).
+var is_top_modal: bool = true
 ## The focused check, combo or slider (73d: a click focuses it, Tab / Shift+Tab cycle the shown tab's; no look).
 var _focus: Control
 
@@ -791,14 +793,17 @@ func _gui_input(event: InputEvent) -> void:
 	drag_to(event as InputEventMouseMotion)
 
 
+## The HUD's topmost modal is now [param top] ([signal DialogHost.top_modal_changed]).
+func on_top_modal_changed(top: Control) -> void:
+	is_top_modal = top == self
+
+
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or not is_visible_in_tree():
 		return
 	# Only the topmost modal takes keys (a question over the window has its own).
-	var blocker: Node = get_parent()
-	var host: Node = blocker.get_parent() if blocker != null else null
-	if host != null and blocker.get_index() != host.get_child_count() - 1:
+	if not is_top_modal:
 		return
 	get_viewport().set_input_as_handled()
 	if key.keycode == KEY_TAB and not key.echo:

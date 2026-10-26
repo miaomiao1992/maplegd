@@ -143,16 +143,19 @@ var invite_to_party: Callable = func(_name_text: String) -> void:
 ## Asks for a character's Character Info by id (the buddy menu's INFO; the server answers for the same map).
 var request_info: Callable = func(_character_id: int) -> void:
 	pass
-## The open megaphone dialog, closed when its line goes out.
-var _megaphone_dialog: MegaphoneDialog
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array:
 	return []
-var revive_window: ReviveWindow
+## The revive window while it shows ([method show_revive]).
+var revive_window: ReviveWindow:
+	get:
+		return dialogs.revive_window
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
+## The modal dialogs (notices, Yes / No, prompts, NPC dialogs) and the revive window.
+var dialogs: DialogHost
 var side_messages := SideMessages.create()
 ## The buff icons (top-right, behind the windows).
 var buff_tray := BuffTray.new()
@@ -160,7 +163,9 @@ var buff_tray := BuffTray.new()
 var chat_log := ChatLog.new()
 
 ## The NPC script dialog showing, if any.
-var npc_dialog: NpcDialog
+var npc_dialog: NpcDialog:
+	get:
+		return dialogs.npc_dialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
 ## The HUD's root (sized to the window at the UI scale) and its layers (see the class doc).
@@ -208,8 +213,6 @@ var get_world_transform: Callable
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups and the tooltips, above every window (the Popups layer).
 var _popups: Control
-## The open modal dialogs' blockers (notices, Yes / No): while any is up the character takes no keys.
-var _modals: Array = []
 ## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
 ## same path as its X). Clicking a window doesn't reorder it.
 var _escape_stack: Array[Control] = []
@@ -236,6 +239,11 @@ func _take_layers() -> void:
 	_modal_layer = _root.get_node(^"Modals")
 	_menus = _root.get_node(^"Menus")
 	_popups = _root.get_node(^"Popups")
+	dialogs = DialogHost.new(_modal_layer, _windows, _root)
+	dialogs.key_router = key_router
+	dialogs.exclusive_gate = exclusive_gate
+	dialogs.opening.connect(set_picture_mode.bind(false))
+	dialogs.holds_released.connect(_release_holds)
 	_overlay_layer.add_child(side_messages)
 	buff_tray.name = "BuffTray"
 	buff_tray.tool_tip_layer = _popups
@@ -451,7 +459,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 		func() -> void:
 			var dialog := DefaultKeyDialog.create()
 			dialog.chosen.connect(key_binding_window.apply_default)
-			_show_modal(dialog),
+			dialogs.show_modal(dialog),
 	)
 	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
 	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
@@ -625,27 +633,18 @@ func ask_number(
 	on_value: Callable,
 	digits: int = NumberDialog.MAX_DIGITS,
 ) -> void:
-	var dialog := NumberDialog.ask(prompt, default, low, high, digits)
-	dialog.confirmed.connect(on_value)
-	dialog.notice_wanted.connect(show_notice)
-	_show_modal(dialog)
+	dialogs.ask_number(prompt, default, low, high, on_value, digits)
 
 
 ## Opens the megaphone dialog (the super's with its whisper box); [param on_text] gets the text and the whisper
 ## choice.
 func ask_megaphone(is_super: bool, on_text: Callable) -> void:
-	var dialog := MegaphoneDialog.ask(is_super)
-	dialog.confirmed.connect(on_text)
-	dialog.notice_wanted.connect(show_notice)
-	_show_modal(dialog)
-	_megaphone_dialog = dialog
+	dialogs.ask_megaphone(is_super, on_text)
 
 
 ## The megaphone sent: its dialog closes (a refused send keeps it open).
 func close_megaphone_dialog() -> void:
-	if is_instance_valid(_megaphone_dialog):
-		_megaphone_dialog.queue_free()
-	_megaphone_dialog = null
+	dialogs.close_megaphone_dialog()
 
 
 ## Shows the new MapleChat [param window] centered; Esc runs [param on_escape] (its close) while it is open.
@@ -915,59 +914,36 @@ func open_options_window() -> void:
 			ask_yes_no(text, on_yes, on_no),
 	)
 	options_window.notice_wanted.connect(show_notice)
-	_show_modal(options_window)
+	dialogs.show_modal(options_window)
 
 
 ## Shows [param dialog] modal, centered.
 func show_dialog(dialog: Control) -> void:
-	_show_modal(dialog)
+	dialogs.show_modal(dialog)
 
 
 ## Asks for a name with [param prompt] in a modal [NamePromptDialog]; [param on_name] gets the trimmed entry.
 func ask_name(prompt: String, on_name: Callable) -> void:
-	var dialog := NamePromptDialog.ask(prompt)
-	dialog.confirmed.connect(on_name)
-	_show_modal(dialog)
+	dialogs.ask_name(prompt, on_name)
 
 
 ## Asks [param prompt] for free text up to [param limit] characters (no name memory); [param on_text] gets it trimmed.
 func ask_text(prompt: String, limit: int, on_text: Callable) -> void:
-	var dialog := NamePromptDialog.ask(prompt)
-	dialog.text_limit = limit
-	dialog.remembers = false
-	dialog.confirmed.connect(on_text)
-	_show_modal(dialog)
+	dialogs.ask_text(prompt, limit, on_text)
 
 
-## Opens the revive window (decomp/spec/field.md "Death and revive"; not modal), unless it is open. Its town button
-## calls [param on_town] when the exclusive gate lets the request out (then it closes).
+## Opens the revive window (not modal), unless it is open; [param on_town] runs on its town button.
 func show_revive(on_the_spot: bool, on_town: Callable) -> void:
-	set_picture_mode(false)
-	if is_instance_valid(revive_window):
-		return
-	revive_window = ReviveWindow.create(on_the_spot)
-	_windows.add_child(revive_window)
-	WindowPlacement.register(revive_window)
-	var center: Callable = func() -> void:
-		revive_window.position = ((_root.size - revive_window.size) / 2.0).floor()
-	center.call()
-	revive_window.town_pressed.connect(
-		func() -> void:
-			if exclusive_gate.begin(true):
-				on_town.call()
-				close_revive(),
-	)
+	dialogs.show_revive(on_the_spot, on_town)
 
 
 func close_revive() -> void:
-	if is_instance_valid(revive_window):
-		revive_window.queue_free()
-	revive_window = null
+	dialogs.close_revive()
 
 
 ## Shows [param text] in a modal [NoticeDialog] centered on the screen.
 func show_notice(text: String) -> void:
-	_show_modal(NoticeDialog.show_text(text))
+	dialogs.show_notice(text)
 
 
 ## Shows the Cash Shop [param stage] centered over everything the field shows (the field's windows hide until
@@ -1015,50 +991,13 @@ func _place_cash_shop() -> void:
 
 ## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs on Yes, [param on_no] on No.
 func ask_yes_no(text: String, on_yes: Callable, on_no: Callable = Callable()) -> void:
-	var dialog := NoticeDialog.ask_yes_no(text)
-	dialog.answered.connect(
-		func(yes: bool) -> void:
-			if yes:
-				on_yes.call()
-			elif on_no.is_valid():
-				on_no.call(),
-	)
-	_show_modal(dialog)
+	dialogs.ask_yes_no(text, on_yes, on_no)
 
 
-## Shows an NPC script dialog over a screen-wide blocker (modal; one at a time: another arriving while one is open
-## is ignored, npcs.md "Script dialogs" 1), letting go of a dragged item. Say / YesNo / Accept / Menu open where the
-## last of them closed, kept on the screen; the rest centered at (W / 2 − ⌊w / 2⌋, H / 2 − ⌊h / 2⌋).
-## [param on_answer] gets (type, answer).
+## Shows an NPC script dialog (modal, one at a time; [method DialogHost.show_npc_dialog]); [param on_answer] gets
+## (type, answer).
 func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
-	if is_npc_dialog_open():
-		dialog.free()
-		return
-	npc_dialog = dialog
-	dialog.answered.connect(on_answer)
-	dialog.notice_wanted.connect(show_notice)
-	dialog.is_npc_chat_key = func(key: InputEventKey) -> bool:
-		return key_router.is_bound_to(key, KeyMapData.Type.ACTION, KeyMapData.ACTION_NPC_CHAT)
-	if item_window != null:
-		item_window.release_held()
-	if equipment_window != null:
-		equipment_window.release_held()
-	var blocker := Control.new()
-	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
-	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_modal_layer.add_child(blocker)
-	blocker.add_child(dialog)
-	var screen: Vector2 = _root.size
-	var centered: Vector2 = (screen / 2.0).floor() - (dialog.size / 2.0).floor()
-	if NpcDialog.is_placed_by_save(dialog.type) and NpcDialog.saved_position != null:
-		var saved: Vector2 = NpcDialog.saved_position
-		dialog.position = Vector2(
-			clampf(saved.x, 0.0, maxf(screen.x - dialog.size.x, 0.0)),
-			clampf(saved.y, 0.0, maxf(screen.y - dialog.size.y, 0.0)),
-		)
-	else:
-		dialog.position = centered
-	dialog.tree_exited.connect(blocker.queue_free)
+	dialogs.show_npc_dialog(dialog, on_answer)
 
 
 ## Shows an NPC shop or storage window centered, in front of the other windows (not modal: the other windows still
@@ -1075,10 +1014,7 @@ func show_trade_window(window: Control) -> void:
 		func(text: String, on_yes: Callable) -> void:
 			ask_yes_no(text, on_yes),
 	)
-	if item_window != null:
-		item_window.release_held()
-	if equipment_window != null:
-		equipment_window.release_held()
+	_release_holds()
 	_windows.add_child(window)
 	WindowPlacement.register(window)
 	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
@@ -1149,7 +1085,6 @@ func close_trade_window() -> void:
 	trade_window = null
 
 
-## Whether a notice or Yes / No dialog is open (they run modally, so the field gets no keys).
 ## Shows the channel window for world [param world_id]'s [param channels] with [param current] marked (made on first
 ## use; Esc closes it).
 func show_channel_window(world_id: int, channels: Array, current: int) -> ChannelWindow:
@@ -1170,22 +1105,18 @@ func close_channel_window() -> void:
 		channel_window.visible = false
 
 
+## Whether a notice or Yes / No dialog is open (they run modally, so the field gets no keys).
 func is_modal_open() -> bool:
-	for index: int in range(_modals.size() - 1, -1, -1):
-		if not is_instance_valid(_modals[index]) or _modals[index].is_queued_for_deletion():
-			_modals.remove_at(index)
-	return not _modals.is_empty()
+	return dialogs.is_modal_open()
 
 
 func is_npc_dialog_open() -> bool:
-	return is_instance_valid(npc_dialog) and not npc_dialog.is_queued_for_deletion()
+	return dialogs.is_npc_dialog_open()
 
 
 ## Closes the NPC dialog without answering (a map change).
 func close_npc_dialog() -> void:
-	if is_instance_valid(npc_dialog):
-		npc_dialog.queue_free()
-	npc_dialog = null
+	dialogs.close_npc_dialog()
 
 
 ## Plays a field effect screen ([param shown], Map/Effect.img) once at the screen center + (0, −40), under the buff
@@ -1202,29 +1133,17 @@ func play_screen_effect(shown: SpriteAnimationData) -> void:
 		_overlay_layer.move_child(effect, buff_tray.get_index())
 
 
-## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
 ## Shows [param dialog] modal, centered over a click blocker.
 func show_modal(dialog: Control) -> void:
-	_show_modal(dialog)
+	dialogs.show_modal(dialog)
 
 
-func _show_modal(dialog: Control) -> void:
-	# Any notice or Yes / No ends Picture Mode.
-	set_picture_mode(false)
-	# A notice or yes / no dialog plays DlgNotice (audio.md 11).
-	if dialog is NoticeDialog:
-		Sfx.play(_root, "UI/DlgNotice")
-	var blocker := Control.new()
-	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
-	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_modal_layer.add_child(blocker)
-	_modals.append(blocker)
-	blocker.add_child(dialog)
-	var center: Callable = func() -> void:
-		dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
-	blocker.resized.connect(center)
-	center.call()
-	dialog.tree_exited.connect(blocker.queue_free)
+## A dragged item goes back where it was (an NPC dialog, shop or storage opens).
+func _release_holds() -> void:
+	if item_window != null:
+		item_window.release_held()
+	if equipment_window != null:
+		equipment_window.release_held()
 
 
 ## Every child of the HUD's layers, and the Popups layer itself (what Picture Mode and the Cash Shop hide).
@@ -1466,7 +1385,7 @@ func close_top_window() -> bool:
 		KeyDrag.end()
 	if _escape_stack.is_empty():
 		# In the Cash Shop, Esc asks to leave (login-and-channels.md "Cash Shop" 5).
-		if is_instance_valid(cash_shop_stage) and cash_shop_escape.is_valid() and _modals.is_empty():
+		if is_instance_valid(cash_shop_stage) and cash_shop_escape.is_valid() and not dialogs.has_modals():
 			cash_shop_escape.call()
 			return true
 		return false
@@ -1483,7 +1402,7 @@ func _add_controller() -> void:
 	# A modal's full-screen blocker isn't a window: over it, Confirm confirms the dialog (audit P56-11).
 	controller.is_over_window = func() -> bool:
 		var hovered: Control = get_viewport().gui_get_hovered_control()
-		return hovered != null and not hovered in _modals
+		return hovered != null and not dialogs.is_blocker(hovered)
 	controller.is_holding_item = func() -> bool:
 		return (
 			KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty())
@@ -1504,10 +1423,8 @@ func _add_controller() -> void:
 	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc
 	# stack's.
 	controller.cycle_tab = func(step: int) -> bool:
-		var top: Node = null
-		if not _modals.is_empty() and is_instance_valid(_modals[-1]) and (_modals[-1] as Node).get_child_count() > 0:
-			top = (_modals[-1] as Node).get_child(0)
-		elif not _escape_stack.is_empty():
+		var top: Node = dialogs.get_top_dialog()
+		if top == null and not _escape_stack.is_empty():
 			top = _escape_stack[-1]
 		if top == null or not top.has_method(&"cycle_tab"):
 			return false

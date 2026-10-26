@@ -86,6 +86,8 @@ var prefilled: String = ""
 ## The clock the recently-left minutes count on (ms).
 var get_now: Callable = func() -> int:
 	return Time.get_ticks_msec()
+## Whether this is the topmost modal (only it takes keys; the HUD's [DialogHost] keeps it up to date).
+var is_top_modal: bool = true
 ## The plain names behind the character rows.
 var _row_names: Array[String] = []
 var _all_rows: Array[String] = []
@@ -388,14 +390,17 @@ func _cancel() -> void:
 	closed.emit()
 
 
+## The HUD's topmost modal is now [param top] ([signal DialogHost.top_modal_changed]).
+func on_top_modal_changed(top: Control) -> void:
+	is_top_modal = top == self
+
+
 ## Enter = OK (not inside the details box), Esc = Cancel; only while this is the topmost modal.
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not is_visible_in_tree():
 		return
-	var blocker: Node = get_parent()
-	var host: Node = blocker.get_parent() if blocker != null else null
-	if host != null and blocker.get_index() != host.get_child_count() - 1:
+	if not is_top_modal:
 		return
 	if key.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
