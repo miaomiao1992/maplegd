@@ -93,6 +93,8 @@ var stat_effects := MobStatEffects.new(self)
 var info_view := MobInfoView.new(self)
 ## The frame clock of the animation shown.
 var animator := MobAnimator.new(self)
+## The sprites of the projectiles in flight.
+var bullet_views := MobBulletViews.new(self)
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -102,8 +104,6 @@ var _field_time_ms: int = 0
 var _effect: SpriteAnimationData
 var _effect_due_ms: int = -1
 var _effect_mirrored: bool = false
-## Sprites of the projectiles in flight.
-var _bullet_views: Dictionary = { }
 ## Hits waiting to land, and when the mob may react to a hit again (CMob +243).
 var _hits: Array[QueuedHit] = []
 var _hit_until_ms: int = 0
@@ -372,7 +372,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	if _effect_due_ms >= 0 and now_ms - _effect_due_ms >= 0:
 		OneShotEffect.play(self, _effect, Vector2.ZERO, _effect_mirrored)
 		_effect_due_ms = -1
-	_update_bullet_views()
+	bullet_views.sync()
 	_sync_after_tick()
 
 
@@ -380,15 +380,11 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	# Projectiles are drawn at the frame's time, which trails the last tick like the rest of the field.
 	var frame_ms: int = _field_time_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS)
-	for bullet: MobAttacks.Bullet in _bullet_views:
-		var at: Array[float] = bullet.position_at(frame_ms)
-		(_bullet_views[bullet] as Node2D).position = Vector2(at[0], at[1])
+	bullet_views.place(frame_ms)
 
 
 func _exit_tree() -> void:
-	for view: Node in _bullet_views.values():
-		view.queue_free()
-	_bullet_views.clear()
+	bullet_views.clear()
 
 
 ## Returns true when touching this mob hurts: WZ info "bodyAttack", unless it has "notAttack" (Classic World's
@@ -628,22 +624,6 @@ func _schedule_effect(shown: SpriteAnimationData, due_ms: int) -> void:
 	_effect = shown
 	_effect_due_ms = due_ms
 	_effect_mirrored = not is_facing_left()
-
-
-## Keeps a sprite for every projectile that has appeared, pointing along its flight (sprites face left).
-func _update_bullet_views() -> void:
-	for bullet: MobAttacks.Bullet in _bullet_views.keys():
-		if not attacks.bullets.has(bullet):
-			(_bullet_views[bullet] as Node).queue_free()
-			_bullet_views.erase(bullet)
-	for bullet: MobAttacks.Bullet in attacks.bullets:
-		if bullet.shown_ms < 0 or _bullet_views.has(bullet) or bullet.attack.ball == null:
-			continue
-		var view := ProjectileView.new()
-		view.animation = bullet.attack.ball
-		view.aim(Vector2(bullet.end - bullet.start))
-		get_parent().add_child(view)
-		_bullet_views[bullet] = view
 
 
 ## Lands the character's hits that are due (CMob::Update 0x6675A8 → 0x668B83): the damage shows, and a mob the
