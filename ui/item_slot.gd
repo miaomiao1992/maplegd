@@ -42,27 +42,27 @@ const COUNTED_CASH_ITEM: int = 5180000
 var item_id: int = 0:
 	set(value):
 		item_id = value
-		queue_redraw()
+		_queue_repaint()
 var count: int = 0:
 	set(value):
 		count = value
-		queue_redraw()
+		_queue_repaint()
 ## Dimmed with Item.img's "disabled2" (a palette's ineligible Deco items: items.md 10; the look is M).
 var dimmed: bool = false:
 	set(value):
 		dimmed = value
-		queue_redraw()
+		_queue_repaint()
 ## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
 var data: Dictionary = {}:
 	set(value):
 		data = value
-		queue_redraw()
+		_queue_repaint()
 ## The running cooldown's "cooltime" frame drawn over the slot (at −its origin), or null.
 var cooldown: SpriteData:
 	set(value):
 		if value != cooldown:
 			cooldown = value
-			queue_redraw()
+			_queue_repaint()
 ## False in the equipment window, which draws no counts.
 var show_count: bool = true
 ## Draws the count whatever the item (the Cash Shop's inventory panel), and where it starts.
@@ -77,6 +77,24 @@ var shadow_alpha_twice: bool = false
 
 ## [member shadow] with every pixel's alpha squared, made once per texture.
 static var _faded_shadows: Dictionary[Texture2D, Texture2D] = {}
+
+
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
 
 
 func _init() -> void:
@@ -111,42 +129,45 @@ static func get_icon(id: int) -> SpriteData:
 	return item.icon.frames[0]
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if item_id == 0:
 		return
 	if shadow != null and ItemData.get_tab(item_id) == ItemData.Tab.EQUIP:
-		draw_texture(_get_faded_shadow(shadow) if shadow_alpha_twice else shadow, SHADOW_OFFSET)
+		UiNodeCanvas.texture(_canvas, _get_faded_shadow(shadow) if shadow_alpha_twice else shadow, SHADOW_OFFSET)
 	var icon: SpriteData = get_icon(item_id)
 	if icon != null:
-		draw_texture(icon.texture, ICON_BASE - Vector2(icon.origin))
+		UiNodeCanvas.texture(_canvas, icon.texture, ICON_BASE - Vector2(icon.origin))
 	if not Dye.of(data).is_empty():
 		var prism_layout: UiLayoutData = Assets.ui_layout(PRISM_UI)
 		var prism: SpriteData = prism_layout.get_canvas(PRISM_BADGE) if prism_layout != null else null
 		if prism != null:
-			draw_texture(prism.texture, ICON_BASE - Vector2(prism.origin))
+			UiNodeCanvas.texture(_canvas, prism.texture, ICON_BASE - Vector2(prism.origin))
 	var item_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 	if has_aurora_badge(item_id, data):
 		var badge: SpriteData = item_layout.get_canvas(AURORA_BADGE) if item_layout != null else null
 		if badge != null:
-			draw_texture(badge.texture, SLOT_SIZE - Vector2(badge.origin))
+			UiNodeCanvas.texture(_canvas, badge.texture, SLOT_SIZE - Vector2(badge.origin))
 	elif show_cash_badge and is_cash(item_id):
 		var cash: SpriteData = item_layout.get_canvas(CASH_BADGE) if item_layout != null else null
 		if cash != null:
-			draw_texture(cash.texture, SLOT_SIZE - Vector2(cash.origin))
+			UiNodeCanvas.texture(_canvas, cash.texture, SLOT_SIZE - Vector2(cash.origin))
 	if show_expiry and int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0:
 		var icon_layout: UiLayoutData = Assets.ui_layout(ICON_UI)
 		var clock: SpriteData = icon_layout.get_canvas(EXPIRY_BADGE) if icon_layout != null else null
 		if clock != null:
-			draw_texture(clock.texture, ICON_BASE - Vector2(clock.origin))
+			UiNodeCanvas.texture(_canvas, clock.texture, ICON_BASE - Vector2(clock.origin))
 	if show_count and (always_count or _has_count(item_id)):
-		_draw_count()
+		_add_count()
 	if dimmed:
 		var dim_layout: UiLayoutData = Assets.ui_layout(ITEM_UI)
 		var dim: SpriteData = dim_layout.get_canvas("canvas:disabled2") if dim_layout != null else null
 		if dim != null:
-			draw_texture(dim.texture, -Vector2(dim.origin))
+			UiNodeCanvas.texture(_canvas, dim.texture, -Vector2(dim.origin))
 	if cooldown != null:
-		draw_texture(cooldown.texture, -Vector2(cooldown.origin))
+		UiNodeCanvas.texture(_canvas, cooldown.texture, -Vector2(cooldown.origin))
 
 
 ## Whether item [param id] is a cash item (its "C" badge): 5000000-5999999, or an item with info "cash".
@@ -180,7 +201,7 @@ static func _has_count(id: int) -> bool:
 	return item != null and item.get_slot_max() > 1
 
 
-func _draw_count() -> void:
+func _add_count() -> void:
 	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
 	if basic == null:
 		return
@@ -189,5 +210,5 @@ func _draw_count() -> void:
 		var sprite: SpriteData = basic.get_canvas("%s/%s" % [COUNT_DIGITS, digit])
 		if sprite == null:
 			continue
-		draw_texture(sprite.texture, Vector2(x, count_offset.y) - Vector2(sprite.origin))
+		UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(x, count_offset.y) - Vector2(sprite.origin))
 		x += sprite.texture.get_width()

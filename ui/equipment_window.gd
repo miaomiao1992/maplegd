@@ -228,7 +228,6 @@ func _ready() -> void:
 				slot.show_count = String(slot.name) in PET_POTION_SLOTS
 				slot.shadow_alpha_twice = true
 				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	get_node(HELD).draw.connect(_draw_held)
 	var album: TextureButton = find_child("BeautyAlbum", true, false) as TextureButton
 	if album != null:
 		Hud.add_button_sounds(album)
@@ -279,7 +278,7 @@ func refresh() -> void:
 			var failing: bool = stats != null and int(entry[0]) != 0 and int(entry[0]) in stats.unusable_ids
 			(slot.get_node(^"WearDisabled") as CanvasItem).visible = failing or not _is_wearable(String(slot.name),
 					page_tab, slots, equip_tab)
-	(get_node(HELD) as CanvasItem).queue_redraw()
+	_show_held()
 
 
 ## A pet potion slot (ui-drawing.md "Equipment"): its potion and the Use tab's total of it (drawn even at 0, M),
@@ -490,7 +489,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	_update_tool_tip()
 	if _held_position != 0 or _held_pet_potion >= 0:
-		(get_node(HELD) as CanvasItem).queue_redraw()
+		_show_held()
 
 
 ## The hovered worn item's tooltip (no comparison here; none while holding one).
@@ -553,15 +552,32 @@ func _show_line(text: String) -> void:
 		LineToolTip.place(_line_tip, tool_tip_layer)
 
 
-func _draw_held() -> void:
-	if _held_position == 0 and _held_pet_potion < 0:
-		return
+## The dragged copy at 50 % alpha under the cursor.
+func _show_held() -> void:
 	var held: Control = get_node(HELD)
+	if _held_position == 0 and _held_pet_potion < 0:
+		show_held_icon(held, null, Vector2.ZERO, HELD_ALPHA)
+		return
 	var item_id: int = pet_potions[_held_pet_potion] if _held_pet_potion >= 0 else 0
 	if _held_position != 0:
 		var entry: Array = inventory.get(int(get_held()[0]), {}).get(_held_position, [])
 		item_id = int(entry[0]) if not entry.is_empty() else 0
 	var icon: SpriteData = ItemSlot.get_icon(item_id) if item_id != 0 else null
-	if icon != null:
-		held.draw_texture(icon.texture, held.get_global_mouse_position() + HELD_OFFSET - Vector2(icon.origin),
-				Color(1, 1, 1, HELD_ALPHA))
+	show_held_icon(held, icon, held.get_global_mouse_position() + HELD_OFFSET, HELD_ALPHA)
+
+## The held item's icon on the Held layer, a [TextureRect] made on first use; hidden when nothing is held.
+static func show_held_icon(held: Control, icon: SpriteData, at: Vector2, alpha: float) -> void:
+	var shown: TextureRect = held.get_node_or_null(^"Icon")
+	if shown == null:
+		shown = TextureRect.new()
+		shown.name = "Icon"
+		shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		held.add_child(shown)
+	shown.visible = icon != null
+	if icon == null:
+		return
+	shown.texture = icon.texture
+	shown.size = icon.texture.get_size()
+	shown.position = at - Vector2(icon.origin)
+	shown.modulate.a = alpha
+

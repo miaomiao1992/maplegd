@@ -365,7 +365,6 @@ func _ready() -> void:
 		if not visible:
 			end_palette_mode())
 	position = DEFAULT_POSITION
-	get_node(HELD).draw.connect(_draw_held)
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_slots())
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
 	if close != null:
@@ -442,7 +441,7 @@ func _show_slots() -> void:
 		slot_node.dimmed = _palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0 \
 				and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
-	(get_node(HELD) as CanvasItem).queue_redraw()
+	_show_held()
 
 
 ## The "cooltime" frame for item [param item_id] (frame = (cd − remaining) / cd · 15), or null when it has no
@@ -465,21 +464,19 @@ func _get_cooldown_frame(item_id: int) -> SpriteData:
 	return frames.frames[index]
 
 
-func _draw_held() -> void:
-	if _held_slot == 0:
-		return
+## The dragged copy at 50 % alpha under the cursor; the slot keeps showing the item (ui.md "Dragging").
+func _show_held() -> void:
 	var held: Control = get_node(HELD)
-	var icon: SpriteData = ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0]))
-	if icon != null:
-		var base: Vector2 = held.get_global_mouse_position() + HELD_OFFSET
-		# The dragged copy at 50 % alpha; the slot keeps drawing the item (ui.md "Dragging").
-		held.draw_texture(icon.texture, base - Vector2(icon.origin), Color(1, 1, 1, EquipmentWindow.HELD_ALPHA))
+	var icon: SpriteData = ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0])) \
+			if _held_slot != 0 and inventory.get(current_tab, {}).has(_held_slot) else null
+	EquipmentWindow.show_held_icon(held, icon, held.get_global_mouse_position() + HELD_OFFSET,
+			EquipmentWindow.HELD_ALPHA)
 
 
 func _process(_delta: float) -> void:
 	_update_tool_tip()
 	if _held_slot != 0:
-		(get_node(HELD) as CanvasItem).queue_redraw()
+		_show_held()
 	if not _cooldowns.is_empty() and visible:
 		_show_slots()
 

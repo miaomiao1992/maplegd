@@ -40,7 +40,7 @@ const UNARMED: String = "Disable/1"
 var binding: Array = [KeyMapData.Type.NONE, 0]:
 	set(value):
 		binding = value
-		queue_redraw()
+		_queue_repaint()
 ## The key binding image (for the function icons).
 var layout: UiLayoutData
 ## The character's items (tab → slot → [item id, count]) and stats, for counts and usability.
@@ -53,10 +53,28 @@ var cooldowns: Dictionary[int, Array] = {}
 var gray_copy: bool = false:
 	set(value):
 		gray_copy = value
-		queue_redraw()
+		_queue_repaint()
 
 var _effect := UiAnimation.new()
 var _unarmed := TextureRect.new()
+
+
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
 
 
 func _init() -> void:
@@ -106,7 +124,10 @@ static func get_icon(key_binding: Array, key_layout: UiLayoutData, use_disabled:
 	return null
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var type: int = int(binding[0])
 	if type == KeyMapData.Type.NONE:
 		return
@@ -117,17 +138,17 @@ func _draw() -> void:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
-	draw_texture(sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
+	UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
 	if count >= 0 and not grayed and not gray_copy:
-		_draw_count(mini(count, MAX_COUNT))
+		_add_count(mini(count, MAX_COUNT))
 	# Cash items carry the "C" badge here too (KeySlotRenderer draws through the shared icon drawer).
 	if type == KeyMapData.Type.ITEM and ItemSlot.is_cash(int(binding[1])):
 		var item_layout: UiLayoutData = Assets.ui_layout(ItemSlot.ITEM_UI)
 		var cash: SpriteData = item_layout.get_canvas(ItemSlot.CASH_BADGE) if item_layout != null else null
 		if cash != null:
-			draw_texture(cash.texture, SIZE - Vector2(cash.origin))
+			UiNodeCanvas.texture(_canvas, cash.texture, SIZE - Vector2(cash.origin))
 	if quick_slot and type == KeyMapData.Type.SKILL:
-		_draw_cooldown()
+		_add_cooldown()
 
 
 ## Chairs (301xxxx) and emotion items (516xxxx) gray out at 0 (KeySlotRenderer__DrawIcon_q).
@@ -139,7 +160,7 @@ static func _grays_when_empty(item_id: int) -> bool:
 
 func _process(_delta: float) -> void:
 	if quick_slot and int(binding[0]) == KeyMapData.Type.SKILL and cooldowns.has(int(binding[1])):
-		queue_redraw()
+		_queue_repaint()
 	_show_final_attack()
 
 
@@ -156,7 +177,7 @@ func _show_final_attack() -> void:
 
 
 ## The sweep and the time left of the skill's cooldown, if it has one running.
-func _draw_cooldown() -> void:
+func _add_cooldown() -> void:
 	var cooldown: Array = cooldowns.get(int(binding[1]), [])
 	if cooldown.is_empty():
 		return
@@ -168,20 +189,20 @@ func _draw_cooldown() -> void:
 	var frame: int = clampi(int(float(total - left) / total * SWEEP_LAST_FRAME), 0, SWEEP_LAST_FRAME)
 	var sweep: SpriteData = sweep_layout.get_named_frame(SWEEP, str(frame)) if sweep_layout != null else null
 	if sweep != null and sweep.texture != null:
-		draw_texture(sweep.texture, -Vector2(sweep.origin))
+		UiNodeCanvas.texture(_canvas, sweep.texture, -Vector2(sweep.origin))
 	if left >= 60000:
 		@warning_ignore("integer_division")
-		_draw_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
+		_add_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
 	elif left >= 1000:
 		@warning_ignore("integer_division")
-		_draw_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE,
+		_add_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE,
 				COOLDOWN_OVERLAP, true)
 
 
 ## [param text]'s digits from [param digits_path] of [param digits], [param overlap] px into each other: centered in
 ## the slot ([param centered]: at (1 + (32 − w) / 2, (32 − h) / 2 + 1)), else right-aligned to
 ## [constant MINUTES_RIGHT] at [constant MINUTES_TOP].
-func _draw_number(text: String, digits: UiLayoutData, digits_path: String, overlap: float, centered: bool) -> void:
+func _add_number(text: String, digits: UiLayoutData, digits_path: String, overlap: float, centered: bool) -> void:
 	if digits == null:
 		return
 	var glyphs: Array[Texture2D] = []
@@ -199,7 +220,7 @@ func _draw_number(text: String, digits: UiLayoutData, digits_path: String, overl
 	if centered:
 		at = Vector2(1.0 + floorf((SIZE.x - width) / 2.0), floorf((SIZE.y - height) / 2.0) + 1.0)
 	for glyph: Texture2D in glyphs:
-		draw_texture(glyph, at)
+		UiNodeCanvas.texture(_canvas, glyph, at)
 		at.x += glyph.get_width() - overlap
 
 
@@ -218,7 +239,7 @@ func _can_use_skill() -> bool:
 	return stats != null and int(stats.skills.get(int(binding[1]), 0)) > 0
 
 
-func _draw_count(count: int) -> void:
+func _add_count(count: int) -> void:
 	var digits: UiLayoutData = Assets.ui_layout(DIGITS_UI)
 	if digits == null:
 		return
@@ -227,5 +248,5 @@ func _draw_count(count: int) -> void:
 		var glyph: SpriteData = digits.get_canvas("%s/%s" % [DIGITS, digit])
 		if glyph == null or glyph.texture == null:
 			continue
-		draw_texture(glyph.texture, Vector2(x, COUNT_AT.y) - Vector2(glyph.origin))
+		UiNodeCanvas.texture(_canvas, glyph.texture, Vector2(x, COUNT_AT.y) - Vector2(glyph.origin))
 		x += glyph.texture.get_width()
