@@ -14,10 +14,9 @@ extends Node
 
 ## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off.
 const APP_ID: String = "1563494125100339200"
-## The player's choice: the Options Social tab's "Discord" check ([GameOptions] "discord_presence"), off by default
-## (the user, 2026-10-25), checked about once a second so a change turns presence on or off at once.
-const OPTION_KEY: String = "discord_presence"
-const ENABLE_CHECK_S: float = 1.0
+## The player's choice: the Options Social tab's "Discord" check ([constant GameOptions.DISCORD_PRESENCE]), off by
+## default (the user, 2026-10-25); a change turns presence on or off at once. Off until the options are loaded.
+const OPTION_KEY: StringName = GameOptions.DISCORD_PRESENCE
 const MIN_SEND_INTERVAL_S: float = 4.0
 const SETTLE_S: float = 0.5
 const PARTY_MAX: int = 6
@@ -54,7 +53,8 @@ var _login_channel: int = -1
 var _dirty: bool = false
 var _dirty_since_s: float = 0.0
 var _last_sent_s: float = -INF
-var _enable_checked_s: float = -INF
+## The options whose Discord check is followed (null before they are loaded).
+var _options: GameOptions
 
 
 ## The autoload, or null where it isn't loaded.
@@ -65,13 +65,12 @@ static func of(node: Node) -> DiscordPresenceNode:
 func _ready() -> void:
 	if APP_ID.is_empty():
 		set_process(false)
+		return
+	GameOptions.events.instance_set.connect(_watch_options)
+	_watch_options(GameOptions.get_loaded())
 
 
 func _process(_delta: float) -> void:
-	var now_s: float = _now_s()
-	if now_s - _enable_checked_s >= ENABLE_CHECK_S:
-		_enable_checked_s = now_s
-		_apply_enabled(_is_enabled())
 	if not _dirty or _client == null:
 		return
 	var now: float = _now_s()
@@ -203,8 +202,25 @@ static func _now_s() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-static func _is_enabled() -> bool:
-	return GameOptions.instance != null and GameOptions.instance.get_value(OPTION_KEY) != 0
+## Follows [param options]' Discord check (null: not loaded yet, so presence stays off).
+func _watch_options(options: GameOptions) -> void:
+	if _options != null:
+		_options.changed.disconnect(_on_option_changed)
+		_options.applied.disconnect(_follow_option)
+	_options = options
+	if options != null:
+		options.changed.connect(_on_option_changed)
+		options.applied.connect(_follow_option)
+	_follow_option()
+
+
+func _on_option_changed(key: String) -> void:
+	if key == OPTION_KEY:
+		_follow_option()
+
+
+func _follow_option() -> void:
+	_apply_enabled(_options != null and _options.is_on(OPTION_KEY))
 
 
 ## Connects (sending the current activity soon) or disconnects as the option says.

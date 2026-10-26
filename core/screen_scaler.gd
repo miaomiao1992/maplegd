@@ -45,9 +45,9 @@ func _input(event: InputEvent) -> void:
 	var alt_enter: bool = (
 		key != null and key.pressed and not key.echo and key.alt_pressed and key.keycode in [KEY_ENTER, KEY_KP_ENTER]
 	)
-	if alt_enter and GameOptions.get_options().is_on("windowed_hotkey"):
+	if alt_enter and GameOptions.get_options().is_on(GameOptions.WINDOWED_HOTKEY):
 		var options: GameOptions = GameOptions.get_options()
-		options.set_value("fullscreen", 0 if options.is_on("fullscreen") else 1)
+		options.set_value(GameOptions.FULLSCREEN, 0 if options.is_on(GameOptions.FULLSCREEN) else 1)
 		options.apply_display()
 		options.save()
 		get_viewport().set_input_as_handled()
@@ -77,7 +77,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var options: GameOptions = GameOptions.get_options()
 	var next: Vector2i = ScreenResolution.get_next(ScreenResolution.resolution)
-	options.set_value("resolution", ScreenResolution.RESOLUTIONS.find(next))
+	options.set_value(GameOptions.RESOLUTION, ScreenResolution.RESOLUTIONS.find(next))
 	options.apply_display()
 	get_viewport().set_input_as_handled()
 
