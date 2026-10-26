@@ -94,7 +94,7 @@ func contract(kind: int, fields: Dictionary) -> int:
 
 ## The contract's result (72): a success plays the stamp, a failure closes it.
 func contract_result(success: bool) -> void:
-	session.send_to_client(Packet.npc_dialog(npc_id, CONTRACT_RESULT, "", { "success": success }))
+	session.send_to_client(NpcPackets.npc_dialog(npc_id, CONTRACT_RESULT, "", { "success": success }))
 
 
 ## Sends a dialog and waits for its answer (null once the conversation has ended).
@@ -102,7 +102,7 @@ func _ask(type: int, text: String, extra: Dictionary = { }) -> Variant:
 	if ended:
 		return null
 	pending_type = type
-	session.send_to_client(Packet.npc_dialog(npc_id, type, text, extra))
+	session.send_to_client(NpcPackets.npc_dialog(npc_id, type, text, extra))
 	var answer: Variant = await replied
 	pending_type = 0
 	if answer == null:

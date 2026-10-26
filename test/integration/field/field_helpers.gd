@@ -155,7 +155,7 @@ static func npc_position(map_id: int, npc_id: int) -> Vector2i:
 ## A talk request to NPC [param npc_id] of [param map_id], standing on it.
 static func talk(map_id: int, npc_id: int) -> Dictionary:
 	var at: Vector2i = npc_position(map_id, npc_id)
-	return Packet.npc_talk(npc_id, at.x, at.y)
+	return NpcPackets.npc_talk(npc_id, at.x, at.y)
 
 
 ## A transfer through [param portal_name] of [param map_id], standing on it.

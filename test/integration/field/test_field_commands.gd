@@ -109,7 +109,7 @@ func test_goto_a_place_or_a_list() -> void:
 	assert_eq(int(menu["npc_id"]), ServerCommands.GOTO_NPC)
 	assert_eq(int(menu["type"]), NpcDialogs.ASK_MENU)
 	assert_snapshot("field/commands_goto_menu", menu["text"])
-	harness.send(admin, Packet.npc_dialog_reply(NpcDialogs.ASK_MENU, 4))
+	harness.send(admin, NpcPackets.npc_dialog_reply(NpcDialogs.ASK_MENU, 4))
 	assert_has(harness.step(admin), TransferPackets.set_field(10003000, ""), "Kerning City")
 
 

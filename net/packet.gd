@@ -983,22 +983,6 @@ static func mob_stat_reset(mob_id: int, stats: Dictionary, dots: Array = []) -> 
 	return { "op": MOB_STAT_RESET, "id": mob_id, "stats": stats, "dots": dots }
 
 
-static func npc_talk(npc_id: int, x: int, y: int) -> Dictionary:
-	return { "op": NPC_TALK, "npc_id": npc_id, "x": x, "y": y }
-
-
-## A script dialog of [param type] ([NpcScript] constants) from [param npc_id]: [param text] and [param extra]
-## (Say: prev / next; AskNumber: default / min / max; AskText: default / min / max; param bits as "param").
-static func npc_dialog(npc_id: int, type: int, text: String, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": NPC_DIALOG, "npc_id": npc_id, "type": type, "text": text }
-	message.merge(extra)
-	return message
-
-
-static func npc_dialog_reply(type: int, answer: Variant) -> Dictionary:
-	return { "op": NPC_DIALOG_REPLY, "type": type, "answer": answer }
-
-
 static func quest_clear_effect() -> Dictionary:
 	return { "op": USER_EFFECT, "type": USER_EFFECT_QUEST_CLEAR }
 

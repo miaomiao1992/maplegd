@@ -151,7 +151,7 @@ func _talk_to(npc: Npc) -> bool:
 		if ShopTableData.is_shop(npc.template_id) and field.is_battle_locked():
 			return true
 		field.connection.send(
-			Packet.npc_talk(npc.template_id, int(field.player.controller.x), int(field.player.controller.y))
+			NpcPackets.npc_talk(npc.template_id, int(field.player.controller.x), int(field.player.controller.y))
 		)
 	return true
 
@@ -180,7 +180,7 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	hud.show_npc_dialog(
 		dialog,
 		func(answered_type: int, answer: Variant) -> void:
-			send(Packet.npc_dialog_reply(answered_type, answer)),
+			send(NpcPackets.npc_dialog_reply(answered_type, answer)),
 	)
 
 
@@ -188,7 +188,7 @@ func _show_npc_dialog(message: Dictionary) -> void:
 func _show_beauty_dialog(message: Dictionary) -> void:
 	var type: int = int(message["type"])
 	var reply: Callable = func(value: Variant) -> void:
-		send(Packet.npc_dialog_reply(type, value))
+		send(NpcPackets.npc_dialog_reply(type, value))
 	if type == NpcDialogs.STYLE_CHOICE:
 		var dialog := BeautyChoiceDialog.create(
 			int(message["npc_id"]),
@@ -224,7 +224,7 @@ func _show_contract(message: Dictionary) -> void:
 	_contract.clerk_name = clerk.npc_name if clerk != null else ""
 	_contract.answered.connect(
 		func(accepted: bool) -> void:
-			send(Packet.npc_dialog_reply(type, 1 if accepted else 0)),
+			send(NpcPackets.npc_dialog_reply(type, 1 if accepted else 0)),
 	)
 	hud.show_dialog(_contract)
 

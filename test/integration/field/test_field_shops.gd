@@ -61,8 +61,8 @@ func test_talking_to_a_shop_npc_opens_its_shop() -> void:
 func test_talk_out_of_range_or_to_an_absent_npc_does_nothing() -> void:
 	var session: ClientSession = harness.join("Far", DEPARTMENT_STORE)
 	var at: Vector2i = Helpers.npc_position(DEPARTMENT_STORE, STORE_NPC)
-	harness.send(session, Packet.npc_talk(STORE_NPC, at.x + ServerNpcs.TALK_RANGE, at.y))
-	harness.send(session, Packet.npc_talk(WEAPON_NPC, at.x, at.y))
+	harness.send(session, NpcPackets.npc_talk(STORE_NPC, at.x + ServerNpcs.TALK_RANGE, at.y))
+	harness.send(session, NpcPackets.npc_talk(WEAPON_NPC, at.x, at.y))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.shop_npc, 0)
 

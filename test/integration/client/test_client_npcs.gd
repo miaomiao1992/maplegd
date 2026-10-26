@@ -148,7 +148,7 @@ func test_second_dialog_while_one_is_open_is_ignored() -> void:
 	Helpers.chat_with(client, Helpers.CAB)
 	var first: NpcDialog = client.field.hud.npc_dialog
 	Helpers.own_session(client).send_to_client(
-		Packet.npc_dialog(Helpers.CAB, NpcDialogs.SAY, "Another line", { })
+		NpcPackets.npc_dialog(Helpers.CAB, NpcDialogs.SAY, "Another line", { })
 	)
 	client.step(3)
 	assert_same(client.field.hud.npc_dialog, first)

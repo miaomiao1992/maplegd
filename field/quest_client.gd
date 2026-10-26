@@ -85,7 +85,7 @@ func set_up_dialogs() -> void:
 	field.quest_dialogs.talk_to_script = func(npc_id: int) -> void:
 		if field.connection != null and field.player != null:
 			field.connection.send(
-				Packet.npc_talk(npc_id, int(field.player.controller.x), int(field.player.controller.y))
+				NpcPackets.npc_talk(npc_id, int(field.player.controller.x), int(field.player.controller.y))
 			)
 
 
