@@ -1,5 +1,5 @@
 ## Aurora Stamps (decomp/spec/items.md 7, 10 "Aurora Stamps"; Nexon's Aurora Stamp Shop Season 1): a crate item not
-## yet worn (its data's [constant ServerCrates.EXCHANGEABLE_KEY]) is traded for one stamp 2430044 by right-clicking it
+## yet worn (its data's [constant Crates.EXCHANGEABLE_KEY]) is traded for one stamp 2430044 by right-clicking it
 ## in the Deco tab (the client asks first); equipping it ends that. Double-clicking the stamps opens the stamp shop
 ## (a server script, [AuroraStampShopScript]); its exchange coupons 2430045 / 2430046 are script items that give a
 ## Mystery Palette / Palette Cleanser with 30 days. The result of each is a plain inventory change.

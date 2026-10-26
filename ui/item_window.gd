@@ -1026,7 +1026,7 @@ func _try_cash_item(slot: int) -> void:
 	if BeautyAlbum.FILMS.has(item_id):
 		film_used.emit(slot, item_id)
 		return
-	if ServerCrates.is_crate(item_id):
+	if Crates.is_crate(item_id):
 		crate_used.emit(slot, item_id)
 		return
 	if (Pets.is_pet(item_id) or item_id in [Pets.NAME_TAG, Pets.WATER_OF_LIFE] or Pets.get_skill_flag(item) != 0):

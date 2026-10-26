@@ -190,7 +190,7 @@ static func has_aurora_badge(id: int, item_data: Dictionary) -> bool:
 	var item: ItemData = Assets.item(id)
 	return (
 		item != null and int(item.info.get("colorvar", 0)) != 0
-		and not bool(item_data.get(ServerCrates.EXCHANGEABLE_KEY, false))
+		and not bool(item_data.get(Crates.EXCHANGEABLE_KEY, false))
 	)
 
 

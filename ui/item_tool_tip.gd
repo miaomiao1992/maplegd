@@ -393,7 +393,7 @@ func _lay_out() -> void:
 			flags.append(flag[1])
 	# Cash equipment can't be traded either (live: the Red Ribbon shows "Untradable" without tradeBlock); a crate item
 	# not yet worn can, and shows SP 6260 instead (its flag text isn't pinned: none, M).
-	var exchangeable: bool = bool(instance.get(ServerCrates.EXCHANGEABLE_KEY, false))
+	var exchangeable: bool = bool(instance.get(Crates.EXCHANGEABLE_KEY, false))
 	if exchangeable:
 		pass
 	elif int(item.info.get("cash", 0)) != 0 and not flags.has(UNTRADABLE):

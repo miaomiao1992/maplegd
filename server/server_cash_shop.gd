@@ -35,10 +35,6 @@ const LOCKER_SIZE: int = 300
 ## Expiry is checked this often (server ms).
 const EXPIRY_CHECK_MS: int = 1000
 const DAY_MS: int = 86400000
-## The Mystery Fashion Crates' contents and rates (CW's are server data; tools/crate_lists.py).
-const CRATES_PATH: String = "res://server/data/crates.json"
-
-static var _crates: Dictionary = { }
 
 
 ## The converted catalog ([method CashShopData.get_catalog]; kept for the checkout window).
@@ -46,26 +42,16 @@ static func get_catalog() -> CashShopData:
 	return CashShopData.get_catalog()
 
 
-## The crates' contents: crate item id → [{"item_id", "rate" (percent), "gender" (0 male, 1 female, 2 both)}] in
-## the published order (cached).
+## The crates' contents ([method Crates.get_crates]; kept for the tests).
 static func get_crates() -> Dictionary:
-	if _crates.is_empty():
-		var file := FileAccess.open(CRATES_PATH, FileAccess.READ)
-		if file == null:
-			push_warning("Missing crate lists: " + CRATES_PATH)
-			return _crates
-		var parsed: Variant = JSON.parse_string(file.get_as_text())
-		if parsed is Dictionary:
-			for key: Variant in parsed:
-				_crates[int(key)] = parsed[key]
-	return _crates
+	return Crates.get_crates()
 
 
 ## The stage's crate lists (spec 7: per crate the male and the female items, in order): crate id → {"male": [ids],
 ## "female": [ids]}.
 static func get_crate_lists() -> Dictionary:
 	var lists: Dictionary = { }
-	var crates: Dictionary = get_crates()
+	var crates: Dictionary = Crates.get_crates()
 	for crate_id: Variant in crates:
 		var male: Array[int] = []
 		var female: Array[int] = []

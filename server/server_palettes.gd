@@ -30,7 +30,7 @@ static func get_refusal(palette_id: int, entry: Array) -> String:
 		item == null or item_id < 1000000 or item_id >= 2000000 or int(item.info.get("cash", 0)) == 0
 		or EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP or EquipSlots.get_family(item_id) == RING_FAMILY
 		or int(item.info.get("noPrism", 0)) != 0 or int(item.info.get("noTradeLimitCash", 0)) != 0
-		or bool(data.get(ServerCrates.EXCHANGEABLE_KEY, false)) or int(data.get(CashShopRules.EXPIRE_KEY, 0)) > 0
+		or bool(data.get(Crates.EXCHANGEABLE_KEY, false)) or int(data.get(CashShopRules.EXPIRE_KEY, 0)) > 0
 	):
 		return refusal
 	if palette_id == MYSTERY_PALETTE and int(item.info.get("colorvar", 0)) != 1:

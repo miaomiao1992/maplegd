@@ -3,23 +3,17 @@
 ## needs a free Deco slot (the client asks first, SP 1253). Every crate gives one item of the opener's gender, picked
 ## by Nexon's published rates ([method ServerCashShop.get_crates]); its tier (0 common, 1 advanced) is the server's
 ## choice: the clone marks the crate's lowest-rate items advanced (the RE's L rule). A won item is exchangeable for
-## Aurora Stamps until it's worn ([constant EXCHANGEABLE_KEY] in its data). The result lists the items with their
+## Aurora Stamps until it's worn ([constant Crates.EXCHANGEABLE_KEY] in its data). The result lists the items with their
 ## tiers and the crates left.
 class_name ServerCrates
 extends RefCounted
 
+## Aliases of [Crates] kept for the tests and files being edited elsewhere.
+const NOT_A_CRATE: int = Crates.NOT_A_CRATE
+const NO_ROOM: int = Crates.NO_ROOM
+const EXCHANGEABLE_KEY: String = Crates.EXCHANGEABLE_KEY
+
 const MAX_DRAW: int = 5
-## Failure reasons.
-const NOT_A_CRATE: int = 1
-const NO_ROOM: int = 2
-## The won item's data flag: it can still be traded for Aurora Stamps (CW: the server's attribute bits 0x10 and
-## 0x200, cleared when worn).
-const EXCHANGEABLE_KEY: String = "exchangeable"
-
-
-## Whether [param item_id] is a crate with known contents.
-static func is_crate(item_id: int) -> bool:
-	return ServerCashShop.get_crates().has(item_id)
 
 
 ## In the Cash Shop: opens [param count] crates of the kind of locker record [param serial] (that record first, then
@@ -33,10 +27,12 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 	count = clampi(count, 1, MAX_DRAW)
 	var owned: int = _count_in_locker(locker, crate_id)
 	if (
-		not session.in_cash_shop or not is_crate(crate_id) or owned < count
-		or locker.size() + count > ServerCashShop.LOCKER_SIZE
+		not session.in_cash_shop or not Crates.is_crate(crate_id)
+		or owned < count or locker.size() + count > ServerCashShop.LOCKER_SIZE
 	):
-		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
+		session.send_to_client(
+			Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NOT_A_CRATE })
+		)
 		return
 	# The named record first, then the others in locker order.
 	var order: Array = locker.filter(
@@ -63,7 +59,7 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 		if item == null:
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
-		stats[EXCHANGEABLE_KEY] = true
+		stats[Crates.EXCHANGEABLE_KEY] = true
 		locker.append(
 			{
 				"serial": GameServer.make_serial(server.random),
@@ -100,8 +96,10 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 	var cash: Dictionary = inventory.tabs[ItemData.Tab.CASH]
 	var crate_id: int = int((cash.get(slot, [0]) as Array)[0])
 	count = clampi(count, 1, MAX_DRAW)
-	if session.in_cash_shop or slot < 1 or not is_crate(crate_id) or inventory.count_item(crate_id) < count:
-		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
+	if session.in_cash_shop or slot < 1 or not Crates.is_crate(crate_id) or inventory.count_item(crate_id) < count:
+		session.send_to_client(
+			Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NOT_A_CRATE })
+		)
 		return
 	var free: int = 0
 	for deco_slot: int in range(1, inventory.get_slot_count(ItemData.Tab.DECO) + 1):
@@ -109,7 +107,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 			free += 1
 	if free < count:
 		session.send_to_client(
-			Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NO_ROOM, "count": count })
+			Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NO_ROOM, "count": count })
 		)
 		return
 	# The crates: the clicked stack first, then the others (take() keeps each stack's expiry).
@@ -138,7 +136,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		if item == null:
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
-		stats[EXCHANGEABLE_KEY] = true
+		stats[Crates.EXCHANGEABLE_KEY] = true
 		var added: Dictionary = inventory.add(item_id, 1, 1, stats)
 		changed_deco.merge(added, true)
 		won.append([item_id, int(pick.get("tier", 0))])
@@ -154,7 +152,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 
 ## One item of [param crate_id] for [param gender] (0 male, 1 female), weighted by its rate: {"item_id", "tier"}.
 static func pick_item(crate_id: int, gender: int, random: RandomNumberGenerator = null) -> Dictionary:
-	var entries: Array = ServerCashShop.get_crates().get(crate_id, [])
+	var entries: Array = Crates.get_crates().get(crate_id, [])
 	var lowest: float = INF
 	var total: float = 0.0
 	var fitting: Array = []
@@ -175,3 +173,8 @@ static func pick_item(crate_id: int, gender: int, random: RandomNumberGenerator 
 			chosen = entry
 			break
 	return { "item_id": int(chosen["item_id"]), "tier": 1 if float(chosen.get("rate", 0.0)) <= lowest else 0 }
+
+
+## Forwards to [Crates] for the tests and files being edited elsewhere.
+static func is_crate(item_id: int) -> bool:
+	return Crates.is_crate(item_id)

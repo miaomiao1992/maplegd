@@ -11,4 +11,4 @@ const CLEANSER_COUPON: int = 2430046
 
 ## Whether [param entry] (an inventory entry) can still be traded for a stamp.
 static func is_exchangeable(entry: Array) -> bool:
-	return entry.size() > 2 and bool((entry[2] as Dictionary).get(ServerCrates.EXCHANGEABLE_KEY, false))
+	return entry.size() > 2 and bool((entry[2] as Dictionary).get(Crates.EXCHANGEABLE_KEY, false))

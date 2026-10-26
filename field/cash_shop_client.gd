@@ -170,9 +170,7 @@ func handle(message: Dictionary) -> bool:
 					CashShopData.get_catalog().commodities.get(int(message.get("sn", 0)), { }) as Dictionary
 				).get("ItemId", 0)
 			)
-			_bought_crate = (
-				bought_item if ServerCrates.is_crate(bought_item) and _bought_crate in [0, bought_item] else -1
-			)
+			_bought_crate = (bought_item if Crates.is_crate(bought_item) and _bought_crate in [0, bought_item] else -1)
 			# A limited commodity's count is asked again after a purchase.
 			_bought_counts.erase(int(message.get("sn", 0)))
 			locker.append_array(message.get("records", []))
@@ -227,7 +225,7 @@ func handle(message: Dictionary) -> bool:
 			_show_crate_result(int(message.get("crate_id", 0)), message.get("items", []), int(message.get("left", 0)))
 		CashShopRules.Event.CRATE_FAILED:
 			_crate_pending = false
-			if int(message.get("reason", 0)) == ServerCrates.NO_ROOM:
+			if int(message.get("reason", 0)) == Crates.NO_ROOM:
 				_hud.show_notice(DECO_FULL % int(message.get("count", 1)))
 		CashShopRules.Event.DELETED:
 			_locker_pending = false
