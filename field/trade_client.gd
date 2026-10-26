@@ -37,7 +37,6 @@ const QUANTITY_DIGITS: int = 10
 const MESO_DIGITS: int = 12
 const REQUEST_GAP_MS: int = 500
 
-## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
 ## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
 var chat_records: Array[Dictionary] = []
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.

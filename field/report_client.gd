@@ -3,7 +3,7 @@
 ## closed, no limit), tracks the up-to-3 users who recently left the map, and after the window's checks does the
 ## closed / yourself checks, picks the records and sends the report; the result is a modal notice.
 class_name ReportClient
-extends RefCounted
+extends FieldClient
 
 const RECENT_MAX: int = 3
 ## The records' estimated size cap: name + text + extra + 7 per line (social.md "Report" 6).
@@ -31,22 +31,9 @@ var used: int = 0
 var is_open: bool = false
 ## [name, left at ms], newest first.
 var recent: Array = []
-var _hud: Hud
-var _send: Callable
-var _get_own_name: Callable
-var _get_map_users: Callable
 var _window: ReportWindow
 ## The open window's attached chat records.
 var _records: Array[Dictionary] = []
-
-
-## [param send] sends a message; [param get_own_name] gives the character's name; [param get_map_users] the names of
-## the other users on the map.
-func _init(hud: Hud, send: Callable, get_own_name: Callable, get_map_users: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_own_name = get_own_name
-	_get_map_users = get_map_users
 
 
 ## Opens the window with [param records] (the entry point's chat: {"sender", "text", "kind"}) and [param prefilled]
@@ -56,7 +43,7 @@ func open(records: Array[Dictionary], prefilled: String = "") -> void:
 		return
 	_records = records.duplicate()
 	_window = ReportWindow.create()
-	var own: String = _get_own_name.call()
+	var own: String = field.player_stats.character_name
 	var senders: Array[String] = []
 	for record: Dictionary in _records:
 		var sender: String = str(record.get("sender", ""))
@@ -67,13 +54,13 @@ func open(records: Array[Dictionary], prefilled: String = "") -> void:
 			senders.append(sender)
 	_window.chat_senders = senders
 	var users: Array[String] = []
-	users.assign(_get_map_users.call())
+	users.assign(_get_map_users())
 	_window.map_users = users
 	_window.recent_users = recent.duplicate(true)
 	_window.prefilled = prefilled
-	_window.notice_wanted.connect(_hud.show_notice)
+	_window.notice_wanted.connect(hud.show_notice)
 	_window.submitted.connect(_submit)
-	_hud.show_dialog(_window)
+	hud.show_dialog(_window)
 	_window.set_count(used, limit if limit > 0 else -1)
 
 
@@ -94,8 +81,16 @@ func on_user_entered(user_name: String) -> void:
 
 
 ## A map change clears the recently-left list (M).
-func on_map_changed() -> void:
+func on_map_left() -> void:
 	recent.clear()
+
+
+## The names of the other users on the map.
+func _get_map_users() -> Array[String]:
+	var names: Array[String] = []
+	for remote_character: RemoteCharacter in field.remote_characters.values():
+		names.append(remote_character.character_name)
+	return names
 
 
 func register(router: MessageRouter) -> void:
@@ -115,28 +110,28 @@ func _on_report_result(message: Dictionary) -> void:
 		limit = int(message.get("limit", limit))
 		used = int(message.get("used", used))
 		var left: int = maxi(limit - used, 0)
-		_hud.show_notice(SUCCESS % left if left > 0 else SUCCESS_LAST)
+		hud.show_notice(SUCCESS % left if left > 0 else SUCCESS_LAST)
 	elif code == Packet.REPORT_HOURS:
-		_hud.show_notice(FAILURES[code] % [int(message.get("from", 0)), int(message.get("to", 0))])
+		hud.show_notice(FAILURES[code] % [int(message.get("from", 0)), int(message.get("to", 0))])
 	elif FAILURES.has(code):
-		_hud.show_notice(FAILURES[code])
+		hud.show_notice(FAILURES[code])
 
 
 ## The window passed its checks and closed: reporting closed or yourself stop here (nothing sent); else the report
 ## goes out with the records chat reasons carry.
 func _submit(reason: int, target: String, details: String) -> void:
 	if not is_open:
-		_hud.show_notice(CLOSED)
+		hud.show_notice(CLOSED)
 		return
-	if target == _get_own_name.call():
-		_hud.show_notice(SELF)
+	if target == field.player_stats.character_name:
+		hud.show_notice(SELF)
 		return
 	var records: Array = (
 		[]
 		if reason in ReportWindow.MAP_REASONS
-		else pick_records(_records, target, _get_own_name.call())
+		else pick_records(_records, target, field.player_stats.character_name)
 	)
-	_send.call(Packet.report(reason, target, details, records))
+	send(Packet.report(reason, target, details, records))
 
 
 ## The lines a report carries (social.md "Report" 6): from the newest, chat lines (not whispers) by [param target]

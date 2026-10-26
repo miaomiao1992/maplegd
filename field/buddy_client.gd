@@ -3,7 +3,7 @@
 ## one), buddies' login notices, the add checks, buddy chat, the selected buddy's location and the blacklist checks
 ## other systems use.
 class_name BuddyClient
-extends RefCounted
+extends FieldClient
 
 ## The list or blacklist changed.
 signal changed
@@ -45,17 +45,14 @@ var entries: Array = []
 var invisible: bool = false
 ## [{"name", "memo"}].
 var blacklist: Array = []
-var _hud: Hud
-var _send: Callable
-var _get_character_name: Callable
+## The character's channel (ui/buddy_tab.gd reads it).
 var _get_channel: Callable
 
 
-func _init(hud: Hud, send: Callable, get_character_name: Callable, get_channel: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_character_name = get_character_name
-	_get_channel = get_channel
+func _init(owner: Field) -> void:
+	super(owner)
+	_get_channel = func() -> int:
+		return field.channel
 
 
 func is_online(entry: Dictionary) -> bool:
@@ -119,8 +116,8 @@ func _on_buddy_login(message: Dictionary) -> void:
 	if not GameOptions.get_options().is_on(GameOptions.FRIEND_LOGIN):
 		return
 	var buddy: String = str(message["name"])
-	_hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
-	_hud.chat_log.add_line(LOGIN_LINE % buddy, ChatType.SYSTEM)
+	hud.show_request_notice(buddy, LOGGED_IN, RequestNotice.LOGIN_ICON, RequestNotice.FRIEND_BACKGROUND, false)
+	hud.chat_log.add_line(LOGIN_LINE % buddy, ChatType.SYSTEM)
 
 
 func _on_buddy_location(message: Dictionary) -> void:
@@ -131,17 +128,17 @@ func _on_buddy_location(message: Dictionary) -> void:
 func add(name_text: String, group: String) -> void:
 	name_text = name_text.strip_edges()
 	if not WhisperClient._is_valid_name(name_text):
-		_hud.show_notice(INVALID_NAME)
+		hud.show_notice(INVALID_NAME)
 	elif find_entry(name_text).get("requested", false):
-		_hud.show_notice(ALREADY_WAITING)
+		hud.show_notice(ALREADY_WAITING)
 	elif not find_entry(name_text).is_empty():
-		_hud.show_notice(ALREADY_LISTED)
-	elif name_text.nocasecmp_to(str(_get_character_name.call())) == 0:
-		_hud.show_notice(SELF)
+		hud.show_notice(ALREADY_LISTED)
+	elif name_text.nocasecmp_to(field.player_stats.character_name) == 0:
+		hud.show_notice(SELF)
 	elif is_blacklisted(name_text):
-		_hud.show_notice(BLACKLISTED % name_text)
+		hud.show_notice(BLACKLISTED % name_text)
 	else:
-		_send.call(Packet.buddy_request(Packet.BUDDY_ADD, { "name": name_text, "group": group, "memo": "" }))
+		send(Packet.buddy_request(Packet.BUDDY_ADD, { "name": name_text, "group": group, "memo": "" }))
 
 
 ## Sends a buddy chat line to the buddies online on any channel, logging it at once (no balloon); with none, the
@@ -152,47 +149,47 @@ func send_chat(text: String) -> void:
 		if is_online(entry):
 			recipients.append(int(entry["id"]))
 	if recipients.is_empty():
-		_hud.chat_log.add_line(NO_BUDDIES, ChatType.BUDDY)
+		hud.chat_log.add_line(NO_BUDDIES, ChatType.BUDDY)
 		return
-	_send.call(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
-	_hud.chat_log.add_chat_line(
-		CHAT_LINE % [_get_character_name.call(), text],
+	send(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
+	hud.chat_log.add_chat_line(
+		CHAT_LINE % [field.player_stats.character_name, text],
 		ChatType.BUDDY,
-		_get_character_name.call(),
+		field.player_stats.character_name,
 		text,
 	)
 
 
 func request(action: int, extra: Dictionary = { }) -> void:
-	_send.call(Packet.buddy_request(action, extra))
+	send(Packet.buddy_request(action, extra))
 
 
 func _show_result(result: int, name_text: String) -> void:
 	match result:
 		Packet.BUDDY_RESULT_SENT:
-			_hud.chat_log.add_line(REQUEST_SENT % name_text, ChatType.SYSTEM)
+			hud.chat_log.add_line(REQUEST_SENT % name_text, ChatType.SYSTEM)
 		Packet.BUDDY_RESULT_DECLINED:
-			_hud.chat_log.add_line(DECLINED % name_text, ChatType.SYSTEM)
+			hud.chat_log.add_line(DECLINED % name_text, ChatType.SYSTEM)
 		Packet.BUDDY_RESULT_LIST_FULL:
-			_hud.show_notice(LIST_FULL)
+			hud.show_notice(LIST_FULL)
 		Packet.BUDDY_RESULT_THEIR_LIST_FULL:
-			_hud.show_notice(THEIR_LIST_FULL)
+			hud.show_notice(THEIR_LIST_FULL)
 		Packet.BUDDY_RESULT_ALREADY_BUDDY:
-			_hud.show_notice(ALREADY_BUDDY)
+			hud.show_notice(ALREADY_BUDDY)
 		Packet.BUDDY_RESULT_ALREADY_WAITING:
-			_hud.show_notice(ALREADY_WAITING)
+			hud.show_notice(ALREADY_WAITING)
 		Packet.BUDDY_RESULT_SELF:
-			_hud.show_notice(SELF)
+			hud.show_notice(SELF)
 		Packet.BUDDY_RESULT_GM:
-			_hud.show_notice(GM)
+			hud.show_notice(GM)
 		Packet.BUDDY_RESULT_NOT_REGISTERED:
-			_hud.show_notice(NOT_REGISTERED)
+			hud.show_notice(NOT_REGISTERED)
 		Packet.BUDDY_RESULT_BLACKLISTED:
-			_hud.show_notice(BLACKLISTED % name_text)
+			hud.show_notice(BLACKLISTED % name_text)
 		Packet.BUDDY_RESULT_NOT_ACCEPTING:
-			_hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatType.SYSTEM)
+			hud.chat_log.add_line(NOT_ACCEPTING % name_text, ChatType.SYSTEM)
 		_:
-			_hud.show_notice(UNKNOWN)
+			hud.show_notice(UNKNOWN)
 
 
 ## An incoming request: auto-declined without a notice from a blacklisted requester, else the fade notice whose OK
@@ -205,7 +202,7 @@ func _show_invite(requester_id: int, requester: String) -> void:
 	if not GameOptions.get_options().is_on(GameOptions.FRIEND_REQUEST):
 		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false, "auto": true })
 		return
-	var notice: RequestNotice = _hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
+	var notice: RequestNotice = hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
 	notice.answered.connect(
 		func(accepted: bool) -> void:
 			request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": accepted }),

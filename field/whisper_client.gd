@@ -2,7 +2,7 @@
 ## 10 names, newest first, filled by the name prompt, /w <name> and received whispers), sending (one at a time; no
 ## local echo: the sent line shows on the server's success), received lines, and GM find.
 class_name WhisperClient
-extends RefCounted
+extends FieldClient
 
 ## The chat target should switch to whispering [param partner].
 signal partner_chosen(partner: String)
@@ -38,17 +38,6 @@ var history: Array[String] = []
 var invisible: bool = false
 var _pending: bool = false
 var _pending_text: String = ""
-var _hud: Hud
-var _send: Callable
-var _get_character_name: Callable
-var _is_gm: Callable
-
-
-func _init(hud: Hud, send: Callable, get_character_name: Callable, is_gm: Callable) -> void:
-	_hud = hud
-	_send = send
-	_get_character_name = get_character_name
-	_is_gm = is_gm
 
 
 ## Runs a whisper slash command; false when [param line] isn't one.
@@ -63,14 +52,14 @@ func run_command(line: String) -> bool:
 				choose(history[0])
 		"/whisper", "/w", "/t":
 			if rest.is_empty():
-				_hud.ask_name(PROMPT, choose)
+				hud.ask_name(PROMPT, choose)
 			else:
 				# The whole rest is the name ("/w Name text" fails the name check).
 				choose(rest)
 		"/find":
 			# Open to everyone (the user's call; CW keeps it for GMs, players use the buddy list).
 			if not rest.is_empty():
-				_send.call(Packet.find(rest))
+				send(Packet.find(rest))
 		_:
 			return false
 	return true
@@ -82,17 +71,17 @@ func ask_for(name_text: String) -> void:
 	_remember(name_text)
 	# The prompt starts with it (M: CW's combo pre-selection).
 	NamePromptDialog.last_name = name_text
-	_hud.ask_name(PROMPT, choose)
+	hud.ask_name(PROMPT, choose)
 
 
 ## Makes [param name_text] the partner after the name checks, puts it first in the history and switches the target.
 func choose(name_text: String) -> void:
 	name_text = name_text.strip_edges()
 	if not _is_valid_name(name_text):
-		_hud.show_notice(INCORRECT_ID)
+		hud.show_notice(INCORRECT_ID)
 		return
-	if name_text.nocasecmp_to(str(_get_character_name.call())) == 0:
-		_hud.show_notice(SELF)
+	if name_text.nocasecmp_to(field.player_stats.character_name) == 0:
+		hud.show_notice(SELF)
 		return
 	_remember(name_text)
 	partner = name_text
@@ -112,9 +101,9 @@ func send_line(text: String) -> void:
 		return
 	_pending = true
 	_pending_text = text
-	_send.call(Packet.whisper(partner, text))
+	send(Packet.whisper(partner, text))
 	if not GameOptions.get_options().is_on(GameOptions.WHISPER):
-		_hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
+		hud.chat_log.add_line(OWN_BLOCKED, OWN_BLOCKED_TYPE)
 
 
 ## The whisper and find messages.
@@ -128,12 +117,12 @@ func _on_whisper_result(message: Dictionary) -> void:
 	_pending = false
 	var target: String = str(message["target"])
 	if bool(message.get("found", false)):
-		_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
+		hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
 	elif bool(message.get("blocked", false)):
-		_hud.chat_log.add_line(BLOCKED % target, ChatType.WHISPER)
+		hud.chat_log.add_line(BLOCKED % target, ChatType.WHISPER)
 	else:
 		# A failed whisper still echoes the line, then SP 133.
-		_hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
+		hud.chat_log.add_line(SENT_LINE % [target, _pending_text], ChatType.WHISPER)
 		_line(NOT_FOUND % target)
 
 
@@ -141,7 +130,7 @@ func _on_whisper_in(message: Dictionary) -> void:
 	var sender: String = str(message["name"])
 	# Whispers off: dropped and the sender told (ui-windows.md 73b); a GM's still arrives.
 	if not GameOptions.get_options().is_on(GameOptions.WHISPER) and not bool(message.get("gm", false)):
-		_send.call(Packet.whisper_block(sender))
+		send(Packet.whisper_block(sender))
 		return
 	_remember(sender)
 	var shown: String = (
@@ -149,7 +138,7 @@ func _on_whisper_in(message: Dictionary) -> void:
 		if bool(message.get("same_channel", true))
 		else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
 	)
-	_hud.chat_log.add_line(shown, ChatType.WHISPER)
+	hud.chat_log.add_line(shown, ChatType.WHISPER)
 
 
 func _show_find(message: Dictionary) -> void:
@@ -164,9 +153,9 @@ func _show_find(message: Dictionary) -> void:
 				if data != null
 				else str(message["map_id"])
 			)
-			if _is_gm.call():
+			if field.player_stats.is_gm():
 				where += " (%d)" % int(message["map_id"])
-			_hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatType.GRAY)
+			hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatType.GRAY)
 		Packet.FIND_OTHER_CHANNEL:
 			_line(FOUND_OTHER_CHANNEL % [target, _channel_name(message)])
 		Packet.FIND_CASH_SHOP:
@@ -202,4 +191,4 @@ static func _is_valid_name(name_text: String) -> bool:
 
 
 func _line(text: String) -> void:
-	_hud.chat_log.add_line(text, ChatType.SYSTEM)
+	hud.chat_log.add_line(text, ChatType.SYSTEM)

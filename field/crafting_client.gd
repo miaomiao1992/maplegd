@@ -242,8 +242,8 @@ func _begin_item() -> void:
 		_window.refresh()
 
 
-## Ends the craft here without telling the server (it has already stopped: a map change).
-func stop_local() -> void:
+## A map change: the craft ends here without telling the server (it has already stopped).
+func on_map_left() -> void:
 	if is_crafting():
 		_stop()
 

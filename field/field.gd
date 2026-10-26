@@ -300,6 +300,8 @@ var reactors: Dictionary[int, ReactorView] = { }
 var connection: ServerConnection
 ## Hands each server message to its handlers ([method _register_handlers]).
 var router := MessageRouter.new()
+## The field's parts in message order; their lifecycle hooks run in this order.
+var _clients: Array[FieldClient] = []
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
 static var server_address: String = ""
 ## The world the character plays in, its channels as the login's world list said (the channel window shows only
@@ -657,6 +659,8 @@ func load_map(id: int) -> void:
 	overlay.visible = show_debug
 	_content.add_child(overlay)
 	Assets.evict_unused()
+	for client: FieldClient in _clients:
+		client.on_map_entered()
 	map_loaded.emit(id)
 
 
@@ -835,15 +839,9 @@ func _change_map() -> void:
 	npcs.clear()
 	remote_characters.clear()
 	_room_balloons.clear()
-	if report_client != null:
-		report_client.on_map_changed()
-	# The server ends a craft on a map change.
-	if crafting_client != null:
-		crafting_client.stop_local()
-	if housing_client != null:
-		housing_client.on_map_left()
-	if pet_client != null:
-		pet_client.on_map_left()
+	# The parts let go of the map (reports forget who left, the server ends a craft, the house and the pets go).
+	for client: FieldClient in _clients:
+		client.on_map_left()
 	# The server sends the members' HP again on entering the next map.
 	_party_hp.clear()
 	player = null
@@ -996,36 +994,16 @@ func _add_hud() -> void:
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(ExpTableData.PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
-	party_client = PartyClient.new(
-		hud,
-		send,
-		get_own_character_id,
-		func() -> String:
-			return player_stats.character_name,
-	)
-	whisper_client = WhisperClient.new(
-		hud,
-		send,
-		func() -> String:
-			return player_stats.character_name,
-		player_stats.is_gm,
-	)
+	party_client = PartyClient.new(self)
+	whisper_client = WhisperClient.new(self)
 	# The Whisper key asks for the name, like /w alone.
 	hud.whisper_wanted.connect(
 		func() -> void:
 			whisper_client.run_command("/w"),
 	)
-	buddy_client = BuddyClient.new(
-		hud,
-		send,
-		func() -> String:
-			return player_stats.character_name,
-		func() -> int:
-			return channel,
-	)
+	buddy_client = BuddyClient.new(self)
 	hud.buddy_client = buddy_client
-	maple_chat_client = MapleChatClient.new(hud, send, get_own_character_id)
-	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
+	maple_chat_client = MapleChatClient.new(self)
 	hud.maple_chat_wanted.connect(maple_chat_client.open)
 	trade_client = TradeClient.new(self)
 	hud.trade_wanted.connect(trade_client.request)
@@ -1049,17 +1027,7 @@ func _add_hud() -> void:
 	)
 	mini_room_client = MiniRoomClient.new(self)
 	player_shop_client = PlayerShopClient.new(self)
-	report_client = ReportClient.new(
-		hud,
-		send,
-		func() -> String:
-			return player_stats.character_name,
-		func() -> Array[String]:
-			var names: Array[String] = []
-			for remote_character: RemoteCharacter in remote_characters.values():
-				names.append(remote_character.character_name)
-			return names,
-	)
+	report_client = ReportClient.new(self)
 	hud.report_wanted.connect(
 		func() -> void:
 			report_client.open(hud.chat_log.records),
@@ -1073,7 +1041,6 @@ func _add_hud() -> void:
 	hud.request_info = func(character_id: int) -> void:
 		send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
-	party_client.is_blacklisted = buddy_client.is_blacklisted
 	var chat_input: ChatInput = hud.status_bar.chat_input
 	whisper_client.partner_chosen.connect(
 		func(partner: String) -> void:
@@ -1397,6 +1364,23 @@ func _add_hud() -> void:
 		return housing_client != null and housing_client.is_in_house()
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
+	_clients = [
+		dev_tools,
+		cash_shop_client,
+		party_client,
+		whisper_client,
+		maple_chat_client,
+		trade_client,
+		report_client,
+		crafting_client,
+		beauty_album_client,
+		housing_client,
+		pet_client,
+		mail_client,
+		mini_room_client,
+		player_shop_client,
+		buddy_client,
+	]
 	_register_handlers()
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler == null or not scaler.add_ui(hud):
