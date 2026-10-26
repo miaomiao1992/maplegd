@@ -640,8 +640,8 @@ func load_map(id: int) -> void:
 	hud.refresh_world_map()
 	_apply_entry_limits()
 	_enter_server()
-	if _ship != null and connection != null:
-		connection.send(Packet.ship_request())
+	if _ship != null:
+		send(Packet.ship_request())
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
@@ -778,8 +778,7 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 	if target != null and player.teleport_to(target):
 		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
-		if connection != null:
-			connection.send(Packet.teleport_report(portal, target, collision))
+		send(Packet.teleport_report(portal, target, collision))
 
 
 ## The movement sender's check on every update (field.md Portals 4): a reserved transfer is ready when the
@@ -988,12 +987,7 @@ func _get_world_transform() -> Transform2D:
 
 func _add_hud() -> void:
 	GameCursor.world_hover = _is_npc_under
-	dev_tools = DevToolsClient.new(
-		self,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-	)
+	dev_tools = DevToolsClient.new(self, send)
 	if not Hud.ticker_text.is_empty():
 		hud.show_ticker(Hud.ticker_text)
 	hud.add_status_bar()
@@ -1002,19 +996,14 @@ func _add_hud() -> void:
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	party_client = PartyClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-		func() -> int:
-			return connection.character_id if connection != null else 0,
+		send,
+		get_own_character_id,
 		func() -> String:
 			return player_stats.character_name,
 	)
 	whisper_client = WhisperClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> String:
 			return player_stats.character_name,
 		player_stats.is_gm,
@@ -1026,30 +1015,19 @@ func _add_hud() -> void:
 	)
 	buddy_client = BuddyClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> String:
 			return player_stats.character_name,
 		func() -> int:
 			return channel,
 	)
 	hud.buddy_client = buddy_client
-	maple_chat_client = MapleChatClient.new(
-		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-		func() -> int:
-			return connection.character_id if connection != null else 0,
-	)
+	maple_chat_client = MapleChatClient.new(hud, send, get_own_character_id)
 	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.maple_chat_wanted.connect(maple_chat_client.open)
 	trade_client = TradeClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> Dictionary:
 			return {
 				"name": player_stats.character_name,
@@ -1062,51 +1040,27 @@ func _add_hud() -> void:
 	hud.trade_wanted.connect(trade_client.request)
 	mail_client = MailClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> Dictionary:
 			return { "alive": player_stats.hp > 0, "inventory": inventory },
 	)
 	hud.mailbox_wanted.connect(mail_client.toggle)
 	crafting_client = CraftingClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> Dictionary:
 			return { "player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms },
 	)
 	hud.crafting_wanted.connect(crafting_client.toggle)
 	beauty_album_client = BeautyAlbumClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> Dictionary:
 			return { "look": player.look if player != null else [], "gender": player_stats.gender },
 	)
-	housing_client = HousingClient.new(
-		self,
-		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-	)
-	pet_client = PetClient.new(
-		self,
-		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-	)
-	cash_shop_client = CashShopClient.new(
-		self,
-		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-	)
+	housing_client = HousingClient.new(self, hud, send)
+	pet_client = PetClient.new(self, hud, send)
+	cash_shop_client = CashShopClient.new(self, hud, send)
 	hud.cash_shop_escape = cash_shop_client.ask_leave
 	hud.status_bar.button_clicked.connect(
 		func(button_name: String) -> void:
@@ -1117,18 +1071,11 @@ func _add_hud() -> void:
 		func() -> void:
 			cash_shop_client.enter(),
 	)
-	mini_room_client = MiniRoomClient.new(
-		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
-	)
+	mini_room_client = MiniRoomClient.new(hud, send)
 	mini_room_client.is_blacklisted = buddy_client.is_blacklisted
 	player_shop_client = PlayerShopClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> Dictionary:
 			return {
 				"inventory": inventory,
@@ -1140,9 +1087,7 @@ func _add_hud() -> void:
 	player_shop_client.is_blacklisted = buddy_client.is_blacklisted
 	report_client = ReportClient.new(
 		hud,
-		func(message: Dictionary) -> void:
-			if connection != null:
-				connection.send(message),
+		send,
 		func() -> String:
 			return player_stats.character_name,
 		func() -> Array[String]:
@@ -1162,8 +1107,7 @@ func _add_hud() -> void:
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
 	hud.request_info = func(character_id: int) -> void:
-		if connection != null:
-			connection.send(Packet.character_info_request(character_id))
+		send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
 	party_client.is_blacklisted = buddy_client.is_blacklisted
 	var chat_input: ChatInput = hud.status_bar.chat_input
@@ -1185,22 +1129,19 @@ func _add_hud() -> void:
 		func(line: String) -> void:
 			if (
 				not party_client.run_command(line) and not maple_chat_client.run_command(line)
-				and not pet_client.run_command(line) and not whisper_client.run_command(line)
-				and not _run_command(line) and connection != null
+				and not pet_client.run_command(line) and not whisper_client.run_command(line) and not _run_command(line)
 			):
 				# The rest are the server's (ServerCommands).
-				connection.send(Packet.command(line)),
+				send(Packet.command(line)),
 	)
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
-	hud.get_character_id = func() -> int:
-		return connection.character_id if connection != null else 0
+	hud.get_character_id = get_own_character_id
 	hud.party_view_changed.connect(_refresh_party_hp_window)
 	hud.fame_wanted.connect(
 		func(character_id: int, up: bool) -> void:
-			if connection != null:
-				connection.send(Packet.fame(character_id, up)),
+			send(Packet.fame(character_id, up)),
 	)
 	party_client.hp_changed.connect(
 		func(character_id: int, hp: int, max_hp: int) -> void:
@@ -1243,8 +1184,7 @@ func _add_hud() -> void:
 			hud.ask_yes_no(
 				LOGOUT_QUESTION,
 				func() -> void:
-					if connection != null:
-						connection.send(Packet.logout()),
+					send(Packet.logout()),
 			),
 	)
 	hud.item_window.portable_storage_requested.connect(
@@ -1303,8 +1243,7 @@ func _add_hud() -> void:
 			# A new potion explains itself (SP 2416 / 2417, type 11).
 			if item_id != 0:
 				hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatType.SYSTEM)
-			if connection != null:
-				connection.send(Packet.set_pet_potion(kind, item_id)),
+			send(Packet.set_pet_potion(kind, item_id)),
 	)
 	hud.equipment_window.notice_wanted.connect(hud.show_notice)
 	hud.look_source = func() -> Array:
@@ -1339,8 +1278,7 @@ func _add_hud() -> void:
 			hud.ask_yes_no(
 				QuestInfoWindow.FORFEIT_QUESTION,
 				func() -> void:
-					if connection != null:
-						connection.send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id)),
+					send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id)),
 			),
 	)
 	hud.add_key_binding_window(inventory, player_stats)
@@ -1352,28 +1290,23 @@ func _add_hud() -> void:
 	)
 	hud.buff_tray.cancel_requested.connect(
 		func(skill_id: int) -> void:
-			if connection != null:
-				connection.send(Packet.skill_cancel(skill_id)),
+			send(Packet.skill_cancel(skill_id)),
 	)
 	hud.quick_slot.bindings_dropped.connect(
 		func(changes: Dictionary) -> void:
-			if connection != null:
-				connection.send(Packet.change_key_map(hud.key_router.settings.active, changes)),
+			send(Packet.change_key_map(hud.key_router.settings.active, changes)),
 	)
 	hud.quick_slot.pad_bindings_dropped.connect(
 		func(changes: Dictionary) -> void:
-			if connection != null:
-				connection.send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
+			send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
 	)
 	hud.key_binding_window.changes_confirmed.connect(
 		func(preset: int, changes: Dictionary) -> void:
-			if connection != null:
-				connection.send(Packet.change_key_map(preset, changes)),
+			send(Packet.change_key_map(preset, changes)),
 	)
 	hud.key_binding_window.preset_wanted.connect(
 		func(preset: int) -> void:
-			if connection != null:
-				connection.send(Packet.select_key_preset(preset)),
+			send(Packet.select_key_preset(preset)),
 	)
 	hud.key_router.blocked = func() -> bool:
 		return player == null or player.keys_blocked
@@ -1394,27 +1327,23 @@ func _add_hud() -> void:
 		if player != null and not player.refuse_while_morphed():
 			player.avatar.set_expression(expression, -1)
 			# The others see it too (remote-players.md 15).
-			if connection != null:
-				connection.send(Packet.emotion(expression, -1))
+			send(Packet.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
-		if connection != null:
-			connection.send(Packet.change_quick_slot_keys(keys))
+		send(Packet.change_quick_slot_keys(keys))
 	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
 	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.channel_window_wanted.connect(_open_channel_window)
 	hud.preset_wanted.connect(
 		func(preset: int) -> void:
-			if connection != null:
-				connection.send(Packet.select_key_preset(preset)),
+			send(Packet.select_key_preset(preset)),
 	)
 	hud.skill_window.sp_requested.connect(
 		func(skill_id: int, count: int) -> void:
-			if connection != null:
-				connection.send(Packet.skill_up(skill_id, count)),
+			send(Packet.skill_up(skill_id, count)),
 	)
 	hud.stat_window.get_weapon_id = func() -> int:
 		return player.weapon.id if player != null and player.weapon != null else 0
@@ -1424,8 +1353,7 @@ func _add_hud() -> void:
 		return ammo.get_attack() if ammo != null else 0
 	hud.stat_window.ap_requested.connect(
 		func(stat: String, amount: int) -> void:
-			if connection != null:
-				connection.send(Packet.ability_up(stat, amount)),
+			send(Packet.ability_up(stat, amount)),
 	)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
@@ -1439,8 +1367,7 @@ func _add_hud() -> void:
 			player.press_sit()
 	hud.item_window.scroll_requested.connect(
 		func(scroll_slot: int, tab: int, equip_position: int) -> void:
-			if connection != null:
-				connection.send(Packet.scroll(scroll_slot, tab, equip_position)),
+			send(Packet.scroll(scroll_slot, tab, equip_position)),
 	)
 	hud.item_window.use_requested.connect(
 		func(slot: int, item_id: int) -> void:
@@ -1455,8 +1382,7 @@ func _add_hud() -> void:
 	hud.item_window.notice_wanted.connect(hud.show_notice)
 	hud.item_window.arrange_requested.connect(
 		func(tab: int, sorted: bool) -> void:
-			if connection != null:
-				connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
+			send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
 	)
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
@@ -1666,7 +1592,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.REACTOR_CHANGE:
 			var changed: ReactorView = reactors.get(int(message["object_id"]))
 			if changed != null:
-				var own: bool = connection != null and int(message["owner_id"]) == connection.character_id
+				var own: bool = is_own(int(message["owner_id"]))
 				changed.change_state(
 					int(message["state"]),
 					int(message["hit_delay"]),
@@ -1761,7 +1687,7 @@ func _handle_message(message: Dictionary) -> void:
 				# A picked-up drop flies to its picker; only the local character's pickup makes the sound (drops.md 8).
 				var picker_id: int = int(message.get("character_id", 0))
 				var own: bool = connection == null or picker_id == connection.character_id
-				var picker: Node2D = player if own else remote_characters.get(picker_id)
+				var picker: Node2D = player if connection == null else get_character(picker_id)
 				var leave_type: int = int(message["type"])
 				# A pet's pickup flies to the pet (drops.md 5).
 				if leave_type == Packet.DROP_LEAVE_PET:
@@ -1811,11 +1737,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.KEY_MAP:
 			_apply_key_map(message)
 		Packet.EFFECT_ITEM:
-			var shown_on: CharacterView = (
-				player
-				if (player != null and int(message["character_id"]) == connection.character_id)
-				else remote_characters.get(int(message["character_id"]))
-			)
+			var shown_on: CharacterView = get_character(int(message["character_id"]))
 			if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
 				shown_on.set_effect_item(int(message["item_id"]))
 		Packet.GO_TO_SELECT:
@@ -1991,7 +1913,7 @@ func _handle_message(message: Dictionary) -> void:
 					_megaphone_said(message),
 				)
 		Packet.CHARACTER_INFO:
-			var own_info: bool = connection != null and int(message["character_id"]) == connection.character_id
+			var own_info: bool = is_own(int(message["character_id"]))
 			hud.show_character_info(
 				message,
 				own_info,
@@ -2452,8 +2374,7 @@ func _toggle_effect_item(item_id: int, slot: int) -> void:
 	if shown != 0:
 		_effect_item_on_ms = now
 	player.set_effect_item(shown)
-	if connection != null:
-		connection.send(Packet.effect_item_use(shown, slot))
+	send(Packet.effect_item_use(shown, slot))
 
 
 ## An item megaphone's line(s) (social.md "Item megaphone details"): type 15 (37 for the Double Item Megaphone),
@@ -2549,7 +2470,7 @@ func _ask_weather(slot: int, item_id: int) -> void:
 	if hud.item_window.get_field_limit.call() & MapInfoData.FieldLimit.NO_WEATHER:
 		hud.show_notice(ItemWindow.NOT_ON_THIS_MAP)
 		return
-	var send: Callable = func(text: String) -> void:
+	var send_use: Callable = func(text: String) -> void:
 		if connection == null:
 			return
 		if not hud.exclusive_gate.begin(player_stats.hp > 0):
@@ -2562,7 +2483,7 @@ func _ask_weather(slot: int, item_id: int) -> void:
 		hud.ask_yes_no(
 			WEATHER_CONFIRM,
 			func() -> void:
-				send.call(""),
+				send_use.call(""),
 		)
 		return
 	hud.ask_text(
@@ -2570,7 +2491,7 @@ func _ask_weather(slot: int, item_id: int) -> void:
 		WeatherItems.MAX_LENGTH,
 		func(text: String) -> void:
 			if not text.is_empty():
-				send.call(text),
+				send_use.call(text),
 	)
 
 
@@ -2622,7 +2543,7 @@ func _may_pick_up(drop: DropView) -> bool:
 	if drop.own_type % 3 == Packet.OWN_FREE or drop.source_id == 0:
 		return true
 	if drop.own_type % 3 == Packet.OWN_OWNER:
-		return connection != null and drop.owner_id == connection.character_id
+		return is_own(drop.owner_id)
 	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
 	# here (drops.md 14, 17).
 	var party: Dictionary = party_client.party
@@ -2687,10 +2608,7 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 ## character or one already shown; it stands in its foothold's layer, drawn as other players are.
 func _add_remote_character(info: Dictionary) -> void:
 	var character_id: int = int(info.get("character_id", 0))
-	if (
-		space == null or (connection != null and character_id == connection.character_id)
-		or remote_characters.has(character_id)
-	):
+	if (space == null or is_own(character_id) or remote_characters.has(character_id)):
 		return
 	var remote_character: RemoteCharacter = RemoteCharacter.create(info, space)
 	remote_characters[character_id] = remote_character
@@ -2746,7 +2664,7 @@ func _request_channel_change(target: int) -> void:
 
 
 func _forbids_migration() -> bool:
-	return data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE != 0
+	return get_field_limit() & MapInfoData.FieldLimit.NO_MIGRATE != 0
 
 
 ## The server's refusal of a channel change (login-and-channels.md "Channel change" 5).
@@ -2761,8 +2679,7 @@ func _show_channel_refusal(reason: int) -> void:
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
 func _revive_in_town() -> void:
 	_revive_pending_until_ms = time_ms + REVIVE_PENDING_MS
-	if connection != null:
-		connection.send(Packet.revive_in_town())
+	send(Packet.revive_in_town())
 
 
 ## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
@@ -2813,11 +2730,7 @@ func _set_room_balloon(character_id: int, balloon: Dictionary) -> void:
 	_room_balloons.erase(character_id)
 	if balloon.is_empty():
 		return
-	var holder: Node2D = (
-		player
-		if connection != null and character_id == connection.character_id
-		else remote_characters.get(character_id)
-	)
+	var holder: Node2D = get_character(character_id)
 	if holder == null:
 		return
 	var node := RoomBalloon.new(balloon)
@@ -2880,10 +2793,8 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 	var find_id: Callable = func() -> int:
 		if target_id != 0:
 			return target_id
-		for remote_character: RemoteCharacter in remote_characters.values():
-			if remote_character.character_name.nocasecmp_to(target_name) == 0:
-				return remote_character.character_id
-		return 0
+		var found: RemoteCharacter = find_remote_by_name(target_name)
+		return found.character_id if found != null else 0
 	var items: Array[Array] = [
 		[
 			"BtInfo",
@@ -3097,6 +3008,38 @@ func get_own_character_id() -> int:
 	return connection.character_id if connection != null else 0
 
 
+## Sends [param message] to the server (nothing without a connection).
+func send(message: Dictionary) -> void:
+	if connection != null:
+		connection.send(message)
+
+
+## Whether [param character_id] is the local character's (false without a connection).
+func is_own(character_id: int) -> bool:
+	return connection != null and character_id == connection.character_id
+
+
+## The local character when [param character_id] is its id, else the other player with that id in the map (null
+## when there is none).
+func get_character(character_id: int) -> CharacterView:
+	if is_own(character_id):
+		return player
+	return remote_characters.get(character_id)
+
+
+## The other player in the map named [param character_name] (any case), or null.
+func find_remote_by_name(character_name: String) -> RemoteCharacter:
+	for remote_character: RemoteCharacter in remote_characters.values():
+		if remote_character.character_name.nocasecmp_to(character_name) == 0:
+			return remote_character
+	return null
+
+
+## The current map's field limit flags ([member MapInfoData.field_limit]; 0 before a map loads or without info).
+func get_field_limit() -> int:
+	return data.info.field_limit if data != null and data.info != null else 0
+
+
 ## Plays the map's BGM, looping; the same track goes on uninterrupted (assumed; BGM switching isn't specced,
 ## re-gaps.md A3).
 func _play_bgm(bgm_name: String) -> void:
@@ -3109,9 +3052,7 @@ func _set_up_quest_dialogs() -> void:
 	quest_dialogs.show_dialog = func(npc_id: int, type: int, text: String, extra: Dictionary, on_answer: Callable) -> void:
 		var dialog := NpcDialog.create(npc_id, type, text, extra, _get_dialog_context())
 		hud.show_npc_dialog(dialog, on_answer)
-	quest_dialogs.send = func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message)
+	quest_dialogs.send = send
 	quest_dialogs.get_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
 	quest_dialogs.talk_to_script = func(npc_id: int) -> void:
@@ -3158,8 +3099,7 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	hud.show_npc_dialog(
 		dialog,
 		func(answered_type: int, answer: Variant) -> void:
-			if connection != null:
-				connection.send(Packet.npc_dialog_reply(answered_type, answer)),
+			send(Packet.npc_dialog_reply(answered_type, answer)),
 	)
 
 
@@ -3167,8 +3107,7 @@ func _show_npc_dialog(message: Dictionary) -> void:
 func _show_beauty_dialog(message: Dictionary) -> void:
 	var type: int = int(message["type"])
 	var reply: Callable = func(value: Variant) -> void:
-		if connection != null:
-			connection.send(Packet.npc_dialog_reply(type, value))
+		send(Packet.npc_dialog_reply(type, value))
 	if type == NpcDialogs.STYLE_CHOICE:
 		var dialog := BeautyChoiceDialog.create(
 			int(message["npc_id"]),
@@ -3227,8 +3166,7 @@ func _show_contract(message: Dictionary) -> void:
 	_contract.clerk_name = clerk.npc_name if clerk != null else ""
 	_contract.answered.connect(
 		func(accepted: bool) -> void:
-			if connection != null:
-				connection.send(Packet.npc_dialog_reply(type, 1 if accepted else 0)),
+			send(Packet.npc_dialog_reply(type, 1 if accepted else 0)),
 	)
 	hud.show_dialog(_contract)
 
@@ -3299,8 +3237,7 @@ func _apply_key_map(message: Dictionary) -> void:
 				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
 					changes[scan] = [KeyMapData.Type.SKILL, player_skill_keys[key]]
 					settings.get_active().bindings[scan] = changes[scan]
-		if connection != null:
-			connection.send(Packet.change_key_map(settings.active, changes))
+		send(Packet.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
 	if hud.equipment_window != null:
 		hud.equipment_window.pet_potions = settings.pet_potions.duplicate()
@@ -3430,7 +3367,7 @@ func _get_map_bounds() -> Rect2i:
 
 ## The field limits that act on entering: close every window, open the minimap in full.
 func _apply_entry_limits() -> void:
-	var limit: int = data.info.field_limit if data.info != null else 0
+	var limit: int = get_field_limit()
 	if limit & MapInfoData.FieldLimit.CLOSE_WINDOWS:
 		hud.close_all_windows()
 	if limit & MapInfoData.FieldLimit.EXPAND_MINIMAP and hud.minimap != null:
@@ -3524,7 +3461,7 @@ func _update_quest_icons() -> void:
 		hud.quest_helper.refresh()
 	# The head bulb: while a selfStart quest can start, except on "No Quest Alert" maps.
 	if player != null:
-		var limit: int = data.info.field_limit if data != null and data.info != null else 0
+		var limit: int = get_field_limit()
 		player.set_quest_bulb(
 			not quests.get_self_start_quests().is_empty() and not limit & MapInfoData.FieldLimit.NO_QUEST_ALERT
 		)
@@ -3633,8 +3570,7 @@ func _refresh_stat_window() -> void:
 
 ## Sends a line typed in the chat input as map chat.
 func _on_chat_submitted(text: String) -> void:
-	if connection != null:
-		connection.send(Packet.chat(text))
+	send(Packet.chat(text))
 	# The line may be a command for the pet (it's still sent as chat; pets.md "Speech and actions" 1).
 	if pet_client != null:
 		pet_client.try_command(text)
@@ -3667,10 +3603,10 @@ func _run_command(line: String) -> bool:
 					)
 			return true
 		"/trade":
-			for remote_character: RemoteCharacter in remote_characters.values():
-				if remote_character.character_name.nocasecmp_to(rest) == 0:
-					trade_client.request(remote_character.character_id)
-					return true
+			var partner: RemoteCharacter = find_remote_by_name(rest)
+			if partner != null:
+				trade_client.request(partner.character_id)
+				return true
 			hud.chat_log.add_line(
 				"%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
 				ChatType.SYSTEM,
@@ -3718,7 +3654,7 @@ func _get_party_mask(skill: SkillData, skill_level: int) -> int:
 	for slot: int in members.size():
 		var member_id: int = int(members[slot]["character_id"])
 		var bit: int = 1 << (Packet.PARTY_SLOT_BITS - 1 - slot)
-		if connection != null and member_id == connection.character_id:
+		if is_own(member_id):
 			mask |= bit
 			continue
 		var remote_character: RemoteCharacter = remote_characters.get(member_id)
@@ -3750,7 +3686,7 @@ func _refresh_party_bars() -> void:
 ## another player here, its gauge from the character's own stats or the member's last HP.
 func _refresh_party_hp_window() -> void:
 	var rows: Array[Dictionary] = []
-	var own_id: int = connection.character_id if connection != null else 0
+	var own_id: int = get_own_character_id()
 	for member: Dictionary in party_client.get_members():
 		var member_id: int = int(member["character_id"])
 		var own: bool = member_id == own_id
@@ -3776,7 +3712,7 @@ func _refresh_party_hp_window() -> void:
 ## Shows [param line] in a balloon over the character [param character_id] (the local one or another player in the
 ## map), replacing its last one.
 func _show_balloon(character_id: int, line: String) -> void:
-	var own: bool = connection != null and character_id == connection.character_id
+	var own: bool = is_own(character_id)
 	# Another player's line shows over it.
 	var speaker: RemoteCharacter = remote_characters.get(character_id)
 	if not own and speaker != null:
@@ -4070,8 +4006,7 @@ func _spawn_player() -> void:
 	player.seats = data.seats
 	player.sit_requested.connect(
 		func(seat: int, chair: int) -> void:
-			if connection != null:
-				connection.send(Packet.sit(seat, chair)),
+			send(Packet.sit(seat, chair)),
 	)
 	# House furniture seats (housing.md 14).
 	player.furniture_sit = func() -> bool:
