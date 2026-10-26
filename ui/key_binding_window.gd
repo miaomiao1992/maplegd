@@ -397,6 +397,7 @@ func _ready() -> void:
 			func(index: int) -> void:
 				_show_view(index as View),
 		)
+	UiTab.pass_other_input(self)
 
 
 func _connect(path: String, action: Callable) -> void:

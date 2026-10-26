@@ -157,6 +157,7 @@ func _ready() -> void:
 				if picked != tab:
 					_show_tab(picked),
 		)
+	UiTab.pass_other_input(self)
 	_show_tab(Housing.LIST_RANDOM)
 
 

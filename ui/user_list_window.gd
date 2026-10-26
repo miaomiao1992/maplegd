@@ -211,6 +211,7 @@ func _ready() -> void:
 			func(index: int) -> void:
 				select_tab(index as Tab),
 		)
+	UiTab.pass_other_input(self)
 	var close: TextureButton = get_node(CLOSE)
 	close.pressed.connect(
 		func() -> void:

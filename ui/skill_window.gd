@@ -238,6 +238,7 @@ func _ready() -> void:
 	)
 	for tab: UiTab in get_node(TABS).get_children():
 		tab.chosen.connect(_on_tab_chosen)
+	UiTab.pass_other_input(self)
 	refresh()
 
 

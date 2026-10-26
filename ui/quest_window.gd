@@ -310,6 +310,7 @@ func _ready() -> void:
 		var tab: UiTab = get_node("Tabs/Tab%d" % index)
 		tab.chosen.connect(_show_tab)
 		_tabs.append(tab)
+	UiTab.pass_other_input(self)
 	_scroll = get_node(SCROLL)
 	_scroll.scrolled.connect(
 		func(_first: int) -> void:

@@ -11,6 +11,12 @@ extends TextureButton
 signal chosen(tab_index: int)
 
 const SOUND: String = "UI/Tab"
+const WHEEL_BUTTONS: Array[MouseButton] = [
+	MOUSE_BUTTON_WHEEL_UP,
+	MOUSE_BUTTON_WHEEL_DOWN,
+	MOUSE_BUTTON_WHEEL_LEFT,
+	MOUSE_BUTTON_WHEEL_RIGHT,
+]
 
 ## The tab's number in its strip.
 @export var index: int = 0
@@ -37,6 +43,28 @@ static func group(tabs: Array) -> void:
 	for tab: UiTab in tabs:
 		tab.button_group = strip
 		tab.set_pressed_no_signal(tab == tabs[0])
+
+
+## Hands [param window] the input its tabs (the [UiTab]s under it) don't use, in its own coordinates, as when the
+## tabs were art it hit-tested: the mouse buttons other than the left one and the wheel (a right press ends the
+## inventory's use mode) and the cursor's moves (tooltips, hover). A tab takes only the left button; wheel presses
+## already go on to the window (the viewport passes an unaccepted wheel press up through any control).
+static func pass_other_input(window: Control) -> void:
+	for tab: Node in window.find_children("*", "UiTab", true, false):
+		var tab_control := tab as Control
+		tab_control.gui_input.connect(
+			func(event: InputEvent) -> void:
+				var button := event as InputEventMouseButton
+				var passed_button: bool = (
+					button != null and button.button_index != MOUSE_BUTTON_LEFT
+					and button.button_index not in WHEEL_BUTTONS
+				)
+				if event is InputEventMouseMotion or passed_button:
+					var to_window: Transform2D = (
+						window.get_global_transform().affine_inverse() * tab_control.get_global_transform()
+					)
+					window.call(&"_gui_input", event.xformed_by(to_window)),
+		)
 
 
 ## Plays the tab sound (also for a tab change by key or controller).

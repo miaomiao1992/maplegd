@@ -173,6 +173,7 @@ func _ready() -> void:
 	)
 	for index: int in BeautyAlbum.TABS.size():
 		(get_node(CONTENT).get_node("Tab%d" % index) as UiTab).chosen.connect(_on_tab_chosen)
+	UiTab.pass_other_input(self)
 	refresh()
 
 

@@ -464,6 +464,7 @@ func _ready() -> void:
 		)
 	for index: int in TABS.size():
 		(get_node("Tabs/Tab%d" % index) as UiTab).chosen.connect(_on_tab_chosen)
+	UiTab.pass_other_input(self)
 	(get_node(^"OK") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(_ask_save)
 	(get_node(^"Close") as TextureButton).pressed.connect(_ask_save)

@@ -194,6 +194,7 @@ func _ready() -> void:
 		)
 	for tab: UiTab in get_node(^"PutTabs").get_children():
 		tab.chosen.connect(_on_put_tab_chosen)
+	UiTab.pass_other_input(self)
 	# The NPC faces right at "npc_cb", the character left at "avatar_cb" (ui-drawing.md "Storage behavior").
 	ShopWindow.add_figures(
 		self,

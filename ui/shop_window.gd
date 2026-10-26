@@ -273,6 +273,7 @@ func _ready() -> void:
 		tab.chosen.connect(_on_buy_tab_chosen)
 	for tab: UiTab in get_node(^"SellTabs").get_children():
 		tab.chosen.connect(_on_sell_tab_chosen)
+	UiTab.pass_other_input(self)
 	add_figures(self, npc_id, &"shop" if npc_id == SHOP_ACTION_NPC else &"stand", NPC_AT, avatar_parts, AVATAR_AT)
 	refresh()
 
