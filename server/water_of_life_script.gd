@@ -18,7 +18,7 @@ func talk() -> void:
 	var dolls: Array[int] = []
 	for pet_slot: int in tab:
 		var entry: Array = tab[pet_slot]
-		if not ServerPets.is_pet(int(entry[0])) or entry.size() <= 2:
+		if not Pets.is_pet(int(entry[0])) or entry.size() <= 2:
 			continue
 		var data: PetData = Assets.pet(int(entry[0]))
 		if (
@@ -38,9 +38,9 @@ func talk() -> void:
 	if picked < 0 or picked >= dolls.size():
 		return
 	var water: Array = tab.get(slot, [])
-	if water.is_empty() or int(water[0]) != ServerPets.WATER_OF_LIFE:
+	if water.is_empty() or int(water[0]) != Pets.WATER_OF_LIFE:
 		return
-	var item: ItemData = Assets.item(ServerPets.WATER_OF_LIFE)
+	var item: ItemData = Assets.item(Pets.WATER_OF_LIFE)
 	var days: int = int(item.info.get("life", 0)) if item != null else 0
 	var pet: Dictionary = tab[dolls[picked]][2]
 	var now_ms: int = int(Time.get_unix_time_from_system() * 1000.0)
@@ -50,7 +50,7 @@ func talk() -> void:
 	session.send_to_client(
 		Packet.inventory_operation(
 			ItemData.Tab.CASH,
-			{ slot: tab.get(slot, [ServerPets.WATER_OF_LIFE, 0]), dolls[picked]: tab[dolls[picked]] },
+			{ slot: tab.get(slot, [Pets.WATER_OF_LIFE, 0]), dolls[picked]: tab[dolls[picked]] },
 		)
 	)
 	await say(todo("Your pet is full of life again!"))

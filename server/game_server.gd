@@ -622,7 +622,7 @@ func _set_pet_potion(session: ClientSession, kind: int, item_id: int) -> void:
 func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
 	var pet: Dictionary = ServerPets.get_pet(session.character)
 	var skill: int = int(pet.get("skill", 0))
-	if pet.is_empty() or not skill & (ServerPets.SKILL_CONSUME_HP | ServerPets.SKILL_CONSUME_MP):
+	if pet.is_empty() or not skill & (Pets.SKILL_CONSUME_HP | Pets.SKILL_CONSUME_MP):
 		unlock(session)
 		return
 	_use_item(session, message, true)
@@ -882,7 +882,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	get_housing().on_enter(session)
 	# The pet comes along: the owner's client makes it again by the character.
 	var pet: Dictionary = ServerPets.get_pet(session.character)
-	if not pet.is_empty() and ServerPets.is_dead(pet):
+	if not pet.is_empty() and Pets.is_dead(pet):
 		session.character.pet_slot = 0
 	elif not pet.is_empty():
 		var shown: Dictionary = ServerPets.get_remote_info(session.character)
@@ -894,7 +894,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 				"pet": pet.duplicate(),
 			}
 		)
-		session.send_to_client(Packet.pet_event(ServerPets.Event.SHOWN, shown))
+		session.send_to_client(Packet.pet_event(Pets.Event.SHOWN, shown))
 	# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 	if first_stage:
 		ServerBuffs.send_all(self, session)
@@ -961,7 +961,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.CASH_SHOP:
 			ServerCashShop.handle(self, session, message)
 		Packet.PET:
-			if int(message.get("action", -1)) == ServerPets.Action.POTION:
+			if int(message.get("action", -1)) == Pets.Action.POTION:
 				use_pet_potion(session, message)
 			else:
 				ServerPets.handle(self, session, message)

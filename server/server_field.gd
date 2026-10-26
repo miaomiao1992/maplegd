@@ -559,11 +559,11 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(Packet.inventory_operation(tab, moved, true))
 		# The others see the new look, or the pet's.
 		if not moved.is_empty():
-			if moved.has(-ServerPets.get_equip_position()):
+			if moved.has(-Pets.get_equip_position()):
 				broadcast_others(
 					session,
 					Packet.pet_event(
-						ServerPets.Event.EQUIP,
+						Pets.Event.EQUIP,
 						{
 							"character_id": character.id,
 							"equip": int(ServerPets.get_remote_info(character).get("equip", 0)),

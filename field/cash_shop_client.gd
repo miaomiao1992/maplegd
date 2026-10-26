@@ -693,8 +693,8 @@ func _next_locker() -> void:
 			if int(item.info.get("noMoveToLocker", 0)) != 0:
 				refusal = CANNOT_MOVE
 			elif (
-				ServerPets.is_pet(item.id) and _field.pet_client != null
-				and _field.pet_client.has_pet() and _field.pet_client.slot == int(request["slot"])
+				Pets.is_pet(item.id) and _field.pet_client != null and _field.pet_client.has_pet()
+				and _field.pet_client.slot == int(request["slot"])
 			):
 				refusal = PET_EQUIPPED
 			fields = { "tab": tab, "slot": int(request["slot"]) }

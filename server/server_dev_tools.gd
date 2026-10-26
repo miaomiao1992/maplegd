@@ -139,7 +139,7 @@ static func _make_item(
 	var character: ServerCharacter = session.character
 	var equip: bool = EquipSlots.get_slot(item_id) != 0
 	# Equips and pets are one per slot; the rest go in stacks.
-	var pieces: int = count if equip or ServerPets.is_pet(item_id) else 1
+	var pieces: int = count if equip or Pets.is_pet(item_id) else 1
 	var per_piece: int = 1 if pieces > 1 else count
 	for index: int in pieces:
 		var stats: Dictionary = (

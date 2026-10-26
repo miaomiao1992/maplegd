@@ -210,7 +210,7 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = { }) -> Di
 	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
 	var slot_count: int = get_slot_count(ItemData.get_tab(item_id))
 	# A new pet gets its own record (pets.md "The pet item").
-	if ServerPets.is_pet(item_id) and stats.is_empty():
+	if Pets.is_pet(item_id) and stats.is_empty():
 		stats = ServerPets.make_pet(item_id)
 	if not stats.is_empty():
 		slot_max = 1

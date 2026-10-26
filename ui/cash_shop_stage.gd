@@ -675,7 +675,7 @@ func _show_locker() -> void:
 			# The tooltip reads the end from the data, as an inventory entry carries it.
 			var shown_record: Dictionary = (record as Dictionary).duplicate(true)
 			var data: Dictionary = shown_record.get("data", { })
-			if int(shown_record.get("expire", 0)) > 0 and not ServerPets.is_pet(int(shown_record.get("item_id", 0))):
+			if int(shown_record.get("expire", 0)) > 0 and not Pets.is_pet(int(shown_record.get("item_id", 0))):
 				data[ServerCashShop.EXPIRE_KEY] = int(shown_record["expire"])
 			shown_record["data"] = data
 			shown.append(shown_record)
@@ -911,10 +911,10 @@ func _try_one(item_id: int, sn: int) -> void:
 		if hud != null:
 			hud.chat_log.add_line(WRONG_GENDER, ChatType.SYSTEM)
 		return
-	if ServerPets.is_pet(item_id):
+	if Pets.is_pet(item_id):
 		tried = tried.filter(
 			func(entry: Dictionary) -> bool:
-				return not ServerPets.is_pet(int(entry["item_id"])),
+				return not Pets.is_pet(int(entry["item_id"])),
 		)
 		preview_pet = item_id
 	elif EquipSlots.get_slot(item_id) == 0:

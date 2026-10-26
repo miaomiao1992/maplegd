@@ -570,8 +570,8 @@ const BEAUTY_ALBUM_STATE: int = CLONE_OP_BASE + 148
 ## ("action" Housing.EVENT_RESULT … EVENT_FURNITURE_STATE with its fields).
 const HOUSING: int = CLONE_OP_BASE + 149
 const HOUSING_EVENT: int = CLONE_OP_BASE + 150
-## Pets ([ServerPets]): a request ("action" ServerPets.Action with its fields) and an event ("action"
-## ServerPets.Event with its fields; "character_id" names the owner).
+## Pets ([ServerPets]): a request ("action" Pets.Action with its fields) and an event ("action"
+## Pets.Event with its fields; "character_id" names the owner).
 const PET: int = CLONE_OP_BASE + 151
 const PET_EVENT: int = CLONE_OP_BASE + 152
 ## The Cash Shop ([ServerCashShop]): a request ("action" ServerCashShop.Action with its fields) and an event ("action"

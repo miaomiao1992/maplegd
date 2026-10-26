@@ -91,9 +91,9 @@ const SKILL_ADDED: Dictionary[int, String] = {
 }
 ## SP 434-436.
 const HIDDEN_TEXTS: Dictionary[int, String] = {
-	ServerPets.Hidden.MAP: "You cannot use a pet in this location.",
-	ServerPets.Hidden.FOLLOWING: "Cannot summon pet while Following.",
-	ServerPets.Hidden.REMOVED: "Pet was removed.",
+	Pets.Hidden.MAP: "You cannot use a pet in this location.",
+	Pets.Hidden.FOLLOWING: "Cannot summon pet while Following.",
+	Pets.Hidden.REMOVED: "Pet was removed.",
 }
 const SPEECH_LINE: String = "%s : %s"
 ## The pet's chat log type (pets.md "Speech and actions" 4: type 31; drawn as an ordinary line here).
@@ -142,7 +142,7 @@ var _last_balloon_ms: Dictionary[int, int] = { }
 var _pick_retry_ms: Dictionary[int, int] = { }
 
 
-## The summoned pet's skill flags ([constant ServerPets.SKILL_CONSUME_HP] …), −1 with no pet out.
+## The summoned pet's skill flags ([constant Pets.SKILL_CONSUME_HP] …), −1 with no pet out.
 func get_skill() -> int:
 	return int(record.get("skill", 0)) if slot != 0 else -1
 
@@ -184,22 +184,22 @@ func run_command(line: String) -> bool:
 ## the summoned pet (pets.md 2c); a skill item goes on it (2b: CW picks the pet with its left / right picker, the
 ## clone uses the summoned one); the Water of Life starts its script.
 func use_pet_item(cash_slot: int, item_id: int) -> void:
-	if item_id == ServerPets.NAME_TAG:
+	if item_id == Pets.NAME_TAG:
 		_use_name_tag(cash_slot)
 		return
-	if item_id == ServerPets.WATER_OF_LIFE:
-		_send.call(Packet.pet(ServerPets.Action.REVIVE, { "slot": cash_slot }))
+	if item_id == Pets.WATER_OF_LIFE:
+		_send.call(Packet.pet(Pets.Action.REVIVE, { "slot": cash_slot }))
 		return
-	if not ServerPets.is_pet(item_id):
+	if not Pets.is_pet(item_id):
 		if local_view == null:
 			_hud.show_notice(NO_SKILL_PET)
 		else:
-			_send.call(Packet.pet(ServerPets.Action.SKILL, { "slot": cash_slot }))
+			_send.call(Packet.pet(Pets.Action.SKILL, { "slot": cash_slot }))
 		return
 	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, 200):
 		return
 	_field.hud.exclusive_gate.begin(_field.player_stats.hp > 0, 200)
-	_send.call(Packet.pet(ServerPets.Action.SUMMON, { "slot": cash_slot }))
+	_send.call(Packet.pet(Pets.Action.SUMMON, { "slot": cash_slot }))
 
 
 ## The Name Tag: a pet with its own name asks first (SP 1115); then the name (SP 1116) and its confirmation (SP 1120).
@@ -210,16 +210,16 @@ func _use_name_tag(cash_slot: int) -> void:
 	var ask_name: Callable = func() -> void:
 		_hud.ask_text(
 			NAME_PROMPT,
-			ServerPets.MAX_NAME_LENGTH,
+			Pets.MAX_NAME_LENGTH,
 			func(typed: String) -> void:
 				var new_name: String = typed.strip_edges()
-				if not ServerPets.is_valid_name(new_name):
+				if not Pets.is_valid_name(new_name):
 					_hud.show_notice(BAD_NAME)
 					return
 				_hud.ask_yes_no(
 					NAME_CONFIRM % new_name,
 					func() -> void:
-						_send.call(Packet.pet(ServerPets.Action.NAME, { "slot": cash_slot, "name": new_name })),
+						_send.call(Packet.pet(Pets.Action.NAME, { "slot": cash_slot, "name": new_name })),
 				),
 		)
 	var kind_name: String = local_view.data.pet_name if local_view.data != null else ""
@@ -248,7 +248,7 @@ func feed(use_slot: int, item_id: int) -> void:
 	if not has_pet():
 		_hud.show_notice(NO_FOOD_PET)
 		return
-	var premium: bool = item_id == ServerPets.PREMIUM_FOOD
+	var premium: bool = item_id == Pets.PREMIUM_FOOD
 	var gap_ms: int = PREMIUM_GAP_MS if premium else 200
 	if not _field.hud.exclusive_gate.can_send(_field.player_stats.hp > 0, gap_ms):
 		if premium:
@@ -260,7 +260,7 @@ func feed(use_slot: int, item_id: int) -> void:
 	elif local_view != null:
 		# A 212xxxx food: the pet plays its eat action at once (pets.md "Commands and food" 2; audit P56-13).
 		local_view.play_reaction(&"eat")
-	_send.call(Packet.pet(ServerPets.Action.FEED, { "slot": use_slot, "item_id": item_id }))
+	_send.call(Packet.pet(Pets.Action.FEED, { "slot": use_slot, "item_id": item_id }))
 
 
 ## A line the owner typed in map chat, checked as a command (pets.md "Commands and food" 1): the pet must have stood
@@ -284,7 +284,7 @@ func try_command(text: String) -> void:
 		if level < int(entry.get("l0", 0)) or level > int(entry.get("l1", 0)):
 			continue
 		if (entry.get("words", PackedStringArray()) as PackedStringArray).has(line):
-			_send.call(Packet.pet(ServerPets.Action.COMMAND, { "index": index, "named": named }))
+			_send.call(Packet.pet(Pets.Action.COMMAND, { "index": index, "named": named }))
 			return
 
 
@@ -294,54 +294,54 @@ func handle(message: Dictionary) -> bool:
 	var owner_id: int = int(message.get("character_id", 0))
 	var own: bool = _field.connection == null or owner_id == _field.connection.character_id
 	match int(message.get("action", -1)):
-		ServerPets.Event.SHOWN:
+		Pets.Event.SHOWN:
 			if own:
 				_show_local(message)
 			else:
 				show_remote(owner_id, message)
-		ServerPets.Event.HIDDEN:
+		Pets.Event.HIDDEN:
 			if own:
 				_hide_local(int(message.get("reason", 0)), bool(message.get("expired", false)))
 			else:
 				_hide_remote(owner_id)
-		ServerPets.Event.MOVED:
+		Pets.Event.MOVED:
 			var view: PetView = remote_views.get(owner_id)
 			if view != null:
 				view.movement.path.queue(message.get("path", []))
-		ServerPets.Event.REACTION:
+		Pets.Event.REACTION:
 			_react(owner_id, message)
-		ServerPets.Event.LEVEL_UP:
+		Pets.Event.LEVEL_UP:
 			var leveled: PetView = get_view(owner_id)
 			_play_effect(leveled, "Basic/LevelUp")
 			_play_sound(leveled, "levelup")
-		ServerPets.Event.CLOSENESS:
+		Pets.Event.CLOSENESS:
 			var amount: int = int(message.get("amount", 0))
 			var shown_name: String = str(record.get("name", ""))
 			_hud.chat_log.add_line(
 				(CLOSENESS_UP if amount > 0 else CLOSENESS_DOWN) % [shown_name, amount],
 				ChatType.SYSTEM,
 			)
-		ServerPets.Event.POUCH:
+		Pets.Event.POUCH:
 			item_pouch = bool(message.get("on", true))
 			if not bool(message.get("sync", false)):
 				_hud.chat_log.add_line(POUCH_ON if item_pouch else POUCH_OFF, ChatType.SYSTEM)
-		ServerPets.Event.NAME:
+		Pets.Event.NAME:
 			var named_view: PetView = get_view(owner_id)
 			if named_view != null:
 				named_view.set_pet_name(str(message.get("name", "")))
-		ServerPets.Event.EQUIP:
+		Pets.Event.EQUIP:
 			var dressed: PetView = get_view(owner_id)
 			if dressed != null:
 				dressed.set_equip(int(message.get("equip", 0)))
-		ServerPets.Event.NO_FOOD_PET:
+		Pets.Event.NO_FOOD_PET:
 			_hud.show_notice(WRONG_FOOD)
-		ServerPets.Event.SKILL_ADDED:
+		Pets.Event.SKILL_ADDED:
 			var text: String = SKILL_ADDED.get(int(message.get("item_id", 0)), "")
 			if not text.is_empty():
 				_hud.chat_log.add_line(text % str(message.get("name", "")), ChatType.SYSTEM)
-		ServerPets.Event.NO_SKILL_PET:
+		Pets.Event.NO_SKILL_PET:
 			_hud.show_notice(NO_SKILL_PET)
-		ServerPets.Event.BAD_NAME:
+		Pets.Event.BAD_NAME:
 			_hud.show_notice(BAD_NAME)
 	return true
 
@@ -353,7 +353,7 @@ func on_cash_slots(slots: Dictionary) -> void:
 		if entry.size() > 2:
 			record = entry[2]
 			pet_changed.emit()
-		var worn: Array = _field.inventory.get(ItemData.Tab.DECO, { }).get(-ServerPets.get_equip_position(), [])
+		var worn: Array = _field.inventory.get(ItemData.Tab.DECO, { }).get(-Pets.get_equip_position(), [])
 		if local_view != null:
 			local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
 
@@ -362,7 +362,7 @@ func on_cash_slots(slots: Dictionary) -> void:
 func on_deco_slots() -> void:
 	if local_view == null:
 		return
-	var worn: Array = _field.inventory.get(ItemData.Tab.DECO, { }).get(-ServerPets.get_equip_position(), [])
+	var worn: Array = _field.inventory.get(ItemData.Tab.DECO, { }).get(-Pets.get_equip_position(), [])
 	local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
 
 
@@ -526,7 +526,7 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 		return PotionCheck.REFUSED
 	_hud.item_window.gate.pending = true
 	Sfx.play_item_use(_field, item_id)
-	_send.call(Packet.pet(ServerPets.Action.POTION, { "slot": int(slots[0]), "item_id": item_id }))
+	_send.call(Packet.pet(Pets.Action.POTION, { "slot": int(slots[0]), "item_id": item_id }))
 	# A send resets the "none left" timer, so running out warns at once (CW −1).
 	_none_left_ms = TIMER_RESET
 	if kind == POTION_MP:
@@ -544,7 +544,7 @@ func flush_path() -> void:
 	_controller.path.elements.clear()
 	_controller.path.time_ms = 0
 	if not sent.is_empty():
-		_send.call(Packet.pet(ServerPets.Action.MOVE, { "path": sent }))
+		_send.call(Packet.pet(Pets.Action.MOVE, { "path": sent }))
 
 
 func _show_local(message: Dictionary) -> void:
@@ -586,11 +586,11 @@ func _hide_local(reason: int, expired: bool = false) -> void:
 	slot = 0
 	record = { }
 	pet_changed.emit()
-	if reason == ServerPets.Hidden.HUNGER:
+	if reason == Pets.Hidden.HUNGER:
 		_hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatType.SYSTEM)
-	elif reason == ServerPets.Hidden.DOLL and expired:
+	elif reason == Pets.Hidden.DOLL and expired:
 		_hud.chat_log.add_line(TURNED_DOLL % shown_name, ChatType.SYSTEM)
-	elif reason == ServerPets.Hidden.DOLL:
+	elif reason == Pets.Hidden.DOLL:
 		_hud.show_notice(DOLL)
 	elif HIDDEN_TEXTS.has(reason):
 		_hud.chat_log.add_line(HIDDEN_TEXTS[reason], ChatType.SYSTEM)
@@ -642,7 +642,7 @@ func _react(owner_id: int, message: Dictionary) -> void:
 		return
 	var success: bool = bool(message.get("success", false))
 	var entry: Dictionary = { }
-	if int(message.get("kind", 0)) == ServerPets.Reaction.COMMAND:
+	if int(message.get("kind", 0)) == Pets.Reaction.COMMAND:
 		var index: int = int(message.get("index", -1))
 		entry = view.data.interactions[index] if index >= 0 and index < view.data.interactions.size() else { }
 	else:
@@ -660,7 +660,7 @@ func _react(owner_id: int, message: Dictionary) -> void:
 	if line_index >= 0 and line_index < lines.size():
 		say(owner_id, lines[line_index])
 	if (
-		int(message.get("kind", 0)) == ServerPets.Reaction.FOOD
+		int(message.get("kind", 0)) == Pets.Reaction.FOOD
 		and _field.connection != null and owner_id == _field.connection.character_id
 	):
 		var food: int = int(message.get("index", 0))
@@ -725,12 +725,12 @@ func _try_pick_up(now_ms: int) -> void:
 	for drop: DropView in _field.drops.values():
 		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
 			continue
-		if drop.meso == 0 and not skill & ServerPets.SKILL_PICKUP_ITEM:
+		if drop.meso == 0 and not skill & Pets.SKILL_PICKUP_ITEM:
 			continue
 		if now_ms < int(_pick_retry_ms.get(drop.id, 0)) or not _field.may_pick_up(drop):
 			continue
 		_pick_retry_ms[drop.id] = now_ms + PICK_RETRY_MS
-		_send.call(Packet.pet(ServerPets.Action.PICKUP, { "id": drop.id }))
+		_send.call(Packet.pet(Pets.Action.PICKUP, { "id": drop.id }))
 		return
 
 
@@ -739,14 +739,14 @@ func _try_pick_up(now_ms: int) -> void:
 func _pick_drop_target(now_ms: int) -> void:
 	var skill: int = int(record.get("skill", 0))
 	_controller.drop_x = NAN
-	if not item_pouch or not skill & ServerPets.SKILL_DROP_SWEEP or _controller.foothold == null:
+	if not item_pouch or not skill & Pets.SKILL_DROP_SWEEP or _controller.foothold == null:
 		return
-	var half: int = LONG_SEARCH_HALF_WIDTH if skill & ServerPets.SKILL_LONG_RANGE else SEARCH_HALF_WIDTH
+	var half: int = LONG_SEARCH_HALF_WIDTH if skill & Pets.SKILL_LONG_RANGE else SEARCH_HALF_WIDTH
 	var best: float = INF
 	for drop: DropView in _field.drops.values():
 		if not is_instance_valid(drop) or not drop.is_pickable() or now_ms < int(_pick_retry_ms.get(drop.id, 0)):
 			continue
-		if drop.meso == 0 and not skill & ServerPets.SKILL_PICKUP_ITEM or not _field.may_pick_up(drop):
+		if drop.meso == 0 and not skill & Pets.SKILL_PICKUP_ITEM or not _field.may_pick_up(drop):
 			continue
 		var at: Vector2i = drop.get_pick_point()
 		var dx: float = at.x - _controller.x

@@ -539,7 +539,7 @@ func _get_icon_top() -> float:
 
 
 func _lay_out_item(name_text: String) -> void:
-	var pet: PetData = Assets.pet(item.id) if ServerPets.is_pet(item.id) else null
+	var pet: PetData = Assets.pet(item.id) if Pets.is_pet(item.id) else null
 	# A renamed pet: "PetName (ItemName)".
 	var pet_name: String = str(instance.get("name", "")) if pet != null else ""
 	if pet != null and not pet_name.is_empty() and pet_name != item.item_name:
@@ -550,7 +550,7 @@ func _lay_out_item(name_text: String) -> void:
 	_description.clear()
 	var text: String = item.description
 	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
-	var dead: bool = pet != null and not instance.is_empty() and ServerPets.is_dead(instance)
+	var dead: bool = pet != null and not instance.is_empty() and Pets.is_dead(instance)
 	var until: String = get_usable_until(instance) if pet == null else ""
 	if not until.is_empty():
 		_description.append_array(_wrap_item(until, WHITE, _font, 12, wrap_width))

@@ -705,7 +705,7 @@ func _ask_meso_drop() -> void:
 ## Whether Use-tab [param slot] holds a stat-change item (a double-click uses only those).
 func _is_pet_food(slot: int) -> bool:
 	var entry: Array = inventory.get(ItemData.Tab.USE, { }).get(slot, [])
-	return not entry.is_empty() and ServerPets.is_food(int(entry[0]))
+	return not entry.is_empty() and Pets.is_food(int(entry[0]))
 
 
 ## A palette's use mode (items.md 10): its cursor (Cursor.img 28 / 22) and the ineligible Deco items dimmed; the
@@ -1030,10 +1030,7 @@ func _try_cash_item(slot: int) -> void:
 	if ServerCrates.is_crate(item_id):
 		crate_used.emit(slot, item_id)
 		return
-	if (
-		ServerPets.is_pet(item_id) or item_id in [ServerPets.NAME_TAG, ServerPets.WATER_OF_LIFE]
-		or ServerPets.get_skill_flag(item) != 0
-	):
+	if (Pets.is_pet(item_id) or item_id in [Pets.NAME_TAG, Pets.WATER_OF_LIFE] or Pets.get_skill_flag(item) != 0):
 		pet_item_used.emit(slot, item_id)
 		return
 	if ServerWeather.is_weather(item):
@@ -1042,7 +1039,7 @@ func _try_cash_item(slot: int) -> void:
 	if ServerStatReset.is_reset(item_id):
 		stat_reset_requested.emit(slot, item_id)
 		return
-	if item_id == ServerPets.PREMIUM_FOOD:
+	if item_id == Pets.PREMIUM_FOOD:
 		pet_food_used.emit(slot, item_id)
 		return
 	if item_id == ServerStorage.PORTABLE_STORAGE:

@@ -313,7 +313,7 @@ static func make_record(commodity: Dictionary, sn: int, random: RandomNumberGene
 		return { }
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
 	var data: Dictionary = { }
-	if ServerPets.is_pet(item_id):
+	if Pets.is_pet(item_id):
 		data = ServerPets.make_pet(item_id, now, random)
 	elif EquipSlots.get_slot(item_id) != 0:
 		var item: ItemData = Assets.item(item_id)
@@ -349,7 +349,7 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
 		return
 	var data: Dictionary = (record.get("data", { }) as Dictionary).duplicate(true)
-	if int(record.get("expire", 0)) > 0 and not ServerPets.is_pet(item_id):
+	if int(record.get("expire", 0)) > 0 and not Pets.is_pet(item_id):
 		data[EXPIRE_KEY] = int(record["expire"])
 	slots[slot] = [item_id, int(record["count"]), data] if not data.is_empty() else [item_id, int(record["count"])]
 	locker.remove_at(index)
@@ -440,7 +440,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	for index: int in range(locker.size() - 1, -1, -1):
 		var record: Dictionary = locker[index]
 		var expire: int = int(record.get("expire", 0))
-		if expire > 0 and now >= expire and not ServerPets.is_pet(int(record.get("item_id", 0))):
+		if expire > 0 and now >= expire and not Pets.is_pet(int(record.get("item_id", 0))):
 			locker.remove_at(index)
 			session.send_to_client(
 				Packet.cash_shop_event(
