@@ -1042,7 +1042,7 @@ func _try_cash_item(slot: int) -> void:
 	if item_id == ServerStorage.PORTABLE_STORAGE:
 		portable_storage_requested.emit(slot)
 		return
-	if ServerEffectItems.is_effect_item(item_id):
+	if EffectItems.is_effect_item(item_id):
 		effect_item_toggled.emit(item_id, slot)
 		return
 	if ServerScriptItems.is_script_item(item):

@@ -5,15 +5,9 @@
 class_name ServerEffectItems
 extends RefCounted
 
-const FAMILY: int = 501
-const RECORD: int = 27038
-const KEY: String = "itemid"
-
-
-## Whether [param item_id] is an effect item.
-static func is_effect_item(item_id: int) -> bool:
-	@warning_ignore("integer_division")
-	return item_id / 10000 == FAMILY
+## Aliases of [EffectItems] kept for the tests and files being edited elsewhere.
+const RECORD: int = EffectItems.RECORD
+const KEY: String = EffectItems.KEY
 
 
 ## The request ([constant Packet.EFFECT_ITEM_USE]: "item_id", 0 to turn it off).
@@ -23,7 +17,7 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 	if (
 		item_id != 0
 		and (
-			not is_effect_item(item_id) or character.inventory.count_item(item_id) == 0
+			not EffectItems.is_effect_item(item_id) or character.inventory.count_item(item_id) == 0
 			or character.stats.temporary.has_stat(TemporaryStats.MORPH)
 		)
 	):
@@ -34,20 +28,20 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 ## At a stage entry: the saved effect comes back while its item is held, else it's dropped.
 static func restore(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
-	var saved: int = int(Citizenship.parse(str(character.quests.ex.get(RECORD, ""))).get(KEY, 0))
+	var saved: int = int(Citizenship.parse(str(character.quests.ex.get(EffectItems.RECORD, ""))).get(EffectItems.KEY, 0))
 	if saved != 0 and character.inventory.count_item(saved) == 0:
 		saved = 0
 	character.effect_item = saved
 	if saved != 0:
 		session.send_to_client(Packet.effect_item(character.id, saved))
-	elif character.quests.ex.has(RECORD):
+	elif character.quests.ex.has(EffectItems.RECORD):
 		_set_active(session, 0)
 
 
 static func _set_active(session: ClientSession, item_id: int) -> void:
 	var character: ServerCharacter = session.character
 	character.effect_item = item_id
-	character.quests.ex[RECORD] = Citizenship.format({ KEY: item_id }) if item_id != 0 else ""
-	session.send_to_client(Packet.quest_ex(RECORD, character.quests.ex[RECORD]))
+	character.quests.ex[EffectItems.RECORD] = Citizenship.format({ EffectItems.KEY: item_id }) if item_id != 0 else ""
+	session.send_to_client(Packet.quest_ex(EffectItems.RECORD, character.quests.ex[EffectItems.RECORD]))
 	if session.field != null:
 		session.field.broadcast_others(session, Packet.effect_item(character.id, item_id))
