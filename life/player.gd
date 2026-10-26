@@ -13,8 +13,10 @@ signal portal_entered(portal: PortalData, touched: bool)
 ## An attack played (the field tests reactors with it).
 signal swung(swing: CharacterAttack.Swing)
 ## The character asks to sit on seat [param seat_id] or chair [param chair_id] (both none: to stand up).
+@warning_ignore("unused_signal")
 signal sit_requested(seat_id: int, chair_id: int)
 ## Standing up from a house furniture seat (the housing client tells the server).
+@warning_ignore("unused_signal")
 signal furniture_stood
 
 ## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
@@ -172,16 +174,6 @@ class ShotFlight:
 		leaves_ms = new_leaves_ms
 
 
-## Sitting (decomp/spec/field.md "Seats and chairs"): requests at most one at a time, 500 ms apart; a seat is in
-## reach within x [sx − 10, sx + 10) and y [sy − 30, sy + 30) of the character.
-const SIT_GAP_MS: int = 500
-const SEAT_REACH := Rect2i(-10, -30, 20, 60)
-## SP 4493, 4495.
-const NO_CHAIR: String = "Chairs cannot be used here."
-const WRONG_GENDER: String = "The selected item is not usable by your gender."
-## SP 132: a chair while some dialogs are open (field.md "Seats and chairs" 5).
-const BUSY_ELSEWHERE: String = "You cannot do that while doing something else."
-
 ## The head bulb: its art and how high it hangs (quests.md 14a).
 const QUEST_BULB_UI: String = "QuestIcon"
 const QUEST_BULB: String = "12"
@@ -205,23 +197,24 @@ const HEAD_ID: int = AvatarLook.HEAD_ID
 ]
 ## Level, job and ability points; the totals with equipment are worked out on [method spawn].
 @export var stats := CharacterStats.new()
-## Whether the character sits, and on which seat (−1 none; the chair is [member CharacterView.chair_id]).
-var sitting: bool = false
-## On a house furniture seat (housing.md 14): the seat's action (sit, or prone to lie) while seated, and the hook the
-## Sit key tries first (true when it sat or asked to).
-var furniture_seated: bool = false
-var sit_action: StringName = &"sit"
-var furniture_sit: Callable = func() -> bool:
-	return false
-var seat_id: int = -1
-## The map's seats (set by the field).
-var seats: Array[Vector2i] = []
+## Sitting on the map's seats, chairs and house furniture.
+var seat := PlayerSeat.new(self)
+## The hook the Sit key tries first ([member PlayerSeat.furniture_sit]; set by the field).
+var furniture_sit: Callable:
+	get:
+		return seat.furniture_sit
+	set(value):
+		seat.furniture_sit = value
+## The map's seats ([member PlayerSeat.seats]; set by the field).
+var seats: Array[Vector2i]:
+	get:
+		return seat.seats
+	set(value):
+		seat.seats = value
 ## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
 var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int:
 	return Packet.NO_PARTY_MASK
-var _sit_pending: bool = false
 var _quest_bulb: SpriteAnimationPlayer
-var _sit_request_ms: int = -SIT_GAP_MS
 ## Until when (field ms) another buff or toggle request is blocked.
 var _buff_request_until_ms: int = 0
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
@@ -362,14 +355,14 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	elif skill != 0 and not keys_blocked and not frozen_field:
 		try_skill(skill, now_ms, mobs)
 	var vertical: int = int(input.is_held(&"move_down")) - int(input.is_held(&"move_up"))
-	if sitting:
+	if seat.sitting:
 		# Left / Right stand the character up (500 ms after the last request); Up / Down don't.
-		if (input.is_held(&"move_left") or input.is_held(&"move_right")) and _can_request_sit():
-			stand_up()
+		if (input.is_held(&"move_left") or input.is_held(&"move_right")) and seat.can_request_sit():
+			seat.stand_up()
 		else:
 			controller.set_input(0, 0)
 			controller.work(elapsed_ms)
-			avatar.show_action(sit_action, MoveAction.is_facing_left(controller.move_action))
+			avatar.show_action(seat.sit_action, MoveAction.is_facing_left(controller.move_action))
 			avatar.advance(elapsed_ms, false)
 			_sync_after_tick()
 			return
@@ -474,7 +467,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Truth Booth field, whatever path it comes from (key or skill window).
 	if (
 		stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned()
-		or sitting or frozen_field or refuse_while_morphed()
+		or seat.sitting or frozen_field or refuse_while_morphed()
 	):
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
@@ -1103,8 +1096,8 @@ func _update_morph() -> void:
 	_update_shoe()
 	if entering:
 		return
-	if sitting:
-		stand_up()
+	if seat.sitting:
+		seat.stand_up()
 	play_transform_puff(controller.ladder_rope != null)
 
 
@@ -1674,8 +1667,8 @@ func _take_damage(
 ) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
-	if hit and sitting:
-		stand_up()
+	if hit and seat.sitting:
+		seat.stand_up()
 	body_attack.start_invulnerability(hit)
 	var damage: int = int(outcome[1])
 	if hit:
@@ -1761,147 +1754,29 @@ func _compute_stats() -> void:
 		stats.compute_worn(inventory)
 
 
-## The Sit key (field.md "Seats and chairs" 3): stands a sitting character up; otherwise, standing still on a
-## foothold, sits on the first seat in reach, else on the first chair held.
+## The Sit key ([method PlayerSeat.press_sit]).
 func press_sit() -> void:
-	if not _can_request_sit() or is_stunned():
-		return
-	if sitting:
-		stand_up()
-		return
-	if not _is_still():
-		return
-	# Transformed: the transform notice (field.md "Seats and chairs" 3; Phase 3 audit LIF-06).
-	if is_morphed():
-		show_message.call(MORPH_BLOCKED)
-		return
-	if furniture_sit.call():
-		_sit_request_ms = field_time_ms
-		return
-	var seat: int = find_seat()
-	if seat >= 0:
-		_request_sit(seat, 0)
-		return
-	var chair: int = _get_first_chair()
-	if chair != 0:
-		use_chair(chair)
+	seat.press_sit()
 
 
-## Sits on chair [param item_id] (field.md "Seats and chairs" 5): refused silently while a request is pending or too
-## soon, at 0 HP, already sitting, not standing still or in Dark Sight; with a notice on noChair maps or for the
-## other gender's chair; silently below its reqLevel; SP 132 while a dialog is open.
+## Sits on chair [param item_id] ([method PlayerSeat.use_chair]).
 func use_chair(item_id: int) -> void:
-	if (
-		not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still()
-		or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or is_stunned() or refuse_while_morphed()
-	):
-		return
-	if map_info != null and int(map_info.properties.get("noChair", 0)) != 0:
-		show_message.call(NO_CHAIR)
-		return
-	var item: ItemData = Assets.item(item_id)
-	if item == null:
-		return
-	var gender: int = int(item.info.get("gender", 2))
-	if gender != 2 and gender != stats.gender:
-		show_notice.call(WRONG_GENDER)
-		return
-	if stats.level < int(item.info.get("reqLevel", 0)):
-		return
-	if is_dialog_open.call():
-		show_notice.call(BUSY_ELSEWHERE)
-		return
-	_request_sit(-1, item_id)
-	# The local chair shows at once.
-	_sit_down(-1, item_id)
+	seat.use_chair(item_id)
 
 
-## Stands up at once and tells the server.
+## Stands up at once and tells the server ([method PlayerSeat.stand_up]).
 func stand_up() -> void:
-	if furniture_seated:
-		_sit_request_ms = field_time_ms
-		furniture_stood.emit()
-	else:
-		_request_sit(-1, 0)
-	_stand_local()
+	seat.stand_up()
 
 
-## Seats the character on a house furniture seat at [param at] with [param action] (housing.md 14).
+## Seats the character on a house furniture seat ([method PlayerSeat.sit_on_furniture]).
 func sit_on_furniture(at: Vector2, action: StringName, facing_left: bool) -> void:
-	controller.x = at.x
-	controller.y = at.y
-	controller.move_action = MoveAction.make(MoveAction.STAND, facing_left)
-	sitting = true
-	furniture_seated = true
-	sit_action = action
-	seat_id = -1
+	seat.sit_on_furniture(at, action, facing_left)
 
 
-## The server's answer: seated on [param new_seat] / [param new_chair], or (both none) standing.
+## The server's answer to a sit request ([method PlayerSeat.apply_sit]).
 func apply_sit(new_seat: int, new_chair: int) -> void:
-	_sit_pending = false
-	if new_seat < 0 and new_chair == 0:
-		_stand_local()
-		return
-	if new_seat >= 0 and find_seat() != new_seat:
-		# Out of reach by now: stand up instead.
-		stand_up()
-		return
-	_sit_down(new_seat, new_chair)
-
-
-## The first seat in reach (index order), −1 for none.
-func find_seat() -> int:
-	var at := Vector2i(int(controller.x), int(controller.y))
-	for index: int in seats.size():
-		if Rect2i(seats[index] + SEAT_REACH.position, SEAT_REACH.size).has_point(at):
-			return index
-	return -1
-
-
-func _can_request_sit() -> bool:
-	return not _sit_pending and field_time_ms - _sit_request_ms >= SIT_GAP_MS
-
-
-func _is_still() -> bool:
-	return (
-		controller.foothold != null and controller.vx == 0.0 and controller.vy == 0.0
-		and not avatar.is_playing_once() and not controller.dead
-	)
-
-
-func _request_sit(new_seat: int, new_chair: int) -> void:
-	_sit_request_ms = field_time_ms
-	_sit_pending = new_seat >= 0 or new_chair != 0
-	sit_requested.emit(new_seat, new_chair)
-
-
-## The first chair held: the Set-up tab from slot 1.
-func _get_first_chair() -> int:
-	var slots: Dictionary = inventory.get(ItemData.Tab.SETUP, { })
-	var ordered: Array = slots.keys()
-	ordered.sort()
-	for slot: int in ordered:
-		if slot > 0 and ItemData.is_chair(int(slots[slot][0])):
-			return int(slots[slot][0])
-	return 0
-
-
-func _sit_down(new_seat: int, new_chair: int) -> void:
-	sitting = true
-	seat_id = new_seat
-	if new_chair != chair_id:
-		chair_id = new_chair
-		show_chair()
-
-
-func _stand_local() -> void:
-	sitting = false
-	furniture_seated = false
-	sit_action = &"sit"
-	seat_id = -1
-	chair_id = 0
-	show_chair()
+	seat.apply_sit(new_seat, new_chair)
 
 
 ## The head bulb (quests.md 14a): UI/QuestIcon.img "12" centered over the character at
@@ -2190,9 +2065,9 @@ func press_jump() -> void:
 	if controller == null or keys_blocked or frozen_field:
 		return
 	# Jump stands a sitting character up instead (500 ms after the last request).
-	if sitting:
-		if _can_request_sit():
-			stand_up()
+	if seat.sitting:
+		if seat.can_request_sit():
+			seat.stand_up()
 	elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
 		# Weakness: no jump or down-jump (buffs.md 9).
 		controller.press_jump(avatar.is_playing_once())
