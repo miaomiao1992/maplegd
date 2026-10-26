@@ -193,3 +193,29 @@ func test_face_expression_default_length_is_its_frames() -> void:
 		expression.advance(10, face)
 		ticks += 1
 	assert_eq(ticks, floori(total / 10.0) + 1)
+
+
+## Avatar.implicit_parts (avatar.md 4): the default coat without a coat or
+## overall, the default pants without pants or an overall, and bare hands
+## without a weapon.
+func test_implicit_parts() -> void:
+	var underwear: Array = [
+		["Coat", Avatar.DEFAULT_COAT],
+		["Pants", Avatar.DEFAULT_PANTS],
+		["Weapon", Avatar.BAREHANDS],
+	]
+	assert_eq(Avatar.implicit_parts([]), underwear)
+	assert_eq(Avatar.implicit_parts([["Cap", 1002000]]), underwear, "a cap implies nothing")
+	assert_eq(
+		Avatar.implicit_parts([["Coat", 1040002], ["Weapon", 1302000]]),
+		[["Pants", Avatar.DEFAULT_PANTS]],
+	)
+	assert_eq(
+		Avatar.implicit_parts([["Longcoat", 1050000]]),
+		[["Weapon", Avatar.BAREHANDS]],
+		"an overall covers both",
+	)
+	assert_eq(
+		Avatar.implicit_parts([["Pants", 1060002], ["Coat", 1040002], ["Weapon", 1302000]]),
+		[],
+	)

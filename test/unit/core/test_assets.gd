@@ -84,3 +84,11 @@ func test_shared_data_is_converted() -> void:
 	assert_not_null(Assets.creation_rules())
 	assert_not_null(Assets.hit_effects())
 	assert_not_null(Assets.avatar_layers())
+
+
+## MobData.is_boss reads the template's "boss" info: Mushmom (700000) is one,
+## the Snail (2) isn't.
+func test_mob_is_boss() -> void:
+	assert_true(Assets.mob(700000).is_boss())
+	assert_eq(Assets.mob(700000).mob_name, "Mushmom")
+	assert_false(Assets.mob(2).is_boss())

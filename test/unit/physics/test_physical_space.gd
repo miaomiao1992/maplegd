@@ -79,6 +79,22 @@ func test_find_foothold_below_ignores_walls() -> void:
 	assert_eq((found[0] as Foothold).id, 8)
 
 
+## floor_below / floor_at_or_above give the Foothold alone; the find_*
+## versions add its height (or the limit when there is none).
+func test_floor_queries_return_the_foothold() -> void:
+	assert_eq(_henesys.floor_below(112, 197).id, 142)
+	assert_eq(_henesys.floor_below(-20, 200).id, 244)
+	assert_eq(_henesys.floor_below(-20, 219).id, 165)
+	assert_null(_henesys.floor_below(112, 197, 270))
+	assert_eq(_henesys.floor_at_or_above(-20, 274).id, 165, "at counts")
+	assert_eq(_henesys.floor_at_or_above(-20, 273).id, 244)
+	assert_null(_henesys.floor_at_or_above(-20, 273, 218))
+	for x: int in range(-400, 4400, 97):
+		for y: int in range(-300, 400, 83):
+			assert_same(_henesys.floor_below(x, y), _henesys.find_foothold_below(x, y)[0])
+			assert_same(_henesys.floor_at_or_above(x, y), _henesys.find_floor_at_or_above(x, y)[0])
+
+
 func test_find_floor_at_or_above() -> void:
 	var found: Array = _henesys.find_floor_at_or_above(-20, 274)
 	assert_eq((found[0] as Foothold).id, 165, "at counts")

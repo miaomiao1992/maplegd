@@ -66,7 +66,7 @@ func _choose(
 	now_ms: int = 10000,
 	cooltimes: Dictionary = { },
 ) -> Dictionary:
-	return MobAttacks.choose(
+	var chosen: MobAttacks.Choice = MobAttacks.pick(
 		attacks,
 		AT,
 		facing_left,
@@ -79,6 +79,7 @@ func _choose(
 		null,
 		cooltimes,
 	)
+	return chosen.to_dictionary() if chosen != null else { }
 
 
 func test_range_attack_in_front() -> void:
@@ -161,7 +162,7 @@ func test_area_attack_columns() -> void:
 		assert_eq(count, 2)
 		picks.append(columns)
 	assert_snapshot("life/mob_area_columns", picks)
-	var cooling: Dictionary = MobAttacks.choose(
+	var cooling: MobAttacks.Choice = MobAttacks.pick(
 		[attack] as Array[MobAttackData],
 		AT,
 		true,
@@ -172,7 +173,7 @@ func test_area_attack_columns() -> void:
 		10000,
 		9000,
 	)
-	assert_eq(cooling, { })
+	assert_null(cooling, "the area cooldown still runs")
 	assert_eq(_choose([attack], true, false, Rect2i(-300, -50, 20, 50)), { })
 
 
