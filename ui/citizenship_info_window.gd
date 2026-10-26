@@ -381,8 +381,8 @@ func _update_gauge_tip(at: Vector2) -> void:
 				and grade < Citizenship.MAX_GRADE and int(record.get("state", 0)) != Citizenship.NEVER
 			):
 				text = GAUGE_TIP % [
-					ShopWindow.format_number(int(record.get("contribution", 0))),
-					ShopWindow.format_number(Citizenship.get_required_contribution(grade + 1)),
+					TextFormat.group_digits(int(record.get("contribution", 0))),
+					TextFormat.group_digits(Citizenship.get_required_contribution(grade + 1)),
 				]
 	if text.is_empty():
 		if is_instance_valid(_gauge_tip):

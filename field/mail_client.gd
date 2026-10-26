@@ -143,7 +143,7 @@ func _show_result(message: Dictionary) -> void:
 		Packet.MAIL_RESULT_ITEM:
 			text = GOT_ITEM
 		Packet.MAIL_RESULT_MESOS:
-			text = GOT_MESOS % UiFormat.group_digits(int(mail.get("mesos", 0)))
+			text = GOT_MESOS % TextFormat.group_digits(int(mail.get("mesos", 0)))
 		Packet.MAIL_RESULT_EXP:
 			text = GOT_EXP % int(mail.get("exp", 0))
 		Packet.MAIL_RESULT_NO_ITEM:

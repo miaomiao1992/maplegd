@@ -476,7 +476,7 @@ func _add_body() -> void:
 	var y: int = FIRST_LINE
 	for quest_id: int in listed:
 		var quest: QuestData = Assets.quest(quest_id)
-		_add_text(bold, QuestWindow.cut_text(bold, FONT_SIZE, quest.quest_name, NAME_WIDTH), Vector2(TEXT_X, y))
+		_add_text(bold, TextFormat.cut_to_width(quest.quest_name, bold, FONT_SIZE, NAME_WIDTH), Vector2(TEXT_X, y))
 		var line_y: int = y + LINE
 		for requirement: Array in _get_requirements(quest):
 			var count: String = "%d / %d " % [requirement[0], requirement[1]]
@@ -484,7 +484,7 @@ func _add_body() -> void:
 			_add_text(font, count, Vector2(TEXT_X, line_y))
 			_add_text(
 				font,
-				QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
+				TextFormat.cut_to_width(str(requirement[2]), font, FONT_SIZE, REQUIREMENT_RIGHT - count_width),
 				Vector2(TEXT_X + count_width, line_y),
 			)
 			line_y += LINE

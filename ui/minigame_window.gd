@@ -389,11 +389,7 @@ func _show_texts() -> void:
 			(get_node("Record%d_%d" % [seat, row]) as CanvasItem).visible = scored
 		if user.is_empty():
 			continue
-		var shown: String = str(user.get("name", ""))
-		while (
-			shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
-		):
-			shown = shown.left(-1)
+		var shown: String = TextFormat.cut_to_width(str(user.get("name", "")), font, FONT_SIZE, NAME_WIDTH, "")
 		name_text.text = shown
 		name_text.position.x = floorf(
 			NAME_CENTER_X[seat] - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0

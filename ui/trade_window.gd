@@ -384,12 +384,7 @@ func _show_side(side: int) -> void:
 	var name_text: UiText = get_node(prefix + "Name")
 	var name_font: Font = name_text.font
 	if name_font != null:
-		var shown: String = _names[side]
-		while (
-			shown.length() > 1
-			and name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_WIDTH
-		):
-			shown = shown.left(-1)
+		var shown: String = TextFormat.cut_to_width(_names[side], name_font, NAME_FONT_SIZE, NAME_WIDTH, "")
 		name_text.text = shown
 		var center := Vector2(_layout.get_vector(ROOT + "vector:%sName" % key))
 		name_text.position.x = floorf(
@@ -397,7 +392,7 @@ func _show_side(side: int) -> void:
 		)
 	var meso: UiText = get_node(prefix + "Meso")
 	if meso.font != null:
-		meso.text = UiFormat.group_digits(_mesos[side])
+		meso.text = TextFormat.group_digits(_mesos[side])
 		var meso_at := Vector2(_layout.get_vector(ROOT + "vector:%sMeso" % key))
 		meso.position.x = meso_at.x - meso.font.get_string_size(meso.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 

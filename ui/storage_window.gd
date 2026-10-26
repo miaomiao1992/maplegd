@@ -268,10 +268,10 @@ func _add_content() -> void:
 		_add_slot(int(held[slot][0]), int(held[slot][1]), at)
 	var font: Font = Assets.ui_font(MESO_FONT_SIZE, false, "tahoma")
 	if font != null:
-		_add_right(font, ShopWindow.format_number(stored_mesos), Vector2(layout.get_vector(ROOT + "/vector:trunkMeso")))
+		_add_right(font, TextFormat.group_digits(stored_mesos), Vector2(layout.get_vector(ROOT + "/vector:trunkMeso")))
 		_add_right(
 			font,
-			ShopWindow.format_number(stats.meso if stats != null else 0),
+			TextFormat.group_digits(stats.meso if stats != null else 0),
 			Vector2(layout.get_vector(ROOT + "/vector:myMeso")),
 		)
 

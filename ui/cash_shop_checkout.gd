@@ -241,7 +241,7 @@ func _show_row(row: Control, sn: int) -> void:
 	var count: int = int(counts.get(sn, 1))
 	(row.get_node(^"Count") as UiText).text = str(count)
 	var price: UiText = row.get_node(^"Price")
-	price.text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(int(commodity.get("Price", 0)) * count)
+	price.text = CashShopEntry.PRICE_FORMAT % TextFormat.group_digits(int(commodity.get("Price", 0)) * count)
 
 
 func _show_total() -> void:
@@ -249,7 +249,7 @@ func _show_total() -> void:
 	for sn: Variant in counts:
 		total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
 	var tail: Control = get_node(^"Tail")
-	(tail.get_node(^"Total") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(total)
+	(tail.get_node(^"Total") as UiText).text = CashShopEntry.PRICE_FORMAT % TextFormat.group_digits(total)
 
 
 ## The total of the rows (points).

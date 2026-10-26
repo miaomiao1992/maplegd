@@ -411,7 +411,7 @@ func refresh() -> void:
 		var current: bool = tab.get_index() + ItemData.Tab.EQUIP == current_tab
 		(tab.get_node(^"Enabled") as CanvasItem).visible = current
 		(tab.get_node(^"Disabled") as CanvasItem).visible = not current
-	(get_node(MESO) as UiText).text = UiFormat.group_digits(stats.meso) if stats != null else ""
+	(get_node(MESO) as UiText).text = TextFormat.group_digits(stats.meso) if stats != null else ""
 	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
 		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
 		if button != null:

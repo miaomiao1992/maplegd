@@ -285,7 +285,7 @@ func _fill_contents() -> void:
 			TRANSFER:
 				terms = terms % [_town_name(town), _town_name(old_town), _town_name(old_town)]
 			REACTIVATION:
-				terms = terms % UiFormat.group_digits(fee)
+				terms = terms % TextFormat.group_digits(fee)
 			RENUNCIATION:
 				terms = terms % _town_name(town)
 		var terms_lt := Vector2(_layout.get_vector(ROOT + "vector:body2_lt"))

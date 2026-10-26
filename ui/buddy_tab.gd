@@ -328,14 +328,7 @@ func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2)
 
 
 func _add_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
-	var shown: String = text
-	if width > 0.0 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while (
-			shown.length() > 1
-			and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
-		):
-			shown = shown.left(-1)
-		shown += "..."
+	var shown: String = TextFormat.cut_to_width(text, font, FONT_SIZE, width) if width > 0.0 else text
 	UiNodeCanvas.text(rows, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 

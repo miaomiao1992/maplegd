@@ -35,7 +35,6 @@ const COUNT_SIZE: int = 12
 const PAGE_SIZE: int = 12
 const MAX_PAGES: int = 4
 const PAGE_SEPARATOR: String = " / "
-const ELLIPSIS: String = "..."
 const HAIR_COLOR_NAMES: Array[String] = ["Black", "Red", "Orange", "Blonde", "Green", "Blue", "Purple", "Brown"]
 const NAME_SIZE: int = 12
 const EMPTY_TEXT: String = "Empty"
@@ -332,10 +331,7 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 		_update_marks(slot, int(value))
 	var name_lt := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameLT"))
 	var name_rb := Vector2(_layout.get_vector(ROOT + "slot/pos/vector:nameRB"))
-	var full: String = name_text.text
-	while name_text.text.length() > 1 and _width(name_text, NAME_SIZE) > name_rb.x - name_lt.x:
-		full = full.left(-1)
-		name_text.text = full.strip_edges() + ELLIPSIS
+	name_text.text = TextFormat.cut_to_width_trimmed(name_text.text, name_text.font, NAME_SIZE, name_rb.x - name_lt.x)
 	name_text.position.x = name_lt.x + floorf((name_rb.x - name_lt.x - _width(name_text, NAME_SIZE)) / 2.0)
 
 
@@ -404,9 +400,7 @@ func _pick_page(at: Vector2) -> bool:
 
 
 static func _width(line: UiText, font_size: int) -> float:
-	return (
-		line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if line.font != null else 0.0
-	)
+	return TextFormat.text_width(line.font, line.text, font_size)
 
 
 func _gui_input(event: InputEvent) -> void:

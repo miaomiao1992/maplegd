@@ -244,9 +244,7 @@ func _show_texts() -> void:
 	var font: Font = name_text.font
 	if font == null:
 		return
-	var shown: String = character_name
-	while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > NAME_WIDTH:
-		shown = shown.left(-1)
+	var shown: String = TextFormat.cut_to_width(character_name, font, 12, NAME_WIDTH, "")
 	name_text.text = shown
 	name_text.position.x = floorf(
 		NAME_CENTER_X - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0

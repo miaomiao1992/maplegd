@@ -51,7 +51,6 @@ const JOB_AT := Vector2(122, 2)
 const LEVEL_AT := Vector2(223, 2)
 const NAME_WIDTH: float = 95.0
 const JOB_WIDTH: float = 89.0
-const ELLIPSIS: String = "..."
 const FONT_SIZE: int = 12
 const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
 const PICKUP_RIGHT: float = 286.0
@@ -364,14 +363,7 @@ func _add_count(rows: Control, members: int) -> void:
 
 ## [param text] at [param at] (its top), cut with "..." to [param width] (0: whole).
 func _add_text(rows: Control, text: String, at: Vector2, width: float, color: Color) -> void:
-	var shown: String = text
-	if width > 0.0 and _font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while (
-			shown.length() > 1
-			and _font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
-		):
-			shown = shown.left(-1)
-		shown += ELLIPSIS
+	var shown: String = TextFormat.cut_to_width(text, _font, FONT_SIZE, width) if width > 0.0 else text
 	UiNodeCanvas.text(rows, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 

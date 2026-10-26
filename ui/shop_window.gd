@@ -373,7 +373,7 @@ func _add_content() -> void:
 		_add_text(
 			font,
 			FONT_SIZE,
-			_cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
+			TextFormat.cut_to_width(_get_item_name(int(good["item_id"])), font, FONT_SIZE, NAME_WIDTH),
 			Vector2(BUY_NAME_X, y + 2),
 			color,
 		)
@@ -402,21 +402,27 @@ func _add_content() -> void:
 		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
 		var recharge: int = _get_recharge_cost(entry)
 		var name_width: int = NAME_WIDTH - (30 + 2 if recharge > 0 else 0)
-		_add_text(font, FONT_SIZE, _cut(font, _get_item_name(item_id), name_width), Vector2(SELL_NAME_X, y + 2), color)
+		_add_text(
+			font,
+			FONT_SIZE,
+			TextFormat.cut_to_width(_get_item_name(item_id), font, FONT_SIZE, name_width),
+			Vector2(SELL_NAME_X, y + 2),
+			color,
+		)
 		if meso_icon != null:
 			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(SELL_NAME_X, y + 20))
 		var item: ItemData = Assets.item(item_id)
 		var unit: int = (
 			item.get_sell_price(int(entry[1]) if ItemData.is_rechargeable(item_id) else 1) if item != null else 0
 		)
-		_add_text(font, FONT_SIZE, format_number(unit) + MESOS_SUFFIX, Vector2(SELL_PRICE_X, y + 20), color)
+		_add_text(font, FONT_SIZE, TextFormat.group_digits(unit) + MESOS_SUFFIX, Vector2(SELL_PRICE_X, y + 20), color)
 		if recharge > 0:
 			var text: String = RECHARGE_TEXT % recharge
 			var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if font else 0.0
 			_add_text(font, FONT_SIZE, text, Vector2(RECHARGE_RIGHT - width, y + 20), color)
 	var meso_font: Font = Assets.ui_font(MESO_FONT_SIZE, false, "tahoma")
 	if meso_font != null and stats != null:
-		var mesos: String = format_number(stats.meso)
+		var mesos: String = TextFormat.group_digits(stats.meso)
 		var meso_width: float = meso_font.get_string_size(mesos, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
 		_add_text(meso_font, MESO_FONT_SIZE, mesos, Vector2(MESO_RIGHT - meso_width, MESO_TOP), NORMAL_COLOR)
 
@@ -458,26 +464,10 @@ static func _get_item_name(item_id: int) -> String:
 	return item.item_name if item != null else str(item_id)
 
 
-## [param text] cut with "..." to [param width] px.
-static func _cut(font: Font, text: String, width: int) -> String:
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= width:
-		return text
-	var shown: String = text
-	while (
-		shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
-	):
-		shown = shown.left(-1)
-	return shown + "..."
-
-
 ## [param amount] with thousands separators ("1,234").
+## Deprecated: use [method TextFormat.group_digits].
 static func format_number(amount: int) -> String:
-	var digits: String = str(absi(amount))
-	var result: String = ""
-	while digits.length() > 3:
-		result = "," + digits.substr(digits.length() - 3) + result
-		digits = digits.substr(0, digits.length() - 3)
-	return ("-" if amount < 0 else "") + digits + result
+	return TextFormat.group_digits(amount)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -656,9 +646,9 @@ func _add_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
 	var price: int = int(good["price"])
 	var base: int = int(good.get("base_price", price))
 	if base == price or font == null:
-		_add_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20), color)
+		_add_text(font, FONT_SIZE, TextFormat.group_digits(price) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20), color)
 		return
-	var original: String = format_number(base) + MESOS_SUFFIX
+	var original: String = TextFormat.group_digits(base) + MESOS_SUFFIX
 	var width: float = font.get_string_size(original, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	_add_text(font, FONT_SIZE, original, Vector2(BUY_PRICE_X, y + 20), color)
 	UiNodeCanvas.rect(_canvas, Rect2(BUY_PRICE_X, y + 20 + STRIKE_DROP, width, 1), STRIKE_COLOR)
@@ -671,7 +661,7 @@ func _add_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
 	_add_text(
 		font,
 		FONT_SIZE,
-		format_number(price) + MESOS_SUFFIX,
+		TextFormat.group_digits(price) + MESOS_SUFFIX,
 		Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
 		color,
 	)

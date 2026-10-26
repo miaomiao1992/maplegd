@@ -98,14 +98,12 @@ func _show_rows() -> void:
 		if index == selected:
 			_add_canvas(rows, layout, ROOT + "Member/selected", at)
 		var color: Color = Color.WHITE if index == selected else Color.BLACK
-		var shown: String = str(buddy_client.blacklist[index]["name"])
-		if font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
-			while (
-				shown.length() > 1
-				and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
-			):
-				shown = shown.left(-1)
-			shown += "..."
+		var shown: String = TextFormat.cut_to_width(
+			str(buddy_client.blacklist[index]["name"]),
+			font,
+			FONT_SIZE,
+			NAME_WIDTH,
+		)
 		UiNodeCanvas.text(
 			rows,
 			font,

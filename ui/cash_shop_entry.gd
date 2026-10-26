@@ -26,7 +26,6 @@ const FRAME_AT := Vector2(-2, -2)
 const FONT_SIZE: int = 12
 const PRICE_FORMAT: String = "%s NX"
 const QUANTITY_FORMAT: String = "(%d)"
-const ELLIPSIS: String = "..."
 const DISCOUNT_FORMAT: String = "%d%%"
 ## The name's room: 134 px less the quantity's width (login-and-channels.md 7).
 const NAME_ROOM: float = 134.0
@@ -209,12 +208,17 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 	quantity.position = Vector2(quantity_right - quantity_width, layout.get_vector(ROOT + "posQuantity").y)
 	var item_name: UiText = get_node(^"ItemName")
 	var room: float = NAME_ROOM - (quantity_width if count > 1 else 0.0)
-	item_name.text = _cut(item.item_name if item != null else "", item_name, room)
+	item_name.text = TextFormat.cut_to_width_trimmed(
+		item.item_name if item != null else "",
+		item_name.font,
+		FONT_SIZE,
+		room,
+	)
 	var price: int = int(commodity.get("Price", 0))
 	var original_price: int = int(commodity.get("originalPrice", price))
 	var discounted: bool = int(commodity.get("discount", 0)) != 0 and original_price > price
 	var original: UiText = get_node(^"OriginalPrice")
-	original.text = PRICE_FORMAT % format_points(original_price) if discounted else ""
+	original.text = PRICE_FORMAT % TextFormat.group_digits(original_price) if discounted else ""
 	var original_at := Vector2(layout.get_vector(ROOT + "posOriginalPrice"))
 	original.position = Vector2(original_at.x - _width(original), original_at.y)
 	var strike: ColorRect = get_node(^"Strike")
@@ -223,7 +227,7 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 	strike.size = Vector2(_width(original), 1)
 	var buy: TextureButton = get_node(^"Buy")
 	var price_text: UiText = buy.get_node(^"Price")
-	price_text.text = PRICE_FORMAT % format_points(price)
+	price_text.text = PRICE_FORMAT % TextFormat.group_digits(price)
 	price_text.position = Vector2(floorf((buy.size.x - _width(price_text)) / 2.0), 3)
 	var discount: Control = get_node(^"Discount")
 	discount.visible = discounted
@@ -283,13 +287,9 @@ func _show_tip(shown: bool) -> void:
 
 
 ## [param points] with thousands commas ("35,000").
+## Deprecated: use [method TextFormat.group_digits].
 static func format_points(points: int) -> String:
-	var digits: String = str(absi(points))
-	var grouped: String = ""
-	while digits.length() > 3:
-		grouped = "," + digits.right(3) + grouped
-		digits = digits.left(-3)
-	return ("-" if points < 0 else "") + digits + grouped
+	return TextFormat.group_digits(points)
 
 
 static func _make_text(text_name: String, at: Vector2) -> UiText:
@@ -324,19 +324,4 @@ static func _make_state_button(layout: UiLayoutData, path: String) -> TextureBut
 
 
 static func _width(line: UiText) -> float:
-	return (
-		line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.font_size).x if line.font != null else 0.0
-	)
-
-
-## [param text] cut to [param room] px with "..." (the whole text when it fits).
-static func _cut(text: String, line: UiText, room: float) -> String:
-	if line.font == null or line.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= room:
-		return text
-	var shown: String = text
-	while shown.length() > 1:
-		shown = shown.left(-1)
-		var cut: String = shown.strip_edges() + ELLIPSIS
-		if line.font.get_string_size(cut, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= room:
-			return cut
-	return shown
+	return TextFormat.text_width(line.font, line.text, line.font_size)

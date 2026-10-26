@@ -598,11 +598,7 @@ static func get_usable_until(data: Dictionary) -> String:
 	var expire: int = int(data.get(ServerCashShop.EXPIRE_KEY, 0))
 	if expire <= 0:
 		return ""
-	@warning_ignore("integer_division")
-	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
-	return USABLE_UNTIL % (
-		"%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"], date["minute"]]
-	)
+	return USABLE_UNTIL % TextFormat.date_time(expire)
 
 
 ## [method UiRichText.wrap] with the item tooltip's highlight (FontType 11, #FF9900; ui-drawing.md "Tooltip
@@ -626,11 +622,7 @@ func _get_pet_life(dead: bool) -> String:
 		return PET_FOREVER
 	if dead:
 		return PET_DRIED
-	@warning_ignore("integer_division")
-	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
-	return PET_DRIES % (
-		"%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"], date["minute"]]
-	)
+	return PET_DRIES % TextFormat.date_time(expire)
 
 
 ## The pet's command list (pets.md "The pet tooltip" 7): "[Usable Commands]", one "Lv. n+: word, word" line per level

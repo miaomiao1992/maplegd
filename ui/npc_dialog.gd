@@ -101,7 +101,6 @@ const TALL_NAME_TAG_OVERLAP: int = 1
 const PORTRAIT_SPECIALS: int = 2
 ## Dialog param bit 0x08: the portrait is drawn unmirrored (npcs.md "Script dialogs" 6).
 const PARAM_UNMIRRORED: int = 0x08
-const ELLIPSIS: String = "..."
 const NAME_TAG_SIZE := Vector2i(121, 23)
 const NAME_FONT_SIZE: int = 11
 ## The name's top inside the tag (live).
@@ -437,16 +436,8 @@ func _get_origin(frame: SpriteData) -> Vector2:
 
 ## [param text] cut to the 121-px name tag with "..." (Font__TruncateWithEllipsis_q).
 static func _cut_name(text: String, font: Font) -> String:
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x <= NAME_TAG_SIZE.x:
-		return text
-	var cut: String = text
-	while (
-		not cut.is_empty()
-		and font.get_string_size(cut + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_TAG_SIZE.x
-	):
-		cut = cut.left(-1)
 	# Trailing spaces go before the "..." is added (Font__TruncateWithEllipsis_q).
-	return cut.strip_edges(false, true) + ELLIPSIS
+	return TextFormat.cut_to_width(text, font, NAME_FONT_SIZE, NAME_TAG_SIZE.x, TextFormat.ELLIPSIS, true)
 
 
 func _set_buttons(extra: Dictionary, height: int) -> void:

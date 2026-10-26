@@ -608,7 +608,7 @@ func _add_rows() -> void:
 		_add_text(
 			font,
 			ROW_FONT_SIZE,
-			cut_text(font, ROW_FONT_SIZE, row_name, room),
+			TextFormat.cut_to_width(row_name, font, ROW_FONT_SIZE, room),
 			Vector2(x, NAME_AT.y + dy),
 			Color.WHITE if selected else NAME_COLOR,
 		)
@@ -663,18 +663,6 @@ static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteDa
 func _add_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
 	if font != null:
 		UiNodeCanvas.text(_rows_layer, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)
-
-
-## [param text] cut to [param width] px in [param font] ("..." when cut).
-static func cut_text(font: Font, font_size: int, text: String, width: float) -> String:
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
-		return text
-	var shown: String = text
-	while (
-		shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width
-	):
-		shown = shown.left(-1)
-	return shown + "..."
 
 
 func _gui_input(event: InputEvent) -> void:

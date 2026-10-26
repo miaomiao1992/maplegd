@@ -36,7 +36,6 @@ const TEXT_COLOR := Color.BLACK
 const ABOVE_BASE_COLOR := Color(1, 0, 0)
 const BELOW_BASE_COLOR := Color(0, 0, 1)
 const NAME_WIDTH: int = 112
-const NAME_CUT: String = "..."
 const TEXT_WIDTH: int = 150
 ## Main's text fields: node name → vector.
 const MAIN_FIELDS: Dictionary[String, String] = {
@@ -410,16 +409,7 @@ func _set_compared(texts: Node, field: String, shown: int, unbuffed: int, unit: 
 
 ## [param text] cut with "..." to [constant NAME_WIDTH] px.
 func _cut_name(text: String) -> String:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= NAME_WIDTH:
-		return text
-	var shown: String = text
-	while (
-		shown.length() > 1
-		and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
-	):
-		shown = shown.left(-1)
-	return shown + NAME_CUT
+	return TextFormat.cut_to_width(text, Assets.ui_font(FONT_SIZE), FONT_SIZE, NAME_WIDTH)
 
 
 func _get_exp_percent() -> int:

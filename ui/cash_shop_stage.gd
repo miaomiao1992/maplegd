@@ -1300,7 +1300,7 @@ func get_rows() -> int:
 func set_points(new_points: int) -> void:
 	points = new_points
 	if has_node(CONTEXT):
-		(get_node(CONTEXT).get_node(^"Points") as UiText).text = CashShopEntry.format_points(points)
+		(get_node(CONTEXT).get_node(^"Points") as UiText).text = TextFormat.group_digits(points)
 
 
 ## Opens tab [param new_tab] (sub-tab 0, page 0).
@@ -1377,7 +1377,7 @@ func refresh() -> void:
 	for sn: int in cart_checked:
 		sum += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0))
 	(context.get_node(^"CartCount") as UiText).text = TOTAL_FORMAT % cart_checked.size()
-	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(sum)
+	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % TextFormat.group_digits(sum)
 	_show_pager(layout, context)
 	_show_crate_list()
 	_show_beauty_preview()

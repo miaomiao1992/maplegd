@@ -138,9 +138,15 @@ func refresh() -> void:
 			icon.size = art.texture.get_size() * 2.0
 			icon.position = icon_at - Vector2(art.origin) * 2.0
 		var line: UiText = slot.get_node(^"ItemName")
-		line.text = CashShopEntry._cut(item.item_name if item != null else "", line, NAME_ROOM)
+		line.text = TextFormat.cut_to_width_trimmed(
+			item.item_name if item != null else "",
+			line.font,
+			CashShopEntry.FONT_SIZE,
+			NAME_ROOM,
+		)
 		# Centered with the width halved as an integer (live).
-		line.position = Vector2(name_at.x - floorf(CashShopEntry._width(line) / 2.0), name_at.y)
+		var width: float = TextFormat.text_width(line.font, line.text, line.font_size)
+		line.position = Vector2(name_at.x - floorf(width / 2.0), name_at.y)
 
 
 func _get_total_rows() -> int:

@@ -62,7 +62,6 @@ const LEVEL_TEXT: String = "LEVEL %d"
 const CRAFT_TEXT: String = "Craft %d %s"
 const MESOS_TEXT: String = "mesos"
 const COUNT_TEXT: String = "%d/%d"
-const ELLIPSIS: String = "..."
 const LEVEL_UP_TIP: String = "To level up %s further, your character must be level %d or higher."
 const LOCKED_TIP: String = "%s Level %d or higher is required to craft."
 ## SP 6035 / 6034 and the per-profession table behind them (ui-windows.md 84: the towns, the master and the
@@ -653,12 +652,7 @@ func _width(font: Font, text: String) -> float:
 
 ## [param text] cut to [param width] with "..." when longer.
 func _cut(font: Font, text: String, width: float) -> String:
-	if _width(font, text) <= width:
-		return text
-	var shown: String = text
-	while shown.length() > 1 and _width(font, shown + ELLIPSIS) > width:
-		shown = shown.left(-1)
-	return shown + ELLIPSIS
+	return TextFormat.cut_to_width(text, font, FONT_SIZE, width)
 
 
 static func _item_name(item_id: int) -> String:

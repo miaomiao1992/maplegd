@@ -303,7 +303,7 @@ func _buy(index: int) -> void:
 			@warning_ignore("integer_division")
 			var count: int = quantity / per_bundle
 			_hud.ask_yes_no(
-				ASK_TOTAL % UiFormat.group_digits(count * price),
+				ASK_TOTAL % TextFormat.group_digits(count * price),
 				func() -> void:
 					send_buy.call(count),
 			),

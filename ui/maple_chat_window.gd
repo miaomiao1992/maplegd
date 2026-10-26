@@ -347,10 +347,7 @@ func _build_tags() -> void:
 
 
 func _cut(text: String, font: Font) -> String:
-	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
-		shown = shown.left(-1)
-	return shown
+	return TextFormat.cut_to_width(text, font, FONT_SIZE, NAME_WIDTH, "")
 
 
 func _on_button(button_name: String) -> void:

@@ -15,7 +15,6 @@ const NAME_NODE: NodePath = ^"QuestName"
 const NAME_AT := Vector2(29, 5)
 const TEXT_AT := Vector2(29, 18)
 const NAME_MARGIN: int = 70
-const ELLIPSIS: String = "..."
 const FONT_SIZE: int = 12
 const FADE_IN_MS: float = 1000.0
 const HOLD_MS: float = 6000.0
@@ -68,17 +67,7 @@ func build_extras() -> void:
 ## The quest's name, cut with "..." to the width − 70.
 func _ready() -> void:
 	var label: UiText = get_node(NAME_NODE)
-	var shown: String = quest_name
-	var width: float = size.x - NAME_MARGIN
-	var font: Font = label.font
-	if font != null and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while (
-			shown.length() > 1
-			and font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
-		):
-			shown = shown.left(-1)
-		shown += ELLIPSIS
-	label.text = shown
+	label.text = TextFormat.cut_to_width(quest_name, label.font, FONT_SIZE, size.x - NAME_MARGIN)
 
 
 func _process(delta: float) -> void:

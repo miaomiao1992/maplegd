@@ -279,10 +279,10 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	# The "add to helper" button exists only while the helper holds fewer than 5 quests (ui-drawing.md, 2003).
 	_buttons["BtArlim"].visible = state == 1 and not helper_full.call()
 	refresh_buttons()
-	(get_node(QUEST_NAME) as UiText).text = QuestWindow.cut_text(
+	(get_node(QUEST_NAME) as UiText).text = TextFormat.cut_to_width(
+		quest.quest_name,
 		(get_node(QUEST_NAME) as UiText).font,
 		FONT_SIZE,
-		quest.quest_name,
 		NAME_WIDTH,
 	)
 	(get_node(LEVEL) as UiText).text = _header

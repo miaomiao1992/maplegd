@@ -337,7 +337,7 @@ func _show_list() -> void:
 		var data: ItemData = Assets.item(int(item[0]))
 		(holder.get_node(^"Name") as UiText).text = _cut(data.item_name if data != null else "", font)
 		(holder.get_node(^"Price") as UiText).text = _cut(
-			PRICE_TEXT % [int(item[1]), UiFormat.group_digits(int(listing["price"]))],
+			PRICE_TEXT % [int(item[1]), TextFormat.group_digits(int(listing["price"]))],
 			font,
 		)
 		(holder.get_node(^"Soldout") as CanvasItem).visible = int(listing["bundles"]) <= 0
@@ -365,10 +365,7 @@ static func _show_count(holder: Control, count: int) -> void:
 
 
 static func _cut(text: String, font: Font) -> String:
-	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > TEXT_WIDTH:
-		shown = shown.left(-1)
-	return shown
+	return TextFormat.cut_to_width(text, font, FONT_SIZE, TEXT_WIDTH, "")
 
 
 ## The title, the seats' tags and names (centered on their tag, 2 px down) and your mesos (right-aligned).
@@ -394,7 +391,7 @@ func _show_texts() -> void:
 			+ (tag.texture.get_width() - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) / 2.0
 		)
 	var meso: UiText = get_node(^"Meso")
-	meso.text = UiFormat.group_digits(mesos)
+	meso.text = TextFormat.group_digits(mesos)
 	meso.position.x = MESO_RIGHT - font.get_string_size(meso.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 
 

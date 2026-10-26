@@ -59,7 +59,6 @@ const SP_UP_AT: String = "entry/posBtSpUp"
 const SP_UP_ALL: String = "entry/BtSpUpAll"
 const SP_UP_ALL_AT: String = "entry/posBtMultiSpUp"
 const NAME_WIDTH: int = 116
-const NAME_CUT: String = "..."
 const BOOK_NAME_AT: String = "vector:bookName"
 const BOOK_NAME_SIZE := Vector2(135, 12)
 const BOOK_ICON_AT: String = "vector:bookIcon"
@@ -310,16 +309,7 @@ func _show_entries() -> void:
 
 ## [param text] cut with "..." to [param width] px.
 func _cut(text: String, width: int) -> String:
-	var font: Font = Assets.ui_font(FONT_SIZE)
-	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= width:
-		return text
-	var shown: String = text
-	while (
-		shown.length() > 1
-		and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
-	):
-		shown = shown.left(-1)
-	return shown + NAME_CUT
+	return TextFormat.cut_to_width(text, Assets.ui_font(FONT_SIZE), FONT_SIZE, width)
 
 
 func _get_row_skill(row: int) -> SkillData:

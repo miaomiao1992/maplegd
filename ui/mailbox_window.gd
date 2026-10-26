@@ -41,7 +41,6 @@ const SENDER: String = "SENDER"
 const RECEIVED: String = "RECEIVED"
 const STACK_NAME: String = "%s (%d)"
 const MESO_NAME: String = "%s Meso(s)"
-const ELLIPSIS: String = "..."
 const DRAG_HEIGHT: float = 20.0
 const SCENE_NAME: String = "MailboxWindow"
 const BUTTONS: Array[String] = ["exit", "claim", "refuse", "delete"]
@@ -329,7 +328,7 @@ func _show_list() -> void:
 		(holder.get_node(^"Meso") as CanvasItem).visible = mail_type == ServerMail.TYPE_MESOS
 		(holder.get_node(^"Letter") as CanvasItem).visible = mail_type == ServerMail.TYPE_LETTER
 		var title: UiText = holder.get_node(^"Title")
-		title.text = _cut(str(mail.get("title", "")), font, FONT_SIZE, TITLE_WIDTH, false)
+		title.text = TextFormat.cut_to_width(str(mail.get("title", "")), font, FONT_SIZE, TITLE_WIDTH, "")
 		title.color = Color.WHITE if is_selected else TITLE_COLOR
 		var time: UiText = holder.get_node(^"Time")
 		time.text = get_time_left(mail)
@@ -385,15 +384,14 @@ func _show_detail() -> void:
 			else STACK_NAME % [item.item_name, count]
 		)
 	elif mail_type == ServerMail.TYPE_MESOS:
-		shown_name = MESO_NAME % UiFormat.group_digits(int(mail.get("mesos", 0)))
+		shown_name = MESO_NAME % TextFormat.group_digits(int(mail.get("mesos", 0)))
 	var name_text: UiText = detail.get_node(^"Name")
 	if name_text.font != null:
-		name_text.text = _cut(
+		name_text.text = TextFormat.cut_to_width(
 			shown_name,
 			name_text.font,
 			NAME_SIZE,
 			float(_layout.get_value(DETAIL + "detailItemNameWidth", 203)),
-			true,
 		)
 	(detail.get_node(^"Sender") as UiText).text = str(mail.get("sender", ""))
 	var date: Dictionary = Time.get_datetime_dict_from_unix_time(int(mail.get("received", 0)))
@@ -434,17 +432,6 @@ func _show_body() -> void:
 		)
 		text.text = piece.text
 		body.add_child(text)
-
-
-## [param text] cut to [param width] px (with "..." when [param ellipsis]).
-static func _cut(text: String, font: Font, font_size: int, width: float, ellipsis: bool) -> String:
-	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
-		return text
-	var tail: String = ELLIPSIS if ellipsis else ""
-	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
-		shown = shown.left(-1)
-	return shown + tail
 
 
 func _on_button(button_name: String) -> void:

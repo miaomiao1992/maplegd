@@ -146,20 +146,24 @@ func _show_entries() -> void:
 		else:
 			var meso: SpriteData = _layout.get_canvas(ROOT + "canvas:meso")
 			picture = meso.texture if meso != null else null
-			texts = [TOTALS, MESOS % UiFormat.group_digits(total_sales), MESOS % UiFormat.group_digits(total_received)]
+			texts = [
+				TOTALS,
+				MESOS % TextFormat.group_digits(total_sales),
+				MESOS % TextFormat.group_digits(total_received),
+			]
 		var icon: TextureRect = holder.get_node(^"Icon")
 		icon.texture = picture
 		if picture != null:
 			icon.size = picture.get_size()
 			icon.position = icon_at - Vector2(picture.get_width() / 2.0, picture.get_height()).floor()
 		for line: int in 3:
-			var shown: String = texts[line]
-			while (
-				shown.length() > 1
-				and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > LINE_WIDTH
-			):
-				shown = shown.left(-1)
-			(holder.get_node("Line%d" % line) as UiText).text = shown
+			(holder.get_node("Line%d" % line) as UiText).text = TextFormat.cut_to_width(
+				texts[line],
+				font,
+				FONT_SIZE,
+				LINE_WIDTH,
+				"",
+			)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -644,6 +644,6 @@ func _get_exp_text(ratio: float) -> String:
 	if percent == "100.00" and exp_table != null and stats.level < exp_table.get_max_level():
 		percent = "99.99"
 	# Comma-grouped (the "," glyph of "gauge/number"; live "18,076[18.89%]"), and the grouped string is measured.
-	var full: String = "%s[%s%%]" % [UiFormat.group_digits(_get_shown_exp()), percent]
+	var full: String = "%s[%s%%]" % [TextFormat.group_digits(_get_shown_exp()), percent]
 	var number: UiDigitText = _get_number("exp")
 	return full if number.position.x + number.measure(full) <= EXP_TEXT_RIGHT else "[%s%%]" % percent
