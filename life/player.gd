@@ -5,6 +5,7 @@ extends CharacterView
 ## Line [param line] of [param line_count] of a hit was reported to the server: [param hp_damage] of its HP (after
 ## Magic Guard's share, [param mp_damage]; 0 for a miss or guard; the stats fall when their change arrives). A
 ## multi-hit mob attack reports each line.
+@warning_ignore("unused_signal")
 signal damage_taken(hp_damage: int, mp_damage: int, line: int, line_count: int)
 ## A skill's HP / MP cost was taken locally.
 signal cost_paid(hp_cost: int, mp_cost: int)
@@ -19,8 +20,6 @@ signal sit_requested(seat_id: int, chair_id: int)
 @warning_ignore("unused_signal")
 signal furniture_stood
 
-## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
-const HIT_EXPRESSION_MS: int = 1500
 ## How long attacking, a skill or a hit holds the battle locks (login-and-channels.md "Channel change").
 const BATTLE_LOCK_MS: int = 5000
 ## A portal teleport lands this far above the target portal, and another can't start until this long after
@@ -44,9 +43,6 @@ const RUSH_SLOW_STEPS: int = 6
 const RUSH_SLOWDOWN: float = 0.8
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
-## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
-const OBSTACLE_SPEED: int = 270
-const OBSTACLE_ATTACK_INDEX: int = -3
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = "Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 ## The weapons Soul Arrow shoots for (bows and crossbows).
@@ -54,8 +50,6 @@ const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [
 	WeaponAttack.WeaponType.BOW,
 	WeaponAttack.WeaponType.CROSSBOW,
 ]
-## Invincible's reflected number shows on the mob this much after the touch (combat.md 47).
-const REFLECT_DELAY_MS: int = 100
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
 ## 0x142D22790).
 const REQUEST_GAP_MS: int = 200
@@ -256,6 +250,8 @@ var _top_anchor: Node2D
 ## field's, kept from map to map).
 var inventory: Dictionary[int, Dictionary] = { }
 var body_attack := BodyAttack.new()
+## Taking hits: touches, mob attacks, obstacles and falls.
+var hits := PlayerHits.new(self)
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
@@ -267,8 +263,6 @@ var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
-## Updates counted while flashing.
-var _flash_ticks: int = 0
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_steps: Array[Vector2i] = []
 var _dashing: bool = false
@@ -324,7 +318,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	wardrobe.dress()
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
-	controller.landed_hard.connect(_on_landed_hard)
+	controller.landed_hard.connect(hits.on_landed_hard)
 	# CW plays the jump sound (live, confirmed by the user).
 	controller.jumped.connect(
 		func() -> void:
@@ -410,7 +404,7 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 	if is_in_dark_sight():
 		if not _dark_sight_cancel_sent:
 			_dark_sight_cancel_sent = true
-			_send(Packet.skill_cancel(TemporaryStats.DARK_SIGHT_SKILL))
+			send_request(Packet.skill_cancel(TemporaryStats.DARK_SIGHT_SKILL))
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
 	var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
@@ -690,7 +684,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		return
 	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
-		_send(Packet.skill_cancel(skill_id))
+		send_request(Packet.skill_cancel(skill_id))
 		return
 	if not _can_pay(skill, skill_level, now_ms):
 		return
@@ -712,7 +706,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	_check_same_spot(skill, skill_level)
 	play_skill_use_sound(skill_id, skill_level)
 	var mask: int = get_party_mask.call(skill, skill_level) if skill.is_party_skill() else 0
-	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y, mask))
+	send_request(Packet.skill_use(skill_id, skill_level, at.x, at.y, mask))
 
 
 ## Heal (skills.md 28): the request gap, no one-time action, not on a rope or ladder, not dead (all silent); MP short
@@ -746,7 +740,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	play_skill_effect(skill.effect, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
-	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
+	send_request(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
 
 
 ## Teleport (skills.md 44-49): the arrow keys give the direction (none: it fails); the target is found by
@@ -788,7 +782,7 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	if effects != null:
 		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
 	play_skill_use_sound(skill_id, skill_level)
-	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
+	send_request(Packet.skill_use(skill_id, skill_level, at.x, at.y))
 	_teleport_cooldown_until_ms = now_ms + TELEPORT_COOLDOWN_MS
 	_teleport_pending = true
 	_teleport_target = target
@@ -1009,16 +1003,6 @@ func _show_refusal(text: String, now_ms: int) -> void:
 		show_message.call(text)
 
 
-## Magic Guard's MP share of a landed hit for [param damage] (combat.md 333): trunc(max(1, damage) × x / 100),
-## at most the current MP; 0 without the stat.
-func get_magic_guard_share(damage: int) -> int:
-	var guard: int = stats.temporary.get_n(TemporaryStats.MAGIC_GUARD)
-	if guard <= 0:
-		return 0
-	@warning_ignore("integer_division")
-	return mini(maxi(damage, 1) * guard / 100, maxi(stats.mp, 0))
-
-
 ## Takes a skill's cost locally (the server's stat change follows) and tells the pet's pouches.
 func _pay(hp_cost: int, mp_cost: int) -> void:
 	stats.hp -= hp_cost
@@ -1070,7 +1054,7 @@ func apply_temporary_change() -> void:
 	if not is_in_dark_sight():
 		_dark_sight_cancel_sent = false
 	wardrobe.apply_stat_change({ })
-	_update_flash()
+	hits.update_flash()
 	wardrobe.update_morph()
 
 
@@ -1328,8 +1312,8 @@ func _resolve_targets(
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		# How the hit looks, for the others (remote-players.md 20): the weapon's hit effect or the skill hit drawn.
-		var hits: Array = swing.skill.get_hits(swing.skill_level) if swing.skill != null else []
-		var hit_index: int = hits.find(target.hit_animations[0]) if not target.hit_animations.is_empty() else -1
+		var skill_hits: Array = swing.skill.get_hits(swing.skill_level) if swing.skill != null else []
+		var hit_index: int = skill_hits.find(target.hit_animations[0]) if not target.hit_animations.is_empty() else -1
 		sent_targets.append(
 			{
 				"id": target.mob.object_id,
@@ -1369,7 +1353,7 @@ func _resolve_targets(
 	message.merge(
 		{ "action": String(swing.action_name), "speed": swing.delay_scale, "left": facing_left, "shots": shots }
 	)
-	_send(message)
+	send_request(message)
 
 
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
@@ -1423,262 +1407,21 @@ func _update_shots(frame_ms: int) -> void:
 			view.position = Vector2(shot.start).lerp(Vector2(shot.end), float(elapsed) / maxf(shot.flight_ms, 1.0))
 
 
-## Tests the map's obstacles (field.md "Obstacles" 4-7): the swept body against their boxes, last to first, the
-## first strict overlap hitting: damage d (± d div 10 when d > 10), the obstacle's impulse or ±270 / −270 by the
-## character's movement, and the common hit tail (invincibility, blink, hit face, alert) with hit report index −3.
-## Ignored while invincible or dead; no roll, defense or stance.
+## Tests the map's obstacles ([method PlayerHits.check_obstacles]); a Rush dash stops on them.
 func check_obstacles(obstacles: Array[MapObject]) -> void:
 	_obstacles = obstacles
-	if (
-		obstacles.is_empty() or not body_attack.is_vulnerable() or is_dashing()
-		or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
-	):
-		return
-	var area: Rect2i = BodyAttack.get_character_area(
-		controller.move_action,
-		shown_position,
-		shown_previous,
-		avatar.get_morph_box(),
-	)
-	for index: int in range(obstacles.size() - 1, -1, -1):
-		var obstacle: MapObject = obstacles[index]
-		if not is_instance_valid(obstacle):
-			continue
-		var box: Rect2i = obstacle.get_obstacle_box()
-		if box.size == Vector2i.ZERO or not area.intersects(box):
-			continue
-		var damage: int = obstacle.get_obstacle_damage()
-		if damage > 10:
-			@warning_ignore("integer_division")
-			damage = randi_range(damage - damage / 10, damage + damage / 10)
-		if damage <= 0:
-			return
-		var impulse: Variant = obstacle.get_obstacle_impulse()
-		if impulse == null:
-			var moved: Vector2i = shown_position - shown_previous
-			impulse = Vector2i(signi(moved.x) * OBSTACLE_SPEED, -OBSTACLE_SPEED if moved.y <= 0 else 0)
-		_take_damage([DamageFormulas.Result.HIT, damage], 0, [0, OBSTACLE_ATTACK_INDEX])
-		controller.add_impact(float((impulse as Vector2i).x), float((impulse as Vector2i).y))
-		return
+	hits.check_obstacles(obstacles)
 
 
-## Tests whether the character touches one of [param mobs] and gets knocked back, then counts the
-## invulnerability down; call after [method tick].
+## Tests the mob touches and counts the hit timers down ([method PlayerHits.check_mob_touch]); call after
+## [method tick].
 func check_mob_touch(mobs: Array[Mob]) -> void:
-	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
-		var area: Rect2i = BodyAttack.get_character_area(
-			controller.move_action,
-			shown_position,
-			shown_previous,
-			avatar.get_morph_box(),
-		)
-		for mob: Mob in mobs:
-			# In Dark Sight touch does nothing (combat.md 27; no live mob ignores it).
-			if is_in_dark_sight() and not mob.data.info.get("ignoreDarksightBodyAttack", false):
-				continue
-			if mob.has_body_attack() and _touches_any(area, mob.get_touch_areas()):
-				_on_mob_touched(mob)
-				break
-	body_attack.update()
-	controller.count_down_alert()
-	_update_flash()
+	hits.check_mob_touch(mobs)
 
 
-## Flashes the avatar while invulnerable after a hit (not after a miss, nor while dead); the counter only runs
-## while flashing (CUser 0x930B27).
-func _update_flash() -> void:
-	var dark: bool = false
-	if MoveAction.get_action(controller.move_action) != MoveAction.DEAD and body_attack.timer_ms > 0:
-		_flash_ticks += 1
-		dark = BodyAttack.is_flash_dark(_flash_ticks)
-	var color: Color = BodyAttack.FLASH_COLOR if dark else Color.WHITE
-	color.a = DARK_SIGHT_ALPHA if is_in_dark_sight() else 1.0
-	tint_avatar(color)
-
-
-func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
-	for mob_area: Rect2i in mob_areas:
-		if BodyAttack.touches(area, mob_area):
-			return true
-	return false
-
-
-## Takes a mob's touch (CUserLocal::SetDamaged): it can miss or be guarded
-## ([method DamageFormulas.roll_hit_taken]); a hit deals damage and knocks the character back. Under a Cleric's
-## Invincible a hit also reflects damage to the mob ([method _roll_reflect]).
-func _on_mob_touched(mob: Mob) -> void:
-	if is_dashing():
-		return
-	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken, mob.temporary)
-	var reflect: Array = _roll_reflect(mob) if outcome[0] == DamageFormulas.Result.HIT else [0, false]
-	if not _take_damage(outcome, 0, [mob.object_id, -1], int(reflect[0])):
-		return
-	# The reflect is queued on the mob like a hit, 100 ms later: its number and its hit reaction (combat.md 47).
-	if int(reflect[0]) > 0:
-		mob.queue_hit(
-			field_time_ms + REFLECT_DELAY_MS,
-			int(reflect[0]),
-			MoveAction.is_facing_left(controller.move_action),
-			"",
-			Vector2i.ZERO,
-			bool(reflect[1]),
-		)
-	var knockback: Vector2 = BodyAttack.get_knockback(
-		shown_position,
-		shown_previous,
-		mob.shown_position,
-		mob.shown_previous,
-		controller.ladder_rope != null,
-	)
-	if knockback != Vector2.ZERO and not _rolls_stance():
-		controller.add_impact(knockback.x, knockback.y)
-
-
-## Invincible's reflect on a touch (combat.md 47): the DoT formula with Invincible's own dot at its level
-## ([method DamageFormulas.roll_dot]), for Clerics only; [damage, critical], damage 0 without it. The crit draw
-## takes the hit generator's next value (which generator CW uses is assumed).
-func _roll_reflect(mob: Mob) -> Array:
-	if DamageFormulas.get_invincible_rate(stats) <= 0.0:
-		return [0, false]
-	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
-	return DamageFormulas.roll_dot(
-		stats,
-		skill,
-		stats.temporary.get_n(TemporaryStats.INVINCIBLE),
-		mob.data,
-		mob.temporary,
-		ClientRandom.damage_taken.next() % 100,
-	)
-
-
-## Whether a hit's knockback is canceled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
-## Will for spearmen while it is on; CRand32 % 100 < its "prop"). The stance effect and the attacks' "ignoreStance"
-## roll aren't modeled (no art for Dagger Mastery; no live attack has the key).
-func _rolls_stance() -> bool:
-	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null else 0
-	var chance: int = Passives.get_stance_chance(stats, weapon_type)
-	return chance > 0 and ClientRandom.damage_taken.next() % 100 < chance
-
-
-## Takes fall damage after landing from [param fast_falling_updates] updates of fast falling
-## (CVecCtrlUser 0x140A55500): max(1, 36 - 336 / (updates - 18)), through the same hit as a touch (only while
-## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps with
-## [constant MapInfoData.FieldLimit.NO_FALL_DAMAGE] take none; flight maps' ×100 isn't modeled.
-func _on_landed_hard(fast_falling_updates: int) -> void:
-	if (
-		body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
-		or controller.space.field_limit & MapInfoData.FieldLimit.NO_FALL_DAMAGE
-	):
-		return
-	@warning_ignore("integer_division")
-	var damage: int = maxi(1, 36 - 336 / (fast_falling_updates - 18))
-	_take_damage([DamageFormulas.Result.HIT, damage])
-	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	controller.add_impact(
-		-BodyAttack.KNOCKBACK_SPEED if facing_left else BodyAttack.KNOCKBACK_SPEED,
-		-BodyAttack.KNOCKBACK_SPEED,
-	)
-
-
-## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
-## invulnerable; otherwise knocked back the way the attack faces (or thrown far by "knockback" attacks) and
-## invulnerable for a while; physical attacks can miss or be guarded ([method DamageFormulas.roll_hit_taken]).
-##
-## Rect and targeted attacks land while the hit timer is at or below zero, so a miss's timer doesn't protect, and
-## deal each of the attack's hits, clearing the timer before each one (CMob 0x141CC8390 / 0x141CC7410).
+## Takes a mob attack that landed ([method PlayerHits.take_mob_attack]).
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
-	if MoveAction.get_action(controller.move_action) == MoveAction.DEAD or is_dashing():
-		return
-	# In Dark Sight only magic attacks land (combat.md 44; no live attack has "ignoreDarkSight").
-	if is_in_dark_sight() and not hit.attack.magic:
-		return
-	var counted: bool = hit.attack.type in [MobAttackData.Type.RANGE, MobAttackData.Type.TARGETED]
-	if not counted:
-		if body_attack.is_vulnerable():
-			_land_mob_attack(mob, hit)
-		return
-	if body_attack.timer_ms > 0:
-		return
-	for hit_index: int in hit.attack.attack_count:
-		body_attack.timer_ms = 0
-		_land_mob_attack(mob, hit, hit_index, hit.attack.attack_count)
-
-
-## Lands hit [param index] of [param line_count] of a mob attack: damage, the hit effect, and the knockback (none on
-## a miss or guard).
-func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count: int = 1) -> void:
-	var outcome: Array = DamageFormulas.roll_hit_taken(
-		stats,
-		mob.data,
-		hit.attack,
-		ClientRandom.damage_taken,
-		mob.temporary,
-	)
-	if not _take_damage(outcome, index, [mob.object_id, hit.attack.index], 0, line_count):
-		return
-	# The mob's CharDam<attack + 1>, unless the attack has its own hit effect (audio.md 15).
-	if hit.attack.hit == null:
-		Sfx.play(self, "Mob/%07d/CharDam%d" % [mob.data.id, hit.attack.index + 1], 0, mob.position)
-	OneShotEffect.play(self, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
-	if _rolls_stance():
-		return
-	if hit.attack.knockback:
-		var speed: float = (
-			BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null else BodyAttack.STRONG_KNOCKBACK_AIR
-		)
-		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
-	else:
-		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
-
-
-## Takes a hit's [param outcome] ([code][DamageFormulas.Result, damage][/code]): a hit shows its damage with
-## the "hit" face, puts the character on alert and makes it invulnerable for a while; a miss shows "Miss" and a
-## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
-## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
-## for a hit.
-func _take_damage(
-	outcome: Array,
-	index: int = 0,
-	source: Array = [0, -1],
-	reflect: int = 0,
-	line_count: int = 1,
-) -> bool:
-	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
-	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
-	if hit and seat.sitting:
-		seat.stand_up()
-	body_attack.start_invulnerability(hit)
-	var damage: int = int(outcome[1])
-	if hit:
-		# Bless absorbs its share first; a hit still deals at least 1 (combat.md 46).
-		damage = maxi(damage - DamageFormulas.get_bless_absorbed(stats, damage), 1)
-		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
-		# turns the character dead (combat.md; field.md "Death and revive" 1).
-		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
-	else:
-		# Misses and guards are reported too (the server's Nimble Recovery reads them).
-		_send(
-			Packet.user_hit(
-				0,
-				(Packet.HIT_RESULT_GUARD
-					if outcome[0] == DamageFormulas.Result.GUARD
-					else Packet.HIT_RESULT_MISS),
-			)
-		)
-		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
-		if outcome[0] == DamageFormulas.Result.GUARD:
-			Sfx.play(self, "Game/Guard")
-	# A miss or guard line still counts toward a multi-hit attack's sum (as 0; pets.md "HP / MP pouch" 6). The client
-	# splits Magic Guard's share itself for the pouches (combat.md 333 "Client side"); the request and the number
-	# carry the full damage.
-	if hit or line_count > 1:
-		var mp_damage: int = get_magic_guard_share(damage) if hit else 0
-		damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
-	show_damage_taken(damage if hit else 0, outcome[0] == DamageFormulas.Result.GUARD, index)
-	if hit:
-		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
-		controller.start_alert()
-	return hit
+	hits.take_mob_attack(mob, hit)
 
 
 ## Takes [param appearance] over the look's body, head, face and hair ([method PlayerLook.set_appearance]).
@@ -1786,7 +1529,9 @@ func get_top_anchor() -> Node2D:
 	return _top_anchor
 
 
-func _send(message: Dictionary) -> void:
+## Sends [param message] to the server (offline without [member send_message]), raising the battle lock for an
+## attack, a skill or a hit.
+func send_request(message: Dictionary) -> void:
 	# Attacking, using a skill or being hit raises the general battle lock (login-and-channels.md "Channel change");
 	# the channel lock follows the alert stance instead ([method _play_swing]). Each only ever grows.
 	match int(message.get("op", -1)):
