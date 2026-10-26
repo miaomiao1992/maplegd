@@ -38,7 +38,7 @@ const EVENT_MAP: String = "Event Map"
 const NAME_MIN: int = 4
 const NAME_MAX: int = 12
 
-var capacity: int = ServerBuddies.DEFAULT_CAPACITY
+var capacity: int = Buddies.DEFAULT_CAPACITY
 var groups: Array = []
 ## [{"id", "name", "group", "memo", "requested", "job", "level", "channel"}].
 var entries: Array = []
@@ -59,12 +59,12 @@ func _init(hud: Hud, send: Callable, get_character_name: Callable, get_channel: 
 
 
 func is_online(entry: Dictionary) -> bool:
-	return int(entry.get("channel", ServerBuddies.OFFLINE)) != ServerBuddies.OFFLINE
+	return int(entry.get("channel", Buddies.OFFLINE)) != Buddies.OFFLINE
 
 
 ## The groups the add dialog offers: "Default Group" first, then the list's own.
 func get_group_names() -> Array[String]:
-	var names: Array[String] = [ServerBuddies.DEFAULT_GROUP]
+	var names: Array[String] = [Buddies.DEFAULT_GROUP]
 	for group: Variant in groups:
 		if not str(group) in names:
 			names.append(str(group))

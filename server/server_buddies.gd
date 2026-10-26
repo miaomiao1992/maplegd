@@ -6,19 +6,18 @@
 class_name ServerBuddies
 extends RefCounted
 
-const DEFAULT_GROUP: String = "Default Group"
+## Aliases of [Buddies] kept for the tests and files being edited elsewhere.
+const DEFAULT_GROUP: String = Buddies.DEFAULT_GROUP
+const BLACKLIST_CAPACITY: int = Buddies.BLACKLIST_CAPACITY
+const GROUP_NAME_MAX: int = Buddies.GROUP_NAME_MAX
+const OFFLINE: int = Buddies.OFFLINE
+
 ## Job branches (job % 1000 / 100) that are GMs ([method CharacterStats.is_gm]).
 const GM_BRANCHES: Array[int] = [8, 9]
-## The live capacity (the server's byte; ui-windows.md 52).
-const DEFAULT_CAPACITY: int = 50
 ## The most Mr. Goldstein expands a list to (M: v83's cap; CW's is server-side).
 const MAX_CAPACITY: int = 100
-const BLACKLIST_CAPACITY: int = 100
-const GROUP_NAME_MAX: int = 16
 const MEMO_MAX: int = 200
 const CHAT_LIMIT: int = 70
-## A buddy's channel when it isn't online to you.
-const OFFLINE: int = -1
 
 var _world: WorldServer
 
@@ -36,7 +35,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 			_add(
 				session,
 				str(message.get("name", "")),
-				str(message.get("group", DEFAULT_GROUP)),
+				str(message.get("group", Buddies.DEFAULT_GROUP)),
 				str(message.get("memo", "")),
 			)
 		Packet.BUDDY_REPLY:
@@ -67,7 +66,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.BUDDY_RENAME_GROUP:
 			var old_name: String = str(message.get("group", ""))
 			var new_name: String = _clean_group(str(message.get("new_name", "")))
-			if old_name == DEFAULT_GROUP or new_name.is_empty() or new_name == DEFAULT_GROUP:
+			if old_name == Buddies.DEFAULT_GROUP or new_name.is_empty() or new_name == Buddies.DEFAULT_GROUP:
 				return
 			for entry: Dictionary in social["buddies"]:
 				if entry["group"] == old_name:
@@ -78,11 +77,11 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 			send_list(session)
 		Packet.BUDDY_DELETE_GROUP:
 			var group: String = str(message.get("group", ""))
-			if group == DEFAULT_GROUP:
+			if group == Buddies.DEFAULT_GROUP:
 				return
 			for entry: Dictionary in social["buddies"]:
 				if entry["group"] == group:
-					entry["group"] = DEFAULT_GROUP
+					entry["group"] = Buddies.DEFAULT_GROUP
 			(social["groups"] as Array).erase(group)
 			send_list(session)
 		Packet.BUDDY_ORDER:
@@ -119,7 +118,7 @@ static func get_social(character: ServerCharacter) -> Dictionary:
 	var social: Dictionary = character.social
 	social.get_or_add("buddies", [])
 	social.get_or_add("incoming", [])
-	social.get_or_add("capacity", DEFAULT_CAPACITY)
+	social.get_or_add("capacity", Buddies.DEFAULT_CAPACITY)
 	social.get_or_add("groups", [])
 	social.get_or_add("blacklist", [])
 	social.get_or_add("invisible", false)
@@ -173,7 +172,7 @@ func send_list(session: ClientSession) -> void:
 		record["job"] = other.character.stats.job if other != null else int(stored.get("job", 0))
 		record["level"] = other.character.stats.level if other != null else int(stored.get("level", 1))
 		record["channel"] = (
-			other.channel if other != null and _is_online_to(other.character, session.character.id) else OFFLINE
+			other.channel if other != null and _is_online_to(other.character, session.character.id) else Buddies.OFFLINE
 		)
 		entries.append(record)
 	session.send_to_client(
@@ -225,7 +224,7 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 	var social: Dictionary = get_social(character)
 	group = _clean_group(group)
 	if group.is_empty():
-		group = DEFAULT_GROUP
+		group = Buddies.DEFAULT_GROUP
 	if name_text.nocasecmp_to(character.stats.character_name) == 0:
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_SELF))
 		return
@@ -267,7 +266,9 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 	if (social["buddies"] as Array).size() >= int(social["capacity"]):
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_LIST_FULL))
 		return
-	if (target_social.get("buddies", []) as Array).size() >= int(target_social.get("capacity", DEFAULT_CAPACITY)):
+	if (target_social.get("buddies", []) as Array).size() >= int(
+		target_social.get("capacity", Buddies.DEFAULT_CAPACITY)
+	):
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_THEIR_LIST_FULL))
 		return
 	(
@@ -318,7 +319,13 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 		(
 			social["buddies"] as Array
 		).append(
-			{ "id": requester_id, "name": str(request["name"]), "group": DEFAULT_GROUP, "memo": "", "requested": false }
+			{
+				"id": requester_id,
+				"name": str(request["name"]),
+				"group": Buddies.DEFAULT_GROUP,
+				"memo": "",
+				"requested": false,
+			}
 		)
 	if requester != null:
 		var entry: Dictionary = _find_entry(get_social(requester.character)["buddies"], session.character.id)
@@ -356,7 +363,7 @@ func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> 
 	if not exists or name_text.nocasecmp_to(session.character.stats.character_name) == 0:
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_REGISTERED))
 		return
-	if is_blacklisted(session.character, name_text) or blacklist.size() >= BLACKLIST_CAPACITY:
+	if is_blacklisted(session.character, name_text) or blacklist.size() >= Buddies.BLACKLIST_CAPACITY:
 		return
 	blacklist.append({ "name": name_text, "memo": memo.left(MEMO_MAX) })
 	send_list(session)
@@ -437,9 +444,9 @@ static func _remove_entry(entries: Array, character_id: int) -> void:
 
 
 static func _clean_group(group: String) -> String:
-	return TextFilter.keep_typable(group).strip_edges().left(GROUP_NAME_MAX)
+	return TextFilter.keep_typable(group).strip_edges().left(Buddies.GROUP_NAME_MAX)
 
 
 static func _add_group(social: Dictionary, group: String) -> void:
-	if group != DEFAULT_GROUP and not group in social["groups"]:
+	if group != Buddies.DEFAULT_GROUP and not group in social["groups"]:
 		(social["groups"] as Array).append(group)
