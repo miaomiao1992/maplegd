@@ -203,17 +203,18 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 		var offset: Array = target.get("offset", [0, 0])
 		var damages: Array = target.get("damage", [])
 		for index: int in damages.size():
-			mob.queue_remote_hit(
-				now_ms + int(target["delays"][index]),
-				int(damages[index]),
-				left,
-				str(target.get("effect", "")),
-				Vector2i(int(offset[0]), int(offset[1])),
-				bool(target["critical"][index]),
-				animations,
-				index,
-				hit_sound,
-			)
+			var hit := Mob.QueuedHit.new()
+			hit.remote = true
+			hit.due_ms = now_ms + int(target["delays"][index])
+			hit.damage = int(damages[index])
+			hit.attacker_facing_left = left
+			hit.effect = str(target.get("effect", ""))
+			hit.offset = Vector2i(int(offset[0]), int(offset[1]))
+			hit.critical = bool(target["critical"][index])
+			hit.animations = animations
+			hit.line = index
+			hit.sound = hit_sound
+			mob.queue(hit)
 
 
 ## Another player's skill use (user effect 1, remote-players.md 19): the skill's pose (its first action), its use

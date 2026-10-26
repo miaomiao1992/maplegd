@@ -427,38 +427,9 @@ func reveal() -> void:
 	_start_action(MobData.REVIVE_ACTION, is_facing_left())
 
 
-## Queues a hit of [param damage] from the character, landing at [param due_ms] (0x66B05E);
-## [param attacker_facing_left] is the way the character faced, [param effect] the hit effect to show and
-## [param offset] where it struck relative to the mob's shown position; [param knockback_type] says how it
-## pushes the mob. A skill's hit [param animations] replace the effect, and [param line] is the hit's line of
-## damage.
-func queue_hit(
-	due_ms: int,
-	damage: int,
-	attacker_facing_left: bool,
-	effect: String = "",
-	offset := Vector2i.ZERO,
-	critical: bool = false,
-	knockback_type: int = 1,
-	animations: Array = [],
-	line: int = 0,
-	sound: String = "",
-	no_number: bool = false,
-	push_to_x: int = CharacterAttack.NO_PUSH_TARGET,
-) -> void:
-	var hit := QueuedHit.new()
-	hit.sound = sound
-	hit.no_number = no_number
-	hit.push_to_x = push_to_x
-	hit.knockback_type = knockback_type
-	hit.animations = animations
-	hit.line = line
-	hit.due_ms = due_ms
-	hit.damage = damage
-	hit.critical = critical
-	hit.attacker_facing_left = attacker_facing_left
-	hit.effect = effect
-	hit.offset = offset
+## Queues [param hit] to land at its [member QueuedHit.due_ms] (CMob damage list, 0x66B05E): the character's own, or
+## another player's ([member QueuedHit.remote]).
+func queue(hit: QueuedHit) -> void:
 	_hits.append(hit)
 
 
@@ -689,32 +660,6 @@ func _take_remote_hit(hit: QueuedHit, now_ms: int) -> void:
 			_start_action(hit_action, is_facing_left())
 			_hit_until_ms = now_ms + maxi(data.get_action_duration(MobData.get_action_name(hit_action)), 1)
 	damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), hit.critical)
-
-
-## Queues another player's hit line ([param line]) of [param damage], landing at [param due_ms].
-func queue_remote_hit(
-	due_ms: int,
-	damage: int,
-	attacker_facing_left: bool,
-	effect: String,
-	offset: Vector2i,
-	critical: bool,
-	animations: Array,
-	line: int,
-	sound: String,
-) -> void:
-	var hit := QueuedHit.new()
-	hit.remote = true
-	hit.due_ms = due_ms
-	hit.damage = damage
-	hit.attacker_facing_left = attacker_facing_left
-	hit.effect = effect
-	hit.offset = offset
-	hit.critical = critical
-	hit.animations = animations
-	hit.line = line
-	hit.sound = sound
-	_hits.append(hit)
 
 
 ## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).

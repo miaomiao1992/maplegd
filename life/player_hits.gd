@@ -117,14 +117,12 @@ func _on_mob_touched(mob: Mob) -> void:
 		return
 	# The reflect is queued on the mob like a hit, 100 ms later: its number and its hit reaction (combat.md 47).
 	if int(reflect[0]) > 0:
-		mob.queue_hit(
-			_player.field_time_ms + REFLECT_DELAY_MS,
-			int(reflect[0]),
-			MoveAction.is_facing_left(_player.controller.move_action),
-			"",
-			Vector2i.ZERO,
-			bool(reflect[1]),
-		)
+		var reflected := Mob.QueuedHit.new()
+		reflected.due_ms = _player.field_time_ms + REFLECT_DELAY_MS
+		reflected.damage = int(reflect[0])
+		reflected.attacker_facing_left = MoveAction.is_facing_left(_player.controller.move_action)
+		reflected.critical = bool(reflect[1])
+		mob.queue(reflected)
 	var knockback: Vector2 = BodyAttack.get_knockback(
 		_player.shown_position,
 		_player.shown_previous,

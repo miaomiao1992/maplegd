@@ -941,20 +941,20 @@ func _resolve_targets(
 		var damages: Array[int] = []
 		var criticals: Array[bool] = []
 		for index: int in lines.size():
-			target.mob.queue_hit(
-				now_ms + target.line_ms[index],
-				lines[index].damage,
-				facing_left,
-				target.hit_effect,
-				target.hit_offset,
-				lines[index].critical,
-				knockback_type,
-				target.hit_animations,
-				index,
-				hit_sound,
-				numberless[index],
-				target.push_to_x,
-			)
+			var hit := Mob.QueuedHit.new()
+			hit.due_ms = now_ms + target.line_ms[index]
+			hit.damage = lines[index].damage
+			hit.attacker_facing_left = facing_left
+			hit.effect = target.hit_effect
+			hit.offset = target.hit_offset
+			hit.critical = lines[index].critical
+			hit.knockback_type = knockback_type
+			hit.animations = target.hit_animations
+			hit.line = index
+			hit.sound = hit_sound
+			hit.no_number = numberless[index]
+			hit.push_to_x = target.push_to_x
+			target.mob.queue(hit)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		# How the hit looks, for the others (remote-players.md 20): the weapon's hit effect or the skill hit drawn.
