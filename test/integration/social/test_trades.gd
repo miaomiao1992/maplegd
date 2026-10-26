@@ -183,7 +183,7 @@ func test_accepting_a_started_trade_again_is_refused() -> void:
 func test_accepting_after_the_inviter_left_the_map_is_refused() -> void:
 	invite()
 	harness.server.set_field(alice, Social.OTHER_MAP)
-	harness.send(alice, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(alice, TransferPackets.enter_field(Social.OTHER_MAP))
 	harness.tick()
 	# Leaving the map ended the inviter's trade.
 	assert_false(harness.server.trades.is_trading(alice))
@@ -504,7 +504,7 @@ func test_leaving_the_map_cancels_and_tells_the_partner_moved() -> void:
 	open_trade()
 	put_item(bob, slot, Social.SNAIL_SHELL, 3)
 	harness.server.set_field(bob, Social.OTHER_MAP)
-	harness.send(bob, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(bob, TransferPackets.enter_field(Social.OTHER_MAP))
 	harness.tick()
 	var to_alice: Array[Dictionary] = Harness.take(alice)
 	assert_eq(result_of(to_alice), TradePackets.RESULT_MOVED)

@@ -169,12 +169,12 @@ func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 	assert_eq(replies, expected)
 	assert_eq(session.character.stats.experience, 100)
 	assert_true(session.character.charm_used)
-	harness.send(session, Packet.revive_in_town())
+	harness.send(session, TransferPackets.revive_in_town())
 	replies = harness.step(session)
 	var max_hp: int = session.character.get_max_hp()
 	var max_mp: int = session.character.get_max_mp()
 	assert_eq(replies[0], Packet.stat_changed({ "hp": max_hp, "mp": max_mp }, true))
-	assert_eq(replies[1], Packet.set_field(TOWNSTREET, ""))
+	assert_eq(replies[1], TransferPackets.set_field(TOWNSTREET, ""))
 	assert_false(session.character.charm_used)
 
 
@@ -182,13 +182,13 @@ func test_revive_goes_to_the_return_map_with_50_hp() -> void:
 	var session: ClientSession = _veteran("Revived", Helpers.EMPTY_HOUSE, 0)
 	harness.send(session, Packet.user_hit(10000))
 	harness.step(session)
-	harness.send(session, Packet.revive_in_town())
+	harness.send(session, TransferPackets.revive_in_town())
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.hp, GameServer.REVIVE_HP)
 	var mp: int = session.character.stats.mp
 	assert_eq(
 		replies,
-		[Packet.stat_changed({ "hp": 50, "mp": mp }, true), Packet.set_field(TOWNSTREET, "")],
+		[Packet.stat_changed({ "hp": 50, "mp": mp }, true), TransferPackets.set_field(TOWNSTREET, "")],
 	)
 	Helpers.follow(harness, session, replies)
 	assert_eq(session.field.map_id, TOWNSTREET)
@@ -198,14 +198,14 @@ func test_revive_in_a_town_stays_in_the_town() -> void:
 	var session: ClientSession = harness.join("Local", Helpers.MUSHROOM_EAST)
 	harness.send(session, Packet.user_hit(10000))
 	harness.step(session)
-	harness.send(session, Packet.revive_in_town())
+	harness.send(session, TransferPackets.revive_in_town())
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[1], Packet.set_field(Helpers.MUSHROOM_EAST, ""))
+	assert_eq(replies[1], TransferPackets.set_field(Helpers.MUSHROOM_EAST, ""))
 
 
 func test_revive_while_alive_does_nothing() -> void:
 	var session: ClientSession = harness.join("Living", Helpers.EMPTY_HOUSE)
-	harness.send(session, Packet.revive_in_town())
+	harness.send(session, TransferPackets.revive_in_town())
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 

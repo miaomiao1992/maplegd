@@ -121,7 +121,7 @@ func test_leaving_sends_the_character_back_to_its_map() -> void:
 	enter()
 	var replies: Array[Dictionary] = act(CashShopRules.Action.LEAVE)
 	assert_false(shopper.in_cash_shop)
-	assert_eq(replies, [Packet.set_field(Harness.HENESYS)])
+	assert_eq(replies, [TransferPackets.set_field(Harness.HENESYS)])
 	assert_eq(act(CashShopRules.Action.LEAVE), [] as Array[Dictionary], "only from inside")
 
 

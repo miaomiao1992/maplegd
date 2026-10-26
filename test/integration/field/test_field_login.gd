@@ -270,7 +270,7 @@ func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
 	assert_eq(session.character.id, character_id)
 	assert_true(session in harness.world.channels[1].sessions)
 	# The client loads the start map; the channel's server takes its ENTER_FIELD.
-	session.send_to_server(Packet.enter_field(LoginServer.START_MAP))
+	session.send_to_server(TransferPackets.enter_field(LoginServer.START_MAP))
 	harness.tick()
 	var entered: Array[Dictionary] = Harness.take(session)
 	assert_eq(session.field.map_id, LoginServer.START_MAP)
@@ -288,7 +288,7 @@ func test_logout_returns_to_the_login_server() -> void:
 	var session: ClientSession = _logged_in()
 	var character_id: int = _create(session, "Returner")
 	_ask(session, Packet.select_character(character_id))
-	session.send_to_server(Packet.enter_field(LoginServer.START_MAP))
+	session.send_to_server(TransferPackets.enter_field(LoginServer.START_MAP))
 	harness.tick()
 	Harness.take(session)
 	session.character.stats.meso = 777

@@ -210,7 +210,7 @@ func test_entering_a_missing_room_or_one_in_another_map_is_closed() -> void:
 	)
 	create()
 	harness.server.set_field(visitor, Social.OTHER_MAP)
-	harness.send(visitor, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(visitor, TransferPackets.enter_field(Social.OTHER_MAP))
 	Social.drain(harness, everyone())
 	assert_eq(
 		refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 1 })[1]),
@@ -576,7 +576,7 @@ func test_leaving_during_a_game_loses_it() -> void:
 func test_leaving_the_map_leaves_the_room() -> void:
 	seat_visitor()
 	harness.server.set_field(host, Social.OTHER_MAP)
-	harness.send(host, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(host, TransferPackets.enter_field(Social.OTHER_MAP))
 	harness.tick()
 	assert_false(harness.server.mini_rooms.is_in_room(host))
 	var to_visitor: Array[Dictionary] = Harness.take(visitor)

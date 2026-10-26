@@ -59,9 +59,6 @@ const CHAT: int = 231
 ## a portal transfer names the portal (target -1); revive in town sends target 0 and no portal. The clone adds
 ## the character's position.
 const TRANSFER_FIELD: int = 209
-## The transfer request's target for a portal transfer, and for reviving in town.
-const TRANSFER_BY_PORTAL: int = -1
-const TRANSFER_REVIVE: int = 0
 ## The HP and MP regeneration requests (decomp/spec/characters.md "Regeneration": the action and position; empty).
 const HP_REGEN: int = 749
 const MP_REGEN: int = 750
@@ -178,12 +175,6 @@ const SCRIPT_PORTAL: int = CLONE_OP_BASE + 35
 ## Server → client: a transfer request was refused (field.md "Portals and map transfer" 10: the reason, and the
 ## text for reasons 3 and 5); the client unlocks.
 const TRANSFER_IGNORED: int = CLONE_OP_BASE + 36
-## TRANSFER_IGNORED reasons.
-const TRANSFER_CLOSED: int = 1
-const TRANSFER_CANNOT_GO: int = 2
-const TRANSFER_TEXT: int = 3
-const TRANSFER_CANNOT_TELEPORT: int = 4
-const TRANSFER_TEXT_2: int = 5
 ## Server → client: an NPC shop opens (decomp/spec/npcs.md "Shops" 1-2: the NPC and its goods; CW's opcode isn't
 ## identified).
 const SHOP_OPEN: int = CLONE_OP_BASE + 37
@@ -800,42 +791,6 @@ static func death_dialog(on_the_spot: bool) -> Dictionary:
 	return { "op": DEATH_DIALOG, "on_the_spot": on_the_spot }
 
 
-## Moves the character to map [param map_id] (at [param portal_name], "" for the spawn point).
-static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
-	return { "op": SET_FIELD, "map_id": map_id, "portal_name": portal_name }
-
-
-static func revive_in_town() -> Dictionary:
-	return { "op": TRANSFER_FIELD, "target": TRANSFER_REVIVE, "portal_name": "" }
-
-
-## Uses portal [param portal_name] of the current map, the character at ([param x], [param y]).
-static func transfer_field(portal_name: String, x: int, y: int) -> Dictionary:
-	return { "op": TRANSFER_FIELD, "target": TRANSFER_BY_PORTAL, "portal_name": portal_name, "x": x, "y": y }
-
-
-static func script_portal(portal_name: String, x: int, y: int) -> Dictionary:
-	return { "op": SCRIPT_PORTAL, "portal_name": portal_name, "x": x, "y": y }
-
-
-## A refused transfer: [param reason] (TRANSFER_* constants) and, for reasons 3 and 5, [param text].
-static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
-	return { "op": TRANSFER_IGNORED, "reason": reason, "text": text }
-
-
-static func teleport_report(from: PortalData, to: PortalData, collision: bool) -> Dictionary:
-	return {
-		"op": TELEPORT_REPORT,
-		"from": from.portal_name,
-		"to": to.portal_name,
-		"from_x": from.x,
-		"from_y": from.y,
-		"to_x": to.x,
-		"to_y": to.y,
-		"collision": collision,
-	}
-
-
 static func ship_request() -> Dictionary:
 	return { "op": SHIP_REQUEST }
 
@@ -1095,11 +1050,6 @@ static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dict
 ## [param exclusive] clears the client's pending exclusive request, like the stat change's flag.
 static func inventory_operation(tab: int, slots: Dictionary, exclusive: bool = false) -> Dictionary:
 	return { "op": INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive }
-
-
-## [param at]: where the character appears ({"x", "y", "action", "foothold"}; empty when unknown).
-static func enter_field(map_id: int, at: Dictionary = { }) -> Dictionary:
-	return { "op": ENTER_FIELD, "map_id": map_id, "at": at }
 
 
 ## [param info]: {"character_id", "name", "level", "job", "gender", "look", "x", "y", "action", "foothold"}.

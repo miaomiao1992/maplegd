@@ -22,7 +22,7 @@ func test_portal_sends_the_character_to_its_target() -> void:
 	var session: ClientSession = harness.join("Walker", Helpers.HENESYS)
 	harness.send(session, Helpers.through_portal(Helpers.HENESYS, "in00"))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [Packet.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary])
+	assert_eq(replies, [TransferPackets.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary])
 	assert_eq(session.pending_map_id, Helpers.HENESYS_MARKET)
 	Helpers.follow(harness, session, replies)
 	assert_eq(session.field.map_id, Helpers.HENESYS_MARKET)
@@ -32,23 +32,23 @@ func test_portal_out_of_reach_only_unlocks() -> void:
 	var session: ClientSession = harness.join("Far", Helpers.HENESYS)
 	var portal: PortalData = Assets.map(Helpers.HENESYS).find_portal("in00")
 	var x: int = portal.x + ServerPortals.REACH_X + 1
-	harness.send(session, Packet.transfer_field("in00", x, portal.y))
+	harness.send(session, TransferPackets.transfer_field("in00", x, portal.y))
 	assert_eq(harness.step(session), _unlock())
 	assert_eq(session.pending_map_id, -1)
 	# Exactly at the reach still counts.
-	harness.send(session, Packet.transfer_field("in00", portal.x - ServerPortals.REACH_X, portal.y))
+	harness.send(session, TransferPackets.transfer_field("in00", portal.x - ServerPortals.REACH_X, portal.y))
 	assert_eq(
 		harness.step(session),
-		[Packet.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary],
+		[TransferPackets.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary],
 	)
 
 
 func test_unknown_and_spawn_portals_only_unlock() -> void:
 	var session: ClientSession = harness.join("Lost", Helpers.HENESYS)
-	harness.send(session, Packet.transfer_field("nowhere", 0, 0))
+	harness.send(session, TransferPackets.transfer_field("nowhere", 0, 0))
 	assert_eq(harness.step(session), _unlock())
 	var spawn: PortalData = Assets.map(Helpers.HENESYS).find_portal("sp")
-	harness.send(session, Packet.transfer_field("sp", spawn.x, spawn.y))
+	harness.send(session, TransferPackets.transfer_field("sp", spawn.x, spawn.y))
 	assert_eq(harness.step(session), _unlock())
 
 
@@ -82,7 +82,7 @@ func test_portal_to_a_missing_map_is_closed() -> void:
 	harness.send(session, Helpers.through_portal(Helpers.HENESYS, "in00"))
 	assert_eq(
 		harness.step(session),
-		[Packet.transfer_ignored(Packet.TRANSFER_CLOSED)] as Array[Dictionary],
+		[TransferPackets.transfer_ignored(TransferPackets.CLOSED)] as Array[Dictionary],
 	)
 
 
@@ -95,25 +95,25 @@ func test_transfer_request_on_a_script_portal_only_unlocks() -> void:
 func test_free_market_script_portal_remembers_the_map() -> void:
 	var session: ClientSession = harness.join("Shopper", Helpers.HENESYS_MARKET)
 	var portal: PortalData = Assets.map(Helpers.HENESYS_MARKET).find_portal("market00")
-	harness.send(session, Packet.script_portal("market00", portal.x, portal.y))
+	harness.send(session, TransferPackets.script_portal("market00", portal.x, portal.y))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [Packet.set_field(80002000, "out00")] as Array[Dictionary])
+	assert_eq(replies, [TransferPackets.set_field(80002000, "out00")] as Array[Dictionary])
 	assert_eq(session.character.saved_locations["free_market"], Helpers.HENESYS_MARKET)
 	Helpers.follow(harness, session, replies)
 	# The entrance's exit goes back to the saved map's market00 and forgets it.
 	var exit: PortalData = Assets.map(80002000).find_portal("out00")
-	harness.send(session, Packet.script_portal("out00", exit.x, exit.y))
+	harness.send(session, TransferPackets.script_portal("out00", exit.x, exit.y))
 	replies = harness.step(session)
-	assert_eq(replies, [Packet.set_field(Helpers.HENESYS_MARKET, "market00")] as Array[Dictionary])
+	assert_eq(replies, [TransferPackets.set_field(Helpers.HENESYS_MARKET, "market00")] as Array[Dictionary])
 	assert_false(session.character.saved_locations.has("free_market"))
 
 
 func test_script_portal_without_a_script_says_todo() -> void:
 	var session: ClientSession = harness.join("Todo", 10004133)
 	var portal: PortalData = Assets.map(10004133).find_portal("pt00")
-	harness.send(session, Packet.script_portal("pt00", portal.x, portal.y))
-	var expected: Dictionary = Packet.transfer_ignored(
-		Packet.TRANSFER_TEXT,
+	harness.send(session, TransferPackets.script_portal("pt00", portal.x, portal.y))
+	var expected: Dictionary = TransferPackets.transfer_ignored(
+		TransferPackets.TEXT,
 		"[TODO_PORTAL] s4hitman",
 	)
 	assert_eq(harness.step(session), [expected] as Array[Dictionary])
@@ -122,7 +122,7 @@ func test_script_portal_without_a_script_says_todo() -> void:
 func test_script_request_on_an_ordinary_portal_only_unlocks() -> void:
 	var session: ClientSession = harness.join("Plain", Helpers.HENESYS)
 	var portal: PortalData = Assets.map(Helpers.HENESYS).find_portal("in00")
-	harness.send(session, Packet.script_portal("in00", portal.x, portal.y))
+	harness.send(session, TransferPackets.script_portal("in00", portal.x, portal.y))
 	assert_eq(harness.step(session), _unlock())
 
 

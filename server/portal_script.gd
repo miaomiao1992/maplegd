@@ -26,7 +26,7 @@ func warp(map_id: int, portal_name: String = "") -> void:
 ## Refuses the use with [param text] (a transfer refusal with the server's text).
 func refuse(text: String) -> void:
 	answered = true
-	session.send_to_client(Packet.transfer_ignored(Packet.TRANSFER_TEXT, text))
+	session.send_to_client(TransferPackets.transfer_ignored(TransferPackets.TEXT, text))
 
 
 ## The map the character stands in.

@@ -116,7 +116,7 @@ func test_requests_three_seconds_apart() -> void:
 
 func test_the_album_works_in_towns_only() -> void:
 	harness.server.set_field(styler, NON_TOWN)
-	harness.send(styler, Packet.enter_field(NON_TOWN))
+	harness.send(styler, TransferPackets.enter_field(NON_TOWN))
 	harness.tick()
 	assert_eq(int(album_request(BeautyAlbum.SAVE, 0, 0)["result"]), BeautyAlbum.NOT_IN_TOWN)
 

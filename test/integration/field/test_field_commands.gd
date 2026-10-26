@@ -102,7 +102,7 @@ func test_toggleexp_stops_kill_exp() -> void:
 
 func test_goto_a_place_or_a_list() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	assert_has(_run(admin, "/goto lith harbor"), Packet.set_field(10000000, ""))
+	assert_has(_run(admin, "/goto lith harbor"), TransferPackets.set_field(10000000, ""))
 	var unknown: Array[Dictionary] = _run(admin, "/goto atlantis")
 	assert_has(unknown, _line("Unknown place \"atlantis\". /goto alone lists them."))
 	var menu: Dictionary = Harness.first_op(_run(admin, "/goto"), Packet.NPC_DIALOG)
@@ -110,7 +110,7 @@ func test_goto_a_place_or_a_list() -> void:
 	assert_eq(int(menu["type"]), NpcDialogs.ASK_MENU)
 	assert_snapshot("field/commands_goto_menu", menu["text"])
 	harness.send(admin, Packet.npc_dialog_reply(NpcDialogs.ASK_MENU, 4))
-	assert_has(harness.step(admin), Packet.set_field(10003000, ""), "Kerning City")
+	assert_has(harness.step(admin), TransferPackets.set_field(10003000, ""), "Kerning City")
 
 
 func test_killall_kills_every_mob_for_the_gm() -> void:
@@ -274,7 +274,7 @@ func test_dev_stats_sets_base_stats_within_limits() -> void:
 func test_dev_warp_and_bad_map() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.EMPTY_HOUSE }))
-	assert_eq(harness.step(admin), [Packet.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
+	assert_eq(harness.step(admin), [TransferPackets.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
 	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": 5 }))
 	assert_eq(harness.step(admin), [Packet.notice("Map 5 doesn't exist.")] as Array[Dictionary])
 
@@ -374,7 +374,7 @@ func test_uptime_on_a_lone_channel() -> void:
 	var lone := GameServer.new()
 	var session: ClientSession = lone.connect_client(Harness.make_stats("Lone"))
 	session.local = true
-	session.send_to_server(Packet.enter_field(Helpers.HENESYS, { }))
+	session.send_to_server(TransferPackets.enter_field(Helpers.HENESYS, { }))
 	lone.tick(30)
 	session.take_from_server()
 	lone.tick(65000)

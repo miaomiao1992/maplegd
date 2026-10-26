@@ -48,7 +48,7 @@ static func wait_for_map(client: ClientFixture, map_id: int, max_rounds: int = 2
 ## it) and waits until it has entered the target map; returns whether it did.
 static func use_portal(client: ClientFixture, portal_name: String) -> bool:
 	var portal: PortalData = client.field.data.find_portal(portal_name)
-	client.connection.send(Packet.transfer_field(portal_name, portal.x, portal.y))
+	client.connection.send(TransferPackets.transfer_field(portal_name, portal.x, portal.y))
 	return await wait_for_map(client, portal.target_map)
 
 

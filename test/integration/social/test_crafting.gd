@@ -122,7 +122,7 @@ func test_cancel_and_map_changes_stop_the_craft() -> void:
 	assert_eq(crafter.crafting, { })
 	start()
 	harness.server.set_field(crafter, Social.OTHER_MAP)
-	harness.send(crafter, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(crafter, TransferPackets.enter_field(Social.OTHER_MAP))
 	harness.tick()
 	assert_eq(crafter.crafting, { })
 

@@ -325,7 +325,7 @@ func set_field(session: ClientSession, map_id: int, portal_name: String = "") ->
 	session.pending_map_id = map_id
 	session.character.chair_id = 0
 	session.character.seat_id = -1
-	session.send_to_client(Packet.set_field(map_id, portal_name))
+	session.send_to_client(TransferPackets.set_field(map_id, portal_name))
 
 
 ## Runs the fields with someone in them; an empty field stops (its timers are absolute, so it catches up when
@@ -1052,7 +1052,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null and int(message.get("reflect", 0)) > 0:
 				session.field.apply_reflect(session, message)
 		Packet.TRANSFER_FIELD:
-			if int(message.get("target", Packet.TRANSFER_BY_PORTAL)) == Packet.TRANSFER_REVIVE:
+			if int(message.get("target", TransferPackets.BY_PORTAL)) == TransferPackets.REVIVE:
 				_revive_in_town(session)
 			else:
 				ServerPortals.transfer(self, session, message)

@@ -182,10 +182,10 @@ func test_chat_sends_log_and_balloon_flags() -> void:
 
 ## field.md "Portals and map transfer" 3-4 / "Death and revive" 2: target -1 by portal, 0 revives.
 func test_transfer_targets_portal_or_revive() -> void:
-	var by_portal: Dictionary = Packet.transfer_field("east00", 1, 2)
+	var by_portal: Dictionary = TransferPackets.transfer_field("east00", 1, 2)
 	assert_eq(by_portal["target"], -1)
 	assert_eq(by_portal["portal_name"], "east00")
-	var revive: Dictionary = Packet.revive_in_town()
+	var revive: Dictionary = TransferPackets.revive_in_town()
 	assert_eq(revive["target"], 0)
 	assert_eq(revive["portal_name"], "")
 	assert_false(revive.has("x"), "revive carries no position")

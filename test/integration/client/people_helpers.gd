@@ -46,7 +46,7 @@ func join_beside(character_name: String, map_id: int) -> ClientSession:
 		{ } as Dictionary[int, int],
 	)
 	session.local = true
-	session.send_to_server(Packet.enter_field(map_id, player_spot()))
+	session.send_to_server(TransferPackets.enter_field(map_id, player_spot()))
 	game.tick(ServerHarness.TICK_MS)
 	session.take_from_server()
 	return session

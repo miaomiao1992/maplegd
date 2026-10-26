@@ -462,7 +462,7 @@ func test_a_hit_closes_the_owners_shop() -> void:
 func test_leaving_the_map_closes_the_shop() -> void:
 	open_with_buyer()
 	harness.server.set_field(seller, Harness.HENESYS)
-	harness.send(seller, Packet.enter_field(Harness.HENESYS))
+	harness.send(seller, TransferPackets.enter_field(Harness.HENESYS))
 	harness.tick()
 	assert_false(harness.server.player_shops.is_in_shop(buyer))
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 100)

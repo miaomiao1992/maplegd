@@ -204,7 +204,7 @@ func test_nearest_town_scroll_goes_to_the_return_map() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.USE, { 1: [NEAREST_TOWN_SCROLL, 0] }),
-		Packet.set_field(TOWNSTREET, ""),
+		TransferPackets.set_field(TOWNSTREET, ""),
 	]
 	assert_eq(replies, expected)
 
@@ -230,7 +230,7 @@ func test_town_scroll_goes_to_its_town() -> void:
 		{ LITH_SCROLL: 1 },
 	)
 	harness.send(session, Packet.use_item(1, LITH_SCROLL))
-	assert_eq(harness.step(session)[-1], Packet.set_field(LITH_HARBOR, ""))
+	assert_eq(harness.step(session)[-1], TransferPackets.set_field(LITH_HARBOR, ""))
 
 
 func test_return_scrolls_refused_where_the_map_blocks_them() -> void:

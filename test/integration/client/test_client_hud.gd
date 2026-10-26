@@ -253,7 +253,7 @@ func test_death_dialog_and_revive_in_town() -> void:
 	hud.revive_window.town_pressed.emit()
 	var revives: Array[Dictionary] = client.sent_with_op(Packet.TRANSFER_FIELD)
 	assert_eq(revives.size(), transfers + 1)
-	assert_eq(revives[-1], Packet.revive_in_town())
+	assert_eq(revives[-1], TransferPackets.revive_in_town())
 	var revived: bool = false
 	for attempt: int in 60:
 		client.step(5)

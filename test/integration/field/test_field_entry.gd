@@ -69,7 +69,7 @@ func test_set_field_sends_the_map_and_portal_and_stands_up() -> void:
 	session.character.seat_id = 2
 	harness.server.set_field(session, Helpers.EMPTY_HOUSE, "out00")
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [Packet.set_field(Helpers.EMPTY_HOUSE, "out00")] as Array[Dictionary])
+	assert_eq(replies, [TransferPackets.set_field(Helpers.EMPTY_HOUSE, "out00")] as Array[Dictionary])
 	assert_eq(session.character.chair_id, 0)
 	assert_eq(session.character.seat_id, -1)
 	# Still in the old map until the client enters the new one.
@@ -80,7 +80,7 @@ func test_saved_map_redirects_the_first_stage() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Saved")
 	session.character.map_id = Helpers.EMPTY_HOUSE
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.HENESYS)
-	assert_eq(replies, [Packet.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
+	assert_eq(replies, [TransferPackets.set_field(Helpers.EMPTY_HOUSE, "")] as Array[Dictionary])
 	assert_null(session.field)
 	assert_eq(session.pending_map_id, Helpers.EMPTY_HOUSE)
 	Helpers.enter(harness, session, Helpers.EMPTY_HOUSE)
@@ -186,7 +186,7 @@ func test_time_limit_map_starts_a_timer_and_sends_back() -> void:
 	harness.tick(5940 * 1000 - 100)
 	assert_eq(session.pending_map_id, -1)
 	var sent: Array[Dictionary] = harness.step(session, 100)
-	assert_eq(Harness.first_op(sent, Packet.SET_FIELD), Packet.set_field(Helpers.KERNING, ""))
+	assert_eq(Harness.first_op(sent, Packet.SET_FIELD), TransferPackets.set_field(Helpers.KERNING, ""))
 	assert_eq(session.time_limit_end_ms, 0)
 
 
@@ -277,13 +277,13 @@ func test_teleport_report_moves_the_character_between_known_portals() -> void:
 	var data: MapData = Assets.map(Helpers.EMPTY_HOUSE)
 	var from: PortalData = data.find_portal("up00")
 	var to: PortalData = data.find_portal("out00")
-	harness.send(session, Packet.teleport_report(from, to, false))
+	harness.send(session, TransferPackets.teleport_report(from, to, false))
 	harness.tick()
 	assert_eq(session.character.x, to.x)
 	assert_eq(session.character.y, to.y)
 	var unknown := PortalData.new()
 	unknown.portal_name = "nowhere"
 	unknown.x = 9999
-	harness.send(session, Packet.teleport_report(from, unknown, false))
+	harness.send(session, TransferPackets.teleport_report(from, unknown, false))
 	harness.tick()
 	assert_eq(session.character.x, to.x, "an unknown portal is ignored")

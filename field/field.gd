@@ -473,7 +473,7 @@ func load_map(id: int) -> void:
 ## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
 func request_transfer(portal: PortalData) -> void:
 	if not _send_exclusive(
-		Packet.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y))
+		TransferPackets.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y))
 	):
 		return
 	# The "Portal" sound follows a sent request, except for changeable portals (field.md Portals 8; Phase 3 audit
@@ -484,7 +484,9 @@ func request_transfer(portal: PortalData) -> void:
 
 ## Asks the server to run [param portal]'s script (field.md "Portals and map transfer" 3), locked like a transfer.
 func request_script_portal(portal: PortalData) -> void:
-	_send_exclusive(Packet.script_portal(portal.portal_name, int(player.controller.x), int(player.controller.y)))
+	_send_exclusive(
+		TransferPackets.script_portal(portal.portal_name, int(player.controller.x), int(player.controller.y))
+	)
 
 
 ## Sends an exclusive request unless one is pending: the client waits for the answer before sending another.
@@ -589,7 +591,7 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 	if target != null and player.teleport_to(target):
 		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
-		send(Packet.teleport_report(portal, target, collision))
+		send(TransferPackets.teleport_report(portal, target, collision))
 
 
 ## The movement sender's check on every update (field.md Portals 4): a reserved transfer is ready when the
@@ -889,7 +891,7 @@ func _enter_server() -> void:
 	player.apply_temporary_change()
 	# Where the character appears, for the others in the map.
 	connection.send(
-		Packet.enter_field(
+		TransferPackets.enter_field(
 			map_id,
 			{
 				"x": int(player.controller.x),
@@ -1015,14 +1017,14 @@ func _follow_death() -> void:
 ## in the chat log.
 func _show_transfer_refusal(reason: int, text: String) -> void:
 	match reason:
-		Packet.TRANSFER_CLOSED:
+		TransferPackets.CLOSED:
 			text = PORTAL_CLOSED
-		Packet.TRANSFER_CANNOT_GO:
+		TransferPackets.CANNOT_GO:
 			text = CANNOT_GO_THERE
-		Packet.TRANSFER_CANNOT_TELEPORT:
+		TransferPackets.CANNOT_TELEPORT:
 			hud.show_notice(CANNOT_TELEPORT)
 			return
-		Packet.TRANSFER_TEXT, Packet.TRANSFER_TEXT_2:
+		TransferPackets.TEXT, TransferPackets.TEXT_2:
 			pass
 		_:
 			return

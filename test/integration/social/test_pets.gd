@@ -341,7 +341,7 @@ func test_moving_the_pet_relays_its_path() -> void:
 func test_the_pet_comes_along_to_a_new_map() -> void:
 	summon()
 	harness.server.set_field(owner_session, Social.OTHER_MAP)
-	harness.send(owner_session, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(owner_session, TransferPackets.enter_field(Social.OTHER_MAP))
 	var replies: Array[Dictionary] = harness.step(owner_session)
 	var shown: Dictionary = pet_events(replies, Pets.Event.SHOWN)[0]
 	assert_false(bool(shown["first"]))

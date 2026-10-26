@@ -71,7 +71,7 @@ func go_in(session: ClientSession, house_owner: int, password: String = "") -> A
 	var moved: Dictionary = Harness.first_op(replies, Packet.SET_FIELD)
 	if moved.is_empty():
 		return replies
-	harness.send(session, Packet.enter_field(int(moved["map_id"])))
+	harness.send(session, TransferPackets.enter_field(int(moved["map_id"])))
 	return harness.step(session)
 
 

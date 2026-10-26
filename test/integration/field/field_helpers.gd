@@ -57,7 +57,7 @@ static func connect_to(
 
 ## Sends [param session]'s ENTER_FIELD for [param map_id] and returns the replies of one tick.
 static func enter(harness: Harness, session: ClientSession, map_id: int) -> Array[Dictionary]:
-	harness.send(session, Packet.enter_field(map_id, { }))
+	harness.send(session, TransferPackets.enter_field(map_id, { }))
 	return harness.step(session)
 
 
@@ -161,4 +161,4 @@ static func talk(map_id: int, npc_id: int) -> Dictionary:
 ## A transfer through [param portal_name] of [param map_id], standing on it.
 static func through_portal(map_id: int, portal_name: String) -> Dictionary:
 	var portal: PortalData = Assets.map(map_id).find_portal(portal_name)
-	return Packet.transfer_field(portal_name, portal.x, portal.y)
+	return TransferPackets.transfer_field(portal_name, portal.x, portal.y)

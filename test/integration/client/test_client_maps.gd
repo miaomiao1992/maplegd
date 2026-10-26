@@ -104,7 +104,7 @@ func test_a_portal_request_changes_the_map_after_the_fade() -> void:
 	assert_false(old_npcs.is_empty(), "Henesys has NPCs")
 	var old_map: MapScene = field.map
 	var portal: PortalData = field.data.find_portal("in03")
-	client.connection.send(Packet.transfer_field("in03", portal.x, portal.y))
+	client.connection.send(TransferPackets.transfer_field("in03", portal.x, portal.y))
 	client.step(3)
 	assert_eq(field.map_id, World.HENESYS, "still fading out")
 	assert_eq(field.map, old_map)

@@ -28,7 +28,7 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 		GameServer.unlock(session)
 		return
 	if not Assets.has_map(portal.target_map):
-		session.send_to_client(Packet.transfer_ignored(Packet.TRANSFER_CLOSED))
+		session.send_to_client(TransferPackets.transfer_ignored(TransferPackets.CLOSED))
 		return
 	server.set_field(session, portal.target_map, portal.target_portal_name)
 
@@ -44,7 +44,9 @@ static func run_script(server: GameServer, session: ClientSession, message: Dict
 	var script: PortalScript = (load(path) as GDScript).new() as PortalScript if ResourceLoader.exists(path) else null
 	if script == null:
 		# A live portal without a script yet says so (searchable), like the stand-ins' todo().
-		session.send_to_client(Packet.transfer_ignored(Packet.TRANSFER_TEXT, "[TODO_PORTAL] %s" % portal.script_name))
+		session.send_to_client(
+			TransferPackets.transfer_ignored(TransferPackets.TEXT, "[TODO_PORTAL] %s" % portal.script_name)
+		)
 		return
 	script.session = session
 	script.server = server

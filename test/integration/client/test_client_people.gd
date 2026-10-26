@@ -170,7 +170,7 @@ func test_a_character_leaving_is_removed() -> void:
 	assert_not_null(remote)
 	# Bob walks to another map; Ann disconnects.
 	client.harness.server.set_field(bob, 10001002)
-	client.harness.send(bob, Packet.enter_field(10001002))
+	client.harness.send(bob, TransferPackets.enter_field(10001002))
 	client.step(3)
 	await wait_process_frames(1)
 	assert_null(remote_of(bob))

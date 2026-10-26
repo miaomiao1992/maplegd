@@ -321,7 +321,7 @@ func _on_death_dialog(message: Dictionary) -> void:
 ## Revive in town: the request goes out (the gate already let it) and blocks a new death dialog for a while.
 func _revive_in_town() -> void:
 	_revive_pending_until_ms = field.time_ms + REVIVE_PENDING_MS
-	send(Packet.revive_in_town())
+	send(TransferPackets.revive_in_town())
 
 
 func _on_appearance(message: Dictionary) -> void:

@@ -54,7 +54,7 @@ func join(
 	var game: GameServer = world.channels[channel]
 	var session: ClientSession = game.connect_client(stats, equipment, items)
 	session.local = true
-	session.send_to_server(Packet.enter_field(map_id, { }))
+	session.send_to_server(TransferPackets.enter_field(map_id, { }))
 	game.tick(TICK_MS)
 	session.take_from_server()
 	return session

@@ -129,7 +129,7 @@ func test_run_ends_when_too_few_are_left() -> void:
 	assert_true(run.ended)
 	assert_eq(
 		Harness.first_op(Harness.take(members[0]), Packet.SET_FIELD),
-		Packet.set_field(KerningPartyQuest.EXIT_MAP),
+		TransferPackets.set_field(KerningPartyQuest.EXIT_MAP),
 	)
 
 

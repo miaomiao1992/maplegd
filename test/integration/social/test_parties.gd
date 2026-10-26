@@ -388,7 +388,7 @@ func test_a_members_hp_change_reaches_the_others_on_its_map() -> void:
 func test_entering_another_map_updates_the_party_map() -> void:
 	make_party()
 	harness.server.set_field(member, Social.OTHER_MAP)
-	harness.send(member, Packet.enter_field(Social.OTHER_MAP))
+	harness.send(member, TransferPackets.enter_field(Social.OTHER_MAP))
 	harness.tick()
 	var data: Dictionary = last_data(Harness.take(leader))
 	assert_eq(int(data["members"][1]["map_id"]), Social.OTHER_MAP)
