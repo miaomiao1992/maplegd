@@ -37,11 +37,8 @@ var _last_like_ms: int = -LIKE_GAP_MS
 
 
 static func create(shown: Dictionary) -> PostBoxBalloon:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var balloon: PostBoxBalloon
-	if ResourceLoader.exists(path):
-		balloon = load(path).instantiate() as PostBoxBalloon
-	else:
+	var balloon := UiSceneBuilder.instantiate(SCENE_NAME) as PostBoxBalloon
+	if balloon == null:
 		balloon = PostBoxBalloon.new()
 		balloon.build_extras()
 	balloon.house = shown

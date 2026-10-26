@@ -24,11 +24,10 @@ var _icon: SpriteAnimationData
 
 
 static func create() -> EditHomeBalloon:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as EditHomeBalloon
-	var balloon := EditHomeBalloon.new()
-	balloon.build_extras()
+	var balloon := UiSceneBuilder.instantiate(SCENE_NAME) as EditHomeBalloon
+	if balloon == null:
+		balloon = EditHomeBalloon.new()
+		balloon.build_extras()
 	return balloon
 
 

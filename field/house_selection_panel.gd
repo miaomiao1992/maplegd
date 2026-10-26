@@ -37,11 +37,10 @@ var _z_edit: LineEdit
 
 
 static func create() -> HouseSelectionPanel:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as HouseSelectionPanel
-	var panel := HouseSelectionPanel.new()
-	panel.build_extras()
+	var panel := UiSceneBuilder.instantiate(SCENE_NAME) as HouseSelectionPanel
+	if panel == null:
+		panel = HouseSelectionPanel.new()
+		panel.build_extras()
 	return panel
 
 
