@@ -80,8 +80,6 @@ const DEAD_BALLOON_STYLE: String = "dead"
 const DEFAULT_BALLOON_STYLE: String = "0"
 ## A meso drop needs a foothold this far above the character's feet or lower.
 const MESO_DROP_FLOOR_RISE: int = 10
-## The summoned mobs' appear effects (Effect/Summon.img).
-const SUMMON_EFFECT: String = "Summon"
 ## Quest gain lines (SP 223 / 228 mesos, 221 / 222 fame, 234 / 237 items, 26-29 tab names).
 const MESO_GAINED: String = "You have gained mesos (+%d)"
 const MESO_LOST: String = "You have lost mesos (%d)"
@@ -99,8 +97,6 @@ const TAB_NAMES: Dictionary = {
 }
 ## Effect/Quest.img: the quest effect art (user effect 8's effect form).
 const QUEST_EFFECT: String = "quest"
-## The field effect screens (Map/Effect.img).
-const MAP_EFFECT: String = "map_effect"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
@@ -180,9 +176,6 @@ const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 ## System message texts (StringPool 191, 223, 234, 240, 2118).
 const EXP_MESSAGE: String = "You received EXP (+%d)"
-## A field sound's volume: 100 is full, at most 128 (field.md "Field effects" 1).
-const FIELD_SOUND_FULL: int = 100
-const FIELD_SOUND_MAX: int = 128
 ## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
 const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
 ## A contribution gain (SP 6061).
@@ -257,10 +250,6 @@ var quests := ClientQuests.new()
 var bgm := Bgm.new()
 ## The local character's name tag.
 var _player_tag: NameTag
-## The map's time-of-day clock, null on maps without one.
-var _map_clock: MapClock
-## The map's ship, null on maps without one.
-var _ship: ShipView
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
@@ -302,6 +291,10 @@ var connection: ServerConnection
 var router := MessageRouter.new()
 ## The field's parts in message order; their lifecycle hooks run in this order.
 var _clients: Array[FieldClient] = []
+## The field's own components (made before the first map loads); registered after the clients.
+var _components: Array[FieldClient] = []
+## The map's clouds, ship and clock, field effects, the field timer and weather.
+var field_effects: FieldEffectsClient
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
 static var server_address: String = ""
 ## The world the character plays in, its channels as the login's world list said (the channel window shows only
@@ -369,7 +362,7 @@ var free_effect_layer: Node2D
 var portals: PortalList
 
 ## Everything built for the current map, replaced on a map change.
-var _content: Node2D
+var content: Node2D
 var _screen_fade := ScreenFade.new()
 ## True when the fade lives in the window's UI layers (over the HUD) rather than in the field's view.
 var _fade_in_window: bool = false
@@ -415,6 +408,7 @@ func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
 	ClientRules.client = client_rules
+	_make_components()
 	quests.quest_completable.connect(_on_quest_completable)
 	bgm.name = "Bgm"
 	add_child(bgm)
@@ -452,6 +446,12 @@ func _ready() -> void:
 	var presence: DiscordPresenceNode = DiscordPresenceNode.of(self)
 	if presence != null:
 		presence.watch_field(self)
+
+
+## Makes the field's components (before the first map loads: they own parts of each map).
+func _make_components() -> void:
+	field_effects = FieldEffectsClient.new(self)
+	_components = [field_effects]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -560,7 +560,7 @@ func _is_key_bound(event: InputEvent) -> bool:
 ## Shows or hides the physics debug overlay (hitboxes, footholds, ladders; the debug key and the dev tools).
 func set_physics_overlay(on: bool) -> void:
 	show_debug = on
-	var overlay: Node = _content.get_node_or_null(^"PhysicsDebugOverlay") if _content != null else null
+	var overlay: Node = content.get_node_or_null(^"PhysicsDebugOverlay") if content != null else null
 	if overlay != null:
 		overlay.visible = show_debug
 
@@ -587,11 +587,11 @@ func load_map(id: int) -> void:
 	data = map.to_data()
 	space = PhysicalSpace.new(data, Assets.physics_constants())
 	portals = PortalList.new(data.portals)
-	_content = Node2D.new()
-	_content.name = &"Content"
-	add_child(_content)
+	content = Node2D.new()
+	content.name = &"Content"
+	add_child(content)
 	map.name = &"Map"
-	_content.add_child(map)
+	content.add_child(map)
 	# The objects that hurt on contact (field.md "Obstacles"), in placement order.
 	_obstacles.clear()
 	for object: MapObject in map.find_children("*", "MapObject", true, false):
@@ -603,39 +603,18 @@ func load_map(id: int) -> void:
 			_hidden_portals.append(portal)
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
-	_content.add_child(chat_balloon_layer)
+	content.add_child(chat_balloon_layer)
 	# Free effects (map-rendering.md 13b, z 398500): above the balloons, under the damage numbers.
 	free_effect_layer = Node2D.new()
 	free_effect_layer.name = &"FreeEffects"
-	_content.add_child(free_effect_layer)
+	content.add_child(free_effect_layer)
 	damage_number_layer = Node2D.new()
 	damage_number_layer.name = &"DamageNumbers"
-	_content.add_child(damage_number_layer)
+	content.add_child(damage_number_layer)
 	# A map change ends the field timer; a map with a clock area shows its time-of-day clock.
 	hud.remove_field_timer()
 	reactors.clear()
-	_map_clock = null
-	# Maps with info "cloud" get the drifting cloud overlay (field.md "Weather" 6).
-	if data.info != null and int(data.info.properties.get("cloud", 0)) != 0:
-		var clouds := CloudOverlay.new()
-		clouds.name = &"Clouds"
-		clouds.setup(_get_map_bounds())
-		_content.add_child(clouds)
-	# A map with a ship shows it away and asks the server where it is.
-	_ship = null
-	if not data.ship.is_empty():
-		_ship = ShipView.new()
-		_ship.setup(data.ship)
-		# z 398200: above the map, characters, portals and front backs, under the chat balloons (398400; RE
-		# 2026-10-23, Phase 3 audit FLD-02).
-		_content.add_child(_ship)
-		_content.move_child(_ship, chat_balloon_layer.get_index())
-	if data.clock.has_area():
-		_map_clock = MapClock.new()
-		_map_clock.area = data.clock
-		_map_clock.get_now = func() -> int:
-			return time_ms
-		_content.add_child(_map_clock)
+	field_effects.add_map_effects()
 	_spawn_life()
 	_spawn_player()
 	_refresh_quests()
@@ -644,12 +623,11 @@ func load_map(id: int) -> void:
 	hud.refresh_world_map()
 	_apply_entry_limits()
 	_enter_server()
-	if _ship != null:
-		send(Packet.ship_request())
+	field_effects.request_ship()
 	_spawn_extra_mobs()
 	camera = FieldCamera.new()
 	camera.setup(self)
-	_content.add_child(camera)
+	content.add_child(camera)
 	# Made for every map (hidden while debug is off) so the debug key can show it on any of them.
 	var overlay := PhysicsDebugOverlay.new()
 	overlay.name = &"PhysicsDebugOverlay"
@@ -657,7 +635,7 @@ func load_map(id: int) -> void:
 	overlay.player = player
 	overlay.field = self
 	overlay.visible = show_debug
-	_content.add_child(overlay)
+	content.add_child(overlay)
 	Assets.evict_unused()
 	for client: FieldClient in _clients:
 		client.on_map_entered()
@@ -704,7 +682,7 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var shown: Viewport = get_tree().root if _fade_in_window else get_viewport()
 	_screen_fade.freeze(null if headless else shown.get_texture().get_image())
-	_content.process_mode = Node.PROCESS_MODE_DISABLED
+	content.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Starts ticking [param mob] (already spawned in a life container).
@@ -824,9 +802,9 @@ func _on_move_path_sent() -> void:
 ## map's spawn point), and fades the screen back in.
 func _change_map() -> void:
 	_player_look = player.look.duplicate() if player != null else []
-	remove_child(_content)
-	_content.queue_free()
-	_content = null
+	remove_child(content)
+	content.queue_free()
+	content = null
 	map = null
 	mobs.clear()
 	_mobs_by_id.clear()
@@ -1381,6 +1359,7 @@ func _add_hud() -> void:
 		player_shop_client,
 		buddy_client,
 	]
+	_clients.append_array(_components)
 	_register_handlers()
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler == null or not scaler.add_ui(hud):
@@ -1456,6 +1435,8 @@ func _register_handlers() -> void:
 	player_shop_client.register(router)
 	router.on(Packet.MINI_ROOM_BALLOON, _on_mini_room_balloon)
 	buddy_client.register(router)
+	for component: FieldClient in _components:
+		component.register(router)
 	var handlers: Dictionary[int, Callable] = {
 		Packet.MOB_ENTER_FIELD: _on_mob_entered,
 		Packet.MOB_LEAVE_FIELD: _on_mob_leave_field,
@@ -1472,10 +1453,6 @@ func _register_handlers() -> void:
 		Packet.REACTOR_ENTER: _on_reactor_entered,
 		Packet.REACTOR_CHANGE: _on_reactor_change,
 		Packet.REACTOR_LEAVE: _on_reactor_leave,
-		Packet.SHIP_STATE: _on_ship_state,
-		Packet.SHIP_MOVE: _on_ship_move,
-		Packet.CLOCK: _on_clock,
-		Packet.CLOCK_DESTROY: _on_clock_destroy,
 		Packet.QUEST_EX: _on_quest_ex,
 		Packet.NOTICE_LINE: _on_notice_line,
 		Packet.QUEST_RECORDS: _on_quest_records,
@@ -1497,7 +1474,6 @@ func _register_handlers() -> void:
 		Packet.CHAT_LINE: _on_chat_line,
 		Packet.INVENTORY_SLOTS: _on_inventory_slots,
 		Packet.STAT_RESET_RESULT: _on_stat_reset_result,
-		Packet.WEATHER: _on_weather,
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
 		Packet.KEY_PRESET: _on_key_preset,
 		Packet.SKILL_CHANGED: _on_skill_changed,
@@ -1535,7 +1511,6 @@ func _register_handlers() -> void:
 		Packet.USER_EFFECT: _on_user_effect,
 		Packet.SKILL_COOLDOWN: _on_skill_cooldown,
 		Packet.ITEM_COOLDOWN: _on_item_cooldown,
-		Packet.FIELD_EFFECT: _show_field_effect,
 	}
 	for op: int in handlers:
 		router.on(op, handlers[op])
@@ -1638,27 +1613,6 @@ func _on_reactor_leave(message: Dictionary) -> void:
 	if leaving != null:
 		# It stays listed (and ticking) until its last animation ends and it frees itself.
 		leaving.leave(int(message["state"]), time_ms)
-
-
-func _on_ship_state(message: Dictionary) -> void:
-	if _ship != null:
-		var state: int = int(message["state"])
-		if state in [0, 1, 6]:
-			_ship.arrive()
-		elif state in [2, 5]:
-			_ship.leave()
-
-
-func _on_ship_move(message: Dictionary) -> void:
-	if _ship != null:
-		if [int(message["target"]), int(message["value"])] == [12, 6]:
-			_ship.arrive()
-		elif [int(message["target"]), int(message["value"])] == [8, 2]:
-			_ship.leave()
-
-
-func _on_clock_destroy(_message: Dictionary) -> void:
-	hud.remove_field_timer()
 
 
 func _on_quest_ex(message: Dictionary) -> void:
@@ -1828,15 +1782,6 @@ func _on_stat_reset_result(message: Dictionary) -> void:
 		hud.show_notice(AP_RESET_DONE if ap_result else SP_RESET_DONE)
 	else:
 		hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
-
-
-func _on_weather(message: Dictionary) -> void:
-	hud.show_weather(
-		int(message["item_id"]),
-		str(message.get("name", "")),
-		str(message.get("text", "")),
-		int(message.get("seconds", 0)),
-	)
 
 
 func _on_auto_screenshot(message: Dictionary) -> void:
@@ -2189,59 +2134,6 @@ func _reveal_hidden_portals() -> void:
 			portal.set_revealed(portal == found)
 
 
-## A field effect (FIELD_EFFECT; field.md "Field effects and KPQ" 1): a summon animation at a point, a screen shake,
-## named objects shown or hidden, a Map/Effect.img screen, or a Sound/Field.img sound. Assumed: the sound's volume
-## and delay fields are ignored.
-func _show_field_effect(message: Dictionary) -> void:
-	match int(message["subtype"]):
-		Packet.FIELD_EFFECT_SUMMON:
-			var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
-			if effects != null:
-				OneShotEffect.play(
-					map.get_layer(MapScene.LAYER_COUNT - 1).life,
-					effects.get_animation(str(message.get("n", 0))),
-					Vector2(int(message["x"]), int(message["y"])),
-				)
-		Packet.FIELD_EFFECT_TREMBLE:
-			if camera != null:
-				camera.tremble(bool(message.get("heavy", false)), int(message.get("delay_ms", 0)))
-		Packet.FIELD_EFFECT_OBJECT_SHOW, Packet.FIELD_EFFECT_OBJECT_HIDE:
-			var shown: bool = int(message["subtype"]) == Packet.FIELD_EFFECT_OBJECT_SHOW
-			var object_name: String = str(message.get("name", ""))
-			var prefix: bool = bool(message.get("prefix", false))
-			for object: MapObject in map.find_children("*", "MapObject", true, false):
-				var own_name: String = str(object.properties.get("name", ""))
-				if (
-					not own_name.is_empty()
-					and (own_name == object_name or (prefix and own_name.begins_with(object_name)))
-				):
-					object.set_named_shown(shown)
-		Packet.FIELD_EFFECT_SCREEN:
-			var screens: SpriteAnimationSetData = Assets.effect(MAP_EFFECT)
-			if screens != null:
-				hud.play_screen_effect(screens.get_animation(str(message.get("path", ""))))
-		Packet.FIELD_EFFECT_SOUND:
-			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5); its volume capped at
-			# 128 (100 = full), and a delay > 0 plays it that much later (field.md "Field effects" 1).
-			var sound_name: String = str(message.get("name", ""))
-			var shown: String = (
-				sound_name.trim_prefix("Sound/").replace(".img", "")
-				if sound_name.contains(".img")
-				else "Field/" + sound_name
-			)
-			var loudness: float = mini(int(message.get("volume", FIELD_SOUND_FULL)), FIELD_SOUND_MAX) / float(
-				FIELD_SOUND_FULL
-			)
-			var delay_ms: int = int(message.get("delay", 0))
-			if delay_ms > 0:
-				get_tree().create_timer(delay_ms / 1000.0).timeout.connect(
-					func() -> void:
-						Sfx.play(self, shown, 0, null, loudness),
-				)
-			else:
-				Sfx.play(self, shown, 0, null, loudness)
-
-
 ## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4-5), on arrival: the scrolling character plays
 ## Enchant/Success or Enchant/Failure (everyone sees it; only the local one hears it), and the local character gets
 ## the light-red line, naming both items when both ids are known (the 3540 form names the equip, then the scroll).
@@ -2379,7 +2271,7 @@ func _on_mob_entered(message: Dictionary) -> void:
 ## opacity at once (with no delay it shows as the effect starts). The effect's sound (Sound/Summon.img/<type>) is
 ## missing for every live summon type.
 func _summon(mob: Mob, effect_type: int, option: int) -> void:
-	var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
+	var effects: SpriteAnimationSetData = Assets.effect(FieldEffectsClient.SUMMON_EFFECT)
 	var effect: SpriteAnimationData = effects.get_animation(str(effect_type)) if effects != null else null
 	var delay: int = int(effect.properties.get("delay", 0)) if effect != null else 0
 	if option + delay > 0:
@@ -3363,21 +3255,6 @@ func _apply_key_map(message: Dictionary) -> void:
 		hud.equipment_window.refresh()
 
 
-## A clock message (decomp/spec/field.md "Clocks"): a type-2 timer, or the time for the map clock (type 1 makes
-## nothing on a map without one).
-func _on_clock(message: Dictionary) -> void:
-	match int(message["type"]):
-		Packet.CLOCK_TIMER:
-			hud.show_field_timer(
-				int(message["seconds"]),
-				func() -> int:
-					return time_ms,
-			)
-		Packet.CLOCK_TIME_OF_DAY:
-			if _map_clock != null:
-				_map_clock.set_time(int(message["hour"]), int(message["minute"]), int(message["second"]))
-
-
 ## A reactor entered: it shows in the layer and zMass of the foothold whose midpoint is nearest it (map-rendering
 ## z rules; footholds shorter than 8 px are skipped).
 func _on_reactor_entered(message: Dictionary) -> void:
@@ -3461,27 +3338,6 @@ func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
 func _hit_reactor(view: ReactorView, option: int, delay_ms: int, skill_id: int, facing_left: bool) -> void:
 	connection.send(Packet.reactor_hit(view.object_id, option, delay_ms, skill_id))
 	view.predict_hit(view.template.get_fired_event(view.state, facing_left, option & 2 != 0), delay_ms, time_ms)
-
-
-## The map's bounds: its view range where set, else its footholds' extent.
-func _get_map_bounds() -> Rect2i:
-	var low := Vector2i(1 << 30, 1 << 30)
-	var high := Vector2i(-(1 << 30), -(1 << 30))
-	for foothold: Foothold in space.footholds.values():
-		low = Vector2i(mini(low.x, mini(foothold.x1, foothold.x2)), mini(low.y, mini(foothold.y1, foothold.y2)))
-		high = Vector2i(maxi(high.x, maxi(foothold.x1, foothold.x2)), maxi(high.y, maxi(foothold.y1, foothold.y2)))
-	var info: MapInfoData = data.info
-	if info != null:
-		var edges: int = info.view_range_edges
-		if edges & MapInfoData.ViewRangeEdge.LEFT:
-			low.x = info.view_range_left
-		if edges & MapInfoData.ViewRangeEdge.TOP:
-			low.y = info.view_range_top
-		if edges & MapInfoData.ViewRangeEdge.RIGHT:
-			high.x = info.view_range_right
-		if edges & MapInfoData.ViewRangeEdge.BOTTOM:
-			high.y = info.view_range_bottom
-	return Rect2i(low, (high - low).max(Vector2i.ONE))
 
 
 ## The field limits that act on entering: close every window, open the minimap in full.
@@ -4161,9 +4017,9 @@ func _spawn_extra_mobs() -> void:
 
 ## Hides the map and stops it (the Cash Shop shows instead), or shows it again.
 func set_world_hidden(world_hidden: bool) -> void:
-	if _content != null:
-		_content.visible = not world_hidden
-		_content.process_mode = Node.PROCESS_MODE_DISABLED if world_hidden else Node.PROCESS_MODE_INHERIT
+	if content != null:
+		content.visible = not world_hidden
+		content.process_mode = Node.PROCESS_MODE_DISABLED if world_hidden else Node.PROCESS_MODE_INHERIT
 
 
 ## Keeps [param node] in the life container of [param controller]'s layer.
