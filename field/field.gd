@@ -290,6 +290,8 @@ var player: Player
 var mobs: Array[Mob] = []
 ## The drops on the map, by id, in the order they appeared.
 var drops: Dictionary[int, DropView] = { }
+## Drops that left the field but still play their pickup flight or fade (they free themselves when done).
+var _leaving_drops: Array[DropView] = []
 ## The map's reactors by object id.
 var reactors: Dictionary[int, ReactorView] = { }
 ## The connection to the server (in this process unless [member server_address] names one).
@@ -453,6 +455,8 @@ func _notification(what: int) -> void:
 		return
 	GameCursor.world_hover = func(_at: Vector2) -> bool:
 		return false
+	# The distance volume stops following this field's character.
+	Sfx.get_listener = Callable()
 	if is_instance_valid(hud) and hud.get_parent() != self:
 		hud.queue_free()
 	if is_instance_valid(_screen_fade) and _screen_fade.get_parent() != self:
@@ -816,9 +820,11 @@ func _change_map() -> void:
 	_revive_waiting.clear()
 	_summon_waiting.clear()
 	drops.clear()
+	_leaving_drops.clear()
 	_pickup_retry_ms.clear()
 	npcs.clear()
 	remote_characters.clear()
+	_room_balloons.clear()
 	if report_client != null:
 		report_client.on_map_changed()
 	# The server ends a craft on a map change.
@@ -950,6 +956,11 @@ func _on_tick() -> void:
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
+	for index: int in range(_leaving_drops.size() - 1, -1, -1):
+		if is_instance_valid(_leaving_drops[index]):
+			_leaving_drops[index].tick(elapsed_ms)
+		else:
+			_leaving_drops.remove_at(index)
 	# Movers change foothold groups and layers: keep each layer's life in the client's z order.
 	for index: int in MapScene.LAYER_COUNT:
 		LifeDrawOrder.sort(get_life_container(index))
@@ -1182,7 +1193,6 @@ func _add_hud() -> void:
 			if connection != null:
 				connection.send(Packet.fame(character_id, up)),
 	)
-	player.get_party_mask = _get_party_mask
 	party_client.hp_changed.connect(
 		func(character_id: int, hp: int, max_hp: int) -> void:
 			_party_hp[character_id] = [hp, max_hp]
@@ -1746,6 +1756,9 @@ func _handle_message(message: Dictionary) -> void:
 					picker = pet_client.get_view(picker_id) if pet_client != null else null
 					leave_type = Packet.DROP_LEAVE_PICKED_UP
 				drop.leave(leave_type, picker)
+				# Still ticked while it flies to its picker or fades.
+				if drop.state == DropView.State.LEAVING:
+					_leaving_drops.append(drop)
 				if leave_type == Packet.DROP_LEAVE_PICKED_UP and own:
 					Sfx.play(self, "Game/PickUpItem")
 		Packet.STAT_CHANGED:
@@ -1902,6 +1915,7 @@ func _handle_message(message: Dictionary) -> void:
 				if report_client != null:
 					report_client.on_user_left(leaving.character_name, Time.get_ticks_msec())
 				remote_characters.erase(leaving.character_id)
+				_room_balloons.erase(leaving.character_id)
 				leaving.queue_free()
 				_refresh_party_hp_window()
 		Packet.USER_MOVED:
@@ -3996,6 +4010,8 @@ func _spawn_player() -> void:
 	player.show_message = func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	player.show_notice = hud.show_notice
+	# Each map's new character: its party skills and Heal reach the party members.
+	player.get_party_mask = _get_party_mask
 	hud.buff_tray.temporary = player_stats.temporary
 	hud.buff_tray.stats = player_stats
 	hud.buff_tray.get_now = func() -> int:
