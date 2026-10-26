@@ -533,8 +533,7 @@ func _gui_input(event: InputEvent) -> void:
 						_try_use(held)
 					elif (
 						current_tab == ItemData.Tab.USE
-						and ServerScriptItems.is_script_item(Assets.item(_get_use_id(held)))
-						and _can_request(USE_GAP_MS)
+						and ScriptItems.is_script_item(Assets.item(_get_use_id(held))) and _can_request(USE_GAP_MS)
 					):
 						script_item_used.emit(ItemData.Tab.USE, held, _get_use_id(held))
 					elif (
@@ -989,7 +988,7 @@ func use_item_id(item_id: int) -> void:
 		ItemData.Tab.CASH:
 			_try_cash_item(slot)
 		_:
-			if ServerScriptItems.is_script_item(Assets.item(item_id)):
+			if ScriptItems.is_script_item(Assets.item(item_id)):
 				if _can_request(USE_GAP_MS):
 					script_item_used.emit(ItemData.Tab.USE, slot, item_id)
 			else:
@@ -1045,7 +1044,7 @@ func _try_cash_item(slot: int) -> void:
 	if EffectItems.is_effect_item(item_id):
 		effect_item_toggled.emit(item_id, slot)
 		return
-	if ServerScriptItems.is_script_item(item):
+	if ScriptItems.is_script_item(item):
 		script_item_used.emit(ItemData.Tab.CASH, slot, item_id)
 		return
 	if item == null or not Megaphones.is_megaphone(item_id):
