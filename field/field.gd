@@ -139,7 +139,7 @@ var world_name: String = ""
 var world_channels: Array = []
 var channel: int = 0
 ## The status bar and side messages, kept across map changes.
-var hud := Hud.new()
+var hud: Hud = Hud.create()
 ## Time of the current tick, in ms since the field started.
 var time_ms: int = 0
 var npcs: Array[Npc] = []

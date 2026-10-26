@@ -1,6 +1,13 @@
 ## The in-game HUD over the field: the status bar (bottom-center) and the side messages above its right end. It is
 ## drawn in window pixels, at the UI scale (decomp/spec/ui.md 13-14: 1.0, or 2.0 once the window is at least
 ## 1440 px tall), not stretched with the world.
+##
+## Its scene (hud.tscn, made with [method create]; canvas layer 10, above the world view and the field's own
+## layers) holds fixed layers under Root, drawn in this order: FieldOverlay (the field timer, side messages, weather,
+## field effect screens, buff icons, floating notice, quest progress lines and the world overlay), StatusBarSlot (the
+## quick slot behind the status bar), Windows (the windows, rooms, the ticker, the Cash Shop), Notices (fade notices
+## and the screen message), Modals (the modal dialogs' blockers), Menus (right-click menus) and Popups (the Menu /
+## Shortcut submenus, tooltips and the carried icon). Within a layer the latest opened or raised draws on top.
 class_name Hud
 extends CanvasLayer
 
@@ -36,8 +43,6 @@ signal quick_slot_keys_changed(keys: Array[int])
 
 ## Field effect screens play this far from the screen center.
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
-## Above the world view and the field's own layers.
-const HUD_LAYER: int = 10
 ## An item megaphone link's tooltip closes once the mouse is this far from the press.
 const LINK_TIP_CLOSE_DISTANCE: float = 20.0
 ## The chat-target keys' targets: All, Party, Buddy ([ChatInput] targets).
@@ -80,7 +85,8 @@ const DPAD_CROSS: int = 2
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
-## The default key map's Item (inventory) key.
+## The saved scene with the HUD's layers.
+const SCENE_PATH: String = "res://ui/hud.tscn"
 
 var status_bar: StatusBar
 ## Turns key presses into actions, menus, skills and items by the character's key map.
@@ -157,7 +163,14 @@ var chat_log := ChatLog.new()
 var npc_dialog: NpcDialog
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control
-var _root := Control.new()
+## The HUD's root (sized to the window at the UI scale) and its layers (see the class doc).
+var _root: Control
+var _overlay_layer: Control
+var _bar_layer: Control
+var _windows: Control
+var _notices: Control
+var _modal_layer: Control
+var _menus: Control
 ## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
 ## functions in detail").
 var picture_mode: bool = false
@@ -193,8 +206,8 @@ var world_overlay := Node2D.new()
 var get_world_transform: Callable
 ## StringPool 170.
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
-## The status bar's Menu / Shortcut popups, kept above every window.
-var _popups := Control.new()
+## The status bar's Menu / Shortcut popups and the tooltips, above every window (the Popups layer).
+var _popups: Control
 ## The open modal dialogs' blockers (notices, Yes / No): while any is up the character takes no keys.
 var _modals: Array = []
 ## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
@@ -206,42 +219,50 @@ var _placement_ids: Dictionary[Control, int] = { }
 var _restored: Dictionary[Control, bool] = { }
 
 
-func _init() -> void:
-	layer = HUD_LAYER
-	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The UI is pixel art scaled by whole numbers: no smoothing.
-	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_root)
-	_root.add_child(side_messages)
+## A new HUD from its saved scene.
+static func create() -> Hud:
+	return (load(SCENE_PATH) as PackedScene).instantiate() as Hud
+
+
+## Finds the saved layers and puts the field overlay's parts and the screen message in them (the scene root gets
+## its children only after [method Object._init]).
+func _take_layers() -> void:
+	# The UI is pixel art scaled by whole numbers: no smoothing (the scene's Root starts nearest).
+	_root = get_node(^"Root")
+	_overlay_layer = _root.get_node(^"FieldOverlay")
+	_bar_layer = _root.get_node(^"StatusBarSlot")
+	_windows = _root.get_node(^"Windows")
+	_notices = _root.get_node(^"Notices")
+	_modal_layer = _root.get_node(^"Modals")
+	_menus = _root.get_node(^"Menus")
+	_popups = _root.get_node(^"Popups")
+	_overlay_layer.add_child(side_messages)
 	buff_tray.name = "BuffTray"
 	buff_tray.tool_tip_layer = _popups
 	# Item weather: a screen layer over the field's effects, under the buff icons (field.md "Weather" 3).
 	weather_view.name = "Weather"
-	_root.add_child(weather_view)
-	_root.add_child(buff_tray)
+	_overlay_layer.add_child(weather_view)
+	_overlay_layer.add_child(buff_tray)
 	float_notice.name = "FloatNotice"
-	_root.add_child(float_notice)
+	_overlay_layer.add_child(float_notice)
 	quest_notices.name = "QuestNotices"
-	_root.add_child(quest_notices)
+	_overlay_layer.add_child(quest_notices)
 	world_overlay.name = "WorldOverlay"
-	_root.add_child(world_overlay)
+	_overlay_layer.add_child(world_overlay)
 	_screen_message.name = "ScreenMessage"
 	_screen_message.font_size = SCREEN_MESSAGE_SIZE
 	_screen_message.color = SCREEN_MESSAGE_COLOR
 	_screen_message.outline_color = Color.BLACK
 	_screen_message.visible = false
-	_root.add_child(_screen_message)
-	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_popups)
+	_notices.add_child(_screen_message)
 
 
 ## Adds the status bar for the current client (its saved scene, or built from the converted image).
 func add_status_bar() -> void:
 	status_bar = StatusBar.create()
-	_root.add_child(status_bar)
+	_bar_layer.add_child(status_bar)
 	status_bar.chat_log = chat_log
 	status_bar.submenu.use_layer(_popups)
-	_raise_popups()
 	if is_inside_tree():
 		_fit()
 
@@ -255,7 +276,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.stats = stats
 	item_window.tool_tip_layer = _popups
 	item_window.visible = false
-	_root.add_child(item_window)
+	_windows.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
 	_track_placement(item_window, WindowPlacement.Id.ITEM)
 	_track_escape(item_window, toggle_item_window)
@@ -306,7 +327,7 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	if item_window != null:
 		equipment_window.stats = item_window.stats
 	equipment_window.visible = false
-	_root.add_child(equipment_window)
+	_windows.add_child(equipment_window)
 	equipment_window.close_requested.connect(toggle_equipment_window)
 	_track_placement(equipment_window, WindowPlacement.Id.EQUIPMENT)
 	_track_escape(equipment_window, toggle_equipment_window)
@@ -346,7 +367,6 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 				if menu == "shortcut" and entry == "Equip":
 					toggle_equipment_window(),
 		)
-	_raise_popups()
 
 
 ## Shows or hides the equipment window, in front of the other windows.
@@ -356,8 +376,7 @@ func toggle_equipment_window() -> void:
 	equipment_window.visible = not equipment_window.visible
 	if equipment_window.visible:
 		equipment_window.refresh()
-		_root.move_child(equipment_window, -1)
-		_raise_popups()
+		_windows.move_child(equipment_window, -1)
 
 
 ## Adds the stat window (hidden), opened by the bar's Stat button, the Shortcut menu's Stat entry and the Stat key.
@@ -368,7 +387,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	stat_window.gate = exclusive_gate
 	stat_window.tool_tip_layer = _popups
 	stat_window.visible = false
-	_root.add_child(stat_window)
+	_windows.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
 	_track_placement(stat_window, WindowPlacement.Id.STATS)
 	_track_escape(stat_window, toggle_stat_window)
@@ -384,7 +403,6 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 				if menu == "shortcut" and entry == "Stat":
 					toggle_stat_window(),
 		)
-	_raise_popups()
 
 
 ## Adds the skill window (hidden), opened by the bar's Skill button, the Shortcut menu's Skill entry and the
@@ -395,7 +413,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	skill_window.gate = exclusive_gate
 	skill_window.tool_tip_layer = _popups
 	skill_window.visible = false
-	_root.add_child(skill_window)
+	_windows.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)
 	_track_placement(skill_window, WindowPlacement.Id.SKILLS)
 	_track_escape(skill_window, toggle_skill_window)
@@ -411,7 +429,6 @@ func add_skill_window(stats: CharacterStats) -> void:
 				if menu == "shortcut" and entry == "Skill":
 					toggle_skill_window(),
 		)
-	_raise_popups()
 
 
 ## Adds the key binding window (hidden), opened by the Set Key function. It edits [member key_router]'s settings.
@@ -420,7 +437,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.inventory = inventory
 	key_binding_window.stats = stats
 	key_binding_window.visible = false
-	_root.add_child(key_binding_window)
+	_windows.add_child(key_binding_window)
 	key_binding_window.close_requested.connect(
 		func() -> void:
 			key_binding_window.visible = false,
@@ -449,7 +466,6 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 				if menu == "menu" and entry == "KeyBindings":
 					toggle_key_binding_window(),
 		)
-	_raise_popups()
 
 
 ## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
@@ -463,9 +479,9 @@ func add_quick_slot(
 	quick_slot.inventory = inventory
 	quick_slot.stats = stats
 	quick_slot.cooldowns = cooldowns
-	_root.add_child(quick_slot)
+	_bar_layer.add_child(quick_slot)
 	if status_bar != null:
-		_root.move_child(quick_slot, status_bar.get_index())
+		_bar_layer.move_child(quick_slot, status_bar.get_index())
 		status_bar.button_clicked.connect(
 			func(button_name: String) -> void:
 				if button_name == "QuickSlot":
@@ -530,7 +546,7 @@ func open_quick_slot_keys() -> void:
 	if quick_slot_keys_dialog == null:
 		quick_slot_keys_dialog = QuickSlotKeysDialog.create()
 		quick_slot_keys_dialog.visible = false
-		_root.add_child(quick_slot_keys_dialog)
+		_windows.add_child(quick_slot_keys_dialog)
 		quick_slot_keys_dialog.question_wanted.connect(ask_yes_no)
 		quick_slot_keys_dialog.close_requested.connect(
 			func() -> void:
@@ -552,8 +568,7 @@ func open_quick_slot_keys() -> void:
 			key_router.settings.quick_slot_keys,
 			quick_slot.three_rows if quick_slot != null else false,
 		)
-	_root.move_child(quick_slot_keys_dialog, -1)
-	_raise_popups()
+	_windows.move_child(quick_slot_keys_dialog, -1)
 
 
 ## Opens the key binding window in front of the other windows (on the router's current settings), or closes it the
@@ -566,8 +581,7 @@ func toggle_key_binding_window() -> void:
 		return
 	key_binding_window.settings = key_router.settings
 	key_binding_window.visible = true
-	_root.move_child(key_binding_window, -1)
-	_raise_popups()
+	_windows.move_child(key_binding_window, -1)
 
 
 ## A job change opens the skill window on the new job's book (ui-drawing.md "Skills": on stat flag 0x20), in
@@ -578,8 +592,7 @@ func open_skill_window_on_job() -> void:
 	skill_window.book = -1
 	skill_window.visible = true
 	skill_window.refresh.call_deferred()
-	_root.move_child(skill_window, -1)
-	_raise_popups()
+	_windows.move_child(skill_window, -1)
 
 
 ## Shows or hides the skill window, in front of the other windows.
@@ -589,8 +602,7 @@ func toggle_skill_window() -> void:
 	skill_window.visible = not skill_window.visible
 	if skill_window.visible:
 		skill_window.refresh()
-		_root.move_child(skill_window, -1)
-		_raise_popups()
+		_windows.move_child(skill_window, -1)
 
 
 ## Shows or hides the stat window, in front of the other windows.
@@ -600,8 +612,7 @@ func toggle_stat_window() -> void:
 	stat_window.visible = not stat_window.visible
 	if stat_window.visible:
 		stat_window.refresh()
-		_root.move_child(stat_window, -1)
-		_raise_popups()
+		_windows.move_child(stat_window, -1)
 
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
@@ -750,7 +761,7 @@ func show_window(window: Control) -> void:
 
 ## A room window (MapleChat, trade, the Mailbox) opens centered, on Esc's stack until it closes.
 func _show_room(window: Control, on_escape: Callable) -> void:
-	_root.add_child(window)
+	_windows.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	WindowPlacement.register(window)
 	_escape_close[window] = on_escape
@@ -762,13 +773,11 @@ func _show_room(window: Control, on_escape: Callable) -> void:
 			_escape_close.erase(window)
 			Sfx.play(_root, "UI/MenuDown"),
 	)
-	_raise_popups()
 
 
 ## Brings [param window] to the front.
 func raise_window(window: Control) -> void:
-	_root.move_child(window, -1)
-	_raise_popups()
+	window.get_parent().move_child(window, -1)
 
 
 ## Whether a window's text edit (MapleChat's input, the Report details) has the keyboard.
@@ -780,10 +789,9 @@ func is_text_input_focused() -> bool:
 ## Adds the admin dev tools [param window] (hidden; Esc closes it through [param close]).
 func add_dev_tools_window(window: Control, close: Callable) -> void:
 	window.visible = false
-	_root.add_child(window)
+	_windows.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	_track_escape(window, close)
-	_raise_popups()
 
 
 ## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
@@ -798,16 +806,14 @@ func show_ticker(text: String) -> void:
 		if text.is_empty():
 			return
 		_ticker = NoticeTicker.create()
-		_root.add_child(_ticker)
-	_root.move_child(_ticker, -1)
-	_raise_popups()
+		_windows.add_child(_ticker)
+	_windows.move_child(_ticker, -1)
 	_ticker.show_text(text)
 
 
 ## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
 func add_overlay(overlay: Control) -> void:
-	_root.add_child(overlay)
-	_raise_popups()
+	_windows.add_child(overlay)
 
 
 ## Shows the Character Info window for [param info] (made on first use; Esc closes it).
@@ -815,7 +821,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 	if character_info_window == null:
 		character_info_window = CharacterInfoWindow.create()
 		character_info_window.visible = false
-		_root.add_child(character_info_window)
+		_windows.add_child(character_info_window)
 		character_info_window.fame_requested.connect(
 			func(character_id: int, up: bool) -> void:
 				fame_wanted.emit(character_id, up),
@@ -841,8 +847,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 	if not character_info_window.visible:
 		character_info_window.position = ((_root.size - character_info_window.size) / 2.0).floor()
 		character_info_window.visible = true
-	_root.move_child(character_info_window, -1)
-	_raise_popups()
+	_windows.move_child(character_info_window, -1)
 
 
 ## Opens the citizenship window for the Character Info window's character, 317 px right of it and top-aligned
@@ -851,7 +856,7 @@ func show_citizenship_info() -> void:
 	if citizenship_info_window == null:
 		citizenship_info_window = CitizenshipInfoWindow.create()
 		citizenship_info_window.visible = false
-		_root.add_child(citizenship_info_window)
+		_windows.add_child(citizenship_info_window)
 		citizenship_info_window.close_requested.connect(
 			func() -> void:
 				citizenship_info_window.visible = false,
@@ -866,8 +871,7 @@ func show_citizenship_info() -> void:
 	if not citizenship_info_window.visible:
 		citizenship_info_window.position = character_info_window.position + CITIZENSHIP_INFO_OFFSET
 		citizenship_info_window.visible = true
-	_root.move_child(citizenship_info_window, -1)
-	_raise_popups()
+	_windows.move_child(citizenship_info_window, -1)
 
 
 ## An open Character Info window of [param character_id] shows its new [param fame].
@@ -886,8 +890,7 @@ func set_fame_blocked(blocked: bool) -> void:
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
 func show_context_menu(items: Array[Array], at: Vector2) -> void:
 	var menu := UiContextMenu.open(items, at - _root.get_global_rect().position)
-	_root.add_child(menu)
-	_raise_popups()
+	_menus.add_child(menu)
 
 
 ## Opens the user menu (a right-click on another character; ui.md 30) of [param items] at [param at] (the HUD
@@ -898,8 +901,7 @@ func show_user_menu(items: Array[Array], at: Vector2) -> void:
 		_root.get_global_transform_with_canvas().affine_inverse() * at,
 		_root.size,
 	)
-	_root.add_child(menu)
-	_raise_popups()
+	_menus.add_child(menu)
 
 
 ## Opens the Options window (modal, centered; ui-windows.md 73d), one at a time.
@@ -944,7 +946,7 @@ func show_revive(on_the_spot: bool, on_town: Callable) -> void:
 	if is_instance_valid(revive_window):
 		return
 	revive_window = ReviveWindow.create(on_the_spot)
-	_root.add_child(revive_window)
+	_windows.add_child(revive_window)
 	WindowPlacement.register(revive_window)
 	var center: Callable = func() -> void:
 		revive_window.position = ((_root.size - revive_window.size) / 2.0).floor()
@@ -973,14 +975,12 @@ func show_notice(text: String) -> void:
 func show_cash_shop(stage: CashShopStage) -> void:
 	close_cash_shop()
 	_cash_shop_hidden.clear()
-	for child: Node in _root.get_children():
-		var item := child as CanvasItem
-		if item != null and item.visible and child != _popups:
+	for item: CanvasItem in _get_layer_items():
+		if item.visible:
 			_cash_shop_hidden.append(item)
 			item.visible = false
 	cash_shop_stage = stage
-	_root.add_child(stage)
-	_root.move_child(stage, _popups.get_index())
+	_windows.add_child(stage)
 	_place_cash_shop()
 
 
@@ -997,8 +997,7 @@ func close_cash_shop() -> void:
 
 ## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc.
 func show_cash_shop_dialog(dialog: Control) -> void:
-	_root.add_child(dialog)
-	_root.move_child(dialog, _popups.get_index())
+	_windows.add_child(dialog)
 	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
 	_escape_close[dialog] = dialog.queue_free
 	_escape_stack.append(dialog)
@@ -1047,7 +1046,7 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 	var blocker := Control.new()
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(blocker)
+	_modal_layer.add_child(blocker)
 	blocker.add_child(dialog)
 	var screen: Vector2 = _root.size
 	var centered: Vector2 = (screen / 2.0).floor() - (dialog.size / 2.0).floor()
@@ -1060,7 +1059,6 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 	else:
 		dialog.position = centered
 	dialog.tree_exited.connect(blocker.queue_free)
-	_raise_popups()
 
 
 ## Shows an NPC shop or storage window centered, in front of the other windows (not modal: the other windows still
@@ -1081,18 +1079,16 @@ func show_trade_window(window: Control) -> void:
 		item_window.release_held()
 	if equipment_window != null:
 		equipment_window.release_held()
-	_root.add_child(window)
+	_windows.add_child(window)
 	WindowPlacement.register(window)
 	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
-	_raise_popups()
 
 
 ## Shows a fading "Quest Complete!" notice for quest [param quest_name], above the ones already showing.
 func show_quest_complete(quest_name: String) -> void:
-	_root.add_child(QuestCompleteNotice.create(quest_name, _root.size, _count_fade_notices()))
+	_notices.add_child(QuestCompleteNotice.create(quest_name, _root.size, _count_fade_notices()))
 	# Every fading request notice plays Invite as it's made (quests.md 16; audio.md 11).
 	Sfx.play(_root, "UI/Invite")
-	_raise_popups()
 
 
 ## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
@@ -1115,16 +1111,15 @@ func show_request_notice(
 		background,
 		buttons,
 	)
-	_root.add_child(notice)
+	_notices.add_child(notice)
 	if not silent:
 		Sfx.play(_root, "UI/Invite")
-	_raise_popups()
 	return notice
 
 
 ## How many fade notices (quest complete, requests) show now: each new one sits 5 px higher (ui.md 31d).
 func _count_fade_notices() -> int:
-	return _root \
+	return _notices \
 			.get_children() \
 			.filter(
 		func(node: Node) -> bool:
@@ -1161,13 +1156,12 @@ func show_channel_window(world_id: int, channels: Array, current: int) -> Channe
 	if channel_window == null:
 		channel_window = ChannelWindow.create()
 		channel_window.visible = false
-		_root.add_child(channel_window)
+		_windows.add_child(channel_window)
 		channel_window.close_requested.connect(close_channel_window)
 		_track_escape(channel_window, close_channel_window)
 	channel_window.visible = true
 	channel_window.show_channels(world_id, channels, current)
-	_root.move_child(channel_window, -1)
-	_raise_popups()
+	_windows.move_child(channel_window, -1)
 	return channel_window
 
 
@@ -1199,9 +1193,13 @@ func close_npc_dialog() -> void:
 func play_screen_effect(shown: SpriteAnimationData) -> void:
 	if shown == null:
 		return
-	var effect: OneShotEffect = OneShotEffect.play(_root, shown, (_root.size / 2.0).floor() + SCREEN_EFFECT_SHIFT)
+	var effect: OneShotEffect = OneShotEffect.play(
+		_overlay_layer,
+		shown,
+		(_root.size / 2.0).floor() + SCREEN_EFFECT_SHIFT,
+	)
 	if effect != null:
-		_root.move_child(effect, buff_tray.get_index())
+		_overlay_layer.move_child(effect, buff_tray.get_index())
 
 
 ## Puts [param dialog] centered over a screen-wide blocker that takes the mouse until the dialog closes.
@@ -1219,7 +1217,7 @@ func _show_modal(dialog: Control) -> void:
 	var blocker := Control.new()
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(blocker)
+	_modal_layer.add_child(blocker)
 	_modals.append(blocker)
 	blocker.add_child(dialog)
 	var center: Callable = func() -> void:
@@ -1229,9 +1227,17 @@ func _show_modal(dialog: Control) -> void:
 	dialog.tree_exited.connect(blocker.queue_free)
 
 
-## Keeps the popup layer above everything else on the HUD.
-func _raise_popups() -> void:
-	_root.move_child(_popups, -1)
+## Every child of the HUD's layers, and the Popups layer itself (what Picture Mode and the Cash Shop hide).
+func _get_layer_items(with_popups: bool = false) -> Array[CanvasItem]:
+	var items: Array[CanvasItem] = []
+	for holder: Control in [_overlay_layer, _bar_layer, _windows, _notices, _modal_layer, _menus]:
+		for child: Node in holder.get_children():
+			var item := child as CanvasItem
+			if item != null:
+				items.append(item)
+	if with_popups:
+		items.append(_popups)
+	return items
 
 
 ## Shows the field timer (one at a time), [param seconds] long on the clock [param get_now] (field ms).
@@ -1239,8 +1245,8 @@ func show_field_timer(seconds: int, get_now: Callable) -> void:
 	remove_field_timer()
 	field_timer = FieldTimer.create()
 	field_timer.get_now = get_now
-	_root.add_child(field_timer)
-	_root.move_child(field_timer, 0)
+	_overlay_layer.add_child(field_timer)
+	_overlay_layer.move_child(field_timer, 0)
 	field_timer.start(seconds)
 
 
@@ -1253,7 +1259,7 @@ func remove_field_timer() -> void:
 ## Adds the quest helper (open, collapsed while empty).
 func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper = QuestHelper.create(quests)
-	_root.add_child(quest_helper)
+	_windows.add_child(quest_helper)
 	_track_placement(quest_helper, WindowPlacement.Id.QUEST_HELPER)
 	quest_helper.message_posted.connect(
 		func(text: String, type: int) -> void:
@@ -1314,14 +1320,13 @@ func toggle_world_map() -> void:
 		world_map = WorldMapWindow.create()
 		# Made hidden, so its first open counts as one (MenuUp, the Esc stack; Phase 3 audit AUD-04).
 		world_map.visible = false
-		_root.add_child(world_map)
+		_windows.add_child(world_map)
 		_track_escape(world_map, toggle_world_map)
 		world_map.close_requested.connect(toggle_world_map)
 		_track_placement(world_map, WindowPlacement.Id.WORLD_MAP)
 	world_map.show_map(image, int(get_map_id.call()))
-	_root.move_child(world_map, -1)
-	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02).
-	_raise_popups()
+	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02): they're in a higher layer.
+	_windows.move_child(world_map, -1)
 	Sfx.play(_root, "UI/WorldmapOpen")
 
 
@@ -1345,7 +1350,7 @@ func show_party_hp(rows: Array[Dictionary]) -> void:
 	if party_hp_window == null:
 		party_hp_window = PartyHpWindow.create()
 		party_hp_window.name = &"PartyHP"
-		_root.add_child(party_hp_window)
+		_windows.add_child(party_hp_window)
 		WindowPlacement.register(party_hp_window)
 	party_hp_window.visible = true
 	party_hp_window.set_rows(rows)
@@ -1371,7 +1376,7 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 		user_list_window.own_id = get_character_id
 		user_list_window.show_hp = show_party_hp_window
 		user_list_window.position = USER_LIST_POSITION
-		_root.add_child(user_list_window)
+		_windows.add_child(user_list_window)
 		user_list_window.close_requested.connect(
 			func() -> void:
 				user_list_window.visible = false,
@@ -1392,8 +1397,7 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 		return
 	user_list_window.select_tab(tab)
 	user_list_window.visible = true
-	_root.move_child(user_list_window, -1)
-	_raise_popups()
+	_windows.move_child(user_list_window, -1)
 
 
 ## Redraws the user list's party tab (the party changed).
@@ -1405,7 +1409,7 @@ func refresh_user_list() -> void:
 ## Adds the minimap (its map set by the field on each map).
 func add_minimap() -> void:
 	minimap = MinimapWindow.create()
-	_root.add_child(minimap)
+	_windows.add_child(minimap)
 	_track_placement(minimap, WindowPlacement.Id.MINIMAP)
 
 
@@ -1413,7 +1417,7 @@ func add_minimap() -> void:
 func add_quest_window(quests: ClientQuests) -> void:
 	quest_window = QuestWindow.create(quests)
 	quest_window.visible = false
-	_root.add_child(quest_window)
+	_windows.add_child(quest_window)
 	quest_window.close_requested.connect(toggle_quest_window)
 	_track_placement(quest_window, WindowPlacement.Id.QUEST)
 	_track_escape(quest_window, toggle_quest_window)
@@ -1426,8 +1430,7 @@ func toggle_quest_window() -> void:
 	quest_window.visible = not quest_window.visible
 	if quest_window.visible:
 		quest_window.refresh()
-		_root.move_child(quest_window, -1)
-		_raise_popups()
+		_windows.move_child(quest_window, -1)
 
 
 ## Shows or hides the inventory window, in front of the other windows.
@@ -1437,8 +1440,7 @@ func toggle_item_window() -> void:
 	item_window.visible = not item_window.visible
 	if item_window.visible:
 		item_window.refresh()
-		_root.move_child(item_window, -1)
-		_raise_popups()
+		_windows.move_child(item_window, -1)
 
 
 ## Closes every window that Esc would close, one after another (a map's "close all windows on entry" limit).
@@ -1499,7 +1501,8 @@ func _add_controller() -> void:
 		var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 		var cursor: GameCursor = scaler.cursor if scaler != null else null
 		return cursor.state if cursor != null else GameCursor.NORMAL
-	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc stack's.
+	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc
+	# stack's.
 	controller.cycle_tab = func(step: int) -> bool:
 		var top: Node = null
 		if not _modals.is_empty() and is_instance_valid(_modals[-1]) and (_modals[-1] as Node).get_child_count() > 0:
@@ -1639,12 +1642,11 @@ func set_picture_mode(on: bool) -> void:
 	GameCursor.hidden = on
 	if on:
 		_picture_hidden.clear()
-		for child: Node in _root.get_children():
-			var item := child as CanvasItem
+		for item: CanvasItem in _get_layer_items(true):
 			# The screen messages stay, quest progress notices included (they share CW's screen-message slots).
 			if (
-				item != null and item.visible and item != world_overlay
-				and item != _screen_message and item != weather_view and item != quest_notices
+				item.visible and item != world_overlay and item != _screen_message
+				and item != weather_view and item != quest_notices
 			):
 				item.visible = false
 				_picture_hidden.append(item)
@@ -1714,7 +1716,7 @@ func _show_next_screen_message() -> void:
 	)
 	_screen_message.size = Vector2(width, font_size)
 	_place_screen_message()
-	_root.move_child(_screen_message, -1)
+	_notices.move_child(_screen_message, -1)
 	_screen_message.modulate.a = 1.0
 	var fade: Tween = _screen_message.create_tween()
 	fade.tween_interval(SCREEN_MESSAGE_HOLD_MS / 1000.0)
@@ -1887,6 +1889,8 @@ func _save_placement(window: Control, screen: Vector2) -> void:
 
 ## The open windows' positions are saved when the game closes (the client writes them on exit).
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCENE_INSTANTIATED:
+		_take_layers()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		# Logging out writes the quest helper once more, without its unfinished automatic entries.
 		if is_instance_valid(quest_helper):
@@ -1917,8 +1921,7 @@ func _fit() -> void:
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
 	weather_view.size = _root.size
-	# The popups layer spans the HUD, so tooltips placed in it can be kept on screen.
-	_popups.size = _root.size
+	# The layers span the HUD (anchored), so tooltips placed in Popups can be kept on screen.
 	var bar_top: float = _root.size.y - StatusBar.SIZE.y
 	if status_bar != null:
 		status_bar.update_resolution()
