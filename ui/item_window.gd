@@ -396,6 +396,7 @@ func _ready() -> void:
 			button.pressed.connect(_arrange.bind(entry[1]))
 	for tab: UiTab in get_node(TABS).get_children():
 		tab.chosen.connect(_on_tab_chosen)
+		tab.gui_input.connect(_on_tab_input.bind(tab))
 	refresh()
 
 
@@ -427,6 +428,14 @@ func select_tab(tab: int) -> void:
 		return
 	UiTab.play_sound(self)
 	_show_tab(tab)
+
+
+## A tab is part of the window: a press other than the left one on it does what it does elsewhere in the window
+## (a right press ends the palette's use mode, the wheel scrolls); the tab takes only the left button.
+func _on_tab_input(event: InputEvent, tab: UiTab) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index != MOUSE_BUTTON_LEFT:
+		_gui_input(button.xformed_by(get_global_transform().affine_inverse() * tab.get_global_transform()))
 
 
 ## A tab was clicked: it shows unless an item is held (the tab strip keeps the current tab then).
