@@ -1,0 +1,128 @@
+[{
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "BlackEdit"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 2.0, 1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 2.0, 1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 2.0, 1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "BlackEditInset"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"font/font": "arial_11.fnt",
+"size/font_size": 11,
+"type": "BlackEditSmall"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 2.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 2.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 2.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"font/font": "arial_11.fnt",
+"size/font_size": 11,
+"type": "BlackEditSmallInset"
+}, {
+"base": &"Label",
+"color/font_color": "000000ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "BlackLabel"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxFlat", 3.0, 0.0, -1.0, 0.0, "eeeeeeff", "a5a198ff", 1],
+"box/normal": ["StyleBoxFlat", 3.0, 0.0, -1.0, 0.0, "eeeeeeff", "a5a198ff", 1],
+"box/read_only": ["StyleBoxFlat", 3.0, 0.0, -1.0, 0.0, "eeeeeeff", "a5a198ff", 1],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "BoxedEdit"
+}, {
+"base": &"TextEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "ffffff00",
+"color/font_selected_color": "ffffff00",
+"constant/line_spacing": -3,
+"font/font": "arial_11.fnt",
+"size/font_size": 11,
+"type": "CaretOnlyTextEdit"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "555555ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "GrayEdit"
+}, {
+"base": &"Label",
+"color/font_color": "8c8c8cff",
+"constant/line_spacing": 0,
+"font/font": "arial_11.fnt",
+"size/font_size": 11,
+"type": "GrayNoteLabel"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 4.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 4.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 4.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"color/font_placeholder_color": "a5a5a5ff",
+"color/font_uneditable_color": "000000ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "HintEdit"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 3.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 3.0, -1.0, -1.0, -1.0],
+"color/caret_color": "000000ff",
+"color/font_color": "000000ff",
+"color/font_placeholder_color": "a5a5a5ff",
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "HintEditNarrow"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 6.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 6.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 6.0, -1.0, -1.0, -1.0],
+"color/font_color": "ffffffff",
+"constant/minimum_character_width": 0,
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "LoginEdit"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/font_color": "ffffffff",
+"constant/minimum_character_width": 0,
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "LoginEditTight"
+}]

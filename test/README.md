@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,370 tests in 98 scripts, plus about 370 snapshot files; a full run takes about 40 s.
+accident. About 1,400 tests in 101 scripts, plus about 375 snapshot files; a full run takes about 40 s.
 
 ## Running
 
@@ -131,7 +131,7 @@ shows the first line that differs.
 | `unit/item`, `quest`, `skill`, `input`, `avatar` | 113 | `EquipSlots`, `ItemData`, crafting, beauty and the cash shop listing; quest start/complete codes for every quest, records, recurring pools and citizenship; a skill table over all converted skills; key maps; ColorMix, Dye and FaceExpression. |
 | `integration/field` | 256 | Map entry and transfers; channel change; combat, EXP split, level up and respawns; drops and pickup; damage, death, revive and regen; potions, buffs and cooldowns; inventory, equipment and scrolls; AP and SP; shops, storage, NPC scripts and quests; fame, reports and notices; GM commands; the Kerning party quest; the login server. |
 | `integration/social` | 361 | Trades; Omok and Match Cards rooms; player shops; parties and the EXP split; buddies across channels; whispers; MapleChat; mail; housing; pets; the cash shop and crates; crafting starts; beauty; citizenship; megaphones; Aurora and palettes. |
-| `ui` | 90 | All 81 `ui/cw` scenes load, enter the tree with no errors, free cleanly, and have their empty look pinned. About 20 key windows are filled with fixture data: item, equipment, stat, skill, status bar, tooltips, options, key bindings, NPC dialog, shop, storage, quests, minimap, info windows, dialogs, login windows. |
+| `ui` | 101 | All 81 `ui/cw` scenes load, enter the tree with no errors, free cleanly, and have their empty look pinned. About 20 key windows are filled with fixture data: item, equipment, stat, skill, status bar, tooltips, options, key bindings, NPC dialog, shop, storage, quests, minimap, info windows, dialogs, login windows. Also the fType table (`UiFontTypes`), `UiColors`, the client theme's 13 variations (built vs the saved `ui/cw/theme/theme.tres`) and `UiTheme.apply`, `UiNodeCanvas`'s pooled nodes, and the chat input's typing and Enter. |
 
 Note: `ServerHarness.join()` sessions are local with no account, so the server treats them as
 admins. Tests of player-only behavior set `session.local = false`.

@@ -81,10 +81,7 @@ func test_quest_detail_look() -> void:
 	await wait_process_frames(2)
 	assert_true(window.info_window.visible, "the detail panel opens")
 	# The detail opens on the In Progress tab, where the row icons sit at x 26.
-	assert_snapshot(
-		"ui/quests/detail_started",
-		UiHelpers.summarize(window, IN_PROGRESS_ROW_ICONS),
-	)
+	assert_snapshot("ui/quests/detail_started", UiHelpers.summarize(window, IN_PROGRESS_ROW_ICONS))
 
 
 func test_quest_helper_look() -> void:
