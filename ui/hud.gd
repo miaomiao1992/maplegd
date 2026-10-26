@@ -48,11 +48,6 @@ signal quick_slot_keys_changed(keys: Array[int])
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## An item megaphone link's tooltip closes once the mouse is this far from the press.
 const LINK_TIP_CLOSE_DISTANCE: float = 20.0
-## The user list's first spot (ui.md 11: id 7's default table entry, M).
-const USER_LIST_POSITION := Vector2(240, 240)
-const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
-## Where the citizenship window opens, from Character Info (measured).
-const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
@@ -62,19 +57,41 @@ const SCENE_PATH: String = "res://ui/hud.tscn"
 var status_bar: StatusBar
 ## Turns key presses into actions, menus, skills and items by the character's key map.
 var key_router := KeyRouter.new()
-var stat_window: StatWindow
-var skill_window: SkillWindow
-var key_binding_window: KeyBindingWindow
-var quick_slot: QuickSlotWindow
-var quick_slot_keys_dialog: QuickSlotKeysDialog
+var stat_window: StatWindow:
+	get:
+		return windows.stat_window
+var skill_window: SkillWindow:
+	get:
+		return windows.skill_window
+var key_binding_window: KeyBindingWindow:
+	get:
+		return windows.key_binding_window
+var quick_slot: QuickSlotWindow:
+	get:
+		return windows.quick_slot
+var quick_slot_keys_dialog: QuickSlotKeysDialog:
+	get:
+		return windows.quick_slot_keys_dialog
 ## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
 var _carried_icon := KeySlot.new()
-var item_window: ItemWindow
-var quest_window: QuestWindow
-var minimap: MinimapWindow
-var world_map: WorldMapWindow
-var channel_window: ChannelWindow
-var options_window: OptionsWindow
+var item_window: ItemWindow:
+	get:
+		return windows.item_window
+var quest_window: QuestWindow:
+	get:
+		return windows.quest_window
+var minimap: MinimapWindow:
+	get:
+		return windows.minimap
+var world_map: WorldMapWindow:
+	get:
+		return windows.world_map
+var channel_window: ChannelWindow:
+	get:
+		return windows.channel_window
+var options_window: OptionsWindow:
+	get:
+		return windows.options_window
 ## The screenshot key's shots.
 var screenshots := Screenshots.new()
 ## The game controller (Options → controller).
@@ -85,17 +102,29 @@ var is_resolution_locked: Callable = func() -> bool:
 ## The current map (for the world map), set by the field.
 var get_map_id: Callable = func() -> int:
 	return 0
-var quest_helper: QuestHelper
+var quest_helper: QuestHelper:
+	get:
+		return windows.quest_helper
 ## The Party HP window, shown while the character is in a party and Display HP is on (the default).
-var party_hp_window: PartyHpWindow
+var party_hp_window: PartyHpWindow:
+	get:
+		return windows.party_hp_window
 ## The User List window (Buddy / Party / Blacklist tabs), made on first use.
-var user_list_window: UserListWindow
+var user_list_window: UserListWindow:
+	get:
+		return windows.user_list_window
 ## The Character Info window, made on first use.
-var character_info_window: CharacterInfoWindow
+var character_info_window: CharacterInfoWindow:
+	get:
+		return windows.character_info_window
 ## The citizenship window opened from Character Info (made on first use).
-var citizenship_info_window: CitizenshipInfoWindow
+var citizenship_info_window: CitizenshipInfoWindow:
+	get:
+		return windows.citizenship_info_window
 ## Whether the Party HP window shows (the user list's Display HP box; saved as ShowPartyHP in CW).
-var show_party_hp_window: bool = true
+var show_party_hp_window: bool:
+	get:
+		return windows.show_party_hp_window
 ## The party, for the user list (set by the field).
 var party_client: PartyClient
 ## The buddy list and blacklist, for the user list (set by the field).
@@ -115,7 +144,9 @@ var invite_to_party: Callable = func(_name_text: String) -> void:
 var request_info: Callable = func(_character_id: int) -> void:
 	pass
 var field_timer: FieldTimer
-var equipment_window: EquipmentWindow
+var equipment_window: EquipmentWindow:
+	get:
+		return windows.equipment_window
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array:
 	return []
@@ -143,7 +174,7 @@ var trade_window: Control
 var _root: Control
 var _overlay_layer: Control
 var _bar_layer: Control
-var _windows: Control
+var _window_layer: Control
 var _notices: Control
 var _modal_layer: Control
 var _menus: Control
@@ -179,14 +210,14 @@ var _cash_shop_hidden: Array[CanvasItem] = []
 var world_overlay := Node2D.new()
 ## Maps world canvas coordinates to window pixels (the camera and the world view's stretch); set by the field.
 var get_world_transform: Callable
-## StringPool 170.
-const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups and the tooltips, above every window (the Popups layer).
 var _popups: Control
 ## Esc's stack of open windows ([EscapeStack]).
 var escape_stack: EscapeStack
 ## The windows' saved positions ([PlacementTracker]).
 var placement: PlacementTracker
+## The windows: adding, toggling and raising them ([HudWindows]).
+var windows: HudWindows
 
 
 ## A new HUD from its saved scene.
@@ -201,15 +232,16 @@ func _take_layers() -> void:
 	_root = get_node(^"Root")
 	_overlay_layer = _root.get_node(^"FieldOverlay")
 	_bar_layer = _root.get_node(^"StatusBarSlot")
-	_windows = _root.get_node(^"Windows")
+	_window_layer = _root.get_node(^"Windows")
 	_notices = _root.get_node(^"Notices")
 	_modal_layer = _root.get_node(^"Modals")
 	_menus = _root.get_node(^"Menus")
 	_popups = _root.get_node(^"Popups")
 	escape_stack = EscapeStack.new(_root)
 	placement = PlacementTracker.new(_root)
+	windows = HudWindows.new(self, _window_layer, _bar_layer, _popups, _root)
 	menu_actions = MenuActions.new(self)
-	dialogs = DialogHost.new(_modal_layer, _windows, _root)
+	dialogs = DialogHost.new(_modal_layer, _window_layer, _root)
 	dialogs.key_router = key_router
 	dialogs.exclusive_gate = exclusive_gate
 	dialogs.opening.connect(set_picture_mode.bind(false))
@@ -244,271 +276,77 @@ func add_status_bar() -> void:
 ## Adds the inventory window (hidden) showing [param inventory] and the mesos of [param stats]; the status bar's
 ## Inven button, the Shortcut submenu's Item entry and the I key toggle it.
 func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
-	item_window = ItemWindow.create()
-	item_window.inventory = inventory
-	item_window.gate = exclusive_gate
-	item_window.stats = stats
-	item_window.tool_tip_layer = _popups
-	item_window.visible = false
-	_windows.add_child(item_window)
-	item_window.close_requested.connect(toggle_item_window)
-	placement.track(item_window, WindowPlacement.Id.ITEM)
-	escape_stack.track(item_window, toggle_item_window)
-	item_window.number_wanted.connect(ask_number)
+	windows.add_item_window(inventory, stats)
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
 ## inventory hand held items to each other.
 func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
-	equipment_window = EquipmentWindow.create()
-	equipment_window.inventory = inventory
-	equipment_window.tool_tip_layer = _popups
-	equipment_window.get_look = func() -> Array:
-		return look_source.call()
-	if item_window != null:
-		equipment_window.stats = item_window.stats
-	equipment_window.visible = false
-	_windows.add_child(equipment_window)
-	equipment_window.close_requested.connect(toggle_equipment_window)
-	placement.track(equipment_window, WindowPlacement.Id.EQUIPMENT)
-	escape_stack.track(equipment_window, toggle_equipment_window)
-	equipment_window.move_requested.connect(
-		func(tab: int, source: int, destination: int) -> void:
-			if exclusive_gate.begin(true):
-				item_window.move_requested.emit(tab, source, destination, 1),
-	)
-	if item_window != null:
-		equipment_window.inventory_held = item_window.get_held
-		equipment_window.release_inventory_held = item_window.release_held
-		equipment_window.equip_requested.connect(
-			func(_tab: int, slot: int, destination: int) -> void:
-				if _tab == ItemData.Tab.EQUIP:
-					item_window.try_equip(slot, destination)
-				elif _tab == ItemData.Tab.USE or _tab == ItemData.Tab.CASH:
-					# A Use or Cash item on a worn item: the Equip tab's, or the Deco tab's (items.md "Scrolling" 1).
-					item_window.try_scroll(
-						slot,
-						(ItemData.Tab.DECO
-							if equipment_window.current_tab == 1
-							else ItemData.Tab.EQUIP),
-						destination,
-						_tab,
-					),
-		)
-		item_window.equipment_held = equipment_window.get_held
-		item_window.release_equipment_held = equipment_window.release_held
+	windows.add_equipment_window(inventory)
 
 
 ## Shows or hides the equipment window, in front of the other windows.
 func toggle_equipment_window() -> void:
-	if equipment_window == null:
-		return
-	equipment_window.visible = not equipment_window.visible
-	if equipment_window.visible:
-		equipment_window.refresh()
-		_windows.move_child(equipment_window, -1)
+	windows.toggle_equipment_window()
 
 
 ## Adds the stat window (hidden), opened by the bar's Stat button, the Shortcut menu's Stat entry and the Stat key.
 func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
-	stat_window = StatWindow.create()
-	stat_window.stats = stats
-	stat_window.exp_table = exp_table
-	stat_window.gate = exclusive_gate
-	stat_window.tool_tip_layer = _popups
-	stat_window.visible = false
-	_windows.add_child(stat_window)
-	stat_window.close_requested.connect(toggle_stat_window)
-	placement.track(stat_window, WindowPlacement.Id.STATS)
-	escape_stack.track(stat_window, toggle_stat_window)
-	stat_window.number_wanted.connect(ask_number)
+	windows.add_stat_window(stats, exp_table)
 
 
 ## Adds the skill window (hidden), opened by the bar's Skill button, the Shortcut menu's Skill entry and the
 ## Skill key.
 func add_skill_window(stats: CharacterStats) -> void:
-	skill_window = SkillWindow.create()
-	skill_window.stats = stats
-	skill_window.gate = exclusive_gate
-	skill_window.tool_tip_layer = _popups
-	skill_window.visible = false
-	_windows.add_child(skill_window)
-	skill_window.close_requested.connect(toggle_skill_window)
-	placement.track(skill_window, WindowPlacement.Id.SKILLS)
-	escape_stack.track(skill_window, toggle_skill_window)
-	skill_window.number_wanted.connect(ask_number)
+	windows.add_skill_window(stats)
 
 
 ## Adds the key binding window (hidden), opened by the Set Key function. It edits [member key_router]'s settings.
 func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: CharacterStats) -> void:
-	key_binding_window = KeyBindingWindow.create()
-	key_binding_window.inventory = inventory
-	key_binding_window.stats = stats
-	key_binding_window.visible = false
-	_windows.add_child(key_binding_window)
-	key_binding_window.close_requested.connect(
-		func() -> void:
-			key_binding_window.visible = false,
-	)
-	placement.track(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
-	escape_stack.track(key_binding_window, key_binding_window.ask_close)
-	key_binding_window.question_wanted.connect(ask_yes_no)
-	key_binding_window.bindings_changed.connect(key_router.apply_actions)
-	key_binding_window.bindings_changed.connect(refresh_quick_slot)
-	key_binding_window.default_wanted.connect(
-		func() -> void:
-			var dialog := DefaultKeyDialog.create()
-			dialog.chosen.connect(key_binding_window.apply_default)
-			dialogs.show_modal(dialog),
-	)
-	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
+	windows.add_key_binding_window(inventory, stats)
 
 
-## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
-## the bar's QuickSlot / QuickSlotD buttons slide it in and out, and the bar shows the button that would change it.
+## Adds the quick slot behind the status bar ([method HudWindows.add_quick_slot]).
 func add_quick_slot(
 	inventory: Dictionary[int, Dictionary],
 	stats: CharacterStats,
 	cooldowns: Dictionary[int, Array] = { },
 ) -> void:
-	quick_slot = QuickSlotWindow.create()
-	quick_slot.inventory = inventory
-	quick_slot.stats = stats
-	quick_slot.cooldowns = cooldowns
-	_bar_layer.add_child(quick_slot)
-	if status_bar != null:
-		_bar_layer.move_child(quick_slot, status_bar.get_index())
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "QuickSlot":
-					quick_slot.set_shown(true)
-				elif button_name == "QuickSlotD":
-					quick_slot.set_shown(false),
-		)
-	quick_slot.shown_changed.connect(_show_quick_slot_buttons)
-	quick_slot.shown_changed.connect(
-		func(is_shown: bool) -> void:
-			_save_character_option("quick_slot_hidden", not is_shown),
-	)
-	quick_slot.bindings_dropped.connect(
-		func(_changes: Dictionary) -> void:
-			key_router.apply_actions(),
-	)
-	_show_quick_slot_buttons(quick_slot.shown)
-	key_router.settings_changed.connect(refresh_quick_slot)
+	windows.add_quick_slot(inventory, stats, cooldowns)
 	if is_inside_tree():
 		_fit()
 
 
 ## Puts the character's own quick slot settings in place (Enable 3 Rows, hidden), once its options are loaded.
 func apply_character_options() -> void:
-	if quick_slot == null:
-		return
-	var options: GameOptions = GameOptions.get_options()
-	quick_slot.three_rows = options.is_on("quick_slot_3_rows")
-	quick_slot.set_shown_at_once(not options.is_on(GameOptions.QUICK_SLOT_HIDDEN))
-	refresh_quick_slot()
-
-
-## Saves the character's own option [param key] (the client keeps these per character, not on the server).
-func _save_character_option(key: String, on: bool) -> void:
-	var options: GameOptions = GameOptions.get_options()
-	if options.character_name.is_empty() or options.is_on(key) == on:
-		return
-	options.set_value(key, int(on))
-	options.save()
+	windows.apply_character_options()
 
 
 ## Shows the quick slot's bindings again (after a key map change or an inventory change).
 func refresh_quick_slot() -> void:
-	if quick_slot != null:
-		quick_slot.settings = key_router.settings
-		quick_slot.refresh()
-
-
-## The bar shows QuickSlotD while the quick slot is out and QuickSlot while it is in.
-func _show_quick_slot_buttons(is_shown: bool) -> void:
-	if status_bar == null:
-		return
-	for entry: Array in [["button:QuickSlot", not is_shown], ["button:QuickSlotD", is_shown]]:
-		var button: CanvasItem = status_bar.get_piece(entry[0])
-		if button != null:
-			button.visible = entry[1]
-
-
-## Opens the Quick Slot Keys dialog on the current quick-slot keys and the quick slot's row option (only
-## focusing it when open); its Confirm applies them.
-func open_quick_slot_keys() -> void:
-	if quick_slot_keys_dialog == null:
-		quick_slot_keys_dialog = QuickSlotKeysDialog.create()
-		quick_slot_keys_dialog.visible = false
-		_windows.add_child(quick_slot_keys_dialog)
-		quick_slot_keys_dialog.question_wanted.connect(ask_yes_no)
-		quick_slot_keys_dialog.close_requested.connect(
-			func() -> void:
-				quick_slot_keys_dialog.visible = false,
-		)
-		escape_stack.track(quick_slot_keys_dialog, quick_slot_keys_dialog.ask_cancel)
-		quick_slot_keys_dialog.confirmed.connect(
-			func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
-				if keys_changed and key_router.settings != null:
-					key_router.settings.quick_slot_keys = keys
-					quick_slot_keys_changed.emit(keys)
-				if quick_slot != null:
-					quick_slot.three_rows = rows
-				_save_character_option("quick_slot_3_rows", rows)
-				refresh_quick_slot(),
-		)
-	if not quick_slot_keys_dialog.visible and key_router.settings != null:
-		quick_slot_keys_dialog.open(
-			key_router.settings.quick_slot_keys,
-			quick_slot.three_rows if quick_slot != null else false,
-		)
-	_windows.move_child(quick_slot_keys_dialog, -1)
+	windows.refresh_quick_slot()
 
 
 ## Opens the key binding window in front of the other windows (on the router's current settings), or closes it the
 ## way its X does (asking to save changes).
 func toggle_key_binding_window() -> void:
-	if key_binding_window == null:
-		return
-	if key_binding_window.visible:
-		key_binding_window.ask_close()
-		return
-	key_binding_window.settings = key_router.settings
-	key_binding_window.visible = true
-	_windows.move_child(key_binding_window, -1)
+	windows.toggle_key_binding_window()
 
 
 ## A job change opens the skill window on the new job's book (ui-drawing.md "Skills": on stat flag 0x20), in
 ## front of the other windows.
 func open_skill_window_on_job() -> void:
-	if skill_window == null:
-		return
-	skill_window.book = -1
-	skill_window.visible = true
-	skill_window.refresh.call_deferred()
-	_windows.move_child(skill_window, -1)
+	windows.open_skill_window_on_job()
 
 
 ## Shows or hides the skill window, in front of the other windows.
 func toggle_skill_window() -> void:
-	if skill_window == null:
-		return
-	skill_window.visible = not skill_window.visible
-	if skill_window.visible:
-		skill_window.refresh()
-		_windows.move_child(skill_window, -1)
+	windows.toggle_skill_window()
 
 
 ## Shows or hides the stat window, in front of the other windows.
 func toggle_stat_window() -> void:
-	if stat_window == null:
-		return
-	stat_window.visible = not stat_window.visible
-	if stat_window.visible:
-		stat_window.refresh()
-		_windows.move_child(stat_window, -1)
+	windows.toggle_stat_window()
 
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
@@ -535,86 +373,19 @@ func close_megaphone_dialog() -> void:
 	dialogs.close_megaphone_dialog()
 
 
-## Shows the new MapleChat [param window] centered; Esc runs [param on_escape] (its close) while it is open.
-func show_maple_chat(window: MapleChatWindow, on_escape: Callable) -> void:
-	_show_room(window, on_escape)
-
-
-## Shows the new trade [param window] centered; Esc runs [param on_escape] (leaving the room) while it is open.
-func show_trade_room(window: TradeWindow, on_escape: Callable) -> void:
-	_show_room(window, on_escape)
-
-
-## Shows a new room window (a mini game, a player shop) centered; Esc runs [param on_escape] while it is open.
-func show_room_window(window: Control, on_escape: Callable) -> void:
-	_show_room(window, on_escape)
-
-
-## Shows the new Mailbox [param window] centered; Esc closes it.
-func show_mailbox(window: MailboxWindow) -> void:
-	_show_room(
-		window,
-		func() -> void:
-			window.close_requested.emit(),
-	)
-
-
 ## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M).
 func show_beauty_album(window: BeautyAlbumWindow) -> void:
-	_show_room(
-		window,
-		func() -> void:
-			window.close_requested.emit(),
-	)
-	if equipment_window != null:
-		window.position = equipment_window.position + Vector2(
-			equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x,
-			BEAUTY_ALBUM_MARGIN.y,
-		)
-
-
-## Shows a housing window (Visit Neighbors, Home Decoration) centered; Esc closes it.
-func show_housing_window(window: Control) -> void:
-	_show_room(
-		window,
-		func() -> void:
-			if window.has_signal(&"close_requested"):
-				window.emit_signal(&"close_requested")
-			elif window.has_signal(&"cancel_requested"):
-				window.emit_signal(&"cancel_requested"),
-	)
-
-
-## Shows the Crafting Journal, centered (ui-windows.md 84; Esc closes it).
-func show_crafting(window: CraftingWindow) -> void:
-	_show_room(
-		window,
-		func() -> void:
-			window.close_requested.emit(),
-	)
+	windows.show_beauty_album(window)
 
 
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).
 func open_buddy_add(name_text: String = "") -> void:
-	var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, buddy_client.get_group_names(), name_text)
-	dialog.confirmed.connect(
-		func(entered: String, group: String) -> void:
-			buddy_client.add(entered, group),
-	)
-	show_dialog(dialog)
+	windows.open_buddy_add(name_text)
 
 
 ## Opens the blacklist add dialog, with [param name_text] filled in (the user menu's Blacklist).
 func open_blacklist_add(name_text: String = "") -> void:
-	var dialog := BuddyDialog.open(BuddyDialog.Kind.BLACKLIST, [], name_text)
-	dialog.confirmed.connect(
-		func(entered: String, memo: String) -> void:
-			if buddy_client.find_entry(entered).is_empty():
-				buddy_client.request(Packet.BLACKLIST_ADD, { "name": entered, "memo": memo })
-			else:
-				show_notice(BuddyClient.ON_BUDDY_LIST % entered),
-	)
-	show_dialog(dialog)
+	windows.open_blacklist_add(name_text)
 
 
 ## The linked item of a pressed item megaphone row (social.md "Item megaphone details" 3): its tooltip (the equip
@@ -641,22 +412,14 @@ func _hide_item_link() -> void:
 		_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], { }, null, false)
 
 
-## Opens modeless [param window] centered; Esc closes it (the Item Megaphone dialog).
-func show_window(window: Control) -> void:
-	_show_room(window, window.queue_free)
-
-
-## A room window (MapleChat, trade, the Mailbox) opens centered, on Esc's stack until it closes.
-func _show_room(window: Control, on_escape: Callable) -> void:
-	_windows.add_child(window)
-	window.position = ((_root.size - window.size) / 2.0).floor()
-	WindowPlacement.register(window)
-	escape_stack.push(window, on_escape)
+## Shows room [param window] centered, on Esc's stack until it closes ([method HudWindows.show_room]).
+func show_room(window: Control, on_escape: Callable = Callable()) -> void:
+	windows.show_room(window, on_escape)
 
 
 ## Brings [param window] to the front.
 func raise_window(window: Control) -> void:
-	window.get_parent().move_child(window, -1)
+	windows.raise_window(window)
 
 
 ## Whether a window's text edit (MapleChat's input, the Report details) has the keyboard.
@@ -668,7 +431,7 @@ func is_text_input_focused() -> bool:
 ## Adds the admin dev tools [param window] (hidden; Esc closes it through [param close]).
 func add_dev_tools_window(window: Control, close: Callable) -> void:
 	window.visible = false
-	_windows.add_child(window)
+	_window_layer.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	escape_stack.track(window, close)
 
@@ -685,85 +448,28 @@ func show_ticker(text: String) -> void:
 		if text.is_empty():
 			return
 		_ticker = NoticeTicker.create()
-		_windows.add_child(_ticker)
-	_windows.move_child(_ticker, -1)
+		_window_layer.add_child(_ticker)
+	_window_layer.move_child(_ticker, -1)
 	_ticker.show_text(text)
 
 
 ## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
 func add_overlay(overlay: Control) -> void:
-	_windows.add_child(overlay)
+	_window_layer.add_child(overlay)
 
 
 ## Shows the Character Info window for [param info] (made on first use; Esc closes it).
 func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_invite: bool) -> void:
-	if character_info_window == null:
-		character_info_window = CharacterInfoWindow.create()
-		character_info_window.visible = false
-		_windows.add_child(character_info_window)
-		character_info_window.fame_requested.connect(
-			func(character_id: int, up: bool) -> void:
-				fame_wanted.emit(character_id, up),
-		)
-		character_info_window.party_requested.connect(
-			func(name_text: String) -> void:
-				invite_to_party.call(name_text),
-		)
-		character_info_window.trade_requested.connect(
-			func(character_id: int) -> void:
-				trade_wanted.emit(character_id),
-		)
-		character_info_window.citizenship_requested.connect(show_citizenship_info)
-		WindowPlacement.register(character_info_window)
-		escape_stack.track(
-			character_info_window,
-			func() -> void:
-				character_info_window.visible = false,
-		)
-	character_info_window.fame_blocked = fame_blocked
-	character_info_window.can_invite = can_invite
-	character_info_window.show_info(info, own)
-	if not character_info_window.visible:
-		character_info_window.position = ((_root.size - character_info_window.size) / 2.0).floor()
-		character_info_window.visible = true
-	_windows.move_child(character_info_window, -1)
-
-
-## Opens the citizenship window for the Character Info window's character, 317 px right of it and top-aligned
-## (measured; Esc closes it).
-func show_citizenship_info() -> void:
-	if citizenship_info_window == null:
-		citizenship_info_window = CitizenshipInfoWindow.create()
-		citizenship_info_window.visible = false
-		_windows.add_child(citizenship_info_window)
-		citizenship_info_window.close_requested.connect(
-			func() -> void:
-				citizenship_info_window.visible = false,
-		)
-		WindowPlacement.register(citizenship_info_window)
-		escape_stack.track(
-			citizenship_info_window,
-			func() -> void:
-				citizenship_info_window.visible = false,
-		)
-	citizenship_info_window.set_records(character_info_window.get_citizenship_records(), character_info_window.level)
-	if not citizenship_info_window.visible:
-		citizenship_info_window.position = character_info_window.position + CITIZENSHIP_INFO_OFFSET
-		citizenship_info_window.visible = true
-	_windows.move_child(citizenship_info_window, -1)
+	windows.show_character_info(info, own, fame_blocked, can_invite)
 
 
 ## An open Character Info window of [param character_id] shows its new [param fame].
 func update_character_info_fame(character_id: int, fame: int) -> void:
-	if character_info_window != null and character_info_window.character_id == character_id:
-		character_info_window.fame = fame
-		character_info_window.refresh()
+	windows.update_character_info_fame(character_id, fame)
 
 
 func set_fame_blocked(blocked: bool) -> void:
-	if character_info_window != null:
-		character_info_window.fame_blocked = blocked
-		character_info_window.refresh()
+	windows.set_fame_blocked(blocked)
 
 
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
@@ -785,16 +491,7 @@ func show_user_menu(items: Array[Array], at: Vector2) -> void:
 
 ## Opens the Options window (modal, centered; ui-windows.md 73d), one at a time.
 func open_options_window() -> void:
-	if is_instance_valid(options_window) and not options_window.is_queued_for_deletion():
-		return
-	options_window = OptionsWindow.create()
-	options_window.is_resolution_locked = is_resolution_locked
-	options_window.question_wanted.connect(
-		func(text: String, on_yes: Callable, on_no: Callable) -> void:
-			ask_yes_no(text, on_yes, on_no),
-	)
-	options_window.notice_wanted.connect(show_notice)
-	dialogs.show_modal(options_window)
+	windows.open_options_window()
 
 
 ## Shows [param dialog] modal, centered.
@@ -836,7 +533,7 @@ func show_cash_shop(stage: CashShopStage) -> void:
 			_cash_shop_hidden.append(item)
 			item.visible = false
 	cash_shop_stage = stage
-	_windows.add_child(stage)
+	_window_layer.add_child(stage)
 	_place_cash_shop()
 
 
@@ -853,7 +550,7 @@ func close_cash_shop() -> void:
 
 ## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc.
 func show_cash_shop_dialog(dialog: Control) -> void:
-	_windows.add_child(dialog)
+	_window_layer.add_child(dialog)
 	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
 	escape_stack.push(dialog, dialog.queue_free, false)
 
@@ -889,7 +586,7 @@ func show_trade_window(window: Control) -> void:
 			ask_yes_no(text, on_yes),
 	)
 	_release_holds()
-	_windows.add_child(window)
+	_window_layer.add_child(window)
 	WindowPlacement.register(window)
 	window.position = (_root.size / 2.0).floor() - (window.size / 2.0).floor()
 
@@ -959,24 +656,13 @@ func close_trade_window() -> void:
 	trade_window = null
 
 
-## Shows the channel window for world [param world_id]'s [param channels] with [param current] marked (made on first
-## use; Esc closes it).
+## Shows the channel window ([method HudWindows.show_channel_window]).
 func show_channel_window(world_id: int, channels: Array, current: int) -> ChannelWindow:
-	if channel_window == null:
-		channel_window = ChannelWindow.create()
-		channel_window.visible = false
-		_windows.add_child(channel_window)
-		channel_window.close_requested.connect(close_channel_window)
-		escape_stack.track(channel_window, close_channel_window)
-	channel_window.visible = true
-	channel_window.show_channels(world_id, channels, current)
-	_windows.move_child(channel_window, -1)
-	return channel_window
+	return windows.show_channel_window(world_id, channels, current)
 
 
 func close_channel_window() -> void:
-	if channel_window != null and channel_window.visible:
-		channel_window.visible = false
+	windows.close_channel_window()
 
 
 ## Whether a notice or Yes / No dialog is open (they run modally, so the field gets no keys).
@@ -1023,7 +709,7 @@ func _release_holds() -> void:
 ## Every child of the HUD's layers, and the Popups layer itself (what Picture Mode and the Cash Shop hide).
 func get_layer_items(with_popups: bool = false) -> Array[CanvasItem]:
 	var items: Array[CanvasItem] = []
-	for holder: Control in [_overlay_layer, _bar_layer, _windows, _notices, _modal_layer, _menus]:
+	for holder: Control in [_overlay_layer, _bar_layer, _window_layer, _notices, _modal_layer, _menus]:
 		for child: Node in holder.get_children():
 			var item := child as CanvasItem
 			if item != null:
@@ -1051,189 +737,54 @@ func remove_field_timer() -> void:
 
 ## Adds the quest helper (open, collapsed while empty).
 func add_quest_helper(quests: ClientQuests) -> void:
-	quest_helper = QuestHelper.create(quests)
-	_windows.add_child(quest_helper)
-	placement.track(quest_helper, WindowPlacement.Id.QUEST_HELPER)
-	quest_helper.message_posted.connect(
-		func(text: String, type: int) -> void:
-			chat_log.add_line(text, type),
-	)
-	quest_helper.detail_requested.connect(open_quest_detail)
-	if quest_window != null:
-		quest_window.in_helper = func(quest_id: int) -> bool:
-			return quest_id in quest_helper.listed
-		quest_window.can_add_to_helper = quest_helper.is_checkable
-		quest_window.info_window.tool_tip_layer = _popups
-		quest_helper.changed.connect(
-			func() -> void:
-				quest_window.redraw()
-				quest_window.info_window.refresh_buttons(),
-		)
-		quest_window.helper_toggled.connect(
-			func(quest_id: int) -> void:
-				if quest_id in quest_helper.listed:
-					quest_helper.remove_quest(quest_id)
-				else:
-					quest_helper.add_quest(quest_id, false),
-		)
-		quest_window.info_window.can_add_to_helper = quest_helper.can_add
-		quest_window.info_window.helper_full = func() -> bool:
-			return quest_helper.listed.size() >= QuestHelper.MAX_QUESTS
-		quest_window.info_window.helper_requested.connect(
-			func(quest_id: int) -> void:
-				quest_helper.add_quest(quest_id, false),
-		)
-
-
-## Opens quest [param quest_id]'s detail in the quest window; when it already shows, closes the quest window.
-func open_quest_detail(quest_id: int) -> void:
-	if quest_window == null:
-		return
-	var info: QuestInfoWindow = quest_window.info_window
-	if quest_window.visible and info.visible and info.quest != null and info.quest.id == quest_id:
-		toggle_quest_window()
-		return
-	if not quest_window.visible:
-		toggle_quest_window()
-	quest_window.show_quest_detail(quest_id)
+	windows.add_quest_helper(quests)
 
 
 ## Opens the world map on the current map's image (or closes it). A map on no image shows SP 170 instead
 ## (ui-windows.md "World map" 39); opening plays MenuUp and WorldmapOpen, closing MenuDown and WorldmapClose.
 func toggle_world_map() -> void:
-	if world_map != null and world_map.visible:
-		world_map.visible = false
-		Sfx.play(_root, "UI/WorldmapClose")
-		return
-	var image: String = WorldMapWindow.find_image(int(get_map_id.call()))
-	if image.is_empty():
-		show_notice(NOT_ON_WORLD_MAP)
-		return
-	if world_map == null:
-		world_map = WorldMapWindow.create()
-		# Made hidden, so its first open counts as one (MenuUp, the Esc stack; Phase 3 audit AUD-04).
-		world_map.visible = false
-		_windows.add_child(world_map)
-		escape_stack.track(world_map, toggle_world_map)
-		world_map.close_requested.connect(toggle_world_map)
-		placement.track(world_map, WindowPlacement.Id.WORLD_MAP)
-	world_map.show_map(image, int(get_map_id.call()))
-	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02): they're in a higher layer.
-	_windows.move_child(world_map, -1)
-	Sfx.play(_root, "UI/WorldmapOpen")
+	windows.toggle_world_map()
 
 
 ## An open world map follows a map change.
 func refresh_world_map() -> void:
-	if world_map == null or not world_map.visible:
-		return
-	var image: String = WorldMapWindow.find_image(int(get_map_id.call()))
-	if image.is_empty():
-		world_map.visible = false
-	else:
-		world_map.show_map(image, int(get_map_id.call()))
+	windows.refresh_world_map()
 
 
 ## Shows the Party HP window with [param rows] ([member PartyHpWindow.rows]), or hides it when empty.
 func show_party_hp(rows: Array[Dictionary]) -> void:
-	if rows.is_empty() or not show_party_hp_window:
-		if party_hp_window != null:
-			party_hp_window.visible = false
-		return
-	if party_hp_window == null:
-		party_hp_window = PartyHpWindow.create()
-		party_hp_window.name = &"PartyHP"
-		_windows.add_child(party_hp_window)
-		WindowPlacement.register(party_hp_window)
-	party_hp_window.visible = true
-	party_hp_window.set_rows(rows)
+	windows.show_party_hp(rows)
 
 
 ## The Buddy / Party keys and the Shortcut menu's Comm / Party entries (ui-windows.md 51): closed → open on
 ## [param tab]; open on another tab → that tab, in front; open on that tab → closed.
 func toggle_user_list(tab: UserListWindow.Tab) -> void:
-	if user_list_window == null:
-		user_list_window = UserListWindow.create()
-		user_list_window.visible = false
-		user_list_window.party_client = party_client
-		user_list_window.buddy_client = buddy_client
-		var buddy_tab: BuddyTab = user_list_window.get_node(UserListWindow.BUDDY)
-		var blacklist_tab: BlacklistTab = user_list_window.get_node(UserListWindow.BLACKLIST)
-		buddy_tab.buddy_client = buddy_client
-		buddy_tab.hud = self
-		buddy_tab.get_map_name = get_map_name
-		buddy_tab.whisper = whisper_to
-		buddy_tab.invite = invite_to_party
-		blacklist_tab.buddy_client = buddy_client
-		blacklist_tab.hud = self
-		user_list_window.own_id = get_character_id
-		user_list_window.show_hp = show_party_hp_window
-		user_list_window.position = USER_LIST_POSITION
-		_windows.add_child(user_list_window)
-		user_list_window.close_requested.connect(
-			func() -> void:
-				user_list_window.visible = false,
-		)
-		user_list_window.show_hp_toggled.connect(
-			func(shown: bool) -> void:
-				show_party_hp_window = shown
-				party_view_changed.emit(),
-		)
-		placement.track(user_list_window, WindowPlacement.Id.USER_LIST)
-		escape_stack.track(
-			user_list_window,
-			func() -> void:
-				user_list_window.visible = false,
-		)
-	if user_list_window.visible and user_list_window.tab == tab:
-		user_list_window.visible = false
-		return
-	user_list_window.select_tab(tab)
-	user_list_window.visible = true
-	_windows.move_child(user_list_window, -1)
+	windows.toggle_user_list(tab)
 
 
 ## Redraws the user list's party tab (the party changed).
 func refresh_user_list() -> void:
-	if user_list_window != null:
-		user_list_window.refresh()
+	windows.refresh_user_list()
 
 
 ## Adds the minimap (its map set by the field on each map).
 func add_minimap() -> void:
-	minimap = MinimapWindow.create()
-	_windows.add_child(minimap)
-	placement.track(minimap, WindowPlacement.Id.MINIMAP)
+	windows.add_minimap()
 
 
 ## Adds the quest list window (hidden), opened by the Quest key.
 func add_quest_window(quests: ClientQuests) -> void:
-	quest_window = QuestWindow.create(quests)
-	quest_window.visible = false
-	_windows.add_child(quest_window)
-	quest_window.close_requested.connect(toggle_quest_window)
-	placement.track(quest_window, WindowPlacement.Id.QUEST)
-	escape_stack.track(quest_window, toggle_quest_window)
+	windows.add_quest_window(quests)
 
 
 ## Shows or hides the quest window, in front of the other windows.
 func toggle_quest_window() -> void:
-	if quest_window == null:
-		return
-	quest_window.visible = not quest_window.visible
-	if quest_window.visible:
-		quest_window.refresh()
-		_windows.move_child(quest_window, -1)
+	windows.toggle_quest_window()
 
 
 ## Shows or hides the inventory window, in front of the other windows.
 func toggle_item_window() -> void:
-	if item_window == null:
-		return
-	item_window.visible = not item_window.visible
-	if item_window.visible:
-		item_window.refresh()
-		_windows.move_child(item_window, -1)
+	windows.toggle_item_window()
 
 
 ## Closes every window that Esc would close, one after another (a map's "close all windows on entry" limit).

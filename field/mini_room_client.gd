@@ -248,7 +248,7 @@ func _open(message: Dictionary) -> void:
 			):
 				send(Packet.mini_room(Packet.MINI_ROOM_FLIP, { "index": index })),
 	)
-	hud.show_room_window(
+	hud.show_room(
 		_window,
 		func() -> void:
 			_on_button("leave"),

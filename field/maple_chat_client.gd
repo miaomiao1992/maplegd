@@ -139,7 +139,7 @@ func _open_window() -> void:
 	_window.send_requested.connect(_send_chat)
 	_window.invite_requested.connect(_ask_invite)
 	_window.leave_requested.connect(_ask_leave)
-	hud.show_maple_chat(_window, _ask_leave)
+	hud.show_room(_window, _ask_leave)
 
 
 ## Enter / leave lines from the member list's changes, slot by slot (social.md "MapleChat" 5c; audit P56-10): an

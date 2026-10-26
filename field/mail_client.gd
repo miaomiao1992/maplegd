@@ -38,7 +38,7 @@ func toggle() -> void:
 			if _window == window:
 				_window = null,
 	)
-	hud.show_mailbox(_window)
+	hud.show_room(_window)
 
 
 ## The Mailbox key.

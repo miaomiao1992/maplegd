@@ -187,7 +187,7 @@ func _open(partner: Dictionary) -> void:
 		func() -> void:
 			report_wanted.emit(chat_records),
 	)
-	hud.show_trade_room(_window, _leave)
+	hud.show_room(_window, _leave)
 	_window.set_character(TradeWindow.SIDE_OWN, field.player_stats.character_name, field.get_look())
 	if not partner.is_empty():
 		_window.set_character(TradeWindow.SIDE_OTHER, str(partner.get("name", "")), partner.get("look", []))

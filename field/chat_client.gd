@@ -275,7 +275,7 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 			# The dialog closes when the line goes out (MEGAPHONE_SENT).
 			field.connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)),
 	)
-	hud.show_window(dialog)
+	hud.show_room(dialog, dialog.queue_free)
 	_item_megaphone = dialog
 
 

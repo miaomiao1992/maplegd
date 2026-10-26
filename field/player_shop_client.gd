@@ -195,7 +195,7 @@ func _open(message: Dictionary) -> void:
 			else:
 				_buy(index),
 	)
-	hud.show_room_window(_window, _escape)
+	hud.show_room(_window, _escape)
 	_window.set_users(message.get("users", [{ }, { }, { }, { }]))
 
 

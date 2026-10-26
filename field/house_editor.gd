@@ -64,7 +64,7 @@ func open(pieces: Array) -> void:
 	)
 	_window.save_requested.connect(_ask_save)
 	_window.cancel_requested.connect(_ask_cancel)
-	_hud.show_housing_window(_window)
+	_hud.show_room(_window)
 	_refresh()
 
 

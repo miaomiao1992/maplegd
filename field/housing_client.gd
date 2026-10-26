@@ -381,7 +381,7 @@ func _open_neighbors() -> void:
 			if is_instance_valid(_neighbors):
 				_neighbors.queue_free(),
 	)
-	hud.show_housing_window(_neighbors)
+	hud.show_room(_neighbors)
 
 
 ## A visit (housing.md 4): one pending at a time, 1 s apart, with the wait cursor until its answer (a result, or the
