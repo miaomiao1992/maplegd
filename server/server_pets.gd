@@ -316,7 +316,8 @@ static func _command(server: GameServer, session: ClientSession, message: Dictio
 	if level < int(entry.get("l0", 0)) or level > int(entry.get("l1", 0)):
 		return
 	character.last_pet_command_ms = server.now_ms
-	var success: bool = server.random.randi_range(0, 100) <= int(entry.get("prob", 0))
+	# A prob-percent roll: 0 never succeeds, 100 always.
+	var success: bool = server.random.randi_range(1, 100) <= int(entry.get("prob", 0))
 	_react(server, session, Reaction.COMMAND, index, success, entry, bool(message.get("named", false)))
 	if success:
 		add_closeness(server, session, int(entry.get("inc", 0)))

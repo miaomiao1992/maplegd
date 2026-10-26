@@ -521,7 +521,6 @@ func _show_local(message: Dictionary) -> void:
 	greet(local_view)
 	on_deco_slots()
 	pet_changed.emit()
-	# TODO: the adoption intro on a first summon (pets.md "Summoning" 4) is asked of the RE.
 
 
 func _hide_local(reason: int, expired: bool = false) -> void:
@@ -687,6 +686,10 @@ func _pick_drop_target(now_ms: int) -> void:
 		var dx: float = at.x - _controller.x
 		var dy: float = at.y - _controller.y
 		if absf(dx) > half or dy < -SEARCH_ABOVE or dy > SEARCH_BELOW or absf(dx) >= best:
+			continue
+		# Only a drop on a foothold the pet can reach: the same foothold group (pets.md "Pickup" 3).
+		var under: Foothold = _field.space.find_foothold_below(at.x, at.y - 1)[0]
+		if under == null or under.group != _controller.foothold.group:
 			continue
 		best = absf(dx)
 		_controller.drop_x = at.x

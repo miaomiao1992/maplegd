@@ -11,6 +11,8 @@ class_name CashShopClient
 extends RefCounted
 
 ## SP 3081: buying something with a Period.
+const LEAVE_WAIT_MS: int = 30000
+const BALANCE_GAP_MS: int = 60000
 const PERIOD_QUESTION: String = ("One of the items will disappear\r\nafter its effective date.\r\n"
 		+ "Would you like to purchase it?")
 ## SP 2043 (in the field, chat type 11) / 1982 (in the shop, a notice): an item expired.
@@ -80,6 +82,10 @@ var _locker_queue: Array[Dictionary] = []
 var _bought_counts: Dictionary[int, int] = {}
 var _asked_counts: Dictionary[int, bool] = {}
 var _locker_pending: bool = false
+## A leave waits for the pending request (or [constant LEAVE_WAIT_MS]).
+var _leave_queued: bool = false
+## When "Check Cash" last asked the server.
+var _last_balance_ms: int = -BALANCE_GAP_MS
 ## The Cash slot the last crates were opened from.
 var _open_slot: int = 0
 ## The crates of the last purchase batch (one crate commodity bought: "use it now?").
@@ -103,6 +109,10 @@ func enter() -> void:
 	if _field.player_stats.hp <= 0:
 		return
 	if _field.is_battle_locked():
+		return
+	# Another window open, or crafting, refuses it silently (login-and-channels.md "Cash Shop" 2).
+	if _hud.is_modal_open() or _hud.is_npc_dialog_open() or _hud.is_item_dialog_open() \
+			or (_field.crafting_client != null and _field.crafting_client.is_crafting()):
 		return
 	if _field.player_stats.ap > 0:
 		_hud.show_notice(AP_LEFT)
@@ -207,6 +217,9 @@ func handle(message: Dictionary) -> bool:
 			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
 			if stage != null:
 				stage.set_locker(locker)
+	# A leave asked while a request was pending goes out once it is answered.
+	if _leave_queued and not _is_request_pending():
+		_leave_queued_now()
 	return true
 
 
@@ -374,8 +387,26 @@ func ask_leave() -> void:
 	_hud.ask_yes_no(LEAVE_QUESTION, leave)
 
 
+## Leaves at once, or, while a shop request is pending, when it is answered or 30 s later (login-and-channels.md
+## "Cash Shop" 5; the 30 s count from the leave rather than from the request, M).
 func leave() -> void:
-	if is_open():
+	if not is_open() or _leave_queued:
+		return
+	if not _is_request_pending():
+		_send.call(Packet.cash_shop(ServerCashShop.Action.LEAVE))
+		return
+	_leave_queued = true
+	_field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
+
+
+## Whether a Cash Shop request waits for its answer (a purchase, a crate, a locker move).
+func _is_request_pending() -> bool:
+	return _waiting or _crate_pending or _locker_pending
+
+
+func _leave_queued_now() -> void:
+	if _leave_queued and is_open():
+		_leave_queued = false
 		_send.call(Packet.cash_shop(ServerCashShop.Action.LEAVE))
 
 
@@ -388,20 +419,25 @@ func _open() -> void:
 	if stage == null:
 		return
 	stage.leave_requested.connect(leave)
-	stage.balance_requested.connect(func() -> void: _send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)))
+	stage.balance_requested.connect(func() -> void:
+		# "Check Cash" asks at most once per 60 s (login-and-channels.md 7, Cash Shop 2; audit CASH-13).
+		var now: int = Time.get_ticks_msec()
+		if now - _last_balance_ms >= BALANCE_GAP_MS:
+			_last_balance_ms = now
+			_send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)))
 	stage.buy_requested.connect(func(sn: int) -> void: _check_out([sn]))
 	stage.guide_requested.connect(func() -> void: _hud.show_cash_shop_dialog(CashShopGuide.create()))
 	stage.detail_requested.connect(_show_detail)
 	stage.cart_buy_requested.connect(_check_out)
 	stage.to_inventory_requested.connect(func(serials: Array[int]) -> void:
-		for serial: int in serials:
-			_queue_locker({"kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial}))
+		_queue_locker(serials.map(func(serial: int) -> Dictionary:
+			return {"kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial})))
 	stage.to_locker_requested.connect(func(slots: Array[Vector2i]) -> void:
-		for at: Vector2i in slots:
-			_queue_locker({"kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y}))
+		_queue_locker(slots.map(func(at: Vector2i) -> Dictionary:
+			return {"kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y})))
 	stage.delete_requested.connect(func(serials: Array[int]) -> void:
-		for serial: int in serials:
-			_queue_locker({"kind": ServerCashShop.Action.DELETE, "serial": serial}))
+		_queue_locker(serials.map(func(serial: int) -> Dictionary:
+			return {"kind": ServerCashShop.Action.DELETE, "serial": serial})))
 	stage.get_inventory = func() -> Dictionary: return _field.inventory
 	stage.get_buy_left = _get_buy_left
 	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
@@ -423,6 +459,7 @@ func _close() -> void:
 		presence.set_cash_shop(false)
 	_hud.close_cash_shop()
 	stage = null
+	_leave_queued = false
 	_queue.clear()
 	_field.set_world_hidden(false)
 
@@ -530,9 +567,14 @@ func _get_buy_left(sn: int) -> int:
 	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
 
-## Queues locker request [param request] and sends it when none is waiting.
-func _queue_locker(request: Dictionary) -> void:
-	_locker_queue.append(request)
+## Queues one press's locker [param requests] (none while another is pending) and sends the first.
+func _queue_locker(requests: Array) -> void:
+	# A press while a request is pending does nothing (login-and-channels.md 7, locker panels; audit CASH-12); one
+	# press's selection goes out one request after another.
+	if _locker_pending or not _locker_queue.is_empty():
+		return
+	for request: Variant in requests:
+		_locker_queue.append(request)
 	_next_locker()
 
 

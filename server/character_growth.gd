@@ -38,6 +38,8 @@ const AP_STATS: Array[String] = ["strength", "dexterity", "intelligence", "luck"
 ## The four basic stats, and what an AP Reset leaves in each (the default 4 AP stay; SP 3583).
 const BASIC_STATS: Array[String] = ["strength", "dexterity", "intelligence", "luck"]
 const RESET_STAT_FLOOR: int = 4
+## An AP Reset is refused with more AP than this above base.
+const RESET_AP_LIMIT: int = 19980
 ## Max HP / MP one AP gives by job branch, [low, high] inclusive. CW's server doesn't publish them
 ## (characters.md "Not settled"); these are the classic (v83 server) ranges.
 const HP_PER_AP: Dictionary = {0: [8, 12], 1: [20, 24], 2: [6, 10], 3: [16, 20], 4: [16, 20]}
@@ -135,12 +137,13 @@ static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: R
 
 
 ## Whether an AP Reset has something to give back: a stat above [constant RESET_STAT_FLOOR], or AP spent on max HP
-## / MP (items.md "Special consumables" 3).
+## / MP, and no more than [constant RESET_AP_LIMIT] AP above base (items.md "Special consumables" 3; CW measures the
+## max HP / MP against the job-and-level base, the clone counts the AP spent on them).
 static func can_reset_ap(stats: CharacterStats) -> bool:
+	var above: int = stats.hp_mp_ap
 	for stat: String in BASIC_STATS:
-		if int(stats.get(stat)) > RESET_STAT_FLOOR:
-			return true
-	return stats.hp_mp_ap > 0
+		above += maxi(int(stats.get(stat)) - RESET_STAT_FLOOR, 0)
+	return above > 0 and above <= RESET_AP_LIMIT
 
 
 ## The AP Reset: every stat back to [constant RESET_STAT_FLOOR] and max HP / MP back by what AP added, all those AP

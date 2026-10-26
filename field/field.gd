@@ -130,6 +130,11 @@ const EFFECT_ITEM_GAP_MS: int = 2000
 ## SP 180 and SP 1114 (field.md "Weather" 1).
 const WEATHER_RUNNING: String = "The effect is taking place right now.\nPlease try it later."
 const WEATHER_PROMPT: String = "Please enter the attached message"
+## The reset scrolls' request gaps.
+const AP_RESET_GAP_MS: int = 500
+const SP_RESET_GAP_MS: int = 200
+## SP 4874: a weather template without the sender's text.
+const WEATHER_CONFIRM: String = "Are you sure you want to use it?"
 const EXP_LOST: String = "You have lost %d EXP for dying"
 const EXP_LOST_HINT: String = \
 		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
@@ -1991,7 +1996,8 @@ func _use_portable_storage(slot: int) -> void:
 	if player_stats.level < int(item.info.get("reqLevel", 0)):
 		hud.show_notice(AP_RESET_LEVEL_LOW)
 		return
-	if hud.is_trade_window_open():
+	# Any item dialog open refuses it (chat SP 132; items.md 5 Portable Storage 2).
+	if hud.is_item_dialog_open():
 		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatLog.SYSTEM)
 		return
 	hud.exclusive_gate.begin(player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS)
@@ -2090,7 +2096,8 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 
 
 ## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
-## Yes / No and the request (items.md "Special consumables" 3).
+## Yes / No and the request through the exclusive gate, 500 ms apart for AP and 200 ms for SP (silent; items.md
+## "Special consumables" 3).
 func _ask_stat_reset(slot: int, item_id: int) -> void:
 	if player_stats == null or player_stats.hp <= 0:
 		return
@@ -2102,12 +2109,15 @@ func _ask_stat_reset(slot: int, item_id: int) -> void:
 		hud.show_notice(AP_RESET_NOTHING if ap else SP_RESET_NOTHING)
 		return
 	hud.ask_yes_no(AP_RESET_ASK if ap else SP_RESET_ASK, func() -> void:
-		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+		var gap_ms: int = AP_RESET_GAP_MS if ap else SP_RESET_GAP_MS
+		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0, gap_ms):
 			connection.send(Packet.stat_reset(slot, item_id)))
 
 
 ## A weather item: refused within 2000 ms of the last weather (SP 180) and on field-limit bit 14 maps (SP 182);
-## then the attached message (SP 1114; empty cancels) goes with the use (field.md "Weather" 1).
+## then the attached message (SP 1114; empty cancels), or "Are you sure you want to use it?" (SP 4874) for a
+## template without "%s", goes with the use; a request within 500 ms of the last says SP 246, and a sent one plays
+## UseShopItem (field.md "Weather" 1). The chat ban's Yes / No (SP 1338) isn't there: the clone has no chat bans.
 func _ask_weather(slot: int, item_id: int) -> void:
 	if Time.get_ticks_msec() - hud.weather_started_ms < ServerWeather.START_GAP_MS:
 		hud.show_notice(WEATHER_RUNNING)
@@ -2115,10 +2125,21 @@ func _ask_weather(slot: int, item_id: int) -> void:
 	if hud.item_window.get_field_limit.call() & MapInfoData.FieldLimit.NO_WEATHER:
 		hud.show_notice(ItemWindow.NOT_ON_THIS_MAP)
 		return
-	hud.ask_text(WEATHER_PROMPT, ServerWeather.MAX_LENGTH, func(text: String) -> void:
-		if text.is_empty() or connection == null or not hud.exclusive_gate.begin(player_stats.hp > 0):
+	var send: Callable = func(text: String) -> void:
+		if connection == null:
 			return
-		connection.send(Packet.weather_use(slot, item_id, text)))
+		if not hud.exclusive_gate.begin(player_stats.hp > 0):
+			hud.show_notice(PetClient.BUSY)
+			return
+		connection.send(Packet.weather_use(slot, item_id, text))
+		Sfx.play(self, "Game/UseShopItem")
+	var item: ItemData = Assets.item(item_id)
+	if item != null and not item.message.contains("%s"):
+		hud.ask_yes_no(WEATHER_CONFIRM, func() -> void: send.call(""))
+		return
+	hud.ask_text(WEATHER_PROMPT, ServerWeather.MAX_LENGTH, func(text: String) -> void:
+		if not text.is_empty():
+			send.call(text))
 
 
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).

@@ -942,6 +942,16 @@ func is_trade_window_open() -> bool:
 	return is_instance_valid(trade_window) and not trade_window.is_queued_for_deletion()
 
 
+## Whether an item dialog is open: the NPC shop or storage, a trade or a player shop (items.md 5 Portable Storage 2).
+func is_item_dialog_open() -> bool:
+	if is_trade_window_open():
+		return true
+	for room: Node in _escape_stack:
+		if (room is TradeWindow or room is PlayerShopWindow) and not room.is_queued_for_deletion():
+			return true
+	return false
+
+
 ## Closes the shop or storage window (its Exit, Esc or a map change).
 func close_trade_window() -> void:
 	if is_instance_valid(trade_window):

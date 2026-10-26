@@ -140,6 +140,8 @@ var selected_sn: int = 0
 ## The account's locker records ([method ServerCashShop.make_record]'s fields).
 var locker: Array = []
 var locker_sort: int = 0
+## The item inventory panel's sort: 0 Default (slot order), 1 NameDesc, 2 NameAsc.
+var inventory_sort: int = 0
 ## The crates' contents for the viewer's gender (crate item id → item ids; the server's stage).
 var crates: Dictionary = {}
 ## The Beauty coupons' style pools (the server's stage): coupon id → {"male": [ids], "female": [ids]}.
@@ -524,6 +526,9 @@ func _connect_panels(context: Control) -> void:
 	(locker_group.get_node(^"Sort") as CashShopCombo).chosen.connect(func(index: int) -> void:
 		locker_sort = index
 		_show_locker())
+	(inventory_group.get_node(^"Sort") as CashShopCombo).chosen.connect(func(index: int) -> void:
+		inventory_sort = index
+		_show_inventory())
 	var cart_buy: TextureButton = context.get_node(^"button_cartBuy")
 	cart_buy.pressed.connect(func() -> void:
 		if not cart_checked.is_empty():
@@ -621,6 +626,11 @@ func _show_inventory() -> void:
 			continue
 		shown.append({"item_id": int(entry[0]), "count": int(entry[1]), "data": entry[2] if entry.size() > 2 else {},
 			"tab": tab_id, "slot": int(slot)})
+	if inventory_sort != 0:
+		shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var name_a: String = _item_name(int(a["item_id"]))
+			var name_b: String = _item_name(int(b["item_id"]))
+			return name_a > name_b if inventory_sort == 1 else name_a < name_b)
 	_inventory_shown = shown
 	var grid: CashShopItemGrid = group.get_node(^"Grid")
 	grid.stats = get_stats.call()
@@ -1280,6 +1290,9 @@ func _show_pager(layout: UiLayoutData, context: Control) -> void:
 	var holder: Control = context.get_node(^"Pager")
 	for child: Node in holder.get_children():
 		child.queue_free()
+	# No results: no page number at all (live 18-56-11; audit CASH-11).
+	if get_entries().is_empty():
+		return
 	var pages: int = get_page_count()
 	var x: float = 0.0
 	var parts: Array[UiText] = []
