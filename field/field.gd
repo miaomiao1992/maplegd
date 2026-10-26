@@ -14,13 +14,11 @@ signal map_loaded(id: int)
 ## The character's stats [param keys] changed (all of them when the server sends the whole character).
 signal stats_changed(keys: Array)
 
+## The Truth Booth's field type (field.md "Field types": no moving, jumping, attacking, skills, portals or pickups).
+const TRUTH_BOOTH_FIELD_TYPE: int = 218
 ## A map change fades out to black over this long with the field frozen, and the next map fades in over as long
 ## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
 ## after the black fade-out is not at all).
-## How often record updates held back outside towns are applied (quests.md 6).
-## The Truth Booth's field type (field.md "Field types": no moving, jumping, attacking, skills, portals or pickups).
-const TRUTH_BOOTH_FIELD_TYPE: int = 218
-const RECORD_FLUSH_MS: int = 1000
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
 ## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms).
@@ -56,8 +54,6 @@ const DISEASE_LINES: Dictionary[int, String] = {
 const SKILL_REACH := Vector2i(60, 10)
 const SKILL_HIT_DELAY_MS: int = 800
 const MIN_REACTOR_FOOTHOLD: float = 8.0
-## StringPool 2801.
-const QUEST_ARRIVED: String = "A quest has arrived! Please click the light bulb icon on your screen."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
 ## Chat balloon style NPCs speak in (0x6D271F).
@@ -76,18 +72,6 @@ const MESO_GAINED: String = "You have gained mesos (+%d)"
 const MESO_LOST: String = "You have lost mesos (%d)"
 const FAME_GAINED: String = "You have gained fame. (+%d)"
 const FAME_LOST: String = "You have lost fame (%d)"
-const ITEM_EARNED: String = "%s x%d earned. (%s)"
-const ITEM_LOST: String = "%s x%d has been lost. (%s)"
-const TAB_NAMES: Dictionary = {
-	ItemData.Tab.EQUIP: "Equip",
-	ItemData.Tab.USE: "Use",
-	ItemData.Tab.SETUP: "Setup",
-	ItemData.Tab.ETC: "Etc",
-	ItemData.Tab.DECO: "Dec.",
-	ItemData.Tab.CASH: "Cash",
-}
-## Effect/Quest.img: the quest effect art (user effect 8's effect form).
-const QUEST_EFFECT: String = "quest"
 ## Death (decomp/spec/field.md "Death and revive"; death.md): the texts (StringPool, chat log), how long a revive
 ## request blocks a new dialog, and the Safety Charm.
 const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
@@ -141,23 +125,9 @@ const SP_MESSAGE: String = "You have earned some Level (%d) Job Advancement SP! 
 const MESO_MESSAGE: String = "You have gained mesos (+%d)"
 const ITEM_MESSAGE: String = "%s x%d earned."
 const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
-## Quest result notices (13, 15, 16, 18, 19, 26).
-const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
-	13: "The quest has ended\r\ndue to an unknown error.",
-	15: "You don't have enough Mesos.",
-	16: "You've reached your meso cap. Try again.",
-	18: "Unable to retrieve it due to the equipment\r\n currently being worn by the character.",
-	19: "You may not possess more than \r\none of this item.",
-	26: "Item cannot be obtained when incapacitated.",
-}
 const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 ## A meso pickup refused at the meso cap (pickup result 5, SP 4791; drops.md 25).
 const MESO_CAP_MESSAGE: String = "You can't pick up the mesos, because you've already reached your maximum amount."
-## Quest results 14 and 20 (SP 2231, 2232, 3076, 2812).
-const QUEST_INVENTORY_FULL: String = "%s item inventory is full."
-const QUEST_OR: String = " or "
-const QUEST_MONEY_OR: String = "Either you don't have enough Mesos or %s"
-const QUEST_EXPIRED: String = "The [%s] quest expired because the time limit ended"
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
 ## the clients differ); both are set on ready.
@@ -204,9 +174,6 @@ var tombstone: Tombstone
 var _hidden_portals: Array[MapPortal] = []
 ## The map's objects that hurt on contact.
 var _obstacles: Array[MapObject] = []
-## Quest record updates held back outside towns (quests.md 6), and when they were last applied.
-var _deferred_records: Array[Dictionary] = []
-var _records_flushed_ms: int = 0
 var _revive_pending_until_ms: int = 0
 ## Mobs the server spawns next to the player when the map loads, for testing.
 @export var extra_mobs: Array[int] = []
@@ -231,6 +198,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## The character's quests on the field ([QuestClient]).
+var quest_client: QuestClient
 ## Using items from the inventory window ([ItemUseClient]).
 var item_use: ItemUseClient
 ## Map, group and megaphone chat, the chat input and slash commands ([ChatClient]).
@@ -341,7 +310,7 @@ func _ready() -> void:
 		Assets.root = asset_root
 	ClientRules.client = client_rules
 	_make_components()
-	quests.quest_completable.connect(_on_quest_completable)
+	quests.quest_completable.connect(quest_client.on_quest_completable)
 	bgm.name = "Bgm"
 	add_child(bgm)
 	var options := GameOptions.get_options()
@@ -355,7 +324,7 @@ func _ready() -> void:
 		if is_instance_valid(player):
 			return player.position
 		return null
-	_set_up_quest_dialogs()
+	quest_client.set_up_dialogs()
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	# The fade covers the whole window, the UI included (above the HUD, below the cursor).
 	_fade_in_window = scaler != null and scaler.add_ui(_screen_fade)
@@ -385,7 +354,8 @@ func _make_components() -> void:
 	field_effects = FieldEffectsClient.new(self)
 	chat_client = ChatClient.new(self)
 	item_use = ItemUseClient.new(self)
-	_components = [field_effects, chat_client, item_use]
+	quest_client = QuestClient.new(self)
+	_components = [field_effects, chat_client, item_use, quest_client]
 
 
 ## Cleans up when the field is deleted, not when it leaves the tree: the ScreenScaler moves the main scene into its
@@ -551,7 +521,7 @@ func load_map(id: int) -> void:
 	field_effects.add_map_effects()
 	_spawn_life()
 	_spawn_player()
-	_refresh_quests()
+	quest_client.refresh()
 	if hud.minimap != null:
 		hud.minimap.set_map(data)
 	hud.refresh_world_map()
@@ -831,8 +801,7 @@ func _on_tick() -> void:
 		return
 	var elapsed_ms: int = GameClock.TICK_MS
 	time_ms += elapsed_ms
-	if time_ms - _records_flushed_ms >= RECORD_FLUSH_MS:
-		_flush_quest_records()
+	quest_client.flush_if_due()
 	# Automatically added helper quests expire on their own clock, not only when records change (Phase 3 audit QST-08).
 	if hud.quest_helper != null and not hud.quest_helper.added_ms.is_empty():
 		hud.quest_helper.expire(Time.get_ticks_msec())
@@ -1041,11 +1010,6 @@ func _add_hud() -> void:
 	# The first map connects before the HUD exists: the helper's saved list loads here then.
 	if connection != null:
 		hud.quest_helper.restore(0, connection.character_id)
-	quests.linked_alarm.connect(
-		func(quest_id: int) -> void:
-			if hud.quest_helper != null:
-				hud.quest_helper.add_quest(quest_id, true),
-	)
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
@@ -1053,15 +1017,6 @@ func _add_hud() -> void:
 	# The first map loads before the HUD exists.
 	if data != null:
 		hud.minimap.set_map(data)
-	hud.quest_window.text_context = _get_dialog_context
-	hud.quest_window.forfeit_requested.connect(
-		func(quest_id: int) -> void:
-			hud.ask_yes_no(
-				QuestInfoWindow.FORFEIT_QUESTION,
-				func() -> void:
-					send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id)),
-			),
-	)
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
 	hud.skill_window.use_requested.connect(
@@ -1257,10 +1212,6 @@ func _register_handlers() -> void:
 		Packet.REACTOR_ENTER: _on_reactor_entered,
 		Packet.REACTOR_CHANGE: _on_reactor_change,
 		Packet.REACTOR_LEAVE: _on_reactor_leave,
-		Packet.QUEST_EX: _on_quest_ex,
-		Packet.QUEST_RECORDS: _on_quest_records,
-		Packet.QUEST_RECORD: _on_quest_record,
-		Packet.QUEST_RESULT: _on_quest_result,
 		Packet.SHOP_OPEN: _open_shop,
 		Packet.SHOP_RESULT: _on_shop_result,
 		Packet.STORAGE_RESULT: _on_storage_result,
@@ -1408,48 +1359,6 @@ func _on_reactor_leave(message: Dictionary) -> void:
 		leaving.leave(int(message["state"]), time_ms)
 
 
-func _on_quest_ex(message: Dictionary) -> void:
-	quests.records.ex[int(message["quest_id"])] = str(message["value"])
-	_refresh_quest_context()
-	_refresh_quests()
-
-
-func _on_quest_records(message: Dictionary) -> void:
-	for quest_id: Variant in message.get("ex", { }):
-		quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
-	for quest_id: int in message["started"]:
-		quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
-	for quest_id: int in message["completed"]:
-		quests.records.apply(quest_id, QuestRecords.State.COMPLETED, message["completed"][quest_id])
-	_refresh_quest_context()
-	quests.refresh_completable([], true)
-	_refresh_quests()
-
-
-func _on_quest_record(message: Dictionary) -> void:
-	# Outside towns updates wait for the next 1000 ms flush or quest result (quests.md 6).
-	if data.info != null and data.info.town:
-		_apply_quest_record(message)
-	else:
-		_deferred_records.append(message)
-
-
-func _on_quest_result(message: Dictionary) -> void:
-	_flush_quest_records()
-	if int(message["code"]) == Packet.QUEST_SUCCESS:
-		quest_dialogs.on_success(int(message["quest_id"]), int(message.get("next_quest", 0)))
-	var text: String = QUEST_RESULT_TEXTS.get(int(message["code"]), "")
-	match int(message["code"]):
-		Packet.QUEST_INVENTORY_FULL:
-			text = _get_quest_full_text(int(message["quest_id"]))
-		Packet.QUEST_EXPIRED:
-			var expired: QuestData = Assets.quest(int(message["quest_id"]))
-			hud.chat_log.add_line(QUEST_EXPIRED % (expired.quest_name if expired != null else ""), ChatType.GRAY)
-	if not text.is_empty():
-		hud.show_notice(text)
-	_update_quest_icons()
-
-
 func _on_shop_result(message: Dictionary) -> void:
 	var shop := hud.trade_window as ShopWindow
 	if shop != null:
@@ -1512,7 +1421,7 @@ func _on_stat_changed(message: Dictionary) -> void:
 	if int(message["stats"].get("level", 0)) == 2 and old_level < 2 and hud.quest_helper != null:
 		hud.quest_helper.visible = true
 	if message["stats"].has("level") or message["stats"].has("job"):
-		_refresh_quests()
+		quest_client.refresh()
 	if message["stats"].has("character_name") and _player_tag != null:
 		_player_tag.lines = NameTag.character_lines(player_stats.character_name)
 	if message["stats"].has("meso"):
@@ -1573,9 +1482,9 @@ func _on_skill_changed(message: Dictionary) -> void:
 
 
 func _on_inventory_operation(message: Dictionary) -> void:
-	var held_before: Dictionary[int, int] = _count_touched(int(message["tab"]), message["slots"])
+	var held_before: Dictionary[int, int] = quest_client.count_touched(int(message["tab"]), message["slots"])
 	Player.apply_inventory_change(inventory, int(message["tab"]), message["slots"])
-	_show_item_progress(held_before)
+	quest_client.show_item_progress(held_before)
 	if crafting_client != null:
 		crafting_client.refresh()
 	if pet_client != null and int(message["tab"]) == ItemData.Tab.CASH:
@@ -1604,7 +1513,7 @@ func _on_inventory_operation(message: Dictionary) -> void:
 		hud.equipment_window.refresh()
 	hud.refresh_quick_slot()
 	_refresh_trade_window()
-	_refresh_quests()
+	quest_client.refresh()
 	# Equipment and ammunition change the stat window's totals.
 	_refresh_stat_window()
 	if message.get("exclusive", false):
@@ -1788,9 +1697,9 @@ func _on_temporary_stat_reset(message: Dictionary) -> void:
 func _on_user_effect(message: Dictionary) -> void:
 	if int(message["type"]) == Packet.USER_EFFECT_QUEST_ITEMS:
 		if (message["entries"] as Array).is_empty():
-			_show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
+			quest_client.show_quest_effect(str(message.get("message", "")), int(message.get("effect", -1)))
 		else:
-			_show_quest_items(message["entries"])
+			quest_client.show_quest_items(message["entries"])
 	if int(message["type"]) == Packet.USER_EFFECT_AFFECTED and player != null:
 		player.play_affected(int(message["skill_id"]))
 	if int(message["type"]) == Packet.USER_EFFECT_QUEST_CLEAR and player != null:
@@ -2457,7 +2366,7 @@ func _talk_to(npc: Npc) -> bool:
 	if crafting_client != null and crafting_client.open_tool(npc.template_id):
 		return true
 	# An NPC with quests opens its quest menu first (quests.md "Dialog flow").
-	_refresh_quest_context()
+	quest_client.refresh_context()
 	if not quest_dialogs.talk(npc.template_id):
 		# A shop waits for the general battle lock (login-and-channels.md "Channel change"; audit P56-09).
 		if ShopTableData.is_shop(npc.template_id) and is_battle_locked():
@@ -2553,35 +2462,6 @@ func _play_bgm(bgm_name: String) -> void:
 	bgm.play(bgm_name)
 
 
-## Hooks the quest dialogs up to the HUD's NPC dialog and the server.
-func _set_up_quest_dialogs() -> void:
-	quest_dialogs.quests = quests
-	quest_dialogs.show_dialog = func(npc_id: int, type: int, text: String, extra: Dictionary, on_answer: Callable) -> void:
-		var dialog := NpcDialog.create(npc_id, type, text, extra, _get_dialog_context())
-		hud.show_npc_dialog(dialog, on_answer)
-	quest_dialogs.send = send
-	quest_dialogs.get_position = func() -> Vector2i:
-		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
-	quest_dialogs.talk_to_script = func(npc_id: int) -> void:
-		if connection != null and player != null:
-			connection.send(Packet.npc_talk(npc_id, int(player.controller.x), int(player.controller.y)))
-
-
-## The dialog text's substitutions: the character's name, item counts and quest progress ("#a").
-func _get_dialog_context() -> Dictionary:
-	return {
-		"name": player.stats.character_name if player != null else "",
-		"count": _count_item,
-		"quest_progress": func(quest_id: int, entry: int) -> String:
-			var quest: QuestData = Assets.quest(quest_id)
-			var targets: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob") if quest != null else []
-			if entry >= targets.size():
-				return ""
-			var killed: int = QuestRecords.get_mob_count(quests.records.started.get(quest_id, ""), entry)
-			return "%d / %d" % [killed, int(targets[entry].get("count", 1))],
-	}
-
-
 ## Shows the server's script dialog; the answer goes back to the script. Types 67-71 are the citizenship contract,
 ## 72 its result.
 func _show_npc_dialog(message: Dictionary) -> void:
@@ -2601,7 +2481,7 @@ func _show_npc_dialog(message: Dictionary) -> void:
 		int(message["type"]),
 		String(message["text"]),
 		message,
-		_get_dialog_context(),
+		quest_client.get_dialog_context(),
 	)
 	hud.show_npc_dialog(
 		dialog,
@@ -2653,60 +2533,6 @@ func _show_contract(message: Dictionary) -> void:
 			send(Packet.npc_dialog_reply(type, 1 if accepted else 0)),
 	)
 	hud.show_dialog(_contract)
-
-
-## The held counts of every item in [param tab]'s changed [param slots], before and after the change.
-func _count_touched(tab: int, slots: Dictionary) -> Dictionary[int, int]:
-	var held: Dictionary[int, int] = { }
-	var tab_slots: Dictionary = inventory.get(tab, { })
-	for slot: Variant in slots:
-		for entry: Variant in [tab_slots.get(slot), slots[slot]]:
-			if entry is Array and not (entry as Array).is_empty() and int(entry[0]) != 0:
-				held[int(entry[0])] = _count_item(int(entry[0]))
-	return held
-
-
-## The item quest notices (quests.md "Quest progress notice" 1): for each started quest whose complete check needs
-## a changed item, when its count changed and was below the need before.
-func _show_item_progress(held_before: Dictionary[int, int]) -> void:
-	for item_id: int in held_before:
-		var now_held: int = _count_item(item_id)
-		var before: int = held_before[item_id]
-		if now_held == before:
-			continue
-		for quest_id: int in quests.records.started:
-			var quest: QuestData = Assets.quest(quest_id)
-			if quest == null or int(quest.info.get("disableScreenMessage", 0)) != 0:
-				continue
-			for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
-				var needed: int = int(entry.get("count", 0))
-				if int(entry.get("id", 0)) == item_id and needed > 0 and before < needed:
-					hud.quest_notices.show_item(quest_id, item_id, now_held, needed)
-
-
-## The mob quest notices (quests.md "Quest progress notice" 2): each mob entry of the quest's complete check whose
-## count changed (or had none before), when the new count and the need aren't 0.
-func _show_mob_progress(quest_id: int, old_progress: Variant, progress: String) -> void:
-	var quest: QuestData = Assets.quest(quest_id)
-	if quest == null or int(quest.info.get("disableScreenMessage", 0)) != 0:
-		return
-	var targets: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob")
-	for index: int in targets.size():
-		var count: int = QuestRecords.get_mob_count(progress, index)
-		var needed: int = int(targets[index].get("count", 0))
-		var had: bool = old_progress != null and str(old_progress).length() >= (index + 1) * 3
-		if count == 0 or needed == 0 or (had and QuestRecords.get_mob_count(str(old_progress), index) == count):
-			continue
-		hud.quest_notices.show_mob(quest_id, index, int(targets[index].get("id", 0)), count, needed)
-
-
-## How many of [param item_id] the character holds ("#c").
-func _count_item(item_id: int) -> int:
-	var held: int = 0
-	for entry: Variant in inventory.get(ItemData.get_tab(item_id), { }).values():
-		if entry is Array and int(entry[0]) == item_id:
-			held += int(entry[1])
-	return held
 
 
 ## Takes the server's key settings. The first time, the scene's debug [member player_skill_keys] are bound on top
@@ -2820,107 +2646,6 @@ func _apply_entry_limits() -> void:
 		hud.close_all_windows()
 	if limit & MapInfoData.FieldLimit.EXPAND_MINIMAP and hud.minimap != null:
 		hud.minimap.set_state(MinimapWindow.State.MAX)
-
-
-## The quest checks' view of the character: its level, job, items, skills and the time.
-func _refresh_quest_context() -> void:
-	if player_stats == null:
-		return
-	var context: QuestChecks.Context = quests.context
-	var citizenship: String = quests.records.ex.get(Citizenship.RECORD, "")
-	context.citizenship_town = Citizenship.get_active_town(citizenship)
-	context.citizenship_grade = Citizenship.get_active_grade(citizenship)
-	context.level = player_stats.level
-	context.fame = player_stats.fame
-	context.gender = player_stats.gender
-	context.job = player_stats.job
-	context.get_skill_level = func(skill_id: int) -> int:
-		return int(player_stats.skills.get(skill_id, 0))
-	context.count_item = func(item_id: int) -> int:
-		var total: int = 0
-		var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
-		for slot: int in slots:
-			if slot > 0 and int(slots[slot][0]) == item_id:
-				total += int(slots[slot][1])
-		return total
-	context.now = int(Time.get_unix_time_from_system())
-	# An instanced map counts as its template for quest map checks (field.md "Ships and instanced maps" 1).
-	context.map_id = Assets.get_map_template(map_id)
-
-
-## Applies one quest record update: the records, the complete checks, the NPC icons and the quest helper.
-func _apply_quest_record(message: Dictionary) -> void:
-	_refresh_quest_context()
-	var quest_id: int = int(message["quest_id"])
-	var old_progress: Variant = quests.records.started.get(quest_id)
-	quests.apply_record(quest_id, int(message["state"]) as QuestRecords.State, message["value"])
-	if int(message["state"]) == QuestRecords.State.STARTED:
-		_show_mob_progress(quest_id, old_progress, str(message["value"]))
-	_update_quest_icons()
-	if hud.quest_helper != null:
-		hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
-
-
-## Applies the record updates held back outside towns, in arrival order.
-func _flush_quest_records() -> void:
-	_records_flushed_ms = time_ms
-	var waiting: Array[Dictionary] = _deferred_records
-	_deferred_records = []
-	for message: Dictionary in waiting:
-		_apply_quest_record(message)
-
-
-## Re-runs the started quests' complete checks (items or stats changed) and the NPC icons.
-func _refresh_quests() -> void:
-	_refresh_quest_context()
-	quests.refresh_completable()
-	_update_quest_icons()
-	_run_auto_start()
-
-
-## autoStart quests that became startable (quests.md 14): autoAccept ones start with no dialog, the others get the
-## gray "A quest has arrived!" line (SP 2801) and the QuestAlert sound (the head bulb is for selfStart quests).
-func _run_auto_start() -> void:
-	var found: Dictionary = quests.take_auto_start(Time.get_ticks_msec())
-	for quest_id: int in found["accept"]:
-		if connection != null and player != null:
-			var quest: QuestData = Assets.quest(quest_id)
-			var action: int = (
-				Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") else Packet.QUEST_START
-			)
-			connection.send(
-				Packet.quest_action(action, quest_id, 0, int(player.controller.x), int(player.controller.y))
-			)
-	if not (found["announce"] as Array).is_empty():
-		hud.chat_log.add_line(QUEST_ARRIVED, ChatType.GRAY)
-		Sfx.play(self, "Game/QuestAlert")
-
-
-func _on_controller_mode(_on: bool) -> void:
-	quests.update_npc_icons(npcs)
-
-
-func _update_quest_icons() -> void:
-	quests.update_npc_icons(npcs)
-	if hud.quest_window != null and hud.quest_window.visible:
-		hud.quest_window.refresh()
-	if hud.quest_helper != null:
-		hud.quest_helper.expire(Time.get_ticks_msec())
-		hud.quest_helper.refresh()
-	# The head bulb: while a selfStart quest can start, except on "No Quest Alert" maps.
-	if player != null:
-		var limit: int = get_field_limit()
-		player.set_quest_bulb(
-			not quests.get_self_start_quests().is_empty() and not limit & MapInfoData.FieldLimit.NO_QUEST_ALERT
-		)
-	if hud.minimap != null:
-		hud.minimap.refresh_npc_markers()
-
-
-## A started quest just became completable: the fading "Quest Complete!" notice (quests.md 16).
-func _on_quest_completable(quest_id: int) -> void:
-	var quest: QuestData = Assets.quest(quest_id)
-	hud.show_quest_complete(quest.quest_name if quest != null else "")
 
 
 ## Opens an NPC's shop (SHOP_OPEN): its window's requests go to the server, Exit closes it there too.
@@ -3091,25 +2816,6 @@ func _refresh_party_hp_window() -> void:
 	hud.show_party_hp(rows)
 
 
-## Result 14's notice (quests.md result 14; Phase 3 audit QST-07): "%s item inventory is full." with the tabs of the
-## act's items for the character joined with " or " (SP 2231 / 2232), wrapped in SP 3076 when the act takes mesos.
-func _get_quest_full_text(quest_id: int) -> String:
-	var quest: QuestData = Assets.quest(quest_id)
-	if quest == null:
-		return ""
-	var started: bool = quests.records.get_state(quest_id) == QuestRecords.State.STARTED
-	var act: Dictionary = quest.complete_act if started else quest.start_act
-	var tabs: PackedStringArray = []
-	for entry: Dictionary in QuestData.get_entries(act, "item"):
-		if int(entry.get("count", 1)) <= 0 or not QuestData.fits_entry(entry, player_stats.job, player_stats.gender):
-			continue
-		var tab: String = TAB_NAMES.get(ItemData.get_tab(int(entry.get("id", 0))), "")
-		if not tab in tabs:
-			tabs.append(tab)
-	var text: String = QUEST_INVENTORY_FULL % QUEST_OR.join(tabs)
-	return QUEST_MONEY_OR % text if int(act.get("money", 0)) < 0 else text
-
-
 ## Shows a system message (MESSAGE) as a side message: EXP gained, or a pickup's result.
 func _show_system_message(message: Dictionary) -> void:
 	if player == null:
@@ -3158,47 +2864,6 @@ func _show_system_message(message: Dictionary) -> void:
 			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatType.GRAY)
 	if not text.is_empty():
 		hud.side_messages.add_line(text, color)
-
-
-## User effect 8's effect form (quests.md 1c): [param text] in the side messages, Effect/Quest.img/[param effect] as a
-## free effect on the character (z 398500: above balloons, under damage numbers; no sound). It follows the character:
-## the client hands Effect_General the user's own position vector (Phase 3 check VER-08, L-M).
-func _show_quest_effect(text: String, effect: int) -> void:
-	if not text.is_empty():
-		hud.side_messages.add_line(text)
-	var art: SpriteAnimationSetData = Assets.effect(QUEST_EFFECT) if effect >= 0 else null
-	if art == null or player == null:
-		return
-	var shown: OneShotEffect = OneShotEffect.play(
-		free_effect_layer,
-		art.get_animation(str(effect)),
-		Vector2(player.shown_position),
-	)
-	if shown == null:
-		return
-	var follow := RemoteTransform2D.new()
-	follow.update_rotation = false
-	follow.update_scale = false
-	player.add_child(follow)
-	follow.remote_path = follow.get_path_to(shown)
-	shown.tree_exiting.connect(follow.queue_free)
-
-
-## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"
-## with the item's tab (SP 234 / 237; the tab names Equip / Use / Setup / Etc / Dec. / Cash, quests.md 1a).
-func _show_quest_items(entries: Array) -> void:
-	for entry: Array in entries:
-		var item_id: int = int(entry[0])
-		var count: int = int(entry[1])
-		var item: ItemData = Assets.item(item_id)
-		var item_name: String = item.item_name if item != null else str(item_id)
-		var tab: String = TAB_NAMES.get(ItemData.get_tab(item_id), "")
-		var line: String = (
-			(ITEM_EARNED % [item_name, count, tab])
-			if count > 0
-			else (ITEM_LOST % [item_name, -count, tab])
-		)
-		hud.chat_log.add_line(line, ChatType.GRAY)
 
 
 ## A job's grade for the SP message: 0 for a Beginner, 1 for a 1st job, then the 2nd job onward.
@@ -3310,8 +2975,8 @@ func _spawn_player() -> void:
 	player.map_info = data.info
 	player.damage_shown.connect(_show_damage)
 	# Controller mode re-picks the NPCs' quest icons (their pad variants; M: CW picks them at the next refresh).
-	if not hud.controller.mode_changed.is_connected(_on_controller_mode):
-		hud.controller.mode_changed.connect(_on_controller_mode)
+	if not hud.controller.mode_changed.is_connected(quest_client.on_controller_mode):
+		hud.controller.mode_changed.connect(quest_client.on_controller_mode)
 	# The pouches react to a hit before the HP falls, and watch after a skill's cost (pets.md "HP / MP pouch" 6).
 	player.damage_taken.connect(
 		func(hp_damage: int, mp_damage: int, line: int, line_count: int) -> void:
