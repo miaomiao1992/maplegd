@@ -58,19 +58,6 @@ const PICTURE_MODE_RULES: String = (
 const PICTURE_MODE_END: String = (
 	"You can either press the picture mode hotkey again or the Esc button to end picture mode."
 )
-## The screen message (live 2026-10-25_16-35-04 / 07; ui-windows.md "Picture Mode"): bold #00FF00 Arial 20 (17 on
-## screens narrower than 1024) with a 1 px black outline, centered on the screen, the glyph tops at y 92; it holds
-## 2000 ms at full alpha, then fades out over 500 ms (no fade-in); the next line starts 3000 ms after the last.
-const SCREEN_MESSAGE_COLOR := Color8(0x00, 0xFF, 0x00)
-const SCREEN_MESSAGE_SIZE: int = 20
-const SCREEN_MESSAGE_SMALL_SIZE: int = 17
-const SCREEN_MESSAGE_SMALL_WIDTH: float = 1024.0
-const SCREEN_MESSAGE_TOP: float = 92.0
-const SCREEN_MESSAGE_MS: int = 3000
-const SCREEN_MESSAGE_HOLD_MS: int = 2000
-const SCREEN_MESSAGE_FADE_MS: int = 500
-## Arial 20 bold's glyph tops sit 4 px below its text cell's top (measured; the lines then match live to 2 px wide).
-const SCREEN_MESSAGE_GLYPH_TOP: float = 4.0
 ## SP 5325: the master mute was turned off while every channel's stays on.
 const ALL_MUTED: String = "All sounds are muted."
 const MUTE_CHANNELS: Array[String] = ["mute_bgm", "mute_se", "mute_mob", "mute_skill"]
@@ -195,10 +182,8 @@ var quest_notices := QuestProgressNotices.new()
 var weather_started_ms: int = -WeatherItems.START_GAP_MS
 ## What Picture Mode hid (shown again when it ends).
 var _picture_hidden: Array[CanvasItem] = []
-## The screen message line and the lines waiting after it.
-var _screen_message := UiText.new()
-var _screen_queue: Array[String] = []
-var _screen_serial: int = 0
+## The screen message lines ([ScreenMessages]).
+var screen_messages: ScreenMessages
 ## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
 var cash_shop_stage: CashShopStage
 ## What Esc does in the Cash Shop when no dialog is open (asks to leave).
@@ -256,12 +241,7 @@ func _take_layers() -> void:
 	_overlay_layer.add_child(quest_notices)
 	world_overlay.name = "WorldOverlay"
 	_overlay_layer.add_child(world_overlay)
-	_screen_message.name = "ScreenMessage"
-	_screen_message.font_size = SCREEN_MESSAGE_SIZE
-	_screen_message.color = SCREEN_MESSAGE_COLOR
-	_screen_message.outline_color = Color.BLACK
-	_screen_message.visible = false
-	_notices.add_child(_screen_message)
+	screen_messages = ScreenMessages.new(_notices, _root)
 
 
 ## Adds the status bar for the current client (its saved scene, or built from the converted image).
@@ -1528,7 +1508,7 @@ func set_picture_mode(on: bool) -> void:
 		for item: CanvasItem in _get_layer_items(true):
 			# The screen messages stay, quest progress notices included (they share CW's screen-message slots).
 			if (
-				item.visible and item != world_overlay and item != _screen_message
+				item.visible and item != world_overlay and item != screen_messages.label
 				and item != weather_view and item != quest_notices
 			):
 				item.visible = false
@@ -1540,8 +1520,7 @@ func set_picture_mode(on: bool) -> void:
 				item.visible = true
 		_picture_hidden.clear()
 		# The lines end with it (M).
-		_screen_queue.clear()
-		_show_next_screen_message()
+		screen_messages.clear()
 	picture_mode_changed.emit(on)
 
 
@@ -1575,49 +1554,7 @@ func clear_weather() -> void:
 
 ## Shows [param lines] as screen messages, one after another.
 func show_screen_messages(lines: Array[String]) -> void:
-	var idle: bool = _screen_message.text.is_empty()
-	_screen_queue.append_array(lines)
-	if idle:
-		_show_next_screen_message()
-
-
-func _show_next_screen_message() -> void:
-	_screen_serial += 1
-	_screen_message.text = "" if _screen_queue.is_empty() else _screen_queue.pop_front()
-	_screen_message.visible = not _screen_message.text.is_empty()
-	if not _screen_message.visible:
-		return
-	# Loaded here: the HUD is made before the field picks its asset root.
-	var font_size: int = SCREEN_MESSAGE_SMALL_SIZE if _root.size.x < SCREEN_MESSAGE_SMALL_WIDTH else SCREEN_MESSAGE_SIZE
-	_screen_message.font = Assets.ui_font(font_size, true)
-	_screen_message.font_size = font_size
-	var font: Font = _screen_message.font
-	var width: float = (
-		font.get_string_size(_screen_message.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		if font != null
-		else 0.0
-	)
-	_screen_message.size = Vector2(width, font_size)
-	_place_screen_message()
-	_notices.move_child(_screen_message, -1)
-	_screen_message.modulate.a = 1.0
-	var fade: Tween = _screen_message.create_tween()
-	fade.tween_interval(SCREEN_MESSAGE_HOLD_MS / 1000.0)
-	fade.tween_property(_screen_message, ^"modulate:a", 0.0, SCREEN_MESSAGE_FADE_MS / 1000.0)
-	var serial: int = _screen_serial
-	get_tree().create_timer(SCREEN_MESSAGE_MS / 1000.0).timeout.connect(
-		func() -> void:
-			if serial == _screen_serial:
-				_show_next_screen_message(),
-	)
-
-
-## Centers the screen message across the screen, its glyph tops at [constant SCREEN_MESSAGE_TOP].
-func _place_screen_message() -> void:
-	_screen_message.position = Vector2(
-		floorf((_root.size.x - _screen_message.size.x) / 2.0),
-		SCREEN_MESSAGE_TOP - SCREEN_MESSAGE_GLYPH_TOP,
-	)
+	screen_messages.show_lines(lines)
 
 
 ## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
@@ -1764,7 +1701,7 @@ func _fit() -> void:
 		if quick_slot != null:
 			quick_slot.place(status_bar.position)
 	side_messages.position = _root.size - MESSAGES_FROM_CORNER
-	_place_screen_message()
+	screen_messages.place()
 	_place_cash_shop()
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
 	if old_screen != _root.size:
