@@ -42,8 +42,6 @@ const RUSH_SLOW_STEPS: int = 6
 const RUSH_SLOWDOWN: float = 0.8
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
-## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
-const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
@@ -73,8 +71,6 @@ const SAME_SPOT_SPECIAL_SKILLS: Array[int] = [1311005, 2101000, 2201000]
 ## A buff or toggle request blocks the next one this long from its sending; the client doesn't wait for an answer
 ## (decomp/spec/skills.md 5.3, CW's default mode).
 const BUFF_REQUEST_GAP_MS: int = 500
-## The Windows key-repeat delay: a key another control used starts acting at its first repeat.
-const KEY_REPEAT_DELAY_MS: int = 500
 ## Refusal messages (skills.md 5): a skill on its server cooldown (SP 2525), shown at most every
 ## [constant MESSAGE_GAP_MS] (buffs.md "Using a buff").
 const COOLDOWN_MESSAGE: String = "You cannot use that skill yet."
@@ -297,7 +293,7 @@ var _shots: Array[ShotFlight] = []
 ## The map's portals, set by the field.
 var portals: PortalList
 ## Field time of the latest tick.
-var _now_ms: int = 0
+var field_time_ms: int = 0
 ## When the last attack or skill started (-1 before the first).
 var _last_request_ms: int = -1
 ## Classic World's same-spot counters (see [SpotCounter]).
@@ -308,17 +304,20 @@ var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
 var _skill_reuse_until_ms: Dictionary[int, int] = { }
 ## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
 var barehanded: bool = false
-## While the chat input has the keyboard, the character reads no keys.
-var keys_blocked: bool = false
-## On a field of type 218 (the Truth Booth, field.md "Field types"): no moving, jumping, attacking, skills, portals or
-## pickups; items and NPCs still work.
-var frozen_field: bool = false
-## An attack key press or repeat since the last tick, and the skill one asked for (0 for none): the tick tries
-## them once, and a try the character can't make yet is dropped (ui-windows.md "Keys in play").
-var _attack_requested: bool = false
-var _requested_skill: int = 0
-## Held actions ignored until a field time (a press that closed the chat box; [method hold_off]).
-var _held_off: Dictionary[StringName, int] = { }
+## The keys: held directions and the attack and skill requests.
+var input := PlayerInput.new(self)
+## While the chat input has the keyboard, the character reads no keys ([member PlayerInput.keys_blocked]).
+var keys_blocked: bool:
+	get:
+		return input.keys_blocked
+	set(value):
+		input.keys_blocked = value
+## On a Truth Booth field ([member PlayerInput.frozen_field]).
+var frozen_field: bool:
+	get:
+		return input.frozen_field
+	set(value):
+		input.frozen_field = value
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -349,25 +348,23 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 ## samples the held directions (ignored while an attack plays), moves, enters touched portals and lands a
 ## pending portal teleport, then advances the avatar.
 func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
-	_now_ms = now_ms
+	field_time_ms = now_ms
 	# At 0 HP the move action turns dead (immediately, even in the air: physics goes on) and back to standing once
 	# HP returns (decomp/spec/field.md "Death and revive" 1).
 	controller.dead = stats.hp <= 0
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
 	_step_dash()
-	var attack: bool = _attack_requested and not keys_blocked and not frozen_field
-	var skill: int = _requested_skill
-	_attack_requested = false
-	_requested_skill = 0
+	var attack: bool = input.take_attack_request()
+	var skill: int = input.take_skill_request()
 	if attack and not is_stunned():
 		try_attack(now_ms, mobs)
 	elif skill != 0 and not keys_blocked and not frozen_field:
 		try_skill(skill, now_ms, mobs)
-	var vertical: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
+	var vertical: int = int(input.is_held(&"move_down")) - int(input.is_held(&"move_up"))
 	if sitting:
 		# Left / Right stand the character up (500 ms after the last request); Up / Down don't.
-		if (_is_held(&"move_left") or _is_held(&"move_right")) and _can_request_sit():
+		if (input.is_held(&"move_left") or input.is_held(&"move_right")) and _can_request_sit():
 			stand_up()
 		else:
 			controller.set_input(0, 0)
@@ -383,7 +380,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 		controller.set_input(0, 1 if prone and vertical > 0 else 0)
 	else:
-		controller.set_input(int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
+		controller.set_input(int(input.is_held(&"move_right")) - int(input.is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
 	if not controller.dead and not is_stunned():
 		_enter_touched_portal()
@@ -400,7 +397,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	# Shots are drawn at the frame's time, which trails the last tick like the rest of the field.
 	if _clock != null:
-		_update_shots(_now_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS))
+		_update_shots(field_time_ms - roundi(_clock.get_render_blend() * GameClockNode.TICK_MS))
 	if is_instance_valid(_top_anchor):
 		_top_anchor.position = global_position
 
@@ -513,7 +510,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Teleport's 120 ms lockout blocks only process-8 skills (skills.md 5.4; none live).
 	if (
 		TELEPORT_LOCKOUT_PROCESS in skill.get_process_types()
-		and (_now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending)
+		and (field_time_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending)
 	):
 		return
 	if not _fits_skill_weapon(skill, now_ms):
@@ -772,11 +769,11 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	if (
 		skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD or _teleport_pending
-		or _now_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms)
+		or field_time_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms)
 	):
 		return
-	var dx: int = int(_is_held(&"move_right")) - int(_is_held(&"move_left"))
-	var dy: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
+	var dx: int = int(input.is_held(&"move_right")) - int(input.is_held(&"move_left"))
+	var dy: int = int(input.is_held(&"move_down")) - int(input.is_held(&"move_up"))
 	if controller.reversed_controls:
 		dx = -dx
 		dy = -dy
@@ -1548,7 +1545,7 @@ func _on_mob_touched(mob: Mob) -> void:
 	# The reflect is queued on the mob like a hit, 100 ms later: its number and its hit reaction (combat.md 47).
 	if int(reflect[0]) > 0:
 		mob.queue_hit(
-			_now_ms + REFLECT_DELAY_MS,
+			field_time_ms + REFLECT_DELAY_MS,
 			int(reflect[0]),
 			MoveAction.is_facing_left(controller.move_action),
 			"",
@@ -1779,7 +1776,7 @@ func press_sit() -> void:
 		show_message.call(MORPH_BLOCKED)
 		return
 	if furniture_sit.call():
-		_sit_request_ms = _now_ms
+		_sit_request_ms = field_time_ms
 		return
 	var seat: int = find_seat()
 	if seat >= 0:
@@ -1822,7 +1819,7 @@ func use_chair(item_id: int) -> void:
 ## Stands up at once and tells the server.
 func stand_up() -> void:
 	if furniture_seated:
-		_sit_request_ms = _now_ms
+		_sit_request_ms = field_time_ms
 		furniture_stood.emit()
 	else:
 		_request_sit(-1, 0)
@@ -1863,7 +1860,7 @@ func find_seat() -> int:
 
 
 func _can_request_sit() -> bool:
-	return not _sit_pending and _now_ms - _sit_request_ms >= SIT_GAP_MS
+	return not _sit_pending and field_time_ms - _sit_request_ms >= SIT_GAP_MS
 
 
 func _is_still() -> bool:
@@ -1874,7 +1871,7 @@ func _is_still() -> bool:
 
 
 func _request_sit(new_seat: int, new_chair: int) -> void:
-	_sit_request_ms = _now_ms
+	_sit_request_ms = field_time_ms
 	_sit_pending = new_seat >= 0 or new_chair != 0
 	sit_requested.emit(new_seat, new_chair)
 
@@ -2045,7 +2042,7 @@ func _send(message: Dictionary) -> void:
 ## already waiting or the last ended under [constant TELEPORT_COOLDOWN_MS] ago, or nothing lies below it
 ## (CUserLocal 0x957B74). Returns true when it started.
 func teleport_to(target: PortalData) -> bool:
-	if target == null or _teleport_pending or _now_ms - _teleport_cooldown_until_ms < 0:
+	if target == null or _teleport_pending or field_time_ms - _teleport_cooldown_until_ms < 0:
 		return false
 	var landing := Vector2i(target.x, target.y - TELEPORT_DROP)
 	if controller.space.find_foothold_below(landing.x, landing.y)[0] == null:
@@ -2143,7 +2140,7 @@ func can_enter_portal() -> bool:
 ## it, since holding left or right stops the OS from repeating Up (live CW enters a portal walked into with Up
 ## held).
 func _enter_key_portal() -> void:
-	if portals == null or not _is_held(&"move_up") or not can_enter_portal():
+	if portals == null or not input.is_held(&"move_up") or not can_enter_portal():
 		return
 	var portal: PortalData = portals.find_key_portal(int(controller.x), int(controller.y))
 	if portal != null:
@@ -2167,38 +2164,24 @@ func _land_teleport() -> void:
 	if not _teleport_pending:
 		return
 	_teleport_pending = false
-	_teleport_cooldown_until_ms = _now_ms + TELEPORT_COOLDOWN_MS
+	_teleport_cooldown_until_ms = field_time_ms + TELEPORT_COOLDOWN_MS
 	controller.move_to(_teleport_target.x, _teleport_target.y)
 	_track(controller)
 
 
-func _is_held(action: StringName) -> bool:
-	if frozen_field and FROZEN_ACTIONS.has(action):
-		return false
-	if not keys_blocked and Input.is_action_pressed(action):
-		if not _held_off.has(action):
-			return true
-		if _now_ms >= _held_off[action]:
-			_held_off.erase(action)
-			return true
-		return false
-	_held_off.erase(action)
-	return false
-
-
-## Ignores [param action] while held until [constant KEY_REPEAT_DELAY_MS] from now (a press another control used).
+## Ignores [param action] while held for a while ([method PlayerInput.hold_off]).
 func hold_off(action: StringName) -> void:
-	_held_off[action] = _now_ms + KEY_REPEAT_DELAY_MS
+	input.hold_off(action)
 
 
 ## The attack key was pressed or repeated: the next tick attacks if it can.
 func request_attack() -> void:
-	_attack_requested = true
+	input.request_attack()
 
 
 ## Skill [param skill]'s key was pressed or repeated: the next tick uses it if it can.
 func request_skill(skill: int) -> void:
-	_requested_skill = skill
+	input.request_skill(skill)
 
 
 ## The jump key was pressed or repeated: jumps (a repeat in the air does nothing, so a held key jumps again once
