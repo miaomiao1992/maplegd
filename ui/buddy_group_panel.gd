@@ -29,7 +29,6 @@ const GROUP_AT := Vector2(122, 2)
 const INFO_AT := Vector2(6, 274)
 const FONT_SIZE: int = 12
 const NAME_WIDTH: float = 94.0
-const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
 const SCENE_NAME: String = "BuddyGroupPanel"
 const ROWS: NodePath = ^"Rows"
 
@@ -137,7 +136,7 @@ func _make_row(index: int, entry: Dictionary) -> Control:
 			check.checked = _checked[character_id],
 	)
 	row.add_child(check)
-	var color: Color = Color.BLACK if int(entry.get("channel", -1)) >= 0 else OFFLINE_COLOR
+	var color: Color = Color.BLACK if int(entry.get("channel", -1)) >= 0 else UiColors.TEXT_DISABLED
 	for column: Array in [
 		["Name", NAME_AT, str(entry["name"]), int(NAME_WIDTH)],
 		["Group", GROUP_AT, str(entry["group"]), 0],

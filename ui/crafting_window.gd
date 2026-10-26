@@ -35,7 +35,6 @@ const SCENE_NAME: String = "CraftingWindow"
 const FONT_SIZE: int = 12
 ## The result's name (Arial 14 bold; the header level is Arial 12 bold antialiased: measured on the live screenshot).
 const TITLE_SIZE: int = 14
-const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
 const TAB_WIDTH: float = 88.0
 const TAB_BOTTOM: float = 21.0
 const ENTRY_SIZE := Vector2(160, 35)
@@ -323,7 +322,7 @@ func _build_header(layout: UiLayoutData, content: Control) -> void:
 		_make_text(
 			"Level",
 			Vector2(layout.get_vector("vector:skillLevel")),
-			TEXT_COLOR,
+			UiColors.TEXT_DARK,
 			Assets.ui_font(FONT_SIZE, true, "arial", true),
 		)
 	)
@@ -335,7 +334,7 @@ func _build_header(layout: UiLayoutData, content: Control) -> void:
 		piece.name = ["Left", "Middle", "Right"][index]
 		gauge.add_child(piece)
 	header.add_child(_make_text("Percent", lt, Color.BLACK))
-	header.add_child(_make_text("Message", Vector2(layout.get_vector("vector:categoryMsg")), TEXT_COLOR))
+	header.add_child(_make_text("Message", Vector2(layout.get_vector("vector:categoryMsg")), UiColors.TEXT_DARK))
 
 
 func _build_apprentice_page(content: Control) -> void:
@@ -379,7 +378,7 @@ func _build_panel(layout: UiLayoutData, content: Control) -> void:
 	title.font_size = TITLE_SIZE
 	panel.add_child(title)
 	panel.add_child(_make_text("Explain", Vector2(layout.get_vector("vector:resultExplain")), Color.WHITE))
-	panel.add_child(_make_text("Tool", Vector2(layout.get_vector("vector:npcName")), TEXT_COLOR))
+	panel.add_child(_make_text("Tool", Vector2(layout.get_vector("vector:npcName")), UiColors.TEXT_DARK))
 	var additive: CraftingEntry = CraftingEntry.make(layout)
 	additive.name = "Additive"
 	additive.position = Vector2(layout.get_vector("vector:additiveIcon"))

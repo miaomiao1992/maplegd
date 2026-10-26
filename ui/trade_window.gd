@@ -39,9 +39,6 @@ const CHAT_WRAP_WIDTH: float = 222.0
 const NAME_FONT_SIZE: int = 11
 const NAME_WIDTH: float = 83.0
 const LOCK_COLOR := Color(1, 1, 1, 0x80 / 255.0)
-## Your lines and the partner's (assumed the MapleChat colors of positions 0 and 1; they match the screenshots).
-const OWN_COLOR := Color8(0x21, 0x37, 0x54)
-const PARTNER_COLOR := Color8(0x00, 0x66, 0x99)
 const SYSTEM_COLOR := Color.BLACK
 const WARNING: String = (
 	"#fUI/Trade.img/TradeWarning/icon# When trading mesos, beware of #rfraud#k.\r\n\r\n"
@@ -290,7 +287,9 @@ func _has_point(point: Vector2) -> bool:
 
 
 func add_chat_line(sender: String, text: String, own: bool) -> void:
-	_log.add_line("%s : %s" % [sender, text], OWN_COLOR if own else PARTNER_COLOR)
+	# Your lines and the partner's (fType 247 / 249, the MapleChat colors of positions 0 and 1; they match the
+	# screenshots).
+	_log.add_line("%s : %s" % [sender, text], UiColors.CHAT_OWN if own else UiColors.CHAT_OTHER)
 
 
 func add_system_line(text: String) -> void:
