@@ -464,13 +464,13 @@ func _get_control(path: String) -> Control:
 	)
 
 
-## Shows tab [param index] (its art, its controls; the tab strip's selected tab).
 ## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
 func cycle_tab(step: int) -> void:
 	Sfx.play(self, "UI/Tab")
 	show_tab(posmod(tab + step, TABS.size()))
 
 
+## Shows tab [param index] (its art, its controls; the tab strip's selected tab).
 func show_tab(index: int) -> void:
 	tab = index
 	for other: int in TABS.size():

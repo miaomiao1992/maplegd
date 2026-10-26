@@ -413,7 +413,6 @@ func _started_state(quest: QuestData) -> RowState:
 	return RowState.IN_PROGRESS
 
 
-## Whether [param quest] can start (any NPC) and has a start NPC or starts by itself.
 ## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
 func cycle_tab(step: int) -> void:
 	_select_tab(posmod(_tab + step, TAB_X.size()))
@@ -429,6 +428,7 @@ func _select_tab(tab: int) -> void:
 	refresh()
 
 
+## Whether [param quest] can start (any NPC) and has a start NPC or starts by itself.
 func _is_startable(quest: QuestData) -> bool:
 	var listed: bool = quest.start_check.has("npc") or int(quest.info.get("selfStart", 0)) != 0
 	return listed and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK
@@ -614,7 +614,6 @@ func _add_rows() -> void:
 		)
 
 
-## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
 ## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled), a control at
 ## (11, 55 + 21i) drawing its 12 × 12 art at + (2, 1).
 func _add_helper_check(quest_id: int, dy: float) -> void:
@@ -628,6 +627,7 @@ func _add_helper_check(quest_id: int, dy: float) -> void:
 	UiNodeCanvas.texture(_rows_layer, frame.texture, CHECK_AT + Vector2(0, dy))
 
 
+## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
 func _add_state_icon(row: Row, dy: float, shift: float) -> void:
 	var icon: String = STATE_ICONS[row.state]
 	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):

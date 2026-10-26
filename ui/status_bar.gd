@@ -436,8 +436,7 @@ func _add_target_menu() -> void:
 	button.add_sibling(menu)
 	button.pressed.connect(
 		func() -> void:
-			menu.visible = true
-			menu.queue_redraw(),
+			menu.visible = true,
 	)
 	menu.chosen.connect(
 		func(picked: int) -> void:

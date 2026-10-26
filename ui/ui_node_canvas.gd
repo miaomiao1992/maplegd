@@ -58,15 +58,6 @@ static func rect(holder: Control, area: Rect2, color: Color) -> ColorRect:
 	return filled
 
 
-## Adds a 1-px [param color] border just inside the pixel rect [param area] (what draw_rect(area.grow(−0.5), color,
-## false, 1) paints).
-static func outline(holder: Control, area: Rect2, color: Color) -> void:
-	rect(holder, Rect2(area.position, Vector2(area.size.x, 1)), color)
-	rect(holder, Rect2(area.position.x, area.end.y - 1, area.size.x, 1), color)
-	rect(holder, Rect2(area.position.x, area.position.y + 1, 1, area.size.y - 2), color)
-	rect(holder, Rect2(area.end.x - 1, area.position.y + 1, 1, area.size.y - 2), color)
-
-
 ## Adds [param picture] stretched over [param area], tinted by [param tint]. A negative width or height flips it and
 ## keeps the position, as draw_texture_rect does (a tooltip too short for its frame's middle row).
 static func stretched(holder: Control, picture: Texture2D, area: Rect2, tint: Color = Color.WHITE) -> TextureRect:

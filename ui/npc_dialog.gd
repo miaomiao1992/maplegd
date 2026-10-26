@@ -78,7 +78,6 @@ const WHEEL_AREA := Vector2(155, 510)
 const PARAM_NO_MENU_NEXT: int = 0x400
 ## Param 0x01 leaves End Chat out (ui-drawing.md "The NPC dialog").
 const PARAM_NO_END_CHAT: int = 0x01
-const TIP: NodePath = ^"Tip"
 const SCROLL_BAR: NodePath = ^"ScrollBar"
 const SCROLL_SKIN: String = "VScr4"
 const SCROLL_BAR_GAP: int = 1

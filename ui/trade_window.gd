@@ -263,10 +263,6 @@ func set_locked(side: int) -> void:
 	_show_side(side)
 
 
-func is_locked(side: int) -> bool:
-	return _locked[side]
-
-
 ## Whether you may add items or mesos: the partner is there and you haven't pressed Trade.
 func can_offer() -> bool:
 	return not _names[SIDE_OTHER].is_empty() and not _locked[SIDE_OWN]

@@ -523,7 +523,6 @@ func _ask_quit() -> void:
 	)
 
 
-## The selected character enters the game: a [Field] on its map takes over this connection.
 ## Fades the stage out (300 ms, linear, as live), then enters the game.
 func _enter_game(character_id: int, map_id: int) -> void:
 	if _entering:
@@ -549,6 +548,7 @@ func _enter_game(character_id: int, map_id: int) -> void:
 	tween.tween_callback(_start_field.bind(character_id, map_id))
 
 
+## The selected character enters the game: a [Field] on its map takes over this connection.
 func _start_field(character_id: int, map_id: int) -> void:
 	connection.character_id = character_id
 	var field := Field.new()

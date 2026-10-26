@@ -147,8 +147,7 @@ const TOOL_TIPS: Array[Array] = [
 ]
 const TOOL_TIP_DELAY_MS: int = 500
 const TOOL_TIP_FROM_MOUSE := Vector2(20, 10)
-## Speed and jump as shown (decomp/spec/characters.md "Stat window display").
-const SHOWN_SPEED_RANGE := Vector2i(30, 140)
+## Jump as shown (decomp/spec/characters.md "Stat window display"; speed: [method CharacterStats.get_shown_speed]).
 const SHOWN_JUMP_RANGE := Vector2i(80, 120)
 
 @export var layout: UiLayoutData

@@ -248,11 +248,6 @@ func add_system_line(text: String) -> void:
 	_add_line(text, SYSTEM_COLOR)
 
 
-func focus_input() -> void:
-	if _input.is_inside_tree():
-		_input.grab_focus()
-
-
 func _add_line(text: String, color: Color) -> void:
 	_log.add_line(text, color)
 	if mode == Mode.MIN and not _new_chat:

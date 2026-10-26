@@ -6,7 +6,6 @@ class_name LineToolTip
 extends Control
 
 const FRAME_UI: String = "UIToolTip"
-const FRAME2: String = "Item/Frame2"
 const FONT_SIZE: int = 12
 ## The font's cell height (the GDI height the box is measured with).
 const FONT_HEIGHT: int = 12

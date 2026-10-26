@@ -40,7 +40,6 @@ const CHANNEL_LABEL_AT := Vector2(5, 1)
 const GAUGE_AT := Vector2(4, 17)
 const GAUGE_SIZE := Vector2(58, 9)
 const RING_OFFSET := Vector2(-6, -5)
-const CHANNEL_SIZE := Vector2(66, 30)
 ## The world plank text when the server sends no name.
 const UNNAMED_WORLD: String = "World %d"
 ## Channel status values ([enum LoginServer.ChannelStatus]).

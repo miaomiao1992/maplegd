@@ -706,7 +706,7 @@ func _add_equip() -> void:
 			FLAG,
 		)
 	var y0: float = _get_icon_top()
-	_add_icon(Vector2(ICON_BASE_X, y0), Vector2(ICON_ANCHOR.x, y0 + ICON_ANCHOR.y), false)
+	_add_icon_base(Vector2(ICON_BASE_X, y0))
 	_add_requirements(y0)
 	_add_jobs(y0)
 	var dotline: SpriteData = _frame.get_canvas(EQUIP_FRAME + "/dotline")
@@ -751,7 +751,7 @@ func _add_item() -> void:
 				12,
 				_pet_rows[index][1],
 			)
-	_add_icon(ITEM_ICON_BASE + shift, ITEM_ICON_ANCHOR + shift, false)
+	_add_icon_base(ITEM_ICON_BASE + shift)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION + shift
 	if required > 0:
@@ -778,20 +778,11 @@ func _is_untradable() -> bool:
 	return int(item.info.get("tradeBlock", 0)) != 0 or bool(instance.get("summoned", false))
 
 
-## The icon base at [param base_at] and, with [param with_icon], the item's raw icon doubled, its origin at
-## [param anchor] (equipment adds its icon as a child over its shadow).
-func _add_icon(base_at: Vector2, anchor: Vector2, with_icon: bool = true) -> void:
+## The icon base at [param base_at] (the item's icon is added as a child over its shadow).
+func _add_icon_base(base_at: Vector2) -> void:
 	var base: SpriteData = _frame.get_canvas(ICON_BASE)
 	if base != null:
 		UiNodeCanvas.texture(_canvas, base.texture, base_at)
-	if not with_icon:
-		return
-	var icon: SpriteAnimationData = item.icon_raw if item.icon_raw != null else item.icon
-	if icon == null or icon.frames.is_empty():
-		return
-	var frame: SpriteData = icon.frames[0]
-	var at: Vector2 = anchor - Vector2(frame.origin) * ICON_SCALE
-	UiNodeCanvas.stretched(_canvas, frame.texture, Rect2(at, frame.texture.get_size() * ICON_SCALE))
 
 
 ## The REQ rows: each label and number in the Can (met), Cannot (unmet) or Disabled (no requirement) glyphs.

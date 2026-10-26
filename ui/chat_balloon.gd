@@ -194,13 +194,13 @@ static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image,
 
 static func _blend_text(under: Color, text: Color, weight: float) -> Color:
 	return Color(
-		_quantise(lerpf(under.r, text.r, weight)),
-		_quantise(lerpf(under.g, text.g, weight)),
-		_quantise(lerpf(under.b, text.b, weight)),
+		_quantize(lerpf(under.r, text.r, weight)),
+		_quantize(lerpf(under.g, text.g, weight)),
+		_quantize(lerpf(under.b, text.b, weight)),
 		under.a,
 	)
 
 
 ## Rounds a channel to 4 bits (multiples of 17 / 255).
-static func _quantise(channel: float) -> float:
+static func _quantize(channel: float) -> float:
 	return roundf(channel * COVERAGE_LEVELS) / COVERAGE_LEVELS

@@ -729,10 +729,6 @@ func end_palette_mode() -> void:
 	_show_slots()
 
 
-func is_in_palette_mode() -> bool:
-	return _palette_id != 0
-
-
 ## A click in the use mode: true when it was handled here (anything but a tab click).
 func _palette_click(button: InputEventMouseButton) -> bool:
 	if button.button_index != MOUSE_BUTTON_LEFT:

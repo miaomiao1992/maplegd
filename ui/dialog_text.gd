@@ -57,8 +57,6 @@ const COLORS: Array[Color] = [
 	Color8(0, 0x99, 0xCC),
 ]
 const DEFAULT_COLOR: int = 0
-## The popup dialogs' default color (white).
-const POPUP_COLOR: int = 4
 const COLOR_CODES: Dictionary[String, int] = { "#k": 0, "#r": 1, "#g": 2, "#b": 3, "#d": 5, "#y": 6 }
 const NAMED_COLORS: Dictionary[String, int] = {
 	"red": 1,
