@@ -25,7 +25,7 @@ func _init(server: GameServer) -> void:
 
 ## Sends [param session] its daily count and the open byte (on field entry).
 func send_state(session: ClientSession) -> void:
-	session.send_to_client(Packet.report_state(DAILY_LIMIT, get_used(session), true))
+	session.send_to_client(ReportPackets.report_state(DAILY_LIMIT, get_used(session), true))
 
 
 ## Today's reports by [param session]'s account (0 on a new server date).
@@ -42,21 +42,21 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 	var reason: int = int(message.get("reason", 0))
 	var target_name: String = str(message.get("name", "")).strip_edges()
 	if reason not in REASONS or target_name.is_empty():
-		session.send_to_client(Packet.report_result(Packet.REPORT_TRY_LATER))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.TRY_LATER))
 		return
 	if target_name.nocasecmp_to(session.character.stats.character_name) == 0:
-		session.send_to_client(Packet.report_result(Packet.REPORT_SELF))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.SELF))
 		return
 	var target: ClientSession = _server.world.find_session_by_name(target_name) if _server.world != null else null
 	if target == null:
-		session.send_to_client(Packet.report_result(Packet.REPORT_CHECK_NAME))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.CHECK_NAME))
 		return
 	if target not in _server.sessions:
-		session.send_to_client(Packet.report_result(Packet.REPORT_OTHER_CHANNEL))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.OTHER_CHANNEL))
 		return
 	var used: int = get_used(session)
 	if used >= DAILY_LIMIT:
-		session.send_to_client(Packet.report_result(Packet.REPORT_LIMIT, DAILY_LIMIT, used))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.LIMIT, DAILY_LIMIT, used))
 		return
 	var records: Array = []
 	if reason not in MAP_REASONS:
@@ -81,13 +81,13 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 		"map_id": session.field.map_id if session.field != null else 0,
 	}
 	if _server.store != null and not _server.store.save_report(report):
-		session.send_to_client(Packet.report_result(Packet.REPORT_TRY_LATER))
+		session.send_to_client(ReportPackets.report_result(ReportPackets.TRY_LATER))
 		return
 	session.account_data[DAY_KEY] = _today()
 	session.account_data[USED_KEY] = used + 1
 	if session.account_id > 0 and _server.store != null:
 		_server.store.save_account(session.account_id, session.account_data)
-	session.send_to_client(Packet.report_result(Packet.REPORT_SUCCESS, DAILY_LIMIT, used + 1))
+	session.send_to_client(ReportPackets.report_result(ReportPackets.SUCCESS, DAILY_LIMIT, used + 1))
 
 
 static func _today() -> String:

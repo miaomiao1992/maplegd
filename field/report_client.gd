@@ -16,14 +16,14 @@ const SUCCESS_LAST: String = "The report has been successfully made.\nYou may no
 const CLOSED: String = "The reporting system is currently \nundergoing maintenence check."
 const SELF: String = "You cannot report yourself.\nPlease check the name of the reported character."
 const FAILURES: Dictionary[int, String] = {
-	Packet.REPORT_TRY_LATER: "Please try again later.",
-	Packet.REPORT_CHECK_NAME: "Please re-check the character name, then try again.",
-	Packet.REPORT_NO_CONNECTION: "Unable to connect to the server.",
-	Packet.REPORT_LIMIT: "You have exceeded\nthe number of reports available.",
-	Packet.REPORT_HOURS: "You may only report from %d to %d.",
-	Packet.REPORT_OTHER_CHANNEL: "The character to report is not on the same channel.",
-	Packet.REPORT_FALSE_CITED: "Unable to report due to\n\npreviously being cited for a false report.",
-	Packet.REPORT_SELF: SELF,
+	ReportPackets.TRY_LATER: "Please try again later.",
+	ReportPackets.CHECK_NAME: "Please re-check the character name, then try again.",
+	ReportPackets.NO_CONNECTION: "Unable to connect to the server.",
+	ReportPackets.LIMIT: "You have exceeded\nthe number of reports available.",
+	ReportPackets.HOURS: "You may only report from %d to %d.",
+	ReportPackets.OTHER_CHANNEL: "The character to report is not on the same channel.",
+	ReportPackets.FALSE_CITED: "Unable to report due to\n\npreviously being cited for a false report.",
+	ReportPackets.SELF: SELF,
 }
 
 var limit: int = 0
@@ -117,12 +117,12 @@ func _on_report_state(message: Dictionary) -> void:
 
 func _on_report_result(message: Dictionary) -> void:
 	var code: int = int(message.get("code", 0))
-	if code == Packet.REPORT_SUCCESS:
+	if code == ReportPackets.SUCCESS:
 		limit = int(message.get("limit", limit))
 		used = int(message.get("used", used))
 		var left: int = maxi(limit - used, 0)
 		hud.show_notice(SUCCESS % left if left > 0 else SUCCESS_LAST)
-	elif code == Packet.REPORT_HOURS:
+	elif code == ReportPackets.HOURS:
 		hud.show_notice(FAILURES[code] % [int(message.get("from", 0)), int(message.get("to", 0))])
 	elif FAILURES.has(code):
 		hud.show_notice(FAILURES[code])
@@ -142,7 +142,7 @@ func _submit(reason: int, target: String, details: String) -> void:
 		if reason in ReportWindow.MAP_REASONS
 		else pick_records(_records, target, field.player_stats.character_name)
 	)
-	send(Packet.report(reason, target, details, records))
+	send(ReportPackets.report(reason, target, details, records))
 
 
 ## The lines a report carries (social.md "Report" 6): from the newest, chat lines (not whispers) by [param target]

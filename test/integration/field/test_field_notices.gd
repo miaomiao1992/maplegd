@@ -123,11 +123,11 @@ func test_report_counts_against_the_daily_limit() -> void:
 	var reporter: ClientSession = harness.join("Reporter", Helpers.HENESYS)
 	harness.join("Spammer", Helpers.EMPTY_HOUSE)
 	var records: Array = [{ "sender": "Spammer", "text": "buy mesos", "kind": 0 }]
-	harness.send(reporter, Packet.report(1, "spammer", "spam", records))
+	harness.send(reporter, ReportPackets.report(1, "spammer", "spam", records))
 	var replies: Array[Dictionary] = harness.step(reporter)
 	assert_eq(
 		replies,
-		[Packet.report_result(Packet.REPORT_SUCCESS, ServerReports.DAILY_LIMIT, 1)]
+		[ReportPackets.report_result(ReportPackets.SUCCESS, ServerReports.DAILY_LIMIT, 1)]
 		as Array[Dictionary],
 	)
 	assert_eq(harness.server.reports.get_used(reporter), 1)
@@ -137,26 +137,26 @@ func test_report_refusals() -> void:
 	var reporter: ClientSession = harness.join("Reporter", Helpers.HENESYS)
 	harness.join("Elsewhere", Helpers.HENESYS, null, [], { }, 1)
 	var cases: Array = [
-		[Packet.report(2, "Elsewhere", "", []), Packet.REPORT_TRY_LATER, "an unknown reason"],
-		[Packet.report(1, "", "", []), Packet.REPORT_TRY_LATER, "no name"],
-		[Packet.report(1, "reporter", "", []), Packet.REPORT_SELF, "self"],
-		[Packet.report(1, "Nobody", "", []), Packet.REPORT_CHECK_NAME, "offline"],
-		[Packet.report(1, "Elsewhere", "", []), Packet.REPORT_OTHER_CHANNEL, "another channel"],
+		[ReportPackets.report(2, "Elsewhere", "", []), ReportPackets.TRY_LATER, "an unknown reason"],
+		[ReportPackets.report(1, "", "", []), ReportPackets.TRY_LATER, "no name"],
+		[ReportPackets.report(1, "reporter", "", []), ReportPackets.SELF, "self"],
+		[ReportPackets.report(1, "Nobody", "", []), ReportPackets.CHECK_NAME, "offline"],
+		[ReportPackets.report(1, "Elsewhere", "", []), ReportPackets.OTHER_CHANNEL, "another channel"],
 	]
 	for entry: Array in cases:
 		harness.send(reporter, entry[0])
 		assert_eq(
 			harness.step(reporter),
-			[Packet.report_result(int(entry[1]))] as Array[Dictionary],
+			[ReportPackets.report_result(int(entry[1]))] as Array[Dictionary],
 			entry[2],
 		)
 	reporter.account_data[ServerReports.DAY_KEY] = Time.get_date_string_from_system(true)
 	reporter.account_data[ServerReports.USED_KEY] = ServerReports.DAILY_LIMIT
 	harness.join("Target", Helpers.HENESYS)
 	Harness.take(reporter)
-	harness.send(reporter, Packet.report(1, "Target", "", []))
-	var limit: Dictionary = Packet.report_result(
-		Packet.REPORT_LIMIT,
+	harness.send(reporter, ReportPackets.report(1, "Target", "", []))
+	var limit: Dictionary = ReportPackets.report_result(
+		ReportPackets.LIMIT,
 		ServerReports.DAILY_LIMIT,
 		ServerReports.DAILY_LIMIT,
 	)

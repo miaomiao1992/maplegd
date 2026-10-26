@@ -395,20 +395,11 @@ const MEGAPHONE_LINE: int = CLONE_OP_BASE + 118
 ## A megaphone request went out (its dialog closes only then; social.md "Megaphones and notices", Keys).
 const MEGAPHONE_SENT: int = CLONE_OP_BASE + 171
 ## Reports (social.md "Report"; [ServerReports]): the request ("reason" code, "name", "details", "records"
-## [{"sender", "text", "kind"}], none for codes 9 / 13), the result ("code" REPORT_*, "limit" and "used" on a success)
-## and the state the server pushes on field entry ("limit", "used", "open").
+## [{"sender", "text", "kind"}], none for codes 9 / 13), the result ("code", "limit" and "used" on a success)
+## and the state the server pushes on field entry ("limit", "used", "open"). Codes and builders: [ReportPackets].
 const REPORT: int = CLONE_OP_BASE + 172
 const REPORT_RESULT: int = CLONE_OP_BASE + 173
 const REPORT_STATE: int = CLONE_OP_BASE + 174
-const REPORT_SUCCESS: int = 2
-const REPORT_TRY_LATER: int = 65
-const REPORT_CHECK_NAME: int = 66
-const REPORT_NO_CONNECTION: int = 67
-const REPORT_LIMIT: int = 68
-const REPORT_HOURS: int = 69
-const REPORT_OTHER_CHANNEL: int = 70
-const REPORT_FALSE_CITED: int = 71
-const REPORT_SELF: int = 72
 ## The admin dev tools ([ServerDevTools]; clone-only): a request ("action" DEV_*, its fields) and the state the server
 ## sends ("admin", "settings" [DevSettings]).
 const DEV: int = CLONE_OP_BASE + 175
@@ -1429,18 +1420,6 @@ static func find_result(target: String, kind: int, map_id: int = 0, channel: int
 
 static func megaphone_sent() -> Dictionary:
 	return { "op": MEGAPHONE_SENT }
-
-
-static func report(reason: int, target: String, details: String, records: Array) -> Dictionary:
-	return { "op": REPORT, "reason": reason, "name": target, "details": details, "records": records }
-
-
-static func report_result(code: int, limit: int = 0, used: int = 0) -> Dictionary:
-	return { "op": REPORT_RESULT, "code": code, "limit": limit, "used": used }
-
-
-static func report_state(limit: int, used: int, is_open: bool) -> Dictionary:
-	return { "op": REPORT_STATE, "limit": limit, "used": used, "open": is_open }
 
 
 static func command(line: String) -> Dictionary:
