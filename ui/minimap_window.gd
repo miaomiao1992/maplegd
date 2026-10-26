@@ -25,7 +25,9 @@
 ## BtNpc.
 ## Its scene (res://ui/<client>/MinimapWindow.tscn, made by [method build_extras]) holds the three frames' pieces,
 ## the title, mark, names (with their shadows), the title bar's texts, the view, the buttons and the tooltip;
-## [method _relayout] places and sizes them for the state and map, and the view holds the scrolled canvas and markers.
+## [method _relayout] places and sizes them for the state and map. The view's nodes are made once: the backdrop, the
+## margins, the scrolled canvas (one [AtlasTexture] whose region follows the scroll) and a pool of markers, reused and
+## hidden when not needed.
 class_name MinimapWindow
 extends Control
 
@@ -134,6 +136,15 @@ var _ticks: int = 0
 ## The NPC markers: [marker name, world position, template id], plain ones first.
 var _npc_markers: Array = []
 var _view: Control
+## The view's nodes: the backdrop, the margins beside the canvas, the canvas (its part of the minimap in
+## [member _canvas_part]) and the markers (only the first ones a refresh needs show).
+var _backdrop: ColorRect
+var _left_margin: ColorRect
+var _right_margin: ColorRect
+var _canvas_rect: TextureRect
+var _canvas_part := AtlasTexture.new()
+var _markers: Array[TextureRect] = []
+var _shown_markers: int = 0
 var _bt_map: TextureButton
 var _bt_max: TextureButton
 var _bt_min: TextureButton
@@ -148,11 +159,11 @@ var _map_names: Dictionary[int, String] = { }
 var _repaint_queued: bool = false
 
 
-## Makes the layer's nodes again at the end of the frame (once, however many changes).
+## Fills the view's nodes at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
-		_add_view.call_deferred()
+		_fill_view.call_deferred()
 
 
 static func create() -> MinimapWindow:
@@ -222,6 +233,13 @@ func build_extras() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_view = get_node(VIEW)
+	_backdrop = UiNodeCanvas.pooled_rect(_view)
+	_left_margin = UiNodeCanvas.pooled_rect(_view)
+	_right_margin = UiNodeCanvas.pooled_rect(_view)
+	_canvas_rect = UiNodeCanvas.pooled_texture(_view)
+	_canvas_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_canvas_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_canvas_rect.texture = _canvas_part
 	_bt_map = get_node(BT_MAP)
 	_bt_map.pressed.connect(world_map_requested.emit)
 	_bt_max = get_node(BT_MAX)
@@ -506,25 +524,21 @@ func _place_texts(street_width: int) -> void:
 	(get_node(BAR_MAP_NAME) as UiText).text = _map_name()
 
 
-## The view: the backdrop, the margins, the canvas from the scroll, then the markers.
-func _add_view() -> void:
+## Fills the view: the backdrop, the margins, the canvas from the scroll, then the markers (the pool's extras hidden).
+func _fill_view() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_view)
+	_shown_markers = 0
 	var minimap: MinimapData = map_data.minimap if map_data != null else null
 	if minimap == null:
+		UiNodeCanvas.hide_from(_view, 0)
 		return
 	var view_height: float = _view_size.y
 	var canvas_left: float = _canvas_x - SIDE
-	UiNodeCanvas.rect(_view, Rect2(Vector2.ZERO, _view.size), BACKDROP)
-	UiNodeCanvas.rect(_view, Rect2(0, 0, canvas_left, view_height), MARGIN)
+	UiNodeCanvas.show_rect(_backdrop, Rect2(Vector2.ZERO, _view.size), BACKDROP)
+	UiNodeCanvas.show_rect(_left_margin, Rect2(0, 0, canvas_left, view_height), MARGIN)
 	var canvas_right: float = canvas_left + _view_size.x
-	UiNodeCanvas.rect(_view, Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
-	UiNodeCanvas.region(
-		_view,
-		minimap.canvas.texture,
-		Rect2(canvas_left, 0, _view_size.x, view_height),
-		Rect2(_scroll, _view_size),
-	)
+	UiNodeCanvas.show_rect(_right_margin, Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
+	_show_canvas(minimap.canvas.texture, Rect2(canvas_left, 0, _view_size.x, view_height), Rect2(_scroll, _view_size))
 	var others: Array = get_others.call()
 	for other: Array in others:
 		if other[0] == OTHER_MARKER:
@@ -538,9 +552,29 @@ func _add_view() -> void:
 	for marker: Array in _npc_markers:
 		_add_marker(marker[0], marker[1], minimap)
 	_add_marker("user", _user, minimap)
+	for index: int in range(_shown_markers, _markers.size()):
+		_markers[index].visible = false
 
 
-## Marker [param marker_name] bottom-centered on world point [param world].
+## The [param source] part of [param picture] over [param area] (an atlas frame's part is taken from its sheet), as
+## [method UiNodeCanvas.region] draws it.
+func _show_canvas(picture: Texture2D, area: Rect2, source: Rect2) -> void:
+	var atlas := picture as AtlasTexture
+	if atlas != null:
+		_canvas_part.atlas = atlas.atlas
+		_canvas_part.region = Rect2(atlas.region.position + source.position, source.size)
+	else:
+		_canvas_part.atlas = picture
+		_canvas_part.region = source
+	_canvas_rect.flip_h = area.size.x < 0.0
+	_canvas_rect.flip_v = area.size.y < 0.0
+	_canvas_rect.position = area.position
+	_canvas_rect.size = area.size.abs()
+	_canvas_rect.visible = true
+
+
+## Marker [param marker_name] bottom-centered on world point [param world]: the next pooled marker node (one more is
+## made when the pool runs out).
 func _add_marker(marker_name: String, world: Vector2i, minimap: MinimapData) -> void:
 	var texture: Texture2D = _get_marker(marker_name)
 	if texture == null:
@@ -551,7 +585,10 @@ func _add_marker(marker_name: String, world: Vector2i, minimap: MinimapData) -> 
 	var marker_size := Vector2i(texture.get_size())
 	@warning_ignore("integer_division")
 	var at := Vector2i(_canvas_x - SIDE + point.x - marker_size.x / 2, point.y - marker_size.y)
-	UiNodeCanvas.texture(_view, texture, Vector2(at))
+	if _shown_markers == _markers.size():
+		_markers.append(UiNodeCanvas.pooled_texture(_view))
+	UiNodeCanvas.show_texture(_markers[_shown_markers], texture, Vector2(at))
+	_shown_markers += 1
 
 
 func _get_marker(marker_name: String) -> Texture2D:
