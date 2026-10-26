@@ -112,14 +112,14 @@ func test_key_binding_changes_and_unbinds() -> void:
 	var bindings: Dictionary = session.character.key_settings.presets[0].bindings
 	harness.send(
 		session,
-		Packet.change_key_map(0, { 2: [KeyMapData.Type.SKILL, RECOVERY], 3: [0, 0] }),
+		KeyMapPackets.change_key_map(0, { 2: [KeyMapData.Type.SKILL, RECOVERY], 3: [0, 0] }),
 	)
 	assert_eq(harness.step(session), [] as Array[Dictionary], "no answer")
 	assert_eq(bindings[2], [KeyMapData.Type.SKILL, RECOVERY])
 	assert_false(bindings.has(3))
 	# A right-hand alias and an unknown code are ignored, as is a preset that doesn't exist.
-	harness.send(session, Packet.change_key_map(0, { ScanCodes.RIGHT_SHIFT: [1, 1], 9999: [1, 1] }))
-	harness.send(session, Packet.change_key_map(KeySettingsData.PRESETS + 1, { 2: [1, 1] }))
+	harness.send(session, KeyMapPackets.change_key_map(0, { ScanCodes.RIGHT_SHIFT: [1, 1], 9999: [1, 1] }))
+	harness.send(session, KeyMapPackets.change_key_map(KeySettingsData.PRESETS + 1, { 2: [1, 1] }))
 	harness.step(session)
 	assert_false(bindings.has(ScanCodes.RIGHT_SHIFT))
 	assert_false(bindings.has(9999))
@@ -128,10 +128,10 @@ func test_key_binding_changes_and_unbinds() -> void:
 
 func test_key_preset_selection() -> void:
 	var session: ClientSession = harness.join("Presets", Helpers.HENESYS)
-	harness.send(session, Packet.select_key_preset(2))
-	assert_eq(harness.step(session), [Packet.key_preset(2)] as Array[Dictionary])
+	harness.send(session, KeyMapPackets.select_key_preset(2))
+	assert_eq(harness.step(session), [KeyMapPackets.key_preset(2)] as Array[Dictionary])
 	assert_eq(session.character.key_settings.active, 2)
-	harness.send(session, Packet.select_key_preset(KeySettingsData.PRESETS))
+	harness.send(session, KeyMapPackets.select_key_preset(KeySettingsData.PRESETS))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.key_settings.active, 2)
 
@@ -141,11 +141,11 @@ func test_quick_slot_keys_need_the_full_set() -> void:
 	var keys: Array[int] = []
 	for index: int in KeyMapData.CLASSIC_QUICK_SLOTS.size():
 		keys.append(59 + index)
-	harness.send(session, Packet.change_quick_slot_keys(keys))
+	harness.send(session, KeyMapPackets.change_quick_slot_keys(keys))
 	harness.step(session)
 	assert_eq(session.character.key_settings.quick_slot_keys, keys)
 	var short: Array[int] = [2, 3]
-	harness.send(session, Packet.change_quick_slot_keys(short))
+	harness.send(session, KeyMapPackets.change_quick_slot_keys(short))
 	harness.step(session)
 	assert_eq(session.character.key_settings.quick_slot_keys, keys)
 

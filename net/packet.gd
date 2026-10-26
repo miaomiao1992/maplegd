@@ -674,27 +674,6 @@ static func ability_up(stat: String, amount: int) -> Dictionary:
 	return { "op": ABILITY_UP, "stat": stat, "amount": amount }
 
 
-## [param settings] travel as plain data ([method KeySettingsData.to_data]).
-static func key_map(settings: KeySettingsData) -> Dictionary:
-	return { "op": KEY_MAP, "settings": settings.to_data() }
-
-
-static func change_key_map(preset: int, changes: Dictionary) -> Dictionary:
-	return { "op": CHANGE_KEY_MAP, "preset": preset, "changes": changes }
-
-
-static func select_key_preset(preset: int) -> Dictionary:
-	return { "op": SELECT_KEY_PRESET, "preset": preset }
-
-
-static func key_preset(preset: int) -> Dictionary:
-	return { "op": KEY_PRESET, "preset": preset }
-
-
-static func change_quick_slot_keys(keys: Array[int]) -> Dictionary:
-	return { "op": CHANGE_QUICK_SLOT_KEYS, "keys": keys }
-
-
 static func portable_storage(slot: int) -> Dictionary:
 	return { "op": PORTABLE_STORAGE, "slot": slot }
 

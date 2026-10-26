@@ -860,7 +860,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	)
 	# Like CW, the key settings come once, with the first stage (not again on every map change).
 	if first_stage:
-		session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
+		session.send_to_client(KeyMapPackets.key_map(session.character.key_settings.copy()))
 	# The daily report count and the open byte (social.md "Report" 7; when live sends them is M).
 	reports.send_state(session)
 	# Whether the dev tools are open to it, and its switches.
@@ -1091,7 +1091,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			var preset: int = int(message.get("preset", -1))
 			if preset >= 0 and preset < KeySettingsData.PRESETS:
 				session.character.key_settings.active = preset
-				session.send_to_client(Packet.key_preset(preset))
+				session.send_to_client(KeyMapPackets.key_preset(preset))
 		Packet.SET_PET_POTION:
 			_set_pet_potion(session, int(message.get("kind", -1)), int(message.get("item_id", 0)))
 		Packet.CHANGE_QUICK_SLOT_KEYS:

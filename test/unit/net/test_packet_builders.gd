@@ -274,7 +274,7 @@ func test_character_list_stamps_the_server_clock() -> void:
 
 
 func test_key_map_sends_plain_settings() -> void:
-	var message: Dictionary = Packet.key_map(KeySettingsData.classic())
+	var message: Dictionary = KeyMapPackets.key_map(KeySettingsData.classic())
 	var settings: Dictionary = message["settings"]
 	assert_eq(
 		settings.keys(),

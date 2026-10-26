@@ -92,28 +92,28 @@ func bind_hud() -> void:
 	)
 	hud.quick_slot.bindings_dropped.connect(
 		func(changes: Dictionary) -> void:
-			send(Packet.change_key_map(hud.key_router.settings.active, changes)),
+			send(KeyMapPackets.change_key_map(hud.key_router.settings.active, changes)),
 	)
 	hud.quick_slot.pad_bindings_dropped.connect(
 		func(changes: Dictionary) -> void:
-			send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
+			send(KeyMapPackets.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
 	)
 	hud.key_binding_window.changes_confirmed.connect(
 		func(preset: int, changes: Dictionary) -> void:
-			send(Packet.change_key_map(preset, changes)),
+			send(KeyMapPackets.change_key_map(preset, changes)),
 	)
 	hud.key_binding_window.preset_wanted.connect(
 		func(preset: int) -> void:
-			send(Packet.select_key_preset(preset)),
+			send(KeyMapPackets.select_key_preset(preset)),
 	)
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
-		send(Packet.change_quick_slot_keys(keys))
+		send(KeyMapPackets.change_quick_slot_keys(keys))
 	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
 	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.preset_wanted.connect(
 		func(preset: int) -> void:
-			send(Packet.select_key_preset(preset)),
+			send(KeyMapPackets.select_key_preset(preset)),
 	)
 	hud.skill_window.sp_requested.connect(
 		func(skill_id: int, count: int) -> void:
@@ -180,7 +180,7 @@ func _apply_key_map(message: Dictionary) -> void:
 				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
 					changes[scan] = [KeyMapData.Type.SKILL, field.player_skill_keys[key]]
 					settings.get_active().bindings[scan] = changes[scan]
-		send(Packet.change_key_map(settings.active, changes))
+		send(KeyMapPackets.change_key_map(settings.active, changes))
 	hud.key_router.settings = settings
 	if hud.equipment_window != null:
 		hud.equipment_window.pet_potions = settings.pet_potions.duplicate()
