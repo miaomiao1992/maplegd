@@ -684,14 +684,6 @@ static func cash_shop_event(action: int, extra: Dictionary = { }) -> Dictionary:
 	return _with_action(CASH_SHOP_EVENT, action, extra)
 
 
-static func pet(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(PET, action, extra)
-
-
-static func pet_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(PET_EVENT, action, extra)
-
-
 static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
 	return { "op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot }
 
@@ -779,10 +771,6 @@ static func weather(item_id: int, character_name: String = "", text: String = ""
 
 static func auto_screenshot(delay_ms: int) -> Dictionary:
 	return { "op": AUTO_SCREENSHOT, "delay_ms": delay_ms }
-
-
-static func set_pet_potion(kind: int, item_id: int) -> Dictionary:
-	return { "op": SET_PET_POTION, "kind": kind, "item_id": item_id }
 
 
 static func skill_up(skill_id: int, count: int) -> Dictionary:

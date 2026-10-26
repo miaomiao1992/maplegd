@@ -169,7 +169,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Pets.Action.POUCH:
 			session.character.item_pouch = bool(message.get("on", true))
 			session.send_to_client(
-				Packet.pet_event(
+				PetPackets.pet_event(
 					Pets.Event.POUCH,
 					{ "on": session.character.item_pouch, "sync": bool(message.get("sync", false)) },
 				)
@@ -211,7 +211,7 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 		reason = Pets.Hidden.MAP
 	if reason >= 0:
 		session.send_to_client(
-			Packet.pet_event(Pets.Event.HIDDEN, { "character_id": character.id, "reason": reason, "slot": slot })
+			PetPackets.pet_event(Pets.Event.HIDDEN, { "character_id": character.id, "reason": reason, "slot": slot })
 		)
 		GameServer.unlock(session)
 		return
@@ -227,11 +227,11 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	pet["summoned"] = true
 	var shown: Dictionary = get_remote_info(character)
 	shown.merge({ "character_id": character.id, "slot": slot, "first": first, "pet": pet.duplicate() })
-	session.send_to_client(Packet.pet_event(Pets.Event.SHOWN, shown))
+	session.send_to_client(PetPackets.pet_event(Pets.Event.SHOWN, shown))
 	if session.field != null:
 		var others: Dictionary = get_remote_info(character)
 		others["character_id"] = character.id
-		session.field.broadcast_others(session, Packet.pet_event(Pets.Event.SHOWN, others))
+		session.field.broadcast_others(session, PetPackets.pet_event(Pets.Event.SHOWN, others))
 	GameServer.unlock(session)
 	# The first summon of a new pet (closeness 0, a pet that can be revived) gets Cloy's intro.
 	var data: PetData = Assets.pet(int(entry[0]))
@@ -255,9 +255,9 @@ static func put_away(session: ClientSession, reason: int, expired: bool = false)
 		"expired": expired,
 	}
 	character.pet_slot = 0
-	session.send_to_client(Packet.pet_event(Pets.Event.HIDDEN, hidden))
+	session.send_to_client(PetPackets.pet_event(Pets.Event.HIDDEN, hidden))
 	if session.field != null:
-		session.field.broadcast_others(session, Packet.pet_event(Pets.Event.HIDDEN, hidden))
+		session.field.broadcast_others(session, PetPackets.pet_event(Pets.Event.HIDDEN, hidden))
 
 
 ## The pet's movement path (its last element is where it is now), relayed to the others in the map.
@@ -274,7 +274,7 @@ static func _move(session: ClientSession, message: Dictionary) -> void:
 	if session.field != null:
 		session.field.broadcast_others(
 			session,
-			Packet.pet_event(Pets.Event.MOVED, { "character_id": character.id, "path": path }),
+			PetPackets.pet_event(Pets.Event.MOVED, { "character_id": character.id, "path": path }),
 		)
 
 
@@ -318,7 +318,7 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 		GameServer.unlock(session)
 		return
 	if not food_fits(food, pet_id):
-		session.send_to_client(Packet.pet_event(Pets.Event.NO_FOOD_PET, { }))
+		session.send_to_client(PetPackets.pet_event(Pets.Event.NO_FOOD_PET, { }))
 		GameServer.unlock(session)
 		return
 	GameServer.consume(session, food_tab, slot)
@@ -373,9 +373,9 @@ static func _react(
 		"level": int(get_pet(session.character).get("level", 1)),
 	}
 	if session.field != null:
-		session.field.broadcast(Packet.pet_event(Pets.Event.REACTION, event))
+		session.field.broadcast(PetPackets.pet_event(Pets.Event.REACTION, event))
 	else:
-		session.send_to_client(Packet.pet_event(Pets.Event.REACTION, event))
+		session.send_to_client(PetPackets.pet_event(Pets.Event.REACTION, event))
 
 
 ## Changes the summoned pet's closeness by [param amount] (0 to [constant MAX_CLOSENESS]): the owner sees the
@@ -392,9 +392,9 @@ static func add_closeness(server: GameServer, session: ClientSession, amount: in
 	var level: int = get_level(after)
 	var gained: bool = level > int(pet.get("level", 1))
 	pet["level"] = level
-	session.send_to_client(Packet.pet_event(Pets.Event.CLOSENESS, { "amount": after - before }))
+	session.send_to_client(PetPackets.pet_event(Pets.Event.CLOSENESS, { "amount": after - before }))
 	if gained and session.field != null:
-		session.field.broadcast(Packet.pet_event(Pets.Event.LEVEL_UP, { "character_id": session.character.id }))
+		session.field.broadcast(PetPackets.pet_event(Pets.Event.LEVEL_UP, { "character_id": session.character.id }))
 	send_pet_item(session)
 	# Only a level is worth a save of its own; the autosave and leaving the game keep the rest.
 	if gained:
@@ -447,14 +447,14 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 		return
 	var trimmed: String = new_name.strip_edges()
 	if not Pets.is_valid_name(trimmed):
-		session.send_to_client(Packet.pet_event(Pets.Event.BAD_NAME, { }))
+		session.send_to_client(PetPackets.pet_event(Pets.Event.BAD_NAME, { }))
 		return
 	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["name"] = trimmed
 	send_pet_item(session)
 	var event: Dictionary = { "character_id": character.id, "name": trimmed }
 	if session.field != null:
-		session.field.broadcast(Packet.pet_event(Pets.Event.NAME, event))
+		session.field.broadcast(PetPackets.pet_event(Pets.Event.NAME, event))
 	server.save_character(session)
 
 
@@ -475,13 +475,13 @@ static func _add_skill(server: GameServer, session: ClientSession, slot: int) ->
 		pet.is_empty() or flag == 0 or get_pet_id(character) == NO_SKILL_PET or skill & flag
 		or (item_id == EXPANDED_AUTO_MOVE_ITEM and not skill & Pets.SKILL_DROP_SWEEP)
 	):
-		session.send_to_client(Packet.pet_event(Pets.Event.NO_SKILL_PET, { }))
+		session.send_to_client(PetPackets.pet_event(Pets.Event.NO_SKILL_PET, { }))
 		return
 	GameServer.consume(session, ItemData.Tab.CASH, slot)
 	pet["skill"] = skill | flag
 	send_pet_item(session)
 	session.send_to_client(
-		Packet.pet_event(Pets.Event.SKILL_ADDED, { "item_id": item_id, "name": str(pet.get("name", "")) })
+		PetPackets.pet_event(Pets.Event.SKILL_ADDED, { "item_id": item_id, "name": str(pet.get("name", "")) })
 	)
 	server.save_character(session)
 

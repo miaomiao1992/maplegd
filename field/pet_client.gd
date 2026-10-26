@@ -183,18 +183,18 @@ func use_pet_item(cash_slot: int, item_id: int) -> void:
 		_use_name_tag(cash_slot)
 		return
 	if item_id == Pets.WATER_OF_LIFE:
-		send(Packet.pet(Pets.Action.REVIVE, { "slot": cash_slot }))
+		send(PetPackets.pet(Pets.Action.REVIVE, { "slot": cash_slot }))
 		return
 	if not Pets.is_pet(item_id):
 		if local_view == null:
 			hud.show_notice(NO_SKILL_PET)
 		else:
-			send(Packet.pet(Pets.Action.SKILL, { "slot": cash_slot }))
+			send(PetPackets.pet(Pets.Action.SKILL, { "slot": cash_slot }))
 		return
 	if not field.hud.exclusive_gate.can_send(field.player_stats.hp > 0, 200):
 		return
 	field.hud.exclusive_gate.begin(field.player_stats.hp > 0, 200)
-	send(Packet.pet(Pets.Action.SUMMON, { "slot": cash_slot }))
+	send(PetPackets.pet(Pets.Action.SUMMON, { "slot": cash_slot }))
 
 
 ## The Name Tag: a pet with its own name asks first (SP 1115); then the name (SP 1116) and its confirmation (SP 1120).
@@ -214,7 +214,7 @@ func _use_name_tag(cash_slot: int) -> void:
 				hud.ask_yes_no(
 					NAME_CONFIRM % new_name,
 					func() -> void:
-						send(Packet.pet(Pets.Action.NAME, { "slot": cash_slot, "name": new_name })),
+						send(PetPackets.pet(Pets.Action.NAME, { "slot": cash_slot, "name": new_name })),
 				),
 		)
 	var kind_name: String = local_view.data.pet_name if local_view.data != null else ""
@@ -255,7 +255,7 @@ func feed(use_slot: int, item_id: int) -> void:
 	elif local_view != null:
 		# A 212xxxx food: the pet plays its eat action at once (pets.md "Commands and food" 2; audit P56-13).
 		local_view.play_reaction(&"eat")
-	send(Packet.pet(Pets.Action.FEED, { "slot": use_slot, "item_id": item_id }))
+	send(PetPackets.pet(Pets.Action.FEED, { "slot": use_slot, "item_id": item_id }))
 
 
 ## A line the owner typed in map chat, checked as a command (pets.md "Commands and food" 1): the pet must have stood
@@ -279,7 +279,7 @@ func try_command(text: String) -> void:
 		if level < int(entry.get("l0", 0)) or level > int(entry.get("l1", 0)):
 			continue
 		if (entry.get("words", PackedStringArray()) as PackedStringArray).has(line):
-			send(Packet.pet(Pets.Action.COMMAND, { "index": index, "named": named }))
+			send(PetPackets.pet(Pets.Action.COMMAND, { "index": index, "named": named }))
 			return
 
 
@@ -294,7 +294,7 @@ func bind_hud() -> void:
 			# A new potion explains itself (SP 2416 / 2417, type 11).
 			if item_id != 0:
 				hud.chat_log.add_line(POTION_SET[kind], ChatType.SYSTEM)
-			send(Packet.set_pet_potion(kind, item_id)),
+			send(PetPackets.set_pet_potion(kind, item_id)),
 	)
 	hud.item_window.pet_item_used.connect(use_pet_item)
 	hud.item_window.pet_food_used.connect(feed)
@@ -539,7 +539,7 @@ func _check_potion(kind: int, now_ms: int, incoming: int) -> PotionCheck:
 		return PotionCheck.REFUSED
 	hud.item_window.gate.pending = true
 	Sfx.play_item_use(field, item_id)
-	send(Packet.pet(Pets.Action.POTION, { "slot": int(slots[0]), "item_id": item_id }))
+	send(PetPackets.pet(Pets.Action.POTION, { "slot": int(slots[0]), "item_id": item_id }))
 	# A send resets the "none left" timer, so running out warns at once (CW −1).
 	_none_left_ms = TIMER_RESET
 	if kind == POTION_MP:
@@ -557,7 +557,7 @@ func flush_path() -> void:
 	_controller.path.elements.clear()
 	_controller.path.time_ms = 0
 	if not sent.is_empty():
-		send(Packet.pet(Pets.Action.MOVE, { "path": sent }))
+		send(PetPackets.pet(Pets.Action.MOVE, { "path": sent }))
 
 
 func _show_local(message: Dictionary) -> void:
@@ -740,7 +740,7 @@ func _try_pick_up(now_ms: int) -> void:
 		if now_ms < int(_pick_retry_ms.get(drop.id, 0)) or not field.may_pick_up(drop):
 			continue
 		_pick_retry_ms[drop.id] = now_ms + PICK_RETRY_MS
-		send(Packet.pet(Pets.Action.PICKUP, { "id": drop.id }))
+		send(PetPackets.pet(Pets.Action.PICKUP, { "id": drop.id }))
 		return
 
 

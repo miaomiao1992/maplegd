@@ -562,7 +562,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 			if moved.has(-Pets.get_equip_position()):
 				broadcast_others(
 					session,
-					Packet.pet_event(
+					PetPackets.pet_event(
 						Pets.Event.EQUIP,
 						{
 							"character_id": character.id,

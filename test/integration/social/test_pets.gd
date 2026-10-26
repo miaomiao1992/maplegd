@@ -30,7 +30,7 @@ func everyone() -> Array[ClientSession]:
 
 
 func act(action: int, extra: Dictionary = { }) -> Array:
-	return Social.exchange(harness, owner_session, Packet.pet(action, extra), everyone())
+	return Social.exchange(harness, owner_session, PetPackets.pet(action, extra), everyone())
 
 
 func summon() -> Array:
@@ -190,7 +190,7 @@ func test_feeding_a_hungry_pet_fills_it_and_raises_closeness() -> void:
 	assert_eq(int(pet()["level"]), 2)
 	assert_eq(
 		pet_events(replies[0], Pets.Event.CLOSENESS),
-		[Packet.pet_event(Pets.Event.CLOSENESS, { "amount": 1 })],
+		[PetPackets.pet_event(Pets.Event.CLOSENESS, { "amount": 1 })],
 	)
 	assert_eq(pet_events(replies[1], Pets.Event.LEVEL_UP).size(), 1, "everyone sees the level up")
 
@@ -254,7 +254,7 @@ func test_closeness_is_capped_and_levels_up() -> void:
 func test_the_item_pouch_toggle_echoes() -> void:
 	var replies: Array = act(Pets.Action.POUCH, { "on": false, "sync": true })
 	assert_false(owner_session.character.item_pouch)
-	assert_eq(replies[0], [Packet.pet_event(Pets.Event.POUCH, { "on": false, "sync": true })])
+	assert_eq(replies[0], [PetPackets.pet_event(Pets.Event.POUCH, { "on": false, "sync": true })])
 
 
 func test_a_name_tag_renames_the_pet() -> void:
@@ -266,7 +266,7 @@ func test_a_name_tag_renames_the_pet() -> void:
 	assert_eq(
 		pet_events(replies[1], Pets.Event.NAME),
 		[
-			Packet.pet_event(
+			PetPackets.pet_event(
 				Pets.Event.NAME,
 				{ "character_id": owner_session.character.id, "name": "Kit Kat" },
 			)
@@ -293,7 +293,7 @@ func test_a_skill_item_adds_its_flag_once() -> void:
 	assert_eq(int(pet()["skill"]), Pets.SKILL_PICKUP_ITEM | Pets.SKILL_CONSUME_HP)
 	assert_eq(
 		pet_events(replies[0], Pets.Event.SKILL_ADDED),
-		[Packet.pet_event(Pets.Event.SKILL_ADDED, { "item_id": 5190000, "name": "Brown Kitty" })],
+		[PetPackets.pet_event(Pets.Event.SKILL_ADDED, { "item_id": 5190000, "name": "Brown Kitty" })],
 	)
 	replies = act(Pets.Action.SKILL, { "slot": item })
 	assert_eq(pet_events(replies[0], Pets.Event.NO_SKILL_PET).size(), 1)
@@ -311,7 +311,7 @@ func test_the_hp_pouch_uses_a_potion_only_with_the_skill() -> void:
 	var potion: int = Social.give(owner_session, Social.RED_POTION, 5)
 	summon()
 	owner_session.character.stats.hp = 10
-	var message: Dictionary = Packet.pet(
+	var message: Dictionary = PetPackets.pet(
 		Pets.Action.POTION,
 		{ "slot": potion, "item_id": Social.RED_POTION },
 	)

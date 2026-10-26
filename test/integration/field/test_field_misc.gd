@@ -102,27 +102,27 @@ func test_saved_effect_item_comes_back_on_entry() -> void:
 func test_pet_potion_setting() -> void:
 	var session: ClientSession = harness.join("Owner", Helpers.HENESYS)
 	var potions: Array[int] = session.character.key_settings.pet_potions
-	harness.send(session, Packet.set_pet_potion(0, 2000000))
-	harness.send(session, Packet.set_pet_potion(1, 2000003))
+	harness.send(session, PetPackets.set_pet_potion(0, 2000000))
+	harness.send(session, PetPackets.set_pet_potion(1, 2000003))
 	harness.step(session)
 	assert_eq(potions, [2000000, 2000003] as Array[int])
-	harness.send(session, Packet.set_pet_potion(0, 2000003))
-	harness.send(session, Packet.set_pet_potion(0, 1302000))
-	harness.send(session, Packet.set_pet_potion(2, 2000000))
+	harness.send(session, PetPackets.set_pet_potion(0, 2000003))
+	harness.send(session, PetPackets.set_pet_potion(0, 1302000))
+	harness.send(session, PetPackets.set_pet_potion(2, 2000000))
 	harness.step(session)
 	assert_eq(
 		potions,
 		[2000000, 2000003] as Array[int],
 		"an MP potion, a sword and a bad kind are refused",
 	)
-	harness.send(session, Packet.set_pet_potion(1, 0))
+	harness.send(session, PetPackets.set_pet_potion(1, 0))
 	harness.step(session)
 	assert_eq(potions, [2000000, 0] as Array[int])
 
 
 func test_pet_pouch_needs_a_pet() -> void:
 	var session: ClientSession = harness.join("Petless", Helpers.HENESYS, null, [], { 2000000: 3 })
-	harness.send(session, Packet.pet(Pets.Action.POTION, { "slot": 1, "item_id": 2000000 }))
+	harness.send(session, PetPackets.pet(Pets.Action.POTION, { "slot": 1, "item_id": 2000000 }))
 	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
 	assert_eq(session.character.inventory.count_item(2000000), 3)
 

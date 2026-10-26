@@ -893,7 +893,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 				"pet": pet.duplicate(),
 			}
 		)
-		session.send_to_client(Packet.pet_event(Pets.Event.SHOWN, shown))
+		session.send_to_client(PetPackets.pet_event(Pets.Event.SHOWN, shown))
 	# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 	if first_stage:
 		ServerBuffs.send_all(self, session)
