@@ -7,12 +7,6 @@
 class_name ServerPlayerShops
 extends RefCounted
 
-## Aliases of [PlayerShops] kept for the tests and files being edited elsewhere.
-const SETUP: int = PlayerShops.SETUP
-const OPEN: int = PlayerShops.OPEN
-const PERMIT_LISTINGS: Dictionary[int, int] = PlayerShops.PERMIT_LISTINGS
-const MAX_TOTAL_PRICE: int = PlayerShops.MAX_TOTAL_PRICE
-
 
 class Shop:
 	var id: int = 0

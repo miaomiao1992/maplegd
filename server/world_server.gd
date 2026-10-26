@@ -11,9 +11,6 @@ const DEFAULT_ID: int = 80
 const DEFAULT_NAME: String = "Windia"
 const DEFAULT_CHANNELS: int = 40
 const LOCAL_CHANNELS: int = 4
-## The channel change refusals ([constant Packet.CHANNEL_REFUSED]; kept for the tests).
-const REFUSED: int = Packet.CHANNEL_REFUSED
-const REFUSED_ON_MAP: int = Packet.CHANNEL_REFUSED_ON_MAP
 
 var id: int = 0
 var world_name: String = ""

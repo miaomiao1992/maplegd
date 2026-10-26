@@ -5,10 +5,6 @@
 class_name ServerEffectItems
 extends RefCounted
 
-## Aliases of [EffectItems] kept for the tests and files being edited elsewhere.
-const RECORD: int = EffectItems.RECORD
-const KEY: String = EffectItems.KEY
-
 
 ## The request ([constant Packet.EFFECT_ITEM_USE]: "item_id", 0 to turn it off).
 static func use(session: ClientSession, message: Dictionary) -> void:

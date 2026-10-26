@@ -9,19 +9,6 @@
 class_name ServerCrafting
 extends RefCounted
 
-## Aliases of [Crafting] kept for the tests and files being edited elsewhere.
-const START: int = Crafting.START
-const CANCEL: int = Crafting.CANCEL
-const FINISH: int = Crafting.FINISH
-const SUCCESS: int = Crafting.SUCCESS
-const UNKNOWN: int = Crafting.UNKNOWN
-const TRY_AGAIN: int = Crafting.TRY_AGAIN
-const MATERIALS: int = Crafting.MATERIALS
-const BUSY: int = Crafting.BUSY
-const SKILL_LEVEL: int = Crafting.SKILL_LEVEL
-const MESOS: int = Crafting.MESOS
-const NOT_NEAR: int = Crafting.NOT_NEAR
-
 ## Slack on the finish request against ProcessTimeMS (the client counts on its own clock).
 const FINISH_SLACK_MS: int = 200
 

@@ -3,9 +3,6 @@
 class_name ServerParty
 extends RefCounted
 
-## Aliases of [Parties] kept for the tests and files being edited elsewhere.
-const OFFLINE: int = Parties.OFFLINE
-
 const MAX_MEMBERS: int = 6
 
 var id: int = 0

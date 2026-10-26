@@ -41,16 +41,6 @@ const CONTRACT_GRADE_UPDATE: int = 71
 const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
 
 
-## The record's keys and values ([method QuestRecords.parse_ex]; kept for the tests).
-static func parse(text: String) -> Dictionary:
-	return QuestRecords.parse_ex(text)
-
-
-## [param values] as the record's text ([method QuestRecords.format_ex]; kept for the tests).
-static func format(values: Dictionary) -> String:
-	return QuestRecords.format_ex(values)
-
-
 ## [param town]'s {"state", "grade", "contribution"} in record text [param text].
 static func get_town(text: String, town: int) -> Dictionary:
 	var values: Dictionary = QuestRecords.parse_ex(text)

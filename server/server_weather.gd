@@ -5,10 +5,6 @@
 class_name ServerWeather
 extends RefCounted
 
-## Aliases of [WeatherItems] kept for the tests and files being edited elsewhere.
-const DURATION_S: int = WeatherItems.DURATION_S
-const MAX_LENGTH: int = WeatherItems.MAX_LENGTH
-
 
 ## A weather item use from [param session] ([constant Packet.WEATHER_USE]: "slot", "item_id", "text").
 static func use(server: GameServer, session: ClientSession, message: Dictionary) -> void:

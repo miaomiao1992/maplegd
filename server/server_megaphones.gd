@@ -7,12 +7,6 @@
 class_name ServerMegaphones
 extends RefCounted
 
-## Aliases of [Megaphones] kept for the tests and files being edited elsewhere.
-const KIND_MEGAPHONE: int = Megaphones.KIND_MEGAPHONE
-const KIND_SUPER: int = Megaphones.KIND_SUPER
-const KIND_ITEM: int = Megaphones.KIND_ITEM
-const MAX_LENGTH: int = Megaphones.MAX_LENGTH
-
 
 ## A megaphone request from [param session] ([constant Packet.MEGAPHONE]: "slot", "item_id", "text", "whisper"; an
 ## item megaphone's "lines" and "links", [tab, slot] each or empty).

@@ -10,45 +10,6 @@
 class_name ServerHousing
 extends RefCounted
 
-## Aliases of [Housing] kept for the tests and files being edited elsewhere.
-const ACCESS_LOCKED: int = Housing.ACCESS_LOCKED
-const ACCESS_PASSWORD: int = Housing.ACCESS_PASSWORD
-const ACCESS_OPEN: int = Housing.ACCESS_OPEN
-const LIST_SOCIAL: int = Housing.LIST_SOCIAL
-const LIST_SEARCH: int = Housing.LIST_SEARCH
-const VISIT: int = Housing.VISIT
-const LIKE: int = Housing.LIKE
-const MANAGE_SAVE: int = Housing.MANAGE_SAVE
-const KICK_ALL: int = Housing.KICK_ALL
-const DECORATION_SAVE: int = Housing.DECORATION_SAVE
-const EDIT_MODE: int = Housing.EDIT_MODE
-const EVENT_RESULT: int = Housing.EVENT_RESULT
-const EVENT_HOUSE_INFO: int = Housing.EVENT_HOUSE_INFO
-const EVENT_NEIGHBOR_LIST: int = Housing.EVENT_NEIGHBOR_LIST
-const EVENT_LAYOUT: int = Housing.EVENT_LAYOUT
-const EVENT_EDIT_STATE: int = Housing.EVENT_EDIT_STATE
-const RESULT_OK: int = Housing.RESULT_OK
-const RESULT_NOT_ACCEPTING: int = Housing.RESULT_NOT_ACCEPTING
-const RESULT_CANNOT_ENTER: int = Housing.RESULT_CANNOT_ENTER
-const RESULT_DEAD: int = Housing.RESULT_DEAD
-const RESULT_NO_HOUSE: int = Housing.RESULT_NO_HOUSE
-const RESULT_REMOVE_ITEMS: int = Housing.RESULT_REMOVE_ITEMS
-const RESULT_OWN_HOUSE_LIKE: int = Housing.RESULT_OWN_HOUSE_LIKE
-const RESULT_LIKED_TODAY: int = Housing.RESULT_LIKED_TODAY
-const RESULT_HOUSE_GONE: int = Housing.RESULT_HOUSE_GONE
-const RESULT_ONLY_OWN_HOUSE: int = Housing.RESULT_ONLY_OWN_HOUSE
-const RESULT_BAD_NAME: int = Housing.RESULT_BAD_NAME
-const RESULT_BAD_PASSWORD: int = Housing.RESULT_BAD_PASSWORD
-const RESULT_NOT_YOUR_CHARACTER: int = Housing.RESULT_NOT_YOUR_CHARACTER
-const RESULT_KICKED: int = Housing.RESULT_KICKED
-const RESULT_DECORATE_OWN: int = Housing.RESULT_DECORATE_OWN
-const RESULT_NOT_PLACEABLE: int = Housing.RESULT_NOT_PLACEABLE
-const RESULT_OUTSIDE_AREA: int = Housing.RESULT_OUTSIDE_AREA
-const RESULT_CATEGORY_FULL: int = Housing.RESULT_CATEGORY_FULL
-const RESULT_NOT_ENOUGH_ITEMS: int = Housing.RESULT_NOT_ENOUGH_ITEMS
-const RESULT_TOO_MANY: int = Housing.RESULT_TOO_MANY
-const RESULT_SAVED: int = Housing.RESULT_SAVED
-
 const PRICE: int = 15000
 const TOWN_MAPS: Dictionary[int, int] = { Citizenship.HENESYS: 88000000, Citizenship.KERNING: 88001000 }
 ## The town maps a house's out portal leads to (its map's returnMap).

@@ -11,20 +11,6 @@
 class_name ServerPets
 extends RefCounted
 
-## Aliases of [Pets] kept for the tests and files being edited elsewhere.
-# gdlint-ignore-next-line constant-name
-const Action = Pets.Action
-# gdlint-ignore-next-line constant-name
-const Event = Pets.Event
-# gdlint-ignore-next-line constant-name
-const Hidden = Pets.Hidden
-# gdlint-ignore-next-line constant-name
-const Reaction = Pets.Reaction
-const PREMIUM_FOOD: int = Pets.PREMIUM_FOOD
-const SKILL_PICKUP_ITEM: int = Pets.SKILL_PICKUP_ITEM
-const SKILL_CONSUME_HP: int = Pets.SKILL_CONSUME_HP
-const NAME_TAG: int = Pets.NAME_TAG
-
 const MAX_LEVEL: int = 30
 const MAX_CLOSENESS: int = 30000
 const MAX_FULLNESS: int = 100
@@ -451,7 +437,7 @@ static func _pickup(session: ClientSession, message: Dictionary) -> void:
 
 ## The Pet Name Tag in Cash slot [param slot] on the summoned pet (pets.md 2c): a name of 1 to
 ## [constant Pets.MAX_NAME_LENGTH] typable characters with at most one space; the tag is used up and everyone sees the
-## new name. A bad name answers [constant Event.BAD_NAME] (SP 1118).
+## new name. A bad name answers [constant Pets.Event.BAD_NAME] (SP 1118).
 static func _rename(server: GameServer, session: ClientSession, slot: int, new_name: String) -> void:
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)

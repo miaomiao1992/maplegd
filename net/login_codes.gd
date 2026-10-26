@@ -34,8 +34,6 @@ enum CreateResult {
 enum DeleteResult {
 	RESERVED = 0,
 	CANCELED = 1,
-	## The old spelling of [constant CANCELED], kept until the tests use it.
-	CANCELLED = 1,
 	DELETED = 2,
 	TOO_SOON = 3,
 	FAILED = 4,

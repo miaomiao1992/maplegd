@@ -6,12 +6,6 @@
 class_name ServerPalettes
 extends RefCounted
 
-## Aliases of [Palettes] kept for the tests and files being edited elsewhere.
-const MYSTERY_PALETTE: int = Palettes.MYSTERY_PALETTE
-const PALETTE_CLEANSER: int = Palettes.PALETTE_CLEANSER
-const NOT_LABEL: String = Palettes.NOT_LABEL
-const NOT_DYED: String = Palettes.NOT_DYED
-
 
 ## Uses the palette in Cash slot [param palette_slot] on Deco slot [param deco_slot].
 static func use(server: GameServer, session: ClientSession, palette_slot: int, deco_slot: int) -> void:

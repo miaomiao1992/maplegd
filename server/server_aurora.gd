@@ -6,11 +6,6 @@
 class_name ServerAurora
 extends RefCounted
 
-## Aliases of [Aurora] kept for the tests and files being edited elsewhere.
-const STAMP: int = Aurora.STAMP
-const PALETTE_COUPON: int = Aurora.PALETTE_COUPON
-const CLEANSER_COUPON: int = Aurora.CLEANSER_COUPON
-
 const MYSTERY_PALETTE: int = 5782002
 const PALETTE_CLEANSER: int = 5782001
 ## The coupons' palettes last this long (Nexon: "resulting item has a 30-day duration").

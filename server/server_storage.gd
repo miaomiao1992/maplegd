@@ -5,9 +5,6 @@
 class_name ServerStorage
 extends RefCounted
 
-## Aliases of [StorageRules] kept for the tests and files being edited elsewhere.
-const DEFAULT_SLOTS: int = StorageRules.DEFAULT_SLOTS
-
 
 ## A new, empty storage: {"slots", "mesos", "items": tab → Array of [item id, count] or [item id, 1, stats]}.
 static func make_storage() -> Dictionary:

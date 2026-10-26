@@ -10,8 +10,6 @@ extends RefCounted
 const EMPTY_FIELD_KEEP_MS: int = 300000
 ## Portal type 0: a spawn point.
 const SPAWN_PORTAL: int = 0
-## The EXP table ([constant ExpTableData.PATH]; kept for the tests).
-const EXP_TABLE_PATH: String = ExpTableData.PATH
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).

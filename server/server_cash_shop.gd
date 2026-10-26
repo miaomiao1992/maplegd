@@ -12,13 +12,6 @@
 class_name ServerCashShop
 extends RefCounted
 
-## Aliases of [CashShopRules] kept for the tests and files being edited elsewhere.
-# gdlint-ignore-next-line constant-name
-const Action = CashShopRules.Action
-# gdlint-ignore-next-line constant-name
-const Event = CashShopRules.Event
-const EXPIRE_KEY: String = CashShopRules.EXPIRE_KEY
-
 ## Buy failure reasons (the spec's reply codes).
 const NOT_ENOUGH: int = 3
 const LOCKER_FULL: int = 10
@@ -40,11 +33,6 @@ const DAY_MS: int = 86400000
 ## The converted catalog ([method CashShopData.get_catalog]; kept for the checkout window).
 static func get_catalog() -> CashShopData:
 	return CashShopData.get_catalog()
-
-
-## The crates' contents ([method Crates.get_crates]; kept for the tests).
-static func get_crates() -> Dictionary:
-	return Crates.get_crates()
 
 
 ## The stage's crate lists (spec 7: per crate the male and the female items, in order): crate id → {"male": [ids],

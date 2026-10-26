@@ -7,22 +7,6 @@
 class_name ServerBeautyAlbum
 extends RefCounted
 
-## Aliases of [BeautyAlbum] kept for the tests and files being edited elsewhere.
-const SAVE: int = BeautyAlbum.SAVE
-const APPLY: int = BeautyAlbum.APPLY
-const DELETE: int = BeautyAlbum.DELETE
-const FILM: int = BeautyAlbum.FILM
-const GAP_MS: int = BeautyAlbum.GAP_MS
-const OK: int = BeautyAlbum.OK
-const NOT_IN_TOWN: int = BeautyAlbum.NOT_IN_TOWN
-const IN_USE: int = BeautyAlbum.IN_USE
-const EMPTY: int = BeautyAlbum.EMPTY
-const NOT_OPEN: int = BeautyAlbum.NOT_OPEN
-const FILMS_FULL: int = BeautyAlbum.FILMS_FULL
-const NO_ITEM: int = BeautyAlbum.NO_ITEM
-const TOO_SOON: int = BeautyAlbum.TOO_SOON
-const FILM_USED: int = BeautyAlbum.FILM_USED
-
 const KEY: String = "beauty_album"
 
 

@@ -6,10 +6,6 @@ class_name ServerShops
 extends RefCounted
 
 const SECONDS_PER_DAY: int = 86400
-## The shop lists ([constant ShopTableData.PATH]; kept for the tests).
-const TABLE_PATH: String = ShopTableData.PATH
-## The most mesos a character may carry ([constant ServerCharacter.MESO_CAP]).
-const MESO_CAP: int = ServerCharacter.MESO_CAP
 
 
 ## The shop lists ([method ShopTableData.get_table]).

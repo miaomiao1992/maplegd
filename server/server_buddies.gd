@@ -10,7 +10,6 @@ extends RefCounted
 const DEFAULT_GROUP: String = Buddies.DEFAULT_GROUP
 const BLACKLIST_CAPACITY: int = Buddies.BLACKLIST_CAPACITY
 const GROUP_NAME_MAX: int = Buddies.GROUP_NAME_MAX
-const OFFLINE: int = Buddies.OFFLINE
 
 ## Job branches (job % 1000 / 100) that are GMs ([method CharacterStats.is_gm]).
 const GM_BRANCHES: Array[int] = [8, 9]

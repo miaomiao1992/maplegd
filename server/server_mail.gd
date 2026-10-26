@@ -5,12 +5,6 @@
 class_name ServerMail
 extends RefCounted
 
-## Aliases of [Mail] kept for the tests and files being edited elsewhere.
-const TYPE_ITEM: int = Mail.TYPE_ITEM
-const TYPE_MESOS: int = Mail.TYPE_MESOS
-const TYPE_EXP: int = Mail.TYPE_EXP
-const TYPE_LETTER: int = Mail.TYPE_LETTER
-
 ## How long new mail stays by default (assumed: 30 days, like the live rewards' "28day(s)" a few days in).
 const DEFAULT_DAYS: int = 30
 const DAY_SECONDS: int = 24 * 60 * 60

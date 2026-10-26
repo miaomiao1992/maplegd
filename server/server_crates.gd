@@ -1,17 +1,12 @@
 ## Opening Mystery Fashion Crates (decomp/spec/items.md "Beauty, crates and stamps" 6): Draw 1 opens one crate, Draw
 ## All up to [constant MAX_DRAW] of the same crate (the clicked stack first, then the others in slot order). Each
 ## needs a free Deco slot (the client asks first, SP 1253). Every crate gives one item of the opener's gender, picked
-## by Nexon's published rates ([method ServerCashShop.get_crates]); its tier (0 common, 1 advanced) is the server's
+## by Nexon's published rates ([method Crates.get_crates]); its tier (0 common, 1 advanced) is the server's
 ## choice: the clone marks the crate's lowest-rate items advanced (the RE's L rule). A won item is exchangeable for
 ## Aurora Stamps until it's worn ([constant Crates.EXCHANGEABLE_KEY] in its data). The result lists the items with their
 ## tiers and the crates left.
 class_name ServerCrates
 extends RefCounted
-
-## Aliases of [Crates] kept for the tests and files being edited elsewhere.
-const NOT_A_CRATE: int = Crates.NOT_A_CRATE
-const NO_ROOM: int = Crates.NO_ROOM
-const EXCHANGEABLE_KEY: String = Crates.EXCHANGEABLE_KEY
 
 const MAX_DRAW: int = 5
 

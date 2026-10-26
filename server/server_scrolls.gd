@@ -6,10 +6,6 @@
 class_name ServerScrolls
 extends RefCounted
 
-## Aliases of [Scrolls] kept for the tests and files being edited elsewhere.
-# gdlint-ignore-next-line constant-name
-const Result = Scrolls.Result
-
 
 ## Handles [param session]'s scroll request ([param message]: "scroll_slot", "tab", "position") in [param field].
 static func use(field: ServerField, session: ClientSession, message: Dictionary) -> void:

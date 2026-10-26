@@ -5,21 +5,6 @@
 class_name LoginServer
 extends RefCounted
 
-## Aliases of [LoginCodes] kept for the tests and files being edited elsewhere.
-# gdlint-ignore-next-line constant-name
-const LoginResult = LoginCodes.LoginResult
-# gdlint-ignore-next-line constant-name
-const NameResult = LoginCodes.NameResult
-# gdlint-ignore-next-line constant-name
-const CreateResult = LoginCodes.CreateResult
-# gdlint-ignore-next-line constant-name
-const DeleteResult = LoginCodes.DeleteResult
-# gdlint-ignore-next-line constant-name
-const SelectResult = LoginCodes.SelectResult
-# gdlint-ignore-next-line constant-name
-const ChannelStatus = LoginCodes.ChannelStatus
-
-
 ## At most this many characters per account and world (characters.md "Character list" 1).
 const SLOTS: int = 3
 ## The deletion wait: 24 hours above level 10, else 5 minutes (characters.md "Deletion" 2).
