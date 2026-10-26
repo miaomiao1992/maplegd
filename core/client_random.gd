@@ -13,3 +13,11 @@ static var damage := CRand32.new(randi(), randi(), randi())
 ## Rolls for hits the local character takes (v83 CWvsContext +0x3450; Classic World draws 8 per hit,
 ## 0x142D1D440).
 static var damage_taken := CRand32.new(randi(), randi(), randi())
+
+
+## Restarts every generator from [param seed_value], so a test or a replay draws the same numbers each run.
+static func reseed(seed_value: int) -> void:
+	var source := RandomNumberGenerator.new()
+	source.seed = seed_value
+	for generator: CRand32 in [attacks, character, damage, damage_taken]:
+		generator.set_seeds(source.randi(), source.randi(), source.randi())

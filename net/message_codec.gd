@@ -1,7 +1,8 @@
 ## How messages between the client and the server travel (Phase 5 step 2): each message is a Dictionary of plain
 ## values (numbers, strings, vectors, arrays, dictionaries) encoded with Godot's [method @GlobalScope.var_to_bytes];
 ## objects are never allowed, so a decoded message can't instantiate anything. The in-process connection round-trips
-## its messages through the same encoding, so offline play fails the same way a network would.
+## its messages through the same encoding, so offline play fails the same way a network would ([method round_trip]
+## refuses a message with an object outright).
 class_name MessageCodec
 extends RefCounted
 
@@ -17,13 +18,14 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 	return value if value is Dictionary else { }
 
 
-## [param message] after the trip a network would give it (encoded and decoded); in debug builds anything that
-## can't travel (an object, a callable) is reported with the message's op.
+## [param message] after the trip a network would give it (encoded and decoded). A message carrying anything that
+## can't travel (an object, a callable) is refused in every build: an error names it with the message's op, and an
+## empty message arrives instead (as for bytes that aren't a message).
 static func round_trip(message: Dictionary) -> Dictionary:
-	if OS.is_debug_build():
-		var bad: String = find_untransferable(message)
-		if not bad.is_empty():
-			push_error("Message op %s carries %s, which can't be sent over the network." % [message.get("op"), bad])
+	var bad: String = find_untransferable(message)
+	if not bad.is_empty():
+		push_error("Message op %s carries %s, which can't be sent over the network." % [message.get("op"), bad])
+		return { }
 	return decode(encode(message))
 
 

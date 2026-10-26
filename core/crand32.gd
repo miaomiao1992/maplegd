@@ -10,7 +10,14 @@ var seed2: int = 0
 var seed3: int = 0
 
 
+## A generator from three seeds (masked to 32 bits). All zero would give 0 forever, which debug builds refuse.
 func _init(first: int = 0, second: int = 0, third: int = 0) -> void:
+	set_seeds(first, second, third)
+
+
+## Restarts the generator from three seeds (as [method _init]).
+func set_seeds(first: int, second: int, third: int) -> void:
+	assert(((first | second | third) & MASK) != 0, "CRand32 seeds of all 0 only ever give 0.")
 	seed1 = first & MASK
 	seed2 = second & MASK
 	seed3 = third & MASK
