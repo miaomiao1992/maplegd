@@ -54,12 +54,6 @@ const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [
 	WeaponAttack.WeaponType.BOW,
 	WeaponAttack.WeaponType.CROSSBOW,
 ]
-## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
-const COAT_CATEGORY: int = 104
-const OVERALL_CATEGORY: int = 105
-const PANTS_CATEGORY: int = 106
-const DEFAULT_COAT: int = 1040000
-const DEFAULT_PANTS: int = 1060000
 ## Invincible's reflected number shows on the mob this much after the touch (combat.md 47).
 const REFLECT_DELAY_MS: int = 100
 ## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
@@ -70,9 +64,6 @@ const REQUEST_GAP_MS: int = 200
 ## Passives that lengthen shots: The Eye of Amazon (bowmen) and Keen Eyes (thieves).
 const EYE_OF_AMAZON: int = 3000001
 const KEEN_EYES: int = 4000001
-## With the weapon slot empty the character holds this pseudo-weapon: barehands, type 39, stabbing with stabO1 /
-## stabO2 (avatar.md 32; combat.md 1.6).
-const BAREHANDS: int = 1392000
 ## Classic World's same-spot attack limits (CUserLocal's constructor 0x1428E4DE0): attacks and skills, skills
 ## with a cooltime, and three buffs ([constant SAME_SPOT_SPECIAL_SKILLS]).
 const SAME_SPOT_LIMIT: int = 90
@@ -295,7 +286,7 @@ var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
 ## Classic World's skill reuse map (CUserLocal +19048): when each skill can be used again, by skill id.
 var _skill_reuse_until_ms: Dictionary[int, int] = { }
 ## When the unusable-weapon message was last shown (CUserLocal +18796).
-## True when the character holds no weapon (and attacks with [constant BAREHANDS]).
+## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
 var barehanded: bool = false
 ## While the chat input has the keyboard, the character reads no keys.
 var keys_blocked: bool = false
@@ -402,7 +393,7 @@ func _process(delta: float) -> void:
 ## 65 px; when no mob is in reach it shoots instead, unless it is a bow or crossbow in the air (those swing
 ## anyway). A claw in the air throws straight away.
 ##
-## Nothing refuses a player's attack: without a weapon it attacks barehanded ([constant BAREHANDS]), and a
+## Nothing refuses a player's attack: without a weapon it attacks barehanded ([constant Avatar.BAREHANDS]), and a
 ## weapon whose requirements aren't met still swings, adding no weapon attack. Each melee try and shot counts on
 ## the same-spot limiter ([method _check_same_spot]).
 func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
@@ -880,11 +871,11 @@ func _fits_skill_weapon(skill: SkillData, now_ms: int) -> bool:
 	var weapon_type: int = (
 		WeaponAttack.get_weapon_type(weapon.id)
 		if weapon != null
-		else WeaponAttack.get_weapon_type(BAREHANDS)
+		else WeaponAttack.get_weapon_type(Avatar.BAREHANDS)
 	)
 	if skill.fits_weapon(weapon_type):
 		return true
-	var bare: bool = weapon == null or weapon.id == BAREHANDS
+	var bare: bool = weapon == null or weapon.id == Avatar.BAREHANDS
 	_show_notice(NO_WEAPON_MESSAGE if bare else WRONG_WEAPON_MESSAGE, now_ms)
 	return false
 
@@ -1714,7 +1705,8 @@ func set_appearance(appearance: Dictionary) -> void:
 		_dress()
 
 
-## Builds the avatar from [member look] (and the parts it implies) and works out the totals with it.
+## Builds the avatar from [member look] (and the parts it implies, [method Avatar.implicit_parts]) and works out
+## the totals with it.
 func _dress() -> void:
 	var avatar_parts: Array[AvatarPartData] = []
 	barehanded = look.all(
@@ -1725,7 +1717,7 @@ func _dress() -> void:
 	shield = null
 	_afterimage = null
 	var found_mixes: Dictionary = { }
-	for entry: Array in look + _get_implicit_parts():
+	for entry: Array in look + Avatar.implicit_parts(look):
 		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
 		if part != null:
 			avatar_parts.append(part)
@@ -2005,24 +1997,6 @@ static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int,
 			tab_items[slot] = entry.duplicate(true)
 		else:
 			tab_items.erase(slot)
-
-
-## The parts the look implies: the underwear a character without a coat or pants wears (avatar.md 4: 1040000
-## without a coat or overall, 1060000 without pants or an overall; there are no genders yet, so the male items
-## are used), and [constant BAREHANDS] without a weapon.
-func _get_implicit_parts() -> Array:
-	var categories: Array[int] = []
-	for entry: Array in look:
-		@warning_ignore("integer_division")
-		categories.append(int(entry[1]) / 10000)
-	var underwear: Array = []
-	if not (COAT_CATEGORY in categories or OVERALL_CATEGORY in categories):
-		underwear.append(["Coat", DEFAULT_COAT])
-	if not (PANTS_CATEGORY in categories or OVERALL_CATEGORY in categories):
-		underwear.append(["Pants", DEFAULT_PANTS])
-	if barehanded:
-		underwear.append(["Weapon", BAREHANDS])
-	return underwear
 
 
 ## Gives the character the shoe its speed and jump make in this map, and paces the walk animation (Classic World:

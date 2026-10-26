@@ -81,6 +81,15 @@ const EAR_SPRITES: Array[StringName] = [&"humanEar", &"ear", &"lefEar", &"highle
 const DEAD_ACTION: StringName = &"dead"
 const DEAD_LOOK_ACTION: StringName = &"jump"
 const DEAD_LOOK_CATEGORIES: Array[int] = [100, 101, 102, 103]
+## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
+const COAT_CATEGORY: int = 104
+const OVERALL_CATEGORY: int = 105
+const PANTS_CATEGORY: int = 106
+const DEFAULT_COAT: int = 1040000
+const DEFAULT_PANTS: int = 1060000
+## With the weapon slot empty the character holds this pseudo-weapon: barehands, type 39, stabbing with stabO1 /
+## stabO2 (avatar.md 32; combat.md 1.6).
+const BAREHANDS: int = 1392000
 
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
@@ -146,23 +155,10 @@ func get_height() -> int:
 	return int(-top)
 
 
-## Puts on [param look] ([category, item id] pairs) with the parts it implies: the default coat and pants when none
-## is worn, bare hands without a weapon (as [Player] dresses).
+## Puts on [param look] ([category, item id] pairs) with the parts it implies ([method implicit_parts], as [Player]
+## dresses).
 func wear(look: Array) -> void:
-	var categories: Array[int] = []
-	for entry: Array in look:
-		@warning_ignore("integer_division")
-		categories.append(int(entry[1]) / 10000)
-	var worn: Array = look.duplicate()
-	if not (Player.COAT_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
-		worn.append(["Coat", Player.DEFAULT_COAT])
-	if not (Player.PANTS_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
-		worn.append(["Pants", Player.DEFAULT_PANTS])
-	if not look.any(
-		func(entry: Array) -> bool:
-			return entry[0] == "Weapon",
-	):
-		worn.append(["Weapon", Player.BAREHANDS])
+	var worn: Array = look + implicit_parts(look)
 	var worn_parts: Array[AvatarPartData] = []
 	mixes = { }
 	for entry: Array in worn:
@@ -171,6 +167,27 @@ func wear(look: Array) -> void:
 			worn_parts.append(part)
 	dyes = get_look_dyes(look)
 	set_parts(worn_parts, Assets.avatar_layers())
+
+
+## The parts [param look] ([category, item id] pairs) implies: the underwear a character without a coat or pants
+## wears (avatar.md 4: [constant DEFAULT_COAT] without a coat or overall, [constant DEFAULT_PANTS] without pants or an
+## overall; there are no genders yet, so the male items are used), and [constant BAREHANDS] without a weapon.
+static func implicit_parts(look: Array) -> Array:
+	var categories: Array[int] = []
+	for entry: Array in look:
+		@warning_ignore("integer_division")
+		categories.append(int(entry[1]) / 10000)
+	var implied: Array = []
+	if not (COAT_CATEGORY in categories or OVERALL_CATEGORY in categories):
+		implied.append(["Coat", DEFAULT_COAT])
+	if not (PANTS_CATEGORY in categories or OVERALL_CATEGORY in categories):
+		implied.append(["Pants", DEFAULT_PANTS])
+	if not look.any(
+		func(entry: Array) -> bool:
+			return entry[0] == "Weapon",
+	):
+		implied.append(["Weapon", BAREHANDS])
+	return implied
 
 
 ## The part of look entry [param category] / [param id]: a mixed hair or face id ([ColorMix]) gives its base part,
