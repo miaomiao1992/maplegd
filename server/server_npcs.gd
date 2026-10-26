@@ -13,36 +13,21 @@ const TALK_RANGE: int = 1514
 ## A talk request: NPC template [code]npc_id[/code], the character at [code]x, y[/code].
 static func talk(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	var npc_id: int = int(message["npc_id"])
+	var npc_id: int = int(message.get("npc_id", 0))
 	if (
 		character.conversation != null or character.shop_npc != 0
 		or character.storage_npc != 0 or character.stats.hp <= 0 or session.field == null
 	):
 		return
-	var at := Vector2(int(message["x"]), int(message["y"]))
+	var at := Vector2(int(message.get("x", 0)), int(message.get("y", 0)))
 	if not _is_placed_near(session.field, npc_id, at):
 		return
-	var path: String = SCRIPT_PATH % npc_id
-	if not ResourceLoader.exists(path):
-		# NPCs without a script may run a shop or keep storage.
-		if ServerShops.has_shop(npc_id):
-			ServerShops.open(session, npc_id)
-		elif ServerStorage.is_keeper(npc_id):
-			ServerStorage.open(session, npc_id)
-		return
-	var script: NpcScript = (load(path) as GDScript).new() as NpcScript
-	if script == null:
-		return
-	script.npc_id = npc_id
-	script.session = session
-	script.server = server
-	character.conversation = script
-	run(character, script)
+	talk_anywhere(server, session, npc_id)
 
 
 ## Starts NPC [param npc_id]'s conversation with [param session] wherever the character stands, whatever map the NPC
-## is on (the dev tools): its script, or its shop or storage; false when it has none of them or another conversation
-## runs.
+## is on (the dev tools; [method talk] once its range checks pass): its script, or its shop or storage; false when it
+## has none of them or another conversation runs.
 static func talk_anywhere(server: GameServer, session: ClientSession, npc_id: int) -> bool:
 	var character: ServerCharacter = session.character
 	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0:
