@@ -65,7 +65,7 @@ func test_shop_look() -> void:
 
 func test_shop_shows_mesos() -> void:
 	var shop: ShopWindow = await _open_shop(_shop_message())
-	var mesos: String = ShopWindow.format_number(1234567)
+	var mesos: String = TextFormat.group_digits(1234567)
 	assert_true(UiHelpers.shows_text(shop, mesos), "the mesos as %s" % mesos)
 
 

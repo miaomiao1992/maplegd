@@ -11,10 +11,12 @@
 10,54 211x18 color #9cb0c8
 27,55 0x0 text 'Lith Harbor (1)' arial_12.fnt 12 #ffffff
 13,57 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-24,60 22x300 masked
 225,63 15x286 tiled res://assets_cw/ui/Basic.png@35,403,15x13
 266,68 0x0 text 'Level 8+' arial_12.fnt 12 #ffffff
+42,74 179x18 color #336699
+45,76 0x0 text 'Olaf's Training' arial_12.fnt 12 #ffffff
 13,77 12x12 texture res://assets_cw/ui/Basic.png@429,418,12x12
+26,78 15x12 texture res://assets_cw/ui/Quest.png@328,752,15x12
 257,111 266x4 texture res://assets_cw/ui/Quest.png@1,776,266x4
 523,111 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
 257,115 266x63 tiled res://assets_cw/ui/Quest.png@269,776,266x1

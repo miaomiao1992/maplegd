@@ -119,7 +119,7 @@ func test_cash_shop_stage() -> void:
 	await UiFixtures.show(self, stage)
 	stage.set_points(12345)
 	await wait_process_frames(1)
-	assert_true(UiHelpers.shows_text(stage, CashShopEntry.format_points(12345)), "the balance")
+	assert_true(UiHelpers.shows_text(stage, TextFormat.group_digits(12345)), "the balance")
 	_pin("cash_shop_first_tab", stage)
 	stage.select_tab(1)
 	await wait_process_frames(1)

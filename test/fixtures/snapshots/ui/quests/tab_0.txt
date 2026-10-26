@@ -7,25 +7,28 @@
 10,54 211x18 color #b0946d
 27,55 0x0 text 'Event (2)' arial_12.fnt 12 #ffffff
 13,57 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-24,60 22x300 masked
+11,60 1x340 masked
 225,63 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
 225,63 15x286 tiled res://assets_cw/ui/Basic.png@457,386,15x13
-11,76 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,97 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,76 0x0 text '[Event] The Marks We Leave Behi...' arial_12.fnt 12 #333333
+30,97 0x0 text '[Event] A Strange and Familiar W...' arial_12.fnt 12 #333333
 10,117 211x18 color #b0946d
+27,118 0x0 text 'Crafting (5)' arial_12.fnt 12 #ffffff
 13,120 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-11,139 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,160 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,181 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,202 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,223 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,139 0x0 text 'Silas Irons in Need of an Apprent...' arial_12.fnt 12 #333333
+30,160 0x0 text 'Francois in Need of an Apprentice' arial_12.fnt 12 #333333
+30,181 0x0 text 'Vicious in Need of an Apprentice' arial_12.fnt 12 #333333
+30,202 0x0 text 'JM From tha Streetz Looking for a...' arial_12.fnt 12 #333333
+30,223 0x0 text 'Chrishrama in Need of an Appre...' arial_12.fnt 12 #333333
 10,243 211x18 color #b0946d
+27,244 0x0 text 'Citizenship (1)' arial_12.fnt 12 #ffffff
 13,246 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-11,265 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,265 0x0 text 'To Henesys, the Prairie Town' arial_12.fnt 12 #333333
 10,285 211x18 color #9cb0c8
+27,286 0x0 text 'Ellinia (4)' arial_12.fnt 12 #ffffff
 13,288 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-11,307 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
-11,328 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,307 0x0 text 'Arwen and the Glass Shoe' arial_12.fnt 12 #333333
+30,328 0x0 text 'Caretaker's Ledger' arial_12.fnt 12 #333333
 225,349 15x2 texture res://assets_cw/ui/Basic.png@457,386,15x2
 225,351 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
 183,374 57x17 texture_button res://assets_cw/ui/Quest.png@60,699,57x17 disabled"

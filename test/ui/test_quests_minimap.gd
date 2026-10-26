@@ -12,9 +12,13 @@ const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
 ## be hidden in Henesys.
 const STARTED_QUEST: int = 10009
 const COMPLETED_QUEST: int = 10000
-## The In Progress rows' icons animate by the clock (QuestWindow redraws them
-## from Time): masked out of the snapshots.
-const ROW_ICONS: Array[Rect2i] = [Rect2i(24, 60, 22, 300)]
+## The rows' icons animate by the clock (QuestWindow picks their frame at
+## Time.get_ticks_msec()), so they are masked out of the snapshots by their
+## top-left corner: x 11 (QuestWindow.ICON_X), or 26 on the In Progress tab,
+## where a quest-helper checkbox takes x 11 and rows shift right 15 px. The row
+## titles and checkboxes stay pinned.
+const ROW_ICONS: Array[Rect2i] = [Rect2i(11, 60, 1, 340)]
+const IN_PROGRESS_ROW_ICONS: Array[Rect2i] = [Rect2i(26, 60, 1, 340)]
 
 
 func before_all() -> void:
@@ -56,7 +60,10 @@ func test_quest_tabs_look() -> void:
 		if tab != QuestWindow.Tab.AVAILABLE:
 			window.cycle_tab(1)
 			await wait_process_frames(1)
-		assert_snapshot("ui/quests/tab_%d" % tab, UiHelpers.summarize(window, ROW_ICONS))
+		var masks: Array[Rect2i] = (
+			IN_PROGRESS_ROW_ICONS if tab == QuestWindow.Tab.IN_PROGRESS else ROW_ICONS
+		)
+		assert_snapshot("ui/quests/tab_%d" % tab, UiHelpers.summarize(window, masks))
 
 
 func test_started_quest_listed_in_progress() -> void:
