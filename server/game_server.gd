@@ -404,7 +404,7 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	elif int(character.inventory.tabs[ItemData.Tab.USE].get(slot, [0])[0]) != HOME_SCROLL:
 		code = 1
 	if code != Housing.RESULT_OK:
-		session.send_to_client(Packet.housing_event(Housing.EVENT_RESULT, { "code": code }))
+		session.send_to_client(HousingPackets.housing_event(Housing.EVENT_RESULT, { "code": code }))
 		unlock(session)
 		return
 	consume(session, ItemData.Tab.USE, slot)

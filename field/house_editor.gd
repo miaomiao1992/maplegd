@@ -48,7 +48,7 @@ func open(pieces: Array) -> void:
 	active = true
 	_saved = pieces.duplicate(true)
 	working = pieces.duplicate(true)
-	_housing.send(Packet.housing(Housing.EDIT_MODE, { "enter": true }))
+	_housing.send(HousingPackets.housing(Housing.EDIT_MODE, { "enter": true }))
 	_set_world_hidden(true)
 	if _field.camera != null:
 		_field.camera.free_center = _field.camera.position
@@ -60,7 +60,7 @@ func open(pieces: Array) -> void:
 	_window.remove_all_requested.connect(_remove_all)
 	_window.expand_requested.connect(
 		func(category: int) -> void:
-			_housing.send(Packet.housing(Housing.EXPAND, { "category": category })),
+			_housing.send(HousingPackets.housing(Housing.EXPAND, { "category": category })),
 	)
 	_window.save_requested.connect(_ask_save)
 	_window.cancel_requested.connect(_ask_cancel)
@@ -74,7 +74,7 @@ func close(tell: bool = true) -> void:
 		return
 	active = false
 	if tell:
-		_housing.send(Packet.housing(Housing.EDIT_MODE, { "enter": false }))
+		_housing.send(HousingPackets.housing(Housing.EDIT_MODE, { "enter": false }))
 	_clear_ghost()
 	if is_instance_valid(_panel):
 		_panel.queue_free()
@@ -256,7 +256,7 @@ func _reset_if_active(piece: Dictionary) -> void:
 	var serial: int = int(piece.get("serial", 0))
 	if serial != 0 and _housing.active_serials.has(serial):
 		_housing.active_serials.erase(serial)
-		_housing.send(Packet.housing(Housing.RESET_FURNITURE, { "serial": serial }))
+		_housing.send(HousingPackets.housing(Housing.RESET_FURNITURE, { "serial": serial }))
 
 
 func _piece_at(at: Vector2) -> int:
@@ -402,7 +402,7 @@ func _save(stay: bool) -> void:
 				"flip": bool(piece["flip"]),
 			}
 		)
-	_housing.send(Packet.housing(Housing.DECORATION_SAVE, { "pieces": pieces }))
+	_housing.send(HousingPackets.housing(Housing.DECORATION_SAVE, { "pieces": pieces }))
 
 
 func _refresh() -> void:

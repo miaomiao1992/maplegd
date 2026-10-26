@@ -183,7 +183,7 @@ func tick() -> void:
 func on_stood() -> void:
 	if _seated_serial != 0:
 		send(
-			Packet.housing(
+			HousingPackets.housing(
 				Housing.USE_FURNITURE,
 				{ "serial": _seated_serial, "kind": Housing.FURNITURE_SEAT, "value": 0 },
 			)
@@ -226,7 +226,7 @@ func _use(view: FurnitureView, kind: int, value: int) -> void:
 	if now - int(_last_use_ms.get(serial, -USE_GAP_MS)) < USE_GAP_MS:
 		return
 	_last_use_ms[serial] = now
-	send(Packet.housing(Housing.USE_FURNITURE, { "serial": serial, "kind": kind, "value": value }))
+	send(HousingPackets.housing(Housing.USE_FURNITURE, { "serial": serial, "kind": kind, "value": value }))
 
 
 func _has_free_seat(view: FurnitureView) -> bool:
@@ -345,7 +345,7 @@ func _refresh_post_box() -> void:
 			_post_box = PostBoxBalloon.create(house)
 			_post_box.like_pressed.connect(
 				func() -> void:
-					send(Packet.housing(Housing.LIKE)),
+					send(HousingPackets.housing(Housing.LIKE)),
 			)
 			_post_box.position = Vector2(0, -npc.get_frame_top())
 			npc.add_child(_post_box)
@@ -373,7 +373,7 @@ func _open_neighbors() -> void:
 	_neighbors = VisitNeighborsWindow.create()
 	_neighbors.list_requested.connect(
 		func(list: int, name: String) -> void:
-			send(Packet.housing(Housing.NEIGHBORS, { "list": list, "name": name })),
+			send(HousingPackets.housing(Housing.NEIGHBORS, { "list": list, "name": name })),
 	)
 	_neighbors.visit_requested.connect(_visit)
 	_neighbors.close_requested.connect(
@@ -405,7 +405,7 @@ func _send_visit(fields: Dictionary) -> void:
 	_visit_pending = true
 	_last_visit_ms = now
 	GameCursor.forced_state = WAIT_CURSOR
-	send(Packet.housing(Housing.VISIT, fields))
+	send(HousingPackets.housing(Housing.VISIT, fields))
 
 
 ## The visit's answer came (or the map changed): the gate opens and the cursor comes back.
@@ -422,14 +422,14 @@ func _open_management(message: Dictionary) -> void:
 	_management = HomeManagementWindow.create(message)
 	_management.save_requested.connect(
 		func(fields: Dictionary) -> void:
-			send(Packet.housing(Housing.MANAGE_SAVE, fields)),
+			send(HousingPackets.housing(Housing.MANAGE_SAVE, fields)),
 	)
 	_management.kick_requested.connect(
 		func() -> void:
 			hud.ask_yes_no(
 				"Kick out all visitors currently in your house?",
 				func() -> void:
-					send(Packet.housing(Housing.KICK_ALL)),
+					send(HousingPackets.housing(Housing.KICK_ALL)),
 			),
 	)
 	_management.decoration_requested.connect(

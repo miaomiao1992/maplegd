@@ -53,7 +53,7 @@ func buy_house() -> void:
 
 
 func request(from: ClientSession, action: int, extra: Dictionary = { }) -> Array[Dictionary]:
-	harness.send(from, Packet.housing(action, extra))
+	harness.send(from, HousingPackets.housing(action, extra))
 	return harness.step(from)
 
 
@@ -111,7 +111,7 @@ func test_visiting_your_house_enters_an_instance_with_its_info() -> void:
 	assert_eq(int(info["badge"]), 2)
 	assert_eq(
 		Social.event(replies, EVENT, Housing.EVENT_LAYOUT),
-		Packet.housing_event(Housing.EVENT_LAYOUT, { "pieces": [] }),
+		HousingPackets.housing_event(Housing.EVENT_LAYOUT, { "pieces": [] }),
 	)
 
 
@@ -141,7 +141,7 @@ func test_visit_refusals() -> void:
 	var replies: Array[Dictionary] = request(guest, Housing.VISIT, { "owner": owner_key() })
 	assert_eq(
 		Social.event(replies, EVENT, Housing.EVENT_RESULT),
-		Packet.housing_event(
+		HousingPackets.housing_event(
 			Housing.EVENT_RESULT,
 			{ "code": Housing.RESULT_NOT_ACCEPTING, "name": "Homer's House" },
 		),
@@ -260,7 +260,7 @@ func test_edit_mode_is_the_owners_and_everyone_sees_it() -> void:
 	assert_eq(
 		Social.events(Harness.take(guest), EVENT, Housing.EVENT_EDIT_STATE),
 		[
-			Packet.housing_event(
+			HousingPackets.housing_event(
 				Housing.EVENT_EDIT_STATE,
 				{ "character_id": owner_session.character.id, "state": true },
 			),

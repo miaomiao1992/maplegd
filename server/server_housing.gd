@@ -244,18 +244,21 @@ func on_enter(session: ClientSession) -> void:
 		"is_owner": owner == get_owner_key(session),
 		"limits": Housing.get_limits(house),
 	}
-	session.send_to_client(Packet.housing_event(Housing.EVENT_HOUSE_INFO, { "house": info }))
-	session.send_to_client(Packet.housing_event(Housing.EVENT_LAYOUT, { "pieces": house["layout"] }))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOUSE_INFO, { "house": info }))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_LAYOUT, { "pieces": house["layout"] }))
 	for serial: Variant in session.field.furniture_state:
 		var state: Dictionary = session.field.furniture_state[serial]
 		session.send_to_client(
-			Packet.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state))
+			HousingPackets.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state))
 		)
 	# Someone decorating already shows "Editing Home..." to the newcomer (audit HOME-23).
 	for other: ClientSession in session.field.sessions:
 		if other != session and session.field.house_editors.has(other.character.id):
 			session.send_to_client(
-				Packet.housing_event(Housing.EVENT_EDIT_STATE, { "character_id": other.character.id, "state": true })
+				HousingPackets.housing_event(
+					Housing.EVENT_EDIT_STATE,
+					{ "character_id": other.character.id, "state": true },
+				)
 			)
 
 
@@ -264,7 +267,7 @@ func on_leave(field: ServerField, character_id: int) -> void:
 	if field.house_editors.has(character_id):
 		field.house_editors.erase(character_id)
 		field.broadcast(
-			Packet.housing_event(Housing.EVENT_EDIT_STATE, { "character_id": character_id, "state": false })
+			HousingPackets.housing_event(Housing.EVENT_EDIT_STATE, { "character_id": character_id, "state": false })
 		)
 	for serial: Variant in field.furniture_state.keys():
 		var state: Dictionary = field.furniture_state[serial]
@@ -272,7 +275,7 @@ func on_leave(field: ServerField, character_id: int) -> void:
 			var seated: Array = state["seated"]
 			seated[seated.find(character_id)] = 0
 			field.broadcast(
-				Packet.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state))
+				HousingPackets.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state))
 			)
 
 
@@ -316,12 +319,12 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 				"own": int(house["owner"]) == get_owner_key(session),
 			}
 		)
-	session.send_to_client(Packet.housing_event(Housing.EVENT_NEIGHBOR_LIST, { "list": list, "rows": rows }))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_NEIGHBOR_LIST, { "list": list, "rows": rows }))
 
 
 ## Opens Visit Neighbors (the doorbell) with the Random list.
 func show_neighbors(session: ClientSession) -> void:
-	session.send_to_client(Packet.housing_event(Housing.EVENT_SHOW_NEIGHBORS))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_SHOW_NEIGHBORS))
 	send_neighbors(session, Housing.LIST_RANDOM)
 
 
@@ -341,7 +344,7 @@ func show_management(session: ClientSession) -> void:
 		for record: Dictionary in store.list_characters(session.account_id, session.world):
 			characters.append({ "id": int(record["id"]), "name": str(record["name"]) })
 	session.send_to_client(
-		Packet.housing_event(
+		HousingPackets.housing_event(
 			Housing.EVENT_SHOW_MANAGEMENT,
 			{
 				"home_name": house["home_name"],
@@ -385,7 +388,7 @@ func _like(session: ClientSession) -> void:
 				on_enter(other)
 			else:
 				other.send_to_client(
-					Packet.housing_event(
+					HousingPackets.housing_event(
 						Housing.EVENT_HOUSE_INFO,
 						{
 							"house": {
@@ -456,7 +459,7 @@ func _edit_mode(session: ClientSession, enter: bool) -> void:
 	else:
 		session.field.house_editors.erase(session.character.id)
 	session.field.broadcast(
-		Packet.housing_event(Housing.EVENT_EDIT_STATE, { "character_id": session.character.id, "state": enter })
+		HousingPackets.housing_event(Housing.EVENT_EDIT_STATE, { "character_id": session.character.id, "state": enter })
 	)
 
 
@@ -556,7 +559,7 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 		if not kept.has(int(state_serial)):
 			field.furniture_state.erase(state_serial)
 	_place_functional(field, house)
-	field.broadcast(Packet.housing_event(Housing.EVENT_LAYOUT, { "pieces": cleaned }))
+	field.broadcast(HousingPackets.housing_event(Housing.EVENT_LAYOUT, { "pieces": cleaned }))
 	_result(session, Housing.RESULT_SAVED)
 
 
@@ -643,7 +646,7 @@ func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) 
 			return
 		state["state"] = posmod(value, states)
 		state["effect"] = true
-	field.broadcast(Packet.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": serial }.merged(state)))
+	field.broadcast(HousingPackets.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": serial }.merged(state)))
 	state.erase("effect")
 
 
@@ -697,7 +700,9 @@ func _reset_furniture(session: ClientSession, serial: int) -> void:
 	if not is_owner_here(session) or not session.field.furniture_state.has(serial):
 		return
 	session.field.furniture_state.erase(serial)
-	session.field.broadcast(Packet.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": serial, "kind": 0 }))
+	session.field.broadcast(
+		HousingPackets.housing_event(Housing.EVENT_FURNITURE_STATE, { "serial": serial, "kind": 0 })
+	)
 
 
 func _get_buddy_names(session: ClientSession) -> Array[String]:
@@ -729,4 +734,4 @@ static func _is_valid_password(password: String) -> bool:
 
 
 static func _result(session: ClientSession, code: int, name: String = "") -> void:
-	session.send_to_client(Packet.housing_event(Housing.EVENT_RESULT, { "code": code, "name": name }))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_RESULT, { "code": code, "name": name }))

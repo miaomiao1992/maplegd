@@ -692,14 +692,6 @@ static func pet_event(action: int, extra: Dictionary = { }) -> Dictionary:
 	return _with_action(PET_EVENT, action, extra)
 
 
-static func housing(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(HOUSING, action, extra)
-
-
-static func housing_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(HOUSING_EVENT, action, extra)
-
-
 static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
 	return { "op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot }
 
