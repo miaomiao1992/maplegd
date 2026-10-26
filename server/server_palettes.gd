@@ -30,7 +30,7 @@ static func get_refusal(palette_id: int, entry: Array) -> String:
 		item == null or item_id < 1000000 or item_id >= 2000000 or int(item.info.get("cash", 0)) == 0
 		or EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP or EquipSlots.get_family(item_id) == RING_FAMILY
 		or int(item.info.get("noPrism", 0)) != 0 or int(item.info.get("noTradeLimitCash", 0)) != 0
-		or bool(data.get(ServerCrates.EXCHANGEABLE_KEY, false)) or int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0
+		or bool(data.get(ServerCrates.EXCHANGEABLE_KEY, false)) or int(data.get(CashShopRules.EXPIRE_KEY, 0)) > 0
 	):
 		return refusal
 	if palette_id == MYSTERY_PALETTE and int(item.info.get("colorvar", 0)) != 1:
@@ -50,7 +50,7 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 		session.in_cash_shop or palette_slot < 1 or deco_slot < 1
 		or not is_palette(palette_id) or not get_refusal(palette_id, entry).is_empty()
 	):
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.PALETTE_FAILED, { }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }))
 		GameServer.unlock(session)
 		return
 	if entry.size() < 3:
@@ -67,7 +67,7 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { deco_slot: entry }, true))
 	session.send_to_client(
 		Packet.cash_shop_event(
-			ServerCashShop.Event.PALETTE_RESULT,
+			CashShopRules.Event.PALETTE_RESULT,
 			{ "item_id": int(entry[0]), "slot": deco_slot, "palette_id": palette_id, "old": old_dye, "new": new_dye },
 		)
 	)

@@ -161,7 +161,7 @@ func _give_expiring(item: ItemData, count: int, days: int) -> void:
 	var inventory: Inventory = get_character().inventory
 	var free: int = inventory.get_free_slot(item_tab)
 	var data: Dictionary = Inventory.make_item_stats(item)
-	data[ServerCashShop.EXPIRE_KEY] = int(Time.get_unix_time_from_system() * 1000.0) + days * ServerCashShop.DAY_MS
+	data[CashShopRules.EXPIRE_KEY] = int(Time.get_unix_time_from_system() * 1000.0) + days * ServerCashShop.DAY_MS
 	inventory.tabs[item_tab][free] = [item.id, count, data]
 	session.send_to_client(Packet.inventory_operation(item_tab, { free: inventory.tabs[item_tab][free] }))
 

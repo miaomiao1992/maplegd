@@ -6,6 +6,10 @@ extends Resource
 
 ## Entry tags by "Class" (live: 2 HOT, 0 NEW; 1 sale and 3 event are M).
 const TAGS: Dictionary[int, String] = { 0: "new", 1: "sale", 2: "hot", 3: "event" }
+## The converted catalog under the asset root.
+const CATALOG_PATH: String = "%s/etc/cash_shop.tres"
+
+static var _catalog: CashShopData
 
 ## The category bar's tabs in order: {"name", "subs": [{"name", "sns" (listed commodity SNs, in order), "scope"
 ## (category codes: SN / 100000 % 1000)}]}.
@@ -15,6 +19,13 @@ const TAGS: Dictionary[int, String] = { 0: "new", 1: "sale", 2: "hot", 3: "event
 @export var commodities: Dictionary = { }
 ## Package item id (9100000-9109999) → the commodity SNs it holds.
 @export var packages: Dictionary = { }
+
+
+## The converted catalog (cached).
+static func get_catalog() -> CashShopData:
+	if _catalog == null:
+		_catalog = load(CATALOG_PATH % Assets.root) as CashShopData
+	return _catalog
 
 
 ## Commodity [param sn]'s category code (SN / 100000 % 1000).

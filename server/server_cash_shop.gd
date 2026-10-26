@@ -12,46 +12,12 @@
 class_name ServerCashShop
 extends RefCounted
 
-## Client → server actions ([constant Packet.CASH_SHOP]).
-enum Action {
-	ENTER = 0,
-	LEAVE = 1,
-	BALANCE = 2,
-	BUY = 3,
-	TO_INVENTORY = 4,
-	TO_LOCKER = 5,
-	DELETE = 6,
-	## Opening Mystery Fashion Crates in the field ([ServerCrates]).
-	OPEN_CRATE = 7,
-	## Aurora Stamps ([ServerAurora]): a Deco item traded for a stamp; a stamp / coupon script item used.
-	EXCHANGE_STAMP = 8,
-	USE_STAMP_ITEM = 9,
-	## A palette on a Deco item ([ServerPalettes]).
-	USE_PALETTE = 10,
-	## The account's bought count of a limited commodity ("sn").
-	BOUGHT_COUNT = 11,
-}
-
-## Server → client events ([constant Packet.CASH_SHOP_EVENT]).
-enum Event {
-	STAGE = 0,
-	BALANCE = 1,
-	LOCKER = 2,
-	BOUGHT = 3,
-	BUY_FAILED = 4,
-	TO_INVENTORY = 5,
-	TO_LOCKER = 6,
-	DELETED = 7,
-	REFUSED = 8,
-	MOVE_FAILED = 9,
-	EXPIRED = 10,
-	CRATE_RESULT = 11,
-	CRATE_FAILED = 12,
-	PALETTE_RESULT = 13,
-	PALETTE_FAILED = 14,
-	## A limited commodity's bought count for the account ("sn", "bought").
-	BOUGHT_COUNT = 15,
-}
+## Aliases of [CashShopRules] kept for the tests and files being edited elsewhere.
+# gdlint-ignore-next-line constant-name
+const Action = CashShopRules.Action
+# gdlint-ignore-next-line constant-name
+const Event = CashShopRules.Event
+const EXPIRE_KEY: String = CashShopRules.EXPIRE_KEY
 
 ## Buy failure reasons (the spec's reply codes).
 const NOT_ENOUGH: int = 3
@@ -62,32 +28,22 @@ const POINTS_KEY: String = "maple_points"
 const LOCKER_KEY: String = "cash_locker"
 ## The account's purchase counts of limited commodities (SN → count; login-and-channels.md 7 "Purchase limits").
 const BOUGHT_KEY: String = "cash_bought"
-## A commodity "Limit" of 3: at most "LimitMax" per account.
-const LIMIT_PER_ACCOUNT: int = 3
 const LIMIT_EXCEEDED: int = 101
 const NOT_NOW: int = 75
-## The QuestEx key a cooldown commodity keeps its last purchase in (Unix seconds; the format is M).
-const LAST_BUY_KEY: String = "lastBuy"
 ## The locker holds at most this many records (the clone's; CW's "too many cash items" limit isn't settled).
 const LOCKER_SIZE: int = 300
-const CATALOG_PATH: String = "%s/etc/cash_shop.tres"
-## The data key an expiring item keeps its end in (unix ms).
-const EXPIRE_KEY: String = "expire"
 ## Expiry is checked this often (server ms).
 const EXPIRY_CHECK_MS: int = 1000
 const DAY_MS: int = 86400000
 ## The Mystery Fashion Crates' contents and rates (CW's are server data; tools/crate_lists.py).
 const CRATES_PATH: String = "res://server/data/crates.json"
 
-static var _catalog: CashShopData
 static var _crates: Dictionary = { }
 
 
-## The converted catalog (cached).
+## The converted catalog ([method CashShopData.get_catalog]; kept for the checkout window).
 static func get_catalog() -> CashShopData:
-	if _catalog == null:
-		_catalog = load(CATALOG_PATH % Assets.root) as CashShopData
-	return _catalog
+	return CashShopData.get_catalog()
 
 
 ## The crates' contents: crate item id → [{"item_id", "rate" (percent), "gender" (0 male, 1 female, 2 both)}] in
@@ -140,42 +96,45 @@ static func get_style_pools() -> Dictionary:
 
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		Action.ENTER:
+		CashShopRules.Action.ENTER:
 			_enter(server, session)
-		Action.LEAVE:
+		CashShopRules.Action.LEAVE:
 			_leave(server, session)
-		Action.BALANCE:
+		CashShopRules.Action.BALANCE:
 			send_balance(session)
-		Action.BUY:
+		CashShopRules.Action.BUY:
 			_buy(server, session, int(message.get("sn", 0)))
-		Action.TO_INVENTORY:
+		CashShopRules.Action.TO_INVENTORY:
 			_to_inventory(server, session, int(message.get("serial", 0)), int(message.get("slot", 0)))
-		Action.BOUGHT_COUNT:
+		CashShopRules.Action.BOUGHT_COUNT:
 			var asked: int = int(message.get("sn", 0))
-			var catalog: CashShopData = get_catalog()
+			var catalog: CashShopData = CashShopData.get_catalog()
 			var left: int = get_buy_left(session, asked, catalog.commodities.get(asked, { })) if catalog != null else -1
 			var limit: int = (
 				int((catalog.commodities.get(asked, { }) as Dictionary).get("LimitMax", 1)) if catalog != null else 1
 			)
 			session.send_to_client(
-				Packet.cash_shop_event(Event.BOUGHT_COUNT, { "sn": asked, "bought": limit - left if left >= 0 else 0 })
+				Packet.cash_shop_event(
+					CashShopRules.Event.BOUGHT_COUNT,
+					{ "sn": asked, "bought": limit - left if left >= 0 else 0 },
+				)
 			)
-		Action.TO_LOCKER:
+		CashShopRules.Action.TO_LOCKER:
 			_to_locker(server, session, int(message.get("tab", 0)), int(message.get("slot", 0)))
-		Action.DELETE:
+		CashShopRules.Action.DELETE:
 			_delete(server, session, int(message.get("serial", 0)))
-		Action.OPEN_CRATE:
+		CashShopRules.Action.OPEN_CRATE:
 			if message.has("serial"):
 				ServerCrates.open_in_locker(server, session, int(message["serial"]), int(message.get("count", 1)))
 			else:
 				ServerCrates.open(server, session, int(message.get("slot", 0)), int(message.get("count", 1)))
-		Action.EXCHANGE_STAMP:
+		CashShopRules.Action.EXCHANGE_STAMP:
 			if not session.in_cash_shop:
 				ServerAurora.exchange(server, session, int(message.get("slot", 0)))
-		Action.USE_STAMP_ITEM:
+		CashShopRules.Action.USE_STAMP_ITEM:
 			if not session.in_cash_shop:
 				ServerAurora.use(server, session, int(message.get("slot", 0)))
-		Action.USE_PALETTE:
+		CashShopRules.Action.USE_PALETTE:
 			ServerPalettes.use(server, session, int(message.get("palette_slot", 0)), int(message.get("deco_slot", 0)))
 
 
@@ -199,7 +158,7 @@ static func get_locker(session: ClientSession) -> Array:
 
 
 static func send_balance(session: ClientSession) -> void:
-	session.send_to_client(Packet.cash_shop_event(Event.BALANCE, { "points": get_points(session) }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.BALANCE, { "points": get_points(session) }))
 
 
 ## Into the shop (spec "Cash Shop" 2-4): refused while dead, with unspent AP or on a map that forbids migration
@@ -211,13 +170,13 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 		session.in_cash_shop or character.stats.hp <= 0 or character.stats.ap > 0
 		or (info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT)
 	):
-		session.send_to_client(Packet.cash_shop_event(Event.REFUSED, { "reason": 2 }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.REFUSED, { "reason": 2 }))
 		return
 	server.leave_field(session)
 	session.in_cash_shop = true
 	session.send_to_client(
 		Packet.cash_shop_event(
-			Event.STAGE,
+			CashShopRules.Event.STAGE,
 			{
 				"stats": character.stats.to_data(),
 				"appearance": character.appearance.duplicate(),
@@ -227,7 +186,9 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 		)
 	)
 	send_balance(session)
-	session.send_to_client(Packet.cash_shop_event(Event.LOCKER, { "records": get_locker(session).duplicate(true) }))
+	session.send_to_client(
+		Packet.cash_shop_event(CashShopRules.Event.LOCKER, { "records": get_locker(session).duplicate(true) })
+	)
 
 
 ## Back to the map the character came from (its spawn point).
@@ -242,7 +203,7 @@ static func _leave(server: GameServer, session: ClientSession) -> void:
 ## One unit of commodity [param sn] (spec 5): on sale, affordable and the locker not full; the points are taken and
 ## the item (or a package's commodities) goes in the locker. Every answer is followed by the balance.
 static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
-	var catalog: CashShopData = get_catalog()
+	var catalog: CashShopData = CashShopData.get_catalog()
 	if not session.in_cash_shop or catalog == null or not catalog.is_on_sale(sn):
 		_fail(session, NOT_SOLD)
 		return
@@ -259,7 +220,7 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 	if get_buy_left(session, sn, commodity) == 0:
 		_fail(session, LIMIT_EXCEEDED)
 		return
-	if is_cooling_down(session.character.quests.ex, commodity, int(Time.get_unix_time_from_system())):
+	if CashShopRules.is_cooling_down(session.character.quests.ex, commodity, int(Time.get_unix_time_from_system())):
 		_fail(session, NOT_NOW)
 		return
 	if locker.size() + bought.size() > LOCKER_SIZE:
@@ -272,36 +233,26 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 		if not record.is_empty():
 			locker.append(record)
 			records.append(record.duplicate(true))
-	if int(commodity.get("Limit", 0)) == LIMIT_PER_ACCOUNT:
+	if int(commodity.get("Limit", 0)) == CashShopRules.LIMIT_PER_ACCOUNT:
 		var counts: Dictionary = session.account_data.get_or_add(BOUGHT_KEY, { })
 		counts[str(sn)] = int(counts.get(str(sn), 0)) + 1
 	if int(commodity.get("cooldown", 0)) > 0:
 		var quest_id: int = int(commodity.get("cooldownQuestID", 0))
 		var values: Dictionary = Citizenship.parse(str(session.character.quests.ex.get(quest_id, "")))
-		values[LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
+		values[CashShopRules.LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
 		session.character.quests.ex[quest_id] = Citizenship.format(values)
 		session.send_to_client(Packet.quest_ex(quest_id, session.character.quests.ex[quest_id]))
 	save_account(server, session)
-	session.send_to_client(Packet.cash_shop_event(Event.BOUGHT, { "sn": sn, "records": records }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.BOUGHT, { "sn": sn, "records": records }))
 	send_balance(session)
 
 
 ## How many more of limited commodity [param sn] the account may buy, −1 when it has no limit.
 static func get_buy_left(session: ClientSession, sn: int, commodity: Dictionary) -> int:
-	if int(commodity.get("Limit", 0)) != LIMIT_PER_ACCOUNT:
+	if int(commodity.get("Limit", 0)) != CashShopRules.LIMIT_PER_ACCOUNT:
 		return -1
 	var bought: int = int((session.account_data.get(BOUGHT_KEY, { }) as Dictionary).get(str(sn), 0))
 	return maxi(int(commodity.get("LimitMax", 1)) - bought, 0)
-
-
-## Whether a cooldown commodity was bought less than its "cooldown" hours ago (QuestEx [param ex]'s lastBuy).
-static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> bool:
-	var hours: int = int(commodity.get("cooldown", 0))
-	if hours <= 0:
-		return false
-	var values: Dictionary = Citizenship.parse(str(ex.get(int(commodity.get("cooldownQuestID", 0)), "")))
-	var last: String = str(values.get(LAST_BUY_KEY, ""))
-	return not last.is_empty() and now - int(last) < hours * 3600
 
 
 ## A new locker record for [param commodity] (SN [param sn]): a new serial, its count, the expiry from its "Period"
@@ -330,7 +281,7 @@ static func make_record(commodity: Dictionary, sn: int, random: RandomNumberGene
 
 
 static func _fail(session: ClientSession, reason: int) -> void:
-	session.send_to_client(Packet.cash_shop_event(Event.BUY_FAILED, { "reason": reason }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.BUY_FAILED, { "reason": reason }))
 	send_balance(session)
 
 
@@ -339,24 +290,26 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 	var locker: Array = get_locker(session)
 	var index: int = _find(locker, serial)
 	if not session.in_cash_shop or index < 0:
-		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { }))
 		return
 	var record: Dictionary = locker[index]
 	var item_id: int = int(record["item_id"])
 	var tab: int = ItemData.get_tab(item_id)
 	var slots: Dictionary = session.character.inventory.tabs[tab]
 	if slot < 1 or slot > session.character.inventory.get_slot_count(tab) or slots.has(slot):
-		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { }))
 		return
 	var data: Dictionary = (record.get("data", { }) as Dictionary).duplicate(true)
 	if int(record.get("expire", 0)) > 0 and not Pets.is_pet(item_id):
-		data[EXPIRE_KEY] = int(record["expire"])
+		data[CashShopRules.EXPIRE_KEY] = int(record["expire"])
 	slots[slot] = [item_id, int(record["count"]), data] if not data.is_empty() else [item_id, int(record["count"])]
 	locker.remove_at(index)
 	save_account(server, session)
 	server.save_character(session)
 	session.send_to_client(Packet.inventory_operation(tab, { slot: slots[slot] }))
-	session.send_to_client(Packet.cash_shop_event(Event.TO_INVENTORY, { "serial": serial, "tab": tab, "slot": slot }))
+	session.send_to_client(
+		Packet.cash_shop_event(CashShopRules.Event.TO_INVENTORY, { "serial": serial, "tab": tab, "slot": slot })
+	)
 
 
 ## Inventory [param tab] slot [param slot] (Cash or Deco only) back to the locker (spec 6): not worn, not the
@@ -372,11 +325,11 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 		or (item != null and int(item.info.get("noMoveToLocker", 0)) != 0)
 	)
 	if refused:
-		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { }))
 		return
 	var data: Dictionary = (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else { }
-	var expire: int = int(data.get(EXPIRE_KEY, 0))
-	data.erase(EXPIRE_KEY)
+	var expire: int = int(data.get(CashShopRules.EXPIRE_KEY, 0))
+	data.erase(CashShopRules.EXPIRE_KEY)
 	var record: Dictionary = {
 		"serial": GameServer.make_serial(server.random),
 		"item_id": int(entry[0]),
@@ -390,7 +343,7 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 	save_account(server, session)
 	server.save_character(session)
 	session.send_to_client(Packet.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
-	session.send_to_client(Packet.cash_shop_event(Event.TO_LOCKER, { "record": record.duplicate(true) }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.TO_LOCKER, { "record": record.duplicate(true) }))
 
 
 ## Deletes locker record [param serial] (purchases aren't refunded).
@@ -398,11 +351,11 @@ static func _delete(server: GameServer, session: ClientSession, serial: int) -> 
 	var locker: Array = get_locker(session)
 	var index: int = _find(locker, serial)
 	if not session.in_cash_shop or index < 0:
-		session.send_to_client(Packet.cash_shop_event(Event.MOVE_FAILED, { }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { }))
 		return
 	locker.remove_at(index)
 	save_account(server, session)
-	session.send_to_client(Packet.cash_shop_event(Event.DELETED, { "serial": serial }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.DELETED, { "serial": serial }))
 
 
 ## Deletes [param session]'s expired items (checked every [constant EXPIRY_CHECK_MS]): the inventory's (worn ones too)
@@ -425,14 +378,17 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 		var slots: Dictionary = character.inventory.tabs[tab]
 		for slot: Variant in slots.keys():
 			var entry: Array = slots[slot]
-			var expire: int = int((entry[2] as Dictionary).get(EXPIRE_KEY, 0)) if entry.size() > 2 else 0
+			var expire: int = int((entry[2] as Dictionary).get(CashShopRules.EXPIRE_KEY, 0)) if entry.size() > 2 else 0
 			if expire <= 0 or now < expire:
 				continue
 			slots.erase(slot)
 			look_changed = look_changed or int(slot) < 0
 			session.send_to_client(Packet.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
 			session.send_to_client(
-				Packet.cash_shop_event(Event.EXPIRED, { "item_id": int(entry[0]), "in_shop": session.in_cash_shop })
+				Packet.cash_shop_event(
+					CashShopRules.Event.EXPIRED,
+					{ "item_id": int(entry[0]), "in_shop": session.in_cash_shop },
+				)
 			)
 	if look_changed and session.field != null:
 		session.field.broadcast_others(session, Packet.user_look(character.id, character.get_look()))
@@ -444,7 +400,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 			locker.remove_at(index)
 			session.send_to_client(
 				Packet.cash_shop_event(
-					Event.EXPIRED,
+					CashShopRules.Event.EXPIRED,
 					{
 						"item_id": int(record["item_id"]),
 						"serial": int(record["serial"]),
@@ -471,3 +427,8 @@ static func _save_account(server: GameServer, session: ClientSession) -> void:
 static func save_account(server: GameServer, session: ClientSession) -> void:
 	if session.account_id > 0 and server.store != null:
 		server.store.save_account(session.account_id, session.account_data)
+
+
+## Forwards to [CashShopRules] for the tests and files being edited elsewhere.
+static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> bool:
+	return CashShopRules.is_cooling_down(ex, commodity, now)

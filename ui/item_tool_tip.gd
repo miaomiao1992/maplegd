@@ -597,7 +597,7 @@ func _lay_out_item(name_text: String) -> void:
 
 ## The "Usable Until" line of an item whose [param data] carries an "expire" (empty without one).
 static func get_usable_until(data: Dictionary) -> String:
-	var expire: int = int(data.get(ServerCashShop.EXPIRE_KEY, 0))
+	var expire: int = int(data.get(CashShopRules.EXPIRE_KEY, 0))
 	if expire <= 0:
 		return ""
 	return USABLE_UNTIL % TextFormat.date_time(expire)

@@ -80,6 +80,6 @@ static func give_expiring(session: ClientSession, item_id: int, count: int, days
 	if slot == 0:
 		return 0
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
-	inventory.tabs[tab][slot] = [item_id, count, { ServerCashShop.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
+	inventory.tabs[tab][slot] = [item_id, count, { CashShopRules.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
 	session.send_to_client(Packet.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
 	return slot

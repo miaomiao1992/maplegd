@@ -500,7 +500,7 @@ func _build_preview(layout: UiLayoutData) -> void:
 func _ready() -> void:
 	if not has_node(CONTEXT):
 		return
-	catalog = ServerCashShop.get_catalog()
+	catalog = CashShopData.get_catalog()
 	var context: Control = get_node(CONTEXT)
 	var exit: TextureButton = context.get_node(^"button_exit")
 	Hud.add_button_sounds(exit)
@@ -676,7 +676,7 @@ func _show_locker() -> void:
 			var shown_record: Dictionary = (record as Dictionary).duplicate(true)
 			var data: Dictionary = shown_record.get("data", { })
 			if int(shown_record.get("expire", 0)) > 0 and not Pets.is_pet(int(shown_record.get("item_id", 0))):
-				data[ServerCashShop.EXPIRE_KEY] = int(shown_record["expire"])
+				data[CashShopRules.EXPIRE_KEY] = int(shown_record["expire"])
 			shown_record["data"] = data
 			shown.append(shown_record)
 	match locker_sort:

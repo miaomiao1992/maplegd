@@ -36,7 +36,7 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 		not session.in_cash_shop or not is_crate(crate_id) or owned < count
 		or locker.size() + count > ServerCashShop.LOCKER_SIZE
 	):
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
 		return
 	# The named record first, then the others in locker order.
 	var order: Array = locker.filter(
@@ -76,10 +76,10 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 		)
 		won.append([item.id, int(pick.get("tier", 0))])
 	ServerCashShop.save_account(server, session)
-	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.LOCKER, { "records": locker.duplicate(true) }))
+	session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.LOCKER, { "records": locker.duplicate(true) }))
 	session.send_to_client(
 		Packet.cash_shop_event(
-			ServerCashShop.Event.CRATE_RESULT,
+			CashShopRules.Event.CRATE_RESULT,
 			{ "crate_id": crate_id, "items": won, "left": _count_in_locker(locker, crate_id) },
 		)
 	)
@@ -101,7 +101,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 	var crate_id: int = int((cash.get(slot, [0]) as Array)[0])
 	count = clampi(count, 1, MAX_DRAW)
 	if session.in_cash_shop or slot < 1 or not is_crate(crate_id) or inventory.count_item(crate_id) < count:
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
+		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
 		return
 	var free: int = 0
 	for deco_slot: int in range(1, inventory.get_slot_count(ItemData.Tab.DECO) + 1):
@@ -109,7 +109,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 			free += 1
 	if free < count:
 		session.send_to_client(
-			Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NO_ROOM, "count": count })
+			Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": NO_ROOM, "count": count })
 		)
 		return
 	# The crates: the clicked stack first, then the others (take() keeps each stack's expiry).
@@ -146,7 +146,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 	server.save_character(session)
 	session.send_to_client(
 		Packet.cash_shop_event(
-			ServerCashShop.Event.CRATE_RESULT,
+			CashShopRules.Event.CRATE_RESULT,
 			{ "crate_id": crate_id, "items": won, "left": inventory.count_item(crate_id) },
 		)
 	)

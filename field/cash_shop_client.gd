@@ -134,7 +134,7 @@ func enter() -> void:
 	if not _hud.exclusive_gate.can_send(true, 500):
 		return
 	_hud.exclusive_gate.begin(true, 500)
-	_send.call(Packet.cash_shop(ServerCashShop.Action.ENTER))
+	_send.call(Packet.cash_shop(CashShopRules.Action.ENTER))
 
 
 func handle(message: Dictionary) -> bool:
@@ -146,28 +146,28 @@ func handle(message: Dictionary) -> bool:
 	if op != Packet.CASH_SHOP_EVENT:
 		return false
 	match int(message.get("action", -1)):
-		ServerCashShop.Event.STAGE:
+		CashShopRules.Event.STAGE:
 			_open()
 			if stage != null:
 				stage.set_crates(message.get("crates", { }))
 				stage.style_pools = message.get("style_pools", { })
-		ServerCashShop.Event.REFUSED:
+		CashShopRules.Event.REFUSED:
 			_hud.exclusive_gate.clear()
 			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
-		ServerCashShop.Event.BALANCE:
+		CashShopRules.Event.BALANCE:
 			points = int(message.get("points", 0))
 			if stage != null:
 				stage.set_points(points)
 			_send_next()
-		ServerCashShop.Event.LOCKER:
+		CashShopRules.Event.LOCKER:
 			locker = message.get("records", [])
 			if stage != null:
 				stage.set_locker(locker)
-		ServerCashShop.Event.BOUGHT:
+		CashShopRules.Event.BOUGHT:
 			_bought += 1
 			var bought_item: int = int(
 				(
-					ServerCashShop.get_catalog().commodities.get(int(message.get("sn", 0)), { }) as Dictionary
+					CashShopData.get_catalog().commodities.get(int(message.get("sn", 0)), { }) as Dictionary
 				).get("ItemId", 0)
 			)
 			_bought_crate = (
@@ -178,17 +178,17 @@ func handle(message: Dictionary) -> bool:
 			locker.append_array(message.get("records", []))
 			if stage != null:
 				stage.set_locker(locker)
-		ServerCashShop.Event.BUY_FAILED:
+		CashShopRules.Event.BUY_FAILED:
 			_failed += 1
-		ServerCashShop.Event.BOUGHT_COUNT:
+		CashShopRules.Event.BOUGHT_COUNT:
 			_bought_counts[int(message.get("sn", 0))] = int(message.get("bought", 0))
 			_asked_counts.erase(int(message.get("sn", 0)))
 			if stage != null:
 				stage.refresh()
-		ServerCashShop.Event.MOVE_FAILED:
+		CashShopRules.Event.MOVE_FAILED:
 			_locker_pending = false
 			_locker_queue.clear()
-		ServerCashShop.Event.TO_INVENTORY:
+		CashShopRules.Event.TO_INVENTORY:
 			_locker_pending = false
 			_next_locker.call_deferred()
 			var serial: int = int(message.get("serial", 0))
@@ -198,13 +198,13 @@ func handle(message: Dictionary) -> bool:
 			)
 			if stage != null:
 				stage.set_locker(locker)
-		ServerCashShop.Event.TO_LOCKER:
+		CashShopRules.Event.TO_LOCKER:
 			_locker_pending = false
 			_next_locker.call_deferred()
 			locker.append(message.get("record", { }))
 			if stage != null:
 				stage.set_locker(locker)
-		ServerCashShop.Event.EXPIRED:
+		CashShopRules.Event.EXPIRED:
 			var expired: ItemData = Assets.item(int(message.get("item_id", 0)))
 			var expired_name: String = expired.item_name if expired != null else ""
 			if message.has("serial"):
@@ -219,17 +219,17 @@ func handle(message: Dictionary) -> bool:
 				_hud.show_notice(EXPIRED_SHOP % expired_name)
 			else:
 				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatType.SYSTEM)
-		ServerCashShop.Event.PALETTE_RESULT:
+		CashShopRules.Event.PALETTE_RESULT:
 			_show_palette_result(message)
-		ServerCashShop.Event.PALETTE_FAILED:
+		CashShopRules.Event.PALETTE_FAILED:
 			_hud.show_notice(PALETTE_FAILED)
-		ServerCashShop.Event.CRATE_RESULT:
+		CashShopRules.Event.CRATE_RESULT:
 			_show_crate_result(int(message.get("crate_id", 0)), message.get("items", []), int(message.get("left", 0)))
-		ServerCashShop.Event.CRATE_FAILED:
+		CashShopRules.Event.CRATE_FAILED:
 			_crate_pending = false
 			if int(message.get("reason", 0)) == ServerCrates.NO_ROOM:
 				_hud.show_notice(DECO_FULL % int(message.get("count", 1)))
-		ServerCashShop.Event.DELETED:
+		CashShopRules.Event.DELETED:
 			_locker_pending = false
 			_next_locker.call_deferred()
 			var gone: int = int(message.get("serial", 0))
@@ -267,7 +267,7 @@ func exchange_for_stamp(slot: int) -> void:
 		EXCHANGE_QUESTION % item.item_name,
 		func() -> void:
 			_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
-			_send.call(Packet.cash_shop(ServerCashShop.Action.EXCHANGE_STAMP, { "slot": slot })),
+			_send.call(Packet.cash_shop(CashShopRules.Action.EXCHANGE_STAMP, { "slot": slot })),
 	)
 
 
@@ -287,10 +287,7 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		if not _hud.exclusive_gate.begin(_field.player_stats.hp > 0, STAMP_GATE_MS):
 			return
 		_send.call(
-			Packet.cash_shop(
-				ServerCashShop.Action.USE_PALETTE,
-				{ "palette_slot": palette_slot, "deco_slot": deco_slot },
-			)
+			Packet.cash_shop(CashShopRules.Action.USE_PALETTE, { "palette_slot": palette_slot, "deco_slot": deco_slot })
 		)
 	if palette_id == ServerPalettes.PALETTE_CLEANSER:
 		var window: PaletteWindow = PaletteWindow.create(true)
@@ -377,7 +374,7 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 		_hud.show_notice(DECO_FULL % count)
 		return
 	_crate_pending = true
-	_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, { "slot": slot, "count": count }))
+	_send.call(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": count }))
 	_open_slot = slot
 
 
@@ -408,7 +405,7 @@ func _open_in_locker(crate_id: int, count: int) -> void:
 		if int((record as Dictionary).get("item_id", 0)) == crate_id:
 			_crate_pending = true
 			_send.call(
-				Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count })
+				Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count })
 			)
 			return
 
@@ -445,7 +442,7 @@ func leave() -> void:
 	if not is_open() or _leave_queued:
 		return
 	if not _is_request_pending():
-		_send.call(Packet.cash_shop(ServerCashShop.Action.LEAVE))
+		_send.call(Packet.cash_shop(CashShopRules.Action.LEAVE))
 		return
 	_leave_queued = true
 	_field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
@@ -459,7 +456,7 @@ func _is_request_pending() -> bool:
 func _leave_queued_now() -> void:
 	if _leave_queued and is_open():
 		_leave_queued = false
-		_send.call(Packet.cash_shop(ServerCashShop.Action.LEAVE))
+		_send.call(Packet.cash_shop(CashShopRules.Action.LEAVE))
 
 
 func _open() -> void:
@@ -477,7 +474,7 @@ func _open() -> void:
 			var now: int = Time.get_ticks_msec()
 			if now - _last_balance_ms >= BALANCE_GAP_MS:
 				_last_balance_ms = now
-				_send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)),
+				_send.call(Packet.cash_shop(CashShopRules.Action.BALANCE)),
 	)
 	stage.buy_requested.connect(
 		func(sn: int) -> void:
@@ -494,7 +491,7 @@ func _open() -> void:
 			_queue_locker(
 				serials.map(
 					func(serial: int) -> Dictionary:
-						return { "kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial },
+						return { "kind": CashShopRules.Action.TO_INVENTORY, "serial": serial },
 				)
 			),
 	)
@@ -503,7 +500,7 @@ func _open() -> void:
 			_queue_locker(
 				slots.map(
 					func(at: Vector2i) -> Dictionary:
-						return { "kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y },
+						return { "kind": CashShopRules.Action.TO_LOCKER, "tab": at.x, "slot": at.y },
 				)
 			),
 	)
@@ -512,7 +509,7 @@ func _open() -> void:
 			_queue_locker(
 				serials.map(
 					func(serial: int) -> Dictionary:
-						return { "kind": ServerCashShop.Action.DELETE, "serial": serial },
+						return { "kind": CashShopRules.Action.DELETE, "serial": serial },
 				)
 			),
 	)
@@ -550,7 +547,7 @@ func _close() -> void:
 ## NPC style dialog ([BeautyChoiceDialog] in its shop mode, NPC 9010000; SP 748 / 745 / 746 / 750; your look
 ## without the weapon, the pool for your gender minus your current one, a preview only).
 func _show_detail(sn: int) -> void:
-	var catalog: CashShopData = ServerCashShop.get_catalog()
+	var catalog: CashShopData = CashShopData.get_catalog()
 	var item_id: int = int((catalog.commodities.get(sn, { }) as Dictionary).get("ItemId", 0))
 	var kind: String = Beauty.get_kind(item_id)
 	if kind in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN] and _field.player != null:
@@ -589,7 +586,7 @@ func _check_out(sns: Array[int]) -> void:
 	dialog.show_items(sns)
 	dialog.bought.connect(
 		func(counts: Dictionary) -> void:
-			var catalog: CashShopData = ServerCashShop.get_catalog()
+			var catalog: CashShopData = CashShopData.get_catalog()
 			var total: int = 0
 			for sn: Variant in counts:
 				total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
@@ -597,7 +594,7 @@ func _check_out(sns: Array[int]) -> void:
 				_hud.show_notice(NOT_ENOUGH)
 				return
 			for sn: Variant in counts:
-				if ServerCashShop.is_cooling_down(
+				if CashShopRules.is_cooling_down(
 					_field.quests.records.ex,
 					catalog.commodities.get(sn, { }),
 					int(Time.get_unix_time_from_system()),
@@ -641,20 +638,20 @@ func _send_next() -> void:
 		_bought_crate = 0
 		return
 	_waiting = true
-	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, { "sn": _queue.pop_front() }))
+	_send.call(Packet.cash_shop(CashShopRules.Action.BUY, { "sn": _queue.pop_front() }))
 
 
 ## How many more of commodity [param sn] the account may buy (−1: no limit); a limited one counts 0 until the
 ## server answers, and is asked the first time (login-and-channels.md 7 "Purchase limits").
 func _get_buy_left(sn: int) -> int:
-	var catalog: CashShopData = ServerCashShop.get_catalog()
+	var catalog: CashShopData = CashShopData.get_catalog()
 	var commodity: Dictionary = catalog.commodities.get(sn, { }) if catalog != null else { }
-	if int(commodity.get("Limit", 0)) != ServerCashShop.LIMIT_PER_ACCOUNT:
+	if int(commodity.get("Limit", 0)) != CashShopRules.LIMIT_PER_ACCOUNT:
 		return -1
 	if not _bought_counts.has(sn):
 		if not _asked_counts.has(sn):
 			_asked_counts[sn] = true
-			_send.call(Packet.cash_shop(ServerCashShop.Action.BOUGHT_COUNT, { "sn": sn }))
+			_send.call(Packet.cash_shop(CashShopRules.Action.BOUGHT_COUNT, { "sn": sn }))
 		return 0
 	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
@@ -678,12 +675,12 @@ func _next_locker() -> void:
 	var refusal: String = ""
 	var fields: Dictionary = { }
 	match int(request["kind"]):
-		ServerCashShop.Action.TO_INVENTORY:
+		CashShopRules.Action.TO_INVENTORY:
 			var slot: int = _free_slot_for(int(request["serial"]))
 			if slot == 0:
 				refusal = INVENTORY_FULL
 			fields = { "serial": int(request["serial"]), "slot": slot }
-		ServerCashShop.Action.TO_LOCKER:
+		CashShopRules.Action.TO_LOCKER:
 			var tab: int = int(request["tab"])
 			var entry: Array = (_field.inventory.get(tab, { }) as Dictionary).get(int(request["slot"]), [])
 			var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null

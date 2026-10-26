@@ -574,8 +574,8 @@ const HOUSING_EVENT: int = CLONE_OP_BASE + 150
 ## Pets.Event with its fields; "character_id" names the owner).
 const PET: int = CLONE_OP_BASE + 151
 const PET_EVENT: int = CLONE_OP_BASE + 152
-## The Cash Shop ([ServerCashShop]): a request ("action" ServerCashShop.Action with its fields) and an event ("action"
-## ServerCashShop.Event with its fields).
+## The Cash Shop ([ServerCashShop]): a request ("action" CashShopRules.Action with its fields) and an event ("action"
+## CashShopRules.Event with its fields).
 const CASH_SHOP: int = CLONE_OP_BASE + 153
 const CASH_SHOP_EVENT: int = CLONE_OP_BASE + 154
 const MAIL_LIST: int = CLONE_OP_BASE + 134

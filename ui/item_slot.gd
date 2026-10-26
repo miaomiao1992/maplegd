@@ -158,7 +158,7 @@ func _repaint() -> void:
 		var cash: SpriteData = item_layout.get_canvas(CASH_BADGE) if item_layout != null else null
 		if cash != null:
 			UiNodeCanvas.texture(_canvas, cash.texture, SLOT_SIZE - Vector2(cash.origin))
-	if show_expiry and int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0:
+	if show_expiry and int(data.get(CashShopRules.EXPIRE_KEY, 0)) > 0:
 		var icon_layout: UiLayoutData = Assets.ui_layout(ICON_UI)
 		var clock: SpriteData = icon_layout.get_canvas(EXPIRY_BADGE) if icon_layout != null else null
 		if clock != null:
