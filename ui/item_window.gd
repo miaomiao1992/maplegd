@@ -882,7 +882,7 @@ func _try_use(slot: int) -> void:
 		return
 	# A direct cosmetic coupon asks first with its before / after preview (items.md "Beauty" 4); a hair of the other
 	# gender or the style already worn does nothing (silent, M).
-	if ServerBeauty.is_cosmetic(item):
+	if Beauty.is_cosmetic(item):
 		if not bool(can_use_cosmetic.call(item)):
 			return
 		if _can_request(USE_GAP_MS):
@@ -1024,7 +1024,7 @@ func _try_cash_item(slot: int) -> void:
 	if ServerPlayerShops.PERMIT_LISTINGS.has(item_id):
 		store_permit_used.emit(slot, item_id)
 		return
-	if ServerBeautyAlbum.FILMS.has(item_id):
+	if BeautyAlbum.FILMS.has(item_id):
 		film_used.emit(slot, item_id)
 		return
 	if ServerCrates.is_crate(item_id):

@@ -23,7 +23,7 @@ static func get_cosmetic_look(character: ServerCharacter, item: ItemData) -> Dic
 	@warning_ignore("integer_division")
 	var is_hair: bool = style / 10000 == 3
 	var key: String = "hair" if is_hair else "face"
-	if is_hair and get_style_gender(style) != -1 and get_style_gender(style) != character.stats.gender:
+	if is_hair and Beauty.get_style_gender(style) != -1 and Beauty.get_style_gender(style) != character.stats.gender:
 		return { }
 	if int(character.appearance.get(key, 0)) == style:
 		return { }
@@ -32,13 +32,11 @@ static func get_cosmetic_look(character: ServerCharacter, item: ItemData) -> Dic
 	return changed
 
 
-## A hair or face's gender from its id (3x0xx / 2x0xx male, 3x1xx / 2x1xx female), -1 for the unisex 32xxx / 22xxx.
+## Forwards to [Beauty] for the tests and files being edited elsewhere.
 static func get_style_gender(style: int) -> int:
-	@warning_ignore("integer_division")
-	var digit: int = style / 1000 % 10
-	return digit if digit <= 1 else -1
+	return Beauty.get_style_gender(style)
 
 
-## Whether [param item] is a direct cosmetic coupon.
+## Forwards to [Beauty] for the tests and files being edited elsewhere.
 static func is_cosmetic(item: ItemData) -> bool:
-	return item != null and int(item.spec.get("cosmetic", 0)) > 0
+	return Beauty.is_cosmetic(item)

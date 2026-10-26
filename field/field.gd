@@ -1493,7 +1493,7 @@ func _add_hud() -> void:
 		var style: int = int(item.spec.get("cosmetic", 0))
 		@warning_ignore("integer_division")
 		var is_hair: bool = style / 10000 == 3
-		var gender: int = ServerBeauty.get_style_gender(style)
+		var gender: int = Beauty.get_style_gender(style)
 		if style <= 0 or player == null or (is_hair and gender != -1 and gender != player_stats.gender):
 			return false
 		for entry: Variant in player.look:

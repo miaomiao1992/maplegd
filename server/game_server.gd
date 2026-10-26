@@ -538,7 +538,7 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 		or not (
 			item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
 			or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp")
-			or item.spec.has("moveTo") or not item.summons.is_empty() or ServerBeauty.is_cosmetic(item)
+			or item.spec.has("moveTo") or not item.summons.is_empty() or Beauty.is_cosmetic(item)
 		)
 		or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
 	)
@@ -564,10 +564,10 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 	# A cosmetic coupon of the wrong gender or the same style (items.md "Beauty" 4).
 	var cosmetic_look: Dictionary = (
 		ServerBeauty.get_cosmetic_look(character, item)
-		if (not refused and ServerBeauty.is_cosmetic(item))
+		if (not refused and Beauty.is_cosmetic(item))
 		else { }
 	)
-	if not refused and ServerBeauty.is_cosmetic(item) and cosmetic_look.is_empty():
+	if not refused and Beauty.is_cosmetic(item) and cosmetic_look.is_empty():
 		refused = true
 	# A profession kit while its stat runs (the client refuses it too: items.md).
 	if not refused and TemporaryStats.KIT_STATS.has(item_id) and character.stats.temporary.has_stat(

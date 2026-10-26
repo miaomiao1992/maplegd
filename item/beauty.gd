@@ -189,3 +189,15 @@ static func _load() -> void:
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if parsed is Dictionary:
 		_lists = parsed
+
+
+## A hair or face's gender from its id (3x0xx / 2x0xx male, 3x1xx / 2x1xx female), -1 for the unisex 32xxx / 22xxx.
+static func get_style_gender(style: int) -> int:
+	@warning_ignore("integer_division")
+	var digit: int = style / 1000 % 10
+	return digit if digit <= 1 else -1
+
+
+## Whether [param item] is a direct cosmetic coupon.
+static func is_cosmetic(item: ItemData) -> bool:
+	return item != null and int(item.spec.get("cosmetic", 0)) > 0

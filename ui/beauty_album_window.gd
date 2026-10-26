@@ -87,7 +87,7 @@ func build_extras() -> void:
 	size = background.size
 	var content: Control = _add_group(self, String(CONTENT))
 	content.size = size
-	for index: int in ServerBeautyAlbum.TABS.size():
+	for index: int in BeautyAlbum.TABS.size():
 		var tab_node: Control = _add_group(content, "Tab%d" % index)
 		tab_node.position.x = layout.get_vector(ROOT + "tab/lt").x + TAB_WIDTH * index
 		_add_rect(tab_node, "Art")
@@ -170,7 +170,7 @@ func refresh() -> void:
 	var slots: Dictionary = entry.get("slots", { })
 	for index: int in SLOTS_PER_PAGE:
 		var slot: int = page * SLOTS_PER_PAGE + index
-		var open: bool = slot < int(entry.get("open", ServerBeautyAlbum.FREE_SLOTS))
+		var open: bool = slot < int(entry.get("open", BeautyAlbum.FREE_SLOTS))
 		var saved: bool = slots.has(str(slot))
 		for button: Node in _get_buttons(index).get_children():
 			var button_name: String = String(button.name)
@@ -185,7 +185,7 @@ func refresh() -> void:
 		clip.visible = saved
 		if saved:
 			var avatar: Avatar = clip.get_node(^"Avatar")
-			avatar.wear(_get_slot_look(ServerBeautyAlbum.TABS[tab], int(slots[str(slot)])))
+			avatar.wear(_get_slot_look(BeautyAlbum.TABS[tab], int(slots[str(slot)])))
 			avatar.show_action(avatar.stand_action, true)
 		_update_slot(index, open, slots.get(str(slot)))
 	_update_tabs()
@@ -258,7 +258,7 @@ func _get_offset(index: int) -> Vector2:
 
 
 func _get_pages() -> int:
-	return ceili(ServerBeautyAlbum.MAX_SLOTS[tab] / float(SLOTS_PER_PAGE))
+	return ceili(BeautyAlbum.MAX_SLOTS[tab] / float(SLOTS_PER_PAGE))
 
 
 func _get_buttons(index: int) -> Control:
@@ -270,7 +270,7 @@ func _get_buttons(index: int) -> Control:
 func _update_tabs() -> void:
 	var count_at := Vector2(_layout.get_vector(ROOT + "tab/cnt"))
 	var total_at := Vector2(_layout.get_vector(ROOT + "tab/total"))
-	for index: int in ServerBeautyAlbum.TABS.size():
+	for index: int in BeautyAlbum.TABS.size():
 		var tab_node: Control = get_node(CONTENT).get_node("Tab%d" % index)
 		var state: String = "selected" if index == tab else "normal"
 		var art: TextureRect = tab_node.get_node(^"Art")
@@ -281,7 +281,7 @@ func _update_tabs() -> void:
 		saved_text.text = "%02d" % (entry.get("slots", { }) as Dictionary).size()
 		saved_text.position = art.position + count_at
 		var open_text: UiText = tab_node.get_node(^"Open")
-		open_text.text = "%02d" % int(entry.get("open", ServerBeautyAlbum.FREE_SLOTS))
+		open_text.text = "%02d" % int(entry.get("open", BeautyAlbum.FREE_SLOTS))
 		open_text.position = art.position + total_at
 
 
@@ -321,7 +321,7 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 	_place(slot.get_node(^"Art"), _layout.get_canvas(ROOT + ("slot/back" if open else "slot/locked")))
 	var name_text: UiText = slot.get_node(^"Name")
 	name_text.visible = open
-	var marked: bool = open and value != null and ServerBeautyAlbum.TABS[tab] != Beauty.SKIN
+	var marked: bool = open and value != null and BeautyAlbum.TABS[tab] != Beauty.SKIN
 	(slot.get_node(^"Gender") as CanvasItem).visible = marked
 	(slot.get_node(^"Swatch") as CanvasItem).visible = marked
 	if not open:
@@ -337,8 +337,8 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 
 ## A saved hair or face's gender mark and color swatch.
 func _update_marks(slot: Control, value: int) -> void:
-	var kind: String = ServerBeautyAlbum.TABS[tab]
-	var style_gender: int = ServerBeauty.get_style_gender(value)
+	var kind: String = BeautyAlbum.TABS[tab]
+	var style_gender: int = Beauty.get_style_gender(value)
 	var mark_name: String = (
 		"layer:genderNone"
 		if style_gender == -1
@@ -356,7 +356,7 @@ func _update_marks(slot: Control, value: int) -> void:
 
 
 func _get_look_name(value: int) -> String:
-	var kind: String = ServerBeautyAlbum.TABS[tab]
+	var kind: String = BeautyAlbum.TABS[tab]
 	if kind == Beauty.SKIN:
 		return SKIN_NAMES[value] if value >= 0 and value < SKIN_NAMES.size() else ""
 	if kind == Beauty.HAIR:
@@ -370,18 +370,18 @@ func _on_slot_button(index: int, button_name: String) -> void:
 	var saved_name: String = _get_look_name(int(slots.get(str(slot), 0)))
 	var shown_tab: int = tab
 	if button_name in SAVE_BUTTONS:
-		action_requested.emit(ServerBeautyAlbum.SAVE, shown_tab, slot)
+		action_requested.emit(BeautyAlbum.SAVE, shown_tab, slot)
 	elif button_name in APPLY_BUTTONS:
 		question_wanted.emit(
 			APPLY_QUESTION % saved_name,
 			func() -> void:
-				action_requested.emit(ServerBeautyAlbum.APPLY, shown_tab, slot),
+				action_requested.emit(BeautyAlbum.APPLY, shown_tab, slot),
 		)
 	elif button_name == DELETE_BUTTON:
 		question_wanted.emit(
 			DELETE_QUESTION % saved_name,
 			func() -> void:
-				action_requested.emit(ServerBeautyAlbum.DELETE, shown_tab, slot),
+				action_requested.emit(BeautyAlbum.DELETE, shown_tab, slot),
 		)
 
 
@@ -419,11 +419,7 @@ func _gui_input(event: InputEvent) -> void:
 			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab/lt"))
 			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab/rb"))
 			if Rect2(tab_lt, tab_rb - tab_lt).has_point(click.position):
-				var picked: int = clampi(
-					int((click.position.x - TAB_LEFT) / TAB_WIDTH),
-					0,
-					ServerBeautyAlbum.TABS.size() - 1,
-				)
+				var picked: int = clampi(int((click.position.x - TAB_LEFT) / TAB_WIDTH), 0, BeautyAlbum.TABS.size() - 1)
 				if picked != tab:
 					tab = picked
 					page = 0
@@ -447,11 +443,11 @@ func _update_locked_tip(at: Vector2, global: Vector2) -> void:
 		_tool_tip = TextToolTip.new()
 		_tool_tip.name = "ToolTip"
 		add_child(_tool_tip)
-	var opened: int = int((album.get(str(tab), { }) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
+	var opened: int = int((album.get(str(tab), { }) as Dictionary).get("open", BeautyAlbum.FREE_SLOTS))
 	for index: int in SLOTS_PER_PAGE:
 		var slot: int = page * SLOTS_PER_PAGE + index
 		var clip: Control = get_node("Clip%d" % index)
-		if slot >= opened and slot < ServerBeautyAlbum.MAX_SLOTS[tab] and Rect2(clip.position, clip.size).has_point(at):
+		if slot >= opened and slot < BeautyAlbum.MAX_SLOTS[tab] and Rect2(clip.position, clip.size).has_point(at):
 			_tool_tip.show_text(LOCKED_FILM if tab != SKIN_TAB else LOCKED_FOR_GOOD, global)
 			return
 	_tool_tip.visible = false
