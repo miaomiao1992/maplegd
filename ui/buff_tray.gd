@@ -148,7 +148,10 @@ func _get_icon_position(index: int) -> Vector2:
 
 ## Fills the icons' nodes (the unused ones hidden).
 func _repaint() -> void:
-	var ends: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
+	# An untyped `{ }` literal can't fill a typed dictionary, so the empty case starts typed.
+	var ends: Dictionary[int, int] = { }
+	if temporary != null:
+		ends = temporary.get_reasons()
 	var now: int = get_now.call()
 	var shown: Array[int] = _get_shown()
 	while _views.size() < shown.size():
