@@ -10,6 +10,8 @@
 ## "t", starts at its pen and advances further: the fonts are baked that way, as every client text draws); the caret
 ## is 1 px wide, as tall as the font's ascent, at the pen. Assumed: the
 ## caret's 500 ms blink and scrolling to keep the caret in view.
+## The look is nodes made once on an internal canvas: a [UiText] per character (each at its own pen, as the client
+## draws them) re-laid after an edit, and the caret, which a [Timer] blinks.
 class_name ChatInput
 extends Control
 
@@ -73,7 +75,9 @@ var _text: String = ""
 var _caret: int = 0
 var _scroll: float = 0.0
 var _font: Font
-var _blink_ms: float = 0.0
+## The caret's blink: on for [constant CARET_BLINK_MS], off as long, from the last edit or opening.
+var _blink := Timer.new()
+var _caret_on: bool = true
 ## Sent lines, newest last, and where Up / Down is in them (its size when on the line being typed).
 var _history: PackedStringArray = PackedStringArray()
 var _history_index: int = 0
@@ -81,20 +85,29 @@ var _last_send_ms: int = -SEND_GAP_MS
 var _throttle := ChatThrottle.new()
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+## Filled by [method _make_canvas] (declared first: initializers run in order).
+var _glyphs: Array[UiText] = []
+
+## The internal holder of the look's nodes ([UiNodeCanvas]): the characters' texts (one per character that can be
+## typed, more made if a longer line comes back from the history), then the caret. The first look is made at the end
+## of the frame.
 var _canvas: Control = _make_canvas()
+var _caret_rect: ColorRect
 var _repaint_queued: bool = false
 
 
 func _make_canvas() -> Control:
 	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	for index: int in MAX_LENGTH:
+		_glyphs.append(UiNodeCanvas.pooled_text(canvas))
+	_caret_rect = UiNodeCanvas.pooled_rect(canvas)
 	_queue_repaint()
 	# The look follows the size (a drawn control redrew on a resize).
 	resized.connect(_queue_repaint)
 	return canvas
 
 
-## Makes the nodes again at the end of the frame (once, however many changes).
+## Lays the text and the caret out again at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
@@ -108,6 +121,9 @@ func _init() -> void:
 	_font = Assets.ui_font(FONT_SIZE)
 	if _font == null:
 		_font = ThemeDB.fallback_font
+	_blink.wait_time = CARET_BLINK_MS / 1000.0
+	_blink.timeout.connect(_on_blink)
+	add_child(_blink, false, Node.INTERNAL_MODE_BACK)
 
 
 func get_text() -> String:
@@ -131,7 +147,7 @@ func open() -> void:
 		return
 	typing = true
 	visible = true
-	_blink_ms = 0.0
+	_restart_blink()
 	_history_index = _history.size()
 	_queue_repaint()
 	typing_changed.emit(true)
@@ -146,16 +162,22 @@ func close() -> void:
 	_caret = 0
 	_scroll = 0.0
 	visible = shown_unfocused
+	_blink.stop()
 	_queue_repaint()
 	typing_changed.emit(false)
 
 
-func _process(delta: float) -> void:
-	if typing:
-		var phase: int = int(_blink_ms / CARET_BLINK_MS)
-		_blink_ms += delta * 1000.0
-		if int(_blink_ms / CARET_BLINK_MS) != phase:
-			_queue_repaint()
+## Shows the caret and starts its blink over (opening, or any key while typing).
+func _restart_blink() -> void:
+	_caret_on = true
+	_caret_rect.visible = typing
+	if _blink.is_inside_tree():
+		_blink.start()
+
+
+func _on_blink() -> void:
+	_caret_on = not _caret_on
+	_caret_rect.visible = typing and _caret_on
 
 
 func _input(event: InputEvent) -> void:
@@ -204,6 +226,8 @@ func _handle_key(key: InputEventKey) -> void:
 	if _is_enter(key):
 		if not key.echo:
 			_submit()
+			# The box empties (or gets a too-early line back) at once.
+			_queue_repaint()
 		return
 	match key.keycode:
 		KEY_ESCAPE:
@@ -244,7 +268,8 @@ func _handle_key(key: InputEventKey) -> void:
 				_insert(DisplayServer.clipboard_get().replace("\r", "").replace("\n", " "))
 			elif key.unicode >= 32 and not key.is_command_or_control_pressed():
 				_insert(char(key.unicode))
-	_blink_ms = 0.0
+	if typing:
+		_restart_blink()
 	_queue_repaint()
 
 
@@ -335,10 +360,9 @@ func _get_advance(code: int) -> float:
 	return _font.get_char_size(code, FONT_SIZE).x
 
 
-## The look as nodes on the internal canvas (made again after a change).
+## Lays the text out (a [UiText] per character at its pen, scrolled to keep the caret in view) and places the caret.
 func _repaint() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_canvas)
 	var caret_x: float = _measure(_caret)
 	# Keep the caret in view.
 	if caret_x - _scroll > size.x - 1.0:
@@ -347,9 +371,15 @@ func _repaint() -> void:
 		_scroll = caret_x
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var pen: float = -_scroll
-	for index: int in _text.length():
+	while _glyphs.size() < _text.length():
+		_glyphs.append(UiNodeCanvas.pooled_text(_canvas))
+		_canvas.move_child(_caret_rect, -1)
+	for index: int in _glyphs.size():
+		if index >= _text.length():
+			_glyphs[index].visible = false
+			continue
 		var code: int = _text.unicode_at(index)
-		UiNodeCanvas.text(_canvas, _font, Vector2(pen, ascent), char(code), FONT_SIZE, TEXT_COLOR)
+		UiNodeCanvas.show_text(_glyphs[index], _font, Vector2(pen, ascent), char(code), FONT_SIZE, TEXT_COLOR)
 		pen += _get_advance(code)
-	if typing and int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
-		UiNodeCanvas.rect(_canvas, Rect2(caret_x - _scroll, 0.0, 1.0, ascent), TEXT_COLOR)
+	UiNodeCanvas.show_rect(_caret_rect, Rect2(caret_x - _scroll, 0.0, 1.0, ascent), TEXT_COLOR)
+	_caret_rect.visible = typing and _caret_on
