@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,480 tests in 115 scripts, plus about 375 snapshot files; a full run takes about 40 s.
+accident. About 1,480 tests in 112 scripts, plus about 375 snapshot files; a full run takes about 40 s.
 
 ## Running
 
