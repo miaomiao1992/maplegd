@@ -1,10 +1,10 @@
 ## The headless server process (Phase 5): one world's channels ([WorldServer]) and its [LoginServer] behind a
 ## [NetworkHost], run every 30 ms tick of real time, keeping its characters in a SQLite file. Start it with:
 ## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db --channels=40
-##     --auto-register --no-hp-mp-random
+##     --auto-register
 ## (--channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
-## logging in makes a new account, for development; --no-hp-mp-random: max HP / MP gains take their ranges'
-## highest values, [ServerRules]).
+## logging in makes a new account, for development). The rules (e.g. HP / MP randomization) are in server_rules.cfg
+## ([ServerRules]).
 extends Node
 
 ## The game data the server reads.
@@ -25,7 +25,7 @@ func _ready() -> void:
 	var database: String = DEFAULT_DATABASE
 	var channel_count: int = WorldServer.DEFAULT_CHANNELS
 	var auto_register: bool = false
-	ServerRules.apply_args(OS.get_cmdline_user_args())
+	ServerRules.load_file()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--port="):
 			port = int(argument.trim_prefix("--port="))

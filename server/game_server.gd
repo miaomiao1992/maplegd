@@ -89,6 +89,7 @@ func _init() -> void:
 ## It is channel 0 of a local world ([constant WorldServer.LOCAL_CHANNELS] channels), so channel changes work offline.
 static func get_local() -> GameServer:
 	if _local == null:
+		ServerRules.load_file()
 		_local = GameServer.new()
 		WorldServer.new(WorldServer.DEFAULT_ID, WorldServer.DEFAULT_NAME, WorldServer.LOCAL_CHANNELS, _local)
 	return _local
