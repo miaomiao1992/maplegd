@@ -8,7 +8,7 @@
 ## description. It opens at (283, 84) and drags by its top 25 px; it has no region switching. The tooltip is
 ## [WorldMapToolTip]; no party rows yet. Its scene (res://ui/<client>/WorldMapWindow.tscn, made by
 ## [method build_extras]) holds the border, title, image, the spots' and markers' layers, the close button and the
-## tooltip; [method show_map] sizes the border to the image and fills the spots, and "Markers" draws the animated
+## tooltip; [method show_map] sizes the border to the image and fills the spots, and "Markers" holds the animated
 ## ring and arrow.
 class_name WorldMapWindow
 extends Control
@@ -53,6 +53,9 @@ var _drag_offset := Vector2.ZERO
 var _tool_tip: WorldMapToolTip
 var _close: TextureButton
 var _markers: Control
+## The current spot's ring and arrow.
+var _ring: TextureRect
+var _arrow: TextureRect
 
 
 static func create() -> WorldMapWindow:
@@ -124,7 +127,8 @@ func _ready() -> void:
 	_close.pressed.connect(close_requested.emit)
 	_tool_tip = get_node(TOOL_TIP)
 	_markers = get_node(MARKERS)
-	_markers.draw.connect(_draw_markers)
+	_ring = _make_marker()
+	_arrow = _make_marker()
 
 
 ## Shows image [param shown_image] with [param map_id] as the current map.
@@ -167,7 +171,7 @@ func show_map(shown_image: String, map_id: int) -> void:
 		# 1366 × 768 whatever the art's size (M).
 		position = ((WindowPlacement.get_screen(self) - DEFAULT_BOX) / 2.0).floor()
 	visible = true
-	_markers.queue_redraw()
+	_place_markers()
 
 
 ## The border around the image: the corners, and the 1-px edges stretched between them.
@@ -209,28 +213,42 @@ func _place_spots() -> void:
 
 func _process(_delta: float) -> void:
 	if visible and _current_spot >= 0:
-		_markers.queue_redraw()
+		_place_markers()
+
+
+func _make_marker() -> TextureRect:
+	var marker := TextureRect.new()
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_markers.add_child(marker)
+	return marker
 
 
 ## The current spot's ring and arrow, animated from the clock.
-func _draw_markers() -> void:
-	if _current_spot < 0 or _helper == null:
+func _place_markers() -> void:
+	_ring.visible = _current_spot >= 0 and _helper != null
+	_arrow.visible = _ring.visible
+	if not _ring.visible:
 		return
 	var at: Vector2 = _spots[_current_spot]["at"]
 	var now: int = Time.get_ticks_msec()
 	# The ring plays at delay rate 7000: 7× its data delays (ui-drawing.md "World map" markers).
-	_draw_frame(_helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]), at, now, RING_DELAY_RATE)
-	_draw_frame(_helper.get_animation("worldMap/curPos"), at, now)
+	_show_frame(_ring, _helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]), at, now,
+			RING_DELAY_RATE)
+	_show_frame(_arrow, _helper.get_animation("worldMap/curPos"), at, now)
 
 
-## [param animation]'s frame at [param now_ms] with its origin on [param at], its frame times scaled by
-## [param delay_rate] / 1000 (Gr2D's Animate delay rate; 1000 plays the data delays).
-func _draw_frame(animation: SpriteAnimationData, at: Vector2, now_ms: int, delay_rate: int = 1000) -> void:
-	if animation == null or animation.frames.is_empty():
+## Shows on [param marker] [param animation]'s frame at [param now_ms] with its origin on [param at], its frame times
+## scaled by [param delay_rate] / 1000 (Gr2D's Animate delay rate; 1000 plays the data delays).
+func _show_frame(marker: TextureRect, animation: SpriteAnimationData, at: Vector2, now_ms: int,
+		delay_rate: int = 1000) -> void:
+	marker.visible = animation != null and not animation.frames.is_empty()
+	if not marker.visible:
 		return
 	@warning_ignore("integer_division")
 	var frame: SpriteData = QuestWindow._get_frame(animation, now_ms * 1000 / delay_rate)
-	_markers.draw_texture(frame.texture, at - Vector2(frame.origin))
+	marker.texture = frame.texture
+	marker.size = frame.texture.get_size()
+	marker.position = at - Vector2(frame.origin)
 
 
 ## The spot under [param at] (window), −1 for none: the first in list order within ±⌊iconW / 3⌋.

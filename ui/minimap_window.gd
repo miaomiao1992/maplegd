@@ -25,7 +25,7 @@
 ## BtNpc.
 ## Its scene (res://ui/<client>/MinimapWindow.tscn, made by [method build_extras]) holds the three frames' pieces,
 ## the title, mark, names (with their shadows), the title bar's texts, the view, the buttons and the tooltip;
-## [method _relayout] places and sizes them for the state and map, and the view draws the scrolled canvas and markers.
+## [method _relayout] places and sizes them for the state and map, and the view holds the scrolled canvas and markers.
 class_name MinimapWindow
 extends Control
 
@@ -127,6 +127,16 @@ var _hovering_portal: bool = false
 var _map_names: Dictionary[int, String] = {}
 
 
+var _repaint_queued: bool = false
+
+
+## Makes the layer's nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_add_view.call_deferred()
+
+
 static func create() -> MinimapWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
 	var window: MinimapWindow
@@ -191,7 +201,6 @@ func build_extras() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_view = get_node(VIEW)
-	_view.draw.connect(_draw_view)
 	_bt_map = get_node(BT_MAP)
 	_bt_map.pressed.connect(world_map_requested.emit)
 	_bt_max = get_node(BT_MAX)
@@ -251,7 +260,7 @@ func refresh_npc_markers() -> void:
 			marked.append([marker, Vector2i(life.x, life.y), life.template_id])
 	_npc_markers.append_array(marked)
 	if _view != null:
-		_view.queue_redraw()
+		_queue_repaint()
 
 
 ## One logic tick: the markers move every 4th.
@@ -346,7 +355,7 @@ func _relayout() -> void:
 	_bt_min.disabled = minimap == null or _shown == State.TITLE
 	_place_frame()
 	_place_texts(street_width)
-	_view.queue_redraw()
+	_queue_repaint()
 
 
 func _piece_size(piece: String) -> Vector2i:
@@ -375,7 +384,7 @@ func _place_markers() -> void:
 	_scroll = Vector2i(
 			_axis_scroll(_user.x, minimap.center_x, minimap.width, _view_size.x, minimap.mag),
 			_axis_scroll(_user.y, minimap.center_y, minimap.height, _view_size.y, minimap.mag))
-	_view.queue_redraw()
+	_queue_repaint()
 
 
 ## The scroll along one axis: centered on [param user], kept inside the map (the far edge wins).
@@ -460,35 +469,37 @@ func _place_texts(street_width: int) -> void:
 
 
 ## The view: the backdrop, the margins, the canvas from the scroll, then the markers.
-func _draw_view() -> void:
+func _add_view() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_view)
 	var minimap: MinimapData = map_data.minimap if map_data != null else null
 	if minimap == null:
 		return
 	var view_height: float = _view_size.y
 	var canvas_left: float = _canvas_x - SIDE
-	_view.draw_rect(Rect2(Vector2.ZERO, _view.size), BACKDROP)
-	_view.draw_rect(Rect2(0, 0, canvas_left, view_height), MARGIN)
+	UiNodeCanvas.rect(_view, Rect2(Vector2.ZERO, _view.size), BACKDROP)
+	UiNodeCanvas.rect(_view, Rect2(0, 0, canvas_left, view_height), MARGIN)
 	var canvas_right: float = canvas_left + _view_size.x
-	_view.draw_rect(Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
-	_view.draw_texture_rect_region(minimap.canvas.texture, Rect2(canvas_left, 0, _view_size.x, view_height),
+	UiNodeCanvas.rect(_view, Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
+	UiNodeCanvas.region(_view, minimap.canvas.texture, Rect2(canvas_left, 0, _view_size.x, view_height),
 			Rect2(_scroll, _view_size))
 	var others: Array = get_others.call()
 	for other: Array in others:
 		if other[0] == OTHER_MARKER:
-			_draw_marker(OTHER_MARKER, other[1], minimap)
+			_add_marker(OTHER_MARKER, other[1], minimap)
 	for portal: PortalData in map_data.portals:
 		if portal.type in MARKED_PORTALS:
-			_draw_marker("portal", Vector2i(portal.x, portal.y), minimap)
+			_add_marker("portal", Vector2i(portal.x, portal.y), minimap)
 	for other: Array in others:
 		if other[0] != OTHER_MARKER:
-			_draw_marker(other[0], other[1], minimap)
+			_add_marker(other[0], other[1], minimap)
 	for marker: Array in _npc_markers:
-		_draw_marker(marker[0], marker[1], minimap)
-	_draw_marker("user", _user, minimap)
+		_add_marker(marker[0], marker[1], minimap)
+	_add_marker("user", _user, minimap)
 
 
 ## Marker [param marker_name] bottom-centered on world point [param world].
-func _draw_marker(marker_name: String, world: Vector2i, minimap: MinimapData) -> void:
+func _add_marker(marker_name: String, world: Vector2i, minimap: MinimapData) -> void:
 	var texture: Texture2D = _get_marker(marker_name)
 	if texture == null:
 		return
@@ -497,7 +508,7 @@ func _draw_marker(marker_name: String, world: Vector2i, minimap: MinimapData) ->
 	var marker_size := Vector2i(texture.get_size())
 	@warning_ignore("integer_division")
 	var at := Vector2i(_canvas_x - SIDE + point.x - marker_size.x / 2, point.y - marker_size.y)
-	_view.draw_texture(texture, Vector2(at))
+	UiNodeCanvas.texture(_view, texture, Vector2(at))
 
 
 func _get_marker(marker_name: String) -> Texture2D:
