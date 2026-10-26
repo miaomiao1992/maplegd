@@ -226,7 +226,10 @@ func _put_mesos(session: ClientSession, amount: int) -> void:
 		return
 	var side: int = trade.get_side(session)
 	var stats: CharacterStats = session.character.stats
-	if trade.confirmed[side] or amount <= 0 or amount > stats.meso or trade.mesos[side] + amount > Trades.MESO_OFFER_CAP:
+	if (
+		trade.confirmed[side] or amount <= 0 or amount > stats.meso
+		or trade.mesos[side] + amount > Trades.MESO_OFFER_CAP
+	):
 		return
 	session.character.add_mesos(-amount)
 	trade.mesos[side] += amount
