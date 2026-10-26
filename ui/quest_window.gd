@@ -20,7 +20,8 @@
 ## Opens first at (210, 210) on Available; dragged by its top 20 px (assumed). Assumed: chain members go in id order;
 ## a chain with no started member and none startable is In Progress (state 5) while some members are done and some
 ## aren't. Its scene (res://ui/<client>/QuestWindow.tscn, made by [method build_extras]) holds the background, the tabs'
-## art, the notice, the scroll bar and the buttons; the rows draw on its "Rows" layer.
+## art, the notice, the scroll bar and the buttons; the rows are [constant ROWS] sets of nodes made once on its "Rows"
+## layer ([QuestWindow.LineView]), filled after a change; in between only the animated icons' frames change.
 class_name QuestWindow
 extends Control
 
@@ -62,6 +63,39 @@ class Row:
 	## The row's identity across refreshes.
 	func get_key() -> String:
 		return chain if not chain.is_empty() else "#%d" % quest_id
+
+
+## One visible line's nodes on the rows layer, made once and filled per refresh, in drawing order: an area header's
+## fill, BtMax / BtMin art and title; a quest row's selection, checkbox, state icon, type prefix and name.
+class LineView:
+	var header_fill: ColorRect
+	var header_button: TextureRect
+	var header_text: UiText
+	var selection: ColorRect
+	var check: TextureRect
+	var icon: TextureRect
+	var prefix: UiText
+	var name_text: UiText
+	## The shown icon's animation (its frame follows the clock), null for a static icon or none.
+	var animation: SpriteAnimationData
+
+
+	func _init(layer: Control) -> void:
+		header_fill = UiNodeCanvas.pooled_rect(layer)
+		header_button = UiNodeCanvas.pooled_texture(layer)
+		header_text = UiNodeCanvas.pooled_text(layer)
+		selection = UiNodeCanvas.pooled_rect(layer)
+		check = UiNodeCanvas.pooled_texture(layer)
+		icon = UiNodeCanvas.pooled_texture(layer)
+		prefix = UiNodeCanvas.pooled_text(layer)
+		name_text = UiNodeCanvas.pooled_text(layer)
+
+
+	## Hides every node (an empty line).
+	func clear() -> void:
+		for node: CanvasItem in [header_fill, header_button, header_text, selection, check, icon, prefix, name_text]:
+			node.visible = false
+		animation = null
 
 
 const UI_NAME: String = "Quest"
@@ -162,15 +196,19 @@ var _scroll: UiScrollBar
 var _detail: TextureButton
 var _has_animated_icons: bool = false
 var _rows_layer: Control
+## The visible lines' nodes, top to bottom.
+var _line_views: Array[LineView] = []
+## The tabs' art: per tab, its enabled and its disabled piece.
+var _tab_pieces: Array[CanvasItem] = []
 
 var _repaint_queued: bool = false
 
 
-## Makes the layer's nodes again at the end of the frame (once, however many changes).
+## Fills the rows' nodes at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
-		_add_rows.call_deferred()
+		_fill_rows.call_deferred()
 
 
 static func create(client_quests: ClientQuests) -> QuestWindow:
@@ -239,6 +277,11 @@ static func _add(parent: Node, node: Control, node_name: String) -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_rows_layer = get_node(ROWS_LAYER)
+	for line: int in ROWS:
+		_line_views.append(LineView.new(_rows_layer))
+	for tab: int in TAB_X.size():
+		_tab_pieces.append(get_node("Tabs/Enabled%d" % tab) as CanvasItem)
+		_tab_pieces.append(get_node("Tabs/Disabled%d" % tab) as CanvasItem)
 	_scroll = get_node(SCROLL)
 	_scroll.scrolled.connect(
 		func(_first: int) -> void:
@@ -246,6 +289,9 @@ func _ready() -> void:
 	)
 	_detail = get_node(DETAIL)
 	_detail.pressed.connect(_close_details)
+	# BtDetail is grayed while no quest's detail shows (live).
+	info_window.visibility_changed.connect(_update_detail_button)
+	_update_detail_button()
 	(get_node(CLOSE) as TextureButton).pressed.connect(close_requested.emit)
 	info_window.forfeit_requested.connect(forfeit_requested.emit)
 	add_child(info_window)
@@ -263,12 +309,21 @@ func _on_visibility_changed() -> void:
 		position = FIRST_POSITION
 
 
+func _update_detail_button() -> void:
+	_detail.disabled = not info_window.visible
+
+
+## Runs while an animated icon shows: each one's frame follows the clock.
 func _process(_delta: float) -> void:
-	# BtDetail is grayed while no quest's detail shows (live).
-	if _detail != null:
-		_detail.disabled = not info_window.visible
-	if visible and _has_animated_icons:
-		redraw()
+	if not visible:
+		return
+	var now: int = Time.get_ticks_msec()
+	for view: LineView in _line_views:
+		if view.animation != null:
+			var frame: SpriteData = _get_frame(view.animation, now)
+			if view.icon.texture != frame.texture:
+				view.icon.texture = frame.texture
+				view.icon.size = frame.texture.get_size()
 
 
 ## Rebuilds the chosen tab's rows from the quest records, keeping the selection and the open panel's quest.
@@ -533,8 +588,8 @@ func redraw() -> void:
 	if layout == null or not is_node_ready():
 		return
 	for tab: int in TAB_X.size():
-		(get_node("Tabs/Enabled%d" % tab) as CanvasItem).visible = tab == _tab
-		(get_node("Tabs/Disabled%d" % tab) as CanvasItem).visible = tab != _tab
+		_tab_pieces[tab * 2].visible = tab == _tab
+		_tab_pieces[tab * 2 + 1].visible = tab != _tab
 	var notice_rect: TextureRect = get_node(NOTICE)
 	var notice: SpriteData = layout.get_canvas("%s/notice%d" % [ROOT, _tab])
 	notice_rect.visible = _rows.is_empty() and notice != null
@@ -545,14 +600,17 @@ func redraw() -> void:
 	_queue_repaint()
 
 
-## The visible rows: area headers (fill, BtMax / BtMin art, title and count), then quests (selection, checkbox, state
-## icon, the type prefix and the name).
-func _add_rows() -> void:
+## Fills the visible lines: area headers (fill, BtMax / BtMin art, title and count), then quests (selection,
+## checkbox, state icon, the type prefix and the name); the lines past the rows stay hidden. Animated icons keep the
+## window processing ([method _process]).
+func _fill_rows() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_rows_layer)
+	for view: LineView in _line_views:
+		view.clear()
 	if layout == null:
 		return
 	_has_animated_icons = false
+	set_process(false)
 	if _rows.is_empty():
 		return
 	var header_font: Font = Assets.ui_font(12)
@@ -564,10 +622,11 @@ func _add_rows() -> void:
 		if index >= _rows.size():
 			break
 		var row: Row = _rows[index]
+		var view: LineView = _line_views[line]
 		var dy: float = ROW_PITCH * line
 		if row.header:
-			UiNodeCanvas.rect(
-				_rows_layer,
+			UiNodeCanvas.show_rect(
+				view.header_fill,
 				Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE),
 				get_area_color(row.area),
 			)
@@ -575,8 +634,13 @@ func _add_rows() -> void:
 			var basic: UiLayoutData = Assets.ui_layout("Basic")
 			var animation: SpriteAnimationData = basic.get_animation(button + "/normal") if basic != null else null
 			if animation != null and not animation.frames.is_empty():
-				UiNodeCanvas.texture(_rows_layer, animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
-			_add_text(
+				UiNodeCanvas.show_texture(
+					view.header_button,
+					animation.frames[0].texture,
+					HEADER_BUTTON_AT + Vector2(0, dy),
+				)
+			_show_text(
+				view.header_text,
 				header_font,
 				12,
 				HEADER_FORMAT % [get_area_title(row.area), row.count],
@@ -587,36 +651,38 @@ func _add_rows() -> void:
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			UiNodeCanvas.rect(
-				_rows_layer,
+			UiNodeCanvas.show_rect(
+				view.selection,
 				Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)),
 				SELECT_COLOR,
 			)
 		if _tab == Tab.IN_PROGRESS:
-			_add_helper_check(row.quest_id, dy)
-		_add_state_icon(row, dy, shift)
+			_show_helper_check(view.check, row.quest_id, dy)
+		_show_state_icon(view, row, dy, shift)
 		var x: float = NAME_AT.x + shift
 		var prefix: String = str(quest.info.get("type", ""))
 		if not prefix.is_empty() and prefix_font != null:
-			_add_text(prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
+			_show_text(view.prefix, prefix_font, ROW_FONT_SIZE, prefix, Vector2(x, NAME_AT.y + dy), PREFIX_COLOR)
 			x += prefix_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW_FONT_SIZE).x + 3
 		# 191 − p on Available / Completed, 171 − s − p on In Progress (ui-drawing.md quest list; p = the prefix's
 		# width + 3, s = the checkbox shift).
 		var prefix_room: float = x - NAME_AT.x - shift
 		var room: float = (NAME_WIDTH_IN_PROGRESS - shift if _tab == Tab.IN_PROGRESS else NAME_WIDTH) - prefix_room
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
-		_add_text(
+		_show_text(
+			view.name_text,
 			font,
 			ROW_FONT_SIZE,
 			TextFormat.cut_to_width(row_name, font, ROW_FONT_SIZE, room),
 			Vector2(x, NAME_AT.y + dy),
 			Color.WHITE if selected else NAME_COLOR,
 		)
+	set_process(_has_animated_icons)
 
 
 ## The In Progress row's quest-helper checkbox (UI/Basic.img CheckBox/0: 0 off, 1 on, 2 / 3 disabled), a control at
 ## (11, 55 + 21i) drawing its 12 × 12 art at + (2, 1).
-func _add_helper_check(quest_id: int, dy: float) -> void:
+func _show_helper_check(check: TextureRect, quest_id: int, dy: float) -> void:
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	var boxes: SpriteAnimationData = basic.get_animation(CHECK_BOX) if basic != null else null
 	if boxes == null or boxes.frames.size() < 4:
@@ -624,11 +690,11 @@ func _add_helper_check(quest_id: int, dy: float) -> void:
 	var on: bool = in_helper.call(quest_id)
 	var enabled: bool = on or can_add_to_helper.call(quest_id)
 	var frame: SpriteData = boxes.frames[(1 if on else 0) + (0 if enabled else 2)]
-	UiNodeCanvas.texture(_rows_layer, frame.texture, CHECK_AT + Vector2(0, dy))
+	UiNodeCanvas.show_texture(check, frame.texture, CHECK_AT + Vector2(0, dy))
 
 
-## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
-func _add_state_icon(row: Row, dy: float, shift: float) -> void:
+## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4) with the clock's frame.
+func _show_state_icon(view: LineView, row: Row, dy: float, shift: float) -> void:
 	var icon: String = STATE_ICONS[row.state]
 	if row.state == RowState.STARTABLE and _viewed.has(row.quest_id):
 		icon = VIEWED_ICON
@@ -636,12 +702,13 @@ func _add_state_icon(row: Row, dy: float, shift: float) -> void:
 	if animation == null or animation.frames.is_empty():
 		var piece: SpriteData = layout.get_canvas(ICON_ROOT + icon)
 		if piece != null:
-			UiNodeCanvas.texture(_rows_layer, piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
+			UiNodeCanvas.show_texture(view.icon, piece.texture, Vector2(ICON_X + shift, STATIC_ICON_Y + dy))
 		return
 	_has_animated_icons = true
+	view.animation = animation
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	UiNodeCanvas.texture(
-		_rows_layer,
+	UiNodeCanvas.show_texture(
+		view.icon,
 		frame.texture,
 		Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy),
 	)
@@ -660,9 +727,9 @@ static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteDa
 	return animation.frames[-1]
 
 
-func _add_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
+func _show_text(label: UiText, font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
 	if font != null:
-		UiNodeCanvas.text(_rows_layer, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)
+		UiNodeCanvas.show_text(label, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)
 
 
 func _gui_input(event: InputEvent) -> void:
