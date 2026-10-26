@@ -213,10 +213,8 @@ var get_world_transform: Callable
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 ## The status bar's Menu / Shortcut popups and the tooltips, above every window (the Popups layer).
 var _popups: Control
-## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
-## same path as its X). Clicking a window doesn't reorder it.
-var _escape_stack: Array[Control] = []
-var _escape_close: Dictionary[Control, Callable] = { }
+## Esc's stack of open windows ([EscapeStack]).
+var escape_stack: EscapeStack
 ## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution.
 var _placement_ids: Dictionary[Control, int] = { }
 var _restored: Dictionary[Control, bool] = { }
@@ -239,6 +237,7 @@ func _take_layers() -> void:
 	_modal_layer = _root.get_node(^"Modals")
 	_menus = _root.get_node(^"Menus")
 	_popups = _root.get_node(^"Popups")
+	escape_stack = EscapeStack.new(_root)
 	dialogs = DialogHost.new(_modal_layer, _windows, _root)
 	dialogs.key_router = key_router
 	dialogs.exclusive_gate = exclusive_gate
@@ -287,7 +286,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	_windows.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
 	_track_placement(item_window, WindowPlacement.Id.ITEM)
-	_track_escape(item_window, toggle_item_window)
+	escape_stack.track(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(
@@ -338,7 +337,7 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	_windows.add_child(equipment_window)
 	equipment_window.close_requested.connect(toggle_equipment_window)
 	_track_placement(equipment_window, WindowPlacement.Id.EQUIPMENT)
-	_track_escape(equipment_window, toggle_equipment_window)
+	escape_stack.track(equipment_window, toggle_equipment_window)
 	equipment_window.move_requested.connect(
 		func(tab: int, source: int, destination: int) -> void:
 			if exclusive_gate.begin(true):
@@ -398,7 +397,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	_windows.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
 	_track_placement(stat_window, WindowPlacement.Id.STATS)
-	_track_escape(stat_window, toggle_stat_window)
+	escape_stack.track(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(
@@ -424,7 +423,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	_windows.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)
 	_track_placement(skill_window, WindowPlacement.Id.SKILLS)
-	_track_escape(skill_window, toggle_skill_window)
+	escape_stack.track(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
 	if status_bar != null:
 		status_bar.button_clicked.connect(
@@ -451,7 +450,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 			key_binding_window.visible = false,
 	)
 	_track_placement(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
-	_track_escape(key_binding_window, key_binding_window.ask_close)
+	escape_stack.track(key_binding_window, key_binding_window.ask_close)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
 	key_binding_window.bindings_changed.connect(refresh_quick_slot)
@@ -560,7 +559,7 @@ func open_quick_slot_keys() -> void:
 			func() -> void:
 				quick_slot_keys_dialog.visible = false,
 		)
-		_track_escape(quick_slot_keys_dialog, quick_slot_keys_dialog.ask_cancel)
+		escape_stack.track(quick_slot_keys_dialog, quick_slot_keys_dialog.ask_cancel)
 		quick_slot_keys_dialog.confirmed.connect(
 			func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
 				if keys_changed and key_router.settings != null:
@@ -763,15 +762,7 @@ func _show_room(window: Control, on_escape: Callable) -> void:
 	_windows.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	WindowPlacement.register(window)
-	_escape_close[window] = on_escape
-	_escape_stack.append(window)
-	Sfx.play(_root, "UI/MenuUp")
-	window.tree_exiting.connect(
-		func() -> void:
-			_escape_stack.erase(window)
-			_escape_close.erase(window)
-			Sfx.play(_root, "UI/MenuDown"),
-	)
+	escape_stack.push(window, on_escape)
 
 
 ## Brings [param window] to the front.
@@ -790,7 +781,7 @@ func add_dev_tools_window(window: Control, close: Callable) -> void:
 	window.visible = false
 	_windows.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
-	_track_escape(window, close)
+	escape_stack.track(window, close)
 
 
 ## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
@@ -835,7 +826,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		)
 		character_info_window.citizenship_requested.connect(show_citizenship_info)
 		WindowPlacement.register(character_info_window)
-		_track_escape(
+		escape_stack.track(
 			character_info_window,
 			func() -> void:
 				character_info_window.visible = false,
@@ -861,7 +852,7 @@ func show_citizenship_info() -> void:
 				citizenship_info_window.visible = false,
 		)
 		WindowPlacement.register(citizenship_info_window)
-		_track_escape(
+		escape_stack.track(
 			citizenship_info_window,
 			func() -> void:
 				citizenship_info_window.visible = false,
@@ -975,13 +966,7 @@ func close_cash_shop() -> void:
 func show_cash_shop_dialog(dialog: Control) -> void:
 	_windows.add_child(dialog)
 	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
-	_escape_close[dialog] = dialog.queue_free
-	_escape_stack.append(dialog)
-	dialog.tree_exiting.connect(
-		func() -> void:
-			_escape_stack.erase(dialog)
-			_escape_close.erase(dialog),
-	)
+	escape_stack.push(dialog, dialog.queue_free, false)
 
 
 func _place_cash_shop() -> void:
@@ -1072,7 +1057,7 @@ func is_trade_window_open() -> bool:
 func is_item_dialog_open() -> bool:
 	if is_trade_window_open():
 		return true
-	for room: Node in _escape_stack:
+	for room: Node in escape_stack.windows:
 		if (room is TradeWindow or room is PlayerShopWindow) and not room.is_queued_for_deletion():
 			return true
 	return false
@@ -1093,7 +1078,7 @@ func show_channel_window(world_id: int, channels: Array, current: int) -> Channe
 		channel_window.visible = false
 		_windows.add_child(channel_window)
 		channel_window.close_requested.connect(close_channel_window)
-		_track_escape(channel_window, close_channel_window)
+		escape_stack.track(channel_window, close_channel_window)
 	channel_window.visible = true
 	channel_window.show_channels(world_id, channels, current)
 	_windows.move_child(channel_window, -1)
@@ -1240,7 +1225,7 @@ func toggle_world_map() -> void:
 		# Made hidden, so its first open counts as one (MenuUp, the Esc stack; Phase 3 audit AUD-04).
 		world_map.visible = false
 		_windows.add_child(world_map)
-		_track_escape(world_map, toggle_world_map)
+		escape_stack.track(world_map, toggle_world_map)
 		world_map.close_requested.connect(toggle_world_map)
 		_track_placement(world_map, WindowPlacement.Id.WORLD_MAP)
 	world_map.show_map(image, int(get_map_id.call()))
@@ -1306,7 +1291,7 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 				party_view_changed.emit(),
 		)
 		_track_placement(user_list_window, WindowPlacement.Id.USER_LIST)
-		_track_escape(
+		escape_stack.track(
 			user_list_window,
 			func() -> void:
 				user_list_window.visible = false,
@@ -1339,7 +1324,7 @@ func add_quest_window(quests: ClientQuests) -> void:
 	_windows.add_child(quest_window)
 	quest_window.close_requested.connect(toggle_quest_window)
 	_track_placement(quest_window, WindowPlacement.Id.QUEST)
-	_track_escape(quest_window, toggle_quest_window)
+	escape_stack.track(quest_window, toggle_quest_window)
 
 
 ## Shows or hides the quest window, in front of the other windows.
@@ -1364,12 +1349,7 @@ func toggle_item_window() -> void:
 
 ## Closes every window that Esc would close, one after another (a map's "close all windows on entry" limit).
 func close_all_windows() -> void:
-	while not _escape_stack.is_empty():
-		var top: Control = _escape_stack[-1]
-		# MapleChat stays: its close asks before leaving the room (assumed). A trade ends with the map anyway.
-		if not top is MapleChatWindow:
-			_escape_close[top].call()
-		_escape_stack.erase(top)
+	escape_stack.close_all()
 
 
 ## Esc: a carried binding or skill goes back where it came from (live), then the most recently opened window still
@@ -1383,14 +1363,13 @@ func close_top_window() -> bool:
 		key_binding_window.put_back_held()
 	if KeyDrag.is_carrying():
 		KeyDrag.end()
-	if _escape_stack.is_empty():
+	if escape_stack.is_empty():
 		# In the Cash Shop, Esc asks to leave (login-and-channels.md "Cash Shop" 5).
 		if is_instance_valid(cash_shop_stage) and cash_shop_escape.is_valid() and not dialogs.has_modals():
 			cash_shop_escape.call()
 			return true
 		return false
-	_escape_close[_escape_stack[-1]].call()
-	return true
+	return escape_stack.close_top()
 
 
 ## The controller (ui.md "Controller"): its buttons run through the key router; Confirm clicks over a window or
@@ -1424,8 +1403,8 @@ func _add_controller() -> void:
 	# stack's.
 	controller.cycle_tab = func(step: int) -> bool:
 		var top: Node = dialogs.get_top_dialog()
-		if top == null and not _escape_stack.is_empty():
-			top = _escape_stack[-1]
+		if top == null:
+			top = escape_stack.get_top()
 		if top == null or not top.has_method(&"cycle_tab"):
 			return false
 		top.call(&"cycle_tab", step)
@@ -1457,19 +1436,6 @@ func _show_pad_style() -> void:
 	var active: bool = GameOptions.get_options().is_on(GameOptions.CONTROLLER) and controller.is_pad_connected()
 	var cross: bool = active and (slots == DPAD_CROSS or (slots != DPAD_STANDARD and controller.controller_mode))
 	quick_slot.show_pad(cross, controller.layer)
-
-
-## Puts [param window] on Esc's stack each time it shows (closed by [param close]) and takes it off when it hides.
-func _track_escape(window: Control, close: Callable) -> void:
-	_escape_close[window] = close
-	window.visibility_changed.connect(
-		func() -> void:
-			_escape_stack.erase(window)
-			# Opening a window plays MenuUp, closing it MenuDown (audio.md 11).
-			Sfx.play(_root, "UI/MenuUp" if window.visible else "UI/MenuDown")
-			if window.visible:
-				_escape_stack.append(window),
-	)
 
 
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
