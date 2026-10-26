@@ -99,7 +99,7 @@ func test_stage_entry_starts_the_run_clock() -> void:
 	assert_eq(run.get_stage(members[0].field.map_id), 1)
 	@warning_ignore("integer_division")
 	var seconds: int = (run.end_ms - harness.server.now_ms) / 1000
-	assert_eq(Harness.first_op(replies, Packet.CLOCK), Packet.clock_timer(seconds))
+	assert_eq(Harness.first_op(replies, Packet.CLOCK), ClockPackets.clock_timer(seconds))
 	assert_eq(seconds, 1799, "30 minutes, less the tick it took to enter")
 
 

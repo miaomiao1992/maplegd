@@ -186,14 +186,14 @@ func test_a_server_clock_shows_the_timer_until_destroyed() -> void:
 	var field: Field = client.field
 	assert_null(field.hud.field_timer, "Henesys has no timer")
 	var session: ClientSession = World.own_session(client)
-	session.send_to_client(Packet.clock_timer(90))
+	session.send_to_client(ClockPackets.clock_timer(90))
 	client.step(1)
 	var timer: FieldTimer = field.hud.field_timer
 	assert_not_null(timer)
 	assert_eq(timer.end_ms - field.time_ms, 90000)
 	client.step(10)
 	assert_eq(timer.end_ms - field.time_ms, 89700, "it counts down on the field clock")
-	session.send_to_client(Packet.clock_destroy())
+	session.send_to_client(ClockPackets.clock_destroy())
 	client.step(1)
 	assert_null(field.hud.field_timer)
 	await wait_process_frames(2)

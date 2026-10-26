@@ -198,8 +198,6 @@ const QUEST_RECORDS: int = CLONE_OP_BASE + 45
 ## clock; CLOCK_DESTROY removes the timer.
 const CLOCK: int = CLONE_OP_BASE + 46
 const CLOCK_DESTROY: int = CLONE_OP_BASE + 47
-const CLOCK_TIME_OF_DAY: int = 1
-const CLOCK_TIMER: int = 2
 ## Reactors (decomp/spec/field.md "Reactors"): enter, change state and leave (server → client), and the hit request.
 const REACTOR_ENTER: int = CLONE_OP_BASE + 48
 const REACTOR_CHANGE: int = CLONE_OP_BASE + 49
@@ -834,20 +832,6 @@ static func reactor_leave(object_id: int, state: int, x: int, y: int) -> Diction
 ## A reactor hit: option = (on a foothold << 1) | facing left; [param delay] ms until it lands.
 static func reactor_hit(object_id: int, option: int, delay: int, skill_id: int) -> Dictionary:
 	return { "op": REACTOR_HIT, "object_id": object_id, "option": option, "delay": delay, "skill_id": skill_id }
-
-
-## A timer of [param seconds] (clock type 2).
-static func clock_timer(seconds: int) -> Dictionary:
-	return { "op": CLOCK, "type": CLOCK_TIMER, "seconds": seconds }
-
-
-## The time of day for the map clock (clock type 1).
-static func clock_time_of_day(hour: int, minute: int, second: int) -> Dictionary:
-	return { "op": CLOCK, "type": CLOCK_TIME_OF_DAY, "hour": hour, "minute": minute, "second": second }
-
-
-static func clock_destroy() -> Dictionary:
-	return { "op": CLOCK_DESTROY }
 
 
 static func craft(action: int, extra: Dictionary = { }) -> Dictionary:

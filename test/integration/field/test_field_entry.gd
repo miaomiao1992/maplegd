@@ -181,7 +181,7 @@ func test_returning_before_unload_keeps_the_field() -> void:
 func test_time_limit_map_starts_a_timer_and_sends_back() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Timed")
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.SUBWAY_DEPOT)
-	assert_eq(Harness.first_op(replies, Packet.CLOCK), Packet.clock_timer(5940))
+	assert_eq(Harness.first_op(replies, Packet.CLOCK), ClockPackets.clock_timer(5940))
 	assert_eq(session.time_limit_end_ms, harness.server.now_ms + 5940 * 1000)
 	harness.tick(5940 * 1000 - 100)
 	assert_eq(session.pending_map_id, -1)
@@ -194,7 +194,7 @@ func test_clock_map_sends_the_time_of_day() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Clock")
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.ELLINIA_STATION)
 	var clock: Dictionary = Harness.first_op(replies, Packet.CLOCK)
-	assert_eq(int(clock["type"]), Packet.CLOCK_TIME_OF_DAY)
+	assert_eq(int(clock["type"]), ClockPackets.TIME_OF_DAY)
 	assert_eq(session.time_limit_end_ms, 0)
 
 

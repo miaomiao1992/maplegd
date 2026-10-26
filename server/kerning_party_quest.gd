@@ -118,7 +118,7 @@ func find_session(character_id: int) -> ClientSession:
 ## again (the enter sync, field.md KPQ).
 func on_field_entered(session: ClientSession, stage: int) -> void:
 	@warning_ignore("integer_division")
-	session.send_to_client(Packet.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
+	session.send_to_client(ClockPackets.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
 	if cleared.get(stage, false):
 		session.send_to_client(FieldEffectPackets.field_effect(FieldEffectPackets.OBJECT_SHOW, { "name": GATE }))
 

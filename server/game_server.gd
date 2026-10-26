@@ -480,10 +480,10 @@ func _start_clocks(session: ClientSession) -> void:
 	var limit: int = int(data.info.properties.get("timeLimit", 0)) if data.info != null else 0
 	session.time_limit_end_ms = now_ms + limit * 1000 if limit > 0 else 0
 	if limit > 0:
-		session.send_to_client(Packet.clock_timer(limit))
+		session.send_to_client(ClockPackets.clock_timer(limit))
 	if data.clock.has_area():
 		var time: Dictionary = Time.get_time_dict_from_system()
-		session.send_to_client(Packet.clock_time_of_day(time["hour"], time["minute"], time["second"]))
+		session.send_to_client(ClockPackets.clock_time_of_day(time["hour"], time["minute"], time["second"]))
 
 
 ## Sends whoever's time limit ran out to the map's forced return (else its return map); the timer goes with the

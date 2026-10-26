@@ -138,13 +138,13 @@ func _show_field_effect(message: Dictionary) -> void:
 ## nothing on a map without one).
 func _on_clock(message: Dictionary) -> void:
 	match int(message["type"]):
-		Packet.CLOCK_TIMER:
+		ClockPackets.TIMER:
 			hud.show_field_timer(
 				int(message["seconds"]),
 				func() -> int:
 					return field.time_ms,
 			)
-		Packet.CLOCK_TIME_OF_DAY:
+		ClockPackets.TIME_OF_DAY:
 			if _map_clock != null:
 				_map_clock.set_time(int(message["hour"]), int(message["minute"]), int(message["second"]))
 
