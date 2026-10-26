@@ -138,7 +138,7 @@ func _on_stat_changed(message: Dictionary) -> void:
 			field.crafting_client.refresh.call_deferred()
 	# The Party HP window shows the character's own HP (once the change is applied).
 	if field.party_client.is_in_party() and (message["stats"] as Dictionary).has("hp"):
-		field.refresh_party_hp_window.call_deferred()
+		field.remotes.refresh_party_hp_window.call_deferred()
 	# Only a real job change opens the skill window (entering a map resends every stat).
 	if message["stats"].has("job") and int(message["stats"]["job"]) != field.player_stats.job:
 		hud.open_skill_window_on_job()

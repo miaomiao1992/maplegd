@@ -45,11 +45,6 @@ const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are inc
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
 const BUFF_EXPIRED_MARGIN_MS: int = 100
-## Character info by double-click (assumed half width of the click box), and the fame lines (StringPool 248-259).
-const CHARACTER_CLICK_HALF_WIDTH: float = 20.0
-## The user menu's Friend on a buddy (SP 1016).
-const ALREADY_BUDDY: String = "That character is already registered as your buddy."
-const DOUBLE_CLICK_MS: int = 500
 
 ## Folder the converted assets load from (empty keeps the current one), and which client's rules apply (where
 ## the clients differ); both are set on ready.
@@ -115,6 +110,8 @@ var router := MessageRouter.new()
 var _clients: Array[FieldClient] = []
 ## The field's own components (made before the first map loads); registered after the clients.
 var _components: Array[FieldClient] = []
+## The other players in the map, their balloons, clicks and the party view ([RemoteCharacters]).
+var remotes: RemoteCharacters
 ## The map's reactors and the hits on them ([FieldReactors]).
 var field_reactors: FieldReactors
 ## The map's drops and the character's pickups ([FieldDrops]).
@@ -175,14 +172,10 @@ var cash_shop_client: CashShopClient
 var mini_room_client: MiniRoomClient
 ## Player shops.
 var player_shop_client: PlayerShopClient
-## The room balloons over owners, by character id.
-var _room_balloons: Dictionary[int, RoomBalloon] = { }
-var _character_click_id: int = 0
-var _character_click_ms: int = 0
-## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
-var _party_hp: Dictionary[int, Array] = { }
-## The other players in the map, by character id.
-var remote_characters: Dictionary[int, RemoteCharacter] = { }
+## The other players in the map, by character id ([member RemoteCharacters.characters]).
+var remote_characters: Dictionary[int, RemoteCharacter]:
+	get:
+		return remotes.characters
 var camera: FieldCamera
 ## Chat balloons show above the map (Gr2D z 0xC00613DC), damage numbers above everything else.
 var chat_balloon_layer: Node2D
@@ -274,6 +267,7 @@ func _make_components() -> void:
 	field_mobs = FieldMobs.new(self)
 	field_drops = FieldDrops.new(self)
 	field_reactors = FieldReactors.new(self)
+	remotes = RemoteCharacters.new(self)
 	_components = [
 		field_effects,
 		chat_client,
@@ -285,6 +279,7 @@ func _make_components() -> void:
 		field_mobs,
 		field_drops,
 		field_reactors,
+		remotes,
 	]
 
 
@@ -361,14 +356,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if (
 		click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null
-		and _click_room_balloon((make_input_local(click) as InputEventMouseButton).position)
+		and remotes.click_room_balloon((make_input_local(click) as InputEventMouseButton).position)
 	):
 		get_viewport().set_input_as_handled()
 		return
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null:
-		_check_character_double_click((make_input_local(click) as InputEventMouseButton).position)
+		remotes.check_double_click((make_input_local(click) as InputEventMouseButton).position)
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and connection != null:
-		_open_user_menu((make_input_local(click) as InputEventMouseButton).position)
+		remotes.open_user_menu((make_input_local(click) as InputEventMouseButton).position)
 	if click != null and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = (make_input_local(click) as InputEventMouseButton).position
 		# The head bulb opens its quest menu (quests.md 14a).
@@ -644,13 +639,10 @@ func _change_map() -> void:
 	drops.clear()
 	npcs.clear()
 	remote_characters.clear()
-	_room_balloons.clear()
 	# The parts let go of the map (reports forget who left, the server ends a craft, the house and the pets go;
 	# the mobs, drops and other players' lists empty).
 	for client: FieldClient in _clients:
 		client.on_map_left()
-	# The server sends the members' HP again on entering the next map.
-	_party_hp.clear()
 	player = null
 	camera = null
 	extra_mobs = []
@@ -718,8 +710,7 @@ func _on_tick() -> void:
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
-	for remote_character: RemoteCharacter in remote_characters.values():
-		remote_character.tick(elapsed_ms)
+	remotes.tick(elapsed_ms)
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
@@ -735,15 +726,15 @@ func _on_tick() -> void:
 		connection.tick(elapsed_ms)
 
 
-## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
-## The status bar reads the character's stats and the client's EXP table (the same values the server uses).
 ## World canvas coordinates to the HUD's window pixels: the camera, then the world view's stretch over the window.
-func _get_world_transform() -> Transform2D:
+func get_world_transform() -> Transform2D:
 	var world: Viewport = get_viewport()
 	var stretch: Vector2 = hud.get_viewport().get_visible_rect().size / world.get_visible_rect().size
 	return Transform2D.IDENTITY.scaled(stretch) * world.canvas_transform
 
 
+## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.
+## The status bar reads the character's stats and the client's EXP table (the same values the server uses).
 func _add_hud() -> void:
 	dev_tools = DevToolsClient.new(self)
 	if not Hud.ticker_text.is_empty():
@@ -795,19 +786,9 @@ func _add_hud() -> void:
 		return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
-	hud.request_info = func(character_id: int) -> void:
-		send(Packet.character_info_request(character_id))
 	buddy_client.changed.connect(hud.refresh_user_list)
-	party_client.changed.connect(refresh_party_bars)
-	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
 	hud.get_character_id = get_own_character_id
-	hud.party_view_changed.connect(refresh_party_hp_window)
-	party_client.hp_changed.connect(
-		func(character_id: int, hp: int, max_hp: int) -> void:
-			_party_hp[character_id] = [hp, max_hp]
-			refresh_party_bars(),
-	)
 	hud.add_item_window(inventory, player_stats)
 	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
 	hud.item_window.is_trading = func() -> bool:
@@ -824,17 +805,6 @@ func _add_hud() -> void:
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
-	# A chat line's sender: the user menu by right-click; a megaphone's whisper badge starts a whisper.
-	# The chat sender's menu is the user menu's mode 1: no Trade, nothing greyed, for senders anywhere.
-	hud.status_bar.sender_menu_wanted.connect(
-		func(sender: String, at: Vector2) -> void:
-			if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-				var items: Array[Array] = _get_user_menu_items(0, sender).filter(
-					func(entry: Array) -> bool:
-						return entry[0] != "BtTrade",
-				)
-				hud.show_user_menu(items, at),
-	)
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
@@ -857,7 +827,7 @@ func _add_hud() -> void:
 	hud.get_map_id = func() -> int:
 		return map_id
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
-	hud.get_world_transform = _get_world_transform
+	hud.get_world_transform = get_world_transform
 	hud.add_quest_helper(quests)
 	# The first map connects before the HUD exists: the helper's saved list loads here then.
 	if connection != null:
@@ -865,7 +835,6 @@ func _add_hud() -> void:
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
-	hud.minimap.get_others = _get_minimap_others
 	# The first map loads before the HUD exists.
 	if data != null:
 		hud.minimap.set_map(data)
@@ -983,7 +952,7 @@ func _enter_server() -> void:
 
 
 ## Registers the message handlers in the order the field has always handed messages on: the clients (the Cash
-## Shop sees SET_FIELD before the field moves), the room balloons, the buddies, then the field's own table. Every
+## Shop sees SET_FIELD before the field moves), the buddies, the components, then the field's own table. Every
 ## op has one handler except SET_FIELD.
 func _register_handlers() -> void:
 	dev_tools.register(router)
@@ -1000,32 +969,16 @@ func _register_handlers() -> void:
 	mail_client.register(router)
 	mini_room_client.register(router)
 	player_shop_client.register(router)
-	router.on(Packet.MINI_ROOM_BALLOON, _on_mini_room_balloon)
 	buddy_client.register(router)
 	for component: FieldClient in _components:
 		component.register(router)
 	var handlers: Dictionary[int, Callable] = {
 		Packet.AUTO_SCREENSHOT: _on_auto_screenshot,
 		Packet.TRANSFER_IGNORED: _on_transfer_ignored,
-		Packet.USER_ENTER: _add_remote_character,
-		Packet.USER_LEAVE: _on_user_leave,
-		Packet.USER_MOVED: _on_user_moved,
-		Packet.USER_EFFECT_REMOTE: _on_user_effect_remote,
-		Packet.USER_TEMPORARY_SET: _on_user_temporary_set,
-		Packet.USER_TEMPORARY_RESET: _on_user_temporary_reset,
-		Packet.USER_ATTACK: _on_user_attack,
-		Packet.USER_HURT: _on_user_hurt,
-		Packet.USER_EMOTION: _on_user_emotion,
-		Packet.USER_CHAIR: _on_user_chair,
-		Packet.USER_LOOK: _on_user_look,
 		Packet.SET_FIELD: _on_set_field,
 	}
 	for op: int in handlers:
 		router.on(op, handlers[op])
-
-
-func _on_mini_room_balloon(message: Dictionary) -> void:
-	_set_room_balloon(int(message["character_id"]), message.get("balloon", { }))
 
 
 func _on_auto_screenshot(message: Dictionary) -> void:
@@ -1035,85 +988,6 @@ func _on_auto_screenshot(message: Dictionary) -> void:
 func _on_transfer_ignored(message: Dictionary) -> void:
 	hud.exclusive_gate.clear()
 	_show_transfer_refusal(int(message["reason"]), str(message.get("text", "")))
-
-
-func _on_user_leave(message: Dictionary) -> void:
-	if pet_client != null:
-		pet_client.on_remote_left(int(message["character_id"]))
-	var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if leaving != null:
-		if report_client != null:
-			report_client.on_user_left(leaving.character_name, Time.get_ticks_msec())
-		remote_characters.erase(leaving.character_id)
-		_room_balloons.erase(leaving.character_id)
-		leaving.queue_free()
-		refresh_party_hp_window()
-
-
-func _on_user_moved(message: Dictionary) -> void:
-	var moving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if moving != null:
-		moving.receive_move(message["path"])
-
-
-func _on_user_effect_remote(message: Dictionary) -> void:
-	var shown_on: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if shown_on != null:
-		match int(message["type"]):
-			Packet.REMOTE_EFFECT_LEVEL_UP:
-				# Skipped while the UI is hidden (Picture Mode; remote-players.md 4).
-				if not hud.picture_mode:
-					shown_on.play_level_up(free_effect_layer)
-			Packet.REMOTE_EFFECT_JOB_CHANGED:
-				shown_on.play_job_changed(int(message["job"]))
-			Packet.REMOTE_EFFECT_SKILL_USE:
-				shown_on.play_skill_use(int(message["skill_id"]), int(message["skill_level"]))
-			Packet.REMOTE_EFFECT_AFFECTED:
-				shown_on.play_affected(int(message["skill_id"]))
-
-
-func _on_user_temporary_set(message: Dictionary) -> void:
-	var buffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if buffed != null:
-		buffed.set_temporary_stats(message["stats"])
-
-
-func _on_user_temporary_reset(message: Dictionary) -> void:
-	var unbuffed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if unbuffed != null:
-		unbuffed.reset_temporary_stats(message["stats"])
-
-
-func _on_user_attack(message: Dictionary) -> void:
-	var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if attacker != null:
-		attacker.play_attack(message, field_mobs.by_id, time_ms)
-
-
-func _on_user_hurt(message: Dictionary) -> void:
-	var hurt: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if hurt != null:
-		hurt.show_hurt(message, field_mobs.by_id.get(int(message["mob_id"])))
-
-
-func _on_user_emotion(message: Dictionary) -> void:
-	var emoting: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if emoting != null:
-		emoting.show_emotion(int(message["expression"]), int(message["duration_ms"]))
-
-
-func _on_user_chair(message: Dictionary) -> void:
-	var sitter: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if sitter != null:
-		sitter.set_seat(int(message["seat_id"]), int(message["chair_id"]))
-
-
-func _on_user_look(message: Dictionary) -> void:
-	var changed: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-	if changed != null:
-		changed.set_look(message["look"])
-		if message.has("rings") and not (message["rings"] as Dictionary).is_empty():
-			changed.set_rings(message["rings"])
 
 
 func _on_set_field(message: Dictionary) -> void:
@@ -1206,181 +1080,6 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
 
 
-## Another player entering the map (field.md "Other players entering and leaving"): ignored for the local
-## character or one already shown; it stands in its foothold's layer, drawn as other players are.
-func _add_remote_character(info: Dictionary) -> void:
-	var character_id: int = int(info.get("character_id", 0))
-	if (space == null or is_own(character_id) or remote_characters.has(character_id)):
-		return
-	var remote_character: RemoteCharacter = RemoteCharacter.create(info, space)
-	remote_characters[character_id] = remote_character
-	if report_client != null:
-		report_client.on_user_entered(remote_character.character_name)
-	remote_character.damage_shown.connect(show_damage)
-	refresh_party_bars()
-	var container: Node2D = get_life_container(remote_character.get_layer())
-	container.add_child(remote_character)
-	_follow_layer(remote_character, remote_character.playback)
-	LifeDrawOrder.sort(container)
-	if pet_client != null:
-		pet_client.show_remote(character_id, info.get("pet", { }))
-
-
-## A double-click on a character (the local one or another player) asks for its Character Info (ui-windows.md 35;
-## assumed: the box is the avatar's width around its feet and its height up).
-func _check_character_double_click(point: Vector2) -> void:
-	var target_id: int = 0
-	var character: Node2D = _get_character_at(point, true)
-	if character != null:
-		target_id = int(character.get(&"character_id")) if character != player else connection.character_id
-	# A pet opens its owner's info with the pet panel (pets.md "The pet panel").
-	var pet_owner: int = pet_client.get_owner_at(point) if character == null and pet_client != null else 0
-	if pet_owner != 0:
-		target_id = pet_owner
-	var now: int = Time.get_ticks_msec()
-	if target_id != 0 and target_id == _character_click_id and now - _character_click_ms < DOUBLE_CLICK_MS:
-		connection.send(Packet.character_info_request(target_id, pet_owner != 0))
-		_character_click_id = 0
-		return
-	_character_click_id = target_id
-	_character_click_ms = now
-
-
-## Shows, replaces or (an empty [param balloon]) removes the room balloon over character [param character_id].
-func _set_room_balloon(character_id: int, balloon: Dictionary) -> void:
-	var old: RoomBalloon = _room_balloons.get(character_id)
-	if is_instance_valid(old):
-		old.queue_free()
-	_room_balloons.erase(character_id)
-	if balloon.is_empty():
-		return
-	var holder: Node2D = get_character(character_id)
-	if holder == null:
-		return
-	var node := RoomBalloon.new(balloon)
-	holder.add_child(node)
-	_room_balloons[character_id] = node
-
-
-## A press on a balloon (field coordinates): a game room asks to enter (the password for a private one), an open shop
-## too. True when a balloon took it.
-func _click_room_balloon(point: Vector2) -> bool:
-	for character_id: int in _room_balloons:
-		var node: RoomBalloon = _room_balloons[character_id]
-		if not is_instance_valid(node) or not node.is_clickable() or character_id == connection.character_id:
-			continue
-		var holder: Node2D = node.get_parent()
-		if not node.get_click_rect().has_point(point - holder.position):
-			continue
-		if player_stats.hp <= 0:
-			return true
-		if node.is_shop():
-			player_shop_client.enter(node.balloon)
-		else:
-			mini_room_client.enter(node.balloon)
-		return true
-	return false
-
-
-## The character (another player, or the local one when [param with_self]) whose box holds [param point], or null.
-func _get_character_at(point: Vector2, with_self: bool) -> Node2D:
-	var candidates: Array[Node2D] = []
-	candidates.append_array(remote_characters.values())
-	if player != null and with_self:
-		candidates.append(player)
-	for character: Node2D in candidates:
-		var avatar: Avatar = character.get(&"avatar")
-		var height: float = float(avatar.get_height()) if avatar != null else 60.0
-		if Rect2(
-			character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
-			Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height),
-		).has_point(point):
-			return character
-	return null
-
-
-## A right-click on another character opens the user menu (ui.md 30): Info, Save, Trade, Whisper, MapleChat,
-## Friend, Party (when not in a party or its leader), Blacklist, Claim. Yourself opens nothing.
-func _open_user_menu(point: Vector2) -> void:
-	var character: Node2D = _get_character_at(point, false)
-	if character == null:
-		return
-	hud.show_user_menu(
-		_get_user_menu_items(int(character.get(&"character_id")), str(character.get(&"character_name"))),
-		_get_world_transform() * point,
-	)
-
-
-## The user menu's entries (ui.md 30) for [param target_name] ([param target_id] its character, 0 when it isn't in
-## the map: Info and Trade then look it up by name when used).
-func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
-	var find_id: Callable = func() -> int:
-		if target_id != 0:
-			return target_id
-		var found: RemoteCharacter = find_remote_by_name(target_name)
-		return found.character_id if found != null else 0
-	var items: Array[Array] = [
-		[
-			"BtInfo",
-			func() -> void:
-				if find_id.call() != 0:
-					connection.send(Packet.character_info_request(find_id.call())),
-		],
-		[
-			"BtSave",
-			func() -> void:
-				DisplayServer.clipboard_set(target_name),
-		],
-		[
-			"BtTrade",
-			func() -> void:
-				if find_id.call() != 0:
-					trade_client.request(find_id.call()),
-		],
-		[
-			"BtWhisper",
-			func() -> void:
-				whisper_client.choose(target_name),
-		],
-		[
-			"BtMapleChat",
-			func() -> void:
-				maple_chat_client.invite_name(target_name),
-		],
-		[
-			"BtFriend",
-			func() -> void:
-				if not buddy_client.find_entry(target_name).is_empty():
-					hud.show_notice(ALREADY_BUDDY)
-				else:
-					hud.open_buddy_add(target_name),
-		],
-	]
-	if not party_client.is_in_party() or party_client.is_leader():
-		items.append(
-			[
-				"BtParty",
-				func() -> void:
-					party_client.invite(target_name),
-			]
-		)
-	items.append(
-		[
-			"BtBlackList",
-			func() -> void:
-				hud.open_blacklist_add(target_name),
-		]
-	)
-	items.append(
-		[
-			"BtClaim",
-			func() -> void:
-				report_client.open(hud.chat_log.records, target_name),
-		]
-	)
-	return items
-
-
 ## Whether the general battle lock holds (a recent attack or hit; not for GMs), telling the player how long
 ## ("You can't do that during battle…"): it keeps shops and the Cash Shop closed.
 func is_battle_locked() -> bool:
@@ -1391,34 +1090,6 @@ func is_battle_locked() -> bool:
 		return false
 	hud.chat_log.add_line(IN_BATTLE % ceili(locked_ms / 1000.0), ChatType.SYSTEM)
 	return true
-
-
-## The other characters for the minimap: the party leader, party members and online buddies classed (that priority),
-## the rest "another".
-func _get_minimap_others() -> Array:
-	var party_ids: Dictionary[int, bool] = { }
-	var leader_id: int = 0
-	if party_client != null and party_client.is_in_party():
-		leader_id = int(party_client.party.get("leader_id", 0))
-		for member: Variant in party_client.get_members():
-			party_ids[int((member as Dictionary)["character_id"])] = true
-	var buddy_ids: Dictionary[int, bool] = { }
-	if buddy_client != null:
-		for entry: Dictionary in buddy_client.entries:
-			if buddy_client.is_online(entry):
-				buddy_ids[int(entry["id"])] = true
-	var others: Array = []
-	for character_id: int in remote_characters:
-		var remote_character: RemoteCharacter = remote_characters[character_id]
-		var marker: String = MinimapWindow.OTHER_MARKER
-		if character_id == leader_id:
-			marker = "partymaster"
-		elif party_ids.has(character_id):
-			marker = "party"
-		elif buddy_ids.has(character_id):
-			marker = "friend"
-		others.append([marker, Vector2i(int(remote_character.playback.x), int(remote_character.playback.y))])
-	return others
 
 
 func get_own_character_id() -> int:
@@ -1449,17 +1120,12 @@ func is_own(character_id: int) -> bool:
 ## The local character when [param character_id] is its id, else the other player with that id in the map (null
 ## when there is none).
 func get_character(character_id: int) -> CharacterView:
-	if is_own(character_id):
-		return player
-	return remote_characters.get(character_id)
+	return remotes.get_character(character_id)
 
 
 ## The other player in the map named [param character_name] (any case), or null.
 func find_remote_by_name(character_name: String) -> RemoteCharacter:
-	for remote_character: RemoteCharacter in remote_characters.values():
-		if remote_character.character_name.nocasecmp_to(character_name) == 0:
-			return remote_character
-	return null
+	return remotes.find_by_name(character_name)
 
 
 ## The current map's field limit flags ([member MapInfoData.field_limit]; 0 before a map loads or without info).
@@ -1480,81 +1146,6 @@ func _apply_entry_limits() -> void:
 		hud.close_all_windows()
 	if limit & MapInfoData.FieldLimit.EXPAND_MINIMAP and hud.minimap != null:
 		hud.minimap.set_state(MinimapWindow.State.MAX)
-
-
-## A party skill's mask (skills.md 19): 0x80 without a party; else bit 5 − slot for the character itself and for
-## each member in the map, not dead, inside the skill level's box from the character (half-open, mirrored when
-## facing right).
-func _get_party_mask(skill: SkillData, skill_level: int) -> int:
-	var members: Array = party_client.get_members()
-	if members.is_empty() or player == null:
-		return Packet.NO_PARTY_MASK
-	var level: Dictionary = (
-		skill.levels[clampi(skill_level, 1, skill.levels.size()) - 1] if not skill.levels.is_empty() else { }
-	)
-	var box := Rect2i()
-	if level.get("lt") is Vector2i and level.get("rb") is Vector2i:
-		box = Rect2i(level["lt"], (level["rb"] as Vector2i) - (level["lt"] as Vector2i))
-		if not MoveAction.is_facing_left(player.controller.move_action):
-			box = Rect2i(-box.end.x, box.position.y, box.size.x, box.size.y)
-	var at := Vector2i(int(player.controller.x), int(player.controller.y))
-	var mask: int = 0
-	for slot: int in members.size():
-		var member_id: int = int(members[slot]["character_id"])
-		var bit: int = 1 << (Packet.PARTY_SLOT_BITS - 1 - slot)
-		if is_own(member_id):
-			mask |= bit
-			continue
-		var remote_character: RemoteCharacter = remote_characters.get(member_id)
-		if remote_character == null or MoveAction.get_action(remote_character.playback.move_action) == MoveAction.DEAD:
-			continue
-		if Rect2i(box.position + at, box.size).has_point(
-			Vector2i(int(remote_character.playback.x), int(remote_character.playback.y))
-		):
-			mask |= bit
-	return mask
-
-
-## Puts the party HP bar over every other player in the map who is in the character's party (none over the character
-## itself), filled from the last HP the server sent (empty before any).
-func refresh_party_bars() -> void:
-	var member_ids: Array = party_client.get_members().map(
-		func(member: Dictionary) -> int:
-			return int(member["character_id"]),
-	)
-	for remote_character: RemoteCharacter in remote_characters.values():
-		remote_character.set_party_member(remote_character.character_id in member_ids)
-		if remote_character.party_bar != null and _party_hp.has(remote_character.character_id):
-			var hp: Array = _party_hp[remote_character.character_id]
-			remote_character.party_bar.set_hp(int(hp[0]), int(hp[1]))
-	refresh_party_hp_window()
-
-
-## The Party HP window's rows (ui-windows.md 55): each member in slot order, in the map when it is the character or
-## another player here, its gauge from the character's own stats or the member's last HP.
-func refresh_party_hp_window() -> void:
-	var rows: Array[Dictionary] = []
-	var own_id: int = get_own_character_id()
-	for member: Dictionary in party_client.get_members():
-		var member_id: int = int(member["character_id"])
-		var own: bool = member_id == own_id
-		var in_map: bool = own or remote_characters.has(member_id)
-		var fill: int = 0
-		if own:
-			fill = PartyHpWindow.get_fill(player_stats.hp, player_stats.total_max_hp, true)
-		elif in_map and _party_hp.has(member_id):
-			fill = PartyHpWindow.get_fill(int(_party_hp[member_id][0]), int(_party_hp[member_id][1]), false)
-		rows.append(
-			{
-				"character_id": member_id,
-				"name": str(member["name"]),
-				"leader": member_id == int(party_client.party["leader_id"]),
-				"online": int(member["channel"]) != Parties.OFFLINE,
-				"in_map": in_map,
-				"fill": fill,
-			}
-		)
-	hud.show_party_hp(rows)
 
 
 ## Starts the NPCs placed in the map, in placement order, in the layer of their foothold (hidden ones are left
@@ -1636,7 +1227,7 @@ func _spawn_player() -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
 	player.show_notice = hud.show_notice
 	# Each map's new character: its party skills and Heal reach the party members.
-	player.get_party_mask = _get_party_mask
+	player.get_party_mask = remotes.get_party_mask
 	hud.buff_tray.temporary = player_stats.temporary
 	hud.buff_tray.stats = player_stats
 	hud.buff_tray.get_now = func() -> int:
