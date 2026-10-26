@@ -71,10 +71,10 @@ var _attached: Array[UiScrollBar] = []
 
 
 static func create() -> MapleChatWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as MapleChatWindow
-	var window := MapleChatWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as MapleChatWindow
+	if window != null:
+		return window
+	window = MapleChatWindow.new()
 	window.build_extras()
 	return window
 

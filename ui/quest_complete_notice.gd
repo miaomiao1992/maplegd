@@ -30,11 +30,8 @@ var _elapsed_ms: float = 0.0
 
 ## A notice for [param title], placed for a [param screen] of that size with [param open] notices already showing.
 static func create(title: String, screen: Vector2, open: int) -> QuestCompleteNotice:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var notice: QuestCompleteNotice
-	if ResourceLoader.exists(path):
-		notice = load(path).instantiate() as QuestCompleteNotice
-	else:
+	var notice := UiSceneBuilder.instantiate(SCENE_NAME) as QuestCompleteNotice
+	if notice == null:
 		notice = QuestCompleteNotice.new()
 		notice.build_extras()
 	notice.quest_name = title

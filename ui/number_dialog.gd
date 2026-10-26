@@ -75,11 +75,8 @@ var _blink_ms: float = 0.0
 ## A dialog asking [param prompt], starting at [param default] (selected, as every edit starts) and kept within
 ## [param low] .. [param high], taking at most [param digits] digits.
 static func ask(prompt: String, default: int, low: int, high: int, digits: int = MAX_DIGITS) -> NumberDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var dialog: NumberDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as NumberDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as NumberDialog
+	if dialog == null:
 		dialog = NumberDialog.new()
 		dialog.build_extras()
 	dialog.minimum = low

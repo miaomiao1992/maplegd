@@ -83,10 +83,10 @@ var _last_click_row: int = -1
 
 
 static func create() -> PlayerShopWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as PlayerShopWindow
-	var window := PlayerShopWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as PlayerShopWindow
+	if window != null:
+		return window
+	window = PlayerShopWindow.new()
 	window.build_extras()
 	return window
 

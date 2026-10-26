@@ -49,11 +49,8 @@ const NEXT_LEVEL: String = "[Next Level %d]"
 
 ## A tooltip for [param skill] at learned level [param level].
 static func show_skill(skill: SkillData, level: int) -> SkillToolTip:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var tool_tip: SkillToolTip
-	if ResourceLoader.exists(path):
-		tool_tip = load(path).instantiate() as SkillToolTip
-	else:
+	var tool_tip := UiSceneBuilder.instantiate(UI_NAME) as SkillToolTip
+	if tool_tip == null:
 		tool_tip = SkillToolTip.new()
 		tool_tip.build_extras()
 	tool_tip.set_skill(skill, level)

@@ -34,7 +34,7 @@ var _closing_ms: float = -1.0
 
 ## A notice showing text [param key]; Yes / No when [param question], else OK.
 static func create(key: String, question: bool = false) -> LoginNotice:
-	var notice := LoginArt.instantiate(UI_NAME) as LoginNotice
+	var notice := UiSceneBuilder.instantiate(UI_NAME) as LoginNotice
 	if notice == null:
 		notice = LoginNotice.new()
 		notice.build_extras()

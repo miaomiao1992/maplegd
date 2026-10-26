@@ -96,10 +96,10 @@ var _details_text: String = ""
 
 ## A new window (from its scene when saved).
 static func create() -> ReportWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as ReportWindow
-	var window := ReportWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as ReportWindow
+	if window != null:
+		return window
+	window = ReportWindow.new()
 	window.name = UI_NAME
 	window.build_extras()
 	return window

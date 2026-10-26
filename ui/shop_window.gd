@@ -157,10 +157,10 @@ func _queue_repaint() -> void:
 
 
 static func create() -> ShopWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as ShopWindow
-	var window := ShopWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as ShopWindow
+	if window != null:
+		return window
+	window = ShopWindow.new()
 	window.layout = Assets.ui_layout(UI_NAME)
 	if window.layout != null:
 		UiSceneBuilder.build(window.layout, window)

@@ -56,7 +56,7 @@ var _closing_ms: float = -1.0
 
 ## A dialog showing rich text [param text].
 static func create(text: String) -> LoginStatusDialog:
-	var dialog := LoginArt.instantiate(UI_NAME) as LoginStatusDialog
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as LoginStatusDialog
 	if dialog == null:
 		dialog = LoginStatusDialog.new()
 		dialog.build_extras()

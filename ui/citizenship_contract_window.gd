@@ -83,11 +83,8 @@ var _term_lines: Array[int] = []
 
 
 static func create(contract_kind: int) -> CitizenshipContractWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: CitizenshipContractWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as CitizenshipContractWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as CitizenshipContractWindow
+	if window == null:
 		window = CitizenshipContractWindow.new()
 		window.build_extras()
 	window.kind = contract_kind

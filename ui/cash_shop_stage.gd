@@ -208,8 +208,7 @@ var _inventory_shown: Array[Dictionary] = []
 
 
 static func create() -> CashShopStage:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	return load(path).instantiate() as CashShopStage if ResourceLoader.exists(path) else null
+	return UiSceneBuilder.instantiate(UI_NAME) as CashShopStage
 
 
 ## Adds the dynamic nodes (saved with the scene) over the built image.

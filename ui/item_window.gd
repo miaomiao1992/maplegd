@@ -288,10 +288,10 @@ var _last_press_at := Vector2.ZERO
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
 static func create() -> ItemWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as ItemWindow
-	var window := ItemWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as ItemWindow
+	if window != null:
+		return window
+	window = ItemWindow.new()
 	window.layout = Assets.ui_layout(UI_NAME)
 	if window.layout != null:
 		UiSceneBuilder.build(window.layout, window)

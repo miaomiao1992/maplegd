@@ -21,10 +21,10 @@ var _grab: Variant = null
 
 
 static func create() -> CashShopGuide:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CashShopGuide
-	var guide := CashShopGuide.new()
+	var guide := UiSceneBuilder.instantiate(SCENE_NAME) as CashShopGuide
+	if guide != null:
+		return guide
+	guide = CashShopGuide.new()
 	guide.build_extras()
 	return guide
 

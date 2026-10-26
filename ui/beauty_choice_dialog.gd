@@ -54,11 +54,8 @@ static func create(
 	offered: Array,
 	base_look: Array,
 ) -> BeautyChoiceDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: BeautyChoiceDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as BeautyChoiceDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as BeautyChoiceDialog
+	if dialog == null:
 		dialog = BeautyChoiceDialog.new()
 		dialog.build_extras()
 	dialog.npc_id = speaker

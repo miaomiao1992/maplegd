@@ -27,10 +27,10 @@ var _tip_key: String = ""
 
 
 static func create() -> CashShopPackageDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CashShopPackageDialog
-	var dialog := CashShopPackageDialog.new()
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as CashShopPackageDialog
+	if dialog != null:
+		return dialog
+	dialog = CashShopPackageDialog.new()
 	dialog.build_extras()
 	return dialog
 

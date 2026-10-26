@@ -86,10 +86,10 @@ var _slide: float = 0.0
 
 
 static func create() -> QuickSlotWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as QuickSlotWindow
-	var window := QuickSlotWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as QuickSlotWindow
+	if window != null:
+		return window
+	window = QuickSlotWindow.new()
 	window.layout = Assets.ui_layout(UI_NAME)
 	if window.layout != null:
 		UiSceneBuilder.build(window.layout, window)

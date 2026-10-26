@@ -174,11 +174,8 @@ func _queue_repaint() -> void:
 
 
 static func create(client_quests: ClientQuests) -> QuestWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: QuestWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as QuestWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as QuestWindow
+	if window == null:
 		window = QuestWindow.new()
 		window.build_extras()
 	window.quests = client_quests

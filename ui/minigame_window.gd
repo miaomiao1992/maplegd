@@ -110,10 +110,10 @@ var _grab: Variant = null
 
 
 static func create() -> MinigameWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as MinigameWindow
-	var window := MinigameWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as MinigameWindow
+	if window != null:
+		return window
+	window = MinigameWindow.new()
 	window.build_extras()
 	return window
 

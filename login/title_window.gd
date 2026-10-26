@@ -49,7 +49,7 @@ var locked: bool = false
 
 
 static func create() -> TitleWindow:
-	var window := LoginArt.instantiate(UI_NAME) as TitleWindow
+	var window := UiSceneBuilder.instantiate(UI_NAME) as TitleWindow
 	if window == null:
 		window = TitleWindow.new()
 		window.build_extras()

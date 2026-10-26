@@ -51,11 +51,8 @@ var _unhide_button: TextureButton
 
 
 static func create(is_setting: bool) -> HousePasswordDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SET_SCENE if is_setting else VISIT_SCENE)
-	var dialog: HousePasswordDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as HousePasswordDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SET_SCENE if is_setting else VISIT_SCENE) as HousePasswordDialog
+	if dialog == null:
 		dialog = HousePasswordDialog.new()
 		dialog.setting = is_setting
 		dialog.build_extras()

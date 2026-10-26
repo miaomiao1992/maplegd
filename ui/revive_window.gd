@@ -43,11 +43,8 @@ var _drag_offset := Vector2.ZERO
 ## The revive window for the current client: its saved scene, else one built from the converted image. Reviving on
 ## the spot is offered when [param on_the_spot].
 static func create(on_the_spot: bool) -> ReviveWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var window: ReviveWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as ReviveWindow
-	else:
+	var window := UiSceneBuilder.instantiate(UI_NAME) as ReviveWindow
+	if window == null:
 		window = ReviveWindow.new()
 		window.layout = Assets.ui_layout(UI_NAME)
 		if window.layout != null:

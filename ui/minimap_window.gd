@@ -156,11 +156,8 @@ func _queue_repaint() -> void:
 
 
 static func create() -> MinimapWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: MinimapWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as MinimapWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as MinimapWindow
+	if window == null:
 		window = MinimapWindow.new()
 		window.build_extras()
 	window.layout = Assets.ui_layout(UI_NAME)

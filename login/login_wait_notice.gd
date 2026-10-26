@@ -17,7 +17,7 @@ const SPINNER_AT := Vector2(87, 34)
 
 ## A new dialog (from its scene when saved).
 static func create() -> LoginWaitNotice:
-	var notice := LoginArt.instantiate(UI_NAME) as LoginWaitNotice
+	var notice := UiSceneBuilder.instantiate(UI_NAME) as LoginWaitNotice
 	if notice == null:
 		notice = LoginWaitNotice.new()
 		notice.build_extras()

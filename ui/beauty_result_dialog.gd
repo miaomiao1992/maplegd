@@ -39,11 +39,8 @@ static func create(
 	look_after: Array,
 	is_preview: bool = false,
 ) -> BeautyResultDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, PREVIEW_SCENE if is_preview else RESULT_SCENE)
-	var dialog: BeautyResultDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as BeautyResultDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(PREVIEW_SCENE if is_preview else RESULT_SCENE) as BeautyResultDialog
+	if dialog == null:
 		dialog = BeautyResultDialog.new()
 		dialog.preview = is_preview
 		dialog.build_extras()

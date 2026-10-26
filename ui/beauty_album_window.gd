@@ -68,10 +68,10 @@ var _grab: Variant = null
 
 
 static func create() -> BeautyAlbumWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as BeautyAlbumWindow
-	var window := BeautyAlbumWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as BeautyAlbumWindow
+	if window != null:
+		return window
+	window = BeautyAlbumWindow.new()
 	window.build_extras()
 	return window
 

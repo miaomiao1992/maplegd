@@ -265,10 +265,10 @@ var _last_click_scan: int = -1
 
 
 static func create() -> KeyBindingWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as KeyBindingWindow
-	var window := KeyBindingWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as KeyBindingWindow
+	if window != null:
+		return window
+	window = KeyBindingWindow.new()
 	window.layout = Assets.ui_layout(UI_NAME)
 	if window.layout != null:
 		UiSceneBuilder.build(window.layout, window)

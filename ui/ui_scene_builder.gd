@@ -10,6 +10,24 @@ extends RefCounted
 ## Folder of the saved (editable, tracked) UI scenes, one subfolder per client.
 const SCENE_FOLDER: String = "res://ui"
 
+## The saved scenes loaded so far, by path (see [method instantiate]).
+static var _scenes: Dictionary[String, PackedScene] = { }
+
+
+## Window [param ui_name]'s saved scene (res://ui/<client>/<name>.tscn, made by the importer) for the current asset
+## root, instanced; null when it hasn't been saved (the caller builds the window itself then).
+static func instantiate(ui_name: String) -> Node:
+	var path: String = get_scene_path(Assets.root, ui_name)
+	var scene: PackedScene = _scenes.get(path)
+	if scene == null:
+		if not ResourceLoader.exists(path):
+			return null
+		scene = load(path) as PackedScene
+		if scene == null:
+			return null
+		_scenes[path] = scene
+	return scene.instantiate()
+
 
 ## Fills [param root] with the pieces of [param layout]; every node is owned by [param root], so it can be packed
 ## and saved. Returns [param root].

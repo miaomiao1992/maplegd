@@ -73,10 +73,10 @@ var _pet_panel: PetInfoPanel
 
 
 static func create() -> CharacterInfoWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CharacterInfoWindow
-	var window := CharacterInfoWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as CharacterInfoWindow
+	if window != null:
+		return window
+	window = CharacterInfoWindow.new()
 	window.build_extras()
 	return window
 

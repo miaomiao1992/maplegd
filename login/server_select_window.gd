@@ -65,7 +65,7 @@ var _world_buttons: Control
 
 
 static func create() -> ServerSelectWindow:
-	var window := LoginArt.instantiate(UI_NAME) as ServerSelectWindow
+	var window := UiSceneBuilder.instantiate(UI_NAME) as ServerSelectWindow
 	if window == null:
 		window = ServerSelectWindow.new()
 		window.build_extras()

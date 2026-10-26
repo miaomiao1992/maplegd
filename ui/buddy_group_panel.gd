@@ -42,11 +42,8 @@ var _ok: TextureButton
 
 
 static func open(buddy_entries: Array, group: String) -> BuddyGroupPanel:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var panel: BuddyGroupPanel
-	if ResourceLoader.exists(path):
-		panel = load(path).instantiate() as BuddyGroupPanel
-	else:
+	var panel := UiSceneBuilder.instantiate(SCENE_NAME) as BuddyGroupPanel
+	if panel == null:
 		panel = BuddyGroupPanel.new()
 		panel.build_extras()
 	panel.entries = buddy_entries

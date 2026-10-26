@@ -130,11 +130,8 @@ var _grab: Variant = null
 
 
 static func create(start_profession: int) -> CraftingWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: CraftingWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as CraftingWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as CraftingWindow
+	if window == null:
 		window = CraftingWindow.new()
 		window.build_extras()
 	window.profession = start_profession

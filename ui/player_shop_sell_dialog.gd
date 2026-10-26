@@ -33,11 +33,8 @@ var _layers: Dictionary[String, TextureRect] = { }
 
 
 static func ask(owned_count: int, sells_whole: bool) -> PlayerShopSellDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: PlayerShopSellDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as PlayerShopSellDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as PlayerShopSellDialog
+	if dialog == null:
 		dialog = PlayerShopSellDialog.new()
 		dialog.build_extras()
 	dialog.owned = owned_count

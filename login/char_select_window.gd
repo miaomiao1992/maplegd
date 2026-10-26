@@ -63,7 +63,7 @@ var locked: bool = false
 
 
 static func create() -> CharSelectWindow:
-	var window := LoginArt.instantiate(UI_NAME) as CharSelectWindow
+	var window := UiSceneBuilder.instantiate(UI_NAME) as CharSelectWindow
 	if window == null:
 		window = CharSelectWindow.new()
 		window.build_extras()

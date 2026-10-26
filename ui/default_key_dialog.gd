@@ -46,11 +46,8 @@ var selected: int = KeySettingsData.DefaultSet.CLASSIC
 
 
 static func create() -> DefaultKeyDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var dialog: DefaultKeyDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as DefaultKeyDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as DefaultKeyDialog
+	if dialog == null:
 		dialog = DefaultKeyDialog.new()
 		dialog.build_extras()
 	return dialog

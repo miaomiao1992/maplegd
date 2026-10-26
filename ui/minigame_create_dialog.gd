@@ -49,11 +49,8 @@ var _ok: TextureButton
 
 
 static func ask(room_kind: int) -> MinigameCreateDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: MinigameCreateDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as MinigameCreateDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as MinigameCreateDialog
+	if dialog == null:
 		dialog = MinigameCreateDialog.new()
 		dialog.build_extras()
 	dialog.kind = room_kind

@@ -29,7 +29,7 @@ var _art: UiLayoutData
 
 
 static func create() -> LoginFrame:
-	var frame := LoginArt.instantiate(UI_NAME) as LoginFrame
+	var frame := UiSceneBuilder.instantiate(UI_NAME) as LoginFrame
 	if frame == null:
 		frame = LoginFrame.new()
 		frame.build_extras()

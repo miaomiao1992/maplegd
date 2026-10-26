@@ -125,11 +125,8 @@ var _placed: bool = false
 
 
 static func create() -> QuickSlotKeysDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var dialog: QuickSlotKeysDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as QuickSlotKeysDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as QuickSlotKeysDialog
+	if dialog == null:
 		dialog = QuickSlotKeysDialog.new()
 		dialog.build_extras()
 	return dialog

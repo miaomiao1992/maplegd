@@ -32,10 +32,10 @@ var _owned: int = 0
 
 
 static func create() -> CrateUseDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CrateUseDialog
-	var dialog := CrateUseDialog.new()
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as CrateUseDialog
+	if dialog != null:
+		return dialog
+	dialog = CrateUseDialog.new()
 	dialog.build_extras()
 	return dialog
 

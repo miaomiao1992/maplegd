@@ -58,11 +58,8 @@ static func create(
 	background: String = BACKGROUND,
 	buttons: bool = true,
 ) -> RequestNotice:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var notice: RequestNotice
-	if ResourceLoader.exists(path):
-		notice = load(path).instantiate() as RequestNotice
-	else:
+	var notice := UiSceneBuilder.instantiate(SCENE_NAME) as RequestNotice
+	if notice == null:
 		notice = RequestNotice.new()
 		notice.build_extras()
 	notice.first_line = first

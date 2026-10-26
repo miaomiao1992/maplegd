@@ -59,11 +59,8 @@ var _arrow: TextureRect
 
 
 static func create() -> WorldMapWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: WorldMapWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as WorldMapWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as WorldMapWindow
+	if window == null:
 		window = WorldMapWindow.new()
 		window.build_extras()
 	window._frame = Assets.ui_layout(FRAME_UI)

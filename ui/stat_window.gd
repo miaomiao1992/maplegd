@@ -177,10 +177,10 @@ var _drag_offset := Vector2.ZERO
 
 
 static func create() -> StatWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as StatWindow
-	var window := StatWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as StatWindow
+	if window != null:
+		return window
+	window = StatWindow.new()
 	window.layout = Assets.ui_layout(UI_NAME)
 	if window.layout != null:
 		UiSceneBuilder.build(window.layout, window)

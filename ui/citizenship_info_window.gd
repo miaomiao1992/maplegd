@@ -52,10 +52,10 @@ var _scroll: UiScrollBar
 
 
 static func create() -> CitizenshipInfoWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CitizenshipInfoWindow
-	var window := CitizenshipInfoWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as CitizenshipInfoWindow
+	if window != null:
+		return window
+	window = CitizenshipInfoWindow.new()
 	window.build_extras()
 	return window
 

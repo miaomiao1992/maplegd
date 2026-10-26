@@ -51,11 +51,8 @@ var remembers: bool = true
 
 ## A prompt asking [param prompt].
 static func ask(prompt: String) -> NamePromptDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: NamePromptDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as NamePromptDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as NamePromptDialog
+	if dialog == null:
 		dialog = NamePromptDialog.new()
 		dialog.build_extras()
 	dialog.prompt_text = prompt

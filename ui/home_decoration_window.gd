@@ -69,10 +69,10 @@ var _tip_key: String = ""
 
 
 static func create() -> HomeDecorationWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as HomeDecorationWindow
-	var window := HomeDecorationWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as HomeDecorationWindow
+	if window != null:
+		return window
+	window = HomeDecorationWindow.new()
 	window.build_extras()
 	return window
 

@@ -16,9 +16,9 @@ static func layout() -> UiLayoutData:
 
 ## Login window [param ui_name]'s saved scene (res://ui/<client>/<name>.tscn, made by the importer), or null when it
 ## hasn't been saved (the caller builds the window itself then).
+## Deprecated: use [method UiSceneBuilder.instantiate].
 static func instantiate(ui_name: String) -> Control:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, ui_name)
-	return (load(path) as PackedScene).instantiate() as Control if ResourceLoader.exists(path) else null
+	return UiSceneBuilder.instantiate(ui_name) as Control
 
 
 ## Keeps [param edit] to printable ASCII (the client's font has nothing else): other characters are dropped as they

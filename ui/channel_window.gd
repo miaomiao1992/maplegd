@@ -58,10 +58,10 @@ var _drag_offset := Vector2.ZERO
 
 
 static func create() -> ChannelWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as ChannelWindow
-	var window := ChannelWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as ChannelWindow
+	if window != null:
+		return window
+	window = ChannelWindow.new()
 	window.build_extras()
 	return window
 

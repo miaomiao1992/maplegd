@@ -31,10 +31,10 @@ var _art: UiLayoutData
 
 
 static func create() -> FieldTimer:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as FieldTimer
-	var timer := FieldTimer.new()
+	var timer := UiSceneBuilder.instantiate(SCENE_NAME) as FieldTimer
+	if timer != null:
+		return timer
+	timer = FieldTimer.new()
 	timer.build_extras()
 	return timer
 

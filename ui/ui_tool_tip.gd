@@ -27,11 +27,8 @@ var width: int = DEFAULT_WIDTH
 
 ## A tooltip showing [param text], [param box_width] wide.
 static func show_text(text: String, box_width: int = DEFAULT_WIDTH) -> UiToolTip:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var tool_tip: UiToolTip
-	if ResourceLoader.exists(path):
-		tool_tip = load(path).instantiate() as UiToolTip
-	else:
+	var tool_tip := UiSceneBuilder.instantiate(UI_NAME) as UiToolTip
+	if tool_tip == null:
 		tool_tip = UiToolTip.new()
 		tool_tip.build_extras()
 	tool_tip.width = box_width

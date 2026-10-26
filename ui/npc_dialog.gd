@@ -173,11 +173,8 @@ static func create(
 	extra: Dictionary,
 	context: Dictionary = { },
 ) -> NpcDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var dialog: NpcDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as NpcDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as NpcDialog
+	if dialog == null:
 		dialog = NpcDialog.new()
 		dialog.build_extras()
 	dialog._set_up(npc_id, dialog_type, text, extra, context)

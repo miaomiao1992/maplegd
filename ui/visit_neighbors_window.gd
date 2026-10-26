@@ -52,10 +52,10 @@ var _grab: Variant = null
 
 
 static func create() -> VisitNeighborsWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as VisitNeighborsWindow
-	var window := VisitNeighborsWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as VisitNeighborsWindow
+	if window != null:
+		return window
+	window = VisitNeighborsWindow.new()
 	window.build_extras()
 	return window
 

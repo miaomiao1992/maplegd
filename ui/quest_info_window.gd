@@ -122,11 +122,8 @@ func _queue_repaint() -> void:
 
 
 static func create(quest_layout: UiLayoutData) -> QuestInfoWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: QuestInfoWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as QuestInfoWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as QuestInfoWindow
+	if window == null:
 		window = QuestInfoWindow.new()
 		window.build_extras()
 	window.layout = quest_layout

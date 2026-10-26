@@ -60,10 +60,10 @@ const ITEM_NAME: String = "[%s] %s"
 
 
 static func create(restore: bool) -> PaletteWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, RESTORE_SCENE if restore else RESULT_SCENE)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as PaletteWindow
-	var window := PaletteWindow.new()
+	var window := UiSceneBuilder.instantiate(RESTORE_SCENE if restore else RESULT_SCENE) as PaletteWindow
+	if window != null:
+		return window
+	window = PaletteWindow.new()
 	window.name = RESTORE_SCENE if restore else RESULT_SCENE
 	window.build_extras()
 	return window

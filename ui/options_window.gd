@@ -208,10 +208,10 @@ var _focus: Control
 
 
 static func create() -> OptionsWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as OptionsWindow
-	var window := OptionsWindow.new()
+	var window := UiSceneBuilder.instantiate(UI_NAME) as OptionsWindow
+	if window != null:
+		return window
+	window = OptionsWindow.new()
 	window.name = UI_NAME
 	window.layout = Assets.ui_layout(UI_NAME)
 	window.build_extras()

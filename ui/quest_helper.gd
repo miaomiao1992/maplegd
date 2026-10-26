@@ -105,11 +105,8 @@ var _deletes: Array[TextureButton] = []
 
 
 static func create(client_quests: ClientQuests) -> QuestHelper:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var helper: QuestHelper
-	if ResourceLoader.exists(path):
-		helper = load(path).instantiate() as QuestHelper
-	else:
+	var helper := UiSceneBuilder.instantiate(SCENE_NAME) as QuestHelper
+	if helper == null:
 		helper = QuestHelper.new()
 		helper.build_extras()
 	helper.quests = client_quests

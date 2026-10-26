@@ -38,10 +38,10 @@ func finish() -> void:
 
 
 static func create() -> CraftingGauge:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CraftingGauge
-	var gauge := CraftingGauge.new()
+	var gauge := UiSceneBuilder.instantiate(SCENE_NAME) as CraftingGauge
+	if gauge != null:
+		return gauge
+	gauge = CraftingGauge.new()
 	gauge.build_extras()
 	return gauge
 

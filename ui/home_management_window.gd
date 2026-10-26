@@ -76,11 +76,8 @@ var _characters: Array = []
 
 
 static func create(management: Dictionary) -> HomeManagementWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: HomeManagementWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as HomeManagementWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as HomeManagementWindow
+	if window == null:
 		window = HomeManagementWindow.new()
 		window.build_extras()
 	window.data = management

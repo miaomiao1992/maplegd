@@ -41,11 +41,8 @@ var _question: bool = false
 
 ## A notice showing [param text].
 static func show_text(text: String) -> NoticeDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	var dialog: NoticeDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as NoticeDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(UI_NAME) as NoticeDialog
+	if dialog == null:
 		dialog = NoticeDialog.new()
 		dialog.build_extras()
 	dialog._set_text(text)

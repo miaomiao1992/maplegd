@@ -21,10 +21,10 @@ var _width: float = 0.0
 
 
 static func create() -> NoticeTicker:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as NoticeTicker
-	var ticker := NoticeTicker.new()
+	var ticker := UiSceneBuilder.instantiate(UI_NAME) as NoticeTicker
+	if ticker != null:
+		return ticker
+	ticker = NoticeTicker.new()
 	ticker.name = UI_NAME
 	ticker.build_extras()
 	return ticker

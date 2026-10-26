@@ -81,10 +81,10 @@ var _grab: Variant = null
 
 
 static func create() -> TradeWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as TradeWindow
-	var window := TradeWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as TradeWindow
+	if window != null:
+		return window
+	window = TradeWindow.new()
 	window.build_extras()
 	return window
 

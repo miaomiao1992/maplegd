@@ -188,10 +188,10 @@ var _chat_preview: int = -1
 
 ## A status bar for the current client: its saved scene, else one built from the converted image.
 static func create() -> StatusBar:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as StatusBar
-	var bar := StatusBar.new()
+	var bar := UiSceneBuilder.instantiate(UI_NAME) as StatusBar
+	if bar != null:
+		return bar
+	bar = StatusBar.new()
 	bar.layout = Assets.ui_layout(UI_NAME)
 	if bar.layout != null:
 		UiSceneBuilder.build(bar.layout, bar)

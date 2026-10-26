@@ -42,11 +42,8 @@ var super_megaphone: bool = false
 
 
 static func ask(is_super: bool) -> MegaphoneDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: MegaphoneDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as MegaphoneDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as MegaphoneDialog
+	if dialog == null:
 		dialog = MegaphoneDialog.new()
 		dialog.build_extras()
 	dialog.super_megaphone = is_super

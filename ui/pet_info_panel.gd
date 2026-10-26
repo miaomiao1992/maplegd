@@ -30,10 +30,10 @@ const EQUIP: NodePath = ^"Equip"
 
 
 static func create() -> PetInfoPanel:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as PetInfoPanel
-	var panel := PetInfoPanel.new()
+	var panel := UiSceneBuilder.instantiate(SCENE_NAME) as PetInfoPanel
+	if panel != null:
+		return panel
+	panel = PetInfoPanel.new()
 	panel.build_extras()
 	return panel
 

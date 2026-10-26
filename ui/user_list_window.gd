@@ -95,11 +95,8 @@ var _grab: Variant = null
 
 
 static func create() -> UserListWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var window: UserListWindow
-	if ResourceLoader.exists(path):
-		window = load(path).instantiate() as UserListWindow
-	else:
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as UserListWindow
+	if window == null:
 		window = UserListWindow.new()
 		window.build_extras()
 	return window

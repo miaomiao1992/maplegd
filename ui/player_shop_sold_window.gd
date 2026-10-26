@@ -34,10 +34,10 @@ var _grab: Variant = null
 
 
 static func create() -> PlayerShopSoldWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as PlayerShopSoldWindow
-	var window := PlayerShopSoldWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as PlayerShopSoldWindow
+	if window != null:
+		return window
+	window = PlayerShopSoldWindow.new()
 	window.build_extras()
 	return window
 

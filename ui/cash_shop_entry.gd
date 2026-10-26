@@ -50,10 +50,10 @@ var is_selected: bool = false
 
 
 static func create() -> CashShopEntry:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CashShopEntry
-	var entry := CashShopEntry.new()
+	var entry := UiSceneBuilder.instantiate(SCENE_NAME) as CashShopEntry
+	if entry != null:
+		return entry
+	entry = CashShopEntry.new()
 	entry.build_extras()
 	return entry
 

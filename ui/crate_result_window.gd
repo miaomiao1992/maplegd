@@ -32,10 +32,10 @@ var _tip_key: String = ""
 
 
 static func create() -> CrateResultWindow:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CrateResultWindow
-	var window := CrateResultWindow.new()
+	var window := UiSceneBuilder.instantiate(SCENE_NAME) as CrateResultWindow
+	if window != null:
+		return window
+	window = CrateResultWindow.new()
 	window.build_extras()
 	return window
 

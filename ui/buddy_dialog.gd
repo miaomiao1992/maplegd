@@ -52,11 +52,8 @@ var _group: String = ServerBuddies.DEFAULT_GROUP
 
 
 static func open(dialog_kind: Kind, group_names: Array = [], name_text: String = "") -> BuddyDialog:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	var dialog: BuddyDialog
-	if ResourceLoader.exists(path):
-		dialog = load(path).instantiate() as BuddyDialog
-	else:
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as BuddyDialog
+	if dialog == null:
 		dialog = BuddyDialog.new()
 		dialog.build_extras()
 	dialog.kind = dialog_kind

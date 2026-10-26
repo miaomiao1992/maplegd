@@ -29,10 +29,10 @@ var _scroll: UiScrollBar
 
 
 static func create() -> CharacterItemList:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CharacterItemList
-	var list := CharacterItemList.new()
+	var list := UiSceneBuilder.instantiate(SCENE_NAME) as CharacterItemList
+	if list != null:
+		return list
+	list = CharacterItemList.new()
 	list.build_extras()
 	return list
 

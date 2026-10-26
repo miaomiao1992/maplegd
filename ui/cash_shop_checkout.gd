@@ -44,10 +44,10 @@ var _grab: Variant = null
 
 
 static func create() -> CashShopCheckout:
-	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
-	if ResourceLoader.exists(path):
-		return load(path).instantiate() as CashShopCheckout
-	var dialog := CashShopCheckout.new()
+	var dialog := UiSceneBuilder.instantiate(SCENE_NAME) as CashShopCheckout
+	if dialog != null:
+		return dialog
+	dialog = CashShopCheckout.new()
 	dialog.build_extras()
 	return dialog
 
