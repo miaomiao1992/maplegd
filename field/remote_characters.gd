@@ -396,7 +396,7 @@ func get_party_mask(skill: SkillData, skill_level: int) -> int:
 	var mask: int = 0
 	for slot: int in members.size():
 		var member_id: int = int(members[slot]["character_id"])
-		var bit: int = 1 << (Packet.PARTY_SLOT_BITS - 1 - slot)
+		var bit: int = 1 << (PartyPackets.SLOT_BITS - 1 - slot)
 		if field.is_own(member_id):
 			mask |= bit
 			continue

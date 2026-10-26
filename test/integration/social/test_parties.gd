@@ -28,18 +28,18 @@ func everyone() -> Array[ClientSession]:
 
 
 func request(from: ClientSession, action: int, extra: Dictionary = { }) -> Array:
-	return Social.exchange(harness, from, Packet.party_request(action, extra), everyone())
+	return Social.exchange(harness, from, PartyPackets.party_request(action, extra), everyone())
 
 
 func invite(from: ClientSession, target_name: String) -> Array:
-	return request(from, Packet.PARTY_INVITE_PLAYER, { "name": target_name })
+	return request(from, PartyPackets.INVITE_PLAYER, { "name": target_name })
 
 
 func reply(from: ClientSession, inviter: ClientSession, answer: int) -> Array:
 	return Social.exchange(
 		harness,
 		from,
-		Packet.party_reply(inviter.character.id, answer),
+		PartyPackets.party_reply(inviter.character.id, answer),
 		everyone(),
 	)
 
@@ -67,8 +67,8 @@ func parties() -> ServerParties:
 
 
 func test_create_makes_a_party_led_by_its_creator() -> void:
-	var replies: Array = request(leader, Packet.PARTY_CREATE)
-	assert_eq(results(replies[0]), [Packet.PARTY_RESULT_CREATED])
+	var replies: Array = request(leader, PartyPackets.CREATE)
+	assert_eq(results(replies[0]), [PartyPackets.RESULT_CREATED])
 	var data: Dictionary = last_data(replies[0])
 	assert_eq(int(data["leader_id"]), leader.character.id)
 	assert_eq(data["leader_loot"], false)
@@ -85,8 +85,8 @@ func test_create_makes_a_party_led_by_its_creator() -> void:
 		},
 	)
 	assert_eq(
-		request(leader, Packet.PARTY_CREATE)[0],
-		[Packet.party_result(Packet.PARTY_RESULT_ALREADY_IN)],
+		request(leader, PartyPackets.CREATE)[0],
+		[PartyPackets.party_result(PartyPackets.RESULT_ALREADY_IN)],
 	)
 
 
@@ -95,9 +95,9 @@ func test_inviting_without_a_party_makes_one_and_sends_the_invite() -> void:
 	assert_not_null(parties().get_party(leader.character.id))
 	assert_eq(
 		Harness.with_op(replies[1], Packet.PARTY_INVITE),
-		[Packet.party_invite(leader.character.id, "Leader", 10, 0)],
+		[PartyPackets.party_invite(leader.character.id, "Leader", 10, 0)],
 	)
-	assert_eq(results(replies[0]), [Packet.PARTY_RESULT_INVITE_SENT])
+	assert_eq(results(replies[0]), [PartyPackets.RESULT_INVITE_SENT])
 	assert_eq(str(Harness.first_op(replies[0], Packet.PARTY_RESULT)["name"]), "Member")
 	assert_snapshot("social/party_invite", Social.scrub(replies, everyone()))
 
@@ -105,19 +105,19 @@ func test_inviting_without_a_party_makes_one_and_sends_the_invite() -> void:
 func test_invite_refusals() -> void:
 	assert_eq(
 		invite(leader, "Nobody")[0],
-		[Packet.party_result(Packet.PARTY_RESULT_NOT_FOUND, "Nobody")],
+		[PartyPackets.party_result(PartyPackets.RESULT_NOT_FOUND, "Nobody")],
 	)
-	assert_eq(invite(leader, "Leader")[0], [Packet.party_result(Packet.PARTY_RESULT_INVITED_SELF)])
+	assert_eq(invite(leader, "Leader")[0], [PartyPackets.party_result(PartyPackets.RESULT_INVITED_SELF)])
 	make_party()
 	var replies: Array = invite(loner, "Member")
-	assert_eq(results(replies[2]), [Packet.PARTY_RESULT_INVITEE_IN_PARTY])
-	assert_eq(results(invite(member, "Loner")[1]), [Packet.PARTY_RESULT_NOT_LEADER])
+	assert_eq(results(replies[2]), [PartyPackets.RESULT_INVITEE_IN_PARTY])
+	assert_eq(results(invite(member, "Loner")[1]), [PartyPackets.RESULT_NOT_LEADER])
 
 
 func test_the_same_invite_twice_is_already_invited() -> void:
 	invite(leader, "Loner")
 	var replies: Array = invite(leader, "Loner")
-	assert_eq(replies[0], [Packet.party_result(Packet.PARTY_RESULT_ALREADY_INVITED, "Loner")])
+	assert_eq(replies[0], [PartyPackets.party_result(PartyPackets.RESULT_ALREADY_INVITED, "Loner")])
 	assert_eq(replies[2], [] as Array[Dictionary])
 
 
@@ -127,15 +127,15 @@ func test_a_full_party_cannot_invite() -> void:
 	for index: int in 5:
 		harness.send(
 			leader,
-			Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": names[index] }),
+			PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": names[index] }),
 		)
 		harness.tick()
-		harness.send(extra[index], Packet.party_reply(leader.character.id, Packet.INVITE_ACCEPTED))
+		harness.send(extra[index], PartyPackets.party_reply(leader.character.id, Packet.INVITE_ACCEPTED))
 		harness.tick()
 	assert_true(parties().get_party(leader.character.id).is_full())
-	harness.send(leader, Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": "P7" }))
+	harness.send(leader, PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "P7" }))
 	Harness.take(leader)
-	assert_eq(results(harness.step(leader)), [Packet.PARTY_RESULT_FULL])
+	assert_eq(results(harness.step(leader)), [PartyPackets.RESULT_FULL])
 
 
 func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
@@ -144,13 +144,13 @@ func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
 	var joined: Dictionary = Harness.first_op(replies[0], Packet.PARTY_RESULT)
 	assert_eq(
 		joined,
-		Packet.party_result(Packet.PARTY_RESULT_JOINED, "Member", member.character.id, false),
+		PartyPackets.party_result(PartyPackets.RESULT_JOINED, "Member", member.character.id, false),
 	)
 	assert_eq((last_data(replies[1])["members"] as Array).size(), 2)
 	assert_eq(
 		Harness.with_op(replies[0], Packet.PARTY_HP),
 		[
-			Packet.party_hp(
+			PartyPackets.party_hp(
 				member.character.id,
 				member.character.stats.hp,
 				member.character.get_max_hp(),
@@ -160,7 +160,7 @@ func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
 	assert_eq(
 		Harness.with_op(replies[1], Packet.PARTY_HP),
 		[
-			Packet.party_hp(
+			PartyPackets.party_hp(
 				leader.character.id,
 				leader.character.stats.hp,
 				leader.character.get_max_hp(),
@@ -173,20 +173,20 @@ func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
 
 func test_declines_tell_the_inviter_why() -> void:
 	var answers: Dictionary = {
-		Packet.INVITE_DECLINED: Packet.PARTY_RESULT_DECLINED,
-		Packet.INVITE_BUSY: Packet.PARTY_RESULT_BUSY,
-		Packet.INVITE_BLOCKED: Packet.PARTY_RESULT_BLOCKED,
-		99: Packet.PARTY_RESULT_DECLINED,
+		Packet.INVITE_DECLINED: PartyPackets.RESULT_DECLINED,
+		Packet.INVITE_BUSY: PartyPackets.RESULT_BUSY,
+		Packet.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
+		99: PartyPackets.RESULT_DECLINED,
 	}
 	for answer: int in answers:
 		invite(leader, "Loner")
 		var replies: Array = reply(loner, leader, answer)
-		assert_eq(replies[0], [Packet.party_result(answers[answer], "Loner")], "answer %d" % answer)
+		assert_eq(replies[0], [PartyPackets.party_result(answers[answer], "Loner")], "answer %d" % answer)
 		assert_null(parties().get_party(loner.character.id))
 
 
 func test_a_reply_without_an_invite_does_nothing() -> void:
-	request(leader, Packet.PARTY_CREATE)
+	request(leader, PartyPackets.CREATE)
 	var replies: Array = reply(loner, leader, Packet.INVITE_ACCEPTED)
 	assert_eq(replies, [[] as Array[Dictionary], [] as Array[Dictionary], [] as Array[Dictionary]])
 	assert_null(parties().get_party(loner.character.id))
@@ -211,16 +211,16 @@ func test_accepting_an_invite_to_a_disbanded_party_finds_nothing() -> void:
 	invite(leader, "Member")
 	invite(leader, "Loner")
 	reply(member, leader, Packet.INVITE_ACCEPTED)
-	request(leader, Packet.PARTY_LEAVE)
+	request(leader, PartyPackets.LEAVE)
 	# Disbanding withdrew the pending invite too.
 	assert_eq(reply(loner, leader, Packet.INVITE_ACCEPTED)[2], [] as Array[Dictionary])
 
 
 func test_a_member_leaving_tells_everyone_and_clears_its_data() -> void:
 	make_party()
-	var replies: Array = request(member, Packet.PARTY_LEAVE)
-	var left: Dictionary = Packet.party_result(
-		Packet.PARTY_RESULT_LEFT,
+	var replies: Array = request(member, PartyPackets.LEAVE)
+	var left: Dictionary = PartyPackets.party_result(
+		PartyPackets.RESULT_LEFT,
 		"Member",
 		member.character.id,
 	)
@@ -233,17 +233,17 @@ func test_a_member_leaving_tells_everyone_and_clears_its_data() -> void:
 
 func test_the_leader_leaving_disbands_the_party() -> void:
 	make_party()
-	var replies: Array = request(leader, Packet.PARTY_LEAVE)
+	var replies: Array = request(leader, PartyPackets.LEAVE)
 	for index: int in 2:
-		assert_eq(results(replies[index]), [Packet.PARTY_RESULT_DISBANDED])
+		assert_eq(results(replies[index]), [PartyPackets.RESULT_DISBANDED])
 		assert_eq(last_data(replies[index]), { })
 	assert_null(parties().get_party(member.character.id))
 
 
 func test_leaving_without_a_party_is_not_in() -> void:
 	assert_eq(
-		request(loner, Packet.PARTY_LEAVE)[2],
-		[Packet.party_result(Packet.PARTY_RESULT_NOT_IN)],
+		request(loner, PartyPackets.LEAVE)[2],
+		[PartyPackets.party_result(PartyPackets.RESULT_NOT_IN)],
 	)
 
 
@@ -251,11 +251,11 @@ func test_the_leader_expels_a_member() -> void:
 	make_party()
 	var replies: Array = request(
 		leader,
-		Packet.PARTY_EXPEL,
+		PartyPackets.EXPEL,
 		{ "character_id": member.character.id },
 	)
-	var expelled: Dictionary = Packet.party_result(
-		Packet.PARTY_RESULT_EXPELLED,
+	var expelled: Dictionary = PartyPackets.party_result(
+		PartyPackets.RESULT_EXPELLED,
 		"Member",
 		member.character.id,
 	)
@@ -266,17 +266,17 @@ func test_the_leader_expels_a_member() -> void:
 
 func test_expel_refusals_read_not_leader() -> void:
 	make_party()
-	var not_leader: Array[Dictionary] = [Packet.party_result(Packet.PARTY_RESULT_NOT_LEADER)]
+	var not_leader: Array[Dictionary] = [PartyPackets.party_result(PartyPackets.RESULT_NOT_LEADER)]
 	assert_eq(
-		request(member, Packet.PARTY_EXPEL, { "character_id": leader.character.id })[1],
+		request(member, PartyPackets.EXPEL, { "character_id": leader.character.id })[1],
 		not_leader,
 	)
 	assert_eq(
-		request(leader, Packet.PARTY_EXPEL, { "character_id": leader.character.id })[0],
+		request(leader, PartyPackets.EXPEL, { "character_id": leader.character.id })[0],
 		not_leader,
 	)
 	assert_eq(
-		request(leader, Packet.PARTY_EXPEL, { "character_id": loner.character.id })[0],
+		request(leader, PartyPackets.EXPEL, { "character_id": loner.character.id })[0],
 		not_leader,
 	)
 
@@ -285,13 +285,13 @@ func test_passing_the_lead() -> void:
 	make_party()
 	var replies: Array = request(
 		leader,
-		Packet.PARTY_CHANGE_LEADER,
+		PartyPackets.CHANGE_LEADER,
 		{ "character_id": member.character.id },
 	)
 	assert_eq(
 		Harness.first_op(replies[0], Packet.PARTY_RESULT),
-		Packet.party_result(
-			Packet.PARTY_RESULT_LEADER_CHANGED,
+		PartyPackets.party_result(
+			PartyPackets.RESULT_LEADER_CHANGED,
 			"Member",
 			member.character.id,
 			false,
@@ -299,23 +299,23 @@ func test_passing_the_lead() -> void:
 	)
 	assert_eq(int(last_data(replies[1])["leader_id"]), member.character.id)
 	# The old leader can't do it again.
-	replies = request(leader, Packet.PARTY_CHANGE_LEADER, { "character_id": leader.character.id })
-	assert_eq(results(replies[0]), [Packet.PARTY_RESULT_CANNOT_CHANGE_LEADER])
+	replies = request(leader, PartyPackets.CHANGE_LEADER, { "character_id": leader.character.id })
+	assert_eq(results(replies[0]), [PartyPackets.RESULT_CANNOT_CHANGE_LEADER])
 
 
 func test_the_lead_cannot_go_to_an_outsider_or_oneself() -> void:
 	make_party()
 	assert_eq(
 		results(
-			request(leader, Packet.PARTY_CHANGE_LEADER, { "character_id": loner.character.id })[0]
+			request(leader, PartyPackets.CHANGE_LEADER, { "character_id": loner.character.id })[0]
 		),
-		[Packet.PARTY_RESULT_CANNOT_CHANGE_LEADER],
+		[PartyPackets.RESULT_CANNOT_CHANGE_LEADER],
 	)
 	assert_eq(
 		results(
-			request(leader, Packet.PARTY_CHANGE_LEADER, { "character_id": leader.character.id })[0]
+			request(leader, PartyPackets.CHANGE_LEADER, { "character_id": leader.character.id })[0]
 		),
-		[Packet.PARTY_RESULT_CANNOT_CHANGE_LEADER],
+		[PartyPackets.RESULT_CANNOT_CHANGE_LEADER],
 	)
 
 
@@ -326,7 +326,7 @@ func test_a_disconnecting_leader_hands_the_lead_to_the_next_online_member() -> v
 	var replies: Array[Dictionary] = harness.step(member)
 	assert_eq(
 		Harness.first_op(replies, Packet.PARTY_RESULT),
-		Packet.party_result(Packet.PARTY_RESULT_LEADER_CHANGED, "Member", member_id, true),
+		PartyPackets.party_result(PartyPackets.RESULT_LEADER_CHANGED, "Member", member_id, true),
 	)
 	var party: ServerParty = parties().get_party(member.character.id)
 	assert_eq(party.leader_id, member.character.id)
@@ -337,13 +337,13 @@ func test_a_disconnecting_leader_hands_the_lead_to_the_next_online_member() -> v
 func test_pick_up_rights_are_the_leaders_to_set() -> void:
 	make_party()
 	assert_eq(
-		request(member, Packet.PARTY_SET_LOOT, { "leader_loot": true })[1],
+		request(member, PartyPackets.SET_LOOT, { "leader_loot": true })[1],
 		[] as Array[Dictionary],
 	)
-	var replies: Array = request(leader, Packet.PARTY_SET_LOOT, { "leader_loot": true })
+	var replies: Array = request(leader, PartyPackets.SET_LOOT, { "leader_loot": true })
 	assert_eq(
 		Harness.first_op(replies[1], Packet.PARTY_RESULT),
-		Packet.party_result(Packet.PARTY_RESULT_LOOT_CHANGED, "", 0, true),
+		PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, true),
 	)
 	assert_true(bool(last_data(replies[1])["leader_loot"]))
 
@@ -375,7 +375,7 @@ func test_a_members_hp_change_reaches_the_others_on_its_map() -> void:
 	harness.tick()
 	assert_eq(
 		Harness.with_op(Harness.take(leader), Packet.PARTY_HP),
-		[Packet.party_hp(member.character.id, 7, member.character.get_max_hp())],
+		[PartyPackets.party_hp(member.character.id, 7, member.character.get_max_hp())],
 	)
 	harness.tick()
 	assert_eq(

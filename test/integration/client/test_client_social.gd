@@ -62,8 +62,8 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 	await client.start("Hero", ServerHarness.HENESYS)
 	var bob: ClientSession = client.join_other("Bob", ServerHarness.HENESYS)
 	client.step(3)
-	client.harness.send(bob, Packet.party_request(Packet.PARTY_CREATE))
-	client.harness.send(bob, Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": "Hero" }))
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.CREATE))
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Hero" }))
 	client.step(3)
 	var notices: Array[RequestNotice] = client.request_notices()
 	assert_eq(notices.size(), 1, "the invite notice shows")
@@ -79,7 +79,7 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 	client.answer_notice(notice, true)
 	assert_eq(
 		client.sent_with_op(Packet.PARTY_REPLY),
-		[Packet.party_reply(bob.character.id, Packet.INVITE_ACCEPTED)] as Array[Dictionary],
+		[PartyPackets.party_reply(bob.character.id, Packet.INVITE_ACCEPTED)] as Array[Dictionary],
 	)
 	client.step(3)
 	await wait_process_frames(1)
@@ -125,8 +125,8 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 func test_cancel_on_a_party_invite_declines_it() -> void:
 	await client.start("Hero", ServerHarness.HENESYS)
 	var bob: ClientSession = client.join_other("Bob", ServerHarness.HENESYS)
-	client.harness.send(bob, Packet.party_request(Packet.PARTY_CREATE))
-	client.harness.send(bob, Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": "Hero" }))
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.CREATE))
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Hero" }))
 	client.step(3)
 	var notices: Array[RequestNotice] = client.request_notices()
 	assert_eq(notices.size(), 1)
@@ -135,7 +135,7 @@ func test_cancel_on_a_party_invite_declines_it() -> void:
 	client.answer_notice(notices[0], false)
 	assert_eq(
 		client.sent_with_op(Packet.PARTY_REPLY),
-		[Packet.party_reply(bob.character.id, Packet.INVITE_DECLINED)] as Array[Dictionary],
+		[PartyPackets.party_reply(bob.character.id, Packet.INVITE_DECLINED)] as Array[Dictionary],
 	)
 	client.step(3)
 	assert_false(client.field.party_client.is_in_party())

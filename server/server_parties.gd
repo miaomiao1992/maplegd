@@ -37,38 +37,38 @@ func handle_request(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var party: ServerParty = get_party(character.id)
 	match int(message.get("action", -1)):
-		Packet.PARTY_CREATE:
+		PartyPackets.CREATE:
 			if party != null:
-				session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_ALREADY_IN))
+				session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_ALREADY_IN))
 				return
 			party = _create(session)
-			session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_CREATED))
-		Packet.PARTY_INVITE_PLAYER:
+			session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_CREATED))
+		PartyPackets.INVITE_PLAYER:
 			_invite(session, party, str(message.get("name", "")))
-		Packet.PARTY_LEAVE:
+		PartyPackets.LEAVE:
 			if party == null:
-				session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_IN))
+				session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_NOT_IN))
 				return
 			if party.leader_id == character.id:
 				_disband(party)
 			else:
-				_remove(party, character.id, Packet.PARTY_RESULT_LEFT)
-		Packet.PARTY_EXPEL:
+				_remove(party, character.id, PartyPackets.RESULT_LEFT)
+		PartyPackets.EXPEL:
 			var target: int = int(message.get("character_id", 0))
 			if (
 				party == null or party.leader_id != character.id
 				or target == character.id or not party.has_member(target)
 			):
-				session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_LEADER))
+				session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_NOT_LEADER))
 				return
-			_remove(party, target, Packet.PARTY_RESULT_EXPELLED)
-		Packet.PARTY_CHANGE_LEADER:
+			_remove(party, target, PartyPackets.RESULT_EXPELLED)
+		PartyPackets.CHANGE_LEADER:
 			var target: int = int(message.get("character_id", 0))
 			if (
 				party == null or party.leader_id != character.id
 				or target == character.id or not party.is_online(target)
 			):
-				session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_CANNOT_CHANGE_LEADER))
+				session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_CANNOT_CHANGE_LEADER))
 				return
 			# Refused silently on maps with the "no leader change" field limit (social.md "Party" 7).
 			if (
@@ -77,11 +77,11 @@ func handle_request(session: ClientSession, message: Dictionary) -> void:
 			):
 				return
 			_set_leader(party, target, false)
-		Packet.PARTY_SET_LOOT:
+		PartyPackets.SET_LOOT:
 			if party == null or party.leader_id != character.id:
 				return
 			party.leader_loot = bool(message.get("leader_loot", false))
-			_send_to_party(party, Packet.party_result(Packet.PARTY_RESULT_LOOT_CHANGED, "", 0, party.leader_loot))
+			_send_to_party(party, PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, party.leader_loot))
 			_send_party_data(party)
 
 
@@ -104,26 +104,31 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 	if answer != Packet.INVITE_ACCEPTED:
 		if inviter != null:
 			var result: int = {
-				Packet.INVITE_BUSY: Packet.PARTY_RESULT_BUSY,
-				Packet.INVITE_BLOCKED: Packet.PARTY_RESULT_BLOCKED,
-			}.get(answer, Packet.PARTY_RESULT_DECLINED)
-			inviter.send_to_client(Packet.party_result(result, character.stats.character_name))
+				Packet.INVITE_BUSY: PartyPackets.RESULT_BUSY,
+				Packet.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
+			}.get(answer, PartyPackets.RESULT_DECLINED)
+			inviter.send_to_client(PartyPackets.party_result(result, character.stats.character_name))
 		return
 	var party: ServerParty = _parties.get(int(invite["party_id"]))
 	if get_party(character.id) != null:
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_ALREADY_IN))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_ALREADY_IN))
 		return
 	if party == null:
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_FOUND))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_NOT_FOUND))
 		return
 	if party.is_full():
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_FULL))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_FULL))
 		return
 	party.set_member(character, session.channel, _get_map(session))
 	_party_of[character.id] = party
 	_send_to_party(
 		party,
-		Packet.party_result(Packet.PARTY_RESULT_JOINED, character.stats.character_name, character.id, party.leader_loot),
+		PartyPackets.party_result(
+			PartyPackets.RESULT_JOINED,
+			character.stats.character_name,
+			character.id,
+			party.leader_loot,
+		),
 	)
 	_send_party_data(party)
 	_exchange_hp(session)
@@ -245,28 +250,28 @@ func _create(session: ClientSession) -> ServerParty:
 func _invite(session: ClientSession, party: ServerParty, target_name: String) -> void:
 	var character: ServerCharacter = session.character
 	if party != null and party.leader_id != character.id:
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_LEADER))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_NOT_LEADER))
 		return
 	if party != null and party.is_full():
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_FULL))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_FULL))
 		return
 	var target: ClientSession = _world.find_session_by_name(target_name)
 	if target == null:
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_FOUND, target_name))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_NOT_FOUND, target_name))
 		return
 	if target == session:
-		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_INVITED_SELF))
+		session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_INVITED_SELF))
 		return
 	if get_party(target.character.id) != null:
 		session.send_to_client(
-			Packet.party_result(Packet.PARTY_RESULT_INVITEE_IN_PARTY, target.character.stats.character_name)
+			PartyPackets.party_result(PartyPackets.RESULT_INVITEE_IN_PARTY, target.character.stats.character_name)
 		)
 		return
 	# The same invite still pending: the inviter hears so (SP 285; social.md "Party" 4).
 	var waiting: Dictionary = _invites.get_or_add(target.character.id, { })
 	if waiting.has(character.id):
 		session.send_to_client(
-			Packet.party_result(Packet.PARTY_RESULT_ALREADY_INVITED, target.character.stats.character_name)
+			PartyPackets.party_result(PartyPackets.RESULT_ALREADY_INVITED, target.character.stats.character_name)
 		)
 		return
 	if party == null:
@@ -277,33 +282,40 @@ func _invite(session: ClientSession, party: ServerParty, target_name: String) ->
 		"expires_ms": _now_ms + INVITE_TIMEOUT_MS,
 	}
 	target.send_to_client(
-		Packet.party_invite(character.id, character.stats.character_name, character.stats.level, character.stats.job)
+		PartyPackets.party_invite(
+			character.id,
+			character.stats.character_name,
+			character.stats.level,
+			character.stats.job,
+		)
 	)
-	session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_INVITE_SENT, target.character.stats.character_name))
+	session.send_to_client(
+		PartyPackets.party_result(PartyPackets.RESULT_INVITE_SENT, target.character.stats.character_name)
+	)
 
 
 ## Takes [param character_id] out of [param party] ([param result]: left or expelled), telling everyone (it too).
 func _remove(party: ServerParty, character_id: int, result: int) -> void:
 	var record: Dictionary = party.members.get(character_id, { })
-	_send_to_party(party, Packet.party_result(result, str(record.get("name", "")), character_id))
+	_send_to_party(party, PartyPackets.party_result(result, str(record.get("name", "")), character_id))
 	party.remove_member(character_id)
 	_party_of.erase(character_id)
 	_hp_sent.erase(character_id)
 	var gone: ClientSession = _world.find_session_by_id(character_id)
 	if gone != null:
-		gone.send_to_client(Packet.party_data({ }))
+		gone.send_to_client(PartyPackets.party_data({ }))
 	_send_party_data(party)
 
 
 ## The leader left: the party ends for everyone (social.md "Party" 5).
 func _disband(party: ServerParty) -> void:
-	_send_to_party(party, Packet.party_result(Packet.PARTY_RESULT_DISBANDED))
+	_send_to_party(party, PartyPackets.party_result(PartyPackets.RESULT_DISBANDED))
 	for member_id: int in party.member_ids:
 		_party_of.erase(member_id)
 		_hp_sent.erase(member_id)
 		var member: ClientSession = _world.find_session_by_id(member_id)
 		if member != null:
-			member.send_to_client(Packet.party_data({ }))
+			member.send_to_client(PartyPackets.party_data({ }))
 	_parties.erase(party.id)
 	for invitee_id: int in _invites.keys():
 		var waiting: Dictionary = _invites[invitee_id]
@@ -318,8 +330,8 @@ func _set_leader(party: ServerParty, character_id: int, by_disconnect: bool) -> 
 	party.leader_id = character_id
 	_send_to_party(
 		party,
-		Packet.party_result(
-			Packet.PARTY_RESULT_LEADER_CHANGED,
+		PartyPackets.party_result(
+			PartyPackets.RESULT_LEADER_CHANGED,
 			str(party.members[character_id]["name"]),
 			character_id,
 			by_disconnect,
@@ -329,7 +341,7 @@ func _set_leader(party: ServerParty, character_id: int, by_disconnect: bool) -> 
 
 
 func _send_party_data(party: ServerParty) -> void:
-	_send_to_party(party, Packet.party_data(party.describe()))
+	_send_to_party(party, PartyPackets.party_data(party.describe()))
 
 
 func _send_to_party(party: ServerParty, message: Dictionary) -> void:
@@ -349,13 +361,13 @@ func _exchange_hp(session: ClientSession) -> void:
 	_send_hp(session, hp)
 	for other: ClientSession in get_members_in_field(session):
 		session.send_to_client(
-			Packet.party_hp(other.character.id, other.character.stats.hp, other.character.get_max_hp())
+			PartyPackets.party_hp(other.character.id, other.character.stats.hp, other.character.get_max_hp())
 		)
 
 
 func _send_hp(session: ClientSession, hp: Array) -> void:
 	for other: ClientSession in get_members_in_field(session):
-		other.send_to_client(Packet.party_hp(session.character.id, int(hp[0]), int(hp[1])))
+		other.send_to_client(PartyPackets.party_hp(session.character.id, int(hp[0]), int(hp[1])))
 
 
 static func _get_map(session: ClientSession) -> int:

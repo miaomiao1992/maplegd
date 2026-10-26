@@ -23,17 +23,17 @@ func _party(count: int, level: int = KerningPartyQuest.MIN_LEVEL) -> Array[Clien
 		var character_name: String = "Member%d" % index
 		var stats: CharacterStats = Helpers.make_stats(character_name, level)
 		members.append(harness.join(character_name, Helpers.KERNING, stats, [], items))
-	harness.send(members[0], Packet.party_request(Packet.PARTY_CREATE))
+	harness.send(members[0], PartyPackets.party_request(PartyPackets.CREATE))
 	harness.tick()
 	for index: int in range(1, count):
 		harness.send(
 			members[0],
-			Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": "Member%d" % index }),
+			PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Member%d" % index }),
 		)
 		harness.tick()
 		harness.send(
 			members[index],
-			Packet.party_reply(members[0].character.id, Packet.INVITE_ACCEPTED),
+			PartyPackets.party_reply(members[0].character.id, Packet.INVITE_ACCEPTED),
 		)
 		harness.tick()
 	for member: ClientSession in members:
