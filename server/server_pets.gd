@@ -255,7 +255,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_feed(server, session, int(message.get("slot", 0)), int(message.get("item_id", 0)))
 		Action.PICKUP:
 			if session.field != null:
-				_pickup(server, session, message)
+				_pickup(session, message)
 		Action.POUCH:
 			session.character.item_pouch = bool(message.get("on", true))
 			session.send_to_client(
@@ -486,7 +486,9 @@ static func add_closeness(server: GameServer, session: ClientSession, amount: in
 	if gained and session.field != null:
 		session.field.broadcast(Packet.pet_event(Event.LEVEL_UP, { "character_id": session.character.id }))
 	_send_pet_item(session)
-	server.save_character(session)
+	# Only a level is worth a save of its own; the autosave and leaving the game keep the rest.
+	if gained:
+		server.save_character(session)
 
 
 ## Resends the summoned pet's Cash slot (its record changed).
@@ -504,8 +506,8 @@ static func _send_pet_item(session: ClientSession) -> void:
 
 ## The pet's pickup (pets.md "Pickup"): the client asks for a drop near its pet. It must be a mob's or reactor's
 ## drop the owner may take, within the loot box around the pet; items need the pet's item pickup flag and the Item
-## Pouch on. It goes to the owner and flies to the pet.
-static func _pickup(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+## Pouch on. It goes to the owner and flies to the pet (the autosave and leaving the game save it).
+static func _pickup(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)
 	var field: ServerField = session.field
@@ -521,7 +523,6 @@ static func _pickup(server: GameServer, session: ClientSession, message: Diction
 	if absi(dx) > half or dy < -LOOT_ABOVE - LOOT_SLACK or dy > LOOT_BELOW + LOOT_SLACK:
 		return
 	field.pick_up_for(session, drop, true)
-	server.save_character(session)
 
 
 ## The Pet Name Tag in Cash slot [param slot] on the summoned pet (pets.md 2c): a name of 1 to

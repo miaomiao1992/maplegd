@@ -182,6 +182,20 @@ func save_character(session: ClientSession) -> void:
 		push_error("Couldn't save character %d." % session.character.id)
 
 
+## Saves every character on this channel and its account (nothing without a [member store]). Returns how many
+## characters it went through.
+func save_sessions() -> int:
+	var saved: int = 0
+	for session: ClientSession in sessions:
+		if session.character == null:
+			continue
+		save_character(session)
+		if session.account_id > 0 and store != null:
+			store.save_account(session.account_id, session.account_data)
+		saved += 1
+	return saved
+
+
 ## The spawn portal (type 0) of [param session]'s map nearest to where its character stands ("sp" when none).
 func get_nearest_spawn(session: ClientSession) -> String:
 	var nearest: PortalData = get_nearest_spawn_point(session)

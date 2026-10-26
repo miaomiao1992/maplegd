@@ -193,10 +193,12 @@ func take_item(item_id: int, count: int) -> Dictionary:
 		count -= taken
 		var left: int = int(slots[slot][1]) - taken
 		if left > 0:
-			slots[slot] = [item_id, left]
+			# What is left keeps its data (a bought item's expiry), as with [method take].
+			slots[slot] = [item_id, left] + (slots[slot] as Array).slice(2)
+			changed[slot] = slots[slot]
 		else:
 			slots.erase(slot)
-		changed[slot] = [item_id, left]
+			changed[slot] = [item_id, 0]
 	return changed
 
 

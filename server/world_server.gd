@@ -92,6 +92,14 @@ func find_session_by_id(character_id: int) -> ClientSession:
 	return null
 
 
+## Saves every channel's characters and accounts ([method GameServer.save_sessions]). Returns how many characters.
+func save_all() -> int:
+	var saved: int = 0
+	for channel: GameServer in channels:
+		saved += channel.save_sessions()
+	return saved
+
+
 ## Channel [param channel]'s name, as the channel list shows it ("Windia-3").
 func get_channel_name(channel: int) -> String:
 	return "%s-%d" % [world_name, channel + 1]

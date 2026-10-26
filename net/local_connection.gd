@@ -73,14 +73,16 @@ func tick(elapsed_ms: int) -> void:
 
 
 func close() -> void:
-	if _session != null and _login != null:
+	if _session == null:
+		return
+	if _login != null:
 		_login.disconnect_client(_session)
-	elif _session != null:
+	else:
 		var channel: GameServer = (
 			_server.world.channels[_session.channel]
 			if (_server.world != null and _session.channel >= 0 and _session.channel < _server.world.channels.size())
 			else _server
 		)
 		channel.disconnect_client(_session)
-		_session = null
-		character_id = 0
+	_session = null
+	character_id = 0

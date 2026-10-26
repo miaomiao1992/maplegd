@@ -11,6 +11,9 @@ extends Node
 const ASSET_ROOT: String = "res://assets_cw"
 ## The database file when --db isn't given.
 const DEFAULT_DATABASE: String = "user://maplestory.db"
+## The most ticks one frame runs to catch up; a longer stall's backlog is dropped (the world runs late rather than
+## spiraling into ever longer frames).
+const MAX_CATCH_UP_TICKS: int = 10
 
 var _world: WorldServer
 var _login: LoginServer
@@ -63,7 +66,12 @@ func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_msec()
 	_carry_ms += now - _last_ms
 	_last_ms = now
+	var ticks: int = 0
 	while _carry_ms >= GameClock.TICK_MS:
+		if ticks == MAX_CATCH_UP_TICKS:
+			_carry_ms %= GameClock.TICK_MS
+			break
+		ticks += 1
 		_carry_ms -= GameClock.TICK_MS
 		_host.receive()
 		_login.tick()
@@ -71,11 +79,9 @@ func _process(_delta: float) -> void:
 		_host.flush()
 
 
-## Saves everyone before the process ends.
+## Saves everyone (characters and accounts, like /saveall) before the process ends.
 func _notification(what: int) -> void:
 	if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE) and _world != null:
-		for channel: GameServer in _world.channels:
-			for session: ClientSession in channel.sessions:
-				channel.save_character(session)
+		_world.save_all()
 		if _world.store != null:
 			_world.store.close()
