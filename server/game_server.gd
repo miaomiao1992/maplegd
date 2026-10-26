@@ -146,6 +146,7 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	sessions.append(session)
 	save_character(session)
 	if world != null:
+		world.add_session(session)
 		world.parties.on_enter_game(session)
 		world.buddies.on_enter_game(session, previous_channel)
 		world.maple_chat.on_enter_game(session)
@@ -228,6 +229,7 @@ func leave_game(session: ClientSession) -> void:
 	leave_field(session)
 	sessions.erase(session)
 	if world != null:
+		world.remove_session(session)
 		world.parties.on_leave_game(session, session.migrating)
 		world.buddies.on_leave_game(session, session.migrating)
 		# A channel change keeps the room (the window stays open on the client).
@@ -344,6 +346,11 @@ func allocate_instance(base_map_id: int) -> int:
 		_empty_since_ms.erase(map_id)
 		return map_id
 	return 0
+
+
+## Every online session of the world (this channel's alone without one).
+func get_world_sessions() -> Array[ClientSession]:
+	return world.get_all_sessions() if world != null else sessions
 
 
 ## The world's housing registry (this channel's own without a world).

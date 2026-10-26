@@ -32,20 +32,6 @@ func get_party(character_id: int) -> ServerParty:
 	return _party_of.get(character_id)
 
 
-## The online session of [param character_id] in any channel, or null.
-func find_session(character_id: int) -> ClientSession:
-	for channel: GameServer in _world.channels:
-		for session: ClientSession in channel.sessions:
-			if session.character != null and session.character.id == character_id:
-				return session
-	return null
-
-
-## The online session of the character named [param character_name] (any case) in any channel, or null.
-func find_session_by_name(character_name: String) -> ClientSession:
-	return _world.find_session_by_name(character_name)
-
-
 ## A party request from [param session] ([constant Packet.PARTY_REQUEST]).
 func handle_request(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
@@ -113,7 +99,7 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 	waiting.erase(int(invite["inviter_id"]))
 	if waiting.is_empty():
 		_invites.erase(character.id)
-	var inviter: ClientSession = find_session(int(invite["inviter_id"]))
+	var inviter: ClientSession = _world.find_session_by_id(int(invite["inviter_id"]))
 	var answer: int = int(message.get("answer", Packet.INVITE_DECLINED))
 	if answer != Packet.INVITE_ACCEPTED:
 		if inviter != null:
@@ -151,7 +137,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 		return
 	var text: String = str(message.get("text", "")).left(CHAT_LIMIT)
 	for recipient_id: Variant in message.get("recipients", []):
-		var recipient: ClientSession = find_session(int(recipient_id))
+		var recipient: ClientSession = _world.find_session_by_id(int(recipient_id))
 		if recipient != null and recipient != session and party.has_member(recipient.character.id):
 			recipient.send_to_client(
 				Packet.group_chat_line(
@@ -222,7 +208,7 @@ func tick(elapsed_ms: int) -> void:
 		for member_id: int in party.member_ids:
 			if not party.is_online(member_id):
 				continue
-			var session: ClientSession = find_session(member_id)
+			var session: ClientSession = _world.find_session_by_id(member_id)
 			if session == null or session.field == null:
 				continue
 			var hp: Array = [session.character.stats.hp, session.character.get_max_hp()]
@@ -264,7 +250,7 @@ func _invite(session: ClientSession, party: ServerParty, target_name: String) ->
 	if party != null and party.is_full():
 		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_FULL))
 		return
-	var target: ClientSession = find_session_by_name(target_name)
+	var target: ClientSession = _world.find_session_by_name(target_name)
 	if target == null:
 		session.send_to_client(Packet.party_result(Packet.PARTY_RESULT_NOT_FOUND, target_name))
 		return
@@ -303,7 +289,7 @@ func _remove(party: ServerParty, character_id: int, result: int) -> void:
 	party.remove_member(character_id)
 	_party_of.erase(character_id)
 	_hp_sent.erase(character_id)
-	var gone: ClientSession = find_session(character_id)
+	var gone: ClientSession = _world.find_session_by_id(character_id)
 	if gone != null:
 		gone.send_to_client(Packet.party_data({ }))
 	_send_party_data(party)
@@ -315,7 +301,7 @@ func _disband(party: ServerParty) -> void:
 	for member_id: int in party.member_ids:
 		_party_of.erase(member_id)
 		_hp_sent.erase(member_id)
-		var member: ClientSession = find_session(member_id)
+		var member: ClientSession = _world.find_session_by_id(member_id)
 		if member != null:
 			member.send_to_client(Packet.party_data({ }))
 	_parties.erase(party.id)
@@ -348,7 +334,7 @@ func _send_party_data(party: ServerParty) -> void:
 
 func _send_to_party(party: ServerParty, message: Dictionary) -> void:
 	for member_id: int in party.member_ids:
-		var member: ClientSession = find_session(member_id)
+		var member: ClientSession = _world.find_session_by_id(member_id)
 		if member != null:
 			member.send_to_client(message)
 

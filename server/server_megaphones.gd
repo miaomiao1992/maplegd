@@ -92,17 +92,13 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 					"item": _get_link(character, links[index] if index < links.size() else []),
 				}
 			)
-	var channels: Array[GameServer] = server.world.channels if server.world != null else [server]
-	for channel: GameServer in channels:
-		for other: ClientSession in channel.sessions:
-			if other.character == null:
-				continue
-			if kind == KIND_ITEM:
-				other.send_to_client(
-					Packet.item_megaphone_line(item_id in DOUBLE_ITEM, shown, session.channel, whisper)
-				)
-			else:
-				other.send_to_client(Packet.megaphone_line(KIND_SUPER, line, session.channel, whisper))
+	for other: ClientSession in server.get_world_sessions():
+		if other.character == null:
+			continue
+		if kind == KIND_ITEM:
+			other.send_to_client(Packet.item_megaphone_line(item_id in DOUBLE_ITEM, shown, session.channel, whisper))
+		else:
+			other.send_to_client(Packet.megaphone_line(KIND_SUPER, line, session.channel, whisper))
 
 
 ## The item a link ([tab, slot]) names in [param character]'s inventory: {"item_id", "data"} (its own data, e.g. an

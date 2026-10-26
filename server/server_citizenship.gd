@@ -125,9 +125,8 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 		var line: Dictionary = Packet.notice_line(
 			HONOR_ANNOUNCEMENT % [character.stats.character_name, Citizenship.TOWN_NAMES[town]]
 		)
-		for channel: GameServer in server.world.channels:
-			for other: ClientSession in channel.sessions:
-				other.send_to_client(line)
+		for other: ClientSession in server.get_world_sessions():
+			other.send_to_client(line)
 	return true
 
 

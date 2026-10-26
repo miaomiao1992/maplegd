@@ -39,6 +39,11 @@ var store: CharacterStore:
 		for channel: GameServer in channels:
 			channel.store = value
 
+## The online sessions by character id and by lowercase character name, kept by [method add_session] and
+## [method remove_session] as characters enter and leave the game on any channel.
+var _sessions_by_id: Dictionary[int, ClientSession] = { }
+var _sessions_by_name: Dictionary[String, ClientSession] = { }
+
 
 ## A world [param world_id] named [param name] with [param channel_count] channels; [param first], when given,
 ## becomes channel 0 (the in-process server debug scenes already use).
@@ -76,20 +81,28 @@ func get_all_sessions() -> Array[ClientSession]:
 
 ## The online session of the character named [param character_name] (any case) in any channel, or null.
 func find_session_by_name(character_name: String) -> ClientSession:
-	for channel: GameServer in channels:
-		for session: ClientSession in channel.sessions:
-			if session.character != null and session.character.stats.character_name.nocasecmp_to(character_name) == 0:
-				return session
-	return null
+	return _sessions_by_name.get(character_name.to_lower())
 
 
 ## The online session of character [param character_id] in any channel, or null.
 func find_session_by_id(character_id: int) -> ClientSession:
-	for channel: GameServer in channels:
-		for session: ClientSession in channel.sessions:
-			if session.character != null and session.character.id == character_id:
-				return session
-	return null
+	return _sessions_by_id.get(character_id)
+
+
+## Indexes [param session]'s character as online ([method GameServer.enter_game]).
+func add_session(session: ClientSession) -> void:
+	_sessions_by_id[session.character.id] = session
+	_sessions_by_name[session.character.stats.character_name.to_lower()] = session
+
+
+## Drops [param session]'s character from the online index ([method GameServer.leave_game]).
+func remove_session(session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	if _sessions_by_id.get(character.id) == session:
+		_sessions_by_id.erase(character.id)
+	var key: String = character.stats.character_name.to_lower()
+	if _sessions_by_name.get(key) == session:
+		_sessions_by_name.erase(key)
 
 
 ## Saves every channel's characters and accounts ([method GameServer.save_sessions]). Returns how many characters.
