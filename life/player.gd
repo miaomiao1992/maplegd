@@ -151,6 +151,31 @@ class SpotCounter:
 		return absi(anchor.x - at.x) > REACH_X or absi(anchor.y - at.y) > REACH_Y or count + 1 < limit
 
 
+## A sub-skill waiting to fire ([method _resolve_targets] schedules it, [method _fire_sub_skills] fires it): at
+## [member due_ms] on [member mob], facing as the triggering attack did, its damage taking the triggering action's
+## row.
+class SubSkill:
+	var due_ms: int = 0
+	var skill_id: int = 0
+	var skill_level: int = 0
+	var mob: Mob
+	var facing_left: bool = false
+	var action: int = 0
+
+
+## A shot in flight or about to leave: the [CharacterAttack.Shot], when it leaves (field ms) and its view (once
+## shown).
+class ShotFlight:
+	var shot: CharacterAttack.Shot
+	var leaves_ms: int = 0
+	var view: ProjectileView
+
+
+	func _init(new_shot: CharacterAttack.Shot, new_leaves_ms: int) -> void:
+		shot = new_shot
+		leaves_ms = new_leaves_ms
+
+
 ## Sitting (decomp/spec/field.md "Seats and chairs"): requests at most one at a time, 500 ms apart; a seat is in
 ## reach within x [sx − 10, sx + 10) and y [sy − 30, sy + 30) of the character.
 const SIT_GAP_MS: int = 500
@@ -268,11 +293,11 @@ var _dash_steps: Array[Vector2i] = []
 var _dashing: bool = false
 ## The map's obstacles, as the field last passed them ([method check_obstacles]); a Rush dash stops on one.
 var _obstacles: Array[MapObject] = []
-## Sub-skills waiting to fire: [time ms, skill id, level, mob, facing left, the triggering action].
-var _sub_skills: Array = []
+## Sub-skills waiting to fire.
+var _sub_skills: Array[SubSkill] = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
 ## shown).
-var _shots: Array[Array] = []
+var _shots: Array[ShotFlight] = []
 ## The map's portals, set by the field.
 var portals: PortalList
 ## Field time of the latest tick.
@@ -1219,7 +1244,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	last_attack_area = swing.area
 	last_attack_ms = now_ms
 	for shot: CharacterAttack.Shot in swing.shots:
-		_shots.append([shot, now_ms + shot.start_ms, null])
+		_shots.append(ShotFlight.new(shot, now_ms + shot.start_ms))
 	# Classic World rolls Power Knockback's "prop" once per attack (QueueDamage step 0x142A00F30).
 	var pushed: bool = (
 		swing.skill != null and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
@@ -1304,9 +1329,14 @@ func _resolve_targets(
 				return line.damage > 0,
 		)
 		if sub[0] != 0 and any_damage:
-			_sub_skills.append(
-				[now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob, facing_left, swing.action]
-			)
+			var scheduled := SubSkill.new()
+			scheduled.due_ms = now_ms + target.line_ms[0] + sub[1]
+			scheduled.skill_id = sub[0]
+			scheduled.skill_level = swing.skill_level
+			scheduled.mob = target.mob
+			scheduled.facing_left = facing_left
+			scheduled.action = swing.action
+			_sub_skills.append(scheduled)
 			sub = [0, 0]
 		# Marker 48 clears the damage and draws no number, except "Miss" for a line that missed (P4-15).
 		var numberless: Array[bool] = []
@@ -1382,36 +1412,36 @@ func _resolve_targets(
 ## Fires the sub-skills whose time has come (scheduled by [method _resolve_targets]) on their mob, if it is still
 ## there.
 func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
-	for entry: Array in _sub_skills.duplicate():
-		if now_ms < int(entry[0]):
+	for entry: SubSkill in _sub_skills.duplicate():
+		if now_ms < entry.due_ms:
 			continue
 		_sub_skills.erase(entry)
-		var mob: Mob = entry[3]
-		var skill: SkillData = Assets.skill(int(entry[1]))
+		var mob: Mob = entry.mob
+		var skill: SkillData = Assets.skill(entry.skill_id)
 		if skill == null or not is_instance_valid(mob):
 			continue
 		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(
 			weapon,
 			mob.shown_position,
-			bool(entry[4]),
+			entry.facing_left,
 			mobs,
 			skill,
-			int(entry[2]),
+			entry.skill_level,
 		)
 		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05).
-		swing.action = int(entry[5])
-		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
+		swing.action = entry.action
+		_resolve_targets(swing, now_ms, entry.facing_left, false, "")
 
 
 ## Shows the shots that have left by [param frame_ms], moves them along their flight and removes the ones
 ## that arrived (the ball, 0x140E38500: straight from its start to its end).
 func _update_shots(frame_ms: int) -> void:
-	for entry: Array in _shots.duplicate():
-		var shot: CharacterAttack.Shot = entry[0]
-		var elapsed: int = frame_ms - int(entry[1])
+	for entry: ShotFlight in _shots.duplicate():
+		var shot: CharacterAttack.Shot = entry.shot
+		var elapsed: int = frame_ms - entry.leaves_ms
 		if elapsed < 0:
 			continue
-		var view: ProjectileView = entry[2]
+		var view: ProjectileView = entry.view
 		if elapsed >= shot.flight_ms:
 			if view != null:
 				view.queue_free()
@@ -1423,7 +1453,7 @@ func _update_shots(frame_ms: int) -> void:
 			view.animation = shot.animation
 			view.aim(Vector2(shot.end - shot.start))
 			get_parent().add_child(view)
-			entry[2] = view
+			entry.view = view
 		if view != null:
 			view.position = Vector2(shot.start).lerp(Vector2(shot.end), float(elapsed) / maxf(shot.flight_ms, 1.0))
 

@@ -116,9 +116,8 @@ static var local_character_id: int = 0
 var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = { }
 ## Mob skill once-art still playing ([method play_mob_skill_once]).
 var _once_effects: Array[SpriteAnimationPlayer] = []
-## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → [next tick ms, interval ms, ticks left,
-## damage].
-var _dots: Dictionary[Vector2i, Array] = { }
+## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → its [Dot].
+var _dots: Dictionary[Vector2i, Dot] = { }
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -134,7 +133,7 @@ var _animation: SpriteAnimationData
 var _frame: int = 0
 var _frame_left_ms: int = 0
 ## Hits waiting to land, and when the mob may react to a hit again (CMob +243).
-var _hits: Array[Hit] = []
+var _hits: Array[QueuedHit] = []
 var _hit_until_ms: int = 0
 ## True once killed: only the death animation still plays.
 var _dead: bool = false
@@ -157,8 +156,17 @@ var _attack_wait_until_ms: int = 0
 var _cooltimes: Dictionary = { }
 
 
+## A running DoT (buffs.md 26): its next number at [member next_ms], then every [member interval_ms], for
+## [member ticks_left] more numbers of [member damage].
+class Dot:
+	var next_ms: int = 0
+	var interval_ms: int = 0
+	var ticks_left: int = 0
+	var damage: int = 0
+
+
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
-class Hit:
+class QueuedHit:
 	var due_ms: int = 0
 	var damage: int = 0
 	var attacker_facing_left: bool = false
@@ -329,12 +337,12 @@ func get_speed_change() -> int:
 ## [param now_ms].
 func add_dots(entries: Array, now_ms: int) -> void:
 	for entry: Dictionary in entries:
-		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = [
-			now_ms + int(entry["interval_ms"]),
-			int(entry["interval_ms"]),
-			int(entry["ticks"]),
-			int(entry["damage"]),
-		]
+		var dot := Dot.new()
+		dot.next_ms = now_ms + int(entry["interval_ms"])
+		dot.interval_ms = int(entry["interval_ms"])
+		dot.ticks_left = int(entry["ticks"])
+		dot.damage = int(entry["damage"])
+		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = dot
 	refresh_stat_effects()
 
 
@@ -350,13 +358,13 @@ func _tick_dots(now_ms: int) -> void:
 		return
 	var ended: bool = false
 	for key: Vector2i in _dots.keys():
-		var dot: Array = _dots[key]
-		if now_ms < int(dot[0]):
+		var dot: Dot = _dots[key]
+		if now_ms < dot.next_ms:
 			continue
-		damage_shown.emit(int(dot[3]), DamageNumber.Style.DEALT, get_damage_number_point(0), false)
-		dot[0] = int(dot[0]) + int(dot[1])
-		dot[2] = int(dot[2]) - 1
-		if int(dot[2]) <= 0:
+		damage_shown.emit(dot.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
+		dot.next_ms += dot.interval_ms
+		dot.ticks_left -= 1
+		if dot.ticks_left <= 0:
 			_dots.erase(key)
 			ended = true
 	if ended:
@@ -677,7 +685,7 @@ func queue_hit(
 	no_number: bool = false,
 	push_to_x: int = CharacterAttack.NO_PUSH_TARGET,
 ) -> void:
-	var hit := Hit.new()
+	var hit := QueuedHit.new()
 	hit.sound = sound
 	hit.no_number = no_number
 	hit.push_to_x = push_to_x
@@ -798,7 +806,7 @@ func _try_action(now_ms: int, player: Player) -> void:
 		target_at,
 		player.avatar.get_morph_box(),
 	)
-	var choice: Dictionary = MobAttacks.choose(
+	var choice: MobAttacks.Choice = MobAttacks.pick(
 		data.attacks,
 		shown_position,
 		is_facing_left(),
@@ -811,20 +819,20 @@ func _try_action(now_ms: int, player: Player) -> void:
 		playback.space,
 		_cooltimes,
 	)
-	if choice.is_empty():
+	if choice == null:
 		return
-	var attack: MobAttackData = choice["attack"]
+	var attack: MobAttackData = choice.attack
 	# A cooltime of 0 still marks the action (as 1), which only holds for the tick it started.
 	_cooltimes[MobAttacks.ATTACK_ACTION + attack.index] = maxi(now_ms + attack.cooltime, 1)
 	_attack_wait_until_ms = now_ms + attack.after_delay if attack.after_delay > 0 else 0
-	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
+	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice.facing_left)
 	_schedule_effect(attack.effect, now_ms + attack.effect_after)
 	var started: MobAttacks.Started = attacks.begin(
 		attack,
 		now_ms,
 		shown_position,
-		choice["facing_left"],
-		choice["option"],
+		choice.facing_left,
+		choice.option,
 		playback.space,
 	)
 	# Area warnings show where the columns will land (in the field, not following the mob).
@@ -882,7 +890,7 @@ func _update_bullet_views() -> void:
 ## server hasn't killed reacts unless it still is from the last hit (0x66B6FC with a hit action); a killed mob
 ## dies with its last hit.
 func _take_hits(now_ms: int, player: Player) -> void:
-	for hit: Hit in _hits.duplicate():
+	for hit: QueuedHit in _hits.duplicate():
 		if now_ms - hit.due_ms < 0:
 			continue
 		_hits.erase(hit)
@@ -926,7 +934,7 @@ func _take_hits(now_ms: int, player: Player) -> void:
 
 ## Another player's due hit: a miss shows "Miss"; a hit its effect and sound, the mob's hit reaction (when it isn't
 ## attacking or still reacting) and its number.
-func _take_remote_hit(hit: Hit, now_ms: int) -> void:
+func _take_remote_hit(hit: QueuedHit, now_ms: int) -> void:
 	if hit.damage <= 0:
 		damage_shown.emit(0, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), false)
 		return
@@ -951,7 +959,7 @@ func queue_remote_hit(
 	line: int,
 	sound: String,
 ) -> void:
-	var hit := Hit.new()
+	var hit := QueuedHit.new()
 	hit.remote = true
 	hit.due_ms = due_ms
 	hit.damage = damage
@@ -975,7 +983,7 @@ func get_damage_number_point(line: int) -> Vector2i:
 
 ## Shows [param hit]'s effect where it struck, kept inside the mob's swept body, in the field rather than on
 ## the mob, mirrored when the attacker faced right (0x66936E with no "pos").
-func _show_hit_effect(hit: Hit) -> void:
+func _show_hit_effect(hit: QueuedHit) -> void:
 	# The skill's Hit sound, else the mob's "Damage" (mobs.md 29; audio.md 14), at the distance volume.
 	Sfx.play(self, hit.sound if not hit.sound.is_empty() else "Mob/%07d/Damage" % data.id, 0, position)
 	var shown: Array = hit.animations

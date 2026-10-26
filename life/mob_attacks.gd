@@ -56,6 +56,26 @@ class Started:
 	var warnings: Array[Vector2i] = []
 
 
+## A chosen attack ([method pick]): which one, the way the mob faces for it, and its option: the aimed point for
+## projectiles, the target's body for targeted attacks and the struck columns (bit n for column
+## [member MobAttackData.area_start] + n) for area attacks; null for range attacks.
+class Choice:
+	var attack: MobAttackData
+	var facing_left: bool = false
+	var option: Variant = null
+
+
+	func _init(chosen: MobAttackData, chosen_facing_left: bool, chosen_option: Variant) -> void:
+		attack = chosen
+		facing_left = chosen_facing_left
+		option = chosen_option
+
+
+	## The choice as [method MobAttacks.choose] returns it.
+	func to_dictionary() -> Dictionary:
+		return { "attack": attack, "facing_left": facing_left, "option": option }
+
+
 ## A landed attack: which one and the direction it pushes the target (-1 left, 1 right).
 class Hit:
 	var attack: MobAttackData
@@ -69,13 +89,11 @@ var last_area_ms: int = -AREA_COOLDOWN_MS
 
 
 ## Picks an attack that reaches [param target_body] (the target's body box) from [param mob_position]
-## (0x66A517 with the chase target) at [param now_ms]. Returns {"attack", "facing_left", "option"} or an empty
-## dictionary. The option is the aimed point for projectiles, the target's body for targeted attacks and the
-## struck columns (bit n for column [member MobAttackData.area_start] + n) for area attacks.
-## [param random] picks the columns of area attacks and rolls between several candidates. [param area_started_ms]
-## is when the mob last started an area attack, and [param space] holds the footholds that ground area
-## attacks need. [param cooltimes] maps attack actions to when they may start again (Classic World).
-static func choose(
+## (0x66A517 with the chase target) at [param now_ms], or null. [param random] picks the columns of area attacks and
+## rolls between several candidates. [param area_started_ms] is when the mob last started an area attack, and
+## [param space] holds the footholds that ground area attacks need. [param cooltimes] maps attack actions to when
+## they may start again (Classic World).
+static func pick(
 	attacks: Array[MobAttackData],
 	mob_position: Vector2i,
 	facing_left: bool,
@@ -87,8 +105,8 @@ static func choose(
 	area_started_ms: int = -AREA_COOLDOWN_MS,
 	space: PhysicalSpace = null,
 	cooltimes: Dictionary = { },
-) -> Dictionary:
-	var candidates: Array[Dictionary] = []
+) -> Choice:
+	var candidates: Array[Choice] = []
 	for attack: MobAttackData in attacks:
 		if attack.inactive or attack.mp_cost > mp or attack.special_attack:
 			continue
@@ -101,7 +119,7 @@ static func choose(
 				continue
 			var columns: int = _area_columns(attack, mob_position, facing_left, target_body, random, space)
 			if columns != 0:
-				candidates.append({ "attack": attack, "facing_left": facing_left, "option": columns })
+				candidates.append(Choice.new(attack, facing_left, columns))
 			continue
 		var reached: Variant = null
 		match attack.type:
@@ -116,10 +134,40 @@ static func choose(
 			option = _aim(attack, mob_position, facing_left, target_body)
 		elif attack.type == MobAttackData.Type.TARGETED:
 			option = target_body
-		candidates.append({ "attack": attack, "facing_left": reached or not can_turn, "option": option })
+		candidates.append(Choice.new(attack, reached or not can_turn, option))
 	if candidates.is_empty():
-		return { }
+		return null
 	return candidates[random.next() % candidates.size()]
+
+
+## [method pick] as a dictionary: {"attack", "facing_left", "option"} (see [MobAttacks.Choice]), or an empty one.
+static func choose(
+	attacks: Array[MobAttackData],
+	mob_position: Vector2i,
+	facing_left: bool,
+	can_turn: bool,
+	mp: int,
+	target_body: Rect2i,
+	random: CRand32,
+	now_ms: int = 0,
+	area_started_ms: int = -AREA_COOLDOWN_MS,
+	space: PhysicalSpace = null,
+	cooltimes: Dictionary = { },
+) -> Dictionary:
+	var chosen: Choice = pick(
+		attacks,
+		mob_position,
+		facing_left,
+		can_turn,
+		mp,
+		target_body,
+		random,
+		now_ms,
+		area_started_ms,
+		space,
+		cooltimes,
+	)
+	return chosen.to_dictionary() if chosen != null else { }
 
 
 ## Returns true for the attacks that strike columns ([enum MobAttackData.Type] AREA_GROUND and AREA).
