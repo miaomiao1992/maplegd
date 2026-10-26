@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,415 tests in 102 scripts, plus about 375 snapshot files; a full run takes about 40 s.
+accident. About 1,480 tests in 115 scripts, plus about 375 snapshot files; a full run takes about 40 s.
 
 ## Running
 
@@ -61,6 +61,7 @@ half-edited.
 | `fixtures/user_files_guard.gd`, `pre_run.gd`, `post_run.gd` | GUT hooks that back up the player's settings files before a run and restore them after (see below). |
 | `unit/` | Pure logic, no scene tree: `life`, `net`, `core`, `server` (pure modules), `item`, `quest`, `skill`, `physics`, `input`, `avatar`. |
 | `integration/field/`, `integration/social/` | Server rules driven through `ServerHarness` by sending client messages. |
+| `integration/client/` | The client-side Field (field/field.gd and its client parts) on a real CW map, connected to `ServerHarness` (see below). |
 | `ui/` | UI scene smoke tests and visual summaries. |
 | `run_tests.sh` | The runner. |
 
@@ -100,6 +101,26 @@ Each area folder may have its own helper script (`life_helpers.gd`, `physics_hel
       gdscript-formatter.exe test
       gdscript-formatter.exe lint test
 
+## The client Field layer
+
+`integration/client/client_helpers.gd` builds a real `Field` (asset root `res://assets_cw`) on a CW map, connected
+through a `LocalConnection` joined to a `ServerHarness` (no database). The `GameClock` autoload is paused and
+`step(n)` emits its `ticked` signal, so the client and the server advance in exact 30 ms ticks; map-change fades and
+deferred repaints still need `await wait_process_frames(n)`. The connection records every message the client sends
+(`sent`, `sent_with_op`), `own_session()` is the client's server session, and Auto Screenshot is off (a level up asks
+for one). Area helpers: `people_helpers.gd`, `world_helpers.gd`, `hud_helpers.gd`.
+
+These tests use only what the Field had before its split (its lists, the HUD's windows, the sent messages, the chat
+log), and they pass both on HEAD and on the pre-split commit 4719f06. To compare again: `git archive 4719f06` into a
+folder, junction `assets_cw` and `addons/godot-sqlite` into it, copy `.godot` (never link it), run
+`godot --headless --editor --quit` there once to rebuild its class cache, copy `test/` and `.gutconfig.json` in, and
+run `test/run_tests.sh -gdir=res://test/integration/client` in both folders.
+
+Known limits: the client's `ExclusiveGate` (500 ms between requests) and some fades use wall-clock time, so a few
+tests wait real time; `QuestHelper` reads and saves the real `user://quest_helper.cfg` (restored by the guard, but its
+saved entries can show up while a test runs); a remote's drawn position is blended per frame, so tests check its
+playback position.
+
 ## Snapshots
 
 `assert_snapshot("area/name", value)` writes `var_to_str(value)` to
@@ -131,6 +152,7 @@ shows the first line that differs.
 | `unit/item`, `quest`, `skill`, `input`, `avatar` | 113 | `EquipSlots`, `ItemData`, crafting, beauty and the cash shop listing; quest start/complete codes for every quest, records, recurring pools and citizenship; a skill table over all converted skills; key maps; ColorMix, Dye and FaceExpression. |
 | `integration/field` | 256 | Map entry and transfers; channel change; combat, EXP split, level up and respawns; drops and pickup; damage, death, revive and regen; potions, buffs and cooldowns; inventory, equipment and scrolls; AP and SP; shops, storage, NPC scripts and quests; fame, reports and notices; GM commands; the Kerning party quest; the login server. |
 | `integration/social` | 361 | Trades; Omok and Match Cards rooms; player shops; parties and the EXP split; buddies across channels; whispers; MapleChat; mail; housing; pets; the cash shop and crates; crafting starts; beauty; citizenship; megaphones; Aurora and palettes. |
+| `integration/client` | 58 | The client Field: entering Henesys; other people entering, moving, chatting and leaving; whispers, own chat, party and trade invites, megaphones, the channel window and a channel change; mobs (lists, control, moves, kills, respawns, the HP gauge), drops (appear, picked up by the real pick-up action, leaving drops' flight), reactors, map changes by portal and `/goto`, clocks, weather and field effects; NPC dialogs through the NPC Chat key, shops, storage, quests from start to rewards, stat / meso / item / AP / SP changes in the HUD, the notice ticker, death and revive. |
 | `ui` | 101 | All 81 `ui/cw` scenes load, enter the tree with no errors, free cleanly, and have their empty look pinned. About 20 key windows are filled with fixture data: item, equipment, stat, skill, status bar, tooltips, options, key bindings, NPC dialog, shop, storage, quests, minimap, info windows, dialogs, login windows. Also the fType table (`UiFontTypes`), `UiColors`, the client theme's 13 variations (built vs the saved `ui/cw/theme/theme.tres`) and `UiTheme.apply`, `UiNodeCanvas`'s pooled nodes, and the chat input's typing and Enter. |
 
 Note: `ServerHarness.join()` sessions are local with no account, so the server treats them as

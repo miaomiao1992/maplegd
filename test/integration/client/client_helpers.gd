@@ -36,6 +36,9 @@ func start(
 	warm_up: int = 10,
 ) -> void:
 	UiFixtures.redirect_options()
+	# A level up or job change asks for an automatic screenshot, which a window
+	# run would save to the player's screenshot folder: off for tests.
+	GameOptions.get_options().set_value("shot_auto", 0)
 	GameClock.process_mode = Node.PROCESS_MODE_DISABLED
 	harness = ServerHarness.new()
 	if stats == null:
@@ -68,6 +71,14 @@ func step_until(condition: Callable, max_ticks: int = 200) -> bool:
 			return true
 		step()
 	return bool(condition.call())
+
+
+## The client's own session on the server.
+func own_session() -> ClientSession:
+	for session: ClientSession in harness.world.get_all_sessions():
+		if session.character != null and session.character.id == connection.character_id:
+			return session
+	return null
 
 
 ## The messages the client sent with op [param op].
