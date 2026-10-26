@@ -8,7 +8,7 @@
 ## Mystery Fashion Crates open in the field (items.md 6): a double-click asks with the [CrateUseDialog], the
 ## [CrateResultWindow] shows what came out (the BGM muted while it's open, back over 500 ms) and opens more.
 class_name CashShopClient
-extends RefCounted
+extends FieldClient
 
 ## SP 3081: buying something with a Period.
 const LEAVE_WAIT_MS: int = 30000
@@ -74,9 +74,6 @@ const BGM_BACK_MS: int = 500
 var stage: CashShopStage
 var locker: Array = []
 var points: int = 0
-var _field: Field
-var _hud: Hud
-var _send: Callable
 ## The purchase batch: the SNs still to send, and how many were bought / failed.
 var _queue: Array[int] = []
 var _bought: int = 0
@@ -100,41 +97,35 @@ var _open_slot: int = 0
 var _bought_crate: int = 0
 
 
-func _init(field: Field, hud: Hud, send: Callable) -> void:
-	_field = field
-	_hud = hud
-	_send = send
-
-
 func is_open() -> bool:
 	return stage != null
 
 
 ## The status bar's Cash Shop button.
 func enter() -> void:
-	if is_open() or _field.player == null:
+	if is_open() or field.player == null:
 		return
-	if _field.player_stats.hp <= 0:
+	if field.player_stats.hp <= 0:
 		return
-	if _field.is_battle_locked():
+	if field.is_battle_locked():
 		return
 	# Another window open, or crafting, refuses it silently (login-and-channels.md "Cash Shop" 2).
 	if (
-		_hud.is_modal_open() or _hud.is_npc_dialog_open() or _hud.is_item_dialog_open()
-		or (_field.crafting_client != null and _field.crafting_client.is_crafting())
+		hud.is_modal_open() or hud.is_npc_dialog_open() or hud.is_item_dialog_open()
+		or (field.crafting_client != null and field.crafting_client.is_crafting())
 	):
 		return
-	if _field.player_stats.ap > 0:
-		_hud.show_notice(AP_LEFT)
+	if field.player_stats.ap > 0:
+		hud.show_notice(AP_LEFT)
 		return
-	var info: MapInfoData = _field.data.info if _field.data != null else null
+	var info: MapInfoData = field.data.info if field.data != null else null
 	if info != null and info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE:
-		_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
+		hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		return
-	if not _hud.exclusive_gate.can_send(true, 500):
+	if not hud.exclusive_gate.can_send(true, 500):
 		return
-	_hud.exclusive_gate.begin(true, 500)
-	_send.call(Packet.cash_shop(CashShopRules.Action.ENTER))
+	hud.exclusive_gate.begin(true, 500)
+	send(Packet.cash_shop(CashShopRules.Action.ENTER))
 
 
 ## SET_FIELD goes to the shop before the field's own handler (which moves the character).
@@ -157,8 +148,8 @@ func _on_cash_shop_event(message: Dictionary) -> void:
 				stage.set_crates(message.get("crates", { }))
 				stage.style_pools = message.get("style_pools", { })
 		CashShopRules.Event.REFUSED:
-			_hud.exclusive_gate.clear()
-			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
+			hud.exclusive_gate.clear()
+			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		CashShopRules.Event.BALANCE:
 			points = int(message.get("points", 0))
 			if stage != null:
@@ -219,19 +210,19 @@ func _on_cash_shop_event(message: Dictionary) -> void:
 				if stage != null:
 					stage.set_locker(locker)
 			if bool(message.get("in_shop", false)):
-				_hud.show_notice(EXPIRED_SHOP % expired_name)
+				hud.show_notice(EXPIRED_SHOP % expired_name)
 			else:
-				_hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatType.SYSTEM)
+				hud.chat_log.add_line(EXPIRED_FIELD % expired_name, ChatType.SYSTEM)
 		CashShopRules.Event.PALETTE_RESULT:
 			_show_palette_result(message)
 		CashShopRules.Event.PALETTE_FAILED:
-			_hud.show_notice(PALETTE_FAILED)
+			hud.show_notice(PALETTE_FAILED)
 		CashShopRules.Event.CRATE_RESULT:
 			_show_crate_result(int(message.get("crate_id", 0)), message.get("items", []), int(message.get("left", 0)))
 		CashShopRules.Event.CRATE_FAILED:
 			_crate_pending = false
 			if int(message.get("reason", 0)) == Crates.NO_ROOM:
-				_hud.show_notice(DECO_FULL % int(message.get("count", 1)))
+				hud.show_notice(DECO_FULL % int(message.get("count", 1)))
 		CashShopRules.Event.DELETED:
 			_locker_pending = false
 			_next_locker.call_deferred()
@@ -250,26 +241,26 @@ func _on_cash_shop_event(message: Dictionary) -> void:
 ## A Deco item right-clicked (items.md 10): a cash item (else nothing), a free Use slot (SP 660), exchangeable (SP
 ## 6257), then Yes / No (SP 6258); the 500 ms gate.
 func exchange_for_stamp(slot: int) -> void:
-	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(slot, [])
+	var entry: Array = (field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
-	if item == null or int(item.info.get("cash", 0)) == 0 or not _hud.exclusive_gate.can_send(true, STAMP_GATE_MS):
+	if item == null or int(item.info.get("cash", 0)) == 0 or not hud.exclusive_gate.can_send(true, STAMP_GATE_MS):
 		return
-	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, { })
+	var use_tab: Dictionary = field.inventory.get(ItemData.Tab.USE, { })
 	var free: bool = range(1, ItemWindow.get_slot_count(ItemData.Tab.USE) + 1).any(
 		func(index: int) -> bool:
 			return not use_tab.has(index),
 	)
 	if not free:
-		_hud.show_notice(USE_TAB_FULL % "Use")
+		hud.show_notice(USE_TAB_FULL % "Use")
 		return
 	if not Aurora.is_exchangeable(entry):
-		_hud.show_notice(NOT_EXCHANGEABLE)
+		hud.show_notice(NOT_EXCHANGEABLE)
 		return
-	_hud.ask_yes_no(
+	hud.ask_yes_no(
 		EXCHANGE_QUESTION % item.item_name,
 		func() -> void:
-			_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
-			_send.call(Packet.cash_shop(CashShopRules.Action.EXCHANGE_STAMP, { "slot": slot })),
+			hud.exclusive_gate.begin(true, STAMP_GATE_MS)
+			send(Packet.cash_shop(CashShopRules.Action.EXCHANGE_STAMP, { "slot": slot })),
 	)
 
 
@@ -277,36 +268,36 @@ func exchange_for_stamp(slot: int) -> void:
 ## with SP 6187 / 6181; the Mystery Palette asks (SP 6184 first for a dyed item, then "[part] name" + SP 6180); the
 ## Cleanser shows its window, whose OK sends.
 func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
-	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
+	var entry: Array = (field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
 	var refusal: String = Palettes.get_refusal(palette_id, entry)
 	if not refusal.is_empty():
-		_hud.show_notice(refusal)
+		hud.show_notice(refusal)
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
 	var old_dye: Dictionary = Dye.of(entry[2] if entry.size() > 2 else { })
-	var send: Callable = func() -> void:
-		if not _hud.exclusive_gate.begin(_field.player_stats.hp > 0, STAMP_GATE_MS):
+	var send_use: Callable = func() -> void:
+		if not hud.exclusive_gate.begin(field.player_stats.hp > 0, STAMP_GATE_MS):
 			return
-		_send.call(
+		send(
 			Packet.cash_shop(CashShopRules.Action.USE_PALETTE, { "palette_slot": palette_slot, "deco_slot": deco_slot })
 		)
 	if palette_id == Palettes.PALETTE_CLEANSER:
 		var window: PaletteWindow = PaletteWindow.create(true)
-		window.show_change(item_id, _field.player.look if _field.player != null else [], old_dye, { })
-		window.confirmed.connect(send)
-		_hud.show_modal(window)
+		window.show_change(item_id, field.player.look if field.player != null else [], old_dye, { })
+		window.confirmed.connect(send_use)
+		hud.show_modal(window)
 		return
 	var question: String = PaletteWindow.ITEM_NAME % [
 		PaletteWindow.get_part_name(item_id),
 		item.item_name if item != null else "",
 	] + "\r\n\r\n" + PALETTE_QUESTION
 	var ask: Callable = func() -> void:
-		_hud.ask_yes_no(question, send)
+		hud.ask_yes_no(question, send_use)
 	if old_dye.is_empty():
 		ask.call()
 	else:
-		_hud.ask_yes_no(PALETTE_REDYE, ask)
+		hud.ask_yes_no(PALETTE_REDYE, ask)
 
 
 ## The palette's result: SP 6185 in chat; the Mystery Palette's window with the old and new dye, the Cleanser's
@@ -316,18 +307,18 @@ func _show_palette_result(message: Dictionary) -> void:
 	var item: ItemData = Assets.item(item_id)
 	var part: String = PaletteWindow.get_part_name(item_id)
 	var item_name: String = item.item_name if item != null else ""
-	_hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatType.SYSTEM)
+	hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatType.SYSTEM)
 	if int(message.get("palette_id", 0)) == Palettes.PALETTE_CLEANSER:
-		_hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
+		hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
 		return
 	var window: PaletteWindow = PaletteWindow.create(false)
 	window.show_change(
 		item_id,
-		_field.player.look if _field.player != null else [],
+		field.player.look if field.player != null else [],
 		message.get("old", { }),
 		message.get("new", { }),
 	)
-	_hud.show_modal(window)
+	hud.show_modal(window)
 
 
 ## A crate double-clicked in Cash slot [param slot]: the use dialog.
@@ -340,12 +331,12 @@ func use_crate(slot: int, item_id: int) -> void:
 		func(count: int) -> void:
 			_open_crates(slot, item_id, count),
 	)
-	_hud.show_modal(dialog)
+	hud.show_modal(dialog)
 
 
 func _count_owned(item_id: int) -> int:
 	var owned: int = 0
-	for entry: Variant in (_field.inventory.get(ItemData.Tab.CASH, { }) as Dictionary).values():
+	for entry: Variant in (field.inventory.get(ItemData.Tab.CASH, { }) as Dictionary).values():
 		if int((entry as Array)[0]) == item_id:
 			owned += int(entry[1])
 	return owned
@@ -356,7 +347,7 @@ func _count_owned(item_id: int) -> int:
 func _open_crates(slot: int, item_id: int, count: int) -> void:
 	if _crate_pending:
 		return
-	var cash: Dictionary = _field.inventory.get(ItemData.Tab.CASH, { })
+	var cash: Dictionary = field.inventory.get(ItemData.Tab.CASH, { })
 	if int((cash.get(slot, [0]) as Array)[0]) != item_id:
 		slot = 0
 		var slots: Array = cash.keys().filter(
@@ -367,16 +358,16 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 		if slots.is_empty():
 			return
 		slot = int(slots[0])
-	var deco: Dictionary = _field.inventory.get(ItemData.Tab.DECO, { })
+	var deco: Dictionary = field.inventory.get(ItemData.Tab.DECO, { })
 	var free: int = 0
 	for deco_slot: int in range(1, ItemWindow.get_slot_count(ItemData.Tab.DECO) + 1):
 		if not deco.has(deco_slot):
 			free += 1
 	if free < count:
-		_hud.show_notice(DECO_FULL % count)
+		hud.show_notice(DECO_FULL % count)
 		return
 	_crate_pending = true
-	_send.call(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": count }))
+	send(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": count }))
 	_open_slot = slot
 
 
@@ -388,7 +379,7 @@ func _ask_use_bought(crate_id: int) -> void:
 		func(count: int) -> void:
 			_open_in_locker(crate_id, count),
 	)
-	_hud.show_modal(dialog)
+	hud.show_modal(dialog)
 
 
 func _count_in_locker(crate_id: int) -> int:
@@ -406,9 +397,7 @@ func _open_in_locker(crate_id: int, count: int) -> void:
 	for record: Variant in locker:
 		if int((record as Dictionary).get("item_id", 0)) == crate_id:
 			_crate_pending = true
-			_send.call(
-				Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count })
-			)
+			send(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count }))
 			return
 
 
@@ -426,16 +415,16 @@ func _show_crate_result(crate_id: int, items: Array, left: int) -> void:
 		)
 		_crate_window.tree_exiting.connect(
 			func() -> void:
-				_field.bgm.set_muted(false, BGM_BACK_MS),
+				field.bgm.set_muted(false, BGM_BACK_MS),
 		)
-		_field.bgm.set_muted(true)
-		_hud.show_modal(_crate_window)
+		field.bgm.set_muted(true)
+		hud.show_modal(_crate_window)
 	_crate_window.show_result(crate_id, items, left)
 
 
 ## Esc in the shop: asks before leaving.
 func ask_leave() -> void:
-	_hud.ask_yes_no(LEAVE_QUESTION, leave)
+	hud.ask_yes_no(LEAVE_QUESTION, leave)
 
 
 ## Leaves at once, or, while a shop request is pending, when it is answered or 30 s later (login-and-channels.md
@@ -444,10 +433,10 @@ func leave() -> void:
 	if not is_open() or _leave_queued:
 		return
 	if not _is_request_pending():
-		_send.call(Packet.cash_shop(CashShopRules.Action.LEAVE))
+		send(Packet.cash_shop(CashShopRules.Action.LEAVE))
 		return
 	_leave_queued = true
-	_field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
+	field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
 
 
 ## Whether a Cash Shop request waits for its answer (a purchase, a crate, a locker move).
@@ -458,14 +447,14 @@ func _is_request_pending() -> bool:
 func _leave_queued_now() -> void:
 	if _leave_queued and is_open():
 		_leave_queued = false
-		_send.call(Packet.cash_shop(CashShopRules.Action.LEAVE))
+		send(Packet.cash_shop(CashShopRules.Action.LEAVE))
 
 
 func _open() -> void:
-	var presence: DiscordPresenceNode = DiscordPresenceNode.of(_field)
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(field)
 	if presence != null:
 		presence.set_cash_shop(true)
-	_hud.exclusive_gate.clear()
+	hud.exclusive_gate.clear()
 	stage = CashShopStage.create()
 	if stage == null:
 		return
@@ -476,7 +465,7 @@ func _open() -> void:
 			var now: int = Time.get_ticks_msec()
 			if now - _last_balance_ms >= BALANCE_GAP_MS:
 				_last_balance_ms = now
-				_send.call(Packet.cash_shop(CashShopRules.Action.BALANCE)),
+				send(Packet.cash_shop(CashShopRules.Action.BALANCE)),
 	)
 	stage.buy_requested.connect(
 		func(sn: int) -> void:
@@ -484,7 +473,7 @@ func _open() -> void:
 	)
 	stage.guide_requested.connect(
 		func() -> void:
-			_hud.show_cash_shop_dialog(CashShopGuide.create()),
+			hud.show_cash_shop_dialog(CashShopGuide.create()),
 	)
 	stage.detail_requested.connect(_show_detail)
 	stage.cart_buy_requested.connect(_check_out)
@@ -516,33 +505,33 @@ func _open() -> void:
 			),
 	)
 	stage.get_inventory = func() -> Dictionary:
-		return _field.inventory
+		return field.inventory
 	stage.get_buy_left = _get_buy_left
 	stage.get_look = func() -> Array:
-		return _field.player.look if _field.player != null else []
+		return field.player.look if field.player != null else []
 	stage.get_stats = func() -> CharacterStats:
-		return _field.player_stats
+		return field.player_stats
 	stage.get_tag_style = func() -> int:
-		return _field.player.get_ring_value("nameTag") if _field.player != null else 0
+		return field.player.get_ring_value("nameTag") if field.player != null else 0
 	stage.get_balloon_style = func() -> int:
-		return _field.player.get_ring_value("chatBalloon") if _field.player != null else 0
+		return field.player.get_ring_value("chatBalloon") if field.player != null else 0
 	stage.get_pet = func() -> int:
-		return _field.pet_client.local_view.pet_id if _field.pet_client != null and _field.pet_client.has_pet() else 0
-	_field.set_world_hidden(true)
-	_hud.show_cash_shop(stage)
+		return field.pet_client.local_view.pet_id if field.pet_client != null and field.pet_client.has_pet() else 0
+	field.set_world_hidden(true)
+	hud.show_cash_shop(stage)
 	stage.set_points(points)
 	stage.set_locker(locker)
 
 
 func _close() -> void:
-	var presence: DiscordPresenceNode = DiscordPresenceNode.of(_field)
+	var presence: DiscordPresenceNode = DiscordPresenceNode.of(field)
 	if presence != null:
 		presence.set_cash_shop(false)
-	_hud.close_cash_shop()
+	hud.close_cash_shop()
 	stage = null
 	_leave_queued = false
 	_queue.clear()
-	_field.set_world_hidden(false)
+	field.set_world_hidden(false)
 
 
 ## An entry's details button: a package's contents ([CashShopPackageDialog]), or a color coupon's choices in the
@@ -552,32 +541,32 @@ func _show_detail(sn: int) -> void:
 	var catalog: CashShopData = CashShopData.get_catalog()
 	var item_id: int = int((catalog.commodities.get(sn, { }) as Dictionary).get("ItemId", 0))
 	var kind: String = Beauty.get_kind(item_id)
-	if kind in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN] and _field.player != null:
-		var look: Array = _field.player.look.filter(
+	if kind in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN] and field.player != null:
+		var look: Array = field.player.look.filter(
 			func(entry: Array) -> bool:
 				return entry[0] != "Weapon",
 		)
 		var appearance: Dictionary = { }
-		for entry: Array in _field.player.look:
+		for entry: Array in field.player.look:
 			if entry[0] == "Hair":
 				appearance["hair"] = int(entry[1])
 			elif entry[0] == "Face":
 				appearance["face"] = int(entry[1])
 			elif int(entry[1]) >= AvatarLook.BODY_ID and int(entry[1]) < AvatarLook.BODY_ID + 100:
 				appearance["skin"] = int(entry[1]) - AvatarLook.BODY_ID
-		var choices: Array[int] = Beauty.get_choices(item_id, appearance, _field.player_stats.gender)
+		var choices: Array[int] = Beauty.get_choices(item_id, appearance, field.player_stats.gender)
 		var item: ItemData = Assets.item(item_id)
 		var text: String = COUPON_TEXTS.get(item_id, COUPON_TEXTS.get(kind, ""))
 		if text.contains("%s"):
 			text = text % (item.item_name if item != null else "")
 		var dialog: BeautyChoiceDialog = BeautyChoiceDialog.create(COUPON_NPC, text, kind, choices, look)
 		dialog.shop = true
-		_hud.show_cash_shop_dialog(dialog)
+		hud.show_cash_shop_dialog(dialog)
 		return
 	if catalog.is_package(item_id):
 		var dialog: CashShopPackageDialog = CashShopPackageDialog.create()
 		dialog.show_package(item_id, catalog)
-		_hud.show_cash_shop_dialog(dialog)
+		hud.show_cash_shop_dialog(dialog)
 
 
 ## The check-out for [param sns]; its Buy sends the units.
@@ -593,17 +582,17 @@ func _check_out(sns: Array[int]) -> void:
 			for sn: Variant in counts:
 				total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
 			if total > points:
-				_hud.show_notice(NOT_ENOUGH)
+				hud.show_notice(NOT_ENOUGH)
 				return
 			for sn: Variant in counts:
 				if CashShopRules.is_cooling_down(
-					_field.quests.records.ex,
+					field.quests.records.ex,
 					catalog.commodities.get(sn, { }),
 					int(Time.get_unix_time_from_system()),
 				):
-					_hud.show_notice(ONCE_A_MONTH)
+					hud.show_notice(ONCE_A_MONTH)
 					return
-			var send: Callable = func() -> void:
+			var send_batch: Callable = func() -> void:
 				_queue.clear()
 				for sn: Variant in counts:
 					for unit: int in int(counts[sn]):
@@ -617,11 +606,11 @@ func _check_out(sns: Array[int]) -> void:
 					return int((catalog.commodities.get(sn, { }) as Dictionary).get("Period", 0)) > 0,
 			)
 			if expiring:
-				_hud.ask_yes_no(PERIOD_QUESTION, send)
+				hud.ask_yes_no(PERIOD_QUESTION, send_batch)
 			else:
-				send.call(),
+				send_batch.call(),
 	)
-	_hud.show_cash_shop_dialog(dialog)
+	hud.show_cash_shop_dialog(dialog)
 
 
 ## The next unit of the batch, or its end message.
@@ -634,13 +623,13 @@ func _send_next() -> void:
 			if _failed == 0 and _bought_crate > 0 and stage != null:
 				_ask_use_bought(_bought_crate)
 			else:
-				_hud.show_notice(ALL_BOUGHT if _failed == 0 else (SOME_BOUGHT if _bought > 0 else NONE_BOUGHT))
+				hud.show_notice(ALL_BOUGHT if _failed == 0 else (SOME_BOUGHT if _bought > 0 else NONE_BOUGHT))
 			_bought = 0
 			_failed = 0
 		_bought_crate = 0
 		return
 	_waiting = true
-	_send.call(Packet.cash_shop(CashShopRules.Action.BUY, { "sn": _queue.pop_front() }))
+	send(Packet.cash_shop(CashShopRules.Action.BUY, { "sn": _queue.pop_front() }))
 
 
 ## How many more of commodity [param sn] the account may buy (−1: no limit); a limited one counts 0 until the
@@ -653,7 +642,7 @@ func _get_buy_left(sn: int) -> int:
 	if not _bought_counts.has(sn):
 		if not _asked_counts.has(sn):
 			_asked_counts[sn] = true
-			_send.call(Packet.cash_shop(CashShopRules.Action.BOUGHT_COUNT, { "sn": sn }))
+			send(Packet.cash_shop(CashShopRules.Action.BOUGHT_COUNT, { "sn": sn }))
 		return 0
 	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
@@ -684,7 +673,7 @@ func _next_locker() -> void:
 			fields = { "serial": int(request["serial"]), "slot": slot }
 		CashShopRules.Action.TO_LOCKER:
 			var tab: int = int(request["tab"])
-			var entry: Array = (_field.inventory.get(tab, { }) as Dictionary).get(int(request["slot"]), [])
+			var entry: Array = (field.inventory.get(tab, { }) as Dictionary).get(int(request["slot"]), [])
 			var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 			if item == null:
 				_next_locker()
@@ -692,8 +681,8 @@ func _next_locker() -> void:
 			if int(item.info.get("noMoveToLocker", 0)) != 0:
 				refusal = CANNOT_MOVE
 			elif (
-				Pets.is_pet(item.id) and _field.pet_client != null and _field.pet_client.has_pet()
-				and _field.pet_client.slot == int(request["slot"])
+				Pets.is_pet(item.id) and field.pet_client != null and field.pet_client.has_pet()
+				and field.pet_client.slot == int(request["slot"])
 			):
 				refusal = PET_EQUIPPED
 			fields = { "tab": tab, "slot": int(request["slot"]) }
@@ -701,10 +690,10 @@ func _next_locker() -> void:
 			fields = { "serial": int(request["serial"]) }
 	if not refusal.is_empty():
 		_locker_queue.clear()
-		_hud.show_notice(refusal)
+		hud.show_notice(refusal)
 		return
 	_locker_pending = true
-	_send.call(Packet.cash_shop(int(request["kind"]), fields))
+	send(Packet.cash_shop(int(request["kind"]), fields))
 
 
 ## The first free slot of locker record [param serial]'s item tab (0 when full or the record is gone).
@@ -713,7 +702,7 @@ func _free_slot_for(serial: int) -> int:
 		if int(record.get("serial", 0)) != serial:
 			continue
 		var tab: int = ItemData.get_tab(int(record["item_id"]))
-		var slots: Dictionary = _field.inventory.get(tab, { })
+		var slots: Dictionary = field.inventory.get(tab, { })
 		for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 			if not slots.has(slot):
 				return slot

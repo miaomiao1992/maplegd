@@ -989,7 +989,7 @@ func _get_world_transform() -> Transform2D:
 
 func _add_hud() -> void:
 	GameCursor.world_hover = _is_npc_under
-	dev_tools = DevToolsClient.new(self, send)
+	dev_tools = DevToolsClient.new(self)
 	if not Hud.ticker_text.is_empty():
 		hud.show_ticker(Hud.ticker_text)
 	hud.add_status_bar()
@@ -1060,9 +1060,9 @@ func _add_hud() -> void:
 		func() -> Dictionary:
 			return { "look": player.look if player != null else [], "gender": player_stats.gender },
 	)
-	housing_client = HousingClient.new(self, hud, send)
-	pet_client = PetClient.new(self, hud, send)
-	cash_shop_client = CashShopClient.new(self, hud, send)
+	housing_client = HousingClient.new(self)
+	pet_client = PetClient.new(self)
+	cash_shop_client = CashShopClient.new(self)
 	hud.cash_shop_escape = cash_shop_client.ask_leave
 	hud.status_bar.button_clicked.connect(
 		func(button_name: String) -> void:

@@ -5,7 +5,7 @@
 ## its like button, the "Editing Home..." balloons, Visit Neighbors (the doorbell) with its password keypad, Home
 ## Management, edit mode and the result texts (chat type 11, or a notice for 14 / 19). One request a second per piece.
 class_name HousingClient
-extends RefCounted
+extends FieldClient
 
 const RESULT_TEXTS: Dictionary[int, String] = {
 	2: "%s is not accepting visitors.",
@@ -51,9 +51,6 @@ const MAILBOXES: Array[int] = [237, 433]
 ## "is_owner", "limits".
 var house: Dictionary = { }
 var pieces: Array = []
-var _hud: Hud
-var _send: Callable
-var _field: Field
 var _layer: Node2D
 var _views: Dictionary[int, FurnitureView] = { }
 var _last_use_ms: Dictionary[int, int] = { }
@@ -70,12 +67,6 @@ var _visit_pending: bool = false
 var _last_visit_ms: int = -VISIT_GAP_MS
 var _management: HomeManagementWindow
 var editor: HouseEditor
-
-
-func _init(field: Field, hud: Hud, send_message: Callable) -> void:
-	_field = field
-	_hud = hud
-	_send = send_message
 
 
 func is_in_house() -> bool:
@@ -136,7 +127,7 @@ func _on_housing_event(message: Dictionary) -> void:
 
 ## The Sit key's furniture seat: true when it asked to sit (the nearest free seat in range).
 func try_sit() -> bool:
-	var player: Player = _field.player
+	var player: Player = field.player
 	if not is_in_house() or player == null or (editor != null and editor.active):
 		return false
 	var at := Vector2(player.controller.x, player.controller.y)
@@ -159,7 +150,7 @@ func try_sit() -> bool:
 
 ## A left click on the map at [param at] (map coordinates): a toggle or a functional piece; true when handled.
 func click(at: Vector2) -> bool:
-	var player: Player = _field.player
+	var player: Player = field.player
 	if not is_in_house() or player == null or (editor != null and editor.active):
 		return false
 	var box: Rect2 = TOGGLE_BOX
@@ -176,7 +167,7 @@ func click(at: Vector2) -> bool:
 
 ## Steps away from a seat stand the character up (2·|dx| > dist + 24 or |dy| > 42).
 func tick() -> void:
-	var player: Player = _field.player
+	var player: Player = field.player
 	if _seated_serial == 0 or player == null or not _views.has(_seated_serial):
 		return
 	var view: FurnitureView = _views[_seated_serial]
@@ -191,7 +182,7 @@ func tick() -> void:
 ## The local character stood up from its seat.
 func on_stood() -> void:
 	if _seated_serial != 0:
-		_send.call(
+		send(
 			Packet.housing(
 				Housing.USE_FURNITURE,
 				{ "serial": _seated_serial, "kind": Housing.FURNITURE_SEAT, "value": 0 },
@@ -229,17 +220,13 @@ func get_layer() -> Node2D:
 	return _layer
 
 
-func send(message: Dictionary) -> void:
-	_send.call(message)
-
-
 func _use(view: FurnitureView, kind: int, value: int) -> void:
 	var serial: int = int(view.piece["serial"])
 	var now: int = Time.get_ticks_msec()
 	if now - int(_last_use_ms.get(serial, -USE_GAP_MS)) < USE_GAP_MS:
 		return
 	_last_use_ms[serial] = now
-	_send.call(Packet.housing(Housing.USE_FURNITURE, { "serial": serial, "kind": kind, "value": value }))
+	send(Packet.housing(Housing.USE_FURNITURE, { "serial": serial, "kind": kind, "value": value }))
 
 
 func _has_free_seat(view: FurnitureView) -> bool:
@@ -252,12 +239,12 @@ func _has_free_seat(view: FurnitureView) -> bool:
 
 
 func _ensure_layer() -> void:
-	if _field.map == null:
+	if field.map == null:
 		return
 	if _layer == null or not is_instance_valid(_layer):
 		_layer = Node2D.new()
 		_layer.name = "Furniture"
-		var map_layer: MapLayer = _field.map.get_layer(0)
+		var map_layer: MapLayer = field.map.get_layer(0)
 		map_layer.add_child(_layer)
 		if map_layer.life != null:
 			map_layer.move_child(_layer, map_layer.life.get_index())
@@ -272,7 +259,7 @@ func _rebuild_furniture() -> void:
 			child.queue_free()
 	_views.clear()
 	for npc: Npc in _furniture_npcs:
-		_field.remove_npc(npc)
+		field.remove_npc(npc)
 	_furniture_npcs.clear()
 	for entry: Variant in pieces:
 		var view := FurnitureView.create(entry)
@@ -281,7 +268,7 @@ func _rebuild_furniture() -> void:
 		# Storage / crafting furniture: the real NPC stands at its spot (the furniture draws it only in edit mode).
 		var npc_id: int = int(view.item.info.get("npcID", 0)) if view.item != null else 0
 		if npc_id != 0:
-			var npc: Npc = _field.add_npc(npc_id, Vector2i(view.position))
+			var npc: Npc = field.add_npc(npc_id, Vector2i(view.position))
 			if npc != null:
 				_furniture_npcs.append(npc)
 
@@ -325,7 +312,7 @@ func _apply_furniture_state(message: Dictionary) -> void:
 ## Puts the seated characters on their seats ("pos", mirrored for a flipped piece; "moveAction"; "face").
 func _seat_characters(view: FurnitureView, seated: Array) -> void:
 	var seats: Array = view.item.furniture.get("seats", [])
-	var own_id: int = _field.get_own_character_id()
+	var own_id: int = field.get_own_character_id()
 	var still_seated: bool = false
 	for index: int in mini(seats.size(), seated.size()):
 		var character_id: int = int(seated[index])
@@ -336,12 +323,12 @@ func _seat_characters(view: FurnitureView, seated: Array) -> void:
 		var at: Vector2 = view.position + Vector2(-pos.x if view.scale.x < 0 else pos.x, pos.y)
 		var action: StringName = SEAT_ACTIONS.get(int(seat.get("moveAction", 10)), &"sit")
 		var facing_left: bool = not bool(seat.get("left", 0)) == (view.scale.x < 0)
-		if character_id == own_id and _field.player != null:
-			_field.player.sit_on_furniture(at, action, facing_left)
+		if character_id == own_id and field.player != null:
+			field.player.sit_on_furniture(at, action, facing_left)
 			_seated_serial = int(view.piece["serial"])
 			still_seated = true
 		else:
-			var remote_character: RemoteCharacter = _field.remote_characters.get(character_id)
+			var remote_character: RemoteCharacter = field.remote_characters.get(character_id)
 			if remote_character != null:
 				remote_character.position = at
 				remote_character.avatar.show_action(action, facing_left)
@@ -353,12 +340,12 @@ func _refresh_post_box() -> void:
 	if _post_box != null and is_instance_valid(_post_box):
 		_post_box.queue_free()
 	_post_box = null
-	for npc: Npc in _field.npcs:
+	for npc: Npc in field.npcs:
 		if is_instance_valid(npc) and npc.template_id in MAILBOXES:
 			_post_box = PostBoxBalloon.create(house)
 			_post_box.like_pressed.connect(
 				func() -> void:
-					_send.call(Packet.housing(Housing.LIKE)),
+					send(Packet.housing(Housing.LIKE)),
 			)
 			_post_box.position = Vector2(0, -npc.get_frame_top())
 			npc.add_child(_post_box)
@@ -371,13 +358,7 @@ func _show_edit_balloon(character_id: int, editing: bool) -> void:
 	_edit_balloons.erase(character_id)
 	if not editing:
 		return
-	var holder: Node2D = (
-		_field.player
-		if character_id == _field.get_own_character_id()
-		else _field \
-				.remote_characters \
-				.get(character_id)
-	)
+	var holder: Node2D = field.get_character(character_id)
 	if holder == null:
 		return
 	var balloon := EditHomeBalloon.create()
@@ -387,12 +368,12 @@ func _show_edit_balloon(character_id: int, editing: bool) -> void:
 
 func _open_neighbors() -> void:
 	if is_instance_valid(_neighbors):
-		_hud.raise_window(_neighbors)
+		hud.raise_window(_neighbors)
 		return
 	_neighbors = VisitNeighborsWindow.create()
 	_neighbors.list_requested.connect(
 		func(list: int, name: String) -> void:
-			_send.call(Packet.housing(Housing.NEIGHBORS, { "list": list, "name": name })),
+			send(Packet.housing(Housing.NEIGHBORS, { "list": list, "name": name })),
 	)
 	_neighbors.visit_requested.connect(_visit)
 	_neighbors.close_requested.connect(
@@ -400,7 +381,7 @@ func _open_neighbors() -> void:
 			if is_instance_valid(_neighbors):
 				_neighbors.queue_free(),
 	)
-	_hud.show_housing_window(_neighbors)
+	hud.show_housing_window(_neighbors)
 
 
 ## A visit (housing.md 4): one pending at a time, 1 s apart, with the wait cursor until its answer (a result, or the
@@ -412,7 +393,7 @@ func _visit(owner: int, access: int, own: bool) -> void:
 			func(password: String) -> void:
 				_send_visit({ "owner": owner, "password": password }),
 		)
-		_hud.show_dialog(keypad)
+		hud.show_dialog(keypad)
 		return
 	_send_visit({ "owner": owner })
 
@@ -424,7 +405,7 @@ func _send_visit(fields: Dictionary) -> void:
 	_visit_pending = true
 	_last_visit_ms = now
 	GameCursor.forced_state = WAIT_CURSOR
-	_send.call(Packet.housing(Housing.VISIT, fields))
+	send(Packet.housing(Housing.VISIT, fields))
 
 
 ## The visit's answer came (or the map changed): the gate opens and the cursor comes back.
@@ -441,14 +422,14 @@ func _open_management(message: Dictionary) -> void:
 	_management = HomeManagementWindow.create(message)
 	_management.save_requested.connect(
 		func(fields: Dictionary) -> void:
-			_send.call(Packet.housing(Housing.MANAGE_SAVE, fields)),
+			send(Packet.housing(Housing.MANAGE_SAVE, fields)),
 	)
 	_management.kick_requested.connect(
 		func() -> void:
-			_hud.ask_yes_no(
+			hud.ask_yes_no(
 				"Kick out all visitors currently in your house?",
 				func() -> void:
-					_send.call(Packet.housing(Housing.KICK_ALL)),
+					send(Packet.housing(Housing.KICK_ALL)),
 			),
 	)
 	_management.decoration_requested.connect(
@@ -461,9 +442,9 @@ func _open_management(message: Dictionary) -> void:
 		func(on_password: Callable) -> void:
 			var keypad := HousePasswordDialog.create(true)
 			keypad.confirmed.connect(on_password)
-			_hud.show_dialog(keypad),
+			hud.show_dialog(keypad),
 	)
-	_hud.show_dialog(_management)
+	hud.show_dialog(_management)
 
 
 ## Starts edit mode (the owner, in the house; housing.md 15).
@@ -474,7 +455,7 @@ func start_editing() -> void:
 		return
 	if editor != null and editor.active:
 		return
-	editor = HouseEditor.new(_field, _hud, self)
+	editor = HouseEditor.new(field, hud, self)
 	editor.open(pieces)
 
 
@@ -485,10 +466,10 @@ func show_result(code: int, name: String = "") -> void:
 			_management.queue_free()
 		return
 	if code == Housing.RESULT_SAVED:
-		_hud.chat_log.add_line(SAVED, ChatType.SYSTEM)
+		hud.chat_log.add_line(SAVED, ChatType.SYSTEM)
 		return
 	if code in MAP_NOTICE_CODES:
-		_hud.show_notice(MAP_NOTICE)
+		hud.show_notice(MAP_NOTICE)
 		return
 	var text: String = RESULT_TEXTS.get(code, UNKNOWN)
-	_hud.chat_log.add_line(text % name if "%s" in text else text, ChatType.SYSTEM)
+	hud.chat_log.add_line(text % name if "%s" in text else text, ChatType.SYSTEM)

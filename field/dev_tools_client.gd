@@ -2,7 +2,7 @@
 ## ([DevToolsWindow]) and the views that are only the client's (the debug readout, the physics overlay, the camera
 ## zoom). Every change to the server's switches goes out as a DEV request; the server checks the admin itself.
 class_name DevToolsClient
-extends RefCounted
+extends FieldClient
 
 const BODY_HALF_WIDTH: float = 20.0
 const BODY_HEIGHT: float = 65.0
@@ -27,8 +27,6 @@ var _hold_send_ms: int = 0
 var cursor := Vector2.ZERO
 var _vacuum_send_ms: int = 0
 var window: DevToolsWindow
-var _field: Field
-var _send: Callable
 var _info: Label
 ## The game ticks counted over the last second, for the readout.
 var _tps: int = 0
@@ -36,9 +34,8 @@ var _tick_window_ms: int = 0
 var _tick_count_then: int = 0
 
 
-func _init(field: Field, send: Callable) -> void:
-	_field = field
-	_send = send
+func _init(owner: Field) -> void:
+	super(owner)
 	_tick_count_then = GameClock.tick_count
 
 
@@ -62,10 +59,10 @@ func _on_dev_state(message: Dictionary) -> void:
 func _apply_overrides() -> void:
 	var overrides: Dictionary = settings.get("stat_overrides", { }) if admin else { }
 	WeaponAttack.override_speed = int(settings.get("attack_speed", -1)) if admin else -1
-	if _field.player_stats != null:
-		_field.player_stats.overrides = overrides.duplicate()
-	if _field.player != null:
-		_field.player.apply_stat_change({ })
+	if field.player_stats != null:
+		field.player_stats.overrides = overrides.duplicate()
+	if field.player != null:
+		field.player.apply_stat_change({ })
 
 
 ## F8: opens or closes the window (admins only, in the game).
@@ -79,31 +76,29 @@ func toggle() -> void:
 		window = DevToolsWindow.create()
 		window.settings_changed.connect(
 			func(values: Dictionary) -> void:
-				_send.call(Packet.dev(Packet.DEV_SETTINGS, { "settings": values })),
+				send(Packet.dev(Packet.DEV_SETTINGS, { "settings": values })),
 		)
 		window.debug_info_toggled.connect(set_debug_info)
-		window.hitboxes_toggled.connect(_field.set_physics_overlay)
+		window.hitboxes_toggled.connect(field.set_physics_overlay)
 		window.zoom_changed.connect(
 			func(value: float) -> void:
 				zoom = value,
 		)
 		window.warp_requested.connect(
 			func(map_id: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_WARP, { "map_id": map_id })),
+				send(Packet.dev(Packet.DEV_WARP, { "map_id": map_id })),
 		)
 		window.talk_requested.connect(
 			func(npc_id: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_TALK, { "npc_id": npc_id })),
+				send(Packet.dev(Packet.DEV_TALK, { "npc_id": npc_id })),
 		)
 		window.spawn_requested.connect(
 			func(mob_id: int, count: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_SPAWN, { "mob_id": mob_id, "count": count })),
+				send(Packet.dev(Packet.DEV_SPAWN, { "mob_id": mob_id, "count": count })),
 		)
 		window.item_requested.connect(
 			func(item_id: int, count: int, best: bool, drop: bool) -> void:
-				_send.call(
-					Packet.dev(Packet.DEV_ITEM, { "item_id": item_id, "count": count, "best": best, "drop": drop })
-				),
+				send(Packet.dev(Packet.DEV_ITEM, { "item_id": item_id, "count": count, "best": best, "drop": drop })),
 		)
 		window.pickup_toggled.connect(
 			func(on: bool) -> void:
@@ -112,49 +107,49 @@ func toggle() -> void:
 		window.vacuum_toggled.connect(set_vacuum)
 		window.stats_requested.connect(
 			func(values: Dictionary) -> void:
-				_send.call(Packet.dev(Packet.DEV_STATS, { "values": values })),
+				send(Packet.dev(Packet.DEV_STATS, { "values": values })),
 		)
 		window.look_requested.connect(
 			func(skin: int, face: int, hair: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_LOOK, { "skin": skin, "face": face, "hair": hair })),
+				send(Packet.dev(Packet.DEV_LOOK, { "skin": skin, "face": face, "hair": hair })),
 		)
 		window.buff_requested.connect(
 			func(skill_id: int, level: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_BUFF, { "skill_id": skill_id, "level": level })),
+				send(Packet.dev(Packet.DEV_BUFF, { "skill_id": skill_id, "level": level })),
 		)
 		window.quest_requested.connect(
 			func(quest_id: int, state: int, value: String) -> void:
-				_send.call(Packet.dev(Packet.DEV_QUEST, { "quest_id": quest_id, "state": state, "value": value })),
+				send(Packet.dev(Packet.DEV_QUEST, { "quest_id": quest_id, "state": state, "value": value })),
 		)
 		window.slots_requested.connect(
 			func(slots: Dictionary, storage: int) -> void:
-				_send.call(Packet.dev(Packet.DEV_SLOTS, { "slots": slots, "storage": storage })),
+				send(Packet.dev(Packet.DEV_SLOTS, { "slots": slots, "storage": storage })),
 		)
 		window.pet_requested.connect(
 			func(values: Dictionary) -> void:
-				_send.call(Packet.dev(Packet.DEV_PET, values)),
+				send(Packet.dev(Packet.DEV_PET, values)),
 		)
 		window.refresh_requested.connect(_fill_character)
 		window.close_requested.connect(close)
-		_field.hud.add_dev_tools_window(window, close)
+		field.hud.add_dev_tools_window(window, close)
 	window.show_settings(settings)
-	window.show_views(debug_info, _field.show_debug, zoom, pickup, vacuum)
+	window.show_views(debug_info, field.show_debug, zoom, pickup, vacuum)
 	_fill_character()
 	window.visible = true
-	_field.hud.raise_window(window)
+	field.hud.raise_window(window)
 
 
 ## Fills the Character tab from the character as this client knows it.
 func _fill_character() -> void:
-	if window == null or _field.player_stats == null:
+	if window == null or field.player_stats == null:
 		return
 	# The skin is the body part's id past the base body.
 	var look: Dictionary = { }
-	if _field.player != null:
-		for entry: Array in _field.player.look:
+	if field.player != null:
+		for entry: Array in field.player.look:
 			if str(entry[0]).is_empty() and int(entry[1]) >= AvatarLook.BODY_ID and int(entry[1]) < AvatarLook.HEAD_ID:
 				look["skin"] = int(entry[1]) - AvatarLook.BODY_ID
-	window.show_character(_field.player_stats, settings, look, ItemWindow.slot_counts, StorageRules.DEFAULT_SLOTS, { })
+	window.show_character(field.player_stats, settings, look, ItemWindow.slot_counts, StorageRules.DEFAULT_SLOTS, { })
 
 
 func close() -> void:
@@ -172,7 +167,7 @@ func set_debug_info(on: bool) -> void:
 		_info.add_theme_color_override(&"font_color", Color.WHITE)
 		_info.add_theme_color_override(&"font_outline_color", Color.BLACK)
 		_info.add_theme_constant_override(&"outline_size", 4)
-		_field.hud.add_overlay(_info)
+		field.hud.add_overlay(_info)
 	if _info != null:
 		_info.visible = on
 
@@ -188,7 +183,7 @@ func handle_input(event: InputEvent) -> bool:
 	if button.button_index == MOUSE_BUTTON_XBUTTON1 and button.pressed:
 		set_vacuum(not vacuum)
 		if window != null:
-			window.show_views(debug_info, _field.show_debug, zoom, pickup, vacuum)
+			window.show_views(debug_info, field.show_debug, zoom, pickup, vacuum)
 		return true
 	if button.button_index != MOUSE_BUTTON_LEFT or not pickup:
 		return false
@@ -203,16 +198,16 @@ func handle_input(event: InputEvent) -> bool:
 ## The mob vacuum on or off: the server hands every mob on the map to this client (or stops).
 func set_vacuum(on: bool) -> void:
 	vacuum = on
-	_send.call(Packet.dev(Packet.DEV_VACUUM, { "on": on }))
+	send(Packet.dev(Packet.DEV_VACUUM, { "on": on }))
 
 
 ## A character under the cursor: the local player first, then the others.
 func _grab() -> bool:
-	var player: Player = _field.player
+	var player: Player = field.player
 	if player != null and _is_under_cursor(player):
 		_held_local = true
 	else:
-		for remote: RemoteCharacter in _field.remote_characters.values():
+		for remote: RemoteCharacter in field.remote_characters.values():
 			if _is_under_cursor(remote):
 				_held_id = remote.character_id
 				break
@@ -225,10 +220,10 @@ func _grab() -> bool:
 
 func _let_go() -> void:
 	var at: Vector2 = _get_cursor()
-	if _held_local and _field.player != null:
-		_field.player.controller.release(_hold_velocity.x, _hold_velocity.y)
+	if _held_local and field.player != null:
+		field.player.controller.release(_hold_velocity.x, _hold_velocity.y)
 	elif _held_id != 0:
-		_send.call(
+		send(
 			Packet.dev(
 				Packet.DEV_DRAG,
 				{
@@ -262,13 +257,13 @@ func _hold(elapsed_ms: int) -> void:
 	if elapsed_ms > 0:
 		_hold_velocity = _hold_velocity.lerp((at - _last_hold_at) * 1000.0 / elapsed_ms, 0.5)
 	_last_hold_at = at
-	if _held_local and _field.player != null:
-		_field.player.controller.hold_at(at.x, at.y)
+	if _held_local and field.player != null:
+		field.player.controller.hold_at(at.x, at.y)
 		return
 	_hold_send_ms += elapsed_ms
 	if _hold_send_ms >= HOLD_SEND_MS:
 		_hold_send_ms = 0
-		_send.call(
+		send(
 			Packet.dev(
 				Packet.DEV_DRAG,
 				{ "character_id": _held_id, "x": at.x, "y": at.y, "vx": 0.0, "vy": 0.0, "held": true },
@@ -280,7 +275,7 @@ func _hold(elapsed_ms: int) -> void:
 ## every [constant VACUUM_SEND_MS] the server snaps every mob there for everyone.
 func _vacuum(elapsed_ms: int) -> void:
 	var at: Vector2 = _get_cursor()
-	for mob: Mob in _field.mobs:
+	for mob: Mob in field.mobs:
 		if mob.controlled and mob.controller != null and not mob.is_dead():
 			mob.controller.place(roundi(at.x), roundi(at.y), 0.0, 0.0, mob.controller.move_action)
 			# The drawn copy too: a controlled mob's own path would otherwise play its old moves first.
@@ -289,12 +284,12 @@ func _vacuum(elapsed_ms: int) -> void:
 	_vacuum_send_ms += elapsed_ms
 	if _vacuum_send_ms >= VACUUM_SEND_MS:
 		_vacuum_send_ms = 0
-		_send.call(Packet.dev(Packet.DEV_VACUUM_AT, { "x": roundi(at.x), "y": roundi(at.y) }))
+		send(Packet.dev(Packet.DEV_VACUUM_AT, { "x": roundi(at.x), "y": roundi(at.y) }))
 
 
 ## This client's character held or thrown by an admin (DEV_HOLD).
 func apply_hold(message: Dictionary) -> void:
-	var player: Player = _field.player
+	var player: Player = field.player
 	if player == null:
 		return
 	if bool(message.get("held", false)):
@@ -315,8 +310,8 @@ func process(elapsed_ms: int) -> void:
 		_tps = GameClock.tick_count - _tick_count_then
 		_tick_count_then = GameClock.tick_count
 		_tick_window_ms = 0
-	if _field.camera != null and is_instance_valid(_field.camera):
-		_field.camera.zoom = Vector2(zoom, zoom)
+	if field.camera != null and is_instance_valid(field.camera):
+		field.camera.zoom = Vector2(zoom, zoom)
 	if debug_info and _info != null:
 		_info.text = _describe()
 
@@ -324,8 +319,8 @@ func process(elapsed_ms: int) -> void:
 func _describe() -> String:
 	var lines: PackedStringArray = []
 	lines.append("FPS %d   TPS %d   ping %s" % [Engine.get_frames_per_second(), _tps, _get_ping()])
-	lines.append("Map %d" % _field.map_id)
-	var player: Player = _field.player
+	lines.append("Map %d" % field.map_id)
+	var player: Player = field.player
 	var controller: PlayerMovementController = player.controller if player != null else null
 	if controller != null:
 		lines.append(
@@ -338,13 +333,13 @@ func _describe() -> String:
 		lines.append("Ladder / rope %s" % ("yes" if controller.ladder_rope != null else "-"))
 		lines.append("Move action %d   avatar action %s" % [controller.move_action, player.avatar.action])
 	lines.append(
-		"Mobs %d   players %d   drops %d" % [_field.mobs.size(), _field.remote_characters.size(), _field.drops.size()]
+		"Mobs %d   players %d   drops %d" % [field.mobs.size(), field.remote_characters.size(), field.drops.size()]
 	)
 	return "\n".join(lines)
 
 
 func _get_ping() -> String:
-	var connection: ServerConnection = _field.connection
+	var connection: ServerConnection = field.connection
 	if connection is NetworkConnection:
 		return "%d ms" % (connection as NetworkConnection).get_ping_ms()
 	return "local"
