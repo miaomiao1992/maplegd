@@ -62,7 +62,7 @@ func add_channels(count: int) -> int:
 		channels.append(channel)
 	for channel: GameServer in channels:
 		for session: ClientSession in channel.sessions:
-			session.send_to_client(Packet.world_list(get_world_list(), id))
+			session.send_to_client(LoginPackets.world_list(get_world_list(), id))
 	return channels.size()
 
 

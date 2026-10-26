@@ -115,7 +115,7 @@ func _start_relogin() -> void:
 	_world = relogin_world
 	_channel = relogin_channel
 	_enter_step(Step.SERVER_SELECT, MOVE_MS[Step.SERVER_SELECT])
-	connection.send(Packet.world_list_request())
+	connection.send(LoginPackets.world_list_request())
 
 
 func _build_frame() -> void:
@@ -232,7 +232,7 @@ func _make_window(step: Step) -> Control:
 			var title: TitleWindow = TitleWindow.create()
 			title.login_requested.connect(
 				func(account: String, password: String) -> void:
-					connection.send(Packet.login(account, password)),
+					connection.send(LoginPackets.login(account, password)),
 			)
 			title.quit_pressed.connect(_ask_quit)
 			title.notice_requested.connect(show_notice)
@@ -248,24 +248,24 @@ func _make_window(step: Step) -> Control:
 			characters.set_characters(_entries, _last_selected)
 			characters.select_pressed.connect(
 				func(character_id: int) -> void:
-					connection.send(Packet.select_character(character_id)),
+					connection.send(LoginPackets.select_character(character_id)),
 			)
 			characters.new_pressed.connect(_on_new)
 			characters.delete_reserve_pressed.connect(_ask_delete)
 			characters.delete_cancel_pressed.connect(
 				func(character_id: int) -> void:
-					connection.send(Packet.delete_request(Packet.DELETE_CANCEL, character_id)),
+					connection.send(LoginPackets.delete_request(Packet.DELETE_CANCEL, character_id)),
 			)
 			characters.delete_pressed.connect(
 				func(character_id: int) -> void:
-					connection.send(Packet.delete_request(Packet.DELETE_CHARACTER, character_id)),
+					connection.send(LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id)),
 			)
 			characters.back_pressed.connect(_on_back)
 			return characters
 	var creation: NewCharWindow = NewCharWindow.create()
 	creation.check_requested.connect(
 		func(character_name: String) -> void:
-			connection.send(Packet.name_check(character_name)),
+			connection.send(LoginPackets.name_check(character_name)),
 	)
 	creation.cancel_pressed.connect(
 		func() -> void:
@@ -298,7 +298,7 @@ func _handle(message: Dictionary) -> void:
 			var result: int = int(message["result"])
 			if result == LoginCodes.LoginResult.OK:
 				_enter_step(Step.SERVER_SELECT, MOVE_MS[Step.SERVER_SELECT])
-				connection.send(Packet.world_list_request())
+				connection.send(LoginPackets.world_list_request())
 			else:
 				show_notice(_login_notice(result))
 		Packet.WORLD_LIST:
@@ -374,7 +374,7 @@ func _login_notice(result: int) -> String:
 func _choose_channel(world: int, channel: int) -> void:
 	_world = world
 	_channel = channel
-	connection.send(Packet.channel_select(world, channel))
+	connection.send(LoginPackets.channel_select(world, channel))
 
 
 func _on_new() -> void:
@@ -394,7 +394,7 @@ func _on_name_checked(result: int) -> void:
 				true,
 				func(yes: bool) -> void:
 					if yes and _window is NewCharWindow:
-						connection.send(Packet.create_character((_window as NewCharWindow).get_choice())),
+						connection.send(LoginPackets.create_character((_window as NewCharWindow).get_choice())),
 			)
 		LoginCodes.NameResult.IN_USE:
 			show_notice("alreadyUsedName")
@@ -429,7 +429,7 @@ func _ask_delete(character_id: int) -> void:
 		true,
 		func(yes: bool) -> void:
 			if yes:
-				connection.send(Packet.delete_request(Packet.DELETE_RESERVE, character_id)),
+				connection.send(LoginPackets.delete_request(Packet.DELETE_RESERVE, character_id)),
 	)
 
 
@@ -486,7 +486,7 @@ func _on_back() -> void:
 ## A world click: SelectWorld goes out and the connecting dialog shows until the server answers (login-screens.md
 ## "Server select" 4).
 func _select_world(world: int) -> void:
-	connection.send(Packet.world_select(world))
+	connection.send(LoginPackets.world_select(world))
 	_close_wait()
 	_wait_notice = LoginWaitNotice.create()
 	_notices.add_child(_wait_notice)
@@ -503,7 +503,7 @@ func _on_world_select() -> void:
 	if _move_elapsed_ms >= 0.0:
 		return
 	_enter_step(Step.SERVER_SELECT, MOVE_MS[Step.SERVER_SELECT])
-	connection.send(Packet.world_list_request())
+	connection.send(LoginPackets.world_list_request())
 
 
 func _ask_quit() -> void:

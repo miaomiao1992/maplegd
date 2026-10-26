@@ -41,7 +41,7 @@ func exchange(session: ClientSession, message: Dictionary) -> Array[Dictionary]:
 func connect_logged_in(account_name: String = "Alice", password: String = "pw") -> ClientSession:
 	login.auto_register = true
 	var session: ClientSession = login.connect_client()
-	exchange(session, Packet.login(account_name, password))
+	exchange(session, LoginPackets.login(account_name, password))
 	return session
 
 
@@ -83,16 +83,16 @@ func test_password_hash_is_salted_sha256() -> void:
 
 func test_unknown_account_is_not_registered() -> void:
 	var session: ClientSession = login.connect_client()
-	var replies: Array[Dictionary] = exchange(session, Packet.login("Ghost", "pw"))
-	assert_eq(replies, [Packet.login_result(LoginCodes.LoginResult.NOT_REGISTERED)])
+	var replies: Array[Dictionary] = exchange(session, LoginPackets.login("Ghost", "pw"))
+	assert_eq(replies, [LoginPackets.login_result(LoginCodes.LoginResult.NOT_REGISTERED)])
 	assert_eq(session.account_id, 0)
 
 
 func test_auto_register_makes_the_account() -> void:
 	login.auto_register = true
 	var session: ClientSession = login.connect_client()
-	var replies: Array[Dictionary] = exchange(session, Packet.login("Alice", "pw"))
-	assert_eq(replies, [Packet.login_result(LoginCodes.LoginResult.OK, 1, "Alice", false)])
+	var replies: Array[Dictionary] = exchange(session, LoginPackets.login("Alice", "pw"))
+	assert_eq(replies, [LoginPackets.login_result(LoginCodes.LoginResult.OK, 1, "Alice", false)])
 	assert_eq(session.account_id, 1)
 	var account: Dictionary = store.find_account("Alice")
 	assert_eq(str(account["salt"]).length(), LoginServer.SALT_BYTES * 2, "hex salt")
@@ -103,17 +103,17 @@ func test_wrong_password_and_one_login_per_account() -> void:
 	var first: ClientSession = connect_logged_in()
 	var second: ClientSession = login.connect_client()
 	assert_eq(
-		exchange(second, Packet.login("alice", "nope")),
-		[Packet.login_result(LoginCodes.LoginResult.WRONG_PASSWORD)],
+		exchange(second, LoginPackets.login("alice", "nope")),
+		[LoginPackets.login_result(LoginCodes.LoginResult.WRONG_PASSWORD)],
 	)
 	assert_eq(
-		exchange(second, Packet.login("alice", "pw")),
-		[Packet.login_result(LoginCodes.LoginResult.ALREADY_LOGGED_IN)],
+		exchange(second, LoginPackets.login("alice", "pw")),
+		[LoginPackets.login_result(LoginCodes.LoginResult.ALREADY_LOGGED_IN)],
 	)
 	login.disconnect_client(first)
 	assert_eq(
-		exchange(second, Packet.login("alice", "pw")),
-		[Packet.login_result(LoginCodes.LoginResult.OK, 1, "Alice", false)],
+		exchange(second, LoginPackets.login("alice", "pw")),
+		[LoginPackets.login_result(LoginCodes.LoginResult.OK, 1, "Alice", false)],
 		"free again after a disconnect",
 	)
 
@@ -125,54 +125,54 @@ func test_gm_accounts_log_in_as_gm() -> void:
 	)
 	var session: ClientSession = login.connect_client()
 	assert_eq(
-		exchange(session, Packet.login("Admin", "pw")),
-		[Packet.login_result(0, 1, "Admin", true)],
+		exchange(session, LoginPackets.login("Admin", "pw")),
+		[LoginPackets.login_result(0, 1, "Admin", true)],
 	)
 
 
 func test_login_trouble_without_name_or_store() -> void:
 	var session: ClientSession = login.connect_client()
 	assert_eq(
-		exchange(session, Packet.login("", "pw")),
-		[Packet.login_result(LoginCodes.LoginResult.TROUBLE)],
+		exchange(session, LoginPackets.login("", "pw")),
+		[LoginPackets.login_result(LoginCodes.LoginResult.TROUBLE)],
 	)
 	harness.world.store = null
 	assert_eq(
-		exchange(session, Packet.login("Alice", "pw")),
-		[Packet.login_result(LoginCodes.LoginResult.TROUBLE)],
+		exchange(session, LoginPackets.login("Alice", "pw")),
+		[LoginPackets.login_result(LoginCodes.LoginResult.TROUBLE)],
 	)
 	harness.world.store = store
 
 
 func test_requests_before_login_are_ignored() -> void:
 	var session: ClientSession = login.connect_client()
-	assert_eq(exchange(session, Packet.world_list_request()), [])
-	assert_eq(exchange(session, Packet.name_check("Hero")), [])
+	assert_eq(exchange(session, LoginPackets.world_list_request()), [])
+	assert_eq(exchange(session, LoginPackets.name_check("Hero")), [])
 
 
 func test_world_select_lists_the_channels() -> void:
 	var session: ClientSession = connect_logged_in()
-	var replies: Array[Dictionary] = exchange(session, Packet.world_select(harness.world.id))
+	var replies: Array[Dictionary] = exchange(session, LoginPackets.world_select(harness.world.id))
 	assert_eq(replies.size(), 1)
 	var channels: Array = replies[0]["channels"]
 	assert_eq(channels.size(), 2)
 	assert_eq(channels[1]["id"], 1)
 	assert_eq(channels[0]["status"], LoginCodes.ChannelStatus.NORMAL)
 	assert_eq(
-		exchange(session, Packet.world_select(3)),
-		[Packet.channel_status(3, [])],
+		exchange(session, LoginPackets.world_select(3)),
+		[LoginPackets.channel_status(3, [])],
 		"unknown world",
 	)
-	var listed: Array[Dictionary] = exchange(session, Packet.world_list_request())
+	var listed: Array[Dictionary] = exchange(session, LoginPackets.world_list_request())
 	assert_eq(listed[0]["op"], Packet.WORLD_LIST)
 	assert_eq(listed[0]["last_world"], harness.world.id)
 
 
 func test_channel_select_sends_the_character_list() -> void:
 	var session: ClientSession = connect_logged_in()
-	var bad: Array[Dictionary] = exchange(session, Packet.channel_select(harness.world.id, 5))
+	var bad: Array[Dictionary] = exchange(session, LoginPackets.channel_select(harness.world.id, 5))
 	assert_eq(bad[0]["result"], LoginCodes.SelectResult.FAILED)
-	var good: Array[Dictionary] = exchange(session, Packet.channel_select(harness.world.id, 1))
+	var good: Array[Dictionary] = exchange(session, LoginPackets.channel_select(harness.world.id, 1))
 	assert_eq(good[0]["op"], Packet.CHARACTER_LIST)
 	assert_eq(good[0]["result"], LoginCodes.SelectResult.OK)
 	assert_eq(good[0]["characters"], [])
@@ -185,14 +185,14 @@ func test_name_checks() -> void:
 	var session: ClientSession = connect_logged_in()
 	var checks: Dictionary = { }
 	for character_name: String in ["Hero", "abc", "ThirteenChars", "Bad Name", "IlIlI"]:
-		checks[character_name] = exchange(session, Packet.name_check(character_name))[0]["result"]
+		checks[character_name] = exchange(session, LoginPackets.name_check(character_name))[0]["result"]
 	assert_eq(checks["Hero"], LoginCodes.NameResult.AVAILABLE)
 	assert_eq(checks["abc"], LoginCodes.NameResult.CANNOT_USE, "under 4 letters")
 	assert_eq(checks["ThirteenChars"], LoginCodes.NameResult.CANNOT_USE, "over 12")
 	assert_eq(checks["Bad Name"], LoginCodes.NameResult.CANNOT_USE, "letters and digits only")
 	store.create_character(9, 0, "Taken", { })
 	assert_eq(
-		exchange(session, Packet.name_check("taken"))[0]["result"],
+		exchange(session, LoginPackets.name_check("taken"))[0]["result"],
 		LoginCodes.NameResult.IN_USE,
 	)
 	assert_snapshot("server/login_name_checks", checks)
@@ -201,12 +201,12 @@ func test_name_checks() -> void:
 func test_create_character_from_the_rules() -> void:
 	var session: ClientSession = connect_logged_in()
 	assert_eq(
-		exchange(session, Packet.create_character(make_choice("Hero"))),
-		[Packet.create_result(LoginCodes.CreateResult.RESTRICTED)],
+		exchange(session, LoginPackets.create_character(make_choice("Hero"))),
+		[LoginPackets.create_result(LoginCodes.CreateResult.RESTRICTED)],
 		"no world picked yet",
 	)
-	exchange(session, Packet.channel_select(harness.world.id, 0))
-	var replies: Array[Dictionary] = exchange(session, Packet.create_character(make_choice("Hero")))
+	exchange(session, LoginPackets.channel_select(harness.world.id, 0))
+	var replies: Array[Dictionary] = exchange(session, LoginPackets.create_character(make_choice("Hero")))
 	assert_eq(replies[0]["result"], LoginCodes.CreateResult.OK)
 	var entry: Dictionary = replies[0]["character"]
 	assert_eq(entry["name"], "Hero")
@@ -222,27 +222,27 @@ func test_create_character_from_the_rules() -> void:
 
 func test_create_refusals() -> void:
 	var session: ClientSession = connect_logged_in()
-	exchange(session, Packet.channel_select(harness.world.id, 0))
+	exchange(session, LoginPackets.channel_select(harness.world.id, 0))
 	var bad_stats: Dictionary = make_choice("Hero")
 	bad_stats["luck"] = 5
 	assert_eq(
-		exchange(session, Packet.create_character(bad_stats))[0]["result"],
+		exchange(session, LoginPackets.create_character(bad_stats))[0]["result"],
 		LoginCodes.CreateResult.UNAVAILABLE_CLASS,
 	)
 	var bad_look: Dictionary = make_choice("Hero")
 	bad_look["weapon"] = 1302999
 	assert_eq(
-		exchange(session, Packet.create_character(bad_look))[0]["result"],
+		exchange(session, LoginPackets.create_character(bad_look))[0]["result"],
 		LoginCodes.CreateResult.UNAVAILABLE_CLASS,
 	)
 	assert_eq(
-		exchange(session, Packet.create_character(make_choice("ab")))[0]["result"],
+		exchange(session, LoginPackets.create_character(make_choice("ab")))[0]["result"],
 		LoginCodes.CreateResult.CANNOT_USE_NAME,
 	)
 	for character_name: String in ["Hero", "Hera", "Herb"]:
-		exchange(session, Packet.create_character(make_choice(character_name)))
+		exchange(session, LoginPackets.create_character(make_choice(character_name)))
 	assert_eq(
-		exchange(session, Packet.create_character(make_choice("Hers")))[0]["result"],
+		exchange(session, LoginPackets.create_character(make_choice("Hers")))[0]["result"],
 		LoginCodes.CreateResult.NO_SLOTS,
 		"3 per world",
 	)
@@ -251,32 +251,32 @@ func test_create_refusals() -> void:
 ## characters.md "Deletion": reserve, cancel, and delete only after the wait (5 min to level 10).
 func test_deletion_steps() -> void:
 	var session: ClientSession = connect_logged_in()
-	exchange(session, Packet.channel_select(harness.world.id, 0))
-	exchange(session, Packet.create_character(make_choice("Hero")))
+	exchange(session, LoginPackets.channel_select(harness.world.id, 0))
+	exchange(session, LoginPackets.create_character(make_choice("Hero")))
 	var character_id: int = int(store.find_character("Hero")["id"])
 	var too_soon: Array[Dictionary] = exchange(
 		session,
-		Packet.delete_request(Packet.DELETE_CHARACTER, character_id),
+		LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id),
 	)
 	assert_eq(too_soon[0]["result"], LoginCodes.DeleteResult.TOO_SOON, "not reserved")
 	var reserved: Array[Dictionary] = exchange(
 		session,
-		Packet.delete_request(Packet.DELETE_RESERVE, character_id),
+		LoginPackets.delete_request(Packet.DELETE_RESERVE, character_id),
 	)
 	assert_eq(reserved[0]["result"], LoginCodes.DeleteResult.RESERVED)
 	assert_gt(int(reserved[0]["reserved_at"]), 0)
 	var still_soon: Array[Dictionary] = exchange(
 		session,
-		Packet.delete_request(Packet.DELETE_CHARACTER, character_id),
+		LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id),
 	)
 	assert_eq(still_soon[0]["result"], LoginCodes.DeleteResult.TOO_SOON)
-	var selected: Array[Dictionary] = exchange(session, Packet.select_character(character_id))
-	assert_eq(selected, [Packet.select_result(LoginCodes.SelectResult.DELETION_PENDING)])
+	var selected: Array[Dictionary] = exchange(session, LoginPackets.select_character(character_id))
+	assert_eq(selected, [LoginPackets.select_result(LoginCodes.SelectResult.DELETION_PENDING)])
 	var cancelled: Array[Dictionary] = exchange(
 		session,
-		Packet.delete_request(Packet.DELETE_CANCEL, character_id),
+		LoginPackets.delete_request(Packet.DELETE_CANCEL, character_id),
 	)
-	assert_eq(cancelled, [Packet.delete_result(character_id, LoginCodes.DeleteResult.CANCELED)])
+	assert_eq(cancelled, [LoginPackets.delete_result(character_id, LoginCodes.DeleteResult.CANCELED)])
 	assert_false(
 		(store.get_character(character_id)["data"] as Dictionary).has("delete_reserved_at")
 	)
@@ -286,23 +286,23 @@ func test_deletion_steps() -> void:
 	store.save_character(character_id, data)
 	var deleted: Array[Dictionary] = exchange(
 		session,
-		Packet.delete_request(Packet.DELETE_CHARACTER, character_id),
+		LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id),
 	)
-	assert_eq(deleted, [Packet.delete_result(character_id, LoginCodes.DeleteResult.DELETED)])
+	assert_eq(deleted, [LoginPackets.delete_result(character_id, LoginCodes.DeleteResult.DELETED)])
 	assert_eq(store.get_character(character_id), { })
 
 
 func test_other_accounts_characters_are_refused() -> void:
 	var session: ClientSession = connect_logged_in()
-	exchange(session, Packet.channel_select(harness.world.id, 0))
+	exchange(session, LoginPackets.channel_select(harness.world.id, 0))
 	var foreign: int = store.create_character(99, harness.world.id, "Foreign", { })
 	assert_eq(
-		exchange(session, Packet.delete_request(Packet.DELETE_RESERVE, foreign)),
-		[Packet.delete_result(foreign, LoginCodes.DeleteResult.FAILED)],
+		exchange(session, LoginPackets.delete_request(Packet.DELETE_RESERVE, foreign)),
+		[LoginPackets.delete_result(foreign, LoginCodes.DeleteResult.FAILED)],
 	)
 	assert_eq(
-		exchange(session, Packet.select_character(foreign)),
-		[Packet.select_result(LoginCodes.SelectResult.FAILED)],
+		exchange(session, LoginPackets.select_character(foreign)),
+		[LoginPackets.select_result(LoginCodes.SelectResult.FAILED)],
 	)
 
 

@@ -44,7 +44,7 @@ func bind_hud() -> void:
 			hud.ask_yes_no(
 				LOGOUT_QUESTION,
 				func() -> void:
-					send(Packet.logout()),
+					send(LoginPackets.logout()),
 			),
 	)
 	hud.channel_window_wanted.connect(_open_channel_window)

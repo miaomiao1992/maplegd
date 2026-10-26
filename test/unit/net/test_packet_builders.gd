@@ -226,7 +226,7 @@ func test_user_hurt_defaults_from_a_bare_hit() -> void:
 
 func test_merging_builders_keep_op_and_copy_input() -> void:
 	var choice: Dictionary = { "name": "A", "op": 5 }
-	var created: Dictionary = Packet.create_character(choice)
+	var created: Dictionary = LoginPackets.create_character(choice)
 	assert_eq(created["op"], Packet.CREATE_CHARACTER)
 	assert_eq(choice["op"], 5, "the choice is copied")
 	var info: Dictionary = { "character_id": 1 }
@@ -268,7 +268,7 @@ func test_channel_changed_unpacks_the_position() -> void:
 
 
 func test_character_list_stamps_the_server_clock() -> void:
-	var message: Dictionary = Packet.character_list(0, [], 0, 3)
+	var message: Dictionary = LoginPackets.character_list(0, [], 0, 3)
 	assert_typeof(message["server_time"], TYPE_INT)
 	assert_gt(int(message["server_time"]), 1600000000, "unix seconds")
 

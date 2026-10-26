@@ -31,7 +31,7 @@ func _init(address: String) -> void:
 
 
 func join(starting_stats: CharacterStats, equipment: Array[int], items: Dictionary[int, int]) -> void:
-	send(Packet.join(starting_stats.to_data(), equipment, items))
+	send(LoginPackets.join(starting_stats.to_data(), equipment, items))
 	var waited: int = 0
 	while not is_joined() and waited < JOIN_TIMEOUT_MS and _peer != null:
 		_poll()

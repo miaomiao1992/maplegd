@@ -201,10 +201,10 @@ func test_logout_hands_the_session_back_to_select() -> void:
 	harness.step(session)
 	var field: ServerField = session.field
 	var character_id: int = session.character.id
-	harness.send(session, Packet.logout())
-	harness.send(session, Packet.world_list_request())
+	harness.send(session, LoginPackets.logout())
+	harness.send(session, LoginPackets.world_list_request())
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [Packet.go_to_select(GameServer.RELOGIN_TOKEN, -1, 0)] as Array[Dictionary])
+	assert_eq(replies, [LoginPackets.go_to_select(GameServer.RELOGIN_TOKEN, -1, 0)] as Array[Dictionary])
 	assert_null(session.character)
 	assert_null(session.field)
 	assert_false(session in harness.server.sessions)

@@ -311,7 +311,7 @@ func _logout(session: ClientSession) -> void:
 	if session.character == null:
 		return
 	leave_game(session)
-	session.send_to_client(Packet.go_to_select(RELOGIN_TOKEN, session.world, session.channel))
+	session.send_to_client(LoginPackets.go_to_select(RELOGIN_TOKEN, session.world, session.channel))
 
 
 ## Disconnects [param session]: its character is saved and leaves its field.
@@ -846,11 +846,11 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	# The first stage brings the whole character (a loaded one replaces what the client started with).
 	if first_stage:
 		session.send_to_client(
-			Packet.character_data(session.character.stats.to_data(), session.character.appearance, channel_id)
+			LoginPackets.character_data(session.character.stats.to_data(), session.character.appearance, channel_id)
 		)
 		# The channel window's list (a client from the login screen keeps the login's).
 		if world != null:
-			session.send_to_client(Packet.world_list(world.get_world_list(), world.id))
+			session.send_to_client(LoginPackets.world_list(world.get_world_list(), world.id))
 	session.send_to_client(
 		Packet.stat_changed(
 			session
