@@ -41,13 +41,13 @@ func everyone() -> Array[ClientSession]:
 
 
 func act(from: ClientSession, action: int, extra: Dictionary = { }) -> Array:
-	return Social.exchange(harness, from, Packet.player_shop(action, extra), everyone())
+	return Social.exchange(harness, from, PlayerShopPackets.player_shop(action, extra), everyone())
 
 
 func create(title: String = "Cheap shells", slot: int = -1) -> Array:
 	return act(
 		seller,
-		Packet.PLAYER_SHOP_CREATE,
+		PlayerShopPackets.CREATE,
 		{ "slot": permit_slot if slot < 0 else slot, "title": title },
 	)
 
@@ -55,7 +55,7 @@ func create(title: String = "Cheap shells", slot: int = -1) -> Array:
 func add(bundles: int, per_bundle: int, price: int, slot: int = -1, tab: int = ETC) -> Array:
 	return act(
 		seller,
-		Packet.PLAYER_SHOP_ADD,
+		PlayerShopPackets.ADD,
 		{
 			"tab": tab,
 			"slot": shell_slot if slot < 0 else slot,
@@ -70,30 +70,30 @@ func add(bundles: int, per_bundle: int, price: int, slot: int = -1, tab: int = E
 func open_with_buyer() -> void:
 	create()
 	add(5, 10, 1000)
-	act(seller, Packet.PLAYER_SHOP_OPEN)
-	act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 })
+	act(seller, PlayerShopPackets.OPEN)
+	act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })
 
 
 func buy(index: int, bundles: int, from: ClientSession = null) -> Array:
 	return act(
 		buyer if from == null else from,
-		Packet.PLAYER_SHOP_BUY,
+		PlayerShopPackets.BUY,
 		{ "index": index, "bundles": bundles },
 	)
 
 
 func refusal(messages: Array) -> int:
 	return int(
-		Social.event(messages, EVENT, Packet.PLAYER_SHOP_EVENT_ENTER_FAILED).get("reason", -1)
+		Social.event(messages, EVENT, PlayerShopPackets.EVENT_ENTER_FAILED).get("reason", -1)
 	)
 
 
 func result_of(messages: Array) -> int:
-	return int(Social.event(messages, EVENT, Packet.PLAYER_SHOP_EVENT_RESULT).get("result", -1))
+	return int(Social.event(messages, EVENT, PlayerShopPackets.EVENT_RESULT).get("result", -1))
 
 
 func listings_of(messages: Array) -> Array:
-	return Social.event(messages, EVENT, Packet.PLAYER_SHOP_EVENT_LISTINGS).get("listings", [])
+	return Social.event(messages, EVENT, PlayerShopPackets.EVENT_LISTINGS).get("listings", [])
 
 
 func balloon(messages: Array) -> Dictionary:
@@ -102,7 +102,7 @@ func balloon(messages: Array) -> Dictionary:
 
 func test_create_opens_a_shop_in_setup_with_the_permits_listings() -> void:
 	var replies: Array = create()
-	var entered: Dictionary = Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_ENTERED)
+	var entered: Dictionary = Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_ENTERED)
 	assert_eq(int(entered["state"]), PlayerShops.SETUP)
 	assert_eq(int(entered["max_listings"]), 12)
 	assert_eq(int(entered["slot"]), 0)
@@ -131,7 +131,7 @@ func test_permits_set_the_listing_limit() -> void:
 	var slot: int = Social.give(seller, SPECIAL_PERMIT)
 	var replies: Array = create("Big", slot)
 	assert_eq(
-		int(Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_ENTERED)["max_listings"]),
+		int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_ENTERED)["max_listings"]),
 		24,
 	)
 
@@ -141,15 +141,15 @@ func test_a_map_without_personal_shops_is_not_here() -> void:
 	var slot: int = Social.give(town, PERMIT)
 	harness.send(
 		town,
-		Packet.player_shop(Packet.PLAYER_SHOP_CREATE, { "slot": slot, "title": "x" }),
+		PlayerShopPackets.player_shop(PlayerShopPackets.CREATE, { "slot": slot, "title": "x" }),
 	)
 	var replies: Array[Dictionary] = harness.step(town)
-	assert_eq(refusal(replies), Packet.PLAYER_SHOP_NOT_HERE)
+	assert_eq(refusal(replies), PlayerShopPackets.NOT_HERE)
 
 
 func test_create_needs_a_permit_and_a_title() -> void:
-	assert_eq(refusal(create("Shells", 9)[0]), Packet.PLAYER_SHOP_UNABLE, "empty slot")
-	assert_eq(refusal(create("   ")[0]), Packet.PLAYER_SHOP_UNABLE, "blank title")
+	assert_eq(refusal(create("Shells", 9)[0]), PlayerShopPackets.UNABLE, "empty slot")
+	assert_eq(refusal(create("   ")[0]), PlayerShopPackets.UNABLE, "blank title")
 	assert_false(harness.server.player_shops.is_in_shop(seller))
 
 
@@ -160,12 +160,12 @@ func test_the_title_is_trimmed_and_cut_to_50() -> void:
 
 func test_create_while_in_a_shop_or_trading_is_unable() -> void:
 	create()
-	assert_eq(refusal(create()[0]), Packet.PLAYER_SHOP_UNABLE)
+	assert_eq(refusal(create()[0]), PlayerShopPackets.UNABLE)
 	var permit: int = Social.give(buyer, PERMIT)
 	harness.send(buyer, TradePackets.trade(TradePackets.INVITE, { "character_id": other.character.id }))
 	Social.drain(harness, everyone())
-	var replies: Array = act(buyer, Packet.PLAYER_SHOP_CREATE, { "slot": permit, "title": "x" })
-	assert_eq(refusal(replies[1]), Packet.PLAYER_SHOP_UNABLE)
+	var replies: Array = act(buyer, PlayerShopPackets.CREATE, { "slot": permit, "title": "x" })
+	assert_eq(refusal(replies[1]), PlayerShopPackets.UNABLE)
 
 
 func test_adding_a_listing_takes_the_items_and_lists_them() -> void:
@@ -184,14 +184,14 @@ func test_adding_a_listing_takes_the_items_and_lists_them() -> void:
 
 func test_listing_more_than_held_or_bad_numbers_is_refused() -> void:
 	create()
-	assert_eq(result_of(add(11, 10, 5)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "110 of 100")
-	assert_eq(result_of(add(0, 10, 5)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "no bundles")
-	assert_eq(result_of(add(1, 10, 0)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "free")
-	assert_eq(result_of(add(1, 0, 5)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "empty bundle")
-	assert_eq(result_of(add(1, 1, 5, 29)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "empty slot")
+	assert_eq(result_of(add(11, 10, 5)[0]), PlayerShopPackets.RESULT_STATE, "110 of 100")
+	assert_eq(result_of(add(0, 10, 5)[0]), PlayerShopPackets.RESULT_STATE, "no bundles")
+	assert_eq(result_of(add(1, 10, 0)[0]), PlayerShopPackets.RESULT_STATE, "free")
+	assert_eq(result_of(add(1, 0, 5)[0]), PlayerShopPackets.RESULT_STATE, "empty bundle")
+	assert_eq(result_of(add(1, 1, 5, 29)[0]), PlayerShopPackets.RESULT_STATE, "empty slot")
 	assert_eq(
 		result_of(add(2, 1, PlayerShops.MAX_TOTAL_PRICE)[0]),
-		Packet.PLAYER_SHOP_RESULT_STATE,
+		PlayerShopPackets.RESULT_STATE,
 		"over the total price cap",
 	)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 100)
@@ -200,7 +200,7 @@ func test_listing_more_than_held_or_bad_numbers_is_refused() -> void:
 func test_untradable_items_cannot_be_listed() -> void:
 	var slot: int = Social.give(seller, Social.QUEST_SHELL, 5)
 	create()
-	assert_eq(result_of(add(1, 1, 5, slot)[0]), Packet.PLAYER_SHOP_RESULT_CANT_TRADE)
+	assert_eq(result_of(add(1, 1, 5, slot)[0]), PlayerShopPackets.RESULT_CANT_TRADE)
 
 
 func test_rechargeables_and_equipment_list_as_one_whole_bundle() -> void:
@@ -220,55 +220,55 @@ func test_the_permits_listing_limit_is_enforced() -> void:
 	create()
 	for index: int in 12:
 		add(1, 1, 10)
-	assert_eq(result_of(add(1, 1, 10)[0]), Packet.PLAYER_SHOP_RESULT_STATE)
+	assert_eq(result_of(add(1, 1, 10)[0]), PlayerShopPackets.RESULT_STATE)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 88)
 
 
 func test_take_back_returns_a_listing_while_setting_up() -> void:
 	create()
 	add(2, 5, 10)
-	var replies: Array = act(seller, Packet.PLAYER_SHOP_TAKE_BACK, { "index": 0 })
+	var replies: Array = act(seller, PlayerShopPackets.TAKE_BACK, { "index": 0 })
 	assert_eq(listings_of(replies[0]), [])
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 100)
 
 
 func test_open_needs_a_listing_and_shows_the_open_balloon() -> void:
 	create()
-	assert_eq(act(seller, Packet.PLAYER_SHOP_OPEN)[0], [] as Array[Dictionary])
+	assert_eq(act(seller, PlayerShopPackets.OPEN)[0], [] as Array[Dictionary])
 	add(1, 1, 10)
-	var replies: Array = act(seller, Packet.PLAYER_SHOP_OPEN)
+	var replies: Array = act(seller, PlayerShopPackets.OPEN)
 	assert_eq(
-		Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_STATE),
-		Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_STATE, { "state": PlayerShops.OPEN }),
+		Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_STATE),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_STATE, { "state": PlayerShops.OPEN }),
 	)
 	assert_true(bool(balloon(replies[2])["open"]))
 	# Listings are frozen once open.
-	assert_eq(result_of(add(1, 1, 10)[0]), Packet.PLAYER_SHOP_RESULT_STATE)
-	assert_eq(act(seller, Packet.PLAYER_SHOP_TAKE_BACK, { "index": 0 })[0], [] as Array[Dictionary])
+	assert_eq(result_of(add(1, 1, 10)[0]), PlayerShopPackets.RESULT_STATE)
+	assert_eq(act(seller, PlayerShopPackets.TAKE_BACK, { "index": 0 })[0], [] as Array[Dictionary])
 
 
 func test_a_shop_in_setup_cannot_be_entered() -> void:
 	create()
 	add(1, 1, 10)
 	assert_eq(
-		refusal(act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 })[1]),
-		Packet.PLAYER_SHOP_CLOSED,
+		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]),
+		PlayerShopPackets.CLOSED,
 	)
 	assert_eq(
-		refusal(act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 5 })[1]),
-		Packet.PLAYER_SHOP_CLOSED,
+		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 5 })[1]),
+		PlayerShopPackets.CLOSED,
 	)
 
 
 func test_entering_seats_a_visitor_and_tells_the_others() -> void:
 	create()
 	add(5, 10, 1000)
-	act(seller, Packet.PLAYER_SHOP_OPEN)
-	var replies: Array = act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 })
-	var entered: Dictionary = Social.event(replies[1], EVENT, Packet.PLAYER_SHOP_EVENT_ENTERED)
+	act(seller, PlayerShopPackets.OPEN)
+	var replies: Array = act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })
+	var entered: Dictionary = Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_ENTERED)
 	assert_eq(int(entered["slot"]), 1)
 	assert_false(entered.has("sold"), "only the owner sees the sold log")
-	var seat: Dictionary = Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_SEAT)
+	var seat: Dictionary = Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_SEAT)
 	assert_eq(str(seat["user"]["name"]), "Buyer")
 	assert_eq(int(balloon(replies[2])["users"]), 1)
 	assert_snapshot("social/player_shop_enter", Social.scrub(replies, everyone()))
@@ -279,10 +279,10 @@ func test_a_fourth_visitor_finds_the_shop_full() -> void:
 	var fourth: ClientSession = harness.join("Fourth", SHOP_MAP)
 	var fifth: ClientSession = harness.join("Fifth", SHOP_MAP)
 	for session: ClientSession in [other, fourth]:
-		harness.send(session, Packet.player_shop(Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 }))
+		harness.send(session, PlayerShopPackets.player_shop(PlayerShopPackets.ENTER, { "shop_id": 1 }))
 	harness.tick()
-	harness.send(fifth, Packet.player_shop(Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 }))
-	assert_eq(refusal(harness.step(fifth)), Packet.PLAYER_SHOP_FULL)
+	harness.send(fifth, PlayerShopPackets.player_shop(PlayerShopPackets.ENTER, { "shop_id": 1 }))
+	assert_eq(refusal(harness.step(fifth)), PlayerShopPackets.FULL)
 
 
 func test_buying_pays_the_owner_minus_three_percent() -> void:
@@ -291,13 +291,13 @@ func test_buying_pays_the_owner_minus_three_percent() -> void:
 	assert_eq(buyer.character.inventory.count_item(Social.SNAIL_SHELL), 20)
 	assert_eq(buyer.character.stats.meso, 8000)
 	assert_eq(seller.character.stats.meso, 10000 + 2000 - 60)
-	assert_eq(result_of(replies[1]), Packet.PLAYER_SHOP_RESULT_BOUGHT)
+	assert_eq(result_of(replies[1]), PlayerShopPackets.RESULT_BOUGHT)
 	assert_eq(listings_of(replies[1])[0]["bundles"], 3)
-	var sold: Dictionary = Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_SOLD)
+	var sold: Dictionary = Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_SOLD)
 	assert_eq(
 		sold,
-		Packet.player_shop_event(
-			Packet.PLAYER_SHOP_EVENT_SOLD,
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_SOLD,
 			{
 				"sold": [
 					{
@@ -324,30 +324,30 @@ func test_shop_fee_is_three_percent_rounded_down() -> void:
 
 func test_buying_more_than_listed_is_sold_out() -> void:
 	open_with_buyer()
-	assert_eq(result_of(buy(0, 6)[1]), Packet.PLAYER_SHOP_RESULT_SOLD_OUT)
-	assert_eq(result_of(buy(0, 0)[1]), Packet.PLAYER_SHOP_RESULT_SOLD_OUT)
+	assert_eq(result_of(buy(0, 6)[1]), PlayerShopPackets.RESULT_SOLD_OUT)
+	assert_eq(result_of(buy(0, 0)[1]), PlayerShopPackets.RESULT_SOLD_OUT)
 	buy(0, 5)
-	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_SOLD_OUT, "the listing stays at 0")
-	assert_eq(result_of(buy(1, 1)[1]), Packet.PLAYER_SHOP_RESULT_STATE, "no such listing")
+	assert_eq(result_of(buy(0, 1)[1]), PlayerShopPackets.RESULT_SOLD_OUT, "the listing stays at 0")
+	assert_eq(result_of(buy(1, 1)[1]), PlayerShopPackets.RESULT_STATE, "no such listing")
 
 
 func test_buying_without_the_mesos_is_refused() -> void:
 	open_with_buyer()
 	buyer.character.stats.meso = 999
-	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_NO_MESOS)
+	assert_eq(result_of(buy(0, 1)[1]), PlayerShopPackets.RESULT_NO_MESOS)
 	assert_eq(buyer.character.stats.meso, 999)
 
 
 func test_the_owners_meso_cap_blocks_a_sale() -> void:
 	open_with_buyer()
 	seller.character.stats.meso = ServerCharacter.MESO_CAP - 100
-	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_SELLER_CAP)
+	assert_eq(result_of(buy(0, 1)[1]), PlayerShopPackets.RESULT_SELLER_CAP)
 
 
 func test_a_full_inventory_blocks_a_purchase() -> void:
 	open_with_buyer()
 	Social.fill_tab(buyer, ETC, Social.BLUE_SHELL)
-	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_FULL)
+	assert_eq(result_of(buy(0, 1)[1]), PlayerShopPackets.RESULT_FULL)
 	assert_eq(buyer.character.stats.meso, 10000)
 
 
@@ -356,9 +356,9 @@ func test_a_second_one_of_a_kind_item_is_refused() -> void:
 	Social.give(buyer, Social.ZAKUM_HELMET)
 	create()
 	add(1, 1, 10, helmet, ItemData.Tab.EQUIP)
-	act(seller, Packet.PLAYER_SHOP_OPEN)
-	act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 })
-	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_FULL)
+	act(seller, PlayerShopPackets.OPEN)
+	act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })
+	assert_eq(result_of(buy(0, 1)[1]), PlayerShopPackets.RESULT_FULL)
 
 
 func test_the_owner_cannot_buy() -> void:
@@ -368,9 +368,9 @@ func test_the_owner_cannot_buy() -> void:
 
 func test_shop_chat_reaches_every_seat() -> void:
 	open_with_buyer()
-	var replies: Array = act(buyer, Packet.PLAYER_SHOP_CHAT, { "text": "how much?" })
-	var expected: Dictionary = Packet.player_shop_event(
-		Packet.PLAYER_SHOP_EVENT_CHAT,
+	var replies: Array = act(buyer, PlayerShopPackets.CHAT, { "text": "how much?" })
+	var expected: Dictionary = PlayerShopPackets.player_shop_event(
+		PlayerShopPackets.EVENT_CHAT,
 		{ "slot": 1, "name": "Buyer", "text": "how much?" },
 	)
 	assert_eq(replies[0], [expected])
@@ -380,32 +380,32 @@ func test_shop_chat_reaches_every_seat() -> void:
 
 func test_a_banned_visitor_is_put_out_and_cannot_return() -> void:
 	open_with_buyer()
-	var replies: Array = act(seller, Packet.PLAYER_SHOP_BAN, { "slot": 1 })
+	var replies: Array = act(seller, PlayerShopPackets.BAN, { "slot": 1 })
 	assert_eq(
-		Social.event(replies[1], EVENT, Packet.PLAYER_SHOP_EVENT_CLOSED),
-		Packet.player_shop_event(
-			Packet.PLAYER_SHOP_EVENT_CLOSED,
-			{ "reason": Packet.PLAYER_SHOP_BANNED },
+		Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_CLOSED,
+			{ "reason": PlayerShopPackets.BANNED },
 		),
 	)
 	assert_false(harness.server.player_shops.is_in_shop(buyer))
 	assert_eq(
-		refusal(act(buyer, Packet.PLAYER_SHOP_ENTER, { "shop_id": 1 })[1]),
-		Packet.PLAYER_SHOP_BANNED,
+		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]),
+		PlayerShopPackets.BANNED,
 	)
 
 
 func test_a_visitor_leaving_frees_its_seat() -> void:
 	open_with_buyer()
-	var replies: Array = act(buyer, Packet.PLAYER_SHOP_LEAVE)
+	var replies: Array = act(buyer, PlayerShopPackets.LEAVE)
 	assert_eq(
-		int(Social.event(replies[1], EVENT, Packet.PLAYER_SHOP_EVENT_CLOSED)["reason"]),
-		Packet.PLAYER_SHOP_LEFT,
+		int(Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
+		PlayerShopPackets.LEFT,
 	)
 	assert_eq(
-		Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_SEAT),
-		Packet.player_shop_event(
-			Packet.PLAYER_SHOP_EVENT_SEAT,
+		Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_SEAT),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_SEAT,
 			{ "slot": 1, "user": { }, "name": "Buyer" },
 		),
 	)
@@ -415,15 +415,15 @@ func test_a_visitor_leaving_frees_its_seat() -> void:
 func test_closing_returns_unsold_items_and_sends_visitors_out() -> void:
 	open_with_buyer()
 	buy(0, 2)
-	var replies: Array = act(seller, Packet.PLAYER_SHOP_CLOSE)
+	var replies: Array = act(seller, PlayerShopPackets.CLOSE)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 80)
 	assert_eq(
-		int(Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_CLOSED)["reason"]),
-		Packet.PLAYER_SHOP_LEFT,
+		int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
+		PlayerShopPackets.LEFT,
 	)
 	assert_eq(
-		int(Social.event(replies[1], EVENT, Packet.PLAYER_SHOP_EVENT_CLOSED)["reason"]),
-		Packet.PLAYER_SHOP_CLOSED_BY_OWNER,
+		int(Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
+		PlayerShopPackets.CLOSED_BY_OWNER,
 	)
 	assert_eq(Harness.first_op(replies[2], Packet.MINI_ROOM_BALLOON)["balloon"], { })
 	assert_false(harness.server.player_shops.is_in_shop(buyer))
@@ -436,7 +436,7 @@ func test_unsold_items_that_dont_fit_go_to_the_mailbox() -> void:
 	# The shells' own stack is full too, so nothing has room.
 	seller.character.inventory.tabs[ETC][shell_slot] = [Social.SNAIL_SHELL, 200]
 	Social.fill_tab(seller, ETC, Social.BLUE_SHELL)
-	var replies: Array = act(seller, Packet.PLAYER_SHOP_CLOSE)
+	var replies: Array = act(seller, PlayerShopPackets.CLOSE)
 	assert_eq(seller.character.mail.size(), 1)
 	var mail: Dictionary = seller.character.mail[0]
 	assert_eq(int(mail["type"]), Mail.TYPE_ITEM)
@@ -454,8 +454,8 @@ func test_a_hit_closes_the_owners_shop() -> void:
 	harness.tick()
 	assert_false(harness.server.player_shops.is_in_shop(seller))
 	assert_eq(
-		int(Social.event(Harness.take(buyer), EVENT, Packet.PLAYER_SHOP_EVENT_CLOSED)["reason"]),
-		Packet.PLAYER_SHOP_CLOSED_BY_OWNER,
+		int(Social.event(Harness.take(buyer), EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
+		PlayerShopPackets.CLOSED_BY_OWNER,
 	)
 
 

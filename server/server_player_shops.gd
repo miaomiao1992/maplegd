@@ -61,11 +61,11 @@ static func get_fee(amount: int) -> int:
 ## A request from [param session] ([constant Packet.PLAYER_SHOP]).
 func handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		Packet.PLAYER_SHOP_CREATE:
+		PlayerShopPackets.CREATE:
 			_create(session, message)
-		Packet.PLAYER_SHOP_ENTER:
+		PlayerShopPackets.ENTER:
 			_enter(session, int(message.get("shop_id", 0)))
-		Packet.PLAYER_SHOP_LEAVE:
+		PlayerShopPackets.LEAVE:
 			leave(session)
 		_:
 			var shop: Shop = _shop_of.get(session.character.id)
@@ -93,7 +93,7 @@ func leave(session: ClientSession) -> void:
 	if seat == 0:
 		_close(shop)
 		return
-	_remove_visitor(shop, seat, Packet.PLAYER_SHOP_LEFT)
+	_remove_visitor(shop, seat, PlayerShopPackets.LEFT)
 
 
 func _create(session: ClientSession, message: Dictionary) -> void:
@@ -104,13 +104,13 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 	var title: String = TextFilter.keep_typable(str(message.get("title", ""))).strip_edges().left(TITLE_LIMIT)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	if info == null or int(info.properties.get("personalShop", 0)) == 0:
-		_refuse(session, Packet.PLAYER_SHOP_NOT_HERE)
+		_refuse(session, PlayerShopPackets.NOT_HERE)
 		return
 	if (
 		not PlayerShops.PERMIT_LISTINGS.has(permit) or title.is_empty() or character.stats.hp <= 0
 		or is_in_shop(session) or _server.mini_rooms.is_in_room(session) or _server.trades.is_trading(session)
 	):
-		_refuse(session, Packet.PLAYER_SHOP_UNABLE)
+		_refuse(session, PlayerShopPackets.UNABLE)
 		return
 	var shop := Shop.new()
 	shop.id = _next_id
@@ -123,32 +123,39 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 	shop.seats[0] = session
 	_shops[shop.id] = shop
 	_shop_of[character.id] = shop
-	session.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_ENTERED, _describe_shop(shop, 0)))
+	session.send_to_client(
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_ENTERED, _describe_shop(shop, 0))
+	)
 	_send_balloon(shop)
 
 
 func _enter(session: ClientSession, shop_id: int) -> void:
 	var shop: Shop = _shops.get(shop_id)
 	if is_in_shop(session) or _server.mini_rooms.is_in_room(session) or _server.trades.is_trading(session):
-		_refuse(session, Packet.PLAYER_SHOP_UNABLE)
+		_refuse(session, PlayerShopPackets.UNABLE)
 		return
 	if shop == null or shop.field != session.field or shop.state != PlayerShops.OPEN:
-		_refuse(session, Packet.PLAYER_SHOP_CLOSED)
+		_refuse(session, PlayerShopPackets.CLOSED)
 		return
 	if session.character.stats.character_name in shop.banned:
-		_refuse(session, Packet.PLAYER_SHOP_BANNED)
+		_refuse(session, PlayerShopPackets.BANNED)
 		return
 	var seat: int = shop.seats.find(null)
 	if seat < 0:
-		_refuse(session, Packet.PLAYER_SHOP_FULL)
+		_refuse(session, PlayerShopPackets.FULL)
 		return
 	shop.seats[seat] = session
 	_shop_of[session.character.id] = shop
-	session.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_ENTERED, _describe_shop(shop, seat)))
+	session.send_to_client(
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_ENTERED, _describe_shop(shop, seat))
+	)
 	_send_others(
 		shop,
 		seat,
-		Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_SEAT, { "slot": seat, "user": _describe_user(shop, seat) }),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_SEAT,
+			{ "slot": seat, "user": _describe_user(shop, seat) },
+		),
 	)
 	_send_balloon(shop)
 
@@ -156,38 +163,41 @@ func _enter(session: ClientSession, shop_id: int) -> void:
 func _handle_in_shop(shop: Shop, seat: int, message: Dictionary) -> void:
 	var owner: bool = seat == 0
 	match int(message.get("action", -1)):
-		Packet.PLAYER_SHOP_CHAT:
+		PlayerShopPackets.CHAT:
 			var text: String = TextFilter.keep_typable(str(message.get("text", ""))).left(TEXT_LIMIT)
 			if not text.is_empty():
 				_send_all(
 					shop,
-					Packet.player_shop_event(
-						Packet.PLAYER_SHOP_EVENT_CHAT,
+					PlayerShopPackets.player_shop_event(
+						PlayerShopPackets.EVENT_CHAT,
 						{ "slot": seat, "name": shop.seats[seat].character.stats.character_name, "text": text },
 					),
 				)
-		Packet.PLAYER_SHOP_ADD:
+		PlayerShopPackets.ADD:
 			if owner:
 				_add_listing(shop, message)
-		Packet.PLAYER_SHOP_TAKE_BACK:
+		PlayerShopPackets.TAKE_BACK:
 			if owner and shop.state == PlayerShops.SETUP:
 				_take_back(shop, int(message.get("index", -1)))
-		Packet.PLAYER_SHOP_OPEN:
+		PlayerShopPackets.OPEN:
 			if owner and shop.state == PlayerShops.SETUP and not shop.listings.is_empty():
 				shop.state = PlayerShops.OPEN
-				_send_all(shop, Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_STATE, { "state": PlayerShops.OPEN }))
+				_send_all(
+					shop,
+					PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_STATE, { "state": PlayerShops.OPEN }),
+				)
 				_send_balloon(shop)
-		Packet.PLAYER_SHOP_CLOSE:
+		PlayerShopPackets.CLOSE:
 			if owner:
 				_close(shop)
-		Packet.PLAYER_SHOP_BUY:
+		PlayerShopPackets.BUY:
 			if not owner:
 				_buy(shop, seat, int(message.get("index", -1)), int(message.get("bundles", 0)))
-		Packet.PLAYER_SHOP_BAN:
+		PlayerShopPackets.BAN:
 			var target: int = int(message.get("slot", -1))
 			if owner and target > 0 and target < SEATS and shop.seats[target] != null:
 				shop.banned.append(shop.seats[target].character.stats.character_name)
-				_remove_visitor(shop, target, Packet.PLAYER_SHOP_BANNED)
+				_remove_visitor(shop, target, PlayerShopPackets.BANNED)
 
 
 ## Registers a listing from an inventory slot: bundles × items per bundle (equipment and rechargeables 1 × the whole
@@ -202,11 +212,11 @@ func _add_listing(shop: Shop, message: Dictionary) -> void:
 	var per_bundle: int = int(message.get("per_bundle", 1))
 	var price: int = int(message.get("price", 0))
 	if shop.state != PlayerShops.SETUP or shop.listings.size() >= shop.max_listings or slot <= 0 or held.is_empty():
-		_send_result(session, Packet.PLAYER_SHOP_RESULT_STATE)
+		_send_result(session, PlayerShopPackets.RESULT_STATE)
 		return
 	var item: ItemData = Assets.item(int(held[0]))
 	if item == null or not ServerTrades.is_tradable(item):
-		_send_result(session, Packet.PLAYER_SHOP_RESULT_CANT_TRADE)
+		_send_result(session, PlayerShopPackets.RESULT_CANT_TRADE)
 		return
 	if held.size() > 2 or ItemData.is_rechargeable(item.id):
 		bundles = 1
@@ -215,7 +225,7 @@ func _add_listing(shop: Shop, message: Dictionary) -> void:
 		bundles <= 0 or per_bundle <= 0 or per_bundle > PlayerShops.MAX_PER_BUNDLE
 		or bundles * per_bundle > int(held[1]) or price <= 0 or bundles * price > PlayerShops.MAX_TOTAL_PRICE
 	):
-		_send_result(session, Packet.PLAYER_SHOP_RESULT_STATE)
+		_send_result(session, PlayerShopPackets.RESULT_STATE)
 		return
 	var entry: Array = [item.id, per_bundle]
 	if held.size() > 2:
@@ -233,7 +243,7 @@ func _take_back(shop: Shop, index: int) -> void:
 		shop.listings.remove_at(index)
 		_send_listings(shop)
 	else:
-		_send_result(shop.seats[0], Packet.PLAYER_SHOP_RESULT_FULL)
+		_send_result(shop.seats[0], PlayerShopPackets.RESULT_FULL)
 
 
 ## A visitor buys [param bundles] of listing [param index]: it needs the mesos and the room; the owner gets the price
@@ -241,29 +251,29 @@ func _take_back(shop: Shop, index: int) -> void:
 func _buy(shop: Shop, seat: int, index: int, bundles: int) -> void:
 	var buyer: ClientSession = shop.seats[seat]
 	if shop.state != PlayerShops.OPEN or index < 0 or index >= shop.listings.size():
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_STATE)
+		_send_result(buyer, PlayerShopPackets.RESULT_STATE)
 		return
 	var listing: Dictionary = shop.listings[index]
 	if bundles <= 0 or bundles > int(listing["bundles"]):
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_SOLD_OUT)
+		_send_result(buyer, PlayerShopPackets.RESULT_SOLD_OUT)
 		return
 	var total: int = bundles * int(listing["price"])
 	if buyer.character.stats.meso < total:
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_NO_MESOS)
+		_send_result(buyer, PlayerShopPackets.RESULT_NO_MESOS)
 		return
 	var owner: ClientSession = shop.seats[0]
 	var received: int = total - get_fee(total)
 	if owner.character.stats.meso + received > ServerCharacter.MESO_CAP:
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_SELLER_CAP)
+		_send_result(buyer, PlayerShopPackets.RESULT_SELLER_CAP)
 		return
 	var item: Array = listing["item"]
 	var data: ItemData = Assets.item(int(item[0]))
 	if int(data.info.get("only", 0)) != 0 and buyer.character.inventory.has(data.id):
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_FULL)
+		_send_result(buyer, PlayerShopPackets.RESULT_FULL)
 		return
 	var bought: Dictionary = { "item": item, "bundles": bundles }
 	if not _give(buyer, bought):
-		_send_result(buyer, Packet.PLAYER_SHOP_RESULT_FULL)
+		_send_result(buyer, PlayerShopPackets.RESULT_FULL)
 		return
 	buyer.character.add_mesos(-total)
 	buyer.send_to_client(Packet.stat_changed(buyer.character.get_stat_values(["meso"])))
@@ -281,8 +291,8 @@ func _buy(shop: Shop, seat: int, index: int, bundles: int) -> void:
 		}
 	)
 	_send_listings(shop)
-	owner.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_SOLD, _describe_sold(shop)))
-	_send_result(buyer, Packet.PLAYER_SHOP_RESULT_BOUGHT)
+	owner.send_to_client(PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_SOLD, _describe_sold(shop)))
+	_send_result(buyer, PlayerShopPackets.RESULT_BOUGHT)
 
 
 ## Gives [param listing]'s remaining bundles to [param session]; false (and nothing given) when they don't fit.
@@ -306,11 +316,11 @@ func _remove_visitor(shop: Shop, seat: int, reason: int) -> void:
 	var visitor: ClientSession = shop.seats[seat]
 	shop.seats[seat] = null
 	_shop_of.erase(visitor.character.id)
-	visitor.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_CLOSED, { "reason": reason }))
+	visitor.send_to_client(PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": reason }))
 	_send_all(
 		shop,
-		Packet.player_shop_event(
-			Packet.PLAYER_SHOP_EVENT_SEAT,
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_SEAT,
 			{ "slot": seat, "user": { }, "name": visitor.character.stats.character_name },
 		),
 	)
@@ -326,9 +336,9 @@ func _close(shop: Shop) -> void:
 		if visitor != null and visitor.character != null:
 			_shop_of.erase(visitor.character.id)
 			visitor.send_to_client(
-				Packet.player_shop_event(
-					Packet.PLAYER_SHOP_EVENT_CLOSED,
-					{ "reason": Packet.PLAYER_SHOP_CLOSED_BY_OWNER },
+				PlayerShopPackets.player_shop_event(
+					PlayerShopPackets.EVENT_CLOSED,
+					{ "reason": PlayerShopPackets.CLOSED_BY_OWNER },
 				)
 			)
 	if owner != null and owner.character != null:
@@ -345,18 +355,20 @@ func _close(shop: Shop) -> void:
 					owner,
 				)
 		owner.send_to_client(
-			Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_CLOSED, { "reason": Packet.PLAYER_SHOP_LEFT })
+			PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": PlayerShopPackets.LEFT })
 		)
 		if shop.field != null:
 			shop.field.broadcast(MiniRoomPackets.mini_room_balloon(owner.character.id, { }))
 
 
 func _refuse(session: ClientSession, reason: int) -> void:
-	session.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_ENTER_FAILED, { "reason": reason }))
+	session.send_to_client(
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_ENTER_FAILED, { "reason": reason })
+	)
 
 
 func _send_result(session: ClientSession, result: int) -> void:
-	session.send_to_client(Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_RESULT, { "result": result }))
+	session.send_to_client(PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_RESULT, { "result": result }))
 
 
 func _send_all(shop: Shop, message: Dictionary) -> void:
@@ -374,7 +386,10 @@ func _send_others(shop: Shop, seat: int, message: Dictionary) -> void:
 func _send_listings(shop: Shop) -> void:
 	_send_all(
 		shop,
-		Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_LISTINGS, { "listings": shop.listings.duplicate(true) }),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_LISTINGS,
+			{ "listings": shop.listings.duplicate(true) },
+		),
 	)
 
 

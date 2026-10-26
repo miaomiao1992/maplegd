@@ -526,52 +526,19 @@ const CASH_SHOP_EVENT: int = CLONE_OP_BASE + 154
 const MAIL_LIST: int = CLONE_OP_BASE + 134
 const MAIL_RESULT: int = CLONE_OP_BASE + 135
 ## Mini rooms (social.md "Mini games"; [MiniRoomPackets]): a request ("action": CREATE "kind" "title" "private"
-## "password" "item_id" "board", ENTER "room_id" "password", LEAVE, CHAT "text", READY, START, MOVE "x" "y", FLIP "index",
-## TIME_OVER, FORFEIT, REQUEST / ANSWER "kind" ("accept"), EXPEL, LEAVE_AFTER), an event for the room's users
+## "password" "item_id" "board", ENTER "room_id" "password", LEAVE, CHAT "text", READY, START, MOVE "x" "y", FLIP
+## "index", TIME_OVER, FORFEIT, REQUEST / ANSWER "kind" ("accept"), EXPEL, LEAVE_AFTER), an event for the room's users
 ## ("action" EVENT_*) and the balloon over an owner for the map ("character_id", "balloon", {} for none).
 const MINI_ROOM: int = CLONE_OP_BASE + 136
 const MINI_ROOM_EVENT: int = CLONE_OP_BASE + 137
 const MINI_ROOM_BALLOON: int = CLONE_OP_BASE + 138
-## Player shops (social.md "Player shops and hired merchants"): a request ("action" PLAYER_SHOP_*: CREATE "slot"
-## "title", ENTER "shop_id", LEAVE, CHAT "text", ADD "tab" "slot" "bundles" "per_bundle" "price", TAKE_BACK "index",
-## OPEN, CLOSE, BUY "index" "bundles", BAN "slot") and an event ("action" PLAYER_SHOP_EVENT_*: ENTERED (the shop),
+## Player shops (social.md "Player shops and hired merchants"; [PlayerShopPackets]): a request ("action": CREATE
+## "slot" "title", ENTER "shop_id", LEAVE, CHAT "text", ADD "tab" "slot" "bundles" "per_bundle" "price", TAKE_BACK
+## "index", OPEN, CLOSE, BUY "index" "bundles", BAN "slot") and an event ("action" EVENT_*: ENTERED (the shop),
 ## ENTER_FAILED "reason", SEAT "slot" "user" ("name"), CLOSED "reason", CHAT "slot" "name" "text", LISTINGS
 ## "listings", STATE "state", SOLD "sold" "total_sales" "total_received", RESULT "result").
 const PLAYER_SHOP: int = CLONE_OP_BASE + 139
 const PLAYER_SHOP_EVENT: int = CLONE_OP_BASE + 140
-const PLAYER_SHOP_CREATE: int = 0
-const PLAYER_SHOP_ENTER: int = 1
-const PLAYER_SHOP_LEAVE: int = 2
-const PLAYER_SHOP_CHAT: int = 3
-const PLAYER_SHOP_ADD: int = 4
-const PLAYER_SHOP_TAKE_BACK: int = 5
-const PLAYER_SHOP_OPEN: int = 6
-const PLAYER_SHOP_CLOSE: int = 7
-const PLAYER_SHOP_BUY: int = 8
-const PLAYER_SHOP_BAN: int = 9
-const PLAYER_SHOP_EVENT_ENTERED: int = 0
-const PLAYER_SHOP_EVENT_ENTER_FAILED: int = 1
-const PLAYER_SHOP_EVENT_SEAT: int = 2
-const PLAYER_SHOP_EVENT_CLOSED: int = 3
-const PLAYER_SHOP_EVENT_CHAT: int = 4
-const PLAYER_SHOP_EVENT_LISTINGS: int = 5
-const PLAYER_SHOP_EVENT_STATE: int = 6
-const PLAYER_SHOP_EVENT_SOLD: int = 7
-const PLAYER_SHOP_EVENT_RESULT: int = 8
-const PLAYER_SHOP_UNABLE: int = 0
-const PLAYER_SHOP_NOT_HERE: int = 1
-const PLAYER_SHOP_CLOSED: int = 2
-const PLAYER_SHOP_FULL: int = 3
-const PLAYER_SHOP_BANNED: int = 4
-const PLAYER_SHOP_LEFT: int = 5
-const PLAYER_SHOP_CLOSED_BY_OWNER: int = 6
-const PLAYER_SHOP_RESULT_BOUGHT: int = 0
-const PLAYER_SHOP_RESULT_SOLD_OUT: int = 1
-const PLAYER_SHOP_RESULT_NO_MESOS: int = 2
-const PLAYER_SHOP_RESULT_SELLER_CAP: int = 3
-const PLAYER_SHOP_RESULT_FULL: int = 4
-const PLAYER_SHOP_RESULT_STATE: int = 5
-const PLAYER_SHOP_RESULT_CANT_TRADE: int = 6
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
 const FAME_RESULT_LOW_LEVEL: int = 2
@@ -1675,14 +1642,6 @@ static func fame_result(
 		"fame": new_fame,
 		"character_id": character_id,
 	}
-
-
-static func player_shop(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(PLAYER_SHOP, action, extra)
-
-
-static func player_shop_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(PLAYER_SHOP_EVENT, action, extra)
 
 
 static func buddy_request(action: int, extra: Dictionary = { }) -> Dictionary:

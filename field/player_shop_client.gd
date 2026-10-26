@@ -24,19 +24,19 @@ const SHOP_CLOSED: String = "The shop has been closed."
 const ENTERED_LINE: String = "%s has entered."
 const LEFT_LINE: String = "%s has left the room."
 const ERRORS: Dictionary[int, String] = {
-	Packet.PLAYER_SHOP_UNABLE: "You cannot do that while doing something else.",
-	Packet.PLAYER_SHOP_NOT_HERE: NOT_HERE,
-	Packet.PLAYER_SHOP_CLOSED: "The room is already closed.",
-	Packet.PLAYER_SHOP_FULL: "The store is already full.",
-	Packet.PLAYER_SHOP_BANNED: "You may not enter this room.",
+	PlayerShopPackets.UNABLE: "You cannot do that while doing something else.",
+	PlayerShopPackets.NOT_HERE: NOT_HERE,
+	PlayerShopPackets.CLOSED: "The room is already closed.",
+	PlayerShopPackets.FULL: "The store is already full.",
+	PlayerShopPackets.BANNED: "You may not enter this room.",
 }
 const RESULTS: Dictionary[int, String] = {
-	Packet.PLAYER_SHOP_RESULT_SOLD_OUT: "The item has been sold already.",
-	Packet.PLAYER_SHOP_RESULT_NO_MESOS: NOT_ENOUGH_MESOS,
-	Packet.PLAYER_SHOP_RESULT_SELLER_CAP: "You cannot do that right now.",
-	Packet.PLAYER_SHOP_RESULT_FULL: "Please check if your inventory is full or not.",
-	Packet.PLAYER_SHOP_RESULT_STATE: "Not available in the current state.",
-	Packet.PLAYER_SHOP_RESULT_CANT_TRADE: "This item cannot be traded.",
+	PlayerShopPackets.RESULT_SOLD_OUT: "The item has been sold already.",
+	PlayerShopPackets.RESULT_NO_MESOS: NOT_ENOUGH_MESOS,
+	PlayerShopPackets.RESULT_SELLER_CAP: "You cannot do that right now.",
+	PlayerShopPackets.RESULT_FULL: "Please check if your inventory is full or not.",
+	PlayerShopPackets.RESULT_STATE: "Not available in the current state.",
+	PlayerShopPackets.RESULT_CANT_TRADE: "This item cannot be traded.",
 }
 const TITLE_LIMIT: int = 50
 const SOLD_GAP: float = 1.0
@@ -71,7 +71,7 @@ func open_from_permit(slot: int, _item_id: int) -> void:
 		TITLE_LIMIT,
 		func(title: String) -> void:
 			if not title.is_empty():
-				send(Packet.player_shop(Packet.PLAYER_SHOP_CREATE, { "slot": slot, "title": title })),
+				send(PlayerShopPackets.player_shop(PlayerShopPackets.CREATE, { "slot": slot, "title": title })),
 	)
 
 
@@ -83,7 +83,7 @@ func _map_allows_shop() -> bool:
 ## A click on an open shop's balloon.
 func enter(balloon: Dictionary) -> void:
 	if not is_open():
-		send(Packet.player_shop(Packet.PLAYER_SHOP_ENTER, { "shop_id": int(balloon.get("room_id", 0)) }))
+		send(PlayerShopPackets.player_shop(PlayerShopPackets.ENTER, { "shop_id": int(balloon.get("room_id", 0)) }))
 
 
 ## An inventory item offered while setting up (double-clicked, or dropped on the window): the To Sell dialog.
@@ -101,8 +101,8 @@ func offer_item(tab: int, slot: int, at: Vector2) -> void:
 	dialog.confirmed.connect(
 		func(bundles: int, per_bundle: int, price: int) -> void:
 			send(
-				Packet.player_shop(
-					Packet.PLAYER_SHOP_ADD,
+				PlayerShopPackets.player_shop(
+					PlayerShopPackets.ADD,
 					{ "tab": tab, "slot": slot, "bundles": bundles, "per_bundle": per_bundle, "price": price },
 				)
 			),
@@ -122,16 +122,16 @@ func register(router: MessageRouter) -> void:
 ## A player-shop event.
 func _on_player_shop_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
-	if action == Packet.PLAYER_SHOP_EVENT_ENTERED:
+	if action == PlayerShopPackets.EVENT_ENTERED:
 		_open(message)
 		return
-	if action == Packet.PLAYER_SHOP_EVENT_ENTER_FAILED:
-		hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[Packet.PLAYER_SHOP_UNABLE]))
+	if action == PlayerShopPackets.EVENT_ENTER_FAILED:
+		hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[PlayerShopPackets.UNABLE]))
 		return
 	if not is_open():
 		return
 	match action:
-		Packet.PLAYER_SHOP_EVENT_SEAT:
+		PlayerShopPackets.EVENT_SEAT:
 			var slot: int = int(message.get("slot", 0))
 			var users: Array = _window.users.duplicate()
 			var user: Dictionary = message.get("user", { })
@@ -142,28 +142,28 @@ func _on_player_shop_event(message: Dictionary) -> void:
 				_window.add_system_line(LEFT_LINE % str(message.get("name", before.get("name", ""))))
 			else:
 				_window.add_system_line(ENTERED_LINE % str(user.get("name", "")))
-		Packet.PLAYER_SHOP_EVENT_CLOSED:
+		PlayerShopPackets.EVENT_CLOSED:
 			var reason: int = int(message.get("reason", 0))
 			_close()
-			if reason == Packet.PLAYER_SHOP_CLOSED_BY_OWNER:
+			if reason == PlayerShopPackets.CLOSED_BY_OWNER:
 				hud.show_notice(SHOP_CLOSED)
-			elif reason == Packet.PLAYER_SHOP_BANNED:
-				hud.show_notice(ERRORS[Packet.PLAYER_SHOP_BANNED])
-		Packet.PLAYER_SHOP_EVENT_CHAT:
+			elif reason == PlayerShopPackets.BANNED:
+				hud.show_notice(ERRORS[PlayerShopPackets.BANNED])
+		PlayerShopPackets.EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if not is_blacklisted(sender):
 				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_chat_line(int(message.get("slot", 0)), sender, str(message.get("text", "")))
-		Packet.PLAYER_SHOP_EVENT_LISTINGS:
+		PlayerShopPackets.EVENT_LISTINGS:
 			_window.set_listings(message.get("listings", []))
-		Packet.PLAYER_SHOP_EVENT_STATE:
+		PlayerShopPackets.EVENT_STATE:
 			_window.state = int(message.get("state", PlayerShops.SETUP))
 			_window.refresh()
-		Packet.PLAYER_SHOP_EVENT_SOLD:
+		PlayerShopPackets.EVENT_SOLD:
 			_sold_log = message.duplicate()
 			if is_instance_valid(_sold_window):
 				_sold_window.set_sold(_sold_log)
-		Packet.PLAYER_SHOP_EVENT_RESULT:
+		PlayerShopPackets.EVENT_RESULT:
 			var text: String = RESULTS.get(int(message.get("result", 0)), "")
 			if not text.is_empty():
 				hud.show_notice(text)
@@ -191,7 +191,7 @@ func _open(message: Dictionary) -> void:
 		func(index: int) -> void:
 			if _window.own_seat == 0:
 				if _window.state == PlayerShops.SETUP:
-					send(Packet.player_shop(Packet.PLAYER_SHOP_TAKE_BACK, { "index": index }))
+					send(PlayerShopPackets.player_shop(PlayerShopPackets.TAKE_BACK, { "index": index }))
 			else:
 				_buy(index),
 	)
@@ -227,17 +227,17 @@ func _on_button(button_name: String) -> void:
 			hud.ask_yes_no(
 				ASK_OPEN,
 				func() -> void:
-					send(Packet.player_shop(Packet.PLAYER_SHOP_OPEN)),
+					send(PlayerShopPackets.player_shop(PlayerShopPackets.OPEN)),
 			)
 		"storeclose":
 			hud.ask_yes_no(
 				ASK_CLOSE,
 				func() -> void:
-					send(Packet.player_shop(Packet.PLAYER_SHOP_CLOSE))
+					send(PlayerShopPackets.player_shop(PlayerShopPackets.CLOSE))
 					_close(),
 			)
 		"leave":
-			send(Packet.player_shop(Packet.PLAYER_SHOP_LEAVE))
+			send(PlayerShopPackets.player_shop(PlayerShopPackets.LEAVE))
 			_close()
 		"buy":
 			if _window.selected >= 0:
@@ -251,7 +251,7 @@ func _on_button(button_name: String) -> void:
 				hud.ask_yes_no(
 					ASK_BAN % user["name"],
 					func() -> void:
-						send(Packet.player_shop(Packet.PLAYER_SHOP_BAN, { "slot": seat })),
+						send(PlayerShopPackets.player_shop(PlayerShopPackets.BAN, { "slot": seat })),
 				)
 
 
@@ -276,13 +276,13 @@ func _buy(index: int) -> void:
 	var bundles: int = int(listing["bundles"])
 	var price: int = int(listing["price"])
 	if bundles <= 0:
-		hud.show_notice(RESULTS[Packet.PLAYER_SHOP_RESULT_SOLD_OUT])
+		hud.show_notice(RESULTS[PlayerShopPackets.RESULT_SOLD_OUT])
 		return
 	var send_buy: Callable = func(count: int) -> void:
 		if count * price > field.player_stats.meso:
 			hud.show_notice(NOT_ENOUGH_MESOS)
 			return
-		send(Packet.player_shop(Packet.PLAYER_SHOP_BUY, { "index": index, "bundles": count }))
+		send(PlayerShopPackets.player_shop(PlayerShopPackets.BUY, { "index": index, "bundles": count }))
 	if bundles * per_bundle == 1:
 		hud.ask_yes_no(
 			ASK_BUY_ONE,
@@ -315,4 +315,4 @@ func _send_chat(text: String) -> void:
 		ChatThrottle.Verdict.REFUSED:
 			hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
 		ChatThrottle.Verdict.SEND:
-			send(Packet.player_shop(Packet.PLAYER_SHOP_CHAT, { "text": text }))
+			send(PlayerShopPackets.player_shop(PlayerShopPackets.CHAT, { "text": text }))
