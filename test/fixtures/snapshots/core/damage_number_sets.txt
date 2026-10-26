@@ -1,0 +1,5 @@
+{
+"digits": ["NoBlue0", "NoBlue1", "NoCri0", "NoCri1", "NoRed0", "NoRed1", "NoViolet0", "NoViolet1"],
+"guards": ["NoRed0", "NoViolet0"],
+"misses": ["NoRed0", "NoViolet0"]
+}

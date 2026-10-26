@@ -1,0 +1,10 @@
+{
+"choose": 8,
+"give": 54,
+"journal": 6,
+"points": 5,
+"random": 4,
+"read": 1,
+"slots": 1,
+"storage": 1
+}

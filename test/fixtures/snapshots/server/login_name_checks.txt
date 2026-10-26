@@ -1,0 +1,7 @@
+{
+"Bad Name": 2,
+"Hero": 0,
+"IlIlI": 2,
+"ThirteenChars": 2,
+"abc": 2
+}

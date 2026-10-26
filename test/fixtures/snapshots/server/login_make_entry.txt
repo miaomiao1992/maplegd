@@ -1,0 +1,15 @@
+{
+"gender": 1,
+"id": 4,
+"job": 100,
+"level": 15,
+"look": [["", 2002], ["", 12002], ["Face", 21000], ["Hair", 31000], ["Weapon", 1302000]],
+"map_id": 10001000,
+"name": "Hero",
+"reserved_at": 1700000000,
+"stats": {
+"gender": 1,
+"job": 100,
+"level": 15
+}
+}

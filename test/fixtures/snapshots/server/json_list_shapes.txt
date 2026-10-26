@@ -1,0 +1,24 @@
+{
+"beauty_lists.json": {
+"creation": 2,
+"eye_colors": "float",
+"face": 2,
+"hair": 2,
+"hair_colors": "float",
+"skins": 7,
+"source": "String"
+},
+"craft_recipes.json": {
+"recipes": 366,
+"source": "String"
+},
+"crates.json": {
+"5222000": 50,
+"5222001": 50,
+"5222100": 26
+},
+"recurring_quest_groups.json": {
+"groups": 5,
+"source": "String"
+}
+}

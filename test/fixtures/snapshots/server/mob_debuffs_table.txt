@@ -1,0 +1,36 @@
+{
+1201004: {
+"stats": [[8, "speed"], [3, "x"]]
+},
+2101002: {
+"stats": [[8, "speed"], [7, "-x"]]
+},
+2201002: {
+"stats": [[8, "speed"], [7, "-x"]]
+},
+2201003: {
+"stats": [[8, "speed"]]
+},
+2201004: {
+"duration": "time_ms",
+"prop": true,
+"stats": [[20, 1]]
+},
+3100001: {
+"prop": true,
+"stats": [[8, "speed"]]
+},
+3101005: {
+"prop": true,
+"stats": [[20, 1]]
+},
+3200001: {
+"prop": true,
+"stats": [[8, "speed"]]
+},
+4201002: {
+"duration": "subTime",
+"prop": true,
+"stats": [[20, 1]]
+}
+}
