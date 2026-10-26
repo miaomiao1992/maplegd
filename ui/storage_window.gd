@@ -91,6 +91,16 @@ var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click: String = ""
 
 
+var _repaint_queued: bool = false
+
+
+## Makes the layer's nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_add_content.call_deferred()
+
+
 static func create() -> StorageWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	if ResourceLoader.exists(path):
@@ -132,7 +142,6 @@ func _ready() -> void:
 	add_child(_canvas)
 	var image: Node = get_node_or_null(ROOT)
 	move_child(_canvas, image.get_index() + 1 if image != null else 0)
-	_canvas.draw.connect(_draw_content)
 	var buttons: Dictionary = {"button_get": _get_item, "button_put": _put_item, "button_sort": _sort,
 			"button_exit": close_requested.emit, "button_outCoin": _withdraw_mesos, "button_InCoin": _deposit_mesos}
 	for button: String in buttons:
@@ -140,7 +149,7 @@ func _ready() -> void:
 		if node != null:
 			node.pressed.connect(buttons[button])
 	for bar: StringName in [&"GetScroll", &"PutScroll"]:
-		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _canvas.queue_redraw())
+		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _queue_repaint())
 	# The NPC faces right at "npc_cb", the character left at "avatar_cb" (ui-drawing.md "Storage behavior").
 	ShopWindow.add_figures(self, npc_id, &"stand", Vector2(layout.get_vector(ROOT + "/vector:npc_cb")), avatar_parts,
 			Vector2(layout.get_vector(ROOT + "/vector:avatar_cb")))
@@ -168,7 +177,7 @@ func refresh() -> void:
 	@warning_ignore("integer_division")
 	var put_rows: int = (ItemWindow.get_slot_count(PUT_TABS[_put_tab]) + COLUMNS - 1) / COLUMNS
 	put_scroll.set_range(put_rows, ROWS, put_scroll.first)
-	_canvas.queue_redraw()
+	_queue_repaint()
 
 
 ## A storage result arrived: contents replace the shown ones; failures say why.
@@ -200,12 +209,14 @@ func _get_slot_origin(grid: String, cell: int) -> Vector2:
 
 
 ## Draws the rows, tabs and texts on the overlay (above the image, below the buttons).
-func _draw_content() -> void:
+func _add_content() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if layout == null:
 		return
-	_draw_tab("get", 0, true)
+	_add_tab("get", 0, true)
 	for tab: int in PUT_TABS.size():
-		_draw_tab("put", tab, tab == _put_tab)
+		_add_tab("put", tab, tab == _put_tab)
 	var list: Array = _get_stored_list()
 	var first_get: int = (get_node(^"GetScroll") as UiScrollBar).first * COLUMNS
 	var disabled: SpriteData = layout.get_canvas(ROOT + "/disabled")
@@ -214,14 +225,14 @@ func _draw_content() -> void:
 		var at: Vector2 = _get_slot_origin("gridGet_lt", cell)
 		if index >= slots:
 			if disabled != null:
-				_canvas.draw_texture(disabled.texture, at)
+				UiNodeCanvas.texture(_canvas, disabled.texture, at)
 			continue
 		if index >= list.size():
 			continue
 		if index == _get_selected:
-			_canvas.draw_rect(Rect2(at, SLOT_SIZE), SELECTED_FILL)
+			UiNodeCanvas.rect(_canvas, Rect2(at, SLOT_SIZE), SELECTED_FILL)
 		var entry: Array = list[index][2]
-		_draw_slot(int(entry[0]), int(entry[1]), at)
+		_add_slot(int(entry[0]), int(entry[1]), at)
 	var held: Dictionary = inventory.get(PUT_TABS[_put_tab], {}) if inventory != null else {}
 	var first_put: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS
 	for cell: int in COLUMNS * ROWS:
@@ -230,21 +241,21 @@ func _draw_content() -> void:
 		if not held.has(slot):
 			continue
 		if slot == _put_selected:
-			_canvas.draw_rect(Rect2(at, SLOT_SIZE), SELECTED_FILL)
-		_draw_slot(int(held[slot][0]), int(held[slot][1]), at)
+			UiNodeCanvas.rect(_canvas, Rect2(at, SLOT_SIZE), SELECTED_FILL)
+		_add_slot(int(held[slot][0]), int(held[slot][1]), at)
 	var font: Font = Assets.ui_font(MESO_FONT_SIZE, false, "tahoma")
 	if font != null:
-		_draw_right(font, ShopWindow.format_number(stored_mesos), Vector2(layout.get_vector(ROOT + "/vector:trunkMeso")))
-		_draw_right(font, ShopWindow.format_number(stats.meso if stats != null else 0),
+		_add_right(font, ShopWindow.format_number(stored_mesos), Vector2(layout.get_vector(ROOT + "/vector:trunkMeso")))
+		_add_right(font, ShopWindow.format_number(stats.meso if stats != null else 0),
 				Vector2(layout.get_vector(ROOT + "/vector:myMeso")))
 
 
 ## Draws tab [param index] of tab control [param control] ("get" / "put"), selected or not.
-func _draw_tab(control: String, index: int, selected: bool) -> void:
+func _add_tab(control: String, index: int, selected: bool) -> void:
 	var piece: SpriteData = layout.get_canvas("%s/tab:%s/%s/%d" % [ROOT, control, "selected" if selected else "normal",
 			index])
 	if piece != null:
-		_canvas.draw_texture(piece.texture, _get_tab_at(control, index, selected))
+		UiNodeCanvas.texture(_canvas, piece.texture, _get_tab_at(control, index, selected))
 
 
 ## Where a tab of a "tab:" control is drawn: the control's "lt" plus the tab's offset from the first tab (the canvas
@@ -260,24 +271,23 @@ func _get_tab_at(control: String, index: int, selected: bool) -> Vector2:
 
 
 ## The icon at (x, y + 32) − origin and the count at (x, y + 20), equipment's "1" too (live screenshots 2026-10-22).
-func _draw_slot(item_id: int, count: int, at: Vector2) -> void:
+func _add_slot(item_id: int, count: int, at: Vector2) -> void:
 	var icon: SpriteData = ItemSlot.get_icon(item_id)
 	if icon != null:
-		_canvas.draw_texture(icon.texture, at + Vector2(0, 32) - Vector2(icon.origin))
+		UiNodeCanvas.texture(_canvas, icon.texture, at + Vector2(0, 32) - Vector2(icon.origin))
 	var basic: UiLayoutData = Assets.ui_layout(ItemSlot.BASIC_UI)
 	var x: float = at.x
 	for digit: String in str(count) if basic != null else "":
 		var sprite: SpriteData = basic.get_canvas("%s/%s" % [ItemSlot.COUNT_DIGITS, digit])
 		if sprite != null:
-			_canvas.draw_texture(sprite.texture, Vector2(x, at.y + 20) - Vector2(sprite.origin))
+			UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(x, at.y + 20) - Vector2(sprite.origin))
 			x += sprite.texture.get_width()
 
 
 ## Draws [param text] in black ending at [param right_top]'s x, its top at its y.
-func _draw_right(font: Font, text: String, right_top: Vector2) -> void:
+func _add_right(font: Font, text: String, right_top: Vector2) -> void:
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
-	_canvas.draw_string(font, Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE, Color.BLACK)
+	UiNodeCanvas.text(_canvas, font, Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)), text, MESO_FONT_SIZE, Color.BLACK)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -304,7 +314,7 @@ func _gui_input(event: InputEvent) -> void:
 		var bar: UiScrollBar = get_node(^"PutScroll" if put_side else ^"GetScroll")
 		var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 		bar.set_range(bar.total, bar.page, clampi(bar.first + step, 0, bar.get_last_first()))
-		_canvas.queue_redraw()
+		_queue_repaint()
 		accept_event()
 		return
 	if click.button_index != MOUSE_BUTTON_LEFT:
@@ -332,7 +342,7 @@ func _gui_input(event: InputEvent) -> void:
 		_put_selected = slot if inventory.get(PUT_TABS[_put_tab], {}).has(slot) else -1
 		if _put_selected >= 0 and _is_double_click("put%d" % slot, now):
 			_put_item()
-	_canvas.queue_redraw()
+	_queue_repaint()
 
 
 func _is_double_click(key: String, now: int) -> bool:

@@ -142,6 +142,16 @@ var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 
 
+var _repaint_queued: bool = false
+
+
+## Makes the layer's nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_add_content.call_deferred()
+
+
 static func create() -> ShopWindow:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	if ResourceLoader.exists(path):
@@ -199,7 +209,6 @@ func _ready() -> void:
 	add_child(_canvas)
 	var image: Node = get_node_or_null(ROOT)
 	move_child(_canvas, image.get_index() + 1 if image != null else 0)
-	_canvas.draw.connect(_draw_content)
 	(get_node(^"Buy") as TextureButton).pressed.connect(_buy)
 	(get_node(^"Sell") as TextureButton).pressed.connect(_sell)
 	(get_node(^"Exit") as TextureButton).pressed.connect(close_requested.emit)
@@ -259,7 +268,7 @@ func refresh() -> void:
 		var entry: Array = items[index][1] if index < items.size() else []
 		var button: TextureButton = get_node("Recharge%d" % (row + 1))
 		button.visible = not entry.is_empty() and _get_recharge_cost(entry) > 0
-	_canvas.queue_redraw()
+	_queue_repaint()
 
 
 ## A shop result arrived: the next request may go out; failures say why.
@@ -310,17 +319,19 @@ func _get_recharge_cost(entry: Array) -> int:
 
 
 ## Draws the rows, tabs and texts on the overlay (above the image, below the buttons).
-func _draw_content() -> void:
+func _add_content() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if layout == null:
 		return
 	# A citizenship town's shop shows the town's background (characters.md "Citizenship" 7).
 	if town_background != 0:
-		_draw_piece("%s/citizenshipBackgrnd/%d" % [ROOT, town_background], Vector2.ZERO)
-	_draw_piece("%s/TabBuy/%s/0" % [ROOT, "enabled" if _buy_tab == BUY_TAB_ALL else "disabled"], Vector2.ZERO)
+		_add_piece("%s/citizenshipBackgrnd/%d" % [ROOT, town_background], Vector2.ZERO)
+	_add_piece("%s/TabBuy/%s/0" % [ROOT, "enabled" if _buy_tab == BUY_TAB_ALL else "disabled"], Vector2.ZERO)
 	if not buy_back.is_empty():
-		_draw_piece("%s/TabBuy/%s/4" % [ROOT, "enabled" if _buy_tab == BUY_TAB_BACK else "disabled"], Vector2.ZERO)
+		_add_piece("%s/TabBuy/%s/4" % [ROOT, "enabled" if _buy_tab == BUY_TAB_BACK else "disabled"], Vector2.ZERO)
 	for tab: int in SELL_TABS.size():
-		_draw_piece("%s/TabSell/%s/%d" % [ROOT, "enabled" if tab == _sell_tab else "disabled", tab], Vector2.ZERO)
+		_add_piece("%s/TabSell/%s/%d" % [ROOT, "enabled" if tab == _sell_tab else "disabled", tab], Vector2.ZERO)
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var meso_icon: SpriteData = layout.get_canvas(ROOT + "/meso")
 	var first_buy: int = (get_node(^"BuyScroll") as UiScrollBar).first
@@ -333,20 +344,20 @@ func _draw_content() -> void:
 		var y: int = _row_y(row)
 		var selected: bool = index == _buy_selected
 		if selected:
-			_draw_piece(ROOT + "/select", Vector2(BUY_SELECT_X, y), true)
-		_draw_item_icon(int(good["item_id"]), Vector2(BUY_ICON_X, y + 34))
+			_add_piece(ROOT + "/select", Vector2(BUY_SELECT_X, y), true)
+		_add_item_icon(int(good["item_id"]), Vector2(BUY_ICON_X, y + 34))
 		if int(good.get("count", 1)) > 1:
-			_draw_count(int(good["count"]), Vector2(BUY_LEFT, y + 20))
+			_add_count(int(good["count"]), Vector2(BUY_LEFT, y + 20))
 		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
-		_draw_text(font, FONT_SIZE, _cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
+		_add_text(font, FONT_SIZE, _cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
 				Vector2(BUY_NAME_X, y + 2), color)
 		if meso_icon != null:
-			_canvas.draw_texture(meso_icon.texture, Vector2(BUY_NAME_X, y + 20))
-		_draw_buy_price(font, good, y, color)
+			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(BUY_NAME_X, y + 20))
+		_add_buy_price(font, good, y, color)
 		if good.has("locked_town") or good.has("locked_grade"):
 			var lock: SpriteData = layout.get_canvas(ROOT + "/icon/lock")
 			if lock != null:
-				_canvas.draw_texture(lock.texture, Vector2(LOCK_X, y) - Vector2(lock.origin))
+				UiNodeCanvas.texture(_canvas, lock.texture, Vector2(LOCK_X, y) - Vector2(lock.origin))
 	var items: Array = _get_sell_items()
 	var first_sell: int = (get_node(^"SellScroll") as UiScrollBar).first
 	for row: int in ROWS:
@@ -358,46 +369,46 @@ func _draw_content() -> void:
 		var y: int = _row_y(row)
 		var selected: bool = index == _sell_selected
 		if selected:
-			_draw_piece(ROOT + "/select", Vector2(SELL_SELECT_X, y), true)
-		_draw_item_icon(item_id, Vector2(SELL_ICON_X, y + 34))
+			_add_piece(ROOT + "/select", Vector2(SELL_SELECT_X, y), true)
+		_add_item_icon(item_id, Vector2(SELL_ICON_X, y + 34))
 		if ItemData.get_tab(item_id) != ItemData.Tab.EQUIP:
-			_draw_count(int(entry[1]), Vector2(SELL_COUNT_X, y + 20))
+			_add_count(int(entry[1]), Vector2(SELL_COUNT_X, y + 20))
 		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
 		var recharge: int = _get_recharge_cost(entry)
 		var name_width: int = NAME_WIDTH - (30 + 2 if recharge > 0 else 0)
-		_draw_text(font, FONT_SIZE, _cut(font, _get_item_name(item_id), name_width), Vector2(SELL_NAME_X, y + 2), color)
+		_add_text(font, FONT_SIZE, _cut(font, _get_item_name(item_id), name_width), Vector2(SELL_NAME_X, y + 2), color)
 		if meso_icon != null:
-			_canvas.draw_texture(meso_icon.texture, Vector2(SELL_NAME_X, y + 20))
+			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(SELL_NAME_X, y + 20))
 		var item: ItemData = Assets.item(item_id)
 		var unit: int = item.get_sell_price(int(entry[1]) if ItemData.is_rechargeable(item_id) else 1) \
 				if item != null else 0
-		_draw_text(font, FONT_SIZE, format_number(unit) + MESOS_SUFFIX, Vector2(SELL_PRICE_X, y + 20), color)
+		_add_text(font, FONT_SIZE, format_number(unit) + MESOS_SUFFIX, Vector2(SELL_PRICE_X, y + 20), color)
 		if recharge > 0:
 			var text: String = RECHARGE_TEXT % recharge
 			var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if font else 0.0
-			_draw_text(font, FONT_SIZE, text, Vector2(RECHARGE_RIGHT - width, y + 20), color)
+			_add_text(font, FONT_SIZE, text, Vector2(RECHARGE_RIGHT - width, y + 20), color)
 	var meso_font: Font = Assets.ui_font(MESO_FONT_SIZE, false, "tahoma")
 	if meso_font != null and stats != null:
 		var mesos: String = format_number(stats.meso)
 		var meso_width: float = meso_font.get_string_size(mesos, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
-		_draw_text(meso_font, MESO_FONT_SIZE, mesos, Vector2(MESO_RIGHT - meso_width, MESO_TOP), NORMAL_COLOR)
+		_add_text(meso_font, MESO_FONT_SIZE, mesos, Vector2(MESO_RIGHT - meso_width, MESO_TOP), NORMAL_COLOR)
 
 
 ## Draws image piece [param path] at −its origin, or at [param at] when [param placed].
-func _draw_piece(path: String, at: Vector2, placed: bool = false) -> void:
+func _add_piece(path: String, at: Vector2, placed: bool = false) -> void:
 	var piece: SpriteData = layout.get_canvas(path)
 	if piece != null:
-		_canvas.draw_texture(piece.texture, at if placed else -Vector2(piece.origin))
+		UiNodeCanvas.texture(_canvas, piece.texture, at if placed else -Vector2(piece.origin))
 
 
-func _draw_item_icon(item_id: int, anchor: Vector2) -> void:
+func _add_item_icon(item_id: int, anchor: Vector2) -> void:
 	var icon: SpriteData = ItemSlot.get_icon(item_id)
 	if icon != null:
-		_canvas.draw_texture(icon.texture, anchor - Vector2(icon.origin))
+		UiNodeCanvas.texture(_canvas, icon.texture, anchor - Vector2(icon.origin))
 
 
 ## Draws [param count] in Basic's ItemNo digits from [param at].
-func _draw_count(count: int, at: Vector2) -> void:
+func _add_count(count: int, at: Vector2) -> void:
 	var basic: UiLayoutData = Assets.ui_layout(ItemSlot.BASIC_UI)
 	if basic == null:
 		return
@@ -405,15 +416,14 @@ func _draw_count(count: int, at: Vector2) -> void:
 	for digit: String in str(count):
 		var sprite: SpriteData = basic.get_canvas("%s/%s" % [ItemSlot.COUNT_DIGITS, digit])
 		if sprite != null:
-			_canvas.draw_texture(sprite.texture, Vector2(x, at.y) - Vector2(sprite.origin))
+			UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(x, at.y) - Vector2(sprite.origin))
 			x += sprite.texture.get_width()
 
 
 ## Draws one line of [param text] from its top-left [param at].
-func _draw_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
+func _add_text(font: Font, font_size: int, text: String, at: Vector2, color: Color) -> void:
 	if font != null:
-		_canvas.draw_string(font, at + Vector2(0, font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-				color)
+		UiNodeCanvas.text(_canvas, font, at + Vector2(0, font.get_ascent(font_size)), text, font_size, color)
 
 
 static func _get_item_name(item_id: int) -> String:
@@ -507,7 +517,7 @@ func _gui_input(event: InputEvent) -> void:
 			_sell_selected = index
 			if _is_double_click("sell%d" % index, now):
 				_sell()
-	_canvas.queue_redraw()
+	_queue_repaint()
 
 
 func _is_double_click(key: String, now: int) -> bool:
@@ -588,24 +598,23 @@ func _buy() -> void:
 
 
 ## A buy row's price: plain, or (citizen discount) the original struck through, the arrow and the new price.
-func _draw_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
+func _add_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
 	var price: int = int(good["price"])
 	var base: int = int(good.get("base_price", price))
 	if base == price or font == null:
-		_draw_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20), color)
+		_add_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(BUY_PRICE_X, y + 20), color)
 		return
 	var original: String = format_number(base) + MESOS_SUFFIX
 	var width: float = font.get_string_size(original, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	_draw_text(font, FONT_SIZE, original, Vector2(BUY_PRICE_X, y + 20), color)
-	_canvas.draw_line(Vector2(BUY_PRICE_X, y + 20 + STRIKE_DROP + 0.5), Vector2(BUY_PRICE_X + width, y + 20 + STRIKE_DROP
-			+ 0.5), STRIKE_COLOR, 1.0)
+	_add_text(font, FONT_SIZE, original, Vector2(BUY_PRICE_X, y + 20), color)
+	UiNodeCanvas.rect(_canvas, Rect2(BUY_PRICE_X, y + 20 + STRIKE_DROP, width, 1), STRIKE_COLOR)
 	var arrow: SpriteData = layout.get_canvas(ROOT + "/arrow")
 	var arrow_x: float = BUY_PRICE_X + 5 + width
 	var arrow_width: float = 0.0
 	if arrow != null:
-		_canvas.draw_texture(arrow.texture, Vector2(arrow_x, y + 20) - Vector2(arrow.origin))
+		UiNodeCanvas.texture(_canvas, arrow.texture, Vector2(arrow_x, y + 20) - Vector2(arrow.origin))
 		arrow_width = arrow.texture.get_width()
-	_draw_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
+	_add_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
 			color)
 
 
