@@ -46,7 +46,7 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 	var session: ClientSession = harness.join("Target", Helpers.EMPTY_HOUSE)
 	var watcher: ClientSession = harness.join("Watcher", Helpers.EMPTY_HOUSE)
 	harness.step(session)
-	var hit: Dictionary = Packet.user_hit(12, Packet.HIT_RESULT_HIT, 1, -1)
+	var hit: Dictionary = CombatPackets.user_hit(12, Packet.HIT_RESULT_HIT, 1, -1)
 	harness.send(session, hit)
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 38 })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 38)
@@ -59,8 +59,8 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 
 func test_missed_and_guarded_hits_take_nothing() -> void:
 	var session: ClientSession = harness.join("Dodger", Helpers.EMPTY_HOUSE)
-	harness.send(session, Packet.user_hit(0, Packet.HIT_RESULT_MISS))
-	harness.send(session, Packet.user_hit(0, Packet.HIT_RESULT_GUARD))
+	harness.send(session, CombatPackets.user_hit(0, Packet.HIT_RESULT_MISS))
+	harness.send(session, CombatPackets.user_hit(0, Packet.HIT_RESULT_GUARD))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 50)
 
@@ -68,7 +68,7 @@ func test_missed_and_guarded_hits_take_nothing() -> void:
 func test_god_mode_takes_no_damage() -> void:
 	var session: ClientSession = harness.join("God", Helpers.EMPTY_HOUSE)
 	session.character.dev.god_mode = true
-	harness.send(session, Packet.user_hit(500))
+	harness.send(session, CombatPackets.user_hit(500))
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 50)
 
@@ -85,7 +85,7 @@ func test_magic_guard_moves_part_of_the_damage_to_mp() -> void:
 	)
 	var hp: int = session.character.stats.hp
 	var mp: int = session.character.stats.mp
-	harness.send(session, Packet.user_hit(20))
+	harness.send(session, CombatPackets.user_hit(20))
 	var replies: Array[Dictionary] = harness.step(session)
 	# 80 % of 20 comes off MP.
 	assert_eq(session.character.stats.hp, hp - 4)
@@ -97,7 +97,7 @@ func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
 	var needed: int = harness.server.exp_table.get_exp_to_next(10)
 	var session: ClientSession = _veteran("Unlucky", Helpers.EMPTY_HOUSE, needed - 1)
 	session.character.stats.temporary.set_stat(TemporaryStats.SPEED, 10, 1002, 600000)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	# floor(EXP to the next level × (5 + 20 / LUK 4) / 100) = 10 % of it.
 	var lost: int = int(floorf(needed * 10.0 / 100.0))
@@ -120,7 +120,7 @@ func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
 
 func test_death_loss_never_goes_below_zero_exp() -> void:
 	var session: ClientSession = _veteran("Broke", Helpers.EMPTY_HOUSE, 3)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.experience, 0)
 	assert_true(CharacterPackets.exp_changed(-3) in replies)
@@ -128,7 +128,7 @@ func test_death_loss_never_goes_below_zero_exp() -> void:
 
 func test_death_in_a_town_loses_nothing() -> void:
 	var session: ClientSession = _veteran("Townie", Helpers.MUSHROOM_EAST, 100)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.experience, 100)
 	assert_eq(
@@ -145,7 +145,7 @@ func test_no_exp_loss_field_limit_protects() -> void:
 		{ SAFETY_CHARM: 1 },
 	)
 	_set_map_rules(session, MapInfoData.FieldLimit.NO_EXP_LOSS, false)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	harness.step(session)
 	assert_eq(session.character.stats.experience, 100)
 	assert_eq(
@@ -158,7 +158,7 @@ func test_no_exp_loss_field_limit_protects() -> void:
 
 func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 	var session: ClientSession = _veteran("Charmed", Helpers.EMPTY_HOUSE, 100, { SAFETY_CHARM: 2 })
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		CharacterPackets.stat_changed({ "hp": 0 }),
@@ -180,7 +180,7 @@ func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 
 func test_revive_goes_to_the_return_map_with_50_hp() -> void:
 	var session: ClientSession = _veteran("Revived", Helpers.EMPTY_HOUSE, 0)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	harness.step(session)
 	harness.send(session, TransferPackets.revive_in_town())
 	var replies: Array[Dictionary] = harness.step(session)
@@ -196,7 +196,7 @@ func test_revive_goes_to_the_return_map_with_50_hp() -> void:
 
 func test_revive_in_a_town_stays_in_the_town() -> void:
 	var session: ClientSession = harness.join("Local", Helpers.MUSHROOM_EAST)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	harness.step(session)
 	harness.send(session, TransferPackets.revive_in_town())
 	var replies: Array[Dictionary] = harness.step(session)
@@ -211,10 +211,10 @@ func test_revive_while_alive_does_nothing() -> void:
 
 func test_dead_characters_cannot_be_hit_to_death_twice() -> void:
 	var session: ClientSession = _veteran("Twice", Helpers.EMPTY_HOUSE, 100)
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	harness.step(session)
 	var experience: int = session.character.stats.experience
-	harness.send(session, Packet.user_hit(10000))
+	harness.send(session, CombatPackets.user_hit(10000))
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 0 })] as Array[Dictionary])
 	assert_eq(session.character.stats.experience, experience)
 

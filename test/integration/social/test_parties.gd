@@ -434,7 +434,7 @@ func test_an_idle_member_on_the_map_shares_the_level_part() -> void:
 	var mob: ServerMob = field.spawn_mob(PIG, 0, 0, null, true, -1)
 	Social.drain(harness, everyone())
 	var target: Dictionary = { "id": mob.id, "damage": [128], "delays": [0] }
-	harness.send(leader, Packet.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
+	harness.send(leader, CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
 	harness.tick()
 	# The member never acted, so only the leader is eligible.
 	assert_eq(Harness.with_op(Harness.take(member), Packet.MESSAGE), [] as Array[Dictionary])
@@ -448,12 +448,12 @@ func kill_pig(first: ClientSession, second: ClientSession) -> Dictionary:
 	Social.drain(harness, everyone())
 	harness.send(
 		first,
-		Packet.attack(Packet.MELEE_ATTACK, 0, 0, [{ "id": mob.id, "damage": [100] }]),
+		CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [{ "id": mob.id, "damage": [100] }]),
 	)
 	harness.tick()
 	harness.send(
 		second,
-		Packet.attack(Packet.MELEE_ATTACK, 0, 0, [{ "id": mob.id, "damage": [28], "delays": [0] }]),
+		CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [{ "id": mob.id, "damage": [28], "delays": [0] }]),
 	)
 	harness.tick()
 	var found: Dictionary = { }

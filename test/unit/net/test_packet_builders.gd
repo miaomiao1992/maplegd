@@ -199,7 +199,7 @@ func test_ship_move_targets() -> void:
 
 
 func test_user_attack_relays_the_attack_op_as_type() -> void:
-	var attack: Dictionary = Packet.attack(
+	var attack: Dictionary = CombatPackets.attack(
 		Packet.SHOOT_ATTACK,
 		3101005,
 		2,

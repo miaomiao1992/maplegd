@@ -450,7 +450,7 @@ func test_unsold_items_that_dont_fit_go_to_the_mailbox() -> void:
 
 func test_a_hit_closes_the_owners_shop() -> void:
 	open_with_buyer()
-	harness.send(seller, Packet.user_hit(1))
+	harness.send(seller, CombatPackets.user_hit(1))
 	harness.tick()
 	assert_false(harness.server.player_shops.is_in_shop(seller))
 	assert_eq(

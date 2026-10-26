@@ -64,7 +64,7 @@ func _kill_mob(mob_id: int) -> bool:
 		if mob.hp <= 0 or mob.data.id != mob_id:
 			continue
 		var target: Dictionary = { "id": mob.id, "damage": [mob.hp], "delays": [0], "critical": [] }
-		client.connection.send(Packet.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
+		client.connection.send(CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
 		client.step(3)
 		return true
 	return false
@@ -234,7 +234,7 @@ func test_notice_command_shows_the_ticker() -> void:
 func test_death_dialog_and_revive_in_town() -> void:
 	await _start(Helpers.HENESYS)
 	var hud: Hud = client.field.hud
-	client.connection.send(Packet.user_hit(9999))
+	client.connection.send(CombatPackets.user_hit(9999))
 	client.step(5)
 	assert_eq(client.field.player_stats.hp, 0)
 	assert_true(is_instance_valid(hud.revive_window), "the death dialog")

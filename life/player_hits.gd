@@ -256,11 +256,13 @@ func _take_damage(
 		damage = maxi(damage - DamageFormulas.get_bless_absorbed(_player.stats, damage), 1)
 		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
 		# turns the character dead (combat.md; field.md "Death and revive" 1).
-		_player.send_request(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
+		_player.send_request(
+			CombatPackets.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect)
+		)
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_player.send_request(
-			Packet.user_hit(
+			CombatPackets.user_hit(
 				0,
 				(Packet.HIT_RESULT_GUARD
 					if outcome[0] == DamageFormulas.Result.GUARD

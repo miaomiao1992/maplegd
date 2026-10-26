@@ -216,7 +216,7 @@ func test_skill_attack_spends_mp_and_its_item() -> void:
 		{ SNAIL_SHELL: 3 },
 	)
 	var mob: ServerMob = Helpers.first_mob(session)
-	var attack: Dictionary = Packet.attack(
+	var attack: Dictionary = CombatPackets.attack(
 		Packet.MELEE_ATTACK,
 		THREE_SNAILS,
 		1,
@@ -243,7 +243,7 @@ func test_shot_takes_its_ammunition() -> void:
 		{ ARROWS: 100 },
 	)
 	var mob: ServerMob = Helpers.first_mob(session)
-	var shot: Dictionary = Packet.attack(
+	var shot: Dictionary = CombatPackets.attack(
 		Packet.SHOOT_ATTACK,
 		0,
 		0,
@@ -255,7 +255,7 @@ func test_shot_takes_its_ammunition() -> void:
 	assert_eq(session.character.inventory.count_item(ARROWS), 99)
 	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [ARROWS, 99] }))
 	# A shot naming the wrong item takes nothing.
-	shot = Packet.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [5])], [1, 2061000, 1])
+	shot = CombatPackets.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [5])], [1, 2061000, 1])
 	harness.send(session, shot)
 	harness.step(session)
 	assert_eq(session.character.inventory.count_item(ARROWS), 99)
@@ -273,7 +273,7 @@ func test_soul_arrow_shots_use_no_ammunition() -> void:
 	var mob: ServerMob = Helpers.first_mob(session)
 	harness.send(
 		session,
-		Packet.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [5])], [1, ARROWS, 1]),
+		CombatPackets.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [5])], [1, ARROWS, 1]),
 	)
 	harness.step(session)
 	assert_eq(session.character.inventory.count_item(ARROWS), 100)

@@ -984,7 +984,7 @@ func _resolve_targets(
 		if (op == Packet.SHOOT_ATTACK and is_soul_arrow_on())
 		else 0
 	)
-	var message: Dictionary = Packet.attack(
+	var message: Dictionary = CombatPackets.attack(
 		op,
 		swing.skill.id if swing.skill != null else 0,
 		swing.skill_level,

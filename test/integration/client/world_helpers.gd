@@ -65,7 +65,7 @@ static func melee(mob_id: int, damage: int) -> Dictionary:
 		"delays": [0],
 		"critical": [false],
 	}
-	return Packet.attack(Packet.MELEE_ATTACK, 0, 0, [target])
+	return CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [target])
 
 
 ## The client's mobs as [object id, template] pairs, sorted by id.

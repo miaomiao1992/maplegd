@@ -88,7 +88,7 @@ func _kill_one() -> bool:
 		if mob.hp <= 0 or mob.data.id != TUTORIAL_MOB:
 			continue
 		var target: Dictionary = { "id": mob.id, "damage": [mob.hp], "delays": [0], "critical": [] }
-		client.connection.send(Packet.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
+		client.connection.send(CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [target]))
 		client.step(3)
 		return true
 	return false

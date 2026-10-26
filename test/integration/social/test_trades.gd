@@ -524,7 +524,7 @@ func test_disconnecting_cancels_the_trade() -> void:
 func test_dying_cancels_the_trade() -> void:
 	open_trade()
 	put_mesos(bob, 400)
-	harness.send(bob, Packet.user_hit(9999))
+	harness.send(bob, CombatPackets.user_hit(9999))
 	harness.tick()
 	assert_eq(result_of(Harness.take(alice)), TradePackets.RESULT_CANCELED)
 	assert_eq(result_of(Harness.take(bob)), TradePackets.RESULT_LEFT)

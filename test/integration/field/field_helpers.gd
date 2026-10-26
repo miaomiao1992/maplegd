@@ -104,7 +104,7 @@ static func target(mob_id: int, damages: Array, critical: Array = []) -> Diction
 
 ## A basic melee attack on [param targets].
 static func melee(targets: Array) -> Dictionary:
-	return Packet.attack(Packet.MELEE_ATTACK, 0, 0, targets)
+	return CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, targets)
 
 
 ## The mob of [param session]'s field with the lowest object id, or null.
