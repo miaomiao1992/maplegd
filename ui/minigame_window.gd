@@ -74,7 +74,7 @@ const BOARD: NodePath = ^"Board"
 const LOG: NodePath = ^"Log"
 const INPUT: NodePath = ^"Input"
 
-var kind: int = Packet.MINI_ROOM_OMOK
+var kind: int = MiniRoomPackets.OMOK
 var title: String = ""
 var piece: int = 0
 var board: int = 0
@@ -214,7 +214,7 @@ func _ready() -> void:
 	_layout = Assets.ui_layout(UI_NAME)
 	if _layout == null or not has_node(LOG):
 		return
-	var omok: bool = kind == Packet.MINI_ROOM_OMOK
+	var omok: bool = kind == MiniRoomPackets.OMOK
 	(get_node(^"OmokBackground") as CanvasItem).visible = omok
 	(get_node(^"MatchCardsBackground") as CanvasItem).visible = not omok
 	for seat: int in 2:
@@ -281,7 +281,7 @@ func refresh() -> void:
 	(get_node(^"btReady") as Control).visible = not is_owner
 	(get_node(^"btStart") as TextureButton).disabled = in_game or not visitor_ready or not two
 	(get_node(^"btReady") as TextureButton).disabled = in_game
-	(get_node(^"btUndo") as Control).visible = kind == Packet.MINI_ROOM_OMOK
+	(get_node(^"btUndo") as Control).visible = kind == MiniRoomPackets.OMOK
 	for button_name: NodePath in [^"btDraw", ^"btForfeit", ^"btUndo"]:
 		(get_node(button_name) as TextureButton).disabled = not in_game
 	(get_node(^"btBan") as Control).visible = is_owner and two
@@ -333,7 +333,7 @@ func _show_board() -> void:
 		func(face: int) -> bool:
 			return face >= 0,
 	)
-	if kind == Packet.MINI_ROOM_OMOK:
+	if kind == MiniRoomPackets.OMOK:
 		for cell: Vector2i in stones:
 			var color: String = "black" if stones[cell] == OmokGame.BLACK else "white"
 			holder.add_child(
@@ -455,7 +455,7 @@ func _gui_input(event: InputEvent) -> void:
 		end_drag()
 		if click.position.y < drag_height:
 			start_drag(click.position)
-		elif in_game and kind == Packet.MINI_ROOM_OMOK:
+		elif in_game and kind == MiniRoomPackets.OMOK:
 			var cell: Vector2i = get_cell_at(click.position)
 			if cell.x >= 0:
 				cell_clicked.emit(cell.x, cell.y)

@@ -110,7 +110,7 @@ func test_create_opens_a_shop_in_setup_with_the_permits_listings() -> void:
 	assert_eq(
 		balloon(replies[1]),
 		{
-			"kind": Packet.MINI_ROOM_PLAYER_SHOP,
+			"kind": MiniRoomPackets.PLAYER_SHOP,
 			"room_id": 1,
 			"title": "Cheap shells",
 			"permit": PERMIT,

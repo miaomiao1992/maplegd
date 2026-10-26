@@ -77,7 +77,9 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 func send_balloons(session: ClientSession) -> void:
 	for shop: Shop in _shops.values():
 		if shop.field == session.field:
-			session.send_to_client(Packet.mini_room_balloon(shop.seats[0].character.id, _describe_balloon(shop)))
+			session.send_to_client(
+				MiniRoomPackets.mini_room_balloon(shop.seats[0].character.id, _describe_balloon(shop))
+			)
 
 
 ## [param session] leaves (also on leaving the map or the game): a visitor frees its seat; the owner closes the shop.
@@ -346,7 +348,7 @@ func _close(shop: Shop) -> void:
 			Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_CLOSED, { "reason": Packet.PLAYER_SHOP_LEFT })
 		)
 		if shop.field != null:
-			shop.field.broadcast(Packet.mini_room_balloon(owner.character.id, { }))
+			shop.field.broadcast(MiniRoomPackets.mini_room_balloon(owner.character.id, { }))
 
 
 func _refuse(session: ClientSession, reason: int) -> void:
@@ -378,7 +380,7 @@ func _send_listings(shop: Shop) -> void:
 
 func _send_balloon(shop: Shop) -> void:
 	if shop.field != null:
-		shop.field.broadcast(Packet.mini_room_balloon(shop.seats[0].character.id, _describe_balloon(shop)))
+		shop.field.broadcast(MiniRoomPackets.mini_room_balloon(shop.seats[0].character.id, _describe_balloon(shop)))
 
 
 ## The shop balloon: kind, shop id, title, permit, state (only an open shop can be entered), visitors.
@@ -388,7 +390,7 @@ func _describe_balloon(shop: Shop) -> Dictionary:
 			return seat != null,
 	).size()
 	return {
-		"kind": Packet.MINI_ROOM_PLAYER_SHOP,
+		"kind": MiniRoomPackets.PLAYER_SHOP,
 		"room_id": shop.id,
 		"title": shop.title,
 		"permit": shop.permit_id,

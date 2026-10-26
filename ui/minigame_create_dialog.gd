@@ -20,8 +20,8 @@ const PASSWORD_LIMIT: int = 12
 const BOARDS: Array[String] = ["4 X 3", "5 X 4", "6 X 5"]
 ## Per kind: [background, title width, check box, password edit, OK y].
 const LAYOUTS: Dictionary[int, Array] = {
-	Packet.MINI_ROOM_OMOK: ["Popup/backgrnd_omok", 219.0, Vector2(60, 93), Vector2(118, 113), 151.0],
-	Packet.MINI_ROOM_MATCH_CARDS: ["Popup/backgrnd_match_cards", 218.0, Vector2(60, 120), Vector2(118, 140), 178.0],
+	MiniRoomPackets.OMOK: ["Popup/backgrnd_omok", 219.0, Vector2(60, 93), Vector2(118, 113), 151.0],
+	MiniRoomPackets.MATCH_CARDS: ["Popup/backgrnd_match_cards", 218.0, Vector2(60, 120), Vector2(118, 140), 178.0],
 }
 const PASSWORD_SIZE := Vector2(128, 15)
 const COMBO_AT := Vector2(170, 83)
@@ -33,12 +33,9 @@ const PROMPT: Array[String] = ["Enter the name of the room for the", "minigame."
 const PROMPT_AT := Vector2(50, 19)
 const PROMPT_PITCH: float = 15.0
 const SCENE_NAME: String = "MinigameCreateDialog"
-const KIND_NODES: Dictionary[int, String] = {
-	Packet.MINI_ROOM_OMOK: "Omok",
-	Packet.MINI_ROOM_MATCH_CARDS: "MatchCards",
-}
+const KIND_NODES: Dictionary[int, String] = { MiniRoomPackets.OMOK: "Omok", MiniRoomPackets.MATCH_CARDS: "MatchCards" }
 
-var kind: int = Packet.MINI_ROOM_OMOK
+var kind: int = MiniRoomPackets.OMOK
 var _title: LineEdit
 var _password: LineEdit
 var _check: UiCheckBox
@@ -109,7 +106,7 @@ static func _build_kind(layout: UiLayoutData, basic: UiLayoutData, each_kind: in
 	check.name = "Check"
 	check.position = check_at
 	holder.add_child(check)
-	if each_kind == Packet.MINI_ROOM_MATCH_CARDS:
+	if each_kind == MiniRoomPackets.MATCH_CARDS:
 		var combo := UiComboBox.new(BOARDS, COMBO_SIZE)
 		combo.name = "Combo"
 		combo.centered = true

@@ -59,7 +59,7 @@ func set_balloon(data: Dictionary) -> void:
 
 
 func is_shop() -> bool:
-	return int(balloon.get("kind", 0)) == Packet.MINI_ROOM_PLAYER_SHOP
+	return int(balloon.get("kind", 0)) == MiniRoomPackets.PLAYER_SHOP
 
 
 ## Whether a click enters: game rooms always (the server checks), shops only when open.
@@ -108,7 +108,7 @@ func _show_parts() -> void:
 	else:
 		var game_icon: String = (
 			"icon_omok"
-			if int(balloon.get("kind", 0)) == Packet.MINI_ROOM_OMOK
+			if int(balloon.get("kind", 0)) == MiniRoomPackets.OMOK
 			else "icon_card%d" % clampi(int(balloon.get("board", 0)), 0, 2)
 		)
 		_add_piece(layout, game_icon, GAME_ICON_AT)

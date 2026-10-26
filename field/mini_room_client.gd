@@ -11,27 +11,27 @@ signal report_wanted(records: Array[Dictionary])
 
 const ENTER_PASSWORD: String = "Please enter the password."
 const ERRORS: Dictionary[int, String] = {
-	Packet.MINI_ROOM_WRONG_PASSWORD: "The password is incorrect.",
-	Packet.MINI_ROOM_FULL: "You can't enter the room due to full capacity.",
-	Packet.MINI_ROOM_CLOSED: "The room is already closed.",
-	Packet.MINI_ROOM_DEAD: "You cannot do that right now.",
-	Packet.MINI_ROOM_NOT_HERE: "You can't start the game here.",
-	Packet.MINI_ROOM_UNABLE: "You cannot do that right now.",
+	MiniRoomPackets.WRONG_PASSWORD: "The password is incorrect.",
+	MiniRoomPackets.FULL: "You can't enter the room due to full capacity.",
+	MiniRoomPackets.CLOSED: "The room is already closed.",
+	MiniRoomPackets.DEAD: "You cannot do that right now.",
+	MiniRoomPackets.NOT_HERE: "You can't start the game here.",
+	MiniRoomPackets.UNABLE: "You cannot do that right now.",
 }
 const CLOSED_TEXTS: Dictionary[int, String] = {
-	Packet.MINI_ROOM_LEFT: "You have left the room.",
-	Packet.MINI_ROOM_EXPELLED: "You have been expelled.",
-	Packet.MINI_ROOM_CLOSED_BY_OWNER: "The room is closed.",
+	MiniRoomPackets.LEFT: "You have left the room.",
+	MiniRoomPackets.EXPELLED: "You have been expelled.",
+	MiniRoomPackets.CLOSED_BY_OWNER: "The room is closed.",
 }
 const LINES: Dictionary[int, String] = {
-	Packet.MINI_ROOM_LINE_STARTED: "The game has started.",
-	Packet.MINI_ROOM_LINE_TURN: "[%s]'s turn.",
-	Packet.MINI_ROOM_LINE_FORFEITED: "[%s] has forfeited.",
-	Packet.MINI_ROOM_LINE_HANDICAP: "[%s] has requested a handicap.",
-	Packet.MINI_ROOM_LINE_EXPELLED: "[%s] has been expelled.",
-	Packet.MINI_ROOM_LINE_LEAVE_AFTER: "[%s] has called to leave after this game.",
-	Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELED: "[%s] has cancelled the request to leave after this game.",
-	Packet.MINI_ROOM_LINE_MATCHED: "[%s] has matched cards. Please continue.",
+	MiniRoomPackets.LINE_STARTED: "The game has started.",
+	MiniRoomPackets.LINE_TURN: "[%s]'s turn.",
+	MiniRoomPackets.LINE_FORFEITED: "[%s] has forfeited.",
+	MiniRoomPackets.LINE_HANDICAP: "[%s] has requested a handicap.",
+	MiniRoomPackets.LINE_EXPELLED: "[%s] has been expelled.",
+	MiniRoomPackets.LINE_LEAVE_AFTER: "[%s] has called to leave after this game.",
+	MiniRoomPackets.LINE_LEAVE_AFTER_CANCELED: "[%s] has cancelled the request to leave after this game.",
+	MiniRoomPackets.LINE_MATCHED: "[%s] has matched cards. Please continue.",
 }
 const ENTERED_LINE: String = "[%s] has entered."
 const LEFT_LINE: String = "[%s] has left."
@@ -86,13 +86,13 @@ func is_open() -> bool:
 func create_from_item(item_id: int) -> void:
 	if is_open():
 		return
-	var kind: int = Packet.MINI_ROOM_MATCH_CARDS if item_id == MiniRooms.CARDS_ITEM else Packet.MINI_ROOM_OMOK
+	var kind: int = MiniRoomPackets.MATCH_CARDS if item_id == MiniRooms.CARDS_ITEM else MiniRoomPackets.OMOK
 	var dialog := MinigameCreateDialog.ask(kind)
 	dialog.confirmed.connect(
 		func(title: String, is_private: bool, password: String, board: int) -> void:
 			send(
-				Packet.mini_room(
-					Packet.MINI_ROOM_CREATE,
+				MiniRoomPackets.mini_room(
+					MiniRoomPackets.CREATE,
 					{
 						"kind": kind,
 						"title": title,
@@ -117,10 +117,10 @@ func enter(balloon: Dictionary) -> void:
 			ENTER_PASSWORD,
 			MiniRooms.PASSWORD_LIMIT,
 			func(password: String) -> void:
-				send(Packet.mini_room(Packet.MINI_ROOM_ENTER, { "room_id": room_id, "password": password })),
+				send(MiniRoomPackets.mini_room(MiniRoomPackets.ENTER, { "room_id": room_id, "password": password })),
 		)
 	else:
-		send(Packet.mini_room(Packet.MINI_ROOM_ENTER, { "room_id": room_id }))
+		send(MiniRoomPackets.mini_room(MiniRoomPackets.ENTER, { "room_id": room_id }))
 
 
 ## The inventory window's game sets (a room from the item).
@@ -135,52 +135,52 @@ func register(router: MessageRouter) -> void:
 ## A mini-room event.
 func _on_mini_room_event(message: Dictionary) -> void:
 	var action: int = int(message.get("action", -1))
-	if action == Packet.MINI_ROOM_EVENT_ENTERED:
+	if action == MiniRoomPackets.EVENT_ENTERED:
 		_open(message)
 		return
-	if action == Packet.MINI_ROOM_EVENT_ENTER_FAILED:
-		hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[Packet.MINI_ROOM_UNABLE]))
+	if action == MiniRoomPackets.EVENT_ENTER_FAILED:
+		hud.show_notice(ERRORS.get(int(message.get("reason", 0)), ERRORS[MiniRoomPackets.UNABLE]))
 		return
 	if not is_open():
 		return
 	match action:
-		Packet.MINI_ROOM_EVENT_SEAT:
+		MiniRoomPackets.EVENT_SEAT:
 			_on_seat(message)
-		Packet.MINI_ROOM_EVENT_CLOSED:
+		MiniRoomPackets.EVENT_CLOSED:
 			_close()
 			var text: String = CLOSED_TEXTS.get(int(message.get("reason", 0)), "")
 			if not text.is_empty():
 				hud.show_notice(text)
-		Packet.MINI_ROOM_EVENT_CHAT:
+		MiniRoomPackets.EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if not is_blacklisted(sender):
 				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_chat_line(int(message.get("slot", 0)), sender, str(message.get("text", "")))
-		Packet.MINI_ROOM_EVENT_LINE:
+		MiniRoomPackets.EVENT_LINE:
 			var line: String = LINES.get(int(message.get("line", -1)), "")
 			if not line.is_empty():
 				_window.add_system_line(line % message["name"] if line.contains("%s") else line)
-		Packet.MINI_ROOM_EVENT_READY:
+		MiniRoomPackets.EVENT_READY:
 			_window.visitor_ready = bool(message.get("ready", false))
 			_play("Ready")
 			_window.refresh()
-		Packet.MINI_ROOM_EVENT_STARTED:
+		MiniRoomPackets.EVENT_STARTED:
 			_start(message)
-		Packet.MINI_ROOM_EVENT_STONE:
+		MiniRoomPackets.EVENT_STONE:
 			var cell := Vector2i(int(message["x"]), int(message["y"]))
 			var color: int = int(message["color"])
 			_window.stones[cell] = color
 			_stone_order.append(cell)
 			_play("Mushroom" if color == OmokGame.BLACK else "Slime")
 			_set_turn(1 - _window.turn_seat)
-		Packet.MINI_ROOM_EVENT_MOVE_REFUSED:
+		MiniRoomPackets.EVENT_MOVE_REFUSED:
 			hud.show_notice(DOUBLE_THREE if bool(message.get("double_three", false)) else CANT_PUT)
-		Packet.MINI_ROOM_EVENT_FLIPPED:
+		MiniRoomPackets.EVENT_FLIPPED:
 			_on_flip(message)
-		Packet.MINI_ROOM_EVENT_TURN:
+		MiniRoomPackets.EVENT_TURN:
 			_set_turn(int(message.get("slot", 0)))
-		Packet.MINI_ROOM_EVENT_ASKED:
-			var undo: bool = int(message.get("kind", 0)) == Packet.MINI_ROOM_ASK_UNDO
+		MiniRoomPackets.EVENT_ASKED:
+			var undo: bool = int(message.get("kind", 0)) == MiniRoomPackets.ASK_UNDO
 			hud.ask_yes_no(
 				INCOMING_UNDO if undo else INCOMING_DRAW,
 				func() -> void:
@@ -188,17 +188,15 @@ func _on_mini_room_event(message: Dictionary) -> void:
 				func() -> void:
 					_answer(int(message["kind"]), false),
 			)
-		Packet.MINI_ROOM_EVENT_ANSWERED:
+		MiniRoomPackets.EVENT_ANSWERED:
 			if not bool(message.get("accept", false)):
-				hud.show_notice(
-					UNDO_DENIED if int(message.get("kind", 0)) == Packet.MINI_ROOM_ASK_UNDO else DRAW_DENIED
-				)
-		Packet.MINI_ROOM_EVENT_UNDONE:
+				hud.show_notice(UNDO_DENIED if int(message.get("kind", 0)) == MiniRoomPackets.ASK_UNDO else DRAW_DENIED)
+		MiniRoomPackets.EVENT_UNDONE:
 			for removed: int in int(message.get("count", 0)):
 				if not _stone_order.is_empty():
 					_window.stones.erase(_stone_order.pop_back())
 			_set_turn(int(message.get("turn", 0)))
-		Packet.MINI_ROOM_EVENT_GAME_OVER:
+		MiniRoomPackets.EVENT_GAME_OVER:
 			_on_game_over(message)
 
 
@@ -210,7 +208,7 @@ func tick() -> void:
 	_run_card_timers(now)
 	if not _window.in_game:
 		return
-	var limit: int = OMOK_TURN_SECONDS if _kind == Packet.MINI_ROOM_OMOK else CARDS_TURN_SECONDS
+	var limit: int = OMOK_TURN_SECONDS if _kind == MiniRoomPackets.OMOK else CARDS_TURN_SECONDS
 	# The clock never shows more than a turn (it runs from the end of the cards' opening reveal).
 	var seconds: int = clampi(ceili((_turn_ends_ms - now) / 1000.0), 0, limit)
 	if seconds != _last_shown_seconds:
@@ -220,11 +218,11 @@ func tick() -> void:
 		if seconds > 0 and seconds <= TIMER_SOUND_FROM:
 			_play("Timer")
 		if seconds == 0 and _window.turn_seat == _window.own_seat:
-			send(Packet.mini_room(Packet.MINI_ROOM_TIME_OVER))
+			send(MiniRoomPackets.mini_room(MiniRoomPackets.TIME_OVER))
 
 
 func _open(message: Dictionary) -> void:
-	_kind = int(message.get("kind", Packet.MINI_ROOM_OMOK))
+	_kind = int(message.get("kind", MiniRoomPackets.OMOK))
 	_window = MinigameWindow.create()
 	chat_records = []
 	_window.kind = _kind
@@ -238,7 +236,7 @@ func _open(message: Dictionary) -> void:
 	_window.cell_clicked.connect(
 		func(x: int, y: int) -> void:
 			if _window.turn_seat == _window.own_seat and not _window.stones.has(Vector2i(x, y)):
-				send(Packet.mini_room(Packet.MINI_ROOM_MOVE, { "x": x, "y": y })),
+				send(MiniRoomPackets.mini_room(MiniRoomPackets.MOVE, { "x": x, "y": y })),
 	)
 	_window.card_clicked.connect(
 		func(index: int) -> void:
@@ -246,7 +244,7 @@ func _open(message: Dictionary) -> void:
 				_window.turn_seat == _window.own_seat
 				and Time.get_ticks_msec() >= _busy_until_ms and _window.shown_faces[index] < 0
 			):
-				send(Packet.mini_room(Packet.MINI_ROOM_FLIP, { "index": index })),
+				send(MiniRoomPackets.mini_room(MiniRoomPackets.FLIP, { "index": index })),
 	)
 	hud.show_room(
 		_window,
@@ -285,7 +283,7 @@ func _start(message: Dictionary) -> void:
 	_stone_order.clear()
 	_window.start_game(int(message.get("first", 0)))
 	_set_turn(int(message.get("first", 0)))
-	if _kind == Packet.MINI_ROOM_MATCH_CARDS:
+	if _kind == MiniRoomPackets.MATCH_CARDS:
 		var faces: Array = message.get("faces", [])
 		var now: int = Time.get_ticks_msec()
 		for index: int in faces.size():
@@ -299,7 +297,7 @@ func _start(message: Dictionary) -> void:
 
 func _set_turn(seat: int) -> void:
 	_window.turn_seat = seat
-	var seconds: int = OMOK_TURN_SECONDS if _kind == Packet.MINI_ROOM_OMOK else CARDS_TURN_SECONDS
+	var seconds: int = OMOK_TURN_SECONDS if _kind == MiniRoomPackets.OMOK else CARDS_TURN_SECONDS
 	_turn_ends_ms = maxi(Time.get_ticks_msec(), _busy_until_ms) + seconds * 1000
 	_last_shown_seconds = -1
 	_window.refresh()
@@ -365,7 +363,7 @@ func _on_game_over(message: Dictionary) -> void:
 
 
 func _answer(kind: int, accept: bool) -> void:
-	send(Packet.mini_room(Packet.MINI_ROOM_ANSWER, { "kind": kind, "accept": accept }))
+	send(MiniRoomPackets.mini_room(MiniRoomPackets.ANSWER, { "kind": kind, "accept": accept }))
 
 
 func _on_button(button_name: String) -> void:
@@ -375,14 +373,14 @@ func _on_button(button_name: String) -> void:
 		"claim":
 			report_wanted.emit(chat_records)
 		"start":
-			send(Packet.mini_room(Packet.MINI_ROOM_START))
+			send(MiniRoomPackets.mini_room(MiniRoomPackets.START))
 		"ready":
-			send(Packet.mini_room(Packet.MINI_ROOM_READY))
+			send(MiniRoomPackets.mini_room(MiniRoomPackets.READY))
 		"draw":
 			hud.ask_yes_no(
 				ASK_DRAW,
 				func() -> void:
-					send(Packet.mini_room(Packet.MINI_ROOM_REQUEST, { "kind": Packet.MINI_ROOM_ASK_DRAW })),
+					send(MiniRoomPackets.mini_room(MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })),
 			)
 		"undo":
 			if _undo_used:
@@ -392,19 +390,19 @@ func _on_button(button_name: String) -> void:
 				ASK_UNDO,
 				func() -> void:
 					_undo_used = true
-					send(Packet.mini_room(Packet.MINI_ROOM_REQUEST, { "kind": Packet.MINI_ROOM_ASK_UNDO })),
+					send(MiniRoomPackets.mini_room(MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })),
 			)
 		"forfeit":
 			hud.ask_yes_no(
 				ASK_FORFEIT,
 				func() -> void:
-					send(Packet.mini_room(Packet.MINI_ROOM_FORFEIT)),
+					send(MiniRoomPackets.mini_room(MiniRoomPackets.FORFEIT)),
 			)
 		"expel":
 			hud.ask_yes_no(
 				ASK_EXPEL,
 				func() -> void:
-					send(Packet.mini_room(Packet.MINI_ROOM_EXPEL)),
+					send(MiniRoomPackets.mini_room(MiniRoomPackets.EXPEL)),
 			)
 		"leave":
 			if _window.in_game:
@@ -412,13 +410,13 @@ func _on_button(button_name: String) -> void:
 					ASK_CANCEL_LEAVE_AFTER if _leave_after else ASK_LEAVE_AFTER,
 					func() -> void:
 						_leave_after = not _leave_after
-						send(Packet.mini_room(Packet.MINI_ROOM_LEAVE_AFTER)),
+						send(MiniRoomPackets.mini_room(MiniRoomPackets.LEAVE_AFTER)),
 				)
 			else:
 				hud.ask_yes_no(
 					ASK_LEAVE,
 					func() -> void:
-						send(Packet.mini_room(Packet.MINI_ROOM_LEAVE)),
+						send(MiniRoomPackets.mini_room(MiniRoomPackets.LEAVE)),
 				)
 
 
@@ -433,4 +431,4 @@ func _send_chat(text: String) -> void:
 		ChatThrottle.Verdict.REFUSED:
 			hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
 		ChatThrottle.Verdict.SEND:
-			send(Packet.mini_room(Packet.MINI_ROOM_CHAT, { "text": text }))
+			send(MiniRoomPackets.mini_room(MiniRoomPackets.CHAT, { "text": text }))

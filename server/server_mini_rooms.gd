@@ -71,13 +71,13 @@ func is_in_room(session: ClientSession) -> bool:
 ## A request from [param session] ([constant Packet.MINI_ROOM]).
 func handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		Packet.MINI_ROOM_CREATE:
+		MiniRoomPackets.CREATE:
 			_create(session, message)
-		Packet.MINI_ROOM_ENTER:
+		MiniRoomPackets.ENTER:
 			_enter(session, int(message.get("room_id", 0)), str(message.get("password", "")))
-		Packet.MINI_ROOM_LEAVE:
+		MiniRoomPackets.LEAVE:
 			leave(session)
-		Packet.MINI_ROOM_CHAT:
+		MiniRoomPackets.CHAT:
 			_chat(session, str(message.get("text", "")))
 		_:
 			var room: Room = _room_of.get(session.character.id)
@@ -89,7 +89,9 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 func send_balloons(session: ClientSession) -> void:
 	for room: Room in _rooms.values():
 		if room.field == session.field and room.seats[0] != null:
-			session.send_to_client(Packet.mini_room_balloon(room.seats[0].character.id, _describe_balloon(room)))
+			session.send_to_client(
+				MiniRoomPackets.mini_room_balloon(room.seats[0].character.id, _describe_balloon(room))
+			)
 
 
 ## [param session] leaves its room (also on leaving the map or the game): a visitor frees its seat, the owner closes
@@ -110,11 +112,13 @@ func leave(session: ClientSession) -> void:
 	room.visitor_ready = false
 	room.leave_after[seat] = false
 	_room_of.erase(session.character.id)
-	session.send_to_client(Packet.mini_room_event(Packet.MINI_ROOM_EVENT_CLOSED, { "reason": Packet.MINI_ROOM_LEFT }))
+	session.send_to_client(
+		MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_CLOSED, { "reason": MiniRoomPackets.LEFT })
+	)
 	_send_all(
 		room,
-		Packet.mini_room_event(
-			Packet.MINI_ROOM_EVENT_SEAT,
+		MiniRoomPackets.mini_room_event(
+			MiniRoomPackets.EVENT_SEAT,
 			{ "slot": seat, "user": { }, "name": session.character.stats.character_name },
 		),
 	)
@@ -128,8 +132,8 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 		TITLE_LIMIT
 	)
 	var valid_item: bool = (
-		(kind == Packet.MINI_ROOM_OMOK and item_id >= MiniRooms.OMOK_FIRST and item_id <= MiniRooms.OMOK_LAST)
-		or (kind == Packet.MINI_ROOM_MATCH_CARDS and item_id == MiniRooms.CARDS_ITEM)
+		(kind == MiniRoomPackets.OMOK and item_id >= MiniRooms.OMOK_FIRST and item_id <= MiniRooms.OMOK_LAST)
+		or (kind == MiniRoomPackets.MATCH_CARDS and item_id == MiniRooms.CARDS_ITEM)
 	)
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	if (
@@ -137,10 +141,10 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 		or _server.player_shops.is_in_shop(session) or title.is_empty() or not valid_item
 		or not session.character.inventory.has(item_id) or session.character.stats.hp <= 0
 	):
-		_refuse(session, Packet.MINI_ROOM_UNABLE)
+		_refuse(session, MiniRoomPackets.UNABLE)
 		return
 	if info != null and info.field_limit & NO_MINIGAME_LIMIT != 0:
-		_refuse(session, Packet.MINI_ROOM_NOT_HERE)
+		_refuse(session, MiniRoomPackets.NOT_HERE)
 		return
 	var room := Room.new()
 	room.id = _next_id
@@ -155,36 +159,36 @@ func _create(session: ClientSession, message: Dictionary) -> void:
 	room.seats[0] = session
 	_rooms[room.id] = room
 	_room_of[session.character.id] = room
-	session.send_to_client(Packet.mini_room_event(Packet.MINI_ROOM_EVENT_ENTERED, _describe_room(room, 0)))
+	session.send_to_client(MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ENTERED, _describe_room(room, 0)))
 	_send_balloon(room)
 
 
 func _enter(session: ClientSession, room_id: int, password: String) -> void:
 	var room: Room = _rooms.get(room_id)
 	if is_in_room(session) or _server.trades.is_trading(session) or _server.player_shops.is_in_shop(session):
-		_refuse(session, Packet.MINI_ROOM_UNABLE)
+		_refuse(session, MiniRoomPackets.UNABLE)
 		return
 	if room == null or room.field != session.field:
-		_refuse(session, Packet.MINI_ROOM_CLOSED)
+		_refuse(session, MiniRoomPackets.CLOSED)
 		return
 	if session.character.stats.hp <= 0:
-		_refuse(session, Packet.MINI_ROOM_DEAD)
+		_refuse(session, MiniRoomPackets.DEAD)
 		return
 	if not room.password.is_empty() and password != room.password:
-		_refuse(session, Packet.MINI_ROOM_WRONG_PASSWORD)
+		_refuse(session, MiniRoomPackets.WRONG_PASSWORD)
 		return
 	var seat: int = room.seats.find(null)
 	if seat < 0 or room.in_game:
-		_refuse(session, Packet.MINI_ROOM_FULL)
+		_refuse(session, MiniRoomPackets.FULL)
 		return
 	room.seats[seat] = session
 	_room_of[session.character.id] = room
-	session.send_to_client(Packet.mini_room_event(Packet.MINI_ROOM_EVENT_ENTERED, _describe_room(room, seat)))
+	session.send_to_client(MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ENTERED, _describe_room(room, seat)))
 	for other: int in SEATS:
 		if other != seat and room.seats[other] != null:
 			room.seats[other].send_to_client(
-				Packet.mini_room_event(
-					Packet.MINI_ROOM_EVENT_SEAT,
+				MiniRoomPackets.mini_room_event(
+					MiniRoomPackets.EVENT_SEAT,
 					{ "slot": seat, "user": _describe_user(room, seat) },
 				)
 			)
@@ -198,8 +202,8 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 		return
 	_send_all(
 		room,
-		Packet.mini_room_event(
-			Packet.MINI_ROOM_EVENT_CHAT,
+		MiniRoomPackets.mini_room_event(
+			MiniRoomPackets.EVENT_CHAT,
 			{ "slot": room.get_seat(session), "name": session.character.stats.character_name, "text": text },
 		),
 	)
@@ -208,49 +212,55 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 func _handle_game(room: Room, seat: int, message: Dictionary) -> void:
 	var other: int = 1 - seat
 	match int(message.get("action", -1)):
-		Packet.MINI_ROOM_READY:
+		MiniRoomPackets.READY:
 			if seat == 1 and not room.in_game:
 				room.visitor_ready = not room.visitor_ready
-				_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_READY, { "ready": room.visitor_ready }))
-		Packet.MINI_ROOM_START:
+				_send_all(
+					room,
+					MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_READY, { "ready": room.visitor_ready }),
+				)
+		MiniRoomPackets.START:
 			if seat == 0 and not room.in_game and room.visitor_ready and room.seats[1] != null:
 				_start(room)
-		Packet.MINI_ROOM_MOVE:
+		MiniRoomPackets.MOVE:
 			_move(room, seat, int(message.get("x", -1)), int(message.get("y", -1)))
-		Packet.MINI_ROOM_FLIP:
+		MiniRoomPackets.FLIP:
 			_flip(room, seat, int(message.get("index", -1)))
-		Packet.MINI_ROOM_TIME_OVER:
+		MiniRoomPackets.TIME_OVER:
 			if room.in_game and _get_turn_seat(room) == seat:
 				_pass_turn(room)
-		Packet.MINI_ROOM_FORFEIT:
+		MiniRoomPackets.FORFEIT:
 			if room.in_game:
-				_send_line(room, Packet.MINI_ROOM_LINE_FORFEITED, _name_of(room, seat))
+				_send_line(room, MiniRoomPackets.LINE_FORFEITED, _name_of(room, seat))
 				_finish(room, other, false)
-		Packet.MINI_ROOM_REQUEST:
+		MiniRoomPackets.REQUEST:
 			_request(room, seat, int(message.get("kind", 0)))
-		Packet.MINI_ROOM_ANSWER:
+		MiniRoomPackets.ANSWER:
 			_answer(room, seat, bool(message.get("accept", false)))
-		Packet.MINI_ROOM_EXPEL:
+		MiniRoomPackets.EXPEL:
 			if seat == 0 and not room.in_game and room.seats[1] != null:
 				var visitor: ClientSession = room.seats[1]
-				_send_line(room, Packet.MINI_ROOM_LINE_EXPELLED, _name_of(room, 1))
+				_send_line(room, MiniRoomPackets.LINE_EXPELLED, _name_of(room, 1))
 				room.seats[1] = null
 				room.visitor_ready = false
 				_room_of.erase(visitor.character.id)
 				visitor.send_to_client(
-					Packet.mini_room_event(Packet.MINI_ROOM_EVENT_CLOSED, { "reason": Packet.MINI_ROOM_EXPELLED })
+					MiniRoomPackets.mini_room_event(
+						MiniRoomPackets.EVENT_CLOSED,
+						{ "reason": MiniRoomPackets.EXPELLED },
+					)
 				)
-				_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_SEAT, { "slot": 1, "user": { } }))
+				_send_all(room, MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_SEAT, { "slot": 1, "user": { } }))
 				_send_balloon(room)
-		Packet.MINI_ROOM_LEAVE_AFTER:
+		MiniRoomPackets.LEAVE_AFTER:
 			if room.in_game:
 				room.leave_after[seat] = not room.leave_after[seat]
 				_send_line(
 					room,
 					(
-						Packet.MINI_ROOM_LINE_LEAVE_AFTER
+						MiniRoomPackets.LINE_LEAVE_AFTER
 						if room.leave_after[seat]
-						else Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELED
+						else MiniRoomPackets.LINE_LEAVE_AFTER_CANCELED
 					),
 					_name_of(room, seat),
 				)
@@ -263,33 +273,33 @@ func _start(room: Room) -> void:
 	room.draw_asked = [false, false]
 	room.pending = []
 	var extra: Dictionary = { "first": room.first_seat }
-	if room.kind == Packet.MINI_ROOM_OMOK:
+	if room.kind == MiniRoomPackets.OMOK:
 		room.omok = OmokGame.new()
 	else:
 		room.cards = MatchCardsGame.new(room.board, room.first_seat, _server.random)
 		extra["faces"] = room.cards.faces.duplicate()
-	_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_STARTED, extra))
-	_send_line(room, Packet.MINI_ROOM_LINE_STARTED)
+	_send_all(room, MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_STARTED, extra))
+	_send_line(room, MiniRoomPackets.LINE_STARTED)
 	_send_balloon(room)
 
 
 ## The seat whose turn it is.
 func _get_turn_seat(room: Room) -> int:
-	if room.kind == Packet.MINI_ROOM_OMOK:
+	if room.kind == MiniRoomPackets.OMOK:
 		return room.first_seat if room.omok.turn == OmokGame.BLACK else 1 - room.first_seat
 	return room.cards.turn
 
 
 func _move(room: Room, seat: int, x: int, y: int) -> void:
-	if not room.in_game or room.kind != Packet.MINI_ROOM_OMOK or _get_turn_seat(room) != seat:
+	if not room.in_game or room.kind != MiniRoomPackets.OMOK or _get_turn_seat(room) != seat:
 		return
 	var color: int = OmokGame.BLACK if seat == room.first_seat else OmokGame.WHITE
 	var result: OmokGame.Move = room.omok.place(x, y, color)
 	match result:
 		OmokGame.Move.DOUBLE_THREE, OmokGame.Move.OCCUPIED:
 			room.seats[seat].send_to_client(
-				Packet.mini_room_event(
-					Packet.MINI_ROOM_EVENT_MOVE_REFUSED,
+				MiniRoomPackets.mini_room_event(
+					MiniRoomPackets.EVENT_MOVE_REFUSED,
 					{ "double_three": result == OmokGame.Move.DOUBLE_THREE },
 				)
 			)
@@ -297,7 +307,7 @@ func _move(room: Room, seat: int, x: int, y: int) -> void:
 		OmokGame.Move.NOT_YOUR_TURN:
 			return
 	room.draw_asked = [false, false]
-	_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_STONE, { "x": x, "y": y, "color": color }))
+	_send_all(room, MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_STONE, { "x": x, "y": y, "color": color }))
 	if result == OmokGame.Move.WIN:
 		_finish(room, seat, false)
 	elif result == OmokGame.Move.DRAW:
@@ -305,15 +315,15 @@ func _move(room: Room, seat: int, x: int, y: int) -> void:
 
 
 func _flip(room: Room, seat: int, index: int) -> void:
-	if not room.in_game or room.kind != Packet.MINI_ROOM_MATCH_CARDS:
+	if not room.in_game or room.kind != MiniRoomPackets.MATCH_CARDS:
 		return
 	var result: MatchCardsGame.Flip = room.cards.flip(seat, index)
 	if result == MatchCardsGame.Flip.INVALID:
 		return
 	_send_all(
 		room,
-		Packet.mini_room_event(
-			Packet.MINI_ROOM_EVENT_FLIPPED,
+		MiniRoomPackets.mini_room_event(
+			MiniRoomPackets.EVENT_FLIPPED,
 			{
 				"slot": seat,
 				"index": index,
@@ -324,20 +334,20 @@ func _flip(room: Room, seat: int, index: int) -> void:
 		),
 	)
 	if result == MatchCardsGame.Flip.MATCH:
-		_send_line(room, Packet.MINI_ROOM_LINE_MATCHED, _name_of(room, seat))
+		_send_line(room, MiniRoomPackets.LINE_MATCHED, _name_of(room, seat))
 	elif result == MatchCardsGame.Flip.FINISHED:
 		var winner: int = room.cards.get_winner()
 		_finish(room, winner, winner < 0)
 
 
 func _pass_turn(room: Room) -> void:
-	if room.kind == Packet.MINI_ROOM_OMOK:
+	if room.kind == MiniRoomPackets.OMOK:
 		room.omok.pass_turn()
 	else:
 		room.cards.pass_turn()
 	var turn: int = _get_turn_seat(room)
-	_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_TURN, { "slot": turn }))
-	_send_line(room, Packet.MINI_ROOM_LINE_TURN, _name_of(room, turn))
+	_send_all(room, MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_TURN, { "slot": turn }))
+	_send_line(room, MiniRoomPackets.LINE_TURN, _name_of(room, turn))
 
 
 ## A draw or undo request goes to the other seat: a draw once until the next stone, an undo once per game and only
@@ -345,24 +355,24 @@ func _pass_turn(room: Room) -> void:
 func _request(room: Room, seat: int, kind: int) -> void:
 	if not room.in_game or not room.pending.is_empty():
 		return
-	if kind == Packet.MINI_ROOM_ASK_DRAW:
+	if kind == MiniRoomPackets.ASK_DRAW:
 		if room.draw_asked[seat]:
 			return
 		room.draw_asked[seat] = true
-	elif kind == Packet.MINI_ROOM_ASK_UNDO:
+	elif kind == MiniRoomPackets.ASK_UNDO:
 		var color: int = OmokGame.BLACK if seat == room.first_seat else OmokGame.WHITE
-		var has_stone: bool = room.kind == Packet.MINI_ROOM_OMOK and room.omok.history.any(
+		var has_stone: bool = room.kind == MiniRoomPackets.OMOK and room.omok.history.any(
 				func(stone: Array) -> bool:
 					return int(stone[2]) == color,
 			)
 		if room.undo_used[seat] or not has_stone:
 			return
 		room.undo_used[seat] = true
-		_send_line(room, Packet.MINI_ROOM_LINE_HANDICAP, _name_of(room, seat))
+		_send_line(room, MiniRoomPackets.LINE_HANDICAP, _name_of(room, seat))
 	else:
 		return
 	room.pending = [kind, seat]
-	room.seats[1 - seat].send_to_client(Packet.mini_room_event(Packet.MINI_ROOM_EVENT_ASKED, { "kind": kind }))
+	room.seats[1 - seat].send_to_client(MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ASKED, { "kind": kind }))
 
 
 func _answer(room: Room, seat: int, accept: bool) -> void:
@@ -372,11 +382,11 @@ func _answer(room: Room, seat: int, accept: bool) -> void:
 	var asker: int = int(room.pending[1])
 	room.pending = []
 	room.seats[asker].send_to_client(
-		Packet.mini_room_event(Packet.MINI_ROOM_EVENT_ANSWERED, { "kind": kind, "accept": accept })
+		MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ANSWERED, { "kind": kind, "accept": accept })
 	)
 	if not accept:
 		return
-	if kind == Packet.MINI_ROOM_ASK_DRAW:
+	if kind == MiniRoomPackets.ASK_DRAW:
 		_finish(room, -1, true)
 	elif room.omok != null:
 		var color: int = OmokGame.BLACK if asker == room.first_seat else OmokGame.WHITE
@@ -384,8 +394,8 @@ func _answer(room: Room, seat: int, accept: bool) -> void:
 		room.omok.undo(color)
 		_send_all(
 			room,
-			Packet.mini_room_event(
-				Packet.MINI_ROOM_EVENT_UNDONE,
+			MiniRoomPackets.mini_room_event(
+				MiniRoomPackets.EVENT_UNDONE,
 				{ "count": before - room.omok.history.size(), "turn": _get_turn_seat(room) },
 			),
 		)
@@ -396,7 +406,7 @@ func _answer(room: Room, seat: int, accept: bool) -> void:
 func _finish(room: Room, winner: int, draw: bool) -> void:
 	room.in_game = false
 	room.pending = []
-	var key: String = "omok" if room.kind == Packet.MINI_ROOM_OMOK else "cards"
+	var key: String = "omok" if room.kind == MiniRoomPackets.OMOK else "cards"
 	for seat: int in SEATS:
 		var session: ClientSession = room.seats[seat]
 		if session == null:
@@ -417,8 +427,8 @@ func _finish(room: Room, winner: int, draw: bool) -> void:
 		records.append(get_record(room.seats[seat].character, key) if room.seats[seat] != null else { })
 	_send_all(
 		room,
-		Packet.mini_room_event(
-			Packet.MINI_ROOM_EVENT_GAME_OVER,
+		MiniRoomPackets.mini_room_event(
+			MiniRoomPackets.EVENT_GAME_OVER,
 			{ "winner": winner if not draw else -1, "records": records },
 		),
 	)
@@ -443,17 +453,17 @@ func _close(room: Room) -> void:
 			continue
 		_room_of.erase(session.character.id)
 		session.send_to_client(
-			Packet.mini_room_event(
-				Packet.MINI_ROOM_EVENT_CLOSED,
-				{ "reason": Packet.MINI_ROOM_LEFT if seat == 0 else Packet.MINI_ROOM_CLOSED_BY_OWNER },
+			MiniRoomPackets.mini_room_event(
+				MiniRoomPackets.EVENT_CLOSED,
+				{ "reason": MiniRoomPackets.LEFT if seat == 0 else MiniRoomPackets.CLOSED_BY_OWNER },
 			)
 		)
 	if room.seats[0] != null and room.field != null:
-		room.field.broadcast(Packet.mini_room_balloon(room.seats[0].character.id, { }))
+		room.field.broadcast(MiniRoomPackets.mini_room_balloon(room.seats[0].character.id, { }))
 
 
 func _refuse(session: ClientSession, reason: int) -> void:
-	session.send_to_client(Packet.mini_room_event(Packet.MINI_ROOM_EVENT_ENTER_FAILED, { "reason": reason }))
+	session.send_to_client(MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ENTER_FAILED, { "reason": reason }))
 
 
 func _send_all(room: Room, message: Dictionary) -> void:
@@ -463,12 +473,12 @@ func _send_all(room: Room, message: Dictionary) -> void:
 
 
 func _send_line(room: Room, line: int, name_text: String = "") -> void:
-	_send_all(room, Packet.mini_room_event(Packet.MINI_ROOM_EVENT_LINE, { "line": line, "name": name_text }))
+	_send_all(room, MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_LINE, { "line": line, "name": name_text }))
 
 
 func _send_balloon(room: Room) -> void:
 	if room.field != null and room.seats[0] != null:
-		room.field.broadcast(Packet.mini_room_balloon(room.seats[0].character.id, _describe_balloon(room)))
+		room.field.broadcast(MiniRoomPackets.mini_room_balloon(room.seats[0].character.id, _describe_balloon(room)))
 
 
 func _name_of(room: Room, seat: int) -> String:
@@ -495,7 +505,7 @@ func _describe_user(room: Room, seat: int) -> Dictionary:
 	var session: ClientSession = room.seats[seat]
 	if session == null:
 		return { }
-	var key: String = "omok" if room.kind == Packet.MINI_ROOM_OMOK else "cards"
+	var key: String = "omok" if room.kind == MiniRoomPackets.OMOK else "cards"
 	return {
 		"character_id": session.character.id,
 		"name": session.character.stats.character_name,
