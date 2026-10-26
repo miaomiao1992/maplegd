@@ -31,6 +31,7 @@ var trades: ServerTrades
 var mini_rooms: ServerMiniRooms
 ## The channel's player shops.
 var player_shops: ServerPlayerShops
+var reports: ServerReports
 var channel_id: int = 0
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
@@ -78,6 +79,7 @@ func _init() -> void:
 	trades = ServerTrades.new(self)
 	mini_rooms = ServerMiniRooms.new(self)
 	player_shops = ServerPlayerShops.new(self)
+	reports = ServerReports.new(self)
 	exp_table = load(EXP_TABLE_PATH) as ExpTableData
 	drop_table = load(DROP_TABLE_PATH) as DropTableData
 	random.randomize()
@@ -821,6 +823,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# Like CW, the key settings come once, with the first stage (not again on every map change).
 			if first_stage:
 				session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
+			# The daily report count and the open byte (social.md "Report" 7; when live sends them is M).
+			reports.send_state(session)
 			# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
 			session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
 			for tab: int in session.character.inventory.tabs:
@@ -878,6 +882,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK:
 			if session.field != null:
 				session.field.handle_attack(session, message)
+		Packet.REPORT:
+			reports.handle(session, message)
 		Packet.USER_HIT:
 			# The others see the hit, its miss or guard (remote-players.md 21).
 			if session.field != null:

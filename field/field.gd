@@ -300,6 +300,7 @@ var buddy_client: BuddyClient
 var maple_chat_client: MapleChatClient
 ## Trade: the room, its window and invites.
 var trade_client: TradeClient
+var report_client: ReportClient
 ## The Mailbox's mail and window.
 var mail_client: MailClient
 ## Crafting (the Crafting Journal and the craft in progress).
@@ -751,6 +752,8 @@ func _change_map() -> void:
 	_pickup_retry_ms.clear()
 	npcs.clear()
 	remote_characters.clear()
+	if report_client != null:
+		report_client.on_map_changed()
 	# The server ends a craft on a map change.
 	if crafting_client != null:
 		crafting_client.stop_local()
@@ -966,6 +969,18 @@ func _add_hud() -> void:
 			return {"inventory": inventory, "mesos": player_stats.meso, "alive": player_stats.hp > 0,
 				"map_allows_shop": data != null and int(data.info.properties.get("personalShop", 0)) != 0})
 	player_shop_client.is_blacklisted = buddy_client.is_blacklisted
+	report_client = ReportClient.new(hud, func(message: Dictionary) -> void:
+		if connection != null:
+			connection.send(message),
+		func() -> String: return player_stats.character_name,
+		func() -> Array[String]:
+			var names: Array[String] = []
+			for remote: RemoteCharacter in remote_characters.values():
+				names.append(remote.character_name)
+			return names)
+	hud.report_wanted.connect(func() -> void: report_client.open(hud.chat_log.records))
+	for room: Variant in [trade_client, maple_chat_client, mini_room_client, player_shop_client]:
+		room.report_wanted.connect(report_client.open)
 	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
@@ -1277,6 +1292,9 @@ func _handle_message(message: Dictionary) -> void:
 		return
 	if trade_client != null and trade_client.handle(message):
 		return
+	if report_client != null and int(message.get("op", -1)) in [Packet.REPORT_STATE, Packet.REPORT_RESULT]:
+		report_client.handle(message)
+		return
 	if crafting_client != null and crafting_client.handle(message):
 		return
 	if beauty_album_client != null and beauty_album_client.handle(message):
@@ -1586,6 +1604,8 @@ func _handle_message(message: Dictionary) -> void:
 				pet_client.on_remote_left(int(message["character_id"]))
 			var leaving: RemoteCharacter = remote_characters.get(int(message["character_id"]))
 			if leaving != null:
+				if report_client != null:
+					report_client.on_user_left(leaving.character_name, Time.get_ticks_msec())
 				remote_characters.erase(leaving.character_id)
 				leaving.queue_free()
 				_refresh_party_hp_window()
@@ -1633,10 +1653,11 @@ func _handle_message(message: Dictionary) -> void:
 			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
 				return
 			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
-				hud.chat_log.add_line(str(message["text"]), ChatLog.SUPER_MEGAPHONE,
-						{"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
+				hud.chat_log.add_chat_line(str(message["text"]), ChatLog.SUPER_MEGAPHONE, _megaphone_sender(message),
+						_megaphone_said(message), {"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
 			else:
-				hud.chat_log.add_line(str(message["text"]), ChatLog.MEGAPHONE)
+				hud.chat_log.add_chat_line(str(message["text"]), ChatLog.MEGAPHONE, _megaphone_sender(message),
+						_megaphone_said(message))
 		Packet.CHARACTER_INFO:
 			var own_info: bool = connection != null and int(message["character_id"]) == connection.character_id
 			hud.show_character_info(message, own_info, _fame_blocked,
@@ -1650,10 +1671,11 @@ func _handle_message(message: Dictionary) -> void:
 				return
 			# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
 			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on("friend_chat"):
-				hud.chat_log.add_line(BuddyClient.CHAT_LINE % [message["name"], message["text"]], ChatLog.BUDDY)
+				hud.chat_log.add_chat_line(BuddyClient.CHAT_LINE % [message["name"], message["text"]], ChatLog.BUDDY,
+						str(message["name"]), str(message["text"]))
 			if int(message["kind"]) == Packet.GROUP_PARTY:
 				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
-				hud.chat_log.add_line(line, ChatLog.PARTY)
+				hud.chat_log.add_chat_line(line, ChatLog.PARTY, str(message["name"]), str(message["text"]))
 				_show_balloon(int(message["character_id"]), line)
 		Packet.USER_ATTACK:
 			var attacker: RemoteCharacter = remote_characters.get(int(message["character_id"]))
@@ -2272,6 +2294,8 @@ func _add_remote_character(info: Dictionary) -> void:
 		return
 	var remote: RemoteCharacter = RemoteCharacter.create(info, space)
 	remote_characters[character_id] = remote
+	if report_client != null:
+		report_client.on_user_entered(remote.character_name)
 	remote.damage_shown.connect(_show_damage)
 	_refresh_party_bars()
 	var container: Node2D = get_life_container(remote.get_layer())
@@ -2472,8 +2496,7 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 	if not party_client.is_in_party() or party_client.is_leader():
 		items.append(["BtParty", func() -> void: party_client.invite(target_name)])
 	items.append(["BtBlackList", func() -> void: hud.open_blacklist_add(target_name)])
-	# The Report window isn't built yet (Phase 6).
-	items.append(["BtClaim", func() -> void: pass])
+	items.append(["BtClaim", func() -> void: report_client.open(hud.chat_log.records, target_name)])
 	return items
 
 
@@ -3095,6 +3118,17 @@ func _on_chat_submitted(text: String) -> void:
 		pet_client.try_command(text)
 
 
+## A megaphone line's sender and words ("Name : text").
+static func _megaphone_sender(message: Dictionary) -> String:
+	return str(message["text"]).get_slice(" : ", 0)
+
+
+static func _megaphone_said(message: Dictionary) -> String:
+	var text: String = str(message["text"])
+	var cut: int = text.find(" : ")
+	return text.substr(cut + 3) if cut >= 0 else text
+
+
 ## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character
 ## is shown so far, so other users' lines are only logged.
 func _show_user_chat(message: Dictionary) -> void:
@@ -3104,7 +3138,8 @@ func _show_user_chat(message: Dictionary) -> void:
 	var flags: int = int(message["flags"])
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
 	if flags & Packet.CHAT_LOG:
-		hud.chat_log.add_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL)
+		hud.chat_log.add_chat_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL, str(message["name"]),
+				str(message["text"]))
 	if flags & Packet.CHAT_BALLOON:
 		_show_balloon(int(message["character_id"]), line)
 

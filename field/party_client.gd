@@ -227,7 +227,8 @@ func send_chat(text: String) -> bool:
 		_system_line(NO_MEMBER_ONLINE)
 		return false
 	_send.call(Packet.group_chat(Packet.GROUP_PARTY, recipients, text))
-	_hud.chat_log.add_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.PARTY)
+	_hud.chat_log.add_chat_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.PARTY, _get_character_name.call(),
+			text)
 	return true
 
 

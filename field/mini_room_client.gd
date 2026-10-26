@@ -6,6 +6,9 @@
 class_name MiniRoomClient
 extends RefCounted
 
+## The room's claim: the Report window on [param records], the room's chat (social.md "Report" 5).
+signal report_wanted(records: Array[Dictionary])
+
 const ENTER_PASSWORD: String = "Please enter the password."
 const ERRORS: Dictionary[int, String] = {
 	Packet.MINI_ROOM_WRONG_PASSWORD: "The password is incorrect.",
@@ -55,6 +58,8 @@ const REVEAL_SPAN: int = 5
 const NO_MATCH_MS: int = 1600
 const SOUND: String = "MiniGame/"
 
+## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
+var chat_records: Array[Dictionary] = []
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
@@ -133,6 +138,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.MINI_ROOM_EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if not is_blacklisted.call(sender):
+				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
 				_window.add_chat_line(int(message.get("slot", 0)), sender, str(message.get("text", "")))
 		Packet.MINI_ROOM_EVENT_LINE:
 			var line: String = LINES.get(int(message.get("line", -1)), "")
@@ -199,6 +205,7 @@ func tick() -> void:
 func _open(message: Dictionary) -> void:
 	_kind = int(message.get("kind", Packet.MINI_ROOM_OMOK))
 	_window = MinigameWindow.create()
+	chat_records = []
 	_window.kind = _kind
 	_window.title = str(message.get("title", ""))
 	_window.piece = int(message.get("piece", 0))
@@ -333,6 +340,8 @@ func _on_button(button_name: String) -> void:
 	if not is_open():
 		return
 	match button_name:
+		"claim":
+			report_wanted.emit(chat_records)
 		"start":
 			_send.call(Packet.mini_room(Packet.MINI_ROOM_START))
 		"ready":

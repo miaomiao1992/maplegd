@@ -5,6 +5,9 @@ class_name MapleChatClient
 extends RefCounted
 
 ## The result notices (String/StringTable.img SID_MAPLECHAT_*).
+## The room's claim: the Report window on [param records], the room's chat (social.md "Report" 5).
+signal report_wanted(records: Array[Dictionary])
+
 const ALREADY_IN_ROOM: String = "That user is already in this chat room."
 const ROOM_NOT_FOUND: String = "Cannot find the room, or the room no longer exists."
 const ROOM_FULL: String = "The chat room is full."
@@ -27,6 +30,8 @@ const REQUEST_GAP_MS: int = 500
 ## The room you are in, 0 for none.
 var room_id: int = 0
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
+## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
+var chat_records: Array[Dictionary] = []
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
@@ -103,6 +108,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.MAPLE_CHAT_EVENT_LINE:
 			var sender: String = str(message.get("name", ""))
 			if event_room == room_id and _window != null and not is_blacklisted.call(sender):
+				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
 				_window.add_member_line(sender, str(message.get("text", "")))
 		Packet.MAPLE_CHAT_EVENT_MEMBERS:
 			if event_room == room_id and _window != null:
@@ -131,6 +137,8 @@ func _get_error_text(result: int) -> String:
 func _open_window() -> void:
 	_has_members = false
 	_window = MapleChatWindow.create()
+	chat_records = []
+	_window.report_requested.connect(func() -> void: report_wanted.emit(chat_records))
 	_window.own_id = int(_get_character_id.call())
 	_window.send_requested.connect(_send_chat)
 	_window.invite_requested.connect(_ask_invite)

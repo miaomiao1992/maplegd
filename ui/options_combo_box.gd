@@ -191,9 +191,11 @@ func is_list_open() -> bool:
 
 
 ## Opens the list from the keyboard (Left / Right / Down on the focused box; ui-windows.md 73d).
-func open_list() -> void:
+## [param click]: false for a list reopened while typing (the Report window's character box), which plays no sound.
+func open_list(click: bool = true) -> void:
 	if not disabled and not is_list_open():
-		Sfx.play(self, "UI/BtMouseClick")
+		if click:
+			Sfx.play(self, "UI/BtMouseClick")
 		_open_list()
 
 
@@ -212,6 +214,11 @@ func pick_highlight() -> void:
 	refresh()
 	_close_list()
 	selected.emit(index)
+
+
+## Closes the open list (nothing picked).
+func close_list() -> void:
+	_close_list()
 
 
 func _close_list() -> void:

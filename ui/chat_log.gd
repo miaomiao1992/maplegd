@@ -9,6 +9,7 @@ signal changed
 
 const MAX_LINES: int = 500
 const TRIM_TO: int = 100
+const MAX_RECORDS: int = 200
 
 ## Log types (decomp/notes/research_passes/social_chat.md "Types in use").
 const NORMAL: int = 0
@@ -52,6 +53,9 @@ const BACKGROUNDS: Dictionary[int, Color] = {
 ## [type, text, "[HH:MM]", extras], oldest first; extras: {"channel", "whisper"} for a megaphone's channel badge.
 var lines: Array[Array] = []
 var _counts: Dictionary[int, int] = {}
+## The users' chat lines a report attaches (social.md "Report" 5-6): {"sender", "text", "kind" (the line's type)},
+## oldest first, at most [constant MAX_RECORDS].
+var records: Array[Dictionary] = []
 
 
 ## Adds [param text] as the newest line of [param type], stamped with the local time.
@@ -63,6 +67,14 @@ func add_line(text: String, type: int = NORMAL, extras: Dictionary = {}) -> void
 	if _counts[type] > MAX_LINES:
 		_trim(type)
 	changed.emit()
+
+
+## Adds a user's chat line [param text] (as [method add_line]) and its record: [param sender] said [param said].
+func add_chat_line(text: String, type: int, sender: String, said: String, extras: Dictionary = {}) -> void:
+	records.append({"sender": sender, "text": said, "kind": type})
+	if records.size() > MAX_RECORDS:
+		records.pop_front()
+	add_line(text, type, extras)
 
 
 ## Drops the oldest lines of [param type] until [constant TRIM_TO] are left.

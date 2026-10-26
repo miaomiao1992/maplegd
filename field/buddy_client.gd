@@ -144,7 +144,8 @@ func send_chat(text: String) -> void:
 		_hud.chat_log.add_line(NO_BUDDIES, ChatLog.BUDDY)
 		return
 	_send.call(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
-	_hud.chat_log.add_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.BUDDY)
+	_hud.chat_log.add_chat_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.BUDDY, _get_character_name.call(),
+			text)
 
 
 func request(action: int, extra: Dictionary = {}) -> void:

@@ -15,6 +15,8 @@ extends Control
 signal send_requested(text: String)
 signal invite_requested
 signal leave_requested
+## claim (the siren): the Report window on the room's log.
+signal report_requested
 
 enum Mode { NORMAL, MIN, MAX }
 
@@ -353,8 +355,7 @@ func _on_button(button_name: String) -> void:
 		"enter":
 			_on_submitted(_input.text)
 		"claim":
-			# The Report window isn't built yet (Phase 6).
-			pass
+			report_requested.emit()
 
 
 func _on_submitted(text: String) -> void:

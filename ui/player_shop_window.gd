@@ -247,7 +247,6 @@ func refresh() -> void:
 		(get_node(button_name) as Control).visible = not is_owner
 	(get_node(^"storeopen") as TextureButton).disabled = state != ServerPlayerShops.SETUP or listings.is_empty()
 	(get_node(^"buy") as TextureButton).disabled = state != ServerPlayerShops.OPEN or selected < 0
-	(get_node(^"claim") as TextureButton).disabled = true
 	(get_node(^"sellerinfo") as TextureButton).disabled = true
 	for seat: int in range(1, SEATS):
 		var occupied: bool = seat < users.size() and not (users[seat] as Dictionary).is_empty()

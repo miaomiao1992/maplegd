@@ -274,7 +274,6 @@ func refresh() -> void:
 		(get_node(button_name) as TextureButton).disabled = not in_game
 	(get_node(^"btBan") as Control).visible = is_owner and two
 	(get_node(^"btBan") as TextureButton).disabled = in_game
-	(get_node(^"btClaim") as TextureButton).disabled = true
 	_show_board()
 	_show_texts()
 
@@ -413,6 +412,8 @@ func _on_button(button_name: String) -> void:
 			button_pressed.emit("undo")
 		"btLeave":
 			button_pressed.emit("leave")
+		"btClaim":
+			button_pressed.emit("claim")
 
 
 func _on_submitted(text: String) -> void:

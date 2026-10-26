@@ -18,6 +18,8 @@ signal trade_pressed
 signal cancel_pressed
 signal mesos_wanted
 signal chat_requested(text: String)
+## claim: the Report window on the room's chat.
+signal report_requested
 
 const UI_NAME: String = "Trade"
 const ROOT: String = "TradingRoom/"
@@ -383,8 +385,7 @@ func _on_button(button_name: String) -> void:
 		"enter":
 			_on_submitted(_input.text)
 		"claim":
-			# The Report window isn't built yet (Phase 6).
-			pass
+			report_requested.emit()
 
 
 ## Puts [param text] back into the edit (a line sent too soon after the last).

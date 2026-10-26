@@ -5,6 +5,9 @@ class_name TradeClient
 extends RefCounted
 
 ## Invite results (chat lines, type 11).
+## The room's claim: the Report window on [param records], the room's chat (social.md "Report" 5).
+signal report_wanted(records: Array[Dictionary])
+
 const CHAT_GAP_MS: int = 200
 const NOT_FOUND: String = "Unable to find the character."
 const BUSY: String = "'%s' is doing something else right now."
@@ -35,6 +38,8 @@ const MESO_DIGITS: int = 12
 const REQUEST_GAP_MS: int = 500
 
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
+## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
+var chat_records: Array[Dictionary] = []
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
@@ -134,6 +139,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.TRADE_EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if is_open() and not is_blacklisted.call(sender):
+				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
 				_window.add_chat_line(sender, str(message.get("text", "")), bool(message.get("own")))
 		Packet.TRADE_EVENT_PARTNER_CONFIRMED:
 			if is_open():
@@ -164,6 +170,8 @@ func _open(partner: Dictionary) -> void:
 		_window.queue_free()
 	var own: Dictionary = _get_self.call()
 	_window = TradeWindow.create()
+	chat_records = []
+	_window.report_requested.connect(func() -> void: report_wanted.emit(chat_records))
 	_hud.show_trade_room(_window, _leave)
 	_window.set_character(TradeWindow.SIDE_OWN, str(own.get("name", "")), own.get("look", []))
 	if not partner.is_empty():

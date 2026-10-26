@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/report_window.gd" id="1_44a0n"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Report.png" id="2_8e0se"]
+[ext_resource type="Script" path="res://ui/ui_static_text.gd" id="3_eciux"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_13.fnt" id="4_i7kgx"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_oyj7c"]
+[ext_resource type="Script" path="res://ui/options_combo_box.gd" id="6_incsr"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="7_mo8pl"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="8_8l8dv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_8e0se")
+region = Rect2(1, 1, 427, 337)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jhpc4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tulbk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_8e0se")
+region = Rect2(1, 340, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_8e0se")
+region = Rect2(68, 340, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_8e0se")
+region = Rect2(202, 340, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_8e0se")
+region = Rect2(135, 340, 65, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_244"]
+atlas = ExtResource("8_8l8dv")
+region = Rect2(323, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_245"]
+atlas = ExtResource("8_8l8dv")
+region = Rect2(337, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_247"]
+atlas = ExtResource("8_8l8dv")
+region = Rect2(365, 433, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_246"]
+atlas = ExtResource("8_8l8dv")
+region = Rect2(351, 433, 12, 12)
+
+[node name="ReportWindow" type="Control" unique_id=936715331]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 427.0
+offset_bottom = 337.0
+script = ExtResource("1_44a0n")
+
+[node name="Back" type="TextureRect" parent="." unique_id=1850267576]
+layout_mode = 0
+offset_right = 427.0
+offset_bottom = 337.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_1")
+expand_mode = 1
+
+[node name="TextDailyReportCount" type="Control" parent="." unique_id=757911162]
+anchors_preset = 0
+offset_left = 118.0
+offset_top = 32.0
+offset_right = 410.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+font = ExtResource("4_i7kgx")
+font_size = 13
+align_vertical = 1
+line_margin = -2
+
+[node name="TextFalseReportNoticeTitle" type="Control" parent="." unique_id=1747148486]
+anchors_preset = 0
+offset_left = 105.0
+offset_top = 60.0
+offset_right = 405.0
+offset_bottom = 77.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+text = "False reports will result in penalties"
+font = ExtResource("5_oyj7c")
+color = Color(1, 0.4, 0, 1)
+line_margin = -2
+
+[node name="TextFalseReportNoticeBody" type="Control" parent="." unique_id=923224332]
+anchors_preset = 0
+offset_left = 105.0
+offset_top = 80.0
+offset_right = 405.0
+offset_bottom = 107.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+text = "The reporter may also be penalized if his or her conversations reveal misconduct."
+font = ExtResource("5_oyj7c")
+color = Color(0, 0, 0, 1)
+line_margin = -2
+
+[node name="TextReason" type="Control" parent="." unique_id=629149624]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 127.0
+offset_right = 117.0
+offset_bottom = 153.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+text = "Reason"
+font = ExtResource("5_oyj7c")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+
+[node name="TextCharacterName" type="Control" parent="." unique_id=142037826]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 159.0
+offset_right = 117.0
+offset_bottom = 185.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+text = "Character Name"
+font = ExtResource("5_oyj7c")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+
+[node name="TextDetails" type="Control" parent="." unique_id=1350010516]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 191.0
+offset_right = 117.0
+offset_bottom = 247.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+text = "Details"
+font = ExtResource("5_oyj7c")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+
+[node name="TextReasonDetails" type="Control" parent="." unique_id=2087408273]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 258.0
+offset_right = 412.0
+offset_bottom = 291.0
+mouse_filter = 2
+script = ExtResource("3_eciux")
+font = ExtResource("5_oyj7c")
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+
+[node name="Reason" type="Control" parent="." unique_id=539842852]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 132.0
+offset_right = 410.0
+offset_bottom = 149.0
+script = ExtResource("6_incsr")
+items = PackedStringArray("Please select a reason", "Inappropriate Language", "Harassment", "Sharing Personal Information", "Spam", "Real-Money Transactions", "Inappropriate Name", "Nexon Impersonation", "Illegal Program Use")
+
+[node name="CharacterList" type="Control" parent="." unique_id=205938135]
+anchors_preset = 0
+offset_left = 131.0
+offset_top = 165.0
+offset_right = 410.0
+offset_bottom = 182.0
+script = ExtResource("6_incsr")
+items = PackedStringArray()
+disabled = true
+
+[node name="Typed" type="LineEdit" parent="." unique_id=1625261597]
+visible = false
+layout_mode = 0
+offset_left = 139.0
+offset_top = 166.0
+offset_right = 392.0
+offset_bottom = 197.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_jhpc4")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_jhpc4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_jhpc4")
+theme_override_fonts/font = ExtResource("7_mo8pl")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+flat = true
+
+[node name="Details" type="TextEdit" parent="." unique_id=347710710]
+layout_mode = 0
+offset_left = 134.0
+offset_top = 196.0
+offset_right = 408.0
+offset_bottom = 241.0
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_colors/font_selected_color = Color(1, 1, 1, 0)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tulbk")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tulbk")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_tulbk")
+theme_override_fonts/font = ExtResource("7_mo8pl")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 0)
+theme_override_constants/line_spacing = -3
+wrap_mode = 1
+
+[node name="DetailsRows" type="Control" parent="." unique_id=1249314802]
+anchors_preset = 0
+offset_left = 134.0
+offset_top = 196.0
+offset_right = 134.0
+offset_bottom = 196.0
+mouse_filter = 2
+
+[node name="Report" type="TextureButton" parent="." unique_id=2124111505]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 310.0
+offset_right = 417.0
+offset_bottom = 329.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_2")
+texture_pressed = SubResource("AtlasTexture_3")
+texture_hover = SubResource("AtlasTexture_5")
+texture_disabled = SubResource("AtlasTexture_4")
+metadata/id = 1
+
+[node name="Close" type="TextureButton" parent="." unique_id=1263096494]
+layout_mode = 0
+offset_left = 407.0
+offset_top = 7.0
+offset_right = 407.0
+offset_bottom = 7.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_244")
+texture_pressed = SubResource("AtlasTexture_245")
+texture_hover = SubResource("AtlasTexture_247")
+texture_disabled = SubResource("AtlasTexture_246")

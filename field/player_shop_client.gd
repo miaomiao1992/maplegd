@@ -6,6 +6,9 @@
 class_name PlayerShopClient
 extends RefCounted
 
+## The room's claim: the Report window on [param records], the room's chat (social.md "Report" 5).
+signal report_wanted(records: Array[Dictionary])
+
 const NOT_HERE: String = "The Store can only be opened in fields or the Free Market."
 const TITLE_PROMPT: String = "Please enter the name of your store."
 const ASK_OPEN: String = "Are you sure you want to open your store?"
@@ -38,6 +41,8 @@ const RESULTS: Dictionary[int, String] = {
 const TITLE_LIMIT: int = 50
 const SOLD_GAP: float = 1.0
 
+## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
+var chat_records: Array[Dictionary] = []
 var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
@@ -136,6 +141,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.PLAYER_SHOP_EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if not is_blacklisted.call(sender):
+				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
 				_window.add_chat_line(int(message.get("slot", 0)), sender, str(message.get("text", "")))
 		Packet.PLAYER_SHOP_EVENT_LISTINGS:
 			_window.set_listings(message.get("listings", []))
@@ -162,6 +168,7 @@ func set_mesos(amount: int) -> void:
 
 func _open(message: Dictionary) -> void:
 	_window = PlayerShopWindow.create()
+	chat_records = []
 	_window.title = str(message.get("title", ""))
 	_window.own_seat = int(message.get("slot", 0))
 	_window.state = int(message.get("state", ServerPlayerShops.SETUP))
@@ -199,6 +206,8 @@ func _escape() -> void:
 
 func _on_button(button_name: String) -> void:
 	match button_name:
+		"claim":
+			report_wanted.emit(chat_records)
 		"storeopen":
 			if _window.listings.is_empty():
 				_hud.show_notice(NEED_LISTING)

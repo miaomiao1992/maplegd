@@ -16,6 +16,8 @@ const SCHEMA: Array[String] = [
 	"CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id, world)",
 	"CREATE TABLE IF NOT EXISTS houses (account_id INTEGER NOT NULL, world INTEGER NOT NULL, data BLOB,"
 			+ " PRIMARY KEY (account_id, world))",
+	"CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter_id INTEGER NOT NULL,"
+			+ " reported TEXT NOT NULL, reason INTEGER NOT NULL, created_at INTEGER NOT NULL, data BLOB)",
 ]
 
 var _db: Object
@@ -113,6 +115,12 @@ func save_house(account_id: int, world: int, data: Dictionary) -> bool:
 		return _query("DELETE FROM houses WHERE account_id = ? AND world = ?", [account_id, world])
 	return _query("INSERT OR REPLACE INTO houses (account_id, world, data) VALUES (?, ?, ?)",
 			[account_id, world, MessageCodec.encode(data)])
+
+
+func save_report(report: Dictionary) -> bool:
+	return _query("INSERT INTO reports (reporter_id, reported, reason, created_at, data) VALUES (?, ?, ?, ?, ?)",
+			[int(report.get("reporter_id", 0)), str(report.get("reported", "")), int(report.get("reason", 0)),
+			int(Time.get_unix_time_from_system()), MessageCodec.encode(report)])
 
 
 func close() -> void:

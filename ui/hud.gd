@@ -22,6 +22,8 @@ signal mailbox_wanted
 signal crafting_wanted
 ## The Cash Shop key (the status bar button's path).
 signal cash_shop_wanted
+## The Menu's Claim: the Report window on the main chat log (social.md "Report" 5).
+signal report_wanted
 ## The Whisper key: the whisper name prompt.
 signal whisper_wanted
 ## The system menu's Logout and Quit.
@@ -263,6 +265,8 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 				logout_wanted.emit()
 			elif menu == "menu" and entry == "Quit":
 				quit_wanted.emit()
+			elif menu == "menu" and entry == "Claim":
+				report_wanted.emit()
 			elif menu == "shortcut" and entry == "Comm":
 				toggle_user_list(UserListWindow.Tab.BUDDY)
 			elif menu == "shortcut" and entry == "Party":

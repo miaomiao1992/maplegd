@@ -51,5 +51,10 @@ extends RefCounted
 @abstract func save_house(account_id: int, world: int, data: Dictionary) -> bool
 
 
+## Keeps a user report (social.md "Report" 6: the server only stores it): {"reporter_id", "reporter", "reported",
+## "reason", "details", "records", "channel", "map_id"}.
+@abstract func save_report(report: Dictionary) -> bool
+
+
 ## Closes the store.
 @abstract func close() -> void
