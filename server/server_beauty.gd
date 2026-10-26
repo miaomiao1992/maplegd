@@ -30,13 +30,3 @@ static func get_cosmetic_look(character: ServerCharacter, item: ItemData) -> Dic
 	var changed: Dictionary = character.appearance.duplicate()
 	changed[key] = style
 	return changed
-
-
-## Forwards to [Beauty] for the tests and files being edited elsewhere.
-static func get_style_gender(style: int) -> int:
-	return Beauty.get_style_gender(style)
-
-
-## Forwards to [Beauty] for the tests and files being edited elsewhere.
-static func is_cosmetic(item: ItemData) -> bool:
-	return Beauty.is_cosmetic(item)

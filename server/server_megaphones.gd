@@ -95,8 +95,3 @@ static func _get_link(character: ServerCharacter, link: Variant) -> Dictionary:
 	if entry.is_empty():
 		return { }
 	return { "item_id": int(entry[0]), "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else { } }
-
-
-## Forwards to [Megaphones] for the tests and files being edited elsewhere.
-static func is_megaphone(item_id: int) -> bool:
-	return Megaphones.is_megaphone(item_id)

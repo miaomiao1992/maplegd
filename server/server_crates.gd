@@ -168,8 +168,3 @@ static func pick_item(crate_id: int, gender: int, random: RandomNumberGenerator 
 			chosen = entry
 			break
 	return { "item_id": int(chosen["item_id"]), "tier": 1 if float(chosen.get("rate", 0.0)) <= lowest else 0 }
-
-
-## Forwards to [Crates] for the tests and files being edited elsewhere.
-static func is_crate(item_id: int) -> bool:
-	return Crates.is_crate(item_id)

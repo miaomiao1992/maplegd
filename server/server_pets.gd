@@ -512,23 +512,3 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	else:
 		pet["fullness"] = fullness
 		send_pet_item(session)
-
-
-## Forwards to [Pets] for the tests and files being edited elsewhere.
-static func is_pet(item_id: int) -> bool:
-	return Pets.is_pet(item_id)
-
-
-## Forwards to [Pets] for the tests and files being edited elsewhere.
-static func is_food(item_id: int) -> bool:
-	return Pets.is_food(item_id)
-
-
-## Forwards to [Pets] for the tests and files being edited elsewhere.
-static func is_dead(pet: Dictionary, now_unix_ms: int = -1) -> bool:
-	return Pets.is_dead(pet, now_unix_ms)
-
-
-## Forwards to [Pets] for the tests and files being edited elsewhere.
-static func is_valid_name(pet_name: String) -> bool:
-	return Pets.is_valid_name(pet_name)

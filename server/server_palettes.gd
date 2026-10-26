@@ -38,8 +38,3 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 			{ "item_id": int(entry[0]), "slot": deco_slot, "palette_id": palette_id, "old": old_dye, "new": new_dye },
 		)
 	)
-
-
-## Forwards to [Palettes] for the tests and files being edited elsewhere.
-static func get_refusal(palette_id: int, entry: Array) -> String:
-	return Palettes.get_refusal(palette_id, entry)

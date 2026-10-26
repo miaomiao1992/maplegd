@@ -396,8 +396,3 @@ static func _find(locker: Array, serial: int) -> int:
 static func save_account(server: GameServer, session: ClientSession) -> void:
 	if session.account_id > 0 and server.store != null:
 		server.store.save_account(session.account_id, session.account_data)
-
-
-## Forwards to [CashShopRules] for the tests and files being edited elsewhere.
-static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> bool:
-	return CashShopRules.is_cooling_down(ex, commodity, now)

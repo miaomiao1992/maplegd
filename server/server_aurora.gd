@@ -75,8 +75,3 @@ static func give_expiring(session: ClientSession, item_id: int, count: int, days
 	inventory.tabs[tab][slot] = [item_id, count, { CashShopRules.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
 	session.send_to_client(Packet.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
 	return slot
-
-
-## Forwards to [Aurora] for the tests and files being edited elsewhere.
-static func is_exchangeable(entry: Array) -> bool:
-	return Aurora.is_exchangeable(entry)

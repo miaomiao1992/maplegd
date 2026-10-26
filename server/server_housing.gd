@@ -730,8 +730,3 @@ static func _is_valid_password(password: String) -> bool:
 
 static func _result(session: ClientSession, code: int, name: String = "") -> void:
 	session.send_to_client(Packet.housing_event(Housing.EVENT_RESULT, { "code": code, "name": name }))
-
-
-## Forwards to [Housing] for the tests.
-static func get_category(item_id: int) -> int:
-	return Housing.get_category(item_id)
