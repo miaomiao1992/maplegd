@@ -13,8 +13,10 @@
 ## UI/ChatLog.img's "resize" at (0, 10) and cursor 7; dragging (cursor 9) previews the new extent in black at
 ## α 128 from the mouse down, the new height being the window's bottom minus the mouse, kept within
 ## [constant MIN_HEIGHT]-[constant MAX_HEIGHT], applied on release. The height isn't saved yet (CW keeps it in
-## its settings). The look is child nodes on an internal "Canvas" under the scroll bar ([UiNodeCanvas]), made
-## again after a change (deferred, once a frame).
+## its settings). The look is child nodes on an internal "Canvas" under the scroll bar ([UiNodeCanvas]), made once:
+## the background, a [ChatLogView.RowView] per row that can show, the resize art and the preview. The rows are filled
+## after a change (deferred, once a frame); the resize art and preview follow the mouse at once. An incoming line only
+## lays out its own rows; a resize or the Message Time option lays out every line again.
 class_name ChatLogView
 extends Control
 
@@ -26,18 +28,53 @@ signal sender_menu_wanted(sender: String, at: Vector2)
 signal badge_whisper_wanted(sender: String)
 
 
+## One shown row's nodes, made once and filled per refresh, in drawing order: the line type's background, the time,
+## the text (the part before an item span when there is one), the span twice (faux bold) and the rest, a megaphone's
+## name prefix, its badge icon and its channel's two digits.
+class RowView:
+	var back: ColorRect
+	var time: UiText
+	var text: UiText
+	var span: UiText
+	var span_shifted: UiText
+	var after: UiText
+	var prefix: UiText
+	var badge: TextureRect
+	var digits: Array[TextureRect] = []
+
+
+	func _init(holder: Control) -> void:
+		back = UiNodeCanvas.pooled_rect(holder)
+		time = UiNodeCanvas.pooled_text(holder)
+		text = UiNodeCanvas.pooled_text(holder)
+		span = UiNodeCanvas.pooled_text(holder)
+		span_shifted = UiNodeCanvas.pooled_text(holder)
+		after = UiNodeCanvas.pooled_text(holder)
+		prefix = UiNodeCanvas.pooled_text(holder)
+		badge = UiNodeCanvas.pooled_texture(holder)
+		for index: int in 2:
+			digits.append(UiNodeCanvas.pooled_texture(holder))
+
+
+	## Hides every node (an empty row).
+	func clear() -> void:
+		for node: CanvasItem in [back, time, text, span, span_shifted, after, prefix, badge, digits[0], digits[1]]:
+			node.visible = false
+
+
 ## Row [param row]'s text with [param span] (at [param span_at]) faux-bold in its line type's span color.
-func _add_with_span(row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
+func _show_with_span(view: RowView, row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
 	var text: String = row[1]
 	var x: float = float(row[2])
 	var before: String = text.left(span_at)
-	UiNodeCanvas.text(_canvas, _font, Vector2(x, baseline), before, FONT_SIZE, color)
+	UiNodeCanvas.show_text(view.text, _font, Vector2(x, baseline), before, FONT_SIZE, color)
 	x += _font.get_string_size(before, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var span_color: Color = ITEM_SPAN_COLORS.get(int(row[0]), color)
-	for shift: int in 2:
-		UiNodeCanvas.text(_canvas, _font, Vector2(x + shift, baseline), span, FONT_SIZE, span_color)
+	UiNodeCanvas.show_text(view.span, _font, Vector2(x, baseline), span, FONT_SIZE, span_color)
+	UiNodeCanvas.show_text(view.span_shifted, _font, Vector2(x + 1, baseline), span, FONT_SIZE, span_color)
 	x += _font.get_string_size(span, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	UiNodeCanvas.text(_canvas, _font, Vector2(x, baseline), text.substr(span_at + span.length()), FONT_SIZE, color)
+	var rest: String = text.substr(span_at + span.length())
+	UiNodeCanvas.show_text(view.after, _font, Vector2(x, baseline), rest, FONT_SIZE, color)
 
 
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): w = the name's width + 3 (the name before the
@@ -93,10 +130,10 @@ const RESIZING_CURSOR: int = 9
 var chat_log: ChatLog:
 	set(value):
 		if chat_log != null:
-			chat_log.changed.disconnect(_rebuild)
+			chat_log.changed.disconnect(_on_log_changed)
 		chat_log = value
 		if chat_log != null:
-			chat_log.changed.connect(_rebuild)
+			chat_log.changed.connect(_on_log_changed)
 		_rebuild()
 ## "chatbackgrnd1" of the status bar.
 @export var background: Texture2D
@@ -119,8 +156,17 @@ var _bottom: float = 0.0
 var _band_hovered: bool = false
 var _resizing: bool = false
 var _preview_height: int = 0
+## The lines laid out in [member _rows]: the log's array, how many of its lines, and with the time or not.
+var _laid_lines: Array[Array] = []
+var _laid_count: int = 0
+var _laid_timed: bool = false
 
 var _canvas: Control
+var _background_rect: TextureRect
+## One per row that can show (the most rows at [constant MAX_HEIGHT]).
+var _row_views: Array[RowView] = []
+var _resize_art: TextureRect
+var _preview: ColorRect
 var _repaint_queued: bool = false
 
 
@@ -133,13 +179,21 @@ func _init() -> void:
 	_canvas.name = "Canvas"
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_canvas, false, Node.INTERNAL_MODE_FRONT)
+	_background_rect = UiNodeCanvas.pooled_texture(_canvas)
+	_background_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_background_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	@warning_ignore("integer_division")
+	for row: int in MAX_HEIGHT / ROW_HEIGHT:
+		_row_views.append(RowView.new(_canvas))
+	_resize_art = UiNodeCanvas.pooled_texture(_canvas)
+	_preview = UiNodeCanvas.pooled_rect(_canvas)
 
 
-## Makes the nodes again at the end of the frame (once, however many changes).
+## Fills the rows' nodes at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
-		_repaint.call_deferred()
+		_fill_rows.call_deferred()
 
 
 ## Adds the scroll bar as a child node (the status bar's scene saves it).
@@ -191,13 +245,38 @@ func _rebuild() -> void:
 	_rows.clear()
 	_row_links.clear()
 	_row_senders.clear()
+	_laid_lines = []
+	_laid_count = 0
+	# The time shows only with the Message Time option (ui-drawing.md "Chat").
+	_laid_timed = GameOptions.get_options().is_on("chat_timestamp")
 	if chat_log != null:
-		# The time shows only with the Message Time option (ui-drawing.md "Chat").
-		var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
-		for line: Array in chat_log.lines:
-			_add_rows(int(line[0]), line[1], line[2] if timed else "", line[3] if line.size() > 3 else { })
+		_laid_lines = chat_log.lines
+		_lay_out_from(0)
 	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
 	_queue_repaint()
+
+
+## The log changed: a new line only adds its own rows (staying at the end if the view was there); a trimmed log
+## or a changed Message Time option lays every line out again.
+func _on_log_changed() -> void:
+	if _scroll_bar == null:
+		return
+	var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
+	if not is_same(chat_log.lines, _laid_lines) or chat_log.lines.size() < _laid_count or timed != _laid_timed:
+		_rebuild()
+		return
+	var at_end: bool = _scroll_bar.first >= _scroll_bar.get_last_first()
+	_lay_out_from(_laid_count)
+	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
+	_queue_repaint()
+
+
+## Adds the rows of the log's lines from [param first] on.
+func _lay_out_from(first: int) -> void:
+	for index: int in range(first, _laid_lines.size()):
+		var line: Array = _laid_lines[index]
+		_add_rows(int(line[0]), line[1], line[2] if _laid_timed else "", line[3] if line.size() > 3 else { })
+	_laid_count = _laid_lines.size()
 
 
 ## Breaks [param text] (after [param time]) before each character that would pass [constant TEXT_RIGHT]. A line
@@ -252,19 +331,23 @@ func _add_rows(type: int, text: String, time: String, extras: Dictionary = { }) 
 
 ## A megaphone line's badge (social.md "Megaphones and notices" 2): Megaphone/ch0 (whisper on) or ch1 at
 ## (badge_x + 1, top + 1), the channel's two digits (Megaphone/Num) at badge_x + 11 / + 16, top + 5.
-func _add_badge(badge: Dictionary, top: float) -> void:
+func _show_badge(view: RowView, badge: Dictionary, top: float) -> void:
 	var layout: UiLayoutData = Assets.ui_layout(MEGAPHONE_UI)
 	if layout == null:
 		return
 	var x: float = float(badge["badge_x"])
 	var icon: SpriteData = layout.get_canvas("Megaphone/ch0" if bool(badge["whisper"]) else "Megaphone/ch1")
 	if icon != null:
-		UiNodeCanvas.texture(_canvas, icon.texture, Vector2(x + 1, top + 1))
+		UiNodeCanvas.show_texture(view.badge, icon.texture, Vector2(x + 1, top + 1))
 	var digits: String = "%02d" % (int(badge["channel"]) + 1)
 	for index: int in 2:
 		var digit: SpriteData = layout.get_canvas("Megaphone/Num/" + digits[index])
 		if digit != null:
-			UiNodeCanvas.texture(_canvas, digit.texture, Vector2(x + BADGE_DIGIT_X[index], top + BADGE_DIGIT_TOP))
+			UiNodeCanvas.show_texture(
+				view.digits[index],
+				digit.texture,
+				Vector2(x + BADGE_DIGIT_X[index], top + BADGE_DIGIT_TOP),
+			)
 
 
 ## How many characters of [param text] go on a row from [param x] before [constant TEXT_RIGHT]: up to the last space
@@ -278,52 +361,72 @@ func _count_fitting(text: String, x: float) -> int:
 	return text.length()
 
 
-## The window as nodes: the background, each visible row's fill, time, text, span and badge, the resize art and
-## the resize preview.
-func _repaint() -> void:
+## Fills the window's nodes: the background, each visible row's fill, time, text, span and badge (the rows past the
+## log hidden), then the resize art and the preview.
+func _fill_rows() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_canvas)
+	_background_rect.visible = background != null
 	if background != null:
 		# The background runs to the window's bottom (live: it darkens the rows down to the status bar's border).
-		UiNodeCanvas.stretched(_canvas, background, Rect2(0, CONTENT_TOP, size.x, size.y - CONTENT_TOP))
+		var area := Rect2(0, CONTENT_TOP, size.x, size.y - CONTENT_TOP)
+		_background_rect.texture = background
+		_background_rect.flip_h = area.size.x < 0.0
+		_background_rect.flip_v = area.size.y < 0.0
+		_background_rect.position = area.position
+		_background_rect.size = area.size.abs()
 	var ascent: float = _font.get_ascent(FONT_SIZE)
 	var first: int = _scroll_bar.first
 	var shown: int = mini(get_visible_rows(), _rows.size() - first)
 	var empty_rows: int = get_visible_rows() - shown
-	for slot: int in shown:
+	for slot: int in _row_views.size():
+		var view: RowView = _row_views[slot]
+		view.clear()
+		if slot >= shown:
+			continue
 		var row: Array = _rows[first + slot]
 		# Rows hang from the bottom: the k-th from the bottom at H + 15 − k·rowH.
 		var top: float = CONTENT_TOP + height - (get_visible_rows() - slot - empty_rows) * ROW_HEIGHT
 		var back: Color = ChatLog.get_background(row[0])
 		if back.a > 0.0:
-			UiNodeCanvas.rect(_canvas, Rect2(BACKGROUND_LEFT, top + BACKGROUND_TOP, BACKGROUND_WIDTH, ROW_HEIGHT), back)
+			UiNodeCanvas.show_rect(
+				view.back,
+				Rect2(BACKGROUND_LEFT, top + BACKGROUND_TOP, BACKGROUND_WIDTH, ROW_HEIGHT),
+				back,
+			)
 		var color: Color = ChatLog.get_text_color(row[0])
 		var baseline: float = top + TEXT_TOP + ascent
 		if not row[3].is_empty():
-			UiNodeCanvas.text(_canvas, _font, Vector2(TEXT_LEFT, baseline), row[3], FONT_SIZE, color)
+			UiNodeCanvas.show_text(view.time, _font, Vector2(TEXT_LEFT, baseline), row[3], FONT_SIZE, color)
 		var span: String = str(row[4].get("span", "")) if row.size() > 4 else ""
 		var span_at: int = row[1].find(span) if not span.is_empty() else -1
 		if span_at < 0:
-			UiNodeCanvas.text(_canvas, _font, Vector2(row[2], baseline), row[1], FONT_SIZE, color)
+			UiNodeCanvas.show_text(view.text, _font, Vector2(row[2], baseline), row[1], FONT_SIZE, color)
 		else:
-			_add_with_span(row, span_at, span, baseline, color)
+			_show_with_span(view, row, span_at, span, baseline, color)
 		if row.size() > 4:
-			UiNodeCanvas.text(
-				_canvas,
+			UiNodeCanvas.show_text(
+				view.prefix,
 				_font,
 				Vector2(float(row[4]["prefix_x"]), baseline),
 				str(row[4]["prefix"]),
 				FONT_SIZE,
 				color,
 			)
-			_add_badge(row[4], top + TEXT_TOP)
+			_show_badge(view, row[4], top + TEXT_TOP)
+	_show_resize()
+
+
+## The resize art while the band is hovered or a resize is on, and the resize's preview.
+func _show_resize() -> void:
+	_resize_art.visible = false
 	if _band_hovered or _resizing:
 		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
 		var art: SpriteData = layout.get_canvas(RESIZE_ART) if layout != null else null
 		if art != null:
-			UiNodeCanvas.texture(_canvas, art.texture, RESIZE_ART_AT)
+			UiNodeCanvas.show_texture(_resize_art, art.texture, RESIZE_ART_AT)
+	_preview.visible = false
 	if _resizing:
-		UiNodeCanvas.rect(_canvas, Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
+		UiNodeCanvas.show_rect(_preview, Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
 
 
 ## The line types with a sender (social.md "Item megaphone details", the link 1): 0-5, 12, 13, 15-20, 22, 25-27, 37,
@@ -401,7 +504,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _resizing:
 			_preview_height = clampi(int(size.y - motion.position.y), MIN_HEIGHT, MAX_HEIGHT)
 		_band_hovered = _in_band(motion.position)
-		_queue_repaint()
+		_show_resize()
 	var button := event as InputEventMouseButton
 	# A right release on a line with a sender opens the sender's user menu (anywhere on the row).
 	if button != null and button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
@@ -431,7 +534,7 @@ func _gui_input(event: InputEvent) -> void:
 			GameCursor.forced_state = -1
 			set_height(_preview_height)
 			accept_event()
-		_queue_repaint()
+		_show_resize()
 		return
 	if button == null or not button.pressed:
 		return
@@ -451,4 +554,4 @@ func _gui_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and _band_hovered:
 		_band_hovered = false
-		_queue_repaint()
+		_show_resize()
