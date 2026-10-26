@@ -6,15 +6,9 @@
 class_name ServerScrolls
 extends RefCounted
 
-enum Result {
-	FAILED,
-	SUCCEEDED,
-	DESTROYED,
-	CANNOT_USE,
-}
-
-## Scrolls are Use items 204xxxx.
-const SCROLL_PREFIX: int = 204
+## Aliases of [Scrolls] kept for the tests and files being edited elsewhere.
+# gdlint-ignore-next-line constant-name
+const Result = Scrolls.Result
 
 
 ## Handles [param session]'s scroll request ([param message]: "scroll_slot", "tab", "position") in [param field].
@@ -30,25 +24,25 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	# A worn equip only (items.md "Scrolling" 0); a refusal goes to the requester alone.
 	if position >= 0 or not _can_use(character, tab, scroll_entry, equip_entry):
 		session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { }, true))
-		session.send_to_client(Packet.scroll_result(character.id, Result.CANNOT_USE, 0, 0))
+		session.send_to_client(Packet.scroll_result(character.id, Scrolls.Result.CANNOT_USE, 0, 0))
 		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])
 	var info: Dictionary = Assets.item(scroll_id).info
 	GameServer.consume(session, ItemData.Tab.USE, scroll_slot)
 	# An admin's sure scrolls always succeed.
-	var result: Result = (
-		Result.SUCCEEDED
+	var result: Scrolls.Result = (
+		Scrolls.Result.SUCCEEDED
 		if character.dev.sure_scrolls
 		else roll(int(info.get("success", 0)), int(info.get("cursed", 0)), field.get_random())
 	)
 	var stats: Dictionary = equip_entry[2]
-	if result == Result.DESTROYED:
+	if result == Scrolls.Result.DESTROYED:
 		equips.erase(position)
 		session.send_to_client(Packet.inventory_operation(tab, { position: [equip_id, 0] }, true))
 	else:
 		stats[EquipSlots.UPGRADE_SLOTS] = int(stats.get(EquipSlots.UPGRADE_SLOTS, 0)) - 1
-		if result == Result.SUCCEEDED:
+		if result == Scrolls.Result.SUCCEEDED:
 			stats[EquipSlots.UPGRADES] = int(stats.get(EquipSlots.UPGRADES, 0)) + 1
 			for key: String in EquipSlots.STAT_KEYS:
 				if int(info.get(key, 0)) != 0:
@@ -60,12 +54,12 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 ## The outcome of a scroll with [param success] % and [param cursed] % (items.md "Scroll outcome"): success when
 ## the first roll is under it, else destroyed when the second roll is under "cursed", else failed. The rolls come
 ## from [param random].
-static func roll(success: int, cursed: int, random: RandomNumberGenerator) -> Result:
+static func roll(success: int, cursed: int, random: RandomNumberGenerator) -> Scrolls.Result:
 	if random.randi() % 100 < success:
-		return Result.SUCCEEDED
+		return Scrolls.Result.SUCCEEDED
 	if cursed > 0 and random.randi() % 100 < cursed:
-		return Result.DESTROYED
-	return Result.FAILED
+		return Scrolls.Result.DESTROYED
+	return Scrolls.Result.FAILED
 
 
 ## The server's re-check: a scroll (204xxxx) and an equip with its stats, the category match ((scroll id % 10000)
@@ -80,7 +74,7 @@ static func _can_use(character: ServerCharacter, tab: int, scroll_entry: Array, 
 	var scroll: ItemData = Assets.item(scroll_id)
 	var equip: ItemData = Assets.item(equip_id)
 	@warning_ignore("integer_division")
-	if scroll == null or equip == null or scroll_id / 10000 != SCROLL_PREFIX:
+	if scroll == null or equip == null or scroll_id / 10000 != Scrolls.SCROLL_PREFIX:
 		return false
 	@warning_ignore("integer_division")
 	if (scroll_id % 10000) / 100 != (equip_id / 10000) % 100:

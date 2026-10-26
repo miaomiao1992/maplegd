@@ -1138,7 +1138,7 @@ func try_scroll(scroll_slot: int, tab: int, equip_position: int, source_tab: int
 	var equip: ItemData = Assets.item(equip_id)
 	@warning_ignore("integer_division")
 	var fits: bool = (
-		source_tab == ItemData.Tab.USE and scroll_id / 10000 == ServerScrolls.SCROLL_PREFIX
+		source_tab == ItemData.Tab.USE and scroll_id / 10000 == Scrolls.SCROLL_PREFIX
 		and (scroll_id % 10000) / 100 == (equip_id / 10000) % 100
 	)
 	if not fits:

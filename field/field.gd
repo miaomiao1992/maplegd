@@ -151,19 +151,19 @@ const CHARM_SAVED: String = "The EXP did not drop after using %s item."
 ## Scroll result lines by result code: [named (both ids known), id-less] (SP 438 / 437, 440 / 439, 442 / 441,
 ## 3540 / 3539; items.md "Scrolling" 5).
 const SCROLL_LINES: Dictionary = {
-	ServerScrolls.Result.SUCCEEDED: [
+	Scrolls.Result.SUCCEEDED: [
 		"The %s lights up, and its mysterious energies transfer to %s.",
 		"The scroll lights up, and then its mysterious power has been transferred to the item.",
 	],
-	ServerScrolls.Result.FAILED: [
+	Scrolls.Result.FAILED: [
 		"The %s lights up, but nothing happens to %s.",
 		"The scroll lights up, but the item winds up as if nothing happened.",
 	],
-	ServerScrolls.Result.DESTROYED: [
+	Scrolls.Result.DESTROYED: [
 		"The power of %s has destroyed %s.",
 		"The item is destroyed due to the overwhelming power of the scroll.",
 	],
-	ServerScrolls.Result.CANNOT_USE: ["In %s, you cannot use %s.", "Cannot be used on this item."],
+	Scrolls.Result.CANNOT_USE: ["In %s, you cannot use %s.", "Cannot be used on this item."],
 }
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
@@ -2212,17 +2212,17 @@ func _show_scroll_result(message: Dictionary) -> void:
 	# Everyone in the map sees a scroll result (remote-players.md 6); only the user hears it and reads the line.
 	if connection == null or int(message["character_id"]) != connection.character_id:
 		var scrolled: RemoteCharacter = remote_characters.get(int(message["character_id"]))
-		if scrolled != null and result != ServerScrolls.Result.CANNOT_USE:
-			scrolled.play_scroll_result(result == ServerScrolls.Result.SUCCEEDED, false)
+		if scrolled != null and result != Scrolls.Result.CANNOT_USE:
+			scrolled.play_scroll_result(result == Scrolls.Result.SUCCEEDED, false)
 		return
 	if player != null:
-		player.play_scroll_result(result == ServerScrolls.Result.SUCCEEDED, true)
+		player.play_scroll_result(result == Scrolls.Result.SUCCEEDED, true)
 	var scroll: ItemData = Assets.item(int(message["scroll_id"]))
 	var equip: ItemData = Assets.item(int(message["equip_id"]))
-	var lines: Array = SCROLL_LINES.get(result, SCROLL_LINES[ServerScrolls.Result.CANNOT_USE])
+	var lines: Array = SCROLL_LINES.get(result, SCROLL_LINES[Scrolls.Result.CANNOT_USE])
 	if scroll == null or equip == null:
 		hud.chat_log.add_line(lines[1], ChatType.SYSTEM)
-	elif result == ServerScrolls.Result.CANNOT_USE:
+	elif result == Scrolls.Result.CANNOT_USE:
 		hud.chat_log.add_line(lines[0] % [equip.item_name, scroll.item_name], ChatType.SYSTEM)
 	else:
 		hud.chat_log.add_line(lines[0] % [scroll.item_name, equip.item_name], ChatType.SYSTEM)

@@ -269,7 +269,7 @@ const TELEPORT_REPORT: int = CLONE_OP_BASE + 59
 const MOB_DAMAGED: int = CLONE_OP_BASE + 60
 const MOB_AFFECTED: int = CLONE_OP_BASE + 61
 ## A scroll used on an equip ("scroll_slot", "tab", "position"; items.md "Scrolling" 1) and its result to the map
-## ("character_id", "result" (ServerScrolls.Result), "scroll_id", "equip_id").
+## ("character_id", "result" (Scrolls.Result), "scroll_id", "equip_id").
 const SCROLL: int = CLONE_OP_BASE + 62
 const SCROLL_RESULT: int = CLONE_OP_BASE + 63
 ## A debug scene's extra mob ("template_id", "x", "y", "foothold_id"); debug builds only.
