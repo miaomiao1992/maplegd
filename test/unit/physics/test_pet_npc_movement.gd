@@ -118,19 +118,24 @@ func test_pet_walks_to_a_drop_with_auto_move() -> void:
 	assert_between(pet.x, 300.0 - PetMovementController.NEAR, 300.0 + PetMovementController.NEAR)
 
 
-## The ledge check only drops the input: braking momentum (the pet runs up to
-## twice its owner's speed) still carries it off a platform's end. Pinned as
-## today's behavior; the class comment says it never walks off a ledge.
-func test_pet_braking_can_slide_off_a_ledge() -> void:
+## A pet never walks off a ledge, its braking slide included (pets.md
+## "Movement" 1; code review B15): the slide stops at the end of the
+## foothold chain.
+func test_pet_braking_stops_at_a_ledge() -> void:
 	# Owner on the ground right of platform 244's end; the pet on the platform.
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 100, _ground(137))
 	var pet := PetMovementController.new(_henesys, pet_owner)
 	pet.place(0, 218, 0.0, 0.0, 0, _ground(244))
 	var trace: Array = _run_both(pet_owner, pet, 60)
 	assert_eq(trace[5][4], 244)
-	assert_eq(trace[6][2], 204.0, "input dropped: braking")
-	assert_eq(pet.foothold, _ground(137), "slid off and landed below")
-	assert_snapshot("physics/pet_ledge_slide", trace)
+	assert_eq(pet.foothold, _ground(244), "stayed on its platform")
+	var platform: Foothold = _ground(244)
+	assert_between(
+		pet.x,
+		float(mini(platform.x1, platform.x2)),
+		float(maxi(platform.x1, platform.x2)),
+	)
+	assert_snapshot("physics/pet_ledge_stop", trace)
 
 
 func test_still_npc_never_updates() -> void:
