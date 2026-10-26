@@ -3,7 +3,7 @@
 ## already has a scene is kept, since it may have been edited, unless --force is given. A window script's
 ## [code]build_extras()[/code] then adds the nodes the image doesn't have (tabs, slots, texts …), saved with the rest.
 ## A name without a converted image (e.g. NumberDialog) is built by its script alone. Every run first saves the
-## client's theme files (res://ui/<client>/theme/, see [UiTheme]).
+## client's theme (res://ui/<client>/theme/theme.tres, see [UiTheme]).
 ##
 ## Run with: godot --headless --path <project> --script res://importer/import_ui_scene.gd -- <asset root>
 ##     <ui name>... [--force]
@@ -107,8 +107,8 @@ func _initialize() -> void:
 		quit(1)
 		return
 	Assets.root = arguments[0]
-	# The scenes reference the client's theme files, so they're saved (again) first.
-	var theme_error: Error = UiTheme.save_client_files()
+	# The scenes reference the client's theme file, so it's saved (again) first.
+	var theme_error: Error = UiTheme.save_client_theme()
 	if theme_error != OK:
 		printerr("Couldn't save the UI theme: %s" % error_string(theme_error))
 		quit(1)

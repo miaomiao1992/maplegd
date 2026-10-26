@@ -1,8 +1,8 @@
-## The client's UI theme and label settings. Their fonts live under the asset root, so each client has its own copy:
-## the importer (importer/import_ui_scene.gd) saves them to res://ui/<client>/theme/ before it builds any scene, so
-## saved scenes reference the files and show them in the editor; a client without saved files (v83) builds them here
-## at run time. This script is their only source: the importer rewrites the files on every run (ids fixed, so an
-## unchanged look rewrites the same bytes); don't edit the saved files by hand.
+## The client's UI theme. Its fonts live under the asset root, so each client has its own copy: the importer
+## (importer/import_ui_scene.gd) saves it to res://ui/<client>/theme/theme.tres before it builds any scene, so saved
+## scenes reference the file and show it in the editor; a client without a saved file (v83) builds it here at run
+## time. This script is its only source: the importer rewrites the file on every run (ids fixed, so an unchanged look
+## rewrites the same bytes); don't edit the saved file by hand.
 ##
 ## The theme holds only type variations (no defaults), so a control without one keeps Godot's default look. A
 ## control gets its variation through [method apply], which also sets the theme on the control itself: the look then
@@ -35,10 +35,10 @@ const LOGIN_EDIT_TIGHT: StringName = &"LoginEditTight"
 ## A TextEdit showing only its black caret: transparent Arial 11 text at 11 px rows (the Report window's details,
 ## whose rows are drawn as text nodes over it).
 const CARET_ONLY_TEXT_EDIT: StringName = &"CaretOnlyTextEdit"
-## Label settings: Arial 12 black.
-const LABEL_BLACK: String = "black_text"
-## Label settings: Arial 11 #8C8C8C at 14 px rows (the Cash Shop checkout's attention note).
-const LABEL_GRAY_NOTE: String = "gray_note"
+## A Label in Arial 12 black (the Cash Shop package dialog's row names).
+const BLACK_LABEL: StringName = &"BlackLabel"
+## A Label in Arial 11 #8C8C8C at 14 px rows (the Cash Shop checkout's attention note).
+const GRAY_NOTE_LABEL: StringName = &"GrayNoteLabel"
 
 const FOLDER: String = "res://ui/%s/theme"
 const THEME_FILE: String = "theme.tres"
@@ -52,13 +52,14 @@ const NOTE_LINE: int = 14
 const DETAILS_SIZE: int = 11
 const DETAILS_ROW: int = 11
 
-## Built themes and label settings of clients without saved files, by asset root and name.
-static var _built: Dictionary[String, Resource] = { }
+## Built themes of clients without a saved file, by theme path.
+static var _built: Dictionary[String, Theme] = { }
 
 
 ## Gives [param control] the client theme's [param variation]. Outside the tree a control reads its theme only on
 ## the notification sent here (else a LineEdit keeps the default theme's 31 px minimum height, and a size set
-## before it enters the tree is clamped to it).
+## before it enters the tree is clamped to it). Call it before placing or sizing the control: outside the tree its
+## minimum size is computed once, at the first layout change, and nothing updates it there.
 static func apply(control: Control, variation: StringName) -> void:
 	control.theme = get_client_theme()
 	control.theme_type_variation = variation
@@ -67,12 +68,12 @@ static func apply(control: Control, variation: StringName) -> void:
 
 ## The current client's theme (see the class description).
 static func get_client_theme() -> Theme:
-	return _get_resource(THEME_FILE, build_theme) as Theme
-
-
-## The current client's label settings [param settings_name] ([constant LABEL_BLACK] …).
-static func get_label_settings(settings_name: String) -> LabelSettings:
-	return _get_resource(settings_name + ".tres", build_label_settings.bind(settings_name)) as LabelSettings
+	var path: String = get_folder(Assets.root).path_join(THEME_FILE)
+	if ResourceLoader.exists(path):
+		return load(path) as Theme
+	if not _built.has(path):
+		_built[path] = build_theme()
+	return _built[path]
 
 
 ## The folder of [param asset_root]'s client's theme files.
@@ -80,21 +81,22 @@ static func get_folder(asset_root: String) -> String:
 	return FOLDER % Assets.get_client_name(asset_root)
 
 
-## Saves the current client's theme and label settings (the importer's first step). Returns the first error.
-static func save_client_files() -> Error:
-	var folder: String = get_folder(Assets.root)
-	DirAccess.make_dir_recursive_absolute(folder)
-	var files: Dictionary[String, Resource] = { THEME_FILE: build_theme() }
-	for settings_name: String in [LABEL_BLACK, LABEL_GRAY_NOTE]:
-		files[settings_name + ".tres"] = build_label_settings(settings_name)
-	for file: String in files:
-		_name_fonts(files[file], folder.path_join(file))
-		var error: Error = ResourceSaver.save(files[file], folder.path_join(file))
-		if error != OK:
-			return error
+## Saves the current client's theme (the importer's first step).
+static func save_client_theme() -> Error:
+	var path: String = get_folder(Assets.root).path_join(THEME_FILE)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var theme: Theme = build_theme()
+	# Fixed ids (the font files' names), so saving it again writes the same bytes.
+	for type: StringName in theme.get_type_list():
+		for font_name: StringName in theme.get_font_list(type):
+			var font: Font = theme.get_font(font_name, type)
+			if font != null:
+				font.set_id_for_path(path, font.resource_path.get_file().get_basename())
+	var error: Error = ResourceSaver.save(theme, path)
+	if error == OK:
 		# Later loads in this run (the scenes being built) must read the file just written.
-		files[file].take_over_path(folder.path_join(file))
-	return OK
+		theme.take_over_path(path)
+	return error
 
 
 static func build_theme() -> Theme:
@@ -125,52 +127,11 @@ static func build_theme() -> Theme:
 		theme.clear_color(&"caret_color", variation)
 		theme.set_constant(&"minimum_character_width", variation, 0)
 	_add_caret_only(theme)
+	_add_label(theme, BLACK_LABEL, 12, Color.BLACK)
+	var note_font: Font = _add_label(theme, GRAY_NOTE_LABEL, NOTE_SIZE, NOTE_COLOR)
+	if note_font != null:
+		theme.set_constant(&"line_spacing", GRAY_NOTE_LABEL, NOTE_LINE - int(note_font.get_height(NOTE_SIZE)))
 	return theme
-
-
-static func build_label_settings(settings_name: String) -> LabelSettings:
-	var settings := LabelSettings.new()
-	match settings_name:
-		LABEL_BLACK:
-			settings.font = Assets.ui_font(12)
-			settings.font_size = 12
-			settings.font_color = Color.BLACK
-		LABEL_GRAY_NOTE:
-			var font: Font = Assets.ui_font(NOTE_SIZE)
-			settings.font = font
-			settings.font_size = NOTE_SIZE
-			settings.font_color = NOTE_COLOR
-			if font != null:
-				settings.line_spacing = NOTE_LINE - int(font.get_height(NOTE_SIZE))
-		_:
-			push_error("Unknown label settings %s." % settings_name)
-	return settings
-
-
-## Gives the fonts [param resource] uses fixed ids in the file at [param path] (their file names), so saving it again
-## writes the same bytes.
-static func _name_fonts(resource: Resource, path: String) -> void:
-	var fonts: Array[Font] = []
-	var theme := resource as Theme
-	if theme != null:
-		for type: StringName in theme.get_type_list():
-			for font_name: StringName in theme.get_font_list(type):
-				fonts.append(theme.get_font(font_name, type))
-	var settings := resource as LabelSettings
-	if settings != null and settings.font != null:
-		fonts.append(settings.font)
-	for font: Font in fonts:
-		if font != null:
-			font.set_id_for_path(path, font.resource_path.get_file().get_basename())
-
-
-static func _get_resource(file: String, build: Callable) -> Resource:
-	var path: String = get_folder(Assets.root).path_join(file)
-	if ResourceLoader.exists(path):
-		return load(path)
-	if not _built.has(path):
-		_built[path] = build.call()
-	return _built[path]
 
 
 static func _add_edit(
@@ -204,6 +165,16 @@ static func _add_caret_only(theme: Theme) -> void:
 	var box: StyleBoxEmpty = _empty_box(variation, 0, 0)
 	for style: StringName in EDIT_STYLES:
 		theme.set_stylebox(style, variation, box)
+
+
+## Adds a Label variation in Arial [param font_size]; returns its font.
+static func _add_label(theme: Theme, variation: StringName, font_size: int, color: Color) -> Font:
+	theme.set_type_variation(variation, &"Label")
+	var font: Font = Assets.ui_font(font_size)
+	theme.set_font(&"font", variation, font)
+	theme.set_font_size(&"font_size", variation, font_size)
+	theme.set_color(&"font_color", variation, color)
+	return font
 
 
 ## A box drawing nothing, the text [param left] px in and [param top] px down; its id keeps the saved file stable.

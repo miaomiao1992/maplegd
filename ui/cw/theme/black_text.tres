@@ -1,8 +1,0 @@
-[gd_resource type="LabelSettings" format=3]
-
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
-
-[resource]
-font = ExtResource("arial_12")
-font_size = 12
-font_color = Color(0, 0, 0, 1)
