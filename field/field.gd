@@ -540,8 +540,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		var npc: Npc = _npc_at(at)
 		if npc != null:
 			_click_npc(npc)
-	if event.is_action_pressed(&"toggle_debug"):
+	# The debug overlay key only works in debug builds and only while no key binding uses it (F3 is a face key
+	# by default), like ScreenScaler's resolution key.
+	if OS.is_debug_build() and event.is_action_pressed(&"toggle_debug") and not _is_key_bound(event):
 		set_physics_overlay(not show_debug)
+
+
+## Whether the HUD's key bindings use [param event]'s key.
+func _is_key_bound(event: InputEvent) -> bool:
+	return event is InputEventKey and hud != null and hud.key_router.is_key_bound(event as InputEventKey)
 
 
 ## Shows or hides the physics debug overlay (hitboxes, footholds, ladders; the debug key and the dev tools).
