@@ -5,7 +5,8 @@
 ## x 2 and 2k + 1 at x 141), each over "list_body", the highlight "Member/selected" (136 × 18) on the selected entry
 ## and its name at (column + 7, y + 2) cut to 130 px, then "list_tail". A right-click opens MEMO. Assumed: rows start
 ## under the head at y 51. Hovering an entry shows the "Blacklist Information" tooltip (SP 953) with its name and
-## memo.
+## memo. The list's nodes are made once on its "Rows" layer and filled per refresh; only the rows the list's height
+## shows have nodes (the list doesn't scroll).
 class_name BlacklistTab
 extends Control
 
@@ -25,12 +26,23 @@ const FONT_SIZE: int = 12
 const BUTTONS: Array[String] = ["add", "delete"]
 const ROWS: NodePath = ^"Rows"
 const SCROLL: NodePath = ^"ScrollBar"
+## The count's glyphs: "[", up to three digits, "slash", the capacity's three and "]".
+const COUNT_GLYPHS: int = 9
 
 var _tool_tip: TextToolTip
 var buddy_client: BuddyClient
 var hud: Hud
 ## The selected entry's index (−1 for none).
 var selected: int = -1
+## The Rows layer's nodes, in drawing order: the title, the count's glyphs, the head, a body per row in sight, the
+## tail, then per entry in sight its highlight and its name.
+var _title: TextureRect
+var _count_glyphs: Array[TextureRect] = []
+var _head: TextureRect
+var _bodies: Array[TextureRect] = []
+var _tail: TextureRect
+var _highlights: Array[TextureRect] = []
+var _names: Array[UiText] = []
 
 
 func build_extras(layout: UiLayoutData) -> void:
@@ -56,6 +68,18 @@ func build_extras(layout: UiLayoutData) -> void:
 
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
+	_title = UiNodeCanvas.pooled_texture(rows)
+	for index: int in COUNT_GLYPHS:
+		_count_glyphs.append(UiNodeCanvas.pooled_texture(rows))
+	_head = UiNodeCanvas.pooled_texture(rows)
+	# The rows whose top is inside the list (the rest are clipped away).
+	var shown_rows: int = ceili((LIST_RECT.size.y - ROWS_TOP) / ROW_HEIGHT)
+	for row: int in shown_rows:
+		_bodies.append(UiNodeCanvas.pooled_texture(rows))
+	_tail = UiNodeCanvas.pooled_texture(rows)
+	for index: int in shown_rows * COLUMNS.size():
+		_highlights.append(UiNodeCanvas.pooled_texture(rows))
+		_names.append(UiNodeCanvas.pooled_text(rows))
 	rows.gui_input.connect(_on_rows_input)
 	rows.mouse_exited.connect(
 		func() -> void:
@@ -76,27 +100,27 @@ func refresh() -> void:
 	_show_rows()
 
 
-## The list as row nodes (rebuilt each refresh): the title, the count, the head, the bodies and the names.
+## Fills the list's nodes: the title, the count, the head, the bodies, the tail and the names in sight.
 func _show_rows() -> void:
 	var rows: Control = get_node(ROWS)
-	UiNodeCanvas.clear(rows)
+	UiNodeCanvas.hide_from(rows, 0)
 	var layout: UiLayoutData = Assets.ui_layout("UserList")
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if layout == null or font == null:
 		return
-	_add_canvas(rows, layout, ROOT + "title_blacklist", Vector2.ZERO)
-	_add_count(rows, layout, buddy_client.blacklist.size(), ServerBuddies.BLACKLIST_CAPACITY)
-	_add_canvas(rows, layout, ROOT + "list_head", Vector2(0, HEAD_TOP))
+	_show_canvas(_title, layout, ROOT + "title_blacklist", Vector2.ZERO)
+	_show_count(layout, buddy_client.blacklist.size(), ServerBuddies.BLACKLIST_CAPACITY)
+	_show_canvas(_head, layout, ROOT + "list_head", Vector2(0, HEAD_TOP))
 	@warning_ignore("integer_division")
 	var row_count: int = maxi((buddy_client.blacklist.size() + 1) / 2, 1)
-	for row: int in row_count:
-		_add_canvas(rows, layout, ROOT + "list_body", Vector2(0, ROWS_TOP + row * ROW_HEIGHT))
-	_add_canvas(rows, layout, ROOT + "list_tail", Vector2(0, ROWS_TOP + row_count * ROW_HEIGHT))
-	for index: int in buddy_client.blacklist.size():
+	for row: int in mini(row_count, _bodies.size()):
+		_show_canvas(_bodies[row], layout, ROOT + "list_body", Vector2(0, ROWS_TOP + row * ROW_HEIGHT))
+	_show_canvas(_tail, layout, ROOT + "list_tail", Vector2(0, ROWS_TOP + row_count * ROW_HEIGHT))
+	for index: int in mini(buddy_client.blacklist.size(), _names.size()):
 		@warning_ignore("integer_division")
 		var at := Vector2(COLUMNS[index % 2], ROWS_TOP + (index / 2) * ROW_HEIGHT)
 		if index == selected:
-			_add_canvas(rows, layout, ROOT + "Member/selected", at)
+			_show_canvas(_highlights[index], layout, ROOT + "Member/selected", at)
 		var color: Color = Color.WHITE if index == selected else Color.BLACK
 		var shown: String = TextFormat.cut_to_width(
 			str(buddy_client.blacklist[index]["name"]),
@@ -104,8 +128,8 @@ func _show_rows() -> void:
 			FONT_SIZE,
 			NAME_WIDTH,
 		)
-		UiNodeCanvas.text(
-			rows,
+		UiNodeCanvas.show_text(
+			_names[index],
 			font,
 			at + Vector2(NAME_X, NAME_TOP + font.get_ascent(FONT_SIZE)),
 			shown,
@@ -114,13 +138,13 @@ func _show_rows() -> void:
 		)
 
 
-func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
+func _show_canvas(shown_rect: TextureRect, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
-		UiNodeCanvas.texture(rows, canvas.texture, at)
+		UiNodeCanvas.show_texture(shown_rect, canvas.texture, at)
 
 
-func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
+func _show_count(layout: UiLayoutData, count: int, capacity: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(count):
 		glyphs.append(digit)
@@ -136,9 +160,9 @@ func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) 
 			textures.append(canvas.texture)
 			width += canvas.texture.get_width()
 	var x: float = COUNT_RIGHT.x - width
-	for texture: Texture2D in textures:
-		UiNodeCanvas.texture(rows, texture, Vector2(x, COUNT_RIGHT.y))
-		x += texture.get_width()
+	for index: int in mini(textures.size(), _count_glyphs.size()):
+		UiNodeCanvas.show_texture(_count_glyphs[index], textures[index], Vector2(x, COUNT_RIGHT.y))
+		x += textures[index].get_width()
 
 
 func _index_at(local: Vector2) -> int:

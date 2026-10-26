@@ -19,8 +19,91 @@
 ##   header "Right-click to edit the group." (live 2026-10-25_09-37-15 / 09-37-38). The account friend's
 ##   "Online:<character>" line doesn't show: the clone has character buddies only.
 ## Assumed: rows scroll by the bar 18 px a step; INFO and PARTY wait for their windows.
+## The list's nodes are made once on its "Rows" layer: the title, the count's glyphs and a pool of
+## [BuddyTab.ItemView]s that only the items in sight fill (more made when more show).
 class_name BuddyTab
 extends Control
+
+enum Kind {
+	HEADER,
+	ROW,
+	NONE,
+}
+
+
+## One item of the list's layout: a group header, a buddy row or an empty group's "none" row.
+class ListItem:
+	var kind: Kind
+	## The top in the list (before scrolling).
+	var top: float
+	var group: String
+	## The buddy (rows only).
+	var entry: Dictionary
+	## The last item of its group (a row or "none": the group's tail goes under it).
+	var last_of_group: bool = false
+	## The group's online and total buddies (headers only).
+	var online: int = 0
+	var total: int = 0
+
+
+	func _init(item_kind: Kind, item_top: float, item_group: String, item_entry: Dictionary = { }) -> void:
+		kind = item_kind
+		top = item_top
+		group = item_group
+		entry = item_entry
+
+
+## One item's nodes, made once and filled per refresh, in drawing order: a header's title_group, BtMin / BtMax art,
+## title shadow, title and list_head; a row's list_body, highlight, same-channel mark, name (or "none"), job and
+## level; the group's list_tail.
+class ItemView:
+	var title_group: TextureRect
+	var toggle: TextureRect
+	var shadow: UiText
+	var title: UiText
+	var head: TextureRect
+	var body: TextureRect
+	var highlight: TextureRect
+	var same_channel: TextureRect
+	var name_text: UiText
+	var job: UiText
+	var level: UiText
+	var tail: TextureRect
+
+
+	func _init(holder: Control) -> void:
+		title_group = UiNodeCanvas.pooled_texture(holder)
+		toggle = UiNodeCanvas.pooled_texture(holder)
+		shadow = UiNodeCanvas.pooled_text(holder)
+		title = UiNodeCanvas.pooled_text(holder)
+		head = UiNodeCanvas.pooled_texture(holder)
+		body = UiNodeCanvas.pooled_texture(holder)
+		highlight = UiNodeCanvas.pooled_texture(holder)
+		same_channel = UiNodeCanvas.pooled_texture(holder)
+		name_text = UiNodeCanvas.pooled_text(holder)
+		job = UiNodeCanvas.pooled_text(holder)
+		level = UiNodeCanvas.pooled_text(holder)
+		tail = UiNodeCanvas.pooled_texture(holder)
+
+
+	## Hides every node (an unused item).
+	func clear() -> void:
+		for node: CanvasItem in [
+			title_group,
+			toggle,
+			shadow,
+			title,
+			head,
+			body,
+			highlight,
+			same_channel,
+			name_text,
+			job,
+			level,
+			tail,
+		]:
+			node.visible = false
+
 
 const ROOT: String = "Buddy/"
 const LIST_RECT := Rect2(8, 57, 281, 258)
@@ -72,6 +155,11 @@ const COLLAPSE_SECTION: String = "collapsed"
 const SCROLL: NodePath = ^"ScrollBar"
 const STATUS_LABEL: NodePath = ^"Status"
 const LOCATION_LABEL: NodePath = ^"Location"
+## How far an item's art reaches below its top, with room to spare (a header with its list_head 42 px, a row with the
+## group's tail 24): items further above the list's top show nothing.
+const DRAW_EXTENT: float = 64.0
+## The count's glyphs made up front: "[", the count, "slash", the capacity and "]" (more made if a longer one shows).
+const COUNT_GLYPHS: int = 9
 
 ## Collapsed groups by name, saved in [constant COLLAPSE_PATH] (ui-windows.md 52: saved per group name).
 static var _collapsed: Dictionary[String, bool] = { }
@@ -87,8 +175,14 @@ var whisper: Callable = func(_name_text: String) -> void:
 var invite: Callable = func(_name_text: String) -> void:
 	pass
 var selected_id: int = 0
-## [kind ("header" / "row" / "none"), top y in the list, group, entry].
-var _layout_items: Array[Array] = []
+## The list's items in order (laid out by each refresh).
+var _layout_items: Array[ListItem] = []
+## The buddies the count shows (requests still waiting left out), counted by each refresh.
+var _listed: int = 0
+## The Rows layer's nodes: the title, the count's glyphs, then the item views.
+var _title: TextureRect
+var _count_glyphs: Array[TextureRect] = []
+var _views: Array[ItemView] = []
 var _location: String = ""
 var _panel: BuddyGroupPanel
 var _last_click_ms: int = -1000
@@ -131,6 +225,9 @@ func build_extras(layout: UiLayoutData) -> void:
 func _ready() -> void:
 	_load_collapsed()
 	var rows: Control = get_node(ROWS)
+	_title = UiNodeCanvas.pooled_texture(rows)
+	for index: int in COUNT_GLYPHS:
+		_count_glyphs.append(UiNodeCanvas.pooled_texture(rows))
 	rows.gui_input.connect(_on_rows_input)
 	rows.mouse_exited.connect(
 		func() -> void:
@@ -185,7 +282,7 @@ func refresh() -> void:
 	location.max_width = int(STATUS_RIGHT - status_width - LOCATION_LEFT - 6)
 	var bottom: float = 0.0
 	if not _layout_items.is_empty():
-		bottom = float(_layout_items[-1][1]) + ROW_HEIGHT + TAIL_STEP
+		bottom = _layout_items[-1].top + ROW_HEIGHT + TAIL_STEP
 	var scroll: UiScrollBar = get_node(SCROLL)
 	scroll.set_range(int(ceilf(bottom / ROW_HEIGHT)), int(LIST_RECT.size.y / ROW_HEIGHT), scroll.first)
 	_show_rows()
@@ -220,120 +317,121 @@ func _rank(entry: Dictionary, own_channel: int) -> int:
 	return 0 if int(entry["channel"]) == own_channel else 1
 
 
+## Lays the list out: each group's header (with its online and total counts), then, expanded, its rows (or "none"),
+## the last one marked for the tail. Counts the listed buddies.
 func _lay_out() -> void:
 	_layout_items.clear()
 	var y: float = GROUPS_TOP
 	for group: String in _get_groups():
-		_layout_items.append(["header", y, group, { }])
+		var members: Array = _get_members(group)
+		var header := ListItem.new(Kind.HEADER, y, group)
+		header.total = members.size()
+		for entry: Dictionary in members:
+			if buddy_client.is_online(entry):
+				header.online += 1
+		_layout_items.append(header)
 		y += HEADER_HEIGHT
 		if _collapsed.get(group, false):
 			continue
 		y += HEADER_HEIGHT
-		var members: Array = _get_members(group)
 		if members.is_empty():
-			_layout_items.append(["none", y, group, { }])
+			_layout_items.append(ListItem.new(Kind.NONE, y, group))
 			y += ROW_HEIGHT
 		for entry: Dictionary in members:
-			_layout_items.append(["row", y, group, entry])
+			_layout_items.append(ListItem.new(Kind.ROW, y, group, entry))
 			y += ROW_HEIGHT
+		_layout_items[-1].last_of_group = true
 		y += TAIL_STEP
+	_listed = 0
+	for entry: Dictionary in buddy_client.entries:
+		if not entry.get("requested", false):
+			_listed += 1
 
 
-## The list as row nodes (rebuilt each refresh): the title, the count, then each group's header, rows and tail.
+## Fills the list's nodes (after each refresh and scroll step): the title, the count, then the items in sight, each
+## group's header, rows and tail.
 func _show_rows() -> void:
 	var rows: Control = get_node(ROWS)
-	UiNodeCanvas.clear(rows)
+	UiNodeCanvas.hide_from(rows, 0)
 	var layout: UiLayoutData = Assets.ui_layout("UserList")
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	if layout == null or font == null:
 		return
 	var offset := Vector2(0, -(get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT)
-	_add_canvas(rows, layout, ROOT + "title_buddy", Vector2.ZERO)
-	var listed: int = buddy_client \
-			.entries \
-			.filter(
-		func(entry: Dictionary) -> bool:
-			return not entry.get("requested", false),
-	) \
-			.size()
-	_add_count(rows, layout, listed, buddy_client.capacity)
+	_show_canvas(_title, layout, ROOT + "title_buddy", Vector2.ZERO)
+	_show_count(layout, _listed, buddy_client.capacity)
 	var ascent: float = font.get_ascent(FONT_SIZE)
 	var own_channel: int = int(buddy_client._get_channel.call())
-	for item: Array in _layout_items:
-		var top: float = float(item[1])
-		var at := Vector2(0, top) + offset
-		match item[0]:
-			"header":
-				var group: String = item[2]
-				_add_canvas(rows, layout, ROOT + "title_group", at)
-				var collapsed: bool = _collapsed.get(group, false)
+	var used: int = 0
+	for item: ListItem in _layout_items:
+		var at := Vector2(0, item.top) + offset
+		if at.y >= LIST_RECT.size.y or at.y + DRAW_EXTENT <= 0.0:
+			continue
+		if used == _views.size():
+			_views.append(ItemView.new(rows))
+		var view: ItemView = _views[used]
+		used += 1
+		match item.kind:
+			Kind.HEADER:
+				_show_canvas(view.title_group, layout, ROOT + "title_group", at)
+				var collapsed: bool = _collapsed.get(item.group, false)
 				if basic != null:
-					_add_canvas(rows, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
-				var members: Array = _get_members(group)
-				var online: int = members \
-						.filter(
-					func(entry: Dictionary) -> bool:
-						return buddy_client.is_online(entry),
-				) \
-						.size()
-				var text: String = HEADER_FORMAT % [group, online, members.size()]
-				UiNodeCanvas.text(
-					rows,
+					_show_canvas(view.toggle, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
+				var text: String = HEADER_FORMAT % [item.group, item.online, item.total]
+				var title_at: Vector2 = at + HEADER_TEXT_AT
+				UiNodeCanvas.show_text(
+					view.shadow,
 					font,
-					at + HEADER_TEXT_AT + Vector2(1, 1 + ascent),
+					title_at + Vector2(1, 1 + ascent),
 					text,
 					FONT_SIZE,
 					HEADER_SHADOW,
 				)
-				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, FONT_SIZE, Color.WHITE)
+				UiNodeCanvas.show_text(view.title, font, title_at + Vector2(0, ascent), text, FONT_SIZE, Color.WHITE)
 				if not collapsed:
-					_add_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
-			"none":
-				_add_canvas(rows, layout, ROOT + "list_body", at)
-				UiNodeCanvas.text(rows, font, at + NONE_AT + Vector2(0, ascent), NONE_TEXT, FONT_SIZE, OFFLINE_COLOR)
-			"row":
-				var entry: Dictionary = item[3]
-				_add_canvas(rows, layout, ROOT + "list_body", at)
+					_show_canvas(view.head, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
+			Kind.NONE:
+				_show_canvas(view.body, layout, ROOT + "list_body", at)
+				UiNodeCanvas.show_text(
+					view.name_text,
+					font,
+					at + NONE_AT + Vector2(0, ascent),
+					NONE_TEXT,
+					FONT_SIZE,
+					OFFLINE_COLOR,
+				)
+			Kind.ROW:
+				var entry: Dictionary = item.entry
+				_show_canvas(view.body, layout, ROOT + "list_body", at)
 				var selected: bool = int(entry["id"]) == selected_id
 				if selected:
-					_add_canvas(rows, layout, ROOT + "Member/selected", at + HIGHLIGHT_AT)
+					_show_canvas(view.highlight, layout, ROOT + "Member/selected", at + HIGHLIGHT_AT)
 				var online: bool = buddy_client.is_online(entry)
 				if online and int(entry["channel"]) == own_channel:
-					_add_canvas(rows, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
+					_show_canvas(view.same_channel, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
 				var color: Color = Color.WHITE if selected else (Color.BLACK if online else OFFLINE_COLOR)
-				_add_text(rows, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
-				_add_text(
-					rows,
-					font,
-					str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")),
-					at + JOB_AT,
-					JOB_WIDTH,
-					color,
-				)
-				_add_text(rows, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
-		if item[0] != "header" and _is_last_of_group(item):
-			_add_canvas(rows, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
+				_show_text(view.name_text, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
+				var job: String = str(StatusBar.JOB_NAMES.get(int(entry["job"]), ""))
+				_show_text(view.job, font, job, at + JOB_AT, JOB_WIDTH, color)
+				_show_text(view.level, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
+		if item.last_of_group:
+			_show_canvas(view.tail, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
 
 
-func _is_last_of_group(item: Array) -> bool:
-	var index: int = _layout_items.find(item)
-	return index == _layout_items.size() - 1 or _layout_items[index + 1][0] == "header"
-
-
-func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
+func _show_canvas(shown_rect: TextureRect, layout: UiLayoutData, path: String, at: Vector2) -> void:
 	var canvas: SpriteData = layout.get_canvas(path)
 	if canvas != null:
-		UiNodeCanvas.texture(rows, canvas.texture, at)
+		UiNodeCanvas.show_texture(shown_rect, canvas.texture, at)
 
 
-func _add_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
+func _show_text(label: UiText, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
 	var shown: String = TextFormat.cut_to_width(text, font, FONT_SIZE, width) if width > 0.0 else text
-	UiNodeCanvas.text(rows, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
+	UiNodeCanvas.show_text(label, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 
 ## "[n/max]" in the number font, right-aligned at (272, 10).
-func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) -> void:
+func _show_count(layout: UiLayoutData, count: int, capacity: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(count):
 		glyphs.append(digit)
@@ -348,10 +446,15 @@ func _add_count(rows: Control, layout: UiLayoutData, count: int, capacity: int) 
 		if canvas != null:
 			textures.append(canvas.texture)
 			width += canvas.texture.get_width()
+	while _count_glyphs.size() < textures.size():
+		var glyph_rect := TextureRect.new()
+		glyph_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_count_glyphs[-1].add_sibling(glyph_rect)
+		_count_glyphs.append(glyph_rect)
 	var x: float = COUNT_RIGHT.x - width
-	for texture: Texture2D in textures:
-		UiNodeCanvas.texture(rows, texture, Vector2(x, COUNT_RIGHT.y))
-		x += texture.get_width()
+	for index: int in textures.size():
+		UiNodeCanvas.show_texture(_count_glyphs[index], textures[index], Vector2(x, COUNT_RIGHT.y))
+		x += textures[index].get_width()
 
 
 func _get_selected() -> Dictionary:
@@ -361,13 +464,13 @@ func _get_selected() -> Dictionary:
 	return { }
 
 
-func _item_at(local: Vector2) -> Array:
+func _item_at(local: Vector2) -> ListItem:
 	var y: float = local.y + (get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT
-	for item: Array in _layout_items:
-		var height: float = HEADER_HEIGHT if item[0] == "header" else ROW_HEIGHT
-		if y >= float(item[1]) and y < float(item[1]) + height:
+	for item: ListItem in _layout_items:
+		var height: float = HEADER_HEIGHT if item.kind == Kind.HEADER else ROW_HEIGHT
+		if y >= item.top and y < item.top + height:
 			return item
-	return []
+	return null
 
 
 ## The tooltip of the row or header under [param local] (hidden over nothing).
@@ -376,14 +479,14 @@ func _update_tool_tip(local: Vector2, global: Vector2) -> void:
 		_tool_tip = TextToolTip.new()
 		_tool_tip.name = "ToolTip"
 		add_child(_tool_tip)
-	var item: Array = _item_at(local)
-	if item.is_empty() or item[0] == "none":
+	var item: ListItem = _item_at(local)
+	if item == null or item.kind == Kind.NONE:
 		_tool_tip.visible = false
 		return
-	if item[0] == "header":
+	if item.kind == Kind.HEADER:
 		_tool_tip.show_text(TIP_GROUP, global)
 		return
-	_tool_tip.show_text(get_row_tip(item[3]), global)
+	_tool_tip.show_text(get_row_tip(item.entry), global)
 
 
 ## A row's tooltip text: by its status, the options line and its memo.
@@ -407,25 +510,25 @@ func _on_rows_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:
 		return
-	var item: Array = _item_at(click.position)
+	var item: ListItem = _item_at(click.position)
 	if click.button_index == MOUSE_BUTTON_RIGHT:
-		if not item.is_empty() and item[0] == "header":
-			_open_group_menu(str(item[2]), click.global_position)
-		elif not item.is_empty() and item[0] == "row":
-			selected_id = int(item[3]["id"])
+		if item != null and item.kind == Kind.HEADER:
+			_open_group_menu(item.group, click.global_position)
+		elif item != null and item.kind == Kind.ROW:
+			selected_id = int(item.entry["id"])
 			refresh()
-			_open_buddy_menu(item[3], click.global_position)
+			_open_buddy_menu(item.entry, click.global_position)
 		return
 	if click.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if item.is_empty() or item[0] == "none":
+	if item == null or item.kind == Kind.NONE:
 		selected_id = 0
-	elif item[0] == "header":
-		var group: String = item[2]
+	elif item.kind == Kind.HEADER:
+		var group: String = item.group
 		_collapsed[group] = not _collapsed.get(group, false)
 		_save_collapsed()
 	else:
-		var entry: Dictionary = item[3]
+		var entry: Dictionary = item.entry
 		var now: int = Time.get_ticks_msec()
 		if int(entry["id"]) == _last_click_id and now - _last_click_ms < DOUBLE_CLICK_MS:
 			_activate(entry)
