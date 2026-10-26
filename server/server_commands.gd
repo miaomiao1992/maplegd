@@ -317,9 +317,7 @@ static func _set_gm(server: GameServer, session: ClientSession, account_name: St
 	if account.is_empty():
 		_reply(session, "No account named %s." % account_name)
 		return
-	var data: Dictionary = account.get("data", {})
-	data["gm"] = true
-	store.save_account(int(account["id"]), data)
+	store.set_account_gm(int(account["id"]), true)
 	# Online now: its sessions get the flag (and the dev tools) at once.
 	var world: WorldServer = _world(server)
 	for other: ClientSession in world.get_all_sessions() if world != null else server.sessions:

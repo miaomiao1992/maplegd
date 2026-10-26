@@ -1,7 +1,6 @@
 ## The admin dev tools' server side (the F8 window, [DevToolsClient]): who is an admin, and every dev request,
-## refused for anyone else. Admins: an account with the GM flag (account data "gm", set by /setgm), an account named
-## in server_rules.cfg ([member ServerRules.admin_accounts]), and the in-process server's direct join (the offline
-## debug scene; no account). The switches live on the character ([member ServerCharacter.dev]).
+## refused for anyone else. Admins: an account whose gm column is set (in the database directly, or by /setgm), and
+## the in-process server's direct join (the offline debug scene; no account). The switches live on the character ([member ServerCharacter.dev]).
 class_name ServerDevTools
 extends RefCounted
 
@@ -16,8 +15,6 @@ static func is_admin(session: ClientSession) -> bool:
 	if session == null or session.character == null:
 		return false
 	if bool(session.account_data.get("gm", false)):
-		return true
-	if not session.account_name.is_empty() and session.account_name.to_lower() in ServerRules.admin_accounts:
 		return true
 	return session.local and session.account_id == 0
 

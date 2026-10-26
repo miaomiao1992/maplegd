@@ -43,7 +43,11 @@ extends RefCounted
 @abstract func create_account(account_name: String, password_hash: String, salt: String) -> int
 
 
-## Saves account [param account_id]'s own [param data].
+## Sets whether account [param account_id] is a GM (admin): its own column, editable in the database directly.
+@abstract func set_account_gm(account_id: int, gm: bool) -> bool
+
+
+## Saves account [param account_id]'s own [param data] (its "gm" flag isn't part of it: [method set_account_gm]).
 @abstract func save_account(account_id: int, data: Dictionary) -> bool
 
 
