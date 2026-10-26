@@ -5,11 +5,12 @@
 class_name ServerMail
 extends RefCounted
 
-## Mail types (how the client shows them): an item, mesos, EXP, a letter.
-const TYPE_ITEM: int = 1
-const TYPE_MESOS: int = 4
-const TYPE_EXP: int = 5
-const TYPE_LETTER: int = 7
+## Aliases of [Mail] kept for the tests and files being edited elsewhere.
+const TYPE_ITEM: int = Mail.TYPE_ITEM
+const TYPE_MESOS: int = Mail.TYPE_MESOS
+const TYPE_EXP: int = Mail.TYPE_EXP
+const TYPE_LETTER: int = Mail.TYPE_LETTER
+
 ## How long new mail stays by default (assumed: 30 days, like the live rewards' "28day(s)" a few days in).
 const DEFAULT_DAYS: int = 30
 const DAY_SECONDS: int = 24 * 60 * 60
@@ -70,7 +71,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		return
 	var mail: Dictionary = character.mail[index]
 	if int(message.get("action", 0)) == Packet.MAIL_DELETE:
-		if int(mail["type"]) == TYPE_LETTER:
+		if int(mail["type"]) == Mail.TYPE_LETTER:
 			character.mail.remove_at(index)
 		return
 	var result: int = _claim(server, session, mail)
@@ -83,7 +84,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 static func _claim(server: GameServer, session: ClientSession, mail: Dictionary) -> int:
 	var character: ServerCharacter = session.character
 	match int(mail["type"]):
-		TYPE_ITEM:
+		Mail.TYPE_ITEM:
 			var item: ItemData = Assets.item(int(mail["item_id"]))
 			if item == null:
 				return Packet.MAIL_RESULT_FAILED
@@ -95,12 +96,12 @@ static func _claim(server: GameServer, session: ClientSession, mail: Dictionary)
 			if GameServer.give_item(session, item.id, maxi(int(mail["count"]), 1), stats).is_empty():
 				return Packet.MAIL_RESULT_NO_ITEM
 			return Packet.MAIL_RESULT_ITEM
-		TYPE_MESOS:
+		Mail.TYPE_MESOS:
 			# Anything past the cap is lost.
 			character.add_mesos(mini(int(mail["mesos"]), ServerCharacter.MESO_CAP - character.stats.meso))
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
 			return Packet.MAIL_RESULT_MESOS
-		TYPE_EXP:
+		Mail.TYPE_EXP:
 			var changed: Array[String] = character.gain_exp(int(mail["exp"]), server.exp_table)
 			session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 			return Packet.MAIL_RESULT_EXP

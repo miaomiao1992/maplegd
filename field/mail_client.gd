@@ -101,9 +101,9 @@ func _can_request() -> bool:
 
 ## Claims [param mail]: an item needs a free slot in its tab and asks first; other mail goes at once.
 func _claim(mail: Dictionary) -> void:
-	if int(mail["type"]) == ServerMail.TYPE_LETTER:
+	if int(mail["type"]) == Mail.TYPE_LETTER:
 		return
-	if int(mail["type"]) == ServerMail.TYPE_ITEM:
+	if int(mail["type"]) == Mail.TYPE_ITEM:
 		var tab: int = ItemData.get_tab(int(mail["item_id"]))
 		var held: Dictionary = (_get_self.call()["inventory"] as Dictionary).get(tab, { })
 		var used: int = held.keys().filter(

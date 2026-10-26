@@ -352,7 +352,7 @@ func _close(shop: Shop) -> void:
 					contents["stats"] = (item[2] as Dictionary).duplicate(true)
 				ServerMail.send(
 					owner.character,
-					ServerMail.make(ServerMail.TYPE_ITEM, LEFTOVER_SENDER, LEFTOVER_TITLE, LEFTOVER_BODY, contents),
+					ServerMail.make(Mail.TYPE_ITEM, LEFTOVER_SENDER, LEFTOVER_TITLE, LEFTOVER_BODY, contents),
 					owner,
 				)
 		owner.send_to_client(

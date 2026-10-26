@@ -240,7 +240,7 @@ func refresh() -> void:
 	_empty_layer.visible = empty
 	_list_scroll.set_range(mails.size(), ROWS, _list_scroll.first)
 	var mail: Dictionary = get_selected()
-	var letter: bool = not mail.is_empty() and int(mail["type"]) == ServerMail.TYPE_LETTER
+	var letter: bool = not mail.is_empty() and int(mail["type"]) == Mail.TYPE_LETTER
 	(get_node(^"claim") as TextureButton).disabled = empty or letter
 	(get_node(^"refuse") as TextureButton).disabled = true
 	(get_node(^"refuse") as TextureButton).visible = not letter
@@ -323,10 +323,10 @@ func _show_list() -> void:
 		(holder.get_node(^"Select") as CanvasItem).visible = is_selected
 		var mail_type: int = int(mail["type"])
 		var slot: ItemSlot = holder.get_node(^"Slot")
-		slot.item_id = int(mail["item_id"]) if mail_type == ServerMail.TYPE_ITEM else 0
+		slot.item_id = int(mail["item_id"]) if mail_type == Mail.TYPE_ITEM else 0
 		slot.count = maxi(int(mail.get("count", 1)), 1)
-		(holder.get_node(^"Meso") as CanvasItem).visible = mail_type == ServerMail.TYPE_MESOS
-		(holder.get_node(^"Letter") as CanvasItem).visible = mail_type == ServerMail.TYPE_LETTER
+		(holder.get_node(^"Meso") as CanvasItem).visible = mail_type == Mail.TYPE_MESOS
+		(holder.get_node(^"Letter") as CanvasItem).visible = mail_type == Mail.TYPE_LETTER
 		var title: UiText = holder.get_node(^"Title")
 		title.text = TextFormat.cut_to_width(str(mail.get("title", "")), font, FONT_SIZE, TITLE_WIDTH, "")
 		title.color = Color.WHITE if is_selected else TITLE_COLOR
@@ -354,14 +354,14 @@ func _show_detail() -> void:
 		return
 	var mail_type: int = int(mail["type"])
 	var picture: Texture2D = null
-	var item: ItemData = Assets.item(int(mail.get("item_id", 0))) if mail_type == ServerMail.TYPE_ITEM else null
+	var item: ItemData = Assets.item(int(mail.get("item_id", 0))) if mail_type == Mail.TYPE_ITEM else null
 	if item != null:
 		var raw: SpriteAnimationData = item.icon_raw if item.icon_raw != null else item.icon
 		if raw != null and not raw.frames.is_empty():
 			picture = raw.frames[0].texture
-	elif mail_type == ServerMail.TYPE_MESOS:
+	elif mail_type == Mail.TYPE_MESOS:
 		picture = _get_meso_icon()
-	elif mail_type == ServerMail.TYPE_LETTER:
+	elif mail_type == Mail.TYPE_LETTER:
 		var letter: SpriteData = _layout.get_canvas("base/letterIcon/canvas:open")
 		picture = letter.texture if letter != null else null
 	var icon: TextureRect = detail.get_node(^"Icon")
@@ -383,7 +383,7 @@ func _show_detail() -> void:
 			if ItemData.get_tab(item.id) == ItemData.Tab.EQUIP
 			else STACK_NAME % [item.item_name, count]
 		)
-	elif mail_type == ServerMail.TYPE_MESOS:
+	elif mail_type == Mail.TYPE_MESOS:
 		shown_name = MESO_NAME % TextFormat.group_digits(int(mail.get("mesos", 0)))
 	var name_text: UiText = detail.get_node(^"Name")
 	if name_text.font != null:
