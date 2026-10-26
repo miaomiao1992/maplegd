@@ -1,0 +1,26 @@
+[{
+"brightness": 45,
+"chroma": 190,
+"range": 0,
+"tone": 318
+}, {
+"brightness": 54,
+"chroma": 28,
+"range": 0,
+"tone": 259
+}, {
+"brightness": 99,
+"chroma": 119,
+"range": 0,
+"tone": 70
+}, {
+"brightness": 40,
+"chroma": 160,
+"range": 0,
+"tone": 326
+}, {
+"brightness": 86,
+"chroma": 46,
+"range": 0,
+"tone": 314
+}]

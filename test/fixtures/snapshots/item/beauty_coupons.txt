@@ -1,0 +1,1 @@
+[[5150000, "hair", true], [5150100, "hair", false], [5151000, "haircolor", true], [5151100, "haircolor", false], [5152000, "face", true], [5152200, "face", false], [5152100, "eyecolor", false], [5153000, "skin", false]]

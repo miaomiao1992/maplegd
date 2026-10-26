@@ -1,0 +1,1 @@
+[[30030, "Shaved Hair", "Black Shaved Hair"], [30035, "Shaved Hair", "Blue Shaved Hair"], [20000, "Defiant Face", "Black Defiant Face"], [20300, "Defiant Face", "Green Defiant Face"], [30030540, "Shaved Hair", "ColorBlend Shaved Hair ( Black 60 : Blue 40 )"], [20000225, "Defiant Face", "ColorBlend Defiant Face ( Black 75 : Red 25 )"]]
