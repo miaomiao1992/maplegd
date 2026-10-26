@@ -1,0 +1,19 @@
+{
+"last_world": 80,
+"op": 100071,
+"worlds": [{
+"channels": [{
+"id": 0,
+"load": 0,
+"name": "Windia-1"
+}, {
+"id": 1,
+"load": 0,
+"name": "Windia-2"
+}],
+"event_message": "",
+"flag": 0,
+"id": 80,
+"name": "Windia"
+}]
+}

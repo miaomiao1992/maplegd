@@ -1,0 +1,13 @@
+{
+"account_citizen": false,
+"citizenship": "",
+"fame": 0,
+"items": [1302000],
+"job": 0,
+"level": 12,
+"look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000], ["Weapon", 1302000]],
+"name": "Shown",
+"op": 100126,
+"pet": {},
+"show_pet": true
+}

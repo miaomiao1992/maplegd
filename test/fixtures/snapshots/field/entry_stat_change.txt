@@ -1,0 +1,16 @@
+{
+"exclusive": false,
+"op": 126,
+"stats": {
+"ap": 0,
+"experience": 0,
+"hp": 50,
+"job": 0,
+"level": 1,
+"max_hp": 50,
+"max_mp": 5,
+"meso": 0,
+"mp": 5,
+"sp": Dictionary[int, int]({})
+}
+}

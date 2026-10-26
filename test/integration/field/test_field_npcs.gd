@@ -1,0 +1,240 @@
+## NPC conversations (server_npcs.gd, npc_script.gd: a String-talk NPC and the Henesys cab),
+## quests (server_quests.gd: start, mob-kill progress, completion rewards, forfeit) and the
+## recurring quest picks (server_recurring_quests.gd).
+extends "res://test/fixtures/cw_test.gd"
+
+const Helpers = preload("res://test/integration/field/field_helpers.gd")
+const Harness = preload("res://test/fixtures/server_harness.gd")
+
+## Mushroom Town's east entrance NPCs: Peter (6, a String talk; Todd's quest end) and Todd (7).
+const PETER: int = 6
+const TODD: int = 7
+## Todd's How-to-Hunt: 3 kills of mob 1 and 3 of its item 4000000; 10 EXP and 3 of 2010002.
+const TODD_QUEST: int = 1005
+const QUEST_REWARD: int = 2010002
+## The Henesys cab driver.
+const CAB: int = 200
+const LITH_HARBOR: int = 10000000
+
+var harness: Harness
+
+
+func before_each() -> void:
+	seed(23)
+	harness = Harness.new()
+
+
+func _quest(action: int, quest_id: int, npc_id: int) -> Dictionary:
+	var at: Vector2i = Helpers.npc_position(Helpers.MUSHROOM_EAST, npc_id)
+	return Packet.quest_action(action, quest_id, npc_id, at.x, at.y)
+
+
+func test_string_talk_npc_says_its_line() -> void:
+	var session: ClientSession = harness.join("Listener", Helpers.MUSHROOM_EAST)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	var replies: Array[Dictionary] = harness.step(session)
+	assert_eq(Harness.ops(replies), [Packet.NPC_DIALOG] as Array[int])
+	assert_eq(int(replies[0]["type"]), NpcScript.SAY)
+	assert_true(str(replies[0]["text"]).begins_with("#r[TODO_DIALOG]#k "))
+	assert_snapshot("field/npcs_peter_dialog", replies[0])
+	assert_not_null(session.character.conversation)
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 1))
+	harness.step(session)
+	assert_not_null(session.character.conversation, "an answer of another type is ignored")
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	assert_eq(harness.step(session), [] as Array[Dictionary])
+	assert_null(session.character.conversation)
+
+
+func test_closing_a_dialog_ends_the_conversation() -> void:
+	var session: ClientSession = harness.join("Closer", Helpers.MUSHROOM_EAST)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	harness.step(session)
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, null))
+	harness.step(session)
+	assert_null(session.character.conversation)
+
+
+func test_no_second_conversation_and_no_talk_while_dead() -> void:
+	var session: ClientSession = harness.join("Busy", Helpers.MUSHROOM_EAST)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	harness.step(session)
+	var script: NpcScript = session.character.conversation
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	assert_eq(harness.step(session), [] as Array[Dictionary])
+	assert_same(session.character.conversation, script)
+	var dead: ClientSession = harness.join("Dead", Helpers.MUSHROOM_EAST)
+	dead.character.stats.hp = 0
+	harness.send(dead, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	assert_eq(harness.step(dead), [] as Array[Dictionary])
+
+
+func test_map_change_stops_the_conversation() -> void:
+	var session: ClientSession = harness.join("Walker", Helpers.MUSHROOM_EAST)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	harness.step(session)
+	var script: NpcScript = session.character.conversation
+	harness.server.set_field(session, Helpers.HENESYS)
+	harness.step(session)
+	Helpers.enter(harness, session, Helpers.HENESYS)
+	assert_null(session.character.conversation)
+	assert_true(script.ended)
+
+
+func _ride_cab(meso: int) -> Array:
+	var stats: CharacterStats = Helpers.make_stats("Rider", 10, 0, meso)
+	var session: ClientSession = harness.join("Rider", Helpers.HENESYS, stats)
+	harness.send(session, Helpers.talk(Helpers.HENESYS, CAB))
+	var dialogs: Array[Dictionary] = harness.step(session)
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	dialogs.append_array(harness.step(session))
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 0))
+	dialogs.append_array(harness.step(session))
+	harness.send(session, Packet.npc_dialog_reply(NpcScript.YES_NO, NpcScript.YES))
+	var last: Array[Dictionary] = harness.step(session)
+	return [session, dialogs, last]
+
+
+func test_cab_takes_a_beginner_to_lith_for_a_tenth() -> void:
+	var ride: Array = _ride_cab(1000)
+	var session: ClientSession = ride[0]
+	var dialogs: Array[Dictionary] = ride[1]
+	assert_eq(
+		dialogs.map(
+			func(dialog: Dictionary) -> int:
+				return int(dialog["type"]),
+		),
+		[1, 6, 3],
+	)
+	assert_snapshot("field/npcs_cab_dialogs", dialogs)
+	assert_eq(session.character.stats.meso, 920, "800 / 10")
+	var last: Array[Dictionary] = ride[2]
+	assert_eq(last[0], Packet.stat_changed({ "meso": 920 }))
+	assert_eq(int(last[-1]["op"]), Packet.SET_FIELD)
+	assert_eq(int(last[-1]["map_id"]), LITH_HARBOR)
+	assert_null(session.character.conversation)
+
+
+func test_cab_without_the_fare_says_so() -> void:
+	var ride: Array = _ride_cab(10)
+	var session: ClientSession = ride[0]
+	var last: Array[Dictionary] = ride[2]
+	assert_eq(Harness.ops(last), [Packet.NPC_DIALOG] as Array[int])
+	assert_eq(session.character.stats.meso, 10)
+	assert_eq(session.pending_map_id, -1)
+
+
+func test_starting_a_quest_at_its_npc() -> void:
+	var session: ClientSession = harness.join("Hunter", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	var replies: Array[Dictionary] = harness.step(session)
+	var expected: Array[Dictionary] = [
+		Packet.quest_record(TODD_QUEST, QuestRecords.State.STARTED, "000"),
+		Packet.quest_result(Packet.QUEST_SUCCESS, TODD_QUEST, TODD, 0),
+	]
+	assert_eq(replies, expected)
+	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.STARTED)
+
+
+func test_quest_start_refusals() -> void:
+	var session: ClientSession = harness.join("Refused", Helpers.MUSHROOM_EAST)
+	var unknown: Array[Dictionary] = [Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR)]
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, PETER))
+	assert_eq(harness.step(session), unknown, "the wrong NPC")
+	var far: Dictionary = _quest(Packet.QUEST_START, TODD_QUEST, TODD)
+	far["x"] = int(far["x"]) + ServerQuests.NPC_RANGE
+	harness.send(session, far)
+	assert_eq(harness.step(session), unknown, "too far from the NPC")
+	session.character.stats.job = 100
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	# (The job change also asks for the job-change screenshot in the same tick.)
+	assert_eq(harness.step(session)[0], unknown[0], "beginners only")
+	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.NOT_STARTED)
+
+
+func test_kills_count_toward_the_quest() -> void:
+	var session: ClientSession = harness.join("Counter", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.step(session)
+	var progress: Array = []
+	for index: int in 4:
+		var replies: Array[Dictionary] = Helpers.kill(harness, session, Helpers.first_mob(session))
+		var record: Dictionary = Harness.first_op(replies, Packet.QUEST_RECORD)
+		progress.append(record.get("value", "none"))
+	assert_eq(progress, ["001", "002", "003", "none"], "counted up to the 3 needed")
+
+
+func test_completing_a_quest_gives_its_rewards() -> void:
+	var session: ClientSession = harness.join("Finisher", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.step(session)
+	for index: int in 3:
+		Helpers.kill(harness, session, Helpers.first_mob(session))
+	Helpers.give(session, Helpers.TUTORIAL_DROP, 3)
+	harness.send(session, _quest(Packet.QUEST_COMPLETE, TODD_QUEST, PETER))
+	var replies: Array[Dictionary] = harness.step(session)
+	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.COMPLETED)
+	assert_eq(session.character.inventory.count_item(Helpers.TUTORIAL_DROP), 0)
+	assert_eq(session.character.inventory.count_item(QUEST_REWARD), 3)
+	assert_eq(session.character.stats.experience, 3 + 10, "3 kills and the reward")
+	# The record (its value is the completion time), then the items, EXP, the sound and the result.
+	assert_eq(int(replies[0]["op"]), Packet.QUEST_RECORD)
+	assert_eq(int(replies[0]["state"]), QuestRecords.State.COMPLETED)
+	assert_snapshot("field/npcs_todd_complete_ops", Harness.ops(replies))
+	assert_true(
+		Packet.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies
+	)
+	assert_true(Packet.inc_exp(10, true, true) in replies)
+	assert_eq(replies[-2], Packet.quest_clear_effect())
+	assert_eq(replies[-1], Packet.quest_result(Packet.QUEST_SUCCESS, TODD_QUEST, PETER, 0))
+
+
+func test_completion_refused_without_the_requirements() -> void:
+	var session: ClientSession = harness.join("Early", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.step(session)
+	Helpers.give(session, Helpers.TUTORIAL_DROP, 3)
+	harness.send(session, _quest(Packet.QUEST_COMPLETE, TODD_QUEST, PETER))
+	var unknown: Array[Dictionary] = [Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR)]
+	assert_eq(harness.step(session), unknown, "no kills yet")
+	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.STARTED)
+
+
+func test_forfeiting_a_started_quest() -> void:
+	var session: ClientSession = harness.join("Quitter", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, TODD))
+	harness.step(session)
+	harness.send(session, _quest(Packet.QUEST_FORFEIT, TODD_QUEST, TODD))
+	var replies: Array[Dictionary] = harness.step(session)
+	assert_eq(
+		replies,
+		[Packet.quest_record(TODD_QUEST, QuestRecords.State.NOT_STARTED, false)]
+		as Array[Dictionary],
+	)
+	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.NOT_STARTED)
+	harness.send(session, _quest(Packet.QUEST_FORFEIT, TODD_QUEST, TODD))
+	assert_eq(harness.step(session), [] as Array[Dictionary], "only a started quest")
+
+
+func test_unknown_quest_is_ignored() -> void:
+	var session: ClientSession = harness.join("Unknown", Helpers.MUSHROOM_EAST)
+	harness.send(session, _quest(Packet.QUEST_START, 99999999, TODD))
+	assert_eq(harness.step(session), [] as Array[Dictionary])
+
+
+func test_recurring_picks_hold_for_their_period() -> void:
+	var session: ClientSession = Helpers.connect_to(harness, "Regular")
+	var picks: Array = session.character.quests.ex.keys()
+	picks.sort()
+	assert_eq(picks, [90007, 510001, 510002, 510003, 510004])
+	for record: int in picks:
+		assert_string_contains(str(session.character.quests.ex[record]), "period=")
+	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.HENESYS)
+	assert_eq(Harness.with_op(replies, Packet.QUEST_EX).size(), 0, "already picked for this period")
+	session.character.quests.ex.erase(510001)
+	harness.server.set_field(session, Helpers.EMPTY_HOUSE)
+	harness.step(session)
+	replies = Helpers.enter(harness, session, Helpers.EMPTY_HOUSE)
+	var picked: Array[Dictionary] = Harness.with_op(replies, Packet.QUEST_EX)
+	assert_eq(picked.size(), 1)
+	assert_eq(int(picked[0]["quest_id"]), 510001)

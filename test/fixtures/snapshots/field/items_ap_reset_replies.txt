@@ -1,0 +1,26 @@
+Array[Dictionary]([{
+"exclusive": false,
+"op": 100001,
+"slots": {
+1: [5050100, 0]
+},
+"tab": 5
+}, {
+"exclusive": true,
+"op": 126,
+"stats": {
+"ap": 17,
+"dexterity": 4,
+"hp": 50,
+"intelligence": 4,
+"luck": 4,
+"max_hp": 50,
+"max_mp": 5,
+"mp": 5,
+"strength": 4
+}
+}, {
+"item_id": 5050100,
+"op": 100161,
+"success": true
+}])

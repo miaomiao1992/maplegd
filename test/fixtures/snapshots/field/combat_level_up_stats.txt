@@ -1,0 +1,13 @@
+{
+"exclusive": false,
+"op": 126,
+"stats": {
+"ap": 5,
+"experience": 0,
+"hp": 66,
+"level": 2,
+"max_hp": 66,
+"max_mp": 17,
+"mp": 17
+}
+}

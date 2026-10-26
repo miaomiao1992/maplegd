@@ -1,0 +1,16 @@
+{
+"admin": true,
+"op": 100176,
+"settings": {
+"attack_speed": 12,
+"drop_all": false,
+"drop_rate": 1.0,
+"exp_rate": 1000.0,
+"freeze_pet": false,
+"god_mode": true,
+"meso_rate": 1.0,
+"respawn_ms": -1,
+"stat_overrides": {},
+"sure_scrolls": false
+}
+}
