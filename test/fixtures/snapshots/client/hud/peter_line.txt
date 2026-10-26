@@ -1,0 +1,1 @@
+[1, ["OK", "Close"], "[TODO_DIALOG] Are you having a pleasant journey so far?"]

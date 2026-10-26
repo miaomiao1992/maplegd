@@ -1,0 +1,1 @@
+[[6, "You received EXP (+10)"], [6, "Jr. Sentinel Shellpiece x3 has been lost. (Etc)"], [6, "Egg x3 earned. (Use)"]]
