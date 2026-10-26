@@ -45,7 +45,7 @@ var _chair_layers: Array[Node] = []
 var effect_item_id: int = 0
 var _effect_layer: EffectItemLayer
 ## The worn weapon's afterimage (trails and ranges), or null.
-var _afterimage: AfterimageData
+var afterimage: AfterimageData
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
 
@@ -69,7 +69,7 @@ func get_damage_number_point() -> Vector2i:
 ## Shows a violet number for damage the character took ([param value] 0: "Miss", or "guard" for a shield block when
 ## [param guard]); line [param line] of a multi-hit attack stands [constant DAMAGE_LINE_SPACING] px × line higher
 ## and shows [constant DAMAGE_STAGGER_MS] × line late (animation-and-effects.md 16-17).
-func _show_damage_taken(value: int, guard: bool, line: int = 0) -> void:
+func show_damage_taken(value: int, guard: bool, line: int = 0) -> void:
 	damage_shown.emit(
 		value,
 		DamageNumber.Style.TAKEN,
@@ -82,10 +82,10 @@ func _show_damage_taken(value: int, guard: bool, line: int = 0) -> void:
 
 ## Picks the swing sound of [param weapon] (its info/sfx; barehands without a weapon) and plays it now when the
 ## weapon has no afterimage; otherwise it waits for the trail (audio.md 12; Phase 3 audit AUD-03).
-func _start_swing_sound(weapon: AvatarPartData) -> void:
+func start_swing_sound(weapon: AvatarPartData) -> void:
 	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
 	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
-	if _afterimage == null and not _swing_sfx.is_empty():
+	if afterimage == null and not _swing_sfx.is_empty():
 		Sfx.play(self, _swing_sfx, 0, _sound_at())
 		_swing_sfx = ""
 
@@ -93,9 +93,9 @@ func _start_swing_sound(weapon: AvatarPartData) -> void:
 ## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
 ## character and mirrored with it (mastery set 0 until skills exist), with the waiting swing sound.
 func _on_attack_frame(once_action: StringName, index: int) -> void:
-	if _afterimage == null:
+	if afterimage == null:
 		return
-	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
+	var trail: SpriteAnimationData = afterimage.get_trail(0, once_action, index)
 	if trail != null:
 		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
 		if not _swing_sfx.is_empty():
@@ -114,7 +114,7 @@ static func get_skill_hit_sound(skill_id: int) -> String:
 
 ## The transformation puff (BasicEff's Transform, TransformOnLadder on a rope or ladder: [param on_ladder]), on
 ## the character and flipped with it.
-func _play_transform_puff(on_ladder: bool) -> void:
+func play_transform_puff(on_ladder: bool) -> void:
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		var effect: String = TRANSFORM_ON_LADDER_EFFECT if on_ladder else TRANSFORM_EFFECT
@@ -132,6 +132,12 @@ func _attach_follower(node: Node2D) -> void:
 	tree_exiting.connect(node.queue_free)
 
 
+## Tints the composed avatar with [param color] (the hit flash, Dark Sight's alpha).
+func tint_avatar(color: Color) -> void:
+	# self_modulate: a CanvasGroup's modulate also reaches its children, so it would apply twice (0x80 → ¼).
+	_avatar_group.self_modulate = color
+
+
 ## Puts [param shown] in the avatar group (once, at spawn).
 func _add_avatar(shown: Avatar) -> void:
 	avatar = shown
@@ -142,7 +148,7 @@ func _add_avatar(shown: Avatar) -> void:
 
 ## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with
 ## the character. The head point is the sit pose's "brow" map point (matched to a live chair).
-func _show_chair() -> void:
+func show_chair() -> void:
 	for layer: Node in _chair_layers:
 		layer.queue_free()
 	_chair_layers.clear()
@@ -216,7 +222,7 @@ func play_quest_clear() -> void:
 
 
 ## The job-change effect: the JobChanged sound and BasicEff's "JobChanged" just behind the character.
-func _play_job_changed() -> void:
+func play_job_change_effect() -> void:
 	Sfx.play(self, "Game/JobChanged")
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects == null:
@@ -229,12 +235,12 @@ func _play_job_changed() -> void:
 func play_affected(skill_id: int) -> void:
 	var skill: SkillData = Assets.skill(skill_id)
 	if skill != null and skill.affected != null:
-		_play_skill_effect(skill.affected, not is_facing_left())
+		play_skill_effect(skill.affected, not is_facing_left())
 
 
 ## A skill's "Use" sound at its level ("skillLevel/<n>/Use"), else its own (audio.md 13), at full volume, or by
 ## distance from [param at] (another player's).
-func _play_skill_use(skill_id: int, skill_level: int, at: Variant = null) -> void:
+func play_skill_use_sound(skill_id: int, skill_level: int, at: Variant = null) -> void:
 	var leveled: String = "Skill/%07d/skillLevel/%d/Use" % [skill_id, skill_level]
 	var shown: String = leveled if Assets.has_exact_sound(leveled) else "Skill/%07d/Use" % skill_id
 	if Assets.has_exact_sound(shown):
@@ -253,7 +259,7 @@ func play_final_attack_ready(skill_id: int, local: bool = true) -> void:
 	var skill: SkillData = Assets.skill(skill_id)
 	# The proc plays the skill's effect1, not its cast effect (skills.md 41, corrected 2026-10-24).
 	if skill != null and skill.effect1 != null:
-		_play_skill_effect(skill.effect1, not is_facing_left())
+		play_skill_effect(skill.effect1, not is_facing_left())
 
 
 ## Shows or removes the looping art of the disease mob skill [param reason] (id | level << 16; buffs.md 9): in
@@ -294,7 +300,7 @@ func _place_disease_art() -> void:
 
 
 ## Plays skill art [param shown] owned by the character at the skill opacity (mine for the local character).
-func _play_skill_effect(shown: SpriteAnimationData, mirrored: bool) -> OneShotEffect:
+func play_skill_effect(shown: SpriteAnimationData, mirrored: bool) -> OneShotEffect:
 	var effect: OneShotEffect = _play_owned_effect(shown, mirrored, SKILL_EFFECT_Z)
 	if effect != null:
 		effect.modulate.a = GameOptions.get_skill_alpha(self is Player)

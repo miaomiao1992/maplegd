@@ -661,7 +661,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
 		if skill.is_final_attack():
 			stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
-		_play_skill_effect(skill.effect, not facing_left)
+		play_skill_effect(skill.effect, not facing_left)
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -720,11 +720,11 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		action = LADDER_BUFF_ACTION if controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
 	if action != &"":
 		avatar.play_once(action, facing_left)
-	_play_skill_effect(skill.effect, not facing_left)
+	play_skill_effect(skill.effect, not facing_left)
 	_pay(hp_cost, mp_cost)
 	var at: Vector2i = controller.get_position()
 	_check_same_spot(skill, skill_level)
-	_play_skill_use(skill_id, skill_level)
+	play_skill_use_sound(skill_id, skill_level)
 	var mask: int = get_party_mask.call(skill, skill_level) if skill.is_party_skill() else 0
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y, mask))
 
@@ -757,7 +757,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	_pay(0, skill.get_value(skill_level, "mpCon"))
-	_play_skill_effect(skill.effect, not facing_left)
+	play_skill_effect(skill.effect, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
 	_send(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
@@ -801,7 +801,7 @@ func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
-	_play_skill_use(skill_id, skill_level)
+	play_skill_use_sound(skill_id, skill_level)
 	_send(Packet.skill_use(skill_id, skill_level, at.x, at.y))
 	_teleport_cooldown_until_ms = now_ms + TELEPORT_COOLDOWN_MS
 	_teleport_pending = true
@@ -1108,7 +1108,7 @@ func _update_morph() -> void:
 		return
 	if sitting:
 		stand_up()
-	_play_transform_puff(controller.ladder_rope != null)
+	play_transform_puff(controller.ladder_rope != null)
 
 
 ## Refuses an action while transformed, with SP 2464 in the chat; true when refused.
@@ -1228,7 +1228,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
 	# The weapon's swing sound (its info/sfx; barehands without a weapon) plays when the afterimage does (audio.md 12;
 	# Phase 3 audit AUD-03), at once for a weapon without one.
-	_start_swing_sound(weapon)
+	start_swing_sound(weapon)
 	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
 	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
 	controller.start_alert()
@@ -1248,7 +1248,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	# An attack skill plays its Use as it starts, and its Hit on each mob it hits (else the mob's Damage).
 	var hit_sound: String = ""
 	if swing.skill != null:
-		_play_skill_use(swing.skill.id, swing.skill_level)
+		play_skill_use_sound(swing.skill.id, swing.skill_level)
 		hit_sound = get_skill_hit_sound(swing.skill.id)
 	_resolve_targets(swing, now_ms, facing_left, pushed, hit_sound)
 	swung.emit(swing)
@@ -1525,8 +1525,7 @@ func _update_flash() -> void:
 		dark = BodyAttack.is_flash_dark(_flash_ticks)
 	var color: Color = BodyAttack.FLASH_COLOR if dark else Color.WHITE
 	color.a = DARK_SIGHT_ALPHA if is_in_dark_sight() else 1.0
-	# self_modulate: a CanvasGroup's modulate also reaches its children, so it would apply twice (0x80 → ¼).
-	_avatar_group.self_modulate = color
+	tint_avatar(color)
 
 
 func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
@@ -1707,7 +1706,7 @@ func _take_damage(
 	if hit or line_count > 1:
 		var mp_damage: int = get_magic_guard_share(damage) if hit else 0
 		damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
-	_show_damage_taken(damage if hit else 0, outcome[0] == DamageFormulas.Result.GUARD, index)
+	show_damage_taken(damage if hit else 0, outcome[0] == DamageFormulas.Result.GUARD, index)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
@@ -1736,7 +1735,7 @@ func _dress() -> void:
 	)
 	weapon = null
 	shield = null
-	_afterimage = null
+	afterimage = null
 	var found_mixes: Dictionary = { }
 	for entry: Array in look + Avatar.implicit_parts(look):
 		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
@@ -1744,7 +1743,7 @@ func _dress() -> void:
 			avatar_parts.append(part)
 			if entry[0] == "Weapon":
 				weapon = part
-				_afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
+				afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
 			elif entry[0] == "Shield":
 				shield = part
 	_equipment = avatar_parts
@@ -1896,7 +1895,7 @@ func _sit_down(new_seat: int, new_chair: int) -> void:
 	seat_id = new_seat
 	if new_chair != chair_id:
 		chair_id = new_chair
-		_show_chair()
+		show_chair()
 
 
 func _stand_local() -> void:
@@ -1905,7 +1904,7 @@ func _stand_local() -> void:
 	sit_action = &"sit"
 	seat_id = -1
 	chair_id = 0
-	_show_chair()
+	show_chair()
 
 
 ## The head bulb (quests.md 14a): UI/QuestIcon.img "12" centered over the character at
@@ -1978,7 +1977,7 @@ func apply_stat_change(changed: Dictionary) -> void:
 			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
 		Sfx.play(self, "Game/LevelUp")
 	if stats.job != old_job:
-		_play_job_changed()
+		play_job_change_effect()
 
 
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →

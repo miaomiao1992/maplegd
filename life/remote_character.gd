@@ -104,7 +104,7 @@ func set_look(new_look: Array) -> void:
 	look = new_look
 	avatar.wear(look)
 	var weapon: AvatarPartData = _get_weapon()
-	_afterimage = Assets.afterimage(str(weapon.info.get("afterImage", ""))) if weapon != null else null
+	afterimage = Assets.afterimage(str(weapon.info.get("afterImage", ""))) if weapon != null else null
 	avatar.show_move_action(playback.move_action)
 
 
@@ -113,7 +113,7 @@ func set_seat(new_seat: int, new_chair: int) -> void:
 	seat_id = new_seat
 	if new_chair != chair_id:
 		chair_id = new_chair
-		_show_chair()
+		show_chair()
 
 
 ## Another player's level up (remote-players.md 4): BasicEff's LevelUp in [param free_layer] (z 398500),
@@ -130,7 +130,7 @@ func play_level_up(free_layer: Node2D) -> void:
 ## Another player's job change (remote-players.md 5): JobChanged just behind it and its sound at full volume.
 func play_job_changed(new_job: int) -> void:
 	job = new_job
-	_play_job_changed()
+	play_job_change_effect()
 
 
 ## Sets the relayed [param stats] (stat → [n, reason]; remote-players.md 16): Dark Sight draws the character at half
@@ -164,7 +164,7 @@ func _refresh_temporary(entering: bool) -> void:
 	if shown != avatar.morph:
 		avatar.set_morph(shown, not entering)
 		if not entering:
-			_play_transform_puff(playback.ladder_rope != null)
+			play_transform_puff(playback.ladder_rope != null)
 	# The walk pace from the relayed Speed over a base of 100 (assumed: the client's remote speed base is [S]).
 	var speed: int = BASE_SPEED + (
 		int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0
@@ -180,14 +180,14 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 	var action_name := StringName(str(message.get("action", "")))
 	if action_name != &"":
 		avatar.play_once(action_name, left, float(message.get("speed", 1.0)))
-	_start_swing_sound(_get_weapon())
+	start_swing_sound(_get_weapon())
 	var skill_id: int = int(message.get("skill_id", 0))
 	var skill_level: int = int(message.get("skill_level", 0))
 	var skill: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
 	var hit_sound: String = ""
 	if skill != null:
-		_play_skill_use(skill_id, skill_level, position)
-		_play_skill_effect(skill.effect, not left)
+		play_skill_use_sound(skill_id, skill_level, position)
+		play_skill_effect(skill.effect, not left)
 		hit_sound = get_skill_hit_sound(skill_id)
 	var ball: SpriteAnimationData = _get_ball(message, skill, skill_level)
 	for shot: Array in message.get("shots", []):
@@ -225,8 +225,8 @@ func play_skill_use(skill_id: int, skill_level: int) -> void:
 		return
 	if not skill.actions.is_empty():
 		avatar.play_once(StringName(skill.actions[0]), is_facing_left())
-	_play_skill_effect(skill.effect, not is_facing_left())
-	_play_skill_use(skill_id, skill_level, position)
+	play_skill_effect(skill.effect, not is_facing_left())
+	play_skill_use_sound(skill_id, skill_level, position)
 
 
 ## Another player hurt (remote-players.md 21): a mob attack's hit art on it and the sound by distance; damage shows
@@ -248,7 +248,7 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 		avatar.set_expression(FaceExpression.HIT, Player.HIT_EXPRESSION_MS)
 	elif guard:
 		Sfx.play(self, "Game/Guard", 0, position)
-	_show_damage_taken(damage, guard)
+	show_damage_taken(damage, guard)
 
 
 ## The worn weapon, or null.
