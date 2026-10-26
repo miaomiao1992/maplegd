@@ -46,8 +46,6 @@ signal quick_slot_keys_changed(keys: Array[int])
 
 ## Field effect screens play this far from the screen center.
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
-## An item megaphone link's tooltip closes once the mouse is this far from the press.
-const LINK_TIP_CLOSE_DISTANCE: float = 20.0
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
@@ -72,8 +70,6 @@ var quick_slot: QuickSlotWindow:
 var quick_slot_keys_dialog: QuickSlotKeysDialog:
 	get:
 		return windows.quick_slot_keys_dialog
-## The skill carried toward a key (KeyDrag), drawn at 50 % alpha at the cursor.
-var _carried_icon := KeySlot.new()
 var item_window: ItemWindow:
 	get:
 		return windows.item_window
@@ -189,13 +185,17 @@ var picture_mode: bool:
 		return menu_actions.picture_mode
 ## The menu functions, Picture Mode, Mute, screenshots and the controller ([MenuActions]).
 var menu_actions: MenuActions
-## An item megaphone link's tooltip(s), what they show, and where the press was.
-var _link_tips: Array[ItemToolTip] = []
-var _link_tips_key: String = ""
-var _link_pressed_at := Vector2.ZERO
 ## The character's items and stats the link tooltip compares with (set by the field).
-var inventory_view: Dictionary = { }
-var character_stats: CharacterStats
+var inventory_view: Dictionary:
+	get:
+		return cursor_followers.inventory_view
+	set(value):
+		cursor_followers.inventory_view = value
+var character_stats: CharacterStats:
+	get:
+		return cursor_followers.character_stats
+	set(value):
+		cursor_followers.character_stats = value
 ## The map's item weather and its floating notice.
 var weather_view := WeatherView.new()
 var float_notice := FloatNotice.new()
@@ -228,6 +228,8 @@ var windows: HudWindows
 var rooms: RoomHost
 ## The fade notices, the ticker and the field timer ([FadeNoticeStack]).
 var fade_notices: FadeNoticeStack
+## The carried skill icon and the item link tooltip at the cursor ([CursorFollowers]).
+var cursor_followers: CursorFollowers
 
 
 ## A new HUD from its saved scene.
@@ -253,6 +255,8 @@ func _take_layers() -> void:
 	rooms = RoomHost.new(self, _window_layer, _menus, _popups, _root)
 	rooms.holds_released.connect(_release_holds)
 	fade_notices = FadeNoticeStack.new(_notices, _window_layer, _overlay_layer, _root)
+	cursor_followers = CursorFollowers.new(self, _root, _popups)
+	add_child(cursor_followers)
 	menu_actions = MenuActions.new(self)
 	dialogs = DialogHost.new(_modal_layer, _window_layer, _root)
 	dialogs.key_router = key_router
@@ -280,6 +284,8 @@ func add_status_bar() -> void:
 	status_bar = StatusBar.create()
 	_bar_layer.add_child(status_bar)
 	status_bar.chat_log = chat_log
+	# The link tooltip closes when the chat log hides.
+	status_bar.visibility_changed.connect(cursor_followers.queue_refresh)
 	status_bar.submenu.use_layer(_popups)
 	menu_actions.connect_status_bar(status_bar)
 	if is_inside_tree():
@@ -401,28 +407,9 @@ func open_blacklist_add(name_text: String = "") -> void:
 	windows.open_blacklist_add(name_text)
 
 
-## The linked item of a pressed item megaphone row (social.md "Item megaphone details" 3): its tooltip (the equip
-## comparison when another item is worn there) at the cursor + (0, 20); it closes once the mouse moves 20 px from
-## the press, on a right press, or when the chat log hides.
+## Shows the linked item of a pressed item megaphone row at the cursor ([method CursorFollowers.show_item_link]).
 func show_item_link(link: Dictionary) -> void:
-	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], { }, null, false)
-	var entry: Array = [int(link.get("item_id", 0)), 1, link.get("data", { })]
-	_link_tips_key = ItemToolTip.update_hover(
-		_popups,
-		_link_tips,
-		_link_tips_key,
-		str(link),
-		entry,
-		inventory_view,
-		character_stats,
-		true,
-	)
-	_link_pressed_at = _root.get_local_mouse_position()
-
-
-func _hide_item_link() -> void:
-	if not _link_tips.is_empty():
-		_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], { }, null, false)
+	cursor_followers.show_item_link(link)
 
 
 ## Shows room [param window] centered, on Esc's stack until it closes ([method HudWindows.show_room]).
@@ -780,8 +767,6 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton
-	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
-		_hide_item_link()
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not KeyDrag.is_carrying() or int(KeyDrag.binding[0]) != KeyMapData.Type.SKILL and not KeyDrag.from_key:
@@ -791,20 +776,6 @@ func _input(event: InputEvent) -> void:
 		if hovered != null and window != null and (window == hovered or window.is_ancestor_of(hovered)):
 			return
 	KeyDrag.end()
-
-
-func _process(_delta: float) -> void:
-	if not _link_tips.is_empty():
-		var chat_shown: bool = status_bar != null and status_bar.is_visible_in_tree()
-		if not chat_shown or _root.get_local_mouse_position().distance_to(_link_pressed_at) >= LINK_TIP_CLOSE_DISTANCE:
-			_hide_item_link()
-	var carrying_skill: bool = (
-		KeyDrag.is_carrying() and (int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL or KeyDrag.from_key)
-	)
-	_carried_icon.visible = carrying_skill
-	if carrying_skill:
-		_carried_icon.binding = KeyDrag.binding
-		_carried_icon.position = _root.get_local_mouse_position() - KeySlot.SIZE / 2.0
 
 
 ## Places [member world_overlay] by this frame's world transform.
@@ -826,10 +797,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	_carried_icon.name = "CarriedIcon"
-	_carried_icon.modulate.a = 0.5
-	_carried_icon.visible = false
-	_popups.add_child(_carried_icon)
+	cursor_followers.add_icon()
 	key_router.name = "KeyRouter"
 	key_router.menu_handler = menu_actions.run_menu_function
 	key_router.escape_handler = func() -> bool:
