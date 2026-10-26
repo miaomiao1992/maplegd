@@ -7,8 +7,33 @@
 ## 210 → 64 every 500 ms. Hovering shows the skill tooltip at the cursor (kept on screen); right-clicking asks to cancel
 ## the buff (at most every 200 ms). Redrawn every 90 ms. An item buff (reason −item id) draws BuffIcon.img IconBase/0
 ## with the item's iconRaw centered on it (ignoring origins) and shows the item tooltip.
+## Each icon is a [BuffTray.IconView] of nodes made once (more when more buffs show) and filled in place.
 class_name BuffTray
 extends Control
+
+
+## One buff icon's nodes on the internal canvas, in drawing order: the icon, the CoolTime shade and the time's digits
+## (up to four minutes digits or two seconds digits).
+class IconView:
+	var icon: TextureRect
+	var gauge: TextureRect
+	var digits: Array[TextureRect] = []
+
+
+	func _init(holder: Control) -> void:
+		icon = UiNodeCanvas.pooled_texture(holder)
+		gauge = UiNodeCanvas.pooled_texture(holder)
+		for index: int in str(MAX_MINUTES).length():
+			digits.append(UiNodeCanvas.pooled_texture(holder))
+
+
+	## Hides every node (an unused icon).
+	func clear() -> void:
+		icon.visible = false
+		gauge.visible = false
+		for digit: TextureRect in digits:
+			digit.visible = false
+
 
 ## Right-clicked: cancel the buff [param skill_id].
 signal cancel_requested(skill_id: int)
@@ -68,9 +93,11 @@ var _last_cancel_ms: int = -CANCEL_GAP_MS
 ## Each reason's time left at the last update, and when its blink started.
 var _last_left: Dictionary[int, int] = { }
 var _blink_start: Dictionary[int, int] = { }
+## The icons' nodes, newest first (grown when more buffs show, never freed).
+var _views: Array[IconView] = []
 
 
-## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+## The internal holder of the icons' nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
 var _canvas: Control = _make_canvas()
 var _repaint_queued: bool = false
 
@@ -83,7 +110,7 @@ func _make_canvas() -> Control:
 	return canvas
 
 
-## Makes the nodes again at the end of the frame (once, however many changes).
+## Fills the nodes at the end of the frame (once, however many changes).
 func _queue_repaint() -> void:
 	if not _repaint_queued:
 		_repaint_queued = true
@@ -138,19 +165,24 @@ func _get_icon_position(index: int) -> Vector2:
 	return Vector2(size.x - FROM_RIGHT - ICON_SIZE * (index % per_row), TOP + ICON_SIZE * (index / per_row))
 
 
-## The look as nodes on the internal canvas (made again after a change).
+## Fills the icons' nodes (the unused ones hidden).
 func _repaint() -> void:
 	_repaint_queued = false
-	UiNodeCanvas.clear(_canvas)
 	var ends: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
 	var now: int = get_now.call()
 	var shown: Array[int] = _get_shown()
-	for index: int in shown.size():
+	while _views.size() < shown.size():
+		_views.append(IconView.new(_canvas))
+	for index: int in _views.size():
+		var view: IconView = _views[index]
+		view.clear()
+		if index >= shown.size():
+			continue
 		var reason: int = shown[index]
 		var end: int = ends.get(reason, TemporaryStats.NO_END)
 		var left: int = -1 if end == TemporaryStats.NO_END else maxi(end - now, 0)
 		_update_blink(reason, left)
-		_add_icon(_get_icon_position(index), reason, left, int(_lengths.get(reason, TemporaryStats.NO_END)))
+		_show_icon(view, _get_icon_position(index), reason, left, int(_lengths.get(reason, TemporaryStats.NO_END)))
 
 
 ## Starts the blink when [param left] crosses 3000 ms (an icon set with less never blinks) and stops it when a
@@ -166,7 +198,7 @@ func _update_blink(reason: int, left: int) -> void:
 
 ## One buff's icon at [param at]: [param left] ms of [param length] (−1 / [constant TemporaryStats.NO_END] for a
 ## toggle: no shade, no time).
-func _add_icon(at: Vector2, reason: int, left: int, length: int) -> void:
+func _show_icon(view: IconView, at: Vector2, reason: int, left: int, length: int) -> void:
 	var alpha: float = ICON_ALPHA
 	if _blink_start.has(reason):
 		var phase: float = (
@@ -174,13 +206,13 @@ func _add_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 		)
 		alpha = lerpf(ICON_ALPHA, BLINK_ALPHA, phase)
 	if reason < 0:
-		if not _add_item_icon(at, -reason, alpha):
+		if not _show_item_icon(view.icon, at, -reason, alpha):
 			return
 	else:
 		var skill: SkillData = Assets.skill(reason)
 		if skill == null or skill.icon == null or skill.icon.texture == null:
 			return
-		UiNodeCanvas.texture(_canvas, skill.icon.texture, at, Color(1, 1, 1, alpha))
+		UiNodeCanvas.show_texture(view.icon, skill.icon.texture, at, Color(1, 1, 1, alpha))
 	if left < 0 or length <= 0:
 		return
 	@warning_ignore("integer_division")
@@ -190,29 +222,29 @@ func _add_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 	var gauges: UiLayoutData = Assets.ui_layout(GAUGE_UI)
 	var gauge: SpriteData = gauges.get_named_frame(GAUGE, str(gauge_frame)) if gauges != null else null
 	if gauge != null and gauge.texture != null:
-		UiNodeCanvas.texture(_canvas, gauge.texture, at)
+		UiNodeCanvas.show_texture(view.gauge, gauge.texture, at)
 	if left >= 60000:
 		@warning_ignore("integer_division")
-		_add_minutes(str(mini(left / 60000, MAX_MINUTES)), at + MINUTES_AT)
+		_show_minutes(view, str(mini(left / 60000, MAX_MINUTES)), at + MINUTES_AT)
 	elif left >= TEXT_FROM_MS:
 		@warning_ignore("integer_division")
-		_add_seconds(str(left / 1000), at)
+		_show_seconds(view, str(left / 1000), at)
 
 
 ## An item buff's icon (ui-drawing.md "Buff icon tray"): a 32 × 32 canvas of IconBase/0 with the item's iconRaw
 ## drawn over it centered (Canvas.dll's copy at alpha 255 is source-over: the base shows through the icon's transparent
 ## pixels; RE 2026-10-23, VER-04), the whole canvas at [param alpha]. False when there is no art.
-func _add_item_icon(at: Vector2, item_id: int, alpha: float) -> bool:
+func _show_item_icon(shown_rect: TextureRect, at: Vector2, item_id: int, alpha: float) -> bool:
 	if not _item_icons.has(item_id):
 		_item_icons[item_id] = _compose_item_icon(item_id)
 	var icon: Texture2D = _item_icons[item_id]
 	if icon == null:
 		return false
-	UiNodeCanvas.texture(_canvas, icon, at, Color(1, 1, 1, alpha))
+	UiNodeCanvas.show_texture(shown_rect, icon, at, Color(1, 1, 1, alpha))
 	return true
 
 
-## Builds [method _draw_item_icon]'s canvas once per item; null without art.
+## Builds [method _show_item_icon]'s canvas once per item; null without art.
 static func _compose_item_icon(item_id: int) -> Texture2D:
 	var item: ItemData = Assets.item(item_id)
 	var layout: UiLayoutData = Assets.ui_layout(ITEM_BASE_UI)
@@ -231,20 +263,20 @@ static func _compose_item_icon(item_id: int) -> Texture2D:
 
 
 ## Minutes in ItemNo digits from [param at], touching.
-func _add_minutes(text: String, at: Vector2) -> void:
+func _show_minutes(view: IconView, text: String, at: Vector2) -> void:
 	var digits: UiLayoutData = Assets.ui_layout(MINUTES_UI)
 	var x: float = at.x
-	for digit: String in text:
-		var glyph: SpriteData = digits.get_named_frame(MINUTES, digit) if digits != null else null
+	for index: int in text.length():
+		var glyph: SpriteData = digits.get_named_frame(MINUTES, text[index]) if digits != null else null
 		if glyph == null or glyph.texture == null:
 			return
-		UiNodeCanvas.texture(_canvas, glyph.texture, Vector2(x, at.y))
+		UiNodeCanvas.show_texture(view.digits[index], glyph.texture, Vector2(x, at.y))
 		x += glyph.texture.get_width()
 
 
 ## Seconds in the style-2 cooldown digits: one centered at (16 − w / 2, 16 − h / 2); two with the tens at
 ## ((32 − (wt + wu)) / 2 + 1, (32 − h) / 2 + 1) and the units 2 px into it (ui-drawing.md "Buff icon tray").
-func _add_seconds(text: String, at: Vector2) -> void:
+func _show_seconds(view: IconView, text: String, at: Vector2) -> void:
 	var digits: UiLayoutData = Assets.ui_layout(SECONDS_UI)
 	var glyphs: Array[Texture2D] = []
 	for digit: String in text:
@@ -254,8 +286,8 @@ func _add_seconds(text: String, at: Vector2) -> void:
 		glyphs.append(glyph.texture)
 	if glyphs.size() == 1:
 		@warning_ignore("integer_division")
-		UiNodeCanvas.texture(
-			_canvas,
+		UiNodeCanvas.show_texture(
+			view.digits[0],
 			glyphs[0],
 			at + Vector2(16 - glyphs[0].get_width() / 2, 16 - glyphs[0].get_height() / 2),
 		)
@@ -264,8 +296,8 @@ func _add_seconds(text: String, at: Vector2) -> void:
 	var x: int = (32 - (glyphs[0].get_width() + glyphs[1].get_width())) / 2 + 1
 	@warning_ignore("integer_division")
 	var y: int = (32 - glyphs[0].get_height()) / 2 + 1
-	UiNodeCanvas.texture(_canvas, glyphs[0], at + Vector2(x, y))
-	UiNodeCanvas.texture(_canvas, glyphs[1], at + Vector2(x + glyphs[0].get_width() - SECONDS_OVERLAP, y))
+	UiNodeCanvas.show_texture(view.digits[0], glyphs[0], at + Vector2(x, y))
+	UiNodeCanvas.show_texture(view.digits[1], glyphs[1], at + Vector2(x + glyphs[0].get_width() - SECONDS_OVERLAP, y))
 
 
 ## The reason whose icon is under [param at] (local), 0 for none: index (W − 3 − x) / 32 + per row × ((y − 3) / 32),
