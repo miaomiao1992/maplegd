@@ -4,7 +4,6 @@
 extends "res://test/fixtures/cw_test.gd"
 
 const Cases: GDScript = preload("res://test/unit/net/packet_cases.gd")
-const PACKET_PATH: String = "res://server/packet.gd"
 ## The ops with CW opcodes (recv and send); the clone's own ops are CLONE_OP_BASE + n.
 const CW_OP_NAMES: Array[String] = [
 	"STAT_CHANGED",
@@ -43,7 +42,7 @@ func test_every_builder_is_listed() -> void:
 	for case_name: String in get_all_cases():
 		listed[Cases.get_builder_name(case_name)] = true
 	var builders: Dictionary = { }
-	for method: Dictionary in (load(PACKET_PATH) as GDScript).get_script_method_list():
+	for method: Dictionary in packet_script().get_script_method_list():
 		var method_name: String = method["name"]
 		if not method_name.begins_with("_"):
 			builders[method_name] = true
@@ -112,7 +111,7 @@ func test_systems_messages_snapshot() -> void:
 
 ## The clone's own ops (CLONE_OP_BASE + n) each have their own number, apart from CW's opcodes.
 func test_op_constants_are_unique() -> void:
-	var constants: Dictionary = (load(PACKET_PATH) as GDScript).get_script_constant_map()
+	var constants: Dictionary = packet_script().get_script_constant_map()
 	var by_value: Dictionary = { }
 	for constant_name: String in constants:
 		var value: Variant = constants[constant_name]
@@ -132,7 +131,7 @@ func test_op_constants_are_unique() -> void:
 
 ## Every op a builder sends is one of Packet's named op constants.
 func test_builder_ops_are_named_constants() -> void:
-	var constants: Dictionary = (load(PACKET_PATH) as GDScript).get_script_constant_map()
+	var constants: Dictionary = packet_script().get_script_constant_map()
 	var cases: Dictionary = get_all_cases()
 	for case_name: String in cases:
 		var op: int = int(cases[case_name][1])
@@ -277,3 +276,12 @@ func test_key_map_sends_plain_settings() -> void:
 	)
 	assert_eq((settings["presets"] as Array).size(), KeySettingsData.PRESETS)
 	assert_eq((settings["quick_slot_keys"] as Array).size(), 32)
+
+
+## Packet's script, found by its class name (it moved from server/ to net/ in
+## 189303a; a path would break on the next move).
+static func packet_script() -> GDScript:
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if entry["class"] == &"Packet":
+			return load(entry["path"]) as GDScript
+	return null
