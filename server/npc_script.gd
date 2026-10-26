@@ -9,25 +9,21 @@ extends RefCounted
 ## The player answered the open dialog (the server's [method receive_answer]).
 signal replied(answer: Variant)
 
-## Dialog types (CW numbering; npcs.md 3).
-const SAY: int = 1
-const YES_NO: int = 3
-const ASK_TEXT: int = 4
-const ASK_NUMBER: int = 5
-const ASK_MENU: int = 6
-const ACCEPT: int = 16
-## The citizenship contract's result (its kinds are 67-71).
-const CONTRACT_RESULT: int = 72
-## The salon's style choice (the avatar dialog, CUtilDlgEx kind 18; "coupon", "kind", "styles"): the chosen style's
-## full id, or null; and the result (UtilDlgEx_AvatarResult; "before", "after" looks): confirmed (1) or null.
-const STYLE_CHOICE: int = 18
-const STYLE_RESULT: int = 73
-## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
-const NEXT: int = 1
-const PREV: int = 0
-const YES: int = 1
-const NO: int = 0
-const CLOSED: int = -1
+## The dialog types and answers by their short names for the scripts ([NpcDialogs]).
+const SAY: int = NpcDialogs.SAY
+const YES_NO: int = NpcDialogs.YES_NO
+const ASK_TEXT: int = NpcDialogs.ASK_TEXT
+const ASK_NUMBER: int = NpcDialogs.ASK_NUMBER
+const ASK_MENU: int = NpcDialogs.ASK_MENU
+const ACCEPT: int = NpcDialogs.ACCEPT
+const CONTRACT_RESULT: int = NpcDialogs.CONTRACT_RESULT
+const STYLE_CHOICE: int = NpcDialogs.STYLE_CHOICE
+const STYLE_RESULT: int = NpcDialogs.STYLE_RESULT
+const NEXT: int = NpcDialogs.NEXT
+const PREV: int = NpcDialogs.PREV
+const YES: int = NpcDialogs.YES
+const NO: int = NpcDialogs.NO
+const CLOSED: int = NpcDialogs.CLOSED
 ## The tag [method todo] puts on lines still missing their real text.
 const TODO_DIALOG: String = "TODO_DIALOG"
 

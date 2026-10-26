@@ -3139,10 +3139,10 @@ func _show_npc_dialog(message: Dictionary) -> void:
 	if type >= Citizenship.CONTRACT_OATH and type <= Citizenship.CONTRACT_GRADE_UPDATE:
 		_show_contract(message)
 		return
-	if type == NpcScript.STYLE_CHOICE or type == NpcScript.STYLE_RESULT:
+	if type == NpcDialogs.STYLE_CHOICE or type == NpcDialogs.STYLE_RESULT:
 		_show_beauty_dialog(message)
 		return
-	if type == NpcScript.CONTRACT_RESULT:
+	if type == NpcDialogs.CONTRACT_RESULT:
 		if is_instance_valid(_contract):
 			_contract.show_result(bool(message.get("success", false)))
 		return
@@ -3167,7 +3167,7 @@ func _show_beauty_dialog(message: Dictionary) -> void:
 	var reply: Callable = func(value: Variant) -> void:
 		if connection != null:
 			connection.send(Packet.npc_dialog_reply(type, value))
-	if type == NpcScript.STYLE_CHOICE:
+	if type == NpcDialogs.STYLE_CHOICE:
 		var dialog := BeautyChoiceDialog.create(
 			int(message["npc_id"]),
 			str(message["text"]),

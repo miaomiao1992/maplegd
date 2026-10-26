@@ -138,7 +138,7 @@ const REVEAL_INTERVAL_MS: float = 30.0
 static var saved_position: Variant = null
 
 ## The dialog type (an [NpcScript] constant).
-var type: int = NpcScript.SAY
+var type: int = NpcDialogs.SAY
 ## Tells whether a key event is bound to the NPC Chat action (set by the host).
 var is_npc_chat_key: Callable = func(_event: InputEventKey) -> bool:
 	return false
@@ -181,7 +181,7 @@ static func create(
 
 ## Whether this type opens at the saved position (CreateAndPlace_q: kinds 0, 1 and 6).
 static func is_placed_by_save(dialog_type: int) -> bool:
-	return dialog_type in [NpcScript.SAY, NpcScript.YES_NO, NpcScript.ACCEPT, NpcScript.ASK_MENU]
+	return dialog_type in [NpcDialogs.SAY, NpcDialogs.YES_NO, NpcDialogs.ACCEPT, NpcDialogs.ASK_MENU]
 
 
 ## Adds the dialog's nodes, so its scene holds them.
@@ -264,22 +264,22 @@ func build_extras() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_button("Prev").pressed.connect(_reply.bind(NpcScript.PREV))
+	_button("Prev").pressed.connect(_reply.bind(NpcDialogs.PREV))
 	_button("Next").pressed.connect(
 		func() -> void:
 			# A menu's Next picks the selected item (M).
-			if type == NpcScript.ASK_MENU:
+			if type == NpcDialogs.ASK_MENU:
 				if _text_view().selected >= 0:
 					_reply(_text_view().selected)
 			else:
-				_reply(NpcScript.NEXT),
+				_reply(NpcDialogs.NEXT),
 	)
 	_button("OK").pressed.connect(_on_ok)
 	_button("Close").pressed.connect(_reply.bind(null))
-	_button("Yes").pressed.connect(_reply.bind(NpcScript.YES))
-	_button("No").pressed.connect(_reply.bind(NpcScript.NO))
-	_button("Accept").pressed.connect(_reply.bind(NpcScript.YES))
-	_button("Decline").pressed.connect(_reply.bind(NpcScript.NO))
+	_button("Yes").pressed.connect(_reply.bind(NpcDialogs.YES))
+	_button("No").pressed.connect(_reply.bind(NpcDialogs.NO))
+	_button("Accept").pressed.connect(_reply.bind(NpcDialogs.YES))
+	_button("Decline").pressed.connect(_reply.bind(NpcDialogs.NO))
 	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
 		func(first: int) -> void:
@@ -297,11 +297,11 @@ func _text_view() -> DialogTextView:
 
 
 func _is_input() -> bool:
-	return type == NpcScript.ASK_TEXT or type == NpcScript.ASK_NUMBER
+	return type == NpcDialogs.ASK_TEXT or type == NpcDialogs.ASK_NUMBER
 
 
 func _is_yes_no() -> bool:
-	return type == NpcScript.YES_NO or type == NpcScript.ACCEPT
+	return type == NpcDialogs.YES_NO or type == NpcDialogs.ACCEPT
 
 
 func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, context: Dictionary) -> void:
@@ -316,7 +316,7 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 		DialogText.DEFAULT_COLOR,
 		npc_context,
 	)
-	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcScript.ASK_MENU else 0)
+	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcDialogs.ASK_MENU else 0)
 	var visible_height: int = maxi(text_height, MIN_TEXT_HEIGHT)
 	@warning_ignore("integer_division")
 	var scrolled: bool = (
@@ -445,22 +445,22 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 	if int(extra.get("param", 0)) & PARAM_NO_END_CHAT == 0:
 		shown["Close"] = Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)
 	match type:
-		NpcScript.SAY:
+		NpcDialogs.SAY:
 			if bool(extra.get("prev", false)):
 				shown["Prev"] = corner - Vector2(PREV_FROM_CORNER)
 			if bool(extra.get("next", false)):
 				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER)
 			else:
 				shown["OK"] = corner - Vector2(OK_FROM_CORNER)
-		NpcScript.YES_NO:
+		NpcDialogs.YES_NO:
 			shown["Yes"] = corner - Vector2(YES_FROM_CORNER)
 			shown["No"] = corner - Vector2(NO_FROM_CORNER)
-		NpcScript.ACCEPT:
+		NpcDialogs.ACCEPT:
 			shown["Accept"] = corner - Vector2(ACCEPT_FROM_CORNER)
 			shown["Decline"] = corner - Vector2(DECLINE_FROM_CORNER)
-		NpcScript.ASK_TEXT, NpcScript.ASK_NUMBER:
+		NpcDialogs.ASK_TEXT, NpcDialogs.ASK_NUMBER:
 			shown["OK"] = corner - Vector2(OK_FROM_CORNER)
-		NpcScript.ASK_MENU:
+		NpcDialogs.ASK_MENU:
 			if int(extra.get("param", 0)) & PARAM_NO_MENU_NEXT == 0:
 				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER)
 	for button_name: String in BUTTONS:
@@ -633,21 +633,21 @@ func _input(event: InputEvent) -> void:
 	elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 		if _focused != null:
 			_focused.pressed.emit()
-		elif type == NpcScript.SAY:
-			_reply(NpcScript.NEXT)
+		elif type == NpcDialogs.SAY:
+			_reply(NpcDialogs.NEXT)
 		elif _is_yes_no():
 			_reply(null)
-		elif type == NpcScript.ASK_MENU and view.selected >= 0:
+		elif type == NpcDialogs.ASK_MENU and view.selected >= 0:
 			_reply(view.selected)
 	elif _is_yes_no() and key.keycode in [KEY_Y, KEY_N]:
-		_reply(NpcScript.YES if key.keycode == KEY_Y else NpcScript.NO)
+		_reply(NpcDialogs.YES if key.keycode == KEY_Y else NpcDialogs.NO)
 	elif is_npc_chat_key.call(key):
-		if type == NpcScript.SAY:
+		if type == NpcDialogs.SAY:
 			if _focused != null:
 				_focused.pressed.emit()
 			else:
-				_reply(NpcScript.NEXT)
-		elif type == NpcScript.ASK_MENU and view.selected >= 0:
+				_reply(NpcDialogs.NEXT)
+		elif type == NpcDialogs.ASK_MENU and view.selected >= 0:
 			_reply(view.selected)
 	elif key.is_action(&"move_left") or key.is_action(&"move_right"):
 		_move_focus(1 if key.is_action(&"move_right") else -1)
@@ -682,7 +682,7 @@ func _type_key(key: InputEventKey) -> void:
 		_input_text = ""
 		_input_selected = false
 	var character: String = char(key.unicode)
-	if type == NpcScript.ASK_NUMBER:
+	if type == NpcDialogs.ASK_NUMBER:
 		# Only the digits 0-9.
 		if key.unicode >= DIGIT_ZERO and key.unicode <= DIGIT_NINE and _input_text.length() < MAX_DIGITS:
 			_input_text += character
@@ -725,7 +725,7 @@ func _set_focused(button: TextureButton) -> void:
 ## OK: Next in a Say; the input kinds check their value first (a refusal asks for a notice and stays open).
 func _on_ok() -> void:
 	match type:
-		NpcScript.ASK_NUMBER:
+		NpcDialogs.ASK_NUMBER:
 			if not _input_text.is_empty() and not _input_text.is_valid_int():
 				notice_wanted.emit(ONLY_NUMBERS)
 				return
@@ -736,13 +736,13 @@ func _on_ok() -> void:
 				notice_wanted.emit(TOO_HIGH % _maximum)
 			else:
 				_reply(value)
-		NpcScript.ASK_TEXT:
+		NpcDialogs.ASK_TEXT:
 			if _input_text.length() < _minimum:
 				notice_wanted.emit(TOO_SHORT % _minimum)
 			else:
 				_reply(_input_text)
 		_:
-			_reply(NpcScript.NEXT)
+			_reply(NpcDialogs.NEXT)
 
 
 func _reply(answer: Variant) -> void:

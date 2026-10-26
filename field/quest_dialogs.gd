@@ -110,7 +110,7 @@ func talk_self() -> void:
 
 
 func _run_menu(npc_id: int, text: String, picks: Array) -> void:
-	var choice: Variant = await _ask(npc_id, NpcScript.ASK_MENU, text, { })
+	var choice: Variant = await _ask(npc_id, NpcDialogs.ASK_MENU, text, { })
 	if choice == null or int(choice) < 0:
 		return
 	if int(choice) >= picks.size():
@@ -148,10 +148,10 @@ func _start(quest: QuestData, npc_id: int) -> void:
 		return
 	if not await _say_or_quiz(npc_id, quest.say["0"], lines.slice(0, lines.size() - 1)):
 		return
-	var answer: Variant = await _ask(npc_id, NpcScript.ACCEPT, lines[lines.size() - 1], { })
-	if answer == null or int(answer) == NpcScript.CLOSED:
+	var answer: Variant = await _ask(npc_id, NpcDialogs.ACCEPT, lines[lines.size() - 1], { })
+	if answer == null or int(answer) == NpcDialogs.CLOSED:
 		return
-	if int(answer) == NpcScript.YES:
+	if int(answer) == NpcDialogs.YES:
 		_send_action(Packet.QUEST_START, quest, npc_id, -1)
 	else:
 		await _say_chain(npc_id, QuestData.get_lines((quest.say["0"] as Dictionary).get("no", { })))
@@ -182,12 +182,12 @@ func _complete(quest: QuestData, npc_id: int) -> void:
 		return
 	var last: String = lines[lines.size() - 1] if not lines.is_empty() else NO_LINES_REWARDS
 	if not choices.is_empty():
-		var pick: Variant = await _ask(npc_id, NpcScript.ASK_MENU, last + rewards, { })
+		var pick: Variant = await _ask(npc_id, NpcDialogs.ASK_MENU, last + rewards, { })
 		if pick != null and int(pick) >= 0:
 			_send_action(Packet.QUEST_COMPLETE, quest, npc_id, int(pick))
 		return
-	var ok: Variant = await _ask(npc_id, NpcScript.SAY, last + rewards, { "prev": false, "next": false })
-	if ok != null and int(ok) != NpcScript.CLOSED:
+	var ok: Variant = await _ask(npc_id, NpcDialogs.SAY, last + rewards, { "prev": false, "next": false })
+	if ok != null and int(ok) != NpcDialogs.CLOSED:
 		_send_action(Packet.QUEST_COMPLETE, quest, npc_id, -1)
 
 
@@ -271,7 +271,7 @@ func _say_or_quiz(npc_id: int, node: Variant, lines: PackedStringArray) -> bool:
 		return await _say_lines(npc_id, lines)
 	var stops: Dictionary = (node as Dictionary).get("stop", { })
 	for index: int in lines.size():
-		var pick: Variant = await _ask(npc_id, NpcScript.ASK_MENU, lines[index], { })
+		var pick: Variant = await _ask(npc_id, NpcDialogs.ASK_MENU, lines[index], { })
 		if pick == null or int(pick) < 0:
 			return false
 		var wrong: Dictionary = stops.get(str(index), { }) if stops.get(str(index)) is Dictionary else { }
@@ -287,10 +287,10 @@ func _say_or_quiz(npc_id: int, node: Variant, lines: PackedStringArray) -> bool:
 func _say_lines(npc_id: int, lines: PackedStringArray) -> bool:
 	var index: int = 0
 	while index < lines.size():
-		var answer: Variant = await _ask(npc_id, NpcScript.SAY, lines[index], { "prev": index > 0, "next": true })
-		if answer == null or int(answer) == NpcScript.CLOSED:
+		var answer: Variant = await _ask(npc_id, NpcDialogs.SAY, lines[index], { "prev": index > 0, "next": true })
+		if answer == null or int(answer) == NpcDialogs.CLOSED:
 			return false
-		index = index - 1 if int(answer) == NpcScript.PREV else index + 1
+		index = index - 1 if int(answer) == NpcDialogs.PREV else index + 1
 	return true
 
 
@@ -298,8 +298,8 @@ func _say_lines(npc_id: int, lines: PackedStringArray) -> bool:
 func _say_chain(npc_id: int, lines: PackedStringArray) -> bool:
 	for index: int in lines.size():
 		var last: bool = index == lines.size() - 1
-		var answer: Variant = await _ask(npc_id, NpcScript.SAY, lines[index], { "prev": index > 0, "next": not last })
-		if answer == null or int(answer) == NpcScript.CLOSED:
+		var answer: Variant = await _ask(npc_id, NpcDialogs.SAY, lines[index], { "prev": index > 0, "next": not last })
+		if answer == null or int(answer) == NpcDialogs.CLOSED:
 			return false
 	return true
 
