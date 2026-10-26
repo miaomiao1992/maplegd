@@ -1,0 +1,13 @@
+[{
+"fill": 64,
+"in_map": true,
+"leader": true,
+"name": "Bob",
+"online": true
+}, {
+"fill": 64,
+"in_map": true,
+"leader": false,
+"name": "Hero",
+"online": true
+}]
