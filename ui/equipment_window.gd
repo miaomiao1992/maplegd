@@ -254,7 +254,6 @@ func _ready() -> void:
 				slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var album: TextureButton = find_child("BeautyAlbum", true, false) as TextureButton
 	if album != null:
-		Hud.add_button_sounds(album)
 		album.pressed.connect(
 			func() -> void:
 				beauty_album_wanted.emit(),

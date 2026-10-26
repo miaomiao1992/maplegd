@@ -1831,30 +1831,14 @@ func _ready() -> void:
 	if scaler != null:
 		scaler.resolution_changed.connect(_fit)
 	_fit()
-	# Every button sounds (audio.md 10): BtMouseOver on entering it while enabled, BtMouseClick on its release.
-	# The login stage may still be connected (it hands over to the field in the same frame).
-	if not get_tree().node_added.is_connected(add_button_sounds):
-		get_tree().node_added.connect(add_button_sounds)
-	# Buttons already built before the HUD entered the tree (the status bar's).
-	for button: Node in find_children("*", "BaseButton", true, false):
-		add_button_sounds(button)
+	# Every button sounds (audio.md 10); the hook stays after the login stage leaves.
+	UiSounds.watch(get_tree())
 
 
-## Gives [param node], when it's a button, the UI sounds (once per button).
+## Gives [param node], when it's a button, the UI sounds (kept for field/house_selection_panel.gd; [UiSounds] hooks
+## every button added to the tree).
 static func add_button_sounds(node: Node) -> void:
-	var button := node as BaseButton
-	if button == null or button.has_meta(&"ui_sounds"):
-		return
-	button.set_meta(&"ui_sounds", true)
-	button.mouse_entered.connect(
-		func() -> void:
-			if not button.disabled:
-				Sfx.play(button, "UI/BtMouseOver"),
-	)
-	button.pressed.connect(
-		func() -> void:
-			Sfx.play(button, "UI/BtMouseClick"),
-	)
+	UiSounds.add_to(node)
 
 
 ## Saves [param window]'s position as window [param id]'s for each resolution when it closes (and on exit and

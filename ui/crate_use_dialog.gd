@@ -87,8 +87,6 @@ func _ready() -> void:
 	var foot: Control = get_node_or_null(^"Foot")
 	if foot == null:
 		return
-	for button_name: String in ["Draw1", "DrawAll", "Close"]:
-		Hud.add_button_sounds(foot.get_node(button_name) as TextureButton)
 	(foot.get_node(^"Draw1") as TextureButton).pressed.connect(
 		func() -> void:
 			_request_draw(1),

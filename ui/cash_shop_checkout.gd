@@ -146,7 +146,6 @@ func _ready() -> void:
 		return
 	var tail: Control = get_node(^"Tail")
 	var buy: TextureButton = tail.get_node(^"Buy")
-	Hud.add_button_sounds(buy)
 	buy.pressed.connect(
 		func() -> void:
 			var chosen: Dictionary = { }
@@ -158,7 +157,6 @@ func _ready() -> void:
 				bought.emit(chosen),
 	)
 	var cancel: TextureButton = tail.get_node(^"Cancel")
-	Hud.add_button_sounds(cancel)
 	cancel.pressed.connect(queue_free)
 
 

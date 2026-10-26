@@ -126,7 +126,6 @@ func _ready() -> void:
 		var button: TextureButton = get_node_or_null(button_name)
 		if button == null:
 			continue
-		Hud.add_button_sounds(button)
 		button.pressed.connect(
 			func() -> void:
 				if button_name == "Ok" and String(name) == RESTORE_SCENE:

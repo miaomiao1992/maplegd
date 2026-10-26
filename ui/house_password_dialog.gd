@@ -136,7 +136,6 @@ func _ready() -> void:
 
 func _connect(button_name: String, on_press: Callable) -> TextureButton:
 	var button: TextureButton = get_node(button_name)
-	Hud.add_button_sounds(button)
 	button.pressed.connect(on_press)
 	return button
 

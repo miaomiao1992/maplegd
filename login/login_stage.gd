@@ -128,16 +128,9 @@ func _build_frame() -> void:
 	_frame.add_child(_frame_ui)
 
 
-## Every button sounds, as in the game (audio.md 10). The screen scaler moves the stage into its world view, so this
-## follows the stage in and out of the tree.
+## Every button sounds, as in the game (audio.md 10); the hook stays for the field after the stage leaves.
 func _enter_tree() -> void:
-	if not get_tree().node_added.is_connected(Hud.add_button_sounds):
-		get_tree().node_added.connect(Hud.add_button_sounds)
-
-
-func _exit_tree() -> void:
-	if get_tree().node_added.is_connected(Hud.add_button_sounds):
-		get_tree().node_added.disconnect(Hud.add_button_sounds)
+	UiSounds.watch(get_tree())
 
 
 ## A stage left without entering the game ends its connection.

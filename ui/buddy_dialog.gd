@@ -152,7 +152,6 @@ func _ready() -> void:
 	first.grab_focus.call_deferred()
 	for entry: Array in [["BtOK2", true], ["BtCancel2", false]]:
 		var button: TextureButton = holder.get_node(str(entry[0]))
-		Hud.add_button_sounds(button)
 		if entry[1]:
 			button.pressed.connect(
 				func() -> void:

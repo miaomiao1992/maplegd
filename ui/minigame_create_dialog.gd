@@ -167,7 +167,6 @@ func _ready() -> void:
 		_combo.options = BOARDS
 	for entry: Array in [["BtOK2", true], ["BtCancel2", false]]:
 		var button: TextureButton = holder.get_node(str(entry[0]))
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_confirm if entry[1] else queue_free)
 		if entry[1]:
 			_ok = button

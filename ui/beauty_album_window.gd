@@ -165,10 +165,8 @@ func _ready() -> void:
 		return
 	for index: int in SLOTS_PER_PAGE:
 		for button: Node in _get_buttons(index).get_children():
-			Hud.add_button_sounds(button)
 			(button as TextureButton).pressed.connect(_on_slot_button.bind(index, String(button.name)))
 	var close: TextureButton = get_node(CLOSE)
-	Hud.add_button_sounds(close)
 	close.pressed.connect(
 		func() -> void:
 			close_requested.emit(),

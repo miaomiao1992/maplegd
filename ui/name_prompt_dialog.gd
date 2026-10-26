@@ -122,8 +122,6 @@ func _ready() -> void:
 	edit.grab_focus.call_deferred()
 	(get_node(OK) as Control).position = Vector2(WIDTH, height) - OK_FROM_CORNER
 	(get_node(CANCEL) as Control).position = Vector2(WIDTH, height) - CANCEL_FROM_CORNER
-	for path: NodePath in [OK, CANCEL]:
-		Hud.add_button_sounds(get_node(path))
 	(get_node(OK) as TextureButton).pressed.connect(_confirm)
 	(get_node(CANCEL) as TextureButton).pressed.connect(_cancel)
 

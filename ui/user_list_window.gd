@@ -212,14 +212,12 @@ func _ready() -> void:
 				select_tab(index as Tab),
 		)
 	var close: TextureButton = get_node(CLOSE)
-	Hud.add_button_sounds(close)
 	close.pressed.connect(
 		func() -> void:
 			close_requested.emit(),
 	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize())
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 	(get_node(SHOW_HP_BOX) as UiCheckBox).clicked.connect(
 		func() -> void:

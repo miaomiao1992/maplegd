@@ -227,7 +227,6 @@ func _ready() -> void:
 	)
 	for button_name: String in BUTTON_NAMES:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 		_buttons[button_name] = button
 	_count_edit = get_node(COUNT_EDIT)
@@ -236,7 +235,6 @@ func _ready() -> void:
 	LoginArt.ascii_only(_count_edit)
 	var close: TextureButton = get_node_or_null(CLOSE)
 	if close != null:
-		Hud.add_button_sounds(close)
 		close.pressed.connect(
 			func() -> void:
 				close_requested.emit(),

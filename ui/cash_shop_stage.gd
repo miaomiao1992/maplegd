@@ -502,7 +502,6 @@ func _ready() -> void:
 	catalog = CashShopData.get_catalog()
 	var context: Control = get_node(CONTEXT)
 	var exit: TextureButton = context.get_node(^"button_exit")
-	Hud.add_button_sounds(exit)
 	exit.pressed.connect(
 		func() -> void:
 			leave_requested.emit(),
@@ -513,7 +512,6 @@ func _ready() -> void:
 			guide_requested.emit(),
 	)
 	var check: TextureButton = context.get_node(^"button_checkCash")
-	Hud.add_button_sounds(check)
 	check.pressed.connect(
 		func() -> void:
 			balance_requested.emit(),
@@ -1047,7 +1045,6 @@ func _connect_preview() -> void:
 	)
 	for button_name: String in buttons:
 		var button: TextureButton = preview.get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(
 			func() -> void:
 				buttons[button_name].call()

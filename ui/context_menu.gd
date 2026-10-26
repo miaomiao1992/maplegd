@@ -73,7 +73,6 @@ func _ready() -> void:
 	for index: int in items.size():
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + str(items[index][0]))
 		button.position = (USER_ITEM_AT if user_frame else ITEM_AT) + Vector2(0, ITEM_PITCH * index)
-		Hud.add_button_sounds(button)
 		var action: Callable = items[index][1]
 		button.pressed.connect(
 			func() -> void:

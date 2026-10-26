@@ -103,7 +103,6 @@ func _ready() -> void:
 	)
 	var close: TextureButton = get_node_or_null(^"BtClose")
 	if close != null:
-		Hud.add_button_sounds(close)
 		close.pressed.connect(
 			func() -> void:
 				close_requested.emit(),

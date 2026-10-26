@@ -98,7 +98,6 @@ func build_extras() -> void:
 func _ready() -> void:
 	var hide_button: TextureButton = get_node_or_null(^"Hide")
 	if hide_button != null:
-		Hud.add_button_sounds(hide_button)
 		hide_button.pressed.connect(
 			func() -> void:
 				hide_requested.emit(),

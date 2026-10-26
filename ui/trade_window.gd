@@ -208,7 +208,6 @@ func _ready() -> void:
 	)
 	for button_name: String in ["trade", "reset", "coin", "enter", "claim"]:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 	for side: int in 2:
 		_show_side(side)

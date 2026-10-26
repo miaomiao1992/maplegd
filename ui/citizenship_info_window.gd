@@ -103,7 +103,6 @@ func _ready() -> void:
 	_scroll = get_node(SCROLL)
 	_scroll.set_range(1, 1, 0)
 	var hide_button: TextureButton = get_node(HIDE)
-	Hud.add_button_sounds(hide_button)
 	hide_button.pressed.connect(
 		func() -> void:
 			close_requested.emit(),

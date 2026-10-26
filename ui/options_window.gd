@@ -446,9 +446,6 @@ func _ready() -> void:
 						_focus = control
 						_burst_focused = false,
 			)
-	for button_name: String in ["OK", "Cancel", "Close"]:
-		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 	# A click focuses any button too (73d), so Tab goes on from it and Space presses it again.
 	for button: Node in find_children("*", "TextureButton", true, false):
 		if button is UiTab:
@@ -653,7 +650,6 @@ func _bind_burst_buttons() -> void:
 		var button: TextureButton = get_node_or_null("Game/" + button_name)
 		if button == null:
 			continue
-		Hud.add_button_sounds(button)
 		button.pressed.connect(
 			func() -> void:
 				_set_burst(_get_value("shot_count") + (1 if button_name.ends_with("Up") else -1)),

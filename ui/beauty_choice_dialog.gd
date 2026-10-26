@@ -116,7 +116,6 @@ func _ready() -> void:
 	_avatar = get_node(AVATAR)
 	for button_name: String in BUTTON_NAMES:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 		_buttons[button_name] = button
 	var npc_data: NpcData = Assets.npc(npc_id)

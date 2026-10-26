@@ -152,8 +152,6 @@ func _ready() -> void:
 		func() -> void:
 			check.checked = not check.checked,
 	)
-	for button_name: String in ["OK", "Cancel"]:
-		Hud.add_button_sounds(group.get_node(NodePath(button_name)))
 	(group.get_node(^"OK") as TextureButton).pressed.connect(_confirm)
 	(group.get_node(^"Cancel") as TextureButton).pressed.connect(queue_free)
 	_refresh()

@@ -238,7 +238,6 @@ func _ready() -> void:
 	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 	if buddy_client != null:
 		buddy_client.location_found.connect(

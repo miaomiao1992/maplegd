@@ -130,14 +130,12 @@ func _ready() -> void:
 	if not has_node(^"Buy"):
 		return
 	var buy: TextureButton = get_node(^"Buy")
-	Hud.add_button_sounds(buy)
 	buy.pressed.connect(
 		func() -> void:
 			if sn != 0:
 				buy_pressed.emit(sn),
 	)
 	var detail: TextureButton = get_node(^"Detail")
-	Hud.add_button_sounds(detail)
 	detail.pressed.connect(
 		func() -> void:
 			if sn != 0:

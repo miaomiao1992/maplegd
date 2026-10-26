@@ -112,8 +112,6 @@ func _ready() -> void:
 	_ok = get_node(^"ok")
 	_ok.disabled = old_name.is_empty()
 	var cancel: TextureButton = get_node(^"cancel")
-	for button: TextureButton in [_ok, cancel]:
-		Hud.add_button_sounds(button)
 	_ok.pressed.connect(_confirm)
 	cancel.pressed.connect(_close)
 

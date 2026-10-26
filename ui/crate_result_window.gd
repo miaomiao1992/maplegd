@@ -103,8 +103,6 @@ func _ready() -> void:
 	var close: TextureButton = get_node_or_null(^"Close")
 	if close == null:
 		return
-	for button_name: String in ["Draw1", "DrawAll", "Close"]:
-		Hud.add_button_sounds(get_node(button_name) as TextureButton)
 	close.pressed.connect(queue_free)
 	(get_node(^"Draw1") as TextureButton).pressed.connect(
 		func() -> void:

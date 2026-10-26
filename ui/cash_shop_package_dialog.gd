@@ -95,7 +95,6 @@ func _ready() -> void:
 	var close: TextureButton = get_node_or_null(^"Close")
 	if close == null:
 		return
-	Hud.add_button_sounds(close)
 	close.pressed.connect(queue_free)
 
 

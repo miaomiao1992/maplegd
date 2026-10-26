@@ -107,7 +107,6 @@ func _ready() -> void:
 	if _layout == null or not has_node(SCROLL):
 		return
 	var hide_button: TextureButton = get_node(^"hide")
-	Hud.add_button_sounds(hide_button)
 	hide_button.pressed.connect(
 		func() -> void:
 			visible = false,

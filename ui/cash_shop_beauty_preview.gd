@@ -243,7 +243,6 @@ func _ready() -> void:
 			refresh(),
 	)
 	var reset: TextureButton = get_node(^"button_reset")
-	Hud.add_button_sounds(reset)
 	reset.pressed.connect(
 		func() -> void:
 			blend = bool(_opening[0])

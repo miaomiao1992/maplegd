@@ -192,7 +192,6 @@ func _ready() -> void:
 	var show_pet: TextureButton = get_node(SHOW_PET)
 	add_child(_pet_panel)
 	move_child(_pet_panel, show_pet.get_index())
-	Hud.add_button_sounds(show_pet)
 	show_pet.pressed.connect(
 		func() -> void:
 			pet_shown = true
@@ -200,11 +199,9 @@ func _ready() -> void:
 	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 	var close: TextureButton = get_node_or_null(^"BtClose")
 	if close != null:
-		Hud.add_button_sounds(close)
 		close.pressed.connect(
 			func() -> void:
 				visible = false,

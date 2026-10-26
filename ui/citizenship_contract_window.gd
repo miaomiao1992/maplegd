@@ -172,7 +172,6 @@ func _ready() -> void:
 	)
 	for index: int in BUTTONS.size():
 		var button: TextureButton = get_node(BUTTONS[index])
-		Hud.add_button_sounds(button)
 		var accept: bool = index == 0
 		button.pressed.connect(
 			func() -> void:

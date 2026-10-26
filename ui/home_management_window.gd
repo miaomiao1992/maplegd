@@ -202,7 +202,6 @@ func _ready() -> void:
 	}
 	for button_name: String in BUTTON_NAMES:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(actions[button_name])
 	_set_password = get_node(^"setPassword")
 	var start: Dictionary = Time.get_date_dict_from_unix_time(int(data.get("start", 0)))

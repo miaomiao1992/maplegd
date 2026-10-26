@@ -141,14 +141,12 @@ func _ready() -> void:
 	)
 	for row: int in ROWS:
 		var button: TextureButton = get_node("Visit%d" % row)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_visit.bind(row))
 		_visit_buttons.append(button)
 	_search = get_node(SEARCH)
 	LoginArt.ascii_only(_search)
 	_search.text_submitted.connect(_on_search)
 	var close: TextureButton = get_node(CLOSE)
-	Hud.add_button_sounds(close)
 	close.pressed.connect(
 		func() -> void:
 			close_requested.emit(),

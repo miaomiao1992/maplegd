@@ -90,7 +90,6 @@ func _ready() -> void:
 	var confirm: TextureButton = get_node_or_null(^"Confirm")
 	if confirm == null:
 		return
-	Hud.add_button_sounds(confirm)
 	confirm.pressed.connect(queue_free)
 
 

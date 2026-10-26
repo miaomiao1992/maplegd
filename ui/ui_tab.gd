@@ -27,8 +27,8 @@ func _init() -> void:
 	toggle_mode = true
 	action_mode = ACTION_MODE_BUTTON_PRESS
 	focus_mode = FOCUS_NONE
-	# Hud.add_button_sounds skips it: a tab only has the tab sound.
-	set_meta(&"ui_sounds", true)
+	# UiSounds skips it: a tab only has the tab sound.
+	set_meta(UiSounds.META, true)
 
 
 ## A new strip: the tab buttons of [param tabs] in one [ButtonGroup], the first one selected.

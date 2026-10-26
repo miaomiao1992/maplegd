@@ -179,7 +179,6 @@ func _ready() -> void:
 			buttons.append_array(ROOM_BUTTONS)
 		for button_name: String in buttons:
 			var button: TextureButton = holder.get_node(button_name)
-			Hud.add_button_sounds(button)
 			button.pressed.connect(_on_button.bind(button_name))
 	_build()
 

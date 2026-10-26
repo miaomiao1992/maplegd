@@ -97,7 +97,6 @@ func _ready() -> void:
 	_per_bundle.text = str(owned if whole else 1)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.trim_prefix("button:"))
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_confirm if button_name == "button:ok" else queue_free)
 	_price.grab_focus.call_deferred()
 	_refresh()

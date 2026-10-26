@@ -182,11 +182,9 @@ func _ready() -> void:
 			expand_requested.emit(category)
 	for button_name: String in actions:
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(actions[button_name])
 		_remove_buttons[button_name] = button
 	var close: TextureButton = get_node(CLOSE)
-	Hud.add_button_sounds(close)
 	close.pressed.connect(
 		func() -> void:
 			cancel_requested.emit(),

@@ -124,7 +124,6 @@ func _ready() -> void:
 		var button: TextureButton = get_node_or_null(entry[0])
 		if button != null:
 			button.visible = with_buttons
-			Hud.add_button_sounds(button)
 			button.pressed.connect(_answer.bind(entry[1]))
 
 

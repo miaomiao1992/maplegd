@@ -109,7 +109,6 @@ func _ready() -> void:
 		avatar.show_action(avatar.stand_action, false)
 	for button_name: String in (PREVIEW_BUTTONS if preview else RESULT_BUTTONS):
 		var button: TextureButton = get_node(button_name)
-		Hud.add_button_sounds(button)
 		button.pressed.connect(_answer.bind(button_name != CANCEL_BUTTON))
 
 
