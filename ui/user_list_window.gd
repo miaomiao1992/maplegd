@@ -256,7 +256,7 @@ func refresh() -> void:
 		"expel": leader and other_selected,
 		"leave": in_party,
 		"pickup": leader,
-		"leader": leader and other_selected and int(selected.get("channel", ServerParty.OFFLINE)) != ServerParty.OFFLINE,
+		"leader": leader and other_selected and int(selected.get("channel", Parties.OFFLINE)) != Parties.OFFLINE,
 		"whisper": false,
 		"talk": false,
 	}
@@ -288,8 +288,8 @@ func _get_sorted_members() -> Array:
 	var members: Array = party_client.get_members().duplicate()
 	members.sort_custom(
 		func(first: Dictionary, second: Dictionary) -> bool:
-			var first_offline: bool = int(first["channel"]) == ServerParty.OFFLINE
-			var second_offline: bool = int(second["channel"]) == ServerParty.OFFLINE
+			var first_offline: bool = int(first["channel"]) == Parties.OFFLINE
+			var second_offline: bool = int(second["channel"]) == Parties.OFFLINE
 			if first_offline != second_offline:
 				return second_offline
 			return int(first["character_id"]) < int(second["character_id"]),
@@ -332,7 +332,7 @@ func _show_rows() -> void:
 		var color: Color = (
 			Color.WHITE
 			if selected
-			else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
+			else (OFFLINE_COLOR if int(member["channel"]) == Parties.OFFLINE else Color.BLACK)
 		)
 		_add_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
 		_add_text(rows, str(CharacterStats.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)

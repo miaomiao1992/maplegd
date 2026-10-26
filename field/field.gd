@@ -3763,7 +3763,7 @@ func _refresh_party_hp_window() -> void:
 				"character_id": member_id,
 				"name": str(member["name"]),
 				"leader": member_id == int(party_client.party["leader_id"]),
-				"online": int(member["channel"]) != ServerParty.OFFLINE,
+				"online": int(member["channel"]) != Parties.OFFLINE,
 				"in_map": in_map,
 				"fill": fill,
 			}

@@ -3,9 +3,10 @@
 class_name ServerParty
 extends RefCounted
 
+## Aliases of [Parties] kept for the tests and files being edited elsewhere.
+const OFFLINE: int = Parties.OFFLINE
+
 const MAX_MEMBERS: int = 6
-## A member's channel while offline (as v83's party data).
-const OFFLINE: int = -2
 
 var id: int = 0
 var leader_id: int = 0
@@ -29,10 +30,10 @@ func is_full() -> bool:
 
 
 func is_online(character_id: int) -> bool:
-	return members.has(character_id) and int(members[character_id]["channel"]) != OFFLINE
+	return members.has(character_id) and int(members[character_id]["channel"]) != Parties.OFFLINE
 
 
-## Adds or refreshes [param character]'s record, online on [param channel] (or [constant OFFLINE]).
+## Adds or refreshes [param character]'s record, online on [param channel] (or [constant Parties.OFFLINE]).
 func set_member(character: ServerCharacter, channel: int, map_id: int) -> void:
 	if not members.has(character.id):
 		member_ids.append(character.id)

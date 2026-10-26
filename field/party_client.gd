@@ -235,7 +235,7 @@ func toggle_loot() -> void:
 func send_chat(text: String) -> bool:
 	var recipients: Array = []
 	for member: Dictionary in get_members():
-		if int(member["character_id"]) != _get_character_id.call() and int(member["channel"]) != ServerParty.OFFLINE:
+		if int(member["character_id"]) != _get_character_id.call() and int(member["channel"]) != Parties.OFFLINE:
 			recipients.append(int(member["character_id"]))
 	if recipients.is_empty():
 		_system_line(NO_MEMBER_ONLINE)

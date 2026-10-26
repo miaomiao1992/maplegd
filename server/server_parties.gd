@@ -167,7 +167,7 @@ func on_leave_game(session: ClientSession, migrating: bool) -> void:
 	var party: ServerParty = get_party(character.id)
 	if party == null or migrating:
 		return
-	party.set_member(character, ServerParty.OFFLINE, 0)
+	party.set_member(character, Parties.OFFLINE, 0)
 	if party.leader_id == character.id:
 		for member_id: int in party.member_ids:
 			if party.is_online(member_id):
