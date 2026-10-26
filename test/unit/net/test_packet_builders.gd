@@ -37,15 +37,20 @@ func get_all_cases() -> Dictionary:
 	return all
 
 
+## Every public static function of Packet and of the feature classes under res://net/packets/ is
+## a builder with a case, no case names a builder no class has, and no builder name is in two
+## classes (cases call builders by name).
 func test_every_builder_is_listed() -> void:
 	var listed: Dictionary = { }
 	for case_name: String in get_all_cases():
 		listed[Cases.get_builder_name(case_name)] = true
 	var builders: Dictionary = { }
-	for method: Dictionary in packet_script().get_script_method_list():
-		var method_name: String = method["name"]
-		if not method_name.begins_with("_"):
-			builders[method_name] = true
+	var twice: Array[String] = []
+	for script: GDScript in Cases.builder_scripts():
+		for builder: String in Cases.builders_of(script):
+			if builders.has(builder):
+				twice.append("%s (%s, %s)" % [builder, builders[builder], script.resource_path])
+			builders[builder] = script.resource_path
 	var missing: Array = builders.keys().filter(
 		func(builder: String) -> bool:
 			return not listed.has(builder),
@@ -54,9 +59,10 @@ func test_every_builder_is_listed() -> void:
 		func(builder: String) -> bool:
 			return not builders.has(builder),
 	)
-	assert_eq(missing, [], "Packet builders missing from packet_cases.gd")
-	assert_eq(stale, [], "packet_cases.gd lists builders Packet no longer has")
-	assert_gt(builders.size(), 200, "Packet's builders were found")
+	assert_eq(missing, [], "builders missing from packet_cases.gd")
+	assert_eq(stale, [], "packet_cases.gd lists builders no packet class has")
+	assert_eq(twice, [] as Array[String], "builder names in two classes")
+	assert_gt(builders.size(), 200, "the builders were found")
 
 
 func test_each_builder_sets_its_op() -> void:
@@ -111,7 +117,7 @@ func test_systems_messages_snapshot() -> void:
 
 ## The clone's own ops (CLONE_OP_BASE + n) each have their own number, apart from CW's opcodes.
 func test_op_constants_are_unique() -> void:
-	var constants: Dictionary = packet_script().get_script_constant_map()
+	var constants: Dictionary = Cases.packet_script().get_script_constant_map()
 	var by_value: Dictionary = { }
 	for constant_name: String in constants:
 		var value: Variant = constants[constant_name]
@@ -131,7 +137,7 @@ func test_op_constants_are_unique() -> void:
 
 ## Every op a builder sends is one of Packet's named op constants.
 func test_builder_ops_are_named_constants() -> void:
-	var constants: Dictionary = packet_script().get_script_constant_map()
+	var constants: Dictionary = Cases.packet_script().get_script_constant_map()
 	var cases: Dictionary = get_all_cases()
 	for case_name: String in cases:
 		var op: int = int(cases[case_name][1])
@@ -276,12 +282,3 @@ func test_key_map_sends_plain_settings() -> void:
 	)
 	assert_eq((settings["presets"] as Array).size(), KeySettingsData.PRESETS)
 	assert_eq((settings["quick_slot_keys"] as Array).size(), 32)
-
-
-## Packet's script, found by its class name (it moved from server/ to net/ in
-## 189303a; a path would break on the next move).
-static func packet_script() -> GDScript:
-	for entry: Dictionary in ProjectSettings.get_global_class_list():
-		if entry["class"] == &"Packet":
-			return load(entry["path"]) as GDScript
-	return null
