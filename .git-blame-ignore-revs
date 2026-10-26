@@ -1,0 +1,3 @@
+# Bulk formatting commits; use with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Format all scripts with the GDQuest formatter (120 columns)
+70587d2d784176d38bef6dd719b9751c0b37615b
