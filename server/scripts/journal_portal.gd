@@ -21,6 +21,6 @@ func enter() -> void:
 	var item: ItemData = Assets.item(reward)
 	var changed: Dictionary = session.character.inventory.add(reward, 1, item.get_slot_max() if item != null else 1)
 	if not changed.is_empty():
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(reward), changed))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(reward), changed))
 		session.send_to_client(Packet.quest_items_effect([[reward, 1]]))
 	refuse(found)

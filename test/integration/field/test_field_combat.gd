@@ -228,7 +228,7 @@ func test_skill_attack_spends_mp_and_its_item() -> void:
 	assert_eq(session.character.inventory.count_item(SNAIL_SHELL), 2)
 	var expected: Array[Dictionary] = [
 		Packet.stat_changed({ "hp": 50, "mp": 2 }),
-		Packet.inventory_operation(ItemData.Tab.ETC, { 1: [SNAIL_SHELL, 2] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.ETC, { 1: [SNAIL_SHELL, 2] }),
 		Packet.mob_hp_indicator(mob.id, 92),
 	]
 	assert_eq(replies, expected)
@@ -253,7 +253,7 @@ func test_shot_takes_its_ammunition() -> void:
 	harness.send(session, shot)
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.inventory.count_item(ARROWS), 99)
-	assert_eq(replies[0], Packet.inventory_operation(ItemData.Tab.USE, { 1: [ARROWS, 99] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [ARROWS, 99] }))
 	# A shot naming the wrong item takes nothing.
 	shot = Packet.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [5])], [1, 2061000, 1])
 	harness.send(session, shot)

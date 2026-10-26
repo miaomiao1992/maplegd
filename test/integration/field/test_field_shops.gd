@@ -72,7 +72,7 @@ func test_buying_potions() -> void:
 	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 5))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 5] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 5] }),
 		Packet.stat_changed({ "meso": 750 }),
 		_result(ShopPackets.OK),
 	]
@@ -134,7 +134,7 @@ func test_selling_and_buying_back() -> void:
 	var price: int = Assets.item(RED_POTION).get_sell_price(4)
 	harness.send(session, ShopPackets.shop_sell(ItemData.Tab.USE, 1, RED_POTION, 4))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 6] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 6] }))
 	assert_eq(replies[1], Packet.stat_changed({ "meso": price }))
 	assert_eq(replies[2], _result(ShopPackets.OK))
 	assert_eq(replies[3]["buy_back"], [{ "item_id": RED_POTION, "count": 4, "price": price }])
@@ -159,7 +159,7 @@ func test_recharging_stars() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	# 400 missing × 0.3 a star = 120 mesos.
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.USE, { 1: [SUBI, 500] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [SUBI, 500] }),
 		Packet.stat_changed({ "meso": 880 }),
 		_result(ShopPackets.OK),
 	]
@@ -208,7 +208,7 @@ func test_storing_an_item_takes_the_fee() -> void:
 	harness.send(session, StoragePackets.storage_put(ItemData.Tab.USE, 1, RED_POTION, 3))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }),
 		Packet.stat_changed({ "meso": 400 }),
 		StoragePackets.storage_result(
 			StoragePackets.PUT_DONE,
@@ -247,7 +247,7 @@ func test_taking_an_item_back() -> void:
 	(session.character.storage["items"] as Dictionary)[ItemData.Tab.USE] = [[RED_POTION, 5]]
 	harness.send(session, StoragePackets.storage_get(ItemData.Tab.USE, 0, 2))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 2] }))
 	assert_eq(int(replies[1]["code"]), StoragePackets.GOT, "no get fee: no meso change")
 	assert_eq(session.character.storage["items"], { ItemData.Tab.USE: [[RED_POTION, 3]] })
 	harness.send(session, StoragePackets.storage_get(ItemData.Tab.USE, 0, 9))

@@ -148,7 +148,7 @@ static func _make_item(
 		if not drop:
 			var changed: Dictionary = character.inventory.add(item_id, per_piece, item.get_slot_max(), stats)
 			if not changed.is_empty():
-				session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+				session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 				continue
 		if session.field != null:
 			session.field.drop_from_character(character, item_id, per_piece, 0, character.x, character.y, stats)
@@ -229,7 +229,7 @@ static func _set_slots(session: ClientSession, message: Dictionary) -> void:
 	for tab: Variant in slots:
 		if int(tab) in ItemData.Tab.values():
 			inventory.slot_counts[int(tab)] = clampi(int(slots[tab]), 1, Inventory.MAX_SLOTS)
-	session.send_to_client(Packet.inventory_slots(inventory.slot_counts))
+	session.send_to_client(InventoryPackets.inventory_slots(inventory.slot_counts))
 	if message.has("storage"):
 		session.character.storage["slots"] = clampi(int(message["storage"]), 1, Inventory.MAX_SLOTS)
 

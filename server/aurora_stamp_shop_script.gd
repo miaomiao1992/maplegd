@@ -57,7 +57,7 @@ func talk() -> void:
 	var taken: Dictionary = inventory.take_item(Aurora.STAMP, price)
 	if taken.is_empty():
 		return
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, taken))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, taken))
 	ServerAurora.give_expiring(session, item_id, int(chosen[1]), int(chosen[3]))
 	server.save_character(session)
 	await say(todo("Here you go! Thank you for your stamps."))

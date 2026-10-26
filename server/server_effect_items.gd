@@ -32,7 +32,7 @@ static func restore(session: ClientSession) -> void:
 		saved = 0
 	character.effect_item = saved
 	if saved != 0:
-		session.send_to_client(Packet.effect_item(character.id, saved))
+		session.send_to_client(InventoryPackets.effect_item(character.id, saved))
 	elif character.quests.ex.has(EffectItems.RECORD):
 		_set_active(session, 0)
 
@@ -43,4 +43,4 @@ static func _set_active(session: ClientSession, item_id: int) -> void:
 	character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex({ EffectItems.KEY: item_id }) if item_id != 0 else ""
 	session.send_to_client(QuestPackets.quest_ex(EffectItems.RECORD, character.quests.ex[EffectItems.RECORD]))
 	if session.field != null:
-		session.field.broadcast_others(session, Packet.effect_item(character.id, item_id))
+		session.field.broadcast_others(session, InventoryPackets.effect_item(character.id, item_id))

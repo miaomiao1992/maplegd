@@ -30,7 +30,7 @@ func before_each() -> void:
 
 
 func _move(session: ClientSession, tab: int, source: int, destination: int) -> Array[Dictionary]:
-	harness.send(session, Packet.item_move(tab, source, destination, -1))
+	harness.send(session, InventoryPackets.item_move(tab, source, destination, -1))
 	return harness.step(session)
 
 
@@ -40,7 +40,7 @@ func test_move_to_an_empty_slot() -> void:
 	var changed: Dictionary = { 1: [RED_POTION, 0], 4: [RED_POTION, 5] }
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
 	)
 	assert_eq(Helpers.slots(session, ItemData.Tab.USE), { 4: [RED_POTION, 5] })
 
@@ -57,7 +57,7 @@ func test_move_onto_another_item_swaps() -> void:
 	var changed: Dictionary = { 1: [ORANGE_POTION, 7], 2: [RED_POTION, 5] }
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
 	)
 
 
@@ -70,7 +70,7 @@ func test_move_onto_the_same_item_merges_up_to_the_stack_size() -> void:
 	var changed: Dictionary = { 1: [RED_POTION, 30], 2: [RED_POTION, 100] }
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary],
 	)
 	assert_eq(use, { 1: [RED_POTION, 30], 2: [RED_POTION, 100] })
 
@@ -83,7 +83,7 @@ func test_invalid_moves_answer_with_an_empty_operation() -> void:
 		[],
 		{ RED_POTION: 5 },
 	)
-	var empty: Array[Dictionary] = [Packet.inventory_operation(ItemData.Tab.USE, { }, true)]
+	var empty: Array[Dictionary] = [InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true)]
 	assert_eq(
 		_move(session, ItemData.Tab.USE, 1, Inventory.SLOTS_PER_TAB + 1),
 		empty,
@@ -102,7 +102,7 @@ func test_gather_merges_and_packs_in_slot_order() -> void:
 	use[3] = [ORANGE_POTION, 10]
 	use[5] = [RED_POTION, 60]
 	use[9] = [RED_POTION, 70]
-	harness.send(session, Packet.arrange_items(Packet.GATHER_ITEMS, ItemData.Tab.USE))
+	harness.send(session, InventoryPackets.arrange_items(Packet.GATHER_ITEMS, ItemData.Tab.USE))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(use, { 1: [ORANGE_POTION, 10], 2: [RED_POTION, 100], 3: [RED_POTION, 30] })
 	assert_snapshot("field/inventory_gather_operation", replies)
@@ -113,7 +113,7 @@ func test_sort_orders_by_item_id() -> void:
 	var use: Dictionary = Helpers.slots(session, ItemData.Tab.USE)
 	use[2] = [ORANGE_POTION, 10]
 	use[4] = [RED_POTION, 5]
-	harness.send(session, Packet.arrange_items(Packet.SORT_ITEMS, ItemData.Tab.USE))
+	harness.send(session, InventoryPackets.arrange_items(Packet.SORT_ITEMS, ItemData.Tab.USE))
 	harness.step(session)
 	assert_eq(use, { 1: [RED_POTION, 5], 2: [ORANGE_POTION, 10] })
 
@@ -123,11 +123,11 @@ func test_arrange_while_dead_changes_nothing() -> void:
 	var use: Dictionary = Helpers.slots(session, ItemData.Tab.USE)
 	use[4] = [RED_POTION, 5]
 	session.character.stats.hp = 0
-	harness.send(session, Packet.arrange_items(Packet.GATHER_ITEMS, ItemData.Tab.USE))
+	harness.send(session, InventoryPackets.arrange_items(Packet.GATHER_ITEMS, ItemData.Tab.USE))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.USE, { }, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true)] as Array[Dictionary],
 	)
 	assert_eq(use, { 4: [RED_POTION, 5] })
 
@@ -143,7 +143,7 @@ func test_equipping_a_weapon_moves_it_and_shows_the_look() -> void:
 	var changed: Dictionary = { 1: [SWORD, 0], position: entry }
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.EQUIP, changed, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, changed, true)] as Array[Dictionary],
 	)
 	assert_eq(Helpers.slots(session, ItemData.Tab.EQUIP), { position: entry })
 	var look: Dictionary = Harness.first_op(Harness.take(watcher), Packet.USER_LOOK)
@@ -180,7 +180,7 @@ func test_equip_refused_below_the_required_level() -> void:
 	)
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
 	)
 	assert_true(Helpers.slots(session, ItemData.Tab.EQUIP).has(1))
 
@@ -196,7 +196,7 @@ func test_equip_refused_at_the_wrong_position() -> void:
 	)
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
 	)
 
 
@@ -210,14 +210,14 @@ func test_unequip_into_a_free_slot_only() -> void:
 		{ 1302001: 1 },
 	)
 	var position: int = EquipSlots.get_position(SWORD)
-	var empty: Array[Dictionary] = [Packet.inventory_operation(ItemData.Tab.EQUIP, { }, true)]
+	var empty: Array[Dictionary] = [InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, { }, true)]
 	assert_eq(_move(session, ItemData.Tab.EQUIP, position, 1), empty, "slot 1 is taken")
 	var entry: Array = Helpers.slots(session, ItemData.Tab.EQUIP)[position]
 	var replies: Array[Dictionary] = _move(session, ItemData.Tab.EQUIP, position, 2)
 	var changed: Dictionary = { position: [SWORD, 0], 2: entry }
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.EQUIP, changed, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, changed, true)] as Array[Dictionary],
 	)
 
 
@@ -265,7 +265,7 @@ func test_displaced_item_needs_a_free_slot() -> void:
 	)
 	assert_eq(
 		replies,
-		[Packet.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.EQUIP, { }, true)] as Array[Dictionary],
 	)
 
 
@@ -286,16 +286,16 @@ func test_sure_scroll_adds_its_stats_and_uses_a_slot() -> void:
 	var position: int = EquipSlots.get_position(HELMET)
 	var stats: Dictionary = Helpers.slots(session, ItemData.Tab.EQUIP)[position][2]
 	var slots_before: int = int(stats[EquipSlots.UPGRADE_SLOTS])
-	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, position))
+	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, position))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(int(stats[EquipSlots.UPGRADE_SLOTS]), slots_before - 1)
 	assert_eq(int(stats[EquipSlots.UPGRADES]), 1)
 	assert_eq(int(stats["incMHP"]), 10)
 	assert_eq(
 		replies[0],
-		Packet.inventory_operation(ItemData.Tab.USE, { 1: [HELMET_HP_SCROLL, 0] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [HELMET_HP_SCROLL, 0] }),
 	)
-	var result: Dictionary = Packet.scroll_result(
+	var result: Dictionary = InventoryPackets.scroll_result(
 		session.character.id,
 		Scrolls.Result.SUCCEEDED,
 		HELMET_HP_SCROLL,
@@ -307,10 +307,10 @@ func test_sure_scroll_adds_its_stats_and_uses_a_slot() -> void:
 
 func test_scroll_of_another_category_cannot_be_used() -> void:
 	var session: ClientSession = _scroller([SWORD_SCROLL])
-	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
+	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.USE, { }, true),
-		Packet.scroll_result(session.character.id, Scrolls.Result.CANNOT_USE, 0, 0),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true),
+		InventoryPackets.scroll_result(session.character.id, Scrolls.Result.CANNOT_USE, 0, 0),
 	]
 	assert_eq(harness.step(session), expected)
 	assert_eq(session.character.inventory.count_item(SWORD_SCROLL), 1)
@@ -321,12 +321,12 @@ func test_scroll_needs_a_worn_equip_with_slots_left() -> void:
 	var position: int = EquipSlots.get_position(HELMET)
 	var stats: Dictionary = Helpers.slots(session, ItemData.Tab.EQUIP)[position][2]
 	stats[EquipSlots.UPGRADE_SLOTS] = 0
-	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, position))
+	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, position))
 	var result: Dictionary = harness.step(session)[-1]
 	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "no slots left")
 	stats[EquipSlots.UPGRADE_SLOTS] = 7
 	Helpers.give(session, HELMET)
-	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, 1))
+	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, 1))
 	result = harness.step(session)[-1]
 	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "not worn")
 	assert_eq(session.character.inventory.count_item(HELMET_HP_SCROLL), 1)
@@ -335,7 +335,7 @@ func test_scroll_needs_a_worn_equip_with_slots_left() -> void:
 func test_sure_scrolls_switch_always_succeeds() -> void:
 	var session: ClientSession = _scroller([2040002])
 	session.character.dev.sure_scrolls = true
-	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
+	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
 	assert_eq(int(harness.step(session)[-1]["result"]), Scrolls.Result.SUCCEEDED, "a 10 % scroll")
 
 
@@ -343,7 +343,7 @@ func test_seeded_scroll_outcomes() -> void:
 	var outcomes: Array = []
 	for index: int in 10:
 		var session: ClientSession = _scroller([HELMET_ACC_SCROLL])
-		harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
+		harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
 		outcomes.append(int(harness.step(session)[-1]["result"]))
 	assert_snapshot("field/inventory_scroll_outcomes_seeded", outcomes)
 	assert_true(Scrolls.Result.DESTROYED not in outcomes, "no cursed rate: never destroyed")

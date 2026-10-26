@@ -134,7 +134,7 @@ func test_loot_and_cleardrops() -> void:
 	assert_gt(left, 0, "4 kills of equips overflow the 30 Equip slots")
 	admin.character.dev.drop_all = false
 	admin.character.stats.meso = 100
-	harness.send(admin, Packet.meso_drop(10, 0, 0))
+	harness.send(admin, InventoryPackets.meso_drop(10, 0, 0))
 	harness.step(admin)
 	var cleared: Array[Dictionary] = _run(admin, "/cleardrops")
 	assert_has(cleared, _line("Cleared %d drops." % (left + 1)))
@@ -360,7 +360,7 @@ func test_dev_talk_opens_a_shop_anywhere() -> void:
 func test_loot_at_the_meso_cap_leaves_meso_drops() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	admin.character.stats.meso = 1000
-	harness.send(admin, Packet.meso_drop(100, 0, 0))
+	harness.send(admin, InventoryPackets.meso_drop(100, 0, 0))
 	harness.step(admin)
 	harness.tick(1000)
 	admin.character.stats.meso = ServerCharacter.MESO_CAP

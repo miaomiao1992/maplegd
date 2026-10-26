@@ -1,5 +1,5 @@
 ## Scrolls' shared rules and wire codes (decomp/spec/items.md "Scrolling", "Scroll outcome"): which items are
-## scrolls and the results the server sends with [method Packet.scroll_result]. The scrolling itself is the
+## scrolls and the results the server sends with [method InventoryPackets.scroll_result]. The scrolling itself is the
 ## server's ([ServerScrolls]).
 class_name Scrolls
 extends RefCounted

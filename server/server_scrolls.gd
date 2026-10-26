@@ -19,8 +19,8 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	var equip_entry: Array = equips.get(position, [])
 	# A worn equip only (items.md "Scrolling" 0); a refusal goes to the requester alone.
 	if position >= 0 or not _can_use(character, tab, scroll_entry, equip_entry):
-		session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { }, true))
-		session.send_to_client(Packet.scroll_result(character.id, Scrolls.Result.CANNOT_USE, 0, 0))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true))
+		session.send_to_client(InventoryPackets.scroll_result(character.id, Scrolls.Result.CANNOT_USE, 0, 0))
 		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])
@@ -35,7 +35,7 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	var stats: Dictionary = equip_entry[2]
 	if result == Scrolls.Result.DESTROYED:
 		equips.erase(position)
-		session.send_to_client(Packet.inventory_operation(tab, { position: [equip_id, 0] }, true))
+		session.send_to_client(InventoryPackets.inventory_operation(tab, { position: [equip_id, 0] }, true))
 	else:
 		stats[EquipSlots.UPGRADE_SLOTS] = int(stats.get(EquipSlots.UPGRADE_SLOTS, 0)) - 1
 		if result == Scrolls.Result.SUCCEEDED:
@@ -43,7 +43,9 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 			for key: String in EquipSlots.STAT_KEYS:
 				if int(info.get(key, 0)) != 0:
 					stats[key] = maxi(int(stats.get(key, 0)) + int(info[key]), 0)
-		session.send_to_client(Packet.inventory_operation(tab, { position: equip_entry.duplicate(true) }, true))
+		session.send_to_client(
+			InventoryPackets.inventory_operation(tab, { position: equip_entry.duplicate(true) }, true)
+		)
 	field.broadcast_scroll_result(character.id, result, scroll_id, equip_id)
 
 

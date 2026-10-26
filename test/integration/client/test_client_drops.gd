@@ -26,7 +26,7 @@ func _bob_drops_mesos(amount: int, x: int, y: int) -> ClientSession:
 	stats.meso = 1000
 	var bob: ClientSession = client.harness.join("Bob", World.HENESYS, stats)
 	client.step(2)
-	client.harness.send(bob, Packet.meso_drop(amount, x, y))
+	client.harness.send(bob, InventoryPackets.meso_drop(amount, x, y))
 	client.step(2)
 	return bob
 

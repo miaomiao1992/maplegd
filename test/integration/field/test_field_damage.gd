@@ -162,7 +162,7 @@ func test_safety_charm_saves_the_exp_and_revives_fully() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		Packet.stat_changed({ "hp": 0 }),
-		Packet.inventory_operation(ItemData.Tab.CASH, { 1: [SAFETY_CHARM, 1] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 1: [SAFETY_CHARM, 1] }),
 		Packet.safety_charm_used(SAFETY_CHARM),
 		Packet.death_dialog(false),
 	]

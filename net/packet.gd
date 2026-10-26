@@ -552,20 +552,6 @@ static func debug_spawn_mob(template_id: int, x: int, y: int, foothold_id: int) 
 	return { "op": DEBUG_SPAWN_MOB, "template_id": template_id, "x": x, "y": y, "foothold_id": foothold_id }
 
 
-static func scroll(scroll_slot: int, tab: int, position: int) -> Dictionary:
-	return { "op": SCROLL, "scroll_slot": scroll_slot, "tab": tab, "position": position }
-
-
-static func scroll_result(character_id: int, result: int, scroll_id: int, equip_id: int) -> Dictionary:
-	return {
-		"op": SCROLL_RESULT,
-		"character_id": character_id,
-		"result": result,
-		"scroll_id": scroll_id,
-		"equip_id": equip_id,
-	}
-
-
 ## The server's damage on a mob (mobs.md 12): a negative [param damage] is a heal, shown as a blue number.
 static func mob_damaged(mob_id: int, damage: int) -> Dictionary:
 	return { "op": MOB_DAMAGED, "id": mob_id, "damage": damage }
@@ -624,17 +610,6 @@ static func stat_changed(stats: Dictionary, exclusive: bool = false) -> Dictiona
 	return { "op": STAT_CHANGED, "stats": stats, "exclusive": exclusive }
 
 
-## Item [param item_id]'s cooldown (or its shared group's) started, lasting [param duration_ms], or ended
-## ([param removed]).
-static func item_cooldown(item_id: int, removed: bool, duration_ms: int = 0) -> Dictionary:
-	return { "op": ITEM_COOLDOWN, "item_id": item_id, "removed": removed, "duration_ms": duration_ms }
-
-
-## Gathers ([param op] [constant GATHER_ITEMS]) or sorts ([constant SORT_ITEMS]) inventory [param tab].
-static func arrange_items(op: int, tab: int) -> Dictionary:
-	return { "op": op, "tab": tab }
-
-
 ## Asks for HP regeneration while standing still in [param action] (a CW action id, −1 for others) at ([param x],
 ## [param y]).
 static func hp_regen(action: int, x: int, y: int) -> Dictionary:
@@ -674,52 +649,12 @@ static func ability_up(stat: String, amount: int) -> Dictionary:
 	return { "op": ABILITY_UP, "stat": stat, "amount": amount }
 
 
-static func portable_storage(slot: int) -> Dictionary:
-	return { "op": PORTABLE_STORAGE, "slot": slot }
-
-
-static func effect_item_use(item_id: int, slot: int) -> Dictionary:
-	return { "op": EFFECT_ITEM_USE, "item_id": item_id, "slot": slot }
-
-
-static func effect_item(character_id: int, item_id: int) -> Dictionary:
-	return { "op": EFFECT_ITEM, "character_id": character_id, "item_id": item_id }
-
-
-static func script_item(tab: int, slot: int, item_id: int) -> Dictionary:
-	return { "op": SCRIPT_ITEM, "tab": tab, "slot": slot, "item_id": item_id }
-
-
 static func notice(text: String) -> Dictionary:
 	return { "op": NOTICE, "text": text }
 
 
-static func inventory_slots(counts: Dictionary) -> Dictionary:
-	return { "op": INVENTORY_SLOTS, "counts": counts.duplicate() }
-
-
-static func stat_reset(slot: int, item_id: int) -> Dictionary:
-	return { "op": STAT_RESET, "slot": slot, "item_id": item_id }
-
-
-static func stat_reset_result(item_id: int, success: bool) -> Dictionary:
-	return { "op": STAT_RESET_RESULT, "item_id": item_id, "success": success }
-
-
-static func weather_use(slot: int, item_id: int, text: String) -> Dictionary:
-	return { "op": WEATHER_USE, "slot": slot, "item_id": item_id, "text": text }
-
-
-static func weather(item_id: int, character_name: String = "", text: String = "", seconds: int = 0) -> Dictionary:
-	return { "op": WEATHER, "item_id": item_id, "name": character_name, "text": text, "seconds": seconds }
-
-
 static func auto_screenshot(delay_ms: int) -> Dictionary:
 	return { "op": AUTO_SCREENSHOT, "delay_ms": delay_ms }
-
-
-static func use_item(slot: int, item_id: int) -> Dictionary:
-	return { "op": USE_ITEM, "slot": slot, "item_id": item_id }
 
 
 ## [param in_chat]: the base line goes to the chat log instead of the side messages (quest rewards; exp.md 4).
@@ -752,12 +687,6 @@ static func inc_sp(job: int, sp: int) -> Dictionary:
 
 static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dictionary:
 	return { "op": MESSAGE, "type": MESSAGE_DROP_PICKUP, "result": result, "item_id": item_id, "count": count }
-
-
-## The character's inventory now holds [param slots] in [param tab] (slot index → [item id, count]);
-## [param exclusive] clears the client's pending exclusive request, like the stat change's flag.
-static func inventory_operation(tab: int, slots: Dictionary, exclusive: bool = false) -> Dictionary:
-	return { "op": INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive }
 
 
 ## [param info]: {"character_id", "name", "level", "job", "gender", "look", "x", "y", "action", "foothold"}.
@@ -908,16 +837,6 @@ static func user_hit(
 		"attack": attack_index,
 		"reflect": reflect,
 	}
-
-
-## Moves the item in [param tab] slot [param source] to [param destination] (0 drops [param count] of it where the
-## character stands at ([param x], [param y]); −1 moves the whole stack).
-static func item_move(tab: int, source: int, destination: int, count: int, x: int = 0, y: int = 0) -> Dictionary:
-	return { "op": ITEM_MOVE, "tab": tab, "source": source, "destination": destination, "count": count, "x": x, "y": y }
-
-
-static func meso_drop(amount: int, x: int, y: int) -> Dictionary:
-	return { "op": MESO_DROP, "amount": amount, "x": x, "y": y }
 
 
 static func drop_pickup(drop_id: int, x: int, y: int) -> Dictionary:

@@ -31,7 +31,7 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 		data[Dye.DATA_KEY] = new_dye
 	GameServer.consume(session, ItemData.Tab.CASH, palette_slot)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { deco_slot: entry }, true))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.DECO, { deco_slot: entry }, true))
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(
 			CashShopRules.Event.PALETTE_RESULT,

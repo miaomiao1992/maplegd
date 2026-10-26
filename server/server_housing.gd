@@ -538,7 +538,7 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 		inventory,
 		changes,
 		func(tab: int, changed: Dictionary) -> void:
-			session.send_to_client(Packet.inventory_operation(tab, changed)),
+			session.send_to_client(InventoryPackets.inventory_operation(tab, changed)),
 	)
 	var serial: int = int(house["next_serial"])
 	var known: Dictionary = { }

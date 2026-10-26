@@ -135,13 +135,13 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		_reply(session, Crafting.FINISH, Crafting.INVENTORY)
 		stop(session)
 		return
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(result.id), added))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(result.id), added))
 	var taken: Array = (recipe["ingredients"] as Array).duplicate()
 	if additive:
 		taken.append([int(recipe["additive"]), int(recipe["additive_count"])])
 	for pair: Array in taken:
 		var changed: Dictionary = character.inventory.take_item(int(pair[0]), int(pair[1]))
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(int(pair[0])), changed))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(int(pair[0])), changed))
 	if int(recipe["meso"]) > 0:
 		character.stats.meso -= int(recipe["meso"])
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))

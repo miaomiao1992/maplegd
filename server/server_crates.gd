@@ -126,7 +126,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		var taken: Array = inventory.take(ItemData.Tab.CASH, int(stack), left)
 		left -= int(taken[1])
 		changed_cash[int(stack)] = cash.get(int(stack), [crate_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, changed_cash))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.CASH, changed_cash))
 	var won: Array = []
 	var changed_deco: Dictionary = { }
 	for draw: int in count:
@@ -140,7 +140,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		var added: Dictionary = inventory.add(item_id, 1, 1, stats)
 		changed_deco.merge(added, true)
 		won.append([item_id, int(pick.get("tier", 0))])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, changed_deco))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.DECO, changed_deco))
 	server.save_character(session)
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(

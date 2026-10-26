@@ -344,7 +344,7 @@ func _give_items(session: ClientSession, cells: Array) -> void:
 		var item: ItemData = Assets.item(int(entry[0]))
 		var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 		var changed: Dictionary = session.character.inventory.add(item.id, int(entry[1]), item.get_slot_max(), stats)
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item.id), changed))
 
 
 ## Gives each side back its own offer. The mesos go straight back, past the cap if need be: they were the side's own

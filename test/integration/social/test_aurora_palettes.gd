@@ -46,8 +46,8 @@ func test_an_exchangeable_crate_item_trades_for_one_stamp() -> void:
 	assert_eq(
 		Harness.with_op(replies, Packet.INVENTORY_OPERATION),
 		[
-			Packet.inventory_operation(DECO, { slot: [HAT, 0] }),
-			Packet.inventory_operation(USE, { 1: [Aurora.STAMP, 1] }, true),
+			InventoryPackets.inventory_operation(DECO, { slot: [HAT, 0] }),
+			InventoryPackets.inventory_operation(USE, { 1: [Aurora.STAMP, 1] }, true),
 		],
 	)
 

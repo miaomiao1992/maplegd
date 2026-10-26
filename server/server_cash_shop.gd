@@ -284,7 +284,7 @@ static func _to_inventory(server: GameServer, session: ClientSession, serial: in
 	locker.remove_at(index)
 	save_account(server, session)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(tab, { slot: slots[slot] }))
+	session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: slots[slot] }))
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(
 			CashShopRules.Event.TO_INVENTORY,
@@ -323,7 +323,7 @@ static func _to_locker(server: GameServer, session: ClientSession, tab: int, slo
 	get_locker(session).append(record)
 	save_account(server, session)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
+	session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(CashShopRules.Event.TO_LOCKER, { "record": record.duplicate(true) })
 	)
@@ -366,7 +366,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 				continue
 			slots.erase(slot)
 			look_changed = look_changed or int(slot) < 0
-			session.send_to_client(Packet.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
+			session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: [int(entry[0]), 0] }))
 			session.send_to_client(
 				CashShopPackets.cash_shop_event(
 					CashShopRules.Event.EXPIRED,

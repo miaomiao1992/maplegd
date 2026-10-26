@@ -48,7 +48,7 @@ func talk() -> void:
 	pet["expire"] = maxi(int(pet.get("expire", 0)), now_ms) + days * ServerPets.DAY_MS
 	session.character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	session.send_to_client(
-		Packet.inventory_operation(
+		InventoryPackets.inventory_operation(
 			ItemData.Tab.CASH,
 			{ slot: tab.get(slot, [Pets.WATER_OF_LIFE, 0]), dolls[picked]: tab[dolls[picked]] },
 		)

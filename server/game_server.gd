@@ -287,7 +287,7 @@ static func consume(session: ClientSession, tab: int, slot: int, count: int = 1,
 	var taken: Array = inventory.take(tab, slot, count)
 	if not taken.is_empty():
 		var left: Array = inventory.tabs.get(tab, { }).get(slot, [int(taken[0]), 0])
-		session.send_to_client(Packet.inventory_operation(tab, { slot: left }, exclusive))
+		session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: left }, exclusive))
 	return taken
 
 
@@ -301,7 +301,7 @@ static func give_item(session: ClientSession, item_id: int, count: int, stats: V
 	var data: Dictionary = Inventory.make_item_stats(item) if stats == null else stats
 	var changed: Dictionary = session.character.inventory.add(item_id, count, item.get_slot_max(), data)
 	if not changed.is_empty():
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 	return changed
 
 
@@ -411,7 +411,7 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
 	if seconds > 0:
 		character.cooldowns[HOME_SCROLL] = now_ms + seconds * 1000
-		session.send_to_client(Packet.item_cooldown(HOME_SCROLL, false, seconds * 1000))
+		session.send_to_client(InventoryPackets.item_cooldown(HOME_SCROLL, false, seconds * 1000))
 	unlock(session)
 	housing.visit(self, session, owner, "")
 
@@ -506,7 +506,7 @@ func _end_cooldowns() -> void:
 		for item_id: int in cooldowns.keys():
 			if now_ms >= cooldowns[item_id]:
 				cooldowns.erase(item_id)
-				session.send_to_client(Packet.item_cooldown(item_id, true))
+				session.send_to_client(InventoryPackets.item_cooldown(item_id, true))
 
 
 ## An item use (decomp/spec/items.md "Using items"): the slot must hold the item, the character be alive and
@@ -602,7 +602,7 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 	if seconds > 0:
 		var group: int = _get_cooldown_group(item)
 		character.cooldowns[group] = now_ms + seconds * 1000
-		session.send_to_client(Packet.item_cooldown(group, false, seconds * 1000))
+		session.send_to_client(InventoryPackets.item_cooldown(group, false, seconds * 1000))
 
 
 ## Keeps the pet's HP (kind 0) or MP (1) potion: a Use-tab item that restores HP or MP, or 0 to clear it.
@@ -757,7 +757,7 @@ func _arrange_items(session: ClientSession, tab: int, sorted: bool) -> void:
 				var item: ItemData = Assets.item(item_id)
 				return item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX,
 		)
-	session.send_to_client(Packet.inventory_operation(tab, changed, true))
+	session.send_to_client(InventoryPackets.inventory_operation(tab, changed, true))
 
 
 ## An AP request: spent if the character is alive and [method CharacterGrowth.spend_ap] allows it; always answered
@@ -869,14 +869,16 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	if first_stage and world != null and not world.ticker.is_empty():
 		session.send_to_client(ChatPackets.notice_ticker(world.ticker))
 	# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
-	session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
+	session.send_to_client(InventoryPackets.inventory_slots(session.character.inventory.slot_counts))
 	for tab: int in session.character.inventory.tabs:
-		session.send_to_client(Packet.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true)))
+		session.send_to_client(
+			InventoryPackets.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true))
+		)
 	# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
 	ServerEffectItems.restore(session)
 	var storage_wait: int = session.character.portable_storage_ready - int(Time.get_unix_time_from_system() * 1000.0)
 	if storage_wait > 0:
-		session.send_to_client(Packet.item_cooldown(StorageRules.PORTABLE_STORAGE, false, storage_wait))
+		session.send_to_client(InventoryPackets.item_cooldown(StorageRules.PORTABLE_STORAGE, false, storage_wait))
 	# A house: its info, layout and furniture state (housing.md 5).
 	get_housing().on_enter(session)
 	# The pet comes along: the owner's client makes it again by the character.

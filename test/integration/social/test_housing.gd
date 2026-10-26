@@ -374,7 +374,7 @@ func test_neighbor_search_and_social_lists() -> void:
 
 func test_the_home_scroll_without_a_house_says_so() -> void:
 	var slot: int = Social.give(owner_session, GameServer.HOME_SCROLL)
-	harness.send(owner_session, Packet.use_item(slot, GameServer.HOME_SCROLL))
+	harness.send(owner_session, InventoryPackets.use_item(slot, GameServer.HOME_SCROLL))
 	var replies: Array[Dictionary] = harness.step(owner_session)
 	assert_eq(result_code(replies), Housing.RESULT_NO_HOUSE)
 	assert_true(owner_session.character.inventory.has(GameServer.HOME_SCROLL))
@@ -383,7 +383,7 @@ func test_the_home_scroll_without_a_house_says_so() -> void:
 func test_the_home_scroll_takes_you_home() -> void:
 	buy_house()
 	var slot: int = Social.give(owner_session, GameServer.HOME_SCROLL, 2)
-	harness.send(owner_session, Packet.use_item(slot, GameServer.HOME_SCROLL))
+	harness.send(owner_session, InventoryPackets.use_item(slot, GameServer.HOME_SCROLL))
 	var replies: Array[Dictionary] = harness.step(owner_session)
 	assert_eq(owner_session.character.inventory.count_item(GameServer.HOME_SCROLL), 1)
 	var moved: Dictionary = Harness.first_op(replies, Packet.SET_FIELD)

@@ -110,7 +110,7 @@ func _expand_tab() -> void:
 		return
 	if _use_up():
 		inventory.slot_counts[expanded] = mini(inventory.get_slot_count(expanded) + SLOT_STEP, Inventory.MAX_SLOTS)
-		session.send_to_client(Packet.inventory_slots(inventory.slot_counts))
+		session.send_to_client(InventoryPackets.inventory_slots(inventory.slot_counts))
 
 
 ## Gives [param gifts] ([item id, count, days] each) if they all fit and the item is still there, using it up.
@@ -163,7 +163,7 @@ func _give_expiring(item: ItemData, count: int, days: int) -> void:
 	var data: Dictionary = Inventory.make_item_stats(item)
 	data[CashShopRules.EXPIRE_KEY] = int(Time.get_unix_time_from_system() * 1000.0) + days * ServerCashShop.DAY_MS
 	inventory.tabs[item_tab][free] = [item.id, count, data]
-	session.send_to_client(Packet.inventory_operation(item_tab, { free: inventory.tabs[item_tab][free] }))
+	session.send_to_client(InventoryPackets.inventory_operation(item_tab, { free: inventory.tabs[item_tab][free] }))
 
 
 ## Takes one script item from its slot (false when it's gone) and sends the change.

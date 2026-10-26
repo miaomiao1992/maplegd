@@ -19,15 +19,15 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 	):
 		GameServer.unlock(session)
 		if StatReset.is_reset(item_id):
-			session.send_to_client(Packet.stat_reset_result(item_id, false))
+			session.send_to_client(InventoryPackets.stat_reset_result(item_id, false))
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }))
 	if item_id == StatReset.AP_RESET:
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(CharacterGrowth.reset_ap(stats)), true))
 	else:
 		var cleared: Dictionary = CharacterGrowth.reset_sp(stats)
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["sp"])))
 		session.send_to_client(SkillPackets.skill_changed(cleared, true))
-	session.send_to_client(Packet.stat_reset_result(item_id, true))
+	session.send_to_client(InventoryPackets.stat_reset_result(item_id, true))

@@ -149,7 +149,7 @@ func test_a_map_change_while_a_drop_is_leaving() -> void:
 	var stats: CharacterStats = ServerHarness.make_stats("Bob")
 	stats.meso = 1000
 	var bob: ClientSession = client.harness.join("Bob", World.HENESYS, stats)
-	client.harness.send(bob, Packet.meso_drop(40, feet.x, feet.y))
+	client.harness.send(bob, InventoryPackets.meso_drop(40, feet.x, feet.y))
 	client.step(4)
 	var drop: DropView = field.drops.values()[0]
 	assert_true(client.step_until(drop.is_pickable, 100))
@@ -206,15 +206,15 @@ func test_weather_shows_and_clears() -> void:
 	await client.start("Hero", World.HENESYS)
 	var field: Field = client.field
 	var session: ClientSession = World.own_session(client)
-	session.send_to_client(Packet.weather(WEATHER_ITEM, "Bob", "hello", 10))
+	session.send_to_client(InventoryPackets.weather(WEATHER_ITEM, "Bob", "hello", 10))
 	client.step(1)
 	assert_eq(field.hud.weather_view.item_id, WEATHER_ITEM, "the weather runs")
 	var line: Array = field.hud.chat_log.lines.back()
 	assert_eq([line[0], line[1]], [ChatType.WEATHER, "Bob : hello"])
-	session.send_to_client(Packet.weather(0))
+	session.send_to_client(InventoryPackets.weather(0))
 	client.step(1)
 	assert_eq(field.hud.weather_view.item_id, 0, "item 0 ends it")
-	session.send_to_client(Packet.weather(WEATHER_ITEM, "Bob", "again", 10))
+	session.send_to_client(InventoryPackets.weather(WEATHER_ITEM, "Bob", "again", 10))
 	client.step(1)
 	assert_eq(field.hud.weather_view.item_id, WEATHER_ITEM)
 	client.connection.send(ChatPackets.command("/goto kerning"))

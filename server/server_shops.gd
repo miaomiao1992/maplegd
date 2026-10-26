@@ -259,6 +259,6 @@ static func _recharge(session: ClientSession, slot: int) -> int:
 		return ShopPackets.NO_MESOS
 	session.character.add_mesos(-cost)
 	held[1] = item.get_slot_max()
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return ShopPackets.OK

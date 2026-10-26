@@ -29,5 +29,7 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }, true))
+	session.send_to_client(
+		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }, true)
+	)
 	field.start_weather(item_id, character.stats.character_name, text, server.now_ms)

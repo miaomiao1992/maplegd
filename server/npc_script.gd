@@ -226,7 +226,7 @@ func take_item(item_id: int, count: int = 1) -> bool:
 	var changed: Dictionary = session.character.inventory.take_item(item_id, count)
 	if changed.is_empty():
 		return false
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 	return true
 
 

@@ -69,7 +69,7 @@ func test_give_item_adds_and_sends_the_slots() -> void:
 	assert_eq(session.character.inventory.count_item(RED_POTION), 3)
 	assert_eq(
 		Harness.take(session),
-		[Packet.inventory_operation(ItemData.Tab.USE, changed)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, changed)] as Array[Dictionary],
 	)
 	assert_eq(GameServer.give_item(session, 1, 1), { }, "an unknown item")
 	assert_eq(Harness.take(session), [] as Array[Dictionary])
@@ -97,7 +97,7 @@ func test_consume_takes_from_a_slot_and_sends_what_is_left() -> void:
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot, 2), [RED_POTION, 2])
 	assert_eq(
 		Harness.take(session),
-		[Packet.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 1] })]
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 1] })]
 		as Array[Dictionary],
 	)
 	assert_eq(
@@ -107,7 +107,7 @@ func test_consume_takes_from_a_slot_and_sends_what_is_left() -> void:
 	)
 	assert_eq(
 		Harness.take(session),
-		[Packet.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 0] }, true)]
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 0] }, true)]
 		as Array[Dictionary],
 	)
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot), [], "an empty slot")

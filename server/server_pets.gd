@@ -407,7 +407,7 @@ static func send_pet_item(session: ClientSession) -> void:
 	if character.pet_slot == 0:
 		return
 	session.send_to_client(
-		Packet.inventory_operation(
+		InventoryPackets.inventory_operation(
 			ItemData.Tab.CASH,
 			{ character.pet_slot: character.inventory.tabs[ItemData.Tab.CASH].get(character.pet_slot, [0, 0]) },
 		)

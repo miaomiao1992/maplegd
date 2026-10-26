@@ -80,7 +80,7 @@ func _take_all(session: ClientSession, item_id: int) -> void:
 		return
 	var changed: Dictionary = session.character.inventory.take_item(item_id, count)
 	if not changed.is_empty():
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 
 
 ## The first instance number whose six stage copies nobody uses, else −1 (their fields start fresh).

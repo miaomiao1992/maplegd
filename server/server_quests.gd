@@ -72,7 +72,7 @@ static func _forfeit(server: GameServer, session: ClientSession, quest: QuestDat
 			continue
 		var changed: Dictionary = character.inventory.take_item(item_id, count)
 		if not changed.is_empty():
-			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+			session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 	character.quests.apply(quest.id, QuestRecords.State.NOT_STARTED, false)
 	session.send_to_client(QuestPackets.quest_record(quest.id, QuestRecords.State.NOT_STARTED, false))
 	var script_name: String = str(quest.info.get("resignScript", ""))
@@ -409,7 +409,7 @@ static func _give_items(session: ClientSession, rows: Array[Dictionary], lines: 
 			continue
 		if count < 0:
 			var changed: Dictionary = character.inventory.take_item(item_id, -count)
-			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+			session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
 		else:
 			GameServer.give_item(session, item_id, count)
 		lines.append([item_id, count])

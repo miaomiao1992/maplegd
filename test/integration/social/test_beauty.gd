@@ -51,7 +51,7 @@ func test_cosmetic_looks() -> void:
 
 func test_using_a_hair_coupon_changes_the_look_for_everyone() -> void:
 	var slot: int = Social.give(styler, HAIR_COUPON)
-	harness.send(styler, Packet.use_item(slot, HAIR_COUPON))
+	harness.send(styler, InventoryPackets.use_item(slot, HAIR_COUPON))
 	harness.tick()
 	var replies: Array[Dictionary] = Harness.take(styler)
 	assert_eq(int(styler.character.appearance["hair"]), 32000)
@@ -69,7 +69,7 @@ func test_using_a_hair_coupon_changes_the_look_for_everyone() -> void:
 func test_a_face_coupon_of_the_current_face_is_refused() -> void:
 	styler.character.appearance["face"] = 22000
 	var slot: int = Social.give(styler, FACE_COUPON)
-	harness.send(styler, Packet.use_item(slot, FACE_COUPON))
+	harness.send(styler, InventoryPackets.use_item(slot, FACE_COUPON))
 	assert_eq(harness.step(styler), [Packet.stat_changed({ }, true)])
 	assert_true(styler.character.inventory.has(FACE_COUPON))
 

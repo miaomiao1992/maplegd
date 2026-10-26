@@ -19,6 +19,6 @@ func enter() -> void:
 	if changed.is_empty():
 		refuse(NpcScript.todo("Your Etc. inventory is full."))
 		return
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(GLOWING_MUSHROOM), changed))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(GLOWING_MUSHROOM), changed))
 	session.send_to_client(Packet.quest_items_effect([[GLOWING_MUSHROOM, 1]]))
 	refuse(NpcScript.todo("You found a glowing mushroom near the sealed entrance."))

@@ -33,7 +33,7 @@ static func start_portable_cooldown(session: ClientSession) -> void:
 	var item: ItemData = Assets.item(StorageRules.PORTABLE_STORAGE)
 	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
 	session.character.portable_storage_ready = int(Time.get_unix_time_from_system() * 1000.0) + seconds * 1000
-	session.send_to_client(Packet.item_cooldown(StorageRules.PORTABLE_STORAGE, false, seconds * 1000))
+	session.send_to_client(InventoryPackets.item_cooldown(StorageRules.PORTABLE_STORAGE, false, seconds * 1000))
 
 
 ## Whether NPC [param npc_id] keeps storage.
@@ -152,7 +152,7 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 	if entries.is_empty():
 		(storage["items"] as Dictionary).erase(tab)
 	session.character.add_mesos(-fee)
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item.id), changed))
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return StoragePackets.GOT

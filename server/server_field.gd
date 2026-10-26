@@ -190,7 +190,9 @@ func add_session(session: ClientSession) -> void:
 	if not weather.is_empty():
 		@warning_ignore("integer_division")
 		var seconds: int = maxi(0, int(weather["end_ms"]) - _server.now_ms) / 1000
-		session.send_to_client(Packet.weather(int(weather["item_id"]), weather["name"], weather["text"], seconds))
+		session.send_to_client(
+			InventoryPackets.weather(int(weather["item_id"]), weather["name"], weather["text"], seconds)
+		)
 	for drop: ServerDrop in drops.values():
 		session.send_to_client(_drop_packet(drop, Packet.DROP_ENTER_EXISTING, 0, 0, 0))
 	for reactor: Dictionary in reactors.values():
@@ -239,14 +241,14 @@ func start_weather(item_id: int, character_name: String, text: String, now_ms: i
 		"started_ms": now_ms,
 		"end_ms": now_ms + WeatherItems.DURATION_S * 1000,
 	}
-	_broadcast(Packet.weather(item_id, character_name, text, WeatherItems.DURATION_S))
+	_broadcast(InventoryPackets.weather(item_id, character_name, text, WeatherItems.DURATION_S))
 
 
 ## Runs the field at [param now_ms]: the spawn check, due summons, mob regeneration and expired drops.
 func tick(now_ms: int) -> void:
 	if not weather.is_empty() and now_ms - int(weather["end_ms"]) >= 0:
 		weather = { }
-		_broadcast(Packet.weather(0))
+		_broadcast(InventoryPackets.weather(0))
 	# An admin's respawn override: empty points and the spawn check wait at most that long, from now on.
 	var override: int = get_respawn_override()
 	if override >= 0:
@@ -447,7 +449,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 				)
 				if not changed.is_empty():
 					@warning_ignore("integer_division")
-					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
+					session.send_to_client(InventoryPackets.inventory_operation(item_id / 1000000, changed))
 	# The others see the attack as the attacker sent it, with its type (remote-players.md 20).
 	broadcast_others(session, Packet.user_attack(character.id, message))
 	var bullet: Variant = message.get("bullet", [])
@@ -541,7 +543,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var tab: int = int(message.get("tab", 0))
 	if character.stats.hp <= 0:
-		session.send_to_client(Packet.inventory_operation(tab, { }, true))
+		session.send_to_client(InventoryPackets.inventory_operation(tab, { }, true))
 		return
 	var source: int = int(message.get("source", 0))
 	var destination: int = int(message.get("destination", 0))
@@ -556,7 +558,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 			if destination < 0
 			else ServerEquipment.unequip(character, tab, source, destination)
 		)
-		session.send_to_client(Packet.inventory_operation(tab, moved, true))
+		session.send_to_client(InventoryPackets.inventory_operation(tab, moved, true))
 		# The others see the new look, or the pet's.
 		if not moved.is_empty():
 			if moved.has(-Pets.get_equip_position()):
@@ -586,7 +588,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	if tab == ItemData.Tab.CASH and not changed.is_empty() and character.pet_slot in [source, destination]:
 		character.pet_slot = destination if character.pet_slot == source else source
 	# Always answered, exclusively: the client's request stays pending until then.
-	session.send_to_client(Packet.inventory_operation(tab, changed, true))
+	session.send_to_client(InventoryPackets.inventory_operation(tab, changed, true))
 
 
 func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: int, x: int, y: int) -> void:
@@ -599,7 +601,7 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 		or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
 	)
 	if refused:
-		session.send_to_client(Packet.inventory_operation(tab, { }, true))
+		session.send_to_client(InventoryPackets.inventory_operation(tab, { }, true))
 		return
 	# A star stack drops as one unit (the client sends count 1; items.md Ammo 4).
 	@warning_ignore("integer_division")
@@ -735,7 +737,9 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 			if not by_pet:
 				_refuse_pickup(session, Packet.PICKUP_INVENTORY_FULL)
 			return
-		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet))
+		session.send_to_client(
+			InventoryPackets.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet)
+		)
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
 	_broadcast(
@@ -1161,7 +1165,7 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 
 ## Tells everyone in the field [param character_id]'s scroll result (items.md "Scrolling" 4).
 func broadcast_scroll_result(character_id: int, result: int, scroll_id: int, equip_id: int) -> void:
-	_broadcast(Packet.scroll_result(character_id, result, scroll_id, equip_id))
+	_broadcast(InventoryPackets.scroll_result(character_id, result, scroll_id, equip_id))
 
 
 ## A buff, Weapon Immunity or heal skill [param skill] the mob used ([MobSkills]): each mob it reaches gets the stat

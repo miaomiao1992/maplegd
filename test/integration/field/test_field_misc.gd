@@ -67,16 +67,16 @@ func test_effect_item_turns_on_and_off() -> void:
 	var watcher: ClientSession = harness.join("Watcher", Helpers.HENESYS)
 	harness.step(session)
 	Harness.take(watcher)
-	harness.send(session, Packet.effect_item_use(EFFECT_ITEM, 1))
+	harness.send(session, InventoryPackets.effect_item_use(EFFECT_ITEM, 1))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.effect_item, EFFECT_ITEM)
 	assert_eq(int(replies[0]["quest_id"]), EffectItems.RECORD)
 	assert_snapshot("field/misc_effect_item_on", replies)
 	assert_eq(
 		Harness.take(watcher),
-		[Packet.effect_item(session.character.id, EFFECT_ITEM)] as Array[Dictionary],
+		[InventoryPackets.effect_item(session.character.id, EFFECT_ITEM)] as Array[Dictionary],
 	)
-	harness.send(session, Packet.effect_item_use(0, 0))
+	harness.send(session, InventoryPackets.effect_item_use(0, 0))
 	replies = harness.step(session)
 	assert_eq(replies, [QuestPackets.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
@@ -84,7 +84,7 @@ func test_effect_item_turns_on_and_off() -> void:
 
 func test_effect_item_not_held_turns_it_off() -> void:
 	var session: ClientSession = harness.join("Without", Helpers.HENESYS)
-	harness.send(session, Packet.effect_item_use(EFFECT_ITEM, 1))
+	harness.send(session, InventoryPackets.effect_item_use(EFFECT_ITEM, 1))
 	assert_eq(harness.step(session), [QuestPackets.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
 
@@ -95,7 +95,7 @@ func test_saved_effect_item_comes_back_on_entry() -> void:
 		{ EffectItems.KEY: EFFECT_ITEM }
 	)
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.HENESYS)
-	assert_true(Packet.effect_item(session.character.id, EFFECT_ITEM) in replies)
+	assert_true(InventoryPackets.effect_item(session.character.id, EFFECT_ITEM) in replies)
 	assert_eq(session.character.effect_item, EFFECT_ITEM)
 
 
@@ -129,7 +129,7 @@ func test_pet_pouch_needs_a_pet() -> void:
 
 func test_portable_storage_without_the_item_only_unlocks() -> void:
 	var session: ClientSession = harness.join("Porter", Helpers.HENESYS)
-	harness.send(session, Packet.portable_storage(1))
+	harness.send(session, InventoryPackets.portable_storage(1))
 	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
 	assert_eq(session.character.storage_npc, 0)
 

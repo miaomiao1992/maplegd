@@ -84,7 +84,7 @@ func bind_hud() -> void:
 	hud.item_window.script_item_used.connect(
 		func(tab: int, slot: int, item_id: int) -> void:
 			if field.connection != null and hud.exclusive_gate.begin(field.player_stats.hp > 0):
-				field.connection.send(Packet.script_item(tab, slot, item_id)),
+				field.connection.send(InventoryPackets.script_item(tab, slot, item_id)),
 	)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
@@ -95,13 +95,13 @@ func bind_hud() -> void:
 	)
 	hud.item_window.scroll_requested.connect(
 		func(scroll_slot: int, tab: int, equip_position: int) -> void:
-			send(Packet.scroll(scroll_slot, tab, equip_position)),
+			send(InventoryPackets.scroll(scroll_slot, tab, equip_position)),
 	)
 	hud.item_window.use_requested.connect(
 		func(slot: int, item_id: int) -> void:
 			if field.connection != null:
 				Sfx.play_item_use(field, item_id)
-				field.connection.send(Packet.use_item(slot, item_id)),
+				field.connection.send(InventoryPackets.use_item(slot, item_id)),
 	)
 	hud.item_window.message_wanted.connect(
 		func(text: String) -> void:
@@ -110,7 +110,7 @@ func bind_hud() -> void:
 	hud.item_window.notice_wanted.connect(hud.show_notice)
 	hud.item_window.arrange_requested.connect(
 		func(tab: int, sorted: bool) -> void:
-			send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
+			send(InventoryPackets.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
 	)
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
@@ -179,7 +179,7 @@ func _use_portable_storage(slot: int) -> void:
 		hud.chat_log.add_line(BUSY_ELSEWHERE, ChatType.SYSTEM)
 		return
 	hud.exclusive_gate.begin(field.player_stats.hp > 0, PORTABLE_STORAGE_GAP_MS)
-	field.connection.send(Packet.portable_storage(slot))
+	field.connection.send(InventoryPackets.portable_storage(slot))
 
 
 ## [param ms] as the cooldown text (M: CW's time format isn't pinned): "N min" or, under a minute, "N sec".
@@ -202,7 +202,7 @@ func _toggle_effect_item(item_id: int, slot: int) -> void:
 	if shown != 0:
 		_effect_item_on_ms = now
 	field.player.set_effect_item(shown)
-	send(Packet.effect_item_use(shown, slot))
+	send(InventoryPackets.effect_item_use(shown, slot))
 
 
 ## A reset scroll: the client's checks (AP: level 10, something to reset; SP: a job skill learned), then its
@@ -223,7 +223,7 @@ func _ask_stat_reset(slot: int, item_id: int) -> void:
 		func() -> void:
 			var gap_ms: int = AP_RESET_GAP_MS if ap else SP_RESET_GAP_MS
 			if field.connection != null and hud.exclusive_gate.begin(field.player_stats.hp > 0, gap_ms):
-				field.connection.send(Packet.stat_reset(slot, item_id)),
+				field.connection.send(InventoryPackets.stat_reset(slot, item_id)),
 	)
 
 
@@ -244,7 +244,7 @@ func _ask_weather(slot: int, item_id: int) -> void:
 		if not hud.exclusive_gate.begin(field.player_stats.hp > 0):
 			hud.show_notice(PetClient.BUSY)
 			return
-		field.connection.send(Packet.weather_use(slot, item_id, text))
+		field.connection.send(InventoryPackets.weather_use(slot, item_id, text))
 		Sfx.play(field, "Game/UseShopItem")
 	var item: ItemData = Assets.item(item_id)
 	if item != null and not item.message.contains("%s"):
@@ -293,14 +293,16 @@ func _on_item_move_requested(tab: int, source: int, destination: int, count: int
 	var at := Vector2i.ZERO
 	if field.player != null:
 		at = Vector2i(int(field.player.controller.x), int(field.player.controller.y))
-	field.connection.send(Packet.item_move(tab, source, destination, count, at.x, at.y))
+	field.connection.send(InventoryPackets.item_move(tab, source, destination, count, at.x, at.y))
 
 
 ## Sends a meso drop (the window checked the foothold: decomp/spec/items.md 10).
 func _on_meso_drop_requested(amount: int) -> void:
 	if field.connection == null or field.player == null:
 		return
-	field.connection.send(Packet.meso_drop(amount, int(field.player.controller.x), int(field.player.controller.y)))
+	field.connection.send(
+		InventoryPackets.meso_drop(amount, int(field.player.controller.x), int(field.player.controller.y))
+	)
 
 
 ## A scroll result (SCROLL_RESULT; items.md "Scrolling" 4-5), on arrival: the scrolling character plays

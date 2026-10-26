@@ -38,8 +38,8 @@ static func exchange(server: GameServer, session: ClientSession, slot: int) -> v
 		return
 	deco.erase(slot)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { slot: [int(entry[0]), 0] }))
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, added, true))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.DECO, { slot: [int(entry[0]), 0] }))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, added, true))
 
 
 ## The script item in Use slot [param slot]: the stamps open the shop, a coupon gives its palette.
@@ -73,5 +73,5 @@ static func give_expiring(session: ClientSession, item_id: int, count: int, days
 		return 0
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
 	inventory.tabs[tab][slot] = [item_id, count, { CashShopRules.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
-	session.send_to_client(Packet.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
+	session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
 	return slot

@@ -187,7 +187,7 @@ func test_megaphone_reaches_the_channel_only() -> void:
 		false,
 	)
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.CASH, { 1: [MEGAPHONE, 1] }, true),
+		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 1: [MEGAPHONE, 1] }, true),
 		ChatPackets.megaphone_sent(),
 		line,
 	]
@@ -217,11 +217,11 @@ func test_weather_runs_on_the_map_for_30_seconds() -> void:
 	var watcher: ClientSession = harness.join("Watcher", Helpers.HENESYS)
 	harness.step(session)
 	Harness.take(watcher)
-	harness.send(session, Packet.weather_use(1, SNOW, "let it snow"))
+	harness.send(session, InventoryPackets.weather_use(1, SNOW, "let it snow"))
 	var replies: Array[Dictionary] = harness.step(session)
-	var shown: Dictionary = Packet.weather(SNOW, "Snowy", "let it snow", WeatherItems.DURATION_S)
+	var shown: Dictionary = InventoryPackets.weather(SNOW, "Snowy", "let it snow", WeatherItems.DURATION_S)
 	var expected: Array[Dictionary] = [
-		Packet.inventory_operation(ItemData.Tab.CASH, { 1: [SNOW, 0] }, true),
+		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 1: [SNOW, 0] }, true),
 		shown,
 	]
 	assert_eq(replies, expected)
@@ -232,17 +232,17 @@ func test_weather_runs_on_the_map_for_30_seconds() -> void:
 	var entry: Array[Dictionary] = Helpers.enter(harness, late, Helpers.HENESYS)
 	assert_eq(int(Harness.first_op(entry, Packet.WEATHER)["seconds"]), 19)
 	harness.tick(WeatherItems.DURATION_S * 1000)
-	assert_true(Packet.weather(0) in Harness.take(watcher), "it ends for everyone")
+	assert_true(InventoryPackets.weather(0) in Harness.take(watcher), "it ends for everyone")
 	assert_true(session.field.weather.is_empty())
 
 
 func test_weather_refusals() -> void:
 	var session: ClientSession = harness.join("Dry", Helpers.HENESYS, null, [], { SNOW: 1 })
 	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
-	harness.send(session, Packet.weather_use(1, SNOW, ""))
+	harness.send(session, InventoryPackets.weather_use(1, SNOW, ""))
 	assert_eq(harness.step(session), refused, "no text")
-	harness.send(session, Packet.weather_use(1, SNOW, "x".repeat(WeatherItems.MAX_LENGTH + 1)))
+	harness.send(session, InventoryPackets.weather_use(1, SNOW, "x".repeat(WeatherItems.MAX_LENGTH + 1)))
 	assert_eq(harness.step(session), refused, "too long")
-	harness.send(session, Packet.weather_use(1, MEGAPHONE, "hi"))
+	harness.send(session, InventoryPackets.weather_use(1, MEGAPHONE, "hi"))
 	assert_eq(harness.step(session), refused, "not a weather item")
 	assert_eq(session.character.inventory.count_item(SNOW), 1)

@@ -308,7 +308,7 @@ func _give(session: ClientSession, listing: Dictionary) -> bool:
 	var changed: Dictionary = session.character.inventory.add(data.id, count, data.get_slot_max(), stats)
 	if changed.is_empty():
 		return false
-	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(data.id), changed))
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(data.id), changed))
 	return true
 
 
