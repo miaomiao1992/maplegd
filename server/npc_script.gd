@@ -159,7 +159,7 @@ func get_mesos() -> int:
 func change_job(job: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	var sp_before: int = int(stats.sp.get(job, 0))
-	var changed: Array[String] = CharacterGrowth.advance_job(stats, job)
+	var changed: Array[String] = CharacterGrowth.advance_job(stats, job, server.random if server != null else null)
 	# Healed to the new maxima (equipment and the new job's passives counted).
 	stats.hp = session.character.get_max_hp()
 	stats.mp = session.character.get_max_mp()

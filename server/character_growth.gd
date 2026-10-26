@@ -27,6 +27,10 @@ const JOB_SP_PER_LEVEL: int = 3
 const JOB_SP_LAST_LEVEL: Dictionary = {1: 30, 2: 70, 3: 200}
 ## Max HP / MP a job advancement adds by job branch (500 points split by class; docs/roadmap/cw-systems.md §3).
 const ADVANCEMENT_HP_MP: Dictionary = {1: [350, 150], 2: [150, 350], 3: [250, 250], 4: [250, 250]}
+## Job branches whose 2nd-job grant is rolled instead: [HP low, HP high, MP low, MP high], inclusive. A live
+## Fighter (2026-10-26; Max HP Increase level 1 throughout) gained exactly +348 HP / +153 MP, which fits Nexon's
+## 2nd-job ranges for non-magicians (v12 job2.s: random(300, 350) HP, random(150, 200) MP) and not a fixed +350 / +150.
+const SECOND_JOB_ROLLS: Dictionary = {1: [300, 350, 150, 200]}
 ## The level a 1st-job advancement needs (every class in CW, no stat requirement).
 const FIRST_JOB_LEVEL: int = 10
 ## The level each job grade's SP counts from (its advancement level): 1st job 10, 2nd job 30.
@@ -68,19 +72,24 @@ static func level_up(stats: CharacterStats) -> Array[String]:
 
 
 ## Advances [param stats] to [param job], a 1st-job advance from Beginner or a 2nd-job one from the 1st job: the
-## class's max HP / MP grant (500 points split by class, each advancement); from Beginner past level 10 also the
+## class's max HP / MP grant (500 points split by class, each advancement; a warrior's 2nd job rolls
+## [constant SECOND_JOB_ROLLS] with [param random]); from Beginner past level 10 also the
 ## difference between the job's and the Beginner's per-level rates for those levels (CW's max HP counts job rates
 ## from level 11 whenever the job came: a level 11 Warrior has 572 HP; 2nd-job branches keep their class's rates);
 ## the advancement SP plus the new job's SP for the levels it's late by (1st job from 10, 2nd from 30;
 ## cw-systems.md §3). The NPC script's change_job then refills HP / MP. Returns the changed stat names.
 ## Assumed (not traced): the catch-up for late advances, which follows the community formulas; v83 servers did the
 ## same for SP.
-static func advance_job(stats: CharacterStats, job: int) -> Array[String]:
+static func advance_job(stats: CharacterStats, job: int, random: RandomNumberGenerator = null) -> Array[String]:
 	@warning_ignore("integer_division")
 	var branch: int = job % 1000 / 100
 	var grant: Array = ADVANCEMENT_HP_MP.get(branch, [0, 0])
 	var hp_gain: int = int(grant[0])
 	var mp_gain: int = int(grant[1])
+	if get_job_grade(job) == 2 and SECOND_JOB_ROLLS.has(branch) and random != null:
+		var roll: Array = SECOND_JOB_ROLLS[branch]
+		hp_gain = random.randi_range(int(roll[0]), int(roll[1]))
+		mp_gain = random.randi_range(int(roll[2]), int(roll[3]))
 	if stats.job % 1000 == 0:
 		var levels_past: int = maxi(stats.level - BEGINNER_RATE_LEVEL, 0)
 		var rates: Array = HP_MP_PER_LEVEL.get(branch, HP_MP_PER_LEVEL[0])
