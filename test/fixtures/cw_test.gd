@@ -3,8 +3,8 @@
 extends GutTest
 
 const ASSET_ROOT: String = "res://assets_cw"
-const Snapshot: GDScript = preload("res://test/fixtures/snapshot.gd")
-const ServerHarness: GDScript = preload("res://test/fixtures/server_harness.gd")
+const Snapshot := preload("res://test/fixtures/snapshot.gd")
+const ServerHarness := preload("res://test/fixtures/server_harness.gd")
 
 
 func before_all() -> void:

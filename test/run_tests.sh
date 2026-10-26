@@ -11,6 +11,9 @@
 # end of input, so the run would never end: after MAX_BREAKS breaks it is
 # stopped and reported as broken. Without -d, GUT itself fails the test that
 # raised the error and the run goes on.
+#
+# Exit codes: 0 green, 1 failing tests, 3 stuck in the debugger (-d),
+# 4 a script didn't load or nothing ran, 124 timed out.
 GODOT="${GODOT:-$APPDATA/Godot/app_userdata/Godots/versions/Godot_v4_8-beta1_win64_exe/Godot_v4.8-beta1_win64_console.exe}"
 MAX_BREAKS="${MAX_BREAKS:-300}"
 cd "$(dirname "$0")/.." || exit 2
@@ -42,5 +45,16 @@ fi
 # GUT's run summary: every failing or pending test with its reason, and the
 # totals.
 clean | sed -n '/= Run Summary/,$p' | grep -v "^\s*$"
+# GUT only warns when a test script doesn't parse (it skips it) and exits 0
+# when nothing ran, so those fail the run here.
+problems="$(clean | grep -E "Parse Error|does not extend GutTest|\[GUT ERROR\]" | awk '!seen[$0]++')"
+if [ -n "$problems" ]; then
+	echo "FAILED: scripts didn't load or GUT reported an error:"
+	echo "$problems"
+	[ "$status" = 0 ] && status=4
+elif ! clean | grep -q "= Run Summary"; then
+	echo "FAILED: GUT printed no run summary."
+	[ "$status" = 0 ] && status=4
+fi
 echo "exit $status (full log: $LOG)"
 exit "$status"
